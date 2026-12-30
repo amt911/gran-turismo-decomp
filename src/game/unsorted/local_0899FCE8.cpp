@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, Ptr<Object_08B610C0> 
     return release_members_then_base(game, self);
 }
 
-GT_FUNCTION(0x08C5A130u, Class_08CDB7F0_destroy, Word, (Game &game, Ptr<Object_08B610C0> self)) {
+GT_FUNCTION(0x08C5A130u, Timepunct_destroy, Word, (Game &game, Ptr<Object_08B610C0> self)) {
     return release_members_then_base(game, self);
 }
 

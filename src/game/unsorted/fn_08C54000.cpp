@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C5457Cu, func_08C5457C, Void, (Game &game, Ptr<Object_08C5457C> 
 
 // Sets the object at a0 to vtable 0x08CDC298, calls 0x08C78130 on it and 0x08B61708 on its +0x24 part, then sets the vtable to
 // 0x08CDBDF0 and tail-calls 0x08B5D34C on its +0x1C part (same as func_08C5457C).
-GT_FUNCTION(0x08C545ECu, func_08C545EC, Void, (Game &game, Ptr<Object_08C53F94> self)) {
+GT_FUNCTION(0x08C545ECu, StdioFilebuf_destroy, Void, (Game &game, Ptr<Object_08C53F94> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC298;
@@ -76,12 +76,12 @@ GT_FUNCTION(0x08C54674u, func_08C54674, Void, (Game &game, Ptr<Object_08C54674> 
     func_08B6543C(game, pointer_cast<Object_08B6534C>(self));
 }
 
-GT_FUNCTION(0x08C54684u, Class_08CDB088_destroy, Void, (Game &game, Ptr<Object_08C54674> self)) {
+GT_FUNCTION(0x08C54684u, Ios_destroy, Void, (Game &game, Ptr<Object_08C54674> self)) {
     self->f0 = methods_08CDB088;
     func_08B6543C(game, pointer_cast<Object_08B6534C>(self));
 }
 
-GT_FUNCTION(0x08C54694u, Class_08CDB088_destroy_and_free, Void, (Game &game, Ptr<Object_08C54674> self)) {
+GT_FUNCTION(0x08C54694u, Ios_destroy_and_free, Void, (Game &game, Ptr<Object_08C54674> self)) {
     self->f0 = methods_08CDB088;
     {
         GT_FRAME(0x10u);

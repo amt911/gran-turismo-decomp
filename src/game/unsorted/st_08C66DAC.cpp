@@ -27,7 +27,7 @@ using namespace st_08C66DAC;
 // Formats the value in t0 with the format word's bits 0x5A/0x405A forced to 0x208 (base 8 and its flags) through
 // 0x08C67404 on the pair {word a1, byte a1+4}, then restores the format word. Returns 0x08C67404's result and the
 // word at frame+4, whose low byte is the byte.
-GT_FUNCTION(0x08C676F0u, func_08C676F0, DoubleWord, (Game &game, Ptr<Object_08C59E90> value_slot, Ptr<Object_08C676F0_1> source, Ptr<Object_08B659B4> format, u32 fill_character, u32 value)) {
+GT_FUNCTION(0x08C676F0u, NumPut_do_put_pointer, DoubleWord, (Game &game, Ptr<Object_08C59E90> value_slot, Ptr<Object_08C676F0_1> source, Ptr<Object_08B659B4> format, u32 fill_character, u32 value)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(fill_character));
     GT_FRAME(0x50u);
     const u32 old = format->fC;

@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C58E34u, func_08C58E34, Word, (Game &game, u32 self)) {
     return release_four_then_base(game, self, methods_08CDBAB8);
 }
 
-GT_FUNCTION(0x08C58EBCu, Class_08CDBAB8_destroy, Word, (Game &game, Ptr<Object_08C58EBC> self)) {
+GT_FUNCTION(0x08C58EBCu, MoneypunctCache_destroy, Word, (Game &game, Ptr<Object_08C58EBC> self)) {
     return release_four_then_base(game, self, methods_08CDBAB8);
 }
 
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C58FD4u, func_08C58FD4, Word, (Game &game, u32 self)) {
     return release_four_then_base(game, self, methods_08CDBAC8);
 }
 
-GT_FUNCTION(0x08C5905Cu, Class_08CDBAC8_destroy, Word, (Game &game, Ptr<Object_08C5905C> self)) {
+GT_FUNCTION(0x08C5905Cu, MoneypunctInternationalCache_destroy, Word, (Game &game, Ptr<Object_08C5905C> self)) {
     return release_four_then_base(game, self, methods_08CDBAC8);
 }
 

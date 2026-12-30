@@ -32,7 +32,7 @@ using namespace st_08C6A6C0;
 
 // Runs the parse 0x08C6C56C on copies of the two stream records with the base flags of the state at +0xC replaced by 8, then
 // restores them; unless bit 2 of *watcher is set, the parsed word lands in *out. Returns the call's pair.
-GT_FUNCTION(0x08C6D18Cu, func_08C6D18C, DoubleWord, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6D18C_1> record_a, Ptr<Object_08C6D18C_2> record_b, Ptr<Object_08C6B8FC_3> state, Ptr<Object_08C6D18C_4> watcher, Ptr<u32> out)) {
+GT_FUNCTION(0x08C6D18Cu, NumGet_do_get_pointer, DoubleWord, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6D18C_1> record_a, Ptr<Object_08C6D18C_2> record_b, Ptr<Object_08C6B8FC_3> state, Ptr<Object_08C6D18C_4> watcher, Ptr<u32> out)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[2], local_C, 0xCu);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C6D18Cu, func_08C6D18C, DoubleWord, (Game &game, Ptr<Object_08C5
 
 // Initialises the 0x20-byte position object from the stream at owner+0x20: all invalid (-1), and unless the seek 0x08B78E7C
 // (value, direction from `mode`) fails, the offset 0x08B79048 reports. Returns the object.
-GT_FUNCTION(0x08C6F6B4u, func_08C6F6B4, Word, (Game &game, Ptr<Object_08C6F458> self, Ptr<Object_08C6F6B4_1> owner, u32 value, u32, u32 mode)) {
+GT_FUNCTION(0x08C6F6B4u, StdioSyncFilebuf_seekoff, Word, (Game &game, Ptr<Object_08C6F458> self, Ptr<Object_08C6F6B4_1> owner, u32 value, u32, u32 mode)) {
     GT_FRAME(0x30u);
     self->f0[0u] = 0xFFFFFFFFu;
     self->f0[1u] = 0xFFFFFFFFu;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C6F6B4u, func_08C6F6B4, Word, (Game &game, Ptr<Object_08C6F458> 
 }
 
 // Calls 0x08B79698 on the stream at self+0x20 and passes its result with that stream to 0x08B7EF8C.
-GT_FUNCTION(0x08C6F7E8u, func_08C6F7E8, Word, (Game &game, Ptr<Object_08C6F458> self)) {
+GT_FUNCTION(0x08C6F7E8u, StdioSyncFilebuf_underflow, Word, (Game &game, Ptr<Object_08C6F458> self)) {
     u32 result;
     u32 stream;
     {

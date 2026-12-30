@@ -86,7 +86,7 @@ using namespace st_08C6A6C0_r2071;
 
 // Reads a bool from stream A {node, character} (B = end): as 0/1, or with format bit 0 by the item's two names (+0x1C false, +0x14
 // true). *out gets the value, flags gets 4 on failure (name path also 2 at a boundary). Returns A's {node, character}.
-GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C59B3C> value, Ptr<Object_08C6A6C0_1> begin_iterator, Ptr<Object_08C6A6C0_2> end_iterator, Ptr<Object_08C699FC_3> format, u32 state_flags, u32 bool_output)) {
+GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object_08C59B3C> value, Ptr<Object_08C6A6C0_1> begin_iterator, Ptr<Object_08C6A6C0_2> end_iterator, Ptr<Object_08C699FC_3> format, u32 state_flags, u32 bool_output)) {
     const Ptr<Object_08C59B3C> context = value;
     const Ptr<Object_08C6A6C0_1> stream_a = begin_iterator;
     const Ptr<Object_08C6A6C0_2> stream_b = end_iterator;

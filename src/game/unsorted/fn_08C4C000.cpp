@@ -936,7 +936,7 @@ GT_FUNCTION(0x08C4F060u, func_08C4F060, Word, (Game &)) {
     return 0u;
 }
 
-// func_08B6278C with other constants:
+// TypeInfo_do_catch with other constants:
 GT_FUNCTION(0x08C4F068u, func_08C4F068, Word, (Game &game, Ptr<Object_08C4F068> self, Ptr<Object_08C4F068_1> object)) {
     const u32 left = self->f8;
     const u32 right = object->f8;

@@ -57,7 +57,7 @@ GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> 
     return func_08B5C280(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08C59630u, Class_08CDBAD8_destroy, Word, (Game &game, Ptr<Object_08C595BC> self)) {
+GT_FUNCTION(0x08C59630u, NumpunctCache_destroy, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
         GT_FRAME(0x10u);
         release_flagged_members(game, self, methods_08CDBAD8);

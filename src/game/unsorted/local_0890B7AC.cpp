@@ -38,7 +38,7 @@ GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, Ptr<Object_0890B3D0> 
 
 // Converts the iterator ranges at first_range and second_range (the wide reader when the byte `wide` is non-zero) into a temporary
 // string, hands its text to 0x08B61A80 with `out` and `flags`, releases the string and returns the converter's pair.
-GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64BB4_1> first_range, Ptr<Object_08C64BB4_2> second_range, u32 wide, Ptr<Object_08C61C54_3> format, Ptr<u32> flags,
+GT_FUNCTION(0x08C64BB4u, MoneyGet_do_get_long_double, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64BB4_1> first_range, Ptr<Object_08C64BB4_2> second_range, u32 wide, Ptr<Object_08C61C54_3> format, Ptr<u32> flags,
                                                          Ptr<Object_08B61A80_1> out)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_4, 4u);

@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B653DCu, func_08B653DC, Void, (Game &game, Ptr<Object_08B6534C> 
 
 // Destructor of the object in a0: sets its vtable, empties its list, releases the pointer at +0x68 (unless it is the inline
 // one at +0x24), destroys the member at +0x6C and ends in 0x08B64654(object).
-GT_FUNCTION(0x08B6553Cu, Class_08CDC1B8_destroy_and_free, Void, (Game &game, Ptr<Object_08B6534C> object)) {
+GT_FUNCTION(0x08B6553Cu, IosBase_destroy_and_free, Void, (Game &game, Ptr<Object_08B6534C> object)) {
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});

@@ -418,12 +418,12 @@ GT_FUNCTION(0x08C72BE4u, func_08C72BE4, Void, (Game &game, Ptr<Object_08C5457C> 
     func_08B5D34C(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08C72BF8u, Class_08CDBDF0_destroy, Void, (Game &game, Ptr<Object_08C5457C> self)) {
+GT_FUNCTION(0x08C72BF8u, Streambuf_destroy, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     self->f0 = methods_08CDBDF0;
     func_08B5D34C(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08C72C0Cu, Class_08CDBDF0_destroy_and_free, Void, (Game &game, Ptr<Object_08C5457C> self)) {
+GT_FUNCTION(0x08C72C0Cu, Streambuf_destroy_and_free, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     self->f0 = methods_08CDBDF0;
     {
         GT_FRAME(0x10u);
@@ -561,30 +561,30 @@ GT_FUNCTION(0x08C72EACu, func_08C72EAC, Void, (Game &game, Ptr<Object_08C72EAC> 
     object->f14 = start_value;
 }
 
-GT_FUNCTION(0x08C72EBCu, func_08C72EBC, Void, (Game &)) {
+GT_FUNCTION(0x08C72EBCu, Streambuf_imbue, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08C72EC4u, func_08C72EC4, Word, (Game &, u32 first)) {
+GT_FUNCTION(0x08C72EC4u, Streambuf_setbuf, Word, (Game &, u32 first)) {
     return first;
 }
 
 // Initialises the record: two -1 words and six zeros; returns it.
-GT_FUNCTION(0x08C72ECCu, func_08C72ECC, Word, (Game &game, Ptr<Object_08C5457C> self)) {
+GT_FUNCTION(0x08C72ECCu, Streambuf_seekpos, Word, (Game &game, Ptr<Object_08C5457C> self)) {
     self->f0 = 0xFFFFFFFFu;
     self->f4 = 0xFFFFFFFFu;
     for (u32 offset = 0x8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
     return self;
 }
 
-GT_FUNCTION(0x08C72EFCu, func_08C72EFC, Word, (Game &)) {
+GT_FUNCTION(0x08C72EFCu, Streambuf_sync, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08C72F04u, func_08C72F04, Word, (Game &)) {
+GT_FUNCTION(0x08C72F04u, Streambuf_showmanyc, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08C72F0Cu, func_08C72F0C, Word, (Game &)) {
+GT_FUNCTION(0x08C72F0Cu, Streambuf_overflow, Word, (Game &)) {
     return 0xFFFFFFFFu;
 }
 
@@ -628,11 +628,11 @@ GT_FUNCTION(0x08C72FACu, func_08C72FAC, Word, (Game &, u32 first)) {
     return first;
 }
 
-GT_FUNCTION(0x08C72FB4u, func_08C72FB4, Word, (Game &)) {
+GT_FUNCTION(0x08C72FB4u, Streambuf_underflow, Word, (Game &)) {
     return 0xFFFFFFFFu;
 }
 
-GT_FUNCTION(0x08C72FBCu, func_08C72FBC, Word, (Game &)) {
+GT_FUNCTION(0x08C72FBCu, Streambuf_pbackfail, Word, (Game &)) {
     return 0xFFFFFFFFu;
 }
 
@@ -681,8 +681,8 @@ GT_FUNCTION(0x08C7311Cu, func_08C7311C, Word, (Game &game, Ptr<Object_08C7311C> 
     return call_pointer(game, target, {self, character & 0xFFu}).v0;
 }
 
-// func_08C72ECC with other constants:
-GT_FUNCTION(0x08C7324Cu, func_08C7324C, Word, (Game &game, Ptr<Object_08C5457C> self)) {
+// Streambuf_seekpos with other constants:
+GT_FUNCTION(0x08C7324Cu, Streambuf_seekoff, Word, (Game &game, Ptr<Object_08C5457C> self)) {
     self->f0 = 0xFFFFFFFFu;
     self->f4 = 0xFFFFFFFFu;
     for (u32 offset = 0x8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
@@ -781,7 +781,7 @@ GT_FUNCTION(0x08C7358Cu, func_08C7358C, Word, (Game &game, Ptr<Object_08C7358C> 
     return word(game, table - 0xCu) < 1u ? 1u : 0u;
 }
 
-// func_08B6278C with other constants:
+// TypeInfo_do_catch with other constants:
 GT_FUNCTION(0x08C73730u, func_08C73730, Word, (Game &game, Ptr<Object_08C73730> self, Ptr<Object_08C73730_1> object)) {
     const u32 left = self->f0;
     const u32 right = object->f0;

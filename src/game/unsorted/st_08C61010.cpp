@@ -43,7 +43,7 @@ using namespace st_08C61010;
 
 // Locale pair step: parses from the stream iterators at a1 (left) and a2 (right) with the facet of the locale at a3 (flags
 // at t0, value at t1); returns the left iterator pair in v0/v1 and sets bit 1 of the flags when both sides are at their end.
-GT_FUNCTION(0x08C61010u, func_08C61010, DoubleWord,
+GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
             (Game &game, u32 self, Ptr<Object_08C61010_1> left_range, Ptr<Object_08C61010_2> right_range, Ptr<Object_08C5FBAC_3> locale, u32 flags, u32 extra_argument)) {
     constexpr u32 kEnd = 0xFFFFFFFFu;
     GT_FRAME(0x70u);

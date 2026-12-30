@@ -4556,54 +4556,84 @@
 08B52284	destroy	Class_08CDAC68	ours	place 00 of the method table 08CDAC68, which it puts in the object first
 08B522A0	destroy_and_free	Class_08CDAC68	ours	place 04 of the method table 08CDAC68, which it puts in the object first, and then it frees the object
 08B5ADDC	throw_length_error	-	library	libstdc++ __throw_length_error: String::append_text calls it with its name when there is no room
-08B5B3E4	destroy_and_free	Class_08CDAE40	ours	place 04 of the method table 08CDAE40, which it puts in the object first, and then it frees the object
-08B5B5FC	destroy	Class_08CDAE40	ours	place 00 of the method table 08CDAE40, which it puts in the object first
-08B5C290	destroy	Class_08CDAE78	ours	place 00 of the method table 08CDAE78, which it puts in the object first
-08B5C2A0	destroy_and_free	Class_08CDAE78	ours	place 04 of the method table 08CDAE78, which it puts in the object first, and then it frees the object
+08B5B3DC	what	IosFailure	library	libstdc++: place 08 of the method table 08CDAE40, whose type is called NSt8ios_base7failureE
+08B5B3E4	destroy_and_free	IosFailure	library	libstdc++: place 04 of the method table 08CDAE40, whose type is called NSt8ios_base7failureE
+08B5B5FC	destroy	IosFailure	library	libstdc++: place 00 of the method table 08CDAE40, whose type is called NSt8ios_base7failureE
+08B5C290	destroy	Facet	library	libstdc++: place 00 of the method table 08CDAE78, whose type is called NSt6locale5facetE
+08B5C2A0	destroy_and_free	Facet	library	libstdc++: place 04 of the method table 08CDAE78, whose type is called NSt6locale5facetE
 08B5C2B0	index_of	LocaleId	library	libstdc++ locale::id::_M_id: numbered the first time with a counter, and gives the number less one
-08B5E950	destroy_and_free	Class_08CDAEE0	ours	place 04 of the method table 08CDAEE0, which it puts in the object first, and then it frees the object
-08B5ECB8	destroy	Class_08CDAEC8	ours	place 00 of the method table 08CDAEC8, which it puts in the object first
-08B5ED58	destroy_and_free	Class_08CDAEC8	ours	place 04 of the method table 08CDAEC8, which it puts in the object first, and then it frees the object
-08B5F060	destroy	Class_08CDAEE0	ours	place 00 of the method table 08CDAEE0, which it puts in the object first
+08B5E940	what	RuntimeError	library	libstdc++: place 08 of the method table 08CDACA8, whose type is called St15underflow_error
+08B5E948	what	LogicError	library	libstdc++: place 08 of the method table 08CDAD50, whose type is called St12out_of_range
+08B5E950	destroy_and_free	RuntimeError	library	libstdc++: place 04 of the method table 08CDAEE0, whose type is called St13runtime_error
+08B5ECB8	destroy	LogicError	library	libstdc++: place 00 of the method table 08CDAEC8, whose type is called St11logic_error
+08B5ED58	destroy_and_free	LogicError	library	libstdc++: place 04 of the method table 08CDAEC8, whose type is called St11logic_error
+08B5F060	destroy	RuntimeError	library	libstdc++: place 00 of the method table 08CDAEE0, whose type is called St13runtime_error
 08B60804	exchange_and_add	-	library	libstdc++ __exchange_and_add: adds with the interrupts off and gives what was there before
-08B60A94	destroy	Class_08CDB800	ours	place 00 of the method table 08CDB800, which it puts in the object first
-08B60AF8	destroy_and_free	Class_08CDB800	ours	place 04 of the method table 08CDB800, which it puts in the object first, and then it frees the object
-08B60BC8	destroy	Class_08CDB838	ours	place 00 of the method table 08CDB838, which it puts in the object first
-08B60C2C	destroy_and_free	Class_08CDB838	ours	place 04 of the method table 08CDB838, which it puts in the object first, and then it frees the object
-08B60F40	destroy	Class_08CDB798	ours	place 00 of the method table 08CDB798, which it puts in the object first
-08B60FA4	destroy_and_free	Class_08CDB798	ours	place 04 of the method table 08CDB798, which it puts in the object first, and then it frees the object
+08B608A0	do_get	Messages	library	libstdc++: place 0C of the method table 08CDB870, whose type is called St8messagesIcE
+08B60A94	destroy	MoneypunctInternational	library	libstdc++: place 00 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08B60AF8	destroy_and_free	MoneypunctInternational	library	libstdc++: place 04 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08B60BC8	destroy	Moneypunct	library	libstdc++: place 00 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08B60C2C	destroy_and_free	Moneypunct	library	libstdc++: place 04 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08B60F40	destroy	Numpunct	library	libstdc++: place 00 of the method table 08CDB798, whose type is called St8numpunctIcE
+08B60FA4	destroy_and_free	Numpunct	library	libstdc++: place 04 of the method table 08CDB798, whose type is called St8numpunctIcE
 08B61FC0	operator_delete_array	-	library	libstdc++ operator delete[]: calls operator delete
 08B62344	operator_new	-	library	libstdc++ operator new(size): the callers build an object in what it gives
-08B6240C	destroy	Class_08CDBE58	ours	place 00 of the method table 08CDBE58, which it puts in the object first
-08B6241C	destroy_and_free	Class_08CDBE58	ours	place 04 of the method table 08CDBE58, which it puts in the object first, and then it frees the object
-08B625AC	destroy	Class_08CDBF58	ours	place 00 of the method table 08CDBF58, which it puts in the object first
-08B625BC	destroy_and_free	Class_08CDBF58	ours	place 04 of the method table 08CDBF58, which it puts in the object first, and then it frees the object
-08B625DC	destroy	Class_08CDBF78	ours	place 00 of the method table 08CDBF78, which it puts in the object first
-08B625EC	destroy_and_free	Class_08CDBF78	ours	place 04 of the method table 08CDBF78, which it puts in the object first, and then it frees the object
-08B62630	destroy	Class_08CDBF90	ours	place 00 of the method table 08CDBF90, which it puts in the object first
-08B62640	destroy_and_free	Class_08CDBF90	ours	place 04 of the method table 08CDBF90, which it puts in the object first, and then it frees the object
-08B6268C	destroy	Class_08CDBFA8	ours	place 00 of the method table 08CDBFA8, which it puts in the object first
-08B6269C	destroy_and_free	Class_08CDBFA8	ours	place 04 of the method table 08CDBFA8, which it puts in the object first, and then it frees the object
-08B626E0	destroy	Class_08CDBFD8	ours	place 00 of the method table 08CDBFD8, which it puts in the object first
-08B626F0	destroy_and_free	Class_08CDBFD8	ours	place 04 of the method table 08CDBFD8, which it puts in the object first, and then it frees the object
-08B62734	destroy	Class_08CDC008	ours	place 00 of the method table 08CDC008, which it puts in the object first
-08B62744	destroy_and_free	Class_08CDC008	ours	place 04 of the method table 08CDC008, which it puts in the object first, and then it frees the object
-08B64104	destroy	Class_08CDC070	ours	place 00 of the method table 08CDC070, which it puts in the object first
-08B64114	destroy_and_free	Class_08CDC070	ours	place 04 of the method table 08CDC070, which it puts in the object first, and then it frees the object
-08B64134	destroy	Class_08CDC088	ours	place 00 of the method table 08CDC088, which it puts in the object first
-08B64144	destroy_and_free	Class_08CDC088	ours	place 04 of the method table 08CDC088, which it puts in the object first, and then it frees the object
-08B64364	destroy	Class_08CDC0D0	ours	place 00 of the method table 08CDC0D0, which it puts in the object first
-08B64374	destroy_and_free	Class_08CDC0D0	ours	place 04 of the method table 08CDC0D0, which it puts in the object first, and then it frees the object
+08B6240C	destroy	BadAlloc	library	libstdc++: place 00 of the method table 08CDBE58, whose type is called St9bad_alloc
+08B6241C	destroy_and_free	BadAlloc	library	libstdc++: place 04 of the method table 08CDBE58, whose type is called St9bad_alloc
+08B625AC	destroy	TypeInfo	library	libstdc++: place 00 of the method table 08CDBF58, whose type is called St9type_info
+08B625BC	destroy_and_free	TypeInfo	library	libstdc++: place 04 of the method table 08CDBF58, whose type is called St9type_info
+08B625DC	destroy	BadCast	library	libstdc++: place 00 of the method table 08CDBF78, whose type is called St8bad_cast
+08B625EC	destroy_and_free	BadCast	library	libstdc++: place 04 of the method table 08CDBF78, whose type is called St8bad_cast
+08B62630	destroy	BadTypeid	library	libstdc++: place 00 of the method table 08CDBF90, whose type is called St10bad_typeid
+08B62640	destroy_and_free	BadTypeid	library	libstdc++: place 04 of the method table 08CDBF90, whose type is called St10bad_typeid
+08B62674	is_pointer_p	TypeInfo	library	libstdc++: place 08 of the method table 08CDBF58, whose type is called St9type_info
+08B6267C	is_function_p	TypeInfo	library	libstdc++: place 0C of the method table 08CDBF58, whose type is called St9type_info
+08B62684	do_upcast	TypeInfo	library	libstdc++: place 14 of the method table 08CDBF58, whose type is called St9type_info
+08B6268C	destroy	ClassTypeInfo	library	libstdc++: place 00 of the method table 08CDBFA8, whose type is called N10__cxxabiv117__class_type_infoE
+08B6269C	destroy_and_free	ClassTypeInfo	library	libstdc++: place 04 of the method table 08CDBFA8, whose type is called N10__cxxabiv117__class_type_infoE
+08B626E0	destroy	SiClassTypeInfo	library	libstdc++: place 00 of the method table 08CDBFD8, whose type is called N10__cxxabiv120__si_class_type_infoE
+08B626F0	destroy_and_free	SiClassTypeInfo	library	libstdc++: place 04 of the method table 08CDBFD8, whose type is called N10__cxxabiv120__si_class_type_infoE
+08B62734	destroy	VmiClassTypeInfo	library	libstdc++: place 00 of the method table 08CDC008, whose type is called N10__cxxabiv121__vmi_class_type_infoE
+08B62744	destroy_and_free	VmiClassTypeInfo	library	libstdc++: place 04 of the method table 08CDC008, whose type is called N10__cxxabiv121__vmi_class_type_infoE
+08B62778	do_find_public_src	ClassTypeInfo	library	libstdc++: place 20 of the method table 08CDBFA8, whose type is called N10__cxxabiv117__class_type_infoE
+08B6278C	do_catch	TypeInfo	library	libstdc++: place 10 of the method table 08CDBF58, whose type is called St9type_info
+08B627A0	do_catch	ClassTypeInfo	library	libstdc++: place 10 of the method table 08CDBFA8, whose type is called N10__cxxabiv117__class_type_infoE
+08B62804	do_find_public_src	SiClassTypeInfo	library	libstdc++: place 20 of the method table 08CDBFD8, whose type is called N10__cxxabiv120__si_class_type_infoE
+08B6283C	do_dyncast	ClassTypeInfo	library	libstdc++: place 1C of the method table 08CDBFA8, whose type is called N10__cxxabiv117__class_type_infoE
+08B62884	do_upcast_result	ClassTypeInfo	library	libstdc++: place 18 of the method table 08CDBFA8, whose type is called N10__cxxabiv117__class_type_infoE
+08B628BC	do_upcast_result	SiClassTypeInfo	library	libstdc++: place 18 of the method table 08CDBFD8, whose type is called N10__cxxabiv120__si_class_type_infoE
+08B62934	do_dyncast	SiClassTypeInfo	library	libstdc++: place 1C of the method table 08CDBFD8, whose type is called N10__cxxabiv120__si_class_type_infoE
+08B62A04	do_upcast_result	VmiClassTypeInfo	library	libstdc++: place 18 of the method table 08CDC008, whose type is called N10__cxxabiv121__vmi_class_type_infoE
+08B62E34	do_upcast_to	ClassTypeInfo	library	libstdc++: place 14 of the method table 08CDBFA8, whose type is called N10__cxxabiv117__class_type_infoE
+08B62EA0	do_find_public_src	VmiClassTypeInfo	library	libstdc++: place 20 of the method table 08CDC008, whose type is called N10__cxxabiv121__vmi_class_type_infoE
+08B6300C	do_dyncast	VmiClassTypeInfo	library	libstdc++: place 1C of the method table 08CDC008, whose type is called N10__cxxabiv121__vmi_class_type_infoE
+08B64104	destroy	Exception	library	libstdc++: place 00 of the method table 08CDC070, whose type is called St9exception
+08B64114	destroy_and_free	Exception	library	libstdc++: place 04 of the method table 08CDC070, whose type is called St9exception
+08B64134	destroy	BadException	library	libstdc++: place 00 of the method table 08CDC088, whose type is called St13bad_exception
+08B64144	destroy_and_free	BadException	library	libstdc++: place 04 of the method table 08CDC088, whose type is called St13bad_exception
+08B64364	destroy	RecursiveInit	library	libstdc++: place 00 of the method table 08CDC0D0, whose type is called N9__gnu_cxx14recursive_initE
+08B64374	destroy_and_free	RecursiveInit	library	libstdc++: place 04 of the method table 08CDC0D0, whose type is called N9__gnu_cxx14recursive_initE
 08B6441C	cxa_guard_acquire	-	library	libstdc++ __cxa_guard_acquire: 1 when the static variable has to be built, with the lock taken
 08B64494	cxa_guard_release	-	library	libstdc++ __cxa_guard_release: marks the static variable as built and leaves the lock
 08B6461C	operator_new_array	-	library	libstdc++ operator new[]: calls operator new
 08B64654	operator_delete	-	library	libstdc++ operator delete(void *): gives the block back when there is one
-08B646D8	destroy_and_free	Class_08CDC110	ours	place 04 of the method table 08CDC110, which it puts in the object first, and then it frees the object
-08B64968	destroy	Class_08CDC110	ours	place 00 of the method table 08CDC110, which it puts in the object first
-08B64F08	destroy_and_free	Class_08CDC170	ours	place 04 of the method table 08CDC170, which it puts in the object first, and then it frees the object
-08B65038	destroy	Class_08CDC170	ours	place 00 of the method table 08CDC170, which it puts in the object first
-08B654BC	destroy	Class_08CDC1B8	ours	place 00 of the method table 08CDC1B8, which it puts in the object first
-08B6553C	destroy_and_free	Class_08CDC1B8	ours	place 04 of the method table 08CDC1B8, which it puts in the object first, and then it frees the object
+08B6466C	do_out	Codecvt	library	libstdc++: place 08 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08B6467C	do_unshift	Codecvt	library	libstdc++: place 0C of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08B64688	do_in	Codecvt	library	libstdc++: place 10 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08B64698	do_encoding	Codecvt	library	libstdc++: place 14 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08B646A0	do_always_noconv	Codecvt	library	libstdc++: place 18 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08B646A8	do_length	Codecvt	library	libstdc++: place 1C of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08B646D0	do_max_length	Codecvt	library	libstdc++: place 20 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08B646D8	destroy_and_free	Codecvt	library	libstdc++: place 04 of the method table 08CDC110, whose type is called St7codecvtIcc9mbstate_tE
+08B64968	destroy	Codecvt	library	libstdc++: place 00 of the method table 08CDC110, whose type is called St7codecvtIcc9mbstate_tE
+08B64DB0	do_toupper_range	Ctype	library	libstdc++: place 0C of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08B64E44	do_tolower_one	Ctype	library	libstdc++: place 10 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08B64E74	do_tolower_range	Ctype	library	libstdc++: place 14 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08B64F08	destroy_and_free	Ctype	library	libstdc++: place 04 of the method table 08CDC170, whose type is called St5ctypeIcE
+08B64F94	do_toupper_one	Ctype	library	libstdc++: place 08 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08B65038	destroy	Ctype	library	libstdc++: place 00 of the method table 08CDC170, whose type is called St5ctypeIcE
+08B654BC	destroy	IosBase	library	libstdc++: place 00 of the method table 08CDC1B8, whose type is called St8ios_base
+08B6553C	destroy_and_free	IosBase	library	libstdc++: place 04 of the method table 08CDC1B8, whose type is called St8ios_base
 08B77B1C	libc_atexit	-	library	newlib atexit: blocks of 32 functions in the _reent record at +0x148
 08B7C830	libc_strncpy	-	library	newlib strncpy: at most count bytes, and zeros after the end
 08B84CC4	destroy	Class_08CB6AE0	ours	place 00 of the method table 08CB6AE0, which it puts in the object first
@@ -6161,72 +6191,176 @@
 08C52430	destroy_and_free	Class_08CDAC38	ours	place 04 of the method table 08CDAC38, which it puts in the object first, and then it frees the object
 08C53CA4	destroy	Class_08CDAC78	ours	place 00 of the method table 08CDAC78, which it puts in the object first
 08C53CB4	destroy_and_free	Class_08CDAC78	ours	place 04 of the method table 08CDAC78, which it puts in the object first, and then it frees the object
-08C53CF4	destroy	Class_08CDAE00	ours	place 00 of the method table 08CDAE00, which it puts in the object first
-08C53D04	destroy_and_free	Class_08CDAE00	ours	place 04 of the method table 08CDAE00, which it puts in the object first, and then it frees the object
-08C53D38	destroy	Class_08CDADC8	ours	place 00 of the method table 08CDADC8, which it puts in the object first
-08C53D48	destroy_and_free	Class_08CDADC8	ours	place 04 of the method table 08CDADC8, which it puts in the object first, and then it frees the object
-08C53D7C	destroy	Class_08CDAD88	ours	place 00 of the method table 08CDAD88, which it puts in the object first
-08C53D8C	destroy_and_free	Class_08CDAD88	ours	place 04 of the method table 08CDAD88, which it puts in the object first, and then it frees the object
-08C53DC0	destroy	Class_08CDAD50	ours	place 00 of the method table 08CDAD50, which it puts in the object first
-08C53DD0	destroy_and_free	Class_08CDAD50	ours	place 04 of the method table 08CDAD50, which it puts in the object first, and then it frees the object
-08C53E04	destroy	Class_08CDAD18	ours	place 00 of the method table 08CDAD18, which it puts in the object first
-08C53E14	destroy_and_free	Class_08CDAD18	ours	place 04 of the method table 08CDAD18, which it puts in the object first, and then it frees the object
-08C53E48	destroy	Class_08CDACE0	ours	place 00 of the method table 08CDACE0, which it puts in the object first
-08C53E58	destroy_and_free	Class_08CDACE0	ours	place 04 of the method table 08CDACE0, which it puts in the object first, and then it frees the object
-08C53E8C	destroy	Class_08CDACA8	ours	place 00 of the method table 08CDACA8, which it puts in the object first
-08C53E9C	destroy_and_free	Class_08CDACA8	ours	place 04 of the method table 08CDACA8, which it puts in the object first, and then it frees the object
-08C54684	destroy	Class_08CDB088	ours	place 00 of the method table 08CDB088, which it puts in the object first
-08C54694	destroy_and_free	Class_08CDB088	ours	place 04 of the method table 08CDB088, which it puts in the object first, and then it frees the object
+08C53CF4	destroy	DomainError	library	libstdc++: place 00 of the method table 08CDAE00, whose type is called St12domain_error
+08C53D04	destroy_and_free	DomainError	library	libstdc++: place 04 of the method table 08CDAE00, whose type is called St12domain_error
+08C53D38	destroy	InvalidArgument	library	libstdc++: place 00 of the method table 08CDADC8, whose type is called St16invalid_argument
+08C53D48	destroy_and_free	InvalidArgument	library	libstdc++: place 04 of the method table 08CDADC8, whose type is called St16invalid_argument
+08C53D7C	destroy	LengthError	library	libstdc++: place 00 of the method table 08CDAD88, whose type is called St12length_error
+08C53D8C	destroy_and_free	LengthError	library	libstdc++: place 04 of the method table 08CDAD88, whose type is called St12length_error
+08C53DC0	destroy	OutOfRange	library	libstdc++: place 00 of the method table 08CDAD50, whose type is called St12out_of_range
+08C53DD0	destroy_and_free	OutOfRange	library	libstdc++: place 04 of the method table 08CDAD50, whose type is called St12out_of_range
+08C53E04	destroy	RangeError	library	libstdc++: place 00 of the method table 08CDAD18, whose type is called St11range_error
+08C53E14	destroy_and_free	RangeError	library	libstdc++: place 04 of the method table 08CDAD18, whose type is called St11range_error
+08C53E48	destroy	OverflowError	library	libstdc++: place 00 of the method table 08CDACE0, whose type is called St14overflow_error
+08C53E58	destroy_and_free	OverflowError	library	libstdc++: place 04 of the method table 08CDACE0, whose type is called St14overflow_error
+08C53E8C	destroy	UnderflowError	library	libstdc++: place 00 of the method table 08CDACA8, whose type is called St15underflow_error
+08C53E9C	destroy_and_free	UnderflowError	library	libstdc++: place 04 of the method table 08CDACA8, whose type is called St15underflow_error
+08C53F94	destroy_and_free	StdioFilebuf	library	libstdc++: place 04 of the method table 08CDAF38, whose type is called N9__gnu_cxx13stdio_filebufIcSt11char_traitsIcEEE
+08C545EC	destroy	StdioFilebuf	library	libstdc++: place 00 of the method table 08CDAF38, whose type is called N9__gnu_cxx13stdio_filebufIcSt11char_traitsIcEEE
+08C54684	destroy	Ios	library	libstdc++: place 00 of the method table 08CDB088, whose type is called St9basic_iosIcSt11char_traitsIcEE
+08C54694	destroy_and_free	Ios	library	libstdc++: place 04 of the method table 08CDB088, whose type is called St9basic_iosIcSt11char_traitsIcEE
 08C54CFC	clear	Ios	library	libstdc++ basic_ios::clear(state): its text at 08CB57D0 is 'basic_ios::clear'
-08C58EBC	destroy	Class_08CDBAB8	ours	place 00 of the method table 08CDBAB8, which it puts in the object first
-08C58F44	destroy_and_free	Class_08CDBAB8	ours	place 04 of the method table 08CDBAB8, which it puts in the object first, and then it frees the object
-08C5905C	destroy	Class_08CDBAC8	ours	place 00 of the method table 08CDBAC8, which it puts in the object first
-08C590E4	destroy_and_free	Class_08CDBAC8	ours	place 04 of the method table 08CDBAC8, which it puts in the object first, and then it frees the object
-08C59184	destroy	Class_08CDB890	ours	place 00 of the method table 08CDB890, which it puts in the object first
-08C59194	destroy_and_free	Class_08CDB890	ours	place 04 of the method table 08CDB890, which it puts in the object first, and then it frees the object
-08C591D8	destroy	Class_08CDB8C8	ours	place 00 of the method table 08CDB8C8, which it puts in the object first
-08C591E8	destroy_and_free	Class_08CDB8C8	ours	place 04 of the method table 08CDB8C8, which it puts in the object first, and then it frees the object
-08C592E4	destroy	Class_08CDB900	ours	place 00 of the method table 08CDB900, which it puts in the object first
-08C592F4	destroy_and_free	Class_08CDB900	ours	place 04 of the method table 08CDB900, which it puts in the object first, and then it frees the object
-08C593E8	destroy	Class_08CDB918	ours	place 00 of the method table 08CDB918, which it puts in the object first
-08C593F8	destroy_and_free	Class_08CDB918	ours	place 04 of the method table 08CDB918, which it puts in the object first, and then it frees the object
-08C59630	destroy	Class_08CDBAD8	ours	place 00 of the method table 08CDBAD8, which it puts in the object first
-08C596A4	destroy_and_free	Class_08CDBAD8	ours	place 04 of the method table 08CDBAD8, which it puts in the object first, and then it frees the object
-08C59730	destroy	Class_08CDB930	ours	place 00 of the method table 08CDB930, which it puts in the object first
-08C59740	destroy_and_free	Class_08CDB930	ours	place 04 of the method table 08CDB930, which it puts in the object first, and then it frees the object
-08C59B4C	destroy	Class_08CDB958	ours	place 00 of the method table 08CDB958, which it puts in the object first
-08C59B5C	destroy_and_free	Class_08CDB958	ours	place 04 of the method table 08CDB958, which it puts in the object first, and then it frees the object
-08C59EA0	destroy	Class_08CDB998	ours	place 00 of the method table 08CDB998, which it puts in the object first
-08C59EB0	destroy_and_free	Class_08CDB998	ours	place 04 of the method table 08CDB998, which it puts in the object first, and then it frees the object
-08C5A130	destroy	Class_08CDB7F0	ours	place 00 of the method table 08CDB7F0, which it puts in the object first
-08C5A1C4	destroy_and_free	Class_08CDB7F0	ours	place 04 of the method table 08CDB7F0, which it puts in the object first, and then it frees the object
-08C5A270	destroy	Class_08CDB7E0	ours	place 00 of the method table 08CDB7E0, which it puts in the object first
-08C5A280	destroy_and_free	Class_08CDB7E0	ours	place 04 of the method table 08CDB7E0, which it puts in the object first, and then it frees the object
-08C5A320	destroy	Class_08CDB9C8	ours	place 00 of the method table 08CDB9C8, which it puts in the object first
-08C5A330	destroy_and_free	Class_08CDB9C8	ours	place 04 of the method table 08CDB9C8, which it puts in the object first, and then it frees the object
-08C5A540	destroy	Class_08CDB9F8	ours	place 00 of the method table 08CDB9F8, which it puts in the object first
-08C5A550	destroy_and_free	Class_08CDB9F8	ours	place 04 of the method table 08CDB9F8, which it puts in the object first, and then it frees the object
-08C5A648	destroy	Class_08CDB870	ours	place 00 of the method table 08CDB870, which it puts in the object first
-08C5A69C	destroy_and_free	Class_08CDB870	ours	place 04 of the method table 08CDB870, which it puts in the object first, and then it frees the object
-08C5A718	destroy	Class_08CDBA48	ours	place 00 of the method table 08CDBA48, which it puts in the object first
-08C5A728	destroy_and_free	Class_08CDBA48	ours	place 04 of the method table 08CDBA48, which it puts in the object first, and then it frees the object
-08C5A76C	destroy	Class_08CDB738	ours	place 00 of the method table 08CDB738, which it puts in the object first
-08C5A77C	destroy_and_free	Class_08CDB738	ours	place 04 of the method table 08CDB738, which it puts in the object first, and then it frees the object
-08C5A938	destroy	Class_08CDBA68	ours	place 00 of the method table 08CDBA68, which it puts in the object first
-08C5A948	destroy_and_free	Class_08CDBA68	ours	place 04 of the method table 08CDBA68, which it puts in the object first, and then it frees the object
-08C5AA88	destroy	Class_08CDB7C0	ours	place 00 of the method table 08CDB7C0, which it puts in the object first
-08C5AADC	destroy_and_free	Class_08CDB7C0	ours	place 04 of the method table 08CDB7C0, which it puts in the object first, and then it frees the object
-08C5B6FC	destroy	Class_08CDB768	ours	place 00 of the method table 08CDB768, which it puts in the object first
-08C5B70C	destroy_and_free	Class_08CDB768	ours	place 04 of the method table 08CDB768, which it puts in the object first, and then it frees the object
-08C5B740	destroy	Class_08CDBAE8	ours	place 00 of the method table 08CDBAE8, which it puts in the object first
-08C5B750	destroy_and_free	Class_08CDBAE8	ours	place 04 of the method table 08CDBAE8, which it puts in the object first, and then it frees the object
-08C72BF8	destroy	Class_08CDBDF0	ours	place 00 of the method table 08CDBDF0, which it puts in the object first
-08C72C0C	destroy_and_free	Class_08CDBDF0	ours	place 04 of the method table 08CDBDF0, which it puts in the object first, and then it frees the object
-08C7863C	destroy_and_free	Class_08CDC298	ours	place 04 of the method table 08CDC298, which it puts in the object first, and then it frees the object
-08C786B4	destroy	Class_08CDC298	ours	place 00 of the method table 08CDC298, which it puts in the object first
-08C78744	destroy_and_free	Class_08CDC454	ours	place 04 of the method table 08CDC454, which it puts in the object first, and then it frees the object
-08C79828	destroy	Class_08CDC314	ours	place 00 of the method table 08CDC314, which it puts in the object first
-08C798FC	destroy_and_free	Class_08CDC314	ours	place 04 of the method table 08CDC314, which it puts in the object first, and then it frees the object
-08C79ED8	destroy	Class_08CDC374	ours	place 00 of the method table 08CDC374, which it puts in the object first
-08C79FA4	destroy_and_free	Class_08CDC374	ours	place 04 of the method table 08CDC374, which it puts in the object first, and then it frees the object
-08C7A730	destroy	Class_08CDC454	ours	place 00 of the method table 08CDC454, which it puts in the object first
+08C58894	do_widen_one	Ctype	library	libstdc++: place 18 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08C5889C	do_widen_range	Ctype	library	libstdc++: place 1C of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08C588CC	do_narrow_one	Ctype	library	libstdc++: place 20 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08C588D4	do_narrow_range	Ctype	library	libstdc++: place 24 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08C58B00	do_decimal_point	Moneypunct	library	libstdc++: place 08 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C58B0C	do_thousands_sep	Moneypunct	library	libstdc++: place 0C of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C58B18	do_frac_digits	Moneypunct	library	libstdc++: place 20 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C58B24	do_pos_format	Moneypunct	library	libstdc++: place 24 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C58B60	do_neg_format	Moneypunct	library	libstdc++: place 28 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C58D98	do_decimal_point	MoneypunctInternational	library	libstdc++: place 08 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C58DA4	do_thousands_sep	MoneypunctInternational	library	libstdc++: place 0C of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C58DB0	do_frac_digits	MoneypunctInternational	library	libstdc++: place 20 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C58DBC	do_pos_format	MoneypunctInternational	library	libstdc++: place 24 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C58DF8	do_neg_format	MoneypunctInternational	library	libstdc++: place 28 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C58EBC	destroy	MoneypunctCache	library	libstdc++: place 00 of the method table 08CDBAB8, whose type is called St18__moneypunct_cacheIcLb0EE
+08C58F44	destroy_and_free	MoneypunctCache	library	libstdc++: place 04 of the method table 08CDBAB8, whose type is called St18__moneypunct_cacheIcLb0EE
+08C5905C	destroy	MoneypunctInternationalCache	library	libstdc++: place 00 of the method table 08CDBAC8, whose type is called St18__moneypunct_cacheIcLb1EE
+08C590E4	destroy_and_free	MoneypunctInternationalCache	library	libstdc++: place 04 of the method table 08CDBAC8, whose type is called St18__moneypunct_cacheIcLb1EE
+08C59184	destroy	MoneypunctByname	library	libstdc++: place 00 of the method table 08CDB890, whose type is called St17moneypunct_bynameIcLb0EE
+08C59194	destroy_and_free	MoneypunctByname	library	libstdc++: place 04 of the method table 08CDB890, whose type is called St17moneypunct_bynameIcLb0EE
+08C591D8	destroy	MoneypunctInternationalByname	library	libstdc++: place 00 of the method table 08CDB8C8, whose type is called St17moneypunct_bynameIcLb1EE
+08C591E8	destroy_and_free	MoneypunctInternationalByname	library	libstdc++: place 04 of the method table 08CDB8C8, whose type is called St17moneypunct_bynameIcLb1EE
+08C592E4	destroy	MoneyGet	library	libstdc++: place 00 of the method table 08CDB900, whose type is called St9money_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C592F4	destroy_and_free	MoneyGet	library	libstdc++: place 04 of the method table 08CDB900, whose type is called St9money_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C593E8	destroy	MoneyPut	library	libstdc++: place 00 of the method table 08CDB918, whose type is called St9money_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C593F8	destroy_and_free	MoneyPut	library	libstdc++: place 04 of the method table 08CDB918, whose type is called St9money_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C595A4	do_decimal_point	Numpunct	library	libstdc++: place 08 of the method table 08CDB798, whose type is called St8numpunctIcE
+08C595B0	do_thousands_sep	Numpunct	library	libstdc++: place 0C of the method table 08CDB798, whose type is called St8numpunctIcE
+08C59630	destroy	NumpunctCache	library	libstdc++: place 00 of the method table 08CDBAD8, whose type is called St16__numpunct_cacheIcE
+08C596A4	destroy_and_free	NumpunctCache	library	libstdc++: place 04 of the method table 08CDBAD8, whose type is called St16__numpunct_cacheIcE
+08C59730	destroy	NumpunctByname	library	libstdc++: place 00 of the method table 08CDB930, whose type is called St15numpunct_bynameIcE
+08C59740	destroy_and_free	NumpunctByname	library	libstdc++: place 04 of the method table 08CDB930, whose type is called St15numpunct_bynameIcE
+08C59B4C	destroy	NumGet	library	libstdc++: place 00 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C59B5C	destroy_and_free	NumGet	library	libstdc++: place 04 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C59EA0	destroy	NumPut	library	libstdc++: place 00 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C59EB0	destroy_and_free	NumPut	library	libstdc++: place 04 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C5A130	destroy	Timepunct	library	libstdc++: place 00 of the method table 08CDB7F0, whose type is called St11__timepunctIcE
+08C5A1C4	destroy_and_free	Timepunct	library	libstdc++: place 04 of the method table 08CDB7F0, whose type is called St11__timepunctIcE
+08C5A270	destroy	TimepunctCache	library	libstdc++: place 00 of the method table 08CDB7E0, whose type is called St17__timepunct_cacheIcE
+08C5A280	destroy_and_free	TimepunctCache	library	libstdc++: place 04 of the method table 08CDB7E0, whose type is called St17__timepunct_cacheIcE
+08C5A320	destroy	TimePut	library	libstdc++: place 00 of the method table 08CDB9C8, whose type is called St8time_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C5A330	destroy_and_free	TimePut	library	libstdc++: place 04 of the method table 08CDB9C8, whose type is called St8time_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C5A540	destroy	TimeGet	library	libstdc++: place 00 of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5A550	destroy_and_free	TimeGet	library	libstdc++: place 04 of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5A584	do_date_order	TimeGet	library	libstdc++: place 08 of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5A648	destroy	Messages	library	libstdc++: place 00 of the method table 08CDB870, whose type is called St8messagesIcE
+08C5A69C	destroy_and_free	Messages	library	libstdc++: place 04 of the method table 08CDB870, whose type is called St8messagesIcE
+08C5A6F8	do_open	Messages	library	libstdc++: place 08 of the method table 08CDB870, whose type is called St8messagesIcE
+08C5A700	do_close	Messages	library	libstdc++: place 10 of the method table 08CDB870, whose type is called St8messagesIcE
+08C5A718	destroy	MessagesByname	library	libstdc++: place 00 of the method table 08CDBA48, whose type is called St15messages_bynameIcE
+08C5A728	destroy_and_free	MessagesByname	library	libstdc++: place 04 of the method table 08CDBA48, whose type is called St15messages_bynameIcE
+08C5A76C	destroy	CtypeByname	library	libstdc++: place 00 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08C5A77C	destroy_and_free	CtypeByname	library	libstdc++: place 04 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
+08C5A938	destroy	CodecvtByname	library	libstdc++: place 00 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08C5A948	destroy_and_free	CodecvtByname	library	libstdc++: place 04 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
+08C5AA88	destroy	Collate	library	libstdc++: place 00 of the method table 08CDB7C0, whose type is called St7collateIcE
+08C5AADC	destroy_and_free	Collate	library	libstdc++: place 04 of the method table 08CDB7C0, whose type is called St7collateIcE
+08C5AB38	do_hash	Collate	library	libstdc++: place 10 of the method table 08CDB7C0, whose type is called St7collateIcE
+08C5B6FC	destroy	CodecvtAbstractBase	library	libstdc++: place 00 of the method table 08CDB768, whose type is called St23__codecvt_abstract_baseIcc9mbstate_tE
+08C5B70C	destroy_and_free	CodecvtAbstractBase	library	libstdc++: place 04 of the method table 08CDB768, whose type is called St23__codecvt_abstract_baseIcc9mbstate_tE
+08C5B740	destroy	CtypeAbstractBase	library	libstdc++: place 00 of the method table 08CDBAE8, whose type is called St21__ctype_abstract_baseIcE
+08C5B750	destroy_and_free	CtypeAbstractBase	library	libstdc++: place 04 of the method table 08CDBAE8, whose type is called St21__ctype_abstract_baseIcE
+08C5BCD4	destroy	TimePutByname	library	libstdc++: place 00 of the method table 08CDB9E0, whose type is called St15time_put_bynameIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C5BCE4	destroy_and_free	TimePutByname	library	libstdc++: place 04 of the method table 08CDB9E0, whose type is called St15time_put_bynameIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C5BD28	destroy	TimeGetByname	library	libstdc++: place 00 of the method table 08CDBA20, whose type is called St15time_get_bynameIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5BD38	destroy_and_free	TimeGetByname	library	libstdc++: place 04 of the method table 08CDBA20, whose type is called St15time_get_bynameIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5BD6C	do_get_year	TimeGet	library	libstdc++: place 1C of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5E4B0	do_get_weekday	TimeGet	library	libstdc++: place 14 of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5EB14	do_get_monthname	TimeGet	library	libstdc++: place 18 of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C5F1C8	do_put	TimePut	library	libstdc++: place 08 of the method table 08CDB9C8, whose type is called St8time_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C5FAFC	destroy	CollateByname	library	libstdc++: place 00 of the method table 08CDBA98, whose type is called St14collate_bynameIcE
+08C5FB50	destroy_and_free	CollateByname	library	libstdc++: place 04 of the method table 08CDBA98, whose type is called St14collate_bynameIcE
+08C60DE8	do_get_date	TimeGet	library	libstdc++: place 10 of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C61010	do_get_time	TimeGet	library	libstdc++: place 0C of the method table 08CDB9F8, whose type is called St8time_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C61238	do_grouping	Moneypunct	library	libstdc++: place 10 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C61274	do_curr_symbol	Moneypunct	library	libstdc++: place 14 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C612B0	do_positive_sign	Moneypunct	library	libstdc++: place 18 of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C612EC	do_negative_sign	Moneypunct	library	libstdc++: place 1C of the method table 08CDB838, whose type is called St10moneypunctIcLb0EE
+08C61328	do_grouping	MoneypunctInternational	library	libstdc++: place 10 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C61364	do_curr_symbol	MoneypunctInternational	library	libstdc++: place 14 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C613A0	do_positive_sign	MoneypunctInternational	library	libstdc++: place 18 of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C613DC	do_negative_sign	MoneypunctInternational	library	libstdc++: place 1C of the method table 08CDB800, whose type is called St10moneypunctIcLb1EE
+08C61418	do_grouping	Numpunct	library	libstdc++: place 10 of the method table 08CDB798, whose type is called St8numpunctIcE
+08C61454	do_truename	Numpunct	library	libstdc++: place 14 of the method table 08CDB798, whose type is called St8numpunctIcE
+08C61490	do_falsename	Numpunct	library	libstdc++: place 18 of the method table 08CDB798, whose type is called St8numpunctIcE
+08C64BB4	do_get_long_double	MoneyGet	library	libstdc++: place 08 of the method table 08CDB900, whose type is called St9money_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C64D48	do_get_text	MoneyGet	library	libstdc++: place 0C of the method table 08CDB900, whose type is called St9money_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C65E3C	do_put_text	MoneyPut	library	libstdc++: place 0C of the method table 08CDB918, whose type is called St9money_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C65F04	do_put_long_double	MoneyPut	library	libstdc++: place 08 of the method table 08CDB918, whose type is called St9money_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C66D44	do_put_long_double	NumPut	library	libstdc++: place 20 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C670F8	do_put_long	NumPut	library	libstdc++: place 0C of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C67154	do_put_bool	NumPut	library	libstdc++: place 08 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C676F0	do_put_pointer	NumPut	library	libstdc++: place 24 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C67778	do_put_unsigned_long	NumPut	library	libstdc++: place 10 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C67B7C	do_put_long_long	NumPut	library	libstdc++: place 14 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C67EE0	do_put_unsigned_long_long	NumPut	library	libstdc++: place 18 of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C6843C	do_put_double	NumPut	library	libstdc++: place 1C of the method table 08CDB998, whose type is called St7num_putIcSt19ostreambuf_iteratorIcSt11char_traitsIcEEE
+08C69534	do_get_float	NumGet	library	libstdc++: place 24 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C696CC	do_get_double	NumGet	library	libstdc++: place 28 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C69864	do_get_long_double	NumGet	library	libstdc++: place 2C of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6A670	do_get_long	NumGet	library	libstdc++: place 0C of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6A6C0	do_get_bool	NumGet	library	libstdc++: place 08 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6B8AC	do_get_unsigned_short	NumGet	library	libstdc++: place 10 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6C51C	do_get_unsigned_int	NumGet	library	libstdc++: place 14 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6D18C	do_get_pointer	NumGet	library	libstdc++: place 30 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6D258	do_get_unsigned_long	NumGet	library	libstdc++: place 18 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6E03C	do_get_long_long	NumGet	library	libstdc++: place 1C of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6EDBC	do_get_unsigned_long_long	NumGet	library	libstdc++: place 20 of the method table 08CDB958, whose type is called St7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEE
+08C6EE0C	do_compare	Collate	library	libstdc++: place 08 of the method table 08CDB7C0, whose type is called St7collateIcE
+08C6F004	do_transform	Collate	library	libstdc++: place 0C of the method table 08CDB7C0, whose type is called St7collateIcE
+08C6F458	xsgetn	StdioSyncFilebuf	library	libstdc++: place 20 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F4CC	xsputn	StdioSyncFilebuf	library	libstdc++: place 30 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F530	uflow	StdioSyncFilebuf	library	libstdc++: place 28 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F55C	sync	StdioSyncFilebuf	library	libstdc++: place 18 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F564	seekpos	StdioSyncFilebuf	library	libstdc++: place 14 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F628	destroy_and_free	StdioSyncFilebuf	library	libstdc++: place 04 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F660	overflow	StdioSyncFilebuf	library	libstdc++: place 34 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F6B4	seekoff	StdioSyncFilebuf	library	libstdc++: place 10 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F78C	pbackfail	StdioSyncFilebuf	library	libstdc++: place 2C of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6F7E8	underflow	StdioSyncFilebuf	library	libstdc++: place 24 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C6FE54	destroy	StdioSyncFilebuf	library	libstdc++: place 00 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C72BF8	destroy	Streambuf	library	libstdc++: place 00 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C72C0C	destroy_and_free	Streambuf	library	libstdc++: place 04 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C72EBC	imbue	Streambuf	library	libstdc++: place 08 of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C72EC4	setbuf	Streambuf	library	libstdc++: place 0C of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C72ECC	seekpos	Streambuf	library	libstdc++: place 14 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C72EFC	sync	Streambuf	library	libstdc++: place 18 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C72F04	showmanyc	Streambuf	library	libstdc++: place 1C of the method table 08CDBD28, whose type is called N9__gnu_cxx18stdio_sync_filebufIcSt11char_traitsIcEEE
+08C72F0C	overflow	Streambuf	library	libstdc++: place 34 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C72FB4	underflow	Streambuf	library	libstdc++: place 24 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C72FBC	pbackfail	Streambuf	library	libstdc++: place 2C of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C72FC4	uflow	Streambuf	library	libstdc++: place 28 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C73160	xsputn	Streambuf	library	libstdc++: place 30 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C7324C	seekoff	Streambuf	library	libstdc++: place 10 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C7327C	xsgetn	Streambuf	library	libstdc++: place 20 of the method table 08CDBDF0, whose type is called St15basic_streambufIcSt11char_traitsIcEE
+08C76D1C	sync	Filebuf	library	libstdc++: place 18 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C76E74	pbackfail	Filebuf	library	libstdc++: place 2C of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C7759C	underflow	Filebuf	library	libstdc++: place 24 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C779C8	overflow	Filebuf	library	libstdc++: place 34 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C77D1C	xsgetn	Filebuf	library	libstdc++: place 20 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C77F9C	xsputn	Filebuf	library	libstdc++: place 30 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C7863C	destroy_and_free	Filebuf	library	libstdc++: place 04 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C786B4	destroy	Filebuf	library	libstdc++: place 00 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C78744	destroy_and_free	Fstream	library	libstdc++: place 04 of the method table 08CDC454, whose type is called St13basic_fstreamIcSt11char_traitsIcEE
+08C78868	showmanyc	Filebuf	library	libstdc++: place 1C of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C78960	setbuf	Filebuf	library	libstdc++: place 0C of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C789F4	seekoff	Filebuf	library	libstdc++: place 10 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C78CC0	seekpos	Filebuf	library	libstdc++: place 14 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C78E68	imbue	Filebuf	library	libstdc++: place 08 of the method table 08CDC298, whose type is called St13basic_filebufIcSt11char_traitsIcEE
+08C79828	destroy	Ifstream	library	libstdc++: place 00 of the method table 08CDC314, whose type is called St14basic_ifstreamIcSt11char_traitsIcEE
+08C798FC	destroy_and_free	Ifstream	library	libstdc++: place 04 of the method table 08CDC314, whose type is called St14basic_ifstreamIcSt11char_traitsIcEE
+08C79ED8	destroy	Ofstream	library	libstdc++: place 00 of the method table 08CDC374, whose type is called St14basic_ofstreamIcSt11char_traitsIcEE
+08C79FA4	destroy_and_free	Ofstream	library	libstdc++: place 04 of the method table 08CDC374, whose type is called St14basic_ofstreamIcSt11char_traitsIcEE
+08C7A730	destroy	Fstream	library	libstdc++: place 00 of the method table 08CDC454, whose type is called St13basic_fstreamIcSt11char_traitsIcEE

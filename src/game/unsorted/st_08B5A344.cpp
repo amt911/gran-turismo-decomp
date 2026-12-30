@@ -253,7 +253,7 @@ GT_FUNCTION(0x08B61DF4u, func_08B61DF4, Void, (Game &game, u32 block)) {
 
 // Asks the object (a0, virtual +0x18) about the handle at *a2 through a 16-byte record; if bits 1-2 of the record's flags
 // are both set, stores the record's first word at a2 and returns 1, else 0.
-GT_FUNCTION(0x08B62E34u, func_08B62E34, Word, (Game &game, Ptr<Object_08B62E34> object, u32 mode, Ptr<Object_08B62E34_2> handle)) {
+GT_FUNCTION(0x08B62E34u, ClassTypeInfo_do_upcast_to, Word, (Game &game, Ptr<Object_08B62E34> object, u32 mode, Ptr<Object_08B62E34_2> handle)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B62E34_table> table = object->f0;
     const u32 current = handle->f0;

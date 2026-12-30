@@ -143,12 +143,12 @@ GT_FUNCTION(0x08B5C280u, func_08B5C280, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CDAE78;
 }
 
-GT_FUNCTION(0x08B5C290u, Class_08CDAE78_destroy, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B5C290u, Facet_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAE78;
     return methods_08CDAE78;
 }
 
-GT_FUNCTION(0x08B5C2A0u, Class_08CDAE78_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B5C2A0u, Facet_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CDAE78;
     operator_delete(game, self);
 }
@@ -518,11 +518,11 @@ GT_FUNCTION(0x08B5E2CCu, func_08B5E2CC, Word, (Game &game, Ptr<Object_08B5D3DC> 
     return slot;
 }
 
-GT_FUNCTION(0x08B5E940u, func_08B5E940, Word, (Game &game, Ptr<Object_08B5E940> self)) {
+GT_FUNCTION(0x08B5E940u, RuntimeError_what, Word, (Game &game, Ptr<Object_08B5E940> self)) {
     return self->f4;
 }
 
-GT_FUNCTION(0x08B5E948u, func_08B5E948, Word, (Game &game, Ptr<Object_08B5E948> self)) {
+GT_FUNCTION(0x08B5E948u, LogicError_what, Word, (Game &game, Ptr<Object_08B5E948> self)) {
     return self->f4;
 }
 
@@ -608,7 +608,7 @@ GT_FUNCTION(0x08B5EC88u, func_08B5EC88, Word, (Game &game, Ptr<u32> self, u32 so
     return methods_08CDAE00;
 }
 
-GT_FUNCTION(0x08B5ECB8u, Class_08CDAEC8_destroy, Word, (Game &game, Ptr<Object_08B5E9F8> value)) {
+GT_FUNCTION(0x08B5ECB8u, LogicError_destroy, Word, (Game &game, Ptr<Object_08B5E9F8> value)) {
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E9F8> self = value;
@@ -691,7 +691,7 @@ GT_FUNCTION(0x08B5F030u, func_08B5F030, Word, (Game &game, Ptr<u32> self, u32 so
 }
 
 // 0x08B5F060: destructor of a shared-string holder (vtable 0x08CDAEE0, string at +4): releases the string unless it is the empty one, then 0x08B640F4 on self (the empty one 0x08D77498; a count <= 0 goes to 0x08C74884).
-GT_FUNCTION(0x08B5F060u, Class_08CDAEE0_destroy, Word, (Game &game, Ptr<Object_08B5E950> value)) {
+GT_FUNCTION(0x08B5F060u, RuntimeError_destroy, Word, (Game &game, Ptr<Object_08B5E950> value)) {
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5E950> self = value;
