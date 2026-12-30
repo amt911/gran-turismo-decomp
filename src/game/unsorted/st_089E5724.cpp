@@ -80,7 +80,7 @@ GT_FUNCTION(0x089E5BF4u, mIconBox_draw_visible_cells, Word, (Game &game, Ptr<mIc
     {
         GT_FRAME(0x20u);
         mComposite_apply_to_each_child(game, pointer_cast<Object_08A01C30>(self), target);
-        if ((result = test_flag_nibble_match(game, pointer_cast<Object_08968C38>(self))) == 0u) return result;
+        if ((result = mWidget_get_visible(game, pointer_cast<Object_08968C38>(self))) == 0u) return result;
         const s32 current = s32_at(game, self + 0x19Cu);
         if (current < 0) {
             return static_cast<u32>(current);
@@ -319,7 +319,7 @@ GT_FUNCTION(0x089E7D1Cu, move_selection_down, Word, (Game &game, Ptr<mIconBox> s
         return 0u;
     }
     const u32 entry = get_cell_index(game, self, group, index);
-    set_selected_index(game, pointer_cast<Object_089699D8>(self), entry);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), entry);
     return 1u;
 }
 
@@ -349,7 +349,7 @@ GT_FUNCTION(0x089E7E4Cu, move_selection_up, Word, (Game &game, Ptr<mIconBox> sel
         return 0u;
     }
     const u32 entry = get_cell_index(game, self, group, index);
-    set_selected_index(game, pointer_cast<Object_089699D8>(self), entry);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), entry);
     return 1u;
 }
 

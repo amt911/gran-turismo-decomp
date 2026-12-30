@@ -98,13 +98,13 @@ GT_FUNCTION(0x0880DBCCu, show_indexed_widget_pair, Void, (Game &game, Ptr<Object
         if (call_virtual(game, widget, 0x1A4u, {widget, index}).v0 != 0u) return;
         const Ptr<Object_089D83F4> shown = first_slot->f0;
         call_virtual(game, shown, 0x1A8u, {shown, 1u});
-        func_08A0F0CC(game, first_slot->f0);
+        mActor_restart(game, first_slot->f0);
         const Ptr<Object_0880DBCC_first_slot> second_slot = address_of(self->f180[triple + 6u]);
         const Ptr<Object_089D83F4> second = second_slot->f0;
         call_virtual(game, second, 0x1A8u, {second, 1u});
         last_widget = second_slot->f0;
     }
-    func_08A0F0CC(game, last_widget);
+    mActor_restart(game, last_widget);
 }
 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,

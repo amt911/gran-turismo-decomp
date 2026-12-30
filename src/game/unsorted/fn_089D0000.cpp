@@ -174,7 +174,7 @@ GT_FUNCTION(0x089D0900u, mListBox_construct_2, Void, (Game &game, Ptr<Object_089
         self->fF0.fCC.f4 = 0u;
         self->fF0.fD4 = 0u;
     }
-    Class_08C8B5E0_set_flag_bit_one_2(game, pointer_cast<Object_08808D54>(self), 1u);
+    mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
 GT_FUNCTION(0x089D0B80u, walk_static_property_map, Void, (Game &game)) {
@@ -253,17 +253,17 @@ GT_FUNCTION(0x089D1720u, mListBox_reload_and_reset_items, Word, (Game &game, Ptr
     return result;
 }
 
-// mListBox_update_visible_rows(this, x): after mComposite_update_children_inherit_flags, a visible list (test_flag_nibble_match) under the lock 0x08CF5134 —
+// mListBox_update_visible_rows(this, x): after mComposite_update_children_inherit_flags, a visible list (mWidget_get_visible) under the lock 0x08CF5134 —
 // when its cursor is valid (normalize_entry_index) — refreshes (update_list_scroll) and lays out its rows
 // +0x1B0..+0x1B4 (apply_record_to_target_2; update_child_and_inherit_flags unless the row is the header +0x154); the cursor row, when
-// focus is pending (+0x1C0, unless bit 24 of +0xE0), focuses its target (+0x188 or the row; is_nibble_matched_and_flagged,
+// focus is pending (+0x1C0, unless bit 24 of +0xE0), focuses its target (+0x188 or the row; mWidget_get_can_focus,
 // func_089AFF3C) — pending cleared.
 GT_FUNCTION(0x089D27A8u, mListBox_update_visible_rows, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> x)) {
     constexpr u32 kLock = &g_08CF5134;
     {
         GT_FRAME(0x20u);
         (void)mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), x);
-        if (test_flag_nibble_match(game, pointer_cast<Object_08968C38>(self)) == 0u) return;
+        if (mWidget_get_visible(game, pointer_cast<Object_08968C38>(self)) == 0u) return;
         (void)gt_libc_page_heap_heap_lock(game, kLock);
         if (static_cast<s32>(normalize_entry_index(game, self, self->fF0.fA8)) >= 0) {
             (void)update_list_scroll(game, self, x);
@@ -274,10 +274,10 @@ GT_FUNCTION(0x089D27A8u, mListBox_update_visible_rows, Void, (Game &game, Ptr<Ob
                     const Ptr<Object_08808D54> header = self->fF0.f64;
                     if (header == 0u || item != header) (void)update_child_and_inherit_flags(game, pointer_cast<Object_08A009CC>(self), x, item);
                 }
-                if (get_flag_bit_one_locked(game, pointer_cast<Object_08969330>(self)) == 0u || index != self->fF0.fA8) continue;
+                if (mWidget_get_focus(game, pointer_cast<Object_08969330>(self)) == 0u || index != self->fF0.fA8) continue;
                 if (self->fF0.fCC.f4 != 0u && (self->fE0 & 0x1000000u) == 0u) {
                     if (const Ptr<Object_08808D54> target = self->fF0.f98; target != 0u) item = target;
-                    if (item != 0u && is_nibble_matched_and_flagged(game, item) != 0u) (void)func_089AFF3C(game, x, item);
+                    if (item != 0u && mWidget_get_can_focus(game, item) != 0u) (void)func_089AFF3C(game, x, item);
                 }
                 self->fF0.fCC.f4 = 0u;
             }

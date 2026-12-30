@@ -68,7 +68,7 @@ using namespace structured;
 using namespace st_089B86C4;
 
 // Reads a byte from the stream (argument 1) and stores it at +0x144 of the object (argument 0).
-GT_FUNCTION(0x089B86C4u, load_byte_field, Word, (Game &game, Ptr<Object_089B86C4> self, u32 stream)) {
+GT_FUNCTION(0x089B86C4u, mOptionMenu_load_repeat, Word, (Game &game, Ptr<Object_089B86C4> self, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_byte_069(game.rt, game.ctx, frame, stream);
     self->f144 = value;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x089BDF0Cu, mNode_root_window, Word, (Game &game, u32 destination, 
 }
 
 // Reads a byte from the stream (argument 1); when it is not zero runs 0x089BCF5C on the object (argument 0).
-GT_FUNCTION(0x089BE26Cu, read_flag_and_lookup_path, Void, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
+GT_FUNCTION(0x089BE26Cu, mNode_load_has_alias, Void, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_byte_069(game.rt, game.ctx, frame, stream);
     if (value != 0u) lookup_by_ancestor_path(game, self);

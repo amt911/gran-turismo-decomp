@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key))
 }
 
 // Releases the object held in the global 0x08D72D08 through platform::free_partition_memory and clears the global.
-GT_FUNCTION(0x08B77A54u, Class_08C96BC8_free_heap_block, Void, (Game &game)) {
+GT_FUNCTION(0x08B77A54u, free_heap_block_3, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B77A54_holder> holder = &g_08D72D08;
     const u32 object = holder->f0;

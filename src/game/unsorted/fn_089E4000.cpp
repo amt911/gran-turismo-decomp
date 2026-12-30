@@ -224,7 +224,7 @@ GT_FUNCTION(0x089E50C0u, mIconBox_copy_from, Void, (Game &game, Ptr<mIconBox> se
     }
 }
 
-GT_FUNCTION(0x089E5190u, func_089E5190, Word, (Game &game, Ptr<Object_089E5190> self)) {
+GT_FUNCTION(0x089E5190u, mIconBox_postRedraw, Word, (Game &game, Ptr<Object_089E5190> self)) {
     self->f1DC = static_cast<u8>(1u);
     return 1u;
 }
@@ -292,9 +292,9 @@ GT_FUNCTION(0x089E583Cu, place_item_widget, Word, (Game &game, Ptr<Object_089699
     const u32 locked = ((flags & 0x10000u) != 0u && (flags & 0x20000u) != 0u) ? 1u : 0u;
     child->fE0 = (child->fE0 & ~(1u << 14)) | (locked << 14);
     record = get_current_array_element(game, self, index);
-    set_low_flag_bits_on_chain(game, child, (Ptr<Object_089E583C_record_v2>(record)->f20 >> 19) & 1u);
+    mWidget_set_active(game, child, (Ptr<Object_089E583C_record_v2>(record)->f20 >> 19) & 1u);
     record = get_current_array_element(game, self, index);
-    set_flag_bit_three_on_chain(game, child, (Ptr<Object_089E583C_record_v3>(record)->f20 >> 20) & 1u);
+    mWidget_set_insensitive(game, child, (Ptr<Object_089E583C_record_v3>(record)->f20 >> 20) & 1u);
     return child;
 }
 
@@ -410,7 +410,7 @@ GT_FUNCTION(0x089E6EECu, leave_drag_mode, Void, (Game &game, Ptr<mIconBox> self,
 
 // set_item_widget(self, index, flag, entry): with the lock 0x08CF575C held, the (negative) index bounds and the current
 // entry's +0xC compared with *entry decide the early unlock; otherwise the lock is dropped, a temporary object in the
-// frame (func_08969178) is filled from entry (set_reference_and_cached_word with self+0xE8, set_low_flag_bits_on_chain, set_flag_bit_three_on_chain), its +0x60
+// frame (func_08969178) is filled from entry (set_reference_and_cached_word with self+0xE8, mWidget_set_active, mWidget_set_insensitive), its +0x60
 // gets bit 3, func_089BAA60(flag) runs, and the temporary is destroyed. A ledger in the frame is built by
 // func_08969188(ledger, 0x08CF6ED8); the lock is taken again, the entry's value is assigned through gt_core_holder_reset,
 // self+0x1D8 is set to 1 when index equals self+0x19C, the lock is dropped, the ledger is adjusted
@@ -443,11 +443,11 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
         temporary = local_4;
         if (temporary == 0u) gt_core_null_object_check(game);
         u32 value = has_item_flag_bit19(game, self, index);
-        set_low_flag_bits_on_chain(game, temporary, value);
+        mWidget_set_active(game, temporary, value);
         temporary = local_4;
         if (temporary == 0u) gt_core_null_object_check(game);
         value = has_item_flag_bit20(game, self, index);
-        set_flag_bit_three_on_chain(game, temporary, value);
+        mWidget_set_insensitive(game, temporary, value);
         temporary = local_4;
         if (temporary == 0u) gt_core_null_object_check(game);
         temporary->f60 |= 8u;
@@ -479,9 +479,9 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
     gt_core_holder_destroy(game, &local_0.f0);
 }
 
-// set_selected_index(this, i): under the lock 0x08CF575C: the selection +0x19C takes i (clamped to the count get_item_count(this): negative -> 0 when the count
+// mIconBox_set_focus_index(this, i): under the lock 0x08CF575C: the selection +0x19C takes i (clamped to the count get_item_count(this): negative -> 0 when the count
 // is positive, i >= count -> count - 1), +0x1D8 = 1, and set_item_flag_bit19(this, selection, flag +0x150 & 1) runs when the selection is valid and +0x1A4 isn't.
-GT_FUNCTION(0x089E7C4Cu, set_selected_index, Void, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E7C4Cu, mIconBox_set_focus_index, Void, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     constexpr u32 kLock = &g_08CF575C;
     {
         GT_FRAME(0x10u);

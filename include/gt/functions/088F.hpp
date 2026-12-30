@@ -50,7 +50,7 @@ GT_DECLARE(0x088F1268u, func_088F1268, Void, (Game &game, Ptr<Object_088F1268> s
 GT_DECLARE(0x088F1278u, func_088F1278, Void, (Game &game, Ptr<Object_088F1278> self, u32 read_cursor), (game, self, read_cursor))
 GT_DECLARE(0x088F1288u, clear_and_visit_elements, Void, (Game &game, Ptr<Object_088F1288> object), (game, object))
 GT_DECLARE(0x088F12C0u, clear_elements, Word, (Game &game, u32 object, Ptr<Object_088F024C_1> a1, Ptr<Object_088F024C_1> a2, Ptr<Object_088F024C_1> a3, Ptr<Object_088F024C_1> a4), (game, object, a1, a2, a3, a4))
-GT_DECLARE(0x088F12E0u, Class_08C8A120_reset_elements_and_record, Word, (Game &game, Ptr<Object_088F1268> self), (game, self))
+GT_DECLARE(0x088F12E0u, reset_elements_and_record, Word, (Game &game, Ptr<Object_088F1268> self), (game, self))
 GT_DECLARE(0x088F1308u, func_088F1308, Word, (Game &game, Ptr<Object_088F1268> self), (game, self))
 GT_DECLARE(0x088F1310u, func_088F1310, Void, (Game &game, Ptr<Object_088F1268> self), (game, self))
 GT_DECLARE(0x088F1358u, func_088F1358, Word, (Game &game, Ptr<Object_088F1358> self), (game, self))

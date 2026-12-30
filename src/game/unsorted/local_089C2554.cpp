@@ -102,7 +102,7 @@ GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> 
                 call_virtual(game, self, 0x19Cu, {self});
                 changed = 0u;
             } else {
-                Class_08C8E0D0_toggle_state(game, pointer_cast<Object_089D83F4>(self));
+                mActor_flip(game, pointer_cast<Object_089D83F4>(self));
                 changed = 0u;
             }
         }

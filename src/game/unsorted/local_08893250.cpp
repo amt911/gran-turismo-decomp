@@ -149,7 +149,7 @@ GT_FUNCTION(0x08AB14ACu, hUByte_to_int8, Word, (Game &game, Ptr<hUByte> self)) {
 }
 
 // func_08C728BC with other constants:
-GT_FUNCTION(0x08AB5508u, func_08AB5508, Word, (Game &game, Ptr<Object_08AB5500> self, u32 a1)) {
+GT_FUNCTION(0x08AB5508u, hBinaryWriter_writeByte, Word, (Game &game, Ptr<Object_08AB5500> self, u32 a1)) {
     return func_08C37AD4(game, self, sext(a1, 8u));
 }
 
@@ -157,27 +157,27 @@ GT_FUNCTION(0x08BDB0C4u, func_08BDB0C4, Word, (Game &game, Ptr<Object_08BDAFB4> 
     return sext(self->f10, 8u);
 }
 
-GT_FUNCTION(0x08BF340Cu, func_08BF340C, Word, (Game &game, Ptr<Object_08BF340C> self)) {
+GT_FUNCTION(0x08BF340Cu, mScrollArea_get_inner_pad_left, Word, (Game &game, Ptr<Object_08BF340C> self)) {
     return sext(self->f120, 16u);
 }
 
-GT_FUNCTION(0x08BF341Cu, func_08BF341C, Word, (Game &game, Ptr<Object_08BF341C> self)) {
+GT_FUNCTION(0x08BF341Cu, mScrollArea_get_inner_pad_right, Word, (Game &game, Ptr<Object_08BF341C> self)) {
     return sext(self->f122, 16u);
 }
 
-GT_FUNCTION(0x08BF342Cu, func_08BF342C, Word, (Game &game, Ptr<Object_08BF342C> self)) {
+GT_FUNCTION(0x08BF342Cu, mScrollArea_get_inner_pad_top, Word, (Game &game, Ptr<Object_08BF342C> self)) {
     return sext(self->f124, 16u);
 }
 
-GT_FUNCTION(0x08BF343Cu, func_08BF343C, Word, (Game &game, Ptr<Object_08BF343C> self)) {
+GT_FUNCTION(0x08BF343Cu, mScrollArea_get_inner_pad_bottom, Word, (Game &game, Ptr<Object_08BF343C> self)) {
     return sext(self->f126, 16u);
 }
 
-GT_FUNCTION(0x08BF344Cu, func_08BF344C, Word, (Game &game, Ptr<Object_08BF344C> self)) {
+GT_FUNCTION(0x08BF344Cu, mScrollArea_get_h_scacing, Word, (Game &game, Ptr<Object_08BF344C> self)) {
     return sext(self->f128, 16u);
 }
 
-GT_FUNCTION(0x08BF345Cu, func_08BF345C, Word, (Game &game, Ptr<Object_08BF345C> self)) {
+GT_FUNCTION(0x08BF345Cu, mScrollArea_get_v_scacing, Word, (Game &game, Ptr<Object_08BF345C> self)) {
     return sext(self->f12A, 16u);
 }
 
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08C728C4u, func_08C728C4, Word, (Game &game, u32 self, u32 a1)) {
     return insert_character_2(game, self, sext(a1, 8u));
 }
 
-// func_08AB5508 with other constants:
+// hBinaryWriter_writeByte with other constants:
 GT_FUNCTION(0x08C73828u, func_08C73828, Word, (Game &game, Ptr<Object_08C737D0> object, u32 byte, u32 position)) {
     return find_last_character(game, object, sext(byte, 8u), position);
 }

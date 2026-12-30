@@ -44,14 +44,14 @@ GT_FUNCTION(0x0899A9E4u, get_four_halfwords, Void, (Game &game, Ptr<Object_08969
     halfword_outputs(game, object, 0x120u, out0, out1, out2, out3);
 }
 
-// Changes the byte at self + 0x8C to flag (low 8 bits) and moves the value of func_089D9B88 to match; returns the byte if unchanged.
+// Changes the byte at self + 0x8C to flag (low 8 bits) and moves the value of mInterpolator_set_time to match; returns the byte if unchanged.
 GT_FUNCTION(0x089D9DA4u, mInterpolator_set_reversed, Word, (Game &game, Ptr<Object_089D83F4> self, u32 flag)) {
     const u32 wanted = flag & 0xFFu;
     GT_FRAME(0x20u);
     const u32 current = self->f8C;
     if (current == wanted) return current;
-    const float a = get_selected_float(game, self);
-    const float b = func_089D8410(game, self);
+    const float a = mInterpolator_get_start_delay(game, self);
+    const float b = mInterpolator_get_end_delay(game, self);
     float value = self->f9C;
     const float sum = a + b;
     float other = self->f90;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089D9DA4u, mInterpolator_set_reversed, Word, (Game &game, Ptr<Obje
     value = value - other;
     frame.close();
     // When both terms are NaN the result is that of b, as in `add.s f12, f0, f12`; a plain `b + value` lets the compiler swap them.
-    return func_089D9B88(game, self, std::isnan(b) ? b + b : b + value);
+    return mInterpolator_set_time(game, self, std::isnan(b) ? b + b : b + value);
 }
 
 // Copies the four signed halfwords at object + 0x118 to the outputs that are not null.

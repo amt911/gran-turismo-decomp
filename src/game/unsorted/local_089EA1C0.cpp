@@ -108,7 +108,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
     const u32 state_word = self->f1A8;
     const s32 state = static_cast<s32>(state_word);
     if (state >= 0 || state == -1) {
-        if (state >= 0) set_selected_index(game, self, state_word);
+        if (state >= 0) mIconBox_set_focus_index(game, self, state_word);
         put_float(game, self + 0x194u, get_horizontal_scroll_offset(game, self));
         const float second = get_vertical_scroll_offset(game, self);
         const u32 index = self->f19C;

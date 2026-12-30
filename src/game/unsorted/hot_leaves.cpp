@@ -1168,4 +1168,4 @@ namespace gt::game {
 // Batch 160: more members of the 0x089D80D8 family (tools.family_rows), verified by synthetic cases.
 namespace gt::game {
 } // namespace gt::game
-// GT_DECOMP(0x089D9850u, gt::game::set_field_from_value, gt::ReturnKind::Void);  // no comparable synthetic case yet
+// GT_DECOMP(0x089D9850u, gt::game::mInterpolator_load_operation_type_name, gt::ReturnKind::Void);  // no comparable synthetic case yet

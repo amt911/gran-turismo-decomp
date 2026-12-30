@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A0CFC4u, mBox_construct, Void, (Game &game, Ptr<mBox> self)) {
     self->f11A = 0u;
     self->f11C = 0u;
     self->f11E = 0u;
-    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(self), 1u);
+    mWidget_set_packing(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
 // Tail call to 0x08A0D214 with a0 = 1, a1 = 0xFFFF; takes no arguments.

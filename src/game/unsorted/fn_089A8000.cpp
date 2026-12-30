@@ -38,19 +38,19 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089A8864u, set_third_held_reference, Word, (Game &game, u32 owner, Ptr<Object_089A8864_1> object)) {
+GT_FUNCTION(0x089A8864u, mRootTransition_set_on_page_out_start, Word, (Game &game, u32 owner, Ptr<Object_089A8864_1> object)) {
     const u32 member = owner + 0x28u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089A8880u, set_fourth_held_reference, Word, (Game &game, u32 owner, Ptr<Object_089A8880_1> object)) {
+GT_FUNCTION(0x089A8880u, mRootTransition_set_on_page_out_end, Word, (Game &game, u32 owner, Ptr<Object_089A8880_1> object)) {
     const u32 member = owner + 0x2Cu;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089A889Cu, set_fifth_held_reference, Word, (Game &game, u32 owner, Ptr<Object_089A889C_1> object)) {
+GT_FUNCTION(0x089A889Cu, mRootTransition_set_on_page_in_start, Word, (Game &game, u32 owner, Ptr<Object_089A889C_1> object)) {
     const u32 member = owner + 0x30u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
@@ -230,9 +230,9 @@ GT_FUNCTION(0x089A8D0Cu, func_089A8D0C, Void, (Game &game, Ptr<Object_08809BB0_1
     call_address(game, method, {delegate, self, car});
 }
 
-// get_elapsed_seconds_2(this) -> the unsigned 64-bit count at +0x108 converted to float (compare_signed_int64 /
+// mRenderContext_getCurrentTime(this) -> the unsigned 64-bit count at +0x108 converted to float (compare_signed_int64 /
 // convert_int64_to_float), divided by 60.
-GT_FUNCTION(0x089A8DFCu, get_elapsed_seconds_2, Float, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089A8DFCu, mRenderContext_getCurrentTime, Float, (Game &game, Ptr<Object_08809BB0_1> self)) {
     const u32 low = self->f108;
     const u32 high = self->f10C;
     GT_FRAME(0x10u);
@@ -799,8 +799,8 @@ GT_FUNCTION(0x089AA658u, get_root_transition, Void, (Game &game, u32 out, Ptr<Ob
     (void)gt_libc_page_heap_heap_unlock(game, kStateLock);
 }
 
-// get_first_list_element(this) -> the first element of the list +0x30..+0x34 (0 when empty), under kLock4AA4.
-GT_FUNCTION(0x089AA6B0u, get_first_list_element, Word, (Game &game, Ptr<Object_089AA6B0> self)) {
+// mRenderContext_getCurrentPage(this) -> the first element of the list +0x30..+0x34 (0 when empty), under kLock4AA4.
+GT_FUNCTION(0x089AA6B0u, mRenderContext_getCurrentPage, Word, (Game &game, Ptr<Object_089AA6B0> self)) {
     constexpr u32 kLock4AA4 = data_08CF4AA4;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kLock4AA4);
@@ -810,7 +810,7 @@ GT_FUNCTION(0x089AA6B0u, get_first_list_element, Word, (Game &game, Ptr<Object_0
     return result;
 }
 
-GT_FUNCTION(0x089AA910u, get_locked_byte_value, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AA910u, mRenderContext_get_cursor_visible, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kStateLock = data_08CF4ACC;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kStateLock);
@@ -831,9 +831,9 @@ GT_FUNCTION(0x089AA95Cu, get_locked_float_pair, Void, (Game &game, Ptr<Object_08
     gt_libc_page_heap_heap_unlock(game, kPairLock);
 }
 
-// find_topmost_flagged_element(this) -> the topmost element of the stack (+0x24 bottom, +0x28 top) whose flags at
+// mRenderContext_getRootWindow(this) -> the topmost element of the stack (+0x24 bottom, +0x28 top) whose flags at
 // +0x138 have 0x100 set, or NULL; under a lock.
-GT_FUNCTION(0x089AAC8Cu, find_topmost_flagged_element, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AAC8Cu, mRenderContext_getRootWindow, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kStackLock = data_08CF4A54;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kStackLock);
@@ -850,7 +850,7 @@ GT_FUNCTION(0x089AAC8Cu, find_topmost_flagged_element, Word, (Game &game, Ptr<Ob
     return found;
 }
 
-// follow_focused_element_box(self, obj): nothing happens when obj is null or resolve_cached_live_target(obj) differs from find_topmost_flagged_element(self). changed = false; when the bit 0x1000000 of obj[0xE0] is set and func_08965CE0(obj) answers non-zero: the six words sp[8..0x18) are zeroed, get_screen_box(obj, sp + 8, sp + 0xC, sp + 0x10, sp + 0x14) fills the floats, sp[0x10] += sp[8], sp[0x14] += sp[0xC], the lock D_08CF4ACC (0x08CF4ACC) is taken (gt_libc_page_heap_heap_lock)
+// follow_focused_element_box(self, obj): nothing happens when obj is null or resolve_cached_live_target(obj) differs from mRenderContext_getRootWindow(self). changed = false; when the bit 0x1000000 of obj[0xE0] is set and func_08965CE0(obj) answers non-zero: the six words sp[8..0x18) are zeroed, get_screen_box(obj, sp + 8, sp + 0xC, sp + 0x10, sp + 0x14) fills the floats, sp[0x10] += sp[8], sp[0x14] += sp[0xC], the lock D_08CF4ACC (0x08CF4ACC) is taken (gt_libc_page_heap_heap_lock)
 // and the four floats self[0xC8..0xD4] take sp[8], sp[0xC], sp[0x10], sp[0x14] when any of them differs from its old value by more than 0.1f (changed = true); self[0xD8], self[0xDC], self[0xE0] take obj[0xD4], obj[0xD8], obj[0xDC] when different (changed = true); the lock is released (gt_libc_page_heap_heap_unlock). Then, when the bytes self[0xF8] and self[0xF9] are both zero or changed is false nothing more happens.
 // Otherwise the other lock (0x08CF4A2C) is taken, p = (self[0xC8] + 1.0f, self[0xCC] + 1.0f) + ((self[0xD0] - 1.0f) - that, (self[0xD4] - 1.0f) - that) * (self[0xD8], self[0xDC]) goes to clamp_point_to_rect(self, sp, sp + 4); self[0xE4] = sp[0] when self[0xF8] is set, self[0xE8] = sp[4] when self[0xF9] is set, self[0xEC] = self[0xE0], self[0xFA] = 1 and the lock is released.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (obj == 0u) return;`; `if (first != call_set(rt, ctx, 0x089AAC8Cu, {self})) return;`; `if ((word(rt, obj + 0xE0u) & 0x01000000u) != 0u && call_set(rt, ctx, 0x08965CE0u, {obj}) != 0u) {`; `const bool differs = tolerance < std::fabs(float_at(rt, box) - x) || tolerance < std::fabs(float_at(rt...`; `tolerance < std::fabs(float_at(rt, box + 8u) - float_at(rt, frame.at(0x10u))) || tolerance < std::fabs...`; `if (!(float_at(rt, self + 0xD8u) == float_at(rt, obj + 0xD4u))) {`; `if (!(float_at(rt, self + 0xDCu) == float_at(rt, obj + 0xD8u))) {`; `if (!(float_at(rt, self + 0xE0u) == float_at(rt, obj + 0xDCu))) {`; `if (byte_u(rt, self + 0xF8u) == 0u && byte_u(rt, self + 0xF9u) == 0u) return;`; `if (byte_u(rt, self + 0xF8u) != 0u) put(rt, self + 0xE4u, word(rt, frame.at(0u)));`; `if (byte_u(rt, self + 0xF9u) != 0u) put(rt, self + 0xE8u, word(rt, frame.at(4u)));`
@@ -863,7 +863,7 @@ GT_FUNCTION(0x089AAD34u, follow_focused_element_box, Void, (Game &game, Ptr<Obje
     GT_LOCAL(float, local_14, 0x14u);
     if (obj == 0u) return;
     const u32 first = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(obj));
-    if (first != find_topmost_flagged_element(game, self)) return;
+    if (first != mRenderContext_getRootWindow(game, self)) return;
     bool changed = false;
     if ((obj->fE0 & 0x01000000u) != 0u && func_08965CE0(game, obj) != 0u) {
         for (u32 offset = 8u; offset <= 0x14u; offset += 4u) put(game, frame.at(offset), 0u);
@@ -917,30 +917,30 @@ GT_FUNCTION(0x089AAD34u, follow_focused_element_box, Void, (Game &game, Ptr<Obje
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
-// set_topmost_focused_widget(this, x): under the lock 0x08CF4ACC, the entry find_topmost_flagged_element gives (if any) takes x
+// set_topmost_focused_widget(this, x): under the lock 0x08CF4ACC, the entry mRenderContext_getRootWindow gives (if any) takes x
 // (set_focused_widget).
 GT_FUNCTION(0x089AB008u, set_topmost_focused_widget, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> x)) {
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
-        const Ptr<Object_08968668> entry = find_topmost_flagged_element(game, self);
+        const Ptr<Object_08968668> entry = mRenderContext_getRootWindow(game, self);
         if (entry != 0u) (void)set_focused_widget(game, entry, x);
     }
     gt_libc_page_heap_heap_unlock(game, data_08CF4ACC);
 }
 
-// get_focused_widget_locked(this) -> get_focused_widget(find_topmost_flagged_element(this)) (0 without one), under kLock4ACC.
+// get_focused_widget_locked(this) -> get_focused_widget(mRenderContext_getRootWindow(this)) (0 without one), under kLock4ACC.
 GT_FUNCTION(0x089AB068u, get_focused_widget_locked, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kLock4ACC = data_08CF4ACC;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kLock4ACC);
-    const Ptr<Object_08968668> found = find_topmost_flagged_element(game, self);
+    const Ptr<Object_08968668> found = mRenderContext_getRootWindow(game, self);
     const u32 result = found != 0u ? get_focused_widget(game, found) : 0u;
     (void)gt_libc_page_heap_heap_unlock(game, kLock4ACC);
     return result;
 }
 
-// get_selected_object(this) -> the word at +0xC4; get_locked_byte_value(this) -> the byte at +0xFC; both read
+// get_selected_object(this) -> the word at +0xC4; mRenderContext_get_cursor_visible(this) -> the byte at +0xFC; both read
 // under the lock at 0x08CF4ACC (taken and released around the read).
 GT_FUNCTION(0x089AB0C8u, get_selected_object, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kStateLock = data_08CF4ACC;
@@ -1099,7 +1099,7 @@ GT_FUNCTION(0x089AB4F4u, MRenderContext_flushWidgetEvent, Word, (Game &game, u32
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Walks the object at self through get_root_transition / get_held_object / is_active and finishes with func_089A6A7C or
+// Walks the object at self through get_root_transition / mRootTransition_root_window / is_active and finishes with func_089A6A7C or
 // func_089A6A68, then gt_core_holder_destroy on the stack buffer; answers self.
 GT_FUNCTION(0x089AB6D8u, get_active_root_transition, Word, (Game &game, Ptr<u32> self, Ptr<Object_08809BB0_1> source)) {
     GT_FRAME(0x20u);
@@ -1109,7 +1109,7 @@ GT_FUNCTION(0x089AB6D8u, get_active_root_transition, Word, (Game &game, Ptr<u32>
     if (object == 0u) {
         gt_core_null_object_check(game);
     }
-    const u32 first = get_held_object(game, object);
+    const u32 first = mRootTransition_root_window(game, object);
     object = sp;
     bool second_ok = false;
     if (first != 0u) {
@@ -1249,7 +1249,7 @@ GT_FUNCTION(0x089ABBB0u, mRenderContext_draw_visible_children, Word, (Game &game
 }
 
 // clear_idle_transition_object(this): a local holder h is filled by get_root_transition(&h, this); its object o = h[0] (null: the assert gt_core_null_object_check(0x08CA50AC), the code goes on with the null object) must answer
-// get_held_object(o) non-zero, and then is_active(o) zero: only then a second holder g (frame[0]) is filled by func_089A6A58(&g, 0x08CF6ED8), handed to set_transition_held_object(this, &g) and released.
+// mRootTransition_root_window(o) non-zero, and then is_active(o) zero: only then a second holder g (frame[0]) is filled by func_089A6A58(&g, 0x08CF6ED8), handed to set_transition_held_object(this, &g) and released.
 // h is released last. v0 = that release's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): null objects (the `bnez` skips the assert gt_core_null_object_check(0x08CA50AC); the code goes on with the null object) and is_active answering 0 (the second holder: func_089A6A58, set_transition_held_object and its release). The compared cases take is_active non-zero.
 GT_FUNCTION(0x089ABF68u, clear_idle_transition_object, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
@@ -1259,7 +1259,7 @@ GT_FUNCTION(0x089ABF68u, clear_idle_transition_object, Void, (Game &game, Ptr<Ob
     get_root_transition(game, address_of(local_4), self);
     Ptr<mRootTransition> object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    if (get_held_object(game, object) != 0u) {
+    if (mRootTransition_root_window(game, object) != 0u) {
         object = local_4;
         if (object == 0u) (void)gt_core_null_object_check(game);
         if (is_active(game, object) == 0u) {

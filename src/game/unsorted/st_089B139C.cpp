@@ -96,7 +96,7 @@ GT_FUNCTION(0x089B48E0u, mProgressFace_update_progress_geometry, Word, (Game &ga
     }
     local_0.f0 = bits_of(object->f234);
     local_0.f4 = bits_of(1.0f);
-    Class_08C8B5E0_set_third_vector_pair(game, object, &local_0);
+    mWidget_set_scale(game, object, &local_0);
     const float value = object->f234;
     local_10.f0 = value;
     local_8.f0 = value;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x089B48E0u, mProgressFace_update_progress_geometry, Word, (Game &ga
 
 // Sets the smart pointer at self+0x22C from `record` (a1): builds a temporary one (from 0x08CF6ED8 when the record's first
 // word is 0), stores it in the member and destroys the temporary.
-GT_FUNCTION(0x089B49ACu, set_holder_from_record, Word, (Game &game, u32 self, Ptr<Object_089B49AC_1> record)) {
+GT_FUNCTION(0x089B49ACu, mProgressFace_set_progress, Word, (Game &game, u32 self, Ptr<Object_089B49AC_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     const u32 member = self + 0x22Cu;

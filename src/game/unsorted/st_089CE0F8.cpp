@@ -128,7 +128,7 @@ GT_FUNCTION(0x089CFAB8u, advance_current_index_2, Word, (Game &game, Ptr<Object_
     if (index == object->fF0.fA8) {
         return 0u;
     }
-    set_current_item_index_locked(game, object, index);
+    mListBox_set_focus_index(game, object, index);
     return 1u;
 }
 

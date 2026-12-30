@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFa
 }
 
 // Has `stream` (a1) fill the member at self+0x130, then calls 0x08A075E4 on self (a0).
-GT_FUNCTION(0x08A0A4ECu, read_value_2, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<u32> stream)) {
+GT_FUNCTION(0x08A0A4ECu, mColorFace_load_MColorFace_emission_color, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<u32> stream)) {
     GT_FRAME(0x30u);
     read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), methods_08CCE190, self + 0x130u, self + 0x130u, *stream);
     return update_value_is_one_flag(game, self);

@@ -72,7 +72,7 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
         const u32 target = holder->f0->fC4;
         const Ptr<Object_089788A8> inner = local;
         if (inner == 0u) gt_core_null_object_check(game);
-        const u32 text = get_bit_count(game, inner);
+        const u32 text = mUpdateContext_getEventLoopLevel(game, inner);
         const GuestResult created = call_address(game, 0x08A85B1Cu, {address_of(local_0), text});
         low_word_before(game, created.v0);
         high_word_before(game, created.v1);

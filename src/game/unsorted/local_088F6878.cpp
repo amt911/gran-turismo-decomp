@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A94DE0u, create_byte_data_from_arguments, Word, (Game &game, u32
     Ptr<Object_08A94DE0_target_v3>(target)->f20 = ask(arguments->f0, 0x3Cu, false);
     target = target_of(&slot);
     const u32 second = ask(arguments->f4, 0x3Cu, false);
-    set_size(game, target, second);
+    hByteData_set_size(game, target, second);
     return gt_core_holder_destroy(game, &slot.f0);
 }
 

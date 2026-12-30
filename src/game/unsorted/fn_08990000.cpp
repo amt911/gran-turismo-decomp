@@ -638,7 +638,7 @@ GT_FUNCTION(0x08992320u, mScrolledWindow_layout_children, Void, (Game &game, Ptr
             get_padding(game, self->f124, 0u, 0u, &local_10, &local_14);
             const u32 margins = local_10 + local_14;
             local_1C = static_cast<float>(signed_of(margins)) + local_1C;
-            const u32 kind = Class_08C8B5E0_get_flag_bits_four_five(game, self->f124);
+            const u32 kind = mWidget_get_pack_side(game, self->f124);
             const float gap = self->f138;
             const float height = local_1C;
             if (kind == 3u) {
@@ -655,7 +655,7 @@ GT_FUNCTION(0x08992320u, mScrolledWindow_layout_children, Void, (Game &game, Ptr
             get_padding(game, self->f128, &local_8, &local_C, 0u, 0u);
             const u32 margins = local_8 + local_C;
             local_18 = static_cast<float>(signed_of(margins)) + local_18;
-            const u32 kind = Class_08C8B5E0_get_flag_bits_four_five(game, self->f128);
+            const u32 kind = mWidget_get_pack_side(game, self->f128);
             const float gap = self->f134;
             const float width = local_18;
             if (kind != 2u) {
@@ -1107,7 +1107,7 @@ GT_FUNCTION(0x089934ECu, mScrollbar_update_size_from_children, Void, (Game &game
 }
 
 // mScrollbar_layout_children(this, arg): when func_089673F4(this) answers non-zero a transform is built (func_08A17C48(sp + 0x18, this + 0x120), func_08A16EA4(sp + 8), fit_layout(sp + 0x18, this), get_content_rectangle(sp + 8, this)) and every child c of this[0xF4] (next = func_08968A38(c)) for which are_both_checks_passed(this, c) answers non-zero is handled by the kind of c: this[0x138] == c: place_item_in_line(sp + 0x18, c) and
-// get_rectangle_maybe_transposed(sp + 0x18, c, this + 0x148, 0, this + 0x14C, 0); c == this[0x13C] or this[0x140]: place_item_in_line(sp + 0x18, c); anything else: layout_in_rectangle(sp + 8, c). Then k = get_valid_node(this) (nothing more when 0): set_low_flag_bits_on_chain(this[0x140], k[0x1D]) (when the object is non-null) and set_low_flag_bits_on_chain(this[0x13C], k[0x1C]); height_ratio = k[0x18], width_ratio = k[0x14] (callee-saved floats, restored); s2 = 1 when this[0x134] is 0 or
+// get_rectangle_maybe_transposed(sp + 0x18, c, this + 0x148, 0, this + 0x14C, 0); c == this[0x13C] or this[0x140]: place_item_in_line(sp + 0x18, c); anything else: layout_in_rectangle(sp + 8, c). Then k = get_valid_node(this) (nothing more when 0): mWidget_set_active(this[0x140], k[0x1D]) (when the object is non-null) and mWidget_set_active(this[0x13C], k[0x1C]); height_ratio = k[0x18], width_ratio = k[0x14] (callee-saved floats, restored); s2 = 1 when this[0x134] is 0 or
 // when it is 1 and height_ratio < 1.0f. With this[0x138] non-zero func_08A17C48(sp + 0x18, this + 0x120) is rebuilt and apply_optional_rect(sp + 0x18, this[0x138], sp, 0, sp + 4, 0) runs with sp[0] = this[0x148] + width_ratio * this[0x14C] and sp[4] = height_ratio * this[0x14C]; a non-zero s2 ends with mComposite_apply_to_each_child(this, arg). v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (child == word(rt, self + 0x138u)) {`; `} else if (child == word(rt, self + 0x13Cu) || child == word(rt, self + 0x140u)) {`; `} else {`; `if (kind == 0u) return;`; `if (word(rt, self + 0x140u) != 0u) (void)call_set(rt, ctx, 0x089687D8u, {word(rt, self + 0x140u), byte_u(rt...`; `if (word(rt, self + 0x13Cu) != 0u) (void)call_set(rt, ctx, 0x089687D8u, {word(rt, self + 0x13Cu), byte_u(rt...`; `if (word(rt, self + 0x138u) != 0u) {`
 GT_FUNCTION(0x089936C4u, mScrollbar_layout_children, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> arg)) {
@@ -1138,8 +1138,8 @@ GT_FUNCTION(0x089936C4u, mScrollbar_layout_children, Void, (Game &game, Ptr<Obje
     }
     const Ptr<Object_08993668_result> kind = get_valid_node(game, self);
     if (kind == 0u) return;
-    if (self->f138.f8 != 0u) (void)set_low_flag_bits_on_chain(game, self->f138.f8, kind->f1D);
-    if (self->f138.f4 != 0u) (void)set_low_flag_bits_on_chain(game, pointer_cast<Object_08808D54>(self->f138.f4), kind->f1C);
+    if (self->f138.f8 != 0u) (void)mWidget_set_active(game, self->f138.f8, kind->f1D);
+    if (self->f138.f4 != 0u) (void)mWidget_set_active(game, pointer_cast<Object_08808D54>(self->f138.f4), kind->f1C);
     const float height_ratio = kind->f18, width_ratio = kind->f14;
     const u32 mode = self->f12C.f8;
     bool finish = mode == 0u;

@@ -163,8 +163,8 @@ GT_FUNCTION(0x0897876Cu, dispatch_matching_events, Void, (Game &game, Ptr<Object
     func_08BEDD64(game, list);
 }
 
-// get_bit_count(this) -> the free room: +0x80 + (+0x7C - +0x74) * 8 - +0x78.
-GT_FUNCTION(0x089788A8u, get_bit_count, Word, (Game &game, Ptr<Object_089788A8> self)) {
+// mUpdateContext_getEventLoopLevel(this) -> the free room: +0x80 + (+0x7C - +0x74) * 8 - +0x78.
+GT_FUNCTION(0x089788A8u, mUpdateContext_getEventLoopLevel, Word, (Game &game, Ptr<Object_089788A8> self)) {
     const u32 value = (self->f7C - self->f74) << 3;
     return self->f80 + value - self->f78;
 }

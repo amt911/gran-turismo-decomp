@@ -452,7 +452,7 @@ void construct_with_strings(Game &game, u32 self) {
         put8(game, self + 0x1C4u, 0u);
         tail = true;
     }
-    if (tail) Class_08C8B5E0_set_flag_bit_one_2(game, self, 1u);
+    if (tail) mWidget_set_pack_children(game, self, 1u);
 }
 
 bool decrement_reaches_zero(Game &game, u32 address) {

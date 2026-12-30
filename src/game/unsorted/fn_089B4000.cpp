@@ -199,7 +199,7 @@ GT_FUNCTION(0x089B489Cu, mProgressFace_set_owner_and_reset_progress, Word, (Game
     self->f234 = 0.0f;
     local_0.f4 = bits_of(0.5f);
     local_0.f0 = 0u;
-    return Class_08C8B5E0_set_first_vector_pair(game, self, &local_0);
+    return mWidget_set_center(game, self, &local_0);
 }
 
 GT_FUNCTION(0x089B4A10u, func_089B4A10, Word, (Game &game, u32 target, u32 source)) {
@@ -566,11 +566,11 @@ GT_FUNCTION(0x089B5830u, mOptionMenu_update_fade_and_marker, Void, (Game &game, 
     if (u8_at(game, self + 0x158u) != 0u) {
         const Ptr<Object_08808D54> fader = self->f120;
         if (fader != 0u) {
-            float value = func_08967530(game, fader);
+            float value = mWidget_get_opacity(game, fader);
             if (value < 1.0f) {
                 value = value + std::bit_cast<float>(0x3DCCCCCDu);
                 if (1.0f <= value) value = 1.0f;
-                Class_08C8B5E0_set_opacity(game, self->f120, value);
+                mWidget_set_opacity(game, self->f120, value);
             }
         }
     }
@@ -649,7 +649,7 @@ GT_FUNCTION(0x089B5B3Cu, find_child_position_at_or_before, Word, (Game &game, Pt
         bool found = false;
         while (node != 0u) {
             if ((node->fE0 & 0x1000u) == 0u) {
-                if (!(limit < position) && func_089660E8(game, node) == 0u) {
+                if (!(limit < position) && mWidget_get_insensitive(game, node) == 0u) {
                     found = true;
                     break;
                 }
@@ -998,7 +998,7 @@ GT_FUNCTION(0x089B7574u, open_popup_list, Void, (Game &game, Ptr<Object_0896F9DC
     const Ptr<Object_08808D54> camera = self->f120;
     put8(game, self + 0x158u, 1u);
     put(game, self + 0x15Cu, stamp);
-    Class_08C8B5E0_set_opacity(game, camera, 0.0f);
+    mWidget_set_opacity(game, camera, 0.0f);
     set_selected_object(game, view, pointer_cast<Object_089AB114_1>(self->f120));
     func_089C4558(game, 1u);
     focus_current_item(game, self, view);
@@ -1076,15 +1076,15 @@ GT_FUNCTION(0x089B7A08u, func_089B7A08, Void, (Game &game, Ptr<Object_0896F9DC> 
         bits(local_18) = 0u;
         set_bounds_2(game, child, &local_1C, &local_18, 0u, 0u);
         child = child_of_slot();
-        set_low_flag_bits_on_chain(game, child, 0u);
+        mWidget_set_active(game, child, 0u);
         child = child_of_slot();
         const u32 flags = with_bit_field(child->fE0, 0u, 17u, 1u);
         child->fE0 = flags;
         low_word_before(game, flags);
         child = child_of_slot();
-        Class_08C8B5E0_set_layout_and_flag_bits(game, child, 1u);
+        mWidget_set_packing(game, child, 1u);
         child = child_of_slot();
-        Class_08C8B5E0_set_guarded_bit_pair(game, child, 1u);
+        mWidget_set_pack_fill_x(game, child, 1u);
 
         const u32 pending = holder;
         if (pending != 0u) call_virtual(game, object, 0x234u, {object, value, pending});

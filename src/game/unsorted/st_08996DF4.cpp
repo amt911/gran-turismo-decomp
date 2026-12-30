@@ -144,7 +144,7 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
 // When 0x08969330 says so, the node is first replaced by the first one of the list that 0x08968C84 accepts.
 GT_FUNCTION(0x08997C1Cu, compute_focused_scroll_position, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<float> first, Ptr<float> second)) {
     GT_FRAME(0x20u);
-    if (get_flag_bit_one_locked(game, pointer_cast<Object_08969330>(self)) == 0u) {
+    if (mWidget_get_focus(game, pointer_cast<Object_08969330>(self)) == 0u) {
         const Ptr<Object_08808D54> head = self->f150.f4;
         if (head == 0u || head->f4 == 0u) {
             return 0u;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08997C1Cu, compute_focused_scroll_position, Word, (Game &game, Ptr
         return 0u;
     }
     Ptr<Object_08808D54> node = get_focused_widget(game, list);
-    while (node != 0u && is_nibble_matched_and_flagged(game, node) == 0u) {
+    while (node != 0u && mWidget_get_can_focus(game, node) == 0u) {
         node = func_08965CE0(game, node);
     }
     if (node == 0u) {
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Obje
     gt_core_holder_destroy(game, &first_holder);
 
     const Ptr<Object_089D83F4> target = self->f184;
-    if (target != 0u) set_total_length(game, target, self->f188);
+    if (target != 0u) mInterpolator_set_total_time(game, target, self->f188);
 
     GT_LOCAL(u32, second_holder, 4u);
     func_089D8A68(game, address_of(second_holder), &g_08CF6ED8);

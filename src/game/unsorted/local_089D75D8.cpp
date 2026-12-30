@@ -58,7 +58,7 @@ GT_FUNCTION(0x089D7640u, build_from_table_entry_2, Void, (Game &game, u32 self, 
 }
 
 // Builds `self` from the entry that the table at 0x08C8D174 has for the word at source+0x7C, and returns `self`.
-GT_FUNCTION(0x089D8BB8u, construct_from_table_entry, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089D8BB8u, mInterpolator_get_operation_type_name, Word, (Game &game, u32 self, u32 source)) {
     return build_and_bind(game, self, source, data_08C8D174, 0x7Cu);
 }
 

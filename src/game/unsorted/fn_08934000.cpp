@@ -297,9 +297,9 @@ GT_FUNCTION(0x089364ACu, find_value_in_slot, DoubleWord, (Game &game, Ptr<Object
 }
 
 // Forwarders: func_0893656C(-, -, a, b) -> SpecDB_extract_table_number(a, b); Class_08CD3038_read_two_words(this, x): func_08AA6404 on
-// (x, this + 8) and (x, this + 12); set_color_and_update_flag(this): func_089FB570(this + 0x10C), then
+// (x, this + 8) and (x, this + 12); mColorFace_set_face_color(this): func_089FB570(this + 0x10C), then
 // update_all_levels_full_flag(this); func_08A004D0(this): func_089675A0(this), then func_089B8BA0(this + 0xE8);
-// Class_08C8B5E0_set_layout_and_flag_bits(this, b): Class_08C8B5E0_set_layout_bit_and_refresh(this, b & 0xFF), then Class_08C8B5E0_set_flag_bit_one_2(this, b & 0xFF).
+// mWidget_set_packing(this, b): mWidget_set_packable(this, b & 0xFF), then mWidget_set_pack_children(this, b & 0xFF).
 GT_FUNCTION(0x0893656Cu, func_0893656C, Word, (Game &game, u32, u32, u32 key_low, u32 key_high)) {
     return SpecDB_extract_table_number(game, key_low, key_high);
 }

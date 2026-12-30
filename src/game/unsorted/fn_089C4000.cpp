@@ -257,7 +257,7 @@ GT_FUNCTION(0x089C46F4u, mRenderContextPSP_set_colour_with_scaled_alpha, Word, (
     u32 packed;
     {
         GT_FRAME(0x10u);
-        const float width = func_089A8BF4(game, self);
+        const float width = mRenderContext_get_opacity(game, self);
         packed = pack_color_scaled_alpha(game, rgba, width);
     }
     self->f178.f8 = packed;

@@ -292,11 +292,11 @@ GT_FUNCTION(0x08A04E84u, mColorInterpolator_set_style_and_load_value, Void, (Gam
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x08A04FB4u, get_first_color, Word, (Game &game, Ptr<Object_08A04FB4> self, u32 index)) {
+GT_FUNCTION(0x08A04FB4u, mColorInterpolator_getStartValue, Word, (Game &game, Ptr<Object_08A04FB4> self, u32 index)) {
     return self->fA8 + index * 96u + 0x20u;
 }
 
-GT_FUNCTION(0x08A04FD0u, get_second_color, Word, (Game &game, Ptr<Object_08A04FD0> self, u32 index)) {
+GT_FUNCTION(0x08A04FD0u, mColorInterpolator_getEndValue, Word, (Game &game, Ptr<Object_08A04FD0> self, u32 index)) {
     return self->fA8 + index * 96u + 0x40u;
 }
 
@@ -541,7 +541,7 @@ GT_FUNCTION(0x08A05D1Cu, collect_property_map_nodes, Void, (Game &game)) {
 
 // Propagates a source payload into the slot at index (and adjacent slots in its group).
 // self is the owning object, index selects the slot, source is the payload to copy.
-GT_FUNCTION(0x08A060F4u, set_second_color, Word, (Game &game, Ptr<Object_08A060F4> self, u32 index, Ptr<Object_08A060F4_2> source)) {
+GT_FUNCTION(0x08A060F4u, mColorInterpolator_setEndValue, Word, (Game &game, Ptr<Object_08A060F4> self, u32 index, Ptr<Object_08A060F4_2> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A060F4_table> table = address_of(self->fA8);
     const u32 stride = index * 0x60u;
@@ -724,7 +724,7 @@ GT_FUNCTION(0x08A06EACu, func_08A06EAC, Word, (Game &game, Ptr<Object_08A06EAC> 
     return call_pointer(game, method, {self, 0u}).v0;
 }
 
-GT_FUNCTION(0x08A06EC0u, func_08A06EC0, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x08A06EC0u, mColorFace_get_face_color, Word, (Game &, u32 self)) {
     return self + 268u;
 }
 
@@ -736,7 +736,7 @@ GT_FUNCTION(0x08A06ED0u, func_08A06ED0, Word, (Game &game, Ptr<Object_08A06ED0> 
     return resize_entries(game, address_of(self->f10C), count);
 }
 
-GT_FUNCTION(0x08A06F7Cu, set_color_and_update_flag, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_089F7BD4_1> source)) {
+GT_FUNCTION(0x08A06F7Cu, mColorFace_set_face_color, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_089F7BD4_1> source)) {
     {
         GT_FRAME(0x10u);
         (void)func_089FB570(game, address_of(self->f10C), source);
@@ -806,7 +806,7 @@ GT_FUNCTION(0x08A0758Cu, mColorFace_get_clamped_element_level, Float, (Game &gam
     return element->fC;
 }
 
-GT_FUNCTION(0x08A07660u, set_second_value, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A07660_1> source)) {
+GT_FUNCTION(0x08A07660u, mColorFace_set_penumbra_color, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A07660_1> source)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A07660_target> target = address_of(self->f180);
@@ -818,9 +818,9 @@ GT_FUNCTION(0x08A07660u, set_second_value, Word, (Game &game, Ptr<Object_08A0761
     return update_both_values_one_flag(game, self);
 }
 
-// mColorFace_draw_color_face(self, obj): draw_back_border(self), clear_state_fields(obj), the virtual slot 0x110 of obj (obj, (self[0x1A0] >> 6) & 3), x = func_089A8B68(obj) (f20) and y = func_089A8B80(obj) (f21). With bit 4 of the flags self[0x1A0] and func_089A8BF4(obj) not below 1.0f the virtual slot 0x150 of obj runs. With bit 0x20: draw_gradient_quad_grid(obj, self + 0xE8, self + 0xF4, self + 0x100, 0; f12 = x, f13 = y).
+// mColorFace_draw_color_face(self, obj): draw_back_border(self), clear_state_fields(obj), the virtual slot 0x110 of obj (obj, (self[0x1A0] >> 6) & 3), x = func_089A8B68(obj) (f20) and y = func_089A8B80(obj) (f21). With bit 4 of the flags self[0x1A0] and mRenderContext_get_opacity(obj) not below 1.0f the virtual slot 0x150 of obj runs. With bit 0x20: draw_gradient_quad_grid(obj, self + 0xE8, self + 0xF4, self + 0x100, 0; f12 = x, f13 = y).
 // Otherwise m = func_08A06EC8(self): m == 1 runs the slot 0x108 of obj with (obj, func_08A06E94(self, 0)) and then draw_rounded_rectangle(obj, 0, 0; x, y, self[0x11C]) when bit 0x20 is set, or |self[0x11C]| is not below 0x34000000, or |func_089A8B20(obj)[4]| / [0xC] is not below it (with the self[0x11C] re-read), otherwise func_08A073E0(self, obj); any other m runs func_08A06EC8(self) again and, when that answers 4, copies func_08A06E94(self, k) into the four records sp + 0x10 * k (copy_vec4_over_default_2) and runs draw_rounded_rectangle(obj, 0, sp; x, y, self[0x11C]).
-// At the end (self[0x1A0] re-read): bit 4 with func_089A8BF4(obj) not below 1.0f runs the slot 0x154 of obj, the slot 0x114 runs and draw_front_border(self, obj) ends: v0 = its result.
+// At the end (self[0x1A0] re-read): bit 4 with mRenderContext_get_opacity(obj) not below 1.0f runs the slot 0x154 of obj, the slot 0x114 runs and draw_front_border(self, obj) ends: v0 = its result.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `bool draw = bit20 || epsilon <= std::fabs(draw_value);`; `if (!draw) {`; `if (epsilon <= std::fabs(float_at(rt, entry + 4u)) || epsilon <= std::fabs(float_at(rt, entry + 0xCu))) {`; `if (draw) (void)call_setf(rt, ctx, 0x089A9654u, {obj, 0u, 0u}, {x, y, f14_draw});`; `if (call_set(rt, ctx, 0x08A06EC8u, {self}) == 4u) {`
 GT_FUNCTION(0x08A07E28u, mColorFace_draw_color_face, Word, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_08809BB0_1> obj)) {
     GT_FRAME(0x60u);
@@ -834,7 +834,7 @@ GT_FUNCTION(0x08A07E28u, mColorFace_draw_color_face, Word, (Game &game, Ptr<Obje
     u32 flags = self->f1A0;
     const float one = 1.0f;
     if ((flags & 4u) != 0u) {
-        if (!(func_089A8BF4(game, obj) < one)) (void)call_pointer(game, obj->f0->f150, {obj});
+        if (!(mRenderContext_get_opacity(game, obj) < one)) (void)call_pointer(game, obj->f0->f150, {obj});
         flags = self->f1A0;
     }
     u32 after;
@@ -872,7 +872,7 @@ GT_FUNCTION(0x08A07E28u, mColorFace_draw_color_face, Word, (Game &game, Ptr<Obje
         after = self->f1A0;
     }
     if ((after & 4u) != 0u) {
-        if (!(func_089A8BF4(game, obj) < one)) (void)call_pointer(game, obj->f0->f154, {obj});
+        if (!(mRenderContext_get_opacity(game, obj) < one)) (void)call_pointer(game, obj->f0->f154, {obj});
     }
     call_pointer(game, obj->f0->f114, {obj});
     return draw_front_border(game, pointer_cast<Object_08A076B4>(self), obj);

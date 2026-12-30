@@ -718,7 +718,7 @@ GT_FUNCTION(0x0880F2C8u, mRaceDisplayFace_setCountdownOffset, Void, (Game &game,
 }
 
 // func_0880F6B0(self, other): sets bit 0x4000 of self->+0x15C->+0xE0; the objects +0x18C, +0x190 and the three at +0x180
-// get their virtual slot 0x1A8 (o, 1) and func_08A0F0CC(o); set_color_2(self->+0xD0 / +0xD4, self->+0x23C); bit 0x4000
+// get their virtual slot 0x1A8 (o, 1) and mActor_restart(o); set_color_2(self->+0xD0 / +0xD4, self->+0x23C); bit 0x4000
 // of +0xE0 is cleared on the 10 objects at +0xDC; self->+0x26C = other->+0x8C; then a tail jump to
 // play_sound_by_key(0x08C9876C, 0x7FFFFFFF; f12 = 0, f13 = 1.0, f14 = self->+0x2D4).
 GT_FUNCTION(0x0880F6B0u, func_0880F6B0, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other)) {
@@ -728,7 +728,7 @@ GT_FUNCTION(0x0880F6B0u, func_0880F6B0, Void, (Game &game, Ptr<Object_0880DBCC> 
     const auto refresh = [&](Ptr<Object_0880DBCC_first_slot> slot) {
         const Ptr<Object_089D83F4> object = slot->f0;
         call_virtual(game, object, 0x1A8u, {object, 1u});
-        func_08A0F0CC(game, slot->f0);
+        mActor_restart(game, slot->f0);
     };
     refresh(address_of(self->f180[3u]));
     refresh(address_of(self->f180[4u]));
@@ -748,7 +748,7 @@ GT_FUNCTION(0x0880F6B0u, func_0880F6B0, Void, (Game &game, Ptr<Object_0880DBCC> 
     play_sound_by_key(game, text_08C9876C, 0x7FFFFFFFu, next_f0, next_f1, scale);
 }
 
-// func_0880F7E0(self, source): resets the objects at self->+0x18C/+0x190 and self->+0x180.. via slot 0x1A8 and func_08A0F0CC,
+// func_0880F7E0(self, source): resets the objects at self->+0x18C/+0x190 and self->+0x180.. via slot 0x1A8 and mActor_restart,
 // calls set_color_2 on self->+0xD0/+0xD4 with self->+0x23C+0xC0, copies source->+0x8C to self->+0x26C, and runs
 // show_indexed_widget_pair(9..0) and hide_indexed_widget_group(0..n-1). Then it calls play_sound_by_key twice with scale self->+0x2D4 by source->+0xAC.
 GT_FUNCTION(0x0880F7E0u, func_0880F7E0, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> source)) {
@@ -756,7 +756,7 @@ GT_FUNCTION(0x0880F7E0u, func_0880F7E0, Void, (Game &game, Ptr<Object_0880DBCC> 
     for (const u32 offset : {0x18Cu, 0x190u}) {
         const u32 object = word(game, self + offset);
         call_virtual(game, object, 0x1A8u, {object, 0u});
-        func_08A0F0CC(game, word(game, self + offset));
+        mActor_restart(game, word(game, self + offset));
     }
     const Ptr<mImageShape> first = self->fD0;
     const Ptr<mImageShape> second = self->fD4;
@@ -765,7 +765,7 @@ GT_FUNCTION(0x0880F7E0u, func_0880F7E0, Void, (Game &game, Ptr<Object_0880DBCC> 
     for (u32 index = 0u; index != 3u; ++index) {
         const u32 object = self->f180[index].f0;
         call_virtual(game, object, 0x1A8u, {object, 1u});
-        func_08A0F0CC(game, self->f180[index].f0);
+        mActor_restart(game, self->f180[index].f0);
     }
     self->f26C = source->f8C;
     const u32 count = truncated_word(psp_mul(source->fB0, 10.0f));

@@ -68,13 +68,13 @@ GT_FUNCTION(0x089939D4u, assign_named_child_slots, Void, (Game &game, Ptr<Object
     }
     const Ptr<Object_08808D54> first = object->f138;
     if (first != 0u) {
-        Class_08C8B5E0_set_layout_bit_and_refresh(game, first, 1u);
+        mWidget_set_packable(game, first, 1u);
         const u32 flag = object->f120;
         const Ptr<Object_08808D54> chosen = object->f138;
         if (flag != 0u) {
-            Class_08C8B5E0_set_flag_bits_seven_nine(game, chosen, 1u);
+            mWidget_set_pack_fill_y(game, chosen, 1u);
         } else {
-            Class_08C8B5E0_set_guarded_bit_pair(game, chosen, 1u);
+            mWidget_set_pack_fill_x(game, chosen, 1u);
         }
     }
     Symbol_release(game, &third_name.f0);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089DEE70u, MImageShape_updateVT, Word, (Game &game, u32, u32 input
     const Ptr<Object_089DE324> second = checked();
     set_texture_coords_from_list(game, second, address_of(source->f4));
     const Ptr<Object_089DB14C> third = checked();
-    func_089DB14C(game, third, 1u, 1u, 0u);
+    mImageShape_update(game, third, 1u, 1u, 0u);
     return gt_core_holder_destroy(game, &holder);
 }
 

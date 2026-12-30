@@ -160,10 +160,10 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
 // to the member at +0x28, then sets state 0.
 GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
-    if (get_held_object(game, object) == 0u) return;
+    if (mRootTransition_root_window(game, object) == 0u) return;
     if (get_first_state(game, object) == 0u) return;
     GT_LOCAL(u32, holder, 0x10u);
-    copy_first_held_reference(game, address_of(holder), object);
+    mRootTransition_get_page_out(game, address_of(holder), object);
     notify_held_066(game.rt, game.ctx, address_of(holder));
     if (object->f28 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x28u);
     set_first_state(game, object, 0u);
@@ -175,10 +175,10 @@ GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> 
 // `value` to the member at +0x30, then sets state 2.
 GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
-    if (get_held_object(game, object) == 0u) return;
+    if (mRootTransition_root_window(game, object) == 0u) return;
     if (get_first_state(game, object) == 2u) return;
     GT_LOCAL(u32, holder, 0x10u);
-    copy_second_held_reference(game, address_of(holder), object);
+    mRootTransition_get_page_in(game, address_of(holder), object);
     notify_held_066(game.rt, game.ctx, address_of(holder));
     if (object->f30 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x30u);
     set_first_state(game, object, 2u);

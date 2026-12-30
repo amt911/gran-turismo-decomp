@@ -67,7 +67,7 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<mScaleBar> owner,
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(u32, cursor, 8u);
     if (func_0899D044(game, owner) != 0u) {
-        if (func_0899D3CC(game, owner) != 0u) {
+        if (mScaleBar_get_horizontal(game, owner) != 0u) {
             bits(local_C) = 0u;
             set_bounds_2(game, pointer_cast<Object_08808D54>(owner->f158), &local_C, 0u, 0u, 0u);
             const Ptr<mScaleBar> holder = owner->f158;
@@ -103,9 +103,9 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<mScaleBar> owner,
         gt_core_holder_destroy(game, &second.f0);
         gt_core_holder_destroy(game, &first);
     }
-    const u32 state = get_locked_byte_value(game, argument_value);
+    const u32 state = mRenderContext_get_cursor_visible(game, argument_value);
     owner->f13C = with_bit_field(owner->f13C, state, 2u, 1u);
-    set_flag_and_refresh_corner(game, argument_value, 0u);
+    mRenderContext_set_cursor_visible(game, argument_value, 0u);
     set_selected_object(game, argument_value, pointer_cast<Object_089AB114_1>(owner->f154));
     const float moved = owner->f120;
     owner->f150 = moved;
@@ -130,13 +130,13 @@ GT_FUNCTION(0x089A0974u, mScalarInterpolator_enlist_at_start, Word, (Game &game)
 }
 
 // Returns the float at table (at object+0xA8) + index * 40 + 0x20.
-GT_FUNCTION(0x089A0B98u, get_entry_first_value, Float, (Game &game, Ptr<Object_089A0B98> object, u32 index)) {
+GT_FUNCTION(0x089A0B98u, mScalarInterpolator_getStartValue, Float, (Game &game, Ptr<Object_089A0B98> object, u32 index)) {
     const Ptr<Object_089A0B98_table> table = object->fA8;
     return table[index].f20;
 }
 
 // Returns the float at table (at object+0xA8) + index * 40 + 0x24.
-GT_FUNCTION(0x089A0BB4u, get_entry_second_value, Float, (Game &game, Ptr<Object_089A0BB4> object, u32 index)) {
+GT_FUNCTION(0x089A0BB4u, mScalarInterpolator_getEndValue, Float, (Game &game, Ptr<Object_089A0BB4> object, u32 index)) {
     const Ptr<Object_089A0BB4_table> table = object->fA8;
     return table[index].f24;
 }

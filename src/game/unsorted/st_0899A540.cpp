@@ -132,7 +132,7 @@ GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Obj
 }
 
 // Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
-GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, Ptr<Object_0899B7F8> self, Ptr<Object_0899B7F8_1> item)) {
+GT_FUNCTION(0x0899B7F8u, mScrollArea_load_inner_pad_bottom, Word, (Game &game, Ptr<Object_0899B7F8> self, Ptr<Object_0899B7F8_1> item)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0899B7F8_table> table = item->f0;
     put(game, frame.at(0xCu), &g_08D74FDC);

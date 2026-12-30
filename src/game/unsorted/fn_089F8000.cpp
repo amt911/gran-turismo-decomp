@@ -576,7 +576,7 @@ GT_FUNCTION(0x089FB954u, mFBox_construct, Void, (Game &game, Ptr<mBox> self)) {
 // mFBox_update_size_from_children(self): grows a size from the chain of children starting at self[0xF8] (nothing when move_flag_bit_up(self), called after mComposite_update_children_inherit_flags(),
 // answers 0). x = y = 0.0f; for each child c (c = func_08965BCC(c) until it answers 0) with are_both_checks_passed(self, c) non-zero:
 // get_size_2(c, sp + 0x10, sp + 0x14) and get_padding(c, sp, sp + 4, sp + 8, sp + 0xC) fill two floats and four words;
-// w = sp[0x10] + (float)(sp[0] + sp[4]) and h = sp[0x14] + (float)(sp[8] + sp[0xC]); by kind = Class_08C8B5E0_get_flag_bits_four_five(c): 1 and 2 add w to x and raise y to h
+// w = sp[0x10] + (float)(sp[0] + sp[4]) and h = sp[0x14] + (float)(sp[8] + sp[0xC]); by kind = mWidget_get_pack_side(c): 1 and 2 add w to x and raise y to h
 // when y < h; 0 and 3 raise x to w when x < w and add h to y; any other kind leaves both; then set_third_float_pair(c, x, y). After the chain, when 0 < x or
 // 0 < y, get_rectangle(self, sp, sp + 4, sp + 8, sp + 0xC) adds (float)(sp[0] + sp[4]) to x and (float)(sp[8] + sp[0xC]) to y; finally
 // set_second_float_pair(self, x, y).
@@ -609,7 +609,7 @@ GT_FUNCTION(0x089FB990u, mFBox_update_size_from_children, Void, (Game &game, Ptr
                 const float width = extra_width + inner_width;
                 local_14 = height;
                 local_10 = width;
-                const u32 kind = Class_08C8B5E0_get_flag_bits_four_five(game, child);
+                const u32 kind = mWidget_get_pack_side(game, child);
                 if (kind == 1u || kind == 2u) {
                     total_width = total_width + width;
                     if (total_height < height) total_height = height;
@@ -636,9 +636,9 @@ GT_FUNCTION(0x089FB990u, mFBox_update_size_from_children, Void, (Game &game, Ptr
 // accepted by are_both_checks_passed reads its position, size (get_size_2), margins (get_padding), fill (get_start_flags),
 // stretch (get_end_flags), alignment (get_two_optional_values) and spacing (get_third_float_pair) into the stack, learns from
 // find_accepted_node_get_flags whether the next sibling (func_08968A38) shares half the gap, and is placed by the box's direction
-// (Class_08C8B5E0_get_flag_bits_four_five): 0 top to bottom, 1 left to right, 2 right to left, 3 bottom to top; on the stacking axis the cursor
+// (mWidget_get_pack_side): 0 top to bottom, 1 left to right, 2 right to left, 3 bottom to top; on the stacking axis the cursor
 // advances by the child's extent and gap, on the other the child is stretched, aligned or kept inside the area.
-// set_bounds_2 applies what changed (Class_08C8B5E0_get_flag_bit_zero .. Class_08C8B5E0_get_flag_bit_three say which) and func_08A01B7C finishes the child.
+// set_bounds_2 applies what changed (mWidget_get_pack_allocate_x .. mWidget_get_pack_allocate_h say which) and func_08A01B7C finishes the child.
 GT_FUNCTION(0x089FBC08u, mFBox_layout_children, Void, (Game &game, Ptr<mFBox> self, Ptr<Object_08809BB0_1> parent)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u8, local_4, 4u);
@@ -737,7 +737,7 @@ GT_FUNCTION(0x089FBC08u, mFBox_layout_children, Void, (Game &game, Ptr<mFBox> se
         put8(game, frame.at(5u), 0u);
         const Ptr<Object_08808D54> next = func_08968A38(game, child);
         find_accepted_node_get_flags(game, self, next, address_of(local_4), frame.at(5u));
-        const u32 direction = Class_08C8B5E0_get_flag_bits_four_five(game, child);
+        const u32 direction = mWidget_get_pack_side(game, child);
         if (direction == 0u || direction == 3u) {
             cross_x(child_w);
             float gap = 0.0f;
@@ -781,10 +781,10 @@ GT_FUNCTION(0x089FBC08u, mFBox_layout_children, Void, (Game &game, Ptr<mFBox> se
                 right = right - (gap + child_w);
             }
         }
-        const Ptr<float> move_x = Class_08C8B5E0_get_flag_bit_zero(game, child) != 0u ? x : 0u;
-        const Ptr<float> move_y = Class_08C8B5E0_get_flag_bit_one(game, child) != 0u ? y : 0u;
-        const Ptr<float> size_w = Class_08C8B5E0_get_flag_bit_two(game, child) != 0u ? w : 0u;
-        const Ptr<float> size_h = Class_08C8B5E0_get_flag_bit_three(game, child) != 0u ? h : 0u;
+        const Ptr<float> move_x = mWidget_get_pack_allocate_x(game, child) != 0u ? x : 0u;
+        const Ptr<float> move_y = mWidget_get_pack_allocate_y(game, child) != 0u ? y : 0u;
+        const Ptr<float> size_w = mWidget_get_pack_allocate_w(game, child) != 0u ? w : 0u;
+        const Ptr<float> size_h = mWidget_get_pack_allocate_h(game, child) != 0u ? h : 0u;
         set_bounds_2(game, child, move_x, move_y, size_w, size_h);
         func_08A01B7C(game, pointer_cast<Object_08965BE0>(self), parent, pointer_cast<Object_08965BE0>(child));
     }

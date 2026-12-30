@@ -56,7 +56,7 @@ static u32 forward_to_target_577(Game &game, u32 self, u32 source, u32 target, u
     u32 function;
     {
         GT_FRAME(0x10u);
-        if (target == 0u || func_089660E8(game, target) != 0u) {
+        if (target == 0u || mWidget_get_insensitive(game, target) != 0u) {
             return 0u;
         }
         function = word(game, word(game, target) + slot);

@@ -111,7 +111,7 @@ GT_FUNCTION(0x089A5314u, clear_tree_2, Void, (Game &game, Ptr<Object_08968668> s
 // Object (argument 0), a value (argument 1): when 0x089A717C accepts them, calls 0x089A7C80 and then waits while 0x089A6EA4 answers 2.
 GT_FUNCTION(0x089A7E14u, run_and_wait_while_busy, Void, (Game &game, Ptr<mRootTransition> object, Ptr<Object_08809BB0_1> value)) {
     GT_FRAME(0x10u);
-    if (get_held_object(game, object) == 0u) return;
+    if (mRootTransition_root_window(game, object) == 0u) return;
     run_object_with_strings_2(game, object, value);
     while (get_first_state(game, object) == 2u) {
         func_08B1A844(game);

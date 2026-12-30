@@ -99,13 +99,13 @@ GT_FUNCTION(0x089C48ACu, func_089C48AC, Word, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // Stores the float f0 at a0 + 0x90, then tail calls find_part_at_position(a0).
-GT_FUNCTION(0x089D9B88u, func_089D9B88, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
+GT_FUNCTION(0x089D9B88u, mInterpolator_set_time, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
     object->f90 = value;
     return find_part_at_position(game, object);
 }
 
 // Stores the float f0 at a0 + 0x13C, then tail calls update_value_is_one_flag(a0).
-GT_FUNCTION(0x08A07614u, func_08A07614, Word, (Game &game, Ptr<Object_08A075E4> object, float value)) {
+GT_FUNCTION(0x08A07614u, mColorFace_set_emission_alpha, Word, (Game &game, Ptr<Object_08A075E4> object, float value)) {
     object->f130.fC = value;
     return update_value_is_one_flag(game, object);
 }

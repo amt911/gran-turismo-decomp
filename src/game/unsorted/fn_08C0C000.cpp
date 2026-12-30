@@ -722,11 +722,11 @@ GT_FUNCTION(0x08C0EF28u, func_08C0EF28, Word, (Game &game, u32 self)) {
     return mDBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C0EF30u, func_08C0EF30, Word, (Game &game, Ptr<Object_08C0EF30> self)) {
+GT_FUNCTION(0x08C0EF30u, mCompositeActor_get_loop_count, Word, (Game &game, Ptr<Object_08C0EF30> self)) {
     return self->f94;
 }
 
-GT_FUNCTION(0x08C0EF38u, func_08C0EF38, Void, (Game &game, Ptr<Object_08C0EF38> self, u32 value)) {
+GT_FUNCTION(0x08C0EF38u, mCompositeActor_set_loop_count, Void, (Game &game, Ptr<Object_08C0EF38> self, u32 value)) {
     self->f94 = value;
 }
 

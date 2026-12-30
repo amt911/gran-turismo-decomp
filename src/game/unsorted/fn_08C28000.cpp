@@ -288,13 +288,13 @@ GT_FUNCTION(0x08C29AD8u, create_node_with_method_pair, Void, (Game &game, Ptr<Ob
     func_08C29A14(game, owner, name, address_of(local_0[0]), frame.at(8u));
 }
 
-GT_FUNCTION(0x08C29B20u, get_first_held_value, Word, (Game &game, u32 self, Ptr<Object_08C29B20_1> object)) {
+GT_FUNCTION(0x08C29B20u, hLocalVariable_get_value, Word, (Game &game, u32 self, Ptr<Object_08C29B20_1> object)) {
     GT_FRAME(0x10u);
     Holder_copy_3(game, self, address_of(object->f18));
     return self;
 }
 
-GT_FUNCTION(0x08C29B4Cu, get_second_held_value, Word, (Game &game, u32 self, Ptr<Object_08C29B4C_1> object)) {
+GT_FUNCTION(0x08C29B4Cu, hLocalVariable_get_finally, Word, (Game &game, u32 self, Ptr<Object_08C29B4C_1> object)) {
     GT_FRAME(0x10u);
     Holder_copy_3(game, self, address_of(object->f1C));
     return self;
@@ -319,13 +319,13 @@ GT_FUNCTION(0x08C29C24u, get_function_pair, DoubleWord, (Game &game, Ptr<Object_
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C29C6Cu, set_first_held_value, Word, (Game &game, u32 owner, Ptr<Object_08C29C6C_1> object)) {
+GT_FUNCTION(0x08C29C6Cu, hLocalVariable_set_value, Word, (Game &game, u32 owner, Ptr<Object_08C29C6C_1> object)) {
     const u32 member = owner + 0x18u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x08C29C88u, set_second_held_value, Word, (Game &game, u32 owner, Ptr<Object_08C29C88_1> object)) {
+GT_FUNCTION(0x08C29C88u, hLocalVariable_set_finally, Word, (Game &game, u32 owner, Ptr<Object_08C29C88_1> object)) {
     const u32 member = owner + 0x1Cu;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);

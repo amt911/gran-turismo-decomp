@@ -209,7 +209,7 @@ GT_FUNCTION(0x089954A0u, mScrollRange_spacing, Word, (Game &game, u32 out, u32 r
 }
 
 // Returns the float at +0x178 of the object, read while holding the lock at 0x08CF4598.
-GT_FUNCTION(0x08996308u, get_locked_float, Float, (Game &game, Ptr<Object_089699D8> object)) {
+GT_FUNCTION(0x08996308u, mScrollClip_get_follow_path_position, Float, (Game &game, Ptr<Object_089699D8> object)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08CF4598);
     const float value = object->f178;

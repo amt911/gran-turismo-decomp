@@ -196,7 +196,7 @@ GT_FUNCTION(0x089AFE84u, func_089AFE84, Void, (Game &game, Ptr<Object_08809BB0_1
         return;
     }
     const u32 wanted = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(source));
-    if (find_topmost_flagged_element(game, self) != wanted) return;
+    if (mRenderContext_getRootWindow(game, self) != wanted) return;
     const Ptr<Object_08808D54> found = find_flagged_descendant(game, source);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> held = self->f18.f38;

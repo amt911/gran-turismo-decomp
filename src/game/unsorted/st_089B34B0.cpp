@@ -153,7 +153,7 @@ GT_FUNCTION(0x089B4614u, build_joined_path, Void, (Game &game, u32 output, Ptr<O
 GT_FUNCTION(0x089B601Cu, focus_current_item, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08809BB0_1> source)) {
     GT_FRAME(0x10u);
     if (object->f124 != 0u) {
-        const Ptr<Object_08968668> first = find_topmost_flagged_element(game, source);
+        const Ptr<Object_08968668> first = mRenderContext_getRootWindow(game, source);
         const Ptr<Object_08808D54> result = func_089B5E10(game, object);
         if (result != 0u) set_focused_widget(game, first, result);
     }

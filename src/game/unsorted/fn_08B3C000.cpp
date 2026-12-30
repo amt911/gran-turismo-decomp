@@ -579,7 +579,7 @@ GT_FUNCTION(0x08B3F964u, has_matching_key, Word, (Game &game, Ptr<Object_08B3F7C
                  }
 }
 
-// func_08AB5530 with other constants:
+// hBinaryWriter_writeUShort with other constants:
 GT_FUNCTION(0x08B3FA4Cu, func_08B3FA4C, Void, (Game &game, u32 self, u32 a1)) {
     func_08B3FA3C(game, self, a1 & 0xFFFFu);
 }

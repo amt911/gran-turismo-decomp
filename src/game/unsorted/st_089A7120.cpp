@@ -80,7 +80,7 @@ GT_FUNCTION(0x089AC0A0u, draw_textured_quad, Word, (Game &game, u32 object, floa
 // Writes a text into `object` (a0) through 0x08B85EB8 from `source` (a1): when source+0xC0 is set and source+0xFC is non-zero,
 // 0x089DFAAC fills two stack words and the text 0x08CA510C/114/11C/128 (chosen ext_y source+0xF0/+0xF4) is written with the
 // matching word at sp+4/3/2/1; otherwise the plain text 0x08C8C74C with sp+0. v0 = object.
-GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, Ptr<Object_08809BB0_1> source)) {
+GT_FUNCTION(0x089ACBB4u, mRenderContext_get_cursor, Word, (Game &game, u32 object, Ptr<Object_08809BB0_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089DFAAC_1, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);

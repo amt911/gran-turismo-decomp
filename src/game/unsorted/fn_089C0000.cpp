@@ -597,7 +597,7 @@ GT_FUNCTION(0x089C22C4u, MMoveActor_doFlip, Word, (Game &game, u32, u32 source))
                                     mMoveActor_holder_from(game, address_of(holder), source);
                                     const Ptr<Object_089D83F4> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    Class_08C8E0D0_toggle_state(game, object + 0u);
+                                    mActor_flip(game, object + 0u);
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }

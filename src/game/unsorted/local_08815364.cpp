@@ -124,7 +124,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
         // The animation value moves towards 16 * handled, and the component's own progress follows it.
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(component), 0u, &local_24, 0u, 0u);
         const float current = local_24;
-        const float own = func_0896862C(game, component);
+        const float own = mWidget_get_scale_y(game, component);
         const float distance = static_cast<float>(s32_at(game, address_of(local_1D4)) << 4) - current;
         float step = 1.0f;
         if (distance < 0.0f) {
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
         } else if (own < 1.0f) {
             step = own + 0.25f;
         }
-        func_089685BC(game, component, step);
+        mWidget_set_scale_y(game, component, step);
         if (index == static_cast<u32>(hud->f12)) {
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(component), 0u, &local_24, 0u, 0u);
             put(game, frame.at(0x1D8u), truncated_word(local_24));
@@ -166,9 +166,9 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
         if (elapsed < 0.1f) {
             scale = s32_at(game, address_of(local_1D4)) << 4;
             clear_enabled(game, self->fC0);
-            Class_08C8B5E0_set_opacity(game, self->fC0, 1.0f);
+            mWidget_set_opacity(game, self->fC0, 1.0f);
             set_enabled(game, self->fCC);
-            func_08A0F114(game, inner);
+            mActor_reset(game, inner);
             position = self->f2C8;
         } else if (elapsed < 2.0f) {
             scale = s32_at(game, address_of(local_1D4)) << 4;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
         if (handle != 0u) {
             const Ptr<Object_089D83F4> panel = pointer_cast<Object_089D83F4>(handle->f84.fC);
             call_virtual(game, panel, 0x1B8u, {panel});
-            Class_08C8B5E0_set_opacity(game, handle, 1.0f);
+            mWidget_set_opacity(game, handle, 1.0f);
         }
     }
     if (s32_at(game, frame.at(0x1D8u)) < 0) {
@@ -232,8 +232,8 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
             local_24 = static_cast<float>(wrapped);
             set_bounds_2(game, self->fC0, 0u, &local_24, 0u, 0u);
             const Ptr<Object_08808D54> panel = self->fC0;
-            const float value = func_08967530(game, panel);
-            Class_08C8B5E0_set_opacity(game, panel, value - 0.07f);
+            const float value = mWidget_get_opacity(game, panel);
+            mWidget_set_opacity(game, panel, value - 0.07f);
             self->f2CA += 1u;
         } else {
             clear_enabled(game, self->fC0);

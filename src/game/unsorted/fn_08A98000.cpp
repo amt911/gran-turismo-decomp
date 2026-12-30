@@ -573,10 +573,10 @@ GT_FUNCTION(0x08A9ABA0u, for_each_element, Void, (Game &game, Ptr<Object_08A9ABA
     gt_core_holder_destroy(game, &local_0);
 }
 
-// make_reversed_copy(out, source) -> out: hArray_new_object(out, source), then out's object's vector (+0x14) resized
+// hArray_reverse(out, source) -> out: hArray_new_object(out, source), then out's object's vector (+0x14) resized
 // to the source's (+0x14; erase_holder_range / func_08B85F30 with a null value) and filled with its items in
 // reverse order.
-GT_FUNCTION(0x08A9AE0Cu, make_reversed_copy, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A9AE0C_1> source)) {
+GT_FUNCTION(0x08A9AE0Cu, hArray_reverse, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A9AE0C_1> source)) {
     const Ptr<Object_08A9AE0C_items> items = address_of(source->f14);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);

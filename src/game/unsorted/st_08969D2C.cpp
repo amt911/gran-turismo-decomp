@@ -146,7 +146,7 @@ GT_FUNCTION(0x0896A4E0u, reapply_current_size, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    if ((result = Class_08C8B5E0_passes_either_check(game, pointer_cast<Object_08965BE0>(object))) == 0u) return result;
+    if ((result = mWidget_get_packing(game, pointer_cast<Object_08965BE0>(object))) == 0u) return result;
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, &local_4);
     return set_size_2(game, object, &local_0, &local_4);
 }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0896A4E0u, reapply_current_size, Word, (Game &game, Ptr<Object_088
 GT_FUNCTION(0x0896A860u, get_size, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<float> width, Ptr<float> height)) {
     {
         GT_FRAME(0x10u);
-        if (Class_08C8B5E0_passes_either_check(game, object) != 0u) {
+        if (mWidget_get_packing(game, object) != 0u) {
             if (width != 0u) {
                 const Ptr<Object_08966CF0_block> size = object->f80;
                 *width = size->f0;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x0896A9C4u, set_bounds_2, Void, (Game &game, Ptr<Object_08808D54> o
 }
 
 // Stores at out the pair self+0xBC, self+0xC0 divided by self's width and height (0 where the size is not above 0); returns out.
-GT_FUNCTION(0x0896B164u, Class_08C8B5E0_get_relative_translation, Word, (Game &game, Ptr<Object_0896B164> out, Ptr<Object_0896B164_1> self)) {
+GT_FUNCTION(0x0896B164u, mWidget_get_offset, Word, (Game &game, Ptr<Object_0896B164> out, Ptr<Object_0896B164_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -265,7 +265,7 @@ GT_FUNCTION(0x0896B4D4u, set_second_relative_pairs, Void, (Game &game, Ptr<Objec
 }
 
 // Passes self's y through 0x08965D34 (with f12, f13) and sets the adjusted y back; returns what 0x08965D34 answered.
-GT_FUNCTION(0x0896B5C0u, Class_08C8B5E0_step_y_toward_target, Word, (Game &game, u32 self, float first, float second)) {
+GT_FUNCTION(0x0896B5C0u, mWidget_interpolateY, Word, (Game &game, u32 self, float first, float second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -278,7 +278,7 @@ GT_FUNCTION(0x0896B5C0u, Class_08C8B5E0_step_y_toward_target, Word, (Game &game,
 }
 
 // Passes self's x through 0x08965D34 (with f12, f13) and sets the adjusted x back; returns what 0x08965D34 answered.
-GT_FUNCTION(0x0896B660u, Class_08C8B5E0_step_x_toward_target, Word, (Game &game, u32 self, float first, float second)) {
+GT_FUNCTION(0x0896B660u, mWidget_interpolateX, Word, (Game &game, u32 self, float first, float second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x0896B660u, Class_08C8B5E0_step_x_toward_target, Word, (Game &game,
 }
 
 // Returns self+0xC0 divided by self's height, or 0 when the height is not above 0.
-GT_FUNCTION(0x0896B700u, Class_08C8B5E0_get_relative_translation_y, Float, (Game &game, Ptr<Object_0896B700> self)) {
+GT_FUNCTION(0x0896B700u, mWidget_get_offset_y, Float, (Game &game, Ptr<Object_0896B700> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &local_0);

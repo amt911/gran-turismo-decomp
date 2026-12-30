@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BD96E0u, Class_08CC55E0_destroy_held_object, Void, (Game &game, 
         GT_FRAME(0x10u);
         const Ptr<Object_08909D98> item = self->fC;
         release_resources_2(game, item);
-        Class_08C8A120_free_block_under_lock(game, self->f10, item);
+        free_block_under_lock(game, self->f10, item);
     }
     prune_unused_entries(game, self->f10 + 0x98u);
 }

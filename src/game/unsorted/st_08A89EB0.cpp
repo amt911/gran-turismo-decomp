@@ -221,7 +221,7 @@ GT_FUNCTION(0x08A940BCu, hByteStream_new_object_for, Word, (Game &game, u32 self
 }
 
 // Wraps `value` in a temporary holder, passes it with `third` to 0x08AA8168 on `self`, releases it and returns `self`.
-GT_FUNCTION(0x08A94FECu, parse_value_into_list, Word, (Game &game, Ptr<u32> self, u32 value, Ptr<Object_08A94FEC_2> third)) {
+GT_FUNCTION(0x08A94FECu, hByteData_unpack, Word, (Game &game, Ptr<u32> self, u32 value, Ptr<Object_08A94FEC_2> third)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08AA8168_2, holder, 4u);

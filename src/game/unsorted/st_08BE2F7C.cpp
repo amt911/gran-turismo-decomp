@@ -67,7 +67,7 @@ using namespace st_08BE2F7C;
 
 // Update step of an object (a0): after the virtual at +0xC, the state at +4 (0, 0xA1, 0xB3 or 0xCD) selects the work.
 // A shared copy of the object is held on the stack meanwhile and released at the end.
-GT_FUNCTION(0x08BE2F7Cu, Class_08C8B3B8_update_load_state, Void, (Game &game, Ptr<Object_08AC032C> self)) {
+GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08B93CD8, local_8, 8u);
     GT_LOCAL(Object_08B93CD8, local_C, 0xCu);

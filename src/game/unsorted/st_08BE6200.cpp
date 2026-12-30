@@ -89,7 +89,7 @@ GT_FUNCTION(0x08BE8BCCu, mKeyReleaseEvent_destroy, Word, (Game &game, Ptr<mKeyRe
 }
 
 // Stores the float argument f12 in a stack slot and calls 0x08966E24(self, 0, &slot).
-GT_FUNCTION(0x08BE8E4Cu, Class_08C8B5E0_set_height, Word, (Game &game, Ptr<Object_08808D54> self, float value)) {
+GT_FUNCTION(0x08BE8E4Cu, mWidget_set_minimum_height, Word, (Game &game, Ptr<Object_08808D54> self, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     local_0 = value;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08BE8E4Cu, Class_08C8B5E0_set_height, Word, (Game &game, Ptr<Objec
 }
 
 // Calls 0x0896A860(object, 0, &slot) and returns the float it left in the slot.
-GT_FUNCTION(0x08BE93A4u, Class_08C8B5E0_get_height, Float, (Game &game, Ptr<Object_08965BE0> object)) {
+GT_FUNCTION(0x08BE93A4u, mWidget_get_minimum_height, Float, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     get_size(game, object, 0u, &local_0);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08BE93A4u, Class_08C8B5E0_get_height, Float, (Game &game, Ptr<Obje
 }
 
 // Calls 0x0896A860(object, &slot, 0) and returns the float it left in the slot.
-GT_FUNCTION(0x08BE93C8u, Class_08C8B5E0_get_width, Float, (Game &game, Ptr<Object_08965BE0> object)) {
+GT_FUNCTION(0x08BE93C8u, mWidget_get_minimum_width, Float, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     get_size(game, object, &local_0, 0u);

@@ -32,7 +32,7 @@ bool walk_flagged_nodes(Game &game, u32 object, u32 argument_value, u32 bytes, s
             if (index == marked_index && u8_at(game, address) != 0u) marked = true;
             const u32 value = u8_at(game, address);
             ++index;
-            set_flag_bit_three_on_chain(game, node, value);
+            mWidget_set_insensitive(game, node, value);
         }
         node = func_08968A38(game, node);
         if (!(static_cast<s32>(index) < steps)) {

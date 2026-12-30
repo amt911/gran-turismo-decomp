@@ -92,7 +92,7 @@ GT_FUNCTION(0x0896264Cu, free_block_4, Word, (Game &game, Ptr<Object_089625E0> o
 GT_FUNCTION(0x089C36D4u, mMotionEvent_forward_event_to_object, Word, (Game &game, Ptr<mMotionEvent> self, u32 source, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x10u);
     if (object == 0u) return 0u;
-    if (func_089660E8(game, object) != 0u) return 0u;
+    if (mWidget_get_insensitive(game, object) != 0u) return 0u;
     frame.close();
     return call_virtual(game, object, 0x1ECu, {object, source, self}).v0;
 }

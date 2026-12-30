@@ -407,7 +407,7 @@ GT_FUNCTION(0x089CA94Cu, mMBox_draw_children_in_grid, Void, (Game &game, Ptr<Obj
             float draw_x = x + integer(8u);
             if (align_x != 0u) {
                 width += stretch_x;
-                if (Class_08C8B5E0_has_flag_bits_six_eight(game, item) != 0u) {
+                if (mWidget_get_pack_fill_x(game, item) != 0u) {
                     const u32 margin = local_8 + local_C;
                     set_local(0u, width - static_cast<float>(static_cast<s32>(margin)));
                 } else {
@@ -419,7 +419,7 @@ GT_FUNCTION(0x089CA94Cu, mMBox_draw_children_in_grid, Void, (Game &game, Ptr<Obj
             float draw_y = y + integer(0x10u);
             if (align_y != 0u) {
                 height += stretch_y;
-                if (Class_08C8B5E0_has_flag_bits_seven_nine(game, item) != 0u) {
+                if (mWidget_get_pack_fill_y(game, item) != 0u) {
                     const u32 margin = local_10 + local_14;
                     set_local(4u, height - static_cast<float>(static_cast<s32>(margin)));
                 } else {
@@ -507,7 +507,7 @@ GT_FUNCTION(0x089CB144u, func_089CB144, Void, (Game &game)) {
 // (bytes, rows) and +0x138 (floats, rows) are resized (fill_insert_bytes / 08C01DFC for bytes, fill_insert_floats / 08BEF1A8 for floats; new
 // items 0) and cleared. Over the chain self->+0xF4, func_08968A38(...), whose items are_both_checks_passed(self, item) accepts, the
 // item's extents (get_size_2, get_padding) are added to the per-column maximum floats [+0x12C] and per-row maxima
-// [+0x138] (and the flag bytes set when Class_08C8B5E0_has_flag_bit_six / Class_08C8B5E0_has_flag_bit_seven say so). Then the counts +0x15C / +0x160 of flagged columns /
+// [+0x138] (and the flag bytes set when mWidget_get_pack_expand_x / mWidget_get_pack_expand_y say so). Then the counts +0x15C / +0x160 of flagged columns /
 // rows and the total width / height of the maxima are formed, adjusted by get_rectangle's margins (+0x124 and +0x128 spacings)
 // when positive, and set_second_float_pair(self) is called with that width and height.
 GT_FUNCTION(0x089CB534u, mMBox_update_grid_size, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> extra)) {
@@ -587,8 +587,8 @@ GT_FUNCTION(0x089CB534u, mMBox_update_grid_size, Void, (Game &game, Ptr<Object_0
                 }
                 const Ptr<float> row_height = address_of(row_heights->f0->f0[row]);
                 if (*row_height < item_height) *row_height = item_height;
-                if (Class_08C8B5E0_has_flag_bit_six(game, item) != 0u) put8(game, column_flags->f0 + column, 1u);
-                if (Class_08C8B5E0_has_flag_bit_seven(game, item) != 0u) put8(game, row_flags->f0 + row, 1u);
+                if (mWidget_get_pack_expand_x(game, item) != 0u) put8(game, column_flags->f0 + column, 1u);
+                if (mWidget_get_pack_expand_y(game, item) != 0u) put8(game, row_flags->f0 + row, 1u);
                 ++column;
                 if (column == self->f120) {
                     ++row;

@@ -457,7 +457,7 @@ GT_FUNCTION(0x08A0D0CCu, mBox_copy_from, Void, (Game &game, u32 self, Ptr<Object
     for (u32 offset = 0x118u; offset < 0x120u; offset += 2u) put16(game, self + offset, u16_at(game, other + offset));
 }
 
-// Each of the four layout values that `node` allows (Class_08C8B5E0_get_flag_bit_zero, Class_08C8B5E0_get_flag_bit_one, Class_08C8B5E0_get_flag_bit_two, Class_08C8B5E0_get_flag_bit_three) is set
+// Each of the four layout values that `node` allows (mWidget_get_pack_allocate_x, mWidget_get_pack_allocate_y, mWidget_get_pack_allocate_w, mWidget_get_pack_allocate_h) is set
 // through set_bounds_2 in its slot.
 GT_FUNCTION(0x08A0D124u, set_allowed_bounds, Void, (Game &game, Ptr<Object_08966DA4>, Ptr<Object_08808D54> node, float x, float y, float width, float height)) {
     const float values[4] = {x, y, width, height};
@@ -506,7 +506,7 @@ GT_FUNCTION(0x08A0D4F8u, set_width_2, Word, (Game &game, Ptr<mVBox> self, u32 va
 }
 
 // mBox_construct_2(this): base mComposite_construct_2, vtables at +0x0 / +0x38, bit 0 of +0x110, the halfwords
-// +0x118..+0x11E cleared, then Class_08C8B5E0_set_layout_and_flag_bits(this, 1).
+// +0x118..+0x11E cleared, then mWidget_set_packing(this, 1).
 GT_FUNCTION(0x08A0D658u, mBox_construct_2, Void, (Game &game, Ptr<mBox> self)) {
     {
         GT_FRAME(0x10u);
@@ -517,7 +517,7 @@ GT_FUNCTION(0x08A0D658u, mBox_construct_2, Void, (Game &game, Ptr<mBox> self)) {
     self->f38 = methods_08CBAA88;
     self->f110 = flags;
     for (u32 offset = 0x118u; offset < 0x120u; offset += 2u) put16(game, self + offset, 0u);
-    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(self), 1u);
+    mWidget_set_packing(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
 GT_FUNCTION(0x08A0D724u, mBox_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08A0D724_1> source)) {
@@ -817,7 +817,7 @@ GT_FUNCTION(0x08A0F080u, mActor_call_member, Word, (Game &game, u32 self, Ptr<Ob
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x08A0F0CCu, func_08A0F0CC, Word, (Game &game, Ptr<Object_089D83F4> self)) {
+GT_FUNCTION(0x08A0F0CCu, mActor_restart, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     {
         GT_FRAME(0x10u);
         (void)call_slot(game, self, 0x1B8u, {self});
@@ -827,8 +827,8 @@ GT_FUNCTION(0x08A0F0CCu, func_08A0F0CC, Word, (Game &game, Ptr<Object_089D83F4> 
     return call_address(game, word(game, inner + 0x1B0u), {self}).v0;
 }
 
-// func_08A0F114 / func_08A0F0CC(this): the virtuals +0x1B8 and +0x19C, then +0x1B4 / +0x1B0.
-GT_FUNCTION(0x08A0F114u, func_08A0F114, Word, (Game &game, Ptr<Object_089D83F4> self)) {
+// mActor_reset / mActor_restart(this): the virtuals +0x1B8 and +0x19C, then +0x1B4 / +0x1B0.
+GT_FUNCTION(0x08A0F114u, mActor_reset, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     {
         GT_FRAME(0x10u);
         (void)call_slot(game, self, 0x1B8u, {self});
@@ -928,9 +928,9 @@ GT_FUNCTION(0x08A0F8C8u, query_first_unflagged_object, Word, (Game &game, Ptr<Ob
     return call_pointer(game, answer, {object}).v0;
 }
 
-// Class_08C8E0D0_set_low_field_by_name(this, p) -> get_value_or_default(&f, *p, 0) after set_entries_and_count_2(&f, 0x08C8E004); its low 4 bits go to bits
+// mActor_set_focus_enter_action_name(this, p) -> get_value_or_default(&f, *p, 0) after set_entries_and_count_2(&f, 0x08C8E004); its low 4 bits go to bits
 // 20-23 of this->+0x60.
-GT_FUNCTION(0x08A0F938u, Class_08C8E0D0_set_low_field_by_name, Word, (Game &game, Ptr<Object_08A0F938> self, Ptr<Object_08A0F938_1> p)) {
+GT_FUNCTION(0x08A0F938u, mActor_set_focus_enter_action_name, Word, (Game &game, Ptr<Object_08A0F938> self, Ptr<Object_08A0F938_1> p)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_08C8E004);
@@ -940,7 +940,7 @@ GT_FUNCTION(0x08A0F938u, Class_08C8E0D0_set_low_field_by_name, Word, (Game &game
     return value;
 }
 
-GT_FUNCTION(0x08A0FAA8u, Class_08C8E0D0_get_first_holder, Word, (Game &game, u32 self, Ptr<Object_08A0FAA8_1> object)) {
+GT_FUNCTION(0x08A0FAA8u, mActor_get_on_effect_start, Word, (Game &game, u32 self, Ptr<Object_08A0FAA8_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF61B0);
     Holder_copy_3(game, self, address_of(object->f64));
@@ -948,7 +948,7 @@ GT_FUNCTION(0x08A0FAA8u, Class_08C8E0D0_get_first_holder, Word, (Game &game, u32
     return self;
 }
 
-GT_FUNCTION(0x08A0FB00u, Class_08C8E0D0_get_second_holder, Word, (Game &game, u32 self, Ptr<Object_08A0FB00_1> object)) {
+GT_FUNCTION(0x08A0FB00u, mActor_get_on_effect_end, Word, (Game &game, u32 self, Ptr<Object_08A0FB00_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF61B0);
     Holder_copy_3(game, self, address_of(object->f68));
@@ -956,7 +956,7 @@ GT_FUNCTION(0x08A0FB00u, Class_08C8E0D0_get_second_holder, Word, (Game &game, u3
     return self;
 }
 
-GT_FUNCTION(0x08A0FB58u, Class_08C8E0D0_get_third_holder, Word, (Game &game, u32 self, Ptr<Object_08A0FB58_1> object)) {
+GT_FUNCTION(0x08A0FB58u, mActor_get_rt_effect_start, Word, (Game &game, u32 self, Ptr<Object_08A0FB58_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF61B0);
     Holder_copy_3(game, self, address_of(object->f6C));
@@ -964,7 +964,7 @@ GT_FUNCTION(0x08A0FB58u, Class_08C8E0D0_get_third_holder, Word, (Game &game, u32
     return self;
 }
 
-GT_FUNCTION(0x08A0FBB0u, Class_08C8E0D0_get_fourth_holder, Word, (Game &game, u32 self, Ptr<Object_08A0FBB0_1> object)) {
+GT_FUNCTION(0x08A0FBB0u, mActor_get_rt_effect_end, Word, (Game &game, u32 self, Ptr<Object_08A0FBB0_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF61B0);
     Holder_copy_3(game, self, address_of(object->f70));

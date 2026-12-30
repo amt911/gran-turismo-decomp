@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A0E0F4u, apply_stream_value_twice_2, Word, (Game &game, u32 self
     return apply_stream_value_twice(game, self, stream, 0x08A0D4F8u, 0x08A0D024u);
 }
 
-GT_FUNCTION(0x08A0E1BCu, apply_stream_value_twice_3, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x08A0E1BCu, mBox_load_border_width, Word, (Game &game, u32 self, u32 stream)) {
     return apply_stream_value_twice(game, self, stream, 0x08A0D4B0u, 0x08A0D4D4u);
 }
 

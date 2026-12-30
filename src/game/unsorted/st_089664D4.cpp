@@ -18,17 +18,17 @@ GT_FUNCTION(0x089664D4u, apply_vertical_scale_preset, Word, (Game &game, Ptr<Obj
     }
     // v0 is left at the address of the jump table entry.
     if (preset == 0u) {
-        return Class_08C8B5E0_set_guarded_bit_seven(game, object, 0u);
+        return mWidget_set_pack_expand_y(game, object, 0u);
     }
     if (preset == 4u) {
-        return Class_08C8B5E0_set_flag_bits_seven_nine(game, object, 1u);
+        return mWidget_set_pack_fill_y(game, object, 1u);
     }
     {
         GT_FRAME(0x10u);
-        Class_08C8B5E0_set_guarded_bit_seven(game, object, 1u);
+        mWidget_set_pack_expand_y(game, object, 1u);
     }
     const float level = preset == 1u ? 0.5f : preset == 2u ? 0.0f : 1.0f;
-    return Class_08C8B5E0_set_scale_y(game, object, level);
+    return mWidget_set_pack_alignment_y(game, object, level);
 }
 
 } // namespace gt::game

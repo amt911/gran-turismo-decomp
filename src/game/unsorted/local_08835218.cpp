@@ -33,7 +33,7 @@ GT_FUNCTION(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFad
     const float progress = func_0885F07C(game, channel);
     const Ptr<Object_08808D54> target = effect->f78;
     const float remaining = 1.0f - progress;
-    if (target != 0u) Class_08C8B5E0_set_opacity(game, target, remaining);
+    if (target != 0u) mWidget_set_opacity(game, target, remaining);
     if (u8_at(game, effect + 0x80u) != 0u) return 0u;
     if (u8_at(game, effect + 0x81u) != 0u) return remaining <= 0.0f ? 1u : 0u;
     return 1.0f <= remaining ? 1u : 0u;

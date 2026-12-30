@@ -283,7 +283,7 @@ GT_FUNCTION(0x089644E4u, access_global_flag, Word, (Game &game, u32 holder, u32 
 GT_FUNCTION(0x089668D8u, set_padding, Word, (Game &game, Ptr<Object_08808D54> self, s32 first, s32 second, s32 third, s32 fourth)) {
     u32 returned = 0u;
     GT_FRAME(0x20u);
-    if ((returned = Class_08C8B5E0_passes_either_check(game, pointer_cast<Object_08965BE0>(self))) == 0u) return returned;
+    if ((returned = mWidget_get_packing(game, pointer_cast<Object_08965BE0>(self))) == 0u) return returned;
     const s32 values[4] = {first > 0 ? first : 0, second > 0 ? second : 0, third > 0 ? third : 0,
                            fourth > 0 ? fourth : 0};
     Ptr<Object_0896B0E4_result> data = self->f80;

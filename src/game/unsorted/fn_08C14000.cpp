@@ -139,26 +139,26 @@ GT_FUNCTION(0x08C147E4u, func_08C147E4, Word, (Game &game, u32 self)) {
 }
 
 // Low bit of the halfword at self+0x62.
-GT_FUNCTION(0x08C147ECu, func_08C147EC, Word, (Game &game, Ptr<Object_08C147EC> self)) {
+GT_FUNCTION(0x08C147ECu, mActor_get_initial_playing, Word, (Game &game, Ptr<Object_08C147EC> self)) {
     const u32 flags = self->f62;
     return flags & 0x1u;
 }
 
 // Sets flag bit 16 of the word at +0x60 from enabled.
-GT_FUNCTION(0x08C147F8u, func_08C147F8, Word, (Game &game, Ptr<Object_08C147F8> self, u32 enabled)) {
+GT_FUNCTION(0x08C147F8u, mActor_set_initial_playing, Word, (Game &game, Ptr<Object_08C147F8> self, u32 enabled)) {
     const u32 flags = (self->f60 & ~(1u << 16u)) | ((enabled & 1u) << 16u);
     self->f60 = flags;
     return flags;
 }
 
 // Bit field of the word at self+0x60.
-GT_FUNCTION(0x08C1480Cu, func_08C1480C, Word, (Game &game, Ptr<Object_08C1480C> self)) {
+GT_FUNCTION(0x08C1480Cu, mActor_get_initial_pause, Word, (Game &game, Ptr<Object_08C1480C> self)) {
     const u32 flags = self->f60;
     return (flags >> 17u) & 0x1u;
 }
 
-// func_08BE8CBC with other constants:
-GT_FUNCTION(0x08C14818u, func_08C14818, Word, (Game &game, Ptr<Object_08C14818> self, u32 enabled)) {
+// mWidget_set_can_focus with other constants:
+GT_FUNCTION(0x08C14818u, mActor_set_initial_pause, Word, (Game &game, Ptr<Object_08C14818> self, u32 enabled)) {
     const u32 flags = (self->f60 & ~(1u << 17u)) | ((enabled & 1u) << 17u);
     self->f60 = flags;
     return flags;

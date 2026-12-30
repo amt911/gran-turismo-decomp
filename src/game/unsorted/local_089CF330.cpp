@@ -49,10 +49,10 @@ GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9
         set_reference_and_cached_word(game, node, self + 0xE8u);
         node = node_of(game, address_of(temporary));
         const u32 first = get_record_flag_bit19_locked(game, self, key);
-        set_low_flag_bits_on_chain(game, node, first);
+        mWidget_set_active(game, node, first);
         node = node_of(game, address_of(temporary));
         const u32 second = get_record_flag_bit20_locked(game, self, key);
-        set_flag_bit_three_on_chain(game, node, second);
+        mWidget_set_insensitive(game, node, second);
         node = node_of(game, address_of(temporary));
         node->f60 |= 8u;
         if (value != 0u) {

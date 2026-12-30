@@ -57,49 +57,49 @@ GT_FUNCTION(0x0897FCECu, func_0897FCEC, Void, (Game &game, u32 object, u32 visit
     read_string_then(game, object, visitor, with_words<func_0897E6A4>);
 }
 
-// Reads a string from the visitor and hands it to set_value_from_name of the object.
-GT_FUNCTION(0x089994E0u, read_value_from_name_2, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, with_words<set_value_from_name>);
+// Reads a string from the visitor and hands it to mScrollClip_set_scroll_mode_name of the object.
+GT_FUNCTION(0x089994E0u, mScrollClip_load_scroll_mode_name, Void, (Game &game, u32 object, u32 visitor)) {
+    read_string_then(game, object, visitor, with_words<mScrollClip_set_scroll_mode_name>);
 }
 
 // Reads a string from the visitor and hands it to set_magnify_type_from_name of the object.
-GT_FUNCTION(0x089D3DFCu, read_magnify_type, Void, (Game &game, u32 object, u32 visitor)) {
+GT_FUNCTION(0x089D3DFCu, mListBox_load_magnify_type_name, Void, (Game &game, u32 object, u32 visitor)) {
     read_string_then(game, object, visitor, set_magnify_type_from_name);
 }
 
 // Reads a string from the visitor and hands it to set_easing_type_from_name of the object.
-GT_FUNCTION(0x089D80D8u, read_easing_type, Void, (Game &game, u32 object, u32 visitor)) {
+GT_FUNCTION(0x089D80D8u, MInterpolatorSection_load_ease_type_name, Void, (Game &game, u32 object, u32 visitor)) {
     read_string_then(game, object, visitor, with_words<set_easing_type_from_name>);
 }
 
 // Reads a string from the visitor and hands it to set_value_from_name_2 of the object.
-GT_FUNCTION(0x089D81CCu, read_value_name, Void, (Game &game, u32 object, u32 visitor)) {
+GT_FUNCTION(0x089D81CCu, MInterpolatorSection_load_increase_mode_name, Void, (Game &game, u32 object, u32 visitor)) {
     read_string_then(game, object, visitor, with_words<set_value_from_name_2>);
 }
 
-// Reads a string from the visitor and hands it to set_flag_from_text of the object.
-GT_FUNCTION(0x089E36F0u, func_089E36F0, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, set_flag_from_text);
+// Reads a string from the visitor and hands it to mImageFace_set_tex_wrap_name_y of the object.
+GT_FUNCTION(0x089E36F0u, mImageFace_load_tex_wrap_name_y, Void, (Game &game, u32 object, u32 visitor)) {
+    read_string_then(game, object, visitor, mImageFace_set_tex_wrap_name_y);
 }
 
-// Reads a string from the visitor and hands it to set_flag_from_text_2 of the object.
-GT_FUNCTION(0x089E37E4u, func_089E37E4, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, set_flag_from_text_2);
+// Reads a string from the visitor and hands it to mImageFace_set_tex_wrap_name_x of the object.
+GT_FUNCTION(0x089E37E4u, mImageFace_load_tex_wrap_name_x, Void, (Game &game, u32 object, u32 visitor)) {
+    read_string_then(game, object, visitor, mImageFace_set_tex_wrap_name_x);
 }
 
-// Reads a string from the visitor and hands it to set_flag_from_text of the object.
-GT_FUNCTION(0x089E38D8u, func_089E38D8, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, set_flag_from_text);
+// Reads a string from the visitor and hands it to mImageFace_set_tex_wrap_name_y of the object.
+GT_FUNCTION(0x089E38D8u, mImageFace_load_wrap_type_name_y, Void, (Game &game, u32 object, u32 visitor)) {
+    read_string_then(game, object, visitor, mImageFace_set_tex_wrap_name_y);
 }
 
-// Reads a string from the visitor and hands it to set_flag_from_text_2 of the object.
-GT_FUNCTION(0x089E39CCu, func_089E39CC, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, set_flag_from_text_2);
+// Reads a string from the visitor and hands it to mImageFace_set_tex_wrap_name_x of the object.
+GT_FUNCTION(0x089E39CCu, mImageFace_load_wrap_type_name_x, Void, (Game &game, u32 object, u32 visitor)) {
+    read_string_then(game, object, visitor, mImageFace_set_tex_wrap_name_x);
 }
 
-// Reads a string from the visitor and hands it to set_flag_from_name of the object.
-GT_FUNCTION(0x089E46C0u, read_and_set_flag, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, with_words<set_flag_from_name>);
+// Reads a string from the visitor and hands it to mImageFace_set_tex_func_name of the object.
+GT_FUNCTION(0x089E46C0u, mImageFace_load_tex_func_name, Void, (Game &game, u32 object, u32 visitor)) {
+    read_string_then(game, object, visitor, with_words<mImageFace_set_tex_func_name>);
 }
 
 // Reads a string from the visitor and hands it to func_089FCA70 of the object.
@@ -108,18 +108,18 @@ GT_FUNCTION(0x089FD498u, read_and_apply_string, Void, (Game &game, u32 object, u
 }
 
 // Reads a string from the visitor and hands it to set_blend_func_from_name of the object.
-GT_FUNCTION(0x08A0AB1Cu, read_blend_func_property, Void, (Game &game, u32 object, u32 visitor)) {
+GT_FUNCTION(0x08A0AB1Cu, mColorFace_load_blend_func_name, Void, (Game &game, u32 object, u32 visitor)) {
     read_string_then(game, object, visitor, set_blend_func_from_name);
 }
 
-// Reads a string from the visitor and hands it to Class_08C8E0D0_set_high_field_by_name of the object.
+// Reads a string from the visitor and hands it to mActor_set_focus_leave_action_name of the object.
 GT_FUNCTION(0x08A10CA8u, Class_08C8E0D0_read_and_set_high_field, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, with_words<Class_08C8E0D0_set_high_field_by_name>);
+    read_string_then(game, object, visitor, with_words<mActor_set_focus_leave_action_name>);
 }
 
-// Reads a string from the visitor and hands it to Class_08C8E0D0_set_low_field_by_name of the object.
-GT_FUNCTION(0x08A10D9Cu, Class_08C8E0D0_read_and_set_low_field, Void, (Game &game, u32 object, u32 visitor)) {
-    read_string_then(game, object, visitor, with_words<Class_08C8E0D0_set_low_field_by_name>);
+// Reads a string from the visitor and hands it to mActor_set_focus_enter_action_name of the object.
+GT_FUNCTION(0x08A10D9Cu, mActor_load_focus_enter_action_name, Void, (Game &game, u32 object, u32 visitor)) {
+    read_string_then(game, object, visitor, with_words<mActor_set_focus_enter_action_name>);
 }
 
 } // namespace gt::game

@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A10358u, mActor_next_actor, Void, (Game &game, u32 out, Ptr<Obje
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A106C0u, Class_08C8E0D0_set_first_holder, Word, (Game &game, u32 owner, Ptr<Object_08A106C0_1> source)) {
+GT_FUNCTION(0x08A106C0u, mActor_set_on_effect_start, Word, (Game &game, u32 owner, Ptr<Object_08A106C0_1> source)) {
     u32 target = owner + 0x64u;
     {
         GT_FRAME(0x10u);
@@ -116,8 +116,8 @@ GT_FUNCTION(0x08A106C0u, Class_08C8E0D0_set_first_holder, Word, (Game &game, u32
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF61B0));
 }
 
-// Class_08C8E0D0_set_second_holder(this, value*): the smart pointer at +0x68 = *value, under kLock61B0.
-GT_FUNCTION(0x08A10718u, Class_08C8E0D0_set_second_holder, Word, (Game &game, u32 owner, Ptr<Object_08A10718_1> value)) {
+// mActor_set_on_effect_end(this, value*): the smart pointer at +0x68 = *value, under kLock61B0.
+GT_FUNCTION(0x08A10718u, mActor_set_on_effect_end, Word, (Game &game, u32 owner, Ptr<Object_08A10718_1> value)) {
     constexpr u32 kLock61B0 = &g_08CF61B0;
     const u32 member = owner + 0x68u;
     {
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A10718u, Class_08C8E0D0_set_second_holder, Word, (Game &game, u3
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kLock61B0));
 }
 
-GT_FUNCTION(0x08A10770u, Class_08C8E0D0_set_third_holder, Word, (Game &game, u32 owner, Ptr<Object_08A10770_1> source)) {
+GT_FUNCTION(0x08A10770u, mActor_set_rt_effect_start, Word, (Game &game, u32 owner, Ptr<Object_08A10770_1> source)) {
     u32 target = owner + 0x6Cu;
     {
         GT_FRAME(0x10u);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A10770u, Class_08C8E0D0_set_third_holder, Word, (Game &game, u32
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF61B0));
 }
 
-GT_FUNCTION(0x08A107C8u, Class_08C8E0D0_set_fourth_holder, Word, (Game &game, u32 owner, Ptr<Object_08A107C8_1> source)) {
+GT_FUNCTION(0x08A107C8u, mActor_set_rt_effect_end, Word, (Game &game, u32 owner, Ptr<Object_08A107C8_1> source)) {
     u32 target = owner + 0x70u;
     {
         GT_FRAME(0x10u);
@@ -225,13 +225,13 @@ GT_FUNCTION(0x08A11878u, mActivateEvent_take_or_empty, Void, (Game &game, u32 ou
     gt_core_holder_destroy(game, &made);
 }
 
-// mActivateEvent_dispatch_to_node(this, a, node) -> node's virtual +0x1F0(a, this) for a plain node (func_089660E8), else its
+// mActivateEvent_dispatch_to_node(this, a, node) -> node's virtual +0x1F0(a, this) for a plain node (mWidget_get_insensitive), else its
 // virtual +0x1F4(a, this) — whose failure is reported to the shared object (func_08A34DA8 with 0x08CA98D0).
 GT_FUNCTION(0x08A11924u, mActivateEvent_dispatch_to_node, Word, (Game &game, Ptr<mActivateEvent> self, u32 a, Ptr<Object_08808D54> node)) {
     if (node == 0u) return 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    if (func_089660E8(game, node) == 0u) {
+    if (mWidget_get_insensitive(game, node) == 0u) {
         return call_pointer(game, node->f0->f1F0, {node, a, self}).v0;
     }
     const u32 result = call_pointer(game, node->f0->f1F4, {node, a, self}).v0;

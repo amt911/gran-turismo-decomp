@@ -51,19 +51,19 @@ GT_FUNCTION(0x08A17014u, apply_allowed_bounds, Void, (Game &game, Ptr<Vector4>, 
     const float new_width = width, new_height = height;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
-    if (Class_08C8B5E0_get_flag_bit_zero(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_x(game, object) != 0u) {
         local_0 = new_x;
         set_bounds_2(game, object, &local_0, 0u, 0u, 0u);
     }
-    if (Class_08C8B5E0_get_flag_bit_one(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_y(game, object) != 0u) {
         local_0 = new_y;
         set_bounds_2(game, object, 0u, &local_0, 0u, 0u);
     }
-    if (Class_08C8B5E0_get_flag_bit_two(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_w(game, object) != 0u) {
         local_0 = new_width;
         set_bounds_2(game, object, 0u, 0u, &local_0, 0u);
     }
-    if (Class_08C8B5E0_get_flag_bit_three(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_h(game, object) != 0u) {
         local_0 = new_height;
         set_bounds_2(game, object, 0u, 0u, 0u, &local_0);
     }

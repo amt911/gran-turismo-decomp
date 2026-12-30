@@ -373,7 +373,7 @@ void state_finish(Game &game, u32 self) {
 } // namespace
 
 // One pass of a state machine (state word at +4) that looks names up and passes shared pointers on. self is the object.
-GT_FUNCTION(0x08BD0C84u, Class_08C8A120_advance_state_machine, Void, (Game &game, Ptr<Object_08AC032C> self)) {
+GT_FUNCTION(0x08BD0C84u, advance_state_machine, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     Frame frame(game, 0xF0u);
     func_08BD0310(game, frame.at(0x7Cu), self);  // the shared pointer to the current event
     step(game, self, 0u);

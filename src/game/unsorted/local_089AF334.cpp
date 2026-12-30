@@ -34,7 +34,7 @@ using namespace structured;
 
 // When the object's +0xC0 source is nonzero, compares the string at the pointer argument with four literals and updates
 // the pair at +0xF0/+0xF4 (toggling byte +0xFB) when it changed.
-GT_FUNCTION(0x089AF334u, set_corner_by_name, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089AF334_1> string_pointer)) {
+GT_FUNCTION(0x089AF334u, mRenderContext_set_cursor, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089AF334_1> string_pointer)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_089DFAAC_1, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);

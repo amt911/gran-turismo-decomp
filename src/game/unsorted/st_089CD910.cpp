@@ -118,7 +118,7 @@ GT_FUNCTION(0x089CDC0Cu, set_attached_object_from_key_2, Void, (Game &game, Ptr<
         gt_core_holder_destroy(game, &local_8.f0);
         const Ptr<Object_08808D54> held = local_C;
         if (held == 0u) gt_core_null_object_check(game);
-        Class_08C8B5E0_set_layout_bit_and_refresh(game, held, 1u);
+        mWidget_set_packable(game, held, 1u);
         replace_attached_object_2(game, self, object, &local_C);
         copy_member_under_lock(game, address_of(local_4), self);
         const u32 made = local_4;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089D503Cu, mKeyReleaseEvent_dispatch_to_target, Word, (Game &game,
     bool forward = false;
     {
         GT_FRAME(0x10u);
-        if (object != 0u && func_089660E8(game, object) == 0u) {
+        if (object != 0u && mWidget_get_insensitive(game, object) == 0u) {
             method = object->f0->f1D8;
             forward = true;
         }
@@ -178,7 +178,7 @@ GT_FUNCTION(0x089D549Cu, mKeyPressEvent_dispatch_to_target, Word, (Game &game, P
     bool forward = false;
     {
         GT_FRAME(0x10u);
-        if (object != 0u && func_089660E8(game, object) == 0u) {
+        if (object != 0u && mWidget_get_insensitive(game, object) == 0u) {
             method = object->f0->f1D4;
             forward = true;
         }

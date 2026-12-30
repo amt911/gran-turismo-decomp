@@ -77,7 +77,7 @@ GT_FUNCTION(0x08989824u, MTextFace_Transient, Word, (Game &game, u32, u32 holder
     return construct_through_holder(game, holder, first, second, 0x089896CCu, text_08CA39F0, 0x089833D0u, 0xF0u, false);
 }
 
-GT_FUNCTION(0x089DA558u, get_part_length, Float, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_089DA370_1> index)) {
+GT_FUNCTION(0x089DA558u, mInterpolator_getInterpolationPeriod, Float, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_089DA370_1> index)) {
     return lookup_float(game, self, index, 0x14u);
 }
 

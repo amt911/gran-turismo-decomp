@@ -32,7 +32,7 @@ using namespace structured;
 using namespace st_08BDE2F0;
 
 // Stores the float argument f12 at frame+0 and calls 0x0896A9C4(a0, 0, 0, frame+0, 0); returns what the call leaves.
-GT_FUNCTION(0x08BE96B0u, set_width_3, Void, (Game &game, u32 object, float value)) {
+GT_FUNCTION(0x08BE96B0u, mWidget_set_w, Void, (Game &game, u32 object, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     local_0 = value;

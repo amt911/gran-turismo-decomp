@@ -123,7 +123,7 @@ GT_FUNCTION(0x08995794u, mScrollRange_register_members, Word, (Game &game, Ptr<O
 }
 
 // Waits until 0x0899639C(a0) returns 2, running 0x08B1A844 and 0x089C4558(1) between polls.
-GT_FUNCTION(0x089963ECu, wait_for_mode_two, Word, (Game &game, Ptr<Object_0899639C> object)) {
+GT_FUNCTION(0x089963ECu, mScrollClip_syncFollowPath, Word, (Game &game, Ptr<Object_0899639C> object)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     while ((result = get_mode_bits(game, object)) != 2u) {

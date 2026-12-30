@@ -70,7 +70,7 @@ void read_record_083(Game &game, u32 stream, u32 record, u32 tag, u32 target, u3
 } // namespace
 
 // Reads a word from `stream` (a1) and passes it to 0x08A0D024 with self (a0).
-GT_FUNCTION(0x08A0E284u, read_height, Word, (Game &game, Ptr<mVBox> self, Ptr<Object_08A0E284_1> stream)) {
+GT_FUNCTION(0x08A0E284u, mBox_load_pad_bottom, Word, (Game &game, Ptr<mVBox> self, Ptr<Object_08A0E284_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_record_083(game, stream, frame.at(8u), methods_08CCD978, address_of(value), stream->f0);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A0E284u, read_height, Word, (Game &game, Ptr<mVBox> self, Ptr<Ob
 }
 
 // Reads a word from `stream` (a1) and passes it to 0x08A0D4F8 with self (a0).
-GT_FUNCTION(0x08A0E33Cu, read_width, Word, (Game &game, Ptr<mVBox> self, Ptr<Object_08A0E33C_1> stream)) {
+GT_FUNCTION(0x08A0E33Cu, mBox_load_pad_top, Word, (Game &game, Ptr<mVBox> self, Ptr<Object_08A0E33C_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_record_083(game, stream, frame.at(8u), methods_08CCD978, address_of(value), stream->f0);

@@ -314,7 +314,7 @@ GT_FUNCTION(0x089F83A8u, mFaceColorInterpolator_start_value, Void, (Game &game, 
         mFaceColorInterpolator_holder_from(game, &owner_holder, object);
         const Ptr<Object_089F7D1C> owner = owner_holder.f0;
         if (owner == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089F9B34> item = func_089F7D1C(game, owner, 0u);
+        const Ptr<Object_089F9B34> item = mFaceColorInterpolator_getStartValue(game, owner, 0u);
         const u32 item_holder = frame.at(0xCu);
         func_089FA280(game, item_holder, item);
         GT_LOCAL(u32, value_holder, 8u);

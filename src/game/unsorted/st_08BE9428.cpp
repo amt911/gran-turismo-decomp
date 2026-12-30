@@ -15,7 +15,7 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x0896A35C with the second argument (a1) as its first argument and self (a0), self+4 and two zeros after it, then returns self.
-GT_FUNCTION(0x08BE9428u, construct_from_rectangle_position, Word, (Game &game, Ptr<Object_08BE9428> self, u32 value)) {
+GT_FUNCTION(0x08BE9428u, mWidget_get_window_position, Word, (Game &game, Ptr<Object_08BE9428> self, u32 value)) {
     GT_FRAME(0x10u);
     get_rectangle_by_mode(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
     return self;

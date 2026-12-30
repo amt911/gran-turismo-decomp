@@ -73,7 +73,7 @@ GT_FUNCTION(0x0899CA9Cu, mScriptEvent_destroy_2, Word, (Game &game, Ptr<mScriptE
 // Tells whether `code` (a1) belongs to a small set of character codes; which set depends on the answer of 0x0899D3CC.
 GT_FUNCTION(0x0899D48Cu, is_right_or_down_key, Word, (Game &game, Ptr<mScaleBar> self, u32 code)) {
     GT_FRAME(0x10u);
-    const u32 mode = func_0899D3CC(game, self);
+    const u32 mode = mScaleBar_get_horizontal(game, self);
     bool listed;
     if (mode != 0u) {
         if (code == 0xFEE7u) listed = true;
@@ -295,7 +295,7 @@ GT_FUNCTION(0x089A5DD0u, mRootWindow_construct_2, Word, (Game &game, Ptr<Object_
     other_tree->f8 = 0u;
     other_tree->fC = other_header;
     self->f110 |= 1u;
-    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(self), 0u);
+    mWidget_set_packing(game, pointer_cast<Object_08808D54>(self), 0u);
 
     const u32 result = self->f60 | 8u;
     self->f60 = result;

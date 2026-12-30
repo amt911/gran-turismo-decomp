@@ -63,10 +63,10 @@ GT_FUNCTION(0x0880DC94u, hide_indexed_widget_group, Void, (Game &game, Ptr<Objec
             call_virtual(game, object, 0x1A8u, {object, 0u});
             last_object = slot->f0;
             if (member == 2u) break;
-            func_08A0F0CC(game, last_object);
+            mActor_restart(game, last_object);
         }
     }
-    func_08A0F0CC(game, last_object);
+    mActor_restart(game, last_object);
 }
 
 // Calls 0x0880DDC0(1, 0xFFFF).

@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C54BECu, func_08C54BEC, Word, (Game &game, Ptr<Object_08C54BEC> 
     return self->f14 < 1u ? 1u : 0u;
 }
 
-// func_0896615C with other constants:
+// mWidget_get_active with other constants:
 GT_FUNCTION(0x08C54BF8u, func_08C54BF8, Word, (Game &game, Ptr<Object_08C54BF8> self)) {
     return self->f14 & 1u;
 }

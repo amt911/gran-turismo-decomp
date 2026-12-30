@@ -40,9 +40,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// set_flag_from_name(this, p): bit 9 of +0x1B0 = get_value_or_default(&key, *p, 0) for key = set_entries_and_count_2(&key,
+// mImageFace_set_tex_func_name(this, p): bit 9 of +0x1B0 = get_value_or_default(&key, *p, 0) for key = set_entries_and_count_2(&key,
 // the name at 0x08C8D41C).
-GT_FUNCTION(0x089E008Cu, set_flag_from_name, Void, (Game &game, Ptr<Object_089E008C> self, Ptr<Object_089E008C_1> p)) {
+GT_FUNCTION(0x089E008Cu, mImageFace_set_tex_func_name, Void, (Game &game, Ptr<Object_089E008C> self, Ptr<Object_089E008C_1> p)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     (void)set_entries_and_count_2(game, &local_0, data_08C8D41C);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x089E0478u, mImageFace_cache_named_image, Word, (Game &game, Ptr<Ob
     return load_and_cache_by_key(game, handle, name, (options >> 3) & 1u, (options >> 2) & 1u, (options >> 1) & 1u);
 }
 
-GT_FUNCTION(0x089E04ECu, func_089E04EC, Word, (Game &game, Ptr<Object_089E04EC> self)) {
+GT_FUNCTION(0x089E04ECu, mImageFace_adjustSize, Word, (Game &game, Ptr<Object_089E04EC> self)) {
     self->f228 = 1u;
     return 1u;
 }

@@ -25,7 +25,7 @@ using namespace structured;
 
 // Reads one byte from the stream (a1) through its vtable slot +8 and hands it with bit 0 flipped to 0x0896A7B0 for the
 // object (a0), after releasing the temporary std::string the reader left in the frame.
-GT_FUNCTION(0x089727C0u, Class_08C8B5E0_read_inverted_layout_bit, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089727C0_1> stream)) {
+GT_FUNCTION(0x089727C0u, mWidget_load_detach_parent, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089727C0_1> stream)) {
     GT_FRAME(0x30u);
     const u32 empty_rep = &g_08D74FD0;
     VisibleRegisters visible(game);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x089727C0u, Class_08C8B5E0_read_inverted_layout_bit, Void, (Game &g
             String_free_block(game, owner);
     }
     const u32 value = u8_at(game, frame.at(1u));
-    Class_08C8B5E0_set_layout_bit_and_refresh(game, object, value ^ 1u);
+    mWidget_set_packable(game, object, value ^ 1u);
 }
 
 // After 0x08A02218(object, parameter), creates the children at +0x120 / +0x124 / +0x128 that are still missing; with flag 4 at
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
             object->f120 = child;
             bits(local_20) = 0u;
             set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
-            Class_08C8B5E0_set_flag_bit_one(game, object->f120, 0u);
+            mWidget_set_pack_allocate_y(game, object->f120, 0u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found.f0);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
             object->f124 = child;
             bits(local_20) = 0u;
             set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
-            Class_08C8B5E0_set_layout_and_flag_bits(game, object->f124, 1u);
+            mWidget_set_packing(game, object->f124, 1u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found);

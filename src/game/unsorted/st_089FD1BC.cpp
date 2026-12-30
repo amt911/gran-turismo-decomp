@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A004F8u, mComposite_scale_bounds_with_children, Word, (Game &gam
 
 // Bounding box of the children of `object` (list at +0xF4) that have flag 0x1000 in +0xE0; its width and height are given to the object
 // with 0x0896A9C4.
-GT_FUNCTION(0x08A00E2Cu, fit_size_to_children, Void, (Game &game, Ptr<Object_08A00E2C> object)) {
+GT_FUNCTION(0x08A00E2Cu, mComposite_adjustSize, Void, (Game &game, Ptr<Object_08A00E2C> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_18, 0x18u);
     GT_LOCAL(float, height_slot, 0u);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A02110u, reload_object_from_name, Word, (Game &game, Ptr<Object_
 
 // Has `object` (a1) fill a stack-built formatter through its virtual +8, turns that into a string with 0x089ECF44 and stores it in the
 // string at self+0x104 (a0).
-GT_FUNCTION(0x08A03354u, set_text_from_object, Void, (Game &game, Ptr<Object_08A03354> self, Ptr<Object_08A03354_1> object)) {
+GT_FUNCTION(0x08A03354u, mComposite_load_mask_path, Void, (Game &game, Ptr<Object_08A03354> self, Ptr<Object_08A03354_1> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text_slot, 4u);
     GT_LOCAL(u32, format_slot, 8u);

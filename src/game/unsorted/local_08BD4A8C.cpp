@@ -46,7 +46,7 @@ static u32 assign_block_881(Game &game, u32 slot, u32 block, u32 value) {
 // One step of the task object in `object`, chosen by the state at +4: 0 starts it, 0xFA builds the shared holder at
 // +0x80 / +0x84 once the worker at +8 is idle, 0x107 hands that pair to the owner at +0x38. A scoped reference built
 // in the frame is released at the end.
-GT_FUNCTION(0x08BD4A8Cu, Class_08C8A120_step_track_load_task, Word, (Game &game, Ptr<Object_08AC032C> object)) {
+GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08AC032C> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B80ACu, close_popup_list, Void, (Game &game, Ptr<Object_0896F9D
     if (flag != 0u) {
         func_08B207A4(game, self + 0x138u, word(game, self + 0x15Cu));
     } else {
-        if (get_locked_byte_value(game, handle) != 0u && (word(game, object + 0x138u) & 0x80u) != 0u) {
+        if (mRenderContext_get_cursor_visible(game, handle) != 0u && (word(game, object + 0x138u) & 0x80u) != 0u) {
             const u32 index = get_focused_widget(game, object);
             const s32 slot = static_cast<s32>(get_unflagged_child_index(game, self, index));
             if (slot >= 0) func_08B207A4(game, self + 0x138u, static_cast<u32>(slot));
@@ -1040,7 +1040,7 @@ GT_FUNCTION(0x089BAC80u, forward_shared_manager_object, Word, (Game &game)) {
     return func_089C4DD8(game, first);
 }
 
-GT_FUNCTION(0x089BACA0u, func_089BACA0, Word, (Game &game, Ptr<Object_089BACA0> self)) {
+GT_FUNCTION(0x089BACA0u, mNode_get_alias_name, Word, (Game &game, Ptr<Object_089BACA0> self)) {
     return self->f58 + static_cast<std::uint32_t>(4);
 }
 
@@ -1112,18 +1112,18 @@ GT_FUNCTION(0x089BACACu, mNode_set_name, Void, (Game &game, Ptr<Object_08808D54>
     Symbol_release(game, &first);
 }
 
-// mNode_mark_and_lookup_in_scene(this): the flag word +96 loses bit 8 and gains bit 9; then, when func_089BAF28(this) answers nonzero, lookup_in_scene(this, this[22] + 4)
+// mNode_mark_and_lookup_in_scene(this): the flag word +96 loses bit 8 and gains bit 9; then, when mNode_has_alias_name(this) answers nonzero, mNode_set_alias_name(this, this[22] + 4)
 // (tail call); else v0 = 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): func_089BAF28 answering 0 (v0 = 0, no tail call).
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): mNode_has_alias_name answering 0 (v0 = 0, no tail call).
 GT_FUNCTION(0x089BB1E8u, mNode_mark_and_lookup_in_scene, Void, (Game &game, Ptr<Object_08808D54> self)) {
     u32 answer = 0u;
     self->f60 = (self->f60 & ~0x100u) | 0x200u;
     {
         GT_FRAME(0x10u);
-        answer = func_089BAF28(game, self);
+        answer = mNode_has_alias_name(game, self);
     }
     if (answer == 0u) return;
-    lookup_in_scene(game, self, self->f58 + 4u);
+    mNode_set_alias_name(game, self, self->f58 + 4u);
 }
 
 GT_FUNCTION(0x089BB23Cu, get_shared_manager_object_2, Word, (Game &game)) {

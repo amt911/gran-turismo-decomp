@@ -70,10 +70,10 @@ GT_FUNCTION(0x0899261Cu, mScrolledWindow_request_child_layout, Word, (Game &game
     mComposite_request_child_layout(game, self, value);
     const Ptr<Object_08808D54> current = self->f120;
     if (value != current) return current;
-    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(value), 1u);
-    Class_08C8B5E0_set_guarded_bit_pair(game, self->f120, 1u);
+    mWidget_set_packing(game, pointer_cast<Object_08808D54>(value), 1u);
+    mWidget_set_pack_fill_x(game, self->f120, 1u);
     frame.close();
-    return Class_08C8B5E0_set_flag_bits_seven_nine(game, self->f120, 1u);
+    return mWidget_set_pack_fill_y(game, self->f120, 1u);
 }
 
 // The point (s, t) of a 2D quad, written to a0: by s (f12) along the edges from corner 0 to 1 and from corner 3 to 2,

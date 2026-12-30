@@ -370,7 +370,7 @@ GT_FUNCTION(0x08813284u, set_up_screen_widgets, Void, (Game &game, Ptr<Object_08
     for (u32 n = 0u; n != 4u; ++n) {
         const Ptr<Object_08813284_root> widget = self->f24[n + 35u];
         const Ptr<Object_08813284_child> child = find(game, stack, widget, text_08C98C00, 0x34u);
-        func_08A0F114(game, child->f90);
+        mActor_reset(game, child->f90);
     }
     find_into(game, stack, root, text_08C98C08, 0x30u, self + 0x160u);
 

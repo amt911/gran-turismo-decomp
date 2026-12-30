@@ -37,7 +37,7 @@ GT_FUNCTION(0x0899A300u, mScrollBox_construct, Void, (Game &game, Ptr<mScrollBox
         object->f38 = methods_08CCBE00;
         for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, object + offset, 0u);
     }
-    Class_08C8B5E0_set_flag_bit_one_2(game, pointer_cast<Object_08808D54>(object), 0u);
+    mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(object), 0u);
 }
 
 // Destructor of the object in a0: reinstalls its tables at +0 and +0x38, drops the weak reference held at +0x138 and

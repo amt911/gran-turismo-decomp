@@ -195,11 +195,11 @@ GT_FUNCTION(0x08974558u, mVectorInterpolator_set_style_and_load_value, Void, (Ga
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x08974788u, get_start_value, Word, (Game &game, Ptr<Object_08974788> self, u32 index)) {
+GT_FUNCTION(0x08974788u, mVectorInterpolator_getStartValue, Word, (Game &game, Ptr<Object_08974788> self, u32 index)) {
     return self->fA8 + index * 48u + 0x20u;
 }
 
-GT_FUNCTION(0x089747A4u, get_end_value, Word, (Game &game, Ptr<Object_089747A4> self, u32 index)) {
+GT_FUNCTION(0x089747A4u, mVectorInterpolator_getEndValue, Word, (Game &game, Ptr<Object_089747A4> self, u32 index)) {
     return self->fA8 + index * 48u + 0x28u;
 }
 
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08974A14u, mVectorInterpolator_apply_interpolated_value, Word, (Ga
     return call_address(game, setter, {o, slot, sum}).v0;
 }
 
-// mVectorInterpolator_end_value(out, a, mode, value): the pair of the object mVectorInterpolator_holder_from gives for a (get_end_value(object,
+// mVectorInterpolator_end_value(out, a, mode, value): the pair of the object mVectorInterpolator_holder_from gives for a (mVectorInterpolator_getEndValue(object,
 // 0)) — read into out as a make_float_pair_object value (mode 0) or set from value (read_float_pair, set_all_end_values;
 // mode 1).
 GT_FUNCTION(0x08974D24u, mVectorInterpolator_end_value, Void, (Game &game, u32 out, u32 a, u32 mode, Ptr<Object_08974C20_3> value)) {
@@ -337,7 +337,7 @@ GT_FUNCTION(0x08974D24u, mVectorInterpolator_end_value, Void, (Game &game, u32 o
         (void)mVectorInterpolator_holder_from(game, address_of(local_4), a);
         const Ptr<Object_089747A4> object = local_4;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const Ptr<Object_089747A4_result> pair = get_end_value(game, object, 0u);
+        const Ptr<Object_089747A4_result> pair = mVectorInterpolator_getEndValue(game, object, 0u);
         local_C.f0 = pair->f0;
         local_C.f4 = pair->f4;
         (void)make_float_pair_object(game, address_of(local_8), &local_C);
@@ -442,8 +442,8 @@ GT_FUNCTION(0x0897557Cu, mVectorInterpolator_copy_from, Word, (Game &game, Ptr<m
     return func_08BECF40(game, address_of(self->fA8), address_of(other->fA8));
 }
 
-// Like set_linked_end_value for the pair at +0x20, with the neighbour types swapped.
-GT_FUNCTION(0x089755D8u, set_linked_start_value, Word, (Game &game, Ptr<Object_089755D8> self, s32 index, Ptr<Object_089755D8_2> source)) {
+// Like mVectorInterpolator_setEndValue for the pair at +0x20, with the neighbour types swapped.
+GT_FUNCTION(0x089755D8u, mVectorInterpolator_setStartValue, Word, (Game &game, Ptr<Object_089755D8> self, s32 index, Ptr<Object_089755D8_2> source)) {
     const u32 offset = static_cast<u32>(index) * 0x30u;
     const Ptr<Object_089755D8_entry> entry = self->fA8 + offset;
     entry->f20 = source->f0;
@@ -478,7 +478,7 @@ GT_FUNCTION(0x089755D8u, set_linked_start_value, Word, (Game &game, Ptr<Object_0
 }
 
 // Stores a pair in entry `index` (0x30 bytes) and mirrors it to linked neighbours of another type.
-GT_FUNCTION(0x089756C0u, set_linked_end_value, Word, (Game &game, Ptr<Object_089756C0> self, s32 index, Ptr<Object_089756C0_2> source)) {
+GT_FUNCTION(0x089756C0u, mVectorInterpolator_setEndValue, Word, (Game &game, Ptr<Object_089756C0> self, s32 index, Ptr<Object_089756C0_2> source)) {
     const u32 offset = static_cast<u32>(index) * 0x30u;
     const Ptr<Object_089756C0_entry> entry = self->fA8 + offset;
     entry->f28 = source->f0;

@@ -183,7 +183,7 @@ GT_FUNCTION(0x089E83A4u, get_cell_gap_x, Float, (Game &game, Ptr<Object_089699D8
 
 // mIconBox_construct(self): constructor: builds the base mScrollArea_construct(self), sets vtables +0/+0x38, initialises the fields
 // 0x12C..0x158 (scales 1.0/0.5/0.2, sizes 16.0, handles -1), builds the members at +0x15C and +0x190 with 0x08CF6ED8 and
-// the holders +0x184..+0x18C, then tail-calls Class_08C8B5E0_set_flag_bit_one_2(self, 1).
+// the holders +0x184..+0x18C, then tail-calls mWidget_set_pack_children(self, 1).
 GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> self)) {
     {
         GT_FRAME(0x10u);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> se
         self->f1D8 = 0u;
         self->f1DC = 0u;
     }
-    Class_08C8B5E0_set_flag_bit_one_2(game, pointer_cast<Object_08808D54>(self), 1u);
+    mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
 // mHBox_construct_2(self): calls the base mDBox_construct(self, 0), then sets the vtable words at +0x38 (0x08CC89B0) and +0

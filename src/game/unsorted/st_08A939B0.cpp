@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A983F0u, pop_back_3, Void, (Game &game, u32 self, Ptr<Object_08A
 }
 
 // Builds a slot with 0x08A76AAC(&slot, value) on the stack, calls 0x08AA7464(self, last, &slot), drops the slot with 0x08A5B9EC and returns self.
-GT_FUNCTION(0x08A984F8u, pack_single_value, Word, (Game &game, u32 self, u32 value, Ptr<Object_08A984F8_2> last)) {
+GT_FUNCTION(0x08A984F8u, hArray_pack, Word, (Game &game, u32 self, u32 value, Ptr<Object_08A984F8_2> last)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});

@@ -31,7 +31,7 @@ GT_FUNCTION(0x08C01EDCu, fill_byte_range_2, Void, (Game &game, Ptr<u8> dest, u32
 }
 
 // Copies the word at src+0x10 into the sub-object at self+0x1C0 after 0x089641C4(sub) when the two differ; self is the outer object.
-GT_FUNCTION(0x08C0810Cu, assign_vector_and_word_2, Void, (Game &game, Ptr<Object_08C0810C> self, Ptr<Object_08C0810C_1> src)) {
+GT_FUNCTION(0x08C0810Cu, mImageFace_set_tex_env_color, Void, (Game &game, Ptr<Object_08C0810C> self, Ptr<Object_08C0810C_1> src)) {
     const Ptr<Object_08C0810C_sub> sub = address_of(self->f1C0);
     GT_FRAME(0x10u);
     if (src != sub) {
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C0810Cu, assign_vector_and_word_2, Void, (Game &game, Ptr<Object
 }
 
 // Tail-calls 0x08A0AE60 with self = object + 0x20 and a1 = 0.
-GT_FUNCTION(0x08C10128u, func_08C10128, Float, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C10128u, mColorObject_normalize, Float, (Game &game, u32 self)) {
     return compute_color_sort_key(game, self + 0x20u);
 }
 

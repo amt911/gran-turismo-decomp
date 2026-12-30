@@ -46,7 +46,7 @@ using namespace structured;
 using namespace st_08A0F0BC;
 
 // Runs the virtual +0x1A4 of `self`, then tail-calls its virtual +0x1A8 (read before the call) with (self, answer ^ 1).
-GT_FUNCTION(0x08A0F16Cu, Class_08C8E0D0_toggle_state, Word, (Game &game, Ptr<Object_089D83F4> self)) {
+GT_FUNCTION(0x08A0F16Cu, mActor_flip, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     u32 tail;
     u32 tail_argument;
     {

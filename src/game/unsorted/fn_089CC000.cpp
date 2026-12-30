@@ -143,7 +143,7 @@ GT_FUNCTION(0x089CCA00u, mListBox_flag_event_from_own_object, Word, (Game &game,
     return 1u;
 }
 
-GT_FUNCTION(0x089CCA54u, func_089CCA54, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
+GT_FUNCTION(0x089CCA54u, mListBox_get_focus_index, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     return self->fF0.fA8;
 }
 
@@ -164,7 +164,7 @@ GT_FUNCTION(0x089CCA5Cu, mListBox_call_member, Word, (Game &game, Ptr<Object_089
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x089CCA98u, func_089CCA98, Word, (Game &game, Ptr<Object_089CCA98> self)) {
+GT_FUNCTION(0x089CCA98u, mListBox_postRedraw, Word, (Game &game, Ptr<Object_089CCA98> self)) {
     self->f1C4 = static_cast<u8>(1u);
     return 1u;
 }
@@ -398,8 +398,8 @@ GT_FUNCTION(0x089CE694u, set_item_flag_bit19_2, Void, (Game &game, Ptr<Object_08
     }
 }
 
-// set_current_item_index_locked(this, x): under the lock 0x08CF5134 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): set_current_item_index(this, x).
-GT_FUNCTION(0x089CE914u, set_current_item_index_locked, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 x)) {
+// mListBox_set_focus_index(this, x): under the lock 0x08CF5134 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): set_current_item_index(this, x).
+GT_FUNCTION(0x089CE914u, mListBox_set_focus_index, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 x)) {
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, &g_08CF5134);
@@ -495,24 +495,24 @@ GT_FUNCTION(0x089CF190u, replace_object_and_apply_pending, Void, (Game &game, Pt
         if (get_record_flag_bit19_locked(game, self, static_cast<u32>(pending)) != 0u) {
             set_item_flag_bit19_locked(game, self, self->fF0.fB0, 0u);
         }
-        const u32 value = func_089CCA54(game, self);
+        const u32 value = mListBox_get_focus_index(game, self);
         set_item_flag_bit19_locked(game, self, value, self->fF0.f5C & 1u);
         self->fF0.fCC.f4 = 1u;
     }
     self->fF0.fB0 = 0xFFFFFFFFu;
 }
 
-// mListBox_notify_and_restore_current_item(this, x): mWidget_notify_item_and_call_handler(this, x); with the index +0x1A0 non-negative: replace_object_and_apply_pending(this, x) and set_current_item_index_locked(this, index);
-// then set_current_item_index_locked(this, the word +0x198) -> 1.
+// mListBox_notify_and_restore_current_item(this, x): mWidget_notify_item_and_call_handler(this, x); with the index +0x1A0 non-negative: replace_object_and_apply_pending(this, x) and mListBox_set_focus_index(this, index);
+// then mListBox_set_focus_index(this, the word +0x198) -> 1.
 GT_FUNCTION(0x089CF244u, mListBox_notify_and_restore_current_item, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> x, u32 owner)) {
     GT_FRAME(0x10u);
     (void)mWidget_notify_item_and_call_handler(game, pointer_cast<Object_08808D54>(self), x, owner);
     const u32 index = self->fF0.fB0;
     if (static_cast<s32>(index) >= 0) {
         (void)replace_object_and_apply_pending(game, self, x);
-        (void)set_current_item_index_locked(game, self, index);
+        (void)mListBox_set_focus_index(game, self, index);
     }
-    (void)set_current_item_index_locked(game, self, self->fF0.fA8);
+    (void)mListBox_set_focus_index(game, self, self->fF0.fA8);
     return 1u;
 }
 
@@ -590,7 +590,7 @@ GT_FUNCTION(0x089CFCCCu, normalize_entry_index_locked, Word, (Game &game, Ptr<Ob
 }
 
 // func_08A1B388 with other constants:
-GT_FUNCTION(0x089CFE60u, func_089CFE60, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+GT_FUNCTION(0x089CFE60u, mListBox_real_focus_index, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     return normalize_entry_index_locked(game, object, object->fF0.fA8);
 }
 
@@ -661,7 +661,7 @@ GT_FUNCTION(0x089CFE68u, set_item_count_2, Void, (Game &game, Ptr<Object_0896E9F
     const u32 toggled = 1u - self->fF0.f88;
     const u32 mark = self->fF0.fA8;
     self->fF0.f88 = toggled;
-    set_current_item_index_locked(game, self, mark);
+    mListBox_set_focus_index(game, self, mark);
     self->fF0.fB4 = 0xFFFFFFFFu;
     if (word(game, frame.at(0x44u)) != 0u) {
         local_20 = methods_08CCFD88;

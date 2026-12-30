@@ -434,8 +434,8 @@ GT_FUNCTION(0x089B14F0u, close_pages, Void, (Game &game, Ptr<Object_08809BB0_1> 
         entry->f138 |= 0x200u;
     }
 
-    put(game, frame.at(0x40u), get_locked_byte_value(game, self));
-    set_flag_and_refresh_corner(game, self, 0u);
+    put(game, frame.at(0x40u), mRenderContext_get_cursor_visible(game, self));
+    mRenderContext_set_cursor_visible(game, self, 0u);
     process_crossing_events(game, self, source, third);
 
     Ptr<Object_089B14F0_cursor_v2> cursor = word(game, frame.at(0x14u));
@@ -483,7 +483,7 @@ GT_FUNCTION(0x089B14F0u, close_pages, Void, (Game &game, Ptr<Object_08809BB0_1> 
         child = self->fBC;
         call_virtual(game, child, 0x160u, {child, self});
     }
-    set_flag_and_refresh_corner(game, self, word(game, frame.at(0x40u)));
+    mRenderContext_set_cursor_visible(game, self, word(game, frame.at(0x40u)));
     func_08BF8B48(game, word(game, vector), word(game, frame.at(0x14u)));
     const u32 storage = word(game, vector);
     if (storage != 0u) free_memory(game, storage);
@@ -725,12 +725,12 @@ GT_FUNCTION(0x089B22A4u, replace_pages, Void, (Game &game, Ptr<Object_08809BB0_1
     const Ptr<Object_089AFA10_2> second_area = address_of(self->f18);
     const Ptr<Object_088219F8> first_area = self + 0x30u;
     GT_FRAME(0x20u);
-    run_active_transition_with_strings(game, self);
+    mRenderContext_syncOutRootTransition(game, self);
     close_pages(game, self, first_area, second_area);
     merge_unflagged_entries_into_list(game, self, first_area, 0u, value);
     process_crossing_events(game, self, first_area, second_area);
     frame.close();
-    func_089AB8A8(game, self);
+    mRenderContext_pageInRootTransition(game, self);
 }
 
 // Script binding of `self`'s class: calls its virtual +0x108 for a temporary string, renews the weak reference at +0x38 with
@@ -919,7 +919,7 @@ GT_FUNCTION(0x089B34F8u, has_flagged_node, Word, (Game &game, Ptr<Object_089B34F
     }
 }
 
-// func_08AB5500 with other constants:
+// hBinaryWriter_writeBool with other constants:
 GT_FUNCTION(0x089B3558u, func_089B3558, Void, (Game &game, Ptr<Object_089B34B0> object, u32 a1)) {
     set_flag_on_list_nodes(game, object, a1 & 0xFFu);
 }

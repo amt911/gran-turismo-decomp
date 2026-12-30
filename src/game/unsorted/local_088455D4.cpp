@@ -91,11 +91,11 @@ GT_FUNCTION(0x088455D4u, mGadgetCondition_construct_2, Void, (Game &game, Ptr<mG
     self->f14.f4 = &g_08D751A8;
 }
 
-GT_FUNCTION(0x08971A00u, Class_08C8B5E0_read_and_set_two_bit_field, Word, (Game &game, Ptr<Object_08965BE0> self, u32 stream)) {
+GT_FUNCTION(0x08971A00u, mWidget_load_pack_reverse, Word, (Game &game, Ptr<Object_08965BE0> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 answer = u8_at(game, frame.at(1u));
-    return Class_08C8B5E0_set_guarded_two_bit_field(game, self, answer == 0u ? 0u : 3u);
+    return mWidget_set_pack_side(game, self, answer == 0u ? 0u : 3u);
 }
 
 GT_FUNCTION(0x08975FDCu, read_and_set_start_values, Word, (Game &game, Ptr<Object_08974618> self, u32 stream)) {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08975FDCu, read_and_set_start_values, Word, (Game &game, Ptr<Objec
     return set_all_start_values(game, self, frame.at(4u));
 }
 
-GT_FUNCTION(0x089EBF78u, func_089EBF78, Word, (Game &game, Ptr<Object_089EBF78> self, u32 stream)) {
+GT_FUNCTION(0x089EBF78u, mIconBox_load_adjust_scale, Word, (Game &game, Ptr<Object_089EBF78> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089EBF78u, func_089EBF78, Word, (Game &game, Ptr<Object_089EBF78> 
     return flag;
 }
 
-GT_FUNCTION(0x089EC038u, read_flag_bit_two, Word, (Game &game, Ptr<Object_089EC038> self, u32 stream)) {
+GT_FUNCTION(0x089EC038u, mIconBox_load_keep_scroll_point, Word, (Game &game, Ptr<Object_089EC038> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089EC038u, read_flag_bit_two, Word, (Game &game, Ptr<Object_089EC0
     return flag;
 }
 
-GT_FUNCTION(0x089EC0F8u, read_flag_bit_one, Word, (Game &game, Ptr<Object_089EC0F8> self, u32 stream)) {
+GT_FUNCTION(0x089EC0F8u, mIconBox_load_repeat, Word, (Game &game, Ptr<Object_089EC0F8> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089EC0F8u, read_flag_bit_one, Word, (Game &game, Ptr<Object_089EC0
 
 // Reads a byte from the stream stream into bit 0 of the word at self + 0x150 (the flag helper).
 // Reads a byte from the stream stream (tag 0x08CCD9C0) and sets bit 0 of the word at self + 0x150 to (byte != 0).
-GT_FUNCTION(0x089EC1B8u, read_flag_bit_zero, Word, (Game &game, Ptr<Object_089EC1B8> self, u32 stream)) {
+GT_FUNCTION(0x089EC1B8u, mIconBox_load_focus_active, Word, (Game &game, Ptr<Object_089EC1B8> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089EC1B8u, read_flag_bit_zero, Word, (Game &game, Ptr<Object_089EC
     return flag;
 }
 
-GT_FUNCTION(0x08A0A7ACu, read_first_flag_2, Word, (Game &game, Ptr<Object_08A0A7AC> self, u32 stream)) {
+GT_FUNCTION(0x08A0A7ACu, mColorFace_load_color_emission, Word, (Game &game, Ptr<Object_08A0A7AC> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A0A7ACu, read_first_flag_2, Word, (Game &game, Ptr<Object_08A0A7
 }
 
 // Reads a byte from the stream stream into bit 1 of the word at self + 0x1A0 (the flag helper).
-GT_FUNCTION(0x08A0AC10u, read_second_flag_3, Word, (Game &game, Ptr<Object_08A0AC10> self, u32 stream)) {
+GT_FUNCTION(0x08A0AC10u, mColorFace_load_color_shadow, Word, (Game &game, Ptr<Object_08A0AC10> self, u32 stream)) {
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;

@@ -334,24 +334,24 @@ GT_FUNCTION(0x089A6958u, mRootTransition_forget_class, Word, (Game &game)) {
 GT_FUNCTION(0x089A6964u, MRootTransition_start, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x089A696Cu, func_089A696C, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x089A696Cu, mRootTransition_get_on_page_out_start, Word, (Game &, u32 self)) {
     return self + 40u;
 }
 
-GT_FUNCTION(0x089A6974u, func_089A6974, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x089A6974u, mRootTransition_get_on_page_out_end, Word, (Game &, u32 self)) {
     return self + 44u;
 }
 
-GT_FUNCTION(0x089A697Cu, func_089A697C, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x089A697Cu, mRootTransition_get_on_page_in_start, Word, (Game &, u32 self)) {
     return self + 48u;
 }
 
-GT_FUNCTION(0x089A6984u, func_089A6984, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x089A6984u, mRootTransition_get_on_page_in_end, Word, (Game &, u32 self)) {
     return self + 52u;
 }
 
 // assign_held_reference_2 with other constants:
-GT_FUNCTION(0x089A6A34u, set_sixth_held_reference, Word, (Game &game, u32 owner, Ptr<Object_089A6A34_1> object)) {
+GT_FUNCTION(0x089A6A34u, mRootTransition_set_on_page_in_end, Word, (Game &game, u32 owner, Ptr<Object_089A6A34_1> object)) {
     const u32 member = owner + 0x34u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
@@ -493,7 +493,7 @@ GT_FUNCTION(0x089A6E24u, set_held_from_window_holder, Void, (Game &game, u32, u3
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x089A6FCCu, copy_first_held_reference, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
+GT_FUNCTION(0x089A6FCCu, mRootTransition_get_page_out, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
     func_08A0FD38(game, self, source + 0x20u);
@@ -501,7 +501,7 @@ GT_FUNCTION(0x089A6FCCu, copy_first_held_reference, Word, (Game &game, u32 self,
     return self;
 }
 
-GT_FUNCTION(0x089A7024u, copy_second_held_reference, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
+GT_FUNCTION(0x089A7024u, mRootTransition_get_page_in, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
     func_08A0FD38(game, self, source + 0x24u);
@@ -509,7 +509,7 @@ GT_FUNCTION(0x089A7024u, copy_second_held_reference, Word, (Game &game, u32 self
     return self;
 }
 
-GT_FUNCTION(0x089A707Cu, set_second_held_reference, Word, (Game &game, u32 destination, Ptr<Object_089A707C_1> source)) {
+GT_FUNCTION(0x089A707Cu, mRootTransition_set_page_in, Word, (Game &game, u32 destination, Ptr<Object_089A707C_1> source)) {
     u32 target = destination + 0x24u;
     {
         GT_FRAME(0x10u);
@@ -519,8 +519,8 @@ GT_FUNCTION(0x089A707Cu, set_second_held_reference, Word, (Game &game, u32 desti
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_08CF4994));
 }
 
-// get_held_object(this) -> the word at +0x14, read under the lock at 0x08CF4994.
-GT_FUNCTION(0x089A717Cu, get_held_object, Word, (Game &game, Ptr<mRootTransition> self)) {
+// mRootTransition_root_window(this) -> the word at +0x14, read under the lock at 0x08CF4994.
+GT_FUNCTION(0x089A717Cu, mRootTransition_root_window, Word, (Game &game, Ptr<mRootTransition> self)) {
     constexpr u32 kOwnerLock = data_08CF4994;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kOwnerLock);
@@ -529,18 +529,18 @@ GT_FUNCTION(0x089A717Cu, get_held_object, Word, (Game &game, Ptr<mRootTransition
     return value;
 }
 
-// relink_held_object_to_owner(this, b): relink_to_owner(b, get_held_object(this)) when there is an owner and this's
+// relink_held_object_to_owner(this, b): relink_to_owner(b, mRootTransition_root_window(this)) when there is an owner and this's
 // state (+0x38) isn't 3.
 GT_FUNCTION(0x089A73B8u, relink_held_object_to_owner, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> b)) {
     u32 owner;
     {
         GT_FRAME(0x10u);
-        owner = get_held_object(game, self);
+        owner = mRootTransition_root_window(game, self);
     }
     if (owner != 0u && self->f38 != 3u) relink_to_owner(game, b, owner);
 }
 
-GT_FUNCTION(0x089A758Cu, set_first_held_reference, Word, (Game &game, u32 destination, Ptr<Object_089A758C_1> source)) {
+GT_FUNCTION(0x089A758Cu, mRootTransition_set_page_out, Word, (Game &game, u32 destination, Ptr<Object_089A758C_1> source)) {
     u32 target = destination + 0x20u;
     {
         GT_FRAME(0x10u);

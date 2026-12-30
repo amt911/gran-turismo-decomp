@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     hBinaryReader_holder_from(game, address_of(local), source);
     const u32 holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
-    const u32 value = static_cast<u32>(read_int8_2(game, holder));
+    const u32 value = static_cast<u32>(hBinaryReader_readByte(game, holder));
     local_2 = value;
     gt_core_holder_destroy(game, &local);
     create_chars_from_bytes(game, pointer_cast<mBlob>(&record), &local_2, 1u, frame.at(1u));

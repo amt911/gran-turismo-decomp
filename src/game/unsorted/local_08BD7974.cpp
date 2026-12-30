@@ -50,16 +50,16 @@ void assign_control(Game &game, u32 slot, u32 control) {
 
 } // namespace
 
-// Class_08C8A120_step_resource_load(request): a request's receiving step (state +4: 0 starts it with start_voice and becomes 0x6A; 0x6A
+// step_resource_load(request): a request's receiving step (state +4: 0 starts it with start_voice and becomes 0x6A; 0x6A
 // waits until the transfer (+8)->+0xA8 is done). Its size (+0xB8) goes to +0x6C; read_into_buffer reads the 0xC4-byte header
 // to +0x78, the body size (+0xE4, or the whole size) to +0x70 and the rest to +0x74. A body buffer of +0x70 bytes from
 // the pool (allocate_aligned_block_3 on the store func_089624EC(+0x44) gives, under its lock +0x6C) becomes a shared object (a
-// 0x18-byte control block, vtable 0x08CC2F90, holding the buffer and the store; Class_08C8A120_free_block_under_lock frees the buffer when
+// 0x18-byte control block, vtable 0x08CC2F90, holding the buffer and the store; free_block_under_lock frees the buffer when
 // that fails, ignore_variadic_arguments links it) kept at +0x13C / +0x140; the rest gets one from make_shared_from_source(.., store
 // func_089624F4(+0x44), size, 0x80) at +0x144 / +0x148. The header is copied to the body, both parts are read
 // (read_into_buffer), clear_child_and_word runs, and the request is handed on: is_two_buffer_crc_valid(+0x68, ...) when set (refusal ends
 // here), then assign_and_set_up_resources(+0x40, &body, &rest). The frame's own shared pair from func_08BD7468 is released last.
-GT_FUNCTION(0x08BD7974u, Class_08C8A120_step_resource_load, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
+GT_FUNCTION(0x08BD7974u, step_resource_load, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
     GT_FRAME(0x50u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     func_08BD7468(game, sp(0x10u), self);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BD7974u, Class_08C8A120_step_resource_load, Void, (Game &game, P
         if (owner_control != 0u) own_count_up(game, owner_control);
         put(game, sp(0xCu), control);
         release_control(game, owner_control);
-        if (word(game, sp(0xCu)) == 0u) (void)Class_08C8A120_free_block_under_lock(game, owner, buffer);
+        if (word(game, sp(0xCu)) == 0u) (void)free_block_under_lock(game, owner, buffer);
         release_control(game, owner_control);
         ignore_variadic_arguments(game, sp(0xCu), buffer, buffer);
         release_control(game, owner_control);

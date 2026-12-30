@@ -56,8 +56,8 @@ void visit_string(Game &game, u32 visitor, u32 text, u32 descriptor, bool vtable
 
 } // namespace
 
-// read_name_property: a string property into the name +0x30, flag +0xC4 set.
-GT_FUNCTION(0x089859B8u, read_name_property, Void, (Game &game, Ptr<Object_089859B8> self, u32 visitor)) {
+// MTextSetting_load_font: a string property into the name +0x30, flag +0xC4 set.
+GT_FUNCTION(0x089859B8u, MTextSetting_load_font, Void, (Game &game, Ptr<Object_089859B8> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     visit_string(game, visitor, address_of(text), frame.at(8u));
@@ -66,9 +66,9 @@ GT_FUNCTION(0x089859B8u, read_name_property, Void, (Game &game, Ptr<Object_08985
     release_string(game, text);
 }
 
-// read_value_from_name(this, visitor): a string property looked up (get_value_or_default) in a table built from
+// mRootWindow_load_cursor_type(this, visitor): a string property looked up (get_value_or_default) in a table built from
 // 0x08C8C55C (set_entries_and_count_2); the result goes to +0x120.
-GT_FUNCTION(0x089A5F94u, read_value_from_name, Void, (Game &game, Ptr<Object_089A5F94> self, u32 visitor)) {
+GT_FUNCTION(0x089A5F94u, mRootWindow_load_cursor_type, Void, (Game &game, Ptr<Object_089A5F94> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08B20920, local_8, 8u);
@@ -92,9 +92,9 @@ GT_FUNCTION(0x089BDF98u, read_interned_name_property, Void, (Game &game, Ptr<Obj
     release_string(game, local_8);
 }
 
-// visit_string_path_property(this, visitor): a string property (visit_string) made a path (copy_string_2) and handed to
+// mFrameImageFace_load_tl_image_path(this, visitor): a string property (visit_string) made a path (copy_string_2) and handed to
 // func_089F2F68(this, &path).
-GT_FUNCTION(0x089F4E00u, visit_string_path_property, Void, (Game &game, Ptr<Object_089F2F68> self, u32 visitor)) {
+GT_FUNCTION(0x089F4E00u, mFrameImageFace_load_tl_image_path, Void, (Game &game, Ptr<Object_089F2F68> self, u32 visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

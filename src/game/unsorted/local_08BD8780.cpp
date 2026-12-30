@@ -81,7 +81,7 @@ void store_output_shared(Game &game, u32 self, u32 previous_a1) {
 // state word at +4: 0 runs the next step (a flag at +0x158 and a string/shared pair decide whether it schedules a
 // callback or reports a shared object), 0xF5 advances a prepared frame through the graphics library, 0x144 retries a
 // callback, anything else returns. Every exit releases the local copy's control block.
-GT_FUNCTION(0x08BD8780u, Class_08C8A120_step_cached_resource_load, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
+GT_FUNCTION(0x08BD8780u, step_cached_resource_load, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
     GT_FRAME(0xA0u);
     const auto slot = [&](u32 offset) { return frame.at(offset); };
     const u32 member = self + 0x44u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08BD8780u, Class_08C8A120_step_cached_resource_load, Void, (Game &
                 if (control != 0u) count_up(game, control + 4u);
                 put(game, slot(0x30u), holder);
                 if (control != 0u) release_block(game, control);
-                if (holder == 0u) (void)Class_08C8A120_free_block_under_lock(game, object0, found);
+                if (holder == 0u) (void)free_block_under_lock(game, object0, found);
                 if (control != 0u) release_block(game, control);
                 ignore_variadic_arguments(game, slot(0x30u), found, found);
                 if (control != 0u) release_block(game, control);

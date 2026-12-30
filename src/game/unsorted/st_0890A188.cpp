@@ -142,7 +142,7 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
     if (local_8 == 0u) call_virtual(game, task, 4u, {task});
     drop_user_046(game.rt, game.ctx, user);
     func_08BD6600(game, address_of(local_8), task + 0x20u, task);
-    Class_08C8A120_step_cached_resource_load(game, word(game, frame.at(4u)));
+    step_cached_resource_load(game, word(game, frame.at(4u)));
     release_block(game, local_8);
     drop_user_046(game.rt, game.ctx, user);
     release_block(game, block);

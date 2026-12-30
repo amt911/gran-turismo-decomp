@@ -65,7 +65,7 @@ GT_FUNCTION(0x089C5148u, draw_transformed_textured_vertices, Void, (Game &game, 
           && transform->f20 == one)) {
         put(game, frame.at(0x18u), 0u);
     }
-    func_089A8BF4(game, self);
+    mRenderContext_get_opacity(game, self);
     const Ptr<Object_089C5148_block> records = render::take_vertices(game, word(game, frame.at(0x20u)) * 0x1Cu);
     Ptr<Object_089C5148_block> block = records;
     if (s32_at(game, frame.at(0x20u)) > 0) {

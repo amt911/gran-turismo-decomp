@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AB4FE0u, hNumeric_fill_class, Word, (Game &game)) {
 }
 
 // Tail-calls 0x08C37B00(object, (s16)value).
-GT_FUNCTION(0x08AB5510u, func_08AB5510, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
+GT_FUNCTION(0x08AB5510u, hBinaryWriter_writeShort, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
     return write_int16(game, object, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
 }
 

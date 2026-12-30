@@ -28,8 +28,8 @@ GT_FUNCTION(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, Ptr<Object_08965BE0> 
     VisibleRegisters visible(game);
     visible.set(0u, child);
     visible.set(1u, value);
-    if (Class_08C8B5E0_is_check_passed_and_flagged(game, object) == 0u || func_08966168(game, child) == 0u) {
-        if (Class_08C8B5E0_is_check_passed_and_flagged(game, child) != 0u && test_flag_nibble_match(game, pointer_cast<Object_08968C38>(child)) != 0u) {
+    if (mWidget_get_pack_children(game, object) == 0u || mWidget_get_packable(game, child) == 0u) {
+        if (mWidget_get_pack_children(game, child) != 0u && mWidget_get_visible(game, pointer_cast<Object_08968C38>(child)) != 0u) {
             get_size_2(game, child, &local_0, &local_4);
             const float x = local_0;
             const float y = local_4;

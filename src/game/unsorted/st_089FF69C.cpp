@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A0255Cu, mComposite_first_window, Word, (Game &game, u32 string,
 
 // Assigns the string a1 points to (length at text - 0xC) to the one at a0 + 0x104, then calls 0x08A02110(a0, 1). An equal
 // string is skipped if it is empty or the word at a0 + 0x108 is set; an empty new string releases the old block instead.
-GT_FUNCTION(0x08A0268Cu, set_object_name, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<u32> source, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08A0268Cu, mComposite_set_mask_path, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<u32> source, u32, u32, u32, u32, u32, u32)) {
     const Ptr<u32> string = address_of(self->f104);
     GT_FRAME(0x30u);
     const Ptr<Object_08838DA8_1> incoming = *source;

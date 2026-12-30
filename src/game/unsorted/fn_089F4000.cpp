@@ -655,7 +655,7 @@ GT_FUNCTION(0x089F66DCu, mFadeActor_compute_swapped_aim_point, Float, (Game &gam
 // self[0x7C] < limit; else limit < self[0x7C]) self[0x7C] = limit and the result is 1, but when the byte self[0x99] is set, self[0x98] ^= 1 and
 // the result is 0; otherwise the result is 0. Without bit 0x40000 nothing more happens and the result is 1.
 // With it, the clamp range [min(start, end), max(start, end)] is used on the value (not above the minimum gives the minimum, then not below the
-// maximum gives the maximum): when self[0x8C] is 0.0f or self[0x9C] is null Class_08C8B5E0_set_opacity(self[0x78], clamp(self[0x7C])) runs; otherwise the
+// maximum gives the maximum): when self[0x8C] is 0.0f or self[0x9C] is null mWidget_set_opacity(self[0x78], clamp(self[0x7C])) runs; otherwise the
 // virtual slot 0x1B8 of o = self[0x9C] runs with (o, 0; clamp(v)), (o, 1; clamp(v +- |self[0x8C]|)), (o, 2; the same, both re-read from memory),
 // (o, 3; clamp(self[0x7C] re-read)) where v = self[0x7C] and the sign is + when the signed step is negative.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and
@@ -710,7 +710,7 @@ GT_FUNCTION(0x089F6748u, mFadeActor_advance, Word, (Game &game, Ptr<mFadeActor> 
     };
     const float offset = self->f8C;
     if (offset == 0.0f || self->f9C == 0u) {
-        Class_08C8B5E0_set_opacity(game, self->f78, clamp(self->f7C));
+        mWidget_set_opacity(game, self->f78, clamp(self->f7C));
     } else {
         const auto invoke = [&](u32 index, float value) {
             const Ptr<Object_08808D54> object = self->f9C;
@@ -871,7 +871,7 @@ GT_FUNCTION(0x089F7098u, func_089F7098, Void, (Game &game)) {
 }
 
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
-GT_FUNCTION(0x089F7540u, func_089F7540, Void, (Game &game, u32 self, Ptr<Object_089F7540_1> visitor)) {
+GT_FUNCTION(0x089F7540u, mFadeActor_load_source, Void, (Game &game, u32 self, Ptr<Object_089F7540_1> visitor)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089F7540_table> table = visitor->f0;
     put(game, frame.at(0x8u), &g_08D74FDC);
@@ -1010,11 +1010,11 @@ GT_FUNCTION(0x089F7B14u, mFaceColorInterpolator_set_style_and_load_value, Void, 
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x089F7D1Cu, func_089F7D1C, Word, (Game &game, Ptr<Object_089F7D1C> owner, u32 index)) {
+GT_FUNCTION(0x089F7D1Cu, mFaceColorInterpolator_getStartValue, Word, (Game &game, Ptr<Object_089F7D1C> owner, u32 index)) {
     return owner->fA8 + index * 64u + 0x20u;
 }
 
-GT_FUNCTION(0x089F7D30u, func_089F7D30, Word, (Game &game, Ptr<Object_089F7D30> self, u32 index)) {
+GT_FUNCTION(0x089F7D30u, mFaceColorInterpolator_getEndValue, Word, (Game &game, Ptr<Object_089F7D30> self, u32 index)) {
     return self->fA8 + index * 64u + 0x30u;
 }
 

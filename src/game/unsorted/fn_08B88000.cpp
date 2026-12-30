@@ -1298,7 +1298,7 @@ GT_FUNCTION(0x08B89C2Cu, hByteData_has_elements, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B89C34u, hByteData_resize, Word, (Game &game, Ptr<hByteData> self, u32 a1)) {
-    return set_size(game, self, a1);
+    return hByteData_set_size(game, self, a1);
 }
 
 GT_FUNCTION(0x08B89C3Cu, hByteData_has_bytes, Word, (Game &)) {

@@ -76,7 +76,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
 }
 
 // update_node_tree(this, x): inherits the low flag bits from its owner (func_08965CE0) when bit 12 of +0xE0
-// says so, clears bit 15 of +0xE0 and bits 6-7 of +0xE4; with x, a visible (test_flag_nibble_match) or flagged
+// says so, clears bit 15 of +0xE0 and bits 6-7 of +0xE4; with x, a visible (mWidget_get_visible) or flagged
 // (bit 19) node updates its children (+0x84 list, call_virtual_if_allowed under enter_nested_lock / leave_nested_lock) and
 // its attachment +0xD0 (tick_timer_and_post_event); a visible or flagged node then gets its virtual +0x224(x).
 GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> value)) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D5
         flags &= ~0x8000u;
         self->fE0 = flags;
         self->fE4 = more & ~0xC0u;
-        visible = test_flag_nibble_match(game, pointer_cast<Object_08968C38>(self));
+        visible = mWidget_get_visible(game, pointer_cast<Object_08968C38>(self));
         if (value != 0u) {
             const Ptr<Object_0896D850_children> children = address_of(self->f84);
             if ((visible != 0u || (flags & 0x80000u) != 0u) && children->f8 != 0u) {

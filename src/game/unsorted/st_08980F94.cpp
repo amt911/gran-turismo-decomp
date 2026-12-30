@@ -189,7 +189,7 @@ GT_FUNCTION(0x08981E40u, mToolTipFace_line_height, Word, (Game &game, u32 result
 }
 
 // Has the stream a1 deserialize one byte through its virtual +8, stores it at a0 + 0x34 and + 0x35 and sets the byte at +0xC4.
-GT_FUNCTION(0x08984AFCu, read_byte_into_two_fields, Word, (Game &game, Ptr<Object_08984AFC> object, Ptr<Object_08984AFC_1> stream)) {
+GT_FUNCTION(0x08984AFCu, MTextSetting_load_proportional, Word, (Game &game, Ptr<Object_08984AFC> object, Ptr<Object_08984AFC_1> stream)) {
     GT_FRAME(0x30u);
     const u32 value = frame.at(1u);
     const u32 descriptor = frame.at(4u);
@@ -210,12 +210,12 @@ GT_FUNCTION(0x08984AFCu, read_byte_into_two_fields, Word, (Game &game, Ptr<Objec
 }
 
 // Has the stream a1 deserialize one word and stores it at a0 + 0xC8.
-GT_FUNCTION(0x089857C4u, read_word_property, Word, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x089857C4u, MTextSetting_load_TSTmode, Word, (Game &game, u32 object, u32 stream)) {
     return read_word_field_058(game, object, stream, 0xC8u);
 }
 
 // Has the stream a1 deserialize one word and stores it at a0 + 0xE0.
-GT_FUNCTION(0x08985C60u, read_word_property_2, Word, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x08985C60u, MTextSetting_load_REFmode, Word, (Game &game, u32 object, u32 stream)) {
     return read_word_field_058(game, object, stream, 0xE0u);
 }
 

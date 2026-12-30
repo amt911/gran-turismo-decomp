@@ -448,8 +448,8 @@ u32 apply_record_to_target(Game &game, u32 self, u32 key) {
     const u32 flags = word(game, record + 0x20u);
     const u32 word_e0 = word(game, target + 0xE0u);
     put(game, target + 0xE0u, ((word_e0 & ~(1u << 14u)) | (((((flags & 0x30000u) - 0x30000u) < 1u ? 1u : 0u) & 1u) << 14u)));
-    set_low_flag_bits_on_chain(game, target, (word(game, record + 0x20u) >> 19) & 1u);
-    set_flag_bit_three_on_chain(game, target, (word(game, record + 0x20u) >> 20) & 1u);
+    mWidget_set_active(game, target, (word(game, record + 0x20u) >> 19) & 1u);
+    mWidget_set_insensitive(game, target, (word(game, record + 0x20u) >> 20) & 1u);
     return target;
 }
 
@@ -463,7 +463,7 @@ void run_object_with_strings(Game &game, u32 self, u32 value) {
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_08A5BAD8, local_18, 0x18u);
-    if (get_held_object(game, self) == 0u) return;
+    if (mRootTransition_root_window(game, self) == 0u) return;
     while (get_first_state(game, self) == 0u) {
         func_08B1A844(game);
         func_089C4558(game, 1u);

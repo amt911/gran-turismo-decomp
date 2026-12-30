@@ -93,7 +93,7 @@ GT_FUNCTION(0x088F121Cu, compute_angle_weighted_sum, Float, (Game &game, Ptr<Obj
 }
 
 // 0x089DA7D0: see float_slot_field; the float at +0x1C.
-GT_FUNCTION(0x089DA7D0u, get_part_last_float, Float, (Game &game, Ptr<Object_089DA7D0> object, u32 index)) {
+GT_FUNCTION(0x089DA7D0u, mInterpolator_getSlope, Float, (Game &game, Ptr<Object_089DA7D0> object, u32 index)) {
     return float_slot_field(game, object, index, 0x1Cu);
 }
 

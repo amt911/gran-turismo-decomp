@@ -491,7 +491,7 @@ GT_FUNCTION(0x08999F94u, mScrollBox_reload_and_bind_box_children, Void, (Game &g
     bind_scroll_box_children(game, self, 0u);
 }
 
-// mScrollBox_layout_children(self, arg): when self->+0x124 (a holder) and get_oriented_adjustment(holder) (a record r) exist: set_low_flag_bits_on_chain on
+// mScrollBox_layout_children(self, arg): when self->+0x124 (a holder) and get_oriented_adjustment(holder) (a record r) exist: mWidget_set_active on
 // self->+0x130 with r->+0x1D and on self->+0x134 with r->+0x1C (when set). With the mode m = holder->+0x120 two floats are
 // read through get_rectangle_by_mode (into a frame word, from self->+0x128 or else from self->+0x12C and the holder; the exact
 // operand slot depends on m == 1), then, when self->+0x12C is set, two values f20 + f1 x r->+0x14 and f1 x r->+0x18 are
@@ -506,8 +506,8 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
     if (holder == 0u) { finish(); return; }
     const Ptr<Object_0899A048_record> record = get_oriented_adjustment(game, holder);
     if (record == 0u) { finish(); return; }
-    if (self->f130 != 0u) set_low_flag_bits_on_chain(game, self->f130, record->f1D);
-    if (self->f134 != 0u) set_low_flag_bits_on_chain(game, self->f134, record->f1C);
+    if (self->f130 != 0u) mWidget_set_active(game, self->f130, record->f1D);
+    if (self->f134 != 0u) mWidget_set_active(game, self->f134, record->f1C);
     holder = self->f124;
     Ptr<Object_08808D54> second = self->f128;
     const float high = record->f18;
@@ -566,7 +566,7 @@ GT_FUNCTION(0x0899A2A0u, mScrollBox_construct_2, Void, (Game &game, Ptr<mScrollB
     self->f38 = methods_08CCBE00;
     for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, self + offset, 0u);
     frame.close();
-    Class_08C8B5E0_set_flag_bit_one_2(game, pointer_cast<Object_08808D54>(self), 0u);
+    mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(self), 0u);
 }
 
 GT_FUNCTION(0x0899A360u, mScrollBox_new_object, Void, (Game &game, u32 out)) {

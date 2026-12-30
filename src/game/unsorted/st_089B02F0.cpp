@@ -32,11 +32,11 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
     if (try_lock_mutex(game, data_08CF4A7C) != 0u) {
         if (self->f18.f24 != 0u) {
             self->f18.f24 = 0u;
-            const Ptr<Object_08968668> before = find_topmost_flagged_element(game, self);
+            const Ptr<Object_08968668> before = mRenderContext_getRootWindow(game, self);
             gt_libc_page_heap_heap_lock(game, data_08CF4A54);
             assign_word_vector(game, self + 0x24u, address_of(self->f18));
             gt_libc_page_heap_heap_unlock(game, data_08CF4A54);
-            const Ptr<Object_08968668> after = find_topmost_flagged_element(game, self);
+            const Ptr<Object_08968668> after = mRenderContext_getRootWindow(game, self);
             if (before != after) {
                 const Ptr<Object_089771F4> owner = self->f14;
                 const u32 shared = mKeyEvent_the_class(game);
@@ -51,9 +51,9 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
                     self->fF9 = inverted;
                     const u32 mode = after->f120;
                     if (mode == 1u) {
-                        set_flag_and_refresh_corner(game, self, 0u);
+                        mRenderContext_set_cursor_visible(game, self, 0u);
                     } else if (mode == 2u) {
-                        set_flag_and_refresh_corner(game, self, 1u);
+                        mRenderContext_set_cursor_visible(game, self, 1u);
                     }
                 }
                 func_089AFF3C(game, self, 0u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
     const u32 found = get_selected_object(game, self);
     if (found != 0u) {
         const u32 expected = resolve_cached_live_target(game, found);
-        const Ptr<Object_08968668> current = find_topmost_flagged_element(game, self);
+        const Ptr<Object_08968668> current = mRenderContext_getRootWindow(game, self);
         if (expected != current) {
             const Ptr<Object_089771F4> owner = self->f14;
             send_new_event(game, address_of(local_0), self, found);

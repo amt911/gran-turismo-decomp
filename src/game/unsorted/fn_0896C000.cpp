@@ -53,7 +53,7 @@ GT_FUNCTION(0x0896D6A4u, mWidget_reset_value_and_destroy_tree, Void, (Game &game
 }
 
 // func_08C723C0 with other constants:
-GT_FUNCTION(0x0896D98Cu, func_0896D98C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x0896D98Cu, mWidget_doRequestSize, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return update_node_tree(game, self, 0x0u);
 }
 

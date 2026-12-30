@@ -28,7 +28,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A24008u, Class_08C8E464_get_first_string, Word, (Game &game, u32 value, Ptr<Object_08A24008_1> object)) {
+GT_FUNCTION(0x08A24008u, get_first_string, Word, (Game &game, u32 value, Ptr<Object_08A24008_1> object)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;

@@ -42,7 +42,7 @@ GT_FUNCTION(0x089BA91Cu, mNode_enlist_at_start, Word, (Game &game)) {
 }
 
 // Whether object (a0) +0x58 differs from the word at 0x08CF6FDC.
-GT_FUNCTION(0x089BAF28u, func_089BAF28, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089BAF28u, mNode_has_alias_name, Word, (Game &game, Ptr<Object_08808D54> object)) {
     const u32 stored = g_08CF6FDC;
     const Ptr<Object_089BAF28_field> field = object->f58;
     return (field ^ stored) != 0u ? 1u : 0u;

@@ -152,7 +152,7 @@ GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<
     drop_extra_r2171(game.rt, game.ctx, block);
 
     assign_weak_pointer_2(game, address_of(local_8), object + 0x20u, object);
-    Class_08C8A120_step_resource_load(game, word(game, frame.at(4u)));
+    step_resource_load(game, word(game, frame.at(4u)));
     release_block(game, local_8);
 
     RecursiveLock_acquire(game, address_of(block->f0));

@@ -568,7 +568,7 @@ u32 buffered_read(Game &game, u32 self, u32 destination, u32 size) {
 
 } // namespace
 
-GT_FUNCTION(0x089BAF40u, lookup_in_scene, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> argument_value)) {
+GT_FUNCTION(0x089BAF40u, mNode_set_alias_name, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> argument_value)) {
     scene_lookup(game, self, argument_value);
 }
 

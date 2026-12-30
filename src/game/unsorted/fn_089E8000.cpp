@@ -36,16 +36,16 @@ namespace gt::game {
 using namespace structured;
 
 // mIconBox_notify_item_and_restore_selection(this, x) -> 1: mWidget_notify_item_and_call_handler(this, x); with a pending index (+0x1A4 >= 0), leave_drag_mode(this,
-// x) and set_selected_index(this, it); then set_selected_index(this, +0x19C).
+// x) and mIconBox_set_focus_index(this, it); then mIconBox_set_focus_index(this, +0x19C).
 GT_FUNCTION(0x089E81CCu, mIconBox_notify_item_and_restore_selection, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> x, u32 owner)) {
     GT_FRAME(0x10u);
     (void)mWidget_notify_item_and_call_handler(game, pointer_cast<Object_08808D54>(self), x, owner);
     const u32 pending = word(game, self + 420u);
     if (static_cast<s32>(pending) >= 0) {
         (void)leave_drag_mode(game, self, x);
-        (void)set_selected_index(game, pointer_cast<Object_089699D8>(self), pending);
+        (void)mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), pending);
     }
-    (void)set_selected_index(game, pointer_cast<Object_089699D8>(self), word(game, self + 412u));
+    (void)mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), word(game, self + 412u));
     return 1u;
 }
 
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
     gt_libc_page_heap_heap_lock(game, kMutexB);
     const u32 mark = word(game, self + 0x19Cu);
     self->f180.f0 = 1u - self->f180.f0;
-    set_selected_index(game, pointer_cast<Object_089699D8>(self), mark);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), mark);
     put(game, self + 0x1A8u, 0xFFFFFFFFu);
     if (flag != 0u) {
         local_20 = methods_08CCFD88;
@@ -237,7 +237,7 @@ GT_FUNCTION(0x089E8964u, mIconBox_construct_2, Void, (Game &game, Ptr<mIconBox> 
         self->f1D8 = 0u;
         self->f1DC = 0u;
     }
-    Class_08C8B5E0_set_flag_bit_one_2(game, pointer_cast<Object_08808D54>(self), 1u);
+    mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
 GT_FUNCTION(0x089E8C54u, mIconBox_new_object, Void, (Game &game, u32 out)) {

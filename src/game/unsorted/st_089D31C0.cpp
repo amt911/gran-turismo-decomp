@@ -47,7 +47,7 @@ using namespace st_089D31C0;
 
 // Has the source (a1) write a text into a stack buffer through its virtual at +8, hands that text to 0x08B855E0 for the
 // object (a0) at +0x150, and releases the temporaries.
-GT_FUNCTION(0x089D43F8u, read_text_property, Void, (Game &game, Ptr<Object_089D43F8> object, Ptr<Object_089D43F8_1> source)) {
+GT_FUNCTION(0x089D43F8u, mListBox_load_navigate_sound, Void, (Game &game, Ptr<Object_089D43F8> object, Ptr<Object_089D43F8_1> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     const u32 stream = frame.at(8u);

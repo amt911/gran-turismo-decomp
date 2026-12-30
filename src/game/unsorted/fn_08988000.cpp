@@ -57,15 +57,15 @@ GT_FUNCTION(0x08988F24u, func_08988F24, Void, (Game &game, Ptr<Object_08969B48> 
     put8(game, self + 490u, value);
 }
 
-GT_FUNCTION(0x08988F2Cu, func_08988F2C, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x08988F2Cu, mTextFace_get_text_color, Word, (Game &, u32 self)) {
     return self + 256u;
 }
 
-GT_FUNCTION(0x08988F34u, func_08988F34, Float, (Game &game, Ptr<Object_08988F34> self)) {
+GT_FUNCTION(0x08988F34u, mTextFace_get_shadow_distance, Float, (Game &game, Ptr<Object_08988F34> self)) {
     return self->f138;
 }
 
-GT_FUNCTION(0x08988F3Cu, func_08988F3C, Void, (Game &game, Ptr<Object_08988F3C> self, float value)) {
+GT_FUNCTION(0x08988F3Cu, mTextFace_set_shadow_distance, Void, (Game &game, Ptr<Object_08988F3C> self, float value)) {
     self->f138 = std::bit_cast<u32>(value);
 }
 

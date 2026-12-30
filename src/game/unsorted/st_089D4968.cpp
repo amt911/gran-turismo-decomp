@@ -48,7 +48,7 @@ GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr
 }
 
 // Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
-GT_FUNCTION(0x089D86E8u, set_field_from_name, Word, (Game &game, Ptr<Object_089D86E8> self, Ptr<Object_089D86E8_1> holder)) {
+GT_FUNCTION(0x089D86E8u, mInterpolator_set_operation_type_name, Word, (Game &game, Ptr<Object_089D86E8> self, Ptr<Object_089D86E8_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_08C8D174);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089D86E8u, set_field_from_name, Word, (Game &game, Ptr<Object_089D
 
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x18; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
-GT_FUNCTION(0x089DA210u, set_part_fourth_float, Word, (Game &game, Ptr<Object_089DA210> self, u32 index, float value)) {
+GT_FUNCTION(0x089DA210u, mInterpolator_setTension, Word, (Game &game, Ptr<Object_089DA210> self, u32 index, float value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089DA210_vtable> vtable = self->f0;
     const u32 reversed = self->f8C;

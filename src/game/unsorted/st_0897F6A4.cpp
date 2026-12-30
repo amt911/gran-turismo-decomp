@@ -139,7 +139,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
 }
 
 // Reads a float from the stream a1 (tag 0x08CCD9F0) and stores it at self+0x138 and +0x13C.
-GT_FUNCTION(0x089D4968u, read_float_into_two_fields_3, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
+GT_FUNCTION(0x089D4968u, mListBox_load_magnify_ratio, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     put(game, frame.at(0xCu), &g_08D74FDC);
@@ -167,18 +167,18 @@ GT_FUNCTION(0x089D9B90u, advance_position, Word, (Game &game, Ptr<Object_089D83F
     GT_FRAME(0x20u);
     float wanted;
     if (self->f8D != 0u) {
-        wanted = get_elapsed_seconds_2(game, arg);
+        wanted = mRenderContext_getCurrentTime(game, arg);
     } else {
         const float base = self->f90;
         wanted = base + func_089A8E8C(game, arg);
     }
-    const float current = func_089D8410(game, self);
+    const float current = mInterpolator_get_end_delay(game, self);
     const float limit = self->f9C;
     u32 clamped = 0u;
     if (!(limit - current < wanted)) {
         // nothing to move
     } else {
-        const float minimum = get_selected_float(game, self);
+        const float minimum = mInterpolator_get_start_delay(game, self);
         const s32 steps = signed_of(self->f80);
         const float span = wanted - minimum;
         const float room = limit - (current + minimum);
@@ -200,9 +200,9 @@ GT_FUNCTION(0x089D9B90u, advance_position, Word, (Game &game, Ptr<Object_089D83F
             if (static_cast<s32>(step) < steps) {
                 if (0.0f < room) {
                     const float extra = compute_float_remainder_checked(game, span, room);
-                    wanted = extra + get_selected_float(game, self);
+                    wanted = extra + mInterpolator_get_start_delay(game, self);
                 } else {
-                    wanted = get_selected_float(game, self);
+                    wanted = mInterpolator_get_start_delay(game, self);
                 }
             } else {
                 self->fA0 = static_cast<u32>(steps);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x089D9B90u, advance_position, Word, (Game &game, Ptr<Object_089D83F
             }
         }
     }
-    func_089D9B88(game, self, wanted);
+    mInterpolator_set_time(game, self, wanted);
     return clamped;
 }
 

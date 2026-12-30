@@ -27,7 +27,7 @@ u32 handle_two_steps(Game &game, u32 receive, u32 source, u32 count, u32 list, u
     }
     handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_089DB14C(game, handle, flag_a, flag_b, flag_c);
+    mImageShape_update(game, handle, flag_a, flag_b, flag_c);
     return gt_core_holder_destroy(game, &local_0);
 }
 

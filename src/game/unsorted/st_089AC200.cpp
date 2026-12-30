@@ -71,7 +71,7 @@ GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // Under the heap lock: stores the low byte of `flag` at +0xFC of `self` (clearing +0xFD when it turns on), then builds a
 // temporary string with 0x089ACBB4, hands it to 0x089AF334 and releases it.
-GT_FUNCTION(0x089AF5E8u, set_flag_and_refresh_corner, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 flag_word)) {
+GT_FUNCTION(0x089AF5E8u, mRenderContext_set_cursor_visible, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
@@ -81,8 +81,8 @@ GT_FUNCTION(0x089AF5E8u, set_flag_and_refresh_corner, Word, (Game &game, Ptr<Obj
         if (previous == 0u) self->fFD = 0u;
     }
     self->fFC = flag;
-    func_089ACBB4(game, name, self);
-    set_corner_by_name(game, self, name);
+    mRenderContext_get_cursor(game, name, self);
+    mRenderContext_set_cursor(game, self, name);
     release_string_347(game.rt, game.ctx, word(game, name), frame.at(0u));
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_08CF4ACC));
 }

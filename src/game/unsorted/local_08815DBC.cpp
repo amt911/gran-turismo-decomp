@@ -73,7 +73,7 @@ GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880
         for (u32 index = 0u; index < 3u; ++index) {
             const u32 sound = s->f180[index].f0;
             call_virtual(game, sound, 0x1A8u, {sound, 1u});
-            func_08A0F0CC(game, s->f180[index].f0);
+            mActor_restart(game, s->f180[index].f0);
         }
         s->f26C = p->f8C;
         if (static_cast<s32>(p->fA8) > 0) {

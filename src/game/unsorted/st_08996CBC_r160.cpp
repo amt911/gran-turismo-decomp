@@ -32,7 +32,7 @@ GT_FUNCTION(0x089C1F00u, approach_vector_by_fraction, Void, (Game &game, Ptr<Vec
 
 // Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x1C; with the byte at self+0x8C set the index counts
 // from the end: count(self) - index - 1. Leaves the entry in v0.
-GT_FUNCTION(0x089D8474u, set_part_last_float, Word, (Game &game, Ptr<Object_089D8474> self, u32 index, float value)) {
+GT_FUNCTION(0x089D8474u, mInterpolator_setSlope, Word, (Game &game, Ptr<Object_089D8474> self, u32 index, float value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089D8474_vtable> vtable = self->f0;
     const u32 reversed = self->f8C;

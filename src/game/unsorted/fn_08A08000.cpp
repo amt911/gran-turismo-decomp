@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A087ACu, MColorFace_setColor, Void, (Game &game, u32, u32 color_
     gt_core_holder_destroy(game, &sp[0]);
 }
 
-GT_FUNCTION(0x08A0888Cu, set_value_2, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<Object_08A0888C_1> source)) {
+GT_FUNCTION(0x08A0888Cu, mColorFace_set_emission_color, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<Object_08A0888C_1> source)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A0888C_target> target = address_of(self->f130);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A0888Cu, set_value_2, Word, (Game &game, Ptr<Object_08A075E4> se
     return update_value_is_one_flag(game, self);
 }
 
-GT_FUNCTION(0x08A088E0u, set_first_value, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A088E0_1> source)) {
+GT_FUNCTION(0x08A088E0u, mColorFace_set_umbra_color, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A088E0_1> source)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A088E0_target> target = address_of(self->f160);

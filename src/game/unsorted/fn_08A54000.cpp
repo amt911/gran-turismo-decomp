@@ -569,7 +569,7 @@ GT_FUNCTION(0x08A561E0u, stRecord_enlist_class, Word, (Game &game, u32 phase, u3
 }
 
 // Complement of the value the virtual at +0x158 writes (asserts the object exists).
-GT_FUNCTION(0x08A5629Cu, Class_08C8E464_get_inverted_virtual_value, Word, (Game &game, Ptr<Object_08A5629C> self)) {
+GT_FUNCTION(0x08A5629Cu, stRecord_getTypeCRC, Word, (Game &game, Ptr<Object_08A5629C> self)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
     const Ptr<Object_08A5629C_object> object = self->f14;

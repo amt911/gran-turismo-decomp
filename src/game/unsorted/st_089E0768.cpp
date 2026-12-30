@@ -84,12 +84,12 @@ GT_FUNCTION(0x089E0768u, draw_textured_quad_2, Void,
         put_float(game, frame.at(corner * 8u + 4u), mul_fs_ft_r393(height, v));
     }
 
-    const float saved_state = func_089A8BF4(game, sprite);
+    const float saved_state = mRenderContext_get_opacity(game, sprite);
     Ptr<Object_089E02C4_2> measured = object->f210;
     float shift_x = 0.0f, shift_y = 0.0f;
     float scale_x = 1.0f, scale_y = 1.0f;
     if (measured != 0u && measured != texture) {
-        func_089A8C0C(game, sprite, psp_mul(saved_state, saved_state));
+        mRenderContext_set_opacity(game, sprite, psp_mul(saved_state, saved_state));
         measured = object->f210;
         const s32 texture_width = texture->f12;
         Ptr<Object_089E02C4_2> previous = measured;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089E0768u, draw_textured_quad_2, Void,
         const u32 transform = func_089A8B20(game, sprite);
         translate_matrix(game, transform, shift_x - x, shift_y - y);
     }
-    func_089A8C0C(game, sprite, saved_state);
+    mRenderContext_set_opacity(game, sprite, saved_state);
 }
 
 // Resets the object (a0; a1 is passed on to its builders): empties the vectors at +0x168 and +0x174, runs two builders with
@@ -236,7 +236,7 @@ GT_FUNCTION(0x089FB3A4u, resize_vector_and_clear_tree, Word, (Game &game, u32 si
 // {0x08CCD9F0, empty string 0x08D74FD0+0xC, -1, self+0x11C}; then replaces the record's first word with
 // 0x08CCD990 and releases the record's string (unless it is the empty one, when exchange_and_add(text-4, -1) is not
 // positive, String_free_block(rep, &record) frees it).
-GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> object)) {
+GT_FUNCTION(0x08A0A398u, mColorFace_load_round, Void, (Game &game, u32 self, Ptr<u32> object)) {
     constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 record = frame.at(4u);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> ob
 // Calls 0x089670A0(object) and returns 2 when its result is 2 or 3, else 1.
 GT_FUNCTION(0x08A17B38u, map_flag_bits_to_code, Word, (Game &game, Ptr<Object_08A17B38>, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x10u);
-    const u32 result = Class_08C8B5E0_get_flag_bits_four_five(game, object);
+    const u32 result = mWidget_get_pack_side(game, object);
     return result - 2u < 2u ? 2u : 1u;
 }
 

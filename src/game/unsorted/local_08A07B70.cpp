@@ -16,20 +16,20 @@ namespace {
 // Calls the object's hook at vtable + offset when self's flag is set and x's alpha is at least 1.
 void opaque_hook(Game &game, u32 self, u32 x, u32 flag, u32 offset) {
     if ((word(game, self + 416u) & flag) == 0u) return;
-    if (func_089A8BF4(game, x) < 1.0f) return;
+    if (mRenderContext_get_opacity(game, x) < 1.0f) return;
     call_virtual(game, x, offset, {x});
 }
 
 } // namespace
 
-// draw_back_border(this, x): with flag 2 (+0x1A0), draws x's back pass: alpha squared (func_089A8BF4 /
-// func_089A8C0C), the matrix offset by +0x150 / +0x154 (translate_matrix), the hooks, draw_rounded_gradient_border with the
+// draw_back_border(this, x): with flag 2 (+0x1A0), draws x's back pass: alpha squared (mRenderContext_get_opacity /
+// mRenderContext_set_opacity), the matrix offset by +0x150 / +0x154 (translate_matrix), the hooks, draw_rounded_gradient_border with the
 // blocks +0x160 / +0x180 at +0x158, then everything undone.
 GT_FUNCTION(0x08A07B70u, draw_back_border, Void, (Game &game, Ptr<Object_08A076B4> self, Ptr<Object_08809BB0_1> x)) {
     if ((self->f1A0 & 2u) == 0u) return;
     GT_FRAME(0x20u);
-    const float alpha = func_089A8BF4(game, x);
-    (void)func_089A8C0C(game, x, psp_mul(alpha, alpha));
+    const float alpha = mRenderContext_get_opacity(game, x);
+    (void)mRenderContext_set_opacity(game, x, psp_mul(alpha, alpha));
     translate_matrix(game, func_089A8B20(game, x), self->f150, self->f154);
     opaque_hook(game, self, x, 16u, 336u);
     (void)call_virtual(game, x, 272u, {x, 0u});
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A07B70u, draw_back_border, Void, (Game &game, Ptr<Object_08A076B
     opaque_hook(game, self, x, 16u, 340u);
     translate_matrix(game, func_089A8B20(game, x), -self->f150, -self->f154);
     frame.close();
-    func_089A8C0C(game, x, alpha);
+    mRenderContext_set_opacity(game, x, alpha);
 }
 
 // draw_front_border(this, x): with flag 1 (+0x1A0), draws x's front pass: alpha squared, the hooks (flag 8),
@@ -47,8 +47,8 @@ GT_FUNCTION(0x08A07CE0u, draw_front_border, Word, (Game &game, Ptr<Object_08A076
     const Ptr<Object_08A076B4_2> block = address_of(self->f130);
     if ((self->f1A0 & 1u) == 0u) return 0u;
     GT_FRAME(0x40u);
-    const float alpha = func_089A8BF4(game, x);
-    (void)func_089A8C0C(game, x, psp_mul(alpha, alpha));
+    const float alpha = mRenderContext_get_opacity(game, x);
+    (void)mRenderContext_set_opacity(game, x, psp_mul(alpha, alpha));
     opaque_hook(game, self, x, 8u, 336u);
     (void)call_virtual(game, x, 272u, {x, 1u});
     copy_vec4_over_default_2(game, frame.at(0u), block);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A07CE0u, draw_front_border, Word, (Game &game, Ptr<Object_08A076
     draw_rounded_gradient_border(game, self, x, block, frame.at(0u), self->f120);
     (void)call_virtual(game, x, 276u, {x});
     opaque_hook(game, self, x, 8u, 340u);
-    return func_089A8C0C(game, x, alpha);
+    return mRenderContext_set_opacity(game, x, alpha);
 }
 
 } // namespace gt::game

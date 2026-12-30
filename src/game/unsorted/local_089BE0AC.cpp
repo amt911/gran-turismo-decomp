@@ -43,7 +43,7 @@ u32 make_singleton(Game &game, u32 self, u32 size, void (*init)(Game &, u32), u3
 } // namespace
 
 // Reads a string property from `visitor` and hands it to the virtual +0x108 of `self`.
-GT_FUNCTION(0x089BE0ACu, load_string_property, Void, (Game &game, Ptr<Object_089BE0AC> self, Ptr<Object_089BE0AC_1> visitor)) {
+GT_FUNCTION(0x089BE0ACu, mNode_load_name, Void, (Game &game, Ptr<Object_089BE0AC> self, Ptr<Object_089BE0AC_1> visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     const u32 descriptor = frame.at(8u);

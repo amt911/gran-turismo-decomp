@@ -243,7 +243,7 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
 }
 
 // Reads the float at self+0x128 from the stream in a1 and copies it to self+0x130.
-GT_FUNCTION(0x089A01F8u, read_float_and_copy, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
+GT_FUNCTION(0x089A01F8u, mScaleBar_load_max, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x128u);
@@ -253,7 +253,7 @@ GT_FUNCTION(0x089A01F8u, read_float_and_copy, Void, (Game &game, Ptr<Object_089A
 }
 
 // Reads the float at self+0x124 from the stream in a1 and copies it to self+0x12C.
-GT_FUNCTION(0x089A02ACu, read_float_and_copy_2, Void, (Game &game, Ptr<Object_089A02AC> self, Ptr<Object_089A02AC_1> stream)) {
+GT_FUNCTION(0x089A02ACu, mScaleBar_load_min, Void, (Game &game, Ptr<Object_089A02AC> self, Ptr<Object_089A02AC_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x124u);
@@ -263,13 +263,13 @@ GT_FUNCTION(0x089A02ACu, read_float_and_copy_2, Void, (Game &game, Ptr<Object_08
 }
 
 // Reads a byte from the stream in a1 and gives it to 0x0899D5C0 for the object in a0.
-GT_FUNCTION(0x089A04A0u, func_089A04A0, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A04A0_1> stream)) {
+GT_FUNCTION(0x089A04A0u, mScaleBar_load_horizontal, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A04A0_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9C0, frame.at(1u));
     call_virtual(game, stream, 8u, {stream, frame.at(4u), table});
     release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
-    return func_0899D5C0(game, self, u8_at(game, frame.at(1u)));
+    return mScaleBar_set_horizontal(game, self, u8_at(game, frame.at(1u)));
 }
 
 // Constructor of the object in a0: vtables at +0 and +0x38, an empty container at +0xA8 and a cleared word at +0xB4.

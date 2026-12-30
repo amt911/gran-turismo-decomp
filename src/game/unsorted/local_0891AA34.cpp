@@ -63,17 +63,17 @@ GT_FUNCTION(0x08966610u, apply_horizontal_scale_preset, Word, (Game &game, Ptr<O
     float amount = 0.0f;
     if (selector >= 1u && selector <= 3u) {
         GT_FRAME(0x10u);
-        Class_08C8B5E0_set_guarded_bit_six(game, object, 1u);
+        mWidget_set_pack_expand_x(game, object, 1u);
         if (selector == 1u) amount = 0.5f;
         if (selector == 3u) amount = 1.0f;
     }
     switch (selector) {
     case 0u:
-        return Class_08C8B5E0_set_guarded_bit_six(game, object, 0u);
+        return mWidget_set_pack_expand_x(game, object, 0u);
     case 4u:
-        return Class_08C8B5E0_set_guarded_bit_pair(game, object, 1u);
+        return mWidget_set_pack_fill_x(game, object, 1u);
     default:
-        return Class_08C8B5E0_set_scale_x(game, object, amount);
+        return mWidget_set_pack_alignment_x(game, object, amount);
     }
 }
 

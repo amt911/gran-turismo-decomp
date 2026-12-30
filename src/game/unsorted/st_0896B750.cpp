@@ -60,7 +60,7 @@ using namespace structured;
 using namespace st_0896B750;
 
 // Calls 0x0896A35C(object, 0, 0, 0, &out) and stores out times the float argument at object+0xC0; sets flag bit 20 at +0xE0.
-GT_FUNCTION(0x0896B750u, Class_08C8B5E0_set_relative_translation_y, Word, (Game &game, Ptr<Object_0896B750> object, float factor)) {
+GT_FUNCTION(0x0896B750u, mWidget_set_offset_y, Word, (Game &game, Ptr<Object_0896B750> object, float factor)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0896B750u, Class_08C8B5E0_set_relative_translation_y, Word, (Game 
 }
 
 // Gets a total from 0x0896A35C(object, 0, 0, &total, 0) and returns object+0xBC divided by it, or 0 unless it is positive.
-GT_FUNCTION(0x0896B97Cu, Class_08C8B5E0_get_width_fraction, Float, (Game &game, Ptr<Object_0896B97C> object)) {
+GT_FUNCTION(0x0896B97Cu, mWidget_get_offset_x, Float, (Game &game, Ptr<Object_0896B97C> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, 0u);
@@ -82,14 +82,14 @@ GT_FUNCTION(0x0896B97Cu, Class_08C8B5E0_get_width_fraction, Float, (Game &game, 
 }
 
 // Reads a byte from the stream (argument 1) and hands it to 0x0896A824 for the object (argument 0).
-GT_FUNCTION(0x08972420u, Class_08C8B5E0_read_layout_and_flag_bits, Void, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x08972420u, mWidget_load_packing, Void, (Game &game, u32 object, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_stream_byte_563(game.rt, game.ctx, frame, stream);
-    Class_08C8B5E0_set_layout_and_flag_bits(game, object, value);
+    mWidget_set_packing(game, object, value);
 }
 
 // Reads a byte from the stream (argument 1) and hands it to 0x08965DDC for the object (argument 0).
-GT_FUNCTION(0x08972AB0u, Class_08C8B5E0_read_and_set_low_flag_bits, Word, (Game &game, Ptr<Object_08808D54> object, u32 stream)) {
+GT_FUNCTION(0x08972AB0u, mWidget_load_active, Word, (Game &game, Ptr<Object_08808D54> object, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_stream_byte_563(game.rt, game.ctx, frame, stream);
     return set_low_flag_bits_2(game, object, value);

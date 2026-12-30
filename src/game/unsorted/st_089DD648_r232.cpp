@@ -92,10 +92,10 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
             const s32 size = signed_of(range->f8 - first) >> 3;
             if (count == size) exact = first;
         }
-        scale = func_089A8BF4(game, target);
+        scale = mRenderContext_get_opacity(game, target);
         flags = word(game, self + 0x140u);
         if ((flags & 0x10u) != 0u) {
-            func_089A8C0C(game, target, scale * scale);
+            mRenderContext_set_opacity(game, target, scale * scale);
             call_virtual(game, target, 0x108u, {target, self + 0x170u});
             if (exact != 0u) {
                 target->f118 = 1u;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
         if (exact != 0u) clear_state_fields(game, target);
     }
     // The original's closing jump, made as a call because the scale goes in f12.
-    return func_089A8C0C(game, target, scale);
+    return mRenderContext_set_opacity(game, target, scale);
 }
 
 // Stores the float pair (f12, f13) at offset 8 and 12 of entry `index` (a1) in the array at a0 + 0x1E0, then tail-jumps
@@ -184,7 +184,7 @@ GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> 
         return 0u;
     }
     const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
-    set_selected_index(game, pointer_cast<Object_089699D8>(self), entry);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), entry);
     return 1u;
 }
 

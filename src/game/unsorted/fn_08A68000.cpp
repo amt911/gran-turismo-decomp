@@ -715,7 +715,7 @@ GT_FUNCTION(0x08A695A0u, hSymbol_enlist_class, Word, (Game &game, u32 phase, u32
     return 0xFFFFu;
 }
 
-// Class_08C8E464_get_second_string with other constants:
+// get_second_string with other constants:
 GT_FUNCTION(0x08A69608u, hSymbol_to_string, Word, (Game &game, Ptr<hSymbol> value, Ptr<Object_08A69608_1> object)) {
     GT_FRAME(0x10u);
     {

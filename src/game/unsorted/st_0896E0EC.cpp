@@ -138,7 +138,7 @@ GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08809BB0_1> child, u32 sender)) {
     Frame frame(game, 0x50u);
     if (call_virtual(game, sender, 0x118u, {sender}).v0 == object && child != 0u) {
-        const Ptr<Object_08968668> found = find_topmost_flagged_element(game, child);
+        const Ptr<Object_08968668> found = mRenderContext_getRootWindow(game, child);
         if (found != 0u) update_tooltip_label(game, found);
         visit_tree_attachments_first(game, child, object);
     }

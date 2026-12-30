@@ -23,7 +23,7 @@ using namespace structured;
 
 // (a0 = self, a1 = stream): reads a text (string) from the stream through its virtual +8 (vtable = *stream), drops the
 // temporary text, and stores at self + 0x70 the float 1.0f when the text word at frame+4 is zero, else 0.0f.
-GT_FUNCTION(0x0898564Cu, read_inverted_flag_property, Word, (Game &game, Ptr<Object_0898564C> self, u32 stream)) {
+GT_FUNCTION(0x0898564Cu, MTextSetting_load_clut, Word, (Game &game, Ptr<Object_0898564C> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     const u32 text_object = frame.at(8u);

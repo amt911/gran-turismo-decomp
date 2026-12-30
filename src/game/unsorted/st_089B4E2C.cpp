@@ -115,11 +115,11 @@ GT_FUNCTION(0x089B5C4Cu, set_children_low_flags, Void, (Game &game, Ptr<Object_0
         if (owner != 0u) {
             for (Ptr<Object_08808D54> child = owner->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
                 const u32 excluded = child->fE0 & 0x1000u;
-                if (excluded == 0u) set_low_flag_bits_on_chain(game, child, 0u);
+                if (excluded == 0u) mWidget_set_active(game, child, 0u);
             }
         }
     }
-    if (extra != 0u) set_low_flag_bits_on_chain(game, extra, 1u);
+    if (extra != 0u) mWidget_set_active(game, extra, 1u);
 }
 
 // Fetches a held object, calls 0x08A34DA8 on it with a constant name, drops it and runs 0x089B601C(self, value).
@@ -138,12 +138,12 @@ GT_FUNCTION(0x089B6244u, call_named_and_focus_item, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089B6344u, reset_flagged_sizes_recursive, Void, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    if (Class_08C8B5E0_has_flag_bits_six_eight(game, object) != 0u) {
+    if (mWidget_get_pack_fill_x(game, object) != 0u) {
         bits(local_0) = 0u;
         set_size_2(game, object, &local_0, 0u);
         set_second_float_pair(game, pointer_cast<Object_08965BE0>(object), 0.0f, -1.0f);
     }
-    if (Class_08C8B5E0_has_flag_bits_seven_nine(game, object) != 0u) {
+    if (mWidget_get_pack_fill_y(game, object) != 0u) {
         bits(local_0) = 0u;
         set_size_2(game, object, 0u, &local_0);
         set_second_float_pair(game, pointer_cast<Object_08965BE0>(object), -1.0f, 0.0f);
@@ -167,15 +167,15 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
     if (mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event) == 0u) {
         const u32 key = event->f28;
         if (key == 0xFF52u || key == 0xFF97u) {
-            move_cursor_and_scroll(game, self, 0xFFFFFFFFu);
+            mOptionMenu_incIndex(game, self, 0xFFFFFFFFu);
         } else if (key == 0xFF54u || key == 0xFF99u) {
-            move_cursor_and_scroll(game, self, 1u);
+            mOptionMenu_incIndex(game, self, 1u);
         }
     }
     const u32 current = word(game, self + 0x138u);
     if (selection != current) call_named_and_focus_item(game, self, input);
 
-    const Ptr<Object_08968668> target = find_topmost_flagged_element(game, input);
+    const Ptr<Object_08968668> target = mRenderContext_getRootWindow(game, input);
     if (target != 0u) {
         const u32 key = event->f28;
         if (key == 0xFF0Du || key == 0xFF1Bu) {
@@ -223,8 +223,8 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
     for (Ptr<Object_08808D54> child = owner->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
         const u32 excluded = child->fE0 & 0x1000u;
         if (excluded != 0u) continue;
-        Class_08C8B5E0_set_layout_and_flag_bits(game, child, 1u);
-        Class_08C8B5E0_set_guarded_bit_pair(game, child, 1u);
+        mWidget_set_packing(game, child, 1u);
+        mWidget_set_pack_fill_x(game, child, 1u);
         position = start;
         set_bounds_2(game, child, 0u, 0u, &position, 0u);
         position = start;
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
             if ((flags & 0x800000u) == 0u) {
                 child->fE0 = flags | 0x800000u;
                 String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_08C8C974, frame.at(1u));
-                func_08968F90(game, child, &local_4);
+                mWidget_set_tooltip_key(game, child, &local_4);
                 const u32 data = local_4;
                 release_text_068(game.rt, game.ctx, data, frame.at(0u));
             }

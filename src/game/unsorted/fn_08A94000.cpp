@@ -134,8 +134,8 @@ GT_FUNCTION(0x08A94498u, hByteData_construct_2, Word, (Game &game, Ptr<hByteData
     return gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, count);
 }
 
-// set_size(this, n): resize_buffer(this, n), then +0x1C = n.
-GT_FUNCTION(0x08A948A8u, set_size, Word, (Game &game, Ptr<hByteData> self, u32 n)) {
+// hByteData_set_size(this, n): resize_buffer(this, n), then +0x1C = n.
+GT_FUNCTION(0x08A948A8u, hByteData_set_size, Word, (Game &game, Ptr<hByteData> self, u32 n)) {
     u32 result = 0u;
     {
         GT_FRAME(0x10u);

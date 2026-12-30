@@ -79,7 +79,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     get_root_transition(game, address_of(local_0), self);
     const Ptr<mRootTransition> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_089B09CC_reference> reference = get_held_object(game, handle);
+    const Ptr<Object_089B09CC_reference> reference = mRootTransition_root_window(game, handle);
     gt_core_holder_destroy(game, &local_0);
 
     Ptr<u32> item = pointer_cast<u32>(self->f18.fC);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     const Ptr<Object_08808D54> current = get_selected_object(game, self);
     if (current != 0u) {
         const u32 wanted = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(current));
-        if (wanted == find_topmost_flagged_element(game, self)) {
+        if (wanted == mRenderContext_getRootWindow(game, self)) {
             current->fE0 |= 0x4000u;
             set_absolute_layout_mode(game, current, 0u);
             const Ptr<Vector4> value = func_089A8A68(game, self);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     }
 
     if (self->fC0 != 0u && self->fFC != 0u && self->fFD != 0u &&
-        find_topmost_flagged_element(game, self) != 0u) {
+        mRenderContext_getRootWindow(game, self) != 0u) {
         if (u8_at(game, self + 0x6Du) == 0u && self->fFB != 0u) {
             func_089DFAC0(game, self->fC0, &local_8, pointer_cast<u32>(&local_4));
             const u32 target_x = self->fF0;

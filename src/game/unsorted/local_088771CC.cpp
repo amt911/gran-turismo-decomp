@@ -172,19 +172,19 @@ GT_FUNCTION(0x088F6F04u, append_ring_record, Void, (Game &game, Ptr<Object_088F6
     object->fFD = count;
 }
 
-GT_FUNCTION(0x089714C0u, Class_08C8B5E0_load_first_setter_flag_four, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089714C0u, mWidget_load_y_fill, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x089664D4u, 4u);
 }
 
-GT_FUNCTION(0x08971584u, Class_08C8B5E0_load_first_setter_flag_one, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x08971584u, mWidget_load_y_expand, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x089664D4u, 1u);
 }
 
-GT_FUNCTION(0x08971648u, Class_08C8B5E0_load_second_setter_flag_four, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x08971648u, mWidget_load_x_fill, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x08966610u, 4u);
 }
 
-GT_FUNCTION(0x0897170Cu, Class_08C8B5E0_load_second_setter_flag_one, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x0897170Cu, mWidget_load_x_expand, Word, (Game &game, u32 self, u32 stream)) {
     return forward_stream_flag(game, self, stream, 0x08966610u, 1u);
 }
 

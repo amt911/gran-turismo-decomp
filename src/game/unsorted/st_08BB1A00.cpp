@@ -228,7 +228,7 @@ GT_FUNCTION(0x08BBD5F8u, Class_08CC52D0_destroy, Word, (Game &game, Ptr<Object_0
 
 // Unless self is busy (+4 object's +0x2C zero and 0x08906398 true) or `name` differs from the string at 0x08CA0DBC, runs
 // `object`'s virtual +0xC. Returns 1 when it ran, 0 otherwise.
-GT_FUNCTION(0x08BBD828u, Class_08C8A120_invoke_if_name_matches, Word, (Game &game, Ptr<Object_08BBD828> self, Ptr<u8> name, u32 object)) {
+GT_FUNCTION(0x08BBD828u, invoke_if_name_matches_2, Word, (Game &game, Ptr<Object_08BBD828> self, Ptr<u8> name, u32 object)) {
     GT_FRAME(0x10u);
     if (self->f4->f2C == 0u && func_08906398(game, address_of(self->f34)) != 0u) {
         return 0u;

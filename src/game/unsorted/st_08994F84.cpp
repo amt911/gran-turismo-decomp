@@ -73,7 +73,7 @@ GT_FUNCTION(0x089961A8u, mScrollClip_enlist_at_end, Word, (Game &game)) {
 
 // When flag (a1) is set: calls 0x089966DC(object, flag, &x, &y) to fill two floats, copies them (y into the second slot)
 // and calls 0x0896A9C4(word(object+0x130), &x, &y, 0, 0).
-GT_FUNCTION(0x089969BCu, scroll_to_widget, Void, (Game &game, Ptr<Object_089699D8> object, Ptr<Object_08808D54> flag)) {
+GT_FUNCTION(0x089969BCu, mScrollClip_warp, Void, (Game &game, Ptr<Object_089699D8> object, Ptr<Object_08808D54> flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_8, 8u);
     GT_LOCAL(float, local_C, 0xCu);

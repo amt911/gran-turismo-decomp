@@ -79,7 +79,7 @@ GT_FUNCTION(0x089BCF5Cu, lookup_by_ancestor_path, Void, (Game &game, Ptr<Object_
         const Ptr<Object_08808D54> built = find_flagged_ancestor(game, self);
         if (built != 0u) {
             build_node_path(game, &local_4, self, built, table_08CA5DA4);
-            lookup_in_scene(game, self, &local_4);
+            mNode_set_alias_name(game, self, &local_4);
             const u32 value = local_4;
             const u32 body = value - 0xCu;
             if (body != &g_08D74FD0) {

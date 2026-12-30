@@ -227,7 +227,7 @@ GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08
     second_tree->fC = second_header;
     const u32 state = object->f110 | 1u;
     object->f110 = state;
-    Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(object), 0u);
+    mWidget_set_packing(game, pointer_cast<Object_08808D54>(object), 0u);
     const u32 options = object->f60 | 8u;
     object->f60 = options;
 }
@@ -252,7 +252,7 @@ GT_FUNCTION(0x089A70D4u, func_089A70D4, Word, (Game &game, u32 object)) {
 GT_FUNCTION(0x089A7414u, advance_transition_state, Void, (Game &game, Ptr<mRootTransition> owner, Ptr<Object_08809BB0_1> context)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08808D54> object = get_held_object(game, owner);
+        const Ptr<Object_08808D54> object = mRootTransition_root_window(game, owner);
         if (object == 0u) return;
         gt_libc_page_heap_heap_lock(game, data_08CF4994);
         u32 state = owner->f18;

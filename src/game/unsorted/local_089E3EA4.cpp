@@ -76,7 +76,7 @@ u32 blend_pair(u32 pixel, s32 weight) {
 
 } // namespace
 
-GT_FUNCTION(0x089E3EA4u, apply_stream_vector_2, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089E3EA4u, mImageFace_load_pattern_size, Word, (Game &game, u32 self, u32 stream)) {
     return apply_stream_vector(game, self, stream, 0x089E027Cu);
 }
 

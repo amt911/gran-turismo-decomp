@@ -78,7 +78,7 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
     {
         GT_FRAME(0x30u);
         mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), target);
-        if ((result = test_flag_nibble_match(game, pointer_cast<Object_08968C38>(self))) == 0u) return result;
+        if ((result = mWidget_get_visible(game, pointer_cast<Object_08968C38>(self))) == 0u) return result;
         const s32 selected_state = s32_at(game, self + 0x19Cu);
         if (selected_state < 0) return static_cast<u32>(selected_state);
         gt_libc_page_heap_heap_lock(game, lock);
@@ -99,12 +99,12 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
                                 const u32 known = self->f15C;
                                 if (known == 0u || object != known) update_child_and_inherit_flags(game, pointer_cast<Object_08A009CC>(self), target, object);
                             }
-                            const bool active = get_flag_bit_one_locked(game, pointer_cast<Object_08969330>(self)) != 0u;
+                            const bool active = mWidget_get_focus(game, pointer_cast<Object_08969330>(self)) != 0u;
                             if (active && cell == word(game, self + 0x19Cu)) {
                                 if (self->f1D8 != 0u && (self->fE0 & 0x01000000u) == 0u) {
                                     const Ptr<Object_08808D54> preferred = self->f190;
                                     const Ptr<Object_08808D54> subject = preferred != 0u ? preferred : object;
-                                    if (subject != 0u && is_nibble_matched_and_flagged(game, subject) != 0u) {
+                                    if (subject != 0u && mWidget_get_can_focus(game, subject) != 0u) {
                                         func_089AFF3C(game, target, subject);
                                     }
                                 }
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089F0304u, read_path, Void, (Game &game, Ptr<Object_089F0054> self
 }
 
 // Reads a float from the stream (a1) into +0x250 of the object (a0).
-GT_FUNCTION(0x089F059Cu, func_089F059C, Void, (Game &game, Ptr<Object_089F059C> self, u32 stream)) {
+GT_FUNCTION(0x089F059Cu, mGraphFace_load_tail_length, Void, (Game &game, Ptr<Object_089F059C> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));
@@ -280,7 +280,7 @@ GT_FUNCTION(0x089F059Cu, func_089F059C, Void, (Game &game, Ptr<Object_089F059C> 
 }
 
 // Reads a float from the stream (a1) into +0x234 of the object (a0).
-GT_FUNCTION(0x089F07B8u, func_089F07B8, Void, (Game &game, Ptr<Object_089F07B8> self, u32 stream)) {
+GT_FUNCTION(0x089F07B8u, mGraphFace_load_line_width, Void, (Game &game, Ptr<Object_089F07B8> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));

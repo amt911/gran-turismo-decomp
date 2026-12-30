@@ -192,7 +192,7 @@ GT_FUNCTION(0x0897C134u, push_cell_key_events, Word, (Game &game, Ptr<Object_089
         return 0u;
     }
     get_locked_float_pair(game, effect, frame.at(0x18u), frame.at(0x1Cu));
-    const Ptr<Object_08968668> state = find_topmost_flagged_element(game, effect);
+    const Ptr<Object_08968668> state = mRenderContext_getRootWindow(game, effect);
     if (state == 0u) {
         return 0u;
     }

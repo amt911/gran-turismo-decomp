@@ -372,7 +372,7 @@ GT_DECLARE(0x08A774B0u, get_attribute_value, Word, (Game &game, u32 self, u32 ou
 GT_DECLARE(0x08A7758Cu, Object_getObjectAttribute, Void, (Game &game, u32 out, Ptr<Object_08A7758C_1> self_holder, u32 a2, Ptr<Object_08A7758C_3> argv), (game, out, self_holder, a2, argv))
 GT_DECLARE(0x08A7761Cu, set_attribute_value, Void, (Game &game, u32 object, u32 owner, u32 limit), (game, object, owner, limit))
 GT_DECLARE(0x08A776F8u, func_08A776F8, Word, (Game &game, u32 self, u32 output, Ptr<u32> input), (game, self, output, input))
-GT_DECLARE(0x08A777CCu, serialize_to_byte_buffer, Word, (Game &game, u32 out, u32 key), (game, out, key))
+GT_DECLARE(0x08A777CCu, hObject_serialize, Word, (Game &game, u32 out, u32 key), (game, out, key))
 GT_DECLARE(0x08A7788Cu, Object_setObjectAttribute, Void, (Game &game, u32 a0, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A7788C_3> argv), (game, a0, self_holder, argc, argv))
 GT_DECLARE(0x08A77940u, Object_setByteData, Word, (Game &game, u32 a0, Ptr<u32> key, u32 mode, Ptr<Object_08A77940_3> items), (game, a0, key, mode, items))
 GT_DECLARE(0x08A77BE4u, forward_single_argument, Word, (Game &game, u32 a0, Ptr<u32> source, u32 mode, u32 arg), (game, a0, source, mode, arg))

@@ -392,11 +392,11 @@ GT_FUNCTION(0x08A15800u, is_ordered_before, Word, (Game &game, Ptr<Object_08A155
 }
 
 // collect_focus_entries(state, entries, node, index, x, y): collects the focus entries of a node tree for move_focus.
-// Nothing (0) unless is_owner_flagged_or_unset(node). A node is_nibble_matched_and_flagged accepts is a leaf: its offset (get_rectangle_by_mode) and two
+// Nothing (0) unless is_owner_flagged_or_unset(node). A node mWidget_get_can_focus accepts is a leaf: its offset (get_rectangle_by_mode) and two
 // rectangles (get_size_by_first_factors / get_size_by_second_factors, moved by (x, y)) are clipped to the clip rectangle get_last_nonempty_box(state, &clip)
 // answers (none: kept as they are); an empty clipped area falls through to the children, otherwise rotate_two_box_bounds(state, &a, &b)
 // runs and the entry {node, state+0x48, a, b, index} is pushed onto `entries` (insert_record_into_vector when full); the focused node
-// (state+0x34) also stores a / b at state+0x14 / +0x24. Answers 1. Other nodes (slot 0x19C and test_flag_nibble_match true, a child
+// (state+0x34) also stores a / b at state+0x14 / +0x24. Answers 1. Other nodes (slot 0x19C and mWidget_get_visible true, a child
 // count +0xF0 > 0): in mode 0 the node state+0x38 pushes its rectangle onto the vector state+0x3C (count state+0x48), and a
 // clipping node (slot 0x198) pushes its rectangle with push_intersected_rectangle; each child (+0xF4, then func_08968A38) is collected at
 // its offset, and the pushes are undone after (func_08A155A4, the vector's end and count). Answers whether a child answered 1.
@@ -411,7 +411,7 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
     };
     if (is_owner_flagged_or_unset(game, node) == 0u) return 0u;
     bool leaf_fallthrough = false;
-    if (is_nibble_matched_and_flagged(game, node) != 0u) {
+    if (mWidget_get_can_focus(game, node) != 0u) {
         leaf_fallthrough = true;
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_0, &local_4);
         float right = add_first(x, local_0);
@@ -491,7 +491,7 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
     } else if (call_virtual(game, node, 0x19Cu, {node}).v0 == 0u) {
         return 0u;
     }
-    if (test_flag_nibble_match(game, pointer_cast<Object_08968C38>(node)) == 0u) return 0u;
+    if (mWidget_get_visible(game, pointer_cast<Object_08968C38>(node)) == 0u) return 0u;
     if (static_cast<s32>(node->fE8.f8) <= 0) return 0u;
     if (bits(state->f0.x) == 0u) {
         if (node == state->f38) {
@@ -693,7 +693,7 @@ GT_FUNCTION(0x08A17104u, layout_in_rectangle, Void, (Game &game, Ptr<Vector4> se
     get_two_optional_values(game, obj, address_of(fraction_x), frame.at(0x28u));
     get_start_flags(game, obj, frame.at(0u), address_of(start_flag_y_out));
     get_end_flags(game, obj, address_of(end_flag_x_out), address_of(end_flag_y_out));
-    Class_08C8B5E0_get_flag_bits_four_five(game, obj);
+    mWidget_get_pack_side(game, obj);
     const u32 start_flag_x = u8_at(game, frame.at(0u));
     const u32 start_flag_y = start_flag_y_out;
     const u32 end_flag_x = end_flag_x_out;

@@ -56,7 +56,7 @@ using namespace structured;
 using namespace st_089D842C;
 
 // Stores the float in +0x88 when the byte at +0x8C is set, else in +0x84, then tail-calls the object's virtual +0x198.
-GT_FUNCTION(0x089D842Cu, func_089D842C, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
+GT_FUNCTION(0x089D842Cu, mInterpolator_set_start_delay, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
     const u32 offset = object->f8C == 0u ? 0x84u : 0x88u;
     put_float(game, object + offset, value);
     const Ptr<Object_089D842C_table> table = object->f0;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089D842Cu, func_089D842C, Word, (Game &game, Ptr<Object_089D83F4> 
 }
 
 // Stores the float in +0x84 when the byte at +0x8C is set, else in +0x88, then tail-calls the object's virtual +0x198.
-GT_FUNCTION(0x089D844Cu, func_089D844C, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
+GT_FUNCTION(0x089D844Cu, mInterpolator_set_end_delay, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
     const u32 offset = object->f8C == 0u ? 0x88u : 0x84u;
     put_float(game, object + offset, value);
     const Ptr<Object_089D842C_table> table = object->f0;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089D844Cu, func_089D844C, Word, (Game &game, Ptr<Object_089D83F4> 
 
 // A float of the object's current record. With the byte at +0x8C set, the record is picked by (virtual +0x1C8) - value - 1
 // and its float at +0xC is returned; otherwise virtual +0x1D0 gives the record and its float at +0x10 is returned.
-GT_FUNCTION(0x089DA4E0u, get_part_end_margin, Float, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> value)) {
+GT_FUNCTION(0x089DA4E0u, mInterpolator_getEndDuration, Float, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> value)) {
     GT_FRAME(0x10u);
     if (object->f8C != 0u) {
         const Ptr<Object_089D842C_table> table = object->f0;

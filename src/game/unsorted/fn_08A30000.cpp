@@ -887,7 +887,7 @@ GT_FUNCTION(0x08A331CCu, func_08A331CC, Word, (Game &game, Ptr<Object_08A33148> 
 
 // 0x08A33228 (self = the object; v0 =): 0x08B1B40C(object + 0x14) gives a word; two more than it is reduced modulo 7 by the asm's signed
 // multiply-and-shift sequence: the dividend minus 7 times the quotient the 0x92492493 magic and the two arithmetic shifts give.
-GT_FUNCTION(0x08A33228u, Class_08C8E464_get_day_of_week, Word, (Game &game, Ptr<Object_08A33228> self)) {
+GT_FUNCTION(0x08A33228u, get_day_of_week, Word, (Game &game, Ptr<Object_08A33228> self)) {
     GT_FRAME(0x10u);
     const u32 dividend = func_08B1B40C(game, address_of(self->f14)) + 0x2u;
     const s64 product = static_cast<s64>(static_cast<s32>(dividend)) * static_cast<s32>(0x92492493u);

@@ -293,14 +293,14 @@ void update_flags(Game &game, u32 self, bool on) {
     func_08A10820(game, self, object);
 }
 
-// When Class_08C8B5E0_passes_either_check(this) allows it: sets bit `bit` of the flags at +0x30 of the object at +0x80 to
+// When mWidget_get_packing(this) allows it: sets bit `bit` of the flags at +0x30 of the object at +0x80 to
 // the bool argument, and marks +0xE4 (bit 2).
 u32 allowed_bit(Game &game, u32 self, u32 on_word, unsigned bit) {
     const u32 on = on_word & 0xFFu;
     u32 allowed = 0u;
     {
         GT_FRAME(0x10u);
-        allowed = Class_08C8B5E0_passes_either_check(game, self);
+        allowed = mWidget_get_packing(game, self);
     }
     if (allowed == 0u) {
         return allowed;
@@ -313,14 +313,14 @@ u32 allowed_bit(Game &game, u32 self, u32 on_word, unsigned bit) {
     return object;
 }
 
-// When Class_08C8B5E0_passes_either_check(this) allows it: sets bit `bit` of the flags at +0x30 of the object at +0x80 to
+// When mWidget_get_packing(this) allows it: sets bit `bit` of the flags at +0x30 of the object at +0x80 to
 // the bool argument, and marks +0xE4 (bit 2).
 void allowed_bit_void(Game &game, u32 self, u32 on_word, unsigned bit) {
     const u32 on = on_word & 0xFFu;
     u32 allowed = 0u;
     {
         GT_FRAME(0x10u);
-        allowed = Class_08C8B5E0_passes_either_check(game, self);
+        allowed = mWidget_get_packing(game, self);
     }
     if (allowed == 0u) {
         return;
@@ -332,13 +332,13 @@ void allowed_bit_void(Game &game, u32 self, u32 on_word, unsigned bit) {
     put(game, self + 0xE4u, marks);
 }
 
-// When Class_08C8B5E0_passes_either_check(this) allows it and it changes: the signed halfword at `offset` of the object at
+// When mWidget_get_packing(this) allows it and it changes: the signed halfword at `offset` of the object at
 // +0x80 = value, and marks +0xE4 (bit 2).
 void allowed_half(Game &game, u32 self, u32 value, u32 offset) {
     u32 allowed = 0u;
     {
         GT_FRAME(0x10u);
-        allowed = Class_08C8B5E0_passes_either_check(game, self);
+        allowed = mWidget_get_packing(game, self);
     }
     if (allowed == 0u) {
         return;
@@ -422,7 +422,7 @@ void release_block576(Game &game, u32 self) {
     free_memory(game, block);
 }
 
-// When Class_08C8B5E0_passes_either_check(this) allows it: a field (`mask` at `shift`) of the flags at +0x30 of the object at
+// When mWidget_get_packing(this) allows it: a field (`mask` at `shift`) of the flags at +0x30 of the object at
 // +0x80 set to `value`, marking +0xE4 (bit 2) — only when it changes, for `if_changed`.
 u32 allowed_field(Game &game, u32 self, u32 raw_value, unsigned shift, u32 mask, bool if_changed) {
     u32 result = 0u;
@@ -433,7 +433,7 @@ u32 allowed_field(Game &game, u32 self, u32 raw_value, unsigned shift, u32 mask,
     const u32 value = raw_value & (if_changed && mask == 3u ? 0xFFFFFFFFu : 0xFFu);
     {
         GT_FRAME(0x10u);
-        answer = Class_08C8B5E0_passes_either_check(game, self); result = answer;
+        answer = mWidget_get_packing(game, self); result = answer;
     }
     if (answer == 0u) return result;
     const u32 object = word(game, self + 0x80u);
@@ -447,7 +447,7 @@ u32 allowed_field(Game &game, u32 self, u32 raw_value, unsigned shift, u32 mask,
     return result;
 }
 
-// When Class_08C8B5E0_passes_either_check(this) allows it: a field (`mask` at `shift`) of the flags at +0x30 of the object at
+// When mWidget_get_packing(this) allows it: a field (`mask` at `shift`) of the flags at +0x30 of the object at
 // +0x80 set to `value`, marking +0xE4 (bit 2) — only when it changes, for `if_changed`.
 void allowed_field_void(Game &game, u32 self, u32 raw_value, unsigned shift, u32 mask, bool if_changed) {
     u32 answer_3 = 0u;
@@ -457,7 +457,7 @@ void allowed_field_void(Game &game, u32 self, u32 raw_value, unsigned shift, u32
     const u32 value = raw_value & (if_changed && mask == 3u ? 0xFFFFFFFFu : 0xFFu);
     {
         GT_FRAME(0x10u);
-        answer = Class_08C8B5E0_passes_either_check(game, self);
+        answer = mWidget_get_packing(game, self);
     }
     if (answer == 0u) return;
     const u32 object = word(game, self + 0x80u);
@@ -598,7 +598,7 @@ void visit_property(Game &game, u32 self, u32 visitor, u32 vtable, u32 offset) {
     release_string(game, name);
 }
 
-// When Class_08C8B5E0_passes_either_check allows: bits `a` and `b` of the +0x80 object's flags set, or bit `b` cleared; marks +0xE4.
+// When mWidget_get_packing allows: bits `a` and `b` of the +0x80 object's flags set, or bit `b` cleared; marks +0xE4.
 u32 allowed_pair(Game &game, u32 self, u32 on_word, u32 a, u32 b) {
     u32 result = 0u;
     u32 answer_2 = 0u;
@@ -606,7 +606,7 @@ u32 allowed_pair(Game &game, u32 self, u32 on_word, u32 a, u32 b) {
     const u32 on = on_word & 0xFFu;
     {
         GT_FRAME(0x10u);
-        answer = Class_08C8B5E0_passes_either_check(game, self); result = answer;
+        answer = mWidget_get_packing(game, self); result = answer;
     }
     if (answer == 0u) return result;
     const u32 object = word(game, self + 0x80u);
@@ -1100,7 +1100,7 @@ u32 attach_component(Game &game, u32 self, u32 source, u32 member, u32 name_hold
     return result;
 }
 
-// The steps of a settings object (get_root_transition of this): `apply(settings, this)` once get_held_object — and,
+// The steps of a settings object (get_root_transition of this): `apply(settings, this)` once mRootTransition_root_window — and,
 // when `ready`, is_active — allow it.
 void settings_step(Game &game, u32 self, bool ready, u32 apply, bool clear_flag) {
     GT_FRAME(0x20u);
@@ -1111,7 +1111,7 @@ void settings_step(Game &game, u32 self, bool ready, u32 apply, bool clear_flag)
         null_check(game, object, text_08CA50AC);
         return object;
     };
-    bool allowed = get_held_object(game, settings()) != 0u;
+    bool allowed = mRootTransition_root_window(game, settings()) != 0u;
     if (allowed && ready) allowed = is_active(game, settings()) != 0u;
     if (allowed) {
         if (clear_flag) put8(game, self + 108u, 0u);
@@ -2243,57 +2243,57 @@ GT_FUNCTION(0x089641C4u, Vector4_assign, Word, (Game &game, u32 destination, u32
     return destination;
 }
 
-GT_FUNCTION(0x08966250u, Class_08C8B5E0_set_guarded_bit_eleven, Void, (Game &game, Ptr<Object_08965BE0> self, u32 on_word)) {
+GT_FUNCTION(0x08966250u, mWidget_set_pack_shrink_y, Void, (Game &game, Ptr<Object_08965BE0> self, u32 on_word)) {
     allowed_bit_void(game, self, on_word, 11u);
 }
 
-GT_FUNCTION(0x089662A4u, Class_08C8B5E0_set_guarded_bit_ten, Void, (Game &game, Ptr<Object_08965BE0> self, u32 on_word)) {
+GT_FUNCTION(0x089662A4u, mWidget_set_pack_shrink_x, Void, (Game &game, Ptr<Object_08965BE0> self, u32 on_word)) {
     allowed_bit_void(game, self, on_word, 10u);
 }
 
-// Class_08C8B5E0_set_guarded_bit_pair(this, on): as Class_08C8B5E0_set_flag_bits_seven_nine with bits 6 and 8.
-GT_FUNCTION(0x089663BCu, Class_08C8B5E0_set_guarded_bit_pair, Word, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
+// mWidget_set_pack_fill_x(this, on): as mWidget_set_pack_fill_y with bits 6 and 8.
+GT_FUNCTION(0x089663BCu, mWidget_set_pack_fill_x, Word, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
     return allowed_pair(game, self, on_word, 64u, 256u);
 }
 
-GT_FUNCTION(0x08966480u, Class_08C8B5E0_set_guarded_bit_seven, Word, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
+GT_FUNCTION(0x08966480u, mWidget_set_pack_expand_y, Word, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
     return allowed_bit(game, self, on_word, 7u);
 }
 
-// Guarded setters on the object at +0x80: bits 6 / 7 / 10 of +0x30 (Class_08C8B5E0_set_guarded_bit_six / Class_08C8B5E0_set_guarded_bit_seven /
-// Class_08C8B5E0_set_guarded_bit_ten), the halfwords +0x2A / +0x28 (Class_08C8B5E0_set_guarded_second_halfword / Class_08C8B5E0_set_guarded_first_halfword).
-GT_FUNCTION(0x089665BCu, Class_08C8B5E0_set_guarded_bit_six, Word, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
+// Guarded setters on the object at +0x80: bits 6 / 7 / 10 of +0x30 (mWidget_set_pack_expand_x / mWidget_set_pack_expand_y /
+// mWidget_set_pack_shrink_x), the halfwords +0x2A / +0x28 (mWidget_set_pack_pad_right / mWidget_set_pack_pad_left).
+GT_FUNCTION(0x089665BCu, mWidget_set_pack_expand_x, Word, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
     return allowed_bit(game, self, on_word, 6u);
 }
 
-GT_FUNCTION(0x089666F8u, Class_08C8B5E0_set_guarded_two_bit_field, Word, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
+GT_FUNCTION(0x089666F8u, mWidget_set_pack_side, Word, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
     return allowed_field(game, self, value, 4u, 3u, true);
 }
 
-GT_FUNCTION(0x08966758u, Class_08C8B5E0_set_guarded_bit_three, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
+GT_FUNCTION(0x08966758u, mWidget_set_pack_allocate_h, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
     allowed_field_void(game, self, value, 3u, 1u, true);
 }
 
-GT_FUNCTION(0x089667B8u, Class_08C8B5E0_set_guarded_bit_two, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
+GT_FUNCTION(0x089667B8u, mWidget_set_pack_allocate_w, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
     allowed_field_void(game, self, value, 2u, 1u, true);
 }
 
-// More guarded setters on the object at +0x80: halfwords +0x2E / +0x2C (Class_08C8B5E0_set_guarded_fourth_halfword / Class_08C8B5E0_set_guarded_third_halfword),
-// the 2-bit field at bit 4 (Class_08C8B5E0_set_guarded_two_bit_field) and bits 3 / 2 (Class_08C8B5E0_set_guarded_bit_three / Class_08C8B5E0_set_guarded_bit_two) when they
-// change, bit 11 (Class_08C8B5E0_set_guarded_bit_eleven).
-GT_FUNCTION(0x089669C0u, Class_08C8B5E0_set_guarded_fourth_halfword, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
+// More guarded setters on the object at +0x80: halfwords +0x2E / +0x2C (mWidget_set_pack_pad_bottom / mWidget_set_pack_pad_top),
+// the 2-bit field at bit 4 (mWidget_set_pack_side) and bits 3 / 2 (mWidget_set_pack_allocate_h / mWidget_set_pack_allocate_w) when they
+// change, bit 11 (mWidget_set_pack_shrink_y).
+GT_FUNCTION(0x089669C0u, mWidget_set_pack_pad_bottom, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
     allowed_half(game, self, value, 0x2Eu);
 }
 
-GT_FUNCTION(0x08966A18u, Class_08C8B5E0_set_guarded_third_halfword, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
+GT_FUNCTION(0x08966A18u, mWidget_set_pack_pad_top, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
     allowed_half(game, self, value, 0x2Cu);
 }
 
-GT_FUNCTION(0x08966A70u, Class_08C8B5E0_set_guarded_second_halfword, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
+GT_FUNCTION(0x08966A70u, mWidget_set_pack_pad_right, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
     allowed_half(game, self, value, 0x2Au);
 }
 
-GT_FUNCTION(0x08966AC8u, Class_08C8B5E0_set_guarded_first_halfword, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
+GT_FUNCTION(0x08966AC8u, mWidget_set_pack_pad_left, Void, (Game &game, Ptr<Object_08965BE0> self, u32 value)) {
     allowed_half(game, self, value, 0x28u);
 }
 
@@ -2332,308 +2332,308 @@ GT_FUNCTION(0x0896BC0Cu, mWidget_destroy_2, Word, (Game &game, Ptr<mWidget> self
     return mNode_destroy_2(game, pointer_cast<mNode>(self));
 }
 
-// Class_08C8B5E0_visit_third_pair_property(this, visitor): the property +0xB4 (descriptor vtable 0x08CCDA08).
-GT_FUNCTION(0x08970758u, Class_08C8B5E0_visit_third_pair_property, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
+// mWidget_load_scale(this, visitor): the property +0xB4 (descriptor vtable 0x08CCDA08).
+GT_FUNCTION(0x08970758u, mWidget_load_scale, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCDA08, 180u);
 }
 
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-GT_FUNCTION(0x089707F8u, Class_08C8B5E0_visit_second_pair_property, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089707F8u, mWidget_load_skew, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCDA08, 172u);
 }
 
-GT_FUNCTION(0x08970898u, Class_08C8B5E0_visit_first_pair_property, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08970898u, mWidget_load_center, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCDA08, 164u);
 }
 
-GT_FUNCTION(0x089709D8u, Class_08C8B5E0_load_second_flag_nibble, Void, (Game &game, Ptr<Object_089709D8> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089709D8u, mWidget_load_visible_condition, Void, (Game &game, Ptr<Object_089709D8> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(15u << 4u)) | ((value & 15u) << 4u);
 }
 
-GT_FUNCTION(0x08970EFCu, Class_08C8B5E0_set_halfword_from_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08970EFCu, mWidget_load_pack_pad_left, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_first_halfword(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_pad_left(game, self, value);
 }
 
-GT_FUNCTION(0x08970FB4u, Class_08C8B5E0_load_second_halfword_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08970FB4u, mWidget_load_pack_pad_right, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_second_halfword(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_pad_right(game, self, value);
 }
 
-GT_FUNCTION(0x0897106Cu, Class_08C8B5E0_load_third_halfword_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0897106Cu, mWidget_load_pack_pad_top, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_third_halfword(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_pad_top(game, self, value);
 }
 
-// Property readers: int → Class_08C8B5E0_load_fourth_halfword_property (Class_08C8B5E0_set_guarded_fourth_halfword), Class_08C8B5E0_load_two_bit_field_property (Class_08C8B5E0_set_guarded_two_bit_field), Class_08C8B5E0_load_third_halfword_property
-// (Class_08C8B5E0_set_guarded_third_halfword); byte → Class_08C8B5E0_load_bit_three_property (Class_08C8B5E0_set_guarded_bit_three), Class_08C8B5E0_load_bit_eleven_property (Class_08C8B5E0_set_guarded_bit_eleven); into flag bits —
-// load_bit_three_property (+0x60, 3), Class_08C8B5E0_load_flag_bit_twenty_three (+0xE0, 23), read_flag_bit_4 (+0x138, 4).
-GT_FUNCTION(0x08971124u, Class_08C8B5E0_load_fourth_halfword_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+// Property readers: int → mWidget_load_pack_pad_bottom (mWidget_set_pack_pad_bottom), mWidget_load_pack_side (mWidget_set_pack_side), mWidget_load_pack_pad_top
+// (mWidget_set_pack_pad_top); byte → mWidget_load_pack_allocate_h (mWidget_set_pack_allocate_h), mWidget_load_pack_shrink_y (mWidget_set_pack_shrink_y); into flag bits —
+// mNode_load_is_component (+0x60, 3), mWidget_load_tooltip (+0xE0, 23), mRootWindow_load_navigate_wraparound (+0x138, 4).
+GT_FUNCTION(0x08971124u, mWidget_load_pack_pad_bottom, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_fourth_halfword(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_pad_bottom(game, self, value);
 }
 
-GT_FUNCTION(0x0897134Cu, Class_08C8B5E0_load_two_bit_field_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0897134Cu, mWidget_load_pack_side, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_two_bit_field(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_side(game, self, value);
 }
 
-GT_FUNCTION(0x08971404u, Class_08C8B5E0_load_third_flag_nibble, Void, (Game &game, Ptr<Object_08971404> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971404u, mWidget_load_visible_compare, Void, (Game &game, Ptr<Object_08971404> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(15u << 8u)) | ((value & 15u) << 8u);
 }
 
-// Property readers into flag bits (offset, bit): Class_08C8B5E0_load_flag_bit_fourteen (+0xE0, 14), Class_08C8B5E0_read_flag_bit_17 (+0xE0, 17),
-// Class_08C8B5E0_read_flag_bit_12 (+0xE0, 12), Class_08C8E0D0_visit_flag_bit_17 (+0x60, 17), Class_08C8E0D0_visit_flag_bit_16 (+0x60, 16); four-bit fields from int
-// properties: Class_08C8B5E0_load_third_flag_nibble (+0xE0 bits 8-11), Class_08C8B5E0_load_second_flag_nibble (+0xE0 bits 4-7).
-GT_FUNCTION(0x089717D0u, Class_08C8B5E0_load_flag_bit_fourteen, Void, (Game &game, Ptr<Object_089717D0> self, Ptr<Object_08970758_1> visitor)) {
+// Property readers into flag bits (offset, bit): mWidget_load_visible (+0xE0, 14), mWidget_load_can_focus (+0xE0, 17),
+// mWidget_load_is_face (+0xE0, 12), mActor_load_initial_pause (+0x60, 17), mActor_load_initial_playing (+0x60, 16); four-bit fields from int
+// properties: mWidget_load_visible_compare (+0xE0 bits 8-11), mWidget_load_visible_condition (+0xE0 bits 4-7).
+GT_FUNCTION(0x089717D0u, mWidget_load_visible, Void, (Game &game, Ptr<Object_089717D0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 14u)) | ((value & 1u) << 14u);
 }
 
-GT_FUNCTION(0x0897188Cu, Class_08C8B5E0_load_flag_bit_twenty_three, Void, (Game &game, Ptr<Object_0897188C> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0897188Cu, mWidget_load_tooltip, Void, (Game &game, Ptr<Object_0897188C> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 23u)) | ((value & 1u) << 23u);
 }
 
-GT_FUNCTION(0x08971AC0u, Class_08C8B5E0_load_bit_eleven_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971AC0u, mWidget_load_pack_shrink_y, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_bit_eleven(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_shrink_y(game, self, value);
 }
 
-GT_FUNCTION(0x08971B78u, Class_08C8B5E0_load_bit_ten_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971B78u, mWidget_load_pack_shrink_x, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_bit_ten(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_shrink_x(game, self, value);
 }
 
-GT_FUNCTION(0x08971C30u, Class_08C8B5E0_load_bits_seven_nine_property, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971C30u, mWidget_load_pack_fill_y, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_flag_bits_seven_nine(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_fill_y(game, self, value);
 }
 
-GT_FUNCTION(0x08971CE8u, Class_08C8B5E0_load_bit_pair_property, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971CE8u, mWidget_load_pack_fill_x, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_bit_pair(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_fill_x(game, self, value);
 }
 
-GT_FUNCTION(0x08971DA0u, Class_08C8B5E0_load_bit_seven_property, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971DA0u, mWidget_load_pack_expand_y, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_bit_seven(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_expand_y(game, self, value);
 }
 
-GT_FUNCTION(0x08971E58u, Class_08C8B5E0_load_bit_six_property, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971E58u, mWidget_load_pack_expand_x, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_bit_six(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_expand_x(game, self, value);
 }
 
-GT_FUNCTION(0x08971FD0u, Class_08C8B5E0_load_bit_three_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08971FD0u, mWidget_load_pack_allocate_h, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_bit_three(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_allocate_h(game, self, value);
 }
 
-GT_FUNCTION(0x08972088u, Class_08C8B5E0_load_bit_two_property, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972088u, mWidget_load_pack_allocate_w, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_guarded_bit_two(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_allocate_w(game, self, value);
 }
 
-GT_FUNCTION(0x08972140u, Class_08C8B5E0_load_bit_one_property, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972140u, mWidget_load_pack_allocate_y, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_flag_bit_one(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_allocate_y(game, self, value);
 }
 
-// Property reads (read_property / read_property_bits): Class_08C8B5E0_load_bit_zero_property (a byte -> Class_08C8B5E0_set_flag_bit_zero(this, byte)), read_width_property (a word of the
-// property vtable 0x08CCD978 -> set_width_2(this, word)); bits of the word +0x138: read_flag_bit_8 (bit 8), read_flag_bit_3 (bit 3),
-// read_flag_bit_2 (bit 2); of the word +0x14C: read_flag_bit_2_2 (bit 2), read_flag_bit_0_2 (bit 0); of +0x140: read_fifth_flag (bit 4); floats stored
-// at +0x74 (Class_08C8B5E0_read_float_and_refresh_3) and +0x70 (Class_08C8B5E0_read_float_and_refresh_4).
-GT_FUNCTION(0x089721F8u, Class_08C8B5E0_load_bit_zero_property, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+// Property reads (read_property / read_property_bits): mWidget_load_pack_allocate_x (a byte -> mWidget_set_pack_allocate_x(this, byte)), mBox_load_inner_pad_top (a word of the
+// property vtable 0x08CCD978 -> set_width_2(this, word)); bits of the word +0x138: read_flag_bit_8 (bit 8), mRootWindow_load_navigate_start_front (bit 3),
+// mRootWindow_load_noload (bit 2); of the word +0x14C: mListBox_load_ring (bit 2), mListBox_load_focus_active (bit 0); of +0x140: mImageShape_load_has_shadow (bit 4); floats stored
+// at +0x74 (mWidget_load_y) and +0x70 (mWidget_load_x).
+GT_FUNCTION(0x089721F8u, mWidget_load_pack_allocate_x, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_flag_bit_zero(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_allocate_x(game, self, value);
 }
 
-GT_FUNCTION(0x089722B0u, Class_08C8B5E0_load_bit_one_property_2, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089722B0u, mWidget_load_pack_children, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_flag_bit_one_2(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_pack_children(game, self, value);
 }
 
-// Property readers (read_property) applied by a setter: bytes — Class_08C8B5E0_read_and_set_layout_bit (Class_08C8B5E0_set_layout_bit_and_refresh), Class_08C8B5E0_load_bit_six_property
-// (Class_08C8B5E0_set_guarded_bit_six), Class_08C8B5E0_load_bit_pair_property (Class_08C8B5E0_set_guarded_bit_pair), Class_08C8B5E0_load_bit_seven_property (Class_08C8B5E0_set_guarded_bit_seven), Class_08C8B5E0_load_bit_ten_property
-// (Class_08C8B5E0_set_guarded_bit_ten), Class_08C8B5E0_load_bit_one_property_3 (set_flag_bit_one), Class_08C8B5E0_load_bits_seven_nine_property (Class_08C8B5E0_set_flag_bits_seven_nine); ints — Class_08C8B5E0_load_second_halfword_property
-// (Class_08C8B5E0_set_guarded_second_halfword), Class_08C8B5E0_set_halfword_from_property (Class_08C8B5E0_set_guarded_first_halfword); floats — Class_08C8B5E0_read_scale_x (Class_08C8B5E0_set_scale_x), Class_08C8B5E0_read_scale_y
-// (Class_08C8B5E0_set_scale_y).
-GT_FUNCTION(0x08972368u, Class_08C8B5E0_read_and_set_layout_bit, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+// Property readers (read_property) applied by a setter: bytes — mWidget_load_packable (mWidget_set_packable), mWidget_load_pack_expand_x
+// (mWidget_set_pack_expand_x), mWidget_load_pack_fill_x (mWidget_set_pack_fill_x), mWidget_load_pack_expand_y (mWidget_set_pack_expand_y), mWidget_load_pack_shrink_x
+// (mWidget_set_pack_shrink_x), mWidget_load_focus (set_flag_bit_one), mWidget_load_pack_fill_y (mWidget_set_pack_fill_y); ints — mWidget_load_pack_pad_right
+// (mWidget_set_pack_pad_right), mWidget_load_pack_pad_left (mWidget_set_pack_pad_left); floats — mWidget_load_pack_alignment_x (mWidget_set_pack_alignment_x), mWidget_load_pack_alignment_y
+// (mWidget_set_pack_alignment_y).
+GT_FUNCTION(0x08972368u, mWidget_load_packable, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
-    Class_08C8B5E0_set_layout_bit_and_refresh(game, self, value);
+    // reads it as a slot nobody wrote (mWidget_load_packable).
+    mWidget_set_packable(game, self, value);
 }
 
-GT_FUNCTION(0x08972594u, Class_08C8B5E0_read_flag_bit_12, Void, (Game &game, Ptr<Object_08972594> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972594u, mWidget_load_is_face, Void, (Game &game, Ptr<Object_08972594> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 12u)) | ((value & 1u) << 12u);
 }
 
-GT_FUNCTION(0x08972708u, Class_08C8B5E0_load_bit_one_property_3, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972708u, mWidget_load_focus, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
+    // reads it as a slot nobody wrote (mWidget_load_packable).
     set_flag_bit_one(game, self, value);
 }
 
-// Property readers: Class_08C8B5E0_read_flag_bit_24 (byte into +0xE0 bit 24), Class_08C8B5E0_load_bit_one_property_2 (byte, Class_08C8B5E0_set_flag_bit_one_2).
-GT_FUNCTION(0x0897287Cu, Class_08C8B5E0_read_flag_bit_24, Void, (Game &game, Ptr<Object_0897287C> self, Ptr<Object_08970758_1> visitor)) {
+// Property readers: mWidget_load_cursor_target (byte into +0xE0 bit 24), mWidget_load_pack_children (byte, mWidget_set_pack_children).
+GT_FUNCTION(0x0897287Cu, mWidget_load_cursor_target, Void, (Game &game, Ptr<Object_0897287C> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 24u)) | ((value & 1u) << 24u);
 }
 
-GT_FUNCTION(0x08972938u, Class_08C8B5E0_read_flag_bit_17, Void, (Game &game, Ptr<Object_08972938> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972938u, mWidget_load_can_focus, Void, (Game &game, Ptr<Object_08972938> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fE0;
     self->fE0 = (flags & ~(1u << 17u)) | ((value & 1u) << 17u);
 }
 
-GT_FUNCTION(0x08972C08u, Class_08C8B5E0_read_scale_y, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972C08u, mWidget_load_pack_alignment_y, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
-    Class_08C8B5E0_set_scale_y(game, self, std::bit_cast<float>(value));
+    mWidget_set_pack_alignment_y(game, self, std::bit_cast<float>(value));
 }
 
-GT_FUNCTION(0x08972CC0u, Class_08C8B5E0_read_scale_x, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972CC0u, mWidget_load_pack_alignment_x, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
-    Class_08C8B5E0_set_scale_x(game, self, std::bit_cast<float>(value));
+    mWidget_set_pack_alignment_x(game, self, std::bit_cast<float>(value));
 }
 
-GT_FUNCTION(0x08972D78u, Class_08C8B5E0_read_float_property, Void, (Game &game, Ptr<Object_08972D78> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972D78u, mWidget_load_opacity, Void, (Game &game, Ptr<Object_08972D78> self, Ptr<Object_08970758_1> visitor)) {
     self->fC8 = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
-GT_FUNCTION(0x08972FB4u, Class_08C8B5E0_read_float_and_refresh, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08972FB4u, mWidget_load_height, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
     self->f7C = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
-// Float properties stored then refreshed (func_08966040(this, 0)): Class_08C8B5E0_read_float_and_refresh_2 (+0x78), Class_08C8B5E0_read_float_and_refresh (+0x7C).
-GT_FUNCTION(0x08973074u, Class_08C8B5E0_read_float_and_refresh_2, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
+// Float properties stored then refreshed (func_08966040(this, 0)): mWidget_load_width (+0x78), mWidget_load_height (+0x7C).
+GT_FUNCTION(0x08973074u, mWidget_load_width, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
     self->f78 = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
-GT_FUNCTION(0x08973134u, Class_08C8B5E0_read_float_and_refresh_3, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08973134u, mWidget_load_y, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
     self->f74 = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     (void)func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
-GT_FUNCTION(0x089731F4u, Class_08C8B5E0_read_float_and_refresh_4, Void, (Game &game, Ptr<Object_089731F4> self, u32 visitor)) {
+GT_FUNCTION(0x089731F4u, mWidget_load_x, Void, (Game &game, Ptr<Object_089731F4> self, u32 visitor)) {
     self->f70 = read_property(game, visitor, methods_08CCD9F0, false);
     GT_FRAME(0x30u);
     (void)func_08966040(game, pointer_cast<Object_08966040>(self), 0u);
 }
 
-GT_FUNCTION(0x089732B4u, Class_08C8B5E0_read_float_property_2, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089732B4u, mWidget_load_cursor_angle, Void, (Game &game, Ptr<mComposite> self, Ptr<Object_08970758_1> visitor)) {
     self->fDC = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
-GT_FUNCTION(0x08973368u, Class_08C8B5E0_read_float_property_3, Void, (Game &game, Ptr<Object_08973368> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08973368u, mWidget_load_cursor_align_y, Void, (Game &game, Ptr<Object_08973368> self, Ptr<Object_08970758_1> visitor)) {
     self->fD8 = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
-GT_FUNCTION(0x0897341Cu, Class_08C8B5E0_read_float_property_4, Void, (Game &game, Ptr<Object_0897341C> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0897341Cu, mWidget_load_cursor_align_x, Void, (Game &game, Ptr<Object_0897341C> self, Ptr<Object_08970758_1> visitor)) {
     self->fD4 = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
-// float[4] property readers (read_vec4_then): Class_08C8B5E0_read_transform_first_part (set_transform_first_part), Class_08C8B5E0_read_transform_second_part (set_transform_second_part).
-GT_FUNCTION(0x089734D0u, Class_08C8B5E0_read_transform_first_part, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+// float[4] property readers (read_vec4_then): mWidget_load_navigate_source (set_transform_first_part), mWidget_load_navigate_target (set_transform_second_part).
+GT_FUNCTION(0x089734D0u, mWidget_load_navigate_source, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     read_vec4_then(game, self, visitor, 0x089690E4u);
 }
 
-// Property visitors followed by a refresh: Class_08C8B5E0_visit_property_and_refresh (0x08CCDA38, +0x70, then func_08966040(this, 2)),
-// visit_colors_property (0x08CCFCB0, +0x10C, then update_all_levels_full_flag(this)); func_089E47B4 (0x08CCE190, +0x1C0) alone.
-GT_FUNCTION(0x08973670u, Class_08C8B5E0_visit_property_and_refresh, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+// Property visitors followed by a refresh: mWidget_load_geometry (0x08CCDA38, +0x70, then func_08966040(this, 2)),
+// mColorFace_load_color (0x08CCFCB0, +0x10C, then update_all_levels_full_flag(this)); mImageFace_load_tex_env_color (0x08CCE190, +0x1C0) alone.
+GT_FUNCTION(0x08973670u, mWidget_load_geometry, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property(game, self, visitor, methods_08CCDA38, 0x70u);
     GT_FRAME(0x30u);
     func_08966040(game, self, 2u);
 }
 
-GT_FUNCTION(0x08973728u, Class_08C8B5E0_read_transform_second_part, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08973728u, mWidget_load_navigate_target, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     read_vec4_then(game, self, visitor, 0x08969064u);
 }
 
-// Property visitors (visit_property): Class_08C8B5E0_visit_property (vtable 0x08CCDA08, +0xBC), func_089A67E0 (0x08CCD978, +0x134), func_089D4648 (the float
-// vtable, +0x138), func_08A0ACD0 (float, +0x158).
-GT_FUNCTION(0x089737F8u, Class_08C8B5E0_visit_property, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+// Property visitors (visit_property): mWidget_load_translate (vtable 0x08CCDA08, +0xBC), mRootWindow_load_display_priority (0x08CCD978, +0x134), mListBox_load_h_magnify (the float
+// vtable, +0x138), mColorFace_load_MColorFace_penumbra_width (float, +0x158).
+GT_FUNCTION(0x089737F8u, mWidget_load_translate, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCDA08, 188u);
 }
 
-GT_FUNCTION(0x0897394Cu, Class_08C8B5E0_visit_property_2, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0897394Cu, mWidget_load_tooltip_key, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9D8, 0xCCu);
 }
 
-GT_FUNCTION(0x08973AA8u, Class_08C8B5E0_visit_property_3, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08973AA8u, mWidget_load_actor_list, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9A8, 0x84u);
 }
 
 // mVectorInterpolator_start_value(holder *out, a, mode, holder): mode 0 reads the first point of the object mVectorInterpolator_holder_from
-// gives (get_start_value) into out as a pair value (make_float_pair_object); mode 1 sets it from the held pair
+// gives (mVectorInterpolator_getStartValue) into out as a pair value (make_float_pair_object); mode 1 sets it from the held pair
 // (read_float_pair, set_all_start_values).
 GT_FUNCTION(0x08974C20u, mVectorInterpolator_start_value, Void, (Game &game, u32 out, u32 a, u32 mode, Ptr<Object_08974C20_3> holder)) {
     GT_FRAME(0x30u);
@@ -2648,7 +2648,7 @@ GT_FUNCTION(0x08974C20u, mVectorInterpolator_start_value, Void, (Game &game, u32
     };
     if (mode == 0u) {
         (void)mVectorInterpolator_holder_from(game, address_of(local_4), a);
-        const Ptr<Object_08974788_result> point = get_start_value(game, object_of(4u), 0u);
+        const Ptr<Object_08974788_result> point = mVectorInterpolator_getStartValue(game, object_of(4u), 0u);
         local_C.f0 = point->f0;
         local_C.f4 = point->f4;
         (void)make_float_pair_object(game, address_of(local_8), &local_C);
@@ -2776,71 +2776,71 @@ GT_FUNCTION(0x08982144u, mToolTipFace_reset_text_and_values, Void, (Game &game, 
     }
 }
 
-GT_FUNCTION(0x08984C78u, func_08984C78, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08984C78u, MTextSetting_load_aligned, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     put8(game, self + 56u, read_property(game, visitor, methods_08CCD9C0, true));
 }
 
-// func_08984D2C(this, visitor): a byte property into +0x39.
-GT_FUNCTION(0x08984D2Cu, func_08984D2C, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+// MTextSetting_load_abbreviate(this, visitor): a byte property into +0x39.
+GT_FUNCTION(0x08984D2Cu, MTextSetting_load_abbreviate, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     put8(game, self + 57u, read_property(game, visitor, methods_08CCD9C0, true));
 }
 
-GT_FUNCTION(0x08984E9Cu, func_08984E9C, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08984E9Cu, MTextSetting_load_multiline, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     self->fC4 = 1u;
     put8(game, self + 54u, static_cast<u8>(value));
 }
 
-// func_08984F58 (a float property into +0xA4) and func_08984E9C (a byte property into +0x36), flag +0xC4 set.
-GT_FUNCTION(0x08984F58u, func_08984F58, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+// MTextSetting_load_type_spacing (a float property into +0xA4) and MTextSetting_load_multiline (a byte property into +0x36), flag +0xC4 set.
+GT_FUNCTION(0x08984F58u, MTextSetting_load_type_spacing, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9F0, false);
     self->fC4 = 1u;
     bits(self->fA4) = value;
 }
 
-// Float properties stored as they are: func_08985014 (+0xA0, flag +0xC4), Class_08C8B5E0_read_float_property_3 (+0xD8),
-// Class_08C8B5E0_read_float_property_4 (+0xD4).
-GT_FUNCTION(0x08985014u, func_08985014, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+// Float properties stored as they are: MTextSetting_load_nextline_offset (+0xA0, flag +0xC4), mWidget_load_cursor_align_y (+0xD8),
+// mWidget_load_cursor_align_x (+0xD4).
+GT_FUNCTION(0x08985014u, MTextSetting_load_nextline_offset, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9F0, false);
     self->fC4 = 1u;
     bits(self->fA0) = value;
 }
 
-// func_089850D0: a float property into +0x70.
-GT_FUNCTION(0x089850D0u, func_089850D0, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+// MTextSetting_load_outline_value: a float property into +0x70.
+GT_FUNCTION(0x089850D0u, MTextSetting_load_outline_value, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     bits(self->f70) = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
-GT_FUNCTION(0x08985184u, func_08985184, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08985184u, MTextSetting_load_shadow_value, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     bits(self->f48) = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
-GT_FUNCTION(0x089852ECu, read_float_into_two_fields, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089852ECu, MTextSetting_load_scale_y, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9F0, false);
     self->fC4 = 1u;
     bits(self->fC0) = value;
     bits(self->f44) = value;
 }
 
-// Float properties stored as they are: read_float_into_two_fields_2 (+0xBC and +0x40, flag +0xC4), read_float_into_two_fields (+0xC0 and
-// +0x44, flag +0xC4), func_08985184 (+0x48), Class_08C8B5E0_read_float_property (+0xC8); func_08985710 an int property (+0x3C).
-GT_FUNCTION(0x089853ACu, read_float_into_two_fields_2, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+// Float properties stored as they are: MTextSetting_load_scale_x (+0xBC and +0x40, flag +0xC4), MTextSetting_load_scale_y (+0xC0 and
+// +0x44, flag +0xC4), MTextSetting_load_shadow_value (+0x48), mWidget_load_opacity (+0xC8); MTextSetting_load_align an int property (+0x3C).
+GT_FUNCTION(0x089853ACu, MTextSetting_load_scale_x, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9F0, false);
     self->fC4 = 1u;
     bits(self->fBC) = value;
     bits(self->f40) = value;
 }
 
-GT_FUNCTION(0x0898546Cu, read_color_property, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0898546Cu, MTextSetting_load_shadow_color, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     read_color_into(game, self, visitor, 80u);
 }
 
-// Colour properties (read_color_into): read_color_property_2 (+0x10), read_color_property (+0x50).
-GT_FUNCTION(0x0898555Cu, read_color_property_2, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+// Colour properties (read_color_into): MTextSetting_load_text_color (+0x10), MTextSetting_load_shadow_color (+0x50).
+GT_FUNCTION(0x0898555Cu, MTextSetting_load_text_color, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     read_color_into(game, self, visitor, 16u);
 }
 
-GT_FUNCTION(0x08985710u, func_08985710, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08985710u, MTextSetting_load_align, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     put(game, self + 60u, read_property(game, visitor, methods_08CCD978, false));
 }
 
@@ -2848,13 +2848,13 @@ GT_FUNCTION(0x08985878u, func_08985878, Void, (Game &game, u32 self, u32 visitor
     visit_property_void(game, self, visitor, methods_08CCE178, 228u);
 }
 
-GT_FUNCTION(0x08985918u, func_08985918, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08985918u, MTextSetting_load_TSTparam, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCE178, 204u);
 }
 
-// read_color_property_3(this, visitor): a colour property (descriptor vtable 0x08CCE190, a white local, -1) copied
+// MTextSetting_load_outline_color(this, visitor): a colour property (descriptor vtable 0x08CCE190, a white local, -1) copied
 // into the block +0x80 (Vector4_assign and its +0x10).
-GT_FUNCTION(0x08985AB4u, read_color_property_3, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08985AB4u, MTextSetting_load_outline_color, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     constexpr u32 kEmptyString = &g_08D74FDC;
     constexpr u32 kPropertyBase = methods_08CCD990;
     GT_FRAME(0x60u);
@@ -2876,8 +2876,8 @@ GT_FUNCTION(0x08985AB4u, read_color_property_3, Void, (Game &game, Ptr<Object_08
     }
 }
 
-// func_08985BA4: a byte property into +0x35, flag +0xC4 set.
-GT_FUNCTION(0x08985BA4u, func_08985BA4, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
+// MTextSetting_load_num_proportional: a byte property into +0x35, flag +0xC4 set.
+GT_FUNCTION(0x08985BA4u, MTextSetting_load_num_proportional, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     self->fC4 = 1u;
     put8(game, self + 53u, static_cast<u8>(value));
@@ -3084,11 +3084,11 @@ GT_FUNCTION(0x08994294u, func_08994294, Void, (Game &game, Ptr<Object_08994294> 
     self->f134 = read_property(game, visitor, methods_08CCD978, false);
 }
 
-GT_FUNCTION(0x08994348u, visit_int_property, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08994348u, mScrollbar_load_spacing, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 296u);
 }
 
-GT_FUNCTION(0x089943E8u, func_089943E8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089943E8u, mScrollbar_load_homogeneous, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 292u);
 }
 
@@ -3134,20 +3134,20 @@ GT_FUNCTION(0x08995A78u, func_08995A78, Void, (Game &game, Ptr<Object_0896E9F4_1
     visit_property_void(game, self, visitor, methods_08CCD9F0, 296u);
 }
 
-GT_FUNCTION(0x08995B18u, func_08995B18, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08995B18u, mScrollRange_load_border_width, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 292u);
 }
 
-// func_08995BB8(this, visitor): the int property read into +0x120.
-GT_FUNCTION(0x08995BB8u, func_08995BB8, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+// mScrollRange_load_direction(this, visitor): the int property read into +0x120.
+GT_FUNCTION(0x08995BB8u, mScrollRange_load_direction, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     self->fF0.f30 = read_property(game, visitor, methods_08CCD978, false);
 }
 
-GT_FUNCTION(0x089992D0u, func_089992D0, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089992D0u, mScrollClip_load_interpolate_ratio, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 292u);
 }
 
-GT_FUNCTION(0x089995D4u, func_089995D4, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089995D4u, mScrollClip_load_interpolate_unit, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 296u);
 }
 
@@ -3186,7 +3186,7 @@ GT_FUNCTION(0x08999B74u, mScrollBox_adjustment, Void, (Game &game, u32 out, u32 
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x0899B53Cu, func_0899B53C, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x0899B53Cu, mScrollArea_load_h_spacing, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCE498, 296u);
 }
 
@@ -3262,11 +3262,11 @@ GT_FUNCTION(0x0899EE14u, mScaleBar_display_min, Void, (Game &game, u32 out, u32 
     member_setting(game, out, context, mode, holder, mode == 0u, 0x0899DD60u, text_08CA496C, text_08CA485C, 300u, true);
 }
 
-GT_FUNCTION(0x089A0158u, func_089A0158, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089A0158u, mScaleBar_load_step, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 308u);
 }
 
-GT_FUNCTION(0x089A0360u, func_089A0360, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089A0360u, mScaleBar_load_value, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 288u);
 }
 
@@ -3355,7 +3355,7 @@ GT_FUNCTION(0x089A5868u, mRootWindow_destroy_and_free, Void, (Game &game, Ptr<Ob
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x089A5EF4u, func_089A5EF4, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089A5EF4u, mRootWindow_load_navigate_sound, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9D8, 296u);
 }
 
@@ -3365,51 +3365,51 @@ GT_FUNCTION(0x089A60A4u, read_flag_bit_8, Void, (Game &game, Ptr<Object_08968668
     put(game, self + 312u, (flags & ~(1u << 8u)) | ((value & 1u) << 8u));
 }
 
-GT_FUNCTION(0x089A621Cu, read_flag_bit_6, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089A621Cu, mRootWindow_load_navigate_insensitive, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = word(game, self + 312u);
     put(game, self + 312u, (flags & ~(1u << 6u)) | ((value & 1u) << 6u));
 }
 
-GT_FUNCTION(0x089A6394u, read_flag_bit_4, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089A6394u, mRootWindow_load_navigate_wraparound, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = word(game, self + 312u);
     put(game, self + 312u, (flags & ~(1u << 4u)) | ((value & 1u) << 4u));
 }
 
-GT_FUNCTION(0x089A6450u, read_flag_bit_3, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089A6450u, mRootWindow_load_navigate_start_front, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = word(game, self + 312u);
     put(game, self + 312u, (flags & ~(1u << 3u)) | ((value & 1u) << 3u));
 }
 
-GT_FUNCTION(0x089A650Cu, read_flag_bit_2, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089A650Cu, mRootWindow_load_noload, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = word(game, self + 312u);
     put(game, self + 312u, (flags & ~(1u << 2u)) | ((value & 1u) << 2u));
 }
 
-GT_FUNCTION(0x089A65C8u, read_flag_bit_1, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089A65C8u, mRootWindow_load_take_lower_memory, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = word(game, self + 312u);
     put(game, self + 312u, (flags & ~(1u << 1u)) | ((value & 1u) << 1u));
 }
 
-GT_FUNCTION(0x089A6684u, read_flag_bit_0, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089A6684u, mRootWindow_load_preload, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = word(game, self + 312u);
     put(game, self + 312u, (flags & ~(1u << 0u)) | ((value & 1u) << 0u));
 }
 
-GT_FUNCTION(0x089A6740u, func_089A6740, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089A6740u, mRootWindow_load_navigate_clip_angle, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 292u);
 }
 
-GT_FUNCTION(0x089A67E0u, func_089A67E0, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089A67E0u, mRootWindow_load_display_priority, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 308u);
 }
 
-GT_FUNCTION(0x089A6880u, func_089A6880, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089A6880u, mRootWindow_load_bgm, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9D8, 300u);
 }
 
@@ -3429,7 +3429,7 @@ GT_FUNCTION(0x089A8B50u, func_089A8B50, Float, (Game &game, Ptr<Object_08809BB0_
     return entry->f4;
 }
 
-// func_089A8B68 / func_089A8B80 / func_089A8BF4(this) -> the float at +0x8 / +0xC / +0x34 of the current entry.
+// func_089A8B68 / func_089A8B80 / mRenderContext_get_opacity(this) -> the float at +0x8 / +0xC / +0x34 of the current entry.
 GT_FUNCTION(0x089A8B68u, func_089A8B68, Float, (Game &game, Ptr<Object_08809BB0_1> self)) {
     const Ptr<Object_089A8B68_entry> entry = current_entry(game, self);
     return entry->f8;
@@ -3459,13 +3459,13 @@ GT_FUNCTION(0x089A8BDCu, func_089A8BDC, Word, (Game &game, Ptr<Object_08809BB0_1
     return current_entry(game, self) + 0x10u;
 }
 
-GT_FUNCTION(0x089A8BF4u, func_089A8BF4, Float, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089A8BF4u, mRenderContext_get_opacity, Float, (Game &game, Ptr<Object_08809BB0_1> self)) {
     const Ptr<Object_089A8BF4_entry> entry = current_entry(game, self);
     return entry->f34;
 }
 
-// func_089A8C0C(value in $f12, this): the current entry's float at +0x34 = value.
-GT_FUNCTION(0x089A8C0Cu, func_089A8C0C, Word, (Game &game, Ptr<Object_08809BB0_1> self, float value)) {
+// mRenderContext_set_opacity(value in $f12, this): the current entry's float at +0x34 = value.
+GT_FUNCTION(0x089A8C0Cu, mRenderContext_set_opacity, Word, (Game &game, Ptr<Object_08809BB0_1> self, float value)) {
     const Ptr<Object_089A8C0C_result> entry = current_entry(game, self);
     entry->f34 = std::bit_cast<u32>(value);
     return entry;
@@ -3493,14 +3493,14 @@ GT_FUNCTION(0x089A8D6Cu, step_index_back, Void, (Game &game, Ptr<Object_08809BB0
     self->fB4 = index - 1u;
 }
 
-// func_089AB77C(this): settings_step with func_089A7A38.
-GT_FUNCTION(0x089AB77Cu, func_089AB77C, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+// mRenderContext_pageOutRootTransition(this): settings_step with func_089A7A38.
+GT_FUNCTION(0x089AB77Cu, mRenderContext_pageOutRootTransition, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     settings_step(game, self, false, 0x089A7A38u, false);
 }
 
-// run_active_transition_with_strings(this): run_object_with_strings_2(owner, this) for the owner get_root_transition gives, when it is attached
-// (get_held_object) and ready (is_active).
-GT_FUNCTION(0x089AB800u, run_active_transition_with_strings, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+// mRenderContext_syncOutRootTransition(this): run_object_with_strings_2(owner, this) for the owner get_root_transition gives, when it is attached
+// (mRootTransition_root_window) and ready (is_active).
+GT_FUNCTION(0x089AB800u, mRenderContext_syncOutRootTransition, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)get_root_transition(game, address_of(local_0), self);
@@ -3509,18 +3509,18 @@ GT_FUNCTION(0x089AB800u, run_active_transition_with_strings, Void, (Game &game, 
         null_check(game, object, text_08CA50AC);
         return object;
     };
-    if (get_held_object(game, owner()) != 0u && is_active(game, owner()) != 0u)
+    if (mRootTransition_root_window(game, owner()) != 0u && is_active(game, owner()) != 0u)
         (void)run_object_with_strings_2(game, owner(), self);
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_089AB8A8(this): settings_step with is_active and func_089A7F7C, +0x6C cleared first.
-GT_FUNCTION(0x089AB8A8u, func_089AB8A8, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+// mRenderContext_pageInRootTransition(this): settings_step with is_active and func_089A7F7C, +0x6C cleared first.
+GT_FUNCTION(0x089AB8A8u, mRenderContext_pageInRootTransition, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     settings_step(game, self, true, 0x089A7F7Cu, true);
 }
 
-// func_089AB954(this): settings_step with is_active and run_and_wait_while_busy.
-GT_FUNCTION(0x089AB954u, func_089AB954, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+// mRenderContext_syncInRootTransition(this): settings_step with is_active and run_and_wait_while_busy.
+GT_FUNCTION(0x089AB954u, mRenderContext_syncInRootTransition, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     settings_step(game, self, true, 0x089A7E14u, false);
 }
 
@@ -3582,7 +3582,7 @@ GT_FUNCTION(0x089B9D20u, func_089B9D20, Void, (Game &game, u32 self, u32 visitor
     visit_property_void(game, self, visitor, methods_08CCD9A8, 100u);
 }
 
-GT_FUNCTION(0x089B9DC0u, func_089B9DC0, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089B9DC0u, mNodeGroup_load_nodes, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9A8, 100u);
 }
 
@@ -3644,28 +3644,28 @@ GT_FUNCTION(0x089BD1E0u, mNode_copy_from, Void, (Game &game, Ptr<mNode> self, Pt
       // the last value the original keeps in v0
 }
 
-GT_FUNCTION(0x089BE1B0u, load_bit_three_property, Void, (Game &game, Ptr<Object_089BE1B0> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089BE1B0u, mNode_load_is_component, Void, (Game &game, Ptr<Object_089BE1B0> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f60;
     self->f60 = (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 
-// load_bit_two_property: a byte property into bit 2 of +0x60; a set one also marks the visitor (+0x2C = 1).
-GT_FUNCTION(0x089BE32Cu, load_bit_two_property, Void, (Game &game, Ptr<Object_089BE32C> self, Ptr<Object_08970758_1> visitor)) {
+// mNode_load_has_script: a byte property into bit 2 of +0x60; a set one also marks the visitor (+0x2C = 1).
+GT_FUNCTION(0x089BE32Cu, mNode_load_has_script, Void, (Game &game, Ptr<Object_089BE32C> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true, 0x40u);
     self->f60 = (self->f60 & ~4u) | ((value & 1u) << 2);
     if (value != 0u) put8(game, visitor + 44u, 1u);
 }
 
-GT_FUNCTION(0x089C30F0u, visit_property_id_202, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089C30F0u, mMoveActor_load_linear, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 202u);
 }
 
-GT_FUNCTION(0x089C3190u, visit_property_id_201, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089C3190u, mMoveActor_load_repeat, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 201u);
 }
 
-GT_FUNCTION(0x089C3230u, visit_property_id_200, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089C3230u, mMoveActor_load_out, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 200u);
 }
 
@@ -3673,19 +3673,19 @@ GT_FUNCTION(0x089C32D0u, visit_property_id_203, Void, (Game &game, u32 self, u32
     visit_property_void(game, self, visitor, methods_08CCD9C0, 203u);
 }
 
-GT_FUNCTION(0x089C3370u, visit_property_id_160, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089C3370u, mMoveActor_load_destination_mag, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 160u);
 }
 
-GT_FUNCTION(0x089C3410u, visit_property_id_128, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089C3410u, mMoveActor_load_source, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCDA38, 128u);
 }
 
-GT_FUNCTION(0x089C34B0u, visit_property_id_144, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089C34B0u, mMoveActor_load_destination, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCDA38, 144u);
 }
 
-GT_FUNCTION(0x089C3550u, visit_property_id_196, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089C3550u, mMoveActor_load_ratio, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 196u);
 }
 
@@ -3728,19 +3728,19 @@ GT_FUNCTION(0x089CBC28u, func_089CBC28, Void, (Game &game, u32 self, u32 visitor
     visit_property_void(game, self, visitor, methods_08CCD9F0, 296u);
 }
 
-GT_FUNCTION(0x089CBCC8u, func_089CBCC8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089CBCC8u, mMBox_load_column, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 288u);
 }
 
-GT_FUNCTION(0x089CBD68u, func_089CBD68, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089CBD68u, mMBox_load_h_spacing, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 292u);
 }
 
-GT_FUNCTION(0x089CBE08u, func_089CBE08, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089CBE08u, mMBox_load_column_spacing, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 292u);
 }
 
-GT_FUNCTION(0x089CBEA8u, func_089CBEA8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089CBEA8u, mMBox_load_v_spacing, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 296u);
 }
 
@@ -3823,76 +3823,76 @@ GT_FUNCTION(0x089D03DCu, mListBox_destroy_and_free, Void, (Game &game, Ptr<Objec
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x089D3D5Cu, func_089D3D5C, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D3D5Cu, mListBox_load_step_min, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 300u);
 }
 
-// read_flag_bit_3_2(this, visitor): a byte property into bit 3 of +0x14C.
-GT_FUNCTION(0x089D4068u, read_flag_bit_3_2, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+// mListBox_load_keep_scroll_point(this, visitor): a byte property into bit 3 of +0x14C.
+GT_FUNCTION(0x089D4068u, mListBox_load_keep_scroll_point, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fF0.f5C;
     self->fF0.f5C = (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 
-GT_FUNCTION(0x089D4124u, read_flag_bit_2_2, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D4124u, mListBox_load_ring, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fF0.f5C;
     self->fF0.f5C = (flags & ~(1u << 2u)) | ((value & 1u) << 2u);
 }
 
-GT_FUNCTION(0x089D429Cu, read_flag_bit_0_2, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D429Cu, mListBox_load_focus_active, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->fF0.f5C;
     self->fF0.f5C = (flags & ~(1u << 0u)) | ((value & 1u) << 0u);
 }
 
-GT_FUNCTION(0x089D4358u, visit_integer_property, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D4358u, mListBox_load_step_max, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 304u);
 }
 
-GT_FUNCTION(0x089D45A8u, func_089D45A8, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D45A8u, mListBox_load_interpolate_ratio, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 308u);
 }
 
-GT_FUNCTION(0x089D4648u, func_089D4648, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D4648u, mListBox_load_h_magnify, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 312u);
 }
 
-// Property visitors (visit_property / read_property): func_089D46E8 (+0x13C) and func_08995A78 (+0x128) hand a float
-// field to the visitor; read_flag_bit_1 / read_flag_bit_6 read a byte into bit 1 / bit 6 of +0x138; func_08984C78 a byte
-// into +0x38; Class_08C8B5E0_read_float_property_2 a float into +0xDC.
-GT_FUNCTION(0x089D46E8u, func_089D46E8, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+// Property visitors (visit_property / read_property): mListBox_load_v_magnify (+0x13C) and func_08995A78 (+0x128) hand a float
+// field to the visitor; mRootWindow_load_take_lower_memory / mRootWindow_load_navigate_insensitive read a byte into bit 1 / bit 6 of +0x138; MTextSetting_load_aligned a byte
+// into +0x38; mWidget_load_cursor_angle a float into +0xDC.
+GT_FUNCTION(0x089D46E8u, mListBox_load_v_magnify, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 316u);
 }
 
-// func_089D4788(this, visitor): the float property +0x140.
-GT_FUNCTION(0x089D4788u, func_089D4788, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+// mListBox_load_scroll_point(this, visitor): the float property +0x140.
+GT_FUNCTION(0x089D4788u, mListBox_load_scroll_point, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 320u);
 }
 
-// func_089D4828(this, visitor): the float property +0x144.
-GT_FUNCTION(0x089D4828u, func_089D4828, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+// mListBox_load_x_alignment(this, visitor): the float property +0x144.
+GT_FUNCTION(0x089D4828u, mListBox_load_x_alignment, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 324u);
 }
 
-// func_089D48C8(this, visitor): the float property +0x148.
-GT_FUNCTION(0x089D48C8u, func_089D48C8, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
+// mListBox_load_y_alignment(this, visitor): the float property +0x148.
+GT_FUNCTION(0x089D48C8u, mListBox_load_y_alignment, Void, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 328u);
 }
 
-GT_FUNCTION(0x089D4A20u, func_089D4A20, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D4A20u, mListBox_load_h_justify, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 324u);
 }
 
-GT_FUNCTION(0x089D4AC0u, func_089D4AC0, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D4AC0u, mListBox_load_v_justify, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 328u);
 }
 
-GT_FUNCTION(0x089D4B60u, func_089D4B60, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D4B60u, mListBox_load_list_justify, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 324u);
 }
 
-GT_FUNCTION(0x089D4C00u, func_089D4C00, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D4C00u, mListBox_load_item_justify, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 328u);
 }
 
@@ -3908,22 +3908,22 @@ GT_FUNCTION(0x089D7BE0u, func_089D7BE0, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x0897D578u, 0x08C04484u);
 }
 
-GT_FUNCTION(0x089D7DB8u, func_089D7DB8, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D7DB8u, MInterpolatorSection_load_tension, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 0x18u);
 }
 
-// Property visitors (descriptor vtable, field): func_089D7E58 (0x08CCD9F0, +0x14), func_089D9710
-// (0x08CCD9D8, +0x78), Class_08C8B5E0_visit_property_3 (0x08CCD9A8, +0x84), func_089D9944 (0x08CCD978, +0x80),
+// Property visitors (descriptor vtable, field): MInterpolatorSection_load_interpolation_period (0x08CCD9F0, +0x14), mInterpolator_load_attribute_name
+// (0x08CCD9D8, +0x78), mWidget_load_actor_list (0x08CCD9A8, +0x84), mInterpolator_load_loop_count (0x08CCD978, +0x80),
 // visit_mode_property (0x08CCD9C0, +0x1E9).
-GT_FUNCTION(0x089D7E58u, func_089D7E58, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D7E58u, MInterpolatorSection_load_interpolation_period, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 0x14u);
 }
 
-GT_FUNCTION(0x089D7EF8u, func_089D7EF8, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D7EF8u, MInterpolatorSection_load_end_duration, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 0x10u);
 }
 
-GT_FUNCTION(0x089D7F98u, func_089D7F98, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D7F98u, MInterpolatorSection_load_start_duration, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 0xCu);
 }
 
@@ -3931,23 +3931,23 @@ GT_FUNCTION(0x089D8038u, func_089D8038, Void, (Game &game, u32 self, u32 visitor
     visit_property_void(game, self, visitor, methods_08CCD9F0, 28u);
 }
 
-GT_FUNCTION(0x089D9670u, func_089D9670, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D9670u, mInterpolator_load_start_delay, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 132u);
 }
 
-GT_FUNCTION(0x089D9710u, func_089D9710, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D9710u, mInterpolator_load_attribute_name, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9D8, 0x78u);
 }
 
-GT_FUNCTION(0x089D97B0u, visit_reversed_property, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D97B0u, mInterpolator_load_reverse, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 140u);
 }
 
-GT_FUNCTION(0x089D9944u, func_089D9944, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089D9944u, mInterpolator_load_loop_count, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 0x80u);
 }
 
-GT_FUNCTION(0x089D99E4u, func_089D99E4, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089D99E4u, mInterpolator_load_end_delay, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 136u);
 }
 
@@ -4004,12 +4004,12 @@ GT_FUNCTION(0x089DB204u, set_vertex_color, Void, (Game &game, Ptr<mImageShape> s
     Vector4_assign(game, item, value);
 }
 
-GT_FUNCTION(0x089DF118u, func_089DF118, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089DF118u, mImageShape_load_shadow_color, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCE190, 368u);
 }
 
-// visit_color_property(this, visitor): the colour property +0x150.
-GT_FUNCTION(0x089DF1B8u, visit_color_property, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
+// mImageShape_load_base_color(this, visitor): the colour property +0x150.
+GT_FUNCTION(0x089DF1B8u, mImageShape_load_base_color, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCE190, 336u);
 }
 
@@ -4017,17 +4017,17 @@ GT_FUNCTION(0x089DF258u, visit_outline_color_property, Void, (Game &game, u32 se
     visit_property_void(game, self, visitor, methods_08CCE190, 400u);
 }
 
-GT_FUNCTION(0x089DF2F8u, func_089DF2F8, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089DF2F8u, mImageShape_load_shadow_dx, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 432u);
 }
 
-GT_FUNCTION(0x089DF398u, read_fifth_flag, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089DF398u, mImageShape_load_has_shadow, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = word(game, self + 320u);
     put(game, self + 320u, (flags & ~(1u << 4u)) | ((value & 1u) << 4u));
 }
 
-GT_FUNCTION(0x089DF888u, func_089DF888, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089DF888u, mImageShape_load_shadow_dy, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 436u);
 }
 
@@ -4042,37 +4042,37 @@ GT_FUNCTION(0x089E2660u, mImageFace_destroy_and_free, Void, (Game &game, Ptr<mIm
     if (true) free_memory(game, self);
 }
 
-GT_FUNCTION(0x089E4270u, visit_flag_property, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089E4270u, mImageFace_load_from_disk, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f1B0;
     self->f1B0 = (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 
-GT_FUNCTION(0x089E432Cu, visit_flag_property_2, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089E432Cu, mImageFace_load_block, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f1B0;
     self->f1B0 = (flags & ~(1u << 2u)) | ((value & 1u) << 2u);
 }
 
-// visit_flag_property_3(this, visitor): a byte property into bit 1 of +0x1B0.
-GT_FUNCTION(0x089E43E8u, visit_flag_property_3, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+// mImageFace_load_cache(this, visitor): a byte property into bit 1 of +0x1B0.
+GT_FUNCTION(0x089E43E8u, mImageFace_load_cache, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f1B0;
     self->f1B0 = (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
-// func_089E460C(this, visitor): a float property into +0x1E0.
-GT_FUNCTION(0x089E460Cu, func_089E460C, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+// mImageFace_load_tex_blur_x(this, visitor): a float property into +0x1E0.
+GT_FUNCTION(0x089E460Cu, mImageFace_load_tex_blur_x, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     self->f1E0 = read_property(game, visitor, methods_08CCD9F0, false);
 }
 
-GT_FUNCTION(0x089E47B4u, func_089E47B4, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089E47B4u, mImageFace_load_tex_env_color, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCE190, 0x1C0u);
 }
 
-// read_corner_coords_property(this, visitor): a float-list property (descriptor vtable 0x08CCF778) whose first eight values
+// mImageFace_load_texcoord(this, visitor): a float-list property (descriptor vtable 0x08CCF778) whose first eight values
 // become the two boxes +0x1E8..+0x204; then update_boxes_match_flag and the list is destroyed.
-GT_FUNCTION(0x089E49C4u, read_corner_coords_property, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089E49C4u, mImageFace_load_texcoord, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     constexpr u32 kEmptyString = &g_08D74FDC;
     constexpr u32 kPropertyBase = methods_08CCD990;
     GT_FRAME(0x30u);
@@ -4114,39 +4114,39 @@ GT_FUNCTION(0x089E69F4u, mIconBox_destroy_and_free, Void, (Game &game, Ptr<mIcon
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x089EBED8u, func_089EBED8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089EBED8u, mIconBox_load_step_min, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 300u);
 }
 
-GT_FUNCTION(0x089EC278u, func_089EC278, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089EC278u, mIconBox_load_step_max, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 304u);
 }
 
-GT_FUNCTION(0x089EC318u, func_089EC318, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089EC318u, mIconBox_load_y_alignment, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 332u);
 }
 
-GT_FUNCTION(0x089EC3B8u, func_089EC3B8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089EC3B8u, mIconBox_load_interpolate_ratio, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 308u);
 }
 
-GT_FUNCTION(0x089EC458u, func_089EC458, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089EC458u, mIconBox_load_h_magnify, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 312u);
 }
 
-GT_FUNCTION(0x089EC4F8u, func_089EC4F8, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089EC4F8u, mIconBox_load_v_magnify, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 316u);
 }
 
-GT_FUNCTION(0x089EC598u, func_089EC598, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089EC598u, mIconBox_load_x_scroll_point, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 320u);
 }
 
-GT_FUNCTION(0x089EC638u, func_089EC638, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089EC638u, mIconBox_load_y_scroll_point, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 324u);
 }
 
-GT_FUNCTION(0x089EC6D8u, func_089EC6D8, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x089EC6D8u, mIconBox_load_x_alignment, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 328u);
 }
 
@@ -4235,13 +4235,13 @@ GT_FUNCTION(0x089F15E4u, set_function_and_arguments, Void, (Game &game, u32, u32
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x089F39D0u, func_089F39D0, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F39D0u, mFrameImageFace_load_frame_width, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 620u);
 }
 
-// Property visitors (descriptor vtable, field): func_089F4830 (0x08CCD9F0, +0x270), func_089D7DB8
-// (0x08CCD9F0, +0x18), func_089D7F98 (0x08CCD9F0, +0xC), func_089D7EF8 (0x08CCD9F0, +0x10),
-// Class_08C8B5E0_visit_property_2 (0x08CCD9D8, +0xCC).
+// Property visitors (descriptor vtable, field): func_089F4830 (0x08CCD9F0, +0x270), MInterpolatorSection_load_tension
+// (0x08CCD9F0, +0x18), MInterpolatorSection_load_start_duration (0x08CCD9F0, +0xC), MInterpolatorSection_load_end_duration (0x08CCD9F0, +0x10),
+// mWidget_load_tooltip_key (0x08CCD9D8, +0xCC).
 GT_FUNCTION(0x089F4830u, func_089F4830, Void, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 0x270u);
 }
@@ -4250,27 +4250,27 @@ GT_FUNCTION(0x089F70B8u, func_089F70B8, Void, (Game &game, u32 self, u32 visitor
     visit_property_void(game, self, visitor, methods_08CCD9C0, 153u);
 }
 
-GT_FUNCTION(0x089F7158u, func_089F7158, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F7158u, mFadeActor_load_out, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 152u);
 }
 
-GT_FUNCTION(0x089F71F8u, func_089F71F8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F71F8u, mFadeActor_load_destOver, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 148u);
 }
 
-GT_FUNCTION(0x089F75E0u, func_089F75E0, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F75E0u, mFadeActor_load_destination, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 132u);
 }
 
-GT_FUNCTION(0x089F7680u, func_089F7680, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F7680u, mFadeActor_load_velocity, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 136u);
 }
 
-GT_FUNCTION(0x089F7720u, func_089F7720, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F7720u, mFadeActor_load_slope, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 140u);
 }
 
-GT_FUNCTION(0x089F77C0u, func_089F77C0, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F77C0u, mFadeActor_load_srcOver, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 144u);
 }
 
@@ -4330,15 +4330,15 @@ GT_FUNCTION(0x089FECBCu, func_089FECBC, Void, (Game &game, u32 self, u32 visitor
     visit_property_void(game, self, visitor, methods_08CCD978, 296u);
 }
 
-GT_FUNCTION(0x089FED5Cu, func_089FED5C, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089FED5Cu, mDBox_load_homogeneous, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 292u);
 }
 
-GT_FUNCTION(0x08A00274u, func_08A00274, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A00274u, mCompositeActor_load_children, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9A8, 120u);
 }
 
-GT_FUNCTION(0x08A00314u, func_08A00314, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A00314u, mCompositeActor_load_loop_count, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCFDC0, 148u);
 }
 
@@ -4377,8 +4377,8 @@ GT_FUNCTION(0x08A02C2Cu, func_08A02C2C, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x0896BF44u, 0x08C0F5BCu);
 }
 
-// visit_first_flag_property: a byte property into bit 0 of +0x110 (set when nonzero).
-GT_FUNCTION(0x08A03294u, visit_first_flag_property, Void, (Game &game, Ptr<Object_08A03294> self, Ptr<Object_08970758_1> visitor)) {
+// mComposite_load_clip: a byte property into bit 0 of +0x110 (set when nonzero).
+GT_FUNCTION(0x08A03294u, mComposite_load_clip, Void, (Game &game, Ptr<Object_08A03294> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     self->f110 = (self->f110 & ~1u) | (value != 0u ? 1u : 0u);
 }
@@ -4406,61 +4406,61 @@ GT_FUNCTION(0x08A093ECu, func_08A093EC, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x0896BF44u, 0x08C12020u);
 }
 
-// func_08A0A1B8(this, visitor): the float property +0x154 (visit_property).
-GT_FUNCTION(0x08A0A1B8u, func_08A0A1B8, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+// mColorFace_load_MColorFace_shadow_dy(this, visitor): the float property +0x154 (visit_property).
+GT_FUNCTION(0x08A0A1B8u, mColorFace_load_MColorFace_shadow_dy, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 340u);
 }
 
-// func_08A0A258(this, visitor): the float property +0x150.
-GT_FUNCTION(0x08A0A258u, func_08A0A258, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
+// mColorFace_load_MColorFace_shadow_dx(this, visitor): the float property +0x150.
+GT_FUNCTION(0x08A0A258u, mColorFace_load_MColorFace_shadow_dx, Void, (Game &game, u32 self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 336u);
 }
 
-GT_FUNCTION(0x08A0A2F8u, func_08A0A2F8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A0A2F8u, mColorFace_load_MColorFace_glow_width, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 288u);
 }
 
-// visit_first_value_property(this, visitor): the property +0x160 (descriptor vtable 0x08CCE190), then update_both_values_one_flag(this).
-GT_FUNCTION(0x08A0A438u, visit_first_value_property, Void, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08970758_1> visitor)) {
+// mColorFace_load_MColorFace_umbra_color(this, visitor): the property +0x160 (descriptor vtable 0x08CCE190), then update_both_values_one_flag(this).
+GT_FUNCTION(0x08A0A438u, mColorFace_load_MColorFace_umbra_color, Void, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08970758_1> visitor)) {
     visit_property(game, self, visitor, methods_08CCE190, 352u);
     GT_FRAME(0x30u);
     update_both_values_one_flag(game, self);
 }
 
-GT_FUNCTION(0x08A0A654u, func_08A0A654, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A0A654u, mColorFace_load_x_divide, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCE178, 232u);
 }
 
-// Property reads handed on: a byte to set_color_grid_enabled (read_color_grid_property) and Class_08C8B5E0_set_flag_bit_one (Class_08C8B5E0_load_bit_one_property), an
-// int to set_x_2 (read_x_property); a byte into bit 2 of +0x1B0 (visit_flag_property_2) and bit 0 of +0x138
-// (read_flag_bit_0).
-GT_FUNCTION(0x08A0A6F4u, read_color_grid_property, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+// Property reads handed on: a byte to set_color_grid_enabled (mColorFace_load_is_divide_color) and mWidget_set_pack_allocate_y (mWidget_load_pack_allocate_y), an
+// int to set_x_2 (mBox_load_inner_pad_left); a byte into bit 2 of +0x1B0 (mImageFace_load_block) and bit 0 of +0x138
+// (mRootWindow_load_preload).
+GT_FUNCTION(0x08A0A6F4u, mColorFace_load_is_divide_color, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
+    // reads it as a slot nobody wrote (mWidget_load_packable).
     set_color_grid_enabled(game, self, value);
 }
 
-GT_FUNCTION(0x08A0A86Cu, func_08A0A86C, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A0A86Cu, mColorFace_load_y_divide, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCE178, 244u);
 }
 
-// Property visitors (descriptor vtable, field): func_08A0A90C (0x08CD0068, +0x100), func_0899B53C
-// (0x08CCE498, +0x128), Class_08C8B5E0_visit_first_pair_property (0x08CCDA08, +0xA4) and the float ones func_089EC4F8 (+0x13C),
-// func_089EC458 (+0x138), func_089EC6D8 (+0x148), func_089EC318 (+0x14C), func_089DF888 (+0x1B4),
-// func_089DF2F8 (+0x1B0), func_089D45A8 (+0x134).
-GT_FUNCTION(0x08A0A90Cu, func_08A0A90C, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
+// Property visitors (descriptor vtable, field): mColorFace_load_color_divide (0x08CD0068, +0x100), mScrollArea_load_h_spacing
+// (0x08CCE498, +0x128), mWidget_load_center (0x08CCDA08, +0xA4) and the float ones mIconBox_load_v_magnify (+0x13C),
+// mIconBox_load_h_magnify (+0x138), mIconBox_load_x_alignment (+0x148), mIconBox_load_y_alignment (+0x14C), mImageShape_load_shadow_dy (+0x1B4),
+// mImageShape_load_shadow_dx (+0x1B0), mListBox_load_interpolate_ratio (+0x134).
+GT_FUNCTION(0x08A0A90Cu, mColorFace_load_color_divide, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CD0068, 256u);
 }
 
-GT_FUNCTION(0x08A0A9ACu, visit_colors_property, Void, (Game &game, Ptr<mColorFace> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A0A9ACu, mColorFace_load_color, Void, (Game &game, Ptr<mColorFace> self, Ptr<Object_08970758_1> visitor)) {
     visit_property(game, self, visitor, methods_08CCFCB0, 0x10Cu);
     GT_FRAME(0x30u);
     update_all_levels_full_flag(game, self);
 }
 
-GT_FUNCTION(0x08A0ACD0u, func_08A0ACD0, Void, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A0ACD0u, mColorFace_load_MColorFace_penumbra_width, Void, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_08970758_1> visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 344u);
 }
 
@@ -4469,38 +4469,38 @@ GT_FUNCTION(0x08A0DF1Cu, func_08A0DF1C, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x08A02C2Cu, 0x08C14714u);
 }
 
-// read_height_property(this, visitor): an int property handed to set_height_2.
-GT_FUNCTION(0x08A0E564u, read_height_property, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
+// mBox_load_inner_pad_bottom(this, visitor): an int property handed to set_height_2.
+GT_FUNCTION(0x08A0E564u, mBox_load_inner_pad_bottom, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
+    // reads it as a slot nobody wrote (mWidget_load_packable).
     set_height_2(game, self, value);
 }
 
-GT_FUNCTION(0x08A0E61Cu, read_width_property, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A0E61Cu, mBox_load_inner_pad_top, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
+    // reads it as a slot nobody wrote (mWidget_load_packable).
     set_width_2(game, self, value);
 }
 
-// Property readers: read_y_property (int, set_y_2), Class_08C8B5E0_load_bit_two_property (byte, Class_08C8B5E0_set_guarded_bit_two), visit_flag_property
-// (byte into +0x1B0 bit 3); visit_reversed_property visits a byte at +0x8C.
-GT_FUNCTION(0x08A0E6D4u, read_y_property, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
+// Property readers: mBox_load_inner_pad_right (int, set_y_2), mWidget_load_pack_allocate_w (byte, mWidget_set_pack_allocate_w), mImageFace_load_from_disk
+// (byte into +0x1B0 bit 3); mInterpolator_load_reverse visits a byte at +0x8C.
+GT_FUNCTION(0x08A0E6D4u, mBox_load_inner_pad_right, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
+    // reads it as a slot nobody wrote (mWidget_load_packable).
     set_y_2(game, self, value);
 }
 
-GT_FUNCTION(0x08A0E78Cu, read_x_property, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A0E78Cu, mBox_load_inner_pad_left, Void, (Game &game, Ptr<mVBox> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD978, false);
     GT_FRAME(0x30u);
     // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
-    // reads it as a slot nobody wrote (Class_08C8B5E0_read_and_set_layout_bit).
+    // reads it as a slot nobody wrote (mWidget_load_packable).
     set_x_2(game, self, value);
 }
 
@@ -4518,13 +4518,13 @@ GT_FUNCTION(0x08A10A3Cu, mActor_clear_flag_bit_19, Void, (Game &game, Ptr<Object
     update_flags(game, self, false);
 }
 
-GT_FUNCTION(0x08A10E90u, Class_08C8E0D0_visit_flag_bit_17, Void, (Game &game, Ptr<Object_08A10E90> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A10E90u, mActor_load_initial_pause, Void, (Game &game, Ptr<Object_08A10E90> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f60;
     self->f60 = (flags & ~(1u << 17u)) | ((value & 1u) << 17u);
 }
 
-GT_FUNCTION(0x08A11008u, Class_08C8E0D0_visit_flag_bit_16, Void, (Game &game, Ptr<Object_08A11008> self, Ptr<Object_08970758_1> visitor)) {
+GT_FUNCTION(0x08A11008u, mActor_load_initial_playing, Void, (Game &game, Ptr<Object_08A11008> self, Ptr<Object_08970758_1> visitor)) {
     const u32 value = read_property(game, visitor, methods_08CCD9C0, true);
     const u32 flags = self->f60;
     self->f60 = (flags & ~(1u << 16u)) | ((value & 1u) << 16u);
@@ -4584,39 +4584,39 @@ GT_FUNCTION(0x08A19DD4u, Class_08CD0658_destroy, Void, (Game &game, Ptr<Object_0
     func_0897D548(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x08A1A0ACu, Class_08C8E0D0_visit_void_property, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A0ACu, MMovieSetting_load_repeat, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 22u);
 }
 
-GT_FUNCTION(0x08A1A14Cu, Class_08C8E0D0_visit_void_property_2, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A14Cu, MMovieSetting_load_audio, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 21u);
 }
 
-GT_FUNCTION(0x08A1A1ECu, Class_08C8E0D0_visit_void_property_3, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A1ECu, MMovieSetting_load_interlace, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 20u);
 }
 
-GT_FUNCTION(0x08A1A340u, Class_08C8E0D0_visit_void_property_4, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A340u, MMovieSetting_load_pixel_height, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 12u);
 }
 
-GT_FUNCTION(0x08A1A3E0u, Class_08C8E0D0_visit_void_property_5, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A3E0u, MMovieSetting_load_pixel_width, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 8u);
 }
 
-GT_FUNCTION(0x08A1A480u, Class_08C8E0D0_visit_void_property_6, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A480u, visit_void_property, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD978, 28u);
 }
 
-GT_FUNCTION(0x08A1A520u, Class_08C8E0D0_visit_void_property_7, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A520u, MMovieSetting_load_movie_name, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9D8, 4u);
 }
 
-GT_FUNCTION(0x08A1A5C0u, Class_08C8E0D0_visit_void_property_8, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A5C0u, MMovieSetting_load_ac3, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9C0, 23u);
 }
 
-GT_FUNCTION(0x08A1A660u, Class_08C8E0D0_visit_void_property_9, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x08A1A660u, MMovieSetting_load_audio_level, Void, (Game &game, u32 self, u32 visitor)) {
     visit_property_void(game, self, visitor, methods_08CCD9F0, 24u);
 }
 

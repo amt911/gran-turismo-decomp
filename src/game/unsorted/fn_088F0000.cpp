@@ -141,7 +141,7 @@ GT_FUNCTION(0x088F021Cu, Class_08CC3A50_get_entry_seconds, Float, (Game &game, P
 }
 
 // Class_08CC3A50_reset_entry_by_index(this, i): for a valid entry i of the table (+0xCC: 84-byte entries, count +0x4),
-// Class_08C8A120_reset_elements_and_record on it, then func_088F0F08 on its 8-byte companion (+0x8).
+// reset_elements_and_record on it, then func_088F0F08 on its 8-byte companion (+0x8).
 GT_FUNCTION(0x088F0534u, Class_08CC3A50_reset_entry_by_index, Void, (Game &game, Ptr<Object_088DB5CC_1> self, u32 value)) {
     const auto i = static_cast<s32>(value);
     if (i < 0) return;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088F0534u, Class_08CC3A50_reset_entry_by_index, Void, (Game &game,
     const auto index = static_cast<u32>(i);
     {
         GT_FRAME(0x10u);
-        (void)Class_08C8A120_reset_elements_and_record(game, table->f0 + index * 84u);
+        (void)reset_elements_and_record(game, table->f0 + index * 84u);
     }
     func_088F0F08(game, word(game, word(game, self + 204u) + 8u) + (index << 3));
 }
@@ -420,8 +420,8 @@ GT_FUNCTION(0x088F1278u, func_088F1278, Void, (Game &game, Ptr<Object_088F1278> 
     read_64_bytes(game, read_cursor, address_of(self->f14));
 }
 
-// Class_08C8A120_reset_elements_and_record(this): clear_and_visit_elements(this), then func_088F0FBC(this + 0x14) (tail call).
-GT_FUNCTION(0x088F12E0u, Class_08C8A120_reset_elements_and_record, Word, (Game &game, Ptr<Object_088F1268> self)) {
+// reset_elements_and_record(this): clear_and_visit_elements(this), then func_088F0FBC(this + 0x14) (tail call).
+GT_FUNCTION(0x088F12E0u, reset_elements_and_record, Word, (Game &game, Ptr<Object_088F1268> self)) {
     {
         GT_FRAME(0x10u);
         (void)clear_and_visit_elements(game, pointer_cast<Object_088F1288>(self));
@@ -430,7 +430,7 @@ GT_FUNCTION(0x088F12E0u, Class_08C8A120_reset_elements_and_record, Word, (Game &
 }
 
 GT_FUNCTION(0x088F1308u, func_088F1308, Word, (Game &game, Ptr<Object_088F1268> self)) {
-    return Class_08C8A120_reset_elements_and_record(game, self);
+    return reset_elements_and_record(game, self);
 }
 
 GT_FUNCTION(0x088F1310u, func_088F1310, Void, (Game &game, Ptr<Object_088F1268> self)) {

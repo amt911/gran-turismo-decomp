@@ -148,7 +148,7 @@ GT_FUNCTION(0x088FC794u, func_088FC794, Void, (Game &game, Ptr<Object_088FC794> 
     list->f4 = list;
     self->f540.f0 = list;
     (void)make_shared_named_object(game, address_of(local_8[0]), self, self->f530, self->f534, pointer_cast<u32>(member));
-    (void)Class_08C8A120_step_course_data_events(game, local_8[0]);
+    (void)step_course_data_events(game, local_8[0]);
     release_block(game, local_8[1]);
     const u32 text = get_database_string_for_key(game, self->f530, self->f534);
     (void)gt_libc_snprintf(game, address_of(local_10), 0x40u, text_08CA0F4C, text);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x088FCA30u, func_088FCA30, Void, (Game &game, Ptr<Object_088FC794> 
     list->f4 = list;
     self->f540.f0 = list;
     make_shared_named_object(game, address_of(local_8[0]), self, self->f530, self->f534, pointer_cast<u32>(member));
-    Class_08C8A120_step_course_data_events(game, local_8[0]);
+    step_course_data_events(game, local_8[0]);
     release_block(game, local_8[1]);
     const u32 text = get_database_string_for_key(game, self->f530, self->f534);
     gt_libc_snprintf(game, address_of(local_10), 0x40u, text_08CA0F4C, text);

@@ -46,7 +46,7 @@ GT_FUNCTION(0x089A9300u, mRenderContext_enlist_at_end, Word, (Game &game)) {
 // Under the mutex 0x08CF4A2C: copies f12 / f13 into the object's floats at +0xE4 / +0xE8 when the byte flags +0xF8 /
 // +0xF9 are zero, calls 0x089A8A78(object, +0xE4, +0xE8), resets the channels at +0x74 / +0x80 for the zero flags, and
 // writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
-GT_FUNCTION(0x089AA9BCu, func_089AA9BC, Word, (Game &game, Ptr<Object_089773D0_2> object, float x, float y)) {
+GT_FUNCTION(0x089AA9BCu, mRenderContext_setMousePosition, Word, (Game &game, Ptr<Object_089773D0_2> object, float x, float y)) {
     GT_FRAME(0x20u);
     const u32 lock = data_08CF4A2C;
     gt_libc_page_heap_heap_lock(game, lock);

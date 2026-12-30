@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A94BE8u, hByteData_copy_bytes_from_object, Word, (Game &game, Pt
         const u32 n = call_virtual(game, object, 0xD8u, {object}).v0;
         object = object_of();
         const Ptr<u8> p = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-        result = set_size(game, self, n);
+        result = hByteData_set_size(game, self, n);
         if (p != 0u && n != 0u) { frame.close(); return gt_libc_memcpy(game, self->f14, p, n); }
     }
     return result;

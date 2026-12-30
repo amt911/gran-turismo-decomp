@@ -110,43 +110,43 @@ GT_FUNCTION(0x08BF863Cu, Class_08CCE958_call_chain_into_holder, Word, (Game &gam
     return result_holder;
 }
 
-GT_FUNCTION(0x08BF89C0u, func_08BF89C0, Word, (Game &game, Ptr<Object_08BF89C0> self)) {
+GT_FUNCTION(0x08BF89C0u, mRenderContext_get_pause, Word, (Game &game, Ptr<Object_08BF89C0> self)) {
     return self->f6D;
 }
 
-GT_FUNCTION(0x08BF89C8u, func_08BF89C8, Void, (Game &game, Ptr<Object_08BF89C8> self, u32 value)) {
+GT_FUNCTION(0x08BF89C8u, mRenderContext_set_pause, Void, (Game &game, Ptr<Object_08BF89C8> self, u32 value)) {
     self->f6D = value;
 }
 
-GT_FUNCTION(0x08BF89D0u, func_08BF89D0, Word, (Game &game, Ptr<Object_08BF89D0> self)) {
+GT_FUNCTION(0x08BF89D0u, mRenderContext_get_enable, Word, (Game &game, Ptr<Object_08BF89D0> self)) {
     return self->f6E;
 }
 
-GT_FUNCTION(0x08BF89D8u, func_08BF89D8, Void, (Game &game, Ptr<Object_08BF89D8> self, u32 value)) {
+GT_FUNCTION(0x08BF89D8u, mRenderContext_set_enable, Void, (Game &game, Ptr<Object_08BF89D8> self, u32 value)) {
     self->f6E = value;
 }
 
-GT_FUNCTION(0x08BF89E0u, func_08BF89E0, Word, (Game &game, Ptr<Object_08BF89E0> self)) {
+GT_FUNCTION(0x08BF89E0u, mRenderContext_get_event_mask, Word, (Game &game, Ptr<Object_08BF89E0> self)) {
     return self->f70;
 }
 
-GT_FUNCTION(0x08BF89E8u, func_08BF89E8, Void, (Game &game, Ptr<Object_08BF89E8> self, u32 value)) {
+GT_FUNCTION(0x08BF89E8u, mRenderContext_set_event_mask, Void, (Game &game, Ptr<Object_08BF89E8> self, u32 value)) {
     self->f70 = value;
 }
 
-GT_FUNCTION(0x08BF89F0u, func_08BF89F0, Word, (Game &game, Ptr<Object_08BF89F0> self)) {
+GT_FUNCTION(0x08BF89F0u, mRenderContext_get_follow_cursor_x, Word, (Game &game, Ptr<Object_08BF89F0> self)) {
     return self->fF8;
 }
 
-GT_FUNCTION(0x08BF89F8u, func_08BF89F8, Void, (Game &game, Ptr<Object_08BF89F8> self, u32 value)) {
+GT_FUNCTION(0x08BF89F8u, mRenderContext_set_follow_cursor_x, Void, (Game &game, Ptr<Object_08BF89F8> self, u32 value)) {
     self->fF8 = value;
 }
 
-GT_FUNCTION(0x08BF8A00u, func_08BF8A00, Word, (Game &game, Ptr<Object_08BF8A00> self)) {
+GT_FUNCTION(0x08BF8A00u, mRenderContext_get_follow_cursor_y, Word, (Game &game, Ptr<Object_08BF8A00> self)) {
     return self->fF9;
 }
 
-GT_FUNCTION(0x08BF8A08u, func_08BF8A08, Void, (Game &game, Ptr<Object_08BF8A08> self, u32 value)) {
+GT_FUNCTION(0x08BF8A08u, mRenderContext_set_follow_cursor_y, Void, (Game &game, Ptr<Object_08BF8A08> self, u32 value)) {
     self->fF9 = value;
 }
 

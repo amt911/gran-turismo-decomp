@@ -80,7 +80,7 @@ void fetch_shared(Game &game, u32 self, u32 size, u32 pointer_slot) {
     if (owner != 0u) (void)add_word(game, owner + 4u, 1u);
     put(game, pointer_slot + 4u, node);
     release(game, owner);
-    if (word(game, pointer_slot + 4u) == 0u) (void)Class_08C8A120_free_block_under_lock(game, allocator, block);
+    if (word(game, pointer_slot + 4u) == 0u) (void)free_block_under_lock(game, allocator, block);
     release(game, owner);
     ignore_variadic_arguments(game, pointer_slot + 4u, block, block);
     release(game, owner);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     request->f0.f2C.f8.f4 = 0u;
     put(game, request_slot, request);
     create_shared_object_2(game, frame.at(0x1Cu), self->f0, address_of(name_path), third_path, request_slot);
-    Class_08C8A120_advance_state_machine(game, word(game, frame.at(0x1Cu)));
+    advance_state_machine(game, word(game, frame.at(0x1Cu)));
     release_shared_reference_2(game, &local_20);
     gt_libc_snprintf(game, second_result, 0x40u, kPathFormat5, key);
     local_14.f0 = 0u;

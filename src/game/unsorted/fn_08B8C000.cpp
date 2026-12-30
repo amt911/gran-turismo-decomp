@@ -110,19 +110,19 @@ GT_FUNCTION(0x08B8C400u, func_08B8C400, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B8C42Cu, func_08B8C42C, Void, (Game &game, Ptr<Object_08B8C42C> self, float value)) {
+GT_FUNCTION(0x08B8C42Cu, mRaceFadeActor_set_speed, Void, (Game &game, Ptr<Object_08B8C42C> self, float value)) {
     self->f84 = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08B8C434u, func_08B8C434, Float, (Game &game, Ptr<Object_08B8C434> self)) {
+GT_FUNCTION(0x08B8C434u, mRaceFadeActor_get_speed, Float, (Game &game, Ptr<Object_08B8C434> self)) {
     return self->f84;
 }
 
-GT_FUNCTION(0x08B8C43Cu, func_08B8C43C, Void, (Game &game, Ptr<Object_08B8C43C> self, u32 value)) {
+GT_FUNCTION(0x08B8C43Cu, mRaceFadeActor_set_continuous, Void, (Game &game, Ptr<Object_08B8C43C> self, u32 value)) {
     self->f80 = value;
 }
 
-GT_FUNCTION(0x08B8C444u, func_08B8C444, Word, (Game &game, Ptr<Object_08B8C444> self)) {
+GT_FUNCTION(0x08B8C444u, mRaceFadeActor_get_continuous, Word, (Game &game, Ptr<Object_08B8C444> self)) {
     return self->f80;
 }
 

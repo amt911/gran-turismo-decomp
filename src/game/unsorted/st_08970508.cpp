@@ -130,7 +130,7 @@ GT_FUNCTION(0x08970630u, mWidget_show_value_with_second_format, Word, (Game &gam
 }
 
 // Loads a word from the stream (a1) and calls 0x089664D4(self, word).
-GT_FUNCTION(0x08971294u, Class_08C8B5E0_load_vertical_scale_preset, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08971294_1> stream)) {
+GT_FUNCTION(0x08971294u, mWidget_load_pack_type_y, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08971294_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08971294_table> table = stream->f0;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08971294u, Class_08C8B5E0_load_vertical_scale_preset, Word, (Game 
 }
 
 // Loads a byte from the stream (a1) and calls 0x089666F8(self, 3), or (self, 0) when the byte is zero.
-GT_FUNCTION(0x08971F10u, Class_08C8B5E0_read_and_set_two_bit_field_2, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08971F10_1> stream)) {
+GT_FUNCTION(0x08971F10u, mWidget_load_pack_end, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08971F10_1> stream)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08971F10_table> table = stream->f0;
     const u32 reader = frame.at(0x4u);
@@ -150,11 +150,11 @@ GT_FUNCTION(0x08971F10u, Class_08C8B5E0_read_and_set_two_bit_field_2, Word, (Gam
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     const u32 enabled = u8_at(game, frame.at(0x1u));
-    return Class_08C8B5E0_set_guarded_two_bit_field(game, self, enabled != 0u ? 3u : 0u);
+    return mWidget_set_pack_side(game, self, enabled != 0u ? 3u : 0u);
 }
 
 // Loads a string from the stream (a1) and calls 0x08966E24(self, string, 0).
-GT_FUNCTION(0x08972E2Cu, Class_08C8B5E0_read_width, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
+GT_FUNCTION(0x08972E2Cu, mWidget_load_minimum_width, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, text, 4u);
     const u32 reader = frame.at(0x8u);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08972E2Cu, Class_08C8B5E0_read_width, Word, (Game &game, Ptr<Objec
 }
 
 // Loads a string from the stream (a1) and calls 0x08966E24(self, 0, string).
-GT_FUNCTION(0x08972EF0u, Class_08C8B5E0_read_height, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
+GT_FUNCTION(0x08972EF0u, mWidget_load_minimum_height, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, text, 4u);
     const u32 reader = frame.at(0x8u);

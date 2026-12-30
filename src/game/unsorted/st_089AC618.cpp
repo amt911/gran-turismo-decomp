@@ -125,7 +125,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
         self->fC0 = source->fF4;
     }
 
-    set_flag_and_refresh_corner(game, self, 1u);
+    mRenderContext_set_cursor_visible(game, self, 1u);
     func_08BFA998(game, address_of(self->f12C), 0xAu);
     gt_core_holder_destroy(game, &c);
     gt_core_holder_destroy(game, &b);

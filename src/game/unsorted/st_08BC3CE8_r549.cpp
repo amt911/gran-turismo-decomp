@@ -172,7 +172,7 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
     release_block(game, block);
     if (word(game, frame.at(4u)) == 0u) {
         release_resources_2(game, handle);
-        Class_08C8A120_free_block_under_lock(game, owner, handle);
+        free_block_under_lock(game, owner, handle);
         prune_unused_entries(game, owner + 0x98u);
     }
     release_block(game, block);
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08BE81A0u, mColorInterpolator_resize_elements, Word, (Game &game, 
 }
 
 // Calls 0x08969B98 with the second argument (a1) as its first argument and self (a0), self+4 and two zeros after it, then returns self.
-GT_FUNCTION(0x08BE9218u, Class_08C8B5E0_load_screen_box, Word, (Game &game, Ptr<Object_08BE9218> self, u32 value)) {
+GT_FUNCTION(0x08BE9218u, mWidget_get_screen_position, Word, (Game &game, Ptr<Object_08BE9218> self, u32 value)) {
     GT_FRAME(0x10u);
     get_screen_box(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
     return self;

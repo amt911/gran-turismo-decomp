@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A0EF38u, mAdjustment_register_members, Word, (Game &game, Ptr<Ob
 
 // Constructs the string at a0 (returned) from the text 0x08B20968 gives for the low nibble of the byte at a1+0x63,
 // or as the empty string when there is none.
-GT_FUNCTION(0x08A0F990u, Class_08C8E0D0_get_high_field_name, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0F990_1> source)) {
+GT_FUNCTION(0x08A0F990u, mActor_get_focus_leave_action_name, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0F990_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_4, 4u);
     set_entries_and_count_2(game, &local_4, data_08C8E004);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A0F990u, Class_08C8E0D0_get_high_field_name, Word, (Game &game, 
 
 // Constructs the string at a0 (returned) from the text 0x08B20968 gives for bits 20..23 of the word at a1+0x60,
 // or as the empty string when there is none.
-GT_FUNCTION(0x08A0FA1Cu, Class_08C8E0D0_get_low_field_name, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0FA1C_1> source)) {
+GT_FUNCTION(0x08A0FA1Cu, mActor_get_focus_enter_action_name, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0FA1C_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_4, 4u);
     set_entries_and_count_2(game, &local_4, data_08C8E004);

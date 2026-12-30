@@ -481,11 +481,11 @@ GT_FUNCTION(0x08C36358u, sort_record_heap, Void, (Game &game, Ptr<Object_08C35F3
     }
 }
 
-GT_FUNCTION(0x08C36B9Cu, func_08C36B9C, Word, (Game &game, Ptr<Object_08C36B9C> self)) {
+GT_FUNCTION(0x08C36B9Cu, hVoid_get_line, Word, (Game &game, Ptr<Object_08C36B9C> self)) {
     return self->f18;
 }
 
-GT_FUNCTION(0x08C36BA4u, func_08C36BA4, Void, (Game &game, Ptr<Object_08C36BA4> self, u32 value)) {
+GT_FUNCTION(0x08C36BA4u, hVoid_set_line, Void, (Game &game, Ptr<Object_08C36BA4> self, u32 value)) {
     self->f18 = value;
 }
 
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08C36BCCu, func_08C36BCC, Word, (Game &)) {
     return 44u;
 }
 
-GT_FUNCTION(0x08C36C6Cu, get_string_field, Word, (Game &game, u32 self, Ptr<Object_08C36C6C_1> object)) {
+GT_FUNCTION(0x08C36C6Cu, hVoid_get_file, Word, (Game &game, u32 self, Ptr<Object_08C36C6C_1> object)) {
     GT_FRAME(0x10u);
     String_copy(game, self, address_of(object->f14));
     return self;
@@ -522,7 +522,7 @@ GT_FUNCTION(0x08C36C98u, func_08C36C98, DoubleWord, (Game &game, Ptr<Object_08C3
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C36CE0u, func_08C36CE0, Word, (Game &game, Ptr<Object_08C36CE0> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x08C36CE0u, hVoid_set_file, Word, (Game &game, Ptr<Object_08C36CE0> self, Ptr<u32> a1)) {
     return String_assign(game, address_of(self->f14), a1);
 }
 

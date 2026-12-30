@@ -41,7 +41,7 @@ GT_FUNCTION(0x089E80A4u, move_selection_left, Word, (Game &game, Ptr<mIconBox> s
         return 0u;
     }
     const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
-    set_selected_index(game, pointer_cast<Object_089699D8>(self), entry);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), entry);
     return 1u;
 }
 

@@ -363,7 +363,7 @@ u32 step_back_entries(Game &game, u32 self, u32 limit) {
     if (index == current) {
         return 0u;
     } else {
-        set_current_item_index_locked(game, self, index);
+        mListBox_set_focus_index(game, self, index);
         return 1u;
     }
 }

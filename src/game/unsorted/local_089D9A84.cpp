@@ -35,7 +35,7 @@ GT_FUNCTION(0x089D9A84u, find_part_at_position, Word, (Game &game, Ptr<Object_08
     Ptr<Object_089DA370_1> result = 0u;
     GT_FRAME(0x30u);
     self->f94 = 0.0f;
-    const float start = get_selected_float(game, self);
+    const float start = mInterpolator_get_start_delay(game, self);
     self->f98 = start;
     const Ptr<Object_089DA370_1> count = call_pointer(game, self->f0->f1C8, {self}).v0;
     self->fA4 = 0u;

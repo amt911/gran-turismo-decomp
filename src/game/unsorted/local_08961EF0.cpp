@@ -134,7 +134,7 @@ GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_
     drop_owner_reference(game, owner);
 
     assign_weak_pointer_3(game, frame.at(0x8u), job + 0x20u, job);
-    Class_08C8B3B8_update_load_state(game, word(game, frame.at(0x4u)));
+    update_load_state(game, word(game, frame.at(0x4u)));
     release_block(game, word(game, frame.at(0x8u)));
 
     RecursiveLock_acquire(game, address_of(owner->f0));

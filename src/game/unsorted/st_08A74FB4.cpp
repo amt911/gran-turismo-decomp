@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A75DB8u, join_leading_names_into_last, Void, (Game &game, Ptr<Ob
 }
 
 // Builds in `out` a holder of the object at +0x20 of what a lookup of `key` (through two temporaries) finds. Returns `out`.
-GT_FUNCTION(0x08A777CCu, serialize_to_byte_buffer, Word, (Game &game, u32 out, u32 key)) {
+GT_FUNCTION(0x08A777CCu, hObject_serialize, Word, (Game &game, u32 out, u32 key)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u32, key_slot, 0u);
     GT_LOCAL(u32, found, 4u);

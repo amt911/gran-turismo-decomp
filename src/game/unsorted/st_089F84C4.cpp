@@ -61,7 +61,7 @@ GT_FUNCTION(0x089F84C4u, mFaceColorInterpolator_end_value, Void, (Game &game, u3
         GT_LOCAL(u32, holder, 8u);
         GT_LOCAL(Object_089F9B34, built, 0xCu);
         const Ptr<Object_089F7D30> target = resolve(&handle);
-        const Ptr<Object_089F9B34> source = func_089F7D30(game, target, 0u);
+        const Ptr<Object_089F9B34> source = mFaceColorInterpolator_getEndValue(game, target, 0u);
         func_089FA280(game, &built, source);
         build_color_array_from_copy(game, address_of(holder), &built);
         const u32 held = holder;

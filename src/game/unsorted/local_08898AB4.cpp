@@ -62,7 +62,7 @@ GT_FUNCTION(0x08898AB4u, Class_08CC20A8_refresh_slot_entries, Word, (Game &game,
 }
 
 // Copies `source` into record `index` at object+0xA8, propagating to the previous record in state 1 or the next one in state 0.
-GT_FUNCTION(0x08A05FA4u, set_first_color, Word, (Game &game, Ptr<Object_08A05FA4> object, u32 index, Ptr<Object_08A05FA4_2> source)) {
+GT_FUNCTION(0x08A05FA4u, mColorInterpolator_setStartValue, Word, (Game &game, Ptr<Object_08A05FA4> object, u32 index, Ptr<Object_08A05FA4_2> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A05FA4_vector> vector = address_of(object->fA8);
     const u32 offset = index * 96u;

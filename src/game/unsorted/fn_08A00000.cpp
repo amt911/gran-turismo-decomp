@@ -124,11 +124,11 @@ GT_FUNCTION(0x08A003F8u, move_child_to_last, Void, (Game &game, Ptr<Object_08A00
     gt_core_object_release(game, pointer_cast<Object_08A5B970>(argument_value));
 }
 
-// are_both_checks_passed(a, b) -> 1 when Class_08C8B5E0_is_check_passed_and_flagged(a, b) and is_checked_and_flagged(b) both hold.
+// are_both_checks_passed(a, b) -> 1 when mWidget_get_pack_children(a, b) and is_checked_and_flagged(b) both hold.
 GT_FUNCTION(0x08A00448u, are_both_checks_passed, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08965BE0> b)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
-    if (Class_08C8B5E0_is_check_passed_and_flagged(game, self) != 0u && is_checked_and_flagged(game, b) != 0u) result = 1u;
+    if (mWidget_get_pack_children(game, self) != 0u && is_checked_and_flagged(game, b) != 0u) result = 1u;
     return result;
 }
 
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A0048Cu, mComposite_call_member, Word, (Game &game, u32 self, Pt
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x08A004C8u, func_08A004C8, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x08A004C8u, mComposite_get_mask_path, Word, (Game &, u32 self)) {
     return self + 260u;
 }
 
@@ -173,19 +173,19 @@ GT_FUNCTION(0x08A00574u, mComposite_walk_descendants_and_set_flag, Word, (Game &
     return result;
 }
 
-// mComposite_request_child_layout(this, x): the node x's virtual +0x16C gives is linked (Class_08C8B5E0_set_layout_and_flag_bits(node, 1)) when this is
-// ready (Class_08C8B5E0_is_check_passed_and_flagged) and the node lacks bit 12 of +0xE0.
+// mComposite_request_child_layout(this, x): the node x's virtual +0x16C gives is linked (mWidget_set_packing(node, 1)) when this is
+// ready (mWidget_get_pack_children) and the node lacks bit 12 of +0xE0.
 GT_FUNCTION(0x08A005C0u, mComposite_request_child_layout, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_0899261C_1> x)) {
     u32 node;
     {
         GT_FRAME(0x10u);
         node = call_pointer(game, x->f0->f16C, {x}).v0;
         if (node == 0u) return;
-        const u32 answer = Class_08C8B5E0_is_check_passed_and_flagged(game, self);
+        const u32 answer = mWidget_get_pack_children(game, self);
         if (answer == 0u) return;
     }
     const u32 answer_2 = Ptr<Object_08A005C0_node>(node)->fE0 & 0x1000u;
-    if (answer_2 == 0u) Class_08C8B5E0_set_layout_and_flag_bits(game, pointer_cast<Object_08808D54>(Ptr<Object_08A005C0_node>(node)), 1u);
+    if (answer_2 == 0u) mWidget_set_packing(game, pointer_cast<Object_08808D54>(Ptr<Object_08A005C0_node>(node)), 1u);
 }
 
 GT_FUNCTION(0x08A00638u, func_08A00638, Void, (Game &game, Ptr<Object_08A00638> self, Ptr<Object_08808D54> a1)) {

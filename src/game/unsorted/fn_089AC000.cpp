@@ -155,7 +155,7 @@ GT_FUNCTION(0x089ACEE8u, set_object_if_point_inside, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089AA95C_1, local_0, 0u);
     GT_LOCAL(Object_089AA95C_2, local_4, 4u);
-    if (is_nibble_matched_and_flagged(game, object) == 0u) return;
+    if (mWidget_get_can_focus(game, object) == 0u) return;
     float left_edge = 0.0f;
     float top_edge = 0.0f;
     float right_edge = 0.0f;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x089ACEE8u, set_object_if_point_inside, Void, (Game &game, Ptr<Obje
 }
 
 // push_car_history_entry(self, car): advances the history ring self+0xB0 (64-byte entries, count self+0xB4) by one entry whose
-// +0x34 is the previous one's scaled by func_08967530(car); a non-positive result ends there. By func_08965BD4(car):
+// +0x34 is the previous one's scaled by mWidget_get_opacity(car); a non-positive result ends there. By func_08965BD4(car):
 // kind 1 offsets the car's position (+0x70) by the previous entry's position scaled lane-wise ((x, y) x (z, w) + (x, y)),
 // kind 2 adds the previous (x, y) to the car's position, kind 3 takes the position as is and an identity orientation;
 // kinds 1 and 2 keep the previous orientation. The two position lanes go to translate_matrix(entry+0x10, ...). Then
@@ -229,8 +229,8 @@ GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_0
     self->fB4 = count;
     const Ptr<Object_089AD0E0_previous> previous = entry - 0x40u;
     const float base = previous->f34;
-    low_word_before(game, count << 6);  // func_08967530 returns in f0 only: v0 keeps this offset when the weight ends the frame
-    const float weight = base * func_08967530(game, car);
+    low_word_before(game, count << 6);  // mWidget_get_opacity returns in f0 only: v0 keeps this offset when the weight ends the frame
+    const float weight = base * mWidget_get_opacity(game, car);
     entry->f34 = weight;
     if (!(0.0f < weight)) return;
     const u32 kind = func_08965BD4(game, car);
@@ -530,7 +530,7 @@ GT_FUNCTION(0x089AF890u, mRenderContext_reset_render_state, Void, (Game &game, P
     call_slot(game, object, 352u, {object, self});
 }
 
-GT_FUNCTION(0x089AF91Cu, count_list_elements, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AF91Cu, mRenderContext_getPageCount, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     constexpr u32 kLock = data_08CF4AA4;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
@@ -541,15 +541,15 @@ GT_FUNCTION(0x089AF91Cu, count_list_elements, Word, (Game &game, Ptr<Object_0880
 
 // 0x089AF974 (a0 = an object): 0x089AA658(frame, a0) fills the frame, 0x089AF91C(a0) answers a count, and one more is added
 // when the object at the frame's +0 (asserted non-null) answers true through both 0x089A717C and 0x089A7120; v0 is that sum.
-GT_FUNCTION(0x089AF974u, count_elements_and_transition, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AF974u, mRenderContext_getLayerCount, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     get_root_transition(game, address_of(local_0), self);
-    const u32 counted = count_list_elements(game, self);
+    const u32 counted = mRenderContext_getPageCount(game, self);
     Ptr<mRootTransition> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 extra = 0u;
-    if (get_held_object(game, object) != 0u) {
+    if (mRootTransition_root_window(game, object) != 0u) {
         object = local_0;
         if (object == 0u) gt_core_null_object_check(game);
         extra = is_active(game, object) != 0u ? 1u : 0u;

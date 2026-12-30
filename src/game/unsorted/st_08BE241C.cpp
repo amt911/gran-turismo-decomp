@@ -210,7 +210,7 @@ GT_FUNCTION(0x08BE90D8u, make_float_pair_object, Void, (Game &game, u32 object, 
 }
 
 // Calls 0x08969D2C with pointers to stack copies of the two floats at a1 (first, then second).
-GT_FUNCTION(0x08BE9188u, Class_08C8B5E0_set_rectangle_position, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08BE9188_1> source)) {
+GT_FUNCTION(0x08BE9188u, mWidget_set_screen_position, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08BE9188_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08BE9188u, Class_08C8B5E0_set_rectangle_position, Void, (Game &gam
 }
 
 // Calls 0x08969D2C with only its second pointer set, to a stack copy of the float argument.
-GT_FUNCTION(0x08BE91C0u, set_rectangle_y, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
+GT_FUNCTION(0x08BE91C0u, mWidget_set_sy, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     bits(local_0) = bits_of(value);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08BE91C0u, set_rectangle_y, Void, (Game &game, Ptr<Object_08808D54
 }
 
 // Calls 0x08969D2C with only its first pointer set, to a stack copy of the float argument.
-GT_FUNCTION(0x08BE91ECu, set_rectangle_x, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
+GT_FUNCTION(0x08BE91ECu, mWidget_set_sx, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     bits(local_0) = bits_of(value);

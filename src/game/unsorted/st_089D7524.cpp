@@ -76,7 +76,7 @@ GT_FUNCTION(0x089DAD90u, mImageShape_enlist_at_end, Word, (Game &game)) {
 
 // Locks the 0x08CF5400 mutex, ORs flags into self+0x140 from the low bytes of the three switches (0x400/0x800/0x1000),
 // sets self+0x1BC to 1 when any is set, then unlocks and tail-calls 0x08B3457C.
-GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> self, u32 set_400, u32 set_800, u32 set_1000)) {
+GT_FUNCTION(0x089DB14Cu, mImageShape_update, Word, (Game &game, Ptr<Object_089DB14C> self, u32 set_400, u32 set_800, u32 set_1000)) {
     const u32 wants_400 = set_400 & 0xFFu;
     const u32 wants_800 = set_800 & 0xFFu;
     const u32 wants_1000 = set_1000 & 0xFFu;

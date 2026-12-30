@@ -268,7 +268,7 @@ GT_FUNCTION(0x08994994u, mScrollable_v_adjustment, Word, (Game &game, u32 out, u
 
 // Lays out the widget a0: if it has a child (+0x130), gives it a rectangle inside the parent's size (margins from the
 // child when 0x08A008BC is positive) and keeps the margins (+0x134, +0x138) and the size less the far ones (+0x144, +0x148).
-GT_FUNCTION(0x089965F0u, layout_child_widget, Void, (Game &game, Ptr<Object_089965F0> self)) {
+GT_FUNCTION(0x089965F0u, mScrollClip_updateGeometry, Void, (Game &game, Ptr<Object_089965F0> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, width, 0u);
     GT_LOCAL(float, height, 4u);
@@ -286,7 +286,7 @@ GT_FUNCTION(0x089965F0u, layout_child_widget, Void, (Game &game, Ptr<Object_0899
     bits(right) = 0u;
     bits(bottom) = 0u;
     if (signed_of(count_unflagged_children(game, measured)) > 0) {
-        get_children_bounds(game, &margins, self->f130);
+        mComposite_getChildrenRegion(game, &margins, self->f130);
         const u32 first = bits(margins.x);
         const u32 second = bits(margins.y);
         bits(left) = first;

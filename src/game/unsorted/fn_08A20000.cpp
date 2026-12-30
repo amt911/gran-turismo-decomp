@@ -943,7 +943,7 @@ GT_FUNCTION(0x08A23DC4u, MEngineSound_play, Word, (Game &game, u32, u32 source))
                                 }
 }
 
-GT_FUNCTION(0x08A23FD8u, Class_08C8E464_get_second_string, Word, (Game &game, u32 value, Ptr<Object_08A23FD8_1> object)) {
+GT_FUNCTION(0x08A23FD8u, get_second_string, Word, (Game &game, u32 value, Ptr<Object_08A23FD8_1> object)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;

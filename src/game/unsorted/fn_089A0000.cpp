@@ -356,7 +356,7 @@ GT_FUNCTION(0x089A1934u, mScalarInterpolator_copy_from, Word, (Game &game, Ptr<m
     return func_08BF4CF0(game, address_of(self->fA8), address_of(other->fA8));
 }
 
-GT_FUNCTION(0x089A1990u, set_linked_first_value, Void, (Game &game, Ptr<Object_089A1990> self, u32 index, float value)) {
+GT_FUNCTION(0x089A1990u, mScalarInterpolator_setStartValue, Void, (Game &game, Ptr<Object_089A1990> self, u32 index, float value)) {
     // Sets the float at +0x20 of element a1 and carries it to the neighbours that are linked to it.
     const u32 offset = (index << 5) + (index << 3);
     put_float(game, self->fA8.f0 + offset + 0x20u, value);
@@ -377,7 +377,7 @@ GT_FUNCTION(0x089A1990u, set_linked_first_value, Void, (Game &game, Ptr<Object_0
     }
 }
 
-GT_FUNCTION(0x089A1A48u, set_linked_second_value, Void, (Game &game, Ptr<Object_089A1A48> self, u32 index, float value)) {
+GT_FUNCTION(0x089A1A48u, mScalarInterpolator_setEndValue, Void, (Game &game, Ptr<Object_089A1A48> self, u32 index, float value)) {
     // Sets the float at +0x24 of element a1 and carries it to the neighbours that are linked to it.
     const u32 offset = (index << 5) + (index << 3);
     put_float(game, self->fA8.f0 + offset + 0x24u, value);
@@ -679,16 +679,16 @@ GT_FUNCTION(0x089A2FCCu, append_value_node, Word, (Game &game, Ptr<Object_089A2F
 }
 
 // set_focused_widget(this, object): under kLinkLock, this's linked object (+0x144) is replaced — the old one
-// unflagged (set_flag_bit_one_on_chain(old, 0)) and released, the new one flagged (1) and retained.
+// unflagged (mWidget_set_focus(old, 0)) and released, the new one flagged (1) and retained.
 GT_FUNCTION(0x089A301Cu, set_focused_widget, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08808D54> object)) {
     constexpr u32 kLinkLock = &g_08CF4950;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kLinkLock);
         if (const Ptr<Object_08808D54> old = self->f144; old != 0u && old->f4 != 0u)
-            (void)set_flag_bit_one_on_chain(game, old, 0u);
+            (void)mWidget_set_focus(game, old, 0u);
         if (object != 0u) {
-            (void)set_flag_bit_one_on_chain(game, object, 1u);
+            (void)mWidget_set_focus(game, object, 1u);
             (void)gt_core_object_retain_weak(game, object);
         }
         if (const Ptr<Object_08808D54> old = self->f144; old != 0u) (void)gt_core_object_release_weak(game, old);
@@ -722,13 +722,13 @@ GT_FUNCTION(0x089A3130u, get_focused_widget, Word, (Game &game, Ptr<Object_08968
 }
 
 // find_outermost_focused_match(x) -> the last object in the chain from get_focused_widget(x) (next: func_08965CE0) for which
-// is_nibble_matched_and_flagged holds, else 0.
+// mWidget_get_can_focus holds, else 0.
 GT_FUNCTION(0x089A318Cu, find_outermost_focused_match, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x10u);
     Ptr<Object_08808D54> result = 0u;
     for (Ptr<Object_08808D54> object = get_focused_widget(game, self); object != 0u;
          object = func_08965CE0(game, object))
-        if (is_nibble_matched_and_flagged(game, object) != 0u) result = object;
+        if (mWidget_get_can_focus(game, object) != 0u) result = object;
     return result;
 }
 
@@ -857,7 +857,7 @@ GT_FUNCTION(0x089A3930u, mRootWindow_key_pressed, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x50u);
     const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
     if (handled != 0u) return handled;
-    const auto locked = [&] { return get_locked_byte_value(game, input) != 0u && (word(game, self + 0x138u) & 0x80u) != 0u; };
+    const auto locked = [&] { return mRenderContext_get_cursor_visible(game, input) != 0u && (word(game, self + 0x138u) & 0x80u) != 0u; };
     const auto move = [&](u32 mode, float dx, float dy, u32 holder_offset) -> u32 {
         if (move_focus_in_direction(game, self, mode, dx, dy) == 0u) return 1u;
         const u32 holder = frame.at(holder_offset);

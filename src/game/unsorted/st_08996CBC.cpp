@@ -224,7 +224,7 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
     }
     const u32 cleared = with_bit_field(flags, 0u, 3, 1);
     self->f13C = cleared;
-    set_flag_and_refresh_corner(game, other, bit_field(cleared, 2, 1));
+    mRenderContext_set_cursor_visible(game, other, bit_field(cleared, 2, 1));
     set_selected_object(game, other, 0u);
     const Ptr<Object_0899FD68_has_listener> has_listener = self->f164;
     if (has_listener == 0u) return;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
 
 // Asks the value `source` (virtual +8) to fill a record on the frame, frees the record's string and calls
 // 0x0899D5C0(self, the flag the callee wrote is zero).
-GT_FUNCTION(0x089A0610u, read_inverted_flag_property_2, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A0610_1> source)) {
+GT_FUNCTION(0x089A0610u, mScaleBar_load_scale_direction, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A0610_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, flag, 4u);
     const u32 record = frame.at(8u);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x089A0610u, read_inverted_flag_property_2, Word, (Game &game, Ptr<O
         const s32 count = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (count <= 0) String_free_block(game, header);
     }
-    return func_0899D5C0(game, self, flag == 0u ? 1u : 0u);
+    return mScaleBar_set_horizontal(game, self, flag == 0u ? 1u : 0u);
 }
 
 } // namespace gt::game

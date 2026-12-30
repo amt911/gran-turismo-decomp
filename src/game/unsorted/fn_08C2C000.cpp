@@ -151,15 +151,15 @@ GT_FUNCTION(0x08C2C8B8u, func_08C2C8B8, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08C2C8C0u, func_08C2C8C0, Word, (Game &game, Ptr<Object_08C2C8C0> self)) {
+GT_FUNCTION(0x08C2C8C0u, hByteData_get_size, Word, (Game &game, Ptr<Object_08C2C8C0> self)) {
     return self->f1C;
 }
 
-GT_FUNCTION(0x08C2C8C8u, func_08C2C8C8, Word, (Game &game, Ptr<Object_08C2C8C8> self)) {
+GT_FUNCTION(0x08C2C8C8u, hByteData_get_align, Word, (Game &game, Ptr<Object_08C2C8C8> self)) {
     return self->f20;
 }
 
-GT_FUNCTION(0x08C2C8D0u, func_08C2C8D0, Void, (Game &game, Ptr<Object_08C2C8D0> self, u32 value)) {
+GT_FUNCTION(0x08C2C8D0u, hByteData_set_align, Void, (Game &game, Ptr<Object_08C2C8D0> self, u32 value)) {
     self->f20 = value;
 }
 
@@ -576,7 +576,7 @@ GT_FUNCTION(0x08C2DEE4u, func_08C2DEE4, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08C2DEF4u, clear_and_free_holders, Void, (Game &game, Ptr<Object_08C2DEF4> self)) {
+GT_FUNCTION(0x08C2DEF4u, hArray_clear, Void, (Game &game, Ptr<Object_08C2DEF4> self)) {
     // Empties the vector at +0x14 and releases its old storage.
     GT_FRAME(0x20);
     const u32 end = self->f18;

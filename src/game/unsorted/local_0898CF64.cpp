@@ -52,18 +52,18 @@ void read_string_into_member(Game &game, u32 self, u32 visitor, u32 apply) {
 
 } // namespace
 
-// func_0898CF64(this, visitor): a string property handed to func_089CBFDC (read_string_into_member).
-GT_FUNCTION(0x0898CF64u, func_0898CF64, Void, (Game &game, Ptr<Object_0898CF64> self, u32 visitor)) {
+// mTextFace_load_key(this, visitor): a string property handed to func_089CBFDC (read_string_into_member).
+GT_FUNCTION(0x0898CF64u, mTextFace_load_key, Void, (Game &game, Ptr<Object_0898CF64> self, u32 visitor)) {
     read_string_into_member(game, self, visitor, 0x089CBFDCu);
 }
 
-// func_0898D070(this, visitor): a string property handed to func_089CBFD4.
-GT_FUNCTION(0x0898D070u, func_0898D070, Void, (Game &game, Ptr<Object_0898CF64> self, u32 visitor)) {
+// mTextFace_load_localized_text_page(this, visitor): a string property handed to func_089CBFD4.
+GT_FUNCTION(0x0898D070u, mTextFace_load_localized_text_page, Void, (Game &game, Ptr<Object_0898CF64> self, u32 visitor)) {
     read_string_into_member(game, self, visitor, 0x089CBFD4u);
 }
 
-// func_0898D21C(this, visitor): a string property handed to set_string_locked_2.
-GT_FUNCTION(0x0898D21Cu, func_0898D21C, Void, (Game &game, Ptr<Object_0898CF64> self, u32 visitor)) {
+// mTextFace_load_text(this, visitor): a string property handed to set_string_locked_2.
+GT_FUNCTION(0x0898D21Cu, mTextFace_load_text, Void, (Game &game, Ptr<Object_0898CF64> self, u32 visitor)) {
     read_string_into_member(game, self, visitor, 0x089CC2C4u);
 }
 

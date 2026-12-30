@@ -287,15 +287,15 @@ GT_FUNCTION(0x08BFD414u, func_08BFD414, Word, (Game &game, Ptr<Object_08BFD400> 
     return call_address(game, handler, {a1}).v0;
 }
 
-GT_FUNCTION(0x08BFD420u, func_08BFD420, Word, (Game &game, Ptr<Object_08BFD420> self)) {
+GT_FUNCTION(0x08BFD420u, mProgressFace_get_raw_mode, Word, (Game &game, Ptr<Object_08BFD420> self)) {
     return self->f230;
 }
 
-GT_FUNCTION(0x08BFD428u, func_08BFD428, Void, (Game &game, Ptr<Object_08BFD428> self, u32 value)) {
+GT_FUNCTION(0x08BFD428u, mProgressFace_set_raw_mode, Void, (Game &game, Ptr<Object_08BFD428> self, u32 value)) {
     self->f230 = value;
 }
 
-GT_FUNCTION(0x08BFD430u, func_08BFD430, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x08BFD430u, mProgressFace_get_progress, Word, (Game &, u32 self)) {
     return self + 556u;
 }
 
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08BFDECCu, mParallelActor_destroy_and_free_from_part, Void, (Game 
     mParallelActor_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFDED4u, func_08BFDED4, Word, (Game &game, Ptr<Object_08BFDED4> self)) {
+GT_FUNCTION(0x08BFDED4u, mOptionMenu_is_popuped, Word, (Game &game, Ptr<Object_08BFDED4> self)) {
     return self->f158;
 }
 
@@ -619,24 +619,24 @@ GT_FUNCTION(0x08BFE674u, func_08BFE674, Word, (Game &game, u32 self)) {
 }
 
 // Bit field of the word at self+0x60.
-GT_FUNCTION(0x08BFE67Cu, func_08BFE67C, Word, (Game &game, Ptr<Object_08BFE67C> self)) {
+GT_FUNCTION(0x08BFE67Cu, mNode_get_has_script, Word, (Game &game, Ptr<Object_08BFE67C> self)) {
     const u32 flags = self->f60;
     return (flags >> 2u) & 0x1u;
 }
 
 // Sets flag bit 2 of the word at +0x60 from enabled.
-GT_FUNCTION(0x08BFE688u, func_08BFE688, Word, (Game &game, Ptr<Object_08BFE688> self, u32 enabled)) {
+GT_FUNCTION(0x08BFE688u, mNode_set_has_script, Word, (Game &game, Ptr<Object_08BFE688> self, u32 enabled)) {
     const u32 flags = (self->f60 & ~(1u << 2u)) | ((enabled & 1u) << 2u);
     self->f60 = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08BFE69Cu, func_08BFE69C, Word, (Game &game, Ptr<Object_08BFE69C> self)) {
+GT_FUNCTION(0x08BFE69Cu, mNode_get_is_component, Word, (Game &game, Ptr<Object_08BFE69C> self)) {
     return (self->f60 >> 3) & 1u;
 }
 
-// func_08BF59D0 with other constants:
-GT_FUNCTION(0x08BFE6A8u, func_08BFE6A8, Word, (Game &game, Ptr<Object_08BFE6A8> self, u32 enabled)) {
+// mRootWindow_set_navigate_start_front with other constants:
+GT_FUNCTION(0x08BFE6A8u, mNode_set_is_component, Word, (Game &game, Ptr<Object_08BFE6A8> self, u32 enabled)) {
     const u32 flags = (self->f60 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
     self->f60 = flags;
     return flags;
@@ -891,35 +891,35 @@ GT_FUNCTION(0x08BFFD78u, func_08BFFD78, Word, (Game &)) {
     return 12u;
 }
 
-GT_FUNCTION(0x08BFFD80u, func_08BFFD80, Float, (Game &game, Ptr<Object_08BFFD80> self)) {
+GT_FUNCTION(0x08BFFD80u, mMoveActor_get_ratio, Float, (Game &game, Ptr<Object_08BFFD80> self)) {
     return self->fC4;
 }
 
-GT_FUNCTION(0x08BFFD88u, func_08BFFD88, Void, (Game &game, Ptr<Object_08BFFD88> self, float value)) {
+GT_FUNCTION(0x08BFFD88u, mMoveActor_set_ratio, Void, (Game &game, Ptr<Object_08BFFD88> self, float value)) {
     self->fC4 = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08BFFD90u, func_08BFFD90, Word, (Game &game, Ptr<Object_08BFFD90> self)) {
+GT_FUNCTION(0x08BFFD90u, mMoveActor_get_repeat, Word, (Game &game, Ptr<Object_08BFFD90> self)) {
     return self->fC9;
 }
 
-GT_FUNCTION(0x08BFFD98u, func_08BFFD98, Void, (Game &game, Ptr<Object_08BFFD98> self, u32 value)) {
+GT_FUNCTION(0x08BFFD98u, mMoveActor_set_repeat, Void, (Game &game, Ptr<Object_08BFFD98> self, u32 value)) {
     self->fC9 = value;
 }
 
-GT_FUNCTION(0x08BFFDA0u, func_08BFFDA0, Word, (Game &game, Ptr<Object_08BFFDA0> self)) {
+GT_FUNCTION(0x08BFFDA0u, mMoveActor_get_linear, Word, (Game &game, Ptr<Object_08BFFDA0> self)) {
     return self->fCA;
 }
 
-GT_FUNCTION(0x08BFFDA8u, func_08BFFDA8, Void, (Game &game, Ptr<Object_08BFFDA8> self, u32 value)) {
+GT_FUNCTION(0x08BFFDA8u, mMoveActor_set_linear, Void, (Game &game, Ptr<Object_08BFFDA8> self, u32 value)) {
     self->fCA = value;
 }
 
-GT_FUNCTION(0x08BFFDB0u, func_08BFFDB0, Word, (Game &game, Ptr<Object_08BFFDB0> self)) {
+GT_FUNCTION(0x08BFFDB0u, mMoveActor_get_flip, Word, (Game &game, Ptr<Object_08BFFDB0> self)) {
     return self->fCB;
 }
 
-GT_FUNCTION(0x08BFFDB8u, func_08BFFDB8, Void, (Game &game, Ptr<Object_08BFFDB8> self, u32 value)) {
+GT_FUNCTION(0x08BFFDB8u, mMoveActor_set_flip, Void, (Game &game, Ptr<Object_08BFFDB8> self, u32 value)) {
     self->fCB = value;
 }
 

@@ -144,7 +144,7 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_089AA95C_1, local_8, 8u);
     GT_LOCAL(Object_089AA95C_2, local_C, 0xCu);
-    const Ptr<Object_08968668> record_object = find_topmost_flagged_element(game, asked);
+    const Ptr<Object_08968668> record_object = mRenderContext_getRootWindow(game, asked);
     if (record_object == 0u) {
         return 0u;
     }
@@ -258,7 +258,7 @@ GT_FUNCTION(0x089893A4u, count_text_characters, Word, (Game &game, Ptr<Object_08
 }
 
 // Assigns a1 to the member at self + 0x100: 0x089641C4 and then the word at +0x10, unless a1 is that member itself.
-GT_FUNCTION(0x089899A8u, assign_vector_and_word, Void, (Game &game, Ptr<Object_089899A8> self, Ptr<Object_089899A8_1> source)) {
+GT_FUNCTION(0x089899A8u, mTextFace_set_text_color, Void, (Game &game, Ptr<Object_089899A8> self, Ptr<Object_089899A8_1> source)) {
     const Ptr<Object_089899A8_member> member = address_of(self->f100);
     GT_FRAME(0x10u);
     if (source != member) {

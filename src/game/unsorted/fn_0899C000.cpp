@@ -290,7 +290,7 @@ GT_FUNCTION(0x0899D2B4u, mScaleBar_bind_named_members, Void, (Game &game, Ptr<mS
     }
 }
 
-GT_FUNCTION(0x0899D3CCu, func_0899D3CC, Word, (Game &game, Ptr<mScaleBar> self)) {
+GT_FUNCTION(0x0899D3CCu, mScaleBar_get_horizontal, Word, (Game &game, Ptr<mScaleBar> self)) {
     return self->f13C & 1u;
 }
 
@@ -299,7 +299,7 @@ GT_FUNCTION(0x0899D3CCu, func_0899D3CC, Word, (Game &game, Ptr<mScaleBar> self))
 // and for 0xFEE4 or 0xFEE5 (not above 0xFF52); else 0.
 GT_FUNCTION(0x0899D3D8u, is_left_or_up_key, Word, (Game &game, Ptr<mScaleBar> self, u32 a)) {
     GT_FRAME(0x10u);
-    const u32 answer_2 = func_0899D3CC(game, self);
+    const u32 answer_2 = mScaleBar_get_horizontal(game, self);
     u32 result = 0u;
     if (answer_2 != 0u) {
         if (a == 0xFEE6u) {
@@ -321,7 +321,7 @@ GT_FUNCTION(0x0899D3D8u, is_left_or_up_key, Word, (Game &game, Ptr<mScaleBar> se
     return result;
 }
 
-GT_FUNCTION(0x0899D5C0u, func_0899D5C0, Word, (Game &game, Ptr<Object_0899D5C0> self, u32 flag)) {
+GT_FUNCTION(0x0899D5C0u, mScaleBar_set_horizontal, Word, (Game &game, Ptr<Object_0899D5C0> self, u32 flag)) {
     const u32 bit = flag & 1u;
     const u32 value = (self->f13C & ~(1u << 0)) | (bit << 0);
     self->f13C = value;
@@ -741,7 +741,7 @@ GT_FUNCTION(0x0899F658u, mScaleBar_destroy_tree_and_reset_holders, Void, (Game &
 // mScaleBar_update_thumb_position(this, x): func_08A00FA4(this, x) and the pending steps (flags +0x13C bits 5 / 6:
 // run_first_component_handler / run_second_component_handler); then, with a track (+0x158) and a thumb (+0x15C), the scroll position
 // eases (blend_value_toward_target of +0x140 towards +0x120 at 0.3) and the thumb is placed at its share of the free
-// length along the axis func_0899D3CC picks (sizes get_rectangle_by_mode, position set_bounds_2).
+// length along the axis mScaleBar_get_horizontal picks (sizes get_rectangle_by_mode, position set_bounds_2).
 GT_FUNCTION(0x0899F8F4u, mScaleBar_update_thumb_position, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> x)) {
     GT_FRAME(0x30u);
     (void)func_08A00FA4(game, pointer_cast<Object_089660A0>(self), x);
@@ -759,16 +759,16 @@ GT_FUNCTION(0x0899F8F4u, mScaleBar_update_thumb_position, Void, (Game &game, Ptr
         (void)get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(widget), 0u, 0u, horizontal ? frame.at(0u) : 0u, horizontal ? 0u : frame.at(0u));
         return float_at(game, frame.at(0u));
     };
-    const bool track_horizontal = func_0899D3CC(game, self) != 0u;
+    const bool track_horizontal = mScaleBar_get_horizontal(game, self) != 0u;
     const float track_length = length(track_horizontal, track);
-    const bool thumb_horizontal = func_0899D3CC(game, self) != 0u;
+    const bool thumb_horizontal = mScaleBar_get_horizontal(game, self) != 0u;
     const float thumb_length = length(thumb_horizontal, self->f15C);
     (void)blend_value_toward_target(game, address_of(self->f140), self->f120, std::bit_cast<float>(0x3E99999Au));
     const float low = self->f12C;
     const float range = self->f130 - low;
     if (!(0.0f < range)) return;
     const float offset = hot::psp_mul((self->f140.f8 - low) / range, track_length - thumb_length);
-    const bool horizontal = func_0899D3CC(game, self) != 0u;
+    const bool horizontal = mScaleBar_get_horizontal(game, self) != 0u;
     put_float(game, frame.at(0u), offset);
     (void)set_bounds_2(game, pointer_cast<Object_08808D54>(self->f15C), horizontal ? frame.at(0u) : 0u, horizontal ? 0u : frame.at(0u), 0u, 0u);
 }

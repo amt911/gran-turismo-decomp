@@ -170,7 +170,7 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
         render::disable(game, 2u);
         render::send_pending(game);
         const u32 state = func_089A8B20(game, self);
-        const float value = func_089A8BF4(game, self);
+        const float value = mRenderContext_get_opacity(game, self);
         render::draw_textured_points(game, count, state, arg2, arg3, flags, extra, value);
         return;
     }
@@ -180,7 +180,7 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
         local_0.f0[0].f8 = record->f8;
         local_0.f0[0].f4 = record->f4;
         local_0.f0[0].f0 = record->f0;
-        const float value = func_089A8BF4(game, self);
+        const float value = mRenderContext_get_opacity(game, self);
         const u32 handle = pack_color_scaled_alpha(game, self + 0x160u, value);
         render::enable(game, 0x64u);
         render::set_ambient(game, 0u, 0xFF000000u);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
     }
     render::send_pending(game);
     const u32 state = func_089A8B20(game, self);
-    const float value = func_089A8BF4(game, self);
+    const float value = mRenderContext_get_opacity(game, self);
     render::draw_textured_points(game, count, state, arg2, arg3, flags, extra, value);
     render::disable(game, 2u);
 }

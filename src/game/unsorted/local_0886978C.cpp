@@ -66,18 +66,18 @@ GT_FUNCTION(0x08A03C80u, mColorObject_set_element, Word, (Game &game, Ptr<mColor
 }
 
 // Runs the virtual +0x1A8 of `self` as a tail call with (self, 0).
-GT_FUNCTION(0x08A0F0BCu, func_08A0F0BC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A0F0BCu, mActor_forward, Word, (Game &game, u32 self)) {
     return tail_virtual_578(game, self, 0x1A8u, 0u);
 }
 
 // Runs the virtual +0x1A8 of `self` as a tail call with (self, 1).
-GT_FUNCTION(0x08A0F15Cu, func_08A0F15C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A0F15Cu, mActor_backward, Word, (Game &game, u32 self)) {
     return tail_virtual_578(game, self, 0x1A8u, 1u);
 }
 
 // (self): reads the kind in bits 20..23 of the word at +0x60; kind 0 returns the jump-table address 0x08C8E090, otherwise
 // runs one of three prefix hooks by the kind's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8 (positions
-// 1-3 of the group) or func_08A0F0CC / func_08A0F114 (positions 4 and 5) with (self).
+// 1-3 of the group) or mActor_restart / mActor_reset (positions 4 and 5) with (self).
 GT_FUNCTION(0x08A0F1B4u, mActor_dispatch_action_by_kind, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     const u32 kind = bit_field(self->f60, 20u, 4u);
     const u32 address = methods_08C8E090 + kind * 4u;
@@ -85,19 +85,19 @@ GT_FUNCTION(0x08A0F1B4u, mActor_dispatch_action_by_kind, Word, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         const u32 group = (kind - 1u) / 5u;
-        if (group == 0u) func_08A0F0BC(game, self);
-        else if (group == 1u) func_08A0F15C(game, self);
-        else Class_08C8E0D0_toggle_state(game, self);
+        if (group == 0u) mActor_forward(game, self);
+        else if (group == 1u) mActor_backward(game, self);
+        else mActor_flip(game, self);
     }
     const u32 position = (kind - 1u) % 5u;
     if (position < 3u) return tail_virtual_578(game, self, 0x1B0u + position * 4u, self);
-    if (position == 3u) return func_08A0F0CC(game, self);
-    return func_08A0F114(game, self);
+    if (position == 3u) return mActor_restart(game, self);
+    return mActor_reset(game, self);
 }
 
 // (self): reads the mode in the low nibble of the byte at +0x63; mode 0 returns the jump-table address 0x08C8E0D0,
 // otherwise runs one of three prefix hooks by the mode's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8
-// (positions 1-3 of the group) or func_08A0F0CC / func_08A0F114 (positions 4 and 5) with (self).
+// (positions 1-3 of the group) or mActor_restart / mActor_reset (positions 4 and 5) with (self).
 GT_FUNCTION(0x08A0F344u, mActor_dispatch_action_by_mode, Word, (Game &game, Ptr<Object_08A0F344> self)) {
     const u32 mode = self->f63 & 0xFu;
     const u32 address = methods_08C8E0D0 + mode * 4u;
@@ -105,14 +105,14 @@ GT_FUNCTION(0x08A0F344u, mActor_dispatch_action_by_mode, Word, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         const u32 group = (mode - 1u) / 5u;
-        if (group == 0u) func_08A0F0BC(game, self);
-        else if (group == 1u) func_08A0F15C(game, self);
-        else Class_08C8E0D0_toggle_state(game, pointer_cast<Object_089D83F4>(self));
+        if (group == 0u) mActor_forward(game, self);
+        else if (group == 1u) mActor_backward(game, self);
+        else mActor_flip(game, pointer_cast<Object_089D83F4>(self));
     }
     const u32 position = (mode - 1u) % 5u;
     if (position < 3u) return tail_virtual_578(game, self, 0x1B0u + position * 4u, self);
-    if (position == 3u) return func_08A0F0CC(game, pointer_cast<Object_089D83F4>(self));
-    return func_08A0F114(game, pointer_cast<Object_089D83F4>(self));
+    if (position == 3u) return mActor_restart(game, pointer_cast<Object_089D83F4>(self));
+    return mActor_reset(game, pointer_cast<Object_089D83F4>(self));
 }
 
 // Builds, once, the table of 14 pairs from the (index, a, b) triples; returns the flag byte if already built, else 1.

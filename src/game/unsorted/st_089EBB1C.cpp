@@ -180,7 +180,7 @@ GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> 
 }
 
 // (target, object): lets the object's virtual +8 fill a request on the stack, formats it with 0x089ECF44 and hands the text to 0x089EFEB4.
-GT_FUNCTION(0x089F0450u, read_path_property_3, Void, (Game &game, Ptr<Object_089EFEB4> target, Ptr<Object_089F0450_1> object)) {
+GT_FUNCTION(0x089F0450u, mGraphFace_load_head_image_path, Void, (Game &game, Ptr<Object_089EFEB4> target, Ptr<Object_089F0450_1> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 8u);

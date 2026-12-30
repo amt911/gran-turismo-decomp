@@ -164,7 +164,7 @@ GT_FUNCTION(0x0892A1F4u, func_0892A1F4, Word, (Game &game, Ptr<Object_0892A1F4> 
     return copy_pairs(game, self, range, 0x08BDDAD8u, 0x08BDDD68u);
 }
 
-GT_FUNCTION(0x089724D8u, Class_08C8B5E0_load_flag_bit_thirteen, Word, (Game &game, Ptr<Object_089724D8> self, Ptr<Object_089724D8_1> source_stream)) {
+GT_FUNCTION(0x089724D8u, mWidget_load_is_mask, Word, (Game &game, Ptr<Object_089724D8> self, Ptr<Object_089724D8_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -192,7 +192,7 @@ GT_FUNCTION(0x089724D8u, Class_08C8B5E0_load_flag_bit_thirteen, Word, (Game &gam
     return (flags & ~(1u << 13u)) | ((value & 1u) << 13u);
 }
 
-GT_FUNCTION(0x08984A40u, func_08984A40, Word, (Game &game, Ptr<Object_08984A40> self, Ptr<Object_08984A40_1> value)) {
+GT_FUNCTION(0x08984A40u, MTextSetting_load_alpha_proportional, Word, (Game &game, Ptr<Object_08984A40> self, Ptr<Object_08984A40_1> value)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08984A40u, func_08984A40, Word, (Game &game, Ptr<Object_08984A40> 
     return 1u;
 }
 
-GT_FUNCTION(0x08984BBCu, func_08984BBC, Word, (Game &game, Ptr<Object_08984BBC> self, Ptr<Object_08984BBC_1> value)) {
+GT_FUNCTION(0x08984BBCu, MTextSetting_load_parse_enable, Word, (Game &game, Ptr<Object_08984BBC> self, Ptr<Object_08984BBC_1> value)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08984BBCu, func_08984BBC, Word, (Game &game, Ptr<Object_08984BBC> 
 }
 
 // Reads a byte from the stream value: it goes to self + 0x37, and the byte at self + 0xC4 becomes 1.
-GT_FUNCTION(0x08984DE0u, func_08984DE0, Word, (Game &game, Ptr<Object_08984DE0> self, Ptr<Object_08984DE0_1> value)) {
+GT_FUNCTION(0x08984DE0u, MTextSetting_load_equalized, Word, (Game &game, Ptr<Object_08984DE0> self, Ptr<Object_08984DE0_1> value)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08984DE0u, func_08984DE0, Word, (Game &game, Ptr<Object_08984DE0> 
     return 1u;
 }
 
-// read_flag_bit_1_2 with other constants:
+// mListBox_load_repeat with other constants:
 GT_FUNCTION(0x08999214u, read_second_flag_bit, Word, (Game &game, Ptr<Object_08999214> self, Ptr<Object_08999214_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08999214u, read_second_flag_bit, Word, (Game &game, Ptr<Object_089
     return (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
-GT_FUNCTION(0x08999370u, read_first_flag_bit, Word, (Game &game, Ptr<Object_08999370> self, Ptr<Object_08999370_1> source_stream)) {
+GT_FUNCTION(0x08999370u, mScrollClip_load_edge_scroll_x, Word, (Game &game, Ptr<Object_08999370> self, Ptr<Object_08999370_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -334,7 +334,7 @@ GT_FUNCTION(0x08999370u, read_first_flag_bit, Word, (Game &game, Ptr<Object_0899
     return (flags & ~(1u << 0u)) | ((value & 1u) << 0u);
 }
 
-GT_FUNCTION(0x089A6160u, read_flag_bit_7, Word, (Game &game, Ptr<Object_089A6160> self, Ptr<Object_089A6160_1> source_stream)) {
+GT_FUNCTION(0x089A6160u, mRootWindow_load_free_cursor_mode, Word, (Game &game, Ptr<Object_089A6160> self, Ptr<Object_089A6160_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -362,7 +362,7 @@ GT_FUNCTION(0x089A6160u, read_flag_bit_7, Word, (Game &game, Ptr<Object_089A6160
     return (flags & ~(1u << 7u)) | ((value & 1u) << 7u);
 }
 
-GT_FUNCTION(0x089A62D8u, read_flag_bit_5, Word, (Game &game, Ptr<Object_089A62D8> self, Ptr<Object_089A62D8_1> source_stream)) {
+GT_FUNCTION(0x089A62D8u, mRootWindow_load_navigate_slant_move, Word, (Game &game, Ptr<Object_089A62D8> self, Ptr<Object_089A62D8_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -390,7 +390,7 @@ GT_FUNCTION(0x089A62D8u, read_flag_bit_5, Word, (Game &game, Ptr<Object_089A62D8
     return (flags & ~(1u << 5u)) | ((value & 1u) << 5u);
 }
 
-GT_FUNCTION(0x089BE400u, read_bit_three_from_stream, Word, (Game &game, Ptr<Object_089BE400> self, Ptr<Object_089BE400_1> source_stream)) {
+GT_FUNCTION(0x089BE400u, mNode_load_me_component, Word, (Game &game, Ptr<Object_089BE400> self, Ptr<Object_089BE400_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -419,7 +419,7 @@ GT_FUNCTION(0x089BE400u, read_bit_three_from_stream, Word, (Game &game, Ptr<Obje
 }
 
 // Reads a byte from the stream source_stream into bit 5 of the word at self + 0x14C.
-GT_FUNCTION(0x089D3EF0u, read_flag_bit_5_2, Word, (Game &game, Ptr<Object_089D3EF0> self, Ptr<Object_089D3EF0_1> source_stream)) {
+GT_FUNCTION(0x089D3EF0u, mListBox_load_linear_interpolate, Word, (Game &game, Ptr<Object_089D3EF0> self, Ptr<Object_089D3EF0_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -447,7 +447,7 @@ GT_FUNCTION(0x089D3EF0u, read_flag_bit_5_2, Word, (Game &game, Ptr<Object_089D3E
     return (flags & ~(1u << 5u)) | ((value & 1u) << 5u);
 }
 
-GT_FUNCTION(0x089D3FACu, read_flag_bit_4_2, Word, (Game &game, Ptr<Object_089D3FAC> self, Ptr<Object_089D3FAC_1> source_stream)) {
+GT_FUNCTION(0x089D3FACu, mListBox_load_adjust_scale, Word, (Game &game, Ptr<Object_089D3FAC> self, Ptr<Object_089D3FAC_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -475,7 +475,7 @@ GT_FUNCTION(0x089D3FACu, read_flag_bit_4_2, Word, (Game &game, Ptr<Object_089D3F
     return (flags & ~(1u << 4u)) | ((value & 1u) << 4u);
 }
 
-GT_FUNCTION(0x089D41E0u, read_flag_bit_1_2, Word, (Game &game, Ptr<Object_089D41E0> self, Ptr<Object_089D41E0_1> source_stream)) {
+GT_FUNCTION(0x089D41E0u, mListBox_load_repeat, Word, (Game &game, Ptr<Object_089D41E0> self, Ptr<Object_089D41E0_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -503,7 +503,7 @@ GT_FUNCTION(0x089D41E0u, read_flag_bit_1_2, Word, (Game &game, Ptr<Object_089D41
     return (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
-GT_FUNCTION(0x089D44ECu, read_flag_bit_3_3, Word, (Game &game, Ptr<Object_089D44EC> self, Ptr<Object_089D44EC_1> source_stream)) {
+GT_FUNCTION(0x089D44ECu, mListBox_load_keep_alignment, Word, (Game &game, Ptr<Object_089D44EC> self, Ptr<Object_089D44EC_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -532,7 +532,7 @@ GT_FUNCTION(0x089D44ECu, read_flag_bit_3_3, Word, (Game &game, Ptr<Object_089D44
 }
 
 // Reads a byte from the stream source_stream into bit 2 of the word at self + 0x140 (the flag setter family).
-GT_FUNCTION(0x089DF454u, read_third_flag, Word, (Game &game, Ptr<Object_089DF454> self, Ptr<Object_089DF454_1> source_stream)) {
+GT_FUNCTION(0x089DF454u, mImageShape_load_from_disk, Word, (Game &game, Ptr<Object_089DF454> self, Ptr<Object_089DF454_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -561,7 +561,7 @@ GT_FUNCTION(0x089DF454u, read_third_flag, Word, (Game &game, Ptr<Object_089DF454
 }
 
 // Reads a byte from the stream source_stream into bit 1 of the word at self + 0x140.
-GT_FUNCTION(0x089DF510u, read_second_flag, Word, (Game &game, Ptr<Object_089DF510> self, Ptr<Object_089DF510_1> source_stream)) {
+GT_FUNCTION(0x089DF510u, mImageShape_load_block, Word, (Game &game, Ptr<Object_089DF510> self, Ptr<Object_089DF510_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -590,7 +590,7 @@ GT_FUNCTION(0x089DF510u, read_second_flag, Word, (Game &game, Ptr<Object_089DF51
 }
 
 // Reads a byte from the stream source_stream into bit 0 of the word at self + 0x140.
-GT_FUNCTION(0x089DF5CCu, read_first_flag, Word, (Game &game, Ptr<Object_089DF5CC> self, Ptr<Object_089DF5CC_1> source_stream)) {
+GT_FUNCTION(0x089DF5CCu, mImageShape_load_cache, Word, (Game &game, Ptr<Object_089DF5CC> self, Ptr<Object_089DF5CC_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -618,7 +618,7 @@ GT_FUNCTION(0x089DF5CCu, read_first_flag, Word, (Game &game, Ptr<Object_089DF5CC
     return (flags & ~(1u << 0u)) | ((value & 1u) << 0u);
 }
 
-GT_FUNCTION(0x089DF928u, func_089DF928, Word, (Game &game, Ptr<Object_089DF928> self, Ptr<Object_089DF928_1> source_stream)) {
+GT_FUNCTION(0x089DF928u, mImageShape_load_outline, Word, (Game &game, Ptr<Object_089DF928> self, Ptr<Object_089DF928_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -647,7 +647,7 @@ GT_FUNCTION(0x089DF928u, func_089DF928, Word, (Game &game, Ptr<Object_089DF928> 
 }
 
 // Reads a byte from the stream source_stream into bit 4 of the word at self + 0x1B0.
-GT_FUNCTION(0x089E403Cu, func_089E403C, Word, (Game &game, Ptr<Object_089E403C> self, Ptr<Object_089E403C_1> source_stream)) {
+GT_FUNCTION(0x089E403Cu, mImageFace_load_image_emission, Word, (Game &game, Ptr<Object_089E403C> self, Ptr<Object_089E403C_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -675,7 +675,7 @@ GT_FUNCTION(0x089E403Cu, func_089E403C, Word, (Game &game, Ptr<Object_089E403C> 
     return (flags & ~(1u << 4u)) | ((value & 1u) << 4u);
 }
 
-GT_FUNCTION(0x089E40F8u, func_089E40F8, Word, (Game &game, Ptr<Object_089E40F8> self, Ptr<Object_089E40F8_1> source_stream)) {
+GT_FUNCTION(0x089E40F8u, mImageFace_load_has_shadow, Word, (Game &game, Ptr<Object_089E40F8> self, Ptr<Object_089E40F8_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -704,7 +704,7 @@ GT_FUNCTION(0x089E40F8u, func_089E40F8, Word, (Game &game, Ptr<Object_089E40F8> 
 }
 
 // Reads a byte from the stream source_stream into bit 4 of the word at self + 0x1B0.
-GT_FUNCTION(0x089E41B4u, func_089E41B4, Word, (Game &game, Ptr<Object_089E41B4> self, Ptr<Object_089E41B4_1> source_stream)) {
+GT_FUNCTION(0x089E41B4u, mImageFace_load_has_emission, Word, (Game &game, Ptr<Object_089E41B4> self, Ptr<Object_089E41B4_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -732,7 +732,7 @@ GT_FUNCTION(0x089E41B4u, func_089E41B4, Word, (Game &game, Ptr<Object_089E41B4> 
     return (flags & ~(1u << 4u)) | ((value & 1u) << 4u);
 }
 
-GT_FUNCTION(0x089E4908u, func_089E4908, Word, (Game &game, Ptr<Object_089E4908> self, Ptr<Object_089E4908_1> source_stream)) {
+GT_FUNCTION(0x089E4908u, mImageFace_load_image_shadow, Word, (Game &game, Ptr<Object_089E4908> self, Ptr<Object_089E4908_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -761,7 +761,7 @@ GT_FUNCTION(0x089E4908u, func_089E4908, Word, (Game &game, Ptr<Object_089E4908> 
 }
 
 // Reads a byte from the stream source_stream into bit 2 of the word at self + 0x110.
-GT_FUNCTION(0x08A0311Cu, read_third_flag_2, Word, (Game &game, Ptr<Object_08A0311C> self, Ptr<Object_08A0311C_1> source_stream)) {
+GT_FUNCTION(0x08A0311Cu, mComposite_load_mask_block, Word, (Game &game, Ptr<Object_08A0311C> self, Ptr<Object_08A0311C_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -789,7 +789,7 @@ GT_FUNCTION(0x08A0311Cu, read_third_flag_2, Word, (Game &game, Ptr<Object_08A031
     return (flags & ~(1u << 2u)) | ((value & 1u) << 2u);
 }
 
-GT_FUNCTION(0x08A031D8u, read_second_flag_2, Word, (Game &game, Ptr<Object_08A031D8> self, Ptr<Object_08A031D8_1> source_stream)) {
+GT_FUNCTION(0x08A031D8u, mComposite_load_mask_cache, Word, (Game &game, Ptr<Object_08A031D8> self, Ptr<Object_08A031D8_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -818,7 +818,7 @@ GT_FUNCTION(0x08A031D8u, read_second_flag_2, Word, (Game &game, Ptr<Object_08A03
 }
 
 // Reads a byte from the stream source_stream into bit 3 of the word at self + 0x110.
-GT_FUNCTION(0x08A034A0u, read_fourth_flag, Word, (Game &game, Ptr<Object_08A034A0> self, Ptr<Object_08A034A0_1> source_stream)) {
+GT_FUNCTION(0x08A034A0u, mComposite_load_mask_from_disk, Word, (Game &game, Ptr<Object_08A034A0> self, Ptr<Object_08A034A0_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -847,7 +847,7 @@ GT_FUNCTION(0x08A034A0u, read_fourth_flag, Word, (Game &game, Ptr<Object_08A034A
 }
 
 // Bits 6-7 of the word at self + 0x1A0 take the low two bits of the word that the stream source_stream yields (tag 0x08CCD978).
-GT_FUNCTION(0x08A0AA60u, read_blend_func, Word, (Game &game, Ptr<Object_08A0AA60> self, Ptr<Object_08A0AA60_1> source_stream)) {
+GT_FUNCTION(0x08A0AA60u, mColorFace_load_blend, Word, (Game &game, Ptr<Object_08A0AA60> self, Ptr<Object_08A0AA60_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     constexpr StreamSlots kWordSlots{4u, 8u, 0xCu};
     GT_FRAME(0x30u);
@@ -877,7 +877,7 @@ GT_FUNCTION(0x08A0AA60u, read_blend_func, Word, (Game &game, Ptr<Object_08A0AA60
 }
 
 // Bit 16 of the word at self + 0x60 takes the low bit of the byte that the stream source_stream yields.
-GT_FUNCTION(0x08A10F4Cu, Class_08C8E0D0_load_flag_bit_16, Word, (Game &game, Ptr<Object_08A10F4C> self, Ptr<Object_08A10F4C_1> source_stream)) {
+GT_FUNCTION(0x08A10F4Cu, mActor_load_playing, Word, (Game &game, Ptr<Object_08A10F4C> self, Ptr<Object_08A10F4C_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -906,7 +906,7 @@ GT_FUNCTION(0x08A10F4Cu, Class_08C8E0D0_load_flag_bit_16, Word, (Game &game, Ptr
 }
 
 // Bit 17 of the word at self + 0x60 takes the low bit of the byte that the stream source_stream yields.
-GT_FUNCTION(0x08A110C4u, Class_08C8E0D0_load_flag_bit_17, Word, (Game &game, Ptr<Object_08A110C4> self, Ptr<Object_08A110C4_1> source_stream)) {
+GT_FUNCTION(0x08A110C4u, mActor_load_pause, Word, (Game &game, Ptr<Object_08A110C4> self, Ptr<Object_08A110C4_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {

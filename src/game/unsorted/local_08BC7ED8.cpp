@@ -228,7 +228,7 @@ void start_from_name(Game &game, Frame &frame, u32 self, u32 record) {
         retain_block(game, holder);
         put(game, frame.at(0x60u), node);
         release_block(game, holder);
-        if (word(game, frame.at(0x60u)) == 0u) Class_08C8A120_free_block_under_lock(game, source, value);
+        if (word(game, frame.at(0x60u)) == 0u) free_block_under_lock(game, source, value);
         release_block(game, holder);
         ignore_variadic_arguments(game, frame.at(0x60u), value, value);
         release_block(game, holder);
@@ -368,7 +368,7 @@ void arm_run(Game &game, Frame &frame, u32 self) {
 
 // One step of the driver behind the "coursedata" / "runway" events: the word at self+4 selects the step
 // (0, 0x69, 0x9C, 0xBC, 0xCD, 0xE7). The counted copy made into the frame at entry is dropped at the end.
-GT_FUNCTION(0x08BC7ED8u, Class_08C8A120_step_course_data_events, Void, (Game &game, Ptr<Object_08AC032C> self)) {
+GT_FUNCTION(0x08BC7ED8u, step_course_data_events, Void, (Game &game, Ptr<Object_08AC032C> self)) {
     Frame frame(game, 0xF0u);
     copy_shared_reference_2(game, frame.at(0x74u), self);
     call_virtual(game, self, 0xCu, {self, 0u});

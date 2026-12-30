@@ -79,7 +79,7 @@ GT_FUNCTION(0x089AA1C0u, draw_line_strips, Void, (Game &game, Ptr<Object_08809BB
 
 // Grows the rectangle at bounds (a0: x, y, width, height) to contain the box each node of the list at owner (a1) + 0xF4
 // reports through 0x0896A35C; returns bounds.
-GT_FUNCTION(0x08A00D00u, get_children_bounds, Word, (Game &game, Ptr<Vector4> bounds, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A00D00u, mComposite_getChildrenRegion, Word, (Game &game, Ptr<Vector4> bounds, Ptr<Object_08808D54> owner)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);

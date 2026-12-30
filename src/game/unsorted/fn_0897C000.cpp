@@ -71,7 +71,7 @@ GT_FUNCTION(0x0897C698u, dispatch_button_events, Word, (Game &game, Ptr<Object_0
     const u32 held = func_08977270(game, self, index);
     const u32 previous = func_08977280(game, self, index);
     const u32 changed = held ^ previous;
-    const u32 active = get_locked_byte_value(game, object);
+    const u32 active = mRenderContext_get_cursor_visible(game, object);
     u32 result = 0u;
     if (active == 0u || (word(game, context + 0x138u) & 0x80u) == 0u) {
         // 0x0897C76C / 0x0897C770: no active holder, or option bit 0x80 clear: the 0x0897C134 answer is the state.
@@ -274,7 +274,7 @@ GT_FUNCTION(0x0897CE9Cu, push_device_key_events, Word, (Game &game, Ptr<Object_0
     }
 
     u32 kept;
-    if (get_locked_byte_value(game, owner) != 0u && (word(game, extra + 0x138u) & 0x80u) != 0u) {
+    if (mRenderContext_get_cursor_visible(game, owner) != 0u && (word(game, extra + 0x138u) & 0x80u) != 0u) {
         kept = 0u;
     } else {
         kept = push_held_direction_key_event(game, self, value, owner, 0u, 0u) != 0u ? 1u : 0u;
@@ -326,7 +326,7 @@ GT_FUNCTION(0x0897D118u, process_held_input_events, Void, (Game &game, Ptr<Objec
     if (pressed_byte != 0u) return;
     self->f1B0 += 1u;
     const Ptr<Object_08809BB0_1> entity = func_08977260(game, pointer_cast<Object_08977260>(self));
-    const Ptr<Object_08968668> handle = find_topmost_flagged_element(game, entity);
+    const Ptr<Object_08968668> handle = mRenderContext_getRootWindow(game, entity);
     const u32 active = u8_at(game, entity + 0x6Eu);
     if (active == 0u) return;
     if (handle == 0u) return;

@@ -76,7 +76,7 @@ GT_FUNCTION(0x089E126Cu, set_second_corner_pair_coords, Void, (Game &game, u32, 
 
 // Builds the name 0x08C8D41C with bit 9 of the record's word +0x1B0 into a frame string, hands it to 0x08B85EB8(object,
 // value, frame) and returns the object.
-GT_FUNCTION(0x089E1674u, get_bit9_flag_name, Word, (Game &game, u32 self, Ptr<Object_089E1674_1> record)) {
+GT_FUNCTION(0x089E1674u, mImageFace_get_tex_func_name, Word, (Game &game, u32 self, Ptr<Object_089E1674_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_08C8D41C);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089E1674u, get_bit9_flag_name, Word, (Game &game, u32 self, Ptr<Ob
 
 // Builds the name 0x08C8D42C with bit 8 of the record's word +0x1B0 into a frame string, hands it to 0x08B85EB8(object,
 // value, frame) and returns the object.
-GT_FUNCTION(0x089E16E0u, get_bit8_flag_name, Word, (Game &game, u32 self, Ptr<Object_089E16E0_1> record)) {
+GT_FUNCTION(0x089E16E0u, mImageFace_get_tex_wrap_name_y, Word, (Game &game, u32 self, Ptr<Object_089E16E0_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_08C8D42C);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089E16E0u, get_bit8_flag_name, Word, (Game &game, u32 self, Ptr<Ob
 
 // Builds the name 0x08C8D42C with bit 7 of the record's word +0x1B0 into a frame string, hands it to 0x08B85EB8(object,
 // value, frame) and returns the object.
-GT_FUNCTION(0x089E174Cu, get_bit7_flag_name, Word, (Game &game, u32 self, Ptr<Object_089E174C_1> record)) {
+GT_FUNCTION(0x089E174Cu, mImageFace_get_tex_wrap_name_x, Word, (Game &game, u32 self, Ptr<Object_089E174C_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_08C8D42C);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x089E2788u, load_image_from_source, Void, (Game &game, u32, u32 des
 
 // Formats into the frame through the virtual +8 of the object (a1) with the descriptor at frame +0xC, 0x089ECF44 builds
 // a string from the result into frame +4, 0x08B855E0 stores it at self + 0x1AC and the three temporaries are released.
-GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> self, Ptr<Object_089E3AC0_1> object)) {
+GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &game, Ptr<Object_089E3AC0> self, Ptr<Object_089E3AC0_1> object)) {
     const Ptr<u32> target = address_of(self->f1AC);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> 
 }
 
 // The same as 0x089E3AC0 with the object's +0x1A8 as the target of the formatted text.
-GT_FUNCTION(0x089E3C0Cu, func_089E3C0C, Void, (Game &game, Ptr<Object_089E3C0C> self, Ptr<Object_089E3C0C_1> object)) {
+GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &game, Ptr<Object_089E3C0C> self, Ptr<Object_089E3C0C_1> object)) {
     const Ptr<u32> target = address_of(self->f1A8);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);

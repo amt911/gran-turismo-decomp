@@ -62,7 +62,7 @@ GT_FUNCTION(0x089A81C4u, finish_and_reset, Void, (Game &game, Ptr<mRootTransitio
     constexpr u32 kEmptyRefGlobal = &g_08CF6ED8;
     Frame frame(game, 0xA0u);
 
-    const Ptr<Object_089A81C4_target> target = get_held_object(game, self);
+    const Ptr<Object_089A81C4_target> target = mRootTransition_root_window(game, self);
     if (target == 0u) return;  // v0 = 0
     const u32 state = get_first_state(game, self);
     const u32 flag = get_second_state(game, self);

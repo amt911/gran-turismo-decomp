@@ -21,7 +21,7 @@ using namespace structured;
 
 // Moves the object's list (+0x138) by `step` and, with a cursor (+0x124, byte +0x158), searches the next position (restoring the old head
 // if none) and scrolls (+0x168..+0x174) to keep the node in the window [+0x160, +0x164]. Returns whether it moved, or the plain list step.
-GT_FUNCTION(0x089B5E70u, move_cursor_and_scroll, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 step)) {
+GT_FUNCTION(0x089B5E70u, mOptionMenu_incIndex, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 step)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
