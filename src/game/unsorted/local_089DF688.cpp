@@ -62,7 +62,7 @@ GT_FUNCTION(0x089E3D58u, mImageFace_load_image_path, Void, (Game &game, Ptr<mIma
 }
 
 // Path property of `self`: reads it through `visitor` and hands the path to func_089F2F00.
-GT_FUNCTION(0x089F4CB4u, mFrameImageFace_load_r_image_path, Void, (Game &game, Ptr<Object_089F2F00> self, u32 visitor)) {
+GT_FUNCTION(0x089F4CB4u, mFrameImageFace_load_r_image_path, Void, (Game &game, Ptr<mFrameImageFace> self, u32 visitor)) {
     path_property(game, visitor, [&](u32 path) { func_089F2F00(game, self, path); });
 }
 

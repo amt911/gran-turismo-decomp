@@ -221,7 +221,7 @@ GT_DECLARE(0x089B837Cu, mOptionMenu_register_members, Word, (Game &game, Ptr<Obj
 GT_DECLARE(0x089B8574u, mOptionMenu_fill_class, Word, (Game &game), (game))
 GT_DECLARE(0x089B8580u, func_089B8580, Void, (Game &game, Ptr<Object_0896BF44> self), (game, self))
 GT_DECLARE(0x089B86A4u, func_089B86A4, Void, (Game &game), (game))
-GT_DECLARE(0x089B86C4u, mOptionMenu_load_repeat, Word, (Game &game, Ptr<Object_089B86C4> self, u32 stream), (game, self, stream))
+GT_DECLARE(0x089B86C4u, mOptionMenu_load_repeat, Word, (Game &game, Ptr<mOptionMenu> self, u32 stream), (game, self, stream))
 GT_DECLARE(0x089B8778u, get_node_at_index, Word, (Game &game, Ptr<Object_089B8778> self, u32 target_index), (game, self, target_index))
 GT_DECLARE(0x089B87B8u, leave_nested_lock, Word, (Game &game), (game))
 GT_DECLARE(0x089B87ECu, func_089B87EC, Word, (Game &game), (game))

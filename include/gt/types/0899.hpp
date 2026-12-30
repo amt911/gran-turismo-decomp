@@ -344,19 +344,9 @@ GT_STRUCT(Object_08996250_1, 0x124) {
     GT_MEMBER(u32, f120, 0x120);
 };
 
-GT_STRUCT(Object_089962B8, 0x124) {
-    GT_STRUCT_BEGIN(Object_089962B8, 0x124)
-    GT_MEMBER(u32, scroll_mode, 0x120);
-};
-
 GT_STRUCT(Object_089962B8_1, 0x4) {
     GT_STRUCT_BEGIN(Object_089962B8_1, 0x4)
     GT_MEMBER(Ptr<u8>, f0, 0x0);
-};
-
-GT_STRUCT(Object_08996354, 0x17c) {
-    GT_STRUCT_BEGIN(Object_08996354, 0x17c)
-    GT_MEMBER(float, follow_path_position, 0x178);
 };
 
 GT_STRUCT(Object_0899639C, 0x130) {
@@ -589,11 +579,6 @@ GT_STRUCT(Object_08999214_vtable, 0xc) {
     GT_MEMBER(u32, f8, 0x8);
 };
 
-GT_STRUCT(Object_08999370, 0x130) {
-    GT_STRUCT_BEGIN(Object_08999370, 0x130)
-    GT_MEMBER(u32, f12C, 0x12c);
-};
-
 GT_STRUCT(Object_08999370_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08999370_1, 0x4)
     GT_MEMBER(Ptr<Object_08999370_vtable>, f0, 0x0);
@@ -602,11 +587,6 @@ GT_STRUCT(Object_08999370_1, 0x4) {
 GT_STRUCT(Object_08999370_vtable, 0xc) {
     GT_STRUCT_BEGIN(Object_08999370_vtable, 0xc)
     GT_MEMBER(u32, f8, 0x8);
-};
-
-GT_STRUCT(Object_0899942C, 0x124) {
-    GT_STRUCT_BEGIN(Object_0899942C, 0x124)
-    GT_MEMBER(u32, scroll_mode, 0x120);
 };
 
 GT_STRUCT(Object_089996B8, 0x128) {
@@ -1169,6 +1149,19 @@ GT_STRUCT(mScrollBox, 0x140) {
     GT_MEMBER(Ptr<Object_08808D54>, f130, 0x130);
     GT_MEMBER(Ptr<Object_08808D54>, f134, 0x134);
     GT_MEMBER(Object_08999898_slot, f138, 0x138);
+};
+
+GT_STRUCT(mScrollClip, 0x190) {
+    GT_STRUCT_BEGIN(mScrollClip, 0x190)
+    GT_MEMBER(u32, scroll_mode, 0x120);
+    GT_MEMBER(float, interpolate_ratio, 0x124);
+    GT_MEMBER(float, interpolate_unit, 0x128);
+    GT_MEMBER(u32, f12C, 0x12c);
+    GT_MEMBER(float, manual_target_x, 0x134);
+    GT_MEMBER(float, manual_target_y, 0x138);
+    GT_MEMBER(float, manual_target_w, 0x13c);
+    GT_MEMBER(float, manual_target_h, 0x140);
+    GT_MEMBER(float, follow_path_position, 0x178);
 };
 
 GT_STRUCT(mScrollRange, 0x130) {

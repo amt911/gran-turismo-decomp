@@ -340,23 +340,23 @@ GT_FUNCTION(0x08C02274u, func_08C02274, Word, (Game &)) {
     return 24u;
 }
 
-GT_FUNCTION(0x08C0227Cu, mListBox_get_step_min, Word, (Game &game, Ptr<Object_08C0227C> self)) {
+GT_FUNCTION(0x08C0227Cu, mListBox_get_step_min, Word, (Game &game, Ptr<mListBox> self)) {
     return self->step_min;
 }
 
-GT_FUNCTION(0x08C02284u, mListBox_set_step_min, Void, (Game &game, Ptr<Object_08C02284> self, u32 value)) {
+GT_FUNCTION(0x08C02284u, mListBox_set_step_min, Void, (Game &game, Ptr<mListBox> self, u32 value)) {
     self->step_min = value;
 }
 
-GT_FUNCTION(0x08C0228Cu, mListBox_get_step_max, Word, (Game &game, Ptr<Object_08C0228C> self)) {
+GT_FUNCTION(0x08C0228Cu, mListBox_get_step_max, Word, (Game &game, Ptr<mListBox> self)) {
     return self->step_max;
 }
 
-GT_FUNCTION(0x08C02294u, mListBox_set_step_max, Void, (Game &game, Ptr<Object_08C02294> self, u32 value)) {
+GT_FUNCTION(0x08C02294u, mListBox_set_step_max, Void, (Game &game, Ptr<mListBox> self, u32 value)) {
     self->step_max = value;
 }
 
-GT_FUNCTION(0x08C0229Cu, mListBox_get_interpolate_ratio, Float, (Game &game, Ptr<Object_08C0229C> self)) {
+GT_FUNCTION(0x08C0229Cu, mListBox_get_interpolate_ratio, Float, (Game &game, Ptr<mListBox> self)) {
     return self->interpolate_ratio;
 }
 
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08C022A4u, mListBox_set_interpolate_ratio, Void, (Game &game, Ptr<
     self->interpolate_ratio = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C022ACu, mListBox_get_h_magnify, Float, (Game &game, Ptr<Object_08C022AC> self)) {
+GT_FUNCTION(0x08C022ACu, mListBox_get_h_magnify, Float, (Game &game, Ptr<mListBox> self)) {
     return self->h_magnify;
 }
 
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08C022B4u, mListBox_set_h_magnify, Void, (Game &game, Ptr<Object_0
     self->h_magnify = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C022BCu, mListBox_get_v_magnify, Float, (Game &game, Ptr<Object_08C022BC> self)) {
+GT_FUNCTION(0x08C022BCu, mListBox_get_v_magnify, Float, (Game &game, Ptr<mListBox> self)) {
     return self->v_magnify;
 }
 
@@ -380,7 +380,7 @@ GT_FUNCTION(0x08C022C4u, mListBox_set_v_magnify, Void, (Game &game, Ptr<Object_0
     self->v_magnify = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C022CCu, mListBox_get_scroll_point, Float, (Game &game, Ptr<Object_08C022CC> self)) {
+GT_FUNCTION(0x08C022CCu, mListBox_get_scroll_point, Float, (Game &game, Ptr<mListBox> self)) {
     return self->scroll_point;
 }
 
@@ -391,7 +391,7 @@ GT_FUNCTION(0x08C022D4u, mListBox_set_scroll_point, Void, (Game &game, Ptr<Objec
     self->scroll_point = std::bit_cast<u32>(x);
 }
 
-GT_FUNCTION(0x08C02310u, mListBox_get_x_alignment, Float, (Game &game, Ptr<Object_08C02310> self)) {
+GT_FUNCTION(0x08C02310u, mListBox_get_x_alignment, Float, (Game &game, Ptr<mListBox> self)) {
     return self->x_alignment;
 }
 
@@ -399,7 +399,7 @@ GT_FUNCTION(0x08C02318u, mListBox_set_x_alignment, Void, (Game &game, Ptr<Object
     self->x_alignment = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C02320u, mListBox_get_y_alignment, Float, (Game &game, Ptr<Object_08C02320> self)) {
+GT_FUNCTION(0x08C02320u, mListBox_get_y_alignment, Float, (Game &game, Ptr<mListBox> self)) {
     return self->y_alignment;
 }
 
@@ -407,11 +407,11 @@ GT_FUNCTION(0x08C02328u, mListBox_set_y_alignment, Void, (Game &game, Ptr<Object
     self->y_alignment = std::bit_cast<u32>(value);
 }
 
-GT_FUNCTION(0x08C02330u, mListBox_get_focus_active, Word, (Game &game, Ptr<Object_08C02330> self)) {
+GT_FUNCTION(0x08C02330u, mListBox_get_focus_active, Word, (Game &game, Ptr<mListBox> self)) {
     return self->f14C & 1u;
 }
 
-GT_FUNCTION(0x08C0233Cu, mListBox_set_focus_active, Word, (Game &game, Ptr<Object_08C0233C> self, u32 flag)) {
+GT_FUNCTION(0x08C0233Cu, mListBox_set_focus_active, Word, (Game &game, Ptr<mListBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
     const u32 value = (self->f14C & ~(1u << 0)) | (bit << 0);
     self->f14C = value;
@@ -419,12 +419,12 @@ GT_FUNCTION(0x08C0233Cu, mListBox_set_focus_active, Word, (Game &game, Ptr<Objec
 }
 
 // func_08AC2230 with other constants:
-GT_FUNCTION(0x08C02350u, mListBox_get_repeat, Word, (Game &game, Ptr<Object_08C02350> self)) {
+GT_FUNCTION(0x08C02350u, mListBox_get_repeat, Word, (Game &game, Ptr<mListBox> self)) {
     return (self->f14C >> 1) & 1u;
 }
 
 // func_0899D050 with other constants:
-GT_FUNCTION(0x08C0235Cu, mListBox_set_repeat, Word, (Game &game, Ptr<Object_08C0235C> self, u32 flag)) {
+GT_FUNCTION(0x08C0235Cu, mListBox_set_repeat, Word, (Game &game, Ptr<mListBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
     const u32 value = (self->f14C & ~(1u << 1)) | (bit << 1);
     self->f14C = value;
@@ -432,35 +432,35 @@ GT_FUNCTION(0x08C0235Cu, mListBox_set_repeat, Word, (Game &game, Ptr<Object_08C0
 }
 
 // mNode_get_has_script with other constants:
-GT_FUNCTION(0x08C02370u, mListBox_get_ring, Word, (Game &game, Ptr<Object_08C02370> self)) {
+GT_FUNCTION(0x08C02370u, mListBox_get_ring, Word, (Game &game, Ptr<mListBox> self)) {
     const u32 flags = self->f14C;
     return (flags >> 2u) & 0x1u;
 }
 
 // mNode_set_has_script with other constants:
-GT_FUNCTION(0x08C0237Cu, mListBox_set_ring, Word, (Game &game, Ptr<Object_08C0237C> self, u32 enabled)) {
+GT_FUNCTION(0x08C0237Cu, mListBox_set_ring, Word, (Game &game, Ptr<mListBox> self, u32 enabled)) {
     const u32 flags = (self->f14C & ~(1u << 2u)) | ((enabled & 1u) << 2u);
     self->f14C = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08C02390u, mListBox_get_keep_scroll_point, Word, (Game &game, Ptr<Object_08C02390> self)) {
+GT_FUNCTION(0x08C02390u, mListBox_get_keep_scroll_point, Word, (Game &game, Ptr<mListBox> self)) {
     return (self->f14C >> 3) & 1u;
 }
 
-GT_FUNCTION(0x08C0239Cu, mListBox_set_keep_scroll_point, Word, (Game &game, Ptr<Object_08C0239C> self, u32 enabled)) {
+GT_FUNCTION(0x08C0239Cu, mListBox_set_keep_scroll_point, Word, (Game &game, Ptr<mListBox> self, u32 enabled)) {
     const u32 flags = (self->f14C & ~(1u << 3u)) | ((enabled & 1u) << 3u);
     self->f14C = flags;
     return flags;
 }
 
 // mRootWindow_get_navigate_wraparound with other constants:
-GT_FUNCTION(0x08C023B0u, mListBox_get_adjust_scale, Word, (Game &game, Ptr<Object_08C023B0> self)) {
+GT_FUNCTION(0x08C023B0u, mListBox_get_adjust_scale, Word, (Game &game, Ptr<mListBox> self)) {
     const u32 flags = self->f14C;
     return (flags >> 4u) & 0x1u;
 }
 
-GT_FUNCTION(0x08C023BCu, mListBox_set_adjust_scale, Word, (Game &game, Ptr<Object_08C023BC> self, u32 flag)) {
+GT_FUNCTION(0x08C023BCu, mListBox_set_adjust_scale, Word, (Game &game, Ptr<mListBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
     const u32 value = (self->f14C & ~(1u << 4)) | (bit << 4);
     self->f14C = value;
@@ -468,23 +468,23 @@ GT_FUNCTION(0x08C023BCu, mListBox_set_adjust_scale, Word, (Game &game, Ptr<Objec
 }
 
 // mRootWindow_get_navigate_slant_move with other constants:
-GT_FUNCTION(0x08C023D0u, mListBox_get_linear_interpolate, Word, (Game &game, Ptr<Object_08C023D0> self)) {
+GT_FUNCTION(0x08C023D0u, mListBox_get_linear_interpolate, Word, (Game &game, Ptr<mListBox> self)) {
     const u32 flags = self->f14C;
     return (flags >> 5u) & 0x1u;
 }
 
 // mRootWindow_set_navigate_slant_move with other constants:
-GT_FUNCTION(0x08C023DCu, mListBox_set_linear_interpolate, Word, (Game &game, Ptr<Object_08C023DC> self, u32 enabled)) {
+GT_FUNCTION(0x08C023DCu, mListBox_set_linear_interpolate, Word, (Game &game, Ptr<mListBox> self, u32 enabled)) {
     const u32 flags = (self->f14C & ~(1u << 5u)) | ((enabled & 1u) << 5u);
     self->f14C = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08C023F0u, mListBox_get_drag_index, Word, (Game &game, Ptr<Object_08C023F0> self)) {
+GT_FUNCTION(0x08C023F0u, mListBox_get_drag_index, Word, (Game &game, Ptr<mListBox> self)) {
     return self->drag_index;
 }
 
-GT_FUNCTION(0x08C023F8u, mListBox_set_drag_index, Void, (Game &game, Ptr<Object_08C023F8> self, u32 value)) {
+GT_FUNCTION(0x08C023F8u, mListBox_set_drag_index, Void, (Game &game, Ptr<mListBox> self, u32 value)) {
     self->drag_index = value;
 }
 
@@ -590,7 +590,7 @@ GT_FUNCTION(0x08C02604u, func_08C02604, Word, (Game &)) {
     return 44u;
 }
 
-GT_FUNCTION(0x08C0260Cu, mListBox_set_navigate_sound, Word, (Game &game, Ptr<Object_08C0260C> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x08C0260Cu, mListBox_set_navigate_sound, Word, (Game &game, Ptr<mListBox> self, Ptr<u32> a1)) {
     return String_assign(game, address_of(self->f150), a1);
 }
 

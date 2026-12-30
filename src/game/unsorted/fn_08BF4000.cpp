@@ -457,11 +457,11 @@ GT_FUNCTION(0x08BF5A64u, mRootWindow_get_navigate_sound, Word, (Game &, u32 self
     return self + 296u;
 }
 
-GT_FUNCTION(0x08BF5A6Cu, mRootWindow_get_display_priority, Word, (Game &game, Ptr<Object_08BF5A6C> self)) {
+GT_FUNCTION(0x08BF5A6Cu, mRootWindow_get_display_priority, Word, (Game &game, Ptr<mRootWindow> self)) {
     return self->display_priority;
 }
 
-GT_FUNCTION(0x08BF5A74u, mRootWindow_set_display_priority, Void, (Game &game, Ptr<Object_08BF5A74> self, u32 value)) {
+GT_FUNCTION(0x08BF5A74u, mRootWindow_set_display_priority, Void, (Game &game, Ptr<mRootWindow> self, u32 value)) {
     self->display_priority = value;
 }
 
@@ -619,7 +619,7 @@ GT_FUNCTION(0x08BF6554u, Class_08CCE838_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08BF6590u, mRootWindow_set_navigate_sound, Word, (Game &game, Ptr<Object_08BF6590> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x08BF6590u, mRootWindow_set_navigate_sound, Word, (Game &game, Ptr<mRootWindow> self, Ptr<u32> a1)) {
     return String_assign(game, address_of(self->navigate_sound), a1);
 }
 

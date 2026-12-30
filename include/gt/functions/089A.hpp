@@ -183,7 +183,7 @@ GT_DECLARE(0x089A5D40u, mRootWindow_new_into, Word, (Game &game, u32 out), (game
 GT_DECLARE(0x089A5D80u, mRootWindow_new_object_2, Word, (Game &game, u32 out), (game, out))
 GT_DECLARE(0x089A5DD0u, mRootWindow_construct_2, Word, (Game &game, Ptr<Object_08968668> self), (game, self))
 GT_DECLARE(0x089A5EF4u, mRootWindow_load_navigate_sound, Void, (Game &game, u32 self, u32 visitor), (game, self, visitor))
-GT_DECLARE(0x089A5F94u, mRootWindow_load_cursor_type, Void, (Game &game, Ptr<Object_089A5F94> self, u32 visitor), (game, self, visitor))
+GT_DECLARE(0x089A5F94u, mRootWindow_load_cursor_type, Void, (Game &game, Ptr<mRootWindow> self, u32 visitor), (game, self, visitor))
 GT_DECLARE(0x089A60A4u, read_flag_bit_8, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor), (game, self, visitor))
 GT_DECLARE(0x089A6160u, mRootWindow_load_free_cursor_mode, Word, (Game &game, Ptr<Object_089A6160> self, Ptr<Object_089A6160_1> source_stream), (game, self, source_stream))
 GT_DECLARE(0x089A621Cu, mRootWindow_load_navigate_insensitive, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08970758_1> visitor), (game, self, visitor))
