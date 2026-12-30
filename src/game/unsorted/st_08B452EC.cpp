@@ -32,8 +32,8 @@ GT_FUNCTION(0x08B8B33Cu, final_insertion_sort_records, Void, (Game &game, Ptr<Ob
         put(game, copy + 4u, element->f4);
         const u32 first_word = element->f0;
         put(game, copy, first_word);
-        const u32 source_begin = element->f8.f0;
-        const u32 bytes = (element->f8.f4 - source_begin) & ~1u;
+        const u32 source_begin = element->range.begin;
+        const u32 bytes = (element->range.end - source_begin) & ~1u;
         put(game, vector, 0u);
         put(game, vector + 4u, 0u);
         put(game, vector + 8u, 0u);
@@ -41,8 +41,8 @@ GT_FUNCTION(0x08B8B33Cu, final_insertion_sort_records, Void, (Game &game, Ptr<Ob
         const u32 capacity = storage + bytes;
         put(game, vector, storage);
         put(game, vector + 4u, storage);
-        const Ptr<u16> begin_again = pointer_cast<u16>(element->f8.f0);
-        const u32 end_again = element->f8.f4;
+        const Ptr<u16> begin_again = pointer_cast<u16>(element->range.begin);
+        const u32 end_again = element->range.end;
         put(game, vector + 8u, capacity);
         const u32 end = copy_halfwords(game, begin_again, end_again, storage);
         put(game, vector + 4u, end);

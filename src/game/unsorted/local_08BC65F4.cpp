@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
             if (field->f4 != 2u) {
                 find_and_fill_record(game, pointer_cast<Object_08B194E0>(&slot), value, field->f0, 0u);
                 deserialize_typed_value(game, types, stream, pointer_cast<Object_08BC65F4_2>(&slot), field->f4);
-                func_08B18A98(game, &slot);
+                release_active_handle(game, &slot);
                 continue;
             }
             u32 items = field->fC;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
             for (u32 item = 0u; signed_of(items) > 0 && item != items; ++item) {
                 find_and_fill_record(game, pointer_cast<Object_08B194E0>(&slot), value, field->f0, item);
                 deserialize_typed_value(game, types, stream, pointer_cast<Object_08BC65F4_2>(&slot), field->f8);
-                func_08B18A98(game, &slot);
+                release_active_handle(game, &slot);
             }
         }
         return;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
             GT_LOCAL(Object_08B18A58, handle, 0x30u);
             call_virtual(game, made, 0x8u, {address_of(handle), made});
             invoke_held_object(game, pointer_cast<Object_08B18C3C>(&handle), holder);
-            func_08B18A98(game, &handle);
+            release_active_handle(game, &handle);
             call_virtual(game, made, 0xCu, {object_slot, made, holder});
         } else {
             put(game, frame.at(0x3Cu), 0u);
@@ -127,13 +127,13 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
             put8(game, frame.at(0x44u), 0u);
         }
         deserialize_typed_value(game, types, stream, object_slot, kind);
-        func_08B18A98(game, object_slot);
+        release_active_handle(game, object_slot);
         return;
     }
     case 3u: {
         GT_LOCAL(Object_08BAFF30, text, 0x3Cu);
         const u32 length = static_cast<u32>(read_bytes(game, stream, 4u));
-        func_08BBD380(game, pointer_cast<Object_08BBD380>(&text), length, 0u, frame.at(2u));
+        construct_signed_filled_string(game, pointer_cast<Object_08BBD380>(&text), length, 0u, frame.at(2u));
         for (u32 index = 0u; signed_of(length) > 0 && index != length; ++index) {
             if (signed_of(word(game, text.f0 - 4u)) >= 0) make_string_unshareable(game, &text);
             const Ptr<u8> data = text.f0;
@@ -167,14 +167,14 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
         const u64 read = read_bytes(game, stream, 1u);
         const u32 token = value->f0;
         local_4 = static_cast<u32>(read);
-        store_scalar(game, value, token, func_08BC48B4(game), address_of(local_4));
+        store_scalar(game, value, token, get_unsigned_char_type(game), address_of(local_4));
         return;
     }
     case 6u: {
         const u64 read = read_bytes(game, stream, 1u);
         const u32 token = value->f0;
         local_3 = static_cast<u32>(read);
-        store_scalar(game, value, token, func_08BC473C(game), address_of(local_3));
+        store_scalar(game, value, token, get_signed_char_type(game), address_of(local_3));
         return;
     }
     case 7u: {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
         const u64 read = read_bytes(game, stream, 2u);
         const u32 token = value->f0;
         local_A = static_cast<u32>(read);
-        store_scalar(game, value, token, func_08BC45C4(game), address_of(local_A));
+        store_scalar(game, value, token, get_signed_short_type(game), address_of(local_A));
         return;
     }
     case 9u: {
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
         const u64 read = read_bytes(game, stream, 4u);
         const u32 token = value->f0;
         local_18 = static_cast<u32>(read);
-        store_scalar(game, value, token, func_08BC42D4(game), address_of(local_18));
+        store_scalar(game, value, token, get_signed_int_type(game), address_of(local_18));
         return;
     }
     case 11u: {
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
         const u64 read = read_bytes(game, stream, 4u);
         const u32 token = value->f0;
         local_10 = static_cast<u32>(read);
-        store_scalar(game, value, token, static_cast<u32>(func_08B9DDB0(game)), address_of(local_10));
+        store_scalar(game, value, token, static_cast<u32>(get_holding_thread_record(game)), address_of(local_10));
         return;
     }
     case 13u:
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
         const float converted = double_to_float(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
         const u32 token = value->f0;
         local_C = converted;
-        store_scalar(game, value, token, static_cast<u32>(func_08B9DDB0(game)), address_of(local_C));
+        store_scalar(game, value, token, static_cast<u32>(get_holding_thread_record(game)), address_of(local_C));
         return;
     }
     }

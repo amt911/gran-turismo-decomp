@@ -29,13 +29,13 @@ static u32 compare_unpacked_426(Game &game, u32 value, u32 first_high, u32 secon
     GT_LOCAL(Object_08B72314, local_8, 8u);
     GT_LOCAL(Object_08B72314_1, first, 0x10u);
     GT_LOCAL(Object_08B72314_1, second, 0x28u);
-    local_0.f0 = a;
-    local_0.f4 = b;
-    local_8.f0 = c;
-    local_8.f4 = d;
+    local_0.low_word = a;
+    local_0.high_word = b;
+    local_8.low_word = c;
+    local_8.high_word = d;
     unpack_double(game, &local_0, &first);
     unpack_double(game, &local_8, &second);
-    if (first.f0 < 2u || second.f0 < 2u) {
+    if (first.value_class < 2u || second.value_class < 2u) {
         return 0xFFFFFFFFu;
     }
     return compare_unpacked_numbers(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
@@ -45,14 +45,14 @@ static u32 compare_unpacked_426(Game &game, u32 value, u32 first_high, u32 secon
 // still in use; the head is then cleared.
 GT_FUNCTION(0x08B653DCu, release_callback_list, Void, (Game &game, Ptr<Object_08B6534C> owner)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B6534C_node> node = owner->f18;
+    Ptr<Object_08B6534C_node> node = owner->callback_list;
     while (node != 0u) {
         if (exchange_and_add(game, address_of(node->fC), 0xFFFFFFFFu) != 0u) break;
         const Ptr<Object_08B6534C_node> next = node->f0;
         operator_delete(game, node);
         node = next;
     }
-    owner->f18 = 0u;
+    owner->callback_list = 0u;
 }
 
 // Destructor of the object in a0: sets its vtable, empties its list, releases the pointer at +0x68 (unless it is the inline
@@ -61,15 +61,15 @@ GT_FUNCTION(0x08B6553Cu, IosBase_destroy_and_free, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = methods_08CDC1B8;
+        object->method_table = methods_08CDC1B8;
         invoke_event_callbacks(game, object, 0u);
         release_callback_list(game, object);
-        const Ptr<Object_08B6543C_member> pointer = object->f68;
+        const Ptr<Object_08B6543C_member> pointer = object->records;
         if (pointer != object + 0x24u) {
             if (pointer != 0u) operator_delete_array(game, pointer);
-            object->f68 = 0u;
+            object->records = 0u;
         }
-        release_reference_3(game, address_of(object->f6C));
+        release_reference_3(game, address_of(object->locale));
     }
     operator_delete(game, object);
 }
@@ -95,8 +95,8 @@ GT_FUNCTION(0x08B658FCu, initialize_format_state, Void, (Game &game, Ptr<Object_
     object->f4 = 6u;
     object->fC = 0x1002u;
     object->f8 = 0u;
-    func_08B5E0EC(game, &local_0);
-    func_08B5D1E0(game, address_of(object->f6C), pointer_cast<Object_08B5D1E0_1>(&local_0));
+    retain_global_object_reference(game, &local_0);
+    assign_retain_release_reference(game, address_of(object->f6C), pointer_cast<Object_08B5D1E0_1>(&local_0));
     release_reference_3(game, &local_0);
 }
 
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08B658FCu, initialize_format_state, Void, (Game &game, Ptr<Object_
 // and flags the object. Returns the answer.
 GT_FUNCTION(0x08B6594Cu, imbue_locale, Void, (Game &game, u32 answer, Ptr<Object_08B6534C> object, u32 value)) {
     GT_FRAME(0x20u);
-    copy_shared_reference(game, answer, address_of(object->f6C));
-    func_08B5D1E0(game, address_of(object->f6C), value);
+    copy_shared_reference(game, answer, address_of(object->locale));
+    assign_retain_release_reference(game, address_of(object->locale), value);
     invoke_event_callbacks(game, object, 1u);
 }
 
@@ -117,8 +117,8 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
 
     if (ix <= 0x3F490FD8) {  // |x| <= pi / 4: nothing to reduce
-        out->f0 = x;
-        out->f4 = 0.0f;
+        out->x = x;
+        out->y = 0.0f;
         return 0u;
     }
     if (ix <= 0x4016CBE3) {  // |x| < 3 pi / 4: one quarter turn either way
@@ -134,8 +134,8 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
                 tail = g_08CB648C;
             }
             const float head = z - tail;
-            out->f0 = head;
-            out->f4 = (z - head) - tail;
+            out->x = head;
+            out->y = (z - head) - tail;
             return 1u;
         } else {
             float z = x + pio2_1;
@@ -147,8 +147,8 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
                 tail = g_08CB648C;
             }
             const float head = z + tail;
-            out->f0 = head;
-            out->f4 = (z - head) + tail;
+            out->x = head;
+            out->y = (z - head) + tail;
             return 0xFFFFFFFFu;
         }
     }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
         const bool refine = turns >= 0x20 ||
             (static_cast<u32>(ix) & ~0xFFu) == word(game, data_08C96550 + static_cast<u32>(turns) * 4u - 4u);
         const float first = rest - correction;
-        out->f0 = first;
+        out->x = first;
         const s32 exponent = ix >> 23;
         if (refine && exponent - signed_of(bit_field(bits_of(first), 23, 8)) >= 9) {
             // Too much cancellation: take more bits of pi / 2.
@@ -173,22 +173,22 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
             rest = previous - part;
             correction = part_tail - ((previous - rest) - part);
             const float second = rest - correction;
-            out->f0 = second;
+            out->x = second;
             if (exponent - signed_of(bit_field(bits_of(second), 23, 8)) >= 0x1A) {
                 const float last = count * g_08CB64A4;
                 const float last_tail = count * g_08CB64A8;
                 const float before = rest;
                 rest = before - last;
                 correction = last_tail - ((before - rest) - last);
-                out->f0 = rest - correction;
+                out->x = rest - correction;
             }
         }
-        const float head = out->f0;
+        const float head = out->x;
         const float tail = (rest - head) - correction;
-        out->f4 = tail;
+        out->y = tail;
         if (hx < 0) {
-            out->f0 = -head;
-            out->f4 = -tail;
+            out->x = -head;
+            out->y = -tail;
             turns = signed_of(0u - static_cast<u32>(turns));
         }
         return static_cast<u32>(turns);
@@ -208,17 +208,17 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
         while (float_at(game, frame.at((length - 1u) * 4u)) == 0.0f) --length;
         u32 turns = reduce_large_angle(game, frame.at(0u), out, static_cast<u32>(exponent), length, 2u, table_08C96238);
         if (hx < 0) {
-            const float head = out->f0;
-            const float tail = out->f4;
+            const float head = out->x;
+            const float tail = out->y;
             turns = 0u - turns;
-            out->f0 = -head;
-            out->f4 = -tail;
+            out->x = -head;
+            out->y = -tail;
         }
         return turns;
     }
     const float nan = x - x;  // infinity or NaN
-    out->f0 = nan;
-    out->f4 = nan;
+    out->x = nan;
+    out->y = nan;
     return 0u;
 }
 
@@ -257,10 +257,10 @@ GT_FUNCTION(0x08B71328u, double_add, DoubleWord, (Game &game, u32 first_low, u32
     GT_LOCAL(Object_08B70F70, local_40, 0x40u);
     GT_LOCAL(Object_08B70F70, first, 0x10u);
     GT_LOCAL(Object_08B70F70, second, 0x28u);
-    local_0.f0 = first_low;
-    local_0.f4 = first_high;
-    local_8.f4 = second_high;
-    local_8.f0 = second_low;
+    local_0.low_word = first_low;
+    local_0.high_word = first_high;
+    local_8.high_word = second_high;
+    local_8.low_word = second_low;
     unpack_double(game, &local_0, pointer_cast<Object_08B72314_1>(&first));
     unpack_double(game, &local_8, pointer_cast<Object_08B72314_1>(&second));
     const Ptr<Object_08B70F70> sum = add_unpacked_doubles(game, &first, &second, &local_40);
@@ -284,13 +284,13 @@ GT_FUNCTION(0x08B71CE0u, convert_int_to_double, DoubleWord, (Game &game, u32 val
     GT_LOCAL(Object_08B70F70, record, 0u);
     const u32 sign = value >> 31;
     record.f0 = 3u;
-    record.f4 = sign;
+    record.sign = sign;
     if (value == 0u) {
         record.f0 = 2u;
         return pack_double(game, &record);
     }
     u32 exponent = 0x3Cu;
-    record.f8 = exponent;
+    record.exponent = exponent;
     u32 magnitude = value;
     if (sign != 0u) {
         if (value == 0x80000000u) {
@@ -298,17 +298,17 @@ GT_FUNCTION(0x08B71CE0u, convert_int_to_double, DoubleWord, (Game &game, u32 val
         }
         magnitude = 0u - value;
     }
-    record.f10 = magnitude;
-    record.f14 = static_cast<u32>(signed_of(magnitude) >> 31);
-    u32 high = record.f14;
-    u32 low = record.f10;
+    record.low = magnitude;
+    record.high = static_cast<u32>(signed_of(magnitude) >> 31);
+    u32 high = record.high;
+    u32 low = record.low;
     while (high <= 0x0FFFFFFFu) {  // normalise the mantissa
         high = high << 1 | low >> 31;
         low <<= 1;
         --exponent;
-        record.f10 = low;
-        record.f14 = high;
-        record.f8 = exponent;
+        record.low = low;
+        record.high = high;
+        record.exponent = exponent;
     }
     return pack_double(game, &record);
 }

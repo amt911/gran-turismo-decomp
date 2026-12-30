@@ -288,15 +288,15 @@ GT_FUNCTION(0x088476BCu, MRaceParameter_setPenaltyTime, Void, (Game &game, u32, 
     apply_two_member_values(game, argument_value, count, holder, 0x088D4FE4u);
 }
 
-GT_FUNCTION(0x088A5580u, func_088A5580, Word, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450> source)) {
+GT_FUNCTION(0x088A5580u, copy_record_returning_word, Word, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450> source)) {
     return copy_record(game, destination, source);
 }
 
-GT_FUNCTION(0x088A5660u, func_088A5660, Void, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450> source)) {
+GT_FUNCTION(0x088A5660u, copy_record_void_2, Void, (Game &game, Ptr<Object_088A5450> destination, Ptr<Object_088A5450> source)) {
     copy_record_void(game, destination, source);
 }
 
-GT_FUNCTION(0x088EAFA8u, func_088EAFA8, Void, (Game &game, Ptr<Object_088EAA34> object, u32 allocate_block)) {
+GT_FUNCTION(0x088EAFA8u, initialize_slot_object_base, Void, (Game &game, Ptr<Object_088EAA34> object, u32 allocate_block)) {
     construct_slot_object(game, object, allocate_block);
 }
 

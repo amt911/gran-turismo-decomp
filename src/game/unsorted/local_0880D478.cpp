@@ -51,25 +51,25 @@ GT_FUNCTION(0x0880D478u, mSceneFace_replace_current_object, Word, (Game &game, P
         const Ptr<Object_0880B5E8> block = operator_new(game, 0x210u);
         visible.set(1u, block);
         construct_with_source(game, block, source);
-        const Ptr<Object_0880B5E8> current = pointer_cast<Object_0880B5E8>(self->fE8.f0);
+        const Ptr<Object_0880B5E8> current = pointer_cast<Object_0880B5E8>(self->current_object.f0);
         visible.set(0u, self + 0xE8u);
         if (block != current) {
-            const Ptr<Object_0880BE34_owner> holder = pointer_cast<Object_0880BE34_owner>(self->fE8.f4);
+            const Ptr<Object_0880BE34_owner> holder = pointer_cast<Object_0880BE34_owner>(self->current_object.f4);
             if (holder != 0u) {
                 call_virtual(game, holder, 0u, {holder, current});
-                self->fE8.f4 = 0u;
-                self->fE8.f0 = 0u;
+                self->current_object.f4 = 0u;
+                self->current_object.f0 = 0u;
             }
-            self->fE8.f0 = pointer_cast<Object_0880C020>(block);
+            self->current_object.f0 = pointer_cast<Object_0880C020>(block);
             visible.set(1u, &g_08D750F8);
             if (g_08D750F8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D750F8)) != 0u) {
                 g_08D75100 = methods_08CBCD90;
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D750F8));
             }
-            self->fE8.f4 = &g_08D75100;
+            self->current_object.f4 = &g_08D75100;
         }
     }
-    return set_up_children_and_store_value(game, pointer_cast<Object_0880B5E8>(self->fE8.f0), value);
+    return set_up_children_and_store_value(game, pointer_cast<Object_0880B5E8>(self->current_object.f0), value);
 }
 
 // Builds a three-word block at `out` out of the initializer 0x08BC50AC's v0 and `second`.
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C9
         low_word_before(game, 1u);
         func_08B5AEDC(game, text_08CB591C);
         // No epilogue: falls into the next function, with the argument registers as the call left them.
-        return func_08C75D90(game, later_argument(game, 0u), later_argument(game, 1u));
+        return append_string_object(game, later_argument(game, 0u), later_argument(game, 1u));
     }
     const u32 rest = other_length - position;
     const u32 copied = count < rest ? count : rest;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C9
     }
     const Ptr<Object_0880D054_2> end = data + word(game, data - 0xCu);
     if (copied == 1u) {
-        end->f0[0u] = u8_at(game, source + position);
+        end->buffer[0u] = u8_at(game, source + position);
     } else {
         gt_libc_memcpy(game, end, source + position, copied);
     }

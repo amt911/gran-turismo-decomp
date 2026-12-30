@@ -30,7 +30,7 @@ u32 call_virtual_v0(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // work; `count` 0 makes the flag scan read the first byte and stop.
 GT_FUNCTION(0x08B437C0u, refresh_registration_handles, Void, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08B3EBF4> registration = address_of(object->f8DC);
+    const Ptr<Object_08B3EBF4> registration = address_of(object->slot_map);
     const u32 handle = call_virtual_v0(game, object, 0x90u, {object});
     const Ptr<Object_08B437C0_table> table = func_08B3EE8C(game, registration, handle);
     if (table == 0u) {

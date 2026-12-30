@@ -104,7 +104,7 @@ GT_DECLARE(0x08A327A4u, mXml_result, Void, (Game &game, u32 out, u32 a1), (game,
 GT_DECLARE(0x08A32824u, mXml_destroy_and_free, Void, (Game &game, Ptr<mXml> self), (game, self))
 GT_DECLARE(0x08A328D4u, mXml_destroy_2, Word, (Game &game, Ptr<mXml> self), (game, self))
 GT_DECLARE(0x08A32974u, mXml_destroy, Word, (Game &game, Ptr<mXml> self), (game, self))
-GT_DECLARE(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value), (game, object, value))
+GT_DECLARE(0x08A32A14u, construct_mxml_member, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value), (game, object, value))
 GT_DECLARE(0x08A32A40u, mXml_construct, Void, (Game &game, Ptr<mXml> self), (game, self))
 GT_DECLARE(0x08A32A94u, mXml_new_object, Void, (Game &game, Ptr<u32> out), (game, out))
 GT_DECLARE(0x08A32AE4u, mXml_new_into, Word, (Game &game, u32 out), (game, out))

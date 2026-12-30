@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AB8D4Cu, apply_soft_knee_to_channels, Void,
 GT_FUNCTION(0x08AB92C8u, Class_08CD5F28_construct_2, Word, (Game &game, Ptr<Object_08911ED8_2> self)) {
     GT_FRAME(0x10u);
     Class_08CD5F38_construct(game, pointer_cast<Object_08AB93B4>(self));
-    self->f0 = methods_08CD5F28;
+    self->method_table = methods_08CD5F28;
     self->f20 = 0u;
     self->f10 = 0u;
     self->f14 = 0u;
@@ -73,19 +73,19 @@ GT_FUNCTION(0x08AB9ED0u, Class_08CD5FB8_clear_optional_outputs, Void, (Game &gam
 // 0x08C3C138(this + 0xC, this, 0x08D70000), stores -1 at +0x18; v0 = -1.
 GT_FUNCTION(0x08ABA064u, Class_08CD5FB8_construct_2, Word, (Game &game, Ptr<Object_08AB9E30> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD5FB8;
-    const Ptr<Object_08AB9F60_node> node = address_of(self->f4);
+    self->method_table = methods_08CD5FB8;
+    const Ptr<Object_08AB9F60_node> node = address_of(self->node);
     const u32 previous = g_08D77180;
     node->f4 = self;
     node->f0 = previous;
     g_08D77180 = node;
     func_08C3C138(game, address_of(self->fC), self);
-    self->fC.fC[0u] = 0xFFFFFFFFu;
+    self->fC.key[0u] = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 
 // entry points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x40(object, node).
-GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA964_1> entry)) {
+GT_FUNCTION(0x08ABA964u, Class_08CD6018_call_node_object_virtual, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA964_1> entry)) {
     const Ptr<Object_08ABA964_node> node = entry->f8;
     if (node == 0u) {
         return 0u;
@@ -100,25 +100,25 @@ GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>,
 GT_FUNCTION(0x08ABAB9Cu, enqueue_node_once, Word, (Game &game, Ptr<Object_08ABA43C> self, Ptr<Object_08ABAB9C_1> node)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08ACD404_1> lock = address_of(self->f14);
+        const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
         RecursiveLock_acquire(game, lock);
-        if (node->f10 == 0u) {
-            node->f10 = 1u;
-            const Ptr<Object_08ABAB9C_1> last = self->f14.f2C.f8.f0;
+        if (node->is_enqueued == 0u) {
+            node->is_enqueued = 1u;
+            const Ptr<Object_08ABAB9C_1> last = self->lock.node.f8.f0;
             if (last == 0u) {
-                self->f14.f2C.f4 = node;
+                self->lock.node.f4 = node;
             } else {
-                last->f4 = node;
+                last->next = node;
             }
-            self->f14.f2C.f8.f0 = node;
+            self->lock.node.f8.f0 = node;
             pulse_waiter_or_set_pending(game, lock);
         }
     }
-    return static_cast<u32>(RecursiveLock_release(game, address_of(self->f14)));
+    return static_cast<u32>(RecursiveLock_release(game, address_of(self->lock)));
 }
 
 // If a0 and *a0 are non-null, tail-calls the virtual slot +0x38 of *a0 with (object, holder).
-GT_FUNCTION(0x08ABB5F0u, func_08ABB5F0, Void, (Game &game, Ptr<Object_08ABB5F0> holder)) {
+GT_FUNCTION(0x08ABB5F0u, release_held_voice, Void, (Game &game, Ptr<Object_08ABB5F0> holder)) {
     if (holder == 0u) return;
     const u32 object = holder->f0;
     if (object == 0u) {

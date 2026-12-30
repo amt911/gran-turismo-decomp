@@ -98,7 +98,7 @@ GT_FUNCTION(0x089C9F24u, load_project_from_file, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(u32, local_8, 8u);
     // The holder's word, asserting when it is null.
     const auto target = [&]() {
-        const u32 object = holder->f0;
+        const u32 object = holder->object_handle;
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };

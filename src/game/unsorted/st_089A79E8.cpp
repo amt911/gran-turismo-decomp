@@ -20,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x089BCC58u, mNode_property_map, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089BCC58_answer> answer = func_08BFF624(game);
+        const Ptr<Object_089BCC58_answer> answer = get_mnode_property_map(game);
         if (answer->f14 != 0u) return answer;  // v0 stays the object the call answered
     }
     return func_0897D66C(game);
@@ -31,7 +31,7 @@ GT_FUNCTION(0x089BCC58u, mNode_property_map, Word, (Game &game, Ptr<mNode> self)
 GT_FUNCTION(0x089C063Cu, mMovieFace_property_map, Word, (Game &game, Ptr<Object_089BE884> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089C063C_answer> answer = func_08BFFCE4(game);
+        const Ptr<Object_089C063C_answer> answer = get_movie_face_property_map(game);
         if (answer->f14 != 0u) return answer;  // v0 stays the object the call answered
     }
     return mImageFace_property_map(game, pointer_cast<Object_089E1F4C>(self));

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08817A68u, mCalendar_enlist_class, Word, (Game &game, u32 selector
 GT_FUNCTION(0x0881B820u, add_unowned_car_colors, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> table, u32 limit_word)) {
     const u32 limit = limit_word & 0xFFu;
     GT_FRAME(0x40u);
-    const s32 rows = table->f0;
+    const s32 rows = table->row_count;
     put(game, frame.at(8u), limit);
     put(game, frame.at(0u), static_cast<u32>(rows));
     put(game, frame.at(4u), 0u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0881B820u, add_unowned_car_colors, Word, (Game &game, Ptr<Object_0
         u32 offset = 0u;
         do {
             for (u32 entry = 0u; entry < 0x20u; ++entry) {
-                const Ptr<Object_0892C810_1> record = table->f30 + offset;
+                const Ptr<Object_0892C810_1> record = table->entry_base + offset;
                 if ((record->f2[entry] & 0xFu) == 0u) continue;
                 const u32 key = record->f0;
                 // A nonzero answer ends the row.

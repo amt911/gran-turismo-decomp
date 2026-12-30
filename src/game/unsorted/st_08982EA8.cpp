@@ -53,16 +53,16 @@ GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTip
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
+    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
     const Ptr<Object_0897D5D0> member = self + 0xF0u;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
+    self->members.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     Class_08CCE158_construct_2(game, member);
     const u32 empty_header = &g_08D74FD0;
     const u32 empty_text = empty_header + 0xCu;
     const Ptr<Object_089613A8> head = self + 0x1E4u;
-    self->f1E0 = empty_text;
-    head->f0 = pointer_cast<Object_0897F6A4_first>(head);
-    head->f4 = head;
+    self->text = empty_text;
+    head->next = pointer_cast<Object_0897F6A4_first>(head);
+    head->prev = head;
     local_4 = empty_text;
     const u32 node = allocate_memory(game, 0xCu, 4u);
     if (node + 8u != 0u) String_copy(game, node + 8u, &local_4);
@@ -78,20 +78,20 @@ GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTip
     Holder_make_empty(game, self + 0x1F4u);
     Holder_make_empty(game, self + 0x1F8u);
     put_float(game, self + 0x200u, 1.0f);
-    const Ptr<Object_08B29034> first_pair = address_of(self->f21C);
-    const Ptr<Object_08B29034> second_pair = address_of(self->f228);
+    const Ptr<Object_08B29034> first_pair = address_of(self->first_pair);
+    const Ptr<Object_08B29034> second_pair = address_of(self->second_pair);
     put8(game, self + 0x1FCu, 0u);
     for (u32 offset = 0x204u; offset <= 0x206u; ++offset) put8(game, self + offset, 0u);
     for (u32 offset = 0x208u; offset <= 0x21Cu; offset += 4u) put(game, self + offset, 0u);
-    first_pair->f8 = 0.0f;
+    first_pair->z_position = 0.0f;
     first_pair->f4 = 0u;
-    second_pair->f8 = 0.0f;
+    second_pair->z_position = 0.0f;
     second_pair->f4 = 0u;
-    self->f228.f0 = 0u;
-    self->f238 = 10.0f;
+    self->second_pair.f0 = 0u;
+    self->duration = 10.0f;
     self->f23C = 0.0f;
-    self->f234 = 0.0f;
-    member->fC4 = 1u;
+    self->scroll_rate = 0.0f;
+    member->is_multiline = 1u;
     put8(game, member + 0x38u, 0u);
     put8(game, member + 0x36u, 0u);
     put8(game, member + 0x37u, 0u);
@@ -124,34 +124,34 @@ GT_FUNCTION(0x08983A18u, gather_source_values, Void, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x08983E84u, apply_text_draw_settings, Void, (Game &game, Ptr<Object_0897D5D0> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A4CDD8> target = g_08CF68E8;
-    select_entry_with_scale(game, target, source->f30);
-    const float field_C0 = source->fC0;
-    const float field_BC = source->fBC;
-    u32 flags = target->f58;
-    target->f24 = field_C0;
-    target->f20 = field_BC;
-    target->f5C = source->f48;
-    target->f60 = source->f70;
-    target->f68 = source->fA0;
-    target->f64 = source->fA4;
+    select_entry_with_scale(game, target, source->style);
+    const float field_C0 = source->scale_y;
+    const float field_BC = source->scale_x;
+    u32 flags = target->flags;
+    target->y_scale = field_C0;
+    target->x_scale = field_BC;
+    target->f5C = source->shadow_value;
+    target->f60 = source->outline_value;
+    target->line_height = source->nextline_offset;
+    target->extra_width = source->type_spacing;
     flags = with_bit_field(flags, u8_at(game, source + 0x34u), 10u, 1u);
-    target->f58 = flags;
+    target->flags = flags;
     flags = with_bit_field(flags, u8_at(game, source + 0x35u), 11u, 1u);
-    target->f58 = flags;
+    target->flags = flags;
     flags = with_bit_field(flags, u8_at(game, source + 0x39u), 14u, 1u);
-    target->f58 = flags;
+    target->flags = flags;
     flags = with_bit_field(flags, u8_at(game, source + 0x36u), 9u, 1u);
-    target->f58 = flags;
+    target->flags = flags;
     if (u8_at(game, source + 0x38u) != 0u) {
         put8(game, target + 0x58u, get_table_entry_or_default(game, target, word(game, source + 0x3Cu)));
-        flags = target->f58 | 0x100u;
-        target->f58 = flags;
+        flags = target->flags | 0x100u;
+        target->flags = flags;
     } else {
-        func_08A4D738(game, target, source->fB4, source->fB8);
-        flags = target->f58;
+        set_position_2(game, target, source->fB4, source->fB8);
+        flags = target->flags;
     }
     flags = with_bit_field(flags, source->fA9, 16u, 1u);
-    target->f58 = flags;
+    target->flags = flags;
 }
 
 // Clears a0+0x19C, hands a1 to 0x089CC2C4 on the object at a0+0x1E0 and sets the byte a0+0x1B4; returns 1.
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0898952Cu, set_text_2, Void, (Game &game, Ptr<Object_08969B48> sel
     GT_FRAME(0x10u);
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     member->fAC = 0u;
-    const Ptr<Object_089CBF70> owner = self->f1E0;
+    const Ptr<Object_089CBF70> owner = self->name_string;
     if (owner == 0u) gt_core_null_object_check(game);
     set_string_locked_2(game, owner, value);
     member->fC4 = 1u;
@@ -186,7 +186,7 @@ GT_FUNCTION(0x0898A0CCu, set_text_from_chars, Word, (Game &game, Ptr<Object_0896
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     GT_LOCAL(u32, temporary, 4u);
     member->fAC = 0u;
-    const Ptr<Object_089CBF70> owner = self->f1E0;
+    const Ptr<Object_089CBF70> owner = self->name_string;
     if (owner == 0u) gt_core_null_object_check(game);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&temporary), source, frame.at(1u));
     set_string_locked_2(game, owner, &temporary);
@@ -206,14 +206,14 @@ GT_FUNCTION(0x0898A220u, set_looked_up_text, Void, (Game &game, Ptr<Object_08969
     u32 found = 0u;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_089CBF70> owner = self->f1E0;
+        const Ptr<Object_089CBF70> owner = self->name_string;
         if (owner == 0u) gt_core_null_object_check(game);
         func_089CBFDC(game, owner, name);
         if (word(game, *name - 0xCu) == 0u) {
             return;
         }
         const Ptr<Object_08968668> table = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
-        const Ptr<Object_089CBF70> current_owner = self->f1E0;
+        const Ptr<Object_089CBF70> current_owner = self->name_string;
         if (current_owner == 0u) gt_core_null_object_check(game);
         const Ptr<u32> key = func_089CBF68(game, current_owner);
         found = func_08968668(game, table, key, name);
@@ -261,17 +261,17 @@ GT_FUNCTION(0x0898DB58u, update_entry_line_count, Word, (Game &game, Ptr<mTextBo
     GT_FRAME(0x20u);
     const Ptr<Object_0898DB58_global> global = pointer_cast<Object_0898DB58_global>(&g_08CF68E8);
     const Ptr<Object_08A4CDD8> object = global->f0;
-    const Ptr<s8> count_address = address_of(self->f428[index]);
-    const u32 flags = object->f58;
-    const float start = object->f2C;
-    object->f58 = with_bit_field(flags, 0u, 16u, 1u);
+    const Ptr<s8> count_address = address_of(self->line_counts[index]);
+    const u32 flags = object->flags;
+    const float start = object->y_position;
+    object->flags = with_bit_field(flags, 0u, 16u, 1u);
     const u32 entry = word(game, self + index * 4u + 0x228u);
     func_08A4DB50(game, global->f0, entry);
     start_new_line(game, global->f0);
     const Ptr<Object_08A4CDD8> current = global->f0;
     const s32 before = *count_address;
-    const float line_height = psp_mul(current->f68 + 14.0f, current->f24);
-    const float height = current->f2C - start;
+    const float line_height = psp_mul(current->line_height + 14.0f, current->y_scale);
+    const float height = current->y_position - start;
     const float lines = (height + psp_mul(line_height, -0.5f)) / line_height;
     const u32 next = static_cast<u32>(gt::trunc_word(lines)) + 1u;
     *count_address = next;

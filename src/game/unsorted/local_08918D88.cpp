@@ -46,7 +46,7 @@ GT_FUNCTION(0x08918D88u, apply_shot_settings, Void, (Game &game, Ptr<Object_0891
     if (zero < working_value) set(0x1000u);
     static constexpr u32 tests[3][2] = {{0x2000u, 0x100u}, {0x4000u, 0x200u}, {0x8000u, 0x400u}};
     for (const auto &test : tests) {
-        if ((source->f0 & test[0]) != 0u) set(test[1]);
+        if ((source->flags & test[0]) != 0u) set(test[1]);
     }
     const float global_scale = g_08C8A884;
     working_value = hot::psp_mul(source->f1C, global_scale);
@@ -75,26 +75,26 @@ GT_FUNCTION(0x0895FE5Cu, load_scaled_table_values, Void, (Game &game, Ptr<World>
     self->f3A8 = field_value;
     const u32 first = sext(table->f1E0, 8);
     field_value = as_float(u32(table->f1E1) - first) / conversion_factor;
-    self->f3AC = field_value;
+    self->quadratic = field_value;
     field_value = as_float(table->f1E2) / conversion_factor;
-    self->f3B0 = field_value;
+    self->linear = field_value;
     const float percent_divisor = conversion_factor;
     if (table->f167 != 0u) speed_kmh = as_float(table->f167);
     const float speed_per_second = hot::psp_mul(speed_kmh, std::bit_cast<float>(0x3E8E38E4u));
     field_value = std::bit_cast<float>(0x3F800000u) / speed_per_second;
-    self->f3B4 = field_value;
+    self->multiplier = field_value;
     conversion_factor = std::bit_cast<float>(0x3C8EFA35u); // pi / 180
     field_value = as_float(table->f161) / percent_divisor;
-    self->f3B8[0u] = field_value;
+    self->axle_blend[0u] = field_value;
     field_value = as_float(table->f162) / percent_divisor;
-    self->f3B8[1u] = field_value;
+    self->axle_blend[1u] = field_value;
     const u32 answer = table->f131;
     field_value = hot::psp_mul(as_float(answer), conversion_factor);
-    self->f3C8 = field_value;
+    self->full_value = field_value;
     field_value = hot::psp_mul(as_float(table->f132), percent_scale);
-    self->f3C0[0u] = field_value;
+    self->steer_factor[0u] = field_value;
     field_value = hot::psp_mul(as_float(table->f133), percent_scale);
-    self->f3C0[1u] = field_value;
+    self->steer_factor[1u] = field_value;
 }
 
 } // namespace gt::game

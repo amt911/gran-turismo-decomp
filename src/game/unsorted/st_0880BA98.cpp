@@ -107,9 +107,9 @@ GT_FUNCTION(0x0880D054u, Class_08CBCD10_copy_entry_data_by_path, Word, (Game &ga
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     const u32 skip = *text == '/' ? 1u : 0u;
-    const Ptr<Object_0880BEB0_1> base = self->f4;
+    const Ptr<Object_0880BEB0_1> base = self->target;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text + skip, frame.at(1u));
-    const Ptr<u8> data = func_089A3348(game, base, &local_4, &local_2, &local_8);
+    const Ptr<u8> data = lookup_unit_entry_by_key(game, base, &local_4, &local_2, &local_8);
 
     // Releases the temporary string: its header is 0xC below the characters, the use count 4 below; the empty one is static.
     const u32 characters = local_4;
@@ -150,13 +150,13 @@ GT_FUNCTION(0x0880F1F4u, mRaceDisplayFace_setRemainMaxTime, Void, (Game &game, u
 GT_FUNCTION(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CB97A8;
-        self->f38 = methods_08CB99E0;
-        const u32 holder = self->fEC;
+        self->method_table = methods_08CB97A8;
+        self->second_method_table = methods_08CB99E0;
+        const u32 holder = self->holder;
         if (holder != 0u) {
-            call_virtual(game, holder, 0u, {holder, self->fE8});
-            self->fEC = 0u;
-            self->fE8 = 0u;
+            call_virtual(game, holder, 0u, {holder, self->state});
+            self->holder = 0u;
+            self->state = 0u;
         }
     }
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
@@ -167,8 +167,8 @@ GT_FUNCTION(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceD
 GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRaceDisplayFace> self)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CB97A8;
-    self->f38 = methods_08CB99E0;
+    self->method_table = methods_08CB97A8;
+    self->second_method_table = methods_08CB99E0;
     const Ptr<Object_0880FCD8_state> state = static_cast<u32>(operator_new(game, 0x2E0u));
     state->f0 = 0u;
     state->f4 = 0u;
@@ -191,9 +191,9 @@ GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRac
     state->f294 = 0u;
     state->f2C8 = 0u;
     Holder_make_empty(game, state + 0x2D8u);
-    self->fE8 = state;
+    self->state = state;
     init_static_holder_301(game.rt, game.ctx, &g_08D75108, &g_08D75110, methods_08CBCFE8, 0u);
-    self->fEC = &g_08D75110;
+    self->holder = &g_08D75110;
 }
 
 // Packs the arguments (registers and four stack words) into a 0x20-byte record and hands it to 0x08818168.

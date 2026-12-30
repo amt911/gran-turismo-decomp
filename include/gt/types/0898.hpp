@@ -578,9 +578,9 @@ GT_STRUCT(Object_08988A28, 0x8) {
 
 GT_STRUCT(Object_08988BB8, 0x14) {
     GT_STRUCT_BEGIN(Object_08988BB8, 0x14)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, text, 0x4);
+    GT_MEMBER(u32, float_destination, 0xc);
 };
 
 GT_STRUCT(Object_08988BB8_shorter_at_, 0x4) {
@@ -890,7 +890,7 @@ GT_STRUCT(Object_0898D9C0, 0x4bc) {
 
 GT_STRUCT(Object_0898D9E8_1, 0x4) {
     GT_STRUCT_BEGIN(Object_0898D9E8_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, ring_index, 0x0);
 };
 
 GT_STRUCT(Object_0898DA18_1, 0xc) {
@@ -1112,24 +1112,24 @@ GT_STRUCT(Object_0898FF88_answer, 0x18) {
 
 GT_STRUCT(mTextBoxFace, 0x4d0) {
     GT_STRUCT_BEGIN(mTextBoxFace, 0x4d0)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(Object_0897D5D0, f38, 0x38);
-    GT_MEMBER(u32, f12C, 0x12c);
+    GT_MEMBER(u32, stream_holder, 0x12c);
     GT_MEMBER(u32, f130, 0x130);
-    GT_MEMBER(Object_08BE5CA4_member, f140, 0x140);
+    GT_MEMBER(Object_08BE5CA4_member, member, 0x140);
     GT_MEMBER(Object_08991140_vector_v2, f1FC, 0x1fc);
     GT_MEMBER(Object_08991140_vector, f214, 0x214);
-    GT_MEMBER(Object_0898D9E8_1, f220, 0x220);
-    GT_MEMBER(Object_0898D9E8_1, f224, 0x224);
-    GT_MEMBER(s8[128], f428, 0x428);
-    GT_MEMBER(u32, f4A8, 0x4a8);
-    GT_MEMBER(u32, f4AC, 0x4ac);
-    GT_MEMBER(float, f4B0, 0x4b0);
-    GT_MEMBER(u32, f4B4, 0x4b4);
-    GT_MEMBER(float, f4B8, 0x4b8);
-    GT_MEMBER(u32, f4BC, 0x4bc);
-    GT_MEMBER(u8, f4C0, 0x4c0);
+    GT_MEMBER(Object_0898D9E8_1, begin_index, 0x220);
+    GT_MEMBER(Object_0898D9E8_1, end_index, 0x224);
+    GT_MEMBER(s8[128], line_counts, 0x428);
+    GT_MEMBER(u32, total_count, 0x4a8);
+    GT_MEMBER(u32, content_count, 0x4ac);
+    GT_MEMBER(float, y_position, 0x4b0);
+    GT_MEMBER(u32, mode, 0x4b4);
+    GT_MEMBER(float, scroll_position, 0x4b8);
+    GT_MEMBER(u32, cursor_offset, 0x4bc);
+    GT_MEMBER(u8, advance_flag, 0x4c0);
 };
 
 GT_STRUCT(mTextFace, 0x200) {

@@ -69,12 +69,12 @@ GT_FUNCTION(0x089842C4u, func_089842C4, Void, (Game &game)) {
 
 GT_FUNCTION(0x08984314u, func_08984314, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BEF7E8(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    const Ptr<Object_0896BF44> list = get_empty_string_tree_list(game);
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0898447Cu, func_0898447C, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BEF7E8(game);
+        object = get_empty_string_tree_list(game);
     }
     func_08984358(game, object);
 }
@@ -98,19 +98,19 @@ GT_FUNCTION(0x0898449Cu, assign_style, Void, (Game &game, Ptr<Object_0897D5D0> s
         put(game, self + at + 16u, word(game, source + at + 16u));
     };
     block(16u);
-    (void)String_assign(game, address_of(self->f30), address_of(source->f30));
+    (void)String_assign(game, address_of(self->style), address_of(source->f30));
     for (u32 at = 52u; at <= 57u; ++at) put8(game, self + at, source->f0[at]);
     for (const u32 at : {60u, 188u, 192u, 64u, 68u, 72u}) put(game, self + at, word(game, source + at));
     block(80u);
-    bits(self->f70) = source->f70[0u];
+    bits(self->outline_value) = source->f70[0u];
     block(128u);
-    bits(self->fA0) = bits(source->fA0);
-    bits(self->fA4) = bits(source->fA4);
+    bits(self->nextline_offset) = bits(source->fA0);
+    bits(self->type_spacing) = bits(source->fA4);
     self->fA8 = u8_at(game, source + 168u);
     self->fC8 = source->fC8;
-    if (self + 204u != source + 204u) (void)assign_float_vector(game, address_of(self->fCC), address_of(source->fCC));
+    if (self + 204u != source + 204u) (void)assign_float_vector(game, address_of(self->left_vector), address_of(source->fCC));
     self->fE0 = source->fE0;
-    if (self + 228u != source + 228u) (void)assign_float_vector(game, address_of(self->fE4), address_of(source->fE4));
+    if (self + 228u != source + 228u) (void)assign_float_vector(game, address_of(self->right_vector), address_of(source->fE4));
     self->fA9 = u8_at(game, source + 169u);
 }
 
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0898449Cu, assign_style, Void, (Game &game, Ptr<Object_0897D5D0> s
 GT_FUNCTION(0x08984608u, Class_08CCE158_construct, Word, (Game &game, Ptr<Object_0897D5D0> self)) {
     GT_FRAME(0x80u);
     const u32 sp = frame.at(0u);
-    self->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
+    self->method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
     func_08964224(game, sp + 0x30u, 0xFFD4D4D4u);
     copy_vec4_over_default_2(game, self + 0x10u, sp + 0x30u);
     put(game, self + 0x20u, 0xFFFFFFFFu);
@@ -128,60 +128,60 @@ GT_FUNCTION(0x08984608u, Class_08CCE158_construct, Word, (Game &game, Ptr<Object
     put8(game, self + 0x34u, 1u);
     put8(game, self + 0x35u, 1u);
     put8(game, self + 0x38u, 1u);
-    self->f40 = 1.0f;
-    self->f44 = 1.0f;
+    self->width = 1.0f;
+    self->height = 1.0f;
     put8(game, self + 0x36u, 0u);
     put8(game, self + 0x37u, 0u);
     put8(game, self + 0x39u, 0u);
-    self->f48 = 0.0f;
+    self->shadow_value = 0.0f;
     func_08964224(game, sp + 0x20u, 0xFF000000u);
     copy_vec4_over_default_2(game, self + 0x50u, sp + 0x20u);
     self->f50.f10 = 0xFFFFFFFFu;
-    self->f70 = 0.0f;
+    self->outline_value = 0.0f;
     func_08964224(game, sp + 0x10u, 0xFF000000u);
     copy_vec4_over_default_2(game, self + 0x80u, sp + 0x10u);
-    self->f80.f10 = 0xFFFFFFFFu;
+    self->outline_color.f10 = 0xFFFFFFFFu;
     self->fA9 = 1u;
-    self->fC0 = 1.0f;
+    self->scale_y = 1.0f;
     self->fA8 = 1u;
-    self->fBC = 1.0f;
+    self->scale_x = 1.0f;
     self->fC8 = 0xFFFFFFFFu;
-    self->fA0 = 0.0f;
-    self->fA4 = 0.0f;
+    self->nextline_offset = 0.0f;
+    self->type_spacing = 0.0f;
     self->fAC = 0u;
     self->fB0 = 0u;
     self->fB4 = 0.0f;
     self->fB8 = 0.0f;
-    self->fC4 = 0u;
-    self->fCC.f0 = 0u;
-    self->fCC.f4 = 0u;
-    self->fCC.f8 = 0.0f;
+    self->is_multiline = 0u;
+    self->left_vector.begin = 0u;
+    self->left_vector.end = 0u;
+    self->left_vector.storage_end = 0.0f;
     put(game, sp + 8u, 0u);  // delay slot of the call below
     const Ptr<Object_08984608_first> first = allocate_memory(game, 0x20u, 4u);
-    bits(self->fCC.f8) = first + 0x20u;
-    self->fCC.f0 = pointer_cast<Object_08984824_answer>(first);
-    self->fCC.f4 = pointer_cast<Object_08984824_answer>(first);  // delay slot of the call below
-    func_08BEF0EC(game, address_of(first->f0), 8u, sp + 8u);
-    self->fE4.f0 = 0u;
-    self->fCC.f4 = self->fCC.f0 + 0x20u;
+    bits(self->left_vector.storage_end) = first + 0x20u;
+    self->left_vector.begin = pointer_cast<Object_08984824_answer>(first);
+    self->left_vector.end = pointer_cast<Object_08984824_answer>(first);  // delay slot of the call below
+    fill_zero_word_blocks(game, address_of(first->f0), 8u, sp + 8u);
+    self->right_vector.begin = 0u;
+    self->left_vector.end = self->left_vector.begin + 0x20u;
     self->fDC = 0u;
     self->fE0 = 0xFFFFFFFFu;
     self->fD8 = 0u;
-    self->fE4.f4 = 0u;
-    self->fE4.f8 = 0.0f;
+    self->right_vector.end = 0u;
+    self->right_vector.storage_end = 0.0f;
     put(game, sp + 4u, 0u);  // delay slot of the call below
     const Ptr<Object_08984608_result> second = allocate_memory(game, 0x20u, 4u);
-    self->fE4.f0 = pointer_cast<Object_08984824_answer>(second);
-    self->fE4.f4 = pointer_cast<Object_08984824_answer>(second);
-    bits(self->fE4.f8) = second + 0x20u;  // delay slot of the call below
-    func_08BEF0EC(game, address_of(second->f0), 8u, sp + 4u);
-    const Ptr<Object_08984608_result> result = self->fE4.f0 + 0x20u;
-    self->fE4.f4 = pointer_cast<Object_08984824_answer>(result);
+    self->right_vector.begin = pointer_cast<Object_08984824_answer>(second);
+    self->right_vector.end = pointer_cast<Object_08984824_answer>(second);
+    bits(self->right_vector.storage_end) = second + 0x20u;  // delay slot of the call below
+    fill_zero_word_blocks(game, address_of(second->f0), 8u, sp + 4u);
+    const Ptr<Object_08984608_result> result = self->right_vector.begin + 0x20u;
+    self->right_vector.end = pointer_cast<Object_08984824_answer>(result);
     return result;
 }
 
 // Class_08CCE158_construct_2(this): a constructor. this[0] = D_08CCE158; three color sub-objects at this + 0x10, 0x50 and 0x80 are built from temporaries (func_08964224(t, color) then copy_vec4_over_default_2(sub, t) with the colors 0xFFD4D4D4, 0xFF000000 and 0xFF000000; sub[0x10] = -1 after each copy); String_from_text(this + 0x30, D_08CA38CC, sp + 2) makes a string; the fields this[0x34..0x39],
-// this[0x3C], this[0x40], this[0x44], this[0x48], this[0x70], this[0xA0..0xC8] and this[0xCC..0xE0] take the constants the code stores (1.0f at 0x40, 0x44, 0xBC and 0xC0, 4 at 0x3C, -1 at 0xC8 and 0xE0); two blocks of 0x20 bytes (allocate_memory(0x20, 4)) are filled with func_08BEF0EC(block, 8, &0, sp + 1 / sp) and become {block, block + 0x20, block + 0x20} at this + 0xCC / 0xE4.
+// this[0x3C], this[0x40], this[0x44], this[0x48], this[0x70], this[0xA0..0xC8] and this[0xCC..0xE0] take the constants the code stores (1.0f at 0x40, 0x44, 0xBC and 0xC0, 4 at 0x3C, -1 at 0xC8 and 0xE0); two blocks of 0x20 bytes (allocate_memory(0x20, 4)) are filled with fill_zero_word_blocks(block, 8, &0, sp + 1 / sp) and become {block, block + 0x20, block + 0x20} at this + 0xCC / 0xE4.
 // $f20 is restored. v0 = this[0xE4] + 0x20.
 GT_FUNCTION(0x08984824u, Class_08CCE158_construct_2, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
     GT_FRAME(0x80u);
@@ -190,10 +190,10 @@ GT_FUNCTION(0x08984824u, Class_08CCE158_construct_2, Void, (Game &game, Ptr<Obje
     const float one = std::bit_cast<float>(0x3F800000u);
     const Ptr<Object_08984824_first_sub> first_sub = self + 0x10u;
     const Ptr<Object_08984824_second_sub> second_sub = address_of(self->f50);
-    const Ptr<Object_08984824_third_sub> third_sub = address_of(self->f80);
-    const Ptr<Object_089ACCA0_1> left = address_of(self->fCC);
-    const Ptr<Object_089ACCA0_1> right = address_of(self->fE4);
-    self->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
+    const Ptr<Object_08984824_third_sub> third_sub = address_of(self->outline_color);
+    const Ptr<Object_089ACCA0_1> left = address_of(self->left_vector);
+    const Ptr<Object_089ACCA0_1> right = address_of(self->right_vector);
+    self->method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
     func_08964224(game, frame.at(0x30u), 0xFFD4D4D4u);
     copy_vec4_over_default_2(game, first_sub, frame.at(0x30u));
     first_sub->f10 = 0xFFFFFFFFu;
@@ -202,50 +202,50 @@ GT_FUNCTION(0x08984824u, Class_08CCE158_construct_2, Void, (Game &game, Ptr<Obje
     put8(game, self + 0x34u, 1u);
     put8(game, self + 0x35u, 1u);
     put8(game, self + 0x38u, 1u);
-    self->f40 = one;
-    self->f44 = one;
+    self->width = one;
+    self->height = one;
     put8(game, self + 0x36u, 0u);
     put8(game, self + 0x37u, 0u);
     put8(game, self + 0x39u, 0u);
-    self->f48 = 0.0f;  // the delay slot of the jal
+    self->shadow_value = 0.0f;  // the delay slot of the jal
     func_08964224(game, frame.at(0x20u), 0xFF000000u);
     copy_vec4_over_default_2(game, second_sub, frame.at(0x20u));
     second_sub->f10 = 0xFFFFFFFFu;
-    self->f70 = 0.0f;  // the delay slot of the jal
+    self->outline_value = 0.0f;  // the delay slot of the jal
     func_08964224(game, frame.at(0x10u), 0xFF000000u);
     copy_vec4_over_default_2(game, third_sub, frame.at(0x10u));
     third_sub->f10 = 0xFFFFFFFFu;
     self->fA9 = 1u;
-    self->fC0 = one;
+    self->scale_y = one;
     self->fA8 = 1u;
-    self->fBC = one;
+    self->scale_x = one;
     self->fC8 = 0xFFFFFFFFu;
     for (const u32 offset : {0xA0u, 0xA4u, 0xACu, 0xB0u, 0xB4u, 0xB8u}) put(game, self + offset, 0u);
-    self->fC4 = 0u;
-    left->f0 = 0u;
-    left->f4 = 0u;
-    left->f8 = 0.0f;
+    self->is_multiline = 0u;
+    left->begin = 0u;
+    left->end = 0u;
+    left->storage_end = 0.0f;
     local_8 = 0u;  // the delay slot of the jal
     const Ptr<Object_08984824_answer> block = allocate_memory(game, 0x20u, 4u);
-    bits(left->f8) = block + 0x20u;
-    left->f0 = block;
-    left->f4 = block;  // the delay slot of the next jal
-    func_08BEF0EC(game, pointer_cast<u32>(block), 8u, &local_8);
-    right->f0 = 0u;
-    left->f4 = left->f0 + 0x20u;
+    bits(left->storage_end) = block + 0x20u;
+    left->begin = block;
+    left->end = block;  // the delay slot of the next jal
+    fill_zero_word_blocks(game, pointer_cast<u32>(block), 8u, &local_8);
+    right->begin = 0u;
+    left->end = left->begin + 0x20u;
     self->fDC = 0u;
     self->fE0 = 0xFFFFFFFFu;
     self->fD8 = 0u;
-    right->f4 = 0u;
-    right->f8 = 0.0f;
+    right->end = 0u;
+    right->storage_end = 0.0f;
     local_4 = 0u;  // the delay slot of the jal
     const Ptr<Object_08984824_answer> second = allocate_memory(game, 0x20u, 4u);
-    right->f0 = second;
-    right->f4 = second;
-    bits(right->f8) = second + 0x20u;  // the delay slot of the next jal
-    func_08BEF0EC(game, pointer_cast<u32>(second), 8u, &local_4);
-    const Ptr<Object_08984824_answer> answer = right->f0 + 0x20u;
-    right->f4 = answer;
+    right->begin = second;
+    right->end = second;
+    bits(right->storage_end) = second + 0x20u;  // the delay slot of the next jal
+    fill_zero_word_blocks(game, pointer_cast<u32>(second), 8u, &local_4);
+    const Ptr<Object_08984824_answer> answer = right->begin + 0x20u;
+    right->end = answer;
 }
 
 GT_FUNCTION(0x08985D14u, parse_signed_byte, Word, (Game &game, Ptr<s8> text)) {
@@ -341,22 +341,22 @@ GT_FUNCTION(0x08985F2Cu, Class_08CCE1A8_construct_2, Void, (Game &game, Ptr<Obje
         GT_FRAME(0x10u);
         (void)Class_08CCFA30_construct(game, pointer_cast<Object_089EC798>(self), holder);
     }
-    self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
-    self->f30 = kEmptyString;
-    self->f34 = 0u;
+    self->method_table = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
+    self->name = kEmptyString;
+    self->token = 0u;
 }
 
 // 0x08985F70: the release_inner_block shape with link 0x30, vtable 0x08CCE1A8, finish 0x089ECC78.
-GT_FUNCTION(0x08985F70u, func_08985F70, Void, (Game &game, Ptr<Object_08970758_1> self)) {
+GT_FUNCTION(0x08985F70u, release_inner_string_block, Void, (Game &game, Ptr<Object_08970758_1> self)) {
     GT_FRAME(0x20u);
-    const u32 inner = self->f30;
+    const u32 inner = self->name;
     const u32 block = inner - 0xCu;
-    self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
+    self->method_table = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
     if (block != &g_08D74FD0) {
         const s32 status = static_cast<s32>(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
         if (status <= 0) String_free_block(game, block);
     }
-    func_089ECC78(game, pointer_cast<Object_089EC798>(self));
+    destroy_text_reader(game, pointer_cast<Object_089EC798>(self));
 }
 
 // skip_brace_block(this, n): a token counter over skip_comments_and_directives(this): for n == 0 it first reads up to the token 123, then (n = 1) both paths count
@@ -384,7 +384,7 @@ GT_FUNCTION(0x0898682Cu, skip_brace_block, Void, (Game &game, Ptr<Object_0897075
 GT_FUNCTION(0x08987A74u, read_and_store_token, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089868A8_1> text)) {
     GT_FRAME(0x10u);
     const u32 state = read_next_token(game, self, text);
-    self->f34 = state;
+    self->token = state;
     return state;
 }
 

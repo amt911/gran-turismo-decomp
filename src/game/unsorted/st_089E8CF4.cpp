@@ -56,7 +56,7 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
 
     // The object's virtual +0x108 fills a string at frame+4, which is released right away.
     const u32 name_string = frame.at(4u);
-    const u32 describe = self->f0->f108;
+    const u32 describe = self->method_table->f108;
     String_from_text(game, name_string, text_08CA7A10, frame.at(1u));
     call_address(game, describe, {self, name_string});
     const u32 characters = word(game, name_string);

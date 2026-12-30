@@ -55,7 +55,7 @@ u32 compare_field(Game &game, u32 self, u32 out, u32 arguments, u32 slot, FieldK
 
 } // namespace
 
-GT_FUNCTION(0x08A73BD0u, func_08A73BD0, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A73BD0_3> arguments)) {
+GT_FUNCTION(0x08A73BD0u, compare_signed_half_less_equal, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A73BD0_3> arguments)) {
     return compare_field(game, self, out, arguments, 0x38u, FieldKind::SignedHalf, CompareOp::ResultAtLeast, text_08CB0BA8, 0x08A97A6Cu);
 }
 

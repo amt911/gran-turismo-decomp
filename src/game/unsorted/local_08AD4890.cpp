@@ -33,12 +33,12 @@ void light_terms(Game &game, u32 first, u32 second, u32 into0, u32 into1) {
 // Lights added/4 groups of four packed normals at `data` in place against the two directions and colours kept at `self`, growing
 // the bounds there; flushes past 0x2274.
 GT_FUNCTION(0x08AD4890u, filter_samples_biquad_and_meter, DoubleWord, (Game &game, Ptr<Object_08AD47E4> self, u32 data, u32 added)) {
-    u32 total = self->f30;
+    u32 total = self->sample_count;
     const s32 groups = static_cast<s32>(added) >> 2;
     vfpu::load_quad(game.rt, game.ctx, 0u, self + 0x40u);
     total += added;
     vfpu::load_quad(game.rt, game.ctx, 1u, self + 0x50u);
-    self->f30 = total;
+    self->sample_count = total;
     vfpu::vector_init(game.ctx, 5u, 4u, false);
     vfpu::unary(game.ctx, 0u, 9u, 0u, 4u);
     vfpu::unary(game.ctx, 0u, 13u, 1u, 4u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AD4890u, filter_samples_biquad_and_meter, DoubleWord, (Game &gam
             vfpu::binary(game.ctx, vfpu::Binary::Add, 45u, 76u, 78u, 1u);
             cursor += 0x10u;
         } while (groups != done);
-        total = self->f30;
+        total = self->sample_count;
     }
     vfpu::load_quad(game.rt, game.ctx, 2u, self + 0x20u);
     vfpu::load_quad(game.rt, game.ctx, 4u, self + 0x10u);

@@ -13,11 +13,11 @@ using namespace structured;
 
 // With a2 == 1: 0x08A82F70 fills the frame slot with a handle; the object *a3 gets its vtable +0x40 method called and
 // 0x08A82C24(handle, -, its 64-bit result) follows; the slot is released. Otherwise v0 = 1.
-GT_FUNCTION(0x08A82FB0u, func_08A82FB0, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A82FB0_3> cell)) {
+GT_FUNCTION(0x08A82FB0u, set_handle_from_virtual_result, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A82FB0_3> cell)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 0u);
     if (mode == 1u) {
-        func_08A82F70(game, &scratch, source);
+        build_handle_from_source(game, &scratch, source);
         const Ptr<Object_08A82C24> handle = scratch;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 object = cell->f0;

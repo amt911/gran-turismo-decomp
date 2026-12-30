@@ -30,9 +30,9 @@ GT_FUNCTION(0x08C2A304u, Class_08CD4300_call_bool_chain_with_function_object, Wo
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, scratch, 4u);
     hFunctionObject_holder_from_2(game, &scratch, extra);
-    const u32 member1 = self->f18;
+    const u32 member1 = self->first_member;
     const u32 receiver = receiver_ptr->f0;
-    const u32 offset1 = self->f14;
+    const u32 offset1 = self->first_offset;
     const Ptr<Object_08C2A304_this1> this1 = receiver + static_cast<u32>(signed_of(member1) >> 1);
     u32 target1 = offset1;
     if ((member1 & 1u) != 0u) {
@@ -41,14 +41,14 @@ GT_FUNCTION(0x08C2A304u, Class_08CD4300_call_bool_chain_with_function_object, Wo
         low_word_before(game, entry);
     }
     const u32 result1 = call_address(game, target1, {this1, member1, offset1, target1}).v0;
-    const u32 member2 = self->f20;
+    const u32 member2 = self->second_member;
     const Ptr<Object_08C2A304_this2> this2 = result1 + static_cast<u32>(signed_of(member2) >> 1);
     u32 target2;
     if ((member2 & 1u) != 0u) {
-        const u32 offset2 = self->f1C;
+        const u32 offset2 = self->second_offset;
         target2 = word(game, this2->f0 + offset2);
     } else {
-        target2 = self->f1C;
+        target2 = self->second_offset;
     }
     const u32 result2 = call_pointer(game, target2, {this2, address_of(scratch)}).v0;
     assign_bool_value(game, address_of(local_0), result2);
@@ -60,16 +60,16 @@ GT_FUNCTION(0x08C2A304u, Class_08CD4300_call_bool_chain_with_function_object, Wo
 // Searches the tree at root+4 (nodes at +8 / +0xC, key word at +0x10) for the key held by the holder at key_holder: walks left
 // while key < node key, right otherwise, and returns the node (or the slot where it would go).
 GT_FUNCTION(0x08C2B09Cu, find_upper_bound_3, Word, (Game &game, Ptr<Object_08C2B064> root, Ptr<u32> key_holder)) {
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(root->f4.f4.f0);
-    Ptr<Object_08B5F174> slot = address_of(root->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(root->tree_header.parent.root);
+    Ptr<Object_08B5F174> slot = address_of(root->tree_header);
     if (node != 0u) {
         const Ptr<Object_08838DA8_1> key = *key_holder;
         while (node != 0u) {
-            if (key < node->f10.f0) {
+            if (key < node->entry.f0) {
                 slot = node;
-                node = node->f8.f0;
+                node = node->leftmost.f0;
             } else {
-                node = node->fC.f0;
+                node = node->rightmost.f0;
             }
         }
     }
@@ -88,14 +88,14 @@ GT_FUNCTION(0x08C356C8u, insert_record_at, Void, (Game &game, Ptr<Object_08C356C
         const u32 capacity = length == 0u ? 1u : length * 2u;
         const u32 bytes = length != 0u && capacity < length ? 0xFFFFFFFCu : capacity * 12u;
         const Ptr<Object_08C35198> buffer = allocate_memory(game, bytes, 4u);
-        const Ptr<Object_08C356C8_placed> placed = func_08C3564C(game, vector->f0, position, buffer);
+        const Ptr<Object_08C356C8_placed> placed = copy_construct_word_string_byte_records(game, vector->f0, position, buffer);
         if (placed != 0u) {
             placed->f0 = value->f0;
             func_08AAE214(game, address_of(placed->f4), address_of(value->f4));
             put8(game, placed + 8u, u8_at(game, value + 8u));
         }
         const u32 new_end =
-            func_08C3564C(game, pointer_cast<Object_08C35198>(position), vector->f4, placed + 0xCu);
+            copy_construct_word_string_byte_records(game, pointer_cast<Object_08C35198>(position), vector->f4, placed + 0xCu);
         destroy_element_holders_2(game, vector->f0, vector->f4, frame.at(0u));
         const Ptr<Object_08C35198> old_begin = vector->f0;
         if (old_begin != 0u) free_memory(game, old_begin);
@@ -130,9 +130,9 @@ GT_FUNCTION(0x08C356C8u, insert_record_at, Void, (Game &game, Ptr<Object_08C356C
         destination->f8 = source->f8;
         destination = source;
     }
-    position->f0[0u].f0 = copy;
+    position->records[0u].f0 = copy;
     if (position + 4u != copy_holder) gt_core_holder_reset(game, position + 4u, word(game, copy_holder));
-    position->f0[0u].f8 = copy_flag;
+    position->records[0u].f8 = copy_flag;
     gt_core_holder_destroy(game, copy_holder);
 }
 

@@ -34,17 +34,17 @@ GT_FUNCTION(0x08881C38u, set_value_by_handle, Void, (Game &game, Ptr<Object_0888
 // zeroes the count, runs 0x0886BAF8(source) and returns 1, else 0.
 GT_FUNCTION(0x0888244Cu, clear_count_when_ready, Void, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> source)) {
     GT_FRAME(0x10u);
-    if (static_cast<s32>(self->f16F4) <= 0) {
+    if (static_cast<s32>(self->count) <= 0) {
         return;
     }
-    const Ptr<Object_0889DD64> holder = self->f4C;
+    const Ptr<Object_0889DD64> holder = self->holder;
     if (holder == 0u) {
         return;
     }
     if (call_virtual(game, holder, 0x20u, {holder}).v0 == 0u) {
         return;
     }
-    self->f16F4 = 0u;
+    self->count = 0u;
     decrement_count_atomically(game, source);
 }
 
@@ -108,20 +108,20 @@ GT_FUNCTION(0x0888504Cu, Class_08CC16E8_replace_slot_object, Word, (Game &game, 
     const u32 label = second ? 0x08BA60B4u : 0x08BA60ACu;
     {
         GT_FRAME(0x10u);
-        Ptr<Object_088737EC> container = pointer_cast<Object_088737EC>(owner->fC);
+        Ptr<Object_088737EC> container = pointer_cast<Object_088737EC>(owner->target);
         const u32 existing = word(game, container + offset);
         if (existing != 0u) {
             call_virtual(game, existing, 0x2Cu, {existing});
-            container = pointer_cast<Object_088737EC>(owner->fC);
+            container = pointer_cast<Object_088737EC>(owner->target);
             put(game, container + offset, 0u);
         }
         if (candidate == 0u) {
-            return owner->fC;
+            return owner->target;
         }
-        container = pointer_cast<Object_088737EC>(owner->fC);
+        container = pointer_cast<Object_088737EC>(owner->target);
         const u32 built = call_virtual(game, candidate, 0x18u, {candidate}).v0;
         put(game, container + offset, built);
-        container = pointer_cast<Object_088737EC>(owner->fC);
+        container = pointer_cast<Object_088737EC>(owner->target);
         const Ptr<Object_0888504C_stored> stored = word(game, container + offset);
         if (stored == 0u) {
             return container;
@@ -129,16 +129,16 @@ GT_FUNCTION(0x0888504Cu, Class_08CC16E8_replace_slot_object, Word, (Game &game, 
         const u32 destructor = stored->f0->f8;
         const u32 helper = get_offset_table_value(game, slot_id);
         call_pointer(game, destructor, {stored, helper});
-        container = pointer_cast<Object_088737EC>(owner->fC);
+        container = pointer_cast<Object_088737EC>(owner->target);
         const u32 named = word(game, container + offset);
         call_virtual(game, named, 0xCu, {named, name, mask});
-        container = pointer_cast<Object_088737EC>(owner->fC);
+        container = pointer_cast<Object_088737EC>(owner->target);
         const u32 owned = word(game, container + offset);
         call_virtual(game, owned, 0x14u, {owned, owner});
-        container = pointer_cast<Object_088737EC>(owner->fC);
+        container = pointer_cast<Object_088737EC>(owner->target);
         const u32 labelled = word(game, container + offset);
         call_virtual(game, labelled, 0x18u, {labelled, label});
-        container = pointer_cast<Object_088737EC>(owner->fC);
+        container = pointer_cast<Object_088737EC>(owner->target);
         const Ptr<Object_0888504C_tail> tail = word(game, container + offset);
         const Ptr<Object_0888504C_tail_vtable> tail_vtable = tail->f0;
         frame.close();
@@ -156,10 +156,10 @@ GT_FUNCTION(0x088854DCu, copy_listed_entry_words, Word, (Game &game, Ptr<Object_
         const Ptr<Object_08884B98_object> object = bits(self->f48.f0);
         const u32 key = static_cast<u32>(s16_at(game, self + 0x7Cu + static_cast<u32>(index) * 2u));
         const Ptr<Object_088854DC_source> source = call_virtual(game, object, 0x34u, {object, key}).v0;
-        record->f0 = source->f30;
-        record->f4 = source->f34;
-        record->f8 = source->f38;
-        record->fC = source->f3C;
+        record->x = source->f30;
+        record->y = source->f34;
+        record->z = source->f38;
+        record->w = source->f3C;
         copied = 1u;
     }
     return copied;

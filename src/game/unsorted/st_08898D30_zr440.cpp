@@ -30,9 +30,9 @@ GT_FUNCTION(0x08898D30u, save_selection_to_buffer, Word, (Game &game, Ptr<Object
 
 // Builds a query from position and the caller's stack request, asks the provider at self->+0xC for a node, runs the query,
 // and writes the vector and the distance to out_vec / out_distance. Returns 1 on success, 0 otherwise.
-GT_FUNCTION(0x0889914Cu, func_0889914C, Word, (Game &game, Ptr<Object_08898FF8> self, u32 spare_arg, Ptr<Vector3> position, Ptr<Object_0889914C_3> out_vec, Ptr<float> out_distance)) {
+GT_FUNCTION(0x0889914Cu, Class_08CC2220_query_provider_node_distance, Word, (Game &game, Ptr<Object_08898FF8> self, u32 spare_arg, Ptr<Vector3> position, Ptr<Object_0889914C_3> out_vec, Ptr<float> out_distance)) {
     GT_FRAME(0x90u);
-    Ptr<Object_08865F04_2> holder = self->fC;
+    Ptr<Object_08865F04_2> holder = self->slot_list;
     u32 spare = spare_arg;
     const Ptr<Object_088C4D5C> shape = word(game, holder + 0x38u);
     float along = 0.0f;
@@ -45,9 +45,9 @@ GT_FUNCTION(0x0889914Cu, func_0889914C, Word, (Game &game, Ptr<Object_08898FF8> 
         put_float(game, frame.at(0xCu), z);
         put_float(game, frame.at(8u), x);
         put_float(game, frame.at(0x10u), y);
-        const Ptr<Object_088983DC_table_v2> table = shape->f0;
+        const Ptr<Object_088983DC_table_v2> table = shape->method_table;
         along = call_pointer(game, table->f8, {shape, frame.at(0u)}).f0;
-        holder = self->fC;
+        holder = self->slot_list;
         spare = frame.at(0u);
     }
     const u32 provider = call_virtual(game, holder, 0x2Cu, {holder, spare, 0u}).v0;

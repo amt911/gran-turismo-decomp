@@ -50,7 +50,7 @@ GT_FUNCTION(0x088C9C08u, draw_quad_rows, Void, (Game &game, Ptr<Object_088C9918>
     GT_LOCAL(Object_088C98F0_1, local_10, 0x10u);
     GT_LOCAL(Object_088C98F0_1, local_20, 0x20u);
     GT_LOCAL(Object_088C98F0_1, local_30, 0x30u);
-    func_08AF26F0(game, argument_value);
+    get_active_object_vector(game, argument_value);
     render::select_matrices(game, 0u);
     const s32 rows = signed_of(self->f28);
     if (rows <= 0) {
@@ -129,10 +129,10 @@ GT_FUNCTION(0x08C4C0A0u, insert_112_byte_copies, Void, (Game &game, Ptr<Object_0
     if (count == 0u) return;
     constexpr u32 kElement = 0x70u;              // 112 bytes
     constexpr u32 kInverseSeven = 0xB6DB6DB7u;   // / 7 after an arithmetic >> 4, i.e. / 112 bytes
-    const u32 end = vector->f4;
-    const u32 spare = static_cast<u32>(signed_of(vector->f8 - end) >> 4) * kInverseSeven;
+    const u32 end = vector->end;
+    const u32 spare = static_cast<u32>(signed_of(vector->capacity - end) >> 4) * kInverseSeven;
     if (spare < count) {
-        const u32 begin = vector->f0;
+        const u32 begin = vector->begin;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 4) * kInverseSeven;
         local_8 = size;
         if (0x2492492u - size < count) throw_length_error(game, text_08CB4AFC);
@@ -144,22 +144,22 @@ GT_FUNCTION(0x08C4C0A0u, insert_112_byte_copies, Void, (Game &game, Ptr<Object_0
         if (length < size) {
             bytes = 0xFFFFFFE0u;
             block = static_cast<u32>(gt_libc_malloc(game, bytes));
-            front = vector->f0;
+            front = vector->begin;
         } else if (length != 0u) {
             bytes = (length << 7) - (length << 4);  // 112 * length
             block = static_cast<u32>(gt_libc_malloc(game, bytes));
-            front = vector->f0;
+            front = vector->begin;
         }
         const u32 prefix_end = copy_112_byte_records_3(game, front, position, block);
         fill_112_byte_records_2(game, prefix_end, count, value);
         const u32 new_end =
-            copy_112_byte_records_3(game, position, vector->f4, prefix_end + count * kElement);
-        func_08C498B4(game, vector->f0, vector->f4);
-        const u32 old = vector->f0;
+            copy_112_byte_records_3(game, position, vector->end, prefix_end + count * kElement);
+        func_08C498B4(game, vector->begin, vector->end);
+        const u32 old = vector->begin;
         if (old != 0u) gt_libc_free(game, old);
-        vector->f8 = block + bytes;
-        vector->f4 = new_end;
-        vector->f0 = block;
+        vector->capacity = block + bytes;
+        vector->end = new_end;
+        vector->begin = block;
         return;
     }
     const u32 temporary = frame.at(0xCu);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08C4C0A0u, insert_112_byte_copies, Void, (Game &game, Ptr<Object_0
         copy_112_byte_records(game, end - count * kElement, end, end);
         const u32 source_end = end - count * kElement;
         const u32 moved = static_cast<u32>(signed_of(source_end - position) >> 4) * kInverseSeven;
-        vector->f4 += count * kElement;
+        vector->end += count * kElement;
         if (signed_of(moved) > 0) {
             u32 from = source_end;
             u32 to = end;
@@ -185,9 +185,9 @@ GT_FUNCTION(0x08C4C0A0u, insert_112_byte_copies, Void, (Game &game, Ptr<Object_0
         return;
     }
     fill_112_byte_records(game, end, count - after, temporary);
-    vector->f4 += (count - after) * kElement;
-    copy_112_byte_records_2(game, position, end, vector->f4);
-    vector->f4 += (after_units << 4);
+    vector->end += (count - after) * kElement;
+    copy_112_byte_records_2(game, position, end, vector->end);
+    vector->end += (after_units << 4);
     fill_112_byte_record_range(game, position, end, temporary);
 }
 

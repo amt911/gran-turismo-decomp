@@ -162,7 +162,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
 // (08A23838, 08ABBB60, 08B85EB8 into the frame) and assigns it to the two string cells at +0x64 and +0x68
 // (08B89124, 08B855E0), giving each copy to a two-base temporary over +0x10 / +0x34 (08AC08D4, 08AC0B68), then
 // releases the temporaries and the three frame cells from the last one back.
-GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> self)) {
+GT_FUNCTION(0x08A24E54u, refresh_stream_name_strings, Void, (Game &game, Ptr<Object_08A23838> self)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -170,33 +170,33 @@ GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> 
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(Object_08AC0880_2, local_1C, 0x1Cu);
     GT_LOCAL(Object_08AC0880_2, local_2C, 0x2Cu);
-    if (self->f58 == 0u) {
+    if (self->holder == 0u) {
         return;
     }
     delete_held_objects(game, self);
-    const Ptr<Object_08ABBB60> stream = self->f58;
+    const Ptr<Object_08ABBB60> stream = self->holder;
     const u32 empty = &g_08D74FD0;
     local_14 = empty + 0xCu;
     local_10 = empty + 0xCu;
     GT_LOCAL(u32, text, 0x18u);
     const u32 name = get_object_value_or_default(game, stream);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(5u));
-    concatenate_strings(game, address_of(local_C), address_of(self->f64), &text);
+    concatenate_strings(game, address_of(local_C), address_of(self->string), &text);
     String_assign(game, &local_10, &local_C);
     release_cell(game, local_C, frame.at(4u));
     concatenate_strings(game, address_of(local_8), self + 0x68u, &text);
     String_assign(game, &local_14, &local_8);
     release_cell(game, local_8, frame.at(3u));
     // The two two-base temporaries over self + 0x10 and self + 0x34 (0x08AB930C / 0x08AB91D8 per base pair).
-    local_2C.f0 = 0x08AB930Cu;
-    local_2C.f4 = self + 0x10u;
-    local_2C.f8 = 0x08AB91D8u;
-    local_2C.fC = self + 0x10u;
+    local_2C.lower_first = 0x08AB930Cu;
+    local_2C.lower_second = self + 0x10u;
+    local_2C.upper_first = 0x08AB91D8u;
+    local_2C.upper_second = self + 0x10u;
     forward_with_zeroed_record(game, local_10, &local_2C);
-    local_1C.f0 = 0x08AB930Cu;
-    local_1C.f4 = self + 0x34u;
-    local_1C.f8 = 0x08AB91D8u;
-    local_1C.fC = self + 0x34u;
+    local_1C.lower_first = 0x08AB930Cu;
+    local_1C.lower_second = self + 0x34u;
+    local_1C.upper_first = 0x08AB91D8u;
+    local_1C.upper_second = self + 0x34u;
     forward_with_zeroed_record(game, local_14, &local_1C);
     run_two_steps(game);
     release_cell(game, text, frame.at(2u));
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08C57080u, read_until_delimiter, Word, (Game &game, Ptr<Object_08C
     GT_LOCAL(u8, local_0, 0u);
     const u32 delimiter = adjusted & 0xFFu;
     self->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
     u32 state = 0u;
     if (local_0 != 0u) {
         const Ptr<Object_08C57080_buffer> buffer = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);

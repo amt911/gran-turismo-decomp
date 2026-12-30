@@ -45,13 +45,13 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
             put(game, frame.at(0u), 0u);  // the temporary pair 0x08BA82A8 fills in and 0x088875CC releases
             put(game, frame.at(4u), 0u);
             const s32 available =
-                (static_cast<s32>(container->f8.f4) - static_cast<s32>(container->f8.f0)) >> 3;
+                (static_cast<s32>(container->element_list.end) - static_cast<s32>(container->element_list.begin)) >> 3;
             if (static_cast<u32>(count) < static_cast<u32>(available)) {
                 // Room enough: keep the first `count` elements and destroy the rest in place.
-                erase_ref_counted_range(game, address_of(container->f8), container->f8.f0 + count * 8u, pointer_cast<Object_08BA7B0C_2>(container->f8.f4));
+                erase_ref_counted_range(game, address_of(container->element_list), container->element_list.begin + count * 8u, pointer_cast<Object_08BA7B0C_2>(container->element_list.end));
             } else {
                 // Not enough: 0x08BA82A8 rebuilds the array, leaving its old pair at the frame for 0x088875CC.
-                insert_vector_copies(game, address_of(container->f8), pointer_cast<Object_08BA7B0C_2>(container->f8.f4), count - static_cast<u32>(available), frame.at(0u));
+                insert_vector_copies(game, address_of(container->element_list), pointer_cast<Object_08BA7B0C_2>(container->element_list.end), count - static_cast<u32>(available), frame.at(0u));
             }
             release_object_and_block(game, frame.at(0u));
             sized = true;
@@ -59,10 +59,10 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
     }
     if (!sized) {
         // No source or no records: destroy every element and drop the "once" object.
-        erase_ref_counted_range(game, address_of(container->f8), pointer_cast<Object_08BA7AC8>(container->f8.f0), pointer_cast<Object_08BA7B0C_2>(container->f8.f4));
-        const Ptr<Object_088877DC_block> block = container->f1C.f0;
+        erase_ref_counted_range(game, address_of(container->element_list), pointer_cast<Object_08BA7AC8>(container->element_list.begin), pointer_cast<Object_08BA7B0C_2>(container->element_list.end));
+        const Ptr<Object_088877DC_block> block = container->child_block.f0;
         container->f18 = 0u;
-        container->f1C.f0 = 0u;
+        container->child_block.f0 = 0u;
         own_release_block(game, block);
         return;
     }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
         for (u32 index = 0u; index != count; ++index) {
             const Ptr<Object_088877DC_first> first = source_at(game, source, 0x1Cu, index);
             const u32 second = source_at(game, source, 0x20u, index);
-            const Ptr<Object_08BA7AC8> element = container->f8.f0 + index * 8u;
+            const Ptr<Object_08BA7AC8> element = container->element_list.begin + index * 8u;
             if (element->f0 == 0u) continue;
             // The element is dropped when the source has no first / second answer for it, else when the first answer's
             // own slot 0x24 says so.
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
     bool source_has_elements = true;
     if (static_cast<s32>(count) > 0) {
         for (u32 index = 0u; index != count; ++index) {
-            if (container->f8.f0[index].f0 != 0u) no_pointers = false;
+            if (container->element_list.begin[index].f0 != 0u) no_pointers = false;
             const u32 first = source_at(game, source, 0x1Cu, index);
             const u32 second = source_at(game, source, 0x20u, index);
             if (second != 0u && first != 0u) source_has_elements = false;
@@ -104,19 +104,19 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
     // elements, and always told about the source.
     Ptr<Object_088877DC_once> once = container->f18;
     if (once != 0u && no_pointers) {
-        const Ptr<Object_088877DC_block> block = container->f1C.f0;
+        const Ptr<Object_088877DC_block> block = container->child_block.f0;
         container->f18 = 0u;
-        container->f1C.f0 = 0u;
+        container->child_block.f0 = 0u;
         own_release_block(game, block);
         once = 0u;
     }
     if (!source_has_elements) {
         if (once == 0u) {
-            const Ptr<Object_0888832C_2> maker = container->f20;
+            const Ptr<Object_0888832C_2> maker = container->maker;
             call_pointer(game, maker->f0->f8, {frame.at(0x10u), maker, table_owner->f4});
             container->f18 = word(game, frame.at(0x10u));
             {
-                Ptr<Object_088877DC_slot> slot = address_of(container->f1C);
+                Ptr<Object_088877DC_slot> slot = address_of(container->child_block);
                 Ptr<Object_088877DC_block> new_block = word(game, frame.at(0x14u));
                 const Ptr<Object_088877DC_block> old = slot->f0;
                 // v0 on the way out when both blocks are the same (null) one
@@ -137,7 +137,7 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
     // index is in range) handed the source's values.
     if (static_cast<s32>(count) > 0) {
         for (u32 index = 0u; index != count; ++index) {
-            const Ptr<Object_08BA7AC8> element = container->f8.f0 + index * 8u;
+            const Ptr<Object_08BA7AC8> element = container->element_list.begin + index * 8u;
             const u32 first = source_at(game, source, 0x1Cu, index);
             const u32 second = source_at(game, source, 0x20u, index);
             const u32 third = source_at(game, source, 0x24u, index);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
                 const u32 answer = record_index < records ? 1u : 0u;   // the slt, v0 on the way out of the last turn
                 if (answer == 0u) continue;
                 const u32 record = table->f20 + static_cast<u32>(record_index) * 16u;
-                const Ptr<Object_0888832C_1> factory = container->f14;
+                const Ptr<Object_0888832C_1> factory = container->factory;
                 call_pointer(game, factory->f0->f8, {address_of(local_8[0]), factory, second, record, table + 0x10u});
                 element->f0 = local_8[0];
                 {

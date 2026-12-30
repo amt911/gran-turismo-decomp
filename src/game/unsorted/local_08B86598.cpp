@@ -54,7 +54,7 @@ u32 append_fill(Game &game, u32 self, u32 count, u32 fill, u32 length_error, voi
 GT_FUNCTION(0x08B86598u, append_repeated_char, Word, (Game &game, u32 self, u32 count, u32 fill)) {
     GT_FRAME(0x20u);
     const u32 byte = static_cast<u32>(static_cast<s8>(fill));
-    return append_fill(game, self, count, byte, text_08C97C00, with_words<func_08B864EC>, &g_08CB7430);
+    return append_fill(game, self, count, byte, text_08C97C00, with_words<reserve_byte_string_capacity>, &g_08CB7430);
 }
 
 // Appends `count` copies of the byte `fill` to the string `self`.

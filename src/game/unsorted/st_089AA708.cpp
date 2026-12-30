@@ -83,9 +83,9 @@ GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Obj
         if (distance_x < one && distance_y < one) {
             const Ptr<Object_08B29034> z_channel = address_of(self->f8C);
             const float target_z = self->fEC;
-            const float current_z = z_channel->f8;
+            const float current_z = z_channel->z_position;
             if (std::fabs(target_z - current_z) < one) {
-                z_channel->f8 = target_z;
+                z_channel->z_position = target_z;
                 z_channel->f4 = 0u;
                 z_channel->f0 = 0u;
                 self->fFA = 0u;

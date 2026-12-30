@@ -15,9 +15,9 @@ namespace gt::game {
 using namespace structured;
 
 // Calls the function pointer stored at self + 0x30 with the word at self + 0x34 as its only argument; v0 is 0 when there is none.
-GT_FUNCTION(0x0889349Cu, func_0889349C, Word, (Game &game, Ptr<Object_088932A0> self, Ptr<Object_0889349C_1> message)) {
+GT_FUNCTION(0x0889349Cu, invoke_stored_callback, Word, (Game &game, Ptr<Object_088932A0> self, Ptr<Object_0889349C_1> message)) {
     GT_FRAME(0x10u);
-    const u32 method = self->f30;
+    const u32 method = self->callback;
     if (method == 0u) {
         return 0u;
     }
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08893768u, get_current_block_address, Word, (Game &game, Ptr<Objec
 // Copies the 64-bit value at self + 0x54 into a stack temporary and calls 0x088B160C with its address.
 GT_FUNCTION(0x0889496Cu, Class_08CC1EA0_send_member_value_message, Word, (Game &game, Ptr<Object_088947F8> self, u32 value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088947F8_1> low = self->f54;
+    const Ptr<Object_088947F8_1> low = self->target_object;
     const u32 high = self->f58;
     put(game, frame.at(0u), low);
     put(game, frame.at(4u), high);
@@ -46,11 +46,11 @@ GT_FUNCTION(0x0889496Cu, Class_08CC1EA0_send_member_value_message, Word, (Game &
 GT_FUNCTION(0x08894E8Cu, set_seventh_word, Word, (Game &game, Ptr<Object_08894B70> holder, u32 value)) {
     GT_FRAME(0x10u);
     const u32 swapped = __builtin_bswap32(value);
-    const Ptr<Object_08894B60> object = holder->f0;
+    const Ptr<Object_08894B60> object = holder->header;
     Ptr<Object_08894B60> returned = object;
     if (object != 0u) {
         const Ptr<Object_08894B60> result = func_08894B60(game, object); returned = result;
-        result->f18 = swapped;
+        result->seventh_word = swapped;
     }
     return returned;
 }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08895580u, has_valid_header, Word, (Game &game, u32 handle)) {
 
 // Sets byte +0xF0 to 1 and clears word +0xF4, then tail-calls 0x08895BFC (state +0xEC is zero) or 0x08894E24 (nonzero) with self + 0xB4.
 GT_FUNCTION(0x088963C4u, flag_and_dispatch_by_state, Void, (Game &game, Ptr<Object_0889605C> self)) {
-    const u32 state = self->fEC;
+    const u32 state = self->state;
     self->fF0 = 1u;
     self->fF4 = 0u;
     call_address(game, state != 0u ? 0x08894E24u : 0x08895BFCu, {self + 0xB4u});
@@ -95,11 +95,11 @@ GT_FUNCTION(0x088970ECu, set_grove_ai_parameter, Void, (Game &game, Ptr<Object_0
 }
 
 // Sets this->vtable = 0x08CC20A8, calls virtual +4 on the objects at +0x38 and +0x30 and clears both fields, then tail-calls 0x088F897C(this).
-GT_FUNCTION(0x0889836Cu, func_0889836C, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x0889836Cu, destroy_screen_subobject_pair, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
-        self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
+        self->replay = pointer_cast<Object_088910E4>(methods_08CC20A8);
         if (first != 0u) call_virtual(game, first, 4u, {first});
         const Ptr<Object_08898FF8> second = word(game, self + 0x30u);
         put(game, self + 0x38u, 0u);

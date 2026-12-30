@@ -81,12 +81,12 @@ GT_FUNCTION(0x08AC1264u, forward_with_zeros_and_pair, Word, (Game &game, Ptr<Obj
     const u32 flag = flags & 0xFFu;
     const u32 low = source->f0;
     const u32 high = source->f4;
-    local_8.f0 = low;
-    local_8.f4 = high;
+    local_8.lower_first = low;
+    local_8.lower_second = high;
     local_0[0] = 0u;
     local_0[1] = 0u;
-    local_8.f8 = 0u;
-    local_8.fC = 0u;
+    local_8.upper_first = 0u;
+    local_8.upper_second = 0u;
     return func_08AC1060(game, object, argument, address_of(local_0[0]), &local_8, flag);
 }
 
@@ -94,11 +94,11 @@ GT_FUNCTION(0x08AC1264u, forward_with_zeros_and_pair, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08AC1364u, Class_08CD6530_destroy_and_free, Void, (Game &game, Ptr<Object_0887D38C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);
+        self->method_table = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);
         destroy_elements_828(game.rt, game.ctx, self);
-        self->f3C = 0u;
+        self->entry_count = 0u;
         func_08AC2680(game, address_of(self->f4.f0));
-        self->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6578);
+        self->method_table = pointer_cast<Object_08C3C850_vtable>(methods_08CD6578);
     }
     operator_delete(game, self);
 }
@@ -107,19 +107,19 @@ GT_FUNCTION(0x08AC1364u, Class_08CD6530_destroy_and_free, Void, (Game &game, Ptr
 // bit 1 of a record's word +0x20 when its word +8 is not zero.
 GT_FUNCTION(0x08AC1654u, Class_08CD6530_refresh_all_entries, Word, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
-    const u32 count = self->f3C;
-    self->f40 = 0u;
+    const u32 count = self->entry_count;
+    self->accumulator = 0u;
     if (count != 0u) {
         u32 index = 0u;
         u32 offset = 0u;
         do {
-            const u32 object = self->f38 + offset;
+            const u32 object = self->entry_table + offset;
             call_virtual(game, object, 0x24u, {object});
             ++index;
-            const Ptr<Object_08AC1654_record> record = self->f38 + offset;
+            const Ptr<Object_08AC1654_record> record = self->entry_table + offset;
             offset += 0x2Cu;
             if (record->f8 != 0u) record->f20 |= 2u;
-        } while (index < u32(self->f3C));
+        } while (index < u32(self->entry_count));
     }
     return 0u;
 }
@@ -147,11 +147,11 @@ GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887
         ++index;
         if (kind == 0x54524754u) {  // "TRGT"
             func_08AC26D4(game, pointer_cast<Object_08AC26D4>(&value), 0u);
-            func_08AC2730(game, address_of(first_key), &reader, 0u);
+            lookup_variable_stride_entry(game, address_of(first_key), &reader, 0u);
             value.f0 = first_key;
             func_08AC26DC(game);
             if (signed_of(func_08AC2864(game, pointer_cast<Object_08AC2864>(&value))) >= 0) out->f0 = func_08AC2900(game, &value);
-            func_08AC2730(game, address_of(second_key), &reader, 1u);
+            lookup_variable_stride_entry(game, address_of(second_key), &reader, 1u);
             value.f0 = second_key;
             func_08AC26DC(game);
             if (signed_of(func_08AC2864(game, pointer_cast<Object_08AC2864>(&value))) >= 0) out->f4 = func_08AC2900(game, &value);
@@ -164,13 +164,13 @@ GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887
 }
 
 // Tears down the object in a0: destroys its element array and the member at +4 and leaves it with the base vtable.
-GT_FUNCTION(0x08AC1FE0u, func_08AC1FE0, Word, (Game &game, Ptr<Object_08AC1FE0> self)) {
+GT_FUNCTION(0x08AC1FE0u, destroy_elements_and_member, Word, (Game &game, Ptr<Object_08AC1FE0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD6530;
+    self->method_table = methods_08CD6530;
     destroy_elements_828(game.rt, game.ctx, self);
     self->f3C = 0u;
     func_08AC2680(game, address_of(self->f4));
-    self->f0 = methods_08CD6578;
+    self->method_table = methods_08CD6578;
     return methods_08CD6578;
 }
 

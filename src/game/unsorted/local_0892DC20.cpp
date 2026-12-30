@@ -13,7 +13,7 @@ namespace gt::game {
 using namespace structured;
 
 // Copies the section's fields from `buffer` to `out` (+0xE / +0x10 with 0x7C added; +0x1A / +0x1B plus source+0x15E); when
-// func_08932D40(source) / func_08932DA0(source) answer 6..10, bytes +0x18 / +0x19 also go to out+0x1E2 / +0x1E4,
+// get_front_tire_category(source) / get_rear_tire_category(source) answer 6..10, bytes +0x18 / +0x19 also go to out+0x1E2 / +0x1E4,
 // respectively out+0x1E3 / +0x1E5.
 GT_FUNCTION(0x0892DC20u, copy_record_fields_2, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892DC20_2> buffer)) {
     GT_FRAME(0x10u);
@@ -33,11 +33,11 @@ GT_FUNCTION(0x0892DC20u, copy_record_fields_2, Void, (Game &game, Ptr<Object_089
     out->f2 = buffer->f17;
     out->f38 = buffer->f1A + u8_at(game, source + 0x15Eu);
     out->f39 = buffer->f1B + u8_at(game, source + 0x15Eu);
-    if (func_08932D40(game, source) - 6u < 5u) {
+    if (get_front_tire_category(game, source) - 6u < 5u) {
         out->f1E2 = buffer->f18;
         out->f1E4 = buffer->f19;
     }
-    if (func_08932DA0(game, source) - 6u < 5u) {
+    if (get_rear_tire_category(game, source) - 6u < 5u) {
         out->f1E3 = buffer->f18;
         out->f1E5 = buffer->f19;
     }

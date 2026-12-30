@@ -63,8 +63,8 @@ GT_FUNCTION(0x08BC1170u, Class_08CC4EA8_assign_cloned_reference, Word, (Game &ga
 // then calls 0x08BAEF88(this) and tail-calls 0x08B64654(this).
 GT_FUNCTION(0x08BD67B8u, Class_08CC55E0_destroy_and_free, Void, (Game &game, Ptr<Object_08BD6718> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC55E0;
-    release_block(game, self->f14);
+    self->method_table = methods_08CC55E0;
+    release_block(game, self->block);
     func_08BAEF88(game, pointer_cast<Object_08B8E338>(self));
     frame.close();
     operator_delete(game, self);

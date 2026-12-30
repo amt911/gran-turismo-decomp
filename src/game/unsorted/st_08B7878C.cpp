@@ -68,27 +68,27 @@ GT_FUNCTION(0x08B78850u, read_stream_blocks, Word, (Game &game, u32 destination,
     if (total == 0u) {
         return 0u;
     }
-    u32 available = stream->f4;
+    u32 available = stream->unread_count;
     if (signed_of(available) < 0) {
         available = 0u;
-        stream->f4 = 0u;
+        stream->unread_count = 0u;
     }
     u32 remaining = total;
     while (available < remaining) {
         remaining -= available;
-        gt_libc_memcpy(game, destination, address_of(stream->f0->f0[0u]), available);
+        gt_libc_memcpy(game, destination, address_of(stream->cursor->f0[0u]), available);
         destination += available;
-        stream->f0 = stream->f0 + available;
+        stream->cursor = stream->cursor + available;
         if (refill_read_buffer(game, stream) != 0u) {
             return (total - remaining) / block;
         }
-        available = stream->f4;
+        available = stream->unread_count;
     }
-    gt_libc_memcpy(game, destination, address_of(stream->f0->f0[0u]), remaining);
-    const u32 left = stream->f4;
-    const Ptr<Object_08B7B3C0_1> cursor = stream->f0;
-    stream->f0 = cursor + remaining;
-    stream->f4 = left - remaining;
+    gt_libc_memcpy(game, destination, address_of(stream->cursor->f0[0u]), remaining);
+    const u32 left = stream->unread_count;
+    const Ptr<Object_08B7B3C0_1> cursor = stream->cursor;
+    stream->cursor = cursor + remaining;
+    stream->unread_count = left - remaining;
     return count;
 }
 
@@ -155,8 +155,8 @@ GT_FUNCTION(0x08B7EF8Cu, push_back_character_3, Word, (Game &game, u32 character
         const u32 current = libc_reent(game);
         initialize_standard_streams(game, current);
     }
-    u32 flags = static_cast<u32>(s16(stream->fC)) & ~0x20u;
-    stream->fC = flags;
+    u32 flags = static_cast<u32>(s16(stream->flags)) & ~0x20u;
+    stream->flags = flags;
     if ((flags & 4u) == 0u) {
         if ((flags & 0x10u) == 0u) {
             return 0xFFFFFFFFu;
@@ -165,41 +165,41 @@ GT_FUNCTION(0x08B7EF8Cu, push_back_character_3, Word, (Game &game, u32 character
             if (flush_stream_2(game, stream) != 0u) {
                 return 0xFFFFFFFFu;
             }
-            const u32 current = stream->fC;
-            stream->f8 = 0u;
+            const u32 current = stream->flags;
+            stream->free_space = 0u;
             flags = current & ~8u;
-            stream->fC = flags;
+            stream->flags = flags;
             stream->f18 = 0u;
         }
-        stream->fC = flags | 4u;
+        stream->flags = flags | 4u;
     }
     const u32 byte = character & 0xFFu;
-    if (stream->f30 != 0u) {
-        if (signed_of(stream->f4) >= signed_of(stream->f34) && grow_pushback_buffer(game, stream) != 0u) {
+    if (stream->ungetc_pointer != 0u) {
+        if (signed_of(stream->unread_count) >= signed_of(stream->pushback_capacity) && grow_pushback_buffer(game, stream) != 0u) {
             return 0xFFFFFFFFu;
         }
-        const Ptr<Object_08B7B3C0_1> cursor = stream->f0;
-        stream->f0 = cursor - 1u;
+        const Ptr<Object_08B7B3C0_1> cursor = stream->cursor;
+        stream->cursor = cursor - 1u;
         put8(game, cursor - 1u, byte);
-        stream->f4 += 1u;
+        stream->unread_count += 1u;
         return byte;
     }
-    const Ptr<Object_08B7B3C0_1> base = stream->f10;
-    const Ptr<Object_08B7B3C0_1> cursor = stream->f0;
+    const Ptr<Object_08B7B3C0_1> base = stream->buffer_start;
+    const Ptr<Object_08B7B3C0_1> cursor = stream->cursor;
     if (base != 0u && base < cursor && u8_at(game, cursor - 1u) == byte) {
-        const u32 count = stream->f4;
-        stream->f0 = cursor - 1u;
-        stream->f4 = count + 1u;
+        const u32 count = stream->unread_count;
+        stream->cursor = cursor - 1u;
+        stream->unread_count = count + 1u;
         return byte;
     }
-    const u32 count = stream->f4;
-    stream->f4 = 1u;
-    stream->f34 = 3u;
-    stream->f3C = count;
-    stream->f38 = cursor;
-    stream->f30 = address_of(stream->f40);
-    stream->f0 = stream + 0x42u;
-    stream->f40.f2 = byte;
+    const u32 count = stream->unread_count;
+    stream->unread_count = 1u;
+    stream->pushback_capacity = 3u;
+    stream->saved_count = count;
+    stream->saved_position = cursor;
+    stream->ungetc_pointer = address_of(stream->ungetc_buffer);
+    stream->cursor = stream + 0x42u;
+    stream->ungetc_buffer.f2 = byte;
     return byte;
 }
 
@@ -212,32 +212,32 @@ GT_FUNCTION(0x08B80324u, put_character, Word, (Game &game, u32 value, Ptr<Object
         const Ptr<Object_08B35E30> current = libc_reent(game);
         initialize_standard_streams(game, current);
     }
-    const u32 flags = stream->fC;
-    stream->f8 = stream->f18;
+    const u32 flags = stream->flags;
+    stream->free_space = stream->f18;
     Ptr<Object_08B7B3C0_1> base = 0u;
-    if ((flags & 8u) != 0u) base = stream->f10;
+    if ((flags & 8u) != 0u) base = stream->buffer_start;
     if (base == 0u) {
         if (prepare_stream_for_writing_2(game, stream) != 0u) {
             return 0xFFFFFFFFu;
         }
-        base = stream->f10;
+        base = stream->buffer_start;
     }
-    Ptr<Object_08B7B3C0_1> cursor = stream->f0;
+    Ptr<Object_08B7B3C0_1> cursor = stream->cursor;
     const u32 byte = value & 0xFFu;
     const u32 pending = cursor - base;
     u32 used = pending + 1u;
-    if (signed_of(pending) >= signed_of(stream->f14)) {
+    if (signed_of(pending) >= signed_of(stream->capacity)) {
         if (flush_stream_2(game, stream) != 0u) {
             return 0xFFFFFFFFu;
         }
         used = 1u;
-        cursor = stream->f0;
+        cursor = stream->cursor;
     }
-    stream->f8 -= 1u;
+    stream->free_space -= 1u;
     cursor->f0[0u] = byte;
-    const u32 size = stream->f14;
-    stream->f0 = cursor + 1u;
-    if (size == used || ((stream->fC & 1u) != 0u && byte == 0xAu)) {
+    const u32 size = stream->capacity;
+    stream->cursor = cursor + 1u;
+    if (size == used || ((stream->flags & 1u) != 0u && byte == 0xAu)) {
         if (flush_stream_2(game, stream) != 0u) {
             return 0xFFFFFFFFu;
         }
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08B80324u, put_character, Word, (Game &game, u32 value, Ptr<Object
 GT_FUNCTION(0x08B815FCu, create_big_integer, Word, (Game &game, Ptr<Object_08B35E30> object, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B81630_1> record = allocate_block_of_class(game, object, 1u);
-    record->f10 = 1u;
+    record->count = 1u;
     record->f14[0u] = value;
     return record;
 }

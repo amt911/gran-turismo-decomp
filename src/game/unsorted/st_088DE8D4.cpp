@@ -51,26 +51,26 @@ using namespace st_088DE8D4;
 // Returns 0 when it is 3 or 0x088DE24C answers 0, else 1.
 GT_FUNCTION(0x088DE8D4u, withdraw_entry, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088E7E94> record = address_of(object->fC0->f0[index]);
-    if (record->f4 == 3u) {
+    const Ptr<Object_088E7E94> record = address_of(object->slot_table->f0[index]);
+    if (record->entry_type == 3u) {
         return 0u;
     }
     if (acquire_lock_and_set_object(game, object, 0u, 0u) == 0u) {
         return 0u;
     }
     release_slot_entry(game, object, index);
-    const Ptr<Object_088DE24C_2> field_640 = object->f5E8.f28.f2C.f4;
-    if (field_640 != 0u && record->f1C == 0u) func_088E46BC(game, field_640, index);
-    if (record->f2B4 != 0u) {
+    const Ptr<Object_088DE24C_2> field_640 = object->race_session.channel.node.f4;
+    if (field_640 != 0u && record->is_player == 0u) forward_inactive_slot_to_session(game, field_640, index);
+    if (record->pending_flag != 0u) {
         record->f2C8 = 3u;
-        const u32 field_90 = object->f90;
-        const u32 field_94 = object->f94;
+        const u32 field_90 = object->timestamp_low;
+        const u32 field_94 = object->timestamp_high;
         const u64 result = func_088D9C24(game, object, 0u, field_90, field_94);
-        record->f2D0 = static_cast<u32>(result);
-        record->f2D4 = static_cast<u32>(result >> 32);
-        record->f2B4 = 0u;
+        record->timestamp_low = static_cast<u32>(result);
+        record->timestamp_high = static_cast<u32>(result >> 32);
+        record->pending_flag = 0u;
     }
-    func_088D9BBC(game, object, 0u, 0u);
+    stop_race_session_and_unlock(game, object, 0u, 0u);
     const Ptr<Object_08865F04_2> field_14C = word(game, object + 0x14Cu);
     if (field_14C != 0u) mask_slot(game, field_14C, index);
     return 1u;
@@ -90,10 +90,10 @@ GT_FUNCTION(0x088DF220u, query_idle_entries, Void, (Game &game, Ptr<Object_08865
     u32 found = 0u;
     u32 offset = 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index, offset += 0x2F8u) {
-        const Ptr<Object_088E7E94> entry = object->fC0 + offset;
-        if (entry->f11 != 0u) {
+        const Ptr<Object_088E7E94> entry = object->slot_table + offset;
+        if (entry->busy_flag != 0u) {
             start_pending_busy_state(game, entry);
-        } else if (entry->f10 == 0u) {
+        } else if (entry->is_loaded == 0u) {
             const u32 key = func_088E7F14(game, entry);
             if (key != 0xFFFFFFFFu) {
                 const Ptr<Object_088E884C_1> slot = list->f0 + key * 16u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088E060Cu, copy_entry_object_quad, Word, (Game &game, Ptr<Object_0
     if (signed_of(index) < 0 || !(signed_of(index) < signed_of(func_088D9F80(game, object)))) {
         return 0u;
     }
-    const u32 child = object->fC0->f0[index].fC;
+    const u32 child = object->slot_table->f0[index].linked_object;
     if (child == 0u) {
         return 0u;
     }
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088E060Cu, copy_entry_object_quad, Word, (Game &game, Ptr<Object_0
 // every 0x30-byte entry of each record with a non-negative state to 0x088E0984.
 GT_FUNCTION(0x088E0A58u, add_items_from_list_records, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
-    if (object->f5D0 == 0u || object->f5D4 == 0u) {
+    if (object->list_table == 0u || object->member_table == 0u) {
         return;
     }
     const Ptr<Object_08900058> list = func_088FE398(game, word(game, object + 0x14u));
@@ -157,13 +157,13 @@ GT_FUNCTION(0x088E1404u, queue_pending_entry_tasks, Void, (Game &game, Ptr<Objec
     const Ptr<Object_088E884C_1> list_begin = word(game, owner + 0x65Cu);
     const s32 room = signed_of(list_end - list_begin) >> 4;
     if (room < signed_of(func_088DAA8C(game, owner))) return;
-    const Ptr<Object_08ACD7F4_1> lock = address_of(owner->fC8);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(owner->lock);
     u32 state_offset = 0u;
     u32 entry_offset = 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, owner));
          ++index, state_offset += 0x2F8u, entry_offset += 0x38u) {
         const Ptr<Object_088E1404_entry> entry = word(game, owner + 0x77Cu) + entry_offset;
-        const Ptr<Object_088E7E94> state = owner->fC0 + state_offset;
+        const Ptr<Object_088E7E94> state = owner->slot_table + state_offset;
         gt_libc_page_heap_heap_lock(game, lock);
         const u32 id = entry->f20;
         const bool pending = entry->f2C == 0u && id != 0xFFFFFFFFu;
@@ -176,11 +176,11 @@ GT_FUNCTION(0x088E1404u, queue_pending_entry_tasks, Void, (Game &game, Ptr<Objec
             entry->f30 = static_cast<u32>(now);
             entry->f34 = static_cast<u32>(now >> 32);
         }
-        if (func_088E8348(game, state) == 0u) {
+        if (check_state_ready_for_queue(game, state) == 0u) {
             func_08B2E05C(game);
             continue;
         }
-        local_8.f0 = 0x088DCFD0u;
+        local_8.callback = 0x088DCFD0u;
         local_8.f4 = entry;
         enqueue_shared_value_with_pair(game, frame.at(0u), address_of(owner->f718.f0), &local_8);
         release_block(game, word(game, frame.at(4u)));
@@ -236,7 +236,7 @@ GT_FUNCTION(0x088E5234u, forward_if_match_confirmed, Void, (Game &game, Ptr<Obje
         GT_FRAME(0x20u);
         if (is_match_id_confirmed_2(game, pointer_cast<u32>(self)) == 0u) return;
         object = self->f0;
-        table = Ptr<Object_088EB410>(object)->f0;
+        table = Ptr<Object_088EB410>(object)->method_table;
         method = Ptr<Object_088E444C_table>(table)->f7C;
     }
     call_address(game, method, {object, second, fourth, fifth, 1u, third});
@@ -279,7 +279,7 @@ GT_FUNCTION(0x088E57CCu, shut_down_active_children, Void, (Game &game, Ptr<u32> 
         sleep_microseconds(game, 0x2710u);
         for (u32 slot = 2u; slot != 0u; --slot) {
             const Ptr<Object_088EB410> child = self[slot - 1u];
-            if (child == 0u || child->f521 == 0u) continue;
+            if (child == 0u || child->is_active == 0u) continue;
             child->f50C = 0u;
             if (child->f508 == 1u) {
                 do {
@@ -290,13 +290,13 @@ GT_FUNCTION(0x088E57CCu, shut_down_active_children, Void, (Game &game, Ptr<u32> 
             const u32 converted = func_088EEEB0(game, child->f118);
             func_088ECB14(game, child, converted);
             set_child_value(game, child, 0u);
-            const Ptr<Object_08B089DC> resource = child->f28[3u].f8;
+            const Ptr<Object_08B089DC> resource = child->children[3u].f8;
             child->f530 = 0u;
-            child->f525 = 0u;
+            child->is_flagged = 0u;
             clear_state_if_two(game, resource);
-            set_byte_under_lock(game, child->f28[3u].f8, 0u);
-            set_use_lan(game, child->f28[3u].f8, 0u);
-            child->f521 = 0u;
+            set_byte_under_lock(game, child->children[3u].f8, 0u);
+            set_use_lan(game, child->children[3u].f8, 0u);
+            child->is_active = 0u;
         }
         last = func_08B0979C(game);
     }
@@ -308,12 +308,12 @@ GT_FUNCTION(0x088E57CCu, shut_down_active_children, Void, (Game &game, Ptr<u32> 
 GT_FUNCTION(0x088E5E60u, queue_data_record, Word, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<u8> first, u32 second, Ptr<Object_088DEA1C_3> extra)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088EB410> head = self->f0;
-    if (head->f534 == 1u) {
+    if (head->is_busy == 1u) {
         return 0u;
     }
     gt_libc_page_heap_heap_lock(game, head + 0xECu);
     Ptr<Object_088EB410> object = self->f0;
-    const Ptr<Object_088E5E60_found> found = call_virtual(game, object, 0x50u, {object, object->f548}).v0;
+    const Ptr<Object_088E5E60_found> found = call_virtual(game, object, 0x50u, {object, object->line_id}).v0;
     object = self->f0;
     Ptr<Object_088E5E60_other> other = call_virtual(game, object, 0x50u, {object, 0xFFFFFFFFu}).v0;
     if (found != 0u && other != 0u) {
@@ -328,7 +328,7 @@ GT_FUNCTION(0x088E5E60u, queue_data_record, Word, (Game &game, Ptr<Object_088DE2
         return 0u;
     }
     gt_libc_page_heap_heap_lock(game, self->f0 + 0xC4u);
-    const Ptr<Object_088E43D0_helper> partner = self->f4;
+    const Ptr<Object_088E43D0_helper> partner = self->partner;
     if (partner != 0u) gt_libc_page_heap_heap_lock(game, partner + 0xC4u);
     const Ptr<Object_088E5E60_record> record = reserve_ring_element(game, self->f0, 1u);
     if (record != 0u) {
@@ -351,7 +351,7 @@ GT_FUNCTION(0x088E5E60u, queue_data_record, Word, (Game &game, Ptr<Object_088DE2
             record->f9 = 1u;
         }
     }
-    const Ptr<Object_088E43D0_helper> partner_after = self->f4;
+    const Ptr<Object_088E43D0_helper> partner_after = self->partner;
     if (partner_after != 0u) gt_libc_page_heap_heap_unlock(game, partner_after + 0xC4u);
     gt_libc_page_heap_heap_unlock(game, self->f0 + 0xC4u);
     return record != 0u ? 1u : 0u;
@@ -366,17 +366,17 @@ GT_FUNCTION(0x088E5FE4u, queue_byte_record, Void, (Game &game, Ptr<Object_088DE2
         if (source == 0u) return;
         const Ptr<Object_088EB410> object = self->f0;
         call_virtual(game, object, 0x3Cu, {object, source});
-        const Ptr<Object_088E43D0_helper> partner = self->f4;
+        const Ptr<Object_088E43D0_helper> partner = self->partner;
         if (partner != 0u) call_virtual(game, partner, 0x3Cu, {partner, source});
         gt_libc_page_heap_heap_lock(game, self->f0 + 0xC4u);
-        const Ptr<Object_088E43D0_helper> partner_to_lock = self->f4;
+        const Ptr<Object_088E43D0_helper> partner_to_lock = self->partner;
         if (partner_to_lock != 0u) gt_libc_page_heap_heap_lock(game, partner_to_lock + 0xC4u);
         const Ptr<Object_088E5FE4_record> record = reserve_ring_element(game, self->f0, 0u);
         record->f0 = 0u;
         const s32 value = *source;
         record->f8 = 0u;
         record->f4 = static_cast<u32>(value);
-        const Ptr<Object_088E43D0_helper> partner_to_unlock = self->f4;
+        const Ptr<Object_088E43D0_helper> partner_to_unlock = self->partner;
         if (partner_to_unlock != 0u) {
             gt_libc_page_heap_heap_unlock(game, partner_to_unlock + 0xC4u);
         }

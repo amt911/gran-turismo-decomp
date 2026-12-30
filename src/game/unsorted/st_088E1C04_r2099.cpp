@@ -23,19 +23,19 @@ GT_FUNCTION(0x088EB234u, Class_08CC38B8_send_pending_object, Word, (Game &game, 
         if (self->f530 == 0u) self->f530 = 3u;
         return 1u;
     }
-    const Ptr<Object_08B08450> sink = self->f538;
-    if (call_virtual(game, sink, 0x3Cu, {sink, self->fA8, flag}).v0 == 0u) {
+    const Ptr<Object_08B08450> sink = self->manager;
+    if (call_virtual(game, sink, 0x3Cu, {sink, self->pending_object, flag}).v0 == 0u) {
         return 0u;
     }
-    const Ptr<Object_08B08450> target = self->f538;
-    const Ptr<Object_08B089DC> pending = self->fA8;
-    const Ptr<Object_088EAB7C_vtable> table = target->f0;
+    const Ptr<Object_08B08450> target = self->manager;
+    const Ptr<Object_08B089DC> pending = self->pending_object;
+    const Ptr<Object_088EAB7C_vtable> table = target->method_table;
     const u32 send = table->f5C;
     const u32 data = func_08B08AC0(game, pending);
     const u32 size = func_088D4808(game);
     call_address(game, send, {target, data, size});
     self->f574 = 0u;
-    self->f560 = 0u;
+    self->poll_count = 0u;
     self->f564 = 0u;
     self->f568 = 0u;
     self->f570 = 0u;

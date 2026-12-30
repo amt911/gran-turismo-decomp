@@ -116,7 +116,7 @@ static u32 float_property_063(Game &game, u32 out, u32 source, u32 mode, u32 obj
 // at +0x38 and registers three tables.
 GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CA4598, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
@@ -156,15 +156,15 @@ GT_FUNCTION(0x0899C2CCu, fetch_named_value_from_target, Void, (Game &game, u32 s
     const u32 target = call_virtual(game, self, 0x114u, {self, source}).v0;
     if (target != 0u) {
         set_interned_name(game, &local_0, source);
-        func_08A7BFD0(game, target, self + 0x24u, address_of(local_0));
-        Symbol_release(game, &local_0.f0);
+        lookup_named_value_by_key(game, target, self + 0x24u, address_of(local_0));
+        Symbol_release(game, &local_0.name);
     }
 }
 
 // Registration step of the object `self`, like 0x0899A540: new weakly held object at +0x38 and two tables.
 GT_FUNCTION(0x0899C558u, mScriptEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CA482C, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0899C558u, mScriptEvent_register_members, Word, (Game &game, Ptr<O
 }
 
 // Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).
-GT_FUNCTION(0x0899C65Cu, func_0899C65C, Void, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 object, u32 params, u32 source)) {
+GT_FUNCTION(0x0899C65Cu, construct_script_event, Void, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 object, u32 params, u32 source)) {
     construct_063(game, self, a1, object, params, source);
 }
 

@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B1EA48u, search_text_for_match, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B1F67Cu, get_pair, Word, (Game &game, Ptr<Object_08B1F1C4> self, Ptr<Object_08B1F67C_1> out)) {
     GT_FRAME(0x10u);
     enter_critical_section(game, address_of(self->f8));
-    out->f0 = self->f4;
+    out->slot = self->f4;
     const u32 result = self->f0;
     leave_critical_section(game, address_of(self->f8));
     return result;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B20078u, func_08B20078, Word, (Game &game, Ptr<Object_08B20008> 
 
 // Tail call 0x08B24D20(self + 0x40, self + 0x70, 0xF8, 2).
 GT_FUNCTION(0x08B21A98u, func_08B21A98, Void, (Game &game, Ptr<Object_08B21A98> self)) {
-    set_buffer(game, address_of(self->f40), self + 0x70u, 0xF8u, 2u);
+    set_buffer(game, address_of(self->buffer), self + 0x70u, 0xF8u, 2u);
 }
 
 } // namespace gt::game

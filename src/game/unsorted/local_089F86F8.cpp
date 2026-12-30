@@ -37,12 +37,12 @@ void put_packed_colour(Game &game, u32 address, u32 red, u32 green, u32 blue, u3
 // +0xA8, frees it with 0x08A5BC54 when it has storage, then runs the base constructor 0x089D8D30 and gives its result.
 GT_FUNCTION(0x089F86F8u, mFaceColorInterpolator_destroy_2, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
+    object->method_table = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     object->f38 = methods_08CC7E24;
-    const Ptr<Object_08BE834C> end = pointer_cast<Object_08BE834C>(object->fA8.f4);
-    func_08BE5B74(game, pointer_cast<Object_08BE5B74>(object->fA8.f0), end, frame.at(0u));
-    const Ptr<Object_08BE834C> data = pointer_cast<Object_08BE834C>(object->fA8.f0);
-    object->fA8.f8;
+    const Ptr<Object_08BE834C> end = pointer_cast<Object_08BE834C>(object->records.end);
+    destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(object->records.begin), end, frame.at(0u));
+    const Ptr<Object_08BE834C> data = pointer_cast<Object_08BE834C>(object->records.begin);
+    object->records.capacity;
     if (data != 0u) free_memory(game, data);
     return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(object));
 }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A4D6F4u, set_colour_4, Void, (Game &game, Ptr<Object_08A4D6F4> o
 }
 
 // Reads 4 bytes through the stream's virtual slot 0x110 and stores them in *out as a big-endian word (zero first).
-GT_FUNCTION(0x08AA1B84u, func_08AA1B84, Void, (Game &game, u32 stream, Ptr<Object_08AA1B84_1> out)) {
+GT_FUNCTION(0x08AA1B84u, read_big_endian_word, Void, (Game &game, u32 stream, Ptr<Object_08AA1B84_1> out)) {
     GT_FRAME(0x20u);
     call_virtual(game, stream, 0x110u, {stream, frame.at(0u), 4u});
     out->f0 = 0u;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AE753Cu, release_matching_voice_groups, Word, (Game &game, Ptr<O
     Ptr<Object_08AE740C> result = signed_of(link->f8) < 0 ? 1u : 0u;
     Ptr<Object_08AE740C> node = result == 0u ? link : nullptr;
     while (node != 0u) {
-        const Ptr<Object_08AE740C> next = node->f4;
+        const Ptr<Object_08AE740C> next = node->previous;
         const u32 value = static_cast<u32>(signed_of(node->f8) >> (shift & 31u));
         result = signed_of(next->f8) < 0 ? 1u : 0u;
         const Ptr<Object_08AE740C> following = result == 0u ? next : nullptr;

@@ -46,32 +46,32 @@ GT_FUNCTION(0x0886C92Cu, parse_comma_separated_floats, Void, (Game &game, Ptr<fl
         const u32 span = comma - start;
         const u32 count = comma != 0xFFFFFFFFu ? span : 0xFFFFFFFFu;  // movn a3, a1, ~s3
         // a1 = comma - start, a2 = start and a3 = count are still set from the lines above (the asm passes them on).
-        if (word(game, whole.f0 - 0xCu) < start) func_08B5AEDC(game, text_08C9F728);
-        func_08B9479C(game, address_of(field), address_of(whole), start, count);
+        if (word(game, whole.string_data - 0xCu) < start) func_08B5AEDC(game, text_08C9F728);
+        copy_source_substring_range(game, address_of(field), address_of(whole), start, count);
         start = 0xFFFFFFFFu;
         u32 space;
         while ((space = find_byte_in_string(game, &field, 0x20u, 0u)) != start) {
-            const u32 length = word(game, field.f0 - 0xCu);
+            const u32 length = word(game, field.string_data - 0xCu);
             u32 rest = length - space;
             if (length < space) rest = static_cast<u32>(func_08B5AEDC(game, text_08C9F740));
             resize_string_gap(game, pointer_cast<Object_08B943A0>(&field), space, rest < 2u ? rest : 1u, 0u);
         }
-        const u64 number = func_08B77BF4(game, field.f0);
+        const u64 number = func_08B77BF4(game, field.string_data);
         const float single = double_to_float(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
         *out = single;
         if (comma == space) {
             empty_rep = data_08D75298;
-            release_rep(game, field.f0, empty_rep, frame.at(1));
+            release_rep(game, field.string_data, empty_rep, frame.at(1));
             break;
         }
         empty_rep = g_08CB6050;
         start = comma + 1u;
-        release_rep(game, field.f0, empty_rep, frame.at(1));
+        release_rep(game, field.string_data, empty_rep, frame.at(1));
         ++fields;
         ++out;
         if (fields == 4u) break;
     }
-    release_rep(game, whole.f0, empty_rep, frame.at(0));
+    release_rep(game, whole.string_data, empty_rep, frame.at(0));
 }
 
 } // namespace gt::game

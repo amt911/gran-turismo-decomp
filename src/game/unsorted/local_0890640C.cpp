@@ -26,7 +26,7 @@ GT_FUNCTION(0x0890640Cu, update_engine_playback, Void, (Game &game, Ptr<Object_0
     if (func_08906398(game, pointer_cast<Object_08906378>(object)) == 0u) return;
     const float first = object->f0->f154;
     const float second = source->f1C;  // read before the first call
-    if (0.0f < first) func_08906038(game, object->f0->f14->f48, first);
+    if (0.0f < first) adjust_children_by_playback_value(game, object->f0->f14->f48, first);
     const Ptr<Object_08905EB4> engine = object->f0->f14->f48;
     frame.close();
     advance_playback_time(game, engine, second);
@@ -35,10 +35,10 @@ GT_FUNCTION(0x0890640Cu, update_engine_playback, Void, (Game &game, Ptr<Object_0
 // Tests the entry (word at array + index * 4 + 8): 1 when 0x089277BC(entry) is 0 and the object 0x08918040(array, 0)
 // has a null word at +0x9C, or when 0x089277BC(entry) is 0 and 0x0891FF94(entry) is non-zero; otherwise 0.
 // The second argument of 0x089277BC (entry address, then 0) reaches the method behind it, so it is passed by address.
-GT_FUNCTION(0x08918068u, func_08918068, Word, (Game &game, Ptr<Object_08917938> array, u32 index)) {
+GT_FUNCTION(0x08918068u, test_entry_outside_set_or_null, Word, (Game &game, Ptr<Object_08917938> array, u32 index)) {
     GT_FRAME(0x10u);
     const u32 address = array + index * 4u;
-    const Ptr<Object_0891FF94> entry = array->f8[index];
+    const Ptr<Object_0891FF94> entry = array->entries[index];
     if (call_address(game, 0x089277BCu, {entry, address}).v0 == 0u) {
         const Ptr<Object_08918040_result> found = get_indexed_entry_data(game, array, 0u);
         if (found->f9C == 0u) return 1u;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08918068u, func_08918068, Word, (Game &game, Ptr<Object_08917938> 
 // Calls 0x08B3F838 on the object, then ends with 0x08B3F7A8 on it.
 GT_FUNCTION(0x08B3FA6Cu, clear_record_and_forward, Word, (Game &game, Ptr<u8> object)) {
     GT_FRAME(0x10u);
-    func_08B3F838(game, object);
+    clear_record_words_and_bytes(game, object);
     frame.close();
     return func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(object));
 }

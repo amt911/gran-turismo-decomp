@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B8AD88u, assign_halfword_vector, Void, (Game &game, Ptr<Object_0
 
 // Copy assignment of a vector of 4-byte elements: `self` takes the contents of `other`.
 GT_FUNCTION(0x08BFBB38u, assign_word_vector, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<Object_089AFA10_2> other)) {
-    vector_assign(game, self, other, 2u, with_words<func_08BF8DE8>, func_08BF8B48, func_08BF91D8);
+    vector_assign(game, self, other, 2u, with_words<copy_word_range_for_assignment>, func_08BF8B48, func_08BF91D8);
 }
 
 } // namespace gt::game

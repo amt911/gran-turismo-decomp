@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AFEAB8u, update_position, Void, (Game &game, Ptr<Object_08AFD67C
     GT_FRAME(0x70u);
     GT_LOCAL(u32[4], local_0, 0u);
     GT_LOCAL(u32[3], local_10, 0x10u);
-    const Ptr<Object_08AFD67C_vector> position = address_of(self->fD8->f24);
+    const Ptr<Object_08AFD67C_vector> position = address_of(self->pool->f24);
     local_10[0] = position->f0;
     local_10[1] = position->f4;
     local_10[2] = position->f8;
@@ -82,9 +82,9 @@ GT_FUNCTION(0x08AFEAB8u, update_position, Void, (Game &game, Ptr<Object_08AFD67C
     const u32 x = word(game, frame.at(0x1Cu));
     const u32 y = word(game, frame.at(0x20u));
     const u32 z = word(game, frame.at(0x24u));
-    bits(self->f20.f0) = x;
-    bits(self->f20.f4) = y;
-    bits(self->f20.f8) = z;
+    bits(self->position.x) = x;
+    bits(self->position.y) = y;
+    bits(self->position.z) = z;
     copy_four_words_and_update(game, self, state);
 }
 
@@ -97,24 +97,24 @@ GT_FUNCTION(0x08B0029Cu, initialize_state, Void,
     const u32 flag_b = flag_b_word & 0xFFu;
     Frame frame(game, 0x60u);
     self->f0 = quad->x;
-    self->f4 = quad->y;
+    self->quat_y = quad->y;
     const float quad_z = quad->z;
     const u32 stack_first = u8_at(game, frame.at(0x60u));
-    self->f8 = quad_z;
+    self->quat_z = quad_z;
     const float quad_w = quad->w;
     const u32 stack_third = u8_at(game, frame.at(0x68u));
-    self->fC = quad_w;
-    self->f20.f0 = pair->x;
-    self->f20.f4 = pair->y;
-    self->f20.f8 = pair->z;
+    self->quat_w = quad_w;
+    self->position.x = pair->x;
+    self->position.y = pair->y;
+    self->position.z = pair->z;
     if (triple != 0u) {
-        self->f38.f0 = triple->x;
-        self->f38.f4 = triple->y;
-        self->f38.f8 = triple->z;
+        self->velocity.x = triple->x;
+        self->velocity.y = triple->y;
+        self->velocity.z = triple->z;
     } else {
-        self->f38.f0 = 0.0f;
-        self->f38.f8 = 0.0f;
-        self->f38.f4 = 0.0f;
+        self->velocity.x = 0.0f;
+        self->velocity.z = 0.0f;
+        self->velocity.y = 0.0f;
     }
     self->f80 = 0u;
     self->f88 = 0u;
@@ -125,13 +125,13 @@ GT_FUNCTION(0x08B0029Cu, initialize_state, Void,
     const u32 flags = flag_a | (flag_b != 0u ? 0x10u : 0u) | (stack_first != 0u ? 0x20u : 0u) |
                       (stack_third != 0u ? 0u : 0x80u);
     const u32 stack_second = word(game, frame.at(0x64u));
-    self->fD8 = record;
-    self->fE2 = flags;
-    self->fEC = 0xFFFFu;
-    self->fD0 = 0xFFFFFFFFu;
-    self->fEA = 0xFFFFu;
+    self->collision_shape = record;
+    self->flags = flags;
+    self->chain_head = 0xFFFFu;
+    self->collision_limit = 0xFFFFFFFFu;
+    self->slot_index = 0xFFFFu;
     self->fE0 = stack_second & 0xFFFFu;
-    self->fD4 = 0.0f;
+    self->accumulated_impulse = 0.0f;
     self->fDC = 0u;
     const Ptr<Vector3> member = address_of(record->f24);
     put_float(game, frame.at(0x14u), member->x);
@@ -143,8 +143,8 @@ GT_FUNCTION(0x08B0029Cu, initialize_state, Void,
     put(game, frame.at(0x30u), static_cast<u32>(forwarded));
     put(game, frame.at(0x34u), static_cast<u32>(forwarded >> 32));
     rotate_vector_by_quaternion(game, frame.at(0x20u), static_cast<u32>(forwarded), static_cast<u32>(forwarded >> 32));
-    add_to_vector3(game, address_of(self->f20), frame.at(0x20u));
-    self->fE6 = 0x7FFFu;
+    add_to_vector3(game, address_of(self->position), frame.at(0x20u));
+    self->rank = 0x7FFFu;
     func_08AFEA88(game, pointer_cast<Object_08AFD67C>(self));
     if (triple_b != 0u) {
         const float third_z = triple_b->z;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B0029Cu, initialize_state, Void,
         put(game, frame.at(0x10u), 0u);
     }
     set_angular_velocity(game, self, frame.at(8u));
-    reset_to_unit_y(game, address_of(self->fB0));
+    reset_to_unit_y(game, address_of(self->plane_origin));
     update_bounding_box(game, pointer_cast<Object_08AFD67C>(self));
 }
 

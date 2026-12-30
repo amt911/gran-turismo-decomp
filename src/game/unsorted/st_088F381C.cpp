@@ -46,7 +46,7 @@ GT_FUNCTION(0x088F6DFCu, init_with_sphere_properties, Void, (Game &game, Ptr<Obj
     init_sphere_properties(game, &sphere, 7874.0f, 2.6f, 0.001f);
     initialize_record_2(game, object, first, second, pointer_cast<Object_088F7364_3>(&sphere));
 
-    const Ptr<Object_088F6DFC_block> block = address_of(object->f34);
+    const Ptr<Object_088F6DFC_block> block = address_of(object->sphere_block);
     const float scaled = sphere.fC * 0.5f * sphere.f4;
     const float divisor = sphere.f8;
     block->f0 = field_00;
@@ -56,8 +56,8 @@ GT_FUNCTION(0x088F6DFCu, init_with_sphere_properties, Void, (Game &game, Ptr<Obj
     block->f3C = float_of(0xBE60389Bu);
     block->f38 = field_38;
 
-    const u32 flags = with_bit_field(object->f100, 0u, 11u, 1u) | 0x400u;
-    object->f100 = flags;
+    const u32 flags = with_bit_field(object->flags, 0u, 11u, 1u) | 0x400u;
+    object->flags = flags;
     put8(game, object + 0x100u, 0u);
 }
 
@@ -68,8 +68,8 @@ GT_FUNCTION(0x088F73ECu, run_state_update, Void, (Game &game, Ptr<Object_088F5BB
     u32 function = entry->f0;
     const u32 info = entry->f4;
     if (function == 0u) {
-        const u32 flags = with_bit_field(self->f100, 0u, 8u, 1u);
-        self->f100 = flags;
+        const u32 flags = with_bit_field(self->flags, 0u, 8u, 1u);
+        self->flags = flags;
         return;
     }
     const s32 adjustment = signed_of(info) >> 1;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x088FB8F8u, copy_and_clip_segment, Word, (Game &game, Ptr<float> se
     GT_FRAME(0x20u);
     gt_libc_memmove(game, pointer_cast<u8>(first), first_source, 0xCu);
     gt_libc_memmove(game, pointer_cast<u8>(second), second_source, 0xCu);
-    return is_segment_in_bounds(game, self, address_of(first->f0), address_of(second->f0), 0u);
+    return is_segment_in_bounds(game, self, address_of(first->f0), address_of(second->point), 0u);
 }
 
 } // namespace gt::game

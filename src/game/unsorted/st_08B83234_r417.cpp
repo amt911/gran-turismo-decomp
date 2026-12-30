@@ -14,7 +14,7 @@ using namespace structured;
 
 // Releases the object at holder+0x14 (checking it is there with 0x08A5BB7C(0x08C97B80)) by tail-calling its vtable +0x18.
 GT_FUNCTION(0x08B853DCu, hAny_release_held_object, Word, (Game &game, Ptr<hAny> self)) {
-    const Ptr<Object_08B853DC_object> object = self->f14;
+    const Ptr<Object_08B853DC_object> object = self->held_object;
     u32 target;
     {
         GT_FRAME(0x10u);

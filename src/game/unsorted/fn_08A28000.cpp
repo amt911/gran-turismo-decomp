@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A2A154u, mGameObjectManager_construct_2, Void, (Game &game, Ptr<
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBBAB0;
+    self->method_table = methods_08CBBAB0;
     self->f14 = 0u;
 }
 
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A2A188u, mGameObjectManager_construct, Void, (Game &game, Ptr<mG
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = methods_08CBBAB0;
+        self->method_table = methods_08CBBAB0;
     }
     self->f14 = 0u;
 }
@@ -170,17 +170,17 @@ GT_FUNCTION(0x08A2A470u, mGameObjectManager_new_into, Word, (Game &game, u32 out
 }
 
 GT_FUNCTION(0x08A2A4B0u, func_08A2A4B0, Word, (Game &game, Ptr<mGameObjectManager> self)) {
-    self->f0 = methods_08CBBAB0;
+    self->method_table = methods_08CBBAB0;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A2A4C0u, mGameObjectManager_destroy, Word, (Game &game, Ptr<mGameObjectManager> self)) {
-    self->f0 = methods_08CBBAB0;
+    self->method_table = methods_08CBBAB0;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A2A4D0u, mGameObjectManager_destroy_and_free, Void, (Game &game, Ptr<mGameObjectManager> self)) {
-    self->f0 = methods_08CBBAB0;
+    self->method_table = methods_08CBBAB0;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A2AAE0u, MSystemUtility_waitUntilScanFinish, Word, (Game &game))
         result = answer;
         if (answer != 1u) break;
         sleep_microseconds(game, 0x3E8u);
-        if ((result = func_08B1A844(game)) != 0u) break;
+        if ((result = query_exit_game_flag(game)) != 0u) break;
     }
     return result;
 }
@@ -418,7 +418,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
             bool cancelled = false;
             while (g_08D69174 == 1u) {
                 sleep_microseconds(game, 1000u);
-                if (func_08B1A844(game) != 0u) {
+                if (query_exit_game_flag(game) != 0u) {
                     cancelled = true;
                     break;
                 }
@@ -436,7 +436,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
                             break;
                         }
                         sleep_microseconds(game, 1000u);
-                        if (func_08B1A844(game) != 0u) {
+                        if (query_exit_game_flag(game) != 0u) {
                             answer(0x1Cu, 0u);
                             break;
                         }
@@ -539,16 +539,16 @@ GT_FUNCTION(0x08A2BA74u, build_scan_result_list, Word, (Game &game, u32 holder))
             gt_core_holder_destroy(game, fp + 0x8u);
             const Ptr<Object_0881B068> object = *object_slot;
             if (object == 0u) (void)gt_core_null_object_check(game);
-            const Ptr<Object_08B8A03C> list = address_of(object->f0[1u]);
+            const Ptr<Object_08B8A03C> list = address_of(object->interface_objects[1u]);
             Holder_copy_3(game, fp + 0x4u, element);
-            const Ptr<Object_08B859C4_1> first = list->f4;
-            if (first == list->f8) {
-                insert_into_holder_vector(game, list, object->f0[1u].f4, fp + 0x4u);
+            const Ptr<Object_08B859C4_1> first = list->end;
+            if (first == list->capacity) {
+                insert_into_holder_vector(game, list, object->interface_objects[1u].end, fp + 0x4u);
             } else if (first == 0u) {
-                list->f4 = 4u;
+                list->end = 4u;
             } else {
                 Holder_copy_3(game, first, fp + 0x4u);
-                list->f4 = list->f4 + 4u;
+                list->end = list->end + 4u;
             }
             gt_core_holder_destroy(game, fp + 0x4u);
         }
@@ -578,7 +578,7 @@ GT_FUNCTION(0x08A2BD58u, MSystemUtility_scanAdHoc, Word, (Game &game, u32 self))
         u32 state = g_08D69174;
         while (state == 1u) {
             sleep_microseconds(game, 1000u);
-            if ((result = func_08B1A844(game)) != 0u) return result;
+            if ((result = query_exit_game_flag(game)) != 0u) return result;
             state = g_08D69174;
         }
         if (state != 2u) return 2u;

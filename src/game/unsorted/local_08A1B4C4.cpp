@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A71D64u, hStream_take_or_empty, Void, (Game &game, Ptr<u32> map,
     map_insert_void(game, map, holder, 0x08A719B8u);
 }
 
-GT_FUNCTION(0x08A83A10u, func_08A83A10, Word, (Game &game, Ptr<Object_08A83A10> pair_value, u32 out, u32, Ptr<Object_08A83A10_3> holder_ref)) {
+GT_FUNCTION(0x08A83A10u, emit_pair_not_less_a, Word, (Game &game, Ptr<Object_08A83A10> pair_value, u32 out, u32, Ptr<Object_08A83A10_3> holder_ref)) {
     return pair_compare_emit(game, pair_value, out, holder_ref, text_08CB168C, 0x40u, PairTest::NotLessA, true);
 }
 

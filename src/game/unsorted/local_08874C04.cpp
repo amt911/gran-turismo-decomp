@@ -62,7 +62,7 @@ GT_FUNCTION(0x08874C04u, set_source_from_spec_2, Word, (Game &game, Ptr<Object_0
 
     if ((u16_at(game, member->f0 + 0x26u) & 1u) != 0u) {
         const Ptr<Object_08B973D0> object = static_cast<u32>(operator_new(game, 0x68u));
-        object->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFB30);
+        object->method_table = pointer_cast<Object_08B973E0_table>(methods_08CBFB30);
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = kEmptyText + 0xCu;
@@ -70,14 +70,14 @@ GT_FUNCTION(0x08874C04u, set_source_from_spec_2, Word, (Game &game, Ptr<Object_0
         for (u32 k = 0x14u; k < 0x24u; k += 4u) put(game, object + k, 0u);
         put8(game, object + 0x24u, 0u);
         put8(game, object + 0x25u, 0u);
-        const u32 bits = object->f24;
-        object->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFAF0);
-        object->f24 = bits & ~0x10000u;
+        const u32 bits = object->flags;
+        object->method_table = pointer_cast<Object_08B973E0_table>(methods_08CBFAF0);
+        object->flags = bits & ~0x10000u;
         holder[0] = object;
         const Ptr<Object_08B977DC> control = static_cast<u32>(operator_new(game, 0x10u));
-        control->f0 = methods_08CBFBB0;
+        control->method_table = methods_08CBFBB0;
         control->f4 = 1u;
-        control->fC = object;
+        control->child = object;
         control->f8 = 1u;
         holder[1] = control;
         ignore_variadic_arguments(game, address_of(holder[1]), object, object);
@@ -195,9 +195,9 @@ GT_FUNCTION(0x088D81C4u, run_course_load_loop, Word, (Game &game, Ptr<Object_088
                 const Ptr<Object_08BBD3B4> holder = source->f0;
                 u32 value = 0u;
                 if (holder != 0u) {
-                    const Ptr<Object_08ACD404_1> mutex = address_of(holder->f6C);
+                    const Ptr<Object_08ACD404_1> mutex = address_of(holder->lock);
                     RecursiveLock_acquire(game, mutex);
-                    value = allocate_aligned_block_3(game, address_of(holder->f8), wanted, 0x80u);
+                    value = allocate_aligned_block_3(game, address_of(holder->allocator), wanted, 0x80u);
                     RecursiveLock_release(game, mutex);
                     const Ptr<Object_088AFBA4_owner_v2> control = source->f4;
                     const Ptr<Object_08BBD3B4> object = source->f0;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x088D81C4u, run_course_load_loop, Word, (Game &game, Ptr<Object_088
 
                     const Ptr<Object_08BAEEBC> node = static_cast<u32>(operator_new(game, 0x18u));
                     node->f4 = 1u;
-                    node->f0 = methods_08CC2F90;
+                    node->method_table = methods_08CC2F90;
                     node->fC = value;
                     node->f8 = 1u;
                     node->f10 = object;
@@ -217,11 +217,11 @@ GT_FUNCTION(0x088D81C4u, run_course_load_loop, Word, (Game &game, Ptr<Object_088
                     pair_frame[1] = node;
                     release(game, control);
                     if (pair_frame[1] == 0u) {
-                        const Ptr<Object_08ACD404_1> mutex2 = address_of(object->f6C);
+                        const Ptr<Object_08ACD404_1> mutex2 = address_of(object->lock);
                         RecursiveLock_acquire(game, mutex2);
-                        free_block_3(game, address_of(object->f8), value);
-                        const u32 used = get_largest_free_block_size(game, address_of(object->f8));
-                        if (used == object->f68) move_pending_nodes_to_list(game, mutex2);
+                        free_block_3(game, address_of(object->allocator), value);
+                        const u32 used = get_largest_free_block_size(game, address_of(object->allocator));
+                        if (used == object->capacity) move_pending_nodes_to_list(game, mutex2);
                         RecursiveLock_release(game, mutex2);
                     }
                     release(game, control);

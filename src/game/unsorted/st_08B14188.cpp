@@ -77,17 +77,17 @@ GT_FUNCTION(0x08B1F1C4u, enqueue_node_lock_free, Void, (Game &game, Ptr<Object_0
     for (;;) {
         const Ptr<Object_08B1F1C4> p = get_pair(game, first, &local_0);
         const u32 q = get_pair(game, p, &local_4);
-        const u32 slot = local_0.f0;
+        const u32 slot = local_0.slot;
         if ((is_pair_equal(game, first, p, slot) & 0xFFu) == 0u) continue;
         if (q != 0u) {
-            const u32 current = local_0.f0;
+            const u32 current = local_0.slot;
             compare_and_swap_pair(game, first, p, q, current, current + 1u);
             continue;
         }
-        const u32 slot4 = local_4.f0;
+        const u32 slot4 = local_4.slot;
         const u32 done = compare_and_swap_pair(game, p, 0u, second, slot4, slot4 + 1u);
         if ((done & 0xFFu) == 0u) continue;
-        const u32 last_slot = local_0.f0;
+        const u32 last_slot = local_0.slot;
         compare_and_swap_pair(game, first, p, second, last_slot, last_slot + 1u);
         break;
     }

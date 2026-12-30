@@ -15,11 +15,11 @@ using namespace structured;
 GT_FUNCTION(0x08AD5834u, release_all_held_records, Void, (Game &game, Ptr<Object_08AD5834> self)) {
     GT_FRAME(0x20u);
     for (u32 index = 0u; index < 32u; ++index) {
-        const u32 value = self->f84[index];
+        const u32 value = self->table_values[index];
           // stays in v0 unless the callee changes it
         if (signed_of(value) >= 0) {
             release_record_by_id(game, value);
-            self->f84[index] = 0xFFFFFFFFu;
+            self->table_values[index] = 0xFFFFFFFFu;
         }
     }
 }

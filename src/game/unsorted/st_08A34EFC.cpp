@@ -56,12 +56,12 @@ GT_FUNCTION(0x08A38A20u, mRandom_fill_class, Word, (Game &game)) {
 // Returns a float from the fields of the object in a0: 1.0 when field+0x18 <= field+0x14, otherwise
 // (field+0x20 + field+0x1C - field+0x14) / (field+0x18 - field+0x14).
 GT_FUNCTION(0x08A38BE0u, get_progress_ratio, Float, (Game &game, Ptr<Object_08A38BE0> object)) {
-    const float base = object->f14;
-    const float span = object->f18;
+    const float base = object->base;
+    const float span = object->span;
     float result = 1.0f;
     if (!(span <= base)) {
-        const float offset = object->f1C;
-        const float top = object->f20;
+        const float offset = object->offset;
+        const float top = object->top;
         result = (top + offset - base) / (span - base);
     }
     return result;
@@ -87,9 +87,9 @@ GT_FUNCTION(0x08A38C1Cu, update_displayed_progress, Float, (Game &game, Ptr<Obje
         } else if (value < 1.0f) {
             scale = float_of(0x3C23D70Au);
         }
-        blend_value_toward_target(game, address_of(object->f24), shown, scale);
+        blend_value_toward_target(game, address_of(object->displayed_progress), shown, scale);
     }
-    return object->f24.f8;
+    return object->displayed_progress.z_position;
 }
 
 // Tail-calls 0x08A38CCC with a0 = 1 and a1 = 0xFFFF.

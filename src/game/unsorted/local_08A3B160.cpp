@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A3B160u, mMusic_crossfade_time, Word, (Game &game, u32 holder, u
     return report_value(game, holder, source, 0x08A3A9D0u, text_08CAD544, 0x08A87EECu, Reported::Float, 0x28u, true);
 }
 
-GT_FUNCTION(0x08A6079Cu, func_08A6079C, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6079C_3> object)) {
+GT_FUNCTION(0x08A6079Cu, shift_left_word_field_by_boxed, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6079C_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A6079C_box> box = object->f0;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A6079Cu, func_08A6079C, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A735A8u, func_08A735A8, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A735A8_3> object)) {
+GT_FUNCTION(0x08A735A8u, add_boxed_to_signed_half, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A735A8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A735A8_box> box = object->f0;

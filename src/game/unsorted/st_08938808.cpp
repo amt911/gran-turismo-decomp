@@ -22,7 +22,7 @@ GT_FUNCTION(0x0893A414u, update_entry_by_key, Word, (Game &game, Ptr<Object_0893
     if (index != 0xFFFFFFFFu) {
         ran = 1u;
         const Ptr<u8> destination = get_element_at_offset_sixteen(game, object, index);
-        gt_libc_memcpy(game, value, destination, object->f4);
+        gt_libc_memcpy(game, value, destination, object->entry_size);
         increment_entry_counter(game, object, index);
     }
     func_08939F54(game, object);

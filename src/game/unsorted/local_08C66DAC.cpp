@@ -68,7 +68,7 @@ GT_FUNCTION(0x08C66DACu, put_formatted_signed_integer, DoubleWord, (Game &game, 
     const u32 index = LocaleId_index_of(game, &g_08D77484);
     const Ptr<Object_08C66DAC_record> record = locale_cache_677(game, formatter + 0x6Cu, index, 0u, frame.base());
 
-    const u32 flags = formatter->fC;
+    const u32 flags = formatter->flags;
     const Ptr<Object_08C66DAC_atoms> atoms = address_of(record->f26);
     const u32 magnitude = static_cast<u32>(std::max(width, -width));
     const Frame scratch(game, 0x30u);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08C66DACu, put_formatted_signed_integer, DoubleWord, (Game &game, 
         put(game, frame.at(0u), ++total);
     }
 
-    const u32 limit = formatter->f8;
+    const u32 limit = formatter->width;
     if (signed_of(total) < signed_of(limit)) {
         const Ptr<u8> buffer = frame.alloca_bytes(limit, 0x1Eu, 4u);
         write_padded_number_set_length(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), limit, formatter, buffer, text, frame.base());
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C66DACu, put_formatted_signed_integer, DoubleWord, (Game &game, 
     }
 
     const u32 sink = word(game, frame.at(0x10u));
-    formatter->f8 = 0u;
+    formatter->width = 0u;
     u32 status = sink;
     if (status == 0u) {
         const u32 written = call_virtual(game, object, 0x30u, {object, text, total}).v0;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08C67154u, NumPut_do_put_bool, DoubleWord, (Game &game, Ptr<Object
     put8(game, frame.at(0x20u), failed_in);
     put(game, frame.at(0x48u), out);
 
-    if ((ios->fC & 1u) == 0u) {
+    if ((ios->flags & 1u) == 0u) {
         const u64 result = put_formatted_signed_integer(game, out, frame.at(0x1Cu), ios, fill, flag);
         const u32 status = static_cast<u32>(result >> 32) & 0xFFu;
         put(game, frame.at(0x1Cu), static_cast<u32>(result));
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08C67154u, NumPut_do_put_bool, DoubleWord, (Game &game, Ptr<Object
     const Ptr<Object_08C67154_cache> cache = locale_cache_677(game, ios + 0x6Cu, index, frame.base(), 0u);
     const u32 length = flag != 0u ? u32(cache->f18) : u32(cache->f20);
     Ptr<u8> text = flag != 0u ? Ptr<u8>(cache->f14) : Ptr<u8>(cache->f1C);
-    const u32 width = ios->f8;
+    const u32 width = ios->width;
     put(game, frame.at(0u), length);
     if (signed_of(length) < signed_of(width)) {
         const Ptr<u8> buffer = frame.alloca_bytes(width, 0x1Eu, 4u);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08C67154u, NumPut_do_put_bool, DoubleWord, (Game &game, Ptr<Object
     }
 
     const u32 failed = u8_at(game, frame.at(0x20u));
-    ios->f8 = 0u;
+    ios->width = 0u;
     const u32 target = word(game, frame.at(0x1Cu));
     const u32 count = word(game, frame.at(0u));
     u32 status = failed;

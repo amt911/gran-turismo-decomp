@@ -202,7 +202,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
             }
             break;
         default:
-            (void)func_08C75D90(game, at(0xCu), at(8u));
+            (void)append_string_object(game, at(0xCu), at(8u));
             break;
         }
     }

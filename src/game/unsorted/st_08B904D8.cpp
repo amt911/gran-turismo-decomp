@@ -56,8 +56,8 @@ GT_FUNCTION(0x08B92790u, sift_up_heap, Void, (Game &game, Ptr<Object_08B92790> b
 // entries, then 0x08B92790 pushes *value up from there. Arguments: base, start, length, value.
 GT_FUNCTION(0x08B92850u, adjust_float_tag_heap, Void, (Game &game, Ptr<Object_08B92790> base, u32 start, s32 length, Ptr<Object_08B92850_3> source)) {
     GT_FRAME(0x20u);
-    const u32 value_tag = source->f4;
-    const float value_key = source->f0;
+    const u32 value_tag = source->tag;
+    const float value_key = source->key;
     put(game, frame.at(4u), value_tag);
     put_float(game, frame.at(0u), value_key);
     u32 hole = start;
@@ -105,8 +105,8 @@ GT_FUNCTION(0x08B92E58u, partial_sort_float_tag_pairs, Void, (Game &game, Ptr<Ob
                 bool smaller = key < top_key;
                 if (!smaller && !(top_key < key)) smaller = signed_of(cursor->f4) < signed_of(first->f4);
                 if (!smaller) continue;
-                local_0.f4 = cursor->f4;
-                local_0.f0 = key;
+                local_0.tag = cursor->f4;
+                local_0.key = key;
                 const u32 top_low = bits(first->f0);
                 const u32 top_high = first->f4;
                 bits(cursor->f0) = top_low;
@@ -134,16 +134,16 @@ GT_FUNCTION(0x08B943A0u, resize_string_gap, Void, (Game &game, Ptr<Object_08B943
         if (position != 0u) {
             const Ptr<Object_0880D054_2> source = self->f0;
             if (position == 1u) {
-                data->f0[0u] = source->f0[0u];
+                data->buffer[0u] = source->buffer[0u];
             } else {
-                gt_libc_memcpy(game, data, address_of(source->f0[0u]), position);
+                gt_libc_memcpy(game, data, address_of(source->buffer[0u]), position);
             }
         }
         if (tail != 0u) {
             const Ptr<Object_0880D054_2> target = data + position + new_count;
             const Ptr<u8> source = position + self->f0 + old_count;
             if (tail == 1u) {
-                target->f0[0u] = *source;
+                target->buffer[0u] = *source;
             } else {
                 gt_libc_memcpy(game, target, source, tail);
             }

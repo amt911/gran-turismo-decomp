@@ -58,8 +58,8 @@ GT_FUNCTION(0x089F9164u, mFaceColorInterpolator_fill_class, Word, (Game &game)) 
 GT_FUNCTION(0x089F9170u, mFaceColorInterpolator_erase_record_at_index, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
     const u32 offset = index << 6u;
     if (signed_of(index) >= 0) {
-        const Ptr<Object_08BE834C> array = pointer_cast<Object_08BE834C>(self->fA8.f0);
-        return erase_record_2(game, address_of(self->fA8), array + offset);
+        const Ptr<Object_08BE834C> array = pointer_cast<Object_08BE834C>(self->records.begin);
+        return erase_record_2(game, address_of(self->records), array + offset);
     } else {
         return self;
     }

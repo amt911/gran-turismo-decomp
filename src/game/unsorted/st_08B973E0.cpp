@@ -25,9 +25,9 @@ using namespace structured;
 
 // Returns the value cached at +0x48 of `self`, or else tail-calls the virtual method at slot +0x20.
 GT_FUNCTION(0x08B973E0u, Class_08CBFAF0_get_cached_or_virtual_value, Word, (Game &game, Ptr<Object_08B973D0> self)) {
-    const u32 cached = self->f48;
+    const u32 cached = self->cached_value;
     if (cached != 0u) return cached;
-    const Ptr<Object_08B973E0_table> table = self->f0;
+    const Ptr<Object_08B973E0_table> table = self->method_table;
     const u32 method = table->f20;
     return call_pointer(game, method, {self}).v0;
 }
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B973E0u, Class_08CBFAF0_get_cached_or_virtual_value, Word, (Game
 GT_FUNCTION(0x08B989A8u, Class_08CBFCA8_destroy_2, Void, (Game &game, Ptr<Object_08B97610> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08B9774C_answer>(methods_08CC2F78);
+        self->method_table = pointer_cast<Object_08B9774C_answer>(methods_08CC2F78);
         release_block(game, self->f28);
         release_block(game, self->f20);
         release_block(game, self->f14);
@@ -54,13 +54,13 @@ GT_FUNCTION(0x08B99268u, create_object_from_member_handles, Void, (Game &game, P
     GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_08B975B8> inner = static_cast<u32>(operator_new(game, 0x2Cu));
     Class_08CC2F78_construct(game, pointer_cast<Object_088AFB34>(inner));
-    inner->f0 = pointer_cast<Object_08B97794_answer>(methods_08CBFBC8);
+    inner->method_table = pointer_cast<Object_08B97794_answer>(methods_08CBFBC8);
     put(game, frame.at(8u), inner);
     const Ptr<Object_08B97794> first = static_cast<u32>(operator_new(game, 0x10u));
-    first->f0 = methods_08CBFBE0;
+    first->method_table = methods_08CBFBE0;
     first->f4 = 1u;
     first->f8 = 1u;
-    first->fC = inner;
+    first->child = inner;
     local_C = first;
     ignore_variadic_arguments(game, address_of(local_C), inner, inner, 1u);
     const u32 holder = self->f4;
@@ -73,11 +73,11 @@ GT_FUNCTION(0x08B99268u, create_object_from_member_handles, Void, (Game &game, P
     local_0 = second;
     const Ptr<Object_08B97770> third = static_cast<u32>(operator_new(game, 0x10u));
     third->f4 = 1u;
-    third->fC = second;
-    third->f0 = methods_08CBFBF8;
+    third->child = second;
+    third->method_table = methods_08CBFBF8;
     third->f8 = 1u;
     put(game, frame.at(4u), third);
-    func_08B97820(game, frame.at(4u), second == 0u ? 0u : second + 0x20u, second);
+    replace_refcounted_slot(game, frame.at(4u), second == 0u ? 0u : second + 0x20u, second);
     load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
@@ -89,11 +89,11 @@ GT_FUNCTION(0x08B99268u, create_object_from_member_handles, Void, (Game &game, P
 GT_FUNCTION(0x08B99618u, Class_08CBFCE0_destroy, Void, (Game &game, Ptr<Object_088759BC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08B995D0_answer>(methods_08CC2F78);
+        self->method_table = pointer_cast<Object_08B995D0_answer>(methods_08CC2F78);
         release_block(game, self->f28);
         release_block(game, self->f20);
         release_block(game, self->f14);
-        release_block(game, self->fC);
+        release_block(game, self->block);
     }
     operator_delete(game, self);
 }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B99618u, Class_08CBFCE0_destroy, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B9EB34u, Class_08CC0DF8_clone_object, Word, (Game &game, Ptr<Object_08B9C6A8> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C6A8> object = static_cast<u32>(operator_new(game, 0x14u));
-    object->f0 = methods_08CC0DF8;
+    object->method_table = methods_08CC0DF8;
     const u32 word8 = source->f8;
     const u32 word4 = source->f4;
     const u32 wordC = source->fC;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B9EB34u, Class_08CC0DF8_clone_object, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B9EC60u, Class_08CC0C28_clone_object, Word, (Game &game, Ptr<Object_08B9C518> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C518> object = static_cast<u32>(operator_new(game, 0x14u));
-    object->f0 = methods_08CC0C28;
+    object->method_table = methods_08CC0C28;
     const u32 word10 = source->f10;
     const u32 word4 = source->f4;
     const u32 word8 = source->f8;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08B9EFE8u, Class_08CC0DC8_set_boxed_three_words_and_byte, Word, (G
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B9C6A8> object = static_cast<u32>(operator_new(game, 0x14u)); result = object;
-        object->f0 = methods_08CC0DF8;
+        object->method_table = methods_08CC0DF8;
         const u32 first = source->f0;
         const u32 second = source->f4;
         const u32 third = source->f8;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B9F138u, Class_08CC0BF8_set_boxed_four_words, Word, (Game &game,
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B9C518> object = static_cast<u32>(operator_new(game, 0x14u)); result = object;
-        object->f0 = methods_08CC0C28;
+        object->method_table = methods_08CC0C28;
         const u32 first = source->f0;
         const u32 second = source->f4;
         const u32 fourth = source->fC;
@@ -182,13 +182,13 @@ GT_FUNCTION(0x08B9F138u, Class_08CC0BF8_set_boxed_four_words, Word, (Game &game,
 // if nonzero (0x08B35254) and finally sets vtable 0x08CC1238, also returned in v0.
 GT_FUNCTION(0x08BA56ECu, Class_08CC1488_destroy, Word, (Game &game, Ptr<Object_08BA5388> self)) {
     GT_FRAME(0x20u);
-    const Ptr<u8> first = pointer_cast<u8>(self->f50.f0);
-    const u32 second = self->f50.f4;
-    self->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1488);
+    const Ptr<u8> first = pointer_cast<u8>(self->point_list.begin);
+    const u32 second = self->point_list.end;
+    self->method_table = pointer_cast<Object_08BA53E8_table>(methods_08CC1488);
     func_08B9A574(game, first, second);
-    const Ptr<u8> owned = pointer_cast<u8>(self->f50.f0);
+    const Ptr<u8> owned = pointer_cast<u8>(self->point_list.begin);
     if (owned != 0u) gt_libc_free(game, owned);
-    self->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1238);
+    self->method_table = pointer_cast<Object_08BA53E8_table>(methods_08CC1238);
     return methods_08CC1238;
 }
 

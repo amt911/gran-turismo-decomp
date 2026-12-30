@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B03F10u, solve_record_chain_constraints, Void, (Game &game, Ptr<
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
-    const Ptr<Object_08B03F10_list> list = self->f60.f40;
+    const Ptr<Object_08B03F10_list> list = self->node_array.f40;
     const s32 first_index = s16_at(game, self + 0x98u);
     Ptr<Object_08B059D0_2> record = 0u;
     if (first_index >= 0) record = list->f0 + static_cast<u32>(first_index) * 6u;
@@ -47,11 +47,11 @@ GT_FUNCTION(0x08B03F10u, solve_record_chain_constraints, Void, (Game &game, Ptr<
     local_18 = record;
     local_1C = 0u;
     while (record != 0u) {
-        const s32 flags = s16(record->f2);
+        const s32 flags = s16(record->flags);
         if (flags >= 0 && bit_field(static_cast<u32>(flags), 14u, 1u) == 0u) {
-            solve_constraints_and_update_resting(game, address_of(self->fC8), self, record, value);
+            solve_constraints_and_update_resting(game, address_of(self->constraints), self, record, value);
         }
-        const s32 next_index = record->f4;
+        const s32 next_index = record->next_index;
         if (next_index < 0) break;
         const Ptr<Object_08B020EC_base> table = list->f0;
         record = table + static_cast<u32>(next_index) * 6u;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B0
     GT_LOCAL(u32, local_3C, 0x3Cu);
     const s32 first = object->fEC;
     if (first < 0) return;
-    const Ptr<Object_08B04A40_links> links = address_of(owner->f44);
+    const Ptr<Object_08B04A40_links> links = address_of(owner->links);
     Ptr<Object_08B047D0_3> record = links->f0 + static_cast<u32>(first) * 8u;
     const u32 garbage = local_10;
     local_30 = garbage;
@@ -117,12 +117,12 @@ GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B0
 // the flag again when it is 1. The ll/sc pairs are plain loads and stores.
 GT_FUNCTION(0x08B09040u, set_use_lan, Void, (Game &game, Ptr<Object_08B089DC> object, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
-    const Ptr<Object_08B08D54_flag> flag = address_of(object->f0->f1A8);
+    const Ptr<Object_08B08D54_flag> flag = address_of(object->inner->f1A8);
     const u32 locked = flag->f0;
     if (locked != 0u) return;
     flag->f0 = 1u;
-    object->f0->f0 = value;
-    const Ptr<Object_08B08D54_flag> flag_again = address_of(object->f0->f1A8);
+    object->inner->f0 = value;
+    const Ptr<Object_08B08D54_flag> flag_again = address_of(object->inner->f1A8);
     if (flag_again->f0 != 1u) return;  // v0 stays 1, the result of the comparison
     flag_again->f0 = 0u;
       // the successful sc

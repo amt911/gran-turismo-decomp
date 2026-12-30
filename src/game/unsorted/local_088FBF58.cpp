@@ -31,7 +31,7 @@ u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
 GT_FUNCTION(0x088FBF58u, Class_08CC4280_store_slot_and_update_item, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBC98_1> argument_value, Ptr<Object_088FBC98_2> extra)) {
     {
         GT_FRAME(0x30u);
-        const Ptr<Object_088FBE28_slots> pool = address_of(self->f10);
+        const Ptr<Object_088FBE28_slots> pool = address_of(self->slots);
         const u32 index = func_08B1BE48(game, argument_value->f10);
         const Ptr<Object_088FBE28_slot> source = pool->f18;
         const Ptr<Object_088FBE28_slot> slot = address_of(pool->f0[index]);
@@ -61,9 +61,9 @@ GT_FUNCTION(0x08BC1048u, Class_08CC42E4_destroy, Void, (Game &game, u32 subobjec
         GT_FRAME(0x20u);
         const u32 begin = self + 0x10u;
         u32 cursor = self + 0x28u;
-        self->f0 = methods_08CC4280;
-        self->f8 = methods_08CC42D0;
-        self->fC = methods_08CC42E4;
+        self->method_table = methods_08CC4280;
+        self->second_method_table = methods_08CC42D0;
+        self->third_method_table = methods_08CC42E4;
         if (begin != 0u) {
             while (cursor != begin) {
                 cursor -= 8u;
@@ -75,9 +75,9 @@ GT_FUNCTION(0x08BC1048u, Class_08CC42E4_destroy, Void, (Game &game, u32 subobjec
                 call_pointer(game, block->f0->fC, {block});
             }
         }
-        self->fC = methods_08CBF560;
-        self->f8 = methods_08CBF548;
-        self->f0 = methods_08CBF518;
+        self->third_method_table = methods_08CBF560;
+        self->second_method_table = methods_08CBF548;
+        self->method_table = methods_08CBF518;
     }
     operator_delete(game, self);
 }
@@ -88,9 +88,9 @@ GT_FUNCTION(0x08BC23E8u, Class_08CC42E4_destroy_2, Word, (Game &game, u32 subobj
     GT_FRAME(0x20u);
     const u32 begin = self + 0x10u;
     u32 cursor = self + 0x28u;
-    self->f0 = methods_08CC4280;
-    self->f8 = methods_08CC42D0;
-    self->fC = methods_08CC42E4;
+    self->method_table = methods_08CC4280;
+    self->second_method_table = methods_08CC42D0;
+    self->third_method_table = methods_08CC42E4;
     if (begin != 0u) {
         while (cursor != begin) {
             cursor -= 8u;
@@ -102,9 +102,9 @@ GT_FUNCTION(0x08BC23E8u, Class_08CC42E4_destroy_2, Word, (Game &game, u32 subobj
             call_pointer(game, block->f0->fC, {block});
         }
     }
-    self->f0 = methods_08CBF518;
-    self->fC = methods_08CBF560;
-    self->f8 = methods_08CBF548;
+    self->method_table = methods_08CBF518;
+    self->third_method_table = methods_08CBF560;
+    self->second_method_table = methods_08CBF548;
     return methods_08CBF548;
 }
 

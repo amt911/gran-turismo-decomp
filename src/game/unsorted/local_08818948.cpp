@@ -111,18 +111,18 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
 GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     GT_FRAME(0x20u);
     free_buffer_3(game, self);
-    own_release_block(game, self->f68.f0, frame.at(1u));
-    own_release_block(game, self->f64.f0, frame.at(0u));
+    own_release_block(game, self->second_release.f0, frame.at(1u));
+    own_release_block(game, self->first_release.f0, frame.at(0u));
     Class_08CD5F28_destroy(game, address_of(self->f34));
     Class_08CD5F28_destroy(game, address_of(self->f10));
     func_08AB9118(game);
 }
 
-GT_FUNCTION(0x08A737ECu, func_08A737EC, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
+GT_FUNCTION(0x08A737ECu, divide_signed_half_member, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
     return divide_through(game, self, out, holder_ref, 0x38u, text_08CB0BA8, Field::SignedHalf);
 }
 
-GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
+GT_FUNCTION(0x08A96560u, divide_signed_byte_through, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
     return divide_through(game, self, out, holder_ref, 0x34u, text_08CB21E8, Field::SignedByte);
 }
 

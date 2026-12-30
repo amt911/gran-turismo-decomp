@@ -73,12 +73,12 @@ GT_FUNCTION(0x0893A31Cu, allocate_entry_buffer, Void, (Game &game, Ptr<Object_08
         GT_FRAME(0x10u);
         func_08939F4C(game, object);
         const u32 offset = static_cast<u32>(length - length % 8 + 0x18);
-        if (object->f10 == 0u) {
-            object->fC = offset;
+        if (object->key_low == 0u) {
+            object->entry_stride = offset;
             const u32 buffer = static_cast<u32>(gt_libc_malloc(game, offset * param));
-            object->f10 = buffer;
-            object->f4 = static_cast<u32>(length);
-            object->f8 = param;
+            object->key_low = buffer;
+            object->entry_size = static_cast<u32>(length);
+            object->entry_count = param;
         }
         func_08939F54(game, object);
     }

@@ -26,10 +26,10 @@ GT_FUNCTION(0x08B608A0u, Messages_do_get, Word, (Game &game, u32 value, u32, u32
 GT_FUNCTION(0x08B60AF8u, MoneypunctInternational_destroy_and_free, Void, (Game &game, Ptr<Object_08B60A94> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C5905C> inner = self->f8;
-        self->f0 = methods_08CDB800;
+        const Ptr<Object_08C5905C> inner = self->inner;
+        self->method_table = methods_08CDB800;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
-        func_08B5C280(game, address_of(self->f0));
+        func_08B5C280(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -38,10 +38,10 @@ GT_FUNCTION(0x08B60AF8u, MoneypunctInternational_destroy_and_free, Void, (Game &
 GT_FUNCTION(0x08B60C2Cu, Moneypunct_destroy_and_free, Void, (Game &game, Ptr<Object_08B60910> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C58EBC> inner = self->f8;
-        self->f0 = methods_08CDB838;
+        const Ptr<Object_08C58EBC> inner = self->money_punctuation;
+        self->method_table = methods_08CDB838;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
-        func_08B5C280(game, address_of(self->f0));
+        func_08B5C280(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -50,10 +50,10 @@ GT_FUNCTION(0x08B60C2Cu, Moneypunct_destroy_and_free, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B60FA4u, Numpunct_destroy_and_free, Void, (Game &game, Ptr<Object_08B60F40> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C595BC> inner = self->f8;
-        self->f0 = methods_08CDB798;
+        const Ptr<Object_08C595BC> inner = self->inner;
+        self->method_table = methods_08CDB798;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
-        func_08B5C280(game, address_of(self->f0));
+        func_08B5C280(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }

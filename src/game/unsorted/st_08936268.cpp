@@ -58,14 +58,14 @@ GT_FUNCTION(0x089363BCu, destroy_global_object, Word, (Game &game)) {
 
 // Passes entry `index` (from_656C) of the pointer table at owner+0x8C to 0x08938018, or answers 0 when the entry is null.
 GT_FUNCTION(0x0893651Cu, find_string_in_table, Word, (Game &game, Ptr<Object_089364AC> owner, u32 key, u32 from_656C)) {
-    const Ptr<Object_08937DE8> object = owner->f8C[from_656C];
+    const Ptr<Object_08937DE8> object = owner->first_table[from_656C];
     if (object == 0u) return 0u;
     return find_string_by_key(game, object, key);
 }
 
 // Calls 0x08938CB4(entry `index` (a2) of the table at owner+0x13C, key, destination), or answers 0 when the entry is null.
 GT_FUNCTION(0x08936544u, load_resource_from_indexed_table, Word, (Game &game, Ptr<Object_089364AC> owner, u32 key, u32 index, Ptr<Object_0880D054_2> destination)) {
-    const Ptr<Object_089382B0> object = owner->f13C[index];
+    const Ptr<Object_089382B0> object = owner->second_table[index];
     if (object == 0u) {
         return 0u;
     }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08936544u, load_resource_from_indexed_table, Word, (Game &game, Pt
 GT_FUNCTION(0x08936894u, has_key_in_table, Word, (Game &game, Ptr<Object_089364AC> owner, u32 key, u32 index)) {
     GT_FRAME(0x10u);
     if (index < 0x2Cu) {
-        const Ptr<Object_089382B0> object = owner->f13C[index];
+        const Ptr<Object_089382B0> object = owner->second_table[index];
         if (object != 0u) {
             const u32 found = find_index_by_key(game, object, key);
             return found + 1u != 0u ? 1u : 0u;
@@ -94,14 +94,14 @@ GT_FUNCTION(0x08938BECu, load_gtdb_record, Word, (Game &game, Ptr<Object_089382B
     const Ptr<Object_08938AA4_1> block = word(game, frame.at(0x20u));
     const Ptr<Object_08938B0C_3> field_10 = word(game, frame.at(0x10u));
     object->f4 = block;
-    object->f8 = field_10;
-    if (block->f0 != 0x42445447u) {
+    object->records = field_10;
+    if (block->magic != 0x42445447u) {
         return 0xFFFFFFFFu;
     }
     set_data_pointers(game, object, block);
     const Ptr<Object_08938AA4_1> header = object->f4;
-    allocate_entry_buffer(game, address_of(object->f28), header->fC, 3u);
-    return object->f8;
+    allocate_entry_buffer(game, address_of(object->f28), header->data_size, 3u);
+    return object->records;
 }
 
 // Fills the 15-word structure at `output` (a0) with what 0x08B10204 builds from attribute, and returns `output`.
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08939044u, load_file_if_fits, Word, (Game &game, u32, u32 owner, u
     if (word(game, frame.at(0x14u)) != 0u || limit < word(game, frame.at(0x10u))) {
         return 0u;
     }
-    func_08B10170(game, &local_C0, owner, output, limit, 1u);
+    build_file_record_with_empty_ranges(game, &local_C0, owner, output, limit, 1u);
     copy_words_755(game, address_of(local_C0), frame.at(0x40u), 15u);
     return output;
 }
@@ -143,9 +143,9 @@ GT_FUNCTION(0x089395C0u, set_path_if_status_ok, Word, (Game &game, Ptr<Object_08
 }
 
 // Address of element `index` (a1): the base at object+0x18, plus 8, plus index times the element size at (object+4)+0x18.
-GT_FUNCTION(0x089396D8u, func_089396D8, Word, (Game &game, Ptr<Object_089382B0> object, u32 index)) {
+GT_FUNCTION(0x089396D8u, get_reader_element_address, Word, (Game &game, Ptr<Object_089382B0> object, u32 index)) {
     const Ptr<Object_08938AA4_1> info = object->f4;
-    const Ptr<Object_089382B0_row> base = object->f18;
+    const Ptr<Object_089382B0_row> base = object->rows;
     return word(game, info + 0x18u) * index + 8u + base;
 }
 
@@ -154,18 +154,18 @@ GT_FUNCTION(0x089396D8u, func_089396D8, Word, (Game &game, Ptr<Object_089382B0> 
 GT_FUNCTION(0x08939AE8u, set_section_pointers, Void, (Game &game, Ptr<Object_08938E50> view)) {
     const Ptr<Object_08938F18_member> data = view->f4;
     const Ptr<Object_08938EF0_answer> entries = address_of(data->f20);
-    view->f8 = entries;
+    view->entries = entries;
     // Read again for every pointer: the stores to the view come in between.
     const auto entries_end = [&] {
         const u32 size = data->f8 == 1u ? 8u : 16u;
         return entries + data->f14 * size;
     };
-    view->fC = entries_end();
+    view->entries_end = entries_end();
     view->f10 = entries_end() + 8u;
     view->f14 = entries_end() + 0x208u;
     const Ptr<u32> end = entries_end();
     const u32 last = end + *end;
-    view->f18 = last;
+    view->last = last;
 }
 
 // Increments the counter whose address 0x0893A104 returns, saturating at 0x7FFFFFFF.

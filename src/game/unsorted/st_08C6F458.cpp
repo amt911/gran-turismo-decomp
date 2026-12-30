@@ -100,11 +100,11 @@ using namespace st_08C6F458;
 // Has 0x08B78850 fill the buffer a1 (limit word at a0+0x20, a2 passed on); keeps the last byte written at a0+0x24 (-1 if none). Returns the count.
 GT_FUNCTION(0x08C6F458u, StdioSyncFilebuf_xsgetn, Word, (Game &game, Ptr<Object_08C6F458> self, u32 buffer, u32 a2)) {
     GT_FRAME(0x10u);
-    const u32 count = read_stream_blocks(game, buffer, 1u, a2, self->f20);
+    const u32 count = read_stream_blocks(game, buffer, 1u, a2, self->stream);
     if (signed_of(count) > 0) {
-        self->f24 = u8_at(game, buffer + count - 1u);
+        self->current_char = u8_at(game, buffer + count - 1u);
     } else {
-        self->f24 = 0xFFFFFFFFu;
+        self->current_char = 0xFFFFFFFFu;
     }
     return count;
 }

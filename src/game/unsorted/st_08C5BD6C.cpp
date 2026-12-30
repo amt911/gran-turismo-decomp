@@ -17,9 +17,9 @@ GT_FUNCTION(0x08C5D538u, MoneypunctInternational_construct_3, Word, (Game &game,
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    object->f8 = value;
+    object->inner = value;
     object->f4 = flag;
-    object->f0 = methods_08CDB800;
+    object->method_table = methods_08CDB800;
     return initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(object));
 }
 
@@ -28,9 +28,9 @@ GT_FUNCTION(0x08C5D598u, MoneypunctInternational_construct_4, Word, (Game &game,
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    object->f8 = value;
+    object->inner = value;
     object->f4 = flag;
-    object->f0 = methods_08CDB800;
+    object->method_table = methods_08CDB800;
     return initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(object));
 }
 

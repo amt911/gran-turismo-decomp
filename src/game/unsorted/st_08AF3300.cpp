@@ -176,8 +176,8 @@ GT_FUNCTION(0x08AFFA70u, find_contacts_between_objects, Word, (Game &game, Ptr<O
     Frame frame(game, 0x240u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x210u}, {17u, 0x214u}, {18u, 0x218u}, {19u, 0x21Cu}, {20u, 0x220u},
                            {21u, 0x224u}, {22u, 0x228u}, {23u, 0x22Cu}, {30u, 0x230u}, {31u, 0x234u}});
-    const Ptr<Object_088A82F8_2> first_table = first->fD8;
-    const Ptr<Object_088A82F8_2> second_table = second->fD8;
+    const Ptr<Object_088A82F8_2> first_table = first->collision_shape;
+    const Ptr<Object_088A82F8_2> second_table = second->collision_shape;
     put(game, frame.at(0x1F8u), first_table);
     put(game, frame.at(0x1F4u), second_table);
     Ptr<u16> hit = 0u;

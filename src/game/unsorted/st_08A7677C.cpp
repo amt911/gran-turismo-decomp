@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A80D88u, hMethodObject_register_members, Word, (Game &game, Ptr<
     GT_LOCAL(Object_08C28510_2, local_8, 8u);
     GT_LOCAL(Object_08C28510_2, local_10, 0x10u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB1574, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, frame.at(4u));
@@ -48,12 +48,12 @@ GT_FUNCTION(0x08A80D88u, hMethodObject_register_members, Word, (Game &game, Ptr<
     const u32 pair_lo = method_08C8F1B8[0u];
     local_10.f0 = pair_lo;
     local_10.f4 = pair_hi;
-    func_08C28510(game, object, table_08CF6FC0, &local_10);
+    register_method_object_member_pair(game, object, table_08CF6FC0, &local_10);
     const u32 second_hi = g_08C8F1B4;
     const u32 second_lo = method_08C8F1B0[0u];
     local_8.f0 = second_lo;
     local_8.f4 = second_hi;
-    return func_08C28510(game, object, table_08CF6F9C, &local_8);
+    return register_method_object_member_pair(game, object, table_08CF6F9C, &local_8);
 }
 
 } // namespace gt::game

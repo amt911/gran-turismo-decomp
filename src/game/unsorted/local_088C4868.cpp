@@ -103,20 +103,20 @@ GT_FUNCTION(0x08A8B4E4u, compute_double_remainder, Word, (Game &game, Ptr<Object
 
     const float combined = compute_float_remainder_checked(game, first, second);
     const u64 value = float_to_double(game, combined);
-    func_08A8B098(game, &local_0, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    construct_double_holder_in_place(game, &local_0, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls 0x08ACB4F8 on the object, then releases the member at +4.
-GT_FUNCTION(0x08ACB5BCu, func_08ACB5BC, Word, (Game &game, Ptr<Object_08A1CB1C> object)) {
+GT_FUNCTION(0x08ACB5BCu, destroy_08a1cb1c_object, Word, (Game &game, Ptr<Object_08A1CB1C> object)) {
     GT_FRAME(0x10u);
     const u32 left = func_08ACB4F8(game, object);
     return release_member(game, object, left);
 }
 
 // Calls 0x08ACC0EC on the object, then releases the member at +4.
-GT_FUNCTION(0x08ACC13Cu, func_08ACC13C, Word, (Game &game, Ptr<Object_08ACC0EC> object)) {
+GT_FUNCTION(0x08ACC13Cu, destroy_08acc0ec_object, Word, (Game &game, Ptr<Object_08ACC0EC> object)) {
     GT_FRAME(0x10u);
     const u32 left = func_08ACC0EC(game, object);
     return release_member(game, object, left);

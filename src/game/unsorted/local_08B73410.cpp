@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
     state->f998 = 0u;
     if (!(position < end)) return;
     u32 clock = state->f9AC;
-    if (!(clock < limits->f4D0)) return;
+    if (!(clock < limits->index)) return;
     Ptr<Object_08B73410_block> spare_block = 0u;
     for (;;) {
         const u32 opcode = position->f0;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
         }
         if (!(next < end)) break;
         clock = state->f9AC;
-        if (!(clock < limits->f4D0)) break;
+        if (!(clock < limits->index)) break;
         position = next;
     }
 }

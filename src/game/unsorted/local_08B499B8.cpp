@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B49CC8u, compute_cosine, Float, (Game &, float angle)) {
 }
 
 // Class_08CD0080_get_through_member_chain(out, descriptor, object): r1 = the pointer to member function {descriptor[5], descriptor[6]} called on `object` (a0 = object + adjust >> 1, a1 = the function word); r2 = the pointer to member function
-// {descriptor[7], descriptor[8]} called on r1 (a0 = r1 + adjust >> 1, a1 = r1); func_089FA280(out, r2). v0 = out.
+// {descriptor[7], descriptor[8]} called on r1 (a0 = r1 + adjust >> 1, a1 = r1); copy_color_array_storage(out, r2). v0 = out.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the vtable loads, *(*receiver + word)).
 GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &game, Ptr<Object_089F9B34> out, Ptr<Object_08C137D4_1> descriptor, u32 object)) {
     GT_FRAME(0x10u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &g
     const u32 adjust2 = descriptor->f20;
     const u32 receiver2 = first + static_cast<u32>((static_cast<s32>(adjust2) >> 1));
     const Ptr<Object_089F9B34> second = call_pointer(game, ptmf_function(game, receiver2, descriptor->f1C, adjust2), {receiver2, first}).v0;
-    func_089FA280(game, out, second);
+    copy_color_array_storage(game, out, second);
     return out;
 }
 
@@ -101,12 +101,12 @@ GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A61584_1, local_8, 8u);
-    u32 text = object->f14;
+    u32 text = object->text;
     if (text == 0u) text = text_08CB02B4;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text, frame.at(1u));
-    assign_new_void_object(game, &local_8.f0, address_of(local_4), object->f18);
+    assign_new_void_object(game, &local_8.holder, address_of(local_4), object->tag);
     func_08A61584(game, object, &local_8);
-    gt_core_holder_destroy(game, &local_8.f0);
+    gt_core_holder_destroy(game, &local_8.holder);
     release_string(game, local_4, frame.at(0u), kStringEmpty);
 }
 
@@ -115,10 +115,10 @@ GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game,
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty strings (the `beq` lands on the next step).
 GT_FUNCTION(0x08C2273Cu, Class_08CD36C0_destroy_and_free, Void, (Game &game, Ptr<Object_08C1F654> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD36C0;
+    self->method_table = methods_08CD36C0;
     release_string(game, self->f1C, frame.at(1u), methods_08CD36C0);
-    release_string(game, self->f18, frame.at(0u), self->f18);
-    self->f0 = methods_08CD3680;
+    release_string(game, self->string_data, frame.at(0u), self->string_data);
+    self->method_table = methods_08CD3680;
     free_memory(game, self);
 }
 

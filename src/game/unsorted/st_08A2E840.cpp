@@ -71,7 +71,7 @@ using namespace st_08A2E840;
 GT_FUNCTION(0x08A2E840u, mPDINetwork_destroy_and_free, Void, (Game &game, Ptr<mPDINetwork> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = methods_08CBE590;
+        self->method_table = methods_08CBE590;
         const u32 owner = g_08CF6648;
         if (owner != 0u) {
             const u32 owned = g_08CF664C;
@@ -139,9 +139,9 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     }
     u32 succeeded = 0u;
     for (;;) {
-        const s32 state = signed_of(job->fC);
+        const s32 state = signed_of(job->matching_id);
         if (state < 0) break;
-        const s32 progress = signed_of(job->f9D0[14u].f88);
+        const s32 progress = signed_of(job->member_slots[14u].f88);
         if (progress > 0) {
             succeeded = 1u;
             break;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
 GT_FUNCTION(0x08A31A18u, mHttp3_destroy_and_free, Void, (Game &game, Ptr<mHttp3> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD14C0;
+        self->method_table = methods_08CD14C0;
         const u32 member = self->f18;
         if (member != 0u) {
             call_virtual(game, member, 0u, {member, self->f14});
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A31A18u, mHttp3_destroy_and_free, Void, (Game &game, Ptr<mHttp3>
 GT_FUNCTION(0x08A31B54u, mHttp3_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 method = table->f108;
     String_from_text(game, text, text_08CACA44, frame.at(1u));
     call_address(game, method, {self, text});

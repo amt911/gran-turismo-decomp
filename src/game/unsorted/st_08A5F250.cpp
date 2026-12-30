@@ -89,11 +89,11 @@ GT_FUNCTION(0x08A60C4Cu, hThreadGroup_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x08A60E10u, hThreadGroup_construct, Void, (Game &game, Ptr<hThreadGroup> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD2468;
-    func_08A61BC0(game, address_of(self->f14), &g_08CF6ED8);
+    self->method_table = methods_08CD2468;
+    func_08A61BC0(game, address_of(self->holder), &g_08CF6ED8);
     const Ptr<Object_08C1F510> ring = self + 0x18u;
-    self->f18 = ring;
-    ring->f4 = ring;
+    self->list_head = ring;
+    ring->next = ring;
 }
 
 // Tail call to 0x08A61310 with the object at 0x08CFF1D4; v0 is preset to 0x08D00000.

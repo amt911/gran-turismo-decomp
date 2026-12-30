@@ -22,11 +22,11 @@ using namespace structured;
 // If self+0x40 is non-zero, clears it and tail-calls 0x08B7A3BC(word(self+0x44), word(self+0x48), 8, 0x08B2B8D0);
 // returns the word that was at self+0x40.
 GT_FUNCTION(0x08B2BB44u, restore_entry_order, Void, (Game &game, Ptr<Object_08B2B918> self)) {
-    const u32 answer = self->f0.f28.f18;
+    const u32 answer = self->allocator.channel.owner_thread;
     if (answer == 0u) return;
-    const Ptr<Object_08B2B9BC_entries> arg0 = self->f0.f28.f1C;
-    const u32 arg1 = self->f0.f28.f20;
-    self->f0.f28.f18 = 0u;
+    const Ptr<Object_08B2B9BC_entries> arg0 = self->allocator.channel.id;
+    const u32 arg1 = self->allocator.channel.depth;
+    self->allocator.channel.owner_thread = 0u;
     quick_sort(game, arg0, arg1, 8u, 0x08B2B8D0u);
 }
 
@@ -49,13 +49,13 @@ GT_FUNCTION(0x08B2FA04u, add_member, Void, (Game &game, Ptr<Object_08B2F44C> sel
         const Ptr<Object_08B2FA04_slot> slot = self + 0x9B8u + index * 0x98u;
         if ((slot->f8 | slot->fC) == 0u) {
             slot->f8 = unaligned_word(game, record);
-            put8(game, slot + 0xCu, record->f4);
-            const u32 last_byte = record->f5;
+            put8(game, slot + 0xCu, record->key_byte);
+            const u32 last_byte = record->last_key_byte;
             slot->f10 = index + 1u;
             put8(game, slot + 0xDu, last_byte);
             const s32 status = platform::net_adhocctl_get_name_by_addr(game, record, address_of(local_0));
             if (status >= 0) {
-                libc_strncpy(game, address_of(self->f9D0[index].f0), &local_0, 0x80u);
+                libc_strncpy(game, address_of(self->member_slots[index].f0), &local_0, 0x80u);
             }
             break;
         }
@@ -68,11 +68,11 @@ GT_FUNCTION(0x08B2FA04u, add_member, Void, (Game &game, Ptr<Object_08B2F44C> sel
 GT_FUNCTION(0x08B2FF20u, Class_08CDA720_destroy, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDA720;
+        self->method_table = methods_08CDA720;
         g_08D69160 = 0u;
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
-        free_memory_block_2(game, address_of(self->f964C));
+        free_memory_block_2(game, address_of(self->memory_block));
         clear_reserved_region(game, 0u);
         gt_libc_page_heap_heap_unlock(game, lock);
     }
@@ -84,11 +84,11 @@ GT_FUNCTION(0x08B2FF20u, Class_08CDA720_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B2FF8Cu, Class_08CDA720_destroy_and_free, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDA720;
+        self->method_table = methods_08CDA720;
         g_08D69160 = 0u;
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
-        free_memory_block_2(game, address_of(self->f964C));
+        free_memory_block_2(game, address_of(self->memory_block));
         clear_reserved_region(game, 0u);
         gt_libc_page_heap_heap_unlock(game, lock);
         LightMutex_delete_mutex(game, self + 0x8FCu);
@@ -101,14 +101,14 @@ GT_FUNCTION(0x08B2FF8Cu, Class_08CDA720_destroy_and_free, Void, (Game &game, Ptr
 // 0x08B2F17C's result at 0x08D69164. Any failure returns 0.
 GT_FUNCTION(0x08B30000u, init_adhoc_matching, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 pool)) {
     GT_FRAME(0x20u);
-    if (object->f4 != 0u) {
+    if (object->is_initialized != 0u) {
         return 1u;
     }
-    func_08B2F468(game, object);
+    reset_adhoc_matching_state(game, object);
     if (func_08B2ED6C(game, 1u, object + 0x1Cu, 0x80u) != 0u) {
         return 0u;
     }
-    if (Class_08CDA730_get_mac_address(game, &g_08D69170, address_of(object->fA0), 8u) == 0u) {
+    if (Class_08CDA730_get_mac_address(game, &g_08D69170, address_of(object->mac_address), 8u) == 0u) {
         return 0u;
     }
     const u32 first = raise_thread_priority(game);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B30000u, init_adhoc_matching, Word, (Game &game, Ptr<Object_08B2
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, first);
-    object->f4 = 1u;
+    object->is_initialized = 1u;
     return 1u;
 }
 

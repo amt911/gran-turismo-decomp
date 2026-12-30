@@ -74,9 +74,9 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
         local_8[2] = 0u;
         local_14 = 0u;
     } else {
-        const Ptr<Object_08ACD404_1> lock = address_of(shared->f6C);
+        const Ptr<Object_08ACD404_1> lock = address_of(shared->lock);
         RecursiveLock_acquire(game, lock);
-        const u32 handle = allocate_aligned_block_3(game, address_of(shared->f8), size, 0x80u);
+        const u32 handle = allocate_aligned_block_3(game, address_of(shared->allocator), size, 0x80u);
         RecursiveLock_release(game, lock);
         const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;
         const Ptr<Object_08BBD3B4> object = pair_value->f0;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
         }
         const Ptr<Object_08BAEEBC> control = static_cast<u32>(operator_new(game, 0x18u));
         control->f4 = 1u;
-        control->f0 = methods_08CC2F90;
+        control->method_table = methods_08CC2F90;
         control->f8 = 1u;
         control->fC = handle;
         control->f10 = object;
@@ -110,11 +110,11 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
         if (block != 0u) release_counted(game, block);
         if (local_14 == 0u) {
             // the allocation failed: the object gives the handle back
-            const Ptr<Object_08ACD404_1> inner_lock = address_of(object->f6C);
+            const Ptr<Object_08ACD404_1> inner_lock = address_of(object->lock);
             RecursiveLock_acquire(game, inner_lock);
-            free_block_3(game, address_of(object->f8), handle);
-            const u32 count = get_largest_free_block_size(game, address_of(object->f8));
-            if (count == object->f68) (void)move_pending_nodes_to_list(game, inner_lock);
+            free_block_3(game, address_of(object->allocator), handle);
+            const u32 count = get_largest_free_block_size(game, address_of(object->allocator));
+            if (count == object->capacity) (void)move_pending_nodes_to_list(game, inner_lock);
             RecursiveLock_release(game, inner_lock);
         }
         if (block != 0u) release_counted(game, block);

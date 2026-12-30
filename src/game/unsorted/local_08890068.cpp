@@ -54,8 +54,8 @@ u32 relocate_word(Runtime &rt, u32 address, u32 delta) {
 // whose words +0 and +4 are relocated too), the word +8 of each of the (+0xE8) entries of 0x20 bytes at +0xEC and of each of the
 // (+0xF0) entries of 0x10 bytes at +0xF4; +4 becomes the header's own address. The counts are compared as signed values. v0 = 1.
 GT_FUNCTION(0x08890068u, relocate_file_pointers, Word, (Game &game, Ptr<Object_0888F53C> self)) {
-    const Ptr<Object_0888F53C_1> header = self->f0;
-    const u32 delta = header - __builtin_bswap32(header->f4);
+    const Ptr<Object_0888F53C_1> header = self->header;
+    const u32 delta = header - __builtin_bswap32(header->base_address);
     if (delta == 0u) {
         return 0u;
     }
@@ -68,8 +68,8 @@ GT_FUNCTION(0x08890068u, relocate_file_pointers, Word, (Game &game, Ptr<Object_0
     relocate_word(game, header + 0xCCu, delta);
     relocate_word(game, header + 0xECu, delta);
     relocate_word(game, header + 0xF4u, delta);
-    header->f4 = __builtin_bswap32(header);
-    const s32 record_count = static_cast<s32>(__builtin_bswap32(header->fD8));
+    header->base_address = __builtin_bswap32(header);
+    const s32 record_count = static_cast<s32>(__builtin_bswap32(header->record_count));
     for (s32 index = 0; index < record_count; ++index) {
         const Ptr<Object_08890068_record> record = records + static_cast<u32>(index) * 0x20u;
         const u32 entries = relocate_word(game, record + 0x14u, delta);
@@ -81,12 +81,12 @@ GT_FUNCTION(0x08890068u, relocate_file_pointers, Word, (Game &game, Ptr<Object_0
             relocate_word(game, entries + static_cast<u32>(entry) * 0x10u + 4u, delta);
         }
     }
-    const u32 words = __builtin_bswap32(header->fE8.f4);
-    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(header->fE8.f0)); ++index) {
+    const u32 words = __builtin_bswap32(header->word_table.f4);
+    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(header->word_table.f0)); ++index) {
         relocate_word(game, words + static_cast<u32>(index) * 0x20u + 8u, delta);
     }
-    const u32 halfwords = __builtin_bswap32(header->fF0.f4);
-    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(header->fF0.f0)); ++index) {
+    const u32 halfwords = __builtin_bswap32(header->halfword_table.f4);
+    for (s32 index = 0; index < static_cast<s32>(__builtin_bswap32(header->halfword_table.f0)); ++index) {
         relocate_word(game, halfwords + static_cast<u32>(index) * 0x10u + 8u, delta);
     }
     return 1u;
@@ -96,19 +96,19 @@ GT_FUNCTION(0x08890068u, relocate_file_pointers, Word, (Game &game, Ptr<Object_0
 // allocation and its 16-byte control block, kept in out[0] / out[1]) and, when source[1] is set, a second shared pair in out[2] / out[3].
 GT_FUNCTION(0x08963418u, construct_shared_object_pair, Void, (Game &game, Ptr<Object_08963418> self, Ptr<Object_08963418_1> source)) {
     GT_FRAME(0x40u);
-    const u32 first_id = source->f0;
-    const u32 second_id = source->f4;
+    const u32 first_id = source->first_id;
+    const u32 second_id = source->second_id;
     for (u32 i = 0; i < 4u; ++i) self->f0[i] = 0u;
     if (first_id != 0u) {
         const u32 text = allocate_aligned_with_retry(game, 0x80u, first_id);
         construct_shared_pointer(game, frame.at(0u), text, 0x08B35254u);
         const Ptr<Object_08BE45C4> object = static_cast<u32>(operator_new(game, 0xA0u));
-        func_08BE45C4(game, object, frame.at(0u), first_id);
+        construct_shared_pool_owner(game, object, frame.at(0u), first_id);
         put(game, frame.at(0x18u), object);
         const Ptr<Object_08BE41B0> block = static_cast<u32>(operator_new(game, 0x10u));
         block->f4 = 1u;
-        block->fC = object;
-        block->f0 = methods_08CC6928;
+        block->owned_record = object;
+        block->method_table = methods_08CC6928;
         block->f8 = 1u;
         put(game, frame.at(0x1Cu), block);
         ignore_variadic_arguments(game, frame.at(0x1Cu), object, object, 1u);

@@ -80,7 +80,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
         const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
         const u32 code_low = both.v0;
         const u32 code_high = both.v1;
-        const s32 count = signed_of(func_08930458(game, code_low, code_high));
+        const s32 count = signed_of(get_car_entry_count(game, code_low, code_high));
         const Ptr<Object_0881E0AC_entries> entries = get_car_record(game, word(game, frame.at(0x24u)), 0u, code_low, code_high);
         bool added = false;
         for (s32 position = 0; position < count; ++position) {
@@ -90,14 +90,14 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
             if (list == 0u) gt_core_null_object_check(game);
             func_0884CD28(game, address_of(item), 0u, code_low, code_high, static_cast<u32>(position), flags);
             const Ptr<Object_08B8A03C> list_entries = address_of(list->f14);
-            const Ptr<Object_08B859C4_1> finish = list_entries->f4;
-            if (finish == list_entries->f8) {
+            const Ptr<Object_08B859C4_1> finish = list_entries->end;
+            if (finish == list_entries->capacity) {
                 insert_into_holder_vector(game, list_entries, finish, &item);
             } else if (finish != 0u) {
                 Holder_copy_3(game, finish, &item);
-                list_entries->f4 = list_entries->f4 + 4u;
+                list_entries->end = list_entries->end + 4u;
             } else {
-                list_entries->f4 = finish + 4u;
+                list_entries->end = finish + 4u;
             }
             gt_core_holder_destroy(game, &item);
             added = true;
@@ -110,14 +110,14 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
         if (list == 0u) gt_core_null_object_check(game);
         func_0884CD28(game, address_of(empty_item), 0u, code_low, code_high, 0u, 0u);
         const Ptr<Object_08B8A03C> list_entries = address_of(list->f14);
-        const Ptr<Object_08B859C4_1> finish = list_entries->f4;
-        if (finish == list_entries->f8) {
+        const Ptr<Object_08B859C4_1> finish = list_entries->end;
+        if (finish == list_entries->capacity) {
             insert_into_holder_vector(game, list_entries, finish, &empty_item);
         } else if (finish != 0u) {
             Holder_copy_3(game, finish, &empty_item);
-            list_entries->f4 = list_entries->f4 + 4u;
+            list_entries->end = list_entries->end + 4u;
         } else {
-            list_entries->f4 = finish + 4u;
+            list_entries->end = finish + 4u;
         }
         gt_core_holder_destroy(game, &empty_item);
         put(game, frame.at(0x20u), word(game, frame.at(0x20u)) + 1u);

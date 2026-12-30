@@ -63,8 +63,8 @@ GT_FUNCTION(0x08A9FE54u, get_array_global_by_name, Word, (Game &game, u32 out, u
     if (item == 0u) gt_core_null_object_check(game);
     GT_LOCAL(Object_08A69B3C, temporary, 8u);
     Symbol_from_text(game, &temporary, arg);
-    func_08A7BFD0(game, item, address_of(match), address_of(temporary));
-    Symbol_release(game, &temporary.f0);
+    lookup_named_value_by_key(game, item, address_of(match), address_of(temporary));
+    Symbol_release(game, &temporary.symbol);
     const u32 matched = match.f0;
     u32 result = 0u;
     if (matched != 0u) {

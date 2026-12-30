@@ -50,9 +50,9 @@ GT_FUNCTION(0x089FF388u, mCompositeActor_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompositeActor> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CC73A8;
-        object->f38 = methods_08CC7588;
-        Class_08CCEF10_destroy(game, address_of(object->f78));
+        object->method_table = methods_08CC73A8;
+        object->secondary_method_table = methods_08CC7588;
+        Class_08CCEF10_destroy(game, address_of(object->child_list));
     }
     return mActor_destroy_2(game, pointer_cast<mActor>(object));
 }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompos
 GT_FUNCTION(0x089FFF6Cu, mCompositeActor_property_map, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089FFF6C_state> state = func_08C0F084(game);
+        const Ptr<Object_089FFF6C_state> state = get_composite_actor_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mActor_property_map(game, object);

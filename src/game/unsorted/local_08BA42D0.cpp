@@ -36,7 +36,7 @@ void release_record(Game &game, u32 record) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> pair_value)) {
+GT_FUNCTION(0x08BA42D0u, build_name_record_from_pair, Void, (Game &game, Ptr<Object_08BA42D0> pair_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -44,10 +44,10 @@ GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> 
     Class_08CC2F78_construct_2(game, first_block);
     put(game, frame.at(8u), first_block);
     const Ptr<Object_08BA3C50> first_record = static_cast<u32>(operator_new(game, 0x10u));
-    first_record->f0 = methods_08CC0F70;
+    first_record->method_table = methods_08CC0F70;
     first_record->f4 = 1u;
     first_record->f8 = 1u;
-    first_record->fC = first_block;
+    first_record->child = first_block;
     local_C = first_record;
     ignore_variadic_arguments(game, address_of(local_C), first_block, first_block, 1u);
     const Ptr<Object_08BA42D0_control> control = pair_value->f4;
@@ -62,11 +62,11 @@ GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> 
     local_0 = block;
     const Ptr<Object_08B97770> second_record = static_cast<u32>(operator_new(game, 0x10u));
     second_record->f4 = 1u;
-    second_record->fC = block;
-    second_record->f0 = methods_08CBFBF8;
+    second_record->child = block;
+    second_record->method_table = methods_08CBFBF8;
     second_record->f8 = 1u;
     put(game, frame.at(4u), second_record);
-    func_08B97820(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);
+    replace_refcounted_slot(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);
     load_next_listed_entry(game, local_0);
     release_record(game, word(game, frame.at(4u)));
     release_record(game, word(game, frame.at(0x14u)));

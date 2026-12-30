@@ -53,10 +53,10 @@ using namespace st_08AAE250;
 // a0 = the object: releases the weak reference at +0xC through 0x08A5B930 and clears the field.
 GT_FUNCTION(0x08AAE250u, Class_08CD55E8_release_weak_reference, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AAE5F0> weak = self->fC;
+    const Ptr<Object_08AAE5F0> weak = self->weak_reference;
     Ptr<Object_08AAE5F0> result = weak;
     if (weak != 0u) result = gt_core_object_release_weak(game, weak);
-    self->fC = 0u;
+    self->weak_reference = 0u;
     return result;
 }
 
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AAE250u, Class_08CD55E8_release_weak_reference, Word, (Game &gam
 GT_FUNCTION(0x08AB3034u, hTextReader_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 method = table->f108;  // read before the formatting call
     String_from_text(game, text, text_08CB3BD8, frame.at(1u));
     call_address(game, method, {self, text});
@@ -121,19 +121,19 @@ GT_FUNCTION(0x08AB8FD8u, measure_peak_and_rms, Void,
 GT_FUNCTION(0x08ABA0BCu, construct_with_value_2, Void, (Game &game, Ptr<Object_08AB9E30> object, u32 value)) {
     constexpr u32 kHead = &g_08D77180;
     GT_FRAME(0x10u);
-    object->f0 = methods_08CD5FB8;
-    const Ptr<Object_08AB9F60_node> node = address_of(object->f4);
+    object->method_table = methods_08CD5FB8;
+    const Ptr<Object_08AB9F60_node> node = address_of(object->node);
     const u32 old_head = word(game, kHead);
-    object->f4.f4 = object;
-    object->f4.f0 = old_head;
+    object->node.f4 = object;
+    object->node.f0 = old_head;
     put(game, kHead, node);
     func_08C3C138(game, address_of(object->fC), object);
-    object->fC.fC[0u] = value;
+    object->fC.key[0u] = value;
 }
 
 // (selector, value): when value is 0xFFFF, selector 1 registers the 0x08CFFA70 / 0x08CB432C pair (4) and tail-calls
 // 0x08B28DCC(0x08CFFA2C); selector 0 releases 0x08CFFA2C and tail-calls 0x08C3C284(0x08CFFA70). Else returns 0xFFFF or 1.
-GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 value)) {
+GT_FUNCTION(0x08ABA6A4u, init_or_destroy_static_pair_mutex, Word, (Game &game, u32 selector, u32 value)) {
     if (selector != 1u && selector != 0u) {
         return 1u;
     }

@@ -21,7 +21,7 @@ void append_byte(Game &game, u32 slot, u32 value) {
     const u32 capacity = word(game, data - 0x8u);
     const u32 shared = word(game, data - 0x4u);
     const u32 want = length + 1u;
-    if (capacity < want || static_cast<s32>(shared) > 0) func_08B864EC(game, slot, want);
+    if (capacity < want || static_cast<s32>(shared) > 0) reserve_byte_string_capacity(game, slot, want);
     const u32 current = word(game, slot);
     const u32 current_length = word(game, current - 0xCu);
     put8(game, current + current_length, value);

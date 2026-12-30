@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B208C8u, count_entries_until_null, Word, (Game &game, Ptr<Object
 
 // Looks up a name (a1) in the table at a0 (entries at +0, count at +4; each entry is value, name). Returns 1 on a match
 // and stores the entry's value through a2 when a2 is set; otherwise 0.
-GT_FUNCTION(0x08B209C4u, func_08B209C4, Void, (Game &game, Ptr<Object_08B209C4> table, Ptr<u8> name, Ptr<u32> out)) {
+GT_FUNCTION(0x08B209C4u, find_table_value_by_name_string, Void, (Game &game, Ptr<Object_08B209C4> table, Ptr<u8> name, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const u32 count = table->f4;
     if (count != 0u) {
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B21B80u, func_08B21B80, Word, (Game &game)) {
 // compares the low bytes 0x08B21410 gives for that block and for (a0+0x5C)+0xF4: true when first & (first ^ second).
 GT_FUNCTION(0x08B2213Cu, is_bit_in_second_only, Word, (Game &game, Ptr<Object_08865F04_1> object, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B2213C_block> block = object->f60->fF4;
+    const Ptr<Object_08B2213C_block> block = object->record->fF4;
     bool result = false;
     if ((block->f2 & 1u) != 0u) {
         const u32 first = is_bit_set_2(game, pointer_cast<Object_08B21410>(block), key) & 0xFFu;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B22E14u, func_08B22E14, Word, (Game &game)) {
 GT_FUNCTION(0x08B23D68u, Class_08CD95E0_destroy, Word, (Game &game, Ptr<Object_08B23BA8> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD95E0;
+        object->method_table = methods_08CD95E0;
         remove_node_locked(game, &g_08D68C8C, object + 0x2Cu);
     }
     return LightMutex_delete_mutex(game, object + 4u);

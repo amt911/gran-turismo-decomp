@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x089D0358u, mListBox_property_map, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089D0358_object> object = func_08C03524(game);
+        const Ptr<Object_089D0358_object> object = get_listbox_property_map(game);
         if (object->f14 != 0u) return object;
     }
     return mScrollRange_property_map(game, pointer_cast<mScrollRange>(self));

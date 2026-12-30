@@ -26,7 +26,7 @@ void release_member(Game &game, u32 self, u32 offset) {
 GT_FUNCTION(0x08A1C49Cu, mUsbPspCommPSP_destroy_2, Word, (Game &game, Ptr<mUsbPspCommPSP> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD0B38;
+        self->method_table = methods_08CD0B38;
         release_member(game, self, 0x14u);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));

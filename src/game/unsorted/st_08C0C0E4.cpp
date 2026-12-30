@@ -15,16 +15,16 @@ using namespace structured;
 // and there is room, otherwise 0x08C13880 grows it. Returns the element at index (a1 - begin) / 4 of the begin.
 GT_FUNCTION(0x08C139E8u, insert_float, Void, (Game &game, Ptr<Object_08C13880> self, Ptr<Object_08BEF140> position, Ptr<float> source)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08A09824_end> end = self->f4;
-    const u32 capacity = self->f8;
+    Ptr<Object_08A09824_end> end = self->end;
+    const u32 capacity = self->capacity;
     if (end == capacity || end != position) {
         insert_float_into_vector(game, self, position, source);
     } else if (end == 0u) {
-        self->f4 = 4u;
+        self->end = 4u;
     } else {
         end->f0 = *source;
-        end = self->f4;
-        self->f4 = end + 4u;
+        end = self->end;
+        self->end = end + 4u;
     }
 }
 

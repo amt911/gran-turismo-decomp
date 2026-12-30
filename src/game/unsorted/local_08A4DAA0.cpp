@@ -26,16 +26,16 @@ GT_FUNCTION(0x08A4DAA0u, measure_formatted_text, Float, (Game &game, Ptr<Object_
     const u32 block = frame.at(0x28u);
     const u32 words[6] = {w0, w1, w2, w3, w4, w5};
     for (u32 i = 0u; i < 6u; ++i) put(game, block + i * 4u, words[i]);
-    if ((self->f58 & 0x200u) != 0u) return 0.0f;
+    if ((self->flags & 0x200u) != 0u) return 0.0f;
     VisibleRegisters visible(game);
-    const u32 kept = self->f3C;
+    const u32 kept = self->colour;
     visible.set(0u, kept);
     visible.set(1u, self);
     self->f28 = 0.0f;
     local_0 = block;
     lay_out_text(game, self, first, block, 0u, 1u);
     const float result = self->f28;
-    self->f3C = kept;
+    self->colour = kept;
     return result;
 }
 
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AEDA20u, get_available_record, Word, (Game &game, u32 index, u32
     const Saved saved(game, frame, {{31u, 0x0u}});
     if (signed_of(index) >= 0 && signed_of(index) <= signed_of(word(game, kBlock + 0x47Cu) - 1u)) {
         const Ptr<Object_08AEDA20_result> record = word(game, kBlock + 0x478u) + index * 0x60B0u;
-        if (record != 0u && record->f3A == 0u) return record;
+        if (record != 0u && record->in_use == 0u) return record;
     }
     if (complain != 0u && (g_08CDFB3C->f0 & 1u) != 0u) {
         log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);

@@ -47,7 +47,7 @@ u32 resize_word_vector(Game &game, u32 self, u32 count, u32 offset) {
     if (count < size) {
         erase_holder_range(game, vector, begin + count * 4u, end);
     } else {
-        func_08B85F30(game, vector, end, count - size, &local_0);
+        fill_insert_holder_copies(game, vector, end, count - size, &local_0);
     }
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -105,9 +105,9 @@ GT_FUNCTION(0x088FC630u, Class_08CC4200_reset_shared_reference, Void, (Game &gam
     Ptr<Object_088FC630_counted> counted = 0u;
     {
         GT_FRAME(0x10u);
-        counted = self->f14;
+        counted = self->counted_block;
         self->f10 = 0u;
-        self->f14 = 0u;
+        self->counted_block = 0u;
         target = release_counted(game, counted);
     }
     if (target != 0u) call_address(game, target, {counted});

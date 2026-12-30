@@ -32,7 +32,7 @@ GT_FUNCTION(0x08AC87E4u, Class_08CD67A0_shut_down_and_unload_modules, Word, (Gam
         GT_FRAME(0x10u);
         const u32 state = g_08CFFF9C;
         g_08CFFF99 = 0u;
-        func_08B1B99C(game, state);
+        destroy_and_delete_global_thread(game, state);
         const u32 flag = g_08CFFF98;
         g_08CFFF9C = 0u;
         if (flag == 0u) {
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AC8B7Cu, func_08AC8B7C, Word, (Game &game, Ptr<Object_08AC8B7C> 
 }
 
 // Same as 08AC8B7C: runs 0x08AD5B80(self+8) and then links self (word at +4 = self, word at +0 = 0).
-GT_FUNCTION(0x08AC8BACu, func_08AC8BAC, Void, (Game &game, Ptr<Object_08AC8BAC> self)) {
+GT_FUNCTION(0x08AC8BACu, reinitialize_pooled_block, Void, (Game &game, Ptr<Object_08AC8BAC> self)) {
     GT_FRAME(0x10u);
     Class_08CD6EA0_construct(game, address_of(self->f8));
     self->f4 = self;
@@ -74,18 +74,18 @@ GT_FUNCTION(0x08AC98C0u, Class_08CD6890_release_record_block, Void, (Game &game,
     GT_FRAME(0x20u);
     const Ptr<Object_08AC9240> block = owner->f4;
     if (block == 0u) return;
-    const Ptr<u32> begin = address_of(block->f30.f0->f0[0u]);
-    const u32 end = block->f30.f4;
+    const Ptr<u32> begin = address_of(block->record_list.begin->f0[0u]);
+    const u32 end = block->record_list.end;
     if (begin != end) {
         Ptr<u32> cursor = begin;
         do {
             const Ptr<Object_08AD5358> value = *cursor;
             if (value != 0u) release_held_record(game, value);
             ++cursor;
-        } while (cursor != block->f30.f4);
+        } while (cursor != block->record_list.end);
     }
-    Ptr<u32> cursor = address_of(block->f30.f0->f0[0u]);
-    if (cursor != block->f30.f4) {
+    Ptr<u32> cursor = address_of(block->record_list.begin->f0[0u]);
+    if (cursor != block->record_list.end) {
         do {
             const Ptr<Object_08AD5358> value = *cursor;
             const Ptr<u32> address = cursor;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AC98C0u, Class_08CD6890_release_record_block, Void, (Game &game,
                 release_record_and_free_buffer(game, value);
                 call_virtual(game, value, 4u, {value});
             }
-        } while (cursor != block->f30.f4);
+        } while (cursor != block->record_list.end);
     }
     frame.close();
     remove_and_delete(game, block);
@@ -179,11 +179,11 @@ GT_FUNCTION(0x08ACB73Cu, Class_08CD6A18_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
-        self->f0 = methods_08CD6A18;
-        self->fA4 = 0u;
+        self->method_table = methods_08CD6A18;
+        self->answer_received = 0u;
         self->fA5 = 0u;
     }
-    RecursiveLock_reset(game, address_of(self->fA8));
+    RecursiveLock_reset(game, address_of(self->recursive_lock));
 }
 
 // Same as 08ACB73C: constructs the object at a0 with 0x08ABFD0C, sets its vtable to 0x08CD6A18, clears the bytes at
@@ -192,11 +192,11 @@ GT_FUNCTION(0x08ACBA80u, Class_08CD6A18_construct_2, Word, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
-        self->f0 = methods_08CD6A18;
-        self->fA4 = 0u;
+        self->method_table = methods_08CD6A18;
+        self->answer_received = 0u;
         self->fA5 = 0u;
     }
-    return RecursiveLock_reset(game, address_of(self->fA8));
+    return RecursiveLock_reset(game, address_of(self->recursive_lock));
 }
 
 } // namespace gt::game

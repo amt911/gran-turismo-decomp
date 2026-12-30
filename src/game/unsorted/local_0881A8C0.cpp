@@ -82,10 +82,10 @@ GT_FUNCTION(0x088A3D88u, get_value_limit_ratio_2, Float, (Game &game, Ptr<Object
 // Runs 0x0896275C on *self and then tail-calls 0x0896275C on *self + 0x10.
 GT_FUNCTION(0x088AA698u, destroy_both_members, Void, (Game &game, Ptr<Object_088AA698> self)) {
     GT_FRAME(0x10u);
-    func_0896275C(game, pointer_cast<Object_088D8B20_1>(self->f0));
-    const u32 second = self->f0 + 0x10u;
+    destroy_two_shared_pointer_members(game, pointer_cast<Object_088D8B20_1>(self->owner));
+    const u32 second = self->owner + 0x10u;
     frame.close();
-    func_0896275C(game, second);
+    destroy_two_shared_pointer_members(game, second);
 }
 
 // Sets up a list head in self (a null pair at +0/+4, empty links at +0xC..+0x1C, the loop head at +0x14) and
@@ -103,11 +103,11 @@ GT_FUNCTION(0x088B07E8u, init_list_and_lock_2, Word, (Game &game, Ptr<Object_088
 
 // Bounds-checks index against the signed +8 count and index >= 0, then returns the low word of the accumulator
 // (hi:lo) + index * word(object+0xC), with lo seeded from word(object+0x10); v0 = 0 when out of range.
-GT_FUNCTION(0x0893A0D0u, func_0893A0D0, Word, (Game &game, Ptr<Object_08939F4C> object, u32 index_word)) {
+GT_FUNCTION(0x0893A0D0u, get_checked_strided_element_address, Word, (Game &game, Ptr<Object_08939F4C> object, u32 index_word)) {
     const s32 index = static_cast<s32>(index_word);
-    if (index < 0 || index >= static_cast<s32>(object->f8)) return 0u;
-    const u32 stride = object->fC;
-    const u32 low = object->f10;
+    if (index < 0 || index >= static_cast<s32>(object->entry_count)) return 0u;
+    const u32 stride = object->entry_stride;
+    const u32 low = object->key_low;
     return low + static_cast<u32>(index) * stride;
 }
 
@@ -159,8 +159,8 @@ GT_FUNCTION(0x0898D9C0u, update_fade_window, Void, (Game &game, Ptr<Object_0898D
 // word of the accumulator (hi:lo) + index * word(object+0x158) with lo seeded from low; -1 when either fails.
 GT_FUNCTION(0x089E4DE0u, get_cell_index, Word, (Game &game, Ptr<mIconBox> object, u32 index_word, u32 low)) {
     const s32 index = static_cast<s32>(index_word);
-    if (index < static_cast<s32>(object->f154)) {
-        const u32 stride = object->f158;
+    if (index < static_cast<s32>(object->column_count)) {
+        const u32 stride = object->row_count;
         if (static_cast<s32>(low) < static_cast<s32>(stride)) return low + static_cast<u32>(index) * stride;
     }
     return 0xFFFFFFFFu;
@@ -168,9 +168,9 @@ GT_FUNCTION(0x089E4DE0u, get_cell_index, Word, (Game &game, Ptr<mIconBox> object
 
 // Returns the object address plus 0x20A0 plus (word at +0x2094 + addend) / (word at +0x2098), the unsigned remainder.
 GT_FUNCTION(0x08AECFE4u, get_ring_read_address, Word, (Game &game, Ptr<Object_08AECF9C> object, u32 addend)) {
-    const u32 divisor = object->f2098;
+    const u32 divisor = object->ring_size;
     if (divisor == 0u) return 0u;
-    const u32 offset = object->f2094 + addend;
+    const u32 offset = object->read_position + addend;
     return object + static_cast<u32>(remainder(signed_of(offset), signed_of(divisor))) + 0x20A0u;
 }
 

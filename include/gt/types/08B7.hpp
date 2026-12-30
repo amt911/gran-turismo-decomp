@@ -8,11 +8,11 @@ namespace gt::game {
 GT_STRUCT(Object_08B70F70, 0x18) {
     GT_STRUCT_BEGIN(Object_08B70F70, 0x18)
     GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(u32, f8, 0x8);
+    GT_MEMBER(u32, sign, 0x4);
+    GT_MEMBER(u32, exponent, 0x8);
     GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u32, f10, 0x10);
-    GT_MEMBER(u32, f14, 0x14);
+    GT_MEMBER(u32, low, 0x10);
+    GT_MEMBER(u32, high, 0x14);
 };
 
 GT_STRUCT(Object_08B71394_high_low, 0x0) {
@@ -38,17 +38,17 @@ GT_STRUCT(Object_08B71F2C_1, 0x10) {
 
 GT_STRUCT(Object_08B72314, 0x8) {
     GT_STRUCT_BEGIN(Object_08B72314, 0x8)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
+    GT_MEMBER(u32, low_word, 0x0);
+    GT_MEMBER(u32, high_word, 0x4);
 };
 
 GT_STRUCT(Object_08B72314_1, 0x18) {
     GT_STRUCT_BEGIN(Object_08B72314_1, 0x18)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(u32, f8, 0x8);
-    GT_MEMBER(u32, f10, 0x10);
-    GT_MEMBER(u32, f14, 0x14);
+    GT_MEMBER(u32, value_class, 0x0);
+    GT_MEMBER(u32, sign, 0x4);
+    GT_MEMBER(u32, exponent, 0x8);
+    GT_MEMBER(u32, mantissa_low, 0x10);
+    GT_MEMBER(u32, mantissa_high, 0x14);
 };
 
 GT_STRUCT(Object_08B72440, 0x18) {
@@ -267,12 +267,12 @@ GT_STRUCT(Object_08B7721C_link, 0x4) {
 
 GT_STRUCT(Object_08B76150, 0x18) {
     GT_STRUCT_BEGIN(Object_08B76150, 0x18)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, key, 0x0);
     GT_MEMBER(u32, f4, 0x4);
     GT_MEMBER(u32, f8, 0x8);
-    GT_MEMBER(Ptr<Object_08B7634C_1>, fC, 0xc);
-    GT_MEMBER(u32, f10, 0x10);
-    GT_MEMBER(Object_08B7721C_link, f14, 0x14);
+    GT_MEMBER(Ptr<Object_08B7634C_1>, table, 0xc);
+    GT_MEMBER(u32, flags, 0x10);
+    GT_MEMBER(Object_08B7721C_link, link, 0x14);
 };
 
 GT_STRUCT(Object_08B76150_child_slot, 0x4) {
@@ -294,8 +294,8 @@ GT_STRUCT(Object_08B76274_2, 0x10) {
 
 GT_STRUCT(Object_08B7634C_1, 0x10) {
     GT_STRUCT_BEGIN(Object_08B7634C_1, 0x10)
-    GT_MEMBER(u32[2], f0, 0x0);
-    GT_MEMBER(u32[2], f8, 0x8);
+    GT_MEMBER(u32[2], offsets, 0x0);
+    GT_MEMBER(u32[2], entries, 0x8);
 };
 
 GT_STRUCT(Object_08B76638_1, 0x4) {

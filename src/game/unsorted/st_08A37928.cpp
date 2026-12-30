@@ -63,10 +63,10 @@ using namespace st_08A37928;
 GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRecorder> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD17F0;
+        self->method_table = methods_08CD17F0;
         const Ptr<Object_08C1B394> member = self->f18;
         if (member != 0u) {
-            const Ptr<u32> table = member->f0;
+            const Ptr<u32> table = member->method_table;
             call_pointer(game, *table, {member, self->f14});
             self->f18 = 0u;
             self->f14 = 0u;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A37EE8u, assign_shared_instance, Word, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08A380F0u, mRandom_destroy, Word, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD16E0;
+        self->method_table = methods_08CD16E0;
         get_or_reset_shared_instance(game, 1u);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A380F0u, mRandom_destroy, Word, (Game &game, Ptr<mRandom> self))
 GT_FUNCTION(0x08A38128u, mRandom_destroy_and_free, Void, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD16E0;
+        self->method_table = methods_08CD16E0;
         get_or_reset_shared_instance(game, 1u);
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -125,10 +125,10 @@ GT_FUNCTION(0x08A38128u, mRandom_destroy_and_free, Void, (Game &game, Ptr<mRando
 // Stores two floats at +0x14 / +0x18, runs 0x08A38D28(self, 0) and keeps the float of 0x08A38BE0(self) at +0x2C.
 GT_FUNCTION(0x08A38F98u, set_range, Void, (Game &game, Ptr<Object_08A38BE0> self, float from, float second)) {
     GT_FRAME(0x10u);
-    self->f14 = from;
-    self->f18 = second;
+    self->base = from;
+    self->span = second;
     update_progress_time_estimate(game, self, 0.0f);
-    self->f24.f8 = get_progress_ratio(game, self);
+    self->displayed_progress.z_position = get_progress_ratio(game, self);
 }
 
 // (out string, -, count, source pointer): for a positive count hands the source's virtual +0x54 float to 0x08A38D28 on
@@ -197,17 +197,17 @@ GT_FUNCTION(0x08A3A4A0u, set_paused_2, Void, (Game &game, Ptr<Object_08A3A4A0> s
 GT_FUNCTION(0x08A3A5BCu, start_playback_with_params, Void, (Game &game, Ptr<mMusic> self, u32 first, u32 second, u32 raw_flag, float scale)) {
     const u32 flag = raw_flag & 0xFFu;
     GT_FRAME(0x30u);
-    const Ptr<Object_08ABC92C> source = self->f14;
+    const Ptr<Object_08ABC92C> source = self->source;
     if (source == 0u) return;
-    stop_playback_2(game, self, self->f28);
-    const float value = self->f28;
+    stop_playback_2(game, self, self->fade_time);
+    const float value = self->fade_time;
     u32 result;
     if (0.0f < value) {
-        result = forward_values_flag_and_floats(game, pointer_cast<Object_08ABC9D0>(self->f14), first, second, flag, value, scale);
+        result = forward_values_flag_and_floats(game, pointer_cast<Object_08ABC9D0>(self->source), first, second, flag, value, scale);
     } else {
-        result = forward_values_flag_and_scale(game, pointer_cast<Object_08ABC990>(self->f14), first, second, flag, scale);
+        result = forward_values_flag_and_scale(game, pointer_cast<Object_08ABC990>(self->source), first, second, flag, scale);
     }
-    self->f18 = result;
+    self->playback_handle = result;
 }
 
 } // namespace gt::game

@@ -22,7 +22,7 @@ inline bool flag_object_call(Game &game, Frame &frame, u32 self, u32 item, u32 v
     const u32 array_end = frame.at(0x24u);
     (void)Holder_make_empty(game, first);
     (void)Symbol_from_text(game, frame.at(0x10u), literal);
-    (void)func_08A7BFD0(game, self, first, frame.at(0x10u));
+    (void)lookup_named_value_by_key(game, self, first, frame.at(0x10u));
     (void)Symbol_release(game, frame.at(0x10u));
     const u32 made = word(game, first);
     if (made == 0u) return false;

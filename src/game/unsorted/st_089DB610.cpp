@@ -39,7 +39,7 @@ GT_FUNCTION(0x089DB610u, mImageShape_set_image_path, Word, (Game &game, Ptr<mIma
         if (size_now == 0u) {
             return size_now;
         }
-        const u32 field_13c = self->f13C;
+        const u32 field_13c = self->image_id;
         if (field_13c != 0u) {
             return field_13c;
         }

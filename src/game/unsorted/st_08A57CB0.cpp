@@ -67,12 +67,12 @@ GT_FUNCTION(0x08A58E68u, stObject_set_value, Word, (Game &game, Ptr<stObject>, P
 
 // Allocates a 0x14-byte object with 0x08B62344, installs vtable 0x08CD22B8, constructs the members at +4 and +8 (the second with
 // the argument passed in a frame slot) and clears +0xC and +0x10. Returns the new object.
-GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<stArray>, u32 size_arg)) {
+GT_FUNCTION(0x08A5A764u, stArray_construct_object_with_size_argument, Word, (Game &game, Ptr<stArray>, u32 size_arg)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C1E594> object = static_cast<u32>(operator_new(game, 0x14u));
-    object->f0 = methods_08CD1F30;
+    object->method_table = methods_08CD1F30;
     Holder_make_empty(game, object + 4u);
-    object->f0 = methods_08CD22B8;
+    object->method_table = methods_08CD22B8;
     put(game, frame.at(0u), size_arg);
     Holder_copy_2(game, object + 8u, frame.at(0u));
     put8(game, object + 0xCu, 0u);
@@ -134,16 +134,16 @@ GT_FUNCTION(0x08A5CCA8u, construct_with_format_args, Word, (Game &game, Ptr<u32>
     Class_08CD48E0_construct_2(game, &block, self);
     sp = address_of(args[0]);
     func_08A9E20C(game, pointer_cast<Object_08A9E20C>(&block), value, address_of(args[0]));
-    block.f0 = methods_08CD48E0;
-    func_08A9E848(game, &block.f0);
+    block.method_table = methods_08CD48E0;
+    func_08A9E848(game, &block.method_table);
     return self;
 }
 
 // Converts the 64-bit integer at record+0x18/+0x1C to a float: when 0x08B6EE4C(low, high, 0, 0) is positive it converts directly
 // with 0x08B6EF68, otherwise it halves the value keeping the low bit as a sticky bit, converts and doubles the float. Result in f0.
 GT_FUNCTION(0x08A5D950u, hULong_to_float, Float, (Game &game, Ptr<hULong> record)) {
-    const Ptr<u32> low = record->f18;
-    const u32 high = record->f1C;
+    const Ptr<u32> low = record->low_word;
+    const u32 high = record->high_word;
     GT_FRAME(0x10u);
     const s32 sign = signed_of(compare_signed_int64(game, low, high, 0u, 0u));
     if (sign > 0) {

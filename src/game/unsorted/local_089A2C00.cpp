@@ -52,7 +52,7 @@ GT_FUNCTION(0x089A2C00u, mRootWindow_enlist_class, Word, (Game &game, u32 phase,
         const u32 high = word(game, entry.source + 4u);
         put(game, frame.at(entry.slot), low);
         put(game, frame.at(entry.slot + 4u), high);
-        result = func_08BF5AC0(game, entry.name, entry.label, frame.at(entry.slot));
+        result = init_root_window_member_node(game, entry.name, entry.label, frame.at(entry.slot));
     }
     return result;
 }

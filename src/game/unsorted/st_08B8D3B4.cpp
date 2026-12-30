@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B8DBFCu, Class_08CBEC38_destroy_and_delete_object, Void, (Game &
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08893CC0(game, object);
+        release_object_and_payload(game, object);
     }
     operator_delete(game, object);
 }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B8DCF8u, Class_08CBED68_delete_handle_owner, Void, (Game &game, 
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08894028(game, object);
+        release_handle_2(game, object);
     }
     operator_delete(game, object);
 }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B8DEF0u, Class_08CBEDC8_delete_held_object_holder, Void, (Game &
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_088978B4(game, object);
+        release_held_object_2(game, object);
     }
     operator_delete(game, object);
 }
@@ -90,10 +90,10 @@ GT_FUNCTION(0x08B8DEF0u, Class_08CBEDC8_delete_held_object_holder, Void, (Game &
 GT_FUNCTION(0x08B8E080u, stObject_destroy, Word, (Game &game, Ptr<stObject> self)) {
     {
         GT_FRAME(0x10u);
-        const u32 child = self->f38;
-        self->f0 = methods_08CBEDF8;
+        const u32 child = self->child;
+        self->method_table = methods_08CBEDF8;
         if (child != 0u) call_virtual(game, child, 4u, {child});
-        self->f0 = methods_08CB7440;
+        self->method_table = methods_08CB7440;
     }
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B8E67Cu, Class_08CBF338_delete_held_object_holder, Void, (Game &
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_0890AFC0(game, object);
+        release_holder_via_vtable(game, object);
     }
     operator_delete(game, object);
 }

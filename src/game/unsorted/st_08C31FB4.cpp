@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C31FB4u, Class_08CD5528_copy_two_values_from_source, Word, (Game
         object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-        destination = target->f4;
+        destination = target->stream;
         if (destination == 0u) gt_core_null_object_check(game);
         method = Ptr<Object_08A71B00>(destination)->f0->f10C;
     }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C38048u, Class_08CD5A88_call_chained_setter_with_pair, Word, (Ga
     u32 next;
     {
         GT_FRAME(0x20u);
-        pair = func_08AA2854(game, key);
+        pair = read_held_double_pair(game, key);
         const u32 adjust = self->f18;
         const u32 base = holder->f0;
         const u32 entry = self->f14;
@@ -132,15 +132,15 @@ GT_FUNCTION(0x08C38110u, Class_08CD5A40_call_chained_setter_with_float, Word, (G
     {
         GT_FRAME(0x20u);
         value = get_held_float(game, key);
-        const u32 adjust = self->f18;
+        const u32 adjust = self->adjust;
         const u32 base = holder->f0;
-        const u32 entry = self->f14;
+        const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
-        const u32 next_adjust = self->f20;
+        const u32 next_adjust = self->next_adjust;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->second_low);
     }
     return call_address(game, next, {next_object, result}, {value}).v0;
 }
@@ -199,9 +199,9 @@ GT_FUNCTION(0x08C384B8u, Class_08CD58D8_call_chained_setter_with_pair, Word, (Ga
 GT_FUNCTION(0x08C3BDB0u, Class_08CD5E30_destroy_and_free, Void, (Game &game, Ptr<Object_08AB7190> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD5E30;
+        self->method_table = methods_08CD5E30;
         gt_core_holder_destroy(game, address_of(self->fC));
-        func_08A5BB5C(game, address_of(self->f0));
+        func_08A5BB5C(game, address_of(self->method_table));
     }
     free_memory(game, self);
 }
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08C3C1F4u, Class_08CD1DB8_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         Class_08CD9370_construct_4(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
-        self->f0 = methods_08CD1DB8;
+        self->method_table = methods_08CD1DB8;
         self->f14 = 0u;
     }
     apply_item_if_enabled(game, self);
@@ -232,9 +232,9 @@ GT_FUNCTION(0x08C3CEDCu, call_child_third_method, Word, (Game &game, Ptr<Object_
 // whole words. a0 = object, a1 = first, a2 = end of the erased range. Returns first.
 GT_FUNCTION(0x08C3D0C8u, erase_range_3, Void, (Game &game, Ptr<Object_08C3D0C8> object, Ptr<u8> first, Ptr<u8> second)) {
     GT_FRAME(0x10u);
-    gt_libc_memmove(game, first, second, object->f4 - second);
+    gt_libc_memmove(game, first, second, object->end - second);
     const u32 span = (second - first) & ~3u;
-    object->f4 = object->f4 - span;
+    object->end = object->end - span;
 }
 
 } // namespace gt::game

@@ -54,21 +54,21 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
         result->f8 = 0u;
         return;
     }
-    RecursiveLock_acquire(game, address_of(owner->f6C));
+    RecursiveLock_acquire(game, address_of(owner->lock));
     const Ptr<Object_08BBD3B4> table = holder->f0;
     const Ptr<Object_089613A8> sentinel = table + 0x98u;
-    Ptr<Object_08BBEA18> node = table->f6C.f2C.f0;
+    Ptr<Object_08BBEA18> node = table->lock.node.f0;
     if (node != sentinel) {
         const Ptr<Object_08838DA8_1> key_text = key->f0;
         do {
-            const u32 node_length = word(game, node->f8 - 0xCu);
+            const u32 node_length = word(game, node->name - 0xCu);
             const u32 key_length = word(game, key_text - 0xCu);
             put(game, frame.at(4u), node_length);
             put(game, frame.at(8u), key_length);
             const u32 shorter = key_length < node_length ? key_length : node_length;
-            const u32 order = gt_libc_memcmp(game, node->f8, key_text, shorter);
+            const u32 order = gt_libc_memcmp(game, node->name, key_text, shorter);
             if (order == 0u && node_length == key_length) break;
-            node = node->f0;
+            node = node->next;
         } while (node != sentinel);
     }
 
@@ -104,17 +104,17 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
         release_string_r419(game.rt, game.ctx, word(game, value), empty_rep, 0x08B93554u, frame.at(0u));
 
         const Ptr<Object_08BBE958_slot> name = address_of(inserted->f8);
-        func_08B957D8(game, address_of(name->f0), key);
+        assign_shared_string(game, address_of(name->f0), key);
         put8(game, name + 0xCu, 1u);
         result->f0 = 1u;
         result->f4 = 0u;
         result->f8 = 0u;
-    } else if (node->f14 != 0u) {
+    } else if (node->enabled != 0u) {
         result->f0 = 0u;
         result->f4 = 0u;
         result->f8 = 0u;
     } else {
-        const Ptr<Object_08BBEA18_owner> control = node->f10.f0;
+        const Ptr<Object_08BBEA18_owner> control = node->slot.f0;
         Ptr<Object_08BBEA18_owner> shared = 0u;
         u32 object = 0u;
         if (control != 0u && control->f4 != 0u) {

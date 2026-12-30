@@ -28,11 +28,11 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
     const Ptr<Object_089613A8> sentinel = address_of(list->f18);
     const u32 slot = list + 0x14u;
     Holder_make_empty(game, result);
-    Ptr<Object_08A61018_node> node = pointer_cast<Object_08A61018_node>(sentinel->f0);
+    Ptr<Object_08A61018_node> node = pointer_cast<Object_08A61018_node>(sentinel->next);
     while (node != sentinel) {
         if (slot != node + 8u) {
             gt_core_holder_reset(game, slot, node->f8);
-            node = pointer_cast<Object_08A61018_node>(sentinel->f0);
+            node = pointer_cast<Object_08A61018_node>(sentinel->next);
         }
         func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
         gt_core_holder_destroy(game, address_of(node->f8));
@@ -50,10 +50,10 @@ GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Objec
             ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_08A61018_fresh>(fresh)), sentinel);
             const Ptr<Object_08A61584> object = current_object(game, list);
             Holder_make_empty(game, address_of(local_0));
-            func_08A61E3C(game, object, &local_0);
-            gt_core_holder_destroy(game, &local_0.f0);
+            assign_member_holder_from_argument(game, object, &local_0);
+            gt_core_holder_destroy(game, &local_0.holder);
         }
-        node = pointer_cast<Object_08A61018_node>(sentinel->f0);
+        node = pointer_cast<Object_08A61018_node>(sentinel->next);
     }
 }
 

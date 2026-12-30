@@ -19,7 +19,7 @@ u32 push_value(Game &game, u32 list, u32 value, u32 slot) {
     u32 end = word(game, list + 4u);
     const u32 limit = word(game, list + 8u);
     if (end == limit) {
-        return func_08C2B0D4(game, list, end, slot);
+        return insert_word_with_sized_allocator(game, list, end, slot);
     }
     if (end != 0u) {
         put(game, end, value);

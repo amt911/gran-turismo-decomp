@@ -32,13 +32,13 @@ GT_FUNCTION(0x089B5E70u, mOptionMenu_incIndex, Word, (Game &game, Ptr<Object_089
     GT_LOCAL(float, local_18, 0x18u);
     GT_LOCAL(float, local_1C, 0x1Cu);
     const Ptr<Object_08B2068C> list = object + 0x138u;
-    if (object->f124 == 0u || u8_at(game, object + 0x158u) == 0u) {
+    if (object->child_list == 0u || u8_at(game, object + 0x158u) == 0u) {
         return move_position_in_range(game, list, step);
     }
-    const u32 old_head = list->f0;
+    const u32 old_head = list->head;
     u32 moved = 0u;
     if (move_position_in_range(game, list, step) != 0u) {
-        const u32 head = list->f0;
+        const u32 head = list->head;
         const u32 position = signed_of(step) > 0 ? find_unflagged_index_from(game, object, head)
                                                  : find_child_position_at_or_before(game, object, head);
         if (signed_of(position) >= 0) {
@@ -54,24 +54,24 @@ GT_FUNCTION(0x089B5E70u, mOptionMenu_incIndex, Word, (Game &game, Ptr<Object_089
         get_screen_box(game, node, &local_0, &local_4, &local_8, &local_C);
         const float top = local_4;
         if (top < float_at(game, object + 0x160u)) {
-            get_screen_box(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
+            get_screen_box(game, pointer_cast<Object_08965BE0>(object->fader), &local_10, &local_14, &local_18, &local_1C);
             const float other = local_14;
-            object->f168.f4 = 0u;
-            object->f168.f8 = other;
+            object->motion.f4 = 0u;
+            object->motion.z_position = other;
             const float node_top = local_4;
             const float window_start = float_at(game, object + 0x160u);
-            object->f168.f0 = 0u;
-            object->f174 = (window_start - node_top) + other;
-        } else if (object->f164 < top + local_C) {
-            get_screen_box(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
+            object->motion.f0 = 0u;
+            object->target_level = (window_start - node_top) + other;
+        } else if (object->upper_bound < top + local_C) {
+            get_screen_box(game, pointer_cast<Object_08965BE0>(object->fader), &local_10, &local_14, &local_18, &local_1C);
             const float height = local_C;
             const float other = local_14;
             const float node_top = local_4;
-            object->f168.f8 = other;
-            object->f168.f4 = 0u;
-            const float window_end = object->f164;
-            object->f168.f0 = 0u;
-            object->f174 = other - ((node_top + height) - window_end);
+            object->motion.z_position = other;
+            object->motion.f4 = 0u;
+            const float window_end = object->upper_bound;
+            object->motion.f0 = 0u;
+            object->target_level = other - ((node_top + height) - window_end);
         }
     }
     return moved;
@@ -81,17 +81,17 @@ GT_FUNCTION(0x089B5E70u, mOptionMenu_incIndex, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x089B72F4u, mOptionMenu_property_map, Word, (Game &game, Ptr<Object_0896F9DC> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089B72F4_state> state = func_08BFE51C(game);
+        const Ptr<Object_089B72F4_state> state = get_option_menu_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mBox_property_map(game, object);
 }
 
 // With the word at +0x124 set, runs 0x089B7574 or, when the byte at +0x158 is set, 0x089B80AC and returns 2; else goes to 0x0896F9DC.
-GT_FUNCTION(0x089B82A0u, func_089B82A0, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 item, u32 value)) {
+GT_FUNCTION(0x089B82A0u, mOptionMenu_handle_item_with_flag_override, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 item, u32 value)) {
     {
         GT_FRAME(0x10u);
-        if (object->f124 != 0u) {
+        if (object->child_list != 0u) {
             const u32 handler = u8_at(game, object + 0x158u) != 0u ? 0x089B80ACu : 0x089B7574u;
             call_address(game, handler, {object, item, 0u});
             return 2u;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089B9B3Cu, mNodeGroup_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089B9C7Cu, mNodeGroup_property_map, Word, (Game &game, Ptr<mNodeGroup> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089B9C7C_state> state = func_08BFE5F4(game);
+        const Ptr<Object_089B9C7C_state> state = get_node_group_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mNode_property_map(game, pointer_cast<mNode>(object));

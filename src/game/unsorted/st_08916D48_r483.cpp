@@ -36,15 +36,15 @@ GT_FUNCTION(0x08916D48u, update_helper_from_provider, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x30u);
     if (flag == 0u) return;
     if (provider == 0u) return;
-    const Ptr<Object_0890B014> helper = address_of(self->f4);
+    const Ptr<Object_0890B014> helper = address_of(self->state);
     const u32 handle = source->fC;
     if (handle != 0u) {
         const u32 key = call_virtual(game, handle, 8u, {handle, source, flag, provider, receiver, update_argument}).v0;
-        const bool stale = self->f14 == 0u || key != self->f10;
+        const bool stale = self->is_valid == 0u || key != self->cached_key;
         if (stale) {
             func_0890AF70(game);
-            self->f14 = 1u;
-            self->f10 = key;
+            self->is_valid = 1u;
+            self->cached_key = key;
             func_0890AEC4(game);
         }
     }

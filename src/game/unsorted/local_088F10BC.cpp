@@ -46,8 +46,8 @@ GT_FUNCTION(0x088F10BCu, compute_stepped_amount, Word, (Game &game, u32 value, u
 GT_FUNCTION(0x089F51E4u, Class_08CCFB80_construct, Void, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089A41A8> source)) {
     GT_FRAME(0x10u);
     Class_08CCF8B0_construct(game, pointer_cast<Object_089E4AEC>(self), source);
-    self->f0 = methods_08CCFB80;
-    self->f20 = source->f14C;
+    self->method_table = methods_08CCFB80;
+    self->held_object = source->f14C;
 }
 
 // steer_sound_phase with x folded into [-0.25, 0.25]: -0.5 - x below -0.25, 0.5 - x above 0.25. The other arguments pass through.
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AFAA10u, func_08AFAA10, Void, (Game &game, Ptr<Object_08AFA5C0> 
 }
 
 // Looks up the object for the handle and calls its method at table +0x8C with (object, handle); -1 (both words) when there is none.
-GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> handle)) {
+GT_FUNCTION(0x08B0C56Cu, call_handle_virtual_doubleword, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> handle)) {
     GT_FRAME(0x10u);
     const u32 object = func_08B0C43C(game, pointer_cast<Object_08B0C43C>(handle));
     if (object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);

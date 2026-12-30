@@ -34,7 +34,7 @@ GT_FUNCTION(0x08817C2Cu, load_records_from_array, Word, (Game &game, Ptr<Object_
             for (u32 byte = 0u; byte < 0x94u; ++byte) {
                 put_byte(game, local + byte, static_cast<u8>(u8_at(game, (entries + index * 0x94u + byte))));
             }
-            const u32 target = self + 4u + self->f4.f4 * 0x94u + 0x10u;
+            const u32 target = self + 4u + self->f4.write_position * 0x94u + 0x10u;
             for (u32 byte = 0u; byte < 0x94u; ++byte) put_byte(game, target + byte, static_cast<u8>(u8_at(game, (local + byte))));
             add_ring_entries(game, address_of(self->f4), 1u);
         }

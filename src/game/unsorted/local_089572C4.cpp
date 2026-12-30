@@ -26,7 +26,7 @@ static float ordered_add(float a, float b) { return std::isnan(a) ? a + a : a + 
 
 // Computes the float at state + 0x684 and the pair at state + 0x688 of a car object from its state (+8) and tables (+0xC),
 // then ends in add_amount_for_device_types with the common factor of the pair.
-GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x089572C4u, compute_slope_force_and_grip, Void, (Game &game, Ptr<Car> object)) {
     float scale;
     {
         GT_FRAME(0x40u);
@@ -40,21 +40,21 @@ GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
         const float z_factor = state->velocity.f0[2u];
         const float z_value = state->up.z;
         const float speed = state->speed;
-        const float ratio = state->f67C;
+        const float ratio = state->first_curve_damping;
         const float dot = ordered_add(ordered_add(x_part, y_part), ordered_mul(z_factor, z_value));
-        state->f680 = ratio;
+        state->second_curve_damping = ratio;
         const float speed_squared = ordered_mul(speed, speed);
         const float rest = 1.0f - ratio;
         float slip = compute_arctangent2(game, dot, speed);
         const float low_gain = params->f4;
-        const float table_gain = table->f1400;
-        const u32 kind = table->f52;
+        const float table_gain = table->drag_factor;
+        const u32 kind = table->layout;
         const float gain = ordered_add(low_gain, ordered_mul(1.0f - low_gain, rest));
         // gain first: with two NaNs the original keeps the gain's
         float force = ordered_mul(ordered_mul(gain, speed_squared), table_gain);
         if (kind == 8u) force = ordered_mul(force, get_state_row_value(game, object));
         if (0.0f <= state->speed) force = -force;
-        state->f684 = force;
+        state->slope_force = force;
         const bool negative = slip < 0.0f;
         const float base_grip = params->f8;
         float grip = ordered_add(base_grip, ordered_mul(rest, 1.0f - base_grip));
@@ -68,7 +68,7 @@ GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
         }
         scale = ordered_mul(grip, speed_squared);
         for (u32 i = 0u; i < 2u; ++i) {
-            state->f688[i] = ordered_mul(scale, table->f1404[i]);
+            state->suspension_offsets[i] = ordered_mul(scale, table->axle_drag[i]);
         }
     }
     add_amount_for_device_types(game, object, scale);

@@ -97,16 +97,16 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
                 if (previous_length == candidate_length) {
                     if (listed_length == 0u) gt_core_null_object_check(game);
                     const Ptr<Object_08B8A03C> entry = address_of(listed_length->f14);  // s0
-                    Ptr<Object_08B859C4_1> end = entry->f4;
-                    const u32 limit = entry->f8;
+                    Ptr<Object_08B859C4_1> end = entry->end;
+                    const u32 limit = entry->capacity;
                     if (end == limit) {
-                        insert_into_holder_vector(game, entry, listed_length->f14.f4, &scratch);
+                        insert_into_holder_vector(game, entry, listed_length->f14.end, &scratch);
                     } else {
                         if (end != 0u) {
                             Holder_copy_3(game, end, &scratch);
-                            end = entry->f4;
+                            end = entry->end;
                         }
-                        entry->f4 = end + 4u;
+                        entry->end = end + 4u;
                     }
                     candidate = word(game, frame.at(0x10u));
                 }

@@ -58,10 +58,10 @@ void register_handler_set(Game &game, u32 object, u32 title, std::initializer_li
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, title);
     const u32 made = allocate_memory(game, 0x38u, 0x4u);
-    hModule_construct(game, made, &local_0.f0);
+    hModule_construct(game, made, &local_0.symbol);
     put(game, frame.at(0x4u), made);
     Holder_copy(game, object, frame.at(0x4u));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     for (const NamedHandler &handler : handlers) {
         const u32 target = word(game, object);
         if (target == 0u) gt_core_null_object_check(game);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088057F8u, register_six_named_handlers, Void, (Game &game)) {
 GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game, Ptr<Object_088EAA34> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B3E714, local_0, 0u);
-    const u32 done = object->f588;
+    const u32 done = object->done;
     if (done != 0u) return done;
     func_08B3E73C(game, &local_0);
     const auto fill = [&](u32 first, u32 second, u32 flag) {
@@ -113,39 +113,39 @@ GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game,
     };
     const auto send = [&](u32 name, u32 second_name) -> u32 {
         func_08B3E778(game, pointer_cast<Object_08B3E778>(&local_0), name, second_name, object);
-        const Ptr<Object_08B08450> container = object->f538;
+        const Ptr<Object_08B08450> container = object->manager;
         return call_virtual(game, container, 0x64u, {container, address_of(local_0)}).v0;
     };
     const auto submit = [&](u32 name, u32 second_name, u32 first, u32 second) -> u32 {
-        func_08B3E714(game, &local_0);
+        reset_command_request(game, &local_0);
         fill(first, second, 1u);
         return send(name, second_name);
     };
     const u32 first_id = submit(0x088EC56Cu, 0x088EC61Cu, 0x40u, 0x3E8u);
-    object->f578 = first_id;
+    object->first_id = first_id;
     if (static_cast<s32>(first_id) < 0) return first_id;
     const u32 second_id = submit(0x088EBCBCu, 0u, 0x120u, 0x3E8u);
-    object->f580 = second_id;
+    object->second_id = second_id;
     if (static_cast<s32>(second_id) < 0) return second_id;
     const u32 third_id = submit(0x088EBCFCu, 0u, 0x1Cu, 0x3E8u);
-    object->f57C = third_id;
+    object->third_id = third_id;
     if (static_cast<s32>(third_id) < 0) return third_id;
     const u32 fourth_id = submit(0x088EC328u, 0x088EC3C4u, 0x40u, 0x1F4u);
-    object->f584 = fourth_id;
+    object->fourth_id = fourth_id;
     if (static_cast<s32>(fourth_id) < 0) return fourth_id;
-    func_08B3E714(game, &local_0);
+    reset_command_request(game, &local_0);
     fill(g_08CE9C54, 0x3E8u, 1u);
     const u32 fifth_id = send(0u, 0u);
     g_08CDD3AC = fifth_id;
     if (static_cast<s32>(fifth_id) < 0) return fifth_id;
-    func_08B3E714(game, &local_0);
-    const u32 sixth_first = object->f590;
-    const u32 sixth_second = object->f594;
+    reset_command_request(game, &local_0);
+    const u32 sixth_first = object->sixth_first;
+    const u32 sixth_second = object->sixth_second;
     fill(sixth_first, sixth_second, 0u);
     const u32 sixth_id = send(0u, 0u);
-    object->f58C = sixth_id;
+    object->sixth_id = sixth_id;
     if (static_cast<s32>(sixth_id) < 0) return sixth_id;
-    object->f588 = 1u;
+    object->done = 1u;
     return sixth_id;
 }
 
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089D9080u, mInterpolator_register_members, Word, (Game &game, Ptr<
     GT_LOCAL(Object_08C0491C_2, local_40, 0x40u);
     GT_LOCAL(Object_08C05354_2, local_48, 0x48u);
     GT_LOCAL(Object_08C0491C_2, local_50, 0x50u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, &local_4, text_08CA72D4, frame.at(0x1u));
     call_pointer(game, method, {object, address_of(local_4)});
     release_name(game, address_of(local_4), frame.at(0x0u));
@@ -207,23 +207,23 @@ GT_FUNCTION(0x089D9080u, mInterpolator_register_members, Word, (Game &game, Ptr<
     }
 
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D258), 0x50u);
-    func_08C0491C(game, object, text_08CA7314, &local_50);
+    bind_minterpolator_native_method(game, object, text_08CA7314, &local_50);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D250), 0x48u);
     func_08C05354(game, object, text_08CA7328, &local_48);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D248), 0x40u);
-    func_08C0491C(game, object, text_08CA733C, &local_40);
+    bind_minterpolator_native_method(game, object, text_08CA733C, &local_40);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D240), 0x38u);
     func_08C05354(game, object, text_08CA734C, &local_38);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D238), 0x30u);
-    func_08C0491C(game, object, text_08CA735C, &local_30);
+    bind_minterpolator_native_method(game, object, text_08CA735C, &local_30);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D230), 0x28u);
     func_08C05354(game, object, text_08CA7374, &local_28);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D228), 0x20u);
-    func_08C0491C(game, object, text_08CA738C, &local_20);
+    bind_minterpolator_native_method(game, object, text_08CA738C, &local_20);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D220), 0x18u);
     func_08C05354(game, object, text_08CA7398, &local_18);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D218), 0x10u);
-    func_08C0491C(game, object, text_08CA73A4, &local_10);
+    bind_minterpolator_native_method(game, object, text_08CA73A4, &local_10);
     copy_pair(pointer_cast<Object_089D9080_source_copy_pair>(method_08C8D210), 0x8u);
     return func_08C05354(game, object, text_08CA73B0, &local_8);
 }

@@ -44,7 +44,7 @@ void push_char(Game &game, u32 slot, s32 c) {
     const u32 wanted = length + 1u;
     u32 position;
     if (word(game, text - 8u) < wanted || static_cast<s32>(word(game, text - 4u)) > 0) {
-        func_08B864EC(game, slot, wanted);
+        reserve_byte_string_capacity(game, slot, wanted);
         const u32 moved = word(game, slot);
         position = moved + word(game, moved - 0xCu);
     } else {

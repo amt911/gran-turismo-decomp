@@ -28,35 +28,35 @@ using namespace st_08B2068C;
 // Moves the position at this[0] by delta inside [this[4], this[8]); with this[0xC] set it wraps around (this[0xD] flags
 // outside), otherwise it clamps. Returns 1 when the position changed, 0 when the range is empty or the position stayed.
 GT_FUNCTION(0x08B2068Cu, move_position_in_range, Word, (Game &game, Ptr<Object_08B2068C> self, u32 step)) {
-    const s32 low = signed_of(self->f4);
-    const s32 high = signed_of(self->f8);
+    const s32 low = signed_of(self->position);
+    const s32 high = signed_of(self->end);
     if (low == high) {
         return 0u;
     }
-    const s32 old = signed_of(self->f0);
+    const s32 old = signed_of(self->head);
     s32 position = static_cast<s32>(static_cast<u32>(old) + step);
-    self->f0 = static_cast<u32>(position);
-    if (self->fC != 0u) {
-        self->fD = (position < low || position >= high) ? 1u : 0u;
+    self->head = static_cast<u32>(position);
+    if (self->flag_a != 0u) {
+        self->out_of_range = (position < low || position >= high) ? 1u : 0u;
         const u32 length = static_cast<u32>(high) - static_cast<u32>(low);
         while (position < low) {
             position = static_cast<s32>(static_cast<u32>(position) + length);
-            self->f0 = static_cast<u32>(position);
+            self->head = static_cast<u32>(position);
         }
         if (position >= high) {
             do {
                 position = static_cast<s32>(static_cast<u32>(position) - length);
             } while (position >= high);
-            self->f0 = static_cast<u32>(position);
+            self->head = static_cast<u32>(position);
         }
     } else {
         if (position < low) {
             position = low;
-            self->f0 = static_cast<u32>(position);
+            self->head = static_cast<u32>(position);
         }
         if (position >= high) {
             position = high - 1;
-            self->f0 = static_cast<u32>(position);
+            self->head = static_cast<u32>(position);
         }
     }
     return old != position ? 1u : 0u;
@@ -90,16 +90,16 @@ GT_FUNCTION(0x08B217ACu, copy_bit_range, Void, (Game &game, Ptr<Object_08B217AC>
 // 0x08C4FB30(this+0x40), the shared block 0x08D68B7C at +0x5C/+0x60 and zeros at +0x64..+0x6C; v0 = 0x08D68B7C.
 GT_FUNCTION(0x08B21BF8u, Class_08CD9538_construct_2, Word, (Game &game, Ptr<Object_0892B9DC> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD9538;
-    LightMutex_create(game, address_of(self->f4));
-    self->f4.f28.f0 = 0u;
-    self->f4.f28.f4 = 0u;
+    self->method_table = methods_08CD9538;
+    LightMutex_create(game, address_of(self->mutex));
+    self->mutex.channel.waiters = 0u;
+    self->mutex.channel.f4 = 0u;
     func_08C4FB18(game, self + 0x34u, self);
     Class_08CD95B0_construct(game, self + 0x40u);
-    self->f4.f28.f2C.f8.f0 = &g_08D68B7C;
+    self->mutex.channel.node.f8.f0 = &g_08D68B7C;
     put(game, self + 0x6Cu, 0u);
-    self->f4.f28.f2C.f4 = &g_08D68B7C;
-    self->f4.f28.f2C.f8.f4 = 0u;
+    self->mutex.channel.node.f4 = &g_08D68B7C;
+    self->mutex.channel.node.f8.f4 = 0u;
     put(game, self + 0x68u, 0u);
     return &g_08D68B7C;
 }
@@ -108,8 +108,8 @@ GT_FUNCTION(0x08B21BF8u, Class_08CD9538_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B22AF0u, Class_08CD9588_destroy, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD9588;
-        self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
+        self->method_table = methods_08CD9588;
+        self->light_mutex.channel.waiters = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
         func_08B1FD74(game, self + 0x2Cu);
     }
     return LightMutex_delete_mutex(game, self + 4u);
@@ -120,8 +120,8 @@ GT_FUNCTION(0x08B22AF0u, Class_08CD9588_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B22B34u, Class_08CD9588_destroy_and_free, Void, (Game &game, Ptr<Object_08B21AAC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD9588;
-        self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
+        self->method_table = methods_08CD9588;
+        self->light_mutex.channel.waiters = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
         func_08B1FD74(game, self + 0x2Cu);
         LightMutex_delete_mutex(game, self + 4u);
     }
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08B22E20u, record_group_starts, Void, (Game &game, Ptr<Object_08B2
 GT_FUNCTION(0x08B23D28u, func_08B23D28, Word, (Game &game, Ptr<Object_08B23BA8> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD95E0;
+        self->method_table = methods_08CD95E0;
         remove_node_locked(game, &g_08D68C8C, self + 0x2Cu);
     }
     return LightMutex_delete_mutex(game, self + 4u);
@@ -206,11 +206,11 @@ GT_FUNCTION(0x08B26B28u, init_halfword_reader, Void, (Game &game, Ptr<Object_08B
     const u32 end = start + length;
     const u32 next = (end + 1u) & ~1u;
     const s32 value = static_cast<s32>(base->f0) >> shift;
-    self->f4 = static_cast<u32>(value);
-    self->f20 = 0u - shift;
-    self->f8 = base + 2u;
-    self->fC = end;
-    if (static_cast<s32>(length) >= 0 && end != next) self->fC = next;
+    self->buffer = static_cast<u32>(value);
+    self->count = 0u - shift;
+    self->ptr = base + 2u;
+    self->end = end;
+    if (static_cast<s32>(length) >= 0 && end != next) self->end = next;
 }
 
 } // namespace gt::game

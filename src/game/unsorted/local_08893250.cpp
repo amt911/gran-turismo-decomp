@@ -150,11 +150,11 @@ GT_FUNCTION(0x08AB14ACu, hUByte_to_int8, Word, (Game &game, Ptr<hUByte> self)) {
 
 // func_08C728BC with other constants:
 GT_FUNCTION(0x08AB5508u, hBinaryWriter_writeByte, Word, (Game &game, Ptr<Object_08AB5500> self, u32 a1)) {
-    return func_08C37AD4(game, self, sext(a1, 8u));
+    return write_byte_via_vtable_2(game, self, sext(a1, 8u));
 }
 
 GT_FUNCTION(0x08BDB0C4u, func_08BDB0C4, Word, (Game &game, Ptr<Object_08BDAFB4> self)) {
-    return sext(self->f10, 8u);
+    return sext(self->extended_flag, 8u);
 }
 
 GT_FUNCTION(0x08BF340Cu, mScrollArea_get_inner_pad_left, Word, (Game &game, Ptr<mScrollArea> self)) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08C1ADA0u, func_08C1ADA0, Word, (Game &game, Ptr<Object_08C1ADA0> 
 }
 
 GT_FUNCTION(0x08C46D6Cu, func_08C46D6C, Word, (Game &game, Ptr<Object_08AFD524> self)) {
-    return sext(self->fEE, 16u);
+    return sext(self->link_index, 16u);
 }
 
 GT_FUNCTION(0x08C728BCu, func_08C728BC, Word, (Game &game, u32 self, u32 a1)) {

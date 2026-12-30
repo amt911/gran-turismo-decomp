@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A831D0u, hLong_converted, Word, (Game &game, Ptr<hLong> out, u32
 }
 
 // Query of the object at *cell (slot 0x50), its answer passed to 0x08A5DEE8 and copied into `out`.
-GT_FUNCTION(0x08AA2330u, func_08AA2330, Void, (Game &game, u32 out, Ptr<Object_08A5DC48_1> cell)) {
+GT_FUNCTION(0x08AA2330u, convert_cell_to_ulong, Void, (Game &game, u32 out, Ptr<Object_08A5DC48_1> cell)) {
     query_cell_into(game, out, cell, cell, 0x50u, 0x08A5DEE8u);
 }
 
@@ -55,25 +55,25 @@ GT_FUNCTION(0x08AA23A8u, func_08AA23A8, Void, (Game &game, u32 out, u32 cell)) {
 
 // Frame loop of the object: while +0x25B3 is set, runs the pass at +0x30 and waits while +0x25B1 stays clear.
 GT_FUNCTION(0x08AC50DCu, run_stream_playback_loop, Word, (Game &game, Ptr<Object_08AC4B78> self)) {
-    const Ptr<Object_08ACD404_1> stream = address_of(self->f30);
-    const Ptr<Object_08B242AC> list = address_of(self->f25C0);
+    const Ptr<Object_08ACD404_1> stream = address_of(self->stream_lock);
+    const Ptr<Object_08B242AC> list = address_of(self->counter);
     GT_FRAME(0x20u);
     while (self->f25B3 != 0u) {
         if (self->f25B1 == 0u) {
             for (;;) {
                 RecursiveLock_acquire(game, stream);
                 const u32 base = list->f10;
-                const u32 factor = list->f8;
-                const u32 other = list->f14;
-                const u32 count = list->fC;
+                const u32 factor = list->read_index;
+                const u32 other = list->stride;
+                const u32 count = list->count;
                 const u32 amount = base + factor * other;
                 RecursiveLock_release(game, stream);
                 if (count == 0u) break;
                 float value = psp_mul(self->f2598, self->f259C);
-                value = psp_mul(value, self->f25A0);
-                value = psp_mul(value, self->f25A4);
-                set_channel_volumes_from_floats(game, self->f25C0.f20, value, value);
-                write_to_channel_ring(game, self->f25C0.f20, amount, 0x1000u, 1u);
+                value = psp_mul(value, self->fade_level);
+                value = psp_mul(value, self->last_value);
+                set_channel_volumes_from_floats(game, self->counter.f20, value, value);
+                write_to_channel_ring(game, self->counter.f20, amount, 0x1000u, 1u);
                 RecursiveLock_acquire(game, stream);
                 advance_read_position(game, list, 1u);
                 if (u8_at(game, self + 0x25DCu) != 0u) {

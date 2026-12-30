@@ -65,7 +65,7 @@ GT_FUNCTION(0x08ACAA20u, list_matching_files, Word, (Game &game, Ptr<Object_08AC
         if (compare_prefix_ignoring_case(game, name, text_08CB49C8, 3u) != 0u) continue;
         if (compare_prefix_ignoring_case(game, name + length - 5u, text_08CB49CC, 5u) != 0u) continue;
         if (records != 0u && stored < limit) {
-            const Ptr<Object_08ACAA20_record> record = address_of(records->f0[stored]);
+            const Ptr<Object_08ACAA20_record> record = address_of(records->records[stored]);
             libc_strncpy(game, address_of(record->f0), name, 0x40u);
             ++stored;
             record->f40 = word(game, frame.at(8u));
@@ -95,8 +95,8 @@ GT_FUNCTION(0x08ACB548u, restart_with_value, Void, (Game &game, Ptr<Object_08ACB
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, member);
         run_while_flag_then_take(game, object);
-        object->f60.f2C.f8.f0 = value;
-        object->f60.f2C.f4 = 0u;
+        object->f60.node.f8.f0 = value;
+        object->f60.node.f4 = 0u;
         call_virtual(game, object, 0x1Cu, {object});
         put8(game, object + 0x8Cu, 1u);
     }
@@ -112,10 +112,10 @@ GT_FUNCTION(0x08ACC070u, request_connect_infrastructure, Word, (Game &game, Ptr<
         if (opened == 0u) return 0u;
     }
     GT_LOCAL(Object_08ACB788_1, block, 0u);
-    if (func_08ACB910(game, object, pointer_cast<Object_08ACB910_1>(&block)) == 0u) {
+    if (initialize_record_from_global_table(game, object, pointer_cast<Object_08ACB910_1>(&block)) == 0u) {
         return 0u;
     }
-    block.f0[3].f0 = 0u;
+    block.requests[3].f0 = 0u;
     return start_with_record_if_idle(game, object, &block);
 }
 
@@ -134,20 +134,20 @@ GT_FUNCTION(0x08ACCE9Cu, find_stream_entry_point, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08ACD2ECu, set_all_entry_flags_2, Void, (Game &game, Ptr<Object_08ACCB50> object, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
-    const s32 count = signed_of(object->f32C);
+    const s32 count = signed_of(object->audio_count);
     if (count <= 0) {
         return;
     }
     const u32 value = flag != 0u ? 1u : 0u;
     u32 offset = 0u;
-    for (s32 index = 0; index < signed_of(object->f32C); ++index, offset += 0xF0u) {
+    for (s32 index = 0; index < signed_of(object->audio_count); ++index, offset += 0xF0u) {
         gt_libc_page_heap_heap_lock(game, object + 0x4A0u + offset);
         put8(game, object + offset + 0x50Cu, value);
         gt_libc_page_heap_heap_unlock(game, object + 0x4A0u + offset);
     }
     if (flag == 0u) {
         Ptr<Object_08ACD404_1> entry = object + 0x448u;
-        for (s32 index = 0; index < signed_of(object->f32C); ++index, ++entry) {
+        for (s32 index = 0; index < signed_of(object->audio_count); ++index, ++entry) {
             signal_waiter_locked(game, entry);
         }
     }
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08ACD2ECu, set_all_entry_flags_2, Void, (Game &game, Ptr<Object_08
 
 // Starts a thread-like job for the object (a1): marks it at +0xE8, builds its parameters on the stack (entry 0x08ACD7E8,
 // 0x800, the object) and stores what 0x08B1B92C creates at +0xE4.
-GT_FUNCTION(0x08ACE96Cu, func_08ACE96C, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> object)) {
+GT_FUNCTION(0x08ACE96Cu, start_record_tagged_worker, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     object->fE8 = 1u;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08ACE96Cu, func_08ACE96C, Void, (Game &game, Ptr<Object_08ACCB50>,
     const u32 first = get_ranged_priority(game, 3u, 0xFFFFFFFEu);
     const u32 second = func_08B2E134(game, first);
     const u32 created = create_tagged_thread_record(game, frame.at(8u), address_of(local_0[0]), second, 0u);
-    object->fE4 = created;
+    object->reference = created;
 }
 
 // Forwards to the virtual function at +0x4C of the object (a0), arguments unchanged.

@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
     Ptr<Object_08C61C54_facet> facet = cache_slot->f0;
     if (facet == 0u) {
         const Ptr<Object_08C58EBC> created = operator_new(game, 0x44u);
-        created->f0 = methods_08CDBAB8;
+        created->method_table = methods_08CDBAB8;
         created->f4 = 0u;
         created->f8 = 0u;
         created->fC = 0u;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, created + offset, 0u);
         created->f43 = 0u;
         fill_from_locale(game, created, locale);
-        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), facet_id);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(created), facet_id);
         facet = cache_slot->f0;
     }
 

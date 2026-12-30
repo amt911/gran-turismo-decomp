@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B19F60u, deactivate_and_release, Void, (Game &game, Ptr<Object_0
     if (active != 0u) {
         put8(game, object + 0x60u, 0u);
         signal_waiter_locked(game, address_of(object->f0));
-        func_08B1B99C(game, word(game, object + 0x5Cu));
+        destroy_and_delete_global_thread(game, word(game, object + 0x5Cu));
         put(game, object + 0x5Cu, 0u);
     }
 }
@@ -72,10 +72,10 @@ GT_FUNCTION(0x08B19FB0u, set_flag_and_wake_waiters, Void, (Game &game, Ptr<Objec
 }
 
 // Runs the handler at object+0x18, when set, with the word at +0x1C; then 0x08B19FEC on object+0x10.
-GT_FUNCTION(0x08B19FF4u, func_08B19FF4, Void, (Game &game, Ptr<Object_08B19FF4> object)) {
+GT_FUNCTION(0x08B19FF4u, release_queued_reference, Void, (Game &game, Ptr<Object_08B19FF4> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08B19FF4_slot> slot = address_of(object->f18);
+        const Ptr<Object_08B19FF4_slot> slot = address_of(object->slot);
         const u32 handler = slot->f0;
         low_word_before(game, slot);
         if (handler != 0u) call_address(game, handler, {slot->f4});
@@ -129,9 +129,9 @@ GT_FUNCTION(0x08B1BCFCu, record_timed_sample, Word, (Game &game, Ptr<Object_08B1
 // pointer at +4, the byte being filled at +8 and the bits already in it at +0xC. Returns that byte.
 GT_FUNCTION(0x08B1CA60u, write_bits, Void, (Game &game, Ptr<Object_08B1C920> stream, u32, u32 value_low, u32 value_high, u32 count)) {
     u64 value = (static_cast<u64>(value_high) << 32 | value_low) << ((0x40u - count) & 63u);
-    u32 pending = stream->f8;
-    u32 cursor = stream->f4;
-    u32 bits = stream->fC;
+    u32 pending = stream->current_byte;
+    u32 cursor = stream->cursor;
+    u32 bits = stream->bit_count;
     s32 left = signed_of(count);
     while (left != 0) {
         const s32 room = signed_of(8u - bits);
@@ -150,19 +150,19 @@ GT_FUNCTION(0x08B1CA60u, write_bits, Void, (Game &game, Ptr<Object_08B1C920> str
     }
     const u32 last = pending & 0xFFu;
     if (bits != 0u) *Ptr<u8>{cursor} = last;
-    stream->fC = bits;
-    stream->f4 = cursor;
-    stream->f8 = last;
+    stream->bit_count = bits;
+    stream->cursor = cursor;
+    stream->current_byte = last;
 }
 
 // Constructor: vtable 0x08CD9350, 0x08B28DCC(object+4, first, second), then first at +0x2C, second at +0x30 and 0 at +0x34.
 GT_FUNCTION(0x08B1CF70u, Class_08CD9350_construct, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
     GT_FRAME(0x10u);
-    object->f0 = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
-    const u32 result = LightMutex_create(game, address_of(object->f4));
-    object->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
-    object->f4.f28.f4 = second;
-    object->f4.f28.f8 = 0u;
+    object->method_table = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
+    const u32 result = LightMutex_create(game, address_of(object->mutex));
+    object->mutex.channel.waiters = pointer_cast<Object_08B34748_answer>(first);
+    object->mutex.channel.f4 = second;
+    object->mutex.channel.head = 0u;
     return result;
 }
 

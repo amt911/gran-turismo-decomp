@@ -52,12 +52,12 @@ using namespace st_08AAAB6C;
 GT_FUNCTION(0x08AAE7D4u, Class_08CD55E8_destroy_and_free, Void, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f18;
-    self->f0 = methods_08CD55E8;
+    self->method_table = methods_08CD55E8;
     release_string_104(game.rt, game.ctx, text, frame.at(0u));
-    Symbol_release(game, address_of(self->f10));
-    const Ptr<Object_08AAE5F0> weak = self->fC;
+    Symbol_release(game, address_of(self->symbol));
+    const Ptr<Object_08AAE5F0> weak = self->weak_reference;
     if (weak != 0u) gt_core_object_release_weak(game, weak);
-    func_08A5BB5C(game, address_of(self->f0));
+    func_08A5BB5C(game, address_of(self->method_table));
     free_memory(game, self);
 }
 
@@ -65,14 +65,14 @@ GT_FUNCTION(0x08AAE7D4u, Class_08CD55E8_destroy_and_free, Void, (Game &game, Ptr
 // the base of the object.
 GT_FUNCTION(0x08AAEA28u, Class_08CD5618_destroy, Word, (Game &game, Ptr<Object_08AAE288> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AAEA28_elements> elements = address_of(self->f3C);
-    self->f0 = methods_08CD5618;
+    const Ptr<Object_08AAEA28_elements> elements = address_of(self->elements);
+    self->method_table = methods_08CD5618;
     destroy_element_holders(game, elements->f0, elements->f4, frame.at(0u));
     const u32 begin = elements->f0;
     if (begin != 0u) free_memory(game, begin);
-    const Ptr<Object_08C2AE10> member = address_of(self->f24);
-    func_08C2AE10(game, member, member->f8);
-    return func_08AAE904(game, pointer_cast<Object_08AAE250>(self));
+    const Ptr<Object_08C2AE10> member = address_of(self->tree);
+    destroy_class_list_subtree(game, member, member->f8);
+    return destroy_buffer_symbol_owned(game, pointer_cast<Object_08AAE250>(self));
 }
 
 // Sets up the object: passes a formatted text to its virtual +0x108, replaces the weak reference at +0x38, and registers
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AAF9C8u, hVoid_register_members, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB3A60, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_104(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AAF9C8u, hVoid_register_members, Word, (Game &game, Ptr<Object_0
     put(game, frame.at(0x24u), first_second);
     local_18[0] = other_first;
     local_18[1] = other_second;
-    func_08C36F84(game, object, text_08CB3A68, frame.at(0x20u), address_of(local_18[0]));
+    register_h_3(game, object, text_08CB3A68, frame.at(0x20u), address_of(local_18[0]));
 
     first_second = g_08C8FFE8;
     other_second = g_08C8FFE0;
@@ -113,15 +113,15 @@ GT_FUNCTION(0x08AAF9C8u, hVoid_register_members, Word, (Game &game, Ptr<Object_0
     local_10[1] = first_second;
     local_8[0] = other_first;
     local_8[1] = other_second;
-    func_08C36E08(game, object, text_08CB3A70, address_of(local_10[0]), address_of(local_8[0]));
+    register_h_2(game, object, text_08CB3A70, address_of(local_10[0]), address_of(local_8[0]));
 
-    func_08C261D8(game, object, table_08CF6FC0, 0x08AAF4F4u);
-    func_08C261D8(game, object, table_08CF6F9C, 0x08AAF4FCu);
-    return func_08C261D8(game, object, table_08CF6FC4, 0x08AAF504u);
+    register_member_with_extra_callback(game, object, table_08CF6FC0, 0x08AAF4F4u);
+    register_member_with_extra_callback(game, object, table_08CF6F9C, 0x08AAF4FCu);
+    return register_member_with_extra_callback(game, object, table_08CF6FC4, 0x08AAF504u);
 }
 
 // Makes a 0x18-byte object from the low half of argument 1 and stores it through 0x08A76AB4 into argument 0.
-GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
+GT_FUNCTION(0x08AB022Cu, assign_ushort_from_low_halfword, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
     const u32 value = value_word & 0xFFFFu;
     GT_FRAME(0x20u);
     const Ptr<hUShort> object = allocate_memory(game, 0x18u, 4u);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination,
 }
 
 // Makes a 0x18-byte object from the low byte of argument 1 and stores it through 0x08A76AB4 into argument 0.
-GT_FUNCTION(0x08AB19B0u, func_08AB19B0, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
+GT_FUNCTION(0x08AB19B0u, construct_byte_value_holder, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<hUByte> object = allocate_memory(game, 0x18u, 4u);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AB19B0u, func_08AB19B0, Void, (Game &game, Ptr<u32> destination,
 GT_FUNCTION(0x08AB27D8u, hUByte_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x160u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB3B58, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_104(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08AB2F10u, hTextReader_new_object_for_2, Void, (Game &game, u32 de
 
 // Reads a line from the reader (argument 1) into a new string (argument 0), up to and including the newline or until the
 // reader answers -1. Returns the string.
-GT_FUNCTION(0x08AB3330u, func_08AB3330, Void, (Game &game, Ptr<Object_08AB3330> string, Ptr<Object_08A70D40> reader)) {
+GT_FUNCTION(0x08AB3330u, read_reader_line_into_string, Void, (Game &game, Ptr<Object_08AB3330> string, Ptr<Object_08A70D40> reader)) {
     GT_FRAME(0x30u);
     string->f0 = pointer_cast<u8>(&g_08D74FDC);
     u32 character;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08AB3330u, func_08AB3330, Void, (Game &game, Ptr<Object_08AB3330> 
         const u32 length = word(game, data - 0xCu) + 1u;
         // Grow when the capacity is too small or the buffer is shared.
         if (word(game, data - 8u) < length || s32_at(game, data - 4u) > 0) {
-            func_08B864EC(game, pointer_cast<u32>(string), length);
+            reserve_byte_string_capacity(game, pointer_cast<u32>(string), length);
         }
         data = string->f0;
         const Ptr<u8> end = data + word(game, data - 0xCu);
@@ -206,15 +206,15 @@ GT_FUNCTION(0x08AB3330u, func_08AB3330, Void, (Game &game, Ptr<Object_08AB3330> 
 // Destructor: releases the strings at +0x2C and +0x28, destroys the vector at +0x1C and frees its storage, then the base.
 GT_FUNCTION(0x08AB5264u, Class_08CD5798_destroy, Word, (Game &game, Ptr<Object_08AB500C> self)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08C37A54> elements = address_of(self->f1C);
-    const u32 second_text = self->f2C;
-    self->f0 = methods_08CD5798;
+    const Ptr<Object_08C37A54> elements = address_of(self->elements);
+    const u32 second_text = self->second_text;
+    self->method_table = methods_08CD5798;
     release_string_104(game.rt, game.ctx, second_text, frame.at(2u));
-    release_string_104(game.rt, game.ctx, self->f28, frame.at(1u));
-    func_08C2BF24(game, elements->f0, elements->f4);
-    const Ptr<u8> begin = elements->f0;
+    release_string_104(game.rt, game.ctx, self->first_text, frame.at(1u));
+    func_08C2BF24(game, elements->begin, elements->end);
+    const Ptr<u8> begin = elements->begin;
     if (begin != 0u) free_memory(game, begin);
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 // Makes a 0x20-byte object from argument 1 and stores it through 0x08A7026C into argument 0.

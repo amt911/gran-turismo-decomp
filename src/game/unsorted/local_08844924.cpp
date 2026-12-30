@@ -298,15 +298,15 @@ GT_FUNCTION(0x08A993B4u, concatenate_or_append, Word, (Game &game, u32 self, Ptr
     return call_virtual(game, object, 0x88u, {object, own_count, local_20}).v0;
 }
 
-// func_08BB2CFC(tree, node): the recursive teardown of a binary tree's nodes: the right subtree (node->+0xC) first by
+// destroy_binary_tree_subtree(tree, node): the recursive teardown of a binary tree's nodes: the right subtree (node->+0xC) first by
 // recursion, then the payload node->+0x10 (use count at +0x10 lowered; on zero its chain word +0xC goes back to the size
 // class 4 pool, release_node_chain(payload) runs with +0xC cleared, and the payload itself goes to the size class 0x14 pool);
 // the node's own block (node - 8) is freed into the pool ring (set up on first use); the left subtree (node->+8) loops.
-GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> tree, Ptr<Object_08BB2CFC_1> node)) {
+GT_FUNCTION(0x08BB2CFCu, destroy_binary_tree_subtree, Void, (Game &game, Ptr<Object_08BB2CFC> tree, Ptr<Object_08BB2CFC_1> node)) {
     GT_FRAME(0x40u);
     if (node == 0u) return;
     for (;;) {
-        func_08BB2CFC(game, tree, node->fC);
+        destroy_binary_tree_subtree(game, tree, node->fC);
         const Ptr<Object_08BB2CFC_payload> payload = node->f10;
         const Ptr<Object_08BB2CFC_1> left = node->f8;
         if (payload != 0u) {
@@ -343,7 +343,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
     func_08A5D438(game, &b);
     Holder_copy_5(game, &c, &g_08CF6ED8);
     const Ptr<Object_08808D54> object = func_08A61624(game, holder);
-    const Ptr<Object_0880FA20_table> inner = object->f0;
+    const Ptr<Object_0880FA20_table> inner = object->method_table;
     const u32 answer = word(game, inner + 0x10Cu);
     call_pointer(game, answer, {object, address_of(b), self + 8u});
     if (is_held_object_alive(game, &b) != 0u) {
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
             Holder_make_empty(game, pair + 4u);
             GT_LOCAL(Object_08B85EB8, text, 8u);
             GT_LOCAL(u32, copy, 0xCu);
-            String_from_text(game, &text, word(game, self->f8 + 4u), frame.at(1u));
+            String_from_text(game, &text, word(game, self->symbol + 4u), frame.at(1u));
             StringObject_make(game, &copy, pointer_cast<u32>(&text));
             const u32 assigned = copy;
             if (pair != address_of(copy)) gt_core_holder_reset(game, pair, assigned);

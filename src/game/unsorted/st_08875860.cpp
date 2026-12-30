@@ -43,7 +43,7 @@ GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, Ptr<Object_088756F0> 
 }
 
 // Looks up the object held at *self through 0x0886B010 and, when found, tail-calls 0x0886B060 on it.
-GT_FUNCTION(0x08875878u, func_08875878, Word, (Game &game, Ptr<Object_08875878> self)) {
+GT_FUNCTION(0x08875878u, resolve_target_from_bound_object, Word, (Game &game, Ptr<Object_08875878> self)) {
     u32 result = 0u;
     u32 target = 0u;
     {
@@ -56,16 +56,16 @@ GT_FUNCTION(0x08875878u, func_08875878, Word, (Game &game, Ptr<Object_08875878> 
 
 // Copies the extent (start at +8, length at +4) of the entry selected by byte +0x25 into self+0x28 / self+0x2C; v0 is the end, 0 if no entry.
 GT_FUNCTION(0x088758C0u, cache_selected_entry_bounds, Void, (Game &game, Ptr<Object_088758C0> self)) {
-    const Ptr<Object_088758C0_slot> slot = address_of(self->f10[u8_at(game, self + 0x25u)]);
+    const Ptr<Object_088758C0_slot> slot = address_of(self->slots[u8_at(game, self + 0x25u)]);
     const Ptr<Object_088758C0_entry> entry = slot->f4;
     if (entry == 0u) {
         return;
     }
     const Ptr<Object_088758C0_start> start = entry->f8;
     const u32 length = entry->f4;
-    self->f28 = start;
+    self->start = start;
     const u32 end = start + length;
-    self->f2C = end;
+    self->end = end;
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (1, 0).

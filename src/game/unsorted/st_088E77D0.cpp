@@ -25,33 +25,33 @@ GT_FUNCTION(0x088E77D0u, record_delta_at_key, Void, (Game &game, Ptr<Object_088E
     u32 difference;
     {
         GT_FRAME(0x10u);
-        if (self->f10 != wanted) {
+        if (self->entry_index != wanted) {
             return;
         }
-        self->f14 = 0xB4u;
-        const Ptr<Object_08865F04_2> owner = self->f0;
-        func_08917E80(game, pointer_cast<Object_08917E80>(owner->f5C8), 0xBu, 2u, 0u);
-        const Ptr<Object_088E77D0_found> found = get_slot_subobject(game, self->f0, self->f10);
-        const u32 slot_index = self->f1C;
+        self->countdown = 0xB4u;
+        const Ptr<Object_08865F04_2> owner = self->owner;
+        func_08917E80(game, pointer_cast<Object_08917E80>(owner->observer), 0xBu, 2u, 0u);
+        const Ptr<Object_088E77D0_found> found = get_slot_subobject(game, self->owner, self->entry_index);
+        const u32 slot_index = self->slot_index;
         const u32 mark = found->f74;
-        difference = mark - self->f24;
-        self->f28 = difference;
-        self->f30[slot_index] = difference;
-        self->f1C = slot_index + 1u;
-        self->f24 = found->f74;
-        put8(game, self->f0->f5E8.f28.f8, 0u);
-        next = self->f8;
-        difference = self->f28;
+        difference = mark - self->previous_mark;
+        self->delta = difference;
+        self->slot_deltas[slot_index] = difference;
+        self->slot_index = slot_index + 1u;
+        self->previous_mark = found->f74;
+        put8(game, self->owner->race_session.channel.head, 0u);
+        next = self->next;
+        difference = self->delta;
     }
-    const Ptr<Object_088DB0AC_table> table = Ptr<Object_0888B208>(next)->f0;
+    const Ptr<Object_088DB0AC_table> table = Ptr<Object_0888B208>(next)->method_table;
     call_address(game, table->f78, {next, index, difference, 0u});
 }
 
 // Increments the signed counter at self+0x53C modulo 32; returns the new value.
 GT_FUNCTION(0x088ECAA4u, advance_current_index, Void, (Game &game, Ptr<Object_088EC56C_2> self)) {
-    const s32 next = signed_of(self->f53C) + 1;
+    const s32 next = signed_of(self->current_index) + 1;
     const u32 count = static_cast<u32>(next % 32);
-    self->f53C = count;
+    self->current_index = count;
 }
 
 } // namespace gt::game

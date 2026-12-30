@@ -228,7 +228,7 @@ GT_FUNCTION(0x08C542F4u, func_08C542F4, Word, (Game &game, Ptr<Object_08C53F94> 
 }
 
 // 0x08C54438: a copy of construct_with_member (0x08C5406C) whose fill is 0x08B6197C.
-GT_FUNCTION(0x08C54438u, func_08C54438, Word, (Game &game, Ptr<Object_08C53F94> self, u32 source, u32 size, u32 limit)) {
+GT_FUNCTION(0x08C54438u, construct_standard_stream_buffer, Word, (Game &game, Ptr<Object_08C53F94> self, u32 source, u32 size, u32 limit)) {
     return construct_with_member(game, self, source, size, limit, 0x08B6197Cu);
 }
 

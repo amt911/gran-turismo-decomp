@@ -35,7 +35,7 @@ GT_FUNCTION(0x089DBE58u, mImageShape_destroy_2, Word, (Game &game, Ptr<mImageSha
     constexpr u32 kDestroyFirst = 0x08C06684u;
     constexpr u32 kDestroyOther = 0x08BF0BF0u;
     GT_FRAME(0x30u);
-    self->f0 = methods_08CBC738;
+    self->method_table = methods_08CBC738;
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);

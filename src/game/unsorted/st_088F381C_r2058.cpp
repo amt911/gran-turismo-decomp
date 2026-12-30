@@ -23,12 +23,12 @@ using namespace st_088F381C_r2058;
 // Binary search over the 0x28-byte entries of the table at word(self + 0x58) (keys at +0x24 relative to the first key,
 // f12 the key shifted by +0x14 when negative): returns the last index whose key is below f12, or 0 when fewer than two.
 GT_FUNCTION(0x08900F94u, find_key_index_before, Word, (Game &game, Ptr<Object_08900DE8> self, float x)) {
-    const Ptr<Object_08900F94_table> table = self->f58;
+    const Ptr<Object_08900F94_table> table = self->table;
     const float first_key = table->f24;
     x -= first_key;
     const bool wrapped = x < 0.0f;
-    const s32 count = signed_of(self->f54);
-    if (wrapped) x += self->f14;
+    const s32 count = signed_of(self->row_count);
+    if (wrapped) x += self->wrap_period;
     if (count < 2) {
         return 0u;
     }
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08900F94u, find_key_index_before, Word, (Game &game, Ptr<Object_08
         // The sum wraps as `addu` does.
         const s32 mid = signed_of(static_cast<u32>(high) + static_cast<u32>(low)) / 2;
         float key = table[mid].f24 - first_key;
-        if (key < 0.0f) key += self->f14;
+        if (key < 0.0f) key += self->wrap_period;
         if (key < x) {
             low = signed_of(static_cast<u32>(mid) + 1u);
         } else {
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Objec
     const Saved saved(game.rt, game.ctx, frame,
                       {{21u, 0x4D4u}, {22u, 0x4D8u}, {20u, 0x4D0u}, {31u, 0x4DCu}, {19u, 0x4CCu}, {18u, 0x4C8u},
                        {17u, 0x4C4u}, {16u, 0x4C0u}});
-    const u32 answer = intersect_ray_with_box(game, address_of(path->f20), control, frame.at(0u), &local_4);
+    const u32 answer = intersect_ray_with_box(game, address_of(path->bounds), control, frame.at(0u), &local_4);
     if (answer == 0u) {
         return 0u;
     }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Objec
     const auto stencil_value = [&](u32 which, u32 index) { return float_at(game, record(which) + 0x14u + index * 4u); };
 
     const float first = float_at(game, frame.at(0u));
-    Ptr<Object_08908A14_far_node> node = path->f98;
+    Ptr<Object_08908A14_far_node> node = path->far_nodes;
     // Level 0: the control values advanced by the first parameter (or just the values when it is negative).
     const bool advance = 0.0f <= first;
     const float value0 = *control;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Objec
         const u32 count = flags & 3u;
         if (count == 0u) {
             (void)(record(parent));
-            const u32 answer_2 = intersect_segment_with_triangles(game, address_of(out->f0), path, control, address_of(node->f8), flags >> 2, float_at(game, record(parent) + 0x10u), float_at(game, record(level) + 0x10u));
+            const u32 answer_2 = intersect_segment_with_triangles(game, address_of(out->x), path, control, address_of(node->f8), flags >> 2, float_at(game, record(parent) + 0x10u), float_at(game, record(level) + 0x10u));
             if (answer_2 != 0u) {
                 out->f34 = node - path;
                 return 1u;

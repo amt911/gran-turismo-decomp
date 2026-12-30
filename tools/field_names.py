@@ -2,7 +2,7 @@
 
 The game registers the functions that load, read and write each attribute of a class (tools/registered.py). When one of them takes the value from one field of its
 object, or puts it there, the field is that attribute. `--write` puts the lines in config/types_by_hand.tsv, makes the table and the headers again, and changes the
-sources where the compiler misses a field. A flag inside a word, a field of a part, two words for one field or two fields for one word give no name.
+sources where the compiler misses a field. `--from FILE` does the same with what a model read: struct, field, name and why, one field in each line. A flag inside a word, a field of a part, two words for one field or two fields for one word give no name.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from tools import classes, types_header
 from tools.equiv.tables import Rodata
 from tools.names import TABLE as NAMES, Name, read_table
 from tools.same_code import FLAGS, ROOT, _headers, _includes
-from tools.types import BY_HAND, TABLE as TYPES, compute, load_types, masked, write_table
+from tools.types import BY_HAND, TABLE as TYPES, Types, compute, load_types, masked, write_table
 
 _KIND = {"reads": "get", "writes": "set", "loads": "load"}
 _VERB = {kind: verb for verb, kind in _KIND.items()}
@@ -33,6 +33,7 @@ _MISSED = re.compile(r"^([^\s:]+):(\d+):(\d+): error: no member named '(\w+)' in
 _WORDS = frozenset("""alignas alignof and asm auto bool break case catch char class const constexpr continue default delete do double else enum explicit export extern false float for friend goto if inline
     int long mutable namespace new not operator or private protected public register return short signed sizeof static struct switch template this throw true try typedef typeid typename union
     unsigned using virtual void volatile while xor""".split())
+_EMPTY = frozenset("value values object objects flag data first second third fourth fifth word words byte bytes field fields pointer thing other result argument parameter unknown".split())  # a name of only these says nothing
 
 
 @dataclass(frozen=True)
@@ -149,6 +150,31 @@ def field_lines(words: Mapping[tuple[str, int], tuple[str, str]], structs: Mappi
     return lines, left
 
 
+def model_lines(rows: Iterable[tuple[str, str, str, str]], places: Mapping[str, str], has: Mapping[str, Mapping[int, str]]) -> tuple[list[str], Counter[str]]:
+    """The lines for what a model read (struct, field, name, why). `places`: struct -> how types_by_hand.tsv points at it. And why the others give none."""
+    rows, lines, left = list(rows), [], Counter[str]()
+    times = Counter((struct, word) for struct, _, word, _ in rows)
+    for struct, field, word, why in rows:
+        fields = has.get(struct, {})
+        if fields.get(at := int(field[1:], 16)) != field:
+            left["no such field now"] += 1
+        elif struct not in places:
+            left["no function receives it nor gives it"] += 1
+        elif not re.fullmatch(r"[a-z][a-z0-9_]*", word) or re.fullmatch(_FIELD, word):
+            left["no name"] += 1
+        elif word in _WORDS:
+            left["a word of C++"] += 1
+        elif all(part in _EMPTY for part in word.split("_")):
+            left["says nothing"] += 1
+        elif word in fields.values():
+            left["it has a field with that name"] += 1
+        elif times[struct, word] > 1:
+            left["two fields with one name"] += 1
+        else:
+            lines.append(f"field\t{places[struct]}\t{at:#x}\t{word}\tread by a model: {why}")
+    return lines, left
+
+
 def renames(texts: Mapping[str, str], errors: str, words: Mapping[tuple[str, str], str]) -> dict[str, str]:
     """The sources with the new name at each place where the compiler says that the struct has no such field."""
     lines = {path: text.split("\n") for path, text in texts.items()}
@@ -173,13 +199,8 @@ def _errors(path: str, headers: Path | None) -> str:  # pragma: no cover - the c
     return done.stderr
 
 
-def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game
-    parser = argparse.ArgumentParser(prog="tools.field_names", description=__doc__.splitlines()[0])
-    parser.add_argument("--write", action="store_true", help="put them in the table, the headers and the sources; without it, count them")
-    parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
-    parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
-    args = parser.parse_args(argv)
-    names, types = read_table(NAMES.read_text()), load_types(TYPES)
+def _of_the_game(args: argparse.Namespace, types: Types) -> list[str]:  # pragma: no cover - over the whole game
+    names = read_table(NAMES.read_text())
     functions, sources = said(names), [path.read_text() for path in sorted(Path("src").rglob("*.cpp"))]
     code, places = definitions(sources), {}
     for address, one in functions.items():
@@ -193,6 +214,27 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     structs = {name: of for name, of in struct_classes(types.parameters, whose, parents).items() if name in types.classes}
     lines, more = field_lines(words, structs, {name: {at: f.name for at, f in types.classes[name].fields.items()} for name in structs}, parents)
     print("\n".join([*left, *more, f"{len(functions)} functions of attributes, {len(places)} of one field: {len(words)} attributes with a place, {len(lines)} fields with their word, {len(left) + len(more)} left"]))
+    return lines
+
+
+def _of_a_model(path: Path, types: Types) -> list[str]:  # pragma: no cover - over the whole game
+    places = {struct: f"{function:08X}.result" for function, struct in sorted(types.results.items(), reverse=True)}
+    places |= {struct: f"{function:08X}.{number}" for (function, number), struct in sorted(types.parameters.items(), key=lambda one: (one[0][1], one[0][0]), reverse=True)}
+    rows = [tuple(line.split("\t")[:4]) for line in path.read_text().splitlines()]
+    lines, left = model_lines(rows, places, {name: {at: f.name for at, f in one.fields.items()} for name, one in types.classes.items()})
+    print(f"{len(lines)} fields with a name; left: {dict(left)}")
+    return lines
+
+
+def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over the whole game
+    parser = argparse.ArgumentParser(prog="tools.field_names", description=__doc__.splitlines()[0])
+    parser.add_argument("--write", action="store_true", help="put them in the table, the headers and the sources; without it, count them")
+    parser.add_argument("--from", type=Path, dest="read", help="struct, field, name and why, with tabs: what a model read, and not what the game says")
+    parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
+    parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
+    args = parser.parse_args(argv)
+    types = load_types(TYPES)
+    lines = _of_a_model(args.read, types) if args.read else _of_the_game(args, types)
     if not args.write:
         return 0
     BY_HAND.write_text(BY_HAND.read_text() + "".join(f"{line}\n" for line in lines))
@@ -201,9 +243,11 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     types_header.main([])
     new_names = {}
     for line in BY_HAND.read_text().splitlines():  # also the ones of another time, if it stopped before the sources
-        if line.startswith("field\t") and "\tthe attribute of " in line:
+        if line.startswith("field\t"):
             _, of, offset, word, _ = line.split("\t")
-            new_names[types.parameters[int(of[:8], 16), 0], f"f{int(offset, 0):X}"] = word
+            function, _, which = of.partition(".")
+            if struct := types.parameters.get((int(function, 16), int(which))) if which.isdigit() else types.results.get(int(function, 16)) if which == "result" else None:
+                new_names[struct, f"f{int(offset, 0):X}"] = word
     paths = [path for folder in ("src", "host", "tests") for path in sorted(Path(folder).rglob("*.cpp"))]
     using = re.compile(rf"\b(?:{'|'.join(sorted({field for _, field in new_names}))})\b")
     pending = {str(path): text for path in paths if using.search(text := path.read_text())}

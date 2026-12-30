@@ -53,8 +53,8 @@ GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<O
     u32 coordinates = 0u;
     if (usable) {
         coordinates = sp + 0x60u;
-        target->f118 = 1u;
-        target->f11C = pointer_cast<Object_089E02C4_2>(image);
+        target->drawn = 1u;
+        target->delegate = pointer_cast<Object_089E02C4_2>(image);
         const u32 image_height = image->f1C;
         const u32 image_width = image->f18;
         put(game, sp + 0x60u, 0u);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<O
         used_colors = colors;
     }
 
-    const Ptr<Object_08988F44_answer> vtable = target->f0;
+    const Ptr<Object_08988F44_answer> vtable = target->method_table;
     const u32 shared = g_08C8CC14;
     const u32 draw = vtable->f10C;
     call_pointer(game, draw, {target, shared, 4u, sp + 0x40u, coordinates, used_colors});

@@ -22,17 +22,17 @@ using namespace structured;
 GT_FUNCTION(0x08B406A0u, Class_08CDA9A0_start_pending_request, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
     GT_FRAME(0x10u);
     u32 accepted = 0u;
-    const Ptr<Object_08B46270> object = self->fB0;
-    if (object != 0u && signed_of(self->fC0) < 0) {
-        self->fB6[2u] = 0u;
+    const Ptr<Object_08B46270> object = self->owner;
+    if (object != 0u && signed_of(self->request_id) < 0) {
+        self->flags[2u] = 0u;
         const s32 state = signed_of(call_virtual(game, object, 0x44u, {object, a1, 1u}).v0);
         if (state < 0) {
-            self->fB6[2u] = 1u;
+            self->flags[2u] = 1u;
         } else {
             accepted = 1u;
-            self->fC0 = static_cast<u32>(state);
-            self->fB6[4u] = 0u;
-            self->fB6[0u] = 0u;
+            self->request_id = static_cast<u32>(state);
+            self->flags[4u] = 0u;
+            self->flags[0u] = 0u;
         }
     }
     return accepted;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B406A0u, Class_08CDA9A0_start_pending_request, Word, (Game &game
 // Looks `key` (a1) up in the table at self+0x154 under the lock at self+0x12C and returns the answer sign-extended from 16 bits.
 GT_FUNCTION(0x08B407B0u, Class_08CDA9A0_add_entry_under_lock, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B3E744_1> key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 found = add_entry_to_free_slot(game, self + 0x154u, key);
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B40BA8u, forward_record_to_handler, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08B40D54u, mark_entry_and_notify, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B40D54_3> record, u32 mode)) {
     GT_FRAME(0x10u);
     if (mode != 0xCu) return;
-    const Ptr<Object_08B40D54_object> object = func_08B3EE8C(game, address_of(self->f8DC), record->fA);
+    const Ptr<Object_08B40D54_object> object = func_08B3EE8C(game, address_of(self->slot_map), record->fA);
     if (object == 0u) return;
     object->f4 = 1u;
     update_cached_byte(game, self);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B4173Cu, reply_for_requested_element, Void,
     if (mode != 0xCu) {
         return;
     }
-    const Ptr<Object_08B4173C_table> table = address_of(object->f454);
+    const Ptr<Object_08B4173C_table> table = address_of(object->table);
     const u32 key = static_cast<u32>(record->f8);
     const u32 count = table->f480;
     put(game, frame.at(8u), 0u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B4173Cu, reply_for_requested_element, Void,
         }
         passed = index;
     }
-    const Ptr<Object_08B42618_1> found = find_element_by_word_pair(game, address_of(object->f8DC), passed, selector, replacement);
+    const Ptr<Object_08B42618_1> found = find_element_by_word_pair(game, address_of(object->slot_map), passed, selector, replacement);
     if (found == 0u) {
         return;
     }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B4173Cu, reply_for_requested_element, Void,
 GT_FUNCTION(0x08B420D0u, Class_08CDA9A0_remove_all_entries, Word, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x10u);
     remove_entry_by_id(game, self, 0xFFFFFFFFu);
-    self->fB6[3u] = 0u;
+    self->flags[3u] = 0u;
     return 1u;
 }
 
@@ -130,10 +130,10 @@ GT_FUNCTION(0x08B420D0u, Class_08CDA9A0_remove_all_entries, Word, (Game &game, P
 GT_FUNCTION(0x08B42310u, Class_08CDA9A0_destroy_and_free, Void, (Game &game, Ptr<Object_08B08450> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
+        self->method_table = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         release_held_members_3(game, self);
         LightMutex_delete_mutex(game, self + 0x12Cu);
-        Class_08CDA710_destroy(game, address_of(self->fCC));
+        Class_08CDA710_destroy(game, address_of(self->allocator));
         func_08B08420(game, pointer_cast<Object_08B08420>(self));
     }
     operator_delete(game, self);

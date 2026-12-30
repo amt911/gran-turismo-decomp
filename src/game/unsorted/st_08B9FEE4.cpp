@@ -120,18 +120,18 @@ GT_FUNCTION(0x08BA0304u, Class_08CC0110_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08BA3824u, Class_08CBFF28_construct, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0887C894> item = static_cast<u32>(operator_new(game, 0x400u));
-    func_0887CDA4(game, item);
+    construct_allocated_block(game, item);
     item->f3FC = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;
-    func_08B9BD70(game, object, item, 0u);
+    construct_global_list_record_handle(game, object, item, 0u);
     object->f8 = 1u;
     return object;
 }
 
 // Returns the static object at 0x08D7524C, building it (table, name) the first time, under the guard at 0x08D74FF0.
-GT_FUNCTION(0x08BA4F74u, func_08BA4F74, Word, (Game &game)) {
+GT_FUNCTION(0x08BA4F74u, get_named_type_info, Word, (Game &game)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D74FF0);
     constexpr Ptr<Object_08BA4F74_result> object = pointer_cast<Object_08BA4F74_result>(&g_08D7524C);
     constexpr u32 name = data_08D75258;
@@ -151,26 +151,26 @@ GT_FUNCTION(0x08BA616Cu, Class_08CC1768_relocate_and_start_playback, Void, (Game
     Ptr<Object_08AF7FF8_1> handle = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088853F0_1> item = object->f8;
+        const Ptr<Object_088853F0_1> item = object->item;
         if (item == 0u) return;
         relocate_to_new_base(game, item, object->f10);
         if (func_08AF7FEC(game, item) != 0u) return;
         set_up_loaded_resources(game, item);
-        handle = item->f68;
+        handle = item->track;
     }
-    initialize_playback_state(game, handle->f0, handle, 0u, 0u);
+    initialize_playback_state(game, handle->header, handle, 0u, 0u);
 }
 
 // Transforms (x, y, z, 1) of record number a0+0x1C (0x30 bytes each) through 0x08B4A774 and writes the three results to a1.
 GT_FUNCTION(0x08BA62F0u, Class_08CC1748_get_transformed_record_position, Void, (Game &game, Ptr<Object_08BA60BC> object, Ptr<Vector3> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088853F0_1> table = object->f10;
-    const u32 offset = object->f1C * 0x30u;
-    const Ptr<Object_08BA62F0_record> record = table->f30 + offset;
+    const Ptr<Object_088853F0_1> table = object->table;
+    const u32 offset = object->index * 0x30u;
+    const Ptr<Object_08BA62F0_record> record = table->entries + offset;
     const float y = record->f8;
     const float x = record->f4;
     const float z = record->fC;
-    const Ptr<Object_088737EC> transform = object->fC;
+    const Ptr<Object_088737EC> transform = object->transform;
     put_float(game, frame.at(4u), y);
     put_float(game, frame.at(0u), x);
     put_float(game, frame.at(8u), z);
@@ -191,35 +191,35 @@ GT_FUNCTION(0x08BA6BA4u, create_owner_record_with_value, Word, (Game &game, Ptr<
     if (block == 0u) return block;
     const Ptr<Object_088737EC> object = holder->f0;
     const u32 value = source->f0;
-    block->f0 = methods_08CC1748;
+    block->method_table = methods_08CC1748;
     block->f4 = object;
-    block->f8 = object;
-    block->fC = object;
-    block->f10 = object->f38.f8[0u];
-    const Ptr<Object_08AF7FF8_1> field_44 = bits(object->f38.fC);
-    block->f18 = 1u;
+    block->flags = object;
+    block->transform = object;
+    block->table = object->container.f8[0u];
+    const Ptr<Object_08AF7FF8_1> field_44 = bits(object->container.fC);
+    block->created = 1u;
     block->f14 = field_44;
-    block->f1C = value;
+    block->index = value;
     return block;
 }
 
 // Builds a 0x2C-byte inner object and a 0x68-byte outer one from it and the shared pointer at a0, registers them
 // (0x08B97820, 0x088B0C18) and drops the three temporary shared pointers.
-GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> holder)) {
+GT_FUNCTION(0x08BA7404u, build_source_record_from_holder, Void, (Game &game, Ptr<Object_08BA7404> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
 
     const Ptr<Object_08BA616C> inner = static_cast<u32>(operator_new(game, 0x2Cu));
     Class_08CC2F78_construct(game, pointer_cast<Object_088AFB34>(inner));
-    inner->f0 = pointer_cast<Object_08BA62A8_answer>(methods_08CC1768);
+    inner->method_table = pointer_cast<Object_08BA62A8_answer>(methods_08CC1768);
     put(game, frame.at(8u), inner);
 
     const Ptr<Object_08BA62A8> inner_block = static_cast<u32>(operator_new(game, 0x10u));
-    inner_block->f0 = methods_08CC1780;
+    inner_block->method_table = methods_08CC1780;
     inner_block->f4 = 1u;
     inner_block->f8 = 1u;
-    inner_block->fC = inner;
+    inner_block->child = inner;
     local_C = inner_block;
     ignore_variadic_arguments(game, address_of(local_C), inner, inner, 1u);
 
@@ -235,11 +235,11 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
 
     const Ptr<Object_08B97770> outer_block = static_cast<u32>(operator_new(game, 0x10u));
     outer_block->f4 = 1u;
-    outer_block->fC = outer;
-    outer_block->f0 = methods_08CBFBF8;
+    outer_block->child = outer;
+    outer_block->method_table = methods_08CBFBF8;
     outer_block->f8 = 1u;
     put(game, frame.at(4u), outer_block);
-    func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
+    replace_refcounted_slot(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
 
     load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
 }
 
 // Assigns the {value, shared block} pair at a2 to every 8-byte slot of [a0, a1), keeping the use counts.
-GT_FUNCTION(0x08BA9388u, func_08BA9388, Void, (Game &game, Ptr<Object_08BA9388> first, u32 end, Ptr<Object_08BA9388_2> source)) {
+GT_FUNCTION(0x08BA9388u, assign_shared_pairs_keeping_counts, Void, (Game &game, Ptr<Object_08BA9388> first, u32 end, Ptr<Object_08BA9388_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BA9388> slot = first; slot != end; ++slot) {
         const u32 value = source->f0;

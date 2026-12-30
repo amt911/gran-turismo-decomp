@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A57D74u, get_or_set_record_value, Word, (Game &game, u32 out, u3
         stRecord_holder_from_2(game, &first, source);
         const Ptr<Object_08A54104_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A56884(game, pointer_cast<stArray>(&second), object);
+        build_held_value_from_object(game, pointer_cast<stArray>(&second), object);
         const u32 made = second;
         if (out != address_of(second)) gt_core_holder_reset(game, out, made);
         gt_core_holder_destroy(game, &second);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A57D74u, get_or_set_record_value, Word, (Game &game, u32 out, u3
     stRecord_holder_from_2(game, &local_0, source);
     const Ptr<Object_08A54104_1> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A56824(game, object, extra);
+    set_record_value_2(game, object, extra);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -93,9 +93,9 @@ GT_FUNCTION(0x08A58634u, load_data_from_buffer, Word, (Game &game, Ptr<Object_08
     Class_08CD2100_construct(game, block, 0u, length, 0u, 0u);
     local_0.f0 = block;
     gt_core_holder_copy_2(game, &text, &local_0);
-    const u32 made = text.f0;
+    const u32 made = text.core_holder;
     if (member != address_of(text)) gt_core_holder_reset(game, member, made);
-    gt_core_holder_destroy(game, &text.f0);
+    gt_core_holder_destroy(game, &text.core_holder);
     Ptr<Object_0880D054_2> target = self->f1C;
     if (target == 0u) {
         const Ptr<Object_08A58634_node> node = self->f18;
@@ -118,14 +118,14 @@ GT_FUNCTION(0x08A58634u, load_data_from_buffer, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08A5B2D0u, stArray_process_each_element, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A5B2D0_1> record)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    if (self->f3C == 0u) {
+    if (self->count == 0u) {
         return 0u;
     }
-    const Ptr<u32> list = address_of(self->f38);
+    const Ptr<u32> list = address_of(self->holder);
     const Ptr<u32> stamp = address_of(record->f18);
     u32 index = 0u;
     do {
-        const Ptr<stArray> entry = self->f38;
+        const Ptr<stArray> entry = self->holder;
         if (entry == 0u) gt_core_null_object_check(game);
         const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
         const u32 scaled = static_cast<u32>(static_cast<s32>(index) * static_cast<s32>(size));
@@ -137,12 +137,12 @@ GT_FUNCTION(0x08A5B2D0u, stArray_process_each_element, Word, (Game &game, Ptr<st
             if (owner == 0u) gt_core_null_object_check(game);
             offset = owner->fC + scaled;
         }
-        func_08A57B54(game, address_of(local_0), list, stamp, offset);
+        construct_st_record(game, address_of(local_0), list, stamp, offset);
         const Ptr<Object_08A56974> result = local_0;
         if (result == 0u) gt_core_null_object_check(game);
-        func_08A56974(game, result);
+        call_held_object_virtual_with_self(game, result);
         gt_core_holder_destroy(game, &local_0);
-    } while (index < self->f3C);
+    } while (index < self->count);
     return 0u;
 }
 
@@ -152,8 +152,8 @@ GT_FUNCTION(0x08A5B2D0u, stArray_process_each_element, Word, (Game &game, Ptr<st
 GT_FUNCTION(0x08A5B4D8u, stArray_set_element_value, Word, (Game &game, Ptr<stArray> owner, Ptr<Object_08A5B4D8_1> record, u32 count, u32 output)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<u32> list = address_of(owner->f38);
-    const Ptr<stArray> entry = owner->f38;
+    const Ptr<u32> list = address_of(owner->holder);
+    const Ptr<stArray> entry = owner->holder;
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
     const u32 scaled = static_cast<u32>(static_cast<s32>(size) * static_cast<s32>(count));
@@ -164,10 +164,10 @@ GT_FUNCTION(0x08A5B4D8u, stArray_set_element_value, Word, (Game &game, Ptr<stArr
         if (node == 0u) gt_core_null_object_check(game);
         extent = node->fC + scaled;
     }
-    func_08A57B54(game, address_of(local_0), list, address_of(record->f18), extent);
+    construct_st_record(game, address_of(local_0), list, address_of(record->f18), extent);
     const Ptr<Object_08A54104_1> result = local_0;
     if (result == 0u) gt_core_null_object_check(game);
-    func_08A56824(game, result, output);
+    set_record_value_2(game, result, output);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -175,8 +175,8 @@ GT_FUNCTION(0x08A5B4D8u, stArray_set_element_value, Word, (Game &game, Ptr<stArr
 // value halved logically (plus the low bit) and 0x08B71328 on that result twice, else only 0x08B6EE80 on the value.
 GT_FUNCTION(0x08A5D9D4u, hULong_to_double, DoubleWord, (Game &game, Ptr<hULong> record)) {
     GT_FRAME(0x10u);
-    const u32 value_hi = record->f1C;
-    const Ptr<u32> value_lo = record->f18;
+    const u32 value_hi = record->high_word;
+    const Ptr<u32> value_lo = record->low_word;
     const u32 answer = compare_signed_int64(game, value_lo, value_hi, 0u, 0u);
     const u32 carry = value_hi << 31;
     if (signed_of(answer) > 0) {

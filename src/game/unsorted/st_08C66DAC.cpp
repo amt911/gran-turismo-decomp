@@ -30,10 +30,10 @@ using namespace st_08C66DAC;
 GT_FUNCTION(0x08C676F0u, NumPut_do_put_pointer, DoubleWord, (Game &game, Ptr<Object_08C59E90> value_slot, Ptr<Object_08C676F0_1> source, Ptr<Object_08B659B4> format, u32 fill_character, u32 value)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(fill_character));
     GT_FRAME(0x50u);
-    const u32 old = format->fC;
+    const u32 old = format->flags;
     const u32 first = source->f0;
     const u32 extra = source->f4;
-    format->fC = (old & 0xFFFFBFA5u) | 0x208u;
+    format->flags = (old & 0xFFFFBFA5u) | 0x208u;
     put(game, frame.at(0x10u), first);
     put8(game, frame.at(0x14u), extra);
     const u64 both = put_formatted_unsigned_integer(game, value_slot, frame.at(0x10u), format, fill, value);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C676F0u, NumPut_do_put_pointer, DoubleWord, (Game &game, Ptr<Obj
     const u32 at_end = static_cast<u32>(both >> 32);
     put(game, frame.at(0x24u), at_end);
     put8(game, frame.at(4u), u8_at(game, frame.at(0x24u)));
-    format->fC = old;
+    format->flags = old;
     return pair(result, word(game, frame.at(4u)));
 }
 

@@ -33,7 +33,7 @@ using namespace st_08C741BC;
 // Appends the text of the string a1 onto the string a0: the text length sits at data-0xC, the buffer's used length at
 // block-0xC, its capacity at block-8 and the shared flag at block-4 (above zero means grow); 0x08C75840 grows, then a byte
 // or guest::memcpy copies, the length and flag are stored and the terminator written. Returns a0.
-GT_FUNCTION(0x08C75D90u, func_08C75D90, Word, (Game &game, Ptr<Object_08C75D90> string, Ptr<Object_08C75D90_1> other)) {
+GT_FUNCTION(0x08C75D90u, append_string_object, Word, (Game &game, Ptr<Object_08C75D90> string, Ptr<Object_08C75D90_1> other)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     Ptr<u8> text = other->f0;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C75D90u, func_08C75D90, Word, (Game &game, Ptr<Object_08C75D90> 
         }
         const Ptr<Object_0880D054_2> target = block + base;
         if (length == 1u) {
-            target->f0[0u] = *text;
+            target->buffer[0u] = *text;
         } else {
             gt_libc_memcpy(game, target, text, length);
         }

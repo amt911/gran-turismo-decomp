@@ -28,15 +28,15 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
     local_80 = self + 0xCu;
     const u32 values = frame.at(0u);
     for (u32 i = 0u; i < 3u; ++i) {
-        const u32 pending = record->f98[i].f0;
+        const u32 pending = record->pending_items[i].f0;
         if (pending == 0u) continue;
-        const u32 name = record->f98[i].f8;
-        float value = record->f98[i].f4;
+        const u32 name = record->pending_items[i].f8;
+        float value = record->pending_items[i].f4;
         if (invoke_method_by_dotted_path(game, owner, values, name) != 0u) value = value + float_at(game, values + 0x30u + 4u * i);
-        record->f30.f0[i] = value;
-        record->f98[i].f0 = 0u;
+        record->rotation_vector.f0[i] = value;
+        record->pending_items[i].f0 = 0u;
     }
-    const u32 text = record->f88;
+    const u32 text = record->text;
     const u32 length = word(game, text - 0xCu);
     if (length != 0u) {
         const u32 block = frame.at(0x40u);
@@ -51,10 +51,10 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
                 put(game, frame.at(8u), z);
                 put(game, frame.at(0xCu), w);
                 put(game, frame.at(0u), x);
-                bits(record->f30.f0[0u]) = x;
-                bits(record->f30.f0[1u]) = word(game, frame.at(4u));
-                bits(record->f30.f0[2u]) = word(game, frame.at(8u));
-                bits(record->f3C) = word(game, frame.at(0xCu));
+                bits(record->rotation_vector.f0[0u]) = x;
+                bits(record->rotation_vector.f0[1u]) = word(game, frame.at(4u));
+                bits(record->rotation_vector.f0[2u]) = word(game, frame.at(8u));
+                bits(record->rotation_w) = word(game, frame.at(0xCu));
                 func_08B4E9D4(game, record, record + 0x40u);
             } else {
                 func_08B4E9CC(game, record, block, record + 0x40u);
@@ -68,38 +68,38 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
     const float amount = psp_mul(step, factor);
     const Ptr<Object_088705D4_holder> holder = local_80;
     const Ptr<Object_0886CBE8_1> current = holder->f0;
-    const float rate = current->f94;
-    float angle = current->f90;
+    const float rate = current->rate;
+    float angle = current->angle;
     if (!(rate == 0.0f)) {
         angle = angle + psp_mul(amount, rate);
-        current->f90 = angle;
+        current->angle = angle;
         if (angle <= -180.0f) {
             do {
                 angle = angle + 360.0f;
             } while (angle <= -180.0f);
-            current->f90 = angle;
+            current->angle = angle;
         }
         if (180.0f < angle) {
             do {
                 angle = angle - 360.0f;
             } while (180.0f < angle);
-            current->f90 = angle;
+            current->angle = angle;
         }
     }
     if (angle == 0.0f) return holder;
-    const u32 x = bits(current->f30.f0[0u]);
-    const u32 y = bits(current->f30.f0[1u]);
-    const u32 z = bits(current->f30.f0[2u]);
-    const u32 w = bits(current->f3C);
+    const u32 x = bits(current->rotation_vector.f0[0u]);
+    const u32 y = bits(current->rotation_vector.f0[1u]);
+    const u32 z = bits(current->rotation_vector.f0[2u]);
+    const u32 w = bits(current->rotation_w);
     put(game, frame.at(0u), x);
     put(game, frame.at(4u), y);
     put(game, frame.at(8u), z);
     put(game, frame.at(0xCu), w);
-    const u32 result = build_rotation_y(game, current, current->f90 * float_of(0x3C8EFA35u));
-    bits(current->f30.f0[0u]) = word(game, frame.at(0u));
-    bits(current->f30.f0[1u]) = word(game, frame.at(4u));
-    bits(current->f30.f0[2u]) = word(game, frame.at(8u));
-    bits(current->f3C) = word(game, frame.at(0xCu));
+    const u32 result = build_rotation_y(game, current, current->angle * float_of(0x3C8EFA35u));
+    bits(current->rotation_vector.f0[0u]) = word(game, frame.at(0u));
+    bits(current->rotation_vector.f0[1u]) = word(game, frame.at(4u));
+    bits(current->rotation_vector.f0[2u]) = word(game, frame.at(8u));
+    bits(current->rotation_w) = word(game, frame.at(0xCu));
     return result;
 }
 
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
 // set, 0x08B6728C runs first with the value and 1.0 and its f0 is stored.
 GT_FUNCTION(0x08884BD8u, update_held_object_value, Void, (Game &game, Ptr<Object_088737EC> self, u32 arg)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08AF7FF8_1> target = bits(self->f38.fC);
+    Ptr<Object_08AF7FF8_1> target = bits(self->container.fC);
     if (target == 0u) return;
     bool loaded = true;
     float value = 0.0f;
@@ -121,14 +121,14 @@ GT_FUNCTION(0x08884BD8u, update_held_object_value, Void, (Game &game, Ptr<Object
             value = call_pointer(game, method, {owner_again, arg}).f0;
             loaded = false;
         }
-        target = bits(self->f38.fC);
+        target = bits(self->container.fC);
     }
     if (loaded) {
         value = float_at(game, self + 0x164u);
     }
     const u32 limited = bit_field(word(game, self + 0x78u), 14u, 1u);
     if (limited != 0u) value = compute_float_remainder_checked(game, value, 1.0f);
-    target->f1C = value;
+    target->height = value;
 }
 
 } // namespace gt::game

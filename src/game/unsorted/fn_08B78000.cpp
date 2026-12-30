@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B78040u, open_descriptor_stream, Word, (Game &game, u32 self, Pt
 
 // Initialises the object at a0 as a 0x20-byte record: pointers 0x08B7B898 at +0x2C, 0x08B7B6F0 at +0x20, 0x08B7B780 at +0x24
 // and 0x08B7B804 at +0x28; halfwords value at +0xC and halfword_e at +0xE; zero words at +0, +4, +8, +0x10, +0x14, +0x18; self at +0x1C.
-GT_FUNCTION(0x08B78360u, func_08B78360, Void, (Game &game, Ptr<Object_08B78360> self, u32 value, u32 halfword_e)) {
+GT_FUNCTION(0x08B78360u, construct_context_registered_object, Void, (Game &game, Ptr<Object_08B78360> self, u32 value, u32 halfword_e)) {
     self->f2C = 0x08B7B898u;
     self->f20 = 0x08B7B6F0u;
     self->fC = value;
@@ -90,20 +90,20 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
         return 0u;
     }
     const auto fail = [&] {
-        self->fC |= 0x40u;
+        self->flags |= 0x40u;
         return 0xFFFFFFFFu;
     };
-    const auto copy_from = [&](Ptr<u8> source, u32 count) { gt_libc_memmove(game, address_of(self->f0->f0[0u]), source, count); };
+    const auto copy_from = [&](Ptr<u8> source, u32 count) { gt_libc_memmove(game, address_of(self->cursor->f0[0u]), source, count); };
     const auto flush = [&] { return flush_stream_2(game, self) != 0u; };
     const auto writer = [&](u32 source, u32 count) {
-        return call_pointer(game, self->f24, {self->f1C, source, count}).v0;
+        return call_pointer(game, self->writer, {self->handle, source, count}).v0;
     };
-    u32 flags = self->fC;
-    if ((flags & 8u) == 0u || self->f10 == 0u) {
+    u32 flags = self->flags;
+    if ((flags & 8u) == 0u || self->buffer_start == 0u) {
         if (prepare_stream_for_writing_2(game, self) != 0u) {
             return 0xFFFFFFFFu;  // no error flag on this path
         }
-        flags = self->fC;
+        flags = self->flags;
     }
     Ptr<Object_08B79074_block> block = request->f0;
     if ((flags & 2u) != 0u) {
@@ -147,26 +147,26 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
                 ++block;
             } while (length == 0u);
             for (;;) {  // per chunk of the entry
-                const u32 state = self->fC;
-                u32 free_run = self->f8;
+                const u32 state = self->flags;
+                u32 free_run = self->free_space;
                 u32 consumed;
                 u32 advance;
                 if ((state & 0x200u) != 0u) {
                     advance = free_run;
                     if (free_run < length && (state & 0x80u) != 0u) {
-                        const Ptr<Object_08B7B3C0_1> put_before = self->f0;
-                        const Ptr<Object_08B7B3C0_1> end_before = self->f10;
+                        const Ptr<Object_08B7B3C0_1> put_before = self->cursor;
+                        const Ptr<Object_08B7B3C0_1> end_before = self->buffer_start;
                         const u32 buffer = libc_reent(game);
                         free_run = put_before - end_before;  // the delay slot of the call, before it runs
                         const u32 target = free_run + length;
-                        const Ptr<Object_08B7B3C0_1> grown = func_08B35EB8(game, buffer, address_of(self->f10->f0[0u]), target);
+                        const Ptr<Object_08B7B3C0_1> grown = func_08B35EB8(game, buffer, address_of(self->buffer_start->f0[0u]), target);
                         if (grown == 0u) {
                             return fail();
                         }
-                        self->f0 = grown + free_run;
-                        self->f14 = target;
-                        self->f10 = grown;
-                        self->f8 = length;
+                        self->cursor = grown + free_run;
+                        self->capacity = target;
+                        self->buffer_start = grown;
+                        self->free_space = length;
                         free_run = length;
                         advance = length;
                     }
@@ -175,26 +175,26 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
                         free_run = length;
                     }
                     copy_from(data, advance);
-                    self->f8 -= free_run;
-                    self->f0 = self->f0 + advance;
+                    self->free_space -= free_run;
+                    self->cursor = self->cursor + advance;
                     consumed = length;
                     advance = length;
-                } else if (self->f10 < self->f0 && free_run < length) {
+                } else if (self->buffer_start < self->cursor && free_run < length) {
                     advance = free_run;
                     copy_from(data, free_run);
-                    self->f0 = self->f0 + free_run;
+                    self->cursor = self->cursor + free_run;
                     if (flush()) {
                         return fail();
                     }
                     consumed = free_run;
-                } else if (length < self->f14) {
+                } else if (length < self->capacity) {
                     copy_from(data, length);
-                    self->f8 -= length;
-                    self->f0 = self->f0 + length;
+                    self->free_space -= length;
+                    self->cursor = self->cursor + length;
                     consumed = length;
                     advance = length;
                 } else {
-                    const u32 written = writer(data, self->f14);
+                    const u32 written = writer(data, self->capacity);
                     if (signed_of(written) <= 0) {
                         return fail();
                     }
@@ -230,14 +230,14 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
                 chunk_limit = found != 0u ? found - data + 1u : length + 1u;
             }
             const u32 want = length < chunk_limit ? length : chunk_limit;
-            const u32 limit = self->f14;
-            const u32 room = self->f8 + limit;
+            const u32 limit = self->capacity;
+            const u32 room = self->free_space + limit;
             u32 consumed;
             bool flushed = false;
             bool copied = false;
-            if (self->f10 < self->f0 && signed_of(room) < signed_of(want)) {
+            if (self->buffer_start < self->cursor && signed_of(room) < signed_of(want)) {
                 copy_from(data, room);
-                self->f0 = self->f0 + room;
+                self->cursor = self->cursor + room;
                 if (flush()) {
                     return fail();
                 }
@@ -254,8 +254,8 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
             if (!copied) {
                 if (signed_of(want) < signed_of(limit)) {
                     copy_from(data, want);
-                    self->f8 -= want;
-                    self->f0 = self->f0 + want;
+                    self->free_space -= want;
+                    self->cursor = self->cursor + want;
                     consumed = want;
                 } else {
                     const u32 written = writer(data, limit);
@@ -342,31 +342,31 @@ GT_FUNCTION(0x08B797D0u, call_with_thread_record, Word, (Game &game)) {
 // is statted to pick the flags, and a 0x400-byte buffer is allocated (the small area if that fails); a character device may set flag 1.
 GT_FUNCTION(0x08B797F0u, allocate_stream_buffer, Void, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     GT_FRAME(0x50u);
-    const auto flags = [&]() -> u32 { return stream->fC; };
-    const auto set_flags = [&](u32 value) { stream->fC = value; };
+    const auto flags = [&]() -> u32 { return stream->flags; };
+    const auto set_flags = [&](u32 value) { stream->flags = value; };
     const auto small_area = [&]() {
-        stream->f14 = 1u;
-        stream->f10 = stream + 0x43u;
-        stream->f0 = stream + 0x43u;
+        stream->capacity = 1u;
+        stream->buffer_start = stream + 0x43u;
+        stream->cursor = stream + 0x43u;
     };
     if ((flags() & 2u) != 0u) {
         small_area();
         return;
     }
-    const s32 descriptor = stream->fE;
+    const s32 descriptor = stream->descriptor;
     bool interactive = false;
     bool regular_file = false;
     if (descriptor >= 0) {
         const u32 owner = libc_reent(game);
-        const u32 status = call_and_store_error(game, owner, static_cast<u32>(stream->fE), frame.at(0u));
+        const u32 status = call_and_store_error(game, owner, static_cast<u32>(stream->descriptor), frame.at(0u));
         if (static_cast<s32>(status) >= 0) {
             const u32 mode = word(game, frame.at(4u)) & 0xF000u;
             interactive = mode == 0x2000u;
             regular_file = mode == 0x8000u;
         }
     }
-    if (regular_file && stream->f28 == 0x08B7B804u) {
-        stream->f40.fC = 0x400u;
+    if (regular_file && stream->seek == 0x08B7B804u) {
+        stream->ungetc_buffer.fC = 0x400u;
         set_flags(flags() | 0x400u);
     } else {
         set_flags(flags() | 0x800u);
@@ -382,9 +382,9 @@ GT_FUNCTION(0x08B797F0u, allocate_stream_buffer, Void, (Game &game, Ptr<Object_0
     const u32 value = flags() | 0x80u;
     owner_again->f3C = 0x08B785A4u;
     set_flags(value);
-    stream->f10 = buffer;
-    stream->f14 = 0x400u;
-    stream->f0 = buffer;
+    stream->buffer_start = buffer;
+    stream->capacity = 0x400u;
+    stream->cursor = buffer;
     if (!interactive) return;
     if (func_08B779E8(game) == 0u) return;
     set_flags(flags() | 1u);
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
 GT_FUNCTION(0x08B7A2C8u, open_file_storing_errno, Word, (Game &game, Ptr<Object_08B7865C> errno_out, u32 path, u32 flags, u32 mode)) {
     GT_FRAME(0x10u);
     g_08D774A8 = 0u;
-    const u32 result = func_08B7748C(game, path, flags, mode);
+    const u32 result = open_path_translate_flags(game, path, flags, mode);
     if (result == 0xFFFFFFFFu) {
         const u32 error = g_08D774A8;
         if (error != 0u) errno_out->f0 = error;
@@ -488,9 +488,9 @@ GT_FUNCTION(0x08B7B298u, read_stream_byte, Word, (Game &game, Ptr<Object_08B6197
         if (refill_read_buffer(game, self) != 0u) {
             return 0xFFFFFFFFu;
         }
-        const Ptr<Object_08B7B3C0_1> position = self->f0;
-        self->f4 -= 1u;
-        self->f0 = position + 1u;
+        const Ptr<Object_08B7B3C0_1> position = self->cursor;
+        self->unread_count -= 1u;
+        self->cursor = position + 1u;
         return position->f0[0u];
     }
 }
@@ -507,7 +507,7 @@ GT_FUNCTION(0x08B7B298u, read_stream_byte, Word, (Game &game, Ptr<Object_08B6197
 GT_FUNCTION(0x08B7B3C0u, set_stream_buffer_2, Void, (Game &game, Ptr<Object_08B6197C_1> record, Ptr<Object_08B7B3C0_1> buffer, u32 mode, u32 size)) {
     GT_FRAME(0x20u);
     u32 globals = libc_reent(game);
-    if (Ptr<Object_08B35E30>(globals)->f38 == 0u) {
+    if (Ptr<Object_08B35E30>(globals)->initialized == 0u) {
         globals = libc_reent(game);
         initialize_standard_streams(game, globals);
     }
@@ -518,25 +518,25 @@ GT_FUNCTION(0x08B7B3C0u, set_stream_buffer_2, Void, (Game &game, Ptr<Object_08B6
         return;
     }
     flush_stream_2(game, record);
-    u32 flags = record->fC;
-    record->f4 = 0u;
+    u32 flags = record->flags;
+    record->unread_count = 0u;
     record->f18 = 0u;
     if ((flags & 0x80u) != 0u) {
         // The record owns its buffer: release it and forget it.
         globals = libc_reent(game);
-        func_08B354A4(game, globals, record->f10);
-        flags = record->fC;
-        record->f10 = 0u;
+        func_08B354A4(game, globals, record->buffer_start);
+        flags = record->flags;
+        record->buffer_start = 0u;
     }
     flags &= 0xFFFFFF7Cu;  // the asm's mask: -0x84
-    record->fC = flags;
+    record->flags = flags;
     if (mode == 2u) {
         // The one-byte buffer at +0x43.
-        record->fC = flags | 2u;
-        record->f14 = 1u;
-        record->f10 = record + 0x43u;
-        record->f8 = 0u;
-        record->f0 = record + 0x43u;
+        record->flags = flags | 2u;
+        record->capacity = 1u;
+        record->buffer_start = record + 0x43u;
+        record->free_space = 0u;
+        record->cursor = record + 0x43u;
         return;
     }
     if (buffer == 0u) {
@@ -547,33 +547,33 @@ GT_FUNCTION(0x08B7B3C0u, set_stream_buffer_2, Void, (Game &game, Ptr<Object_08B6
             block = static_cast<u32>(gt_libc_malloc(game, 0x400u));
             if (block == 0u) {
                 // Read again: the two allocations may have changed the flags.
-                record->fC |= 2u;
-                record->f14 = 1u;
-                record->f10 = record + 0x43u;
-                record->f8 = 0u;
-                record->f0 = record + 0x43u;
+                record->flags |= 2u;
+                record->capacity = 1u;
+                record->buffer_start = record + 0x43u;
+                record->free_space = 0u;
+                record->cursor = record + 0x43u;
                 return;
             }
             size = 0x400u;
         }
         buffer = block;
-        flags = record->fC | 0x80u;
-        record->fC = flags;
+        flags = record->flags | 0x80u;
+        record->flags = flags;
     }
     if (mode != 0u) {
         // Line buffered: the count at +0x18 is minus the size, and bit 0 goes on.
         record->f18 = buffer != 0u ? 0u - size : 0u;
         flags |= 1u;
-        record->fC = flags;
+        record->flags = flags;
     }
     // The buffer goes in place through the stdio globals.
     globals = libc_reent(game);
-    flags = record->fC;
+    flags = record->flags;
     Ptr<Object_08B7B3C0_globals>(globals)->f3C = 0x08B785A4u;
-    record->f10 = buffer;
-    record->f0 = buffer;
-    record->f14 = size;
-    if ((flags & 8u) != 0u) record->f8 = (flags & 3u) == 0u ? size : 0u;
+    record->buffer_start = buffer;
+    record->cursor = buffer;
+    record->capacity = size;
+    if ((flags & 8u) != 0u) record->free_space = (flags & 3u) == 0u ? size : 0u;
 }
 
 GT_FUNCTION(0x08B7B5D0u, func_08B7B5D0, Word, (Game &)) {
@@ -601,9 +601,9 @@ GT_FUNCTION(0x08B7B780u, write_to_stream_file, Word, (Game &game, Ptr<Object_08B
     return write_file_storing_errno(game, handle, static_cast<u32>(static_cast<s32>(static_cast<s16>(self->fE))), first, second);
 }
 
-// func_08B7B9AC(dest): strcat. The end of the string at dest (the first zero byte; the asm tests four bytes at a time once dest is aligned, which finds the same byte) is passed to
+// append_c_string_at_end(dest): strcat. The end of the string at dest (the first zero byte; the asm tests four bytes at a time once dest is aligned, which finds the same byte) is passed to
 // libc_strcpy(end, src) (src stays the caller's); the answer is dest.
-GT_FUNCTION(0x08B7B9ACu, func_08B7B9AC, Void, (Game &game, Ptr<u8> dest, u32 src)) {
+GT_FUNCTION(0x08B7B9ACu, append_c_string_at_end, Void, (Game &game, Ptr<u8> dest, u32 src)) {
     GT_FRAME(0x10u);
     u32 end = dest;
     while (*Ptr<u8>{end} != 0u) ++end;

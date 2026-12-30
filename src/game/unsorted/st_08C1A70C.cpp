@@ -25,7 +25,7 @@ using namespace structured;
 // a0+0x18; returns the new object.
 GT_FUNCTION(0x08C1A70Cu, Class_08CD1DE8_clone, Word, (Game &game, Ptr<Object_08C1A348> self)) {
     GT_FRAME(0x10u);
-    const u32 owner = self->fC;
+    const u32 owner = self->owner;
     const Ptr<Object_08C19CEC> object = static_cast<u32>(operator_new(game, 0x14u));
     Class_08CD0E30_construct(game, object, owner, self->f18);
     return object;
@@ -152,12 +152,12 @@ GT_FUNCTION(0x08C2626Cu, Class_08CD4038_call_member_chain_with_string, Word, (Ga
 GT_FUNCTION(0x08C2815Cu, Class_08CD4108_destroy, Word, (Game &game, Ptr<Object_08C27D08> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD4108;
+        self->method_table = methods_08CD4108;
         erase_subtree(game, self + 0xCu, word(game, self + 0x14u));
         gt_core_holder_destroy(game, self + 8u);
-        self->f0 = methods_08CD1F30;
+        self->method_table = methods_08CD1F30;
     }
-    return gt_core_holder_destroy(game, address_of(self->f4));
+    return gt_core_holder_destroy(game, address_of(self->child_holder));
 }
 
 } // namespace gt::game

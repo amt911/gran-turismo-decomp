@@ -54,9 +54,9 @@ GT_FUNCTION(0x0882A690u, mOrganizer_holder_from_2, Word, (Game &game, u32 object
 // stores 0x088CEF98's float at +0xEC + 4 * 0x088CF6D0(), and adds +0xD4 into +0xD0.
 GT_FUNCTION(0x088CF6D8u, update_ratio_level_and_history, Void, (Game &game, Ptr<Object_088CEA34> object)) {
     GT_FRAME(0x20u);
-    const float saved_value = object->f13C;
+    const float saved_value = object->short_divisor;
     const float ratio = func_088CEF88(game, object) / saved_value;
-    object->fE8 = saved_value;
+    object->default_divisor = saved_value;
     if (ratio < float_of(0x3D4CCCCDu)) {
         object->fE0 = 0u;
     } else {
@@ -68,11 +68,11 @@ GT_FUNCTION(0x088CF6D8u, update_ratio_level_and_history, Void, (Game &game, Ptr<
     }
     const u32 index = func_088CF6D0(game, object);
     const float value = get_scaled_ratio(game, object);
-    const float first = object->fD0;
-    const float second = object->fD4;
-    object->fEC[index] = value;
-    object->fD4 = 0.0f;
-    object->fD0 = add_single_r479(first, second);
+    const float first = object->accumulated_value;
+    const float second = object->increment_value;
+    object->value_history[index] = value;
+    object->increment_value = 0.0f;
+    object->accumulated_value = add_single_r479(first, second);
 }
 
 // A temporary at sp+8 comes from 0x0897E844(source_value), the virtual +0xC of *source fills sp+4, 0x0897F34C combines them,

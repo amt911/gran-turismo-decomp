@@ -57,28 +57,28 @@ static u32 init_byte_value_811(Game &game, u32 object, u32 byte_value, u32 tag, 
 // Sets the tag byte (tag) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with source.
 GT_FUNCTION(0x08A644FCu, Class_08CD2868_construct, Void, (Game &game, Ptr<Object_08A644FC> object, u32 tag, Ptr<u32> source)) {
     put8(game, object + 4u, tag);
-    const u32 header = object->f4 & 0xFFu;
-    object->f0 = methods_08CD2868;
-    object->f4 = header;
-    Symbol_copy(game, address_of(object->f8), source);
+    const u32 header = object->header & 0xFFu;
+    object->method_table = methods_08CD2868;
+    object->header = header;
+    Symbol_copy(game, address_of(object->symbol), source);
 }
 
 // Sets the tag byte (tag) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with source.
 GT_FUNCTION(0x08A64528u, Class_08CD2868_construct_2, Word, (Game &game, Ptr<Object_08A644FC> object, u32 tag, Ptr<u32> source)) {
     put8(game, object + 4u, tag);
-    const u32 header = object->f4 & 0xFFu;
-    object->f0 = methods_08CD2868;
-    object->f4 = header;
-    return Symbol_copy(game, address_of(object->f8), source);
+    const u32 header = object->header & 0xFFu;
+    object->method_table = methods_08CD2868;
+    object->header = header;
+    return Symbol_copy(game, address_of(object->symbol), source);
 }
 
 // Sets tag 0x22 and vtable 0x08CD2DE0 of the object in a0, then continues in 0x08A6972C on object+8.
 GT_FUNCTION(0x08A66AD0u, Class_08CD2DE0_construct_2, Void, (Game &game, Ptr<Object_08A627A8> object, Ptr<u32> source)) {
     put8(game, object + 4u, 0x22u);
-    const u32 header = object->f4 & 0xFFu;
-    object->f0 = methods_08CD2DE0;
-    object->f4 = header;
-    Symbol_copy(game, address_of(object->f8), source);
+    const u32 header = object->header & 0xFFu;
+    object->method_table = methods_08CD2DE0;
+    object->header = header;
+    Symbol_copy(game, address_of(object->symbol), source);
 }
 
 // Constructs the value object in a0: tag 0x41, the byte byte_value at +8, vtable 0x08CD35E8.

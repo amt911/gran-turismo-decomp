@@ -21,8 +21,8 @@ GT_FUNCTION(0x088E4C28u, submit_best_record, Void, (Game &game, Ptr<Object_088DE
 
     if (mode == 0xFFFFFFFFu) return;
     const Ptr<Object_088EB410> owner = owner_holder->f0;
-    const Ptr<Object_088E4C28_first> first = address_of(owner->f128);
-    const Ptr<Object_088E4C28_second> second = address_of(owner->f178);
+    const Ptr<Object_088E4C28_first> first = address_of(owner->first_record);
+    const Ptr<Object_088E4C28_second> second = address_of(owner->second_record);
     const s32 first_half = s16_at(game, first);
     if (first_half != -1) {
         const u32 stored_low = word(game, first + 8u);
@@ -30,7 +30,7 @@ GT_FUNCTION(0x088E4C28u, submit_best_record, Void, (Game &game, Ptr<Object_088DE
         if (stored_low == low && stored_high == high) {
             return;
         }
-        const u32 ordering = owner->f52A;
+        const u32 ordering = owner->ordering;
         const bool stored_smaller = stored_high < high || (stored_high == high && stored_low < low);
         if (ordering != (stored_smaller ? 1u : 0u)) {
             return;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x088E4C28u, submit_best_record, Void, (Game &game, Ptr<Object_088DE
         if (stored_low == low && stored_high == high) {
             copy = false;
         } else {
-            const u32 ordering = owner_holder->f0->f52A;
+            const u32 ordering = owner_holder->f0->ordering;
             const bool new_smaller = high < stored_high || (high == stored_high && low < stored_low);
             result = high < stored_high ? 1u : (low < stored_low ? 1u : 0u);
             if (ordering == (new_smaller ? 1u : 0u)) copy = false;
@@ -78,16 +78,16 @@ GT_FUNCTION(0x088E6E14u, send_state_to_channel, Void, (Game &game, Ptr<Object_08
     func_08B09974(game, manager);
     func_088EF430(game);
     const Ptr<Object_088EB410> first_owner = self->f0;
-    func_08B08A88(game, first_owner->f28[3u].f8);
+    func_08B08A88(game, first_owner->children[3u].f8);
     func_088EF438(game);
     const Ptr<Object_088EB410> second_owner = self->f0;
-    func_08B08A70(game, second_owner->f28[3u].f8);
+    func_08B08A70(game, second_owner->children[3u].f8);
     func_088EF438(game);
     func_088EF438(game);
     func_088EF438(game);
     func_088EF438(game);
     const Ptr<Object_088EB410> fifth_owner = self->f0;
-    func_08B08AA0(game, fifth_owner->f28[3u].f8);
+    func_08B08AA0(game, fifth_owner->children[3u].f8);
     func_088EF430(game);
     func_088EF438(game);
     func_088EF438(game);

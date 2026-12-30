@@ -42,7 +42,7 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
 // Puts the vtable in the object, calls get_or_reset_shared_instance(1) and ends in SlotObject_destroy(object).
 GT_FUNCTION(0x08A380B8u, mRandom_destroy_2, Word, (Game &game, Ptr<mRandom> object)) {
     GT_FRAME(0x10u);
-    object->f0 = methods_08CD16E0;
+    object->method_table = methods_08CD16E0;
     get_or_reset_shared_instance(game, 1u);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
@@ -66,27 +66,27 @@ GT_FUNCTION(0x08AE1044u, set_float_level_over_time, Word, (Game &game, u32 index
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().
-GT_FUNCTION(0x08BF9104u, func_08BF9104, Word, (Game &game, u32 tree, u32 key_pointer)) {
+GT_FUNCTION(0x08BF9104u, find_event_tree_lower_bound, Word, (Game &game, u32 tree, u32 key_pointer)) {
     return tree_lower_bound(game, tree, key_pointer);
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().
-GT_FUNCTION(0x08BFE7D0u, func_08BFE7D0, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_pointer)) {
+GT_FUNCTION(0x08BFE7D0u, find_symbol_table_lower_bound, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_pointer)) {
     return tree_lower_bound(game, tree, key_pointer);
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().
-GT_FUNCTION(0x08C009CCu, func_08C009CC, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C009CCu, find_string_map_lower_bound, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_pointer)) {
     return tree_lower_bound(game, tree, key_pointer);
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().
-GT_FUNCTION(0x08C1D250u, func_08C1D250, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_pointer)) {
+GT_FUNCTION(0x08C1D250u, lower_bound_structure_member, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<u32> key_pointer)) {
     return tree_lower_bound(game, tree, key_pointer);
 }
 
 // The first node of the tree whose key is not below *key_pointer, or end().
-GT_FUNCTION(0x08C25AF4u, func_08C25AF4, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C25AF4u, find_tree_lower_bound, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, u32 key_pointer)) {
     return tree_lower_bound(game, tree, key_pointer);
 }
 

@@ -59,39 +59,39 @@ GT_FUNCTION(0x089E0080u, mImageFace_enlist_at_end, Word, (Game &game)) {
 GT_FUNCTION(0x089E2210u, mImageFace_construct, Void, (Game &game, Ptr<mImageFace> self)) {
     GT_FRAME(0x10u);
     mColorFace_construct_2(game, pointer_cast<Object_089E1F4C>(self));
-    self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
-    u32 flags = self->f1B0;
+    self->method_table = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    u32 flags = self->flags;
     flags = with_bit_field(flags, 0u, 3u, 3u);
     flags |= 0x46u;
     flags = with_bit_field(flags, 0u, 7u, 3u);
-    self->f38 = methods_08CBC71C;
+    self->secondary_method_table = methods_08CBC71C;
     const u32 shared = &g_08D74FDC;
-    self->f1AC = shared;
-    self->f1B0 = flags;
-    self->f1A4 = shared;
-    self->f1A8 = shared;
+    self->shadow_path = shared;
+    self->flags = flags;
+    self->image_path = shared;
+    self->emission_path = shared;
     self->tex_env_color = 0u;
     self->f1D0 = 0xFFFFFFFFu;
     self->f1CC = 1.0f;
     self->f1C4 = 0u;
     self->f1C8 = 0u;
-    self->f1E0 = 0u;
+    self->tex_blur_x = 0u;
     self->tex_blur_y = 0u;
-    self->f209 = 1u;
-    self->f208 = 1u;
-    self->f20A = 0u;
-    self->f20B = 0u;
+    self->row_count = 1u;
+    self->column_count = 1u;
+    self->current_column = 0u;
+    self->current_row = 0u;
     for (u32 member = 0x20Cu; member <= 0x220u; member += 4u) func_089E4C14(game, self + member, &g_08CF6ED8);
-    self->f204 = 1.0f;
+    self->texture_bottom_2 = 1.0f;
     self->f224 = 1u;
     self->f228 = 0u;
-    self->f1E8[0u].f0 = 0.0f;
-    self->f1E8[0u].f4 = 0.0f;
-    self->f1F0 = 1.0f;
-    self->f1F4 = 0.0f;
+    self->texture_rect[0u].f0 = 0.0f;
+    self->texture_rect[0u].f4 = 0.0f;
+    self->texture_right_1 = 1.0f;
+    self->texture_top_1 = 0.0f;
     self->f1F8 = 1.0f;
-    self->f1FC = 1.0f;
-    self->f200 = 0.0f;
+    self->texture_bottom_1 = 1.0f;
+    self->texture_left_2 = 0.0f;
 }
 
 // Tail jump to 0x089E2860 with the word at 0x08CF5474.
@@ -111,14 +111,14 @@ GT_FUNCTION(0x089E5560u, mIconBox_enlist_at_end, Word, (Game &game)) {
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
 GT_FUNCTION(0x089E5814u, get_current_array_element, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
-    const u32 slot = self->f180;
+    const u32 slot = self->current_array_element;
     const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
     return array[index];
 }
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
 GT_FUNCTION(0x089E5A1Cu, get_current_array_element_2, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
-    const u32 slot = self->f180;
+    const u32 slot = self->current_array_element;
     const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
     return array[index];
 }

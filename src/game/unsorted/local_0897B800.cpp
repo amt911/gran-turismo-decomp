@@ -39,12 +39,12 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
     put(game, local + 4u, local);
     put(game, local, local);
 
-    Ptr<Object_0897B800_first> first = pointer_cast<Object_0897B800_first>(list_a->f0);
+    Ptr<Object_0897B800_first> first = pointer_cast<Object_0897B800_first>(list_a->next);
     if (first != list_a) {
         for (;;) {
             func_08973DB0(game, address_of(ref), address_of(first->f8));
             {
-                Ptr<Object_0897B800_first> node = pointer_cast<Object_0897B800_first>(list_a->f0);
+                Ptr<Object_0897B800_first> node = pointer_cast<Object_0897B800_first>(list_a->next);
                 func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
                 gt_core_holder_destroy(game, address_of(node->f8));
                 free_memory(game, node);
@@ -63,15 +63,15 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
                     const Ptr<Object_0897B800_table> table = object->f0;
                     const u32 method = table->f10C;
                     if (call_pointer(game, method, {object}).v0 == 0u) break;
-                    func_0897B6E4(game, self);
-                    if (list_b->f0 == list_b) break;
+                    process_queued_event_entries(game, self);
+                    if (list_b->next == list_b) break;
                     if (!last_bit_set(game, bits->f8.f0, static_cast<s32>(bits->fC.f0))) break;
-                    if (func_08B1A844(game) != 0u) break;
+                    if (query_exit_game_flag(game) != 0u) break;
                 }
             }
-            if (list_b->f0 != list_b) {
+            if (list_b->next != list_b) {
                 {
-                    Ptr<Object_0897B800_node_v2> node = pointer_cast<Object_0897B800_node_v2>(list_b->f4);
+                    Ptr<Object_0897B800_node_v2> node = pointer_cast<Object_0897B800_node_v2>(list_b->prev);
                     func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
                     gt_core_holder_destroy(game, address_of(node->f8));
                     free_memory(game, node);
@@ -83,9 +83,9 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
                 }
             }
             if (last_bit_set(game, bits->f8.f0, static_cast<s32>(bits->fC.f0)) &&
-                func_08B1A844(game) == 0u) {
+                query_exit_game_flag(game) == 0u) {
                 gt_core_holder_destroy(game, &ref);
-                first = pointer_cast<Object_0897B800_first>(list_a->f0);
+                first = pointer_cast<Object_0897B800_first>(list_a->next);
                 if (first != list_a) continue;
                 break;
             }
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
     }
     // v0 = the local list's first node (0x0897BA70), or the sentinel the walk ends on (delay slot at 0x0897BAE0): the
     // local list in both cases. 0x08BEDDC4 leaves v0 alone on an empty list, so it is the return value then.
-    func_08BEDDC4(game, local);
+    clear_reset_holder_list(game, local);
 }
 
 } // namespace gt::game

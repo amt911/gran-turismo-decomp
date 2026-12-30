@@ -20,7 +20,7 @@ GT_FUNCTION(0x08C73368u, imbue_locale_2, Word, (Game &game, u32 out, Ptr<Object_
     GT_FRAME(0x20u);
     copy_shared_reference(game, out, address_of(object->f1C));
     call_virtual(game, object, 8u, {object, value});
-    func_08B5D1E0(game, address_of(object->f1C), value);
+    assign_retain_release_reference(game, address_of(object->f1C), value);
     return out;
 }
 
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08C73F80u, add_data_reference, Word, (Game &game, Ptr<Object_08C73
 }
 
 // Stores in `*out` the result of 0x08C746F0(count, `value` as a signed byte).
-GT_FUNCTION(0x08C747B4u, func_08C747B4, Word, (Game &game, Ptr<u32> out, u32 count, u32 value, u32)) {
+GT_FUNCTION(0x08C747B4u, construct_filled_string, Word, (Game &game, Ptr<u32> out, u32 count, u32 value, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(value)));
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C747B4u, func_08C747B4, Word, (Game &game, Ptr<u32> out, u32 cou
 }
 
 // Stores in `*out` the result of 0x08C746F0(count, `value` as a signed byte).
-GT_FUNCTION(0x08C747E8u, func_08C747E8, Word, (Game &game, Ptr<u32> out, u32 count, u32 value, u32)) {
+GT_FUNCTION(0x08C747E8u, construct_filled_string_2, Word, (Game &game, Ptr<u32> out, u32 count, u32 value, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(value)));
@@ -79,10 +79,10 @@ GT_FUNCTION(0x08C74850u, construct_empty_string_2, Word, (Game &game, Ptr<u32> o
 }
 
 // Stores in *a0 the result of 0x08C7488C(begin, end, a3).
-GT_FUNCTION(0x08C74968u, func_08C74968, Word, (Game &game, Ptr<u32> out, Ptr<u8> begin, u32 end, u32)) {
+GT_FUNCTION(0x08C74968u, construct_string_for_collation, Word, (Game &game, Ptr<u32> out, Ptr<u8> begin, u32 end, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *out = (result = func_08C7488C(game, begin, end));
+    *out = (result = create_string_from_buffer_range(game, begin, end));
     return result;
 }
 
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C74968u, func_08C74968, Word, (Game &game, Ptr<u32> out, Ptr<u8>
 GT_FUNCTION(0x08C7499Cu, construct_string_from_buffer, Word, (Game &game, Ptr<u32> out, Ptr<u8> first, u32 length, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *out = (result = func_08C7488C(game, first, length + first));
+    *out = (result = create_string_from_buffer_range(game, first, length + first));
     return result;
 }
 
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C7499Cu, construct_string_from_buffer, Word, (Game &game, Ptr<u3
 GT_FUNCTION(0x08C749D0u, construct_string_from_buffer_2, Word, (Game &game, Ptr<u32> out, Ptr<u8> first, u32 length, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *out = (result = func_08C7488C(game, first, length + first));
+    *out = (result = create_string_from_buffer_range(game, first, length + first));
     return result;
 }
 
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C74A04u, construct_string_from_c_string, Word, (Game &game, Ptr<
     GT_FRAME(0x10u);
     u32 end = 0xFFFFFFFFu;
     if (text != 0u) end = text + gt_libc_strlen(game, text);
-    *out = (result = func_08C7488C(game, text, end));
+    *out = (result = create_string_from_buffer_range(game, text, end));
     return result;
 }
 

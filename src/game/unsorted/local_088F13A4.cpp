@@ -27,7 +27,7 @@ GT_FUNCTION(0x088F13A4u, update_element_flag, Word, (Game &game, Ptr<Object_088F
     clear_and_visit_elements(game, pointer_cast<Object_088F1288>(self));
     if (count == 0u) return 0u;
     const u32 index = count - 1u;
-    const Ptr<Object_08BB8758_result> table = owner->f10;
+    const Ptr<Object_08BB8758_result> table = owner->table;
     u32 kind = 0u;
     if (index < 8u) kind = table->f24[index].f0;
     if (func_088EF910(game, owner->f18) == 0u) return self->f0;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x088F13A4u, update_element_flag, Word, (Game &game, Ptr<Object_088F
         return u32(self->f0);
     };
     if (table->f6B == 0u) return finish(true);
-    const u32 object = get_entry_vehicle_2(game, owner->f0, value);
+    const u32 object = get_entry_vehicle_2(game, owner->vehicle, value);
     if (object == 0u) return finish(false);
     const s32 total = static_cast<s32>(call_virtual(game, object, 0x8Cu, {object}).v0);
     s32 hits = 0;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x088F13A4u, update_element_flag, Word, (Game &game, Ptr<Object_088F
         if (call_virtual(game, object, 0x94u, {object, static_cast<u32>(i)}).v0 != 0u) ++hits;
     }
     if (total <= 0 || hits != total) return finish(true);
-    const u32 second = owner->f4;
+    const u32 second = owner->watcher;
     const float amount = call_virtual(game, second, 0x14u, {second}).f0;
     float level = self->f14;
     if (level < amount * 0.5f) level += amount;

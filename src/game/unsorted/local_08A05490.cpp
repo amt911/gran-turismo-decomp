@@ -43,14 +43,14 @@ GT_FUNCTION(0x08A05640u, set_all_second_colors, Word, (Game &game, Ptr<Object_08
 // owners: the owners' bounds, top then left; on a tie the entries' own bounds, then the words at +0. NaN falls through.
 GT_FUNCTION(0x08A15BA8u, is_entry_before, Word, (Game &game, Ptr<Object_08A15534>, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> second)) {
     GT_FRAME(0x30u);
-    const u32 owner_first = func_08965CE0(game, first->f0);
-    const u32 owner_second = func_08965CE0(game, second->f0);
+    const u32 owner_first = func_08965CE0(game, first->owner);
+    const u32 owner_second = func_08965CE0(game, second->owner);
     if (owner_first == owner_second) {
-        const s32 key_first = signed_of(first->f28);
-        const s32 key_second = signed_of(second->f28);
+        const s32 key_first = signed_of(first->signed_key);
+        const s32 key_second = signed_of(second->signed_key);
         if (key_first < key_second) return 1u;
         if (key_second < key_first) return 0u;
-        return first->f0 < second->f0 ? 1u : 0u;
+        return first->owner < second->owner ? 1u : 0u;
     }
     GT_LOCAL(float[2], near_pair, 0u);  // left at +0, top at +4
     GT_LOCAL(float[2], far_pair, 8u);   // left at +8, top at +0xC
@@ -70,11 +70,11 @@ GT_FUNCTION(0x08A15BA8u, is_entry_before, Word, (Game &game, Ptr<Object_08A15534
     };
     const s32 by_owner = compare();
     if (by_owner >= 0) return static_cast<u32>(by_owner);
-    get_screen_box(game, pointer_cast<Object_08965BE0>(first->f0), &near_pair[0], &near_pair[1], 0u, 0u);
-    get_screen_box(game, pointer_cast<Object_08965BE0>(second->f0), &far_pair[0], &far_pair[1], 0u, 0u);
+    get_screen_box(game, pointer_cast<Object_08965BE0>(first->owner), &near_pair[0], &near_pair[1], 0u, 0u);
+    get_screen_box(game, pointer_cast<Object_08965BE0>(second->owner), &far_pair[0], &far_pair[1], 0u, 0u);
     const s32 by_entry = compare();
     if (by_entry >= 0) return static_cast<u32>(by_entry);
-    return first->f0 < second->f0 ? 1u : 0u;
+    return first->owner < second->owner ? 1u : 0u;
 }
 
 } // namespace gt::game

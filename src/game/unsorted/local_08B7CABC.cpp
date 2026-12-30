@@ -40,7 +40,7 @@ void keep(Game &game, u32 stack, Double value) {
     put(game, stack + 0x3Cu, value.high);
 }
 Double kept_value(Game &game, u32 stack) { return constant_at(game, stack + 0x38u); }
-bool equals_zero_test(Game &game, Double a) { return func_08B71A08(game, a.low, a.high, 0u, 0u) != 0u; }
+bool equals_zero_test(Game &game, Double a) { return compare_double_zero_for_bool(game, a.low, a.high, 0u, 0u) != 0u; }
 void out_of_range(Game &game, u32 context, u32 stack) {
     const u32 high = g_08C96694;
     const u32 low = g_08C96690;
@@ -410,7 +410,7 @@ Step correct(Game &game, u32 context, u32 stack) {
     const Double limit = constant_at(game, data_08CB6958);
     Double adjustment;
     Double signed_adjustment;
-    if (static_cast<s32>(func_08B71C58(game, ratio.low, ratio.high, limit.low, limit.high)) > 0) {
+    if (static_cast<s32>(compare_double_for_hdouble_bool(game, ratio.low, ratio.high, limit.low, limit.high)) > 0) {
         adjustment = multiply(game, ratio, constant_at(game, data_08CB6968));
         signed_adjustment = adjustment;
         if (delta_sign == 0u) signed_adjustment.high = 0x80000000u ^ adjustment.high;
@@ -429,7 +429,7 @@ Step correct(Game &game, u32 context, u32 stack) {
         adjustment = constant_at(game, data_08CB6960);
     } else {
         const Double one = constant_at(game, data_08CB6960);
-        if (static_cast<s32>(func_08B71BD0(game, ratio.low, ratio.high, one.low, one.high)) < 0) {
+        if (static_cast<s32>(compare_double_sign_or_threshold(game, ratio.low, ratio.high, one.low, one.high)) < 0) {
             signed_adjustment = constant_at(game, data_08CB6970);
             adjustment = constant_at(game, data_08CB6968);
         } else {
@@ -477,11 +477,11 @@ Step correct(Game &game, u32 context, u32 stack) {
     const Double fraction = subtract(game, adjustment, whole);
     if (delta_sign == 0u && word(game, stack + 0x38u) == 0u && (high & 0xFFFFFu) == 0u) {
         const Double bound = constant_at(game, data_08CB6990);
-        if (static_cast<s32>(func_08B71BD0(game, fraction.low, fraction.high, bound.low, bound.high)) >= 0) return Step::again;
+        if (static_cast<s32>(compare_double_sign_or_threshold(game, fraction.low, fraction.high, bound.low, bound.high)) >= 0) return Step::again;
         return Step::done;
     }
     const Double lower = constant_at(game, data_08CB6980);
-    if (static_cast<s32>(func_08B71BD0(game, fraction.low, fraction.high, lower.low, lower.high)) < 0) return Step::done;
+    if (static_cast<s32>(compare_double_sign_or_threshold(game, fraction.low, fraction.high, lower.low, lower.high)) < 0) return Step::done;
     const Double upper = constant_at(game, data_08CB6988);
     if (static_cast<s32>(compare_doubles(game, fraction.low, fraction.high, upper.low, upper.high)) <= 0) return Step::again;
     return Step::done;

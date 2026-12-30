@@ -42,8 +42,8 @@ using namespace structured;
 
 // 0x0880C020 (a0 = self): under the lock at self, Holder_copy_2 builds a value object from 0x08CF6ED8 which is assigned
 // to the string at self+0x208 and destroyed; self->+0x200 is cleared, func_0886924C(self+0x30, {0, 0}) and
-// func_088691D8(self+0x30) run, and the unlock ends the function.
-GT_FUNCTION(0x0880C020u, func_0880C020, Word, (Game &game, Ptr<Object_0880C020> self)) {
+// clear_and_release_children(self+0x30) run, and the unlock ends the function.
+GT_FUNCTION(0x0880C020u, reset_locked_member_state, Word, (Game &game, Ptr<Object_0880C020> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_0886924C_1, local_4, 4u);
@@ -52,10 +52,10 @@ GT_FUNCTION(0x0880C020u, func_0880C020, Word, (Game &game, Ptr<Object_0880C020> 
     if (self + 0x208u != address_of(local_0)) gt_core_holder_reset(game, self + 0x208u, local_0);
     gt_core_holder_destroy(game, &local_0);
     self->f200 = 0u;
-    local_4.f0 = 0u;
-    local_4.f4 = 0u;
+    local_4.handler = 0u;
+    local_4.self = 0u;
     func_0886924C(game, address_of(self->f30), &local_4);
-    func_088691D8(game, address_of(self->f30));
+    clear_and_release_children(game, address_of(self->f30));
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
 }
 
@@ -68,12 +68,12 @@ GT_FUNCTION(0x0880C0ACu, set_signal_handler, Void, (Game &game, Ptr<Object_0880C
     GT_LOCAL(Object_0886924C_1, local_8, 8u);
     gt_libc_page_heap_heap_lock(game, self);
     if (source->f0 != 0u) {
-        local_8.f0 = 0x0880C838u;
-        local_8.f4 = self;
+        local_8.handler = 0x0880C838u;
+        local_8.self = self;
         func_0886924C(game, address_of(self->f30), &local_8);
     } else {
-        local_0.f0 = 0u;
-        local_0.f4 = 0u;
+        local_0.handler = 0u;
+        local_0.self = 0u;
         func_0886924C(game, address_of(self->f30), &local_0);
     }
     const u32 target = self + 0x208u;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0880C0ACu, set_signal_handler, Void, (Game &game, Ptr<Object_0880C
 GT_FUNCTION(0x0880C3A8u, mSceneFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 declare = self->f0->f108;
+    const u32 declare = self->method_table->f108;
     String_from_text(game, name, text_08C9848C, frame.at(1u));
     call_address(game, declare, {self, name});
     const u32 data = word(game, name);
@@ -218,11 +218,11 @@ GT_FUNCTION(0x0880C840u, MSceneFace_isEntityRenderable, Void, (Game &game, u32 o
 // static at 0x08D75100 is created once (guard byte 0x08D750F8, 0x08B6441C / 0x08B64494 around the construction, vtable
 // 0x08CBCD90) and its address is stored at +0xEC. Unless the construction ran, v0 and v1 are the relocated `lui` leftover
 // 0x08D70000.
-GT_FUNCTION(0x0880D564u, func_0880D564, Word, (Game &game, Ptr<mSceneFace> self, u32 argument_value)) {
+GT_FUNCTION(0x0880D564u, mSceneFace_reset_widget_and_member_holder, Word, (Game &game, Ptr<mSceneFace> self, u32 argument_value)) {
     GT_FRAME(0x10u);
     mWidget_reset_value_and_destroy_tree(game, pointer_cast<Object_08969B48>(self), argument_value);
-    const Ptr<Object_0880D564_member> member = address_of(self->fE8);
-    u32 result = func_0880C020(game, member->f0);
+    const Ptr<Object_0880D564_member> member = address_of(self->current_object);
+    u32 result = reset_locked_member_state(game, member->f0);
     const Ptr<Object_0880C020> current = member->f0;
     if (current == 0u) return result;
     const Ptr<u32> held = member->f4;
@@ -273,8 +273,8 @@ GT_FUNCTION(0x0880D670u, mPaintingBooth_construct_2, Word, (Game &game, Ptr<mPai
     {
         const Ptr<mPaintingBooth> self = value;
         mWidget_construct_2(game, pointer_cast<mWidget>(self));
-        self->f38 = methods_08CB9788;
-        self->f0 = methods_08CB9550;
+        self->second_method_table = methods_08CB9788;
+        self->method_table = methods_08CB9550;
         return methods_08CB9788;
     }
 }
@@ -284,8 +284,8 @@ GT_FUNCTION(0x0880D6ACu, mPaintingBooth_construct, Void, (Game &game, Ptr<mPaint
     {
         const Ptr<mPaintingBooth> self = value;
         mWidget_construct_2(game, pointer_cast<mWidget>(self));
-        self->f38 = methods_08CB9788;
-        self->f0 = methods_08CB9550;
+        self->second_method_table = methods_08CB9788;
+        self->method_table = methods_08CB9550;
     }
 }
 
@@ -367,14 +367,14 @@ GT_FUNCTION(0x0880D99Cu, mPaintingBooth_new_into, Word, (Game &game, u32 out)) {
 
 // Constructor step: installs both vtables, then jumps to the base step.
 GT_FUNCTION(0x0880D9DCu, mPaintingBooth_destroy_2, Word, (Game &game, Ptr<mPaintingBooth> self)) {
-    self->f38 = methods_08CB9788;
-    self->f0 = methods_08CB9550;
+    self->second_method_table = methods_08CB9788;
+    self->method_table = methods_08CB9550;
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 GT_FUNCTION(0x0880D9F8u, mPaintingBooth_destroy, Word, (Game &game, Ptr<mPaintingBooth> self)) {
-    self->f38 = methods_08CB9788;
-    self->f0 = methods_08CB9550;
+    self->second_method_table = methods_08CB9788;
+    self->method_table = methods_08CB9550;
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
@@ -382,8 +382,8 @@ GT_FUNCTION(0x0880D9F8u, mPaintingBooth_destroy, Word, (Game &game, Ptr<mPaintin
 GT_FUNCTION(0x0880DA14u, mPaintingBooth_destroy_and_free, Void, (Game &game, Ptr<mPaintingBooth> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CB9550;
-        self->f38 = methods_08CB9788;
+        self->method_table = methods_08CB9550;
+        self->second_method_table = methods_08CB9788;
         mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     }
     free_memory(game, self);
@@ -455,7 +455,7 @@ GT_FUNCTION(0x0880DE48u, set_map_transform_matrix, Void, (Game &game, Ptr<Object
     GT_FRAME(0x130u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B10170(game, frame.at(0xC0), attribute, frame.at(0x50), 0x38u, 1u);
+    build_file_record_with_empty_ranges(game, frame.at(0xC0), attribute, frame.at(0x50), 0x38u, 1u);
     for (u32 i = 0; i < 0x3Cu; ++i) {
         put8(game, frame.at(0x10) + i, u8_at(game, frame.at(0xC0) + i));
     }
@@ -497,12 +497,12 @@ GT_FUNCTION(0x0880DE48u, set_map_transform_matrix, Void, (Game &game, Ptr<Object
 // second float)) runs and f0 = f14 + the first float.
 GT_FUNCTION(0x0880E0F8u, set_scaled_glyph_quad, Float, (Game &game, Ptr<Object_0880E0F8> self, Ptr<mImageShape> window, u32 slot, u32 index, float first, float second, float third)) {
     GT_FRAME(0x30u);
-    u32 row = self->f0;
+    u32 row = self->row_table;
     const u32 whole = truncated_word(float_at(game, row + 8u));
     index = (index - (whole - 1u)) << 4;
     row += index;
     set_texcoord_rect(game, window, slot, float_at(game, row), float_at(game, row + 4u), float_at(game, row + 8u), float_at(game, row + 0xCu));
-    const Ptr<Object_0880E0F8_row> table = self->f0;
+    const Ptr<Object_0880E0F8_row> table = self->row_table;
     float scaled = hot::psp_mul(float_at(game, row + 8u), table->f0[0u].x);
     float other = hot::psp_mul(float_at(game, row + 0xCu), table->f0[0u].y);
     scaled = hot::psp_mul(scaled, third);
@@ -524,7 +524,7 @@ GT_FUNCTION(0x0880E1E0u, place_list_markers, Void, (Game &game, Ptr<Object_0880E
     const u32 count = static_cast<u32>(static_cast<s32>(static_cast<s16>(q->f4)));
     const u32 doubled = count << 1u;
     if (get_vertex_count(game, window) != doubled) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vertices(game, window, doubled);
         resize_texture_coords(game, window, doubled);
     }
@@ -555,8 +555,8 @@ GT_FUNCTION(0x0880E1E0u, place_list_markers, Void, (Game &game, Ptr<Object_0880E
             set_vertex_rect(game, window, slot, float_at(game, frame.at(4u)) - 3.0f, float_at(game, frame.at(8u)) - 3.0f, 6.0f, 6.0f);
         }
     }
-    const u32 flags = window->fE0 | 0x4000u;
-    window->fE0 = flags;
+    const u32 flags = window->flags | 0x4000u;
+    window->flags = flags;
 }
 
 // update_gauge_shape(self; f12 = x): positions the five cells of a gauge on the window w = self[0x3C] (nothing when null). get_rectangle_by_mode(w, 0, 0, sp, sp + 4) fills the pair (sp[0], sp[4]); the cell table sp[8..0x2F] (five pairs) starts as (0.5f, 1.0f), (0.0f, 1.0f), (0.0f, 0.0f), (1.0f, 0.0f), (1.0f, 1.0f). When get_vertex_count(w) is not 5 the window is prepared: w[0xE8] = 5, resize_vertices(w, 5), resize_texture_coords(w, 5), then for cells 0 and 1 set_texcoord(w, k; the cell pair) and set_vertex(w, k; cell * (sp[0], sp[4])).
@@ -581,7 +581,7 @@ GT_FUNCTION(0x0880E400u, update_gauge_shape, Void, (Game &game, Ptr<Object_0880E
     put(game, frame.at(0x24u), 0u);
     put_float(game, frame.at(0x28u), 1.0f);
     if (get_vertex_count(game, window) != 5u) {
-        window->fE8 = 5u;
+        window->digit_count = 5u;
         resize_vertices(game, window, 5u);
         resize_texture_coords(game, window, 5u);
         for (u32 k = 0u; k != 2u; ++k) {
@@ -717,67 +717,67 @@ GT_FUNCTION(0x0880F2C8u, mRaceDisplayFace_setCountdownOffset, Void, (Game &game,
     (void)gt_core_holder_destroy(game, &local_0.f0);
 }
 
-// func_0880F6B0(self, other): sets bit 0x4000 of self->+0x15C->+0xE0; the objects +0x18C, +0x190 and the three at +0x180
+// enter_race_display_mode_one(self, other): sets bit 0x4000 of self->+0x15C->+0xE0; the objects +0x18C, +0x190 and the three at +0x180
 // get their virtual slot 0x1A8 (o, 1) and mActor_restart(o); set_color_2(self->+0xD0 / +0xD4, self->+0x23C); bit 0x4000
 // of +0xE0 is cleared on the 10 objects at +0xDC; self->+0x26C = other->+0x8C; then a tail jump to
 // play_sound_by_key(0x08C9876C, 0x7FFFFFFF; f12 = 0, f13 = 1.0, f14 = self->+0x2D4).
-GT_FUNCTION(0x0880F6B0u, func_0880F6B0, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other)) {
+GT_FUNCTION(0x0880F6B0u, enter_race_display_mode_one, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880F6B0_flags> flags = self->f15C;
+    const Ptr<Object_0880F6B0_flags> flags = self->flags;
     flags->fE0 |= 0x4000u;
     const auto refresh = [&](Ptr<Object_0880DBCC_first_slot> slot) {
         const Ptr<Object_089D83F4> object = slot->f0;
         call_virtual(game, object, 0x1A8u, {object, 1u});
         mActor_restart(game, slot->f0);
     };
-    refresh(address_of(self->f180[3u]));
-    refresh(address_of(self->f180[4u]));
-    const Ptr<mImageShape> second = self->fD4;
-    set_color_2(game, self->fD0, self->f23C);
-    set_color_2(game, second, self->f23C);
+    refresh(address_of(self->slots[3u]));
+    refresh(address_of(self->slots[4u]));
+    const Ptr<mImageShape> second = self->second_shape;
+    set_color_2(game, self->first_shape, self->color);
+    set_color_2(game, second, self->color);
     for (u32 index = 0u; index < 10u; ++index) {
         const Ptr<Object_0880F6B0_object> object = self->fDC[index];
         object->fE0 &= ~0x4000u;
     }
-    for (u32 index = 0u; index < 3u; ++index) refresh(address_of(self->f180[index]));
-    const float scale = self->f2D4;
-    self->f26C = other->f8C;
+    for (u32 index = 0u; index < 3u; ++index) refresh(address_of(self->slots[index]));
+    const float scale = self->scale;
+    self->previous_throttle = other->digit_count;
     const float next_f0 = 0.0f;
     const float next_f1 = 1.0f;
     frame.close();
     play_sound_by_key(game, text_08C9876C, 0x7FFFFFFFu, next_f0, next_f1, scale);
 }
 
-// func_0880F7E0(self, source): resets the objects at self->+0x18C/+0x190 and self->+0x180.. via slot 0x1A8 and mActor_restart,
+// enter_race_display_high_mode(self, source): resets the objects at self->+0x18C/+0x190 and self->+0x180.. via slot 0x1A8 and mActor_restart,
 // calls set_color_2 on self->+0xD0/+0xD4 with self->+0x23C+0xC0, copies source->+0x8C to self->+0x26C, and runs
 // show_indexed_widget_pair(9..0) and hide_indexed_widget_group(0..n-1). Then it calls play_sound_by_key twice with scale self->+0x2D4 by source->+0xAC.
-GT_FUNCTION(0x0880F7E0u, func_0880F7E0, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> source)) {
+GT_FUNCTION(0x0880F7E0u, enter_race_display_high_mode, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> source)) {
     GT_FRAME(0x20u);
     for (const u32 offset : {0x18Cu, 0x190u}) {
         const u32 object = word(game, self + offset);
         call_virtual(game, object, 0x1A8u, {object, 0u});
         mActor_restart(game, word(game, self + offset));
     }
-    const Ptr<mImageShape> first = self->fD0;
-    const Ptr<mImageShape> second = self->fD4;
-    set_color_2(game, first, self->f23C + 0xC0u);
-    set_color_2(game, second, self->f23C + 0xC0u);
+    const Ptr<mImageShape> first = self->first_shape;
+    const Ptr<mImageShape> second = self->second_shape;
+    set_color_2(game, first, self->color + 0xC0u);
+    set_color_2(game, second, self->color + 0xC0u);
     for (u32 index = 0u; index != 3u; ++index) {
-        const u32 object = self->f180[index].f0;
+        const u32 object = self->slots[index].f0;
         call_virtual(game, object, 0x1A8u, {object, 1u});
-        mActor_restart(game, self->f180[index].f0);
+        mActor_restart(game, self->slots[index].f0);
     }
-    self->f26C = source->f8C;
+    self->previous_throttle = source->digit_count;
     const u32 count = truncated_word(psp_mul(source->fB0, 10.0f));
     for (s32 index = 9; index != -1; --index) show_indexed_widget_pair(game, self, static_cast<u32>(index));
     if (signed_of(count) > 0) {
         for (u32 index = 0u; index != count; ++index) hide_indexed_widget_group(game, self, index);
     }
-    const u32 mode = source->fAC;
-    const float scale = self->f2D4;
+    const u32 mode = source->mode;
+    const float scale = self->scale;
     play_sound_by_key(game, mode == 0u ? text_08C98778.address : text_08C98788.address, 0x7FFFFFFFu, 0.0f, 1.0f, scale);
     u32 text;
-    switch (source->fAC) {
+    switch (source->mode) {
     case 1u: text = pointer_cast<Object_0881B068>(text_08C987AC); break;
     case 2u: text = pointer_cast<Object_0881B068>(text_08C987A4); break;
     case 3u: text = pointer_cast<Object_0881B068>(text_08C9879C); break;
@@ -785,13 +785,13 @@ GT_FUNCTION(0x0880F7E0u, func_0880F7E0, Void, (Game &game, Ptr<Object_0880DBCC> 
     default: text = pointer_cast<Object_0881B068>(text_08C987B4); break;
     }
     frame.close();
-    return play_sound_by_key(game, text, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
+    return play_sound_by_key(game, text, 0x7FFFFFFFu, 0.0f, 1.0f, self->scale);
 }
 
 // Sets up a screen: asks for its name, releases the old child, takes the new one and registers its script methods.
 GT_FUNCTION(0x0880FA20u, mRaceDisplayFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 name = frame.at(0x4u);
     const u32 name_method = table->f108;
     String_from_text(game, name, text_08C986F4, frame.at(0x1u));
@@ -877,8 +877,8 @@ GT_FUNCTION(0x0880FEE4u, mRaceDisplayFace_construct_2, Word, (Game &game, Ptr<mR
     constexpr u32 kStatic = &g_08D75110;
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CB97A8;
-    self->f38 = methods_08CB99E0;
+    self->method_table = methods_08CB97A8;
+    self->second_method_table = methods_08CB99E0;
     const Ptr<Object_0880FCD8_state> block = static_cast<u32>(operator_new(game, 0x2E0u));
     block->f0 = 0u;
     block->f4 = 0u;
@@ -901,7 +901,7 @@ GT_FUNCTION(0x0880FEE4u, mRaceDisplayFace_construct_2, Word, (Game &game, Ptr<mR
     block->f294 = 0u;
     block->f2C8 = 0u;
     Holder_make_empty(game, block + 0x2D8u);
-    self->fE8 = block;
+    self->state = block;
     u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         const u32 granted = static_cast<u32>(cxa_guard_acquire(game, kGuard)); result = granted;
@@ -910,7 +910,7 @@ GT_FUNCTION(0x0880FEE4u, mRaceDisplayFace_construct_2, Word, (Game &game, Ptr<mR
             result = static_cast<u32>(cxa_guard_release(game, kGuard));
         }
     }
-    self->fEC = kStatic;
+    self->holder = kStatic;
     return result;
 }
 

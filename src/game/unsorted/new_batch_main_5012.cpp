@@ -194,19 +194,19 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // 0x089AFA10 (a0 = object, a1 = an object whose member +0x14 owns the tree, a2 = a vector to fill): the
 // key comes from the getter 0x089FEDFC (the word at 0x08CF5C44); the tree at frame +0x20 is made empty
 // (its header at +0x24: no root, links to itself, count 0) and, under the lock 0x08CF4AA4, the caller's
-// vector is assigned from the tree's owner and erased (assign_word_vector, func_08BF9B6C). lower_bound(tree,
-// &key) (func_08BF9104) either finds a node whose key at +0x10 is not above the key, or a hint_insert
-// (func_08BF99BC) with the key and a zero second word makes one. The node's +0x14 receives a 12-byte
+// vector is assigned from the tree's owner and erased (assign_word_vector, erase_render_page_word_range). lower_bound(tree,
+// &key) (find_event_tree_lower_bound) either finds a node whose key at +0x10 is not above the key, or a hint_insert
+// (hint_insert_first_tree_family) with the key and a zero second word makes one. The node's +0x14 receives a 12-byte
 // object (operator_new) whose words are 0x08CCEAC8, 0x08BF8A30 and 0; then the object's +0x14 member is
 // told about the tree through 0x0897876C and the guard at frame +0x1C takes the vtable 0x08CCEAB8.
 // Every pointer of the temporary vector whose object does not carry 0x200 in its +0x138 flags is pushed
-// back into a2 (the inline push_back, func_08BFB9D8 when the vector is full) and, under the lock again,
+// back into a2 (the inline push_back, insert_word_into_pointer_vector when the vector is full) and, under the lock again,
 // a2 is assigned the temporary; the byte self+0x3C is set, 0x08B1C47C runs, the vector is emptied
 // (func_08BF8B48 then free_memory) and the guard is released (0x089FD82C). v0 is the last call's.
 
 // 0x08A473D0 (a0 = the string to build, a1 = the source string): when the word at 0x08D69524 is below
 // 10 and its bit in 0x3D8 is set, the source is copied through a COW string that turned every '.' (0x2E)
-// into a ',' (0x2C) (push_back inline, the growth through func_08B864EC), that copy is rebuilt from its
+// into a ',' (0x2C) (push_back inline, the growth through reserve_byte_string_capacity), that copy is rebuilt from its
 // bytes (String_from_text) and assigned (String_assign); otherwise the source is assigned directly. The
 // result is constructed at a0 from the string's bytes (String_from_text) and a0 is answered. Each temporary
 // cell is released (0x08B60804 / 0x08B8542C, the shared empty cell skipped).
@@ -222,7 +222,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // a0+0x104. v0 is that call's result (the matrix's word on the early exit).
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08B472AC (a0 = object with a list at +0x2C): the list's count (func_08B1FDB0) sizes two arrays on
+// 0x08B472AC (a0 = object with a list at +0x2C): the list's count (count_linked_list_nodes_unlocked) sizes two arrays on
 // the stack: one 0x0C-byte record per entry, and one vtable word per entry. Walking the list from
 // +0x30, an entry whose vtable's byte at +0x30 is set gives a record {vtable[0], 0xB0E, 0} and its
 // vtable in the word array, until the count is reached or the list ends. That call descriptor list goes
@@ -236,7 +236,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 
 // 0x088B0818 (a0 = object with a tree at +8 under the lock +0x20, a1 = a key string, a2 = a pair
 // {object, control block}): under the lock, a null pair does nothing. The key is copy-constructed at
-// frame +4 (String_construct_characters) and looked up (func_08BAEE1C); the end marker is self+0xC. At a node the
+// frame +4 (String_construct_characters) and looked up (find_string_lower_bound); the end marker is self+0xC. At a node the
 // key's cell is compared with the node's key cell (+0x10) through gt_libc_memcmp over the shorter
 // length, a non-zero answer used as is and otherwise the length difference: below zero inserts.
 // copy_construct_string copy-constructs the pair at frame +0x10, insert_key_with_hint inserts it with the found node

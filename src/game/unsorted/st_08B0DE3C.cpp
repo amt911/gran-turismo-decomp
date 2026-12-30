@@ -21,14 +21,14 @@ GT_FUNCTION(0x08B0DE3Cu, call_slots_8_and_10, Void, (Game &game, Ptr<Object_08AC
     {
         GT_FRAME(0x10u);
         call_virtual(game, self, 8u, {self});
-        target = self->f0->f10;
+        target = self->method_table->f10;
     }
     call_address(game, target, {self});
 }
 
 // (self): calls 0x08B34888 on the member at self + 4, clears the byte at self + 0xE8 and tail-calls 0x08B34B24 on the member.
 GT_FUNCTION(0x08B0E31Cu, clear_flag_locked, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
-    const Ptr<Object_08ACD404_1> member = address_of(self->f4);
+    const Ptr<Object_08ACD404_1> member = address_of(self->lock);
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -39,15 +39,15 @@ GT_FUNCTION(0x08B0E31Cu, clear_flag_locked, Void, (Game &game, Ptr<Object_08AC02
 }
 
 // (self): installs the vtables at self + 0 and self + 0xF8, releases the part at +0xF8 through 0x08B1FD74 and tail-calls 0x08B0DDDC.
-GT_FUNCTION(0x08B0E8DCu, func_08B0E8DC, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
+GT_FUNCTION(0x08B0E8DCu, destroy_08cd6500_base, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = methods_08CD7C68;
-        self->fF8.f0 = methods_08CD7C98;
+        self->method_table = methods_08CD7C68;
+        self->fF8.method_table = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
     }
-    func_08B0DDDC(game, address_of(self->f0));
+    func_08B0DDDC(game, address_of(self->method_table));
 }
 
 // (self): installs the vtables at self + 0 and self + 0xF8, releases the part at +0xF8 through 0x08B1FD74 and tail-calls 0x08B0DDDC.
@@ -55,11 +55,11 @@ GT_FUNCTION(0x08B0E920u, Class_08CD7C68_destroy, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = methods_08CD7C68;
-        self->fF8.f0 = methods_08CD7C98;
+        self->method_table = methods_08CD7C68;
+        self->fF8.method_table = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
     }
-    func_08B0DDDC(game, address_of(self->f0));
+    func_08B0DDDC(game, address_of(self->method_table));
 }
 
 // (record, source, pair): prepares the frame through 0x08B0CE58 / 0x08B0DC34, asks 0x08B0EA48 for an object built from `source`
@@ -74,9 +74,9 @@ GT_FUNCTION(0x08B0EE34u, run_file_request_kind_nine, Void, (Game &game, Ptr<Obje
     Class_08CD7C08_construct_2(game, &local_0);
     const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
     if (object != 0u) {
-        local_0.fF8.f28 = pair->f0;
-        local_0.fF8.f2C = pair->f4;
-        local_0.fF8.f30 = 0u;
+        local_0.file_request.f28 = pair->f0;
+        local_0.file_request.f2C = pair->f4;
+        local_0.file_request.f30 = 0u;
         put(game, object + 0x7Cu, 1u);
         put(game, object + 0x94u, 9u);
         call_slots_8_and_10(game, object);
@@ -100,9 +100,9 @@ GT_FUNCTION(0x08B0F608u, run_file_request_kind_five, Void, (Game &game, Ptr<Obje
     Class_08CD7C08_construct_2(game, &local_0);
     const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
     if (object != 0u) {
-        local_0.fF8.f28 = pair->f0;
-        local_0.fF8.f2C = pair->f4;
-        local_0.fF8.f30 = 0u;
+        local_0.file_request.f28 = pair->f0;
+        local_0.file_request.f2C = pair->f4;
+        local_0.file_request.f30 = 0u;
         put(game, object + 0x7Cu, 1u);
         put(game, object + 0x94u, 5u);
         call_slots_8_and_10(game, object);
@@ -133,13 +133,13 @@ GT_FUNCTION(0x08B0F840u, create_and_setup_record, Word, (Game &game, u32 first, 
         item->f28 = value->f0;
         item->f2C = value->f4;
         put(game, record + 0x7Cu, 0u);
-        if (ranges->f0 != 0u) {
-            put(game, record + 0x6Cu, ranges->f0);
-            put(game, record + 0x70u, ranges->f4);
+        if (ranges->first_low != 0u) {
+            put(game, record + 0x6Cu, ranges->first_low);
+            put(game, record + 0x70u, ranges->first_high);
         }
-        if (ranges->f8 != 0u) {
-            put(game, record + 0x74u, ranges->f8);
-            put(game, record + 0x78u, ranges->fC);
+        if (ranges->second_low != 0u) {
+            put(game, record + 0x74u, ranges->second_low);
+            put(game, record + 0x78u, ranges->second_high);
         }
     }
     return record;

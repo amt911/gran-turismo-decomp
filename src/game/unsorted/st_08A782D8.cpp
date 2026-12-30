@@ -31,30 +31,30 @@ GT_FUNCTION(0x08A782D8u, hObject_construct_2, Void, (Game &game, Ptr<Object_0881
     Class_08CD2318_construct_3(game, self);
     self->f10 = 0u;
     const Ptr<Object_089BA6E8_2> field_c = source->fC;
-    const Ptr<Object_08A782D8_header> source_header = source->f10;
-    self->f0 = methods_08CD3C58;
-    self->fC = field_c;
+    const Ptr<Object_08A782D8_header> source_header = source->header;
+    self->method_table = methods_08CD3C58;
+    self->class_object = field_c;
     if (source_header == 0u) return;
     const Ptr<Object_089BA6E8_2> node = allocate_memory(game, 0x240u, 4u);
-    const Ptr<Object_08A782D8_header> header = source->f10;
+    const Ptr<Object_08A782D8_header> header = source->header;
     const Ptr<Object_08B5F174> links = node + 4u;
-    node->f4.f4 = 0u;
+    node->member_list.f4 = 0u;
     const u32 subtree = header->f8;
-    node->f4.f10 = 0u;
-    node->f4.f0 = 0u;
-    node->f4.f8 = pointer_cast<Object_08B93AE8_result>(links);
-    node->f4.fC = pointer_cast<Object_08B93AE8_result>(links);
+    node->member_list.key = 0u;
+    node->member_list.f0 = 0u;
+    node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(links);
+    node->member_list.fC = pointer_cast<Object_08B93AE8_result>(links);
     if (subtree != 0u) {
         const Ptr<Object_08B5F174> copy = clone_subtree(game, node, subtree, links);
-        node->f4.f4 = copy;
+        node->member_list.f4 = copy;
         Ptr<Object_08B5F174> left = copy;
-        for (Ptr<Object_08B5F174> next = left->f8.f0; next != 0u; next = left->f8.f0) left = next;
-        node->f4.f8 = pointer_cast<Object_08B93AE8_result>(left);
-        Ptr<Object_08B5F174> right = node->f4.f4;
-        for (Ptr<Object_08B5F174> next = right->fC.f0; next != 0u; next = right->fC.f0) right = next;
-        node->f4.fC = pointer_cast<Object_08B93AE8_result>(right);
+        for (Ptr<Object_08B5F174> next = left->leftmost.f0; next != 0u; next = left->leftmost.f0) left = next;
+        node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(left);
+        Ptr<Object_08B5F174> right = node->member_list.f4;
+        for (Ptr<Object_08B5F174> next = right->rightmost.f0; next != 0u; next = right->rightmost.f0) right = next;
+        node->member_list.fC = pointer_cast<Object_08B93AE8_result>(right);
         const Ptr<Object_089BA6E8_2> field_14 = header->f14;
-        node->f4.f10 = field_14;
+        node->member_list.key = field_14;
     }
     self->f10 = node;
 }
@@ -100,14 +100,14 @@ GT_FUNCTION(0x08A83F28u, bitwise_or_long, Word, (Game &game, Ptr<Object_08A83F28
 // the latter is reset to the popped value; the end pointer steps back and the popped slot is destroyed by tail call.
 GT_FUNCTION(0x08A8C174u, pop_back_2, Void, (Game &game, Ptr<Object_08A192D4_1> self)) {
     const Ptr<Object_08AAE4E4_1> member = address_of(self->f14);
-    const Ptr<Object_08A8D308_2> current = address_of(self->f20);
+    const Ptr<Object_08A8D308_2> current = address_of(self->path);
     Ptr<u32> end = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A8C174_last> last = member->f4 - 4u;
+        const Ptr<Object_08A8C174_last> last = member->end - 4u;
         if (current != last) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(current), last->f0);
-        end = member->f4;
-        member->f4 = end - 4u;
+        end = member->end;
+        member->end = end - 4u;
     }
     gt_core_holder_destroy(game, end - 4u);
 }
@@ -119,19 +119,19 @@ GT_FUNCTION(0x08A94564u, hByteData_construct, Void, (Game &game, Ptr<hByteData> 
     {
         GT_FRAME(0x20u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(record));
-        record->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
-        record->f14 = 0u;
-        record->f18 = size;
+        record->method_table = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
+        record->buffer = 0u;
+        record->capacity = size;
         record->size = size;
         record->align = extra;
         if (size == 0u) return;
         buffer = static_cast<u32>(gt_libc_memalign(game, extra, size));
-        record->f14 = buffer;
+        record->buffer = buffer;
     }
     if (source != 0u) {
         gt_libc_memcpy(game, buffer, source, size);
     } else {
-        gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
+        gt_libc_memset(game, address_of(buffer->buffer[0u]), 0u, size);
     }
 }
 

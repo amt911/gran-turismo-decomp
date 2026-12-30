@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
             }
             call_virtual(game, cache, 0x1Cu, {cache, text, word(game, stack.at(0x140u)), block});
         }
-        assign_characters(game, word(game, stack.at(0x144u)), address_of(block->f0[0u]), length);
+        assign_characters(game, word(game, stack.at(0x144u)), address_of(block->buffer[0u]), length);
         text = word(game, text_slot);
     }
 
@@ -178,12 +178,12 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
     put(game, base + 0x10u, failed);
 
     const u32 index = LocaleId_index_of(game, &g_08D77484);
-    const Ptr<Object_08C67404_slot> slot = format->f6C.f0->fC + index * 4u;
+    const Ptr<Object_08C67404_slot> slot = format->locale.descriptor->fC + index * 4u;
     Ptr<Object_08C67404_cache> cache = slot->f0;
     if (cache == 0u) {
-        const Ptr<Object_08B64C80> locale = address_of(format->f6C);
+        const Ptr<Object_08B64C80> locale = address_of(format->locale);
         const Ptr<Object_08C595BC> created = static_cast<u32>(operator_new(game, 0x68u));
-        created->f0 = methods_08CDBAD8;
+        created->method_table = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;
         created->fC = 0u;
@@ -194,13 +194,13 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
         created->f20 = 0u;
         created->f24 = 0u;
         created->f25 = 0u;
-        created->f64 = 0u;
+        created->owns_buffers = 0u;
         func_08C661C4(game, created, locale);
-        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = slot->f0;
     }
 
-    const u32 flags = format->fC;
+    const u32 flags = format->flags;
     const u32 number = word(game, base + 0x20u);
     const Ptr<u8> atoms = address_of(cache->f26);
 
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
             const auto write_result = [&](u32 final_stack, u32 size) -> u64 {
                 (void)final_stack;
                 const u32 already_failed = word(game, base + 0x10u);
-                format->f8 = 0u;
+                format->width = 0u;
                 bool short_write = false;
                 if (already_failed == 0u) {
                     const u32 target = word(game, base + 0x14u);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
             };
 
             u32 size = word(game, base);
-            const u32 width = format->f8;
+            const u32 width = format->width;
             if (signed_of(size) < signed_of(width)) {
                 const u32 first = word(game, base + 0x18u);
                 const u32 pad = word(game, base + 0x1Cu);

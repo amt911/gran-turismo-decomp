@@ -108,9 +108,9 @@ GT_FUNCTION(0x088C8AE8u, build_ground_band_vertices, Void, (Game &game, Ptr<Obje
         get_node_floor_position(game, &local_3C, self->f4, mode_rest, pos_b);
 
         copy3(game, address_of(local_48), address_of(local_30));
-        subtract_vector3(game, &local_48.x, &local_48.x, &local_18.f0.x);
+        subtract_vector3(game, &local_48.x, &local_48.x, &local_18.position.x);
         copy3(game, address_of(local_54), address_of(local_3C));
-        subtract_vector3(game, &local_54.x, &local_54.x, &local_24.f0.x);
+        subtract_vector3(game, &local_54.x, &local_54.x, &local_24.position.x);
 
         const float length_sq_a = get_squared_length_vector3(game, &local_48);
         const float length_sq_b = get_squared_length_vector3(game, &local_54);

@@ -25,7 +25,7 @@ static void init_two_members_334(Game &game, u32 object) {
 }
 
 // Constructor of the object in a0: word +0 cleared, then its members at +4 and +0x10 are set up.
-GT_FUNCTION(0x0892A424u, func_0892A424, Void, (Game &game, Ptr<Object_0892A424> object)) {
+GT_FUNCTION(0x0892A424u, construct_record_prototype, Void, (Game &game, Ptr<Object_0892A424> object)) {
     init_two_members_334(game, object);
 }
 
@@ -82,20 +82,20 @@ GT_FUNCTION(0x0892B7E8u, handle_button_input, Void, (Game &game, Ptr<Object_0892
     u32 count;
     {
         GT_FRAME(0x20u);
-        const u32 previous = object->f0;
-        const u32 held = input->f24;
+        const u32 previous = object->previous_input;
+        const u32 held = input->held;
         const u32 pressed = held & ~previous;
         const u32 toggle = bit_field(pressed, 4u, 1u);
-        object->f15 = bit_field(pressed, 5u, 1u);
-        object->f16 = bit_field(pressed, 6u, 1u);
-        object->f0 = held;
-        object->f14 = toggle;
+        object->pressed_bit5 = bit_field(pressed, 5u, 1u);
+        object->pressed_bit6 = bit_field(pressed, 6u, 1u);
+        object->previous_input = held;
+        object->toggle_flag = toggle;
         if (toggle != 0u) advance_cursor(game, object, 0xFFFFFFFFu);
-        if (object->f15 != 0u) advance_cursor(game, object, 1u);
-        if (object->f16 != 0u) func_0892B7D0(game, object);
-        count = input->f34 + bit_field(pressed, 7u, 1u) - bit_field(pressed, 8u, 1u);
+        if (object->pressed_bit5 != 0u) advance_cursor(game, object, 1u);
+        if (object->pressed_bit6 != 0u) func_0892B7D0(game, object);
+        count = input->count + bit_field(pressed, 7u, 1u) - bit_field(pressed, 8u, 1u);
         const bool moved = count != 0u;
-        object->f17 = moved ? 1u : 0u;
+        object->moved = moved ? 1u : 0u;
         if (func_0892B768(game, object) == 0u || !moved) return;
         kind = func_0892B7E0(game, object);
     }

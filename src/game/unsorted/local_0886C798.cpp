@@ -24,7 +24,7 @@ constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
 
 // (result, output, text, count): builds a string in `result` from `text`: an empty one from 0x08C8913C, "/x" from "x", "name:..."
 // from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
-GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
+GT_FUNCTION(0x0886C798u, build_source_text_string, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
     GT_FRAME(0x30u);
     if (text == 0u) {
         String_construct_characters(game, pointer_cast<Object_08B93CD8>(result), table_08C8913C, frame.at(0x4u));
@@ -56,7 +56,7 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
     GT_LOCAL(Object_08B93CD8, buffer, 8u);
     String_construct_characters(game, &buffer, pointer_cast<u8>(text), frame.at(0x1u));
     construct_concatenated_string(game, result, value, pointer_cast<Object_08B953B4_1>(&buffer));
-    const u32 characters = buffer.f0;
+    const u32 characters = buffer.string_data;
     const u32 header = characters - 0xCu;
     if (header != data_08D75298) {
         const s32 status = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
@@ -95,10 +95,10 @@ GT_FUNCTION(0x08AD49E8u, Class_08C907F8_filter_samples_one_pole_and_meter, Doubl
         vfpu::min_max(game.ctx, to, values, against, 4u, true);
     };
 
-    const u32 before = meter->f30;
+    const u32 before = meter->sample_count;
     vfpu::vector_init(game.ctx, sums, 4u, false);
     vfpu::load_quad(game.rt, game.ctx, input, meter);
-    meter->f30 = before + added;
+    meter->sample_count = before + added;
     copy(scratch, sums);
     copy(memory, sums);
     load_pair(scratch, data);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08AD49E8u, Class_08C907F8_filter_samples_one_pole_and_meter, Doubl
 
     vfpu::load_quad(game.rt, game.ctx, output, meter + 0x20u);
     vfpu::load_quad(game.rt, game.ctx, scratch, meter + 0x10u);
-    const s32 total = signed_of(meter->f30);
+    const s32 total = signed_of(meter->sample_count);
     vfpu::binary(game.ctx, Binary::Add, input, input, output, 4u);
     vfpu::store_quad(game.rt, game.ctx, samples, meter);
     vfpu::min_max(game.ctx, memory, memory, scratch, 4u, true);

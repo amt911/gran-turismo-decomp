@@ -25,7 +25,7 @@ GT_FUNCTION(0x08A350C4u, restart_music, Void, (Game &game, Ptr<mSound> self, u32
     {
         GT_FRAME(0x10u);
         stop_music_immediately(game, self);
-        member = self->f1C;
+        member = self->music;
         if (member == 0u) gt_core_null_object_check(game);
     }
     restart_with_stored_params(game, member, second);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A3523Cu, start_music_stream_with_params, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08A357FCu, mSound_destroy_2, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCE588;
+        self->method_table = methods_08CCE588;
         stop_and_unload_music(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, self + 0x18u);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A357FCu, mSound_destroy_2, Word, (Game &game, Ptr<mSound> self))
 GT_FUNCTION(0x08A35848u, mSound_destroy, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCE588;
+        self->method_table = methods_08CCE588;
         stop_and_unload_music(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, self + 0x18u);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A3713Cu, look_up_text, Void, (Game &game, u32 holder, Ptr<Object
 GT_FUNCTION(0x08A38A70u, mProgress_construct, Void, (Game &game, Ptr<mProgress> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CCB088;
+    self->method_table = methods_08CCB088;
     self->f18 = 1.0f;
     self->f14 = 0u;
     self->f1C = 0u;

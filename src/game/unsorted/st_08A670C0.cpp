@@ -36,10 +36,10 @@ using namespace st_08A670C0;
 GT_FUNCTION(0x08A670C0u, Class_08CD2E80_construct_2, Void, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
-    const u32 flags = self->f4;
-    self->f0 = methods_08CD2E80;
-    self->f4 = flags & 0xFFu;
-    func_08A75D04(game, address_of(self->f8), src);
+    const u32 flags = self->flags;
+    self->method_table = methods_08CD2E80;
+    self->flags = flags & 0xFFu;
+    copy_construct_symbol_vector(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
 }
 
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A670C0u, Class_08CD2E80_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A71844u, hStreamReader_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB0A24, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A71844u, hStreamReader_register_members, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08A72364u, hStream_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB0AC8, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
@@ -109,32 +109,32 @@ GT_FUNCTION(0x08A781D4u, assign_tree, Void, (Game &game, Ptr<Object_08A5B8B0> ds
     const Ptr<Object_089BA6E8_2> old = dst->f10;
     dst->fC = field_c;
     if (old != 0u) {
-        func_08C25BFC(game, old, old->f4.f4);
+        destroy_symbol_keyed_subtree(game, old, old->member_list.f4);
         free_memory(game, old);
     }
-    if (src->f10 == 0u) {
+    if (src->source_block == 0u) {
         dst->f10 = 0u;
         return;
     }
     const Ptr<Object_089BA6E8_2> node = allocate_memory(game, 0x240u, 4u);
-    const Ptr<Object_08A781D4_src_block> src_block = src->f10;
+    const Ptr<Object_08A781D4_src_block> src_block = src->source_block;
     const Ptr<Object_08B5F174> links = node + 4u;
-    node->f4.f4 = 0u;
+    node->member_list.f4 = 0u;
     const u32 subtree = src_block->f8;
-    node->f4.f10 = 0u;
-    node->f4.f0 = 0u;
-    node->f4.f8 = pointer_cast<Object_08B93AE8_result>(links);
-    node->f4.fC = pointer_cast<Object_08B93AE8_result>(links);
+    node->member_list.key = 0u;
+    node->member_list.f0 = 0u;
+    node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(links);
+    node->member_list.fC = pointer_cast<Object_08B93AE8_result>(links);
     if (subtree != 0u) {
         const Ptr<Object_08B5F174> copy = clone_subtree(game, node, subtree, links);
-        node->f4.f4 = copy;
+        node->member_list.f4 = copy;
         Ptr<Object_08B5F174> left = copy;
-        for (Ptr<Object_08B5F174> next = left->f8.f0; next != 0u; next = left->f8.f0) left = next;
-        node->f4.f8 = pointer_cast<Object_08B93AE8_result>(left);
-        Ptr<Object_08B5F174> right = node->f4.f4;
-        for (Ptr<Object_08B5F174> next = right->fC.f0; next != 0u; next = right->fC.f0) right = next;
-        node->f4.fC = pointer_cast<Object_08B93AE8_result>(right);
-        node->f4.f10 = src_block->f14;
+        for (Ptr<Object_08B5F174> next = left->leftmost.f0; next != 0u; next = left->leftmost.f0) left = next;
+        node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(left);
+        Ptr<Object_08B5F174> right = node->member_list.f4;
+        for (Ptr<Object_08B5F174> next = right->rightmost.f0; next != 0u; next = right->rightmost.f0) right = next;
+        node->member_list.fC = pointer_cast<Object_08B93AE8_result>(right);
+        node->member_list.key = src_block->f14;
     }
     dst->f10 = node;
 }

@@ -93,7 +93,7 @@ GT_FUNCTION(0x0887B37Cu, destroy_entry_table, Void, (Game &game, Ptr<Object_0887
     GT_FRAME(0x20u);
     release_objects_and_entries(game, self);
     const Ptr<Object_0887B060> begin = self + 0x2Cu;
-    const Ptr<Object_08B8ED98> end = address_of(self->f56C);
+    const Ptr<Object_08B8ED98> end = address_of(self->entry_table_end);
     if (begin == 0u || begin == end) return;
     u32 entry = end;
     for (u32 left = 0x18u; left != 0u; --left) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0887C4C4u, Class_08CBFE88_push_entry_if_unhandled, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         if ((result = call_virtual(game, object, 0x28u, {object, value}).v0) != 0u) return result;
-        member = owner->f4;
+        member = owner->holder;
     }
     return push_object_entry(game, member, object, value);
 }
@@ -125,14 +125,14 @@ GT_FUNCTION(0x0887C4C4u, Class_08CBFE88_push_entry_if_unhandled, Word, (Game &ga
 GT_FUNCTION(0x0887C538u, Class_08CBFE88_destroy_and_free, Void, (Game &game, Ptr<Object_0887C4B4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBFE88;
-        const Ptr<u32> next = self->f8;
+        self->method_table = methods_08CBFE88;
+        const Ptr<u32> next = self->instance;
         if (next != 0u) {
-            call_virtual(game, next, 0u, {next, self->f4});
-            self->f8 = 0u;
-            self->f4 = 0u;
+            call_virtual(game, next, 0u, {next, self->holder});
+            self->instance = 0u;
+            self->holder = 0u;
         }
-        self->f0 = methods_08CBFEB0;
+        self->method_table = methods_08CBFEB0;
     }
     operator_delete(game, self);
 }
@@ -142,26 +142,26 @@ GT_FUNCTION(0x0887C538u, Class_08CBFE88_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> self, Ptr<Object_0886AF24> value)) {
     GT_FRAME(0x20u);
     self->f50 = 0u;
-    self->f54 = 0u;
+    self->block = 0u;
     const Ptr<Object_08BA3B84> list = static_cast<u32>(operator_new(game, 0x28u));
-    list->f0 = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
+    list->method_table = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     list->f4 = 0u;
     list->f8 = 0u;
-    for (u32 i = 0u; i < 2u; ++i) list->fC[i] = table_08D752A4;
+    for (u32 i = 0u; i < 2u; ++i) list->table_entries[i] = table_08D752A4;
     for (u32 i = 0u; i < 2u; ++i) {
-        list->f14[i].f0 = 0u;
-        list->f14[i].f4 = 0u;
+        list->slots[i].f0 = 0u;
+        list->slots[i].f4 = 0u;
     }
     put8(game, list + 0x24u, 0u);
     put8(game, list + 0x25u, 0u);
-    list->f24 = with_bit_field(list->f24, 0u, 16u, 1u);
-    self->f58.f0 = pointer_cast<Object_0887DF4C_first_target>(list);
+    list->flags = with_bit_field(list->flags, 0u, 16u, 1u);
+    self->slot.f0 = pointer_cast<Object_0887DF4C_first_target>(list);
     const Ptr<Object_08BA3C2C> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
-    block->fC = list;
-    block->f0 = methods_08CC0FC8;
+    block->child = list;
+    block->method_table = methods_08CC0FC8;
     block->f8 = 1u;
-    self->f58.f4 = pointer_cast<Object_08BA42D0_control>(block);
+    self->slot.f4 = pointer_cast<Object_08BA42D0_control>(block);
     ignore_variadic_arguments(game, self + 0x5Cu, list, list, 1u);
     self->f60 = value;
 }
@@ -186,21 +186,21 @@ GT_FUNCTION(0x08880468u, Class_08CC12A0_set_listener, Word, (Game &game, Ptr<Obj
         const u32 slot = which == 0u ? 4u : 8u;
         const u32 kind = which == 0u ? 0x7u : 0xFu;
         const u32 name = which == 0u ? 0x08BA4D20u : 0x08BA4D28u;
-        Ptr<Object_088811F8> block = owner->fC.f0;
+        Ptr<Object_088811F8> block = owner->listener_handle.f0;
         const Ptr<Object_08880468_old> old = word(game, block + slot);
         if (old != 0u) {
             const Ptr<Object_08880468_old_table> old_table = old->f0;
             low_word_before(game, old_table);
             call_address(game, old_table->f2C, {old});
-            block = owner->fC.f0;
+            block = owner->listener_handle.f0;
             put(game, block + slot, 0u);
         }
         const Ptr<Object_088811F8> result = block;
         if (listener == 0u) return result;
-        const Ptr<Object_088811F8> target_block = owner->fC.f0;
+        const Ptr<Object_088811F8> target_block = owner->listener_handle.f0;
         const u32 handle = call_virtual(game, listener, 0x18u, {listener}).v0;
         put(game, target_block + slot, handle);
-        block = owner->fC.f0;
+        block = owner->listener_handle.f0;
         const Ptr<Object_08880468_added> added = word(game, block + slot);
         if (added == 0u) {
             return block;
@@ -209,12 +209,12 @@ GT_FUNCTION(0x08880468u, Class_08CC12A0_set_listener, Word, (Game &game, Ptr<Obj
         const u32 set_kind = added_table->f8;
         const u32 kind_value = get_offset_table_value(game, kind);
         call_address(game, set_kind, {added, kind_value});
-        current = word(game, owner->fC.f0 + slot);
+        current = word(game, owner->listener_handle.f0 + slot);
         call_virtual(game, current, 0x14u, {current, owner});
-        block = owner->fC.f0;
+        block = owner->listener_handle.f0;
         current = word(game, block + slot);
         call_virtual(game, current, 0x18u, {current, name, block});
-        current = word(game, owner->fC.f0 + slot);
+        current = word(game, owner->listener_handle.f0 + slot);
         table = current->f0;
         low_word_before(game, table);
         table = table->f28;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08880468u, Class_08CC12A0_set_listener, Word, (Game &game, Ptr<Obj
 
 // Tail-calls 0x08880760(self->field_C, self->field_8, value).
 GT_FUNCTION(0x088807F8u, func_088807F8, Void, (Game &game, Ptr<Object_0886AAA4_1> self, Ptr<Object_08838DA8_1> value)) {
-    start_request_once(game, pointer_cast<Object_088737EC>(self->fC), self->f8, value);
+    start_request_once(game, pointer_cast<Object_088737EC>(self->target), self->source, value);
 }
 
 // Destructor of a node (vtable 0x08CC12A0, link at +0xC): destroys the node linked at +0x10, clears the link, sets the
@@ -232,14 +232,14 @@ GT_FUNCTION(0x088807F8u, func_088807F8, Void, (Game &game, Ptr<Object_0886AAA4_1
 GT_FUNCTION(0x08880808u, Class_08CC12A0_destroy_and_free, Void, (Game &game, Ptr<Object_08880468> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC12A0;
-        const u32 next = self->fC.f4;
+        self->method_table = methods_08CC12A0;
+        const u32 next = self->listener_handle.f4;
         if (next != 0u) {
-            call_virtual(game, next, 0u, {next, self->fC.f0});
-            self->fC.f4 = 0u;
-            self->fC.f0 = 0u;
+            call_virtual(game, next, 0u, {next, self->listener_handle.f0});
+            self->listener_handle.f4 = 0u;
+            self->listener_handle.f0 = 0u;
         }
-        self->f0 = methods_08CBF428;
+        self->method_table = methods_08CBF428;
     }
     operator_delete(game, self);
 }

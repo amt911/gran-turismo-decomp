@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AE4688u, send_timed_table_message, Void,
     if (to_group != 0u) {
         send_to_same_id_voices(game, voice, message);
     } else {
-        dispatch_record_message(game, static_cast<u32>(voice->f1A), message);
+        dispatch_record_message(game, static_cast<u32>(voice->message_id), message);
     }
 }
 

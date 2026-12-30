@@ -204,7 +204,7 @@ GT_FUNCTION(0x0882C2A8u, mOrganizer_register_members, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
 
-    const u32 fill = self->f0->f108;
+    const u32 fill = self->method_table->f108;
     String_from_text(game, text, text_08C9A2F8, frame.at(1u));
     call_pointer(game, fill, {self, text});
 

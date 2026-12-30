@@ -48,21 +48,21 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> end = address_of(self->f4);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
+    const Ptr<Object_08B5F174> end = address_of(self->header);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->header.parent.root);
     Ptr<Object_08B5F174> candidate = end;
     if (node != 0u) {
         const u32 wanted = key->f4;
         for (;;) {
-            const Ptr<Object_08A5D460> current = node->f10.f4;
+            const Ptr<Object_08A5D460> current = node->entry.f4;
             u32 next;
             if (current < wanted) {
-                next = node->fC.f0;
+                next = node->rightmost.f0;
             } else if (wanted < current) {
-                next = node->f8.f0;
+                next = node->leftmost.f0;
                 candidate = node;
             } else {
-                const Ptr<Object_08838DA8_1> node_text = node->f10.f0;
+                const Ptr<Object_08838DA8_1> node_text = node->entry.f0;
                 const Ptr<Object_08838DA8_1> key_text = key->f0;
                 const u32 node_length = word(game, node_text - 0xCu);
                 local_4 = node_length;
@@ -71,9 +71,9 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
                 const u32 shorter = key_length < node_length ? key_length : node_length;
                 const u32 order = gt_libc_memcmp(game, node_text, key_text, shorter);
                 if (signed_of(order != 0u ? order : node_length - key_length) < 0) {
-                    next = node->fC.f0;
+                    next = node->rightmost.f0;
                 } else {
-                    next = node->f8.f0;
+                    next = node->leftmost.f0;
                     candidate = node;
                 }
             }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
         return end;
     }
     const u32 wanted = key->f4;
-    const Ptr<Object_08A5D460> found = candidate->f10.f4;
+    const Ptr<Object_08A5D460> found = candidate->entry.f4;
     if (wanted < found) {
         return end;
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08838DA8_1> key_text = key->f0;
     const u32 key_length = word(game, key_text - 0xCu);
     local_0 = key_length;
-    const Ptr<Object_08838DA8_1> candidate_text = candidate->f10.f0;
+    const Ptr<Object_08838DA8_1> candidate_text = candidate->entry.f0;
     const u32 candidate_length = word(game, candidate_text - 0xCu);
     local_4 = candidate_length;
     const u32 shorter = candidate_length < key_length ? candidate_length : key_length;
@@ -131,17 +131,17 @@ GT_FUNCTION(0x08C35920u, insert_record_into_sorted, Void, (Game &game, Ptr<Objec
                 break;
             }
         }
-        slot->f0[0u].f0 = previous_word;
+        slot->records[0u].f0 = previous_word;
         if (slot + 4u != previous + 4u) gt_core_holder_reset(game, slot + 4u, word(game, previous + 4u));
-        slot->f0[0u].f8 = u8_at(game, previous + 8u);
+        slot->records[0u].f8 = u8_at(game, previous + 8u);
         slot = previous;
         previous -= 0xCu;
     }
     if (!value_word_read) value_word = value->f0;
-    slot->f0[0u].f0 = value_word;
+    slot->records[0u].f0 = value_word;
     if (slot + 4u != value + 4u) gt_core_holder_reset(game, slot + 4u, value->f4);
     const u32 last_byte = value->f8;
-    slot->f0[0u].f8 = last_byte;
+    slot->records[0u].f8 = last_byte;
 }
 
 // Insertion sort of the array [begin, end) of 0xC-byte records: fewer than 17 records go straight to 0x08C35A60, otherwise the
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C35F34u, sift_up_heap_record, Void, (Game &game, Ptr<Object_08C3
         }
         const Ptr<Object_08C35F34> hole_record = base + static_cast<u32>(hole) * 0xCu;
         hole_record->f0 = parent_word;
-        if (hole_record + 4u != parent_record + 4u) gt_core_holder_reset(game, hole_record + 4u, parent_record->f4);
+        if (hole_record + 4u != parent_record + 4u) gt_core_holder_reset(game, hole_record + 4u, parent_record->string_holder);
         put8(game, hole_record + 8u, u8_at(game, parent_record + 8u));
         hole = parent;
     }
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08C36494u, partial_sort_records, Void, (Game &game, Ptr<Object_08C
         const Ptr<u8> top_word = first->f0;
         put8(game, displaced_byte, element_byte);
         put(game, element, top_word);
-        if (text_field != first + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(text_field), first->f4);
+        if (text_field != first + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(text_field), first->string_holder);
         put8(game, element + 8u, u8_at(game, first + 8u));
         value = word(game, displaced);
         func_08AAE214(game, value_text, displaced_text);

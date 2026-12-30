@@ -185,7 +185,7 @@ GT_FUNCTION(0x089F63BCu, mFadeActor_enlist_class, Word, (Game &game, u32 argumen
 }
 
 // inserts `key` into `tree`, trying the place at `hint` first
-GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08B94A58_2> key)) {
+GT_FUNCTION(0x08B94A58u, insert_string_key_with_hint, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08B94A58_2> key)) {
     const HintInsert & callees = {0x08B948FCu, 0x08B947FCu};
     GT_FRAME(0x60u);
     return insert_with_hint(game, tree, hint, key, callees);

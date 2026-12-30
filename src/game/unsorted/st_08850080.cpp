@@ -159,17 +159,17 @@ GT_FUNCTION(0x08857E1Cu, mCarParameter_construct_3, Void, (Game &game, Ptr<Objec
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0[0u].f0 = methods_08CBD238;
+    self->interface_objects[0u].begin = methods_08CBD238;
     const Ptr<Object_0881AFA0_1> member = static_cast<u32>(operator_new(game, 8u));
-    func_088A7B3C(game, member, count, mode);
-    self->f0[1u].f0 = pointer_cast<u32>(member);
+    copy_mcar_parameter_object(game, member, count, mode);
+    self->interface_objects[1u].begin = pointer_cast<u32>(member);
     const s32 initialised = g_08D751E0;
     if (initialised != 0) {
     } else if (static_cast<u32>(cxa_guard_acquire(game, &g_08D751E0)) != 0u) {
         g_08D751E8 = methods_08CBF2D8;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751E0));
     }
-    self->f0[1u].f4 = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
+    self->interface_objects[1u].end = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
 }
 
 // Destructor of the object a0 (vtable 0x08CBD128): releases the member at +0x18 through its first virtual function, runs
@@ -177,12 +177,12 @@ GT_FUNCTION(0x08857E1Cu, mCarParameter_construct_3, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08858A54u, mCarObject_destroy_and_free, Void, (Game &game, Ptr<mCarObject> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBD128;
-        const u32 member = self->f14.f4;
+        self->method_table = methods_08CBD128;
+        const u32 member = self->member.f4;
         if (member != 0u) {
-            call_virtual(game, member, 0u, {member, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+            call_virtual(game, member, 0u, {member, self->member.f0});
+            self->member.f4 = 0u;
+            self->member.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -214,10 +214,10 @@ GT_FUNCTION(0x0885C978u, set_slot_car_parameter, Void, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         const Ptr<Object_0885C978_table> table = holder->f0;
         record = table->f0 + index * 0x188u;
-        key = record->f1C;
+        key = record->key;
         if (key == 0xFFFFFFFFu) {
         } else {
-            const u32 busy = record->f15;
+            const u32 busy = record->busy;
             if (busy == 0u) {
                 direct = false;
                 special = func_0885E4D0(game, holder->f4, key) - 4u < 2u;
@@ -238,30 +238,30 @@ GT_FUNCTION(0x0885C978u, set_slot_car_parameter, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0885CF00u, submit_pending_drivers, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
-    if (self->f0->f4 > 0) {
+    if (self->table->f4 > 0) {
         u32 index = 0u;
         do {
-            const Ptr<Object_0885D480> record = self->f0->f0 + index * 0x188u;
+            const Ptr<Object_0885D480> record = self->table->f0 + index * 0x188u;
             if (record->f16 != 0u && record->f17 == 0u) {
-                if (s8(record->f4) == 0) {
+                if (s8(record->text) == 0) {
                     gt_libc_sprintf(game, address_of(local_0), text_08C9F57C, index);
                     set_string_or_clear(game, record, &local_0);
                 }
                 if (submit_driver_request(game, self->f4, index) == 0u) initialize_record(game, pointer_cast<Object_0885D5E0>(record));
             }
             ++index;
-        } while (signed_of(index) < self->f0->f4);
+        } while (signed_of(index) < self->table->f4);
     }
     sleep_microseconds(game, 0x000493E0u);
     const u32 answer = wait_until_cars_ready(game, self->f4);
-    const Ptr<Object_0885CF00_table> table = self->f0;
+    const Ptr<Object_0885CF00_table> table = self->table;
     func_0885E6E0(game, self->f4, 0u, table->f10);
     return answer;
 }
 
 // Resets the block a0: clears +0x4C, resets the two members at +0x50 and +0x120 and visits their record pairs, then goes on
 // to 0x0885D5E0.
-GT_FUNCTION(0x0885D720u, func_0885D720, Void, (Game &game, Ptr<Object_0885D720> self)) {
+GT_FUNCTION(0x0885D720u, reset_record_pair_entries, Void, (Game &game, Ptr<Object_0885D720> self)) {
     {
         GT_FRAME(0x10u);
         self->f4C = 0u;

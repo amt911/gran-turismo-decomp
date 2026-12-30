@@ -21,14 +21,14 @@ using namespace structured;
 GT_FUNCTION(0x08B60910u, initialize_money_punctuation, Word, (Game &game, Ptr<Object_08B60910> self)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    Ptr<Object_08C58EBC> object = self->f8;
+    Ptr<Object_08C58EBC> object = self->money_punctuation;
     if (object == 0u) {
         object = static_cast<u32>(operator_new(game, 0x44u));
         object->f11 = 0u;
         object->f12 = 0u;
         object->f30 = 0u;
         object->f34 = 0u;
-        object->f0 = methods_08CDBAB8;
+        object->method_table = methods_08CDBAB8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B60910u, initialize_money_punctuation, Word, (Game &game, Ptr<Ob
         object->f28 = 0u;
         object->f2C = 0u;
         object->f43 = 0u;
-        self->f8 = object;
+        self->money_punctuation = object;
     }
     object->f11 = 0x2Eu;
     const u32 text = unaligned_word(game, &g_08C95FF4);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B60910u, initialize_money_punctuation, Word, (Game &game, Ptr<Ob
     Ptr<u8> last_entry = 0u;
     for (u32 index = 0u; index != 0xBu; ++index) {
         last_entry = g_08CE0E18 + index;
-        self->f8->f38.f0[index] = *last_entry;
+        self->money_punctuation->f38.buffer[index] = *last_entry;
     }
     return last_entry;
 }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B60C98u, initialize_international_money_punctuation, Word, (Game
         object->f12 = 0u;
         object->f30 = 0u;
         object->f34 = 0u;
-        object->f0 = methods_08CDBAC8;
+        object->method_table = methods_08CDBAC8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;

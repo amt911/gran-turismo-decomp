@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A74CF4u, Class_08CD3A58_run_function_on_new_thread, Void, (Game 
     hThread_new_object(game, &local_4);
     const Ptr<Object_08A61584> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
-    run_function_to_completion(game, address_of(local_0), object, address_of(self->f14), a, b, c);
+    run_function_to_completion(game, address_of(local_0), object, address_of(self->script_function), a, b, c);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     gt_core_holder_destroy(game, &local_0);
     gt_core_holder_destroy(game, &local_4);
@@ -70,13 +70,13 @@ GT_FUNCTION(0x08A7810Cu, hObject_destroy, Word, (Game &game, Ptr<Object_0881C378
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         const Ptr<Object_089BA6E8_2> object = self->f10;
-        self->f0 = methods_08CD3C58;
+        self->method_table = methods_08CD3C58;
         if (object != 0u) {
-            func_08C25BFC(game, object, object->f4.f4);
+            destroy_symbol_keyed_subtree(game, object, object->member_list.f4);
             free_memory(game, object);
         }
     }
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 // Creates an integer object from the word at +4 of the owner held at *owner_slot (asserted non-null), stores it into
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A7B08Cu, hModuleVariable_construct, Void, (Game &game, Ptr<hModu
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         hVariable_construct(game, pointer_cast<hVariable>(self), arg1);
-        self->f0 = methods_08CD2758;
+        self->method_table = methods_08CD2758;
         Holder_copy_3(game, self + 0x18u, arg2);
     }
     func_08A5D424(game, self + 0x1Cu, arg3);

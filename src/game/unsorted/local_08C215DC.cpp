@@ -51,17 +51,17 @@ u32 flag_convert(Game &game, u32 descriptor, u32 target, bool full_when_set, u32
         set_cursor_to_index(game, target, word(game, descriptor + 8u));
         adhoc_new_integer_object(game, address_of(local_4), full_argument);
         func_08A61584(game, target, &local_4);
-        return gt_core_holder_destroy(game, &local_4.f0);
+        return gt_core_holder_destroy(game, &local_4.holder);
     } else {
         adhoc_new_integer_object(game, address_of(local_0), plain_argument);
         func_08A61584(game, target, &local_0);
-        return gt_core_holder_destroy(game, &local_0.f0);
+        return gt_core_holder_destroy(game, &local_0.holder);
     }
 }
 
 } // namespace
 
-GT_FUNCTION(0x08C215DCu, func_08C215DC, Word, (Game &game, Ptr<Object_08A616CC> descriptor, Ptr<Object_08A61584> target)) {
+GT_FUNCTION(0x08C215DCu, Class_08CD2B88_convert_flag_true, Word, (Game &game, Ptr<Object_08A616CC> descriptor, Ptr<Object_08A61584> target)) {
     return flag_convert(game, descriptor, target, true, 1u, 0u);
 }
 

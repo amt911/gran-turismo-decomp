@@ -15,10 +15,10 @@ using namespace structured;
 
 namespace {
 
-// Asks `object` two queries in turn (func_0886A950 with the key at 0x08C9FF6C, then get_child with 2); 0 when any step gives nothing.
+// Asks `object` two queries in turn (compare_object_tag_string with the key at 0x08C9FF6C, then get_child with 2); 0 when any step gives nothing.
 u32 query_twice(Game &game, u32 object) {
     if (object == 0u) return 0u;
-    if (func_0886A950(game, object, text_08C9FF6C) == 0u) return 0u;
+    if (compare_object_tag_string(game, object, text_08C9FF6C) == 0u) return 0u;
     return get_child(game, object, 2u);
 }
 // Sum and FPU product where, of two NaNs, the first operand's is the result, as in the original (the host compiler may swap them).
@@ -49,7 +49,7 @@ float blend_within_keys(Game &game, u32 self, float bias, u32 late, u32 base_off
 } // namespace
 
 // Queries `object` twice and, when both answer, passes the second answer and `extra` to func_088852BC.
-GT_FUNCTION(0x088753A0u, func_088753A0, Void, (Game &game, u32, u32 object, u32 extra)) {
+GT_FUNCTION(0x088753A0u, forward_second_query_result, Void, (Game &game, u32, u32 object, u32 extra)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088852BC> found = query_twice(game, object);
     if (found == 0u) return;

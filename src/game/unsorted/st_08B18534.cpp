@@ -42,8 +42,8 @@ GT_FUNCTION(0x08B31C14u, Class_08CDA730_get_mac_address, Word, (Game &game, Ptr<
     if (length >= 6u) {
         if (platform::wlan_get_ether_addr(game, frame.at(0u)) == 0) {
             put_unaligned(game, out, unaligned_word(game, frame.at(0u)));
-            out->f4 = u8_at(game, frame.at(4u));
-            out->f5 = u8_at(game, frame.at(5u));
+            out->fifth_key_byte = u8_at(game, frame.at(4u));
+            out->sixth_key_byte = u8_at(game, frame.at(5u));
             result = 1u;
         }
     }

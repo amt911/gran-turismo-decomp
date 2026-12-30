@@ -96,10 +96,10 @@ GT_FUNCTION(0x08B16ECCu, store_result_record, Word, (Game &game, Ptr<Object_08B1
 
 // Sets the object's vtable to 0x08CD91A0, initialises the six sub-objects at +0x18D4..+0x19B0 with 0x08B28BE0, then tail-calls
 // 0x08B17FD8(object).
-GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> self)) {
+GT_FUNCTION(0x08B17118u, destroy_08cd91a0_subobjects, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD91A0;
+        self->method_table = methods_08CD91A0;
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> 
         func_08B28BE0(game);
         func_08B28BE0(game);
     }
-    return func_08B17FD8(game, pointer_cast<Object_08B17F30>(self));
+    return destroy_08cd9270_subobject(game, pointer_cast<Object_08B17F30>(self));
 }
 
 // Same as 0x08B17118: sets the vtable 0x08CD91A0, initialises the six sub-objects at +0x18D4..+0x19B0 with 0x08B28BE0, then
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> 
 GT_FUNCTION(0x08B17178u, Class_08CD91A0_destroy, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD91A0;
+        self->method_table = methods_08CD91A0;
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B17178u, Class_08CD91A0_destroy, Word, (Game &game, Ptr<Object_0
         func_08B28BE0(game);
         func_08B28BE0(game);
     }
-    return func_08B17FD8(game, pointer_cast<Object_08B17F30>(self));
+    return destroy_08cd9270_subobject(game, pointer_cast<Object_08B17F30>(self));
 }
 
 // Locks 0x08D61100, stores 0x08D51100 at object + 0x10 and calls 0x08B181E0(object), then tail-calls the unlock 0x08B34B24.
@@ -141,11 +141,11 @@ GT_FUNCTION(0x08B17240u, set_field_and_run_locked, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B17CBCu, Class_08CD91C8_destroy, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD91C8;
-        self->fA0.f0 = methods_08CD7C98;
-        func_08B1FD74(game, address_of(self->fA0));
+        self->method_table = methods_08CD91C8;
+        self->record_link.method_table = methods_08CD7C98;
+        func_08B1FD74(game, address_of(self->record_link));
     }
-    func_08B11918(game, pointer_cast<Object_08B11830>(self));
+    destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }
 
 // Calls the virtual at vtable +0x1C (this, 0), hands the pair at this + 0x1860 + index * 8 (index at +0x1874) to 0x08B24D84(this, low, high),
@@ -165,11 +165,11 @@ GT_FUNCTION(0x08B180F4u, submit_pair_and_flip_index, Word, (Game &game, Ptr<Obje
 // Copies the pair source[0], source[4] and the byte source[8] to out; when the byte is set, tail-calls the virtual +0x18 of the
 // object at source[0] with (object, source[4]); otherwise returns out.
 GT_FUNCTION(0x08B18A58u, copy_handle_and_notify, Void, (Game &game, Ptr<Object_08B18A58> out, Ptr<Object_08B18A58> source)) {
-    const Ptr<Object_08B18A58_object> object = source->f0;
+    const Ptr<Object_08B18A58_object> object = source->target_object;
     const u32 second = source->f4;
     const u32 flag = source->f8;
     out->f8 = flag;
-    out->f0 = object;
+    out->target_object = object;
     out->f4 = second;
     if (flag == 0u) {
         return;

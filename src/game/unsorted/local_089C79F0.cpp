@@ -41,7 +41,7 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
     String_copy(game, pointer_cast<Object_08B88F44>(&key), argument_value);
     const u32 answer = gt_libc_strlen(game, first_item);
     String_append_text(game, pointer_cast<Object_08BEED1C>(&key), first_item, answer);
-    if (func_089C72A0(game, self, address_of(key)) == 0u) {
+    if (find_manager_record_by_key(game, self, address_of(key)) == 0u) {
         const u32 holder = frame.at(0x10u);
         func_089BAC14(game, holder);
         local_4 = tree;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
             if ((flags & 0x24u) == 4u) {
                 GT_LOCAL(u32, local, 0x30u);
                 local_2C = flags;
-                const Ptr<Object_0896BF44> member = self->f14.f4.f10.f4;
+                const Ptr<Object_0896BF44> member = self->map.string_tree.entry.f4;
                 func_089BAC2C(game, address_of(local), holder);
                 String_copy(game, frame.at(0x40u), &key);
                 put(game, frame.at(0x44u), local_2C);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
             } else {
                 GT_LOCAL(u32, local, 0x28u);
                 put(game, frame.at(0x24u), flags);
-                const Ptr<Object_0896BF44> member = address_of(self->f14);
+                const Ptr<Object_0896BF44> member = address_of(self->map);
                 func_089BAC2C(game, address_of(local), holder);
                 String_copy(game, frame.at(0x34u), &key);
                 put(game, frame.at(0x38u), word(game, frame.at(0x24u)));
@@ -88,14 +88,14 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
         gt_core_holder_destroy(game, holder);
     }
     String_append_text(game, pointer_cast<Object_08BEED1C>(&key), text_08CA65F0, 2u);
-    Ptr<Object_089B8804> node = tree->f44;
+    Ptr<Object_089B8804> node = tree->tree_root;
     while (node != 0u) {
-        Ptr<Object_08808D54> child = node->fC;
+        Ptr<Object_08808D54> child = node->head;
         while (child != 0u) {
             register_tree_by_path(game, self, flags | 8u, child, &key);
-            child = child->f54;
+            child = child->next_sibling;
         }
-        node = node->f18;
+        node = node->next_node;
     }
     release_string(game, key, frame.at(0u));
 }

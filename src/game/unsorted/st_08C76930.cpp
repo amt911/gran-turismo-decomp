@@ -57,22 +57,22 @@ GT_FUNCTION(0x08C78130u, close_file_stream, Word, (Game &game, Ptr<Object_08C76A
     }
     const bool failed = terminate_output(game, stream) == 0u;
     stream->f2C = 0u;
-    stream->f8C = 0u;
+    stream->needs_cursor_rotation = 0u;
     free_buffers_2(game, stream);
     const u32 data = stream->f78;
     u32 state[6];
     for (u32 i = 0u; i < 6u; ++i) state[i] = stream->f30[i];
     stream->fC = data;
     for (u32 i = 0u; i < 6u; ++i) stream->f60[i] = state[i];
-    stream->f81 = 0u;
+    stream->is_buffered = 0u;
     stream->f82 = 0u;
-    stream->f4 = data;
+    stream->begin = data;
     stream->f8 = data;
     stream->f14 = 0u;
     stream->f10 = 0u;
     stream->f18 = 0u;
     for (u32 i = 0u; i < 6u; ++i) stream->f48[i] = state[i];
-    const bool ready = func_08B61674(game, address_of(stream->f24)) != 0u;
+    const bool ready = close_stream_slot(game, address_of(stream->stream)) != 0u;
     return ready && !failed ? stream.address : 0u;
 }
 
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08C78130u, close_file_stream, Word, (Game &game, Ptr<Object_08C76A
 GT_FUNCTION(0x08C789F4u, Filebuf_seekoff, Word, (Game &game, Ptr<u32> result, Ptr<Object_08C76AFC> stream, u32 index_low, u32 index_high, u32 mode)) {
     GT_FRAME(0x60u);
     s32 record_size = 0;
-    const Ptr<Object_08C76B7C_current> source = stream->f90;
+    const Ptr<Object_08C76B7C_current> source = stream->host;
     if (source != 0u) {
         record_size = signed_of(call_virtual(game, source, 0x14u, {source}).v0);
         if (record_size < 0) record_size = 0;
@@ -93,26 +93,26 @@ GT_FUNCTION(0x08C789F4u, Filebuf_seekoff, Word, (Game &game, Ptr<u32> result, Pt
     if (func_08B61534(game, stream + 0x24u) == 0u || no_records) {
         return result;
     }
-    if (stream->f8C != 0u) rotate_cursor_453(game, stream);
+    if (stream->needs_cursor_rotation != 0u) rotate_cursor_453(game, stream);
     const u64 index = static_cast<u64>(index_high) << 32 | index_low;
     u64 position = index * static_cast<u64>(static_cast<s64>(record_size));
     u32 state[6];
     for (u32 i = 0u; i < 6u; ++i) state[i] = stream->f30[i];
-    const u32 buffered = stream->f81;
+    const u32 buffered = stream->is_buffered;
     for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(i * 4u), state[i]);
     if (buffered != 0u && mode == 1u) {
-        const Ptr<Object_08C76B7C_current> current_source = stream->f90;
+        const Ptr<Object_08C76B7C_current> current_source = stream->host;
         if (call_virtual(game, current_source, 0x18u, {current_source}).v0 != 0u) {
             const s32 delta = signed_of(stream->f8 - stream->fC);
             position += static_cast<u64>(static_cast<s64>(delta));
         } else {
-            const Ptr<Object_08C76B7C_current> reader = stream->f90;
+            const Ptr<Object_08C76B7C_current> reader = stream->host;
             const u32 end = stream->f8;
-            const u32 begin = stream->f4;
-            const Ptr<u8> field_94 = stream->f94;
+            const u32 begin = stream->begin;
+            const Ptr<u8> field_94 = stream->buffer_base;
             const Ptr<u8> field_9C = stream->f9C;
             const u32 read = call_virtual(game, reader, 0x1Cu, {reader, stream + 0x60u, field_94, field_9C, end - begin}).v0;
-            const s32 delta = signed_of(stream->f94 + read - stream->fA0);
+            const s32 delta = signed_of(stream->buffer_base + read - stream->buffer_end);
             position += static_cast<u64>(static_cast<s64>(delta));
             for (u32 i = 0u; i < 6u; ++i) state[i] = stream->f60[i];
             for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(i * 4u), state[i]);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08C78CC0u, Filebuf_seekpos, Word, (Game &game, Ptr<u32> result, Pt
     if (func_08B61534(game, stream + 0x24u) == 0u) {
         return result;
     }
-    if (stream->f8C != 0u) rotate_cursor_453(game, stream);
+    if (stream->needs_cursor_rotation != 0u) rotate_cursor_453(game, stream);
     for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(i * 4u), word(game, frame.at(0x20u + i * 4u)));
     seek_to_position(game, frame.at(0x40u), stream, words[0], words[1], 0u, frame.at(0u));
     u32 answer[8];
@@ -155,9 +155,9 @@ GT_FUNCTION(0x08C78CC0u, Filebuf_seekpos, Word, (Game &game, Ptr<u32> result, Pt
 
 // Constructor of the object: builds the member at +0xA8 (0x08B65660), installs the vtables, clears the member's fields,
 // then runs 0x08C771D4 on the base at +4 and 0x08C54A7C to attach it to the member.
-GT_FUNCTION(0x08C79A90u, func_08C79A90, Word, (Game &game, Ptr<Object_08C79A90> object)) {
+GT_FUNCTION(0x08C79A90u, construct_stream_with_cleared_member, Word, (Game &game, Ptr<Object_08C79A90> object)) {
     const Ptr<Object_08B6534C> member = address_of(object->fA8);
-    const Ptr<Object_08C7863C> base = address_of(object->f4);
+    const Ptr<Object_08C7863C> base = address_of(object->filebuf);
     const Ptr<Object_08C79A90_table> table = &g_08CDC358;
     GT_FRAME(0x20u);
     IosBase_construct(game, member);
@@ -167,10 +167,10 @@ GT_FUNCTION(0x08C79A90u, func_08C79A90, Word, (Game &game, Ptr<Object_08C79A90> 
     const u32 field_value = table->f8;
     member->f70 = 0u;
     put(game, object + field_offset, field_value);
-    object->f0 = methods_08CDC374;
-    object->fA8.f0 = methods_08CDC388;
+    object->method_table = methods_08CDC374;
+    object->fA8.method_table = methods_08CDC388;
     member->f75 = 0u;
-    member->f78 = 0u;
+    member->child = 0u;
     member->f7C = 0u;
     member->f80 = 0u;
     member->f84 = 0u;

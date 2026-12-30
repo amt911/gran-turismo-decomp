@@ -28,11 +28,11 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089DC0ECu, func_089DC0EC, Void, (Game &game)) {
+GT_FUNCTION(0x089DC0ECu, register_static_map_names_2, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08C07064(game);
+        object = get_m(game);
     }
     func_089DBFC8(game, object);
 }
@@ -223,7 +223,7 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
     GT_LOCAL(u32, local_28, 0x28u);
     const u32 variant = ((self->f140 ^ 0x200u) >> 9) & 1u;
     const u32 values = frame.at(0x60u);  // the four floats an element is built from
-    Ptr<Object_089DCE68_object> object = holder->f0;
+    Ptr<Object_089DCE68_object> object = holder->list;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 total = call_virtual(game, object, 0x7Cu, {object}).v0;
     if (total == 0u) {
@@ -232,7 +232,7 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
             const u32 end = self->fEC[variant + 4u].f0[1u];
             self->fEC[variant + 4u].f0[0u] = 0u;
             self->fEC[variant + 4u].f0[1u] = 0u;
-            self->fEC[variant + 4u].f8[0u] = 0u;
+            self->fEC[variant + 4u].capacity[0u] = 0u;
               // the asm's v0 is still the vector at this call
             func_08C06684(game, begin, end);
             if (begin != 0u) gt_libc_free(game, begin);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
         return;
     }
     // Element 0's +0x78 count: zero means the whole vector collapses to one element.
-    object = holder->f0;
+    object = holder->list;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x84u, {address_of(local_24), object, 0u});
     const u32 first = local_24;
@@ -253,7 +253,7 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
         for (u32 slot = 0x60u; slot <= 0x6Cu; slot += 4u) put_float(game, frame.at(slot), 1.0f);
         u32 index = 0u;
         while (index != total && index != 4u) {
-            const Ptr<Object_089DCE68_object> owner = holder->f0;
+            const Ptr<Object_089DCE68_object> owner = holder->list;
             if (owner == 0u) gt_core_null_object_check(game);
             call_virtual(game, owner, 0x84u, {address_of(local_4), owner, index});
             const u32 child = local_4;
@@ -294,7 +294,7 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
     }
     u32 index = 0u;
     do {
-        const Ptr<Object_089DCE68_object> owner = holder->f0;
+        const Ptr<Object_089DCE68_object> owner = holder->list;
         if (owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, owner, 0x84u, {address_of(local_28), owner, index});
         const u32 child = local_28;
@@ -389,8 +389,8 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
     GT_FRAME(0x30u);
     mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
-    const u32 answer = other->fE8.f0;
-    self->fE8 = answer;
+    const u32 answer = other->color.f0;
+    self->digit_count = answer;
     Ptr<Object_089E8408_current> a = self + 0xECu;
     u32 a_other = other + 0xECu;
     u32 b = self + 0x104u;
@@ -403,22 +403,22 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
         if (c != c_other) (void)assign_vec4_vector(game, c, c_other);
     }
     String_assign(game, address_of(self->image_path), other + 0x134u);
-    u32 flags = (word(game, self + 0x140u) & ~0x7Fu) | (bits(other->fF0.f50) & 0x7Fu);
+    u32 flags = (word(game, self + 0x140u) & ~0x7Fu) | (bits(other->style.f50) & 0x7Fu);
     put(game, self + 0x140u, flags);
-    Ptr<Object_08A0B050> member = address_of(self->f150);
+    Ptr<Object_08A0B050> member = address_of(self->color);
     Ptr<Object_089DDA80_member_other> member_other = other + 0x150u;
     if (member != member_other) {
         Vector4_assign(game, member, member_other);
-        member->f10 = member_other->f10;
+        member->color_index = member_other->f10;
         flags = word(game, self + 0x140u);
     }
     flags &= ~(0x3Fu << 7);
     put(game, self + 0x140u, flags);
-    const u32 answer_2 = other->fF0.f54;
+    const u32 answer_2 = other->style.f54;
     put(game, self + 0x144u, answer_2);
     if (member != member_other) {
         Vector4_assign(game, member, member_other);
-        member->f10 = member_other->f10;
+        member->color_index = member_other->f10;
     }
     for (const u32 offset : {0x170u, 0x190u}) {
         if (self + offset != other + offset) {
@@ -426,9 +426,9 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
             put(game, self + offset + 0x10u, word(game, other + offset + 0x10u));
         }
     }
-    const u32 f1 = other->fF0.fC4;
-    const u32 f0 = other->fF0.fC0;
-    self->f1B8 = 0u;
+    const u32 f1 = other->style.fC4;
+    const u32 f0 = other->style.fC0;
+    self->reload_flag = 0u;
     bits(self->shadow_dx) = f0;
     bits(self->shadow_dy) = f1;
     self->f1BC = 0u;
@@ -438,7 +438,7 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
 // by bit 7 of the word at +0x140.
 GT_FUNCTION(0x089DDC94u, get_vertex_count, Word, (Game &game, Ptr<mImageShape> window)) {
     const u32 which = (word(game, window + 0x140u) >> 7) & 1u;
-    return static_cast<u32>(static_cast<s32>(window->fEC[which].f0[1u] - window->fEC[which].f0[0u]) >> 3);
+    return static_cast<u32>(static_cast<s32>(window->vertex_buffers[which].f0[1u] - window->vertex_buffers[which].f0[0u]) >> 3);
 }
 
 // 0x089DDCC4 (a0 = the output list, a1 = the object; v0 = the output list): the object's flag bit 7 of +0x140 selects one of two 12-byte descriptors from +0xE0 (the list of
@@ -589,8 +589,8 @@ GT_FUNCTION(0x089DE324u, set_texture_coords_from_list, Void, (Game &game, Ptr<Ob
         self->f104[bit].f0[0u] = 0u;
         put(game, frame.at(0x1Cu), self->f104[bit].f0[1u]);
         self->f104[bit].f0[1u] = 0u;
-        put(game, frame.at(0x20u), self->f104[bit].f8[0u]);
-        self->f104[bit].f8[0u] = 0u;
+        put(game, frame.at(0x20u), self->f104[bit].capacity[0u]);
+        self->f104[bit].capacity[0u] = 0u;
         func_08BF0BF0(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
         const u32 old_begin = word(game, frame.at(0x18u));
         if (old_begin != 0u) gt_libc_free(game, old_begin);
@@ -634,26 +634,26 @@ GT_FUNCTION(0x089DE688u, mImageShape_construct_2, Word, (Game &game, Ptr<mImageS
     constexpr u32 kOneFloat = 0x3F800000u;
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CBC738;
+    self->method_table = methods_08CBC738;
     self->f38 = methods_08CBC970;
-    self->fE8 = g_08C8CC04;
+    self->digit_count = g_08C8CC04;
     for (u32 i = 0; i < 2u; ++i) {  // three words each, 0x0C stride, from +0xEC
         const Ptr<Object_089E8408_current> at = self + 0xECu + 0x0Cu * i;
         at->f0[0u] = 0u;
         at->f0[1u] = 0u;
-        at->f8[0u] = 0u;
+        at->capacity[0u] = 0u;
     }
     for (u32 i = 0; i < 2u; ++i) {  // from +0x104
         const Ptr<Object_089E8408_current> at = self + 0x104u + 0x0Cu * i;
         at->f0[0u] = 0u;
         at->f0[1u] = 0u;
-        at->f8[0u] = 0u;
+        at->capacity[0u] = 0u;
     }
     for (u32 i = 0; i < 2u; ++i) {  // from +0x11C
         const Ptr<Object_089E8408_current> at = self + 0x11Cu + 0x0Cu * i;
         at->f0[0u] = 0u;
         at->f0[1u] = 0u;
-        at->f8[0u] = 0u;
+        at->capacity[0u] = 0u;
     }
     self->image_path = &g_08D74FDC;
     func_089E4BB8(game, self + 0x138u);
@@ -662,22 +662,22 @@ GT_FUNCTION(0x089DE688u, mImageShape_construct_2, Word, (Game &game, Ptr<mImageS
     const u32 flags = (word(game, self + 0x140u) | 3u) & ~0x1FFCu;
     put(game, self + 0x140u, flags);
     put(game, self + 0x144u, 0u);
-    bits(self->f150.f0) = kOneFloat;
-    bits(self->f150.f4) = kOneFloat;
-    bits(self->f150.f8) = kOneFloat;
-    bits(self->f150.fC) = kOneFloat;
-    self->f150.f10 = 0xFFFFFFFFu;
-    self->f150.f20.f0 = 0u;
-    self->f150.f20.f4 = 0u;
-    self->f150.f20.f8 = 0u;
-    self->f150.f20.fC = kOneFloat;
-    self->f150.f20.f10 = 0xFFFFFFFFu;
+    bits(self->color.red) = kOneFloat;
+    bits(self->color.green) = kOneFloat;
+    bits(self->color.blue) = kOneFloat;
+    bits(self->color.alpha) = kOneFloat;
+    self->color.color_index = 0xFFFFFFFFu;
+    self->color.f20.f0 = 0u;
+    self->color.f20.f4 = 0u;
+    self->color.f20.f8 = 0u;
+    self->color.f20.fC = kOneFloat;
+    self->color.f20.f10 = 0xFFFFFFFFu;
     self->f190.f0 = 0u;
     self->f190.f4 = 0u;
     self->f190.f8 = 0u;
     bits(self->f190.fC) = kOneFloat;
     self->f190.f10 = 0xFFFFFFFFu;
-    self->f1B8 = 0u;
+    self->reload_flag = 0u;
     self->shadow_dx = 0.0f;
     self->f1BC = 0u;
     self->shadow_dy = 0.0f;

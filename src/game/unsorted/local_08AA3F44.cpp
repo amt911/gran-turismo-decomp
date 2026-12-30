@@ -49,9 +49,9 @@ u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 //REG HOT116(0x08A4AFB4u, pdistd_ReadFile, Word);
 // set_normalized_directory_path(target, source): a path normaliser over the libstdc++ strings: `source` (a holder of a string pointer) is trimmed
 // of leading and trailing white space (form feed, space, line feed, carriage return, tab, vertical tab), copied
-// (func_08C309B4 range constructor into frame +4) with every '\' replaced by '/' (replace_chars_in_range with the two characters
-// in frame +3 / +2), given a trailing '/' when it is longer than one character and lacks it (func_08B864EC reserves; the
-// representation's count and length words are written by hand), then assigned to the string at target + 4 (func_08B86674(string,
+// (construct_string_from_begin_end range constructor into frame +4) with every '\' replaced by '/' (replace_chars_in_range with the two characters
+// in frame +3 / +2), given a trailing '/' when it is longer than one character and lacks it (reserve_byte_string_capacity reserves; the
+// representation's count and length words are written by hand), then assigned to the string at target + 4 (resize_byte_string_fill(string,
 // length, 0), gt_libc_memmove copies the characters). The copy-on-write strings are made unique with String_leak_hard where
 // their count word is not negative; the temporary is released (exchange_and_add / String_free_block unless the empty rep 0x08D74FD0).
 GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<Object_08AA3F44> target, Ptr<Object_08A5CC14> holder)) {
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
             stop = before;
         }
     }
-    func_08C309B4(game, pointer_cast<Object_08C309B4>(&temp), address_of(start->f0), stop, frame.at(1u));
+    construct_string_from_begin_end(game, pointer_cast<Object_08C309B4>(&temp), address_of(start->f0), stop, frame.at(1u));
     u32 text = temp;
     Ptr<s8> kept = text;
     if (signed_of(word(game, text - 4u)) >= 0) {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
             bool reserve = word(game, text - 0xCu + 4u) < grown;
             if (!reserve && signed_of(word(game, text - 0xCu + 8u)) > 0) reserve = true;
             if (reserve) {
-                func_08B864EC(game, &temp, grown);
+                reserve_byte_string_capacity(game, &temp, grown);
                 text = temp;
             }
             put8(game, text + word(game, text - 0xCu), 0x2Fu);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
         }
     }
     const Ptr<Object_08AA3F44_destination> destination = address_of(target->f4);
-    func_08B86674(game, pointer_cast<u32>(destination), word(game, text - 0xCu), 0u);
+    resize_byte_string_fill(game, pointer_cast<u32>(destination), word(game, text - 0xCu), 0u);
     text = temp;
     Ptr<u8> source_begin = text;
     if (signed_of(word(game, text - 4u)) >= 0) {
@@ -151,16 +151,16 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
 }
 
 //REG HOT116(0x08AAADC8u, serialize_to_stream, Word);
-// func_08AB398C(target, key, holder): builds a string in frame +0x1C and assigns it to `target` (StringObject_make(target, string)). A
+// build_keyed_string_from_holder(target, key, holder): builds a string in frame +0x1C and assigns it to `target` (StringObject_make(target, string)). A
 // frame string from the literal 0x08CB3CF4 (String_from_text) and split_string(frame +0x18, key, string) give an object whose
 // table (+0x14, begin +0x14, end +0x18, 4-byte entries; each use checked against 0x08CB3C64 / 0x08CB3CF8 / 0x08CB3D04)
 // supplies the first entry's virtual slot 0xC(string, entry) fill of the result string. For index i = 1 .. count - 1: entry
 // i is copied (convert_to_string, frame +0x20); a second frame string from the literal 0x08CB3D00 with
 // split_string(frame +0x24, entry, string) gives another table; the first entry's virtual slot 0x3C picks a position j in the
-// holder's own table, whose entry's slot 0xC fills a frame string that func_08B89054 appends to the result; and when that second
+// holder's own table, whose entry's slot 0xC fills a frame string that append_byte_string_in_place appends to the result; and when that second
 // table has at least 2 entries its second entry's slot 0xC fills one more string that is appended. Every string is
 // released (exchange_and_add / String_free_block unless the empty rep 0x08D74FD0), the value objects destroyed. Returns `target`.
-GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Object_08A6BFFC> key, Ptr<Object_08AB398C_2> holder)) {
+GT_FUNCTION(0x08AB398Cu, build_keyed_string_from_holder, Void, (Game &game, u32 target, Ptr<Object_08A6BFFC> key, Ptr<Object_08AB398C_2> holder)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_18, 0x18u);
     constexpr u32 kEmptyRep = &g_08D74FD0;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Objec
             entry = checked(game, other->f14[position], kNullFirst);
             GT_LOCAL(Object_08B89054_1, piece, 0xCu);
             call_virtual(game, entry, 0xCu, {address_of(piece), entry});
-            func_08B89054(game, &result, &piece);
+            append_byte_string_in_place(game, &result, &piece);
             release_string(game, address_of(piece), kEmptyRep, kRelease, frame.at(2u));
         }
         table = checked(game, word(game, second_object), kNullHolder);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Objec
             entry = checked(game, object->f14->f4, kNullFirst);
             GT_LOCAL(Object_08B89054_1, piece, 8u);
             call_virtual(game, entry, 0xCu, {address_of(piece), entry});
-            func_08B89054(game, &result, &piece);
+            append_byte_string_in_place(game, &result, &piece);
             release_string(game, address_of(piece), kEmptyRep, kRelease, frame.at(1u));
         }
         gt_core_holder_destroy(game, second_object);

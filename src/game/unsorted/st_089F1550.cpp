@@ -76,7 +76,7 @@ GT_FUNCTION(0x089F1550u, resize_holder_list, Void, (Game &game, Ptr<Object_089F1
     if (count < size) {
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(list), first + count * 4u, end);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(list), end, count - size, &scratch);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(list), end, count - size, &scratch);
     }
     gt_core_holder_destroy(game, &scratch);
 }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_0
     const float scale_a = size->f18;
 
     const auto draw = [&](u32 colour_array) {
-        const Ptr<Object_08988F44_answer> vtable = sink->f0;
+        const Ptr<Object_08988F44_answer> vtable = sink->method_table;
         const u32 label = word(game, kLabelAddress);
         const u32 method = vtable->f10C;
         low_word_before(game, vtable);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089F4360u, mFrameImageFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CA8158, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -218,11 +218,11 @@ GT_FUNCTION(0x089F5660u, set_event_context_and_widget, Word, (Game &game, u32, u
 // Stores the item at self+0x78 and, when it is an instance of the class 0x08A06E14 names for self, also at self+0x9C.
 GT_FUNCTION(0x089F6218u, set_item, Void, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08808D54> item)) {
     GT_FRAME(0x10u);
-    self->f78 = item;
+    self->widget = item;
     const u32 type = mColorFace_the_class(game);
     if (gt_game_isInstanceOf(game, item, type) != 0u) {
-        const Ptr<Object_08808D54> stored = self->f78;
-        self->f9C = stored;
+        const Ptr<Object_08808D54> stored = self->widget;
+        self->stored_item = stored;
     }
 }
 
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089F6218u, set_item, Void, (Game &game, Ptr<mFadeActor> self, Ptr<
 GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CA83EC, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -290,7 +290,7 @@ GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Obj
         const u32 delegate = frame.at(entry.slot);
         put(game, delegate, low);
         put(game, delegate + 4u, high);
-        result = func_08C0C1EC(game, object, entry.name, 0u, delegate);
+        result = register_fade_actor_property(game, object, entry.name, 0u, delegate);
     }
     return result;
 }
@@ -316,7 +316,7 @@ GT_FUNCTION(0x089F83A8u, mFaceColorInterpolator_start_value, Void, (Game &game, 
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089F9B34> item = mFaceColorInterpolator_getStartValue(game, owner, 0u);
         const u32 item_holder = frame.at(0xCu);
-        func_089FA280(game, item_holder, item);
+        copy_color_array_storage(game, item_holder, item);
         GT_LOCAL(u32, value_holder, 8u);
         build_color_array_from_copy(game, address_of(value_holder), item_holder);
         const u32 value = value_holder;

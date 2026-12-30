@@ -52,7 +52,7 @@ using namespace st_08AE3158;
 
 // Takes the free node at the head of the list at 0x08D4095C, allocates a slot for it (mode 0 or 1), fills it from the owner,
 // user, column and frame count and links it into the owner's list at +0x14. Returns the node, or 0.
-GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
+GT_FUNCTION(0x08AE3158u, allocate_linked_voice_node, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08AE3158_free_list> free_list = pointer_cast<Object_08AE3158_free_list>(&g_08D4095C);
     const Ptr<Object_08AE3158_result> head = free_list->f4;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
     }
     const float total = mode == 0u ? g_08CB6120 : 500000.0f;
     const float scale = total / static_cast<float>(signed_of(count));
-    const u32 slot = acquire_free_slot(game, mode, owner->f10);
+    const u32 slot = acquire_free_slot(game, mode, owner->owner);
     if (signed_of(slot) < 0) {
         if ((g_08CDFB3C->f0 & 2u) != 0u) {
             log_formatted_message(game, g_08CDFB44, text_08C9145C, 0x1C9u, text_08C914D8);
@@ -83,27 +83,27 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
         return 0u;
     }
     const Ptr<Object_08AE3158_mode_entry> mode_entry = methods_08CDFC70 + (column * 2u + mode) * 4u;
-    node->f1A = slot;
+    node->slot = slot;
     node->f8 = user;
-    node->f3E = count;
-    node->f10 = owner;
-    node->f14 = 0u;
-    node->f18 = 0xFFFFFFFFu;
-    node->f1C = 0xFFFFFFFFu;
+    node->count = count;
+    node->owner = owner;
+    node->sound = 0u;
+    node->handle = 0xFFFFFFFFu;
+    node->tag = 0xFFFFFFFFu;
     node->f1E = 0xFFFFFFFFu;
     node->f20 = 0xFFFFFFFFu;
-    node->f3D = mode;
-    node->f3C = column;
-    node->f24 = owner->f10 + 0xA8u;
+    node->mode = mode;
+    node->column = column;
+    node->f24 = owner->owner + 0xA8u;
     node->f28 = mode_entry->f0;
     node->f2C = methods_08CDFC80[column];
     node->f30 = methods_08CDFC88[column];
     node->f34 = methods_08CDFC90[column];
     const u32 field_38 = methods_08CDFC98[column];
-    node->f50 = scale;
+    node->scale = scale;
     node->f38 = field_38;
     node->f40 = 0u;
-    node->f44 = 0u;
+    node->length = 0u;
     node->f48 = 0u;
     node->f4C = 0u;
     node->f54 = 0u;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
     node->f58 = 0u;
     node->f5A = 0u;
     node->f5C = 0u;
-    const Ptr<Object_08AE3158_result> previous = node->f0;
+    const Ptr<Object_08AE3158_result> previous = node->previous;
     node->f6C = 0xFFFFFFFFu;
     node->f89 = 0xFFFFFFFFu;
     node->f60 = 0u;
@@ -124,21 +124,21 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
     node->f87 = 0u;
     node->f88 = 0xFFFFFFFFu;
     if (previous != node) {
-        previous->f4 = node->f4;
-        const Ptr<Object_08AE3158_result> next = node->f4;
-        node->f4 = node;
-        next->f0 = previous;
-        node->f0 = node;
+        previous->next = node->next;
+        const Ptr<Object_08AE3158_result> next = node->next;
+        node->next = node;
+        next->previous = previous;
+        node->previous = node;
     }
-    const Ptr<Object_08AE3158_result> owner_list = address_of(owner->f14);
-    const Ptr<Object_08AE3158_result> first = owner_list->f0;
-    node->f4 = owner_list;
-    first->f4 = node;
-    const u32 flags = owner->fC;
-    const Ptr<Object_08AE3158_result> next = node->f4;
-    node->f0 = first;
-    owner->fC = flags | 2u;
-    next->f0 = node;
+    const Ptr<Object_08AE3158_result> owner_list = address_of(owner->owner_list);
+    const Ptr<Object_08AE3158_result> first = owner_list->previous;
+    node->next = owner_list;
+    first->next = node;
+    const u32 flags = owner->flags;
+    const Ptr<Object_08AE3158_result> next = node->next;
+    node->previous = first;
+    owner->flags = flags | 2u;
+    next->previous = node;
     return node;
 }
 
@@ -146,16 +146,16 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
 // can be made and that tag is not negative, the tag is given to 0x08ADA528.
 GT_FUNCTION(0x08AE3914u, start_tagged_node, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3914_1> message, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AE3914_owner> owner = self->f10;
+    const Ptr<Object_08AE3914_owner> owner = self->owner;
     const u32 key = message->f4;
     const u32 frames = message->fC;
     const s32 tag = owner->f22;
     const u32 value = message->f8;
     free_voices_by_key(game, self, key);
     if (add_entry_reference(game, static_cast<u32>(tag)) == 0u) return;
-    const Ptr<Object_08AE3158_result> node = func_08AE3158(game, self, key, 1u, value, frames);
+    const Ptr<Object_08AE3158_result> node = allocate_linked_voice_node(game, self, key, 1u, value, frames);
     if (node != 0u) {
-        node->f1C = static_cast<u32>(tag);
+        node->tag = static_cast<u32>(tag);
     } else if (tag >= 0) {
         release_entry_reference(game, static_cast<u32>(tag));
     }
@@ -191,8 +191,8 @@ GT_FUNCTION(0x08AE4488u, send_type_0_message, Void, (Game &game, Ptr<Object_08AE
     GT_FRAME(0x50u);
     put(game, frame.at(4u), value1);
     put(game, frame.at(0u), 0u);
-    const Ptr<s16> half_pointer = object->f24;
-    const s32 slot = object->f1A;
+    const Ptr<s16> half_pointer = object->id_pointer;
+    const s32 slot = object->message_id;
     const s32 half = *half_pointer;
     put(game, frame.at(0xCu), value2);
     put(game, frame.at(8u), static_cast<u32>(half));
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08AE47C4u, send_three_value_message, Void, (Game &game, Ptr<Object
     if (to_object != 0u) {
         send_to_same_id_voices(game, object, frame.at(0u));
     } else {
-        dispatch_record_message(game, static_cast<u32>(object->f1A), frame.at(0u));
+        dispatch_record_message(game, static_cast<u32>(object->message_id), frame.at(0u));
     }
 }
 
@@ -319,8 +319,8 @@ GT_FUNCTION(0x08AE6DCCu, release_fade_node, Void, (Game &game, Ptr<Object_08AE6D
     GT_FRAME(0x10u);
     const Ptr<s16> object = node->f10;
     if (object != 0u) {
-        const s32 kind = node->f14;
-        const s32 target = node->f16;
+        const s32 kind = node->key;
+        const s32 target = node->end;
         set_table_value(game, object, static_cast<u32>(kind), static_cast<u32>(target));
     }
     unlink_node_616(game, node);

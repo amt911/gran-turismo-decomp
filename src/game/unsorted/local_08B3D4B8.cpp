@@ -108,14 +108,14 @@ KeyOrder compare_key(Runtime &rt, u32 key, u32 node_key, s32 key_length, s32 nod
 // colour 0x48, root 0x4C, left 0x50, right 0x54, count 0x58), 0x60 the entry, 0x64 the answer. The list's nodes carry
 // {next +0, kind +8, first +0xC, second +0x10, text {pointer +0x14, length +0x18}}; the map's nodes carry the kind byte
 // at +0x10, the key text at +0x14 / length at +0x18 and the value object at +0x1C.
-GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> self)) {
+GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Object_08B37B34> self)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(u32[2], local_0, 0u);
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
-    const Ptr<Object_08C5086C> entries = address_of(self->f14);  // the entry vector's begin pointer
-    g_08D694E4 = self->f10;
-    const s32 bits = static_cast<s32>(self->f10);
+    const Ptr<Object_08C5086C> entries = address_of(self->list);  // the entry vector's begin pointer
+    g_08D694E4 = self->count;
+    const s32 bits = static_cast<s32>(self->count);
     const s32 bytes = bits / 8 + 1;
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x1Cu), static_cast<u32>(bytes));
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
         put(game, frame.at(0x18u), buffer);
         zero_bytes(game, buffer, bytes);
     }
-    or_bit(game, word(game, frame.at(0x18u)), static_cast<s32>(self->f8));
+    or_bit(game, word(game, frame.at(0x18u)), static_cast<s32>(self->bit_index));
     mark_reachable_from_set_bits(game, self, frame.at(0x18u));
     put(game, frame.at(0x64u), find_or_add_string(game, self, frame.at(0x18u)));
 
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
         const s32 index = static_cast<s32>(find_first_unflagged_entry(game, self));
         if (index < 0) break;
         const u32 offset = static_cast<u32>(index) * 16u;
-        const Ptr<Object_08B3CA7C_2> entry = entries->f0 + offset;
+        const Ptr<Object_08B3CA7C_2> entry = entries->begin + offset;
         entry->f9 = 1u;  // the entry is taken
         put(game, frame.at(0x20u), frame.at(0x20u));
         put(game, frame.at(0x24u), frame.at(0x20u));
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
             put(game, frame.at(0x2Cu), text_copy);
             copy_bytes(game, text_copy, text->f0, length);
 
-            const Ptr<Object_08C51058_result> found = func_08C51058(game, frame.at(0x44u), frame.at(0x28u));
+            const Ptr<Object_08C51058_result> found = find_flagged_string_node(game, frame.at(0x44u), frame.at(0x28u));
             if (found != frame.at(0x48u)) {
                 // In the map already: the pair_value joins the value object's vector.
                 local_8[0] = pair_value->f4;
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 push_pair(game, found->f1C + 8u, address_of(local_8[0]));
             } else {
                 const Ptr<Object_08C4F1B4> object = static_cast<u32>(operator_new(game, 0x18u));
-                object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
-                object->f4 = 0u;
+                object->method_table = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
+                object->reference_count = 0u;
                 put(game, object + 8u, 0u);
                 object->f8.f4 = 0u;
                 object->f8.f8 = 0u;
@@ -196,20 +196,20 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     if (hint_kind != 0u) insert = true;
                     else compare_length = true;
                 } else if (hint_kind == 0u) {
-                    hint->f10.fC = object;
+                    hint->entry.fC = object;
                 } else {
                     compare_length = true;
                 }
                 if (compare_length) {
-                    const s32 node_length = static_cast<s32>(hint->f10.f8);
+                    const s32 node_length = static_cast<s32>(hint->entry.f8);
                     if (key_length < node_length) {
                         insert = true;
                     } else if (node_length < key_length) {
-                        hint->f10.fC = object;
+                        hint->entry.fC = object;
                     } else {
                         insert = compare_key(game, frame.at(0x28u), hint + 0x10u, key_length, node_length) ==
                                  KeyOrder::Before;
-                        if (!insert) hint->f10.fC = object;
+                        if (!insert) hint->entry.fC = object;
                     }
                 }
                 if (insert) {
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     copy_bytes(game, key_copy, text_copy, key_length);
                     put(game, frame.at(0x40u), 0u);
                     const u32 inserted =
-                        func_08C518D4(game, frame.at(0x44u), hint, frame.at(0x34u));
+                        insert_string_tree_node_with_hint(game, frame.at(0x44u), hint, frame.at(0x34u));
                     if (word(game, frame.at(0x38u)) != 0u) operator_delete_array(game, word(game, frame.at(0x38u)));
                     put(game, inserted + 0x1Cu, object);
                 }
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 }
                 mark_reachable_from_set_bits(game, self, frame.at(0x28u));
                 object->f8 = find_or_add_string(game, self, frame.at(0x28u));
-                const Ptr<Object_08B3D4B8_at_> at = entries->f0 + offset;
+                const Ptr<Object_08B3D4B8_at_> at = entries->begin + offset;
                 object->fC = at->fC;
                 at->fC = object;
                 if (key_copy != 0u) operator_delete_array(game, key_copy);
@@ -276,14 +276,14 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
         }
 
         // Every set bit of the entry's own bitset: the listeners of self+4[bit].
-        const s32 count = static_cast<s32>(self->f10);
+        const s32 count = static_cast<s32>(self->count);
         if (count > 0) {
-            put(game, frame.at(0x60u), entries->f0 + offset);
+            put(game, frame.at(0x60u), entries->begin + offset);
             const u32 entry_text = word(game, word(game, frame.at(0x60u)));
             Ptr<Object_08C5060C> chain = 0u;  // the objects this entry collected, linked through +0x10
             for (s32 bit = 0; bit < count; ++bit) {
                 if (get_bit(game, entry_text, bit) == 0u) continue;
-                for (Ptr<Object_08B3D4B8_item> item = pointer_cast<Object_08B3D4B8_item>(self->f4[bit].f0); item != 0u;
+                for (Ptr<Object_08B3D4B8_item> item = pointer_cast<Object_08B3D4B8_item>(self->entries[bit].f0); item != 0u;
                      item = item->fC) {
                     const Ptr<Object_08B380C4_object> object = item->f4;
                     const Ptr<Object_08B3D4B8_reference> reference = g_08D694D8;
@@ -301,7 +301,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
 
                     // Every chain item whose object is that listener gets the bit too (the walk does not stop at the
                     // first match), and then a fresh chain item for the listener itself is always built.
-                    for (Ptr<Object_08C5060C> probe = chain; probe != 0u; probe = probe->f10) {
+                    for (Ptr<Object_08C5060C> probe = chain; probe != 0u; probe = probe->next) {
                         const Ptr<Object_08B380C4_object> held = probe->f4;
                         bool same = held == object;
                         if (!same && held != 0u && object != 0u) {
@@ -310,29 +310,29 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                             same = mine == theirs &&
                                    call_pointer(game, held->f0->fC, {held, object}).v0 != 0u;
                         }
-                        if (same) or_bit(game, probe->f8.f0, static_cast<s32>(item->f8));
+                        if (same) or_bit(game, probe->bit_set.f0, static_cast<s32>(item->f8));
                     }
                     const Ptr<Object_08C5060C> node = static_cast<u32>(operator_new(game, 0x14u));
-                    node->f0 = methods_08CDA8F8;
+                    node->method_table = methods_08CDA8F8;
                     node->f4 = object;
                     if (object != 0u) object->f4 += 1u;
-                    const s32 chain_bytes = static_cast<s32>(self->f10) / 8 + 1;
-                    node->f0 = methods_08CDA8E8;
-                    node->f8.f0 = 0u;
-                    node->f8.f4 = static_cast<u32>(chain_bytes);
+                    const s32 chain_bytes = static_cast<s32>(self->count) / 8 + 1;
+                    node->method_table = methods_08CDA8E8;
+                    node->bit_set.f0 = 0u;
+                    node->bit_set.length = static_cast<u32>(chain_bytes);
                     if (chain_bytes > 0) {
                         const u32 bitset = static_cast<u32>(operator_new_array(game, static_cast<u32>(chain_bytes)));
-                        node->f8.f0 = bitset;
+                        node->bit_set.f0 = bitset;
                         zero_bytes(game, bitset, chain_bytes);
                     }
-                    node->f10 = chain;
+                    node->next = chain;
                     chain = node;
-                    or_bit(game, node->f8.f0, static_cast<s32>(item->f8));
+                    or_bit(game, node->bit_set.f0, static_cast<s32>(item->f8));
                 }
             }
             // The chain backwards: one 16-byte node per collected object, linked at the entry's +0xC as well.
             const u32 chain_default = g_08CB6180;
-            for (Ptr<Object_08C5060C> item = chain; item != 0u; item = item->f10) {
+            for (Ptr<Object_08C5060C> item = chain; item != 0u; item = item->next) {
                 const Ptr<Object_08B3D4B8_object_v2> object = static_cast<u32>(operator_new(game, 0x10u));
                 object->f4 = 0u;
                 object->f8 = 0u;
@@ -343,15 +343,15 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                     object->f4 = held;
                     if (held != 0u) held->f4 += 1u;
                 }
-                mark_reachable_from_set_bits(game, self, address_of(item->f8));
-                object->f8 = find_or_add_string(game, self, address_of(item->f8));
-                const Ptr<Object_08B3D4B8_at__v2> at = entries->f0 + offset;
+                mark_reachable_from_set_bits(game, self, address_of(item->bit_set));
+                object->f8 = find_or_add_string(game, self, address_of(item->bit_set));
+                const Ptr<Object_08B3D4B8_at__v2> at = entries->begin + offset;
                 object->fC = at->fC;
                 at->fC = object;
             }
         }
 
-        func_08C512F4(game, frame.at(0x44u), word(game, frame.at(0x4Cu)));
+        destroy_owned_node_list(game, frame.at(0x44u), word(game, frame.at(0x4Cu)));
         free_circular_list(game, frame.at(0x20u));
     }
     if (word(game, frame.at(0x18u)) != 0u) operator_delete_array(game, word(game, frame.at(0x18u)));

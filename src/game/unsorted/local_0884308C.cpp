@@ -44,14 +44,14 @@ GT_FUNCTION(0x0884308Cu, mReplayInfo_spec_datadir, Void, (Game &game, u32 out, u
 // Returns the node, and in the high word the frame word whose low byte says whether it was created.
 GT_FUNCTION(0x08B94DF8u, find_or_insert_by_key, DoubleWord, (Game &game, Ptr<Object_08B93AB0> self, Ptr<s32> key)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
-    Ptr<Object_08B5F174> parent = address_of(self->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->tree.parent.root);
+    Ptr<Object_08B5F174> parent = address_of(self->tree);
     bool goes_left = true;
     if (node != 0u) {
         const s32 key_value = *key;
         for (;;) {
-            goes_left = key_value < signed_of(node->f10.f0);
-            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->f8.f0) : Ptr<Object_08B5F174>(node->fC.f0);
+            goes_left = key_value < signed_of(node->entry.f0);
+            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
             parent = node;
             if (child == 0u) break;
             node = child;
@@ -60,13 +60,13 @@ GT_FUNCTION(0x08B94DF8u, find_or_insert_by_key, DoubleWord, (Game &game, Ptr<Obj
     Ptr<Object_08B5F174> candidate = node;
     bool create = false;
     if (goes_left) {
-        if (parent == self->f4.f8.f0) {
+        if (parent == self->tree.leftmost.f0) {
             create = true;
         } else {
             candidate = get_previous_tree_node(game, parent);
         }
     }
-    if (!create) create = signed_of(candidate->f10.f0) < *key;
+    if (!create) create = signed_of(candidate->entry.f0) < *key;
     Ptr<Object_08B5F174> answer = candidate;
     u32 created = 0u;
     if (create) {

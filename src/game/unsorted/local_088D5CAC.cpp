@@ -70,18 +70,18 @@ u32 copy_field_at_14(Game &game, u32 dst, u32 src, Field kind) {
 
 } // namespace
 
-// func_0890B158 with other constants:
-GT_FUNCTION(0x088D5CACu, func_088D5CAC, Void, (Game &game, u32 self)) {
+// release_member_without_first_call with other constants:
+GT_FUNCTION(0x088D5CACu, release_member_without_options, Void, (Game &game, u32 self)) {
     release_member_void(game, self, false, 0u);
 }
 
 // 0x0890B158: release the member at +4 (no first call).
-GT_FUNCTION(0x0890B158u, func_0890B158, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0890B158u, release_member_without_first_call, Void, (Game &game, u32 self)) {
     release_member_void(game, self, false, 0u);
 }
 
 // 0x08A5F4C0: copy the word at +0x14 of a1 to a0; v0 = a0.
-GT_FUNCTION(0x08A5F4C0u, func_08A5F4C0, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
+GT_FUNCTION(0x08A5F4C0u, copy_word_field, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::Word);
 }
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A72E00u, copy_value_3, Word, (Game &game, Ptr<Object_08A5B8B0> d
 }
 
 // 0x08A97484: copy the byte at +0x14 of a1 to a0 (a0 != a1 after 0x08A781D4); v0 = a0.
-GT_FUNCTION(0x08A97484u, func_08A97484, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
+GT_FUNCTION(0x08A97484u, copy_unsigned_byte_field, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::UnsignedByte);
 }
 
@@ -101,11 +101,11 @@ GT_FUNCTION(0x08AAFCC0u, copy_halfword_value, Word, (Game &game, Ptr<Object_08A5
 }
 
 // 0x08AC32C4: release the member at +4 (no first call).
-GT_FUNCTION(0x08AC32C4u, func_08AC32C4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AC32C4u, release_member_2, Void, (Game &game, u32 self)) {
     release_member_void(game, self, false, 0u);
 }
 
-GT_FUNCTION(0x08ACB004u, func_08ACB004, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACB004u, release_member_3, Void, (Game &game, u32 self)) {
     release_member_void(game, self, false, 0u);
 }
 

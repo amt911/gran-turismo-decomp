@@ -83,30 +83,30 @@ GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D5
     u32 visible;
     {
         GT_FRAME(0x20u);
-        u32 flags = self->fE0;
+        u32 flags = self->state_flags;
         if ((flags & 0x1000u) != 0u) {
             const Ptr<Object_0896D850_owner> owner = func_08965CE0(game, self);
             flags = (flags & ~0xFu) | (owner->fE0 & 0xFu);
-            self->fE0 = flags;
+            self->state_flags = flags;
         }
-        const Ptr<Object_0896B0E4_result> more = self->fE4;
+        const Ptr<Object_0896B0E4_result> more = self->layout_flags;
         flags &= ~0x8000u;
-        self->fE0 = flags;
-        self->fE4 = more & ~0xC0u;
+        self->state_flags = flags;
+        self->layout_flags = more & ~0xC0u;
         visible = mWidget_get_visible(game, pointer_cast<mWidget>(self));
         if (value != 0u) {
-            const Ptr<Object_0896D850_children> children = address_of(self->f84);
+            const Ptr<Object_0896D850_children> children = address_of(self->children);
             if ((visible != 0u || (flags & 0x80000u) != 0u) && children->f8 != 0u) {
                 enter_nested_lock(game);
-                for (Ptr<Object_08808D54> child = children->fC; child != 0u; child = child->f54) {
+                for (Ptr<Object_08808D54> child = children->fC; child != 0u; child = child->next_sibling) {
                     call_virtual_if_allowed(game, child, value);
                 }
                 leave_nested_lock(game);
             }
-            const Ptr<Object_08965B24> attachment = self->fD0;
+            const Ptr<Object_08965B24> attachment = self->transform;
             if (attachment != 0u) tick_timer_and_post_event(game, attachment, value, self);
         }
-        if (visible == 0u && (self->fE0 & 0x80000u) == 0u) return 0u;
+        if (visible == 0u && (self->state_flags & 0x80000u) == 0u) return 0u;
     }
     return call_slot(game, self, 548u, {self, value}).v0;
 }
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
     registers.set(0u, object);
     get_held_string(game, output_pointer, extra);
     const u32 block = object->f0;
-    const u32 first_step = holder->f18;
-    const u32 first_adjust = holder->f14;
+    const u32 first_step = holder->first_step;
+    const u32 first_adjust = holder->first_adjust;
     const Ptr<Object_08C2CC88_first_index> first_index = block + static_cast<u32>(static_cast<s32>(first_step) >> 1);
     u32 first_target;
     if ((first_step & 1u) != 0u) {
@@ -136,8 +136,8 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
         first_target = first_adjust;
     }
     const u32 answer = call_pointer(game, first_target, {first_index, first_adjust}).v0;
-    const u32 second_step = holder->f20;
-    const u32 second_adjust = holder->f1C;
+    const u32 second_step = holder->second_step;
+    const u32 second_adjust = holder->second_adjust;
     const Ptr<Object_08C2CC88_second_index> second_index = answer + static_cast<u32>(static_cast<s32>(second_step) >> 1);
     u32 second_target;
     if ((second_step & 1u) != 0u) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
     registers.set(1u, second_result);
     registers.set(0u, third_result);
     call_pointer(game, second_target, {second_result, second_index, output_pointer});
-    func_08C2C9C0(game, third_result, second_result);
+    assign_converted_holder(game, third_result, second_result);
     if (output != third_result) gt_core_holder_reset(game, output, word(game, third_result));
     gt_core_holder_destroy(game, third_result);
     gt_core_holder_destroy(game, second_result);

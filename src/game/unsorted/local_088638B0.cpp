@@ -39,7 +39,7 @@ void assign_object(Game &game, u32 slot, u32 object) {
 // six more at +0x44E4..+0x44F8 are assigned the null temporaries the compiler zeroes on the stack, the vector at +0x44FC
 // is cleared through 0x08B90024 with an empty {0, 0} range, and 0x0896275C finishes on self + 0x44CC.
 GT_FUNCTION(0x088638B0u, reset_held_members, Void, (Game &game, Ptr<Object_0885F3C0> self)) {
-    const Ptr<Object_088D8CA8_1> base = address_of(self->f44DC);
+    const Ptr<Object_088D8CA8_1> base = address_of(self->shared_members);
     GT_FRAME(0x50u);
     // The stack temporaries the original zeroes in its prologue; the values the body reads are those zeroes.
     put(game, frame.at(4u), 0u);
@@ -54,15 +54,15 @@ GT_FUNCTION(0x088638B0u, reset_held_members, Void, (Game &game, Ptr<Object_0885F
     put(game, frame.at(8u), 0u);
     put(game, frame.at(0x18u), 0u);
     base->f0 = 0u;
-    release_object(game, self->f44DC.f4);
-    self->f44DC.f4 = 0u;
+    release_object(game, self->shared_members.f4);
+    self->shared_members.f4 = 0u;
     base->f8 = word(game, frame.at(0xCu));
     assign_object(game, base + 0xCu, word(game, frame.at(0x10u)));
     base->f10 = word(game, frame.at(0x14u));
     assign_object(game, base + 0x14u, word(game, frame.at(0x18u)));
     base->f18 = word(game, frame.at(0x1Cu));
     assign_object(game, base + 0x1Cu, word(game, frame.at(0x20u)));
-    assign_shared_entry_vector(game, address_of(base->f20), frame.at(0x24u));
+    assign_shared_entry_vector(game, address_of(base->entry_vector), frame.at(0x24u));
     destroy_shared_entry_range_2(game, word(game, frame.at(0x24u)), word(game, frame.at(0x28u)), frame.at(0u));
     const u32 buffer = word(game, frame.at(0x24u));
     if (buffer != 0u) gt_libc_free(game, buffer);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088638B0u, reset_held_members, Void, (Game &game, Ptr<Object_0885F
     release_object(game, word(game, frame.at(0x18u)));
     release_object(game, word(game, frame.at(0x10u)));
     release_object(game, word(game, frame.at(8u)));
-    func_0896275C(game, address_of(self->f44CC));
+    destroy_two_shared_pointer_members(game, address_of(self->held_members));
 }
 
 } // namespace gt::game

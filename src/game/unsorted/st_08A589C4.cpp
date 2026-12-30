@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A58BB8u, Class_08CD2168_get_attribute_object, Word, (Game &game,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
-    call_attribute_method(game, self->f4, address_of(local_0), table_08CF6FE0, 0u, 0u);
+    call_attribute_method(game, self->attribute, address_of(local_0), table_08CF6FE0, 0u, 0u);
     const u32 body = local_0;
     if (body == 0u) {
         gt_core_null_object_check(game);

@@ -39,20 +39,20 @@ using namespace st_088BC31C;
 // +4 inner), `scaling` (+0x1AC) and `term_argument`: blends the 0x0894268C(…, 0 or 2, direction) lookups with the record's
 // blend (halved when the inner +0x578 or table +0x13E2 byte is set), tilts it with 0x08B498AC, and with a positive +0x1AC
 // blends in 0x088BB4B8(direction, scaling, term_argument, f12 = sqrt).
-GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, Ptr<Object_088BB664> object, Ptr<Object_088BB664_1> record, Ptr<Object_088BC9A8> holder, Ptr<Object_088BB4B8_1> scaling, u32 term_argument)) {
+GT_FUNCTION(0x088BD6BCu, blend_directional_curve_value, Float, (Game &game, Ptr<Object_088BB664> object, Ptr<Object_088BB664_1> record, Ptr<Object_088BC9A8> holder, Ptr<Object_088BB4B8_1> scaling, u32 term_argument)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    const Ptr<Object_088BC31C_scale_object> inner = holder->f4;
-    float weight = record->f2C;
+    const Ptr<Object_088BC31C_scale_object> inner = holder->scale_object;
+    float weight = record->weight;
     const bool halve = inner != 0u && inner->f578 != 0;
-    const Ptr<CarRecord> table_object = holder->f0;
-    if (table_object->f13E2 != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
-    const u32 direction = static_cast<u32>(object->f12);
+    const Ptr<CarRecord> table_object = holder->car_record;
+    if (table_object->halve_flag != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
+    const u32 direction = static_cast<u32>(object->slot);
     const Ptr<float> mode0 = get_slot_by_row_and_column(game, table_object, 0u, direction);
     const float mode0_head = *mode0;
     const float mode0_element = mode0[direction + 2u];
-    const Ptr<float> mode2 = get_slot_by_row_and_column(game, holder->f0, 2u, direction);
+    const Ptr<float> mode2 = get_slot_by_row_and_column(game, holder->car_record, 2u, direction);
     const float mode2_head = *mode2;
     const float mode2_element = mode2[direction + 2u];
     const float first = psp_mul(mode0_element, mode0_head);
@@ -60,12 +60,12 @@ GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, Ptr<Object_088BB664>
     const float inverse = 1.0f - weight;
     const float blended = psp_mul(weight, first);
     const float other = psp_mul(inverse, second);
-    const Ptr<CarRecord> table_after = holder->f0;
+    const Ptr<CarRecord> table_after = holder->car_record;
     const float scale = table_after->f1350[0u];
     float result = psp_mul(blended, scale) + psp_mul(other, scale);
     if (halve) result = psp_mul(result, float_of(0x3F666666u));
-    const float tilt = object->f18;
-    const float bound = object->f20;
+    const float tilt = object->tilt;
+    const float bound = object->bound;
     if (0.0f <= tilt) {
         if (bound < 0.0f) {
             compute_sine_cosine(game, address_of(local_4), &local_0, bound);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088BD6BCu, func_088BD6BC, Float, (Game &game, Ptr<Object_088BB664>
         }
         result = psp_mul(result, -tilt);
     }
-    const float object_scale = scaling->f1AC;
+    const float object_scale = scaling->object_scale;
     if (0.0f < object_scale) {
         const float root = sqrt_or_zero(game, result);
         const float term = get_curve_factor(game, direction, scaling, term_argument, root);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088C58F0u, probe_surface_height_and_slopes, Word,
     const u32 record = frame.at(0x18u);
     const u32 pair = frame.at(0x10u);
     put(game, frame.at(0x50u), third_out);
-    func_089545BC(game, record);
+    reset_surface_query_record(game, record);
     put(game, frame.at(0x48u), id_low);
     put(game, frame.at(0x4Cu), id_high);
     put_float(game, frame.at(0x20u), -y);

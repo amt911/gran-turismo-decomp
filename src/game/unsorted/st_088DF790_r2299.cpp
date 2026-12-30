@@ -38,7 +38,7 @@ using namespace st_088DF790_r2299;
 
 // self = object, value = a1: when +0x5D0 or +0x5D4 is zero, locks and unlocks +0x5E8 and re-reads +0x5D4; then
 // tail-calls 0x088F9E38(word at +0x5D4, value) with that word also in v0.
-GT_FUNCTION(0x088E0B78u, func_088E0B78, Void, (Game &game, Ptr<Object_088E0B78> self, u32 value)) {
+GT_FUNCTION(0x088E0B78u, forward_value_to_entry_manager, Void, (Game &game, Ptr<Object_088E0B78> self, u32 value)) {
     const u32 member = self + 0x5E8u;
     Ptr<Object_088F9E38> target = 0u;
     {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x088E0B78u, func_088E0B78, Void, (Game &game, Ptr<Object_088E0B78> 
         }
         target = self->f5D4;
     }
-    func_088F9E38(game, target, value);
+    erase_list_entry_by_key(game, target, value);
 }
 
 } // namespace gt::game

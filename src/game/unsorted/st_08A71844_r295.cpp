@@ -19,7 +19,7 @@ using namespace structured;
 // Without one it returns with the registers unchanged.
 GT_FUNCTION(0x08A7677Cu, forward_string_with_length, Void, (Game &game, Ptr<Object_08A62908_1> self, u32 arg)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A7677C_owner> owner = self->f8;
+    const Ptr<Object_08A7677C_owner> owner = self->owner;
     if (owner == 0u) return;
     const Ptr<Object_08A7677C_table> table = owner->f0;
     const u32 length = gt_libc_strlen(game, arg);
@@ -31,8 +31,8 @@ GT_FUNCTION(0x08A7677Cu, forward_string_with_length, Void, (Game &game, Ptr<Obje
 // Sets the vtable at self+0 to 0x08CBEA58, calls virtual slot +4 of the object at self+0x14 when it is set, then tail-calls
 // 0x08A780B0(self) after closing its frame.
 GT_FUNCTION(0x08A85278u, hIterator_destroy, Word, (Game &game, Ptr<hIterator> self)) {
-    const Ptr<Object_08A84CD0_1> object = self->f14;
-    self->f0 = pointer_cast<Object_08A84CD0_0>(methods_08CBEA58);
+    const Ptr<Object_08A84CD0_1> object = self->held_object;
+    self->method_table = pointer_cast<Object_08A84CD0_0>(methods_08CBEA58);
     {
         GT_FRAME(0x10u);
         if (object != 0u) call_virtual(game, object, 4u, {object});

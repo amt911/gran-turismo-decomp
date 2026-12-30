@@ -97,7 +97,7 @@ GT_FUNCTION(0x08C2449Cu, hUByte_byte_count, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C244A4u, hUByte_get_class, Word, (Game &game, Ptr<hUByte> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return hUByte_the_class(game);
     return value;
 }
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08C244F8u, hUShort_byte_count, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C24500u, hUShort_get_class, Word, (Game &game, Ptr<hUShort> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return hUShort_the_class(game);
     return value;
 }
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C246E4u, find_last_not_of_2, Word, (Game &game, Ptr<Object_08C24
 }
 
 // `self->f0` = what create_chars_from_range returns for `begin` and `end`; create_chars_from_bytes does the same with `end + begin` as the end.
-GT_FUNCTION(0x08C2486Cu, func_08C2486C, Void, (Game &game, Ptr<Object_08C2486C> self, Ptr<u8> begin, u32 end, u32)) {
+GT_FUNCTION(0x08C2486Cu, construct_substring_from_character_range, Void, (Game &game, Ptr<Object_08C2486C> self, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> found = create_chars_from_range(game, begin, end);
     self->f0 = found;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C249B0u, register_member_object_2, Word, (Game &game, Ptr<Object
 }
 
 // 0x08C24A38: copies (a1 - a0) bytes from a0 to a2, skipping a null destination; v0 = a2 + (a1 - a0).
-GT_FUNCTION(0x08C24A38u, func_08C24A38, Word, (Game &game, Ptr<u8> src, u32 end, Ptr<u8> dst)) {
+GT_FUNCTION(0x08C24A38u, copy_bytes_skipping_null, Word, (Game &game, Ptr<u8> src, u32 end, Ptr<u8> dst)) {
     if (src != end) {
         const u32 out_end = dst + (end - src);
         while (dst != out_end) {
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08C24D6Cu, Class_08CD39D0_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C24E6Cu, func_08C24E6C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C24E6C_2> source)) {
+GT_FUNCTION(0x08C24E6Cu, construct_node_with_static_pair, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C24E6C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
@@ -449,7 +449,7 @@ GT_FUNCTION(0x08C258F0u, hObject_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C258F8u, hObject_get_class, Word, (Game &game, Ptr<Object_0881C378> self)) {
-    const Ptr<Object_089BA6E8_2> value = self->fC;
+    const Ptr<Object_089BA6E8_2> value = self->class_object;
     if (value == 0u) return hObject_the_class(game);
     return value;
 }
@@ -467,7 +467,7 @@ GT_FUNCTION(0x08C25928u, hByteStream_has_bytes, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C25930u, hByteStream_get_class, Word, (Game &game, Ptr<hByteStream> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return hByteStream_the_class(game);
     return value;
 }
@@ -568,12 +568,12 @@ GT_FUNCTION(0x08C25A34u, func_08C25A34, Word, (Game &)) {
     return 24u;
 }
 
-GT_FUNCTION(0x08C25BFCu, func_08C25BFC, Void, (Game &game, u32 owner, Ptr<Object_08B5F174> node)) {
+GT_FUNCTION(0x08C25BFCu, destroy_symbol_keyed_subtree, Void, (Game &game, u32 owner, Ptr<Object_08B5F174> node)) {
     if (node == 0u) return;
     GT_FRAME(0x20u);
     do {
-        (void)func_08C25BFC(game, owner, node->fC.f0);
-        const Ptr<Object_08B5F174> left = node->f8.f0;
+        (void)destroy_symbol_keyed_subtree(game, owner, node->rightmost.f0);
+        const Ptr<Object_08B5F174> left = node->leftmost.f0;
         (void)gt_core_holder_destroy(game, node + 0x14u);
         (void)Symbol_release(game, node + 0x10u);
         free_memory(game, node);
@@ -589,12 +589,12 @@ GT_FUNCTION(0x08C25CCCu, Class_08CD4080_call_with_key_holders, Word, (Game &game
     GT_LOCAL(u32, other, 0u);
     Holder_copy_3(game, address_of(first), pointer_cast<u32>(key));
     Holder_copy_3(game, address_of(other), address_of(key->f4));
-    call_pointer(game, target->f14, {second, address_of(first), address_of(other)});
+    call_pointer(game, target->callback, {second, address_of(first), address_of(other)});
     gt_core_holder_destroy(game, &other);
     return gt_core_holder_destroy(game, &first);
 }
 
-GT_FUNCTION(0x08C25D4Cu, func_08C25D4C, Void, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x08C25D4Cu, convert_and_copy_holder, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)func_08A84F28(game, address_of(local_0), source);
@@ -614,12 +614,12 @@ GT_FUNCTION(0x08C26014u, func_08C26014, DoubleWord, (Game &game, Ptr<Object_08C2
 }
 
 GT_FUNCTION(0x08C2618Cu, func_08C2618C, Word, (Game &game, Ptr<Object_08C25A28> self)) {
-    self->f0 = methods_08CD4610;
-    return func_08A86D24(game, address_of(self->f0));
+    self->method_table = methods_08CD4610;
+    return func_08A86D24(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08C2619Cu, Class_08CD4080_destroy_and_free, Void, (Game &game, Ptr<Object_08C25A28> self)) {
-    self->f0 = methods_08CD4610;
+    self->method_table = methods_08CD4610;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -628,18 +628,18 @@ GT_FUNCTION(0x08C2619Cu, Class_08CD4080_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C261D8u, func_08C261D8, Word, (Game &game, Ptr<Object_08808D54> target, u32 source, u32 extra)) {
+GT_FUNCTION(0x08C261D8u, register_member_with_extra_callback, Word, (Game &game, Ptr<Object_08808D54> target, u32 source, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     const Ptr<Object_08C25A28> object = allocate_memory(game, 24u, 4u);
-    (void)Class_08CD42B8_construct(game, address_of(object->f0), source);
-    object->f0 = methods_08CD4080;
-    object->f14 = extra;
+    (void)Class_08CD42B8_construct(game, address_of(object->method_table), source);
+    object->method_table = methods_08CD4080;
+    object->callback = extra;
     local_0 = object;
-    (void)func_08A5D414(game, &local_4.f0, address_of(local_0));
+    (void)func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     (void)call_method_with_resolved_value(game, target, &local_4);
-    return gt_core_holder_destroy(game, &local_4.f0);
+    return gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 GT_FUNCTION(0x08C265FCu, func_08C265FC, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C265FC_2> source)) {
@@ -787,7 +787,7 @@ GT_FUNCTION(0x08C27308u, Class_08CD3F18_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C2744Cu, func_08C2744C, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C2744C_2> source)) {
+GT_FUNCTION(0x08C2744Cu, make_paired_object_with_static_pair, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C2744C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
@@ -995,25 +995,25 @@ GT_FUNCTION(0x08C27E30u, Class_08CD4108_advance_to_next_child, Word, (Game &game
     const u32 map = Ptr<Object_08C27E30_value>(value)->f14;
     const Ptr<hSymbol> entry = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(entry));
-    entry->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(entry->f14), child + 0x10u);
+    entry->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(entry->symbol_value), child + 0x10u);
     local_0 = entry;
     Holder_copy(game, &created, address_of(local_0));
     if (map != address_of(created)) gt_core_holder_reset(game, map, created);
     gt_core_holder_destroy(game, &created);
 
     value = word(game, self + 0x24u);
-    const Ptr<Object_08A5D460> target = Ptr<Object_08B5F174>(value)->f10.f4;
+    const Ptr<Object_08A5D460> target = Ptr<Object_08B5F174>(value)->entry.f4;
     if (target == 0u) gt_core_null_object_check(game);
     value = holder;
-    const Ptr<Object_08C27E30_table> table = target->f0;
+    const Ptr<Object_08C27E30_table> table = target->method_table;
     const u32 source = Ptr<Object_08C27E30_value_v2>(value)->f14;
     const u32 method = table->f1C;
     Holder_make_empty(game, address_of(argument_value));
     call_address(game, method, {target, source + 4u, address_of(argument_value)});
     gt_core_holder_destroy(game, &argument_value);
 
-    const Ptr<u32> slot = address_of(self->f4);
+    const Ptr<u32> slot = address_of(self->child_holder);
     if (slot != address_of(holder)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), holder);
     const Ptr<Object_08B5F174> next = func_08B5F16C(game, word(game, self + 0x24u));
     put(game, self + 0x24u, next);

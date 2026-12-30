@@ -138,10 +138,10 @@ GT_FUNCTION(0x08C50794u, uninitialized_copy_records_2, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     for (Ptr<Object_08C50744> record = first; record != last; ++record, ++destination) {
         if (destination == 0u) continue;
-        destination->f4 = 0u;
-        const u32 length = record->f4;
+        destination->length = 0u;
+        const u32 length = record->length;
         destination->f0 = 0u;
-        destination->f4 = length;
+        destination->length = length;
         copy_string_data_208(game.rt, game.ctx, destination, record, length);
         const u32 field_c = record->fC;
         const u32 field_8 = record->f8;
@@ -155,21 +155,21 @@ GT_FUNCTION(0x08C50794u, uninitialized_copy_records_2, Word, (Game &game, Ptr<Ob
 
 // Constructor of a shared-pointer-like object: allocates 0x24 bytes, builds the payload from the three arguments
 // (0x08B38C78), stores it at +4 and adds a use to it.
-GT_FUNCTION(0x08C50DA8u, func_08C50DA8, Void, (Game &game, Ptr<Object_08B39804> object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C50DA8u, construct_repetition_handle_shared_ptr, Void, (Game &game, Ptr<Object_08B39804> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B38C00> block = static_cast<u32>(operator_new(game, 0x24u));
     func_08B38C78(game, block, first, second, third);
-    object->f0 = methods_08CDA8F8;
-    object->f4 = block;
-    if (block != 0u) block->f4 += 1u;
-    object->f0 = methods_08CDA908;
+    object->method_table = methods_08CDA8F8;
+    object->owner = block;
+    if (block != 0u) block->reference_count += 1u;
+    object->method_table = methods_08CDA908;
 }
 
 // tree.insert_at(tree, force_left, position, value {flag byte, string data, length, word}): builds a node holding a copy of
 // the value, links it before or after `position` (ordered by flag, then string length, then bytes) and counts it.
 GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08B5F174> force_left, Ptr<Object_08B5F174> position, Ptr<Object_08C51360_3> value)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08B5F174> header = address_of(tree->f4);
+    const Ptr<Object_08B5F174> header = address_of(tree->tree_header);
     u32 before = 0u;
     if (force_left != 0u || position == header) {
         before = 1u;
@@ -180,12 +180,12 @@ GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C5136
             before = position_flag ? 1u : 0u;
         } else {
             const s32 length = signed_of(value->f4.f4);
-            const s32 other_length = signed_of(position->f10.f8);
+            const s32 other_length = signed_of(position->entry.f8);
             if (length < other_length) {
                 before = 1u;
             } else if (!(other_length < length) && length > 0) {
                 const Ptr<u8> data = value->f4.f0;
-                const Ptr<Object_08A5D460> other_data = position->f10.f4;
+                const Ptr<Object_08A5D460> other_data = position->entry.f4;
                 for (s32 index = 0; index != length; ++index) {
                     const u32 byte = data[index];
                     const u32 other_byte = u8_at(game, other_data + index);
@@ -196,18 +196,18 @@ GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C5136
         }
     }
     const Ptr<Object_08B5F174> node = static_cast<u32>(gt_libc_malloc(game, 0x20u));
-    const Ptr<Object_08C34990_part> payload = address_of(node->f10);
+    const Ptr<Object_08C34990_part> payload = address_of(node->entry);
     if (payload != 0u) {
         const u32 flag = value->f0;
         const u32 length = value->f4.f4;
         put8(game, node + 0x10u, flag);
-        node->f10.f4 = 0u;
-        node->f10.f8 = length;
+        node->entry.f4 = 0u;
+        node->entry.f8 = length;
         copy_string_data_208(game.rt, game.ctx, node + 0x14u, value + 4u, length);
         payload->fC = value->fC;
     }
     tree_insert_and_rebalance(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
-    tree->f4.f10.f0 += 1u;
+    tree->tree_header.entry.f0 += 1u;
     return node;
 }
 

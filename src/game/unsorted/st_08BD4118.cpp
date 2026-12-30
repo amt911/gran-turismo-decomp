@@ -73,7 +73,7 @@ GT_FUNCTION(0x08BDB598u, push_heap_int64, Void, (Game &game, Ptr<Object_08BDB598
 // entries at this + 0x1A0, +0x11C and +0x98 (downward), then tail-calls 0x08925F98(this).
 GT_FUNCTION(0x08BDD028u, Class_08CC5EE0_destroy, Word, (Game &game, Ptr<Object_08920C68> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CC5EE0;
+    self->method_table = methods_08CC5EE0;
     for (u32 index = 0u; index < 3u; ++index) {
         const u32 entry = self + 0x1A0u - index * 0x2Cu;
         call_virtual(game, entry, 0u, {entry});
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BDD028u, Class_08CC5EE0_destroy, Word, (Game &game, Ptr<Object_0
         call_virtual(game, entry, 0u, {entry});
     }
     frame.close();
-    return func_08925F98(game, pointer_cast<Object_08925F98>(self));
+    return release_owned_object_pointer(game, pointer_cast<Object_08925F98>(self));
 }
 
 } // namespace gt::game

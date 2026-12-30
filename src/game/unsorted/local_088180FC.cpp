@@ -57,10 +57,10 @@ GT_FUNCTION(0x088180FCu, mCalendar_take_if_class, Word, (Game &game, u32 self, u
 }
 
 // Vtable store, then release of the member at +0x70 and a tail call with this.
-GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, Ptr<Object_0887E240> self)) {
+GT_FUNCTION(0x0887E6F0u, destroy_and_release_pair, Word, (Game &game, Ptr<Object_0887E240> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC1058;
+        self->method_table = methods_08CC1058;
         release_pair(game, self + 0x70u);
     }
     return func_0886A858(game, pointer_cast<Object_08854CAC>(self));
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08A39078u, mProgress_take_if_class, Word, (Game &game, u32 self, u
 GT_FUNCTION(0x08A3DB0Cu, mGpb_destroy_2, Word, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD13B0;
-        func_08A3D718(game, self->f14.f0);
+        self->method_table = methods_08CD13B0;
+        func_08A3D718(game, self->inner.f0);
         release_pair(game, self + 0x14u);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A83084u, hLong_take_if_class, Word, (Game &game, u32 self, u32 b
 }
 
 // Call on the member at +0x368, release of the member at +0x360, tail call with this + 0x248.
-GT_FUNCTION(0x08AD075Cu, func_08AD075C, Word, (Game &game, Ptr<Object_08AD075C> self)) {
+GT_FUNCTION(0x08AD075Cu, destroy_object_and_release_pair, Word, (Game &game, Ptr<Object_08AD075C> self)) {
     {
         GT_FRAME(0x10u);
         func_08B1A3F4(game, self + 0x368u);

@@ -27,7 +27,7 @@ using namespace structured;
 
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD78C indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
-GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
+GT_FUNCTION(0x088F7490u, dispatch_first_draw_node, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F7490_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD78C;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD784 indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
-GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
+GT_FUNCTION(0x088F74DCu, dispatch_second_draw_node, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F74DC_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD784;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
@@ -57,37 +57,37 @@ GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // Builds a record at self: vtables, a 0x4C-byte sub-record (0x08B62344) cleared and initialised with the owner stored at
 // sub-record + 0x10, and the lazily initialised global 0x08D76148 stored at self + 0xC; v0 = the sub-record.
-GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> self, u32 owner)) {
+GT_FUNCTION(0x088F9B68u, construct_owner_record, Word, (Game &game, Ptr<Object_088F957C> self, u32 owner)) {
     constexpr u32 kGuard = &g_08D76138;
     constexpr u32 kGlobal = &g_08D76148;
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    self->f0 = methods_08CC3F38;
+    self->method_table = methods_08CC3F38;
     self->f4 = 0u;
     const Ptr<Object_08BBA578> record = static_cast<u32>(operator_new(game, 0x4Cu));
-    record->f0 = pointer_cast<Object_08BBA578_0>(methods_08CC3F68);
-    record->f4 = methods_08CC3FA0;
-    record->f18 = methods_08CC3FBC;
+    record->method_table = pointer_cast<Object_08BBA578_0>(methods_08CC3F68);
+    record->method_table_2 = methods_08CC3FA0;
+    record->method_table_3 = methods_08CC3FBC;
     record->f8 = 0u;
-    record->fC = 0u;
-    record->f10 = 0u;
+    record->node = 0u;
+    record->helper = 0u;
     record->f14 = 0u;
-    for (Ptr<Object_08BBA6AC> at = address_of(record->f1C[0u]); at != record + 0x40u; ++at) {
-        at->f0 = 0u;
-        at->f4 = 0u;
-        at->f8 = 0u;
+    for (Ptr<Object_08BBA6AC> at = address_of(record->entries[0u]); at != record + 0x40u; ++at) {
+        at->begin = 0u;
+        at->end = 0u;
+        at->capacity = 0u;
     }
-    func_08B1C2BC(game, address_of(record->f40));
-    self->f8 = record;
+    func_08B1C2BC(game, address_of(record->group_entries));
+    self->state = record;
     if (u8_at(game, kGuard) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
             put(game, kGlobal, methods_08CC4060);
             cxa_guard_release(game, kGuard);
         }
     }
-    const Ptr<Object_08BBA578> sub_record = self->f8;
-    self->fC = kGlobal;
-    sub_record->f10 = owner;
+    const Ptr<Object_08BBA578> sub_record = self->state;
+    self->owner = kGlobal;
+    sub_record->helper = owner;
     return sub_record;
 }
 
@@ -102,27 +102,27 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    Ptr<Object_088CE7F0_result> object = self->f0;
+    Ptr<Object_088CE7F0_result> object = self->container;
     u32 element = object->f10.f0;
     if (element != object->f10.f4) {
         do {
             func_08B03A40(game, object->f1C, Ptr<Object_088F9F00_element>(element)->f0[0u]);
             element += 4u;
-            object = self->f0;
+            object = self->container;
         } while (element != object->f10.f4);
     }
-    func_08BBB908(game, address_of(object->f10), object->f10.f0, object->f10.f4);
-    object = self->f0;
-    element = object->f4.f0;
-    if (element != object->f4.f4) {
+    erase_word_vector_entries(game, address_of(object->f10), object->f10.f0, object->f10.f4);
+    object = self->container;
+    element = object->item_list.begin;
+    if (element != object->item_list.end) {
         do {
             func_08B03A04(game, object->f1C, static_cast<u32>(s16(Ptr<Object_08BBB6F8_1>(element)->f0[0u].f0[0u].f0)));
             element += 4u;
-            object = self->f0;
-        } while (element != object->f4.f4);
+            object = self->container;
+        } while (element != object->item_list.end);
     }
-    func_08BBB6F8(game, address_of(object->f4), pointer_cast<Object_08BBB6F8_1>(object->f4.f0), pointer_cast<Object_08BBB6F8_2>(object->f4.f4));
-    object = self->f0;
+    erase_halfword_pair_range(game, address_of(object->item_list), pointer_cast<Object_08BBB6F8_1>(object->item_list.begin), pointer_cast<Object_08BBB6F8_2>(object->item_list.end));
+    object = self->container;
     local_14 = 0u;
     local_10 = 0u;
     local_18 = 0u;
@@ -135,16 +135,16 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
     func_08BBB838(game, local_10, local_14);
     const u32 first_begin = local_10;
     if (first_begin != 0u) gt_libc_free(game, first_begin);
-    object = self->f0;
+    object = self->container;
     local_8 = 0u;
     local_4 = 0u;
     local_C = 0u;
-    local_4 = object->f4.f0;
-    object->f4.f0 = 0u;
-    local_8 = object->f4.f4;
-    object->f4.f4 = 0u;
-    local_C = object->f4.f8;
-    object->f4.f8 = 0u;
+    local_4 = object->item_list.begin;
+    object->item_list.begin = 0u;
+    local_8 = object->item_list.end;
+    object->item_list.end = 0u;
+    local_C = object->item_list.capacity;
+    object->item_list.capacity = 0u;
     func_08BBBA34(game, local_4, local_8);
     const u32 second_begin = local_4;
     if (second_begin != 0u) gt_libc_free(game, second_begin);
@@ -253,20 +253,20 @@ GT_FUNCTION(0x088FB728u, clip_line_to_box, Word, (Game &game, Ptr<float> box, Pt
             if (direction[axis] <= 0.0f) {
                 return 0u;
             }
-            compute_line_point_at_axis(game, address_of(near->f0), address_of(point->f0), pointer_cast<Vector3>(direction), axis, low);
+            compute_line_point_at_axis(game, address_of(near->point), address_of(point->f0), pointer_cast<Vector3>(direction), axis, low);
             const float high = box[axis + 3u];
             compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
-            return is_segment_in_bounds(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
+            return is_segment_in_bounds(game, box, address_of(near->point.x), address_of(far->x), axis + 1u);
         }
         const float high = box[axis + 3u];
         if (high < at) {
             if (0.0f <= direction[axis]) {
                 return 0u;
             }
-            compute_line_point_at_axis(game, address_of(near->f0), address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
+            compute_line_point_at_axis(game, address_of(near->point), address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
             const float minimum = box[axis];
             compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, minimum);
-            return is_segment_in_bounds(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
+            return is_segment_in_bounds(game, box, address_of(near->point.x), address_of(far->x), axis + 1u);
         }
         if (direction[axis] != 0.0f) {
             gt_libc_memmove(game, pointer_cast<u8>(near), pointer_cast<u8>(point), 0xCu);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x088FB728u, clip_line_to_box, Word, (Game &game, Ptr<float> box, Pt
             const float plane = heading < 0.0f ? box[axis]
                                                : float(box[axis + 3u]);
             compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, plane);
-            return is_segment_in_bounds(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
+            return is_segment_in_bounds(game, box, address_of(near->point.x), address_of(far->x), axis + 1u);
         }
         axis += 1u;
         if (axis == 3u) {
@@ -286,7 +286,7 @@ GT_FUNCTION(0x088FB728u, clip_line_to_box, Word, (Game &game, Ptr<float> box, Pt
 // Calls 0x08B1BE58 with the word at second + 0x10 and stores self + 0x10 + index * 8 at self + 0x2C, then tail-jumps to
 // 0x088FBDC0 with (self, second, third).
 GT_FUNCTION(0x088FBE28u, Class_08CC4280_select_slot_and_update_playback, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBDC0_1> second, u32 third)) {
-    const Ptr<Object_088FBE28_slots> slots = address_of(self->f10);
+    const Ptr<Object_088FBE28_slots> slots = address_of(self->slots);
     {
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
@@ -300,7 +300,7 @@ GT_FUNCTION(0x088FBE28u, Class_08CC4280_select_slot_and_update_playback, Void, (
 // Looks up entry i in the table at word(word(self)+0x20)+0x48+0x18: i*2 must be below the halfword at +0x10, its index
 // (signed halfword at entry + 0x2C) below the halfword at +0x28; returns the word at +0xA4 + index*4, else 0.
 GT_FUNCTION(0x088FE5B4u, find_value_for_entry, Word, (Game &game, Ptr<Object_088CEF14_4> self, u32 i)) {
-    const Ptr<Object_088FE3A4_owner> node = self->f0->f20;
+    const Ptr<Object_088FE3A4_owner> node = self->f0->owner;
     if (node == 0u) {
         return 0u;
     }
@@ -308,12 +308,12 @@ GT_FUNCTION(0x088FE5B4u, find_value_for_entry, Word, (Game &game, Ptr<Object_088
     if (table == 0u) {
         return 0u;
     }
-    if (!(signed_of(i * 2u) < static_cast<s32>(table->f10))) {
+    if (!(signed_of(i * 2u) < static_cast<s32>(table->byte_count))) {
         return 0u;
     }
-    const Ptr<Object_088FE5B4_entry> entry = address_of(table->f30->f0[i]);
+    const Ptr<Object_088FE5B4_entry> entry = address_of(table->entry_list->f0[i]);
     const u32 index = static_cast<u32>(entry->f2C);
-    if (!(signed_of(index) < static_cast<s32>(table->f28))) {
+    if (!(signed_of(index) < static_cast<s32>(table->entry_count))) {
         return 0u;
     }
     return table->fA4[index];
@@ -326,17 +326,17 @@ GT_FUNCTION(0x088FE99Cu, release_contents_and_buffer, Void, (Game &game, Ptr<Obj
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 lock = self + 0x10u;
     gt_libc_page_heap_heap_lock(game, lock);
-    self->fB = 0u;
+    self->shared_sources_ready = 0u;
     release_shared_slots(game, self);
     reset_contents_under_lock(game, self);
     gt_libc_page_heap_heap_unlock(game, lock);
     LightMutex_delete_mutex(game, lock);
-    const Ptr<Object_088FE99C_helper> helper = self->f4;
+    const Ptr<Object_088FE99C_helper> helper = self->helper;
     if (helper != 0u) {
         const Ptr<Object_088FE99C_table> table = helper->f0;
         call_pointer(game, table->f0, {helper, self->f0});
         self->f0 = 0u;
-        self->f4 = 0u;
+        self->helper = 0u;
     }
 }
 

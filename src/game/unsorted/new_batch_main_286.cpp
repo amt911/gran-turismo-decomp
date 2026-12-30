@@ -209,7 +209,7 @@ struct DoubleWord {
 //   0x0888D9A8: one request entry of an object's table (see update_request_entry / finish_request below).
 //   0x0897BC08: push_back(true) on the bit vector at self + 0x74, then the trailing-set-bit loop (a body of this
 //               address already sits unregistered in src/game/unsorted/hot_batch_117.cpp; this one is independent).
-//   0x088CA740: the basis/sampling step (see func_088CA740).
+//   0x088CA740: the basis/sampling step (see sample_surface_basis_and_transform).
 //   0x08A76330: the tokenizer (see parse_name_path).
 //   0x088D351C: the ray-vs-triangle-style scan (see sweep_against_track_edges).
 // The float registers the original saves around its body (f20-f24) need no model: the original restores them, and

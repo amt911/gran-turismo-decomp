@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
     const u32 left_cached = left_range->f4;
     u32 right_cached = right_range->f4;
     const u32 id = LocaleId_index_of(game, &g_08D77478);
-    const Ptr<Object_08C5FBAC_locale> facets = pointer_cast<Object_08C5FBAC_locale>(locale->f6C.f0);
+    const Ptr<Object_08C5FBAC_locale> facets = pointer_cast<Object_08C5FBAC_locale>(locale->f6C.descriptor);
     const u32 count = facets->f8;
     const Ptr<u32> entries = facets->f4;
     const Ptr<Object_08C61010_entry> entry = id < count ? u32(entries[id]) : 0u;

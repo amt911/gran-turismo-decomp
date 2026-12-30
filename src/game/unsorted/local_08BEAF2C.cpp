@@ -91,9 +91,9 @@ GT_FUNCTION(0x08C74DD8u, assign_characters, Word, (Game &game, Ptr<u32> self, Pt
         const u32 offset = source - buffer;
         if (offset >= length || offset != 0u) {
             if (length == 1u) {
-                buffer->f0[0u] = *source;
+                buffer->buffer[0u] = *source;
             } else if (offset < length) {
-                gt_libc_memmove(game, address_of(buffer->f0[0u]), source, length);
+                gt_libc_memmove(game, address_of(buffer->buffer[0u]), source, length);
             } else {
                 gt_libc_memcpy(game, buffer, source, length);
             }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08C74DD8u, assign_characters, Word, (Game &game, Ptr<u32> self, Pt
         }
         put(game, buffer - 0x4u, 0u);
         put(game, buffer - 0xCu, length);
-        buffer->f0[length] = g_08CDBE28;
+        buffer->buffer[length] = g_08CDBE28;
         return self;
     }
     frame.close();

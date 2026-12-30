@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A86078u, raise_integer_to_power, Word, (Game &game, Ptr<Object_0
 }
 
 // Makes a bool object telling whether other's virtual slot 0x54 (a float) is <= the float at self+0x14, and hands it to target.
-GT_FUNCTION(0x08A885A8u, func_08A885A8, Word, (Game &game, Ptr<Object_08A885A8> self, u32 target, u32, Ptr<Object_08A885A8_3> other)) {
+GT_FUNCTION(0x08A885A8u, compare_float_virtual_greater_equal, Word, (Game &game, Ptr<Object_08A885A8> self, u32 target, u32, Ptr<Object_08A885A8_3> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = other->f0;
@@ -94,11 +94,11 @@ GT_FUNCTION(0x08AD77F0u, compute_bandwidth_bandpass_coefficients, Word, (Game &g
     const float first = psp_mul(alpha, normalized);
     const float third = psp_mul(negated, normalized);
     const float second = psp_mul(normalized, 0.0f);
-    self->f10 = feedback;
-    self->f0 = first;
-    self->f4 = second;
-    self->f8 = third;
-    self->fC = middle;
+    self->feedback_coefficient = feedback;
+    self->first_coefficient = first;
+    self->second_coefficient = second;
+    self->third_coefficient = third;
+    self->middle_coefficient = middle;
     return shaped.v0;
 }
 

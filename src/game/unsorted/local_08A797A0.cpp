@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Obj
 
 // Into the holder `out`: 0x08B712B0 applied to the 64-bit value at self+0x18 and the one virtual +0x58 of the object in
 // `operand` returns, wrapped by 0x08A8B098.
-GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, Ptr<Object_08A8B2C8> self, u32 out, u32, Ptr<Object_08A8B2C8_3> operand)) {
+GT_FUNCTION(0x08A8B2C8u, subtract_virtual_double_from_self, Word, (Game &game, Ptr<Object_08A8B2C8> self, u32 out, u32, Ptr<Object_08A8B2C8_3> operand)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A8B2C8_object> object = operand->f0;
     const u32 own_low = self->f18;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, Ptr<Object_08A8B2C8> 
     const u32 outcome_low = static_cast<u32>(outcome);
     const u32 outcome_high = static_cast<u32>(outcome >> 32);
     GT_LOCAL(u32, temporary, 0u);
-    func_08A8B098(game, &temporary, 0u, outcome_low, outcome_high);
+    construct_double_holder_in_place(game, &temporary, 0u, outcome_low, outcome_high);
     return move_holder_r512(game, out, address_of(temporary));
 }
 

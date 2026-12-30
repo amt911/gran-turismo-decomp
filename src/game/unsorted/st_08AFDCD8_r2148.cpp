@@ -36,8 +36,8 @@ GT_FUNCTION(0x08AFDCD8u, add_edge_pair_contacts, Word,
     const u32 slot_index = word(game, frame.at(0x160u));
     const u32 result_word = frame.at(0x164u);
     const u32 mask = word(game, frame.at(0x168u));
-    const Ptr<Object_08B03170> slot = other->fD8 + slot_index * 0x200u + 0x80u;
-    const Ptr<Object_08B03170> object_slot = object->fD8 + slot_number * 0x200u + 0x80u;
+    const Ptr<Object_08B03170> slot = other->collision_shape + slot_index * 0x200u + 0x80u;
+    const Ptr<Object_08B03170> object_slot = object->collision_shape + slot_number * 0x200u + 0x80u;
     const u32 count = bit_field(slot->f1FC, 25, 5);
     put(game, frame.at(0x110u), slot_number);
     put(game, frame.at(0x108u), first_value);
@@ -132,15 +132,15 @@ GT_FUNCTION(0x08AFDCD8u, add_edge_pair_contacts, Word,
             if (record == 0u) break;
             record->f30 = float_at(game, frame.at(0x28u));
             const float half = 0.5f;
-            const Ptr<Object_088A82F8_2> mine = object->fD8;
-            const Ptr<Object_088A82F8_2> theirs = other->fD8;
-            const float sum_a = mine->f68 + theirs->f68;
-            const float sum_b = mine->f64 + theirs->f64;
+            const Ptr<Object_088A82F8_2> mine = object->collision_shape;
+            const Ptr<Object_088A82F8_2> theirs = other->collision_shape;
+            const float sum_a = mine->y_coordinate + theirs->y_coordinate;
+            const float sum_b = mine->x_coordinate + theirs->x_coordinate;
             record->f24 = sum_a * half;
             record->f28 = sum_b * half;
-            const Ptr<Object_088A82F8_2> mine2 = object->fD8;
-            const Ptr<Object_088A82F8_2> theirs2 = other->fD8;
-            record->f2C = psp_mul(mine2->f6C, theirs2->f6C);
+            const Ptr<Object_088A82F8_2> mine2 = object->collision_shape;
+            const Ptr<Object_088A82F8_2> theirs2 = other->collision_shape;
+            record->f2C = psp_mul(mine2->z_coordinate, theirs2->z_coordinate);
         }
     }
     return word(game, result_word);

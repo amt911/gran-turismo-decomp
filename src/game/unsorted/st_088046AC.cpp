@@ -86,10 +86,10 @@ GT_FUNCTION(0x088046ACu, init_or_destroy_script_bindings, Void, (Game &game, u32
                 if (binding.name == 0u) func_08B1D4DC(game, value, 2u);
                 else func_08B1D5B0(game, value, binding.name);
                 // The last one is bound by the tail call.
-                if (index + 1u < kCount) func_08B1DDEC(game, binding.object, kOwner, binding.label, value);
+                if (index + 1u < kCount) push_static_node_onto_global_list(game, binding.object, kOwner, binding.label, value);
             }
         }
-        func_08B1DDEC(game, last.object, kOwner, last.label, last.object + 0x18u);
+        push_static_node_onto_global_list(game, last.object, kOwner, last.label, last.object + 0x18u);
     } else {
         {
             GT_FRAME(0x10u);

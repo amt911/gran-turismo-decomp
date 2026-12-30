@@ -15,24 +15,24 @@ using namespace structured;
 // buffer (object+0) and advances the count and the write pointer; flushes through 08894EC4 when under 0x20 bytes remain. 1 if copied.
 GT_FUNCTION(0x08894F64u, append_record_to_buffer, Word, (Game &game, Ptr<Object_08894B70> object, u32 source)) {
     GT_FRAME(0x10u);
-    if (object->f18 != 0u) return 0u;
+    if (object->is_done != 0u) return 0u;
     u32 copied = 0u;
-    const u32 record = object->fC;
-    u32 room = object->f4 - record;
+    const u32 record = object->buffer_offset;
+    u32 room = object->capacity - record;
     if (static_cast<s32>(room) >= 0x21) {
         u32 values[8];
         for (u32 i = 0u; i < 8u; ++i) values[i] = unaligned_word(game, source + 4u * i);
-        const u32 base = record + object->f0;
+        const u32 base = record + object->header;
         for (u32 i = 0u; i < 8u; ++i) put_unaligned(game, base + 4u * i, values[i]);
         copied = 1u;
-        const u32 next = object->fC + 0x20u;
-        const u32 count = object->f8;
-        room = object->f4 - next;
-        object->f8 = count + 1u;
-        object->fC = next;
+        const u32 next = object->buffer_offset + 0x20u;
+        const u32 count = object->record_count;
+        room = object->capacity - next;
+        object->record_count = count + 1u;
+        object->buffer_offset = next;
     }
     if (static_cast<s32>(room) < 0x20) {
-        object->f10 = object->f8;
+        object->f10 = object->record_count;
         write_header_once(game, object);
     }
     return copied;

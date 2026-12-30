@@ -35,23 +35,23 @@ GT_FUNCTION(0x08B8A6ACu, uninitialized_copy_halfwords, Void, (Game &game, u32 fi
     uninitialized_copy(game, first, last, dest, 2u);
 }
 
-GT_FUNCTION(0x08B8E87Cu, func_08B8E87C, Void, (Game &game, u32 first, u32 last, u32 dest)) {
+GT_FUNCTION(0x08B8E87Cu, uninitialized_copy_four_byte_elements, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     uninitialized_copy(game, first, last, dest, 4u);
 }
 
-GT_FUNCTION(0x08BF8DBCu, func_08BF8DBC, Void, (Game &game, u32 first, u32 last, u32 dest)) {
+GT_FUNCTION(0x08BF8DBCu, uninitialized_copy_word_elements, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     uninitialized_copy(game, first, last, dest, 4u);
 }
 
-GT_FUNCTION(0x08BF91ACu, func_08BF91AC, Void, (Game &game, u32 first, u32 last, u32 dest)) {
+GT_FUNCTION(0x08BF91ACu, uninitialized_copy_words, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     uninitialized_copy(game, first, last, dest, 4u);
 }
 
-GT_FUNCTION(0x08C1FBD4u, func_08C1FBD4, Void, (Game &game, u32 first, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C1FBD4u, uninitialized_copy_words_2, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     uninitialized_copy(game, first, last, dest, 4u);
 }
 
-GT_FUNCTION(0x08C49904u, func_08C49904, Void, (Game &game, u32 first, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C49904u, uninitialized_copy_words_3, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     uninitialized_copy(game, first, last, dest, 4u);
 }
 

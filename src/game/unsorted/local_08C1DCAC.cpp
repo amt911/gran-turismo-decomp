@@ -54,8 +54,8 @@ void pair_call_b_void(Game &game, u32 self, u32 name, u32 second, u32 third, u32
 
 // clamp_step: the two-bound step shared with batches 63 and 65. `limits` holds the bounds (+8 lower, +12 upper) and the words +0 / +4 added to
 // the value; the result replaces *p, and is v0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets; the members have the same words as func_08C3FEB8 /
-// func_08C4045C, whose paths were read in batch 63): the word +4 nonzero while +12 is 0 (the bne loads the lower bound +8 in its delay slot, as when +12 is
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets; the members have the same words as clamp_rect_relocation_step /
+// clamp_element_flag_relocation, whose paths were read in batch 63): the word +4 nonzero while +12 is 0 (the bne loads the lower bound +8 in its delay slot, as when +12 is
 // set), a value at or above the upper bound with a lower bound below it (word +4 is added), and a lower bound at or above the upper one (r2 = value < lower
 // in the delay slot, then word +4 when it holds, else word +0). The routes only take upper != 0 or +4 == 0 with a value below the upper bound.
 // Batch 73's coverage run agrees: upper == 0 (both inner branches and the unbounded sum), lower >= upper and x >= upper never ran.
@@ -87,11 +87,11 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 } // namespace
 
 // func_XXXXXXXX (pair call B: the same with a3's pair as well.)
-GT_FUNCTION(0x08C1DCACu, func_08C1DCAC, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CAF5B4, u32 second, u32 third)) {
+GT_FUNCTION(0x08C1DCACu, register_structure_member_pair, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CAF5B4, u32 second, u32 third)) {
     return pair_call_b(game, destination, text_08CAF5B4, second, third, method_08C8E9B0, 0x08C1DB8Cu);
 }
 
-GT_FUNCTION(0x08C1EAC0u, func_08C1EAC0, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CAFB88, u32 second, u32 third)) {
+GT_FUNCTION(0x08C1EAC0u, register_array_member_pair, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CAFB88, u32 second, u32 third)) {
     return pair_call_b(game, destination, text_08CAFB88, second, third, method_08C8EA54, 0x08C1E9A0u);
 }
 
@@ -99,28 +99,28 @@ GT_FUNCTION(0x08C2A004u, register_pair_member, Word, (Game &game, Ptr<Object_08A
     return pair_call_b(game, object, name, second, third, method_08C8F344, 0x08C29EE4u);
 }
 
-GT_FUNCTION(0x08C2CB68u, func_08C2CB68, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08C2CB68u, register_h, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
     pair_call_b_void(game, self, name, second, third, method_08C8F7AC, 0x08C2CA48u);
 }
 
-GT_FUNCTION(0x08C36E08u, func_08C36E08, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CB3A70, u32 second, u32 third)) {
+GT_FUNCTION(0x08C36E08u, register_h_2, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CB3A70, u32 second, u32 third)) {
     pair_call_b_void(game, destination, text_08CB3A70, second, third, method_08C8FFCC, 0x08C36CE8u);
 }
 
-GT_FUNCTION(0x08C36F84u, func_08C36F84, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CB3A68, u32 second, u32 third)) {
+GT_FUNCTION(0x08C36F84u, register_h_3, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CB3A68, u32 second, u32 third)) {
     pair_call_b_void(game, destination, text_08CB3A68, second, third, method_08C8FFD4, 0x08C36E64u);
 }
 
-// func_XXXXXXXX (clamp step): see clamp_step; the same words as func_08C3FEB8 once the relocated internal jumps are masked.
+// func_XXXXXXXX (clamp step): see clamp_step; the same words as clamp_rect_relocation_step once the relocated internal jumps are masked.
 GT_FUNCTION(0x08C4063Cu, func_08C4063C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C417D4u, func_08C417D4, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
+GT_FUNCTION(0x08C417D4u, clamp_mesh_member_relocation, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C41AFCu, func_08C41AFC, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
+GT_FUNCTION(0x08C41AFCu, clamp_element_step_by_limits, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 

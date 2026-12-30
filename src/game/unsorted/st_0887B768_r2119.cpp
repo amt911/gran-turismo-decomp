@@ -50,7 +50,7 @@ GT_FUNCTION(0x0887B768u, add_car_to_free_slot, Word, (Game &game, Ptr<Object_088
     if (count <= 0) {
         return 0xFFFFFFFFu;
     }
-    const Ptr<u32> bitmap = address_of(pool->f28[0u]);
+    const Ptr<u32> bitmap = address_of(pool->bitmap[0u]);
     u32 slot = 0u;
     for (;;) {
         if (slot == 0x18u) break;
@@ -69,9 +69,9 @@ GT_FUNCTION(0x0887B768u, add_car_to_free_slot, Word, (Game &game, Ptr<Object_088
     put(game, frame.at(4u), scratch);
     const Ptr<Object_088A3710> handle = create_car_in_free_slot(game, word(game, pool), slot, frame.at(0u));
     const u32 record = pool + slot * 0x38u;
-    pool->f60[slot].f0 = handle;
+    pool->slot_objects[slot].f0 = handle;
     release_info_and_object(game, scratch);
-    if (pool->f60[slot].f0 == 0u) {
+    if (pool->slot_objects[slot].f0 == 0u) {
         return 0xFFFFFFFFu;
     }
     if (slot < 0x18u) {
@@ -105,14 +105,14 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
     put(game, frame.at(0xA0u), key);
     put(game, frame.at(0xA4u), given_count);
     put(game, frame.at(0xA8u), given_mode);
-    const u32 checked = RaceParameter_endless(game, address_of(self->f4->f4[0u]));
+    const u32 checked = RaceParameter_endless(game, address_of(self->entry_list->course_codes[0u]));
     const s32 count = s32_at(game, frame.at(0xA4u));
     if (count <= 0) return static_cast<u32>(count);
     if (checked == 0u) {
         Ptr<u16> cursor = ids;
         s32 i = 0;
         do {
-            const u32 object = get_slot_selected_object(game, self->f4, *cursor);
+            const u32 object = get_slot_selected_object(game, self->entry_list, *cursor);
             if (object != 0u) {
                 call_virtual(game, object, 0x1Cu, {object, 1u});
                 if (flag != 0u) {
@@ -129,19 +129,19 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
     s32 done = 0;
     for (;;) {
         const u32 id = *cursor;
-        const Ptr<Object_0888C750_first_entry> first_entry = get_slot_subobject(game, self->f4, id);
-        const u32 entry = find_position_of_id(game, self->f4, id);
+        const Ptr<Object_0888C750_first_entry> first_entry = get_slot_subobject(game, self->entry_list, id);
+        const u32 entry = find_position_of_id(game, self->entry_list, id);
         const u32 resolved = RaceParameter_finish_type(game, word(game, frame.at(0xA0u)));
         u32 code = entry;
         bool report = false;
         u32 report_flag = 0u;
         if (resolved == 0u) {
-            if (is_mask_bit_set_2(game, self->f4, id) != 0u) {
+            if (is_mask_bit_set_2(game, self->entry_list, id) != 0u) {
                 report = true;
                 code = 0xFFFFFFFFu;
                 report_flag = 0u;
                 if (word(game, frame.at(0xA8u)) == 0u) {
-                    code = find_position_of_id(game, self->f4, id);
+                    code = find_position_of_id(game, self->entry_list, id);
                     const Ptr<Object_0888C750_limits> limits = func_0889410C(game, self->fC);
                     const u32 kind = limits->f0;
                     report_flag = 1u;
@@ -151,13 +151,13 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
                         else if (!(limits->f8 < bound)) code = 0x24u;
                         else if (!(limits->fC < bound)) code = 0x25u;
                     } else if (kind == 2u) {
-                        const s32 bound = static_cast<s32>(find_position_of_id(game, self->f4, id)) + 1;
+                        const s32 bound = static_cast<s32>(find_position_of_id(game, self->entry_list, id)) + 1;
                         if (!(static_cast<s32>(limits->f4) < bound)) code = 0x23u;
                         else if (!(static_cast<s32>(limits->f8) < bound)) code = 0x24u;
                         else if (!(static_cast<s32>(limits->fC) < bound)) code = 0x25u;
                     } else if (kind == 4u) {
                         s32 bound = 0;
-                        const Ptr<Object_088CEA34> source = pointer_cast<Object_088CEA34>(self->f4->f5E8.f28.f18);
+                        const Ptr<Object_088CEA34> source = pointer_cast<Object_088CEA34>(self->entry_list->race_session.channel.owner_thread);
                         if (source != 0u) bound = static_cast<s32>(func_088CEF68(game, source));
                         if (!(bound < static_cast<s32>(limits->f4))) code = 0x23u;
                         else if (!(bound < static_cast<s32>(limits->f8))) code = 0x24u;
@@ -171,16 +171,16 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
             report_flag = 0u;
             if (word(game, frame.at(0xA8u)) == 0u) {
                 report_flag = 1u;
-                code = find_position_of_id(game, self->f4, id);
+                code = find_position_of_id(game, self->entry_list, id);
             }
         }
         if (report) {
-            func_08917AB0(game, self->f8);
-            const Ptr<Object_08865F04_2> owner = self->f4;
+            func_08917AB0(game, self->race_manager);
+            const Ptr<Object_08865F04_2> owner = self->entry_list;
             const u32 value = RaceParameter_time_to_finish(game, word(game, frame.at(0xA0u)));
             schedule_delayed_deadline(game, owner, value, report_flag, code);
         }
-        const Ptr<Object_08865F04_2> manager = self->f4;
+        const Ptr<Object_08865F04_2> manager = self->entry_list;
         put(game, frame.at(0u), 0xDu);
         ++done;
         put(game, frame.at(0xCu), code);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
         put8(game, frame.at(0x10u), mode);
         const u32 status = is_mask_bit_set_2(game, manager, id);
         put8(game, frame.at(0x11u), status);
-        const u32 result = invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+        const u32 result = invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
         if (s32_at(game, frame.at(0xA4u)) == done || report) return result;
         ++cursor;
     }

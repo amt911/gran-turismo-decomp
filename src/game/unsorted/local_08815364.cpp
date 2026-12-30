@@ -41,7 +41,7 @@ void set_enabled(Game &game, u32 object) {
 u32 build_handle(Game &game, u32 object, u32 text, u32 holder, u32 source) {
     Symbol_from_text(game, text, source);
     func_08969160(game, holder);
-    func_08A7BFD0(game, object, holder, text);
+    lookup_named_value_by_key(game, object, holder, text);
     const u32 handle = word(game, holder);
     gt_core_holder_destroy(game, holder);
     Symbol_release(game, text);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
 
     if (self->fE == 1) {
         // Mode 1: the time since the stamp at +0x18 picks how the position at +0x2C8 moves; it wraps at 16 * handled.
-        const Ptr<Object_089D83F4> inner = pointer_cast<Object_089D83F4>(self->fC0->f84.fC);
+        const Ptr<Object_089D83F4> inner = pointer_cast<Object_089D83F4>(self->fC0->children.fC);
         const u64 passed = platform::rtc_get_accumulative_time(game) - pair(self->f18, self->f1C);
         const u32 elapsed_raw = static_cast<u32>(divide_unsigned_int64(game, static_cast<u32>(passed), static_cast<u32>(passed >> 32), 0x3E8u, 0u));
         const float elapsed = static_cast<float>(elapsed_raw) / 1000.0f;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     if (self->fE != 0) {
         const Ptr<Object_08808D54> handle = build_handle(game, self->fC8, frame.at(0x1Cu), address_of(local_20), text_08C98C38);
         if (handle != 0u) {
-            const Ptr<Object_089D83F4> panel = pointer_cast<Object_089D83F4>(handle->f84.fC);
+            const Ptr<Object_089D83F4> panel = pointer_cast<Object_089D83F4>(handle->children.fC);
             call_virtual(game, panel, 0x1B8u, {panel});
             mWidget_set_opacity(game, handle, 1.0f);
         }
@@ -222,8 +222,8 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     if (s32_at(game, frame.at(0x1D8u)) < 0) {
         if (self->fE != 0) {
             play_sound_by_key(game, text_08C98778, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
-            walk_action(game, self->fC8->f84.fC);
-            walk_action(game, self->fCC->f84.fC);
+            walk_action(game, self->fC8->children.fC);
+            walk_action(game, self->fCC->children.fC);
         }
         if (s16(self->f2C8) < 0x1E0) {
             const u32 next = static_cast<u32>(s16(self->f2C8)) + self->f2CA;

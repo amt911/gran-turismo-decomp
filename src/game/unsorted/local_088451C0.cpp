@@ -184,7 +184,7 @@ GT_FUNCTION(0x0884A3ACu, MRaceParameter_online_on, Word, (Game &game, u32 target
     return script_property(game, target, source_holder, count, holder, 0x088D4CACu, true, 0x088D4C9Cu);
 }
 
-// mGraphFace_head_image_path(target, source_holder, count, holder): record_string_property with func_089EDABC / func_089EFEB4.
+// mGraphFace_head_image_path(target, source_holder, count, holder): record_string_property with func_089EDABC / refresh_path_holder_from_string.
 GT_FUNCTION(0x089EFF1Cu, mGraphFace_head_image_path, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
     return record_string_property(game, target, source_holder, count, holder, 0x089EDABCu, 0x089EFEB4u);
 }
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
 }
 
 // MProductInformation_GetPDIVersion(target): a name chosen by get_product_version() (asked again for each test, compared by gt_libc_strcmp):
-// 0x08CAB8BC for 0x08CAB898 or 0x08CAB89C, 0x08CAB8C4 for 0x08CAB8A0, otherwise func_08ABDE0C(); a string built from it
+// 0x08CAB8BC for 0x08CAB898 or 0x08CAB89C, 0x08CAB8C4 for 0x08CAB8A0, otherwise get_fallback_pdi_version_string(); a string built from it
 // (String_from_text) gives StringObject_make(temp, &string), a value object that goes to target; the string is released last.
 GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
     u32 name;
     if (is(text_08CAB898) || is(text_08CAB89C)) name = text_08CAB8BC;
     else if (is(text_08CAB8A0)) name = text_08CAB8C4;
-    else name = func_08ABDE0C(game);
+    else name = get_fallback_pdi_version_string(game);
     String_from_text(game, &text, name, frame.at(1u));
     StringObject_make(game, &temporary, pointer_cast<u32>(&text));
     {

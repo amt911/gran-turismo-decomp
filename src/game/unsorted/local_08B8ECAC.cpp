@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B8ECACu, release_reference_range_2, Void, (Game &game, u32 begin
     release_reference_range(game, begin, end, a2);
 }
 
-GT_FUNCTION(0x08BA8FB0u, func_08BA8FB0, Void, (Game &game, Ptr<Object_08BA8FB0> begin, Ptr<Object_08BA8D90_1> end, u32 a2)) {
+GT_FUNCTION(0x08BA8FB0u, release_erased_shared_pointers, Void, (Game &game, Ptr<Object_08BA8FB0> begin, Ptr<Object_08BA8D90_1> end, u32 a2)) {
     release_reference_range(game, begin, end, a2);
 }
 

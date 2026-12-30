@@ -25,14 +25,14 @@ GT_FUNCTION(0x08860500u, rebuild_flagged_list_and_apply, Word, (Game &game, Ptr<
     const Ptr<Object_08860080> data = self->f0;
     data->f3FDB = 1u;
     const Ptr<Object_08860080> rebuilt = self->f0;
-    const Ptr<Object_08865F04_2> handle = data->f5AC;
+    const Ptr<Object_08865F04_2> handle = data->handle;
     VisibleRegisters visible(game);
     visible.set(0u, handle);
     visible.set(1u, self);
     visible.set(2u, second & 0xFFu);
     visible.set(3u, first);
     rebuild_entry_list(game, rebuilt, flags & 0xFFu);
-    const u32 answer = apply_slot_table_2(game, handle, first, second & 0xFFu, address_of(self->f0->f3E7C));
+    const u32 answer = apply_slot_table_2(game, handle, first, second & 0xFFu, address_of(self->f0->list));
     self->f0->f3FDB = 0u;
     return answer;
 }
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08927A0Cu, get_current_matrix, Void, (Game &game, Ptr<Object_0891F
     const u32 object = func_08927120(game, self);
     const u32 result = call_virtual(game, object, 0x24u, {object}).v0;
     copy_matrix4_vfpu(game, value, result);
-    if (self->f2107 != 0u) {
+    if (self->projection_flag != 0u) {
         frame.close();
         rotate_about_z(game, value, float_of(0x3FC90FDBu));
     }

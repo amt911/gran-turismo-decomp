@@ -52,7 +52,7 @@ GT_FUNCTION(0x088D351Cu, sweep_against_track_edges, Void, (Game &game, Ptr<Objec
     side->y = 0.0f;
     side->z = 0.0f;
     result->f2C = 0u;
-    if (func_088DB5C4(game, holder->f0) == 0u) return;
+    if (func_088DB5C4(game, holder->course) == 0u) return;
     copy_vector(game, address_of(sum), from);
     put(game, query + 4u, 0xFFFFFFFFu);
     put(game, query, 0u);
@@ -60,9 +60,9 @@ GT_FUNCTION(0x088D351Cu, sweep_against_track_edges, Void, (Game &game, Ptr<Objec
     copy_vector(game, address_of(middle), address_of(sum));
     scale_vector3(game, &middle.x, 0.5f);
     middle.y = middle.y + 2.0f;
-    const Ptr<Object_08898918_1> ground_owner = func_088DB5C4(game, holder->f0);
+    const Ptr<Object_08898918_1> ground_owner = func_088DB5C4(game, holder->course);
     if (cast_down_to_floor(game, ground_owner, ground, &middle) == 0u) return;
-    const Ptr<Object_088FAD1C_1> list_owner = func_088DB5C4(game, holder->f0);
+    const Ptr<Object_088FAD1C_1> list_owner = func_088DB5C4(game, holder->course);
     get_entry_index_range_2(game, found, list_owner, query);
     Ptr<s16> cursor = word(game, found + 4u);
     const Ptr<Object_088D351C_vertices> vertices = word(game, found);

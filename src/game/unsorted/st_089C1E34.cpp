@@ -22,13 +22,13 @@ GT_FUNCTION(0x089C6AB4u, mUpdateContextPSP_destroy_and_free, Void, (Game &game, 
     const u32 inline_member = self + 0x4D0u;
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
+        self->method_table = pointer_cast<Object_08977320_table>(methods_08CCD338);
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != inline_member) {
             call_virtual(game, member, 0u, {member});
         }
         Class_08CD9588_destroy(game, address_of(self->f208));
-        func_08978B04(game, pointer_cast<mUpdateContext>(self));
+        release_update_context_reference(game, pointer_cast<mUpdateContext>(self));
     }
     free_memory(game, self);
 }

@@ -88,7 +88,7 @@ GT_FUNCTION(0x089DA768u, mInterpolator_getTension, Float, (Game &game, Ptr<Objec
     return lookup_float(game, self, index, 0x18u);
 }
 
-GT_FUNCTION(0x08C4130Cu, func_08C4130C, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C4130C_1> holder)) {
+GT_FUNCTION(0x08C4130Cu, advance_array_base_in_range, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C4130C_1> holder)) {
     advance_in_range(game, table, holder);
 }
 
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08C415A4u, func_08C415A4, Void, (Game &game, Ptr<Object_08AF7460_1
     advance_in_range(game, table, holder);
 }
 
-GT_FUNCTION(0x08C4160Cu, func_08C4160C, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C4160C_1> holder)) {
+GT_FUNCTION(0x08C4160Cu, advance_two_step_array_base, Void, (Game &game, Ptr<Object_08AF7460_1> table, Ptr<Object_08C4160C_1> holder)) {
     advance_in_range(game, table, holder);
 }
 

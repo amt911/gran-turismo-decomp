@@ -48,9 +48,9 @@ using namespace st_0894FE10;
 GT_FUNCTION(0x08950438u, choose_gear_threshold_flags, Word, (Game &game, Ptr<Car> self, Ptr<u8> flag_a, Ptr<u8> flag_b, Ptr<u8> flag_c, Ptr<u32> state)) {
     GT_FRAME(0x40u);
 
-    const Ptr<Object_0893EB08> block = address_of(self->record->f270);
+    const Ptr<Object_0893EB08> block = address_of(self->record->vehicle_state);
     const s32 time = signed_of(get_truncated_value_with_jitter(game, self));
-    const u32 mode = block->f10;
+    const u32 mode = block->gear_count;
     const u32 count = func_0895534C(game, self);
     const float first = func_08955960(game, self);
     const float second = func_0895596C(game, self);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08950438u, choose_gear_threshold_flags, Word, (Game &game, Ptr<Car
     const bool small = signed_of(count) < 2;
     u32 threshold;
     if (!small) {
-        threshold = func_0895DCB8(game, self, count);
+        threshold = get_scaled_entry_halfword(game, self, count);
     } else if (count != 1u) {
         threshold = 0xFFFE7961u;
     } else {
@@ -101,14 +101,14 @@ GT_FUNCTION(0x089515C4u, classify_drivetrain, Void, (Game &game, Ptr<Object_0893
     *mode = 0u;
     *factor = 0.0f;
     *weight = 0.0f;
-    const u32 outer = self->f128;
+    const u32 outer = self->layout;
     if (outer == 1u) {
         *kind = 1u;
         *driven = 0u;
     } else if (outer == 2u) {
-        *factor = static_cast<float>(self->f12A) * 0.01f;
+        *factor = static_cast<float>(self->factor) * 0.01f;
         *driven = 1u;
-        switch (self->f129) {
+        switch (self->drivetrain_type) {
         case 0u:
             *kind = 2u;
             *driven = 0u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089515C4u, classify_drivetrain, Void, (Game &game, Ptr<Object_0893
         case 2u:
             *kind = 4u;
             *mode = 1u;
-            if (!(self->f12A < 0x32u)) *factor = 1.0f;
+            if (!(self->factor < 0x32u)) *factor = 1.0f;
             weight_from(8u);
             break;
         case 3u: {

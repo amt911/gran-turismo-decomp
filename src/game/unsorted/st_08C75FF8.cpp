@@ -182,7 +182,7 @@ GT_FUNCTION(0x08C76328u, func_08C76328, Word, (Game &game, Ptr<Object_08C76328> 
 // Calls 0x08C765E8(begin, end, a3) and stores its result in the word at a0. Returns the result.
 GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> out, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> result = func_08C765E8(game, begin, end);
+    const Ptr<Object_0880D054_2> result = construct_string_storage_from_range(game, begin, end);
     out->f0 = result;
     return result;
 }
@@ -191,23 +191,23 @@ GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> 
 // +0x78 and +0x80; then frees the word at +0x94 and clears +0xA0, +0x94, +0x98 and +0x9C. v0 ends as the freed +0x94 word or that call's result.
 GT_FUNCTION(0x08C76AFCu, free_buffers_2, Void, (Game &game, Ptr<Object_08C76AFC> object)) {
     GT_FRAME(0x10u);
-    if (object->f80 != 0u) {
+    if (object->has_buffers != 0u) {
         const u32 first = object->f78;
         if (first != 0u) operator_delete_array(game, first);
         object->f78 = 0u;
-        object->f80 = 0u;
+        object->has_buffers = 0u;
     }
-    const Ptr<u8> second = object->f94;
+    const Ptr<u8> second = object->buffer_base;
     if (second != 0u) operator_delete_array(game, second);
-    object->fA0 = 0u;
-    object->f94 = 0u;
+    object->buffer_end = 0u;
+    object->buffer_base = 0u;
     object->f98 = 0u;
     object->f9C = 0u;
 }
 
 // Calls 0x08C7835C(a0 + 0xC), then tail-calls 0x08C54CFC(self + word(vtable - 0xC), flags) where vtable = word(self) and
 // flags is 0 if the call returned non-zero, else word(target + 0x14) | 4. v0 = vtable.
-GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> self, u32 name, u32 mode)) {
+GT_FUNCTION(0x08C78514u, open_file, Word, (Game &game, Ptr<Object_08C78514> self, u32 name, u32 mode)) {
     Ptr<Object_08C78514_target> target = 0u;
     u32 flags = 0u;
     {

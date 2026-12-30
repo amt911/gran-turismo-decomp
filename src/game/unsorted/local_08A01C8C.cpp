@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A01C8Cu, lay_out_nodes_in_grid, Void, (Game &game, Ptr<Object_08
     if (node == 0u) return;
     s32 step = 0;
     for (;;) {
-        if ((node->fE0 & 0x1000u) == 0u) {
+        if ((node->state_flags & 0x1000u) == 0u) {
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_8, &local_C);
             const float offset_second = mul_left(local_C, -0.5f);
             const float offset_first = mul_left(local_8, -0.5f);

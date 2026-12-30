@@ -21,21 +21,21 @@ GT_FUNCTION(0x08AC14E8u, Class_08CD6530_apply_matching_item, Word, (Game &game, 
         func_08AC22EC(game, item, object);
         return 1u;
     };
-    if ((record->f3E & 1u) != 0u) return finish(record->f38);
-    if (record->f3C == 0u) return 0u;
+    if ((record->is_enabled & 1u) != 0u) return finish(record->entry_table);
+    if (record->entry_count == 0u) return 0u;
     u32 offset = 0u;
     u32 tried = 0u;
     do {
         ++tried;
         const Ptr<u8> first = call_virtual(game, object, 0x8u, {object}).v0;
-        const Ptr<u8> first_key = func_08AC242C(game, record->f38 + offset);
+        const Ptr<u8> first_key = func_08AC242C(game, record->entry_table + offset);
         if (static_cast<u32>(libc_strcasecmp(game, first, first_key)) == 0u) {
             const Ptr<u8> second = call_virtual(game, object, 0xCu, {object}).v0;
-            const Ptr<u8> second_key = func_08AC2434(game, record->f38 + offset);
-            if (static_cast<u32>(libc_strcasecmp(game, second, second_key)) == 0u) return finish(record->f38 + offset);
+            const Ptr<u8> second_key = func_08AC2434(game, record->entry_table + offset);
+            if (static_cast<u32>(libc_strcasecmp(game, second, second_key)) == 0u) return finish(record->entry_table + offset);
         }
         offset += 0x2Cu;
-    } while (tried < u32(record->f3C));
+    } while (tried < u32(record->entry_count));
     return 0u;
 }
 
@@ -46,23 +46,23 @@ GT_FUNCTION(0x08AECECCu, write_ring_buffer, Void, (Game &game, Ptr<Object_08AEC6
     const u32 total = count << 2;
     u32 written = 0u;
     if (signed_of(total) > 0) {
-        u32 room = self->f2098;
+        u32 room = self->ring_size;
         do {
-            const u32 position = self->f2090;
+            const u32 position = self->write_position;
             const u32 remaining = total - written;
             room -= position;
             if (!(signed_of(room) < signed_of(remaining))) room = remaining;
             gt_libc_memcpy(game, self + position + 0x20A0u, source + written, room);
-            const u32 capacity = self->f2098;
+            const u32 capacity = self->ring_size;
             written += room;
-            const u32 end = self->f2090 + room;
-            self->f2090 = static_cast<u32>(remainder(signed_of(end), signed_of(capacity)));
+            const u32 end = self->write_position + room;
+            self->write_position = static_cast<u32>(remainder(signed_of(end), signed_of(capacity)));
             room = capacity;
         } while (signed_of(written) < signed_of(total));
     }
-    platform::wait_semaphore(game, self->f1C, 1, 0u);
-    self->f209C += total;
-    platform::signal_semaphore(game, self->f1C, 1);
+    platform::wait_semaphore(game, self->write_semaphore, 1, 0u);
+    self->filled_count += total;
+    platform::signal_semaphore(game, self->write_semaphore, 1);
 }
 
 } // namespace gt::game

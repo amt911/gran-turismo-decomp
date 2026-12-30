@@ -56,7 +56,7 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08AB0D64u, func_08AB0D64, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0D64_3> object)) {
+GT_FUNCTION(0x08AB0D64u, bitwise_and_unsigned_halfword, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0D64_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AB0D64_box> box = object->f0;

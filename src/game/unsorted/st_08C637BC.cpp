@@ -425,7 +425,7 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
     read.facet = *facet_slot;
     if (read.facet == 0u) {  // first use: build the cache and install it in the locale
         const Ptr<Object_08C5905C> cache = operator_new(game, 0x44u);
-        cache->f0 = methods_08CDBAC8;
+        cache->method_table = methods_08CDBAC8;
         cache->f4 = 0u;
         cache->f8 = 0u;
         cache->fC = 0u;
@@ -435,7 +435,7 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, cache + offset, 0u);
         cache->f43 = 0u;
         func_08C6304C(game, cache, locale);
-        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(cache), id);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(cache), id);
         read.facet = *facet_slot;
     }
     const Ptr<Object_08C637BC_facet> facet = read.facet;

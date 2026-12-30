@@ -27,7 +27,7 @@ using namespace structured;
 GT_FUNCTION(0x08BC34DCu, Class_08CC4FE0_clone, Word, (Game &game, Ptr<Object_08BBDCF4> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDCF4> object = static_cast<u32>(operator_new(game, 8u));
-    object->f0 = pointer_cast<Object_08BC38C0_table>(methods_08CC4FE0);
+    object->method_table = pointer_cast<Object_08BC38C0_table>(methods_08CC4FE0);
     object->f4 = self->f4;
     return object;
 }
@@ -58,23 +58,23 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
         out->f4 = 0u;
         return;
     }
-    RecursiveLock_acquire(game, address_of(pair->f0->f6C));
+    RecursiveLock_acquire(game, address_of(pair->f0->lock));
     const Ptr<Object_08BBD3B4> owner = pair->f0;
     const Ptr<Object_08BBEA18> head = owner + 0x98u;
     Ptr<Object_08BBEA18> node = head;
-    const Ptr<Object_08BBEA18> first = head->f0;
+    const Ptr<Object_08BBEA18> first = head->next;
     if (first != head) {
         const Ptr<Object_08838DA8_1> name = name_pointer->f0;
         node = first;
         for (;;) {
-            const u32 node_length = word(game, node->f8 - 0xCu);
+            const u32 node_length = word(game, node->name - 0xCu);
             const u32 name_length = word(game, name - 0xCu);
             put(game, frame.at(4u), node_length);
             put(game, frame.at(8u), name_length);
             const Ptr<Object_08BC7948_shorter> shorter = name_length < node_length ? frame.at(8u) : frame.at(4u);
-            const u32 compared = gt_libc_memcmp(game, node->f8, name, shorter->f0);
+            const u32 compared = gt_libc_memcmp(game, node->name, name, shorter->f0);
             if (compared == 0u && node_length == name_length) break;
-            node = node->f0;
+            node = node->next;
             if (node == head) break;
         }
     }
@@ -84,9 +84,9 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
         release_held_lock(game, pair);
         return;
     }
-    const Ptr<Object_08ACD404_1> lock = address_of(owner->f6C);
+    const Ptr<Object_08ACD404_1> lock = address_of(owner->lock);
     RecursiveLock_acquire(game, lock);
-    const Ptr<Object_089059D4> object = allocate_aligned_block_3(game, address_of(owner->f8), 0x124u, alignment);
+    const Ptr<Object_089059D4> object = allocate_aligned_block_3(game, address_of(owner->allocator), 0x124u, alignment);
     RecursiveLock_release(game, lock);
     if (object == 0u) {
         out->f0 = 0u;
@@ -95,15 +95,15 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
         release_held_lock(game, pair);
         return;
     }
-    object->f48 = 0u;
+    object->members = 0u;
     for (u32 offset : {0x58u, 0x68u, 0x78u, 0x88u, 0x98u, 0xA8u, 0xB8u}) put(game, object + offset, 0u);
     for (u32 index = 0u; index < 5u; ++index) object->fC8[index].f0 = 0u;
     object->fC8[4u].f8 = 0u;
     object->fC8[4u].fC = 0u;
-    object->f118 = 0u;
-    object->f11C = 0u;
+    object->handle_start = 0u;
+    object->handle_end = 0u;
     object->f120 = 0u;
-    const Ptr<Object_08BC789C_shared> counted = pair->f4;
+    const Ptr<Object_08BC789C_shared> counted = pair->shared_block;
     const Ptr<Object_08BBD3B4> target = pair->f0;
     retain_block(game, counted);
     put(game, frame.at(0xCu), object);
@@ -111,27 +111,27 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
     retain_block(game, counted);
     const Ptr<Object_08BC207C> block = static_cast<u32>(operator_new(game, 0x18u));
     block->f4 = 1u;
-    block->f0 = methods_08CC5258;
+    block->method_table = methods_08CC5258;
     block->f8 = 1u;
     block->fC = object;
-    block->f10 = target;
-    block->f14 = counted;
+    block->target_record = target;
+    block->shared_block = counted;
     retain_block(game, counted);
     put(game, frame.at(0x10u), block);
     release_block(game, counted);
     const u32 made = word(game, frame.at(0x10u));
     if (made == 0u) {
         if (object->fC8[4u].f8 != 0u) release_members_and_buffers(game, object, 0u);
-        release_handle_range(game, object->f118, object->f11C, frame.at(0u));
-        const u32 table = object->f118;
+        release_handle_range(game, object->handle_start, object->handle_end, frame.at(0u));
+        const u32 table = object->handle_start;
         if (table != 0u) gt_libc_free(game, table);
         release_block(game, object->fC8[4u].fC);
-        const Ptr<Object_08ACD404_1> target_lock = address_of(target->f6C);
-        const Ptr<Object_08B2C2E0> target_list = address_of(target->f8);
+        const Ptr<Object_08ACD404_1> target_lock = address_of(target->lock);
+        const Ptr<Object_08B2C2E0> target_list = address_of(target->allocator);
         RecursiveLock_acquire(game, target_lock);
         free_block_3(game, target_list, object);
         const u32 answer = get_largest_free_block_size(game, target_list);
-        if (answer == target->f68) move_pending_nodes_to_list(game, target_lock);
+        if (answer == target->capacity) move_pending_nodes_to_list(game, target_lock);
         RecursiveLock_release(game, target_lock);
         prune_unused_entries(game, target + 0x98u);
     }
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
     release_block(game, counted);
     node->fC = word(game, frame.at(0xCu));
     const u32 made_block = word(game, frame.at(0x10u));
-    const Ptr<Object_08BC728C_slot> slot = address_of(node->f10);
+    const Ptr<Object_08BC728C_slot> slot = address_of(node->slot);
     if (made_block != 0u) count_up(game, made_block + 8u);
     const u32 old = slot->f0;
     if (old != 0u && count_down(game, old + 8u)) call_virtual(game, old, 0xCu, {old});

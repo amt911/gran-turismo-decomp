@@ -99,7 +99,7 @@ GT_FUNCTION(0x08972AB0u, mWidget_load_active, Word, (Game &game, Ptr<Object_0880
 GT_FUNCTION(0x08973BE0u, mWatcher_construct_2, Word, (Game &game, Ptr<mWatcher> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = methods_08CBA718;
+    object->method_table = methods_08CBA718;
     object->f20 = 0u;
     object->f24 = 0u;
     object->f14 = 1u;
@@ -109,16 +109,16 @@ GT_FUNCTION(0x08973BE0u, mWatcher_construct_2, Word, (Game &game, Ptr<mWatcher> 
 
 // Address of +0x28 in a 48-byte entry of the table at object+0xA8: entry +0xA4, counted from the end (virtual +0x1C8
 // gives the count) when the byte +0x8C is set.
-GT_FUNCTION(0x08974718u, func_08974718, Word, (Game &game, Ptr<mVectorInterpolator> object)) {
+GT_FUNCTION(0x08974718u, get_interpolator_end_value_address, Word, (Game &game, Ptr<mVectorInterpolator> object)) {
     GT_FRAME(0x10u);
     u32 index;
     if (object->f8C != 0u) {
         const u32 count = call_virtual(game, object, 0x1C8u, {object}).v0;
-        index = count - object->fA4 - 1u;
+        index = count - object->index_offset - 1u;
     } else {
-        index = object->fA4;
+        index = object->index_offset;
     }
-    return object->fA8.f0 + index * 48u + 0x28u;
+    return object->elements.begin + index * 48u + 0x28u;
 }
 
 // Address of +0x20 in a 48-byte entry of the table at object+0xA8: entry +0xA4, counted from the end (virtual +0x1C8
@@ -128,30 +128,30 @@ GT_FUNCTION(0x089749A4u, get_current_start_value, Word, (Game &game, Ptr<mVector
     u32 index;
     if (object->f8C != 0u) {
         const u32 count = call_virtual(game, object, 0x1C8u, {object}).v0;
-        index = count - object->fA4 - 1u;
+        index = count - object->index_offset - 1u;
     } else {
-        index = object->fA4;
+        index = object->index_offset;
     }
-    return object->fA8.f0 + index * 48u + 0x20u;
+    return object->elements.begin + index * 48u + 0x20u;
 }
 
 // Destructor: restores the two vtables (+0, +0x38), runs 0x08BE5BC0 on the words +0xA8/+0xAC, frees the block +0xA8
 // and finishes with the base 0x089D8D30.
 GT_FUNCTION(0x08974E9Cu, mVectorInterpolator_destroy, Word, (Game &game, Ptr<mVectorInterpolator> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
-    const u32 second = object->fA8.f4;
-    object->f0 = methods_08CCCF88;
-    object->f38 = methods_08CCD174;
-    func_08BE5BC0(game, pointer_cast<Object_08BE5BC0>(first), second, frame.at(0u));
-    const Ptr<Object_08BE5A78_1> block = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
+    const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(object->elements.begin);
+    const u32 second = object->elements.end;
+    object->method_table = methods_08CCCF88;
+    object->second_method_table = methods_08CCD174;
+    destroy_vector_interpolator_elements(game, pointer_cast<Object_08BE5BC0>(first), second, frame.at(0u));
+    const Ptr<Object_08BE5A78_1> block = pointer_cast<Object_08BE5A78_1>(object->elements.begin);
     if (block != 0u) gt_libc_free(game, block);
     return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(object));
 }
 
 // Passes the second argument on to the callback at object+0x1AC, when one is set.
-GT_FUNCTION(0x08977658u, func_08977658, Void, (Game &game, Ptr<Object_089771F4> object, u32 value)) {
-    const u32 callback = object->f1AC;
+GT_FUNCTION(0x08977658u, invoke_stored_callback_with_value, Void, (Game &game, Ptr<Object_089771F4> object, u32 value)) {
+    const u32 callback = object->callback;
     if (callback != 0u) call_address(game, callback, {value});
 }
 

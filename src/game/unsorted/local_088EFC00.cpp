@@ -38,23 +38,23 @@ GT_FUNCTION(0x088EFC00u, update_flag_bit, Void, (Game &game, Ptr<Object_088DB5CC
     const bool flag = sext(*address, 8u) != 0u;
     if (static_cast<s32>(index) < 0x1F) {
         const u32 mask = 1u << (index & 31u);
-        const u32 bits = self->fE8;
+        const u32 bits = self->flags;
         const u32 value = flag ? (bits | mask) : (bits & ~mask);
-        self->fE8 = value;
+        self->flags = value;
         return;
     }
     if (flag) {
-        const u32 value = self->fE8 | 0x80000000u;
-        self->fE8 = value;
+        const u32 value = self->flags | 0x80000000u;
+        self->flags = value;
     }
 }
 
-GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> self)) {
+GT_FUNCTION(0x08C595BCu, destroy_releasing_flagged_members, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
         GT_FRAME(0x10u);
         release_flagged_members(game, self, methods_08CDBAD8);
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08C59630u, NumpunctCache_destroy, Word, (Game &game, Ptr<Object_08C595BC> self)) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C59630u, NumpunctCache_destroy, Word, (Game &game, Ptr<Object_08
         GT_FRAME(0x10u);
         release_flagged_members(game, self, methods_08CDBAD8);
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 } // namespace gt::game

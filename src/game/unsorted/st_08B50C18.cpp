@@ -22,7 +22,7 @@ GT_FUNCTION(0x08B50C84u, func_08B50C84, Void, (Game &game, Ptr<Object_08B507D8> 
 
 // Tail call to 0x08B50C8C with self copied into a1 in the delay slot (self stays as it was).
 GT_FUNCTION(0x08B50D70u, func_08B50D70, Void, (Game &game, Ptr<Object_0886CBE8_1> self)) {
-    set_inverse_4x4(game, self, address_of(self->f0));
+    set_inverse_4x4(game, self, address_of(self->m00));
 }
 
 } // namespace gt::game

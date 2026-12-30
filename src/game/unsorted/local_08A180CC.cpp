@@ -46,17 +46,17 @@ GT_FUNCTION(0x08A180CCu, fit_layout, Void, (Game &game, Ptr<Object_08A17C80> sel
     u32 h0;
     u32 h1;
     fit(&local_10, &local_14, height, h0, h1);
-    self->f8 = static_cast<float>(signed_of(w0));
-    self->fC = width - static_cast<float>(signed_of(w1));
-    self->f10 = static_cast<float>(signed_of(h0));
-    self->f14 = height - static_cast<float>(signed_of(h1));
+    self->left = static_cast<float>(signed_of(w0));
+    self->right = width - static_cast<float>(signed_of(w1));
+    self->top = static_cast<float>(signed_of(h0));
+    self->bottom = height - static_cast<float>(signed_of(h1));
     get_second_float_pair_oriented(game, self, second, address_of(local_18), frame.at(0x1Cu));
-    const u32 count = self->f0->fC;
+    const u32 count = self->answer->fC;
     float step = 0.0f;
     if (signed_of(count) > 0) {
         step = (local_0 - local_18) / static_cast<float>(signed_of(count));
     }
-    self->f4 = step;
+    self->step = step;
 }
 
 // Introsort loop over 8-byte records [first, last) with depth limit `limit`: under 0x88 bytes returns; a zero limit or

@@ -646,7 +646,7 @@ GT_FUNCTION(0x08B83080u, set_channel_mode, Word, (Game &game, u32 slot, u32 valu
 // 0x08B830D0 (a0 = a slot number): slots 0-7 of a table of 64-byte records. A record whose word +0x1C is nonzero gets 0x00140000 ORed
 // into its word +0x18 and the companion word +0x1C (0x08D73ED4 + slot * 64) cleared. Returns 0 for a valid slot (the result register is
 // zeroed in a delay slot whatever the record holds) and 0x80440005 for a slot number of 8 or more.
-GT_FUNCTION(0x08B830D0u, func_08B830D0, Word, (Game &game, u32 slot)) {
+GT_FUNCTION(0x08B830D0u, set_slot_record_flags, Word, (Game &game, u32 slot)) {
     constexpr u32 kRecords = table_08D73CD4;
     constexpr u32 kCompanions = table_08D73ED4;
     const u32 offset = slot << 6;

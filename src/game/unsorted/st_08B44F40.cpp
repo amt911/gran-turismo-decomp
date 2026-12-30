@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B456D0u, dispatch_message, Word, (Game &game, Ptr<Object_08B0845
         if (dispatch) {
             u32 handler = 0u;
             bool lookup_only = false;
-            switch (record->f14) {
+            switch (record->message_type) {
             case 1u: handler = 0x08B4135Cu; break;
             case 2u: handler = 0x08B42850u; break;
             case 3u: handler = 0x08B43FC8u; break;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B456D0u, dispatch_message, Word, (Game &game, Ptr<Object_08B0845
                 const u32 context = object->fC;
                 const u32 found = func_08B47B28(game, record, 0u);
                 // t1 is not set: it is passed on as it stands
-                call_pointer(game, handler, {self, object, context, found, record->f0});
+                call_pointer(game, handler, {self, object, context, found, record->answer});
             } else if (lookup_only) {
                 func_08B47B28(game, record, 0u);
             }
@@ -75,9 +75,9 @@ GT_FUNCTION(0x08B456D0u, dispatch_message, Word, (Game &game, Ptr<Object_08B0845
         entry->f0 = 0u;
     }
     if (next != 0xFFFFFFFFu) {
-        return send_to_entry_by_key(game, self, next, record->f14, entry, record->f0, 1u);
+        return send_to_entry_by_key(game, self, next, record->message_type, entry, record->answer, 1u);
     }
-    return send_command_to_entries(game, self, record->f14, address_of(entry->f0), record->f0, 0u, 1u, record->f8, record->fC);
+    return send_command_to_entries(game, self, record->message_type, address_of(entry->f0), record->answer, 0u, 1u, record->answered, record->tag);
 }
 
 // owner holds a function at +4 and its value at +8; a1/a2/a3 fill a block in the frame (a3 as a halfword at +8). With a function and a
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B47F3Cu, invoke_callback_with_buffer, Void, (Game &game, Ptr<Obj
     put(game, frame.at(0x10u), 0u);
     put16(game, frame.at(8u), argument3);
     if ((argument3 & 0xFFFFu) == 0u) return;
-    func_08B47AB8(game, &buffer.f0[0]);
+    func_08B47AB8(game, &buffer.buffer[0]);
     const u32 length = u16_at(game, frame.at(8u));
     if (load_from_bytes(game, &buffer, word(game, frame.at(4u)), length) != 0u) {
         const u32 value = owner->f8;

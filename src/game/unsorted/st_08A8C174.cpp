@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
         if (tag == 8u) {
             const Ptr<Object_08AAE5F0> target = container_ref->f0;
             if (target == 0u) gt_core_null_object_check(game);
-            func_08AAE5F0(game, target, key);
+            remove_child_entry_from_map(game, target, key);
         } else {
             const Ptr<u32> node_ref = address_of(found->f14);
             const Ptr<Object_08A8D308_node> node = found->f14;
@@ -79,24 +79,24 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
             }
             const Ptr<Object_08AAE5F0> target = container_ref->f0;
             if (target == 0u) gt_core_null_object_check(game);
-            func_08AAE5F0(game, target, key);
+            remove_child_entry_from_map(game, target, key);
         }
     }
     GT_LOCAL(Object_08A5BAD8, slot, 0x10u);
     gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&slot), &g_08CF6ED8);
     if (tag == 5u || tag == 1u) {
-        const u32 first = self->f78;
+        const u32 first = self->label;
         const Ptr<Object_08AAE288> node = allocate_memory(game, 0x48u, 4u);
-        func_08AAEBF0(game, node, container_ref, key, tag, address_of(self->f74), first);
-        node->f0 = methods_08CD5618;
-        node->f24.f10 = node + 0x28u;
-        node->f24.f14 = 0u;
-        node->f24.f4 = 0u;
-        node->f24.f8 = 0u;
-        node->f24.fC = node + 0x28u;
+        construct_derived_handle_object(game, node, container_ref, key, tag, address_of(self->f74), first);
+        node->method_table = methods_08CD5618;
+        node->tree.f10 = node + 0x28u;
+        node->tree.f14 = 0u;
+        node->tree.f4 = 0u;
+        node->tree.f8 = 0u;
+        node->tree.fC = node + 0x28u;
         node->f44 = 0u;
-        node->f3C.f0 = 0u;
-        node->f3C.f4 = 0u;
+        node->elements.f0 = 0u;
+        node->elements.f4 = 0u;
         local_4 = node;
         func_08AAE204(game, &local_C, address_of(local_4));
         if (address_of(slot) != address_of(local_C)) {
@@ -104,19 +104,19 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
         }
         gt_core_holder_destroy(game, &local_C);
     } else {
-        const u32 second = self->f78;
+        const u32 second = self->label;
         const Ptr<Object_08AAE250> node = allocate_memory(game, 0x24u, 4u);
-        func_08AAEB30(game, node, container_ref, key, tag, address_of(self->f74), second);
+        construct_base_handle_object(game, node, container_ref, key, tag, address_of(self->f74), second);
         local_0.f0 = node;
         gt_core_holder_copy_2(game, &local_8, &local_0);
-        gt_core_holder_reset(game, &slot, local_8.f0);
-        gt_core_holder_destroy(game, &local_8.f0);
+        gt_core_holder_reset(game, &slot, local_8.core_holder);
+        gt_core_holder_destroy(game, &local_8.core_holder);
     }
     const Ptr<Object_08AAE5F0> target = container_ref->f0;
     if (target == 0u) gt_core_null_object_check(game);
-    insert_key_value(game, target, key, &slot.f0);
-    func_08AAE214(game, result, &slot.f0);
-    gt_core_holder_destroy(game, &slot.f0);
+    insert_key_value(game, target, key, &slot.core);
+    func_08AAE214(game, result, &slot.core);
+    gt_core_holder_destroy(game, &slot.core);
 }
 
 // self = a0. When the object at self+0x30 (reporting 0x08CB1E08 when null) has a non-empty range at +0x1C/+0x20, makes
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A90888u, reset_code_and_release_owner, Void, (Game &game, Ptr<hC
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAB8, slot, 4u);
     GT_LOCAL(Object_08A5BAB8_1, block_slot, 0u);
-    const Ptr<u32> field = address_of(self->f30);
+    const Ptr<u32> field = address_of(self->holder);
     const Ptr<Object_0897783C_object> object = *field;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 begin = object->f1C;
@@ -137,13 +137,13 @@ GT_FUNCTION(0x08A90888u, reset_code_and_release_owner, Void, (Game &game, Ptr<hC
         block_slot.f0 = block;
         gt_core_holder_copy_2(game, &slot, &block_slot);
         if (field != address_of(slot)) {
-            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(field), slot.f0);
+            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(field), slot.core_holder);
         }
-        gt_core_holder_destroy(game, &slot.f0);
+        gt_core_holder_destroy(game, &slot.core_holder);
     }
-    const u32 owner = self->f14;
+    const u32 owner = self->weak_reference;
     if (owner != 0u) gt_core_object_release_weak(game, owner);
-    self->f14 = 0u;
+    self->weak_reference = 0u;
 }
 
 } // namespace gt::game

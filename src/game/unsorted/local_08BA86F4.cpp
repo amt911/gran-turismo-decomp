@@ -31,11 +31,11 @@ GT_FUNCTION(0x08BA86F4u, insert_n_shared_pairs, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;  // v0 is untouched, as the original leaves it
-    const Ptr<Object_08BA76B8_1> end = vector->f4;
-    const u32 capacity = vector->f8;
+    const Ptr<Object_08BA76B8_1> end = vector->end;
+    const u32 capacity = vector->capacity;
     const u32 room = capacity - end;
     if (static_cast<u32>(signed_of(room) >> 3) < count) {
-        Ptr<Object_08BA76B8> begin = vector->f0;
+        Ptr<Object_08BA76B8> begin = vector->begin;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
         put(game, frame.at(8u), size);
         if (0x1FFFFFFFu - size < count) throw_length_error(game, text_08CA0718);
@@ -49,17 +49,17 @@ GT_FUNCTION(0x08BA86F4u, insert_n_shared_pairs, Void, (Game &game, Ptr<Object_08
             bytes = total << 3;
             if (total != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        if (total != 0u) begin = vector->f0;  // read again after the allocation
-        const Ptr<Object_08BA76B8> front = func_08BA7F84(game, begin, position, block);
+        if (total != 0u) begin = vector->begin;  // read again after the allocation
+        const Ptr<Object_08BA76B8> front = copy_construct_shared_pair_range(game, begin, position, block);
         // The copies go on after the inserted ones: from `front`, which the fill (void) does not return.
         func_08BA7F34(game, front, word(game, frame.at(0x20u)), value);
-        const Ptr<Object_08BA76B8_1> back = func_08BA7F84(game, position, vector->f4, front + (word(game, frame.at(0x20u)) << 3));
-        func_08BA76B8(game, vector->f0, vector->f4, frame.at(0u));
-        const Ptr<Object_08BA76B8> old_begin = vector->f0;
+        const Ptr<Object_08BA76B8_1> back = copy_construct_shared_pair_range(game, position, vector->end, front + (word(game, frame.at(0x20u)) << 3));
+        release_shared_handle_range(game, vector->begin, vector->end, frame.at(0u));
+        const Ptr<Object_08BA76B8> old_begin = vector->begin;
         if (old_begin != 0u) gt_libc_free(game, old_begin);
-        vector->f8 = block + bytes;
-        vector->f4 = back;
-        vector->f0 = block;
+        vector->capacity = block + bytes;
+        vector->end = back;
+        vector->begin = block;
         return;
     }
     // With room: the value goes to the frame element first, holding one use of its control block.
@@ -71,13 +71,13 @@ GT_FUNCTION(0x08BA86F4u, insert_n_shared_pairs, Void, (Game &game, Ptr<Object_08
                          Ptr<Object_08BA86F4_address> address = address_of(block->f4);
                          address->f0 += 1u;
                      }
-    const u32 after = static_cast<u32>(signed_of(vector->f4 - position) >> 3);
+    const u32 after = static_cast<u32>(signed_of(vector->end - position) >> 3);
     if (count < after) {
-        const Ptr<Object_08BA76B8_1> old_end = vector->f4;
-        func_08BA7FD4(game, old_end - (count << 3), old_end, old_end);
+        const Ptr<Object_08BA76B8_1> old_end = vector->end;
+        copy_shared_pointers_for_reserve(game, old_end - (count << 3), old_end, old_end);
         const Ptr<Object_08BA86F4_source> source_end = old_end - (word(game, frame.at(0x20u)) << 3);
         const u32 middle = static_cast<u32>(signed_of(source_end - position) >> 3);
-        vector->f4 = vector->f4 + (word(game, frame.at(0x20u)) << 3);
+        vector->end = vector->end + (word(game, frame.at(0x20u)) << 3);
         if (signed_of(middle) > 0) {
             u32 source = source_end;
             u32 destination = old_end;
@@ -99,15 +99,15 @@ GT_FUNCTION(0x08BA86F4u, insert_n_shared_pairs, Void, (Game &game, Ptr<Object_08
                 slot->f0 = new_block;
             }
         }
-        func_08BA7880(game, position, position + (word(game, frame.at(0x20u)) << 3), element);
+        fill_inserted_shared_pairs(game, position, position + (word(game, frame.at(0x20u)) << 3), element);
     } else {
         func_08BA7E94(game, end, count - after, element);
-        const Ptr<Object_08BA76B8_1> new_end = vector->f4 + ((word(game, frame.at(0x20u)) - after) << 3);
-        vector->f4 = new_end;
+        const Ptr<Object_08BA76B8_1> new_end = vector->end + ((word(game, frame.at(0x20u)) - after) << 3);
+        vector->end = new_end;
         copy_shared_pairs(game, position, end, pointer_cast<Object_08BA7EE4_2>(new_end));
-        vector->f4 = vector->f4 + (after << 3);
+        vector->end = vector->end + (after << 3);
           // what the fill of an empty range leaves
-        func_08BA7880(game, position, end, element);
+        fill_inserted_shared_pairs(game, position, end, element);
     }
     const u32 element_block = word(game, frame.at(0x10u));
     if (element_block != 0u) release_shared(game, element_block);

@@ -108,10 +108,10 @@ GT_FUNCTION(0x0881FDECu, register_module_class, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, holder, 8u);
     Symbol_from_text(game, &name, text_08C99304);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &name.f0);
+    hModule_construct(game, object, &name.symbol);
     object_slot = object;
     Holder_copy(game, &holder, address_of(object_slot));
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     Ptr<Object_0881FDEC_entry> entry = &g_08C87E34;
     if (entry->f0 != 0u) {
         do {
@@ -121,7 +121,7 @@ GT_FUNCTION(0x0881FDECu, register_module_class, Void, (Game &game, Ptr<Object_08
             ++entry;
         } while (entry->f0 != 0u);
     }
-    const Ptr<Object_08808D54> owner = self->f0;
+    const Ptr<Object_08808D54> owner = self->owner;
     if (owner == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&holder));
     gt_core_holder_destroy(game, &holder);
@@ -257,20 +257,20 @@ GT_FUNCTION(0x0882222Cu, register_structure_with_float, Void, (Game &game, Ptr<O
     stStructure_construct(game, list_object, address_of(list_name), 0x10u);
     list_slot = list_object;
     Holder_copy_6(game, address_of(list_holder), address_of(list_slot));
-    Symbol_release(game, &list_name.f0);
+    Symbol_release(game, &list_name.symbol);
     const Ptr<Object_0881B068> list = list_holder;
     if (list == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &child_name, text_08C99728);
     const Ptr<stFloat> child = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &name, text_08C99730);
     stType_construct_5(game, pointer_cast<Object_08A52660>(child), address_of(name));
-    Symbol_release(game, &name.f0);
-    child->f0 = methods_08CB8110;
+    Symbol_release(game, &name.symbol);
+    child->method_table = methods_08CB8110;
     child_slot = child;
     Holder_copy_6(game, address_of(child_holder), address_of(child_slot));
-    define_member(game, list, &child_name.f0, &child_holder, 4u, 0u);
+    define_member(game, list, &child_name.symbol, &child_holder, 4u, 0u);
     gt_core_holder_destroy(game, &child_holder);
-    Symbol_release(game, &child_name.f0);
+    Symbol_release(game, &child_name.symbol);
     const Ptr<Object_08808D54> owner = self->f0;
     if (owner == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&list_holder));

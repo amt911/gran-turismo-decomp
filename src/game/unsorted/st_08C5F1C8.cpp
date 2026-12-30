@@ -58,14 +58,14 @@ GT_FUNCTION(0x08C5F3E4u, write_padded_number, Word, (Game &game, Ptr<Object_08B6
     const u32 internal = internal_word & 0xFFu;
     const u32 padding = width - length;
     GT_FRAME(0x130u);
-    const u32 adjust = state->fC & 0xB0u;
+    const u32 adjust = state->flags & 0xB0u;
     if (adjust == 0x20u) {
         gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(destination), source, length);
         return gt_libc_memset(game, address_of(destination[length]), fill, padding);
     }
     u32 prefix = 0u;  // characters of the source already written in front of the fill
     if (adjust == 0x10u && internal != 0u) {
-        const Ptr<Object_08C5F3E4_facet> facet = get_entry_for_locale_id(game, address_of(state->f6C));
+        const Ptr<Object_08C5F3E4_facet> facet = get_entry_for_locale_id(game, address_of(state->locale));
         // The narrow character `code` in the facet's encoding, building the table first.
         const auto convert = [&](u32 code) -> s32 {
             build_code_table_450(game.rt, game.ctx, facet, frame.at(0u), frame.at(0x100u));
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C6EDBCu, NumGet_do_get_unsigned_long_long, Word, (Game &game, Pt
 
 // Forwards to 0x08B79618(data, 1, item_count, the word at owner+0x20).
 GT_FUNCTION(0x08C6F4CCu, StdioSyncFilebuf_xsputn, Word, (Game &game, Ptr<Object_08C6F458> owner, u32 data, u32 item_count)) {
-    const Ptr<Object_08B6197C_1> stream = owner->f20;
+    const Ptr<Object_08B6197C_1> stream = owner->stream;
     return write_stream_blocks(game, data, 1u, item_count, stream);
 }
 
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08C6F4CCu, StdioSyncFilebuf_xsputn, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08C6F530u, StdioSyncFilebuf_uflow, Word, (Game &game, Ptr<Object_08C6F458> object)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    object->f24 = (result = get_stream_char(game, object->f20));
+    object->current_char = (result = get_stream_char(game, object->stream));
     return result;
 }
 
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08C6F564u, StdioSyncFilebuf_seekpos, Word, (Game &game, Ptr<Object
     const u32 output = frame.at(0x20u);
     call_virtual(game, object, 0x10u, {output, object, block[0], block[1], 0u, extra, block[4], block[5]});
     for (u32 i = 0u; i < 8u; ++i) block[i] = word(game, output + i * 4u);
-    for (u32 i = 0u; i < 8u; ++i) record->f0[i] = block[i];
+    for (u32 i = 0u; i < 8u; ++i) record->method_table[i] = block[i];
     return record;
 }
 
@@ -161,15 +161,15 @@ GT_FUNCTION(0x08C70238u, flush_stream, Word, (Game &game, u32 stream)) {
 
 // Constructor: a0 = object with a member at +4, a1 = argument of the member's set-up (0x08C54A7C).
 GT_FUNCTION(0x08C708E8u, func_08C708E8, Word, (Game &game, Ptr<Object_08C6FF80> object, u32 value)) {
-    const Ptr<Object_08B6534C> member = address_of(object->f4);
+    const Ptr<Object_08B6534C> member = address_of(object->subobject);
     GT_FRAME(0x10u);
     IosBase_construct(game, member);
-    object->f4.f0 = methods_08CDBDA8;
+    object->subobject.method_table = methods_08CDBDA8;
     member->f74 = 0u;
-    object->f0 = methods_08CDBD94;
+    object->method_table = methods_08CDBD94;
     member->f70 = 0u;
     member->f75 = 0u;
-    member->f78 = 0u;
+    member->child = 0u;
     member->f7C = 0u;
     member->f80 = 0u;
     member->f84 = 0u;

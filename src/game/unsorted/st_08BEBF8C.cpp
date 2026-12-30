@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BEBF8Cu, Class_08CCDA98_copy_member_chain_result, Word, (Game &g
 GT_FUNCTION(0x08BEDE24u, destroy_holder_node, Void, (Game &game, u32, Ptr<Object_08BEDE24_1> object)) {
     GT_FRAME(0x10u);
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
-    gt_core_holder_destroy(game, address_of(object->f8));
+    gt_core_holder_destroy(game, address_of(object->element_holder));
     free_memory(game, object);
 }
 
@@ -74,15 +74,15 @@ GT_FUNCTION(0x08BEDE24u, destroy_holder_node, Void, (Game &game, u32, Ptr<Object
 // first calls null_object_check with the class name 0x08CA2F7C. An empty list returns with v0 as it was.
 GT_FUNCTION(0x08BEE778u, destroy_nodes_of_class, Void, (Game &game, Ptr<Object_089FD5AC> head, u32 key)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08BEDE24_1> node = head->f0;
+    Ptr<Object_08BEDE24_1> node = head->head;
     if (node == head) return;
     do {
-        const Ptr<Object_089FD6E0_1> owner = node->f8;
-        const Ptr<Object_08BEDE24_1> next = node->f0;
+        const Ptr<Object_089FD6E0_1> owner = node->element_holder;
+        const Ptr<Object_08BEDE24_1> next = node->next;
         if (owner == 0u) gt_core_null_object_check(game);
         if (gt_game_isInstanceOf(game, owner, key) != 0u) {
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
-            gt_core_holder_destroy(game, address_of(node->f8));
+            gt_core_holder_destroy(game, address_of(node->element_holder));
             free_memory(game, node);
         }
         node = next;
@@ -95,16 +95,16 @@ GT_FUNCTION(0x08BEEED0u, concatenate_text_and_string, Void, (Game &game, Ptr<u32
     GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, text);
     *out = pointer_cast<u32>(&g_08D74FDC);
-    const Ptr<u8> other_data = other->f0;
+    const Ptr<u8> other_data = other->text_data;
     const u32 total = length + word(game, other_data - 0xCu);
-    func_08B864EC(game, pointer_cast<u32>(out), total);
+    reserve_byte_string_capacity(game, pointer_cast<u32>(out), total);
     String_append_text(game, pointer_cast<Object_08BEED1C>(out), text, length);
-    func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(other));
+    append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(other));
 }
 
 // Copies the first 0x24 bytes of `source` (nine words) into each record of the array at a0 (0x24 bytes apart), `count` records
 // in all; a null record is skipped. After a copy v0 is source + 0x20, as the asm leaves it; with count 0 v0 is not touched.
-GT_FUNCTION(0x08BF0EF0u, func_08BF0EF0, Void, (Game &game, Ptr<u32> records, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08BF0EF0u, fill_new_block_records, Void, (Game &game, Ptr<u32> records, u32 count, Ptr<u32> source)) {
     if (count == 0u) return;
     u32 record = records;
     u32 index = 0u;
@@ -176,12 +176,12 @@ GT_FUNCTION(0x08BF15D4u, insert_float_pair, Void, (Game &game, Ptr<Object_08BF15
         bytes = doubled < count ? 0xFFFFFFF8u : doubled << 3;
     }
     const Ptr<Object_08BF1070> storage = static_cast<u32>(gt_libc_memalign(game, 0x10u, bytes));
-    const Ptr<Object_08BF15D4_position> position = func_08BF114C(game, pointer_cast<Object_08BF114C>(vector->f0), slot, storage);
+    const Ptr<Object_08BF15D4_position> position = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(vector->f0), slot, storage);
     if (position != 0u) {
         position->f0 = pair->f0;
         position->f4 = pair->f4;
     }
-    const Ptr<Object_08BF15D4_end> moved_end = func_08BF114C(game, pointer_cast<Object_08BF114C>(slot), vector->f4, address_of(position->f8));
+    const Ptr<Object_08BF15D4_end> moved_end = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(slot), vector->f4, address_of(position->f8));
     func_08BF1070(game, vector->f0, vector->f4);
     const Ptr<Object_08BF1070> old_begin = vector->f0;
     if (old_begin != 0u) gt_libc_free(game, old_begin);

@@ -102,20 +102,20 @@ GT_FUNCTION(0x0887871Cu, set_named_item_parameter_command, Void, (Game &game, Pt
 // Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object self points to (value in a2), releasing the
 // previous handle through 08B35254 and acquiring the new one through 08B2B5E0.
 GT_FUNCTION(0x088E5C1Cu, resize_record_buffer, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32, u32 value)) {
-    const Ptr<Object_088ED494> record = address_of(self->f0->f4C0);
+    const Ptr<Object_088ED494> record = address_of(self->f0->lock_state);
     GT_FRAME(0x10u);
-    const u32 current = record->f10;
+    const u32 current = record->count;
     if (current == value) return;
-    const Ptr<Object_08861538_2> old = record->fC;
+    const Ptr<Object_08861538_2> old = record->record_buffer;
     if (old != 0u) {
         gt_libc_free(game, old);
-        record->fC = 0u;
-        record->f10 = 0u;
+        record->record_buffer = 0u;
+        record->count = 0u;
     }
     if (value == 0u) return;
     const Ptr<Object_08861538_2> handle = allocate_with_retry(game, value);
-    record->fC = handle;
-    record->f10 = value;
+    record->record_buffer = handle;
+    record->count = value;
 }
 
 } // namespace gt::game

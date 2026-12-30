@@ -73,7 +73,7 @@ using namespace st_0881AC4C;
 // Calls 0x0881AB64 with the object and the address of its field +0x34.
 GT_FUNCTION(0x0881AC4Cu, remove_ridden_car_entry, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    remove_keyed_entry(game, object, address_of(object->f34), key, tag, extra);
+    remove_keyed_entry(game, object, address_of(object->ridden_car_map), key, tag, extra);
 }
 
 // The 8-byte entry at collection + 0x354 of the favourite index of the collection, or null when that index is negative.

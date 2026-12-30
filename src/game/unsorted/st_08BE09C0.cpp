@@ -134,28 +134,28 @@ GT_FUNCTION(0x08BE38CCu, Class_08CC68A8_destroy, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08961EF0_owner> object = self->f10;
     self->f0 = methods_08CC68A8;
     RecursiveLock_acquire(game, address_of(object->f0));
-    if (object->f0.f2C.f0 == 0u) {
+    if (object->f0.node.f0 == 0u) {
         const Ptr<Object_08BE38CC_member> member = object + 0x34u;
         RecursiveLock_release(game, address_of(object->f0));
         const u32 owner = member->f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, object->f0.f2C.f8.f0});
+            call_virtual(game, owner, 0u, {owner, object->f0.node.f8.f0});
             member->f4 = 0u;
-            object->f0.f2C.f8.f0 = 0u;
+            object->f0.node.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, object);
     } else {
         u32 block = 0u;
         u32 owner = 0u;
-        object->f0.f2C.f0 -= 1u;
-        if (object->f0.f2C.f0 == 0u) {
-            const u32 held = object->f0.f2C.f8.f0;
+        object->f0.node.f0 -= 1u;
+        if (object->f0.node.f0 == 0u) {
+            const u32 held = object->f0.node.f8.f0;
             if (held != 0u) {
-                owner = object->f0.f2C.f8.f4;
+                owner = object->f0.node.f8.f4;
                 block = held;
-                object->f0.f2C.f8.f0 = 0u;
-                object->f0.f2C.f8.f4 = 0u;
+                object->f0.node.f8.f0 = 0u;
+                object->f0.node.f8.f4 = 0u;
             }
             if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, address_of(object->f0));
         }
@@ -174,16 +174,16 @@ GT_FUNCTION(0x08BE449Cu, make_shared_object, Void, (Game &game, Ptr<Object_08BE4
     const u32 record = frame.at(0u);
     copy_and_add_ref(game, record, source);
     const Ptr<Object_08962918> object = static_cast<u32>(operator_new(game, 0x6Cu));
-    func_08962918(game, object, record, third);
+    initialize_shared_object(game, object, record, third);
     out->f0 = object;
     const Ptr<Object_08BE41F4> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;
-    control->f0 = methods_08CC6940;
+    control->method_table = methods_08CC6940;
     control->f8 = 1u;
-    control->fC = object;
+    control->child = object;
     out->f4 = control;
     if (control == 0u && object != 0u) {
-        func_08962A20(game, object);
+        destroy_shared_object(game, object);
         operator_delete(game, object);
     }
     ignore_variadic_arguments(game, out + 4u, object, object);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08BE449Cu, make_shared_object, Void, (Game &game, Ptr<Object_08BE4
 
 // Sets up a0 from a1 (through a temporary record) and a2, releases the record's shared block and makes the list head
 // at a0 + 0x98 empty. Returns that head.
-GT_FUNCTION(0x08BE45C4u, func_08BE45C4, Void, (Game &game, Ptr<Object_08BE45C4> self, u32 source, u32 third)) {
+GT_FUNCTION(0x08BE45C4u, construct_shared_pool_owner, Void, (Game &game, Ptr<Object_08BE45C4> self, u32 source, u32 third)) {
     GT_FRAME(0x20u);
     const u32 record = frame.at(0u);
     copy_and_add_ref(game, record, source);
@@ -209,27 +209,27 @@ GT_FUNCTION(0x08BE45C4u, func_08BE45C4, Void, (Game &game, Ptr<Object_08BE45C4> 
 
 // Erase of 0x40-byte records in the vector a0 (end at +4): moves [a2, end) down to a1, finishes with 0x08BE5988 and
 // pulls the end back by the erased bytes. Returns a1.
-GT_FUNCTION(0x08BE5CB8u, func_08BE5CB8, Void, (Game &game, Ptr<Object_08BE5A78> self, Ptr<Object_08BE5988> destination, Ptr<Object_08BE5CB8_2> source)) {
+GT_FUNCTION(0x08BE5CB8u, erase_64byte_record_range, Void, (Game &game, Ptr<Object_08BE5A78> self, Ptr<Object_08BE5988> destination, Ptr<Object_08BE5CB8_2> source)) {
     GT_FRAME(0x40u);
-    const s32 count = signed_of(self->f4 - source) >> 6;
+    const s32 count = signed_of(self->end - source) >> 6;
     u32 to = destination;
     if (count > 0) {
         Ptr<Object_08BE5CB8_2> from = source;
         for (s32 i = 0; i != count; ++i) {
             copy_record_head_148(game, to, from);
-            func_089FB570(game, to + 0x20u, address_of(from->f20));
-            func_089FB570(game, to + 0x30u, address_of(from->f30));
+            assign_element_vector_and_word(game, to + 0x20u, address_of(from->f20));
+            assign_element_vector_and_word(game, to + 0x30u, address_of(from->f30));
             ++from;
             to += 0x40u;
         }
     }
-    func_08BE5988(game, to, self->f4, frame.at(0u));
+    destroy_64_byte_elements(game, to, self->end, frame.at(0u));
     const u32 erased = (source - destination) & ~0x3Fu;
-    self->f4 = self->f4 - erased;
+    self->end = self->end - erased;
 }
 
 // Fills the 0x30-byte records of [a0, a1) with the record at a2 (+0 is left alone).
-GT_FUNCTION(0x08BE5F04u, func_08BE5F04, Void, (Game &game, Ptr<Object_08BE5F04> first, Ptr<Object_08BE5F04_1> last, u32 source)) {
+GT_FUNCTION(0x08BE5F04u, fill_48_byte_records, Void, (Game &game, Ptr<Object_08BE5F04> first, Ptr<Object_08BE5F04_1> last, u32 source)) {
     for (Ptr<Object_08BE5F04> record = first; record != last; ++record) {
         (void)(copy_record_head_148(game, record, source));
         copy_record_tail_148(game, record, source);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08BE5F04u, func_08BE5F04, Void, (Game &game, Ptr<Object_08BE5F04> 
 
 // Uninitialised copy of the 0x30-byte records [a0, a1) to a2, giving each the vtable 0x08CCDE00 (a null destination is
 // skipped). Returns the end of the destination.
-GT_FUNCTION(0x08BE64BCu, func_08BE64BC, Word, (Game &game, u32 from, u32 last, u32 to)) {
+GT_FUNCTION(0x08BE64BCu, copy_48_byte_range_returning_end, Word, (Game &game, u32 from, u32 last, u32 to)) {
     for (; from != last; from += 0x30u, to += 0x30u) {
         if (to == 0u) continue;
         copy_record_head_148(game, to, from);
@@ -251,18 +251,18 @@ GT_FUNCTION(0x08BE64BCu, func_08BE64BC, Word, (Game &game, u32 from, u32 last, u
 // Resizes the vector of 0x30-byte entries at a0 + 0xA8 to a1 entries: 0x08BE5A78 cuts the tail, 0x08BE6708 appends
 // copies of a default entry built on the stack.
 GT_FUNCTION(0x08BE6A8Cu, mVectorInterpolator_resize_entries, Word, (Game &game, Ptr<mVectorInterpolator> self, u32 size)) {
-    const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
+    const Ptr<Object_08BE5A78> vector = address_of(self->elements);
     GT_FRAME(0x40u);
     const u32 entry = frame.at(0u);
     Class_08CCF440_construct_2(game, entry);
-    const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(self->fA8.f0);
-    const Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(vector->f4);
+    const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(self->elements.begin);
+    const Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(vector->end);
     // (end - first) / 0x30: an exact division by 3 of the count of 0x10-byte units
     const u32 count = static_cast<u32>(signed_of(end - first) >> 4) * 0xAAAAAAABu;
     put(game, entry, methods_08CCDE00);
     for (u32 offset = 0x20u; offset < 0x30u; offset += 4u) put(game, entry + offset, 0u);
     if (size < count) {
-        func_08BE5A78(game, vector, first + size * 0x30u, end);
+        erase_48byte_element_range(game, vector, first + size * 0x30u, end);
     } else {
         fill_insert_records(game, vector, pointer_cast<Object_08BE5F04>(end), size - count, entry);
     }
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08BE6A8Cu, mVectorInterpolator_resize_entries, Word, (Game &game, 
 
 // Fills the 0x60-byte records of [a0, a1) with the record at a2: the head fields and the two sub-objects at +0x20 and
 // +0x40.
-GT_FUNCTION(0x08BE7730u, func_08BE7730, Void, (Game &game, Ptr<Object_08BE7730> first, Ptr<Object_08BE7730_1> last, u32 source)) {
+GT_FUNCTION(0x08BE7730u, assign_60byte_record_range, Void, (Game &game, Ptr<Object_08BE7730> first, Ptr<Object_08BE7730_1> last, u32 source)) {
     GT_FRAME(0x30u);
     for (Ptr<Object_08BE7730> record = first; record != last; ++record) {
         (void)(copy_record_head_148(game, record, source));

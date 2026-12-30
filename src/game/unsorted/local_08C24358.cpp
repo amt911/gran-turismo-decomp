@@ -33,9 +33,9 @@ void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first
     put(game, object + 0x20u, second_high);
     put(game, object + 0x1Cu, second_low);
     local_0 = object;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, holder, &local_4);
-    gt_core_holder_destroy(game, &local_4.f0);
+    gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 } // namespace

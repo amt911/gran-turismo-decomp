@@ -44,12 +44,12 @@ static void construct_handle_object_603(Game &game, u32 object, u32 handle, u32 
 
 // Constructor (vtable 0x08CD55E8): a0 object, a1 handle whose pointer goes to +0xC (weak retain), a2 copied into +0x10,
 // a3 to +0x14, t0 copied into +0x18, t1 to +0x1C; the byte +0x20 is cleared.
-GT_FUNCTION(0x08AAEB30u, func_08AAEB30, Void, (Game &game, Ptr<Object_08AAE250> object, Ptr<Object_08A8D308_2> handle, Ptr<u32> member_source, u32 field_14, Ptr<u32> other_source, u32 field_1C)) {
+GT_FUNCTION(0x08AAEB30u, construct_base_handle_object, Void, (Game &game, Ptr<Object_08AAE250> object, Ptr<Object_08A8D308_2> handle, Ptr<u32> member_source, u32 field_14, Ptr<u32> other_source, u32 field_1C)) {
     construct_handle_object_603(game, object, handle, member_source, field_14, other_source, field_1C);
 }
 
 // Constructor, same code as 0x08AAEB30: a0 object, a1 handle, a2 and t0 copied into members, a3 and t1 stored as they are.
-GT_FUNCTION(0x08AAEBF0u, func_08AAEBF0, Void, (Game &game, Ptr<Object_08AAE288> object, Ptr<Object_08A8D308_2> handle, Ptr<u32> member_source, u32 field_14, Ptr<u32> other_source, u32 field_1C)) {
+GT_FUNCTION(0x08AAEBF0u, construct_derived_handle_object, Void, (Game &game, Ptr<Object_08AAE288> object, Ptr<Object_08A8D308_2> handle, Ptr<u32> member_source, u32 field_14, Ptr<u32> other_source, u32 field_1C)) {
     construct_handle_object_603(game, object, handle, member_source, field_14, other_source, field_1C);
 }
 
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB2B50u, read_char_counting_lines, Word, (Game &game, Ptr<Object
         if (next != 0xAu) append_byte_2(game, object, next);
         code = 0xAu;
     }
-    if (code == 0xAu) object->f24 += 1u;
+    if (code == 0xAu) object->line_count += 1u;
     return code;
 }
 
@@ -81,16 +81,16 @@ GT_FUNCTION(0x08AB2D80u, hTextReader_holder_from, Void, (Game &game, u32 object,
 GT_FUNCTION(0x08AB3690u, Class_08CD5768_read_next_item_wide, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
     GuestResult both{};
     GT_FRAME(0x10u);
-    u32 index = object->f2C;
-    const u32 entry = object->f28[index];
+    u32 index = object->index;
+    const u32 entry = object->items[index];
     u32 low = 0u;
     u32 high = 0u;
-    if (entry != 0u && signed_of(index) < signed_of(object->f24)) {
+    if (entry != 0u && signed_of(index) < signed_of(object->item_count)) {
         low = (both = call_virtual(game, entry, 0x40u, {entry, index, 0u, 0u})).v0;
         high = both.v1;
-        index = object->f2C;
+        index = object->index;
     }
-    object->f2C = index + 1u;
+    object->index = index + 1u;
     return pair(low, high);
 }
 
@@ -99,27 +99,27 @@ GT_FUNCTION(0x08AB3690u, Class_08CD5768_read_next_item_wide, DoubleWord, (Game &
 GT_FUNCTION(0x08AB370Cu, Class_08CD5768_read_next_item_float, Float, (Game &game, Ptr<Object_08AB34FC> object)) {
     float result = 0.0f;
     GT_FRAME(0x10u);
-    u32 index = object->f2C;
-    const u32 entry = object->f28[index];
-    if (entry != 0u && signed_of(index) < signed_of(object->f24)) {
+    u32 index = object->index;
+    const u32 entry = object->items[index];
+    if (entry != 0u && signed_of(index) < signed_of(object->item_count)) {
         float_before(game, 0.0f);
         result = call_slot(game, entry, 0x54u, {entry, index}).f0;
-        index = object->f2C;
+        index = object->index;
     }
-    object->f2C = index + 1u;
+    object->index = index + 1u;
     return result;
 }
 
 // Iterator step on a0: the 64-bit result of virtual +0x58 of entry [+0x2C] of the table +0x28 (0 when the entry is null or
 // the index is not below +0x24); the index is incremented.
-GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
+GT_FUNCTION(0x08AB3774u, Class_08CD5768_step_entry_table_iterator, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
     GuestResult both{};
     GT_FRAME(0x10u);
-    u32 index = object->f2C;
-    const Ptr<Object_08AB3774_entry> entry = object->f28[index];
+    u32 index = object->index;
+    const Ptr<Object_08AB3774_entry> entry = object->items[index];
     u32 low = 0u;
     u32 high = 0u;
-    if (entry != 0u && signed_of(index) < signed_of(object->f24)) {
+    if (entry != 0u && signed_of(index) < signed_of(object->item_count)) {
         const Ptr<Object_08AB3774_table> table = entry->f0;
         const u32 method = table->f58;
         high_word_before(game, entry);
@@ -127,9 +127,9 @@ GT_FUNCTION(0x08AB3774u, func_08AB3774, DoubleWord, (Game &game, Ptr<Object_08AB
           // what a method that returns nothing hands back
         low = (both = call_address(game, method, {entry, method, 0u, 0u})).v0;
         high = both.v1;
-        index = object->f2C;
+        index = object->index;
     }
-    object->f2C = index + 1u;
+    object->index = index + 1u;
     return pair(low, high);
 }
 
@@ -157,8 +157,8 @@ GT_FUNCTION(0x08AB4090u, get_part_by_index, Void, (Game &game, Ptr<u32> result, 
         if (length < first) func_08B5AEDC(game, text_08CB3D90);
         GT_LOCAL(Object_08B8D96C, text, 4u);
         construct_substring(game, &text, whole, first, size);
-        String_assign(game, result, &text.f0);
-        const u32 data = text.f0;
+        String_assign(game, result, &text.string_data);
+        const u32 data = text.string_data;
         const u32 header = data - 0xCu;
         if (header != empty_header) {
             const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -171,15 +171,15 @@ GT_FUNCTION(0x08AB4090u, get_part_by_index, Void, (Game &game, Ptr<u32> result, 
 // 0x08A780B0.
 GT_FUNCTION(0x08AB4724u, hRegexp_destroy, Word, (Game &game, Ptr<hRegexp> object)) {
     GT_FRAME(0x20u);
-    const u32 data = object->f24;
+    const u32 data = object->string_data;
     const u32 header = data - 0xCu;
     const u32 empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_08D74FD0);
-    object->f0 = methods_08CD4A58;
+    object->method_table = methods_08CD4A58;
     if (header != empty_header) {
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);
     }
-    func_08B1E9F0(game, address_of(object->f14));
+    destroy_hregexp_member(game, address_of(object->f14));
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 

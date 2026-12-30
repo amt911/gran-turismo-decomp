@@ -336,7 +336,7 @@ u32 read_runway_value(Game &game, Frame &frame, u32 self) {
 // State 0xCD: drops the pair at +0x9C/+0xA0 and commits the run.
 void tear_down(Game &game, u32 self) {
     if (word(game, word(game, self + 8u) + 0xA8u) != 0u) return;
-    func_0890153C(game, word(game, self + 0x94u));
+    relocate_moved_object(game, word(game, self + 0x94u));
     const u32 holder = word(game, self + 0xA0u);
     put(game, self + 0x9Cu, 0u);
     put(game, self + 0xA0u, 0u);
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08BC7ED8u, step_course_data_events, Void, (Game &game, Ptr<Object_
     call_virtual(game, self, 0xCu, {self, 0u});
 
     u32 carried = 0u;  // the word still in the second argument register at the last release
-    switch (self->f4) {
+    switch (self->state) {
     case 0u: initialise(game, frame, self); break;
     case 0x69u: start_from_record(game, frame, self); break;
     case 0x9Cu: carried = read_course_value(game, frame, self); break;

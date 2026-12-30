@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A8B108u, hDouble_converted, Word, (Game &game, Ptr<hDouble> out,
     low_word_before(game, table);
     const GuestResult both = call_address(game, method, {helper, method});
     const u32 answer = both.v0;
-    func_08A8B098(game, &local_0, 0u, answer, both.v1);
+    construct_double_holder_in_place(game, &local_0, 0u, answer, both.v1);
     Holder_copy_3(game, out, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return out;
@@ -104,13 +104,13 @@ GT_FUNCTION(0x08A8DB4Cu, append_single_path_element, Void, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08A75BDC, local_0, 0u);
     make_single_element_vector(game, &local_0, source);
     append_and_resolve_path(game, self, address_of(local_0), 1u);
-    func_08A75A88(game, pointer_cast<u32>(&local_0));
+    destroy_symbol_vector(game, pointer_cast<u32>(&local_0));
 }
 
 // Calls 0x08A8D308(self, base, base + 0x20, third, fourth) and returns self.
 GT_FUNCTION(0x08A8DB94u, find_or_create_own_child, Void, (Game &game, Ptr<u32> self, Ptr<Object_08A192D4_1> base, Ptr<u32> third, u32 fourth)) {
     GT_FRAME(0x10u);
-    find_or_create_child_entry(game, self, base, address_of(base->f20), third, fourth);
+    find_or_create_child_entry(game, self, base, address_of(base->path), third, fourth);
 }
 
 // Allocates a 0x24-byte record with key byte `key`, copying two fields from the record at self + 0x50, appends it to the
@@ -133,18 +133,18 @@ GT_FUNCTION(0x08A8E0E8u, push_new_record, Void, (Game &game, Ptr<Object_08A8E0E8
     record->f4 = 0u;
     record->f8 = 0u;
     record->fC = node;
-    const Ptr<Object_08C2C09C_1> end = list->f4;
-    const u32 capacity = list->f8;
+    const Ptr<Object_08C2C09C_1> end = list->end;
+    const u32 capacity = list->capacity;
     put(game, frame.at(0u), record);
     if (end == capacity) {
-        func_08C2ABE4(game, list, end, frame.at(0u));
+        insert_into_word_vector(game, list, end, frame.at(0u));
     } else if (end == 0u) {
-        list->f4 = 4u;
+        list->end = 4u;
     } else {
-        end->f0 = record;
-        list->f4 = list->f4 + 4u;
+        end->record = record;
+        list->end = list->end + 4u;
     }
-    const Ptr<Object_08A8E0E8_last> last = word(game, list->f4 - 4u);
+    const Ptr<Object_08A8E0E8_last> last = word(game, list->end - 4u);
     self->f50 = last;
 }
 
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
     resolve_symbol_path(game, pointer_cast<Object_08A8CE2C>(&held_slot), self, key);
     const u32 held = held_slot;
     if (held == 0u) {
-        const Ptr<Object_08A8EF38_control> settings = self->f70;
+        const Ptr<Object_08A8EF38_control> settings = self->control;
         if (settings->f8 != 0u) {
         } else {
             const Ptr<Object_0881B068> text = *value;
@@ -179,10 +179,10 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
                 const u32 current = item_slot;
                 if (current == 0u) gt_core_null_object_check(game);
                 if (current + 0x28u == found) {
-                    const Ptr<Object_08A8EF38_control> settings = self->f70;
+                    const Ptr<Object_08A8EF38_control> settings = self->control;
                     if (settings->f8 == 0u && quiet == 0u) record_key_change(game, self, &name_slot, 8u);
                 } else {
-                    const Ptr<Object_08A8FA4C_entry_tree> owner = pointer_cast<Object_08A8FA4C_entry_tree>(self->f20.f0);
+                    const Ptr<Object_08A8FA4C_entry_tree> owner = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
                     if (owner == 0u) gt_core_null_object_check(game);
                     insert_key_value(game, owner, &name_slot, address_of(found->f14));
                     if (quiet == 0u) notify_entry_598(game.rt, game.ctx, self, found, address_of(name_slot));
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
             } else {
                 const u32 end = item + 0x28u;
                 for (Ptr<Object_08A90034_node> node = pointer_cast<Object_08A90034_node>(item->f24.f4.f8); node != end; node = tree_increment(game, pointer_cast<Object_08B5F100>(node))) {
-                    const Ptr<Object_08A8FA4C_entry_tree> owner = pointer_cast<Object_08A8FA4C_entry_tree>(self->f20.f0);
+                    const Ptr<Object_08A8FA4C_entry_tree> owner = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
                     if (owner == 0u) gt_core_null_object_check(game);
                     const Ptr<u32> node_key = address_of(node->f10);
                     insert_key_value(game, owner, node_key, node + 0x14u);
@@ -213,12 +213,12 @@ GT_FUNCTION(0x08A9032Cu, func_08A9032C, Void, (Game &game, Ptr<Object_08A192D4_1
 // runs the base destructor 0x08A780B0.
 GT_FUNCTION(0x08A90A3Cu, hCode_destroy, Word, (Game &game, Ptr<hCode> object)) {
     GT_FRAME(0x20u);
-    object->f0 = methods_08CB6C98;
+    object->method_table = methods_08CB6C98;
     reset_code_and_release_owner(game, object);
-    gt_core_holder_destroy(game, address_of(object->f30));
+    gt_core_holder_destroy(game, address_of(object->holder));
     drop_word_buffer_598(game.rt, game.ctx, object + 0x24u, frame.at(1u));
     drop_word_buffer_598(game.rt, game.ctx, object + 0x18u, frame.at(0u));
-    const u32 handle = object->f14;
+    const u32 handle = object->weak_reference;
     if (handle != 0u) gt_core_object_release_weak(game, handle);
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A920FCu, func_08A920FC, Word, (Game &game, Ptr<Object_08A920E0> 
     self->f8 = value_8;
     self->fC = value_c;
     self->f10 = 0u;
-    return func_08A920E0(game, self);
+    return push_class_record_global_list(game, self);
 }
 
 // Stores the second, fourth, fifth and sixth arguments at +0..+0xC of `self`, clears +0x10 and continues in 0x08A920E0.
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08A92114u, ClassRecord_enlist, Word, (Game &game, Ptr<Object_08A92
     self->f8 = value_8;
     self->fC = value_c;
     self->f10 = 0u;
-    return func_08A920E0(game, self);
+    return push_class_record_global_list(game, self);
 }
 
 // Returns the word at +0x30 of the object linked at +0x30 from the one at object + 4.

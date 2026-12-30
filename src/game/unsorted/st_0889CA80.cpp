@@ -63,7 +63,7 @@ GT_FUNCTION(0x0889D940u, release_through_helper, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0889DC3Cu, Class_08CC2420_configure_view_and_forward, Word, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DC3C_1> a, u32 object, u32 flag_word, u32 b_word, u32 mode, u32 c)) {
     const u32 flag = flag_word & 0xFFu;
     const u32 b = b_word & 0xFFu;
-    const Ptr<Object_0891126C> view = address_of(self->f30);
+    const Ptr<Object_0891126C> view = address_of(self->view);
     {
         GT_FRAME(0x20u);
         bool keep = false;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0889DDA4u, func_0889DDA4, Word, (Game &game, Ptr<Object_0889DD7C> 
 
 // Forwards to 0x0889E01C on the member at self + 4, with the fifth argument cut to a byte.
 GT_FUNCTION(0x0889E24Cu, func_0889E24C, Void, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_08881E10_1> second, u32 first_word, u32 second_word, u32 flag_word)) {
-    func_0889E01C(game, address_of(self->f4), second, first_word, second_word, flag_word & 0xFFu);
+    Class_08CC2420_apply_visibility_texture_colour(game, address_of(self->f4), second, first_word, second_word, flag_word & 0xFFu);
 }
 
 // index, flag, value, buffer, size: picks the format string for `index` (0-10, else null), with 0x72 / 0x66 as the

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08B628BCu, SiClassTypeInfo_do_upcast_result, Word, (Game &game, Pt
     GT_FRAME(0x20u);
     const u32 handled = ClassTypeInfo_do_upcast_result(game, pointer_cast<Object_08B6259C>(self), first, second, third);
     if (handled == 0u) {
-        const Ptr<Object_08B62804_inner> object = self->f8;
+        const Ptr<Object_08B62804_inner> object = self->inner_object;
         const u32 answer = call_virtual(game, object, 0x18u, {object, first, second, third}).v0;
         return answer;
     } else {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B62934u, SiClassTypeInfo_do_dyncast, Word,
         record->f8 = second;
         return 0u;
     }
-    const Ptr<Object_08B62804_inner> holder = self->f8;
+    const Ptr<Object_08B62804_inner> holder = self->inner_object;
     return call_virtual(game, holder, 0x1Cu, {holder}).v0;
 }
 

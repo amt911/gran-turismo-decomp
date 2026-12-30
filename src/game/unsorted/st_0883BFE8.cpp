@@ -252,9 +252,9 @@ GT_FUNCTION(0x0883E058u, MSpecDB_TunerCodeToLabel, Void, (Game &game, u32 out, s
         const u32 prefix_length = word(game, prefix_text - 0xCu);
         if (word(game, string_text - 0xCu) < prefix_length) func_08B5AEDC(game, text_08C9C4B0);
         construct_substring(game, &rest, pointer_cast<Object_08B8D8B4_1>(&string), prefix_length, 0xFFFFFFFFu);
-        StringObject_make(game, &holder, &rest.f0);
+        StringObject_make(game, &holder, &rest.string_data);
         move_holder_012(game.rt, game.ctx, out, address_of(holder));
-        const u32 rest_text = rest.f0;
+        const u32 rest_text = rest.string_data;
         release_string_012(game.rt, game.ctx, rest_text, frame.at(2u));
     }
     release_string_012(game.rt, game.ctx, string.f0, frame.at(1u));

@@ -60,7 +60,7 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
     visible.set(3u, parameter);
     mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(object), parameter);
 
-    if (object->f120 == 0u) {
+    if (object->fader == 0u) {
         GT_LOCAL(Object_0880B184_2, found, 0x18u);
         GT_LOCAL(Object_08A69B3C, name, 0x14u);
         GT_LOCAL(u32, wrapped, 0x1Cu);
@@ -68,58 +68,58 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
         Holder_make_empty(game, address_of(found));
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5978);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), address_of(found), address_of(name));
-        Symbol_release(game, &name.f0);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), address_of(found), address_of(name));
+        Symbol_release(game, &name.symbol);
         const u32 value = found.f0;
         if (value != 0u) {
             visible.set(5u, address_of(wrapped));
             mWidget_holder_from(game, address_of(wrapped), &found);
             const Ptr<Object_08808D54> child = wrapped;
-            object->f120 = child;
+            object->fader = child;
             bits(local_20) = 0u;
             set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
-            mWidget_set_pack_allocate_y(game, object->f120, 0u);
+            mWidget_set_pack_allocate_y(game, object->fader, 0u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found.f0);
     }
-    if (object->f120 != 0u && object->f124 == 0u) {
+    if (object->fader != 0u && object->child_list == 0u) {
         GT_LOCAL(u32, found, 0x1Cu);
         GT_LOCAL(Object_08A69B3C, name, 0x10u);
         GT_LOCAL(u32, wrapped, 0x18u);
         visible.set(5u, address_of(found));
         Holder_make_empty(game, address_of(found));
-        const Ptr<Object_08808D54> owner = object->f120;
+        const Ptr<Object_08808D54> owner = object->fader;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5980);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
-        Symbol_release(game, &name.f0);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
+        Symbol_release(game, &name.symbol);
         const u32 value = found;
         if (value != 0u) {
             visible.set(4u, address_of(wrapped));
             mVBox_holder_from_2(game, address_of(wrapped), address_of(found));
             const Ptr<Object_08808D54> child = wrapped;
-            object->f124 = child;
+            object->child_list = child;
             bits(local_20) = 0u;
             set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
-            mWidget_set_packing(game, object->f124, 1u);
+            mWidget_set_packing(game, object->child_list, 1u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found);
     }
-    if (object->f120 != 0u && object->f128 == 0u) {
+    if (object->fader != 0u && object->f128 == 0u) {
         GT_LOCAL(Object_0880B184_2, found, 0x18u);
         GT_LOCAL(Object_08A69B3C, name, 0xCu);
         GT_LOCAL(u32, wrapped, 0x1Cu);
         visible.set(4u, address_of(found));
         Holder_make_empty(game, address_of(found));
-        const Ptr<Object_08808D54> owner = object->f120;
+        const Ptr<Object_08808D54> owner = object->fader;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
         Symbol_from_text(game, &name, text_08CA5988);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
-        Symbol_release(game, &name.f0);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
+        Symbol_release(game, &name.symbol);
         const u32 value = found.f0;
         visible.set(5u, address_of(wrapped));
         if (value != 0u) {
@@ -133,21 +133,21 @@ GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game 
         gt_core_holder_destroy(game, &found.f0);
     }
 
-    if ((object->f60 & 4u) != 0u) {
+    if ((object->flags & 4u) != 0u) {
         GT_LOCAL(Object_08A69B3C, first_name, 8u);
         GT_LOCAL(Object_08A69B3C, second_name, 4u);
         GT_LOCAL(Object_08A69B3C, third_name, 0u);
         visible.set(0u, address_of(first_name));
         Symbol_from_text(game, &first_name, text_08CA5990);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x12Cu, address_of(first_name));
-        Symbol_release(game, &first_name.f0);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), object + 0x12Cu, address_of(first_name));
+        Symbol_release(game, &first_name.symbol);
         visible.set(0u, address_of(second_name));
         Symbol_from_text(game, &second_name, text_08CA599C);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x130u, address_of(second_name));
-        Symbol_release(game, &second_name.f0);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), object + 0x130u, address_of(second_name));
+        Symbol_release(game, &second_name.symbol);
         Symbol_from_text(game, &third_name, text_08CA59AC);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x134u, address_of(third_name));
-        Symbol_release(game, &third_name.f0);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(object), object + 0x134u, address_of(third_name));
+        Symbol_release(game, &third_name.symbol);
     }
     return call_virtual(game, object, 0x250u, {object, parameter}).v0;
 }

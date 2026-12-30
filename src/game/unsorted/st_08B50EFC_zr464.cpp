@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B5DDFCu, initialize_global_object, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        func_08B5D788(game, kObject, 2u);
+        construct_global_locale_object(game, kObject, 2u);
         g_08D6E124 = kObject;
         g_08D6E120 = kObject;
     }

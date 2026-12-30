@@ -33,7 +33,7 @@ GT_FUNCTION(0x08ABC5B0u, query_held_object_with_value, Word, (Game &game, Ptr<Ob
 }
 
 // Calls slot +0x28 on the first word of self; a null self returns untouched and a zero first word returns with v0 = 0.
-GT_FUNCTION(0x08ABCC1Cu, func_08ABCC1C, Void, (Game &game, Ptr<Object_08ABCC1C> self)) {
+GT_FUNCTION(0x08ABCC1Cu, stop_handle_immediately, Void, (Game &game, Ptr<Object_08ABCC1C> self)) {
     if (self == 0u) return;
     const Ptr<Object_08ABCC1C_child> child = self->f0;
     if (child == 0u) return;
@@ -53,12 +53,12 @@ GT_FUNCTION(0x08ABD18Cu, func_08ABD18C, Void, (Game &game)) {
 
 // Tail-calls 0x08ABD6BC with (1, 0xFFFF).
 GT_FUNCTION(0x08ABD70Cu, func_08ABD70C, Word, (Game &game)) {
-    return func_08ABD6BC(game, 1u, 0xFFFFu);
+    return init_or_destroy_cd1d88_static_object(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08ABD6BC with (0, 0xFFFF).
 GT_FUNCTION(0x08ABD718u, func_08ABD718, Word, (Game &game)) {
-    return func_08ABD6BC(game, 0u, 0xFFFFu);
+    return init_or_destroy_cd1d88_static_object(game, 0u, 0xFFFFu);
 }
 
 // Returns the 64-bit value stored at 0x08CDC588.
@@ -80,17 +80,17 @@ GT_FUNCTION(0x08ABDFFCu, func_08ABDFFC, Void, (Game &game)) {
 // self+0x1C, calls 0x08B28DCC, 0x08ABF694 and the heap lock on self+0x11C, fills each row's first word with value, then unlocks.
 GT_FUNCTION(0x08ABF30Cu, Class_08CD6390_construct_2, Void, (Game &game, Ptr<Object_08869CCC_1> self, u32 value)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_08869254_table>(methods_08CD6390);
+    self->method_table = pointer_cast<Object_08869254_table>(methods_08CD6390);
     self->f8 = 1.0f;
     self->f4 = 0u;
-    const Ptr<Object_08ABEAEC_slot_base> table = address_of(self->f1C);
+    const Ptr<Object_08ABEAEC_slot_base> table = address_of(self->pools);
     for (u32 row = 0u; row < 0x10u; ++row) {
         for (u32 column = 0u; column < 4u; ++column) put(game, table + 0x10u * row + 4u * column, 0u);
     }
     const Ptr<Object_08ACD7F4_1> tail = address_of(table->f100);
     LightMutex_create(game, tail);
     construct_empty(game, self + 0x144u);
-    self->f1C.f100.f28.f10 = 0u;
+    self->pools.f100.channel.first_node = 0u;
     gt_libc_page_heap_heap_lock(game, tail);
     for (u32 row = 0u; row < 0x10u; ++row) table->f0[row].f0 = value;
     frame.close();
@@ -100,12 +100,12 @@ GT_FUNCTION(0x08ABF30Cu, Class_08CD6390_construct_2, Void, (Game &game, Ptr<Obje
 // Unlinks the node at the index in header+0xC from the 8-byte node array at nodes: a null previous link (+0x18) means the
 // header's head (+4) takes the next link (+0x1C) and vice versa with the header's tail (+8); then clears the node's links.
 GT_FUNCTION(0x08ABF7ECu, unlink_node_2, Void, (Game &game, Ptr<Object_08ABF6E0> header, Ptr<Object_08ABF7EC_1> nodes)) {
-    u32 index = header->fC;
+    u32 index = header->index;
     u32 node = nodes + index * 8u;
     const Ptr<Object_08ABF7EC_prev> prev = word(game, node + 0x18u);
     if (prev != 0u) {
         prev->f1C[index].f0 = word(game, node + 0x1Cu);
-        index = header->fC;
+        index = header->index;
     } else {
         header->f4 = word(game, node + 0x1Cu);
     }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08ABF7ECu, unlink_node_2, Void, (Game &game, Ptr<Object_08ABF6E0> 
     const Ptr<Object_08ABF7EC_next> next = word(game, node + 0x1Cu);
     if (next != 0u) {
         next->f18[index].f0 = word(game, node + 0x18u);
-        index = header->fC;
+        index = header->index;
     } else {
         header->f8 = word(game, node + 0x18u);
     }

@@ -28,9 +28,9 @@ GT_FUNCTION(0x08C468E4u, transform_vector3, Void, (Game &game, Ptr<Object_08BAE2
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     if (out == in) {
-        const float x = out->f0;
-        const float y = out->f4;
-        const float z = out->f8;
+        const float x = out->x;
+        const float y = out->y;
+        const float z = out->z;
         const float new_x = psp_mul(x, matrix->f0) + 0.0f
             + psp_mul(y, matrix->fC) + psp_mul(z, matrix->f18);
         const float new_y = psp_mul(x, matrix->f4) + 0.0f
@@ -40,9 +40,9 @@ GT_FUNCTION(0x08C468E4u, transform_vector3, Void, (Game &game, Ptr<Object_08BAE2
         local_18 = bits_of(new_x);
         local_1C = bits_of(new_y);
         local_20 = bits_of(new_z);
-        out->f0 = new_x;
-        out->f8 = new_z;
-        out->f4 = new_y;
+        out->x = new_x;
+        out->z = new_z;
+        out->y = new_y;
         return;
     }
     for (u32 column = 0u; column < 3u; ++column) {

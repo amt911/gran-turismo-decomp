@@ -47,8 +47,8 @@ GT_FUNCTION(0x08B012D8u, remove_unflagged_chain_nodes, Void, (Game &game, Ptr<Ob
     if (head < 0) {
         return;
     }
-    const Ptr<Object_089AFA10_2> pool = address_of(owner->f60);
-    u32 node = pool->f0 + static_cast<u32>(head) * 84u;
+    const Ptr<Object_089AFA10_2> pool = address_of(owner->node_array);
+    u32 node = pool->begin + static_cast<u32>(head) * 84u;
     // The cursor {current and previous index halves, 0, pool} and the iterator {unused, pool, node, previous node}.
     const u32 cursor = frame.at(0x60u);
     const u32 iterator = frame.at(0x80u);
@@ -93,20 +93,20 @@ GT_FUNCTION(0x08B02938u, add_record, Word, (Game &game, Ptr<Object_08AFD994_1> c
     GT_FRAME(0x90u);
     GT_LOCAL(Object_08C48120, local_60, 0x60u);
     const Ptr<Object_08C48120_1> slot_address = container + 0xCu;
-    const s32 slot = slot_address->f0;
+    const s32 slot = slot_address->index;
     u32 element;
     if (slot == -1) {
-        u32 end = container->f0.f4;
-        if (end == container->f0.f8) {
+        u32 end = container->record_array.end;
+        if (end == container->record_array.capacity) {
             insert_240_byte_element(game, container, end, record);
-            end = container->f0.f4;
+            end = container->record_array.end;
         } else {
             if (end != 0u) {
                 for (u32 offset = 0u; offset < 0xF0u; offset += 4u) put(game, end + offset, word(game, record + offset));
-                end = container->f0.f4;
+                end = container->record_array.end;
             }
             end += 0xF0u;
-            container->f0.f4 = end;
+            container->record_array.end = end;
         }
         element = end - 0xF0u;
         if (element == 0u) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B02938u, add_record, Word, (Game &game, Ptr<Object_08AFD994_1> c
     } else {
         element = 0u;
         if (slot >= 0) element = word(game, word(game, container + 0x14u)) + static_cast<u32>(slot) * 0xF0u;
-        const Ptr<Object_08B02938_table> table = slot_address->f8;
+        const Ptr<Object_08B02938_table> table = slot_address->table;
         u32 at = 0u;
         if (slot >= 0) at = table->f0 + static_cast<u32>(slot) * 0xF0u;
         // The iterator {unused, table, position, 0} that 0x08C48120 takes.
@@ -135,28 +135,28 @@ GT_FUNCTION(0x08B02938u, add_record, Word, (Game &game, Ptr<Object_08AFD994_1> c
             put(game, element + offset + 0xCu, fourth);
         }
     }
-    const u32 index = record_index_r11(element - container->f0.f0);
+    const u32 index = record_index_r11(element - container->record_array.begin);
     Ptr<Object_08AFD67C>(element)->fE8 = u16_at(game, container + 0x1Cu);
     s32 newest = -1;
     if (element != 0u) newest = static_cast<s16>(record_index_r11(element - word(game, word(game, container + 0x24u))));
     const Ptr<Object_08C48120_1> indices = container + 0x1Cu;
-    if (indices->f0 == -1) indices->f2 = static_cast<u32>(newest);
-    const u32 count = indices->f4;
-    indices->f0 = static_cast<u32>(newest);
-    indices->f4 = count + 1u;
+    if (indices->index == -1) indices->position = static_cast<u32>(newest);
+    const u32 count = indices->count;
+    indices->index = static_cast<u32>(newest);
+    indices->count = count + 1u;
     if ((record->fE2 & 0x80u) == 0u) {
         const Ptr<Object_089AFA10_2> list = container + 0x2Cu;
-        const Ptr<Object_08C47EA4_1> list_end = pointer_cast<Object_08C47EA4_1>(list->f4);
-        const u32 capacity_end = list->f8;
+        const Ptr<Object_08C47EA4_1> list_end = pointer_cast<Object_08C47EA4_1>(list->end);
+        const u32 capacity_end = list->capacity;
         const u32 half_index = static_cast<u32>(static_cast<s16>(index));
         put16(game, frame.at(0u), half_index);
         if (list_end == capacity_end) {
             insert_halfword(game, list, list_end, frame.at(0u));
         } else if (list_end == 0u) {
-            list->f4 = 2u;
+            list->end = 2u;
         } else {
             list_end->f0 = half_index;
-            list->f4 = list->f4 + 2u;
+            list->end = list->end + 2u;
         }
     }
     return element;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08B32DA0u, construct_or_destroy_static_objects_2, Void, (Game &gam
     } else {
         func_08B20BF8(game);
         func_08B218E8(game);
-        const Ptr<u32> block = g_08D69198->f0;
+        const Ptr<u32> block = g_08D69198->method_table;
         frame.close();
         call_address(game, *block, {&g_08D69198});
     }

@@ -142,23 +142,23 @@ GT_FUNCTION(0x08B50174u, set_rotation_between_vector_pairs, Void, (Game &game, P
 }
 
 // Destructor: puts back the class's table and ends in virtual +4 of the object held at +0xC20, if there is one.
-GT_FUNCTION(0x08B5168Cu, func_08B5168C, Word, (Game &game, Ptr<Object_08B51508> object)) {
-    const Ptr<Object_08B51EE8> held = object->fC20;
-    object->f0 = methods_08CDAC58;
+GT_FUNCTION(0x08B5168Cu, destroy_held_child_via_vtable, Word, (Game &game, Ptr<Object_08B51508> object)) {
+    const Ptr<Object_08B51EE8> held = object->node;
+    object->method_table = methods_08CDAC58;
     if (held == 0u) {
         return methods_08CDAC58;
     }
-    const Ptr<Object_08B5168C_table> table = held->f0;
+    const Ptr<Object_08B5168C_table> table = held->method_table;
     low_word_before(game, table);
     return call_address(game, table->f4, {held, held}).v0;
 }
 
 // Sets four fields of the object.
 GT_FUNCTION(0x08B51740u, func_08B51740, Void, (Game &game, Ptr<Object_08B51508> object, u32 value_10, u32 value_4, u32 value_8, u32 value_c)) {
-    object->fC = value_c;
-    object->f10 = value_10;
-    object->f4 = value_4;
-    object->f8 = value_8;
+    object->third_callback = value_c;
+    object->context = value_10;
+    object->first_callback = value_4;
+    object->second_callback = value_8;
 }
 
 // Calls 0x08B520F8 with the signed byte a1 until it succeeds (returns 1); gives up with 0 when 0x08B51F74 answers nonzero.

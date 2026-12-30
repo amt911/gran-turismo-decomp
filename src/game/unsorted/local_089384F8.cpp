@@ -38,10 +38,10 @@ u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
 // Constructor: stores the table 0x08CC67E8, builds the member at +0x28 and clears the fields (+8 is -1). Returns -1.
 GT_FUNCTION(0x089384F8u, Class_08CC67E8_construct, Word, (Game &game, Ptr<Object_089382B0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC67E8;
+    self->method_table = methods_08CC67E8;
     Class_08CC6808_construct_2(game, address_of(self->f28));
-    self->f8 = 0xFFFFFFFFu;
-    self->f24 = 0u;
+    self->records = 0xFFFFFFFFu;
+    self->resource_base = 0u;
     self->f4 = 0u;
     for (u32 offset = 0xCu; offset <= 0x20u; offset += 4u) put(game, self + offset, 0u);
     return 0xFFFFFFFFu;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08956650u, get_interpolated_row_value, Float, (Game &game, Ptr<Car
     const float near_value = Ptr<Object_08956650_given>(get_indexed_state_member(game, self, index))->fCC;
     const float near_part = psp_mul(near_value, 1.0f - progress);
     const float blended = psp_mul(progress, far_value) + near_part;
-    const float owner_value = self->state->f520;
+    const float owner_value = self->state->steering_angle;
     frame.close();
     return get_row_value_minus(game, target, index, owner_value, blended);
 }

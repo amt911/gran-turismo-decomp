@@ -135,7 +135,7 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
     }
     GT_LOCAL(Object_08838DA8, state, 0x10u);
     Class_08CC67A8_construct(game, &state);
-    if (func_08931D70(game, &state, 0u, key_low, key_high) != 0u) {
+    if (update_pair_state_for_key(game, &state, 0u, key_low, key_high) != 0u) {
         const u32 second = holders->f4;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, second, 0x3Cu, {second}).v0;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08843464u, mRaceBuildParameter_enlist_at_start, Word, (Game &game)
 GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 set_name = table->f108;
     String_from_text(game, name, text_08C9C7CC, frame.at(1u));
     call_pointer(game, set_name, {self, name});

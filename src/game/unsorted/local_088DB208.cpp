@@ -26,8 +26,8 @@ using namespace structured;
 GT_FUNCTION(0x088DB208u, get_entry_time_left, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 offset)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088DC180> block = word(game, self + 0x130u);
-    const u32 storedLow = block->f38;
-    const u32 storedHigh = block->f3C;
+    const u32 storedLow = block->start_deadline_low;
+    const u32 storedHigh = block->start_deadline_high;
     const Ptr<Object_088DB208_entry> entry = offset + self;
     u32 difference = 0u;
     if ((storedLow | storedHigh) != 0u) {
@@ -54,7 +54,7 @@ GT_FUNCTION(0x088DB208u, get_entry_time_left, Word, (Game &game, Ptr<Object_0886
 
 // Gets a 64-bit base from func_08B2E05C, adds the index trunc(red*1000)*1000 to it, stores the pair at
 // object+0x280/+0x284, and stores trunc(green*255) and trunc(blue*255) at +0x288/+0x28C; returns blue.
-GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, Ptr<Object_08A188E0> object, float red, float green, float blue)) {
+GT_FUNCTION(0x08A188E0u, store_red_index_and_color_bytes, Word, (Game &game, Ptr<Object_08A188E0> object, float red, float green, float blue)) {
     GT_FRAME(0x20u);
     const u64 base = func_08B2E05C(game);
     const u32 baseLow = static_cast<u32>(base);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, Ptr<Object_08A188E0> 
 }
 
 // Builds a line through temporaries at sp+8, sp+0xC and sp+4: hTextReader_holder_from fills sp+8 (with source value),
-// func_08AB3330 builds sp+0xC from it, StringObject_make turns it into sp+4 and copies it to out if needed;
+// read_reader_line_into_string builds sp+0xC from it, StringObject_make turns it into sp+4 and copies it to out if needed;
 // releases the temporaries and checks the head against 0x08D74FD0.
 GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
     hTextReader_holder_from(game, address_of(local_8), source);
     const Ptr<Object_08A70D40> object = local_8;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08AB3330(game, pointer_cast<Object_08AB3330>(&local_C), object);
+    read_reader_line_into_string(game, pointer_cast<Object_08AB3330>(&local_C), object);
     gt_core_holder_destroy(game, &local_8);
     StringObject_make(game, &local_4, &local_C);
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);

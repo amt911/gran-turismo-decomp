@@ -94,10 +94,10 @@ GT_FUNCTION(0x08B819B4u, shift_big_integer_left, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
 
     const s32 zero_words = signed_of(bits) >> 5;
-    const u32 source_count = source->f10;
-    u32 capacity = source->f8;
+    const u32 source_count = source->count;
+    u32 capacity = source->capacity;
     u32 needed = static_cast<u32>(zero_words) + source_count + 1u;
-    u32 size_class = source->f4;
+    u32 size_class = source->size_class;
     while (signed_of(capacity) < signed_of(needed)) {
         capacity <<= 1;
         ++size_class;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B819B4u, shift_big_integer_left, Word, (Game &game, Ptr<Object_0
         to += 4u;
     }
     u32 from = source + 0x14u;
-    const u32 end = from + source->f10 * 4u;
+    const u32 end = from + source->count * 4u;
     const u32 shift = bits & 0x1Fu;
     // Both loops test at the bottom: one word is copied even from an empty source.
     if (shift == 0u) {
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B819B4u, shift_big_integer_left, Word, (Game &game, Ptr<Object_0
         put(game, to, carry);
         if (carry != 0u) ++needed;
     }
-    result->f10 = needed - 1u;
+    result->count = needed - 1u;
     free_block_2(game, context, pointer_cast<Object_08B82318_1>(source));
     return result;
 }
@@ -154,10 +154,10 @@ GT_FUNCTION(0x08B81B70u, subtract_big_integers, Word, (Game &game, Ptr<Object_08
         larger = swapped;
         negative = 1u;
     }
-    const Ptr<Object_08B81B70_result_v2> result = allocate_block_of_class(game, context, larger->f4);
+    const Ptr<Object_08B81B70_result_v2> result = allocate_block_of_class(game, context, larger->size_class);
 
-    u32 count = larger->f10;
-    const u32 smaller_count = smaller->f10;
+    u32 count = larger->count;
+    const u32 smaller_count = smaller->count;
     u32 from = larger + 0x14u;
     u32 subtrahend = smaller + 0x14u;
     result->fC = negative;

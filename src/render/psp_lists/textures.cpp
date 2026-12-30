@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B5236Cu, set_image_from_byte_count, Void,
 // per buffer of self (1 to 8) pointing at consecutive parts of `cursor`, each sized from the format kind at self+0x24.
 GT_FUNCTION(0x08B5240Cu, PspLists_place_texture, Void, (Game &game, Ptr<Object_08AF6D2C_1> texture, u32 pixels, u32 palette)) {
     GT_FRAME(0x20u);
-    u32 list = texture->f0;
+    u32 list = texture->list;
     if (list == 0u) return;
     put(game, texture + 0x44u, palette);
     if (palette != 0u) {
@@ -67,9 +67,9 @@ GT_FUNCTION(0x08B5240Cu, PspLists_place_texture, Void, (Game &game, Ptr<Object_0
         put(game, list + 4u, (second & 0xFF000000u) | ((palette & 0xFF000000u) >> 8));
         list += 8u;
     }
-    const u32 kind = texture->f18.fC & 0xFu;
+    const u32 kind = texture->option_table.fC & 0xFu;
     const u32 factor = get_format_bit_depth(game, kind);
-    const u32 entries = (texture->f18.fA & 7u) + 1u;
+    const u32 entries = (texture->option_table.fA & 7u) + 1u;
     const s32 minimum_scale = kind - 8u < 3u ? 4 : 1;
     u32 group = texture + 0x40u;
     s32 advance = 0;
@@ -100,8 +100,8 @@ GT_FUNCTION(0x08B52558u, func_08B52558, Void, (Game &)) {
 
 // self (a0), a1, a2: clears *self and tail-calls 0x08B5596C(a1, a2, self + 0x18).
 GT_FUNCTION(0x08B52560u, PspLists_set_texture_option_of, Void, (Game &game, Ptr<Object_08AF6D2C_1> texture, u32 option, u32 value)) {
-    texture->f0 = 0u;
-    set_texture_option_2(game, option, value, address_of(texture->f18));
+    texture->list = 0u;
+    set_texture_option_2(game, option, value, address_of(texture->option_table));
 }
 
 // Colour-lookup upload for the block in a0: saves its 11 parameter words (block+0x18) and appends to the display list either

@@ -47,8 +47,8 @@ GT_FUNCTION(0x089C12F4u, set_movie_name, Void, (Game &game, Ptr<Object_089C12F4>
 
 // Stores `object` at self+0x78 and tail-calls 0x0896A35C(object, self+0x80, self+0x84, self+0x88, self+0x8C).
 GT_FUNCTION(0x089C172Cu, set_object_and_get_rectangle, Void, (Game &game, Ptr<mMoveActor> self, u32 object)) {
-    self->f78 = object;
-    get_rectangle_by_mode(game, object, address_of(self->f80.f0), address_of(self->f80.f4), address_of(self->f80.f8), address_of(self->f80.fC));
+    self->target_object = object;
+    get_rectangle_by_mode(game, object, address_of(self->base_box.x), address_of(self->base_box.y), address_of(self->base_box.z), address_of(self->base_box.w));
 }
 
 // Initializes the object at a0 with the class name 0x08CF6ED8 (0x08A0FD20) and tail-calls the cast/init 0x089C218C(a0, a1).
@@ -67,9 +67,9 @@ GT_FUNCTION(0x089C5000u, mRenderContextPSP_construct_2, Word, (Game &game, Ptr<O
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     mRenderContext_construct(game, pointer_cast<Object_089A8CA8>(self), a1);
-    self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
-    self->f178.f8 = 0xFFFFFFFFu;
-    self->f178.fC = 2u;
+    self->method_table = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
+    self->colour_state.f8 = 0xFFFFFFFFu;
+    self->colour_state.fC = 2u;
     Class_08CD77F0_construct(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
     const s32 first_whole = gt::trunc_word(g_08CDE760);

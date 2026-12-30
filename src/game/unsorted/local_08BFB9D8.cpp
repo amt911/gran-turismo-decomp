@@ -141,16 +141,16 @@ void insert_word_void(Game &game, u32 vector, u32 position, u32 value_pointer, c
 
 } // namespace
 
-GT_FUNCTION(0x08BFB9D8u, func_08BFB9D8, Void, (Game &game, Ptr<Object_089AFA10_2> vector, u32 position, Ptr<Object_08BFB9D8_2> value_pointer)) {
+GT_FUNCTION(0x08BFB9D8u, insert_word_into_pointer_vector, Void, (Game &game, Ptr<Object_089AFA10_2> vector, u32 position, Ptr<Object_08BFB9D8_2> value_pointer)) {
     insert_word_void(game, vector, position, value_pointer, {0x08B79BACu, 0x08BF91E8u, 0x08BF91D8u, 0x08A5BC20u, true, 0x08A5BC54u, true, text_08CA5140, false});
 }
 
 // 0x08C2B0D4 / 0x08BFB9D8: the same insert with the sized allocator 0x08A5BC20(bytes, 4) and release 0x08A5BC54(block, bytes, 4).
-GT_FUNCTION(0x08C2B0D4u, func_08C2B0D4, Word, (Game &game, Ptr<Object_08C2B0D4> vector, Ptr<Object_08C2B0D4_1> position, Ptr<Object_08C2B0D4_2> value_pointer)) {
+GT_FUNCTION(0x08C2B0D4u, insert_word_with_sized_allocator, Word, (Game &game, Ptr<Object_08C2B0D4> vector, Ptr<Object_08C2B0D4_1> position, Ptr<Object_08C2B0D4_2> value_pointer)) {
     return insert_word(game, vector, position, value_pointer, {0x08B79BACu, 0x08C2AAD0u, 0x08C2AAC0u, 0x08A5BC20u, true, 0x08A5BC54u, true, text_08CB1CA0, false});
 }
 
-GT_FUNCTION(0x08C47468u, func_08C47468, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C47468_1> position, u32 value_pointer)) {
+GT_FUNCTION(0x08C47468u, insert_word_into_queue, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C47468_1> position, u32 value_pointer)) {
     insert_word_void(game, vector, position, value_pointer, {0x08B79BACu, 0x08C46FE4u, 0x08C46FD4u, 0x08B35DA0u, false, 0x08B35254u, false, text_08CB4AD4, true});
 }
 

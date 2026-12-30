@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
     if (music == 0u) gt_core_null_object_check(game);
     const u32 table = music->f14;
     gt_core_holder_destroy(game, &local_74);
-    const u32 tracks = func_08ABCAA4(game, table, name);
+    const u32 tracks = get_group_2(game, table, name);
     ArrayObject_make(game, &local_7C, tracks);
     // The map's key and value temporaries are built in the frame; `scratch` is the allocator byte each string carries.
     const auto begin_entry = [&](u32 key, u32 slot, u32 scratch) {

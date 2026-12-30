@@ -42,9 +42,9 @@ GT_FUNCTION(0x08BC1DFCu, Class_08CC5270_clear_named_handlers, Void, (Game &game,
     GT_LOCAL(Object_08B93CD8, slot, 4u);
     const Ptr<Object_08BBCFA0> value = self->f4;
     if (value == 0u) return;
-    String_construct_characters(game, &slot, pointer_cast<u8>(self->f8), frame.at(1u));
+    String_construct_characters(game, &slot, pointer_cast<u8>(self->string_data), frame.at(1u));
     clear_handlers_by_name(game, value, pointer_cast<Object_08BC1CB4_1>(&slot));
-    const u32 handle = slot.f0;
+    const u32 handle = slot.string_data;
     const u32 body = handle - 0xCu;
     if (body != data_08D75298) {
         const u32 remaining = exchange_and_add(game, handle - 4u, 0xFFFFFFFFu);
@@ -59,18 +59,18 @@ GT_FUNCTION(0x08BC1F40u, Class_08CC5270_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B93CD8, moved, 4u);
     const Ptr<Object_08BBCFA0> held = self->f4;
-    self->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
+    self->method_table = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
     if (held != 0u) {
-        String_construct_characters(game, &moved, pointer_cast<u8>(self->f8), frame.at(1u));
+        String_construct_characters(game, &moved, pointer_cast<u8>(self->string_data), frame.at(1u));
         clear_handlers_by_name(game, held, pointer_cast<Object_08BC1CB4_1>(&moved));
-        const u32 object = moved.f0;
+        const u32 object = moved.string_data;
         const u32 inner = object - 0xCu;
         if (inner != data_08D75298) {
             const u32 remaining = exchange_and_add(game, object - 4u, 0xFFFFFFFFu);
             if (signed_of(remaining) <= 0) free_memory_3(game, inner);
         }
     }
-    self->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
+    self->method_table = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
     return methods_08CC5288;
 }
 
@@ -79,20 +79,20 @@ GT_FUNCTION(0x08BC1F40u, Class_08CC5270_destroy, Word, (Game &game, Ptr<Object_0
 // held block at owner+0x38 is handed on: its table's first entry is tail-called with the block and the released pointer, else
 // the owner is passed to 0x08B64654.
 GT_FUNCTION(0x08BC26B0u, Class_08CC4310_destroy, Void, (Game &game, Ptr<Object_088FC794> self)) {
-    Ptr<Object_088FC794_object> owner = pointer_cast<Object_088FC794_object>(self->f4.f0);
+    Ptr<Object_088FC794_object> owner = pointer_cast<Object_088FC794_object>(self->owner.f0);
     Ptr<Object_08BC26B0_block> block = 0u;
     u32 released = 0u;
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC4310;
         RecursiveLock_acquire(game, address_of(owner->f0));
-        if (owner->f0.f2C.f0 != 0u && u8_at(game, owner + 0x30u) == 0u) {
+        if (owner->f0.node.f0 != 0u && u8_at(game, owner + 0x30u) == 0u) {
             put8(game, owner + 0x30u, 1u);
             wait_releasing_lock(game, address_of(owner->f0));
             put8(game, owner + 0x30u, 0u);
         }
         RecursiveLock_release(game, address_of(owner->f0));
-        free_ring_nodes(game, address_of(self->f540));
+        free_ring_nodes(game, address_of(self->ring_list));
         release_block(game, self->f53C);
         const u32 pair = self->f528.f4;
         if (pair != 0u) {
@@ -100,29 +100,29 @@ GT_FUNCTION(0x08BC26B0u, Class_08CC4310_destroy, Void, (Game &game, Ptr<Object_0
             self->f528.f4 = 0u;
             self->f528.f0 = 0u;
         }
-        self->f6C.f8 = methods_08CC5454;
-        self->f6C.f4 = methods_08CC5438;
-        self->f6C.f8 = methods_08CC4320;
-        self->f6C.f4 = methods_08CD7118;
-        self->f6C.f0 = methods_08CC4338;
+        self->f6C.third_method_table = methods_08CC5454;
+        self->f6C.second_method_table = methods_08CC5438;
+        self->f6C.third_method_table = methods_08CC4320;
+        self->f6C.second_method_table = methods_08CD7118;
+        self->f6C.method_table = methods_08CC4338;
         self->f3C = methods_08CC4358;
         release_block(game, self->f38);
         release_block(game, self->f2C);
         release_block(game, self->f1C);
-        release_block(game, self->f14);
-        release_block(game, self->fC);
-        owner = pointer_cast<Object_088FC794_object>(self->f4.f0);
+        release_block(game, self->second_block);
+        release_block(game, self->first_block);
+        owner = pointer_cast<Object_088FC794_object>(self->owner.f0);
         RecursiveLock_acquire(game, address_of(owner->f0));
-        if (owner->f0.f2C.f0 != 0u) {
-            const u32 uses = owner->f0.f2C.f0 - 1u;
-            owner->f0.f2C.f0 = uses;
+        if (owner->f0.node.f0 != 0u) {
+            const u32 uses = owner->f0.node.f0 - 1u;
+            owner->f0.node.f0 = uses;
             if (uses == 0u) {
-                const u32 held = owner->f0.f2C.f8.f0;
+                const u32 held = owner->f0.node.f8.f0;
                 if (held != 0u) {
-                    block = owner->f0.f2C.f8.f4;
+                    block = owner->f0.node.f8.f4;
                     released = held;
-                    owner->f0.f2C.f8.f0 = 0u;
-                    owner->f0.f2C.f8.f4 = 0u;
+                    owner->f0.node.f8.f0 = 0u;
+                    owner->f0.node.f8.f4 = 0u;
                 }
                 if (u8_at(game, owner + 0x30u) != 0u) pulse_first_waiter(game, address_of(owner->f0));
             }
@@ -131,11 +131,11 @@ GT_FUNCTION(0x08BC26B0u, Class_08CC4310_destroy, Void, (Game &game, Ptr<Object_0
             if (block == 0u) return;
         } else {
             RecursiveLock_release(game, address_of(owner->f0));
-            const Ptr<Object_08BC26B0_block> held = owner->f0.f2C.f8.f4;
+            const Ptr<Object_08BC26B0_block> held = owner->f0.node.f8.f4;
             if (held != 0u) {
-                call_virtual(game, held, 0u, {held, owner->f0.f2C.f8.f0});
-                owner->f0.f2C.f8.f4 = 0u;
-                owner->f0.f2C.f8.f0 = 0u;
+                call_virtual(game, held, 0u, {held, owner->f0.node.f8.f0});
+                owner->f0.node.f8.f4 = 0u;
+                owner->f0.node.f8.f0 = 0u;
             }
             func_08B28BE0(game);
         }
@@ -176,11 +176,11 @@ GT_FUNCTION(0x08BC55DCu, Class_08CC4CD0_construct_with_default_block, Word, (Gam
     const Ptr<Object_08BC55DC_object> object = static_cast<u32>(operator_new(game, 0x14u));
     init_static_plain_once(game);
     object->f0 = 100.0f;
-    func_08BC53B0(game);
+    init_static_object_four(game);
     object->f4 = 1000.0f;
-    func_08BC5480(game);
+    init_static_object_eight(game);
     object->f8 = 0u;
-    func_08BC5550(game);
+    init_static_object_once(game);
     object->fC = 0u;
     object->f10 = 0u;
     record->f0 = 0u;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08BC5CE0u, Class_08CC4940_construct_with_new_object, Word, (Game &
     GT_FRAME(0x10u);
     const Ptr<Object_08BC5CE0_block> block = static_cast<u32>(operator_new(game, 0x18u));
     init_static_sized_once(game);
-    func_08BC5C54(game);
+    init_static_object_once_2(game);
     block->f10 = 1.0f;
     block->f0 = 0u;
     block->f4 = 0u;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08BC5CE0u, Class_08CC4940_construct_with_new_object, Word, (Game &
     record->f0 = 0u;
     record->f4 = 0u;
     record->f8 = 0u;
-    func_08BC5A08(game, record, block, 0u);
+    wrap_handle_with_static_pair(game, record, block, 0u);
     record->f8 = 1u;
     return record;
 }

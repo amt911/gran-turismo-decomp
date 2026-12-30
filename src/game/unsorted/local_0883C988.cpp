@@ -112,7 +112,7 @@ GT_FUNCTION(0x0883CCC8u, MSpecDB_getCarCatalogTqRpm, Void, (Game &game, u32 targ
 }
 
 // parse_named_float_values(self): a tokenizer over a string at frame +0x14 (Tokenizer_start) gives a name (Tokenizer_next_word) and then float
-// tokens (func_08B77BF4 to double, double_to_float to float) collected in a frame vector<float> (inline, or func_08B9A5C4
+// tokens (func_08B77BF4 to double, double_to_float to float) collected in a frame vector<float> (inline, or insert_word_into_growing_vector
 // when full). When the tokenizer counted at least 2 tokens, store_float_values_by_path(func_0886AFA8(self->+0) + 4, count, floats,
 // name) takes them. The vector is destroyed (func_08B9A574) and freed (gt_libc_free), and the string released.
 GT_FUNCTION(0x08877B68u, parse_named_float_values, Void, (Game &game, Ptr<Object_08877B68> self, u32 text)) {
@@ -131,10 +131,10 @@ GT_FUNCTION(0x08877B68u, parse_named_float_values, Void, (Game &game, Ptr<Object
         const u64 both = func_08B77BF4(game, token);
         const u32 low = static_cast<u32>(both);
         const float answer = double_to_float(game, low, static_cast<u32>(both >> 32));
-        scratch.f0 = bits_of(answer);
+        scratch.float_bits = bits_of(answer);
         const Ptr<float> end = word(game, floats + 4u);
         if (end == word(game, floats + 8u)) {
-            func_08B9A5C4(game, floats, pointer_cast<Object_08B9A5C4_1>(end), &scratch);
+            insert_word_into_growing_vector(game, floats, pointer_cast<Object_08B9A5C4_1>(end), &scratch);
             continue;
         }
         u32 next = 4u;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08877B68u, parse_named_float_values, Void, (Game &game, Ptr<Object
         }
         put(game, floats + 4u, next);
     }
-    if (!(signed_of(tokens.f8) < 2)) {
+    if (!(signed_of(tokens.count) < 2)) {
         const Ptr<Object_08877B68_owner> owner = func_0886AFA8(game, self->f0);
         const Ptr<float> begin = word(game, floats);
         const u32 count = static_cast<u32>(signed_of(word(game, floats + 4u) - begin) >> 2);
@@ -165,19 +165,19 @@ GT_FUNCTION(0x0897F1D8u, set_text_and_restart_timer, Void, (Game &game, Ptr<mToo
     GT_FRAME(0x40u);
     const u32 old = frame.at(8u);
     gt_libc_page_heap_heap_lock(game, kLockWord);
-    String_copy(game, old, self->f1E4 + 8u);
-    const Ptr<u8> text = holder->f0;
+    String_copy(game, old, self->text_node + 8u);
+    const Ptr<u8> text = holder->text_data;
     if (word(game, text - 0xCu) == 0u) {
         const u32 empty = frame.at(4u);
         put(game, empty, kEmpty + 0xCu);
-        swap_strings(game, empty, self->f1E4 + 8u);
+        swap_strings(game, empty, self->text_node + 8u);
         release_string(game, empty, kEmpty, 0x08B8542Cu, frame.at(1u));
     } else {
-        const Ptr<u32> target = self->f1E4 + 8u;
+        const Ptr<u32> target = self->text_node + 8u;
         const u32 length = gt_libc_strlen(game, text);
         assign_chars(game, target, text, length);
     }
-    const Ptr<Object_08838DA8_1> current = word(game, self->f1E4 + 8u);
+    const Ptr<Object_08838DA8_1> current = word(game, self->text_node + 8u);
     const Ptr<Object_08838DA8_1> previous = word(game, old);
     const u32 new_length = word(game, current - 0xCu);
     const u32 old_length = word(game, previous - 0xCu);
@@ -251,7 +251,7 @@ GT_FUNCTION(0x089EF570u, mGraphFace_action_type, Void, (Game &game, u32 target, 
     mGraphFace_holder_from(game, address_of(source), second);
     const Ptr<Object_089EF570_record_v2> record = source;
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF586C), record->f230);
+    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF586C), record->f230);
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, temporary, 0xCu);
     String_from_text(game, &text, name, frame.at(2u));
@@ -267,7 +267,7 @@ GT_FUNCTION(0x089EF570u, mGraphFace_action_type, Void, (Game &game, u32 target, 
 // mGraphFace_type(target, a1, count, args): a script property of the record r, the word of the value object mGraphFace_holder_from
 // fills (gt_core_null_object_check(0x08CA7EB4) when 0; destroyed after): with count > 0, r->+0x22C = get_value_or_default(0x08CF5874, the
 // string args->+0's virtual slot 0xC fills, -1) (gt_core_null_object_check(0x08CA7E0C) first for a null object; the string is
-// released after); otherwise StringObject_make(temp, &string of func_08B20968(0x08CF5874, r->+0x22C)) builds a value object
+// released after); otherwise StringObject_make(temp, &string of find_value_by_numeric_key(0x08CF5874, r->+0x22C)) builds a value object
 // that goes to target.
 GT_FUNCTION(0x089EF70Cu, mGraphFace_type, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF70C_3> args)) {
     GT_FRAME(0x40u);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x089EF70Cu, mGraphFace_type, Void, (Game &game, u32 target, u32 sec
     mGraphFace_holder_from(game, address_of(source), second);
     const Ptr<Object_089EF70C_record_v2> record = source;
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF5874), record->f22C);
+    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF5874), record->f22C);
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, temporary, 0xCu);
     String_from_text(game, &text, name, frame.at(2u));

@@ -119,7 +119,7 @@ void push_char(Game &game, const Frame &frame, u32 string, u32 value) {
     const u32 size = word(game, data - 0xCu);
     const u32 grown = size + 1u;
     if (word(game, data - 8u) < grown || signed_of(word(game, data - 4u)) > 0) {
-        func_08B864EC(game, string, grown);
+        reserve_byte_string_capacity(game, string, grown);
         data = word(game, string);
     }
     // The byte goes at the length the (possibly regrown) string reports now; the unshared count, the new length
@@ -189,7 +189,7 @@ void append_converted(Game &game, const Frame &frame) {
     make_c_string(game, frame, temporary, word(game, frame.at(kConvertedSlot)), 0x5Eu);
     release_string(game, frame.at(kConvertedSlot));
     release_string(game, frame.at(kSpaceSlot));
-    func_08B89054(game, frame.at(kOutputSlot), temporary);
+    append_byte_string_in_place(game, frame.at(kOutputSlot), temporary);
     release_string(game, temporary);
     release_string(game, frame.at(kUnitSlot));
     release_string(game, frame.at(kNumberSlot));
@@ -619,7 +619,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
             if (rest_length < position) func_08B5AEDC(game, kTextSubstrWhat);
             const u32 rest = frame.at(0x228u);
             construct_substring(game, rest, input, position, rest_length - position);
-            func_08B89054(game, output, rest);
+            append_byte_string_in_place(game, output, rest);
             release_string(game, rest);
             break;
         }
@@ -628,7 +628,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
         if (before_length < position) func_08B5AEDC(game, kTextSubstrWhat);
         const u32 before = frame.at(0x224u);
         construct_substring(game, before, input, position, less - position);
-        func_08B89054(game, output, before);
+        append_byte_string_in_place(game, output, before);
         release_string(game, before);
         // The tag body inside the brackets.
         const u32 after_less = less + 1u;

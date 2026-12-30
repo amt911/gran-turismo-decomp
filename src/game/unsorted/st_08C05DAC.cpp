@@ -53,13 +53,13 @@ GT_FUNCTION(0x08C05DACu, Class_08CCF4A8_get_bound_string, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 adjust = self->f18;
+    const u32 adjust = self->adjust;
     const u32 object = holder->f0;
-    const u32 function = self->f14;
+    const u32 function = self->function;
     const u32 receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
     const u32 answer = call_pointer(game, member_function_r551(game, object, adjust, function), {receiver, function, object}).v0;
-    const u32 second_adjust = self->f20;
-    const u32 second_target = member_function_r551(game, answer, second_adjust, self->f1C);
+    const u32 second_adjust = self->second_adjust;
+    const u32 second_target = member_function_r551(game, answer, second_adjust, self->second_function);
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
     call_pointer(game, second_target, {address_of(local_4), second_receiver, answer});
     assign_string_value(game, address_of(local_8), &local_4);
@@ -85,9 +85,9 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
             const u32 third = word(game, end - 4u);
             const u32 second = word(game, end - 8u);
             const u32 first = word(game, end - 0xCu);
-            end->f0[0u].f8 = third;
-            end->f0[0u].f0 = first;
-            end->f0[0u].f4 = second;
+            end->records[0u].f8 = third;
+            end->records[0u].f0 = first;
+            end->records[0u].f4 = second;
             end = vector->f4;
         }
         const Ptr<Object_08C1FC90_destination> last = end - 0xCu;
@@ -110,9 +110,9 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
                 destination = source;
             }
         }
-        position->f0[0u].f4 = second;
-        position->f0[0u].f0 = first;
-        position->f0[0u].f8 = third;
+        position->records[0u].f4 = second;
+        position->records[0u].f0 = first;
+        position->records[0u].f8 = third;
         return first;
     }
 
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
 
 // Builds a 0x24-byte object for `owner` (second argument), copies into it the two words of `range` (third) and of `pair`
 // (fourth), wraps it in a holder and hands that holder to the first argument.
-GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28418_2> range, Ptr<Object_08C28418_3> pair)) {
+GT_FUNCTION(0x08C28418u, register_method_object_property, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28418_2> range, Ptr<Object_08C28418_3> pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
@@ -151,17 +151,17 @@ GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;
     const Ptr<Object_08C28218> object = allocate_memory(game, 0x24u, 4u);
-    Class_08CD4120_construct(game, address_of(object->f0), owner);
-    object->f0 = methods_08CD4180;
-    object->f18 = range_second;
-    object->f14 = range_first;
-    object->f20 = pair_second;
-    object->f1C = pair_first;
+    Class_08CD4120_construct(game, address_of(object->method_table), owner);
+    object->method_table = methods_08CD4180;
+    object->range_second = range_second;
+    object->range_first = range_first;
+    object->pair_second = pair_second;
+    object->pair_first = pair_first;
     local_0 = object;
     // a3 still holds the upper half of the address 0x08B867AC the original compares against.
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &local_4);
-    return gt_core_holder_destroy(game, &local_4.f0);
+    return gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 } // namespace gt::game

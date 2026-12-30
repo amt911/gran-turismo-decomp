@@ -16,8 +16,8 @@ namespace {
 
 // 0x08978B04 and 0x08978BBC (a0 = an object; the two bodies are byte-identical): a destructor. Vtable 0x08CBB740
 // at +0; the four reference cells at +0x1A8, +0x1A4, +0x1A0 and +0x19C are released with gt_core_holder_destroy in that
-// (descending) order; func_08BEDDC4 runs on +0x18C and +0x184; the block at +0x74, its end at +0x84 rounded down
-// to words, is released with free_memory; then func_08B28BE0(+0x48), LightMutex_delete_mutex(+0x20), func_08BEDD64(+0x18)
+// (descending) order; clear_reset_holder_list runs on +0x18C and +0x184; the block at +0x74, its end at +0x84 rounded down
+// to words, is released with free_memory; then func_08B28BE0(+0x48), LightMutex_delete_mutex(+0x20), clear_release_handle_holder_list(+0x18)
 // and the work ends in a tail call of SlotObject_destroy(a0). (The original also tests `a0 + 0x19C` for null and skips
 // the four releases then, which no object address can satisfy; the count is the loop's own 4.)
 u32 release_reference_destructor(Game &game, u32 self) {
@@ -27,22 +27,22 @@ u32 release_reference_destructor(Game &game, u32 self) {
         for (u32 step = 0u; step < 4u; ++step) {
             gt_core_holder_destroy(game, self + 0x1A8u - step * 4u);
         }
-        func_08BEDDC4(game, self + 0x18Cu);
-        func_08BEDDC4(game, self + 0x184u);
+        clear_reset_holder_list(game, self + 0x18Cu);
+        clear_reset_holder_list(game, self + 0x184u);
         const u32 block = word(game, self + 0x74u);
         if (block != 0u) {
             free_memory(game, block);
         }
         func_08B28BE0(game);
         LightMutex_delete_mutex(game, self + 0x20u);
-        func_08BEDD64(game, self + 0x18u);
+        clear_release_handle_holder_list(game, self + 0x18u);
     }
     return SlotObject_destroy(game, self);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08978B04u, func_08978B04, Word, (Game &game, Ptr<mUpdateContext> self)) {
+GT_FUNCTION(0x08978B04u, release_update_context_reference, Word, (Game &game, Ptr<mUpdateContext> self)) {
     return release_reference_destructor(game, self);
 }
 

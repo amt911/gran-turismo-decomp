@@ -78,7 +78,7 @@ GT_FUNCTION(0x08838E44u, func_08838E44, Word, (Game &game, Ptr<Object_08838E44> 
 
 GT_FUNCTION(0x08838E4Cu, forward_three_arguments, Word, (Game &game, Ptr<Object_08838DA8> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x10u);
-    return func_08931D70(game, object, first, second, third);
+    return update_pair_state_for_key(game, object, first, second, third);
 }
 
 GT_FUNCTION(0x08838E68u, forward_to_member_object, Word, (Game &game, Ptr<Object_08838E68> self, u32 first, u32 second, u32 third)) {

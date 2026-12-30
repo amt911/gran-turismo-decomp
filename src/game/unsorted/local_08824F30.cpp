@@ -68,12 +68,12 @@ GT_FUNCTION(0x088DA5F4u, find_selected_object_in_range, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x0899261Cu, mScrolledWindow_request_child_layout, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_0899261C_1> value)) {
     GT_FRAME(0x10u);
     mComposite_request_child_layout(game, self, value);
-    const Ptr<Object_08808D54> current = self->f120;
+    const Ptr<Object_08808D54> current = self->current_child;
     if (value != current) return current;
     mWidget_set_packing(game, pointer_cast<Object_08808D54>(value), 1u);
-    mWidget_set_pack_fill_x(game, self->f120, 1u);
+    mWidget_set_pack_fill_x(game, self->current_child, 1u);
     frame.close();
-    return mWidget_set_pack_fill_y(game, self->f120, 1u);
+    return mWidget_set_pack_fill_y(game, self->current_child, 1u);
 }
 
 // The point (s, t) of a 2D quad, written to a0: by s (f12) along the edges from corner 0 to 1 and from corner 3 to 2,
@@ -102,8 +102,8 @@ GT_FUNCTION(0x089A900Cu, interpolate_quad_point_2d, Void, (Game &game, u32 resul
 // Walks the box list at self+0x3C..0x40 back to its last 16-byte entry. When that box has a positive
 // x extent and then a positive y extent, copies it to dest (four floats, when dest is not the box itself) and returns 1; else 0.
 GT_FUNCTION(0x08A15534u, get_last_nonempty_box, Word, (Game &game, Ptr<Object_08A15534> self, Ptr<Vector4> dest)) {
-    const Ptr<Object_08C15F9C> first = self->f3C.f0;
-    const u32 last = self->f3C.f4;
+    const Ptr<Object_08C15F9C> first = self->entry_list.begin;
+    const u32 last = self->entry_list.end;
     const Ptr<Vector4> box = last - 0x10u;
     if (first == last) return 0u;
     const float x0 = box->x;

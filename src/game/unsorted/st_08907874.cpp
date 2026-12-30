@@ -13,7 +13,7 @@ using namespace structured;
 
 // Adds the delta (a1) to the pointer and count fields of the object (a0) at +0x34..+0x58, +0x64, +0x68 and +0x70, and
 // adds the delta to the word at +0x6C (which becomes the new delta). v0 / v1 end at the new +0x70 / +0x34 values.
-GT_FUNCTION(0x08908098u, func_08908098, Void, (Game &game, Ptr<Object_08908098> self, u32 delta)) {
+GT_FUNCTION(0x08908098u, relocate_rep4_resource_entry, Void, (Game &game, Ptr<Object_08908098> self, u32 delta)) {
     const u32 fields[] = {0x34u, 0x38u, 0x3Cu, 0x40u, 0x44u, 0x48u, 0x4Cu, 0x50u, 0x54u, 0x58u, 0x64u, 0x68u, 0x70u};
     u32 updated[13];
     for (u32 i = 0; i < 13u; ++i) updated[i] = word(game, self + fields[i]) + delta;
@@ -51,11 +51,11 @@ GT_FUNCTION(0x08908DD0u, get_min_squared_distance, Float, (Game &game, Ptr<Objec
 // Resets the record at a0: unless its key (word at a0) already equals new_key, stores key = new_key, zeroes +0x10 and puts the
 // largest float (0x7F7FFFFF) at +4, +8 and +0xC. f0 = that float on every path; v0 = the old key.
 GT_FUNCTION(0x089099B8u, reset_record_for_new_key, Word, (Game &game, Ptr<Object_089099B8> self, u32 new_key)) {
-    const u32 key = self->f0;
+    const u32 key = self->key;
     const float largest = float_of(0x7F7FFFFFu);
     if (key == new_key) return key;
     self->f4 = largest;
-    self->f0 = new_key;
+    self->key = new_key;
     self->f10 = 0u;
     self->fC = largest;
     self->f8 = largest;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089099B8u, reset_record_for_new_key, Word, (Game &game, Ptr<Object
 // Looks up index a1 in the table at word(sub+0x10) (halfword count at +0, halfword entries from +2); returns the entry
 // (0 when the table is null or the index is not below the count).
 GT_FUNCTION(0x089099FCu, get_table_entry_by_index, Word, (Game &game, Ptr<Object_089099A0> sub, u32 index)) {
-    const Ptr<u16> table = sub->f10;
+    const Ptr<u16> table = sub->table;
     u32 entry = 0u;
     if (table != 0u && index < u32(*table)) entry = table[index + 1u];
     return entry;

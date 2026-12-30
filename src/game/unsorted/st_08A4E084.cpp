@@ -38,11 +38,11 @@ GT_FUNCTION(0x08A4E084u, Class_08CD1EF8_layout_plain_text, Word, (Game &game, Pt
     u32 total = word(game, cursor + 4u);
     while (current != 0u) {
         const u32 next = read_code_point_with_length(game, cursor, cursor + 8u);
-        const Ptr<Object_08A4CDD8> target = self->f20;
+        const Ptr<Object_08A4CDD8> target = self->layout_target;
         const u32 size = word(game, cursor + 8u);
-        target->f70 = next;
+        target->next_index = next;
         total += size;
-        const Ptr<Object_08A4CDD8> owner = self->f20;
+        const Ptr<Object_08A4CDD8> owner = self->layout_target;
         const u64 made = convert_character_code(game, current);
         const u32 low = static_cast<u32>(made);
         put16(game, cursor + 0x24u, static_cast<u32>(made >> 32));
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A4E084u, Class_08CD1EF8_layout_plain_text, Word, (Game &game, Pt
         put(game, cursor + 4u, word(game, cursor + 8u));
         current = next;
     }
-    self->f20->f70 = 0u;
+    self->layout_target->next_index = 0u;
     return total;
 }
 
@@ -66,24 +66,24 @@ GT_FUNCTION(0x08A4E084u, Class_08CD1EF8_layout_plain_text, Word, (Game &game, Pt
 GT_FUNCTION(0x08A50250u, seek_open_file, Word, (Game &game, u32, u32 handler, u32 extra)) {
     GT_FRAME(0x10u);
     if (handler == 0u) return 0x80460008u;
-    func_08B0C5C0(game, handler, 0u, extra, 0u);
+    seek_file(game, handler, 0u, extra, 0u);
     return 0u;
 }
 
 // a0 = object, a1 = a reference whose halfword at +4 picks the target: 0 the list at +0x10 (else +8), otherwise the one at +0xC,
 // or, when that is null, the list at +8 with a new reference made by 0x08A4F5C0.
-GT_FUNCTION(0x08A50288u, func_08A50288, Word, (Game &game, Ptr<Object_08A50288> object, Ptr<Object_08A4EE1C_1> reference)) {
+GT_FUNCTION(0x08A50288u, lookup_character_table_record, Word, (Game &game, Ptr<Object_08A50288> object, Ptr<Object_08A4EE1C_1> reference)) {
     GT_FRAME(0x30u);
     if (reference->f4 == 0u) {
-        Ptr<Object_08A4F73C> target = object->f10;
-        if (target == 0u) target = object->f8;
+        Ptr<Object_08A4F73C> target = object->current_font;
+        if (target == 0u) target = object->default_font;
         return func_08A4F73C(game, target, reference);
     }
-    const Ptr<Object_08A50F48> child = object->fC;
+    const Ptr<Object_08A50F48> child = object->child;
     if (child != 0u) {
         return func_08A50F48(game, child);
     }
-    const Ptr<Object_08A4F73C> list = object->f8;
+    const Ptr<Object_08A4F73C> list = object->default_font;
     const u64 made = convert_character_code(game, 0x20u);
     const u32 low = static_cast<u32>(made);
     put16(game, frame.at(0x14u), static_cast<u32>(made >> 32));
@@ -99,15 +99,15 @@ GT_FUNCTION(0x08A50288u, func_08A50288, Word, (Game &game, Ptr<Object_08A50288> 
 GT_FUNCTION(0x08A50328u, find_glyph_record, Word, (Game &game, Ptr<Object_08A50288> object, Ptr<Object_08A4F750_1> reference)) {
     GT_FRAME(0x30u);
     if (reference->f4 == 0u) {
-        Ptr<Object_08A4F73C> target = object->f10;
-        if (target == 0u) target = object->f8;
-        return func_08A4F750(game, target, reference);
+        Ptr<Object_08A4F73C> target = object->current_font;
+        if (target == 0u) target = object->default_font;
+        return get_indexed_table_element_address(game, target, reference);
     }
-    const Ptr<Object_08A50F48> child = object->fC;
+    const Ptr<Object_08A50F48> child = object->child;
     if (child != 0u) {
         return find_or_insert_record(game, child, pointer_cast<Object_08A510B4_1>(reference));
     }
-    const Ptr<Object_08A4F73C> list = object->f8;
+    const Ptr<Object_08A4F73C> list = object->default_font;
     const u64 made = convert_character_code(game, 0x20u);
     const u32 low = static_cast<u32>(made);
     put16(game, frame.at(0x14u), static_cast<u32>(made >> 32));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A50328u, find_glyph_record, Word, (Game &game, Ptr<Object_08A502
     put(game, frame.at(0u), low);
     put16(game, frame.at(4u), high);
     put(game, frame.at(0x10u), low);
-    return func_08A4F750(game, list, frame.at(0u));
+    return get_indexed_table_element_address(game, list, frame.at(0u));
 }
 
 // The map at a0+0x14: with a name (a1) erases the first node whose value has that name; with a null name destroys every value
@@ -123,38 +123,38 @@ GT_FUNCTION(0x08A50328u, find_glyph_record, Word, (Game &game, Ptr<Object_08A502
 GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> owner, Ptr<u8> name)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C1CC2C> map = address_of(owner->f14);
-    const Ptr<Object_08B5F174> header = address_of(map->f4);
-    const u32 size = map->f4.f10.f0;
+    const Ptr<Object_08B5F174> header = address_of(map->tree_header);
+    const u32 size = map->tree_header.entry.f0;
     if (size == 0u) return;
     if (name != 0u) {
-        for (Ptr<Object_08B5F174> node = map->f4.f8.f0; node != header; node = func_08B5F16C(game, node)) {
-            const Ptr<Object_08A4FC60> value = node->f10.f0;
-            if (gt_libc_strcmp(game, value->f0, name) != 0u) continue;
+        for (Ptr<Object_08B5F174> node = map->tree_header.leftmost.f0; node != header; node = func_08B5F16C(game, node)) {
+            const Ptr<Object_08A4FC60> value = node->entry.f0;
+            if (gt_libc_strcmp(game, value->name, name) != 0u) continue;
             if (value != 0u) {
-                func_08A4FC60(game, value);
+                destroy_string_reference_holder(game, value);
                 operator_delete(game, value);
             }
             put(game, frame.at(0u), node);
             const u32 unlinked = unlink_tree_node_and_rebalance(game, node, header);
             gt_libc_free(game, unlinked);
-            const u32 remaining = map->f4.f10.f0 - 1u;
-            map->f4.f10.f0 = remaining;
+            const u32 remaining = map->tree_header.entry.f0 - 1u;
+            map->tree_header.entry.f0 = remaining;
             return;
         }
         return;
     }
-    for (Ptr<Object_08B5F174> node = map->f4.f8.f0; node != header; node = func_08B5F16C(game, node)) {
-        const Ptr<Object_08A4FC60> value = node->f10.f0;
+    for (Ptr<Object_08B5F174> node = map->tree_header.leftmost.f0; node != header; node = func_08B5F16C(game, node)) {
+        const Ptr<Object_08A4FC60> value = node->entry.f0;
         if (value != 0u) {
-            func_08A4FC60(game, value);
+            destroy_string_reference_holder(game, value);
             operator_delete(game, value);
         }
     }
-    free_subtree(game, map, pointer_cast<Object_08C1CC2C_1>(map->f4.f4.f0));
-    map->f4.fC.f0 = header;
-    map->f4.f8.f0 = header;
-    map->f4.f4.f0 = 0u;
-    map->f4.f10.f0 = 0u;
+    free_subtree(game, map, pointer_cast<Object_08C1CC2C_1>(map->tree_header.parent.root));
+    map->tree_header.rightmost.f0 = header;
+    map->tree_header.leftmost.f0 = header;
+    map->tree_header.parent.root = 0u;
+    map->tree_header.entry.f0 = 0u;
     // An empty map on the stack, exchanged with this one and then destroyed.
     put(game, frame.at(0x10u), frame.at(4u));
     put(game, frame.at(0x14u), 0u);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> 
 GT_FUNCTION(0x08A55774u, stString_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 record = frame.at(4u);
-    const Ptr<Object_0880FA20_table> vtable = self->f0;
+    const Ptr<Object_0880FA20_table> vtable = self->method_table;
     const u32 method = vtable->f108;
     String_from_text(game, record, text_08CAF654, frame.at(1u));
     call_pointer(game, method, {self, record});

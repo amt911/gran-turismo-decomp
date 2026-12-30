@@ -230,8 +230,8 @@ GT_FUNCTION(0x08AED0ACu, run_stream_thread, Word, (Game &game, u32, Ptr<Object_0
     const u32 buffer = frame.at(0x3Fu) & ~63u;
     const Ptr<Object_08AEC6F8> player = holder->f0;
     while (player->f10 != 0u) {
-        platform::wait_semaphore(game, player->f18, 1, 0u);
-        platform::signal_semaphore(game, player->f18, 1);
+        platform::wait_semaphore(game, player->stream_semaphore, 1, 0u);
+        platform::signal_semaphore(game, player->stream_semaphore, 1);
         if (player->f10 == 0u) break;
         if (stream_step(game, player, frame.at(0x2040u), buffer)) {
             platform::delay_thread(game, kPollMicroseconds);

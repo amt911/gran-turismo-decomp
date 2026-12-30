@@ -76,28 +76,28 @@ GT_FUNCTION(0x08AECD60u, destroy_record_table, Void, (Game &game)) {
             offset += 0x60B0u;
             if (static_cast<s32>(record->f14) >= 0) {
                 record->f10 = 0u;
-                platform::signal_semaphore(game, record->f18, 1);
+                platform::signal_semaphore(game, record->stream_semaphore, 1);
                 platform::wait_thread_end(game, record->f14, 0u);
                 platform::delete_thread(game, record->f14);
                 record->f14 = 0xFFFFFFFFu;
             }
             release_atrac_id_2(game, record);
-            cancel_requests_by_key(game, record->f4);
+            cancel_requests_by_key(game, record->key);
             const u32 value = record->f2C;
             if (static_cast<s32>(value) >= 0) {
-                replace_queued_request(game, record->f4, record->f20, value);
+                replace_queued_request(game, record->key, record->f20, value);
                 record->f3F = 0u;
                 record->f2C = 0xFFFFFFFFu;
             }
-            const u32 first = record->f1C;
+            const u32 first = record->write_semaphore;
             if (static_cast<s32>(first) >= 0) {
                 platform::delete_semaphore(game, first);
-                record->f1C = 0xFFFFFFFFu;
+                record->write_semaphore = 0xFFFFFFFFu;
             }
-            const u32 second = record->f18;
+            const u32 second = record->stream_semaphore;
             if (static_cast<s32>(second) >= 0) {
                 platform::delete_semaphore(game, second);
-                record->f18 = 0xFFFFFFFFu;
+                record->stream_semaphore = 0xFFFFFFFFu;
             }
         } while (done < static_cast<s32>(word(game, kTable + 0x47Cu)));
     }
@@ -114,16 +114,16 @@ GT_FUNCTION(0x08AECD60u, destroy_record_table, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AECEBCu, func_08AECEBC, Word, (Game &game, Ptr<Object_08AEC6F8> self)) {
-    const u32 value = self->f209C;
-    return self->f2098 - value;
+    const u32 value = self->filled_count;
+    return self->ring_size - value;
 }
 
 GT_FUNCTION(0x08AECF9Cu, func_08AECF9C, Word, (Game &game, Ptr<Object_08AECF9C> self)) {
-    return self->f209C;
+    return self->filled_count;
 }
 
 GT_FUNCTION(0x08AECFD4u, func_08AECFD4, Word, (Game &game, Ptr<Object_08AECF9C> channel)) {
-    const u32 value = channel->f2094;
+    const u32 value = channel->read_position;
     return channel + value + 0x20A0u;
 }
 
@@ -212,12 +212,12 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
     return found->f4;
 }
 
-GT_FUNCTION(0x08AEDAC4u, func_08AEDAC4, Void, (Game &game, u32 index)) {
+GT_FUNCTION(0x08AEDAC4u, mark_available_record_active, Void, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08AEDA20_result> found = get_available_record(game, index, text_08C92350);
         if (found != 0u) {
-            found->f3A = 1u;
+            found->in_use = 1u;
         }
     }
 }
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08AEDAF4u, process_available_records, Word, (Game &game, u32, u32,
         const Ptr<Object_08AEDA20_result> found = get_available_record(game, current, 0u);
         index = current + 1u;
         if (found != 0u) {
-            func_08AEDAC4(game, current);
+            mark_available_record_active(game, current);
         }
         limit = static_cast<s32>(table->f47C);
     } while (static_cast<s32>(index) < limit);
@@ -253,12 +253,12 @@ GT_FUNCTION(0x08AEDC78u, get_record_state_flags, Word, (Game &game, u32 index)) 
     const Ptr<Object_08AEDA20_result> found = get_available_record(game, index, 0u);
     u32 flags = 0u;
     if (found != 0u && found->f38 != 0u) {
-        if (found->f3A != 0u) {
+        if (found->in_use != 0u) {
             return 0u;
         }
         const u32 first = static_cast<u32>(static_cast<s32>(static_cast<s8>(found->f39)));
         flags = first != 0u ? 0x3u : 0x1u;
-        if (static_cast<u32>(static_cast<s32>(static_cast<s8>(found->f3B))) != 0u) flags |= 0x4u;
+        if (static_cast<u32>(static_cast<s32>(static_cast<s8>(found->option))) != 0u) flags |= 0x4u;
         if (static_cast<u32>(static_cast<s32>(static_cast<s8>(found->f3C))) != 0u && first == 0u) flags |= 0x10u;
         if (static_cast<u32>(static_cast<s32>(static_cast<s8>(found->f3D))) != 0u) flags |= 0x20u;
     }
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08AEE608u, wait_for_disc_ready, Word, (Game &game)) {
 // 0x08AEE8C0: a non-negative a1 goes to platform::close and its result is returned; a negative result (or a negative a1, which returns at once)
 // is the assert path: when the low bit of the word at 0x08CDFB3C is set, 0x08AD83B8(word at 0x08CDFB40, 0x08C91F50, 0xC0C, 0x08C924F8, a1) runs.
 // v0 is 0x08CE0000 when that path does not call.
-GT_FUNCTION(0x08AEE8C0u, func_08AEE8C0, Void, (Game &game, Ptr<Object_08838DA8_1>, u32 value)) {
+GT_FUNCTION(0x08AEE8C0u, close_file_with_error_log, Void, (Game &game, Ptr<Object_08838DA8_1>, u32 value)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(value) < 0) return;
     const s32 result = platform::close(game, value);
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08AEEB08u, run_file_request_worker, Word, (Game &game)) {
         platform::signal_semaphore(game, self->f4F4, 1);
         const s32 command = static_cast<s32>(self->f514[1u]);
         if (command == 1) {
-            func_08AEE8C0(game, self->f514[2u], self->f520.f0);
+            close_file_with_error_log(game, self->f514[2u], self->f520.f0);
         } else if (command == 0) {
             open_file_with_retry(game, self->f514[2u], self->f520.f0, self->f524, address_of(self->f530));
         } else if (command == 2) {
@@ -513,8 +513,8 @@ GT_FUNCTION(0x08AEFCF0u, try_add_use, Word, (Game &game, Ptr<Object_08AEFCF0> se
     GT_FRAME(0x10u);
     u32 first = 0u;
     call_enter_hook(game);
-    if (self->f38 == 0u) {
-        self->f3C += 1u;
+    if (self->stop_flag == 0u) {
+        self->use_count += 1u;
         first = 1u;
     }
     call_leave_hook(game);
@@ -526,15 +526,15 @@ GT_FUNCTION(0x08AEFD48u, release_use, Word, (Game &game, Ptr<Object_08AEFCF0> se
     GT_FRAME(0x10u);
     call_enter_hook(game);
     u32 remaining = 0u;
-    if (static_cast<s32>(self->f3C) - 1 > 0) remaining = self->f3C - 1u;
-    self->f3C = remaining;
+    if (static_cast<s32>(self->use_count) - 1 > 0) remaining = self->use_count - 1u;
+    self->use_count = remaining;
     return call_leave_hook(game);
 }
 
 GT_FUNCTION(0x08AEFD90u, get_active_record_3, Word, (Game &game, s32 index, u32 report)) {
     GT_FRAME(0x10u);
     if (index >= 0) {
-        const s32 last = static_cast<s32>(g_08D42014->f0 - 1u);
+        const s32 last = static_cast<s32>(g_08D42014->count - 1u);
         if (!(last < index)) {
             const Ptr<Object_08AEFD90_result> record = g_08D42010 + (static_cast<u32>(index) << 6);
             if ((record->fC & 1u) != 0u) {

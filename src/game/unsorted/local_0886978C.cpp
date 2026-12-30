@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A0F15Cu, mActor_backward, Word, (Game &game, u32 self)) {
 // runs one of three prefix hooks by the kind's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8 (positions
 // 1-3 of the group) or mActor_restart / mActor_reset (positions 4 and 5) with (self).
 GT_FUNCTION(0x08A0F1B4u, mActor_dispatch_action_by_kind, Word, (Game &game, Ptr<Object_089D83F4> self)) {
-    const u32 kind = bit_field(self->f60, 20u, 4u);
+    const u32 kind = bit_field(self->flags, 20u, 4u);
     const u32 address = methods_08C8E090 + kind * 4u;
     if (kind == 0u) return address;
     {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08C24F98u, release_symbol_range_2, Void, (Game &game, Ptr<u32> fir
 }
 
 // Destroys the holder objects in the 4-byte slots from `first` up to `last` with gt_core_holder_destroy.
-GT_FUNCTION(0x08C35154u, func_08C35154, Void, (Game &game, u32 first, u32 last, u32)) {
+GT_FUNCTION(0x08C35154u, destroy_holder_range_via_holder_destroy, Void, (Game &game, u32 first, u32 last, u32)) {
     destroy_range(game, first, last, 0x08A5B9ECu);
 }
 

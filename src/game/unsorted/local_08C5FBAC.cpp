@@ -244,7 +244,7 @@ GT_FUNCTION(0x08C5FBACu, parse_time_by_format, DoubleWord, (Game &game, u32 self
     put(game, state.end + 4u, last_cached);
     put(game, state.end, last_buffer);
     const u32 id = LocaleId_index_of(game, &g_08D77478);
-    const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->f6C.f0);
+    const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->f6C.descriptor);
     if (id < locale->f8) state.facet = locale->f4[id];
     if (state.facet == 0u) {
         func_08B5A9FC(game);  // bad_cast: does not return

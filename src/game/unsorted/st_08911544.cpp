@@ -32,11 +32,11 @@ GT_FUNCTION(0x08911544u, init_smoother, Word, (Game &game, Ptr<Object_08911544> 
 // 0.5f at +0x10 and the byte 1 at +0x14; returns 1.
 GT_FUNCTION(0x0891156Cu, reset_smoother, Void, (Game &game, Ptr<Object_08911044> self, float value)) {
     self->f0 = value;
-    self->f4 = 0.0f;
-    self->f8 = 0.0f;
+    self->last_value = 0.0f;
+    self->level = 0.0f;
     self->fC = 0u;
-    self->f10 = 0.5f;
-    self->f14 = 1u;
+    self->factor = 0.5f;
+    self->steps = 1u;
 }
 
 // Once (the byte at +0x29 clear): sets it, fills the records at +0x44 (from the word at +0x34) and at +0x68 (from the

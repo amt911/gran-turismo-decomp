@@ -58,9 +58,9 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
     Class_08CD7B80_construct(game, archive);
     u32 result = 0u;
     if (load_table_from_file(game, object, source, archive) != 0u) {
-        const Ptr<Object_08B0B1F8> header = object->f4;
-        const u32 count = __builtin_bswap32(header->f0[3u]);
-        const u32 first_offset = __builtin_bswap32(header->f0[6u]);
+        const Ptr<Object_08B0B1F8> header = object->table;
+        const u32 count = __builtin_bswap32(header->header[3u]);
+        const u32 first_offset = __builtin_bswap32(header->header[6u]);
         result = 1u;
         put(game, frame.at(0x4DCu), count);
         put(game, frame.at(0x4D8u), first_offset);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
                 put(game, path + 4u, 0x80u);
                 put(game, path + 8u, 0u);
                 put8(game, status, 0u);
-                func_08B1CBFC(game, path, root_now);
+                assign_bounded_string_and_terminate(game, path, root_now);
                 remove_last_path_component(game, path);
                 get_file_status(game, frame.at(0x410u), word(game, path));
                 copy_record_r2219(game, other, frame.at(0x410u));
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
                         }
                         chunk[0] = buffer;
                         chunk[1] = useful;
-                        const u32 wrote = func_08B0C508(game, writer, address_of(chunk[0]));
+                        const u32 wrote = call_handle_virtual_with_value(game, writer, address_of(chunk[0]));
                         if (signed_of(wrote) < signed_of(useful)) {
                             complete = false;
                             break;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
                 close_and_release_file(game, writer);
 
                 const u32 name_field = word(game, frame.at(0x4D0u)) * 16u + 0x20u;
-                const Ptr<Object_08B0BCBC_name> name = __builtin_bswap32(word(game, object->f4 + name_field));
+                const Ptr<Object_08B0BCBC_name> name = __builtin_bswap32(word(game, object->table + name_field));
                 if (name->f0 != '.' || name->f1 != '.') {
                     const Ptr<u8> prefix_now = word(game, frame.at(0x4E0u));
                     put(game, path, address_of(name_buffer));
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
                     put(game, path + 8u, 0u);
                     name_buffer = 0u;
                     copy_normalized_path(game, path, prefix_now);
-                    append_path_components(game, path, __builtin_bswap32(word(game, object->f4 + name_field)));
+                    append_path_components(game, path, __builtin_bswap32(word(game, object->table + name_field)));
                     if (!complete) {
                         put(game, frame.at(0x4D4u), 0u);
                     } else {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
                         put(game, other + 4u, 0x80u);
                         put(game, other + 8u, 0u);
                         put8(game, frame.at(0x160u), 0u);
-                        func_08B1CBFC(game, other, &name_buffer);
+                        assign_bounded_string_and_terminate(game, other, &name_buffer);
                         remove_last_path_component(game, other);
                         get_file_status(game, frame.at(0x450u), word(game, other));
                         copy_record_r2219(game, status, frame.at(0x450u));
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08B33F44u, read_file_at_offset, Word, (Game &game, Ptr<u8> source,
     if (signed_of(handle) >= 0) {
         bool read = (key_a | key_b) == 0u;
         if (!read) {
-            const u64 checked = func_08B33B30(game, handle, flag_t0, key_a, key_b, 0u);
+            const u64 checked = seek_file_with_retry(game, handle, flag_t0, key_a, key_b, 0u);
             const u32 value = static_cast<u32>(checked);
             const u32 second = static_cast<u32>(checked >> 32);
             if (signed_of(second) < 0) {

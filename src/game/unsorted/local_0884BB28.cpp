@@ -54,18 +54,18 @@ GT_FUNCTION(0x0884BB28u, MRaceParameter_getHashCodeForOnline, Word, (Game &game,
 // array block (array - 4); +0x10 becomes 0.
 GT_FUNCTION(0x088AF1D0u, Class_08CC2F18_destroy, Void, (Game &game, Ptr<Object_088AF0F8> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088ABCA8_1> first_block = self->fC;
-    self->f4 = 0u;
+    const Ptr<Object_088ABCA8_1> first_block = self->pose_array;
+    self->element_count = 0u;
     if (first_block != 0u) {
         operator_delete_array(game, first_block);
-        self->fC = 0u;
+        self->pose_array = 0u;
     }
-    const Ptr<u32> second_block = self->f8;
+    const Ptr<u32> second_block = self->element_pointers;
     if (second_block != 0u) {
         operator_delete_array(game, second_block);
-        self->f8 = 0u;
+        self->element_pointers = 0u;
     }
-    const Ptr<Object_088AB42C> array = self->f10;
+    const Ptr<Object_088AB42C> array = self->record_array;
     if (array == 0u) return;
     const u32 count = word(game, array - 4u);
     const Ptr<Object_088AB42C> end = array + count * 0x440u;
@@ -74,27 +74,27 @@ GT_FUNCTION(0x088AF1D0u, Class_08CC2F18_destroy, Void, (Game &game, Ptr<Object_0
         for (;;) {
             element -= 0x440u;
             call_virtual(game, element, 0u, {element});
-            if (self->f10 == element) break;
+            if (self->record_array == element) break;
         }
     }
     operator_delete_array(game, element - 4u);
-    self->f10 = 0u;
+    self->record_array = 0u;
 }
 
-// Checks the record with func_089261BC(self, record, fourth); when that answers nonzero, releases the string at
+// Checks the record with is_entry_vehicle_with_flag(self, record, fourth); when that answers nonzero, releases the string at
 // record + 0x5C8 and tail-calls set_mode_and_apply(self->field_1E0, 0); otherwise copies 0x1D0 bytes from the table's
 // +0x10 to self + 0x10, clears the byte at record + 0x1FC5 when it is 1 and returns 1.
-GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> self, Ptr<Object_08865F04_2> record, u32, u32 fourth)) {
+GT_FUNCTION(0x08920470u, Class_08CC6020_check_record_and_copy_table, Word, (Game &game, Ptr<Object_08920470> self, Ptr<Object_08865F04_2> record, u32, u32 fourth)) {
     GT_FRAME(0x10u);
-    if (func_089261BC(game, self, record, fourth) != 0u) {
-        set_flags_and_record_list(game, record->f5C8, 0u, 0u, 0u);
+    if (is_entry_vehicle_with_flag(game, self, record, fourth) != 0u) {
+        set_flags_and_record_list(game, record->observer, 0u, 0u, 0u);
         frame.close();
         return set_mode_and_apply(game, self->f1E0, 0u);
     }
     const Ptr<Object_0891FC34_3> holder = self->f1E0;
-    const Ptr<Object_0891FC34_3> table = holder->f1FB4;
+    const Ptr<Object_0891FC34_3> table = holder->previous_entry;
     const u32 end = table + 0x1E0u;
-    Ptr<Object_08BDCDC4_result> from = address_of(table->f10);
+    Ptr<Object_08BDCDC4_result> from = address_of(table->area);
     Ptr<Object_08920470_to> to = address_of(self->f10);
     do {
         const u32 w0 = from->f0;
@@ -108,29 +108,29 @@ GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> 
         ++from;
         ++to;
     } while (from != end);
-    const u32 flag = holder->f1FC5;
-    if (flag == 1u) holder->f1FC5 = 0u;
+    const u32 flag = holder->pending_flag;
+    if (flag == 1u) holder->pending_flag = 0u;
     return 1u;
 }
 
 // Constructor of self: vtable 0x08CCB980, zeroed fields, sub-objects built at +0x20, +0x24, +0x3C, +0x4C and +0x54
-// and the byte at +0x58 copied from 0x08CFF20C; ends with a tail call func_08C22DDC(self+0x24, 0xA).
+// and the byte at +0x58 copied from 0x08CFF20C; ends with a tail call reserve_thread_scope_vector(self+0x24, 0xA).
 GT_FUNCTION(0x08A629FCu, hThread_construct, Void, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C22DDC> sub = address_of(self->f24);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CCB980;
+    self->method_table = methods_08CCB980;
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;
-    self->f20 = get_current_thread_object(game);
-    sub->f4 = 0u;
-    sub->f8 = 0u;
-    sub->f0 = 0u;
+    self->current_thread = get_current_thread_object(game);
+    sub->end = 0u;
+    sub->capacity = 0u;
+    sub->begin = 0u;
     self->f30 = 0u;
     self->f34 = 0u;
     self->f38 = 0u;
-    self->f3C = create_with_groups(game, 0u, 0u, 0u, 1u);
+    self->group = create_with_groups(game, 0u, 0u, 0u, 1u);
     self->f40 = 0u;
     self->f44 = 0u;
     self->f48 = 0u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A629FCu, hThread_construct, Void, (Game &game, Ptr<hThread> self
     gt_core_holder_copy_2(game, self + 0x54u, &g_08CF6ED8);
     put8(game, self + 0x58u, g_08CFF20C);
     frame.close();
-    func_08C22DDC(game, sub, 0xAu);
+    reserve_thread_scope_vector(game, sub, 0xAu);
 }
 
 // Sets the four float arguments (f12-f15) from the flag bit 4 at self+0xE2 (identity or swap), calls 0x08B5A838,
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B05444u, draw_element_lines, Void, (Game &game, Ptr<Object_08AFD
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const bool flagged = (self->fE2 & 4u) != 0u;
+    const bool flagged = (self->flags & 4u) != 0u;
     render::set_colour_from(game, flagged ? 0.0f : 1.0f, flagged ? 1.0f : 0.0f, 0.0f, 1.0f);
     render::push_matrix(game);
     const u64 value = func_08C45F08(game, self, self + 0x20u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B05444u, draw_element_lines, Void, (Game &game, Ptr<Object_08AFD
     local_4 = high;
     build_transform_matrix(game, frame.at(8u), low, high);
     render::multiply_matrix(game, frame.at(8u));
-    draw_all_element_lines(game, self->fD8);
+    draw_all_element_lines(game, self->collision_shape);
     render::pop_matrix(game);
 }
 

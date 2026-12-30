@@ -34,7 +34,7 @@ u32 substring_t1(Game &game, u32 destination, u32 source, u32 position, u32 coun
 
 } // namespace
 
-GT_FUNCTION(0x08C76978u, func_08C76978, Word, (Game &game, Ptr<u32> destination, Ptr<Object_08C76978_1> source, u32 position, u32 count, u32)) {
+GT_FUNCTION(0x08C76978u, get_substring, Word, (Game &game, Ptr<u32> destination, Ptr<Object_08C76978_1> source, u32 position, u32 count, u32)) {
     return substring_t1(game, destination, source, position, count, text_08CB594C);
 }
 

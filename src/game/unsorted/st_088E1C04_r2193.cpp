@@ -17,7 +17,7 @@ using namespace structured;
 // for the record's angle, texture coordinates chosen by the top bits of the record's byte +2.
 GT_FUNCTION(0x088F3140u, draw_particle, Void, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Vector4> particle)) {
     GT_FRAME(0x60u);
-    const Ptr<Object_088F2D38_row> record = address_of(system->f4->f0[bits(particle->w)]);
+    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->f0[bits(particle->w)]);
     const u32 colour = compute_particle_colour(game, system, pointer_cast<Object_088F3084_1>(particle));
     const float angle = record->f14;
     const u32 frame_index = u8_at(game, record + 2u) >> 6;

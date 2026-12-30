@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
     voice->f1C = field_14;
     func_08B3E64C(game, voice, entry->fC, entry->f10, entry->f14);
 
-    const u32 key = static_cast<u32>(voice->f0);
+    const u32 key = static_cast<u32>(voice->voice_id);
     const Ptr<Object_08B452EC_node> node = allocate_aligned_block_3(game, pool, 0xCu, 0x10u);
     // What a1 holds at the last call: the original never sets it for that call, so it is what the code below last used it for.
     u32 leftover = later_argument(game, 1u);
@@ -125,11 +125,11 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
             }
         }
     }
-    if (voice->f28 >= 0 && entry->fC != 0u) {
-        call_primary_handler(game, entry, static_cast<u32>(s16(descriptor->fC)), static_cast<u32>(voice->f0));
+    if (voice->voice_group >= 0 && entry->fC != 0u) {
+        call_primary_handler(game, entry, static_cast<u32>(s16(descriptor->fC)), static_cast<u32>(voice->voice_id));
         leftover = later_argument(game, 1u);
     }
-    const s32 channel_key = voice->f16;
+    const s32 channel_key = voice->channel_key;
     const Ptr<Object_08B42618_1> channel = find_element_by_word_pair(game, word(game, sender_slot) + 0x8DCu, leftover, static_cast<u32>(channel_key), static_cast<u32>(channel_key >> 31));
     if (channel != 0u && channel->f5 == 0u) channel->f5 = 1u;
 }

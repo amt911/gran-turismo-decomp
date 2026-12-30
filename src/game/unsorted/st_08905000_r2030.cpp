@@ -28,8 +28,8 @@ GT_FUNCTION(0x08905000u, locate_point_between_rows_2, Void, (Game &game, Ptr<Obj
     }
     float wrapped = -1.0f;
     if (std::fabs(record.z) < float_of(0x7F7FFFFFu)) {
-        const float limit = second->f24;
-        const float span = object->f14;
+        const float limit = second->track_position;
+        const float span = object->period;
         float end = third->f24;
         if (end < limit) end += span;
         const float fraction = record.x;

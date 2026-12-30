@@ -53,16 +53,16 @@ GT_FUNCTION(0x08949D40u, select_value_by_drive_kind, Float, (Game &game, Ptr<Car
     const Ptr<CarState> object = record->state;
     const Ptr<CarRecord> sub = record->record;
     float result = 0.0f;
-    const u32 kind = sub->f270.f0;
+    const u32 kind = sub->vehicle_state.drivetrain_type;
     if (kind >= 0xCu) return result;
     switch (methods_08C8B3B8[kind]) {
-    case 0x08949D78u: result = object->f5FC[1u]; break;
-    case 0x08949D80u: result = object->f5FC[0u]; break;
-    case 0x08949D88u: result = (object->f5FC[0u] + object->f5FC[1u]) * 0.5f; break;
+    case 0x08949D78u: result = object->driven_wheel_speeds[1u]; break;
+    case 0x08949D80u: result = object->driven_wheel_speeds[0u]; break;
+    case 0x08949D88u: result = (object->driven_wheel_speeds[0u] + object->driven_wheel_speeds[1u]) * 0.5f; break;
     case 0x08949DA4u: {
-        const float first = object->f5FC[1u];
-        const float second = object->f5FC[0u];
-        const float weight = sub->f270.f8;
+        const float first = object->driven_wheel_speeds[1u];
+        const float second = object->driven_wheel_speeds[0u];
+        const float weight = sub->vehicle_state.ratio;
         result = first + weight * (second - first);
         break;
     }
@@ -111,16 +111,16 @@ GT_FUNCTION(0x08A8AB58u, hDouble_to_float, Word, (Game &game, Ptr<hDouble> self)
 // Returns the node after the popped one and the node before it.
 GT_FUNCTION(0x08BBD1B8u, unlink_list_node, DoubleWord, (Game &game, Ptr<Object_08BBD1B8> list, Ptr<Object_08BBD1B8_1> entry)) {
     const u32 node = entry->f0;
-    const u32 count = list->f8;
+    const u32 count = list->count;
     const Ptr<Object_08BBD5F8> previous = entry->f4;
     const Ptr<Object_08BBD5F8> next = word(game, node != 0u ? node + 4u : 0u);
-    list->f8 = count - 1u;
+    list->count = count - 1u;
     if (previous != 0u) {
-        previous->f4 = next;
-        if (next == 0u) list->f4 = previous;
+        previous->next = next;
+        if (next == 0u) list->tail = previous;
     } else {
-        list->f0 = next;
-        if (next == 0u) list->f4 = 0u;
+        list->head = next;
+        if (next == 0u) list->tail = 0u;
     }
     return pair(next, previous);
 }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BBD1B8u, unlink_list_node, DoubleWord, (Game &game, Ptr<Object_0
 // Calls the virtual at +0x108 of self with a1 = a two-byte scratch in the frame and a2 = 2. When it answers 2, the scratch bytes
 // are packed: byte i goes to bit 8 * i (8 * (1 - i) when the word at +0x24 is non-zero), OR-ed together and kept to 16 bits
 // (unsigned); otherwise 0. Returns the packed value in v0 and the last shift (2 on the other path) in v1.
-GT_FUNCTION(0x08C39D10u, func_08C39D10, DoubleWord, (Game &game, Ptr<Object_08AB5F80> self)) {
+GT_FUNCTION(0x08C39D10u, read_unsigned_short_with_byte_order, DoubleWord, (Game &game, Ptr<Object_08AB5F80> self)) {
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 answer = call_virtual(game, self, 0x108u, {self, scratch, 2u}).v0;

@@ -21,8 +21,8 @@ GT_FUNCTION(0x088AD680u, compute_impulse_vector, Void, (Game &game, Ptr<Object_0
       // the upper half of that constant's address
     const float lever = cross_vector2(game, other, pair);
     const float lever_squared = psp_mul(lever, lever);
-    const float inverse_inertia = 1.0f / object->f430;
-    const float inverse_mass = 1.0f / object->f42C;
+    const float inverse_inertia = 1.0f / object->inertia;
+    const float inverse_mass = 1.0f / object->mass;
     const float angular = psp_mul(lever_squared, inverse_inertia);
     const float denominator = inverse_mass + angular;
     float factor = 0.0f;
@@ -31,8 +31,8 @@ GT_FUNCTION(0x088AD680u, compute_impulse_vector, Void, (Game &game, Ptr<Object_0
         const float bounce = -(restitution + 1.0f);
         factor = psp_mul(bounce, along) / denominator;
     }
-    const float y = pair->f4;
-    const float x = pair->f0;
+    const float y = pair->y;
+    const float x = pair->x;
     local_0[1] = y;
     local_0[0] = x;
     scale_vector2(game, &local_0[0], factor);

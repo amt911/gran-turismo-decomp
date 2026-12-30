@@ -55,7 +55,7 @@ GT_FUNCTION(0x0883B950u, get_int64_value, DoubleWord, (Game &game, Ptr<Object_08
     }
     const u32 text = frame.at(4u);
     call_virtual(game, object, 0xCu, {text, object});
-    const u64 result = func_08931014(game, word(game, text));
+    const u64 result = get_specdb_slot_34_value(game, word(game, text));
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {

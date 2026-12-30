@@ -73,14 +73,14 @@ GT_FUNCTION(0x0881F5CCu, list_filtered_cars, Word, (Game &game, Ptr<Object_0881F
                     } else {
                         if (holder == 0u) gt_core_null_object_check(game);
                         const Ptr<Object_08B8A03C> entries = address_of(holder->f14);
-                        const Ptr<Object_08B859C4_1> finish = entries->f4;
-                        if (finish == entries->f8) {
+                        const Ptr<Object_08B859C4_1> finish = entries->end;
+                        if (finish == entries->capacity) {
                             insert_into_holder_vector(game, entries, finish, entry);
                         } else if (finish != 0u) {
                             Holder_copy_3(game, finish, entry);
-                            entries->f4 = entries->f4 + 4u;
+                            entries->end = entries->end + 4u;
                         } else {
-                            entries->f4 = finish + 4u;
+                            entries->end = finish + 4u;
                         }
                     }
                     gt_core_holder_destroy(game, entry);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0881F5CCu, list_filtered_cars, Word, (Game &game, Ptr<Object_0881F
         if (wanted < size) {
             erase_holder_range(game, pointer_cast<Object_089E8408_current>(entries), begin + wanted * 4u, finish);
         } else {
-            func_08B85F30(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, &filler);
+            fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(entries), finish, wanted - size, &filler);
         }
         gt_core_holder_destroy(game, &filler);
         const u32 target = word(game, saved_result);

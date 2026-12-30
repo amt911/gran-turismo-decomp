@@ -16,7 +16,7 @@ using namespace structured;
 
 // Looks up the 64-bit id at self (a0) of the given kind (a1); returns 1 when it is not (-1,-1), the lookup finds it,
 // kind is 20 and the copy's words +0xB8/+0xBC are both -1, else 0.
-GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
+GT_FUNCTION(0x089343A8u, is_kind_20_record_unset, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
     GT_FRAME(0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
     const Ptr<Object_089364AC> manager = SpecDB_instance(game);
@@ -120,18 +120,18 @@ GT_FUNCTION(0x08942548u, scale_tyre_values_by_curve, Void, (Game &game, Ptr<CarR
             continue;
         }
         const u32 pair = index / 3u;
-        const float half = object->f13D0[pair] * 0.5f;
-        const float input = half + object->f360[pair].f44;
+        const float half = object->axle_track[pair] * 0.5f;
+        const float input = half + object->axles[pair].maximum;
         const float mixed = func_08946C58(game, object, pair * 2u, input);
         const float before = tyre->f0;
         const float factor = evaluate_curve_at(game, address_of(tyre->f224), mixed);
         tyre->f0 = before * factor;
     }
-    const float left = object->f4A8[0u].f8[0u];
-    const float right = object->f4A8[3u].f8[0u];
-    object->f13E2 = 0u;
+    const float left = object->tyres[0u].f8[0u];
+    const float right = object->tyres[3u].f8[0u];
+    object->halve_flag = 0u;
     if (!(left == right)) {
-        object->f13E2 = 1u;
+        object->halve_flag = 1u;
     }
 }
 

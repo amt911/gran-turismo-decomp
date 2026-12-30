@@ -22,23 +22,23 @@ using namespace structured;
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): index != -1 on every compared case: the element address (index * 0xF0, `bltz` not taken) is never computed (the answer's +8 is always 0), and the `bne` of the second-object case that skips the `(object - base) >> 4` fixup is not taken either.
 GT_FUNCTION(0x08C48120u, erase_record_list_node, Void, (Game &game, Ptr<Object_08C48120> out, Ptr<Object_08C48120_1> cache, Ptr<Object_08C48120_2> source)) {
     const Ptr<Object_08C48120_entry> entry = source->f8;
-    const u32 counter = cache->f4;
+    const u32 counter = cache->count;
     const Ptr<Object_08C48120_second> second = source->fC;
     const s32 index = static_cast<s16>(entry->fE8);
-    cache->f4 = counter - 1u;
+    cache->count = counter - 1u;
     if (second != 0u) {
         second->fE8 = static_cast<u16>(index);
         if (index == -1) {
-            const u32 base = cache->f8->f0;
+            const u32 base = cache->table->f0;
             const u32 quotient = static_cast<u32>(signed_of(second - base) >> 4);
-            cache->f2 = static_cast<u16>(quotient * 0xEEEEEEEFu);
+            cache->position = static_cast<u16>(quotient * 0xEEEEEEEFu);
         }
     } else {
-        cache->f0 = static_cast<u16>(index);
-        if (index == -1) cache->f2 = static_cast<u16>(index);
+        cache->index = static_cast<u16>(index);
+        if (index == -1) cache->position = static_cast<u16>(index);
     }
     u32 element = 0u;
-    if (index >= 0) element = cache->f8->f0 + (static_cast<u32>(index) << 8) - (static_cast<u32>(index) << 4);
+    if (index >= 0) element = cache->table->f0 + (static_cast<u32>(index) << 8) - (static_cast<u32>(index) << 4);
     const u32 kept = source->f4;
     out->fC = second;
     out->f4 = kept;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08C48120u, erase_record_list_node, Void, (Game &game, Ptr<Object_0
 // including) a1 into a2, both walking by 0xF0. A null destination skips the record it lands on — the test is made every
 // iteration, so a walk that starts null copies from the second record to 0xF0. v0 = the destination after the last
 // record, i.e. a2 itself when a1 == a0.
-GT_FUNCTION(0x08C481C8u, func_08C481C8, Word, (Game &game, u32 source, Ptr<Object_08C46E38_1> end, Ptr<Object_08AFD524> destination)) {
+GT_FUNCTION(0x08C481C8u, copy_240_byte_record_range, Word, (Game &game, u32 source, Ptr<Object_08C46E38_1> end, Ptr<Object_08AFD524> destination)) {
     if (end == source) {
         return destination;
     }
@@ -294,10 +294,10 @@ GT_FUNCTION(0x08C498F4u, func_08C498F4, Void, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C49930u, erase_halfword_range_2, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<u8> start, Ptr<u8> end)) {
     GT_FRAME(0x30u);
     const u32 masked = (end - start) & ~((1u << 1u) - 1u);
-    const u32 tail = self->f4 - end;
+    const u32 tail = self->end - end;
     gt_libc_memmove(game, start, end, tail);
-    func_08C46F94(game, tail + start, self->f4);
-    self->f4 = self->f4 - masked;
+    func_08C46F94(game, tail + start, self->end);
+    self->end = self->end - masked;
 }
 
 GT_FUNCTION(0x08C499B0u, func_08C499B0, Void, (Game &, u32 cursor, u32 last)) {
@@ -312,9 +312,9 @@ GT_FUNCTION(0x08C499ECu, func_08C499EC, Void, (Game &, u32 cursor, u32 last)) {
 // [a2, word(a0+4)) in 240-byte elements (each as fifteen 4-word chunks), appends through 0x08C47014 and shrinks the
 // container's size by the copied byte count with the low four bits cleared. The count is the asm's `mult`/`mflo` by
 // 0xEEEEEEEF (the low product), so a signed `> 0` test decides. v0 = a1.
-GT_FUNCTION(0x08C49A28u, func_08C49A28, Void, (Game &game, Ptr<Object_08AFD994_1> self, Ptr<Object_08AFD524> destination, Ptr<Object_08C46E38_1> source)) {
+GT_FUNCTION(0x08C49A28u, copy_240_byte_records_and_shrink, Void, (Game &game, Ptr<Object_08AFD994_1> self, Ptr<Object_08AFD524> destination, Ptr<Object_08C46E38_1> source)) {
     GT_FRAME(0x20u);
-    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(self->f0.f4 - source) >> 4) * 0xEEEEEEEFu);
+    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(self->record_array.end - source) >> 4) * 0xEEEEEEEFu);
     Ptr<Object_08AFD524> out = destination;
     if (count > 0) {
         u32 from = source;
@@ -329,15 +329,15 @@ GT_FUNCTION(0x08C49A28u, func_08C49A28, Void, (Game &game, Ptr<Object_08AFD994_1
             ++out;
         }
     }
-    func_08C47014(game, out, pointer_cast<Object_08C46E38_1>(self->f0.f4));
-    self->f0.f4 = self->f0.f4 - ((source - destination) & ~15u);
+    func_08C47014(game, out, pointer_cast<Object_08C46E38_1>(self->record_array.end));
+    self->record_array.end = self->record_array.end - ((source - destination) & ~15u);
 }
 
 // 0x08C49C28 (a0 = container, a1 = destination, a2 = source): copies `count` 0x54-byte records from a2 to a1 with
 // count = (*(a0+4) - a2) / 0x54, then releases the tail with 0x08C47024; v0 = a1.
 GT_FUNCTION(0x08C49C28u, erase_large_record_range, Void, (Game &game, Ptr<Object_089AFA10_2> container, Ptr<Object_08C49C28_1> destination, Ptr<Object_08C46E38_1> source)) {
     GT_FRAME(0x20u);
-    const s32 difference = static_cast<s32>(container->f4 - source);
+    const s32 difference = static_cast<s32>(container->end - source);
     const s32 count = static_cast<s32>(static_cast<u32>(difference >> 2) * 0x3CF3CF3Du);
     Ptr<Object_08C49C28_1> out = destination;
     if (count > 0) {
@@ -367,10 +367,10 @@ GT_FUNCTION(0x08C49C28u, erase_large_record_range, Void, (Game &game, Ptr<Object
             ++out;
         } while (index != count);
     }
-    const Ptr<Object_08C46F94_1> end = container->f4;
+    const Ptr<Object_08C46F94_1> end = container->end;
     func_08C47024(game, pointer_cast<Object_08B014BC_1>(out), end);
     const u32 delta = (source - destination) & ~3u;
-    container->f4 = container->f4 - delta;
+    container->end = container->end - delta;
 }
 
 // 0x08C49D08 (a0 = a vector of 6-byte records with its end word at +4, a1 = destination, a2 = source): the record count is
@@ -379,7 +379,7 @@ GT_FUNCTION(0x08C49C28u, erase_large_record_range, Void, (Game &game, Ptr<Object
 // v0 = the destination.
 GT_FUNCTION(0x08C49D08u, erase_six_byte_range, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08C470A4> destination, u32 source)) {
     GT_FRAME(0x20u);
-    const u32 halved = static_cast<u32>(static_cast<s32>(self->f4 - source) >> 1);
+    const u32 halved = static_cast<u32>(static_cast<s32>(self->end - source) >> 1);
     const s32 count = static_cast<s32>(halved * 0xAAAAAAABu);
     Ptr<Object_08C470A4> at = destination;
     u32 from = source;
@@ -390,17 +390,17 @@ GT_FUNCTION(0x08C49D08u, erase_six_byte_range, Void, (Game &game, Ptr<Object_089
             from += 6u;
         }
     }
-    func_08C470A4(game, at, self->f4);
-    self->f4 = self->f4 - ((source - destination) & ~1u);
+    func_08C470A4(game, at, self->end);
+    self->end = self->end - ((source - destination) & ~1u);
 }
 
-GT_FUNCTION(0x08C49DC0u, func_08C49DC0, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<u8> start, Ptr<u8> end)) {
+GT_FUNCTION(0x08C49DC0u, erase_byte_range_by_memmove, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<u8> start, Ptr<u8> end)) {
     GT_FRAME(0x30u);
     const u32 masked = (end - start) & ~((1u << 2u) - 1u);
-    const u32 tail = self->f4 - end;
+    const u32 tail = self->end - end;
     gt_libc_memmove(game, start, end, tail);
-    func_08C46FD4(game, tail + start, self->f4);
-    self->f4 = self->f4 - masked;
+    func_08C46FD4(game, tail + start, self->end);
+    self->end = self->end - masked;
 }
 
 GT_FUNCTION(0x08C49E40u, func_08C49E40, Void, (Game &, u32 cursor, u32 last)) {
@@ -467,47 +467,47 @@ GT_FUNCTION(0x08C4AA0Cu, Class_08CD79B0_destroy, Void, (Game &game, u32, Ptr<Obj
     GT_FRAME(0x20u);
     if (self == 0u) return;
     const auto release = [&](Ptr<Object_089AFA10_2> field) {
-        const Ptr<Object_08B00E90_base> storage = pointer_cast<Object_08B00E90_base>(field->f0);
+        const Ptr<Object_08B00E90_base> storage = pointer_cast<Object_08B00E90_base>(field->begin);
         if (storage != 0u) gt_libc_free(game, storage);
     };
     const auto erase = [&](u32 routine, Ptr<Object_089AFA10_2> field, u32 slot) {
-        const Ptr<Object_08B00E90_base> begin = pointer_cast<Object_08B00E90_base>(field->f0);
-        const Ptr<Object_08C46F94_1> end = field->f4;
+        const Ptr<Object_08B00E90_base> begin = pointer_cast<Object_08B00E90_base>(field->begin);
+        const Ptr<Object_08C46F94_1> end = field->end;
         call_address(game, routine, {begin, end, frame.at(slot)});
         release(field);
     };
     // A small header (self-linking halfwords and a count) reset before its list is torn down.
     const auto reset = [&](Ptr<Object_08C46CB0_1> header) {
-        header->f4 = 0u;
-        header->f2 = 0xFFFFu;
-        header->f0 = 0xFFFFu;
+        header->count = 0u;
+        header->index = 0xFFFFu;
+        header->next = 0xFFFFu;
     };
     const auto clear = [&](u32 unlink, u32 destroy, Ptr<Object_089AFA10_2> field, u32 slot) {
-        const Ptr<Object_08B00E90_base> begin = pointer_cast<Object_08B00E90_base>(field->f0);
-        const Ptr<Object_08C46F94_1> end = field->f4;
+        const Ptr<Object_08B00E90_base> begin = pointer_cast<Object_08B00E90_base>(field->begin);
+        const Ptr<Object_08C46F94_1> end = field->end;
         call_address(game, unlink, {field, begin, end});
         erase(destroy, field, slot);
     };
     erase(0x08C499B0u, self + 0xECu, 0xAu);
     erase(0x08C498D4u, self + 0xE0u, 0x9u);
     erase(0x08C498C4u, self + 0xD4u, 0x8u);
-    erase(0x08C498B4u, address_of(self->fC8), 0x7u);
+    erase(0x08C498B4u, address_of(self->constraints), 0x7u);
     erase(0x08BBB838u, self + 0xA8u, 0x6u);
     reset(self + 0x88u);
     clear(0x08C49D08u, 0x08C49F14u, self + 0x7Cu, 0x5u);
     reset(self + 0x6Cu);
-    clear(0x08C49C28u, 0x08C49E40u, address_of(self->f60), 0x4u);
+    clear(0x08C49C28u, 0x08C49E40u, address_of(self->node_array), 0x4u);
     reset(self + 0x50u);
     clear(0x08C49B00u, 0x08C49EB8u, self + 0x44u, 0x3u);
     erase(0x08C499ECu, self + 0x38u, 0x2u);
     erase(0x08C499B0u, self + 0x2Cu, 0x1u);
     put16(game, self + 0xEu, 0xFFFFu);
-    self->f0.f10 = 0u;
-    const Ptr<Object_08AFD524> begin = pointer_cast<Object_08AFD524>(self->f0.f0);
-    const Ptr<Object_08C46E38_1> end = pointer_cast<Object_08C46E38_1>(self->f0.f4);
+    self->record_array.f10 = 0u;
+    const Ptr<Object_08AFD524> begin = pointer_cast<Object_08AFD524>(self->record_array.begin);
+    const Ptr<Object_08C46E38_1> end = pointer_cast<Object_08C46E38_1>(self->record_array.end);
     put16(game, self + 0xCu, 0xFFFFu);
-    func_08C49A28(game, self, begin, end);
-    erase(0x08C49F64u, address_of(self->f0), 0x0u);
+    copy_240_byte_records_and_shrink(game, self, begin, end);
+    erase(0x08C49F64u, address_of(self->record_array), 0x0u);
     operator_delete(game, self);
 }
 
@@ -542,17 +542,17 @@ GT_FUNCTION(0x08C4ACC8u, func_08C4ACC8, Word, (Game &, Ptr<Object_08C4ACC8> firs
 // scale_vector3_in_place(v, s): v x= *s (three floats; *s is read again after each store, as the asm does).
 GT_FUNCTION(0x08C4ACD0u, scale_vector3_in_place, Void, (Game &game, Ptr<Object_08BAE2B0> v, Ptr<float> s)) {
     float factor = *s;
-    float x_component = v->f0;
-    float y_component = v->f4;
-    float z_component = v->f8;
+    float x_component = v->x;
+    float y_component = v->y;
+    float z_component = v->z;
     x_component = hot::psp_mul(x_component, factor);
-    v->f0 = x_component;
+    v->x = x_component;
     factor = *s;
     y_component = hot::psp_mul(y_component, factor);
-    v->f4 = y_component;
+    v->y = y_component;
     x_component = *s;
     z_component = hot::psp_mul(z_component, x_component);
-    v->f8 = z_component;
+    v->z = z_component;
 }
 
 // 0x08C4AD04 (a0 = source, a1 = end, a2 = destination): copies records of 0x70 bytes from [a0, a1) to a2 and answers the end of
@@ -583,7 +583,7 @@ GT_FUNCTION(0x08C4AD04u, copy_112_byte_records, Void, (Game &game, u32 source, u
 }
 
 // Copies 4-byte records (two halfwords) from [a0, a1) to a2, advancing the destination even when a2 is null; v0 = the end destination.
-GT_FUNCTION(0x08C4AD60u, func_08C4AD60, Void, (Game &game, Ptr<Object_08C4AD60> src, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4AD60_2> dst)) {
+GT_FUNCTION(0x08C4AD60u, copy_halfword_pairs_for_shift_up, Void, (Game &game, Ptr<Object_08C4AD60> src, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4AD60_2> dst)) {
     while (src != end) {
         if (dst != 0u) {
             dst->f0 = src->f0;
@@ -606,12 +606,12 @@ GT_FUNCTION(0x08C4AF5Cu, fill_24_byte_record_range, Void, (Game &game, Ptr<Objec
         const u32 fourth = block->fC;
         const u32 fifth = block->f10;
         const u32 sixth = block->f14;
-        record->f0[0u].f0[0u] = first;
-        record->f0[0u].f0[1u] = second;
-        record->f0[0u].f0[2u] = third;
-        record->f0[0u].f0[3u] = fourth;
-        record->f0[0u].f0[4u] = fifth;
-        record->f0[0u].f0[5u] = sixth;
+        record->records[0u].f0[0u] = first;
+        record->records[0u].f0[1u] = second;
+        record->records[0u].f0[2u] = third;
+        record->records[0u].f0[3u] = fourth;
+        record->records[0u].f0[4u] = fifth;
+        record->records[0u].f0[5u] = sixth;
         ++record;
     } while (record != end);
 }
@@ -621,12 +621,12 @@ GT_FUNCTION(0x08C4AFB4u, copy_24_byte_records_2, Void, (Game &game, Ptr<Object_0
         do {
             const Ptr<Object_08C4AF5C> next = src + 0x18u;
             if (dst != 0u) {
-                const u32 w0 = src->f0[0u].f0[0u];
-                const u32 w1 = src->f0[0u].f0[1u];
-                const u32 w2 = src->f0[0u].f0[2u];
-                const u32 w3 = src->f0[0u].f0[3u];
-                const u32 w4 = src->f0[0u].f0[4u];
-                const u32 w5 = src->f0[0u].f0[5u];
+                const u32 w0 = src->records[0u].f0[0u];
+                const u32 w1 = src->records[0u].f0[1u];
+                const u32 w2 = src->records[0u].f0[2u];
+                const u32 w3 = src->records[0u].f0[3u];
+                const u32 w4 = src->records[0u].f0[4u];
+                const u32 w5 = src->records[0u].f0[5u];
                 dst->f0 = w0;
                 dst->f4 = w1;
                 dst->f8 = w2;
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08C4B274u, func_08C4B274, Void, (Game &, u32 cursor, u32 last)) {
 // container's size by the copied byte count with the low four bits cleared. v0 = a1, v1 = the new size.
 GT_FUNCTION(0x08C4B284u, erase_112_byte_records, Void, (Game &game, Ptr<Object_08B05DC4> self, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
-    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((self->f4 - source)) >> 4) * 0xB6DB6DB7u);
+    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((self->end - source)) >> 4) * 0xB6DB6DB7u);
     u32 out = destination;
     if (count > 0) {
         u32 from = source;
@@ -682,10 +682,10 @@ GT_FUNCTION(0x08C4B284u, erase_112_byte_records, Void, (Game &game, Ptr<Object_0
             out += 0x70u;
         }
     }
-    func_08C4B274(game, out, self->f4);
-    const u32 size = self->f4;
+    func_08C4B274(game, out, self->end);
+    const u32 size = self->end;
     const u32 new_size = size - ((source - destination) & ~15u);
-    self->f4 = new_size;
+    self->end = new_size;
 }
 
 GT_FUNCTION(0x08C4B42Cu, func_08C4B42C, Void, (Game &, Ptr<Object_08C4B42C> cursor, Ptr<Object_08C4AF5C> last)) {
@@ -699,7 +699,7 @@ GT_FUNCTION(0x08C4B43Cu, erase_24_byte_records, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     // The record count is the low word of ((end - source) >> 3) times 0xAAAAAAAB, the modular inverse of 3 (0x18 is
     // 8 * 3); the asm keeps the low `mult` word, never a high word or a shift of it.
-    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((self->f4 - source)) >> 3) * 0xAAAAAAABu);
+    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((self->end - source)) >> 3) * 0xAAAAAAABu);
     Ptr<Object_08C4B42C> out = destination;
     if (count > 0) {
         Ptr<Object_08C4AF5C> in = source;
@@ -707,12 +707,12 @@ GT_FUNCTION(0x08C4B43Cu, erase_24_byte_records, Void, (Game &game, Ptr<Object_08
         // of a record (v0, v1, a0..a3) before it stores any of them, so a destination that overlaps the source
         // copies the values the record had at the start of the trip.
         for (s32 done = 0; done != count; ++done) {
-            const u32 record0 = in->f0[0u].f0[0u];
-            const u32 record1 = in->f0[0u].f0[1u];
-            const u32 record2 = in->f0[0u].f0[2u];
-            const u32 record3 = in->f0[0u].f0[3u];
-            const u32 record4 = in->f0[0u].f0[4u];
-            const u32 record5 = in->f0[0u].f0[5u];
+            const u32 record0 = in->records[0u].f0[0u];
+            const u32 record1 = in->records[0u].f0[1u];
+            const u32 record2 = in->records[0u].f0[2u];
+            const u32 record3 = in->records[0u].f0[3u];
+            const u32 record4 = in->records[0u].f0[4u];
+            const u32 record5 = in->records[0u].f0[5u];
             out->f0 = record0;
             out->f4 = record1;
             out->f8 = record2;
@@ -725,10 +725,10 @@ GT_FUNCTION(0x08C4B43Cu, erase_24_byte_records, Void, (Game &game, Ptr<Object_08
     }
     // The end is read again for the call (the copy may have written it), then once more after the call; the size
     // drops by the copied byte count with the low three bits cleared (`ins $v0, $zero, 0, 3`).
-    func_08C4B42C(game, out, pointer_cast<Object_08C4AF5C>(self->f4));
-    const Ptr<Object_08C4AF5C> end = pointer_cast<Object_08C4AF5C>(self->f4);
+    func_08C4B42C(game, out, pointer_cast<Object_08C4AF5C>(self->end));
+    const Ptr<Object_08C4AF5C> end = pointer_cast<Object_08C4AF5C>(self->end);
     const Ptr<Object_08C4AF5C> shrunk = end - ((source - destination) & ~7u);
-    self->f4 = address_of(shrunk->f0[0u]);
+    self->end = address_of(shrunk->records[0u]);
     ;  // the asm leaves the new size in v1
 }
 
@@ -827,8 +827,8 @@ GT_FUNCTION(0x08C4BD80u, insert_24_byte_copies, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, local_30, 0x30u);
     local_30 = count;
     if (count == 0u) return;
-    Ptr<Object_08C498C4_1> end = vector->f4;
-    const u32 room = (static_cast<u32>(signed_of((vector->f8 - end)) >> 3) * 0xAAAAAAABu);
+    Ptr<Object_08C498C4_1> end = vector->end;
+    const u32 room = (static_cast<u32>(signed_of((vector->capacity - end)) >> 3) * 0xAAAAAAABu);
     if (!(room < count)) {
         const u32 before = static_cast<u32>(signed_of(end - position) >> 3);
         const u32 after = before * 0xAAAAAAABu;
@@ -839,7 +839,7 @@ GT_FUNCTION(0x08C4BD80u, insert_24_byte_copies, Void, (Game &game, Ptr<Object_08
             copy_24_byte_records(game, end - bytes, end, pointer_cast<Object_08C4AD94_2>(end));
             const Ptr<u32> source_end = end - bytes;
             const u32 middle = (static_cast<u32>(signed_of((source_end - position)) >> 3) * 0xAAAAAAABu);
-            vector->f4 = vector->f4 + bytes;
+            vector->end = vector->end + bytes;
             u32 source = source_end;
             u32 destination = end;
             for (u32 index = 0u; signed_of(middle) > 0 && index != middle; ++index) {
@@ -849,18 +849,18 @@ GT_FUNCTION(0x08C4BD80u, insert_24_byte_copies, Void, (Game &game, Ptr<Object_08
                 for (u32 k = 0u; k < 6u; ++k) words[k] = word(game, source + k * 4u);
                 for (u32 k = 0u; k < 6u; ++k) Ptr<Object_08C498C4_1>(destination)->f0[k] = words[k];
             }
-            fill_24_byte_record_range(game, position, address_of(position->f0[count]), copy);
+            fill_24_byte_record_range(game, position, address_of(position->records[count]), copy);
             return;
         }
         fill_24_byte_records(game, end, count - after, copy);
-        const Ptr<Object_08C498C4_1> new_end = vector->f4 + (count - after) * 24u;
-        vector->f4 = new_end;
+        const Ptr<Object_08C498C4_1> new_end = vector->end + (count - after) * 24u;
+        vector->end = new_end;
         copy_24_byte_records_2(game, position, end, pointer_cast<Object_08C4AFB4_2>(new_end));
-        vector->f4 = vector->f4 + (before << 3);
+        vector->end = vector->end + (before << 3);
         fill_24_byte_record_range(game, position, end, copy);
         return;
     }
-    const Ptr<Object_08C498C4> begin = vector->f0;
+    const Ptr<Object_08C498C4> begin = vector->begin;
     const u32 size = (static_cast<u32>(signed_of((end - begin)) >> 3) * 0xAAAAAAABu);
     local_8 = size;
     if (0x0AAAAAAAu - size < count) throw_length_error(game, text_08CB4AFC);
@@ -873,15 +873,15 @@ GT_FUNCTION(0x08C4BD80u, insert_24_byte_copies, Void, (Game &game, Ptr<Object_08
         if (total != 0u) bytes = total * 24u;
     }
     if (total < size || total != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_08C498C4> front = copy_24_byte_records_3(game, vector->f0, position, block);
+    const Ptr<Object_08C498C4> front = copy_24_byte_records_3(game, vector->begin, position, block);
     fill_24_byte_records_2(game, front, count, value);
-    const Ptr<Object_08C498C4_1> back = copy_24_byte_records_3(game, pointer_cast<Object_08C498C4>(position), vector->f4, front + count * 24u);
-    func_08C498C4(game, vector->f0, vector->f4);
-    const Ptr<Object_08C498C4> old_block = vector->f0;
+    const Ptr<Object_08C498C4_1> back = copy_24_byte_records_3(game, pointer_cast<Object_08C498C4>(position), vector->end, front + count * 24u);
+    func_08C498C4(game, vector->begin, vector->end);
+    const Ptr<Object_08C498C4> old_block = vector->begin;
     if (old_block != 0u) gt_libc_free(game, old_block);
-    vector->f8 = block + bytes;
-    vector->f4 = back;
-    vector->f0 = block;
+    vector->capacity = block + bytes;
+    vector->end = back;
+    vector->begin = block;
 }
 
 } // namespace gt::game

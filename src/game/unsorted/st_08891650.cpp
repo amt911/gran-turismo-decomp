@@ -16,31 +16,31 @@ using namespace structured;
 // self+0x10 and self+0x11. Returns the initial word at self+0 when it is null (and when the pending path is skipped).
 GT_FUNCTION(0x08891650u, clear_and_free_data, Void, (Game &game, Ptr<Object_08891650> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> first = self->f0;
+    const Ptr<Object_0880D054_2> first = self->buffer;
     if (first == 0u) {
         return;
     }
-    const Ptr<Object_0880D054_2> pending = self->fA4;
+    const Ptr<Object_0880D054_2> pending = self->pending_buffer;
     if (pending != 0u) {
-        const u32 queued = self->fA8;
-        self->f0 = pending;
-        self->fA4 = 0u;
-        self->f4 = queued;
-        self->fA8 = 0u;
+        const u32 queued = self->queued;
+        self->buffer = pending;
+        self->pending_buffer = 0u;
+        self->size = queued;
+        self->queued = 0u;
     }
     const u32 flag = self->fAD;
     if (flag == 0u) {
         self->f10 = 0u;
-        self->f0 = 0u;
-        self->f4 = 0u;
+        self->buffer = 0u;
+        self->size = 0u;
         self->f11 = 0u;
         return;
     }
-    gt_libc_free(game, self->f0);
+    gt_libc_free(game, self->buffer);
     self->fAD = 0u;
     self->f10 = 0u;
-    self->f0 = 0u;
-    self->f4 = 0u;
+    self->buffer = 0u;
+    self->size = 0u;
     self->f11 = 0u;
 }
 

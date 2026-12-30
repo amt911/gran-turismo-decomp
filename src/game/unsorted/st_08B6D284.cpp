@@ -24,23 +24,23 @@ GT_FUNCTION(0x08B7B0CCu, refill_read_buffer, Word, (Game &game, Ptr<Object_08B61
         const Ptr<Object_08B35E30> again = libc_reent(game);
         initialize_standard_streams(game, again);
     }
-    const u32 flags = fp->fC;
-    fp->f4 = 0u;
+    const u32 flags = fp->flags;
+    fp->unread_count = 0u;
     if ((flags & 0x20u) != 0u) {
         return 0xFFFFFFFFu;
     }
     if ((flags & 0x4u) != 0u) {
-        const Ptr<Object_08B789A4_base_release_ungetc> ungetc = fp->f30;
+        const Ptr<Object_08B789A4_base_release_ungetc> ungetc = fp->ungetc_pointer;
         if (ungetc != 0u) {
             if (ungetc != fp + 0x40u) {
                 const u32 owner = libc_reent(game);
-                func_08B354A4(game, owner, fp->f30);
+                func_08B354A4(game, owner, fp->ungetc_pointer);
             }
-            const u32 saved_count = fp->f3C;
-            fp->f30 = 0u;
-            fp->f4 = saved_count;
+            const u32 saved_count = fp->saved_count;
+            fp->ungetc_pointer = 0u;
+            fp->unread_count = saved_count;
             if (saved_count != 0u) {
-                fp->f0 = fp->f38;
+                fp->cursor = fp->saved_position;
                 return 0u;
             }
         }
@@ -52,37 +52,37 @@ GT_FUNCTION(0x08B7B0CCu, refill_read_buffer, Word, (Game &game, Ptr<Object_08B61
             if (flush_stream_2(game, fp) != 0u) {
                 return 0xFFFFFFFFu;
             }
-            const u32 now = fp->fC;
-            fp->f8 = 0u;
+            const u32 now = fp->flags;
+            fp->free_space = 0u;
             const u32 cleared = now & ~0x8u;
-            fp->fC = cleared;
+            fp->flags = cleared;
             fp->f18 = 0u;
-            fp->fC = cleared | 0x4u;
+            fp->flags = cleared | 0x4u;
         } else {
-            fp->fC = flags | 0x4u;
+            fp->flags = flags | 0x4u;
         }
     }
-    if (fp->f10 == 0u) allocate_stream_buffer(game, fp);
-    if ((fp->fC & 0x3u) != 0u) {
+    if (fp->buffer_start == 0u) allocate_stream_buffer(game, fp);
+    if ((fp->flags & 0x3u) != 0u) {
         for_each_live_record(game, g_08CE0E60, 0x08B7B0A8u);
     }
-    const Ptr<Object_08B7B3C0_1> base = fp->f10;
-    fp->f0 = base;
-    const u32 hook = fp->f20;
-    const u32 got = call_pointer(game, hook, {fp->f1C, base, fp->f14}).v0;
-    fp->f4 = got;
-    u32 bits = static_cast<u32>(s16(fp->fC)) & ~0x2000u;
-    fp->fC = bits;
+    const Ptr<Object_08B7B3C0_1> base = fp->buffer_start;
+    fp->cursor = base;
+    const u32 hook = fp->hook;
+    const u32 got = call_pointer(game, hook, {fp->handle, base, fp->capacity}).v0;
+    fp->unread_count = got;
+    u32 bits = static_cast<u32>(s16(fp->flags)) & ~0x2000u;
+    fp->flags = bits;
     if (static_cast<s32>(got) > 0) {
         return 0u;
     }
     if (got != 0u) {
         bits |= 0x40u;
-        fp->fC = bits;
-        fp->f4 = 0u;
+        fp->flags = bits;
+        fp->unread_count = 0u;
     } else {
         bits |= 0x20u;
-        fp->fC = bits;
+        fp->flags = bits;
     }
     return 0xFFFFFFFFu;
 }

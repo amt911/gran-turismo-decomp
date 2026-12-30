@@ -45,7 +45,7 @@ GT_FUNCTION(0x08AC899Cu, initialize_or_destroy_statics, Void, (Game &game, u32 i
             init_module_entry(game, &g_08CFFF44, 2u, 0x301u);
             init_module_entry(game, &g_08CFFF30, 2u, 0x302u);
         }
-        func_08AD454C(game, pointer_cast<Object_08AD454C>(&g_08CFFE40));
+        reset_static_event_handler_state(game, pointer_cast<Object_08AD454C>(&g_08CFFE40));
     } else if (id != 0u) {
     } else {
         if (value == 0xFFFFu) LightMutex_delete_mutex(game, &g_08CFFF6C);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AC963Cu, add_found_entries_as_slots, Void, (Game &game, Ptr<Obje
     if (signed_of(count) <= 0) return;
     for (u32 i = 0u; i != count; ++i) {
         const Ptr<u8> entry = list[i];
-        if (func_08ADC4E0(game, source, entry, &local_0, address_of(local_4), frame.at(0x8u)) == 0u) continue;
+        if (lookup_sorted_table_entry(game, source, entry, &local_0, address_of(local_4), frame.at(0x8u)) == 0u) continue;
         const u32 kind = local_0;
         const u32 shifted = local_4 << 8;
         const u32 extra = word(game, frame.at(0x8u));
@@ -90,20 +90,20 @@ GT_FUNCTION(0x08AC9B54u, Class_08CD6890_find_or_load_bank_by_key, Word, (Game &g
         return 0u;
     }
     reregister_sgxd_bank(game, block);
-    const u32 payload = block->f10;
+    const u32 payload = block->bank_handle;
     GT_LOCAL(u32, local, 4u);
     const u32 entry = collect_type_fourteen_entries(game, payload, &local);
     set_capacity(game, record, entry);
     put(game, frame.at(0x0u), block);
-    const Ptr<Object_08C3D0C8> list = address_of(record->f30);
-    const Ptr<Object_08C3D0A4_1> end = list->f4;
-    if (end == list->f8) {
-        func_08C3D12C(game, list, end, frame.at(0x0u));
+    const Ptr<Object_08C3D0C8> list = address_of(record->record_list);
+    const Ptr<Object_08C3D0A4_1> end = list->end;
+    if (end == list->capacity) {
+        insert_single_word_into_vector(game, list, end, frame.at(0x0u));
     } else if (end == 0u) {
-        list->f4 = 4u;
+        list->end = 4u;
     } else {
         put(game, end, block);
-        list->f4 = list->f4 + 4u;
+        list->end = list->end + 4u;
     }
     add_found_entries_as_slots(game, record, payload, &local, entry, 0u, 0u);
     if (record == 0u) {
@@ -153,11 +153,11 @@ GT_FUNCTION(0x08ACB30Cu, get_word_locked, Word, (Game &game, Ptr<Object_08ACB30C
 
 // Under the lock at +0xA8 of the object a0: waits while its byte +0xA4 is set, then runs its virtual method at +0x20.
 GT_FUNCTION(0x08ACBC10u, run_when_not_busy, Word, (Game &game, Ptr<Object_08ACB788> self)) {
-    const Ptr<Object_08ACD404_1> lock = address_of(self->fA8);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, lock);
-        while (self->fA4 != 0u) wait_releasing_lock(game, lock);
+        while (self->is_busy != 0u) wait_releasing_lock(game, lock);
         call_virtual(game, self, 0x20u, {self});
     }
     return static_cast<u32>(RecursiveLock_release(game, lock));
@@ -172,16 +172,16 @@ GT_FUNCTION(0x08ACBD20u, request_join_adhoc, Word, (Game &game, Ptr<Object_08ACB
     if (func_08B31990(game) == 0u && Class_08CDA730_switch_network_mode(game, &g_08D69170, 2u) == 0u) {
         return 0u;
     }
-    if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&request)) == 0u) {
+    if (initialize_record_from_global_table(game, self, pointer_cast<Object_08ACB910_1>(&request)) == 0u) {
         return 0u;
     }
-    request.f0[3].f0 = 5u;
+    request.requests[3].f0 = 5u;
     put(game, frame.at(0x8u), 0u);
     put(game, copy, 0u);
     put(game, frame.at(0x4u), 0u);
     if (data != 0u) libc_strncpy(game, copy, data, 8u);
     put(game, frame.at(0x8u), extra);
-    request.f0[3].f4 = copy;
+    request.requests[3].f4 = copy;
     return start_with_record_if_idle(game, self, &request);
 }
 
@@ -199,8 +199,8 @@ GT_FUNCTION(0x08ACC704u, start_message_dialog, Void, (Game &game, Ptr<Object_08A
         GT_FRAME(0x30u);
         RecursiveLock_acquire(game, lock);
         run_while_flagged_and_take(game, self);
-        self->f60.f2C.f8.f0 = 0xFFFFFFFFu;
-        self->f60.f2C.f4 = 0u;
+        self->f60.node.f8.f0 = 0xFFFFFFFFu;
+        self->f60.node.f4 = 0u;
         // A 13-way jump table in the original: 0, 1, 1, 2, ... 0xB.
         const u32 setting = g_08D69524->f0;
         u32 selected = 0u;
@@ -242,9 +242,9 @@ GT_FUNCTION(0x08ACCFF8u, pick_row_entry, Word, (Game &game, Ptr<Object_08ACCB50>
         return 0u;
     }
     const Ptr<Object_08ACD404_1> lock = row + 0x334u;
-    const Ptr<Object_08B242AC> list = lock->fAC;
+    const Ptr<Object_08B242AC> list = lock->list;
     RecursiveLock_acquire(game, lock);
-    const u32 count = list->fC;
+    const u32 count = list->count;
     Ptr<Object_08ACCFF8_result> found = 0u;
     if (count != 0u) {
         for (u32 i = 0u; i != count; ++i) {

@@ -38,7 +38,7 @@ GT_FUNCTION(0x089AF334u, mRenderContext_set_cursor, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x50u);
     GT_LOCAL(Object_089DFAAC_1, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
-    const Ptr<Object_08808D54> source = object->fC0;
+    const Ptr<Object_08808D54> source = object->cursor;
     if (source == 0u) return;
     func_089DFAAC(game, source, &local_18, &local_1C);
     struct Literal {
@@ -86,11 +86,11 @@ GT_FUNCTION(0x089AF334u, mRenderContext_set_cursor, Void, (Game &game, Ptr<Objec
         first = 0u;
         second = 0u;
     }
-    if (first == object->fF0 && second == object->fF4) return;
+    if (first == object->target_x && second == object->target_y) return;
     const u32 toggled = object->fFA ^ 1u;
-    object->fF0 = first;
+    object->target_x = first;
     object->fFB = toggled;
-    object->fF4 = second;
+    object->target_y = second;
 }
 
 // Mode 1 with value 0xFFFF registers two callback sets and eight entries, returning the last registration call's result;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089D7300u, initialize_static_tables_3, Word, (Game &game, u32 mode
         const u32 second = word(game, entry.source + 4u);
         put(game, frame.at(entry.slot), first);
         put(game, frame.at(entry.slot + 4u), second);
-        result = func_08C044A0(game, entry.name, entry.label, frame.at(entry.slot));
+        result = init_static_table_global_node(game, entry.name, entry.label, frame.at(entry.slot));
     }
     return result;
 }
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A0D214u, mBox_enlist_class, Word, (Game &game, u32 mode, u32 val
         const u32 second = word(game, entry.source + 4u);
         put(game, frame.at(entry.slot), first);
         put(game, frame.at(entry.slot + 4u), second);
-        result = func_08C14738(game, entry.name, entry.label, frame.at(entry.slot));
+        result = init_and_push_box_node(game, entry.name, entry.label, frame.at(entry.slot));
     }
     return result;
 }

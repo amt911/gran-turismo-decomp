@@ -52,7 +52,7 @@ GT_FUNCTION(0x08842018u, mReplayInfo_total_frame_num, Word, (Game &game, u32 tar
 // else resets the slot with word(source) unless source is that slot.
 GT_FUNCTION(0x08A74758u, Class_08CD3A18_assign_value, Word, (Game &game, Ptr<Object_08A74418> self, u32, Ptr<Object_08A74758_2> source)) {
     GT_FRAME(0x10u);
-    const Ptr<u32> slot = address_of(self->f14);
+    const Ptr<u32> slot = address_of(self->held_value);
     const u32 value = source->f0;
     if (value == 0u) {
         if (source == slot) return 0u;

@@ -165,7 +165,7 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
     };
     constexpr u32 kScale = &g_08CDDD68;
-    const Ptr<Object_08920064_result> owner = self->fC->f244;
+    const Ptr<Object_08920064_result> owner = self->owner->target_vehicle;
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
     subtract_vector4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));
     copy(at(0x4Cu), at(0x3Cu));
@@ -180,9 +180,9 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
     for (u32 i = 0u; i < 4u; ++i) third[i] = word(game, at(0x2Cu + i * 4u));
     subtract_vector4(game, at(0xCu), at(0xCu), self + 0x30u);
     copy(at(0x6Cu), at(0xCu));
-    const u32 countdown = self->f1CC;
+    const u32 countdown = self->countdown;
     if (signed_of(countdown) > 0) {
-        self->f1CC = countdown - 1u;
+        self->countdown = countdown - 1u;
         for (u32 i = 0u; i < 16u; i += 4u) put(game, at(0x6Cu + i), 0u);
     }
     copy(self + 0x10u, call_virtual(game, owner, 0x38u, {owner}).v0);
@@ -190,9 +190,9 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
     for (u32 i = 0u; i < 4u; ++i) self->f30[i] = third[i];
     const u32 turn = at(0x90u);
     func_08B4E648(game, turn);
-    rotate_about_z(game, turn, matrix->f58);
-    rotate_about_x(game, turn, -matrix->f50);
-    rotate_about_y(game, turn, -matrix->f54);
+    rotate_about_z(game, turn, matrix->rotation_z);
+    rotate_about_x(game, turn, -matrix->rotation_x);
+    rotate_about_y(game, turn, -matrix->rotation_y);
     const Ptr<float> lanes = at(0x7Cu);
     transform_vector4_by_matrix(game, lanes, turn, at(0x6Cu));
     const float low = -g_08C8A638;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
         for (u32 i = 0u; i < 12u; i += 4u) put(game, at(i), 0u);
         self->f1D0 = 0u;
     }
-    const u32 view = func_089260EC(game, pointer_cast<Object_089260EC>(self->fC));
+    const u32 view = func_089260EC(game, pointer_cast<Object_089260EC>(self->owner));
     if (call_virtual(game, view, 8u, {view, 2u}).v0 != 0u) return;
     if (call_virtual(game, view, 8u, {view, 4u}).v0 != 0u) return;
     if (self->f8 != 1u) {

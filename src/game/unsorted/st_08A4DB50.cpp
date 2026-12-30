@@ -34,8 +34,8 @@ GT_FUNCTION(0x08A4DEC8u, Class_08CD1EF8_construct_2, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
-    object->f0 = methods_08CD1EF8;
-    object->f20 = member;
+    object->method_table = methods_08CD1EF8;
+    object->layout_target = member;
 }
 
 // Converts the 16-bit character code a0 through the sorted table of 6-byte ranges at 0x08CDF570. Returns (converted << 16 | code)
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08A4DE78u, Class_08CD1EF8_construct, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(object));
     object->f24 = flag;
-    object->f0 = methods_08CD1EF8;
-    object->f20 = member;
+    object->method_table = methods_08CD1EF8;
+    object->layout_target = member;
     return methods_08CD1EF8;
 }
 
@@ -88,9 +88,9 @@ GT_FUNCTION(0x08A4DE78u, Class_08CD1EF8_construct, Word, (Game &game, Ptr<Object
 // [from, to) row of the table at 0x08CDF570 (a1, a2 go to the builder). Returns 1, or 0 when an allocation or the builder fails.
 GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F76C> record, u32 first_option, u32 second_option)) {
     GT_FRAME(0x20u);
-    const u32 cells = record->f12 * record->f10;
+    const u32 cells = record->entry_size * record->f10;
     const u32 block = static_cast<u32>(gt_libc_memalign(game, 0x10u, cells));
-    record->f8 = block;
+    record->entries = block;
     if (block == 0u) {
         return 0u;
     }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F7
         entry->f4 = 0u;
         entry->f6 = 0u;
     }
-    record->fC = entries;
+    record->slots = entries;
     if (entries == 0u) {
         return 0u;
     }
@@ -132,10 +132,10 @@ GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F7
 
 // Destroys the holder a0: after 0x08A4F6EC, drops the reference of its string (data pointer at +0, header of 0xC bytes before
 // it) and frees it when no reference is left. The static empty string at 0x08D75298 is left alone.
-GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> holder)) {
+GT_FUNCTION(0x08A4FC60u, destroy_string_reference_holder, Void, (Game &game, Ptr<Object_08A4FC60> holder)) {
     GT_FRAME(0x20u);
     free_owned_arrays(game, pointer_cast<Object_08A4F6EC>(holder));
-    const Ptr<u8> data = holder->f0;
+    const Ptr<u8> data = holder->name;
     const u32 header = data - 0xCu;
     if (header == data_08D75298) return;
     const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -182,17 +182,17 @@ GT_FUNCTION(0x08A50AC0u, update_glyph_palettes, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(Object_08A50634_3, local_4, 4u);
     get_size_bytes(game, sub, pointer_cast<Object_08A50634_1>(key), &local_0, &local_4);
     const u32 first = local_0;
-    const bool first_changed = state->f84 != first;
+    const bool first_changed = state->first_palette != first;
     const u32 second = local_4.f0;
-    if (first_changed || state->f88 != second) {
-        state->f84 = first;
-        state->f88 = second;
+    if (first_changed || state->second_palette != second) {
+        state->first_palette = first;
+        state->second_palette = second;
         render::make_palette_copies(game, data_08CF6930, data_08C8E8D0, first, second);
     }
     const u32 current = find_glyph_record(game, sub, key);
-    const u32 previous = state->f8C;
+    const u32 previous = state->previous_palette;
     if (current == previous) return;
-    state->f8C = current;
+    state->previous_palette = current;
     render::copy_palettes(game, current, data_08CF6930);
     render::flush_texture(game);
 }
@@ -236,8 +236,8 @@ GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4C
     }
     const float scale_y = renderer->f4C;
     const float scale_x = renderer->f48;
-    const float height = sprite->f80;
-    const float width = sprite->f7C;
+    const float height = sprite->height;
+    const float width = sprite->width;
     const float scaled_height = psp_mul(scale_y, height);
     const float scaled_width = psp_mul(scale_x, width);
     const u32 sprite_positions = frame.at(0x20u);
@@ -262,29 +262,29 @@ GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4C
 
 // Resets the object a0: clears its fields up to +0x2F (the halfword at +0x1C becomes 0x400), runs 0x08B28D34 on the member at
 // +0x30 and clears the bytes +0x5C and +0x5D.
-GT_FUNCTION(0x08A50EC0u, func_08A50EC0, Void, (Game &game, Ptr<Object_08A50EC0> object)) {
+GT_FUNCTION(0x08A50EC0u, reset_font_object_state, Void, (Game &game, Ptr<Object_08A50EC0> object)) {
     GT_FRAME(0x10u);
-    object->f0 = 0u;
-    object->f4 = 0u;
-    object->f8 = 0u;
-    object->f9 = 0u;
-    object->fA = 0u;
-    object->fB = 0u;
-    object->fC = 0u;
-    object->f10 = 0u;
+    object->made_font = 0u;
+    object->opened_font = 0u;
+    object->width = 0u;
+    object->height = 0u;
+    object->right = 0u;
+    object->below = 0u;
+    object->strip = 0u;
+    object->table = 0u;
     object->f14 = 0u;
     object->f1A = 0u;
-    object->f15 = 0u;
-    object->f16 = 0u;
-    object->f17 = 0u;
+    object->inner_height = 0u;
+    object->width_byte = 0u;
+    object->height_byte = 0u;
     object->f18 = 0u;
-    object->f1C = 0x400u;
-    object->f1E = 0u;
+    object->line_count = 0x400u;
+    object->row_bytes = 0u;
     object->f20 = 0u;
-    object->f24 = 0u;
-    object->f28 = 0u;
-    object->f2C = 0u;
-    RecursiveLock_reset(game, address_of(object->f30));
+    object->last_index = 0u;
+    object->flags = 0u;
+    object->worker = 0u;
+    RecursiveLock_reset(game, address_of(object->lock));
     put8(game, object + 0x5Du, 0u);
     put8(game, object + 0x5Cu, 0u);
 }

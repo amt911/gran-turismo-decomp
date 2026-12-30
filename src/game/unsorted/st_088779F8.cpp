@@ -61,7 +61,7 @@ using namespace st_088779F8;
 GT_FUNCTION(0x088779F8u, apply_float_list_command, Void, (Game &game, Ptr<Object_08875878> object, u32 input)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B9A5C4_2, local_4, 4u);
-    const u32 owner = func_08875878(game, object);
+    const u32 owner = resolve_target_from_bound_object(game, object);
     if (owner == 0u) return;
 
     const u32 reader = frame.at(0x14u);
@@ -78,9 +78,9 @@ GT_FUNCTION(0x088779F8u, apply_float_list_command, Void, (Game &game, Ptr<Object
         const float value = double_to_float(game, low, static_cast<u32>(both >> 32));
         const Ptr<float> end = word(game, frame.at(0xCu));
         const u32 limit = word(game, frame.at(0x10u));
-        local_4.f0 = bits_of(value);
+        local_4.float_bits = bits_of(value);
         if (end == limit) {
-            func_08B9A5C4(game, frame.at(8u), pointer_cast<Object_08B9A5C4_1>(end), &local_4);
+            insert_word_into_growing_vector(game, frame.at(8u), pointer_cast<Object_08B9A5C4_1>(end), &local_4);
         } else if (end == 0u) {
             put(game, frame.at(0xCu), end + 4u);
         } else {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088779F8u, apply_float_list_command, Void, (Game &game, Ptr<Object
 
 // Reads from the stream `stream`: a first name gives (through 0x088755B4 of `a0`) a value that, with arguments left, is
 // passed to 0x08881D28 of part 2 of the thing the second name finds.
-GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
+GT_FUNCTION(0x088782F8u, apply_parsed_value_to_part_two, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, stream);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Reads two names from the stream `stream`; with arguments left, the first becomes an index (0x08A517A4) that is passed to
 // 0x0886F8AC of part 5 of the thing the second name finds in `a0`.
-GT_FUNCTION(0x08878E14u, func_08878E14, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
+GT_FUNCTION(0x08878E14u, set_named_object_part_five, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, stream);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08878E14u, func_08878E14, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Reads a value and a name from the stream `stream`; with arguments left, the value goes to 0x0886F84C of what
 // 0x08B9A72C makes of part 1 of the thing the name finds in `a0`.
-GT_FUNCTION(0x088790C0u, func_088790C0, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
+GT_FUNCTION(0x088790C0u, apply_parsed_value_to_part_one, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, stream);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08879190u, set_bits_from_hex_string, Void, (Game &game, Ptr<Object
 
     if (s32_at(game, frame.at(0x14u)) >= 2) {
         const u32 object = func_0886B2F4(game, self->f0);
-        if (object != 0u && func_0886A950(game, object, text_08CA008C) != 0u) {
+        if (object != 0u && compare_object_tag_string(game, object, text_08CA008C) != 0u) {
             const Ptr<Object_088852C4> target = get_child(game, object, 2u);
             if (s32_at(game, address_of(local_4)) < 0) {
                 func_088852C4(game, target, local_8 != 0u ? 1u : 0u);
@@ -295,18 +295,18 @@ GT_FUNCTION(0x0887A28Cu, add_item_from_text, Void, (Game &game, Ptr<Object_0887A
     if (s32_at(game, frame.at(0x10u)) > 0) {
         const Ptr<Object_0886AF24> owner = self->f0;
         const Ptr<Object_0887F704> block = static_cast<u32>(operator_new(game, 0x7Cu));
-        func_0887FFBC(game, block, second, owner);
+        construct_pair_holder_2(game, block, second, owner);
         const Ptr<Object_0887A28C_part> part = get_child(game, pointer_cast<Object_0886A9A0>(block), 3u);
         if (part != 0u) {
             const u32 flags = part->f10;
             part->fC = 0x24u;
             part->f10 = with_bit_field(flags | 3u, 0u, 2u, 1u);
         }
-        func_0886C798(game, &local_4, self->f0, first);
-        set_member_source_from_text(game, block, local_4.f0);
+        build_source_text_string(game, &local_4, self->f0, first);
+        set_member_source_from_text(game, block, local_4.text);
         apply_member_parts(game, pointer_cast<Object_0886ADEC>(block), 1u);
         func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->f0), block);
-        const u32 described = local_4.f0;
+        const u32 described = local_4.text;
         release_string_312(game.rt, game.ctx, described, frame.at(1u));
     }
     release_string_312(game.rt, game.ctx, word(game, reader), frame.at(0u));
@@ -323,9 +323,9 @@ GT_FUNCTION(0x0887A830u, set_named_item_source, Void, (Game &game, Ptr<Object_08
     if (s32_at(game, frame.at(0x10u)) > 0) {
         const Ptr<Object_0886DF90> found = find_by_name_and_qualifier(game, self, text_08CA0084, text_08CA0074);
         if (found != 0u) {
-            func_0886C798(game, &local_4, self->f0, name);
-            set_source_or_remove_child(game, found, local_4.f0);
-            const u32 described = local_4.f0;
+            build_source_text_string(game, &local_4, self->owner, name);
+            set_source_or_remove_child(game, found, local_4.text);
+            const u32 described = local_4.text;
             release_string_312(game.rt, game.ctx, described, frame.at(1u));
         }
     }
@@ -337,14 +337,14 @@ GT_FUNCTION(0x0887A830u, set_named_item_source, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x0887AC44u, Class_08CBFDA8_destroy_and_free, Void, (Game &game, Ptr<Object_08869D28_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBFDA8;
-        const Ptr<u32> child = self->f8;
+        self->method_table = methods_08CBFDA8;
+        const Ptr<u32> child = self->child;
         if (child != 0u) {
-            call_virtual(game, child, 0u, {child, self->f4});
-            self->f8 = 0u;
-            self->f4 = 0u;
+            call_virtual(game, child, 0u, {child, self->entry_store});
+            self->child = 0u;
+            self->entry_store = 0u;
         }
-        self->f0 = methods_08CBFDE8;
+        self->method_table = methods_08CBFDE8;
     }
     operator_delete(game, self);
 }

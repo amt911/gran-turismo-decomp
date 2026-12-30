@@ -44,7 +44,7 @@ GT_FUNCTION(0x0881FD90u, allocate_entries_from_argument, Void, (Game &game, u32,
 GT_FUNCTION(0x088294D8u, func_088294D8, Void, (Game &game, Ptr<Object_0881B068> object, Ptr<Object_088294D8_1> slot)) {
     {
         GT_FRAME(0x10u);
-        const u32 cursor = object->f0[1u].f4 + 0x8u;
+        const u32 cursor = object->interface_objects[1u].end + 0x8u;
         if (cursor != slot) gt_core_holder_reset(game, cursor, slot->f0);
         const Ptr<Object_0885EFE0> node = func_088294D0(game, object);
         const u32 value = slot->f0;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088294D8u, func_088294D8, Void, (Game &game, Ptr<Object_0881B068> 
 GT_FUNCTION(0x08829538u, func_08829538, Void, (Game &game, Ptr<Object_0881B068> object, Ptr<Object_08829538_1> slot)) {
     {
         GT_FRAME(0x10u);
-        const u32 cursor = object->f0[1u].f4 + 0xCu;
+        const u32 cursor = object->interface_objects[1u].end + 0xCu;
         if (cursor != slot) gt_core_holder_reset(game, cursor, slot->f0);
         const Ptr<Object_0885EFEC> node = func_088294D0(game, object);
         const u32 value = slot->f0;
@@ -112,13 +112,13 @@ GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, 
 GT_FUNCTION(0x0882C16Cu, mOrganizer_destroy_2, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CBBBC0;
+        object->method_table = methods_08CBBBC0;
         object->f14 = 0u;
-        const u32 entry = object->f18.f4;
+        const u32 entry = object->holder_slot.f4;
         if (entry != 0u) {
-            call_virtual(game, entry, 0u, {entry, object->f18.f0});
-            object->f18.f4 = 0u;
-            object->f18.f0 = 0u;
+            call_virtual(game, entry, 0u, {entry, object->holder_slot.f0});
+            object->holder_slot.f4 = 0u;
+            object->holder_slot.f0 = 0u;
         }
     }
     return func_08A2A4B0(game, pointer_cast<mGameObjectManager>(object));
@@ -129,13 +129,13 @@ GT_FUNCTION(0x0882C16Cu, mOrganizer_destroy_2, Word, (Game &game, Ptr<mOrganizer
 GT_FUNCTION(0x0882C1D0u, mOrganizer_destroy, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CBBBC0;
+        object->method_table = methods_08CBBBC0;
         object->f14 = 0u;
-        const u32 entry = object->f18.f4;
+        const u32 entry = object->holder_slot.f4;
         if (entry != 0u) {
-            call_virtual(game, entry, 0u, {entry, object->f18.f0});
-            object->f18.f4 = 0u;
-            object->f18.f0 = 0u;
+            call_virtual(game, entry, 0u, {entry, object->holder_slot.f0});
+            object->holder_slot.f4 = 0u;
+            object->holder_slot.f0 = 0u;
         }
     }
     return func_08A2A4B0(game, pointer_cast<mGameObjectManager>(object));
@@ -155,10 +155,10 @@ GT_FUNCTION(0x088354ACu, mRaceFadeActor_holder_from_2, Void, (Game &game, u32 ou
 GT_FUNCTION(0x08835550u, mRaceFadeActor_construct, Void, (Game &game, Ptr<mRaceFadeActor> object)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(object));
-    object->f0 = methods_08CBDDE8;
-    object->f38 = methods_08CBDFB4;
-    object->f78 = 0u;
-    func_08829680(game, address_of(object->f7C), &g_08CF6ED8);
+    object->method_table = methods_08CBDDE8;
+    object->second_method_table = methods_08CBDFB4;
+    object->target = 0u;
+    func_08829680(game, address_of(object->source), &g_08CF6ED8);
     object->speed = 4.0f;
     put8(game, object + 0x80u, 0u);
     put8(game, object + 0x81u, 0u);

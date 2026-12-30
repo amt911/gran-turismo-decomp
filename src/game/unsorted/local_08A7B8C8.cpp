@@ -22,7 +22,7 @@ struct ChildWalk {
     u32 container_null;  // reported when this->+0x14 (the node the walk belongs to) is null
     u32 child_null;      // reported when a walked node's +0x14 attribute is null
     u32 output_null;     // reported when the lookup func_08A7C0E0 answers no object
-    u32 wrapper_null;    // reported when the wrapper func_08A7B544 answers no object
+    u32 wrapper_null;    // reported when the wrapper build_named_value_wrapper answers no object
     u32 separator;       // the separator build_qualified_path joins the path with
     // The frame slots the original keeps its temporaries in (the two functions allocate the same 0x90 frame but do not
     // assign the slots alike), so each twin keeps its own layout.
@@ -31,7 +31,7 @@ struct ChildWalk {
     u32 path2;      // the child's path
     u32 output;     // resolve_symbol_path's output object
     u32 cursor;     // the converted child path func_08A5D444 / func_08A9032C take
-    u32 alternate;  // func_08A7B544's wrapper output
+    u32 alternate;  // build_named_value_wrapper's wrapper output
     u32 key;        // the word handed to func_08A7C0E0
 };
 
@@ -52,7 +52,7 @@ void walk_children(Game &game, u32 self, u32 visitor, const Frame &frame, const 
     build_qualified_path(game, frame.at(k.path1), node, 0u, k.separator);
     func_08A76724(game, frame.at(0x34u), frame.at(k.path1));
     func_08A8DB8C(game, visitor, frame.at(0x34u));
-    func_08A75A88(game, frame.at(0x34u));
+    destroy_symbol_vector(game, frame.at(0x34u));
     // The child list: a sentinel node in the frame (word 0 = next, +4 = previous, +8 / +0xC = the sentinel itself for the
     // iterator's end), filled by insert_entries_under_lock through the handle at frame +0x40.
     node = word(game, self + 0x14u);
@@ -83,14 +83,14 @@ void walk_children(Game &game, u32 self, u32 visitor, const Frame &frame, const 
                 build_qualified_path(game, frame.at(k.path2), output, 0u, k.separator);
                 func_08A76724(game, frame.at(0x28u), frame.at(k.path2));
                 resolve_symbol_path(game, frame.at(k.output), visitor, frame.at(0x28u));
-                func_08A75A88(game, frame.at(0x28u));
+                destroy_symbol_vector(game, frame.at(0x28u));
                 if (word(game, frame.at(k.output)) == 0u) {
-                    // The direct application answered nothing: wrap the object (func_08A7BCC0 + func_08A7B544) and call
+                    // The direct application answered nothing: wrap the object (func_08A7BCC0 + build_named_value_wrapper) and call
                     // its slot 0x28, then destroy the wrapper.
                     const u32 again = word(game, frame.at(k.held));
                     if (again == 0u) (void)gt_core_null_object_check(game);
                     const u32 converted = func_08A7BCC0(game, again);
-                    func_08A7B544(game, frame.at(k.alternate), converted, frame.at(k.held));
+                    build_named_value_wrapper(game, frame.at(k.alternate), converted, frame.at(k.held));
                     const u32 wrapped = word(game, frame.at(k.alternate));
                     if (wrapped == 0u) (void)gt_core_null_object_check(game);
                     call_virtual(game, wrapped, 0x28u, {wrapped, visitor});
@@ -103,7 +103,7 @@ void walk_children(Game &game, u32 self, u32 visitor, const Frame &frame, const 
                 if (child == 0u) (void)gt_core_null_object_check(game);
                 const u32 converted_child = func_08A5D444(game, child);
                 func_08A9032C(game, visitor, frame.at(k.cursor), converted_child, current + 0x10u);
-                func_08A75A88(game, frame.at(k.cursor));
+                destroy_symbol_vector(game, frame.at(k.cursor));
                 gt_core_holder_destroy(game, frame.at(k.output));
                 release_string(game, frame.at(k.path2), frame.at(1u));
                 gt_core_holder_destroy(game, frame.at(k.held));

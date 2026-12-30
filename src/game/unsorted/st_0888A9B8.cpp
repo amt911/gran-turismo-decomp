@@ -43,28 +43,28 @@ using namespace st_0888A9B8;
 GT_FUNCTION(0x0888A9B8u, initialize_entry, Word, (Game &game, Ptr<Object_0888A9B8> object, u32 index, Ptr<u8> source, u32, u32 field_18, u32 field_1C, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
-    const Ptr<Object_0888A878> entry = address_of(object->fD78[index]);
-    libc_strncpy(game, address_of(entry->f0[0u]), source, 0x10u);
-    entry->f18 = field_18;
-    entry->f1C = field_1C;
-    entry->f14 = 0xFFFFu;
+    const Ptr<Object_0888A878> entry = address_of(object->nodes[index]);
+    libc_strncpy(game, address_of(entry->name[0u]), source, 0x10u);
+    entry->link = field_18;
+    entry->link2 = field_1C;
+    entry->position = 0xFFFFu;
     entry->f11 = 0u;
-    entry->f12 = 0u;
-    entry->f13 = 0u;
-    const auto current_colour = [&] { return object->f1C35 == 0u ? 0x481907FFu : 0xFFFFFFFFu; };
+    entry->flagged = 0u;
+    entry->level = 0u;
+    const auto current_colour = [&] { return object->colour_mode == 0u ? 0x481907FFu : 0xFFFFFFFFu; };
     const u32 head_colour = current_colour();
-    entry->f24 = 0u;
-    entry->f20 = head_colour;
+    entry->key_high = 0u;
+    entry->key_low = head_colour;
     u32 colour = 0u;
     for (u32 i = 0u; i < 16u; ++i) {
         colour = current_colour();
-        entry->f28[i] = colour;
-        entry->f68[i] = 0u;
+        entry->time_gaps[i] = colour;
+        entry->scaled_time_gaps[i] = 0u;
     }
     if (flag != 0u) {
-        copy_record_2(game, address_of(object->fD78[index + 4u]), entry);
-        copy_record_2(game, address_of(object->fD78[index + 8u]), entry);
-        const Ptr<Object_08867DE8_extra> block = address_of(object->f1560[index]);
+        copy_record_2(game, address_of(object->nodes[index + 4u]), entry);
+        copy_record_2(game, address_of(object->nodes[index + 8u]), entry);
+        const Ptr<Object_08867DE8_extra> block = address_of(object->extras[index]);
         block->f0 = 0u;
         block->f2 = 0u;
         block->f4 = 0u;
@@ -84,12 +84,12 @@ GT_FUNCTION(0x0888B4E0u, Class_08CC1B78_apply_start_type_to_cars, Void, (Game &g
     Ptr<u16> cursor = table;
     s32 done = 0;
     do {
-        const Ptr<Object_08865F04_2> pool = object->f4;
+        const Ptr<Object_08865F04_2> pool = object->entry_list;
         const u32 id = *cursor;
-        const Ptr<Object_088D2A74> slot_object = pointer_cast<Object_088D2A74>(pool->f5E8.f28.f10);
+        const Ptr<Object_088D2A74> slot_object = pointer_cast<Object_088D2A74>(pool->race_session.channel.first_node);
         const u32 type = RaceParameter_start_type(game, handle);
         apply_table_entry_to_slot(game, slot_object, id, type);
-        const Ptr<Object_088D089C> found = get_slot_subobject(game, object->f4, id);
+        const Ptr<Object_088D089C> found = get_slot_subobject(game, object->entry_list, id);
         ++done;
         ++cursor;
         func_088D089C(game, found);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0888B4E0u, Class_08CC1B78_apply_start_type_to_cars, Void, (Game &g
     done = 0;
     do {
         const u32 id = *cursor;
-        const Ptr<Object_08865F04_4> target = object->f18;
+        const Ptr<Object_08865F04_4> target = object->callback_target;
         put(game, frame.at(8u), id);
         put(game, frame.at(0u), 9u);
         ++done;
@@ -112,9 +112,9 @@ GT_FUNCTION(0x0888B4E0u, Class_08CC1B78_apply_start_type_to_cars, Void, (Game &g
 // arguments to the object at +0x18.
 GT_FUNCTION(0x0888C03Cu, Class_08CC1B78_call_hook_and_post_message, Word, (Game &game, Ptr<Object_0888B1F8> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0xC0u);
-    const u32 callback = object->f2C;
-    if (callback != 0u) call_pointer(game, callback, {first, second, object->f30, third});
-    const Ptr<Object_08865F04_4> target = object->f18;
+    const u32 callback = object->hook_callback;
+    if (callback != 0u) call_pointer(game, callback, {first, second, object->callback_context, third});
+    const Ptr<Object_08865F04_4> target = object->callback_target;
     put(game, frame.at(8u), first);
     put(game, frame.at(0xCu), second);
     put(game, frame.at(0x10u), third);
@@ -129,34 +129,34 @@ GT_FUNCTION(0x0888E81Cu, Class_08CC1B78_dispatch_qualifying_pair, Word, (Game &g
     GT_LOCAL(u32, local_20, 0x20u);
     const Ptr<Object_0888E81C_record> record = func_0889417C(game, object->fC);
     const u32 flags = record->f0;
-    const Ptr<Object_088D1858_2> enabled_byte = pointer_cast<Object_088D1858_2>(object->f4->f5E8.f28.f8);
+    const Ptr<Object_088D1858_2> enabled_byte = pointer_cast<Object_088D1858_2>(object->entry_list->race_session.channel.head);
     if ((flags & 0x18u) == 0u) {
         return 0u;
     }
     const u32 ids = frame.at(4u);
     put(game, ids + 4u, 0xFFFFFFFFu);
     put(game, ids, 0xFFFFFFFFu);
-    const u32 first_valid = is_mask_bit_set_2(game, object->f4, first);
+    const u32 first_valid = is_mask_bit_set_2(game, object->entry_list, first);
     put(game, ids, first_valid != 0u ? first : word(game, ids));
-    const u32 second_valid = is_mask_bit_set_2(game, object->f4, second);
+    const u32 second_valid = is_mask_bit_set_2(game, object->entry_list, second);
     put(game, ids + 4u, second_valid != 0u ? second : word(game, ids + 4u));
 
     s32 collected = 0;
     for (u32 which = 0u; which != 2u; ++which) {
         const u32 id = word(game, ids + which * 4u);
         if (signed_of(id) < 0) continue;
-        const Ptr<Object_0888E81C_entry> entry = get_slot_subobject(game, object->f4, id);
+        const Ptr<Object_0888E81C_entry> entry = get_slot_subobject(game, object->entry_list, id);
         if (entry->f25 != 0u) continue;
         if (entry->f27 != 0u) continue;
         if (entry->f26 != 0u) continue;
-        if (enabled_byte->f0[0u].f0 == 0u) continue;
+        if (enabled_byte->entries[0u].f0 == 0u) continue;
         if ((record->f0 & 8u) == 0u) {
             ++collected;  // counted without storing the id
             continue;
         }
         const u32 position = entry + 0x1BCu;
         local_20 = position;
-        const Ptr<Object_0888E81C_other> other = get_slot_subobject(game, object->f4, which != 0u ? first : second);
+        const Ptr<Object_0888E81C_other> other = get_slot_subobject(game, object->entry_list, which != 0u ? first : second);
         const u32 difference = frame.at(0xCu);
         const Ptr<Object_0888E81C_other_position> other_position = address_of(other->f1BC);
         const u32 x = other_position->f0;
@@ -177,18 +177,18 @@ GT_FUNCTION(0x0888E81Cu, Class_08CC1B78_dispatch_qualifying_pair, Word, (Game &g
         ++collected;
     }
     if (collected <= 0) return 2u;
-    put8(game, object->f4->f5E8.f28.f8, 0u);
-    return call_slot(game, object, 0x70u, {object, object->f4 + 4u, frame.at(0u), static_cast<u32>(collected), 0u, 0u}).v0;
+    put8(game, object->entry_list->race_session.channel.head, 0u);
+    return call_slot(game, object, 0x70u, {object, object->entry_list + 4u, frame.at(0u), static_cast<u32>(collected), 0u, 0u}).v0;
 }
 
 // Teardown, only when the byte at +0x1D4 is set: destroys and frees the 4 objects at +0x1A0 and the 4 x 2 objects at
 // +0x1B0, releases the block at +0x184 and clears the byte.
 GT_FUNCTION(0x0888EA68u, release_loaded_objects, Void, (Game &game, Ptr<Object_0888EA68> object)) {
     GT_FRAME(0x30u);
-    const u32 active = object->f1D4;
+    const u32 active = object->is_active;
     if (active == 0u) return;
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Object_0888EA68_slot> slot = address_of(object->f1A0[i]);
+        const Ptr<Object_0888EA68_slot> slot = address_of(object->slots[i]);
         const Ptr<Object_0881AFA0_1> held = slot->f0;
         if (held == 0u) continue;
         release_info_and_object(game, held);
@@ -200,17 +200,17 @@ GT_FUNCTION(0x0888EA68u, release_loaded_objects, Void, (Game &game, Ptr<Object_0
             const Ptr<Object_0888EA68_slot_v2> slot = object + 0x1B0u + row * 8u + column * 4u;
             const Ptr<Object_08866510_4> held = slot->f0;
             if (held == 0u) continue;
-            func_088978B4(game, held);
+            release_held_object_2(game, held);
             operator_delete(game, held);
             slot->f0 = 0u;
         }
     }
-    const Ptr<Object_0888EA68_block> block = object->f184;
+    const Ptr<Object_0888EA68_block> block = object->loaded_block;
     if (block != 0u) {
         operator_delete_array(game, block);
-        object->f184 = 0u;
+        object->loaded_block = 0u;
     }
-    object->f1D4 = 0u;
+    object->is_active = 0u;
 }
 
 // Looks up item `item` of the record found for (object, key) and hands its id and car code to `target`; returns 1 on
@@ -241,8 +241,8 @@ GT_FUNCTION(0x08890330u, assign_record_item, Void, (Game &game, u32 value, u32 r
 // finished around it.
 GT_FUNCTION(0x08890788u, compact_record_table_data, Void, (Game &game, Ptr<Object_0888F53C> object)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_0888F53C_1> header = object->f0;
-    const bool fresh = header->f4 == 0u;
+    const Ptr<Object_0888F53C_1> header = object->header;
+    const bool fresh = header->base_address == 0u;
     if (fresh) relocate_file_pointers(game, object);
 
     u32 total = 0u;
@@ -265,11 +265,11 @@ GT_FUNCTION(0x08890788u, compact_record_table_data, Void, (Game &game, Ptr<Objec
             ++index;
         } while (index < signed_of(swapped_028(table->f0)));
     };
-    compact(address_of(header->fE8), 0x20u, 0x0888FE08u);
-    compact(address_of(header->fF0), 0x10u, 0x0888FE40u);
+    compact(address_of(header->word_table), 0x20u, 0x0888FE08u);
+    compact(address_of(header->halfword_table), 0x10u, 0x0888FE40u);
 
-    const u32 size = swapped_028(swapped_028(header->fC) - total);
-    header->fC = size;
+    const u32 size = swapped_028(swapped_028(header->size) - total);
+    header->size = size;
     if (fresh) unrelocate_file_pointers(game, object);
 }
 
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08890D80u, update_replay_header_for_entry, Void, (Game &game, Ptr<
     structure->f18 = swapped_028(static_cast<u32>(stamp >> 32));
     structure->f1C = swapped_028(static_cast<u32>(stamp));
     relocate_file_pointers(game, pointer_cast<Object_0888F53C>(object));
-    const Ptr<Object_08890D80_header> header = func_0889095C(game, object, 0u);
+    const Ptr<Object_08890D80_header> header = get_entry_address_for_stream_record(game, object, 0u);
     const u32 stored_destination = header->fC;
     const Ptr<Object_08890D80_record> record = get_entry_data(game, group, item);
     const u32 record_word_7C = record->f7C;

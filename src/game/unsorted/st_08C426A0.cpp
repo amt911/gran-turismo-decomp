@@ -63,7 +63,7 @@ using namespace st_08C426A0;
 GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_088853F0_1> object, Ptr<Object_08C426A0_1> latch, u32 extra, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C426A0_4> cursor, u32 mode)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C426A0_at_> at = cursor->f0;
-    const Ptr<float> pool = context->fC;
+    const Ptr<float> pool = context->float_pool;
     const u32 opcode = at->f0;
     const Ptr<Object_08C426A0_at_> operand = at + 1u;
     cursor->f0 = operand;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
         const u32 count = operand->f0;
         const Ptr<Object_08C426A0_at_> table = at + 2u;
         cursor->f0 = table + count * 12u;
-        const bool taken = (context->f28 & 1u) != 0u || render::any_point_visible(game, count, table) != 0u;
+        const bool taken = (context->flags & 1u) != 0u || render::any_point_visible(game, count, table) != 0u;
         const Ptr<Object_08C426A0_at_> next = cursor->f0;
         if (taken) {
             cursor->f0 = next + 2u;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
         cursor->f0 = at + 4u;
         s32 pick = 0;
         if (signed_of(selector) < 0x2710) {
-            const Ptr<Object_08AF6474_2> owner = context->f4;
+            const Ptr<Object_08AF6474_2> owner = context->bytecode;
             pick = signed_of(call_virtual(game, owner, 0x10u, {owner, selector}).v0);
         } else if (selector == 0x2710u) {
             if (g_08D472B0 == 1u) {
@@ -178,14 +178,14 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
     case 0x06: {
         const u32 value = operand->f0;
         cursor->f0 = at + 2u;
-        const Ptr<Object_08AF6474_2> owner = context->f4;
+        const Ptr<Object_08AF6474_2> owner = context->bytecode;
         call_virtual(game, owner, 0x10u, {owner, value});
         break;
     }
     case 0x07: {
         const u32 value = signed_halfword_zr921(game, operand);
         cursor->f0 = at + 3u;
-        const Ptr<Object_08AF6474_2> owner = context->f4;
+        const Ptr<Object_08AF6474_2> owner = context->bytecode;
         call_virtual(game, owner, 0x10u, {owner, value});
         break;
     }
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
         float level = 0.0f;
         u32 position = operand;
         if (g_08CE0A0D != 0u) {
-            const Ptr<Object_08AF6474_2> owner = context->f4;
+            const Ptr<Object_08AF6474_2> owner = context->bytecode;
             Ptr<u32> values = 0u;
             if (owner != 0u) values = call_virtual(game, owner, 0x14u, {owner, extra}, {level}).v0;
             if (values == 0u) {
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
         }
         position += 0x10u;
         cursor->f0 = position;
-        const Ptr<Object_08AF6474_2> owner = context->f4;
+        const Ptr<Object_08AF6474_2> owner = context->bytecode;
         u32 index;
         if (owner != 0u) {
             index = call_virtual(game, owner, 0x18u, {owner}, {level}).v0;

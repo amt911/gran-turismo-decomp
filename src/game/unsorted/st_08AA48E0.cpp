@@ -64,10 +64,10 @@ GT_FUNCTION(0x08AA49B8u, adhoc_init_2A0468_GetCurrentDir, Void, (Game &game, u32
 }
 
 // a0 = a destination, a1 = a word: stores its four bytes little-endian on the stack and calls 0x08AA5D2C(dest, stack, 4).
-GT_FUNCTION(0x08AA5DE4u, func_08AA5DE4, Void, (Game &game, Ptr<Object_08AA5D2C> destination, u32 value)) {
+GT_FUNCTION(0x08AA5DE4u, write_uint32, Void, (Game &game, Ptr<Object_08AA5D2C> destination, u32 value)) {
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != 4u; ++index) put8(game, frame.at(0u) + index, value >> (index * 8u));
-    func_08AA5D2C(game, destination, frame.at(0u), 4u);
+    write_bytes_via_held_object(game, destination, frame.at(0u), 4u);
 }
 
 // a0 = a value to return, a1 = an object, a2 = an index: calls 0x08B88F44(a0, object->field_38[index], index*4) and
@@ -81,13 +81,13 @@ GT_FUNCTION(0x08AA95E8u, get_string_at_index, Void, (Game &game, u32 result, Ptr
 // containers at +0x20 and +8 and the holder at +4.
 GT_FUNCTION(0x08AA96B4u, Class_08CD5358_destroy, Word, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD5358;
-    release_string_range_2(game, self->f20.f4.f10.f4, self->f20.f4.f10.f8);
-    const Ptr<u32> block = self->f20.f4.f10.f4;
+    self->method_table = methods_08CD5358;
+    release_string_range_2(game, self->f20.string_tree.entry.f4, self->f20.string_tree.entry.f8);
+    const Ptr<u32> block = self->f20.string_tree.entry.f4;
     if (block != 0u) free_memory(game, block);
-    erase_subtree_3(game, address_of(self->f20), self->f20.f4.f4.f0);
-    func_08C3295C(game, self + 0x8u, word(game, self + 0x10u));
-    return gt_core_holder_destroy(game, address_of(self->f4));
+    erase_subtree_3(game, address_of(self->f20), self->f20.string_tree.parent.root);
+    destroy_string_tree_via_erase_str(game, self + 0x8u, word(game, self + 0x10u));
+    return gt_core_holder_destroy(game, address_of(self->source_holder));
 }
 
 // a0 = the object, a1 = an output holder: looks up the handler for the key from 0x08AA8F38(a0); with one, calls
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AA9B68u, invoke_handler_by_name, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 key = read_table_entry(game, self);
-    const u32 handler = func_08AA9AC8(game, self, key);
+    const u32 handler = find_named_entry_value(game, self, key);
     if (handler != 0u) {
         call_virtual(game, handler, 0xCu, {handler, self, out});
         return;

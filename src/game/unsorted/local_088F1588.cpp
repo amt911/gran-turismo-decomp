@@ -30,12 +30,12 @@ inline float first_nan_add(float a, float b) { return std::isnan(a) ? a + a : a 
 GT_FUNCTION(0x088F1588u, update_follow_state, Void, (Game &game, Ptr<Object_088F1588> result, Ptr<Object_088F024C_1> holder, u32 key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088A444C, local_0, 0u);
-    const Ptr<Object_088A444C_1> object = get_entry_vehicle_2(game, holder->f0, key);
+    const Ptr<Object_088A444C_1> object = get_entry_vehicle_2(game, holder->vehicle, key);
     if (object == 0u) {
-        func_088F0FBC(game, address_of(result->f0));
+        clear_record_set_sentinel_halfwords(game, address_of(result->f0));
         return;
     }
-    const Ptr<float> value = get_entry_data(game, holder->f0, key);
+    const Ptr<float> value = get_entry_data(game, holder->vehicle, key);
     put_float(game, result, *value);
     const s32 elements = static_cast<s32>(call_virtual(game, object, 0x8Cu, {object}).v0);
     u32 answered = 0u;
@@ -74,15 +74,15 @@ GT_FUNCTION(0x088F1588u, update_follow_state, Void, (Game &game, Ptr<Object_088F
     result->fC = scaled_cos;
     result->f8 = scaled_sin;
     get_car_velocity(game, &local_0, object);
-    const float up = -float_of(local_0.f8);
-    const float x = float_of(local_0.f0);
-    const float z = float_of(local_0.f4);
+    const float up = -float_of(local_0.down);
+    const float x = float_of(local_0.x);
+    const float z = float_of(local_0.z);
     const float length = first_nan_add(first_nan_add(psp_mul(x, x), nan_keeping_square(up)), psp_mul(z, z));
     result->f10 = x;
     result->f14 = up;
     result->f18 = sqrt_or_zero(game, length);
     do_nothing(game, object);
-    const u32 watcher = holder->f4;
+    const u32 watcher = holder->watcher;
     const float asked = call_virtual(game, watcher, 0x14u, {watcher}).f0;
     const float position = float_at(game, result);  // read before the 0x18 query runs
     if (call_virtual(game, watcher, 0x18u, {watcher, 6u}).v0 != 0u) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088F1588u, update_follow_state, Void, (Game &game, Ptr<Object_088F
         const u32 narrowed = static_cast<u32>(static_cast<s32>(static_cast<s16>(slot)));
         result->f1C = narrowed;
         u32 index = narrowed - 1u;
-        if (static_cast<s32>(index) < 0) index = local_0.f0 - 1u;
+        if (static_cast<s32>(index) < 0) index = local_0.x - 1u;
         result->f20 = compute_heading_angle(game, index, watcher, 6u, position);
     }
     const u32 fade = result->f36;

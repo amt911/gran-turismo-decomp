@@ -141,16 +141,16 @@ GT_FUNCTION(0x0898F95Cu, mTextBoxFace_outline_value, Word, (Game &game, u32 out,
 
 // Calls virtual +0x1A0 on each node of the object's list (+0x84, next at +0x54), then virtual +0x1A4 on the object picks
 // the head (+0x84) or the other end (+0x88) for +0x9C; copies +0x94 to +0xA0.
-GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<mSequenceActor> object)) {
+GT_FUNCTION(0x08992008u, mSequenceActor_choose_sequence_attachment, Word, (Game &game, Ptr<mSequenceActor> object)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08991E44_result> node = object->f78.fC; node != 0u; node = node->f54) {
+    for (Ptr<Object_08991E44_result> node = object->area.fC; node != 0u; node = node->next) {
         call_virtual(game, node, 0x1A0u, {node});
     }
     const bool use_head = call_virtual(game, object, 0x1A4u, {object}).v0 != 0u;
-    const Ptr<Object_08991E44_result> chosen = use_head ? Ptr<Object_08991E44_result>(object->f78.fC) : Ptr<Object_08991E44_result>(object->f78.f10);
-    object->f9C = chosen;
+    const Ptr<Object_08991E44_result> chosen = use_head ? Ptr<Object_08991E44_result>(object->area.fC) : Ptr<Object_08991E44_result>(object->area.f10);
+    object->current_child = chosen;
     const u32 value = object->loop_count;
-    object->fA0 = value;
+    object->current_index = value;
     return value;
 }
 
@@ -160,8 +160,8 @@ GT_FUNCTION(0x08993F6Cu, mScrollbar_destroy_and_free, Void, (Game &game, Ptr<mSc
     {
         GT_FRAME(0x10u);
         const u32 member = object->f144;
-        object->f0 = methods_08CC89D0;
-        object->f38 = methods_08CC8C28;
+        object->method_table = methods_08CC89D0;
+        object->second_method_table = methods_08CC8C28;
         if (member != 0u) gt_core_object_release_weak(game, member);
         mBox_destroy_2(game, pointer_cast<mBox>(object));
     }
@@ -183,10 +183,10 @@ GT_FUNCTION(0x08993FCCu, mScrollbar_register_members, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08994D78u, mScrollable_destroy_2, Word, (Game &game, Ptr<mScrollable> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CC8EC0;
-        object->f38 = methods_08CC9118;
+        object->method_table = methods_08CC8EC0;
+        object->second_method_table = methods_08CC9118;
         gt_core_holder_destroy(game, object + 0x11Cu);
-        gt_core_holder_destroy(game, address_of(object->f118));
+        gt_core_holder_destroy(game, address_of(object->holder));
     }
     return mComposite_destroy_2(game, pointer_cast<mComposite>(object));
 }
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089954A0u, mScrollRange_spacing, Word, (Game &game, u32 out, u32 r
 GT_FUNCTION(0x08996308u, mScrollClip_get_follow_path_position, Float, (Game &game, Ptr<Object_089699D8> object)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08CF4598);
-    const float value = object->f178;
+    const float value = object->follow_path_position;
     gt_libc_page_heap_heap_unlock(game, &g_08CF4598);
     return value;
 }

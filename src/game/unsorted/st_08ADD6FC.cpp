@@ -84,7 +84,7 @@ GT_FUNCTION(0x08ADF39Cu, post_slot_data_request, Word, (Game &game, u32 self, u3
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08ADBF4C_2, local_0, 0u);
     if (get_slot_data(game, self, first, &local_0) != 0u) {
-        const u32 count = local_0.f0;
+        const u32 count = local_0.size;
         if (signed_of(count) > 0) {
             return create_pool_object(game, 1u, self, first, second, third, 0u);
         }
@@ -102,25 +102,25 @@ GT_FUNCTION(0x08AE0830u, replace_entry_block, Word, (Game &game, u32 index, u32 
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08ADDF88> entry = get_available_entry(game, index, text_08C91198);
     if (entry == 0u) return entry;
-    const s32 held = entry->f22;
+    const s32 held = entry->named_entry_id;
     u32 result = static_cast<u32>(held);
     if (held >= 0) {
         release_entry_reference(game, static_cast<u32>(held));
         result = 0xFFFFFFFFu;
-        entry->f22 = 0xFFFFFFFFu;
+        entry->named_entry_id = 0xFFFFFFFFu;
     }
     if (count <= 0) return result;
     const u32 slot = create_block_without_handle(game, first, static_cast<u32>(count), third);
-    entry->f22 = slot;
+    entry->named_entry_id = slot;
     if (static_cast<s16>(slot) < 0) return slot;
-    const u32 callback = entry->f90->f1C;
+    const u32 callback = entry->callback_table->f1C;
     if (callback == 0u) {
         return 0u;
     }
     call_pointer(game, callback, {entry, address_of(local_0), frame.at(4u)});
     const u32 param_a = local_0;
     const u32 param_b = word(game, frame.at(4u));
-    return align_buffer_range(game, static_cast<u32>(entry->f22), param_a, param_b);
+    return align_buffer_range(game, static_cast<u32>(entry->named_entry_id), param_a, param_b);
 }
 
 // Moves entry a0's level (+0x2A) to a1, clamped to +-0x1000: over f12 time units when positive, else at once. a2 != 0 sets
@@ -131,18 +131,18 @@ GT_FUNCTION(0x08AE0EB0u, set_level_over_time, Word, (Game &game, Ptr<Object_08AD
     GT_FRAME(0x20u);
     call_enter_hook(game);
     if (0.0f < duration) {
-        const u32 current = entry->f2A;
-        entry->f30 = 0.0f;
-        entry->f2C = static_cast<u32>(level);
-        entry->f34 = duration;
-        entry->f2E = current;
+        const u32 current = entry->current_level;
+        entry->elapsed = 0.0f;
+        entry->target_level = static_cast<u32>(level);
+        entry->duration = duration;
+        entry->start_level = current;
     } else {
-        entry->f2A = static_cast<u32>(level);
-        entry->f34 = 0.0f;
-        entry->f30 = 0.0f;
-        func_08ADDF88(game, entry, 0u);
+        entry->current_level = static_cast<u32>(level);
+        entry->duration = 0.0f;
+        entry->elapsed = 0.0f;
+        store_scaled_sine_values(game, entry, 0u);
     }
-    if (mark != 0u) entry->fE9 = 1u;
+    if (mark != 0u) entry->stage = 1u;
     return call_leave_hook(game);
 }
 

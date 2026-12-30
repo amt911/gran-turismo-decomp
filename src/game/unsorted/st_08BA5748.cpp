@@ -23,11 +23,11 @@ using namespace structured;
 // slot), frees a non-null +0x50 with guest::free, then sets the 0x08CC1238 vtable and finishes with 08B64654.
 GT_FUNCTION(0x08BA5748u, Class_08CC1488_destroy_and_free, Void, (Game &game, Ptr<Object_08BA5388> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1488);
-    func_08B9A574(game, object->f50.f0, object->f50.f4);
-    const Ptr<u8> inner = pointer_cast<u8>(object->f50.f0);
+    object->method_table = pointer_cast<Object_08BA53E8_table>(methods_08CC1488);
+    func_08B9A574(game, object->point_list.begin, object->point_list.end);
+    const Ptr<u8> inner = pointer_cast<u8>(object->point_list.begin);
     if (inner != 0u) gt_libc_free(game, inner);
-    object->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1238);
+    object->method_table = pointer_cast<Object_08BA53E8_table>(methods_08CC1238);
     operator_delete(game, object);
 }
 
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08BA5FA0u, pass_size_to_callback_if_unflagged, Void, (Game &game, 
 // callback(result), and tail-calls 0x08AF7FF8(object, callback result).
 GT_FUNCTION(0x08BA6000u, get_or_init_descriptor, Word, (Game &game, Ptr<Object_088853F0_1> object, u32 callback)) {
     if ((object->fE & 1u) != 0u) {
-        return object->f68;
+        return object->track;
     }
     u32 result;
     {
@@ -64,18 +64,18 @@ GT_FUNCTION(0x08BA6000u, get_or_init_descriptor, Word, (Game &game, Ptr<Object_0
 // sets the 0x08CBF518 vtable and calls 08B64654(object).
 GT_FUNCTION(0x08BA8B74u, Class_08CC18E0_destroy_and_free, Void, (Game &game, Ptr<Object_088870B8> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088877DC_block> child = self->f1C.f0;
-    self->f0 = methods_08CC18E0;
+    const Ptr<Object_088877DC_block> child = self->child_block.f0;
+    self->method_table = methods_08CC18E0;
     if (child != 0u) release_block(game, child);
-    release_object_block_range_2(game, pointer_cast<Object_088875CC>(self->f8.f0), self->f8.f4, frame.at(0u));
-    const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->f8.f0);
+    release_object_block_range_2(game, pointer_cast<Object_088875CC>(self->element_list.begin), self->element_list.end, frame.at(0u));
+    const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->element_list.begin);
     if (owned != 0u) gt_libc_free(game, owned);
-    self->f0 = methods_08CBF518;
+    self->method_table = methods_08CBF518;
     operator_delete(game, self);
 }
 
 // Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
-GT_FUNCTION(0x08BAA464u, func_08BAA464, Void, (Game &game, Ptr<Object_08BAA464> self, u32 first, Ptr<Object_08867D0C_1> second, u32 third, Ptr<Object_08BAA464_4> pair)) {
+GT_FUNCTION(0x08BAA464u, construct_spatial_probe_record, Void, (Game &game, Ptr<Object_08BAA464> self, u32 first, Ptr<Object_08867D0C_1> second, u32 third, Ptr<Object_08BAA464_4> pair)) {
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;
     self->f0 = first;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08BAA464u, func_08BAA464, Void, (Game &game, Ptr<Object_08BAA464> 
 }
 
 // Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
-GT_FUNCTION(0x08BAA488u, func_08BAA488, Void, (Game &game, Ptr<Object_08BAA488> self, u32 first, u32 second, u32 third, Ptr<Object_08BAA488_4> pair)) {
+GT_FUNCTION(0x08BAA488u, construct_node_request, Void, (Game &game, Ptr<Object_08BAA488> self, u32 first, u32 second, u32 third, Ptr<Object_08BAA488_4> pair)) {
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;
     self->f0 = first;

@@ -99,24 +99,24 @@ void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
 GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1> self, Ptr<u8> name, u32 index)) {
     GT_FRAME(0x20u);
     Class_08CBF710_construct_2(game, pointer_cast<Object_08854CAC>(self), name, index);
-    self->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
-    self->f70 = methods_08CC116C;
+    self->method_table = pointer_cast<Object_08BA5388>(methods_08CC1130);
+    self->secondary_method_table = methods_08CC116C;
     const Ptr<Object_0887E1B0> node = static_cast<u32>(operator_new(game, 0x54u));
-    func_08884420(game, node);
+    construct_node_with_overrides(game, node);
     Class_08CBF868_construct_2(game, node + 0x14u);
     func_088710DC(game, node + 0x28u);
     Class_08CC16C0_construct_2(game, node + 0x3Cu);
-    self->f74.f0 = node;
+    self->member_holder.f0 = node;
     const Ptr<Object_08BA46C4> obj = pointer_cast<Object_08BA46C4>(&g_08D75E00);
     if (once_begin(game, &g_08D75DF8)) {
-        obj->f0 = pointer_cast<Object_08BA46C4_0>(methods_08CC1198);
+        obj->method_table = pointer_cast<Object_08BA46C4_0>(methods_08CC1198);
         cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75DF8));
     }
-    self->f74.f4 = pointer_cast<Object_0887F458_inner>(obj);
-    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x3Cu);
-    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0);
+    self->member_holder.f4 = pointer_cast<Object_0887F458_inner>(obj);
+    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member_holder.f0 + 0x3Cu);
+    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member_holder.f0);
     frame.close();
-    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x28u);
+    attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member_holder.f0 + 0x28u);
 }
 
 // 0x088FF120 (a0 = out): a 0x64-byte object (vtable at its +0 from the one-time entry 0x08D76988 / 0x08D76990) is cleared
@@ -149,24 +149,24 @@ GT_FUNCTION(0x088FF120u, Class_08CC5370_construct_2, Word, (Game &game, Ptr<Obje
 
 // 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20
 // gets its vtable on the first init; the record's word 0x98 becomes -1 and v0 = -1.
-GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> self)) {
+GT_FUNCTION(0x0892BD4Cu, construct_input_object_returning_minus_one, Word, (Game &game, Ptr<Object_0892B974> self)) {
     GT_FRAME(0x20u);
     Class_08CD9560_construct_3(game, pointer_cast<Object_08B21A98>(self));
-    self->f0 = methods_08CC6740;
+    self->method_table = methods_08CC6740;
     const Ptr<Object_0892BB9C_record> node = static_cast<u32>(operator_new(game, 0x9Cu));
     reset_input_and_fields(game, address_of(node->f4));
     func_0892B758(game, address_of(node->f78));
     node->f90.f0 = 0u;
     node->f90.f4 = 0u;
     const Ptr<u32> obj = table_08D76A20;
-    self->f260.f0 = node;
+    self->member.f0 = node;
     if (once_begin(game, &g_08D76A18)) {
         *obj = methods_08CC6768;
         cxa_guard_release(game, &g_08D76A18);
     }
-    const auto head = [&]() { return Ptr<Object_0892BB9C_record>(self->f260.f0); };  // read again at each use, as the original
+    const auto head = [&]() { return Ptr<Object_0892BB9C_record>(self->member.f0); };  // read again at each use, as the original
     const Ptr<Object_0892BB9C_record> first = head();
-    self->f260.f4 = obj;
+    self->member.f4 = obj;
     first->f0 = 0u;
     clear_input_record(game, address_of(head()->f4));
     initialize_halfword_header(game, address_of(head()->f40));
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B980D0u, func_08B980D0, Word, (Game &game)) {
 }
 
 // 0x08BA4064: the family with its tail at 0x08D75DE0 and the second node at 0x08D75DD4.
-GT_FUNCTION(0x08BA4064u, func_08BA4064, Word, (Game &game)) {
+GT_FUNCTION(0x08BA4064u, init_family_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     return init_family(game, data_08D750D8, table_08D75DE0, data_08D750D0, data_08D75DD4, data_08CC0FD8, table_08D75DE0);
 }

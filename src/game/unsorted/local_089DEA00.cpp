@@ -45,7 +45,7 @@ GT_FUNCTION(0x089DEA00u, mImageShape_reset_value_and_destroy_tree, Word, (Game &
     GT_FRAME(0x60u);
     mWidget_reset_value_and_destroy_tree(game, pointer_cast<Object_08969B48>(self), x);
     const u32 bits = word(game, self + 0x140u);
-    self->f1B8 = 0u;
+    self->reload_flag = 0u;
     put(game, self + 0x140u, bits & ~0x1C00u);
     self->f1BC = 0u;
     for (u32 slot = 0u; slot < 2u; ++slot) {

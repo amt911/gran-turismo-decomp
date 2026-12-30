@@ -39,7 +39,7 @@ GT_FUNCTION(0x08AD5098u, apply_or_copy_reverb_settings, Word, (Game &game, Ptr<O
         g_08D40574 = third_field;
         g_08D40578 = first_channel_bits;
         g_08D4056C = record_kind;
-        func_08AB9CB0(game);
+        broadcast_listeners_before_voice_action(game);
         const u32 kind = source->f0[0u].f0;
         u32 setting = 0u;
         switch (kind) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AD5098u, apply_or_copy_reverb_settings, Word, (Game &game, Ptr<O
         const u32 volume = static_cast<u32>(trunc_w_s(hot::psp_mul(source->f0[0u].f4, 128.0f)));
         set_clamped_reverb_volume(game, 0u, volume, volume);
         frame.close();
-        return func_08AB9CFC(game);
+        return broadcast_listeners_after_voice_action(game);
     }
     if (state != 1u) {
         return 1u;

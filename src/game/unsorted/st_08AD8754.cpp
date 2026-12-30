@@ -85,20 +85,20 @@ GT_FUNCTION(0x08ADB3E8u, initialize_node_pool, Word, (Game &game, Ptr<s8> object
     const Ptr<Object_08ADB3E8_header> header = pointer_cast<Object_08ADB3E8_header>(&g_08D40628);
     gt_libc_memset(game, pointer_cast<u8>(header), 0u, 0x4Cu);
     get_string_or_default_3(game, object, text_08C90D6C, address_of(header->f8), 0x40u);
-    const u32 block = allocate_aligned_block_2(game, header->f8.f0 * 0x1A8u, 1u);
+    const u32 block = allocate_aligned_block_2(game, header->f8.count * 0x1A8u, 1u);
     header->f4 = block;
     u32 linked = 0u;
     if (block != 0u) {
         const Ptr<Object_08AD8C18> first = address_of(header->f1C);
         const Ptr<Object_08ADB3E8_second> second = address_of(header->fC);
-        const u32 count = header->f8.f0;
+        const u32 count = header->f8.count;
         second->f8 = 0xFFFFFFFFu;
         second->fC = 0u;
-        first->f4 = first;
+        first->tail = first;
         first->f8 = 0xFFFFFFFFu;
         first->fC = 0u;
         second->f4 = second;
-        header->f1C.f0 = first;
+        header->f1C.head = first;
         header->fC.f0 = second;
         append_nodes_to_list(game, first, block, count, 0x1A8u);
         header->f0 = 1u;

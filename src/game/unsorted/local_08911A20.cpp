@@ -23,7 +23,7 @@ u32 add_word(Runtime &rt, u32 address, u32 delta) {
 } // namespace
 
 // `dst` = `src`, a shared-pointer assignment
-GT_FUNCTION(0x08911A20u, func_08911A20, Word, (Game &game, Ptr<Object_08911A20> src, Ptr<Object_08911A20_1> dst)) {
+GT_FUNCTION(0x08911A20u, assign_shared_pointer_refcount, Word, (Game &game, Ptr<Object_08911A20> src, Ptr<Object_08911A20_1> dst)) {
     u32 result = 0u;
     Ptr<Object_08911A20_s0> block = 0u;
     bool destroy = false;

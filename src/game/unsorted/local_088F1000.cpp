@@ -33,10 +33,10 @@ GT_FUNCTION(0x088F1000u, compute_heading_angle, Float, (Game &game, u32 self, u3
 // Empties the shared pointer at the address held in self+0x28 and releases its block; the final destroy is a tail call.
 GT_FUNCTION(0x088FC6FCu, Class_08CC4280_reset_linked_shared_pointer, Word, (Game &game, Ptr<Object_088FBC04> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088FC6FC_result> holder = pointer_cast<Object_088FC6FC_result>(self->f10.f18);
-    const Ptr<Object_088FC6FC_block> block = holder->f4;
-    holder->f0 = 0u;
-    holder->f4 = 0u;
+    const Ptr<Object_088FC6FC_result> holder = pointer_cast<Object_088FC6FC_result>(self->slots.f18);
+    const Ptr<Object_088FC6FC_block> block = holder->block;
+    holder->previous_object = 0u;
+    holder->block = 0u;
     if (block == 0u) return holder;
     if (!count_down(game, block + 4u)) return 1u;
     call_virtual(game, block, 8u, {block});

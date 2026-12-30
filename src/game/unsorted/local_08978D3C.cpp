@@ -55,7 +55,7 @@ GT_FUNCTION(0x08978D3Cu, dispatch_to_class_instances, Void, (Game &game, Ptr<Obj
         const Ptr<Object_08978D3C_table> table = object->f0;
         call_pointer(game, table->f108, {object});
     }
-    func_08BEDD64(game, list);
+    clear_release_handle_holder_list(game, list);
 }
 
 } // namespace gt::game

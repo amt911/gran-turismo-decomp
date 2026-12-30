@@ -34,7 +34,7 @@ using namespace structured;
 // Count of the object's entries from 0x089CDFC4, plus one when its word at +0x188 is set.
 GT_FUNCTION(0x089CE0F8u, count_entries_with_extra, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
-    const u32 extra = object->fF0.f98 != 0u ? 1u : 0u;
+    const u32 extra = object->style.f98 != 0u ? 1u : 0u;
     const u32 count = count_current_vector_elements(game, object);
     return extra + count;
 }
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089CE170u, normalize_entry_index, Word, (Game &game, Ptr<Object_08
     if (count <= 0) {
         return 0xFFFFFFFFu;
     }
-    if ((object->fF0.f5C & 4u) != 0u) {
+    if ((object->style.f5C & 4u) != 0u) {
         s32 wrapped = remainder(index, count);
         if (wrapped < 0) wrapped += count;
         return static_cast<u32>(wrapped);
@@ -99,25 +99,25 @@ GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 sou
 // 0x089CE914. Answers 1 when it moved, 0 otherwise.
 GT_FUNCTION(0x089CFAB8u, advance_current_index_2, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 steps)) {
     GT_FRAME(0x20u);
-    u32 index = object->fF0.fA8;
+    u32 index = object->style.fA8;
     if (steps <= 0) {
         return 0u;
     }
     s32 taken = 0;
     while (true) {
-        const u32 wraps = object->fF0.f5C & 4u;
+        const u32 wraps = object->style.f5C & 4u;
         ++index;
         if (wraps == 0u) {
             const u32 count = count_entries_locked(game, object);
             if (index == count) {
-                if ((object->fF0.f5C & 2u) == 0u) {
+                if ((object->style.f5C & 2u) == 0u) {
                     // Stop on the last entry.
                     index = count_entries_locked(game, object) - 1u;
                     break;
                 }
                 index = 0u;
             }
-            if (index == object->fF0.fA8) {
+            if (index == object->style.fA8) {
                 return 0u;
             }
         }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089CFAB8u, advance_current_index_2, Word, (Game &game, Ptr<Object_
         ++taken;
         if (taken == steps) break;
     }
-    if (index == object->fF0.fA8) {
+    if (index == object->style.fA8) {
         return 0u;
     }
     mListBox_set_focus_index(game, object, index);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
 GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CA6E2C, frame.at(0x1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
@@ -237,9 +237,9 @@ GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x089D8CB0u, mInterpolator_destroy, Word, (Game &game, Ptr<mInterpolator> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->attribute_name;
-    object->f0 = methods_08CBCDE0;
+    object->method_table = methods_08CBCDE0;
     const u32 header = data - 0xCu;
-    object->f38 = methods_08CBCFCC;
+    object->method_table_2 = methods_08CBCFCC;
     if (header != &g_08D74FD0) {
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);
@@ -251,8 +251,8 @@ GT_FUNCTION(0x089D8CB0u, mInterpolator_destroy, Word, (Game &game, Ptr<mInterpol
 // (virtual +0x1C8 is the count) and the answer is whether the value is zero.
 GT_FUNCTION(0x089DA370u, get_part_side, Word, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089D842C_table> table = object->f0;
-    const u32 reversed = object->f8C;
+    const Ptr<Object_089D842C_table> table = object->method_table;
+    const u32 reversed = object->delay_flag;
     const u32 getter = table->f1D0;
     if (reversed != 0u) {
         const u32 count = call_pointer(game, table->f1C8, {object, index}).v0;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x089DA370u, get_part_side, Word, (Game &game, Ptr<Object_089D83F4> 
     }
     const Ptr<Object_089DA370_item> item = call_address(game, getter, {object, index}).v0;
     const u32 value = item->f8;
-    if (object->f8C != 0u) {
+    if (object->delay_flag != 0u) {
         return value == 0u ? 1u : 0u;
     } else {
         return value;
@@ -273,7 +273,7 @@ GT_FUNCTION(0x089DB454u, reload_image_from_name, Word, (Game &game, Ptr<mImageSh
     const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5428);
-    if (force != 0u || object->f13C == 0u) {
+    if (force != 0u || object->image_id == 0u) {
         const u32 text = object->image_path;
         const u32 length = word(game, text - 0xCu);
         const Ptr<u32> target = object + 0x13Cu;
@@ -291,7 +291,7 @@ GT_FUNCTION(0x089DB454u, reload_image_from_name, Word, (Game &game, Ptr<mImageSh
             gt_core_holder_destroy(game, &empty);
         }
     }
-    object->f1B8 = 1u;
+    object->reload_flag = 1u;
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF5428));
 }
 

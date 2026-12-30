@@ -36,35 +36,35 @@ GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Pt
     GT_LOCAL(Object_0890A78C_5, local_14, 0x14u);
     GT_LOCAL(u8, buffer, 0x24u);
     const Ptr<Object_088737EC> object = static_cast<u32>(operator_new(game, 0xBA0u));
-    func_08BACF7C(game, object, block_a, block_b);
+    construct_object_from_counted_blocks(game, object, block_a, block_b);
     out->f0 = object;
     const Ptr<Object_08BACAE8> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;
-    control->f0 = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
+    control->method_table = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
     control->f8 = 1u;
-    control->fC = object;
-    out->f4 = control;
+    control->sub_object = object;
+    out->shared_pointer = control;
     if (control == 0u && object != 0u) {
-        const Ptr<Object_08AF8590> entry = object->f60.f8[0u];
+        const Ptr<Object_08AF8590> entry = object->second_node.f8[0u];
         if (entry != 0u) {
-            const Ptr<Object_0889A5BC_nested> owner = object->f20;
+            const Ptr<Object_0889A5BC_nested> owner = object->nested_owner;
             if (owner != 0u) {
                 const Ptr<Object_0889A5BC_inner> other = owner->f8;
-                if (other != 0u && entry->f48 == other->f48) entry->f48 = 0u;
+                if (other != 0u && entry->group == other->f48) entry->group = 0u;
             }
         }
         for (const u32 offset : {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u}) {
             put(game, object + offset, methods_08CC1730);
             func_08AF20E8(game, object + offset);
         }
-        object->fB14.f0 = methods_08CC22B0;
-        func_08AF86DC(game, address_of(object->fB14.f0));
-        object->fB0C.f0 = methods_08CC2288;
-        func_08AF86DC(game, address_of(object->fB0C.f0));
-        func_08BAC238(game, object->f8E0.f0, object->f8E0.f4);
-        const u32 memory = object->f8E0.f0;
+        object->fB14.method_table = methods_08CC22B0;
+        func_08AF86DC(game, address_of(object->fB14.method_table));
+        object->fB0C.method_table = methods_08CC2288;
+        func_08AF86DC(game, address_of(object->fB0C.method_table));
+        func_08BAC238(game, object->list.f0, object->list.f4);
+        const u32 memory = object->list.f0;
         if (memory != 0u) gt_libc_free(game, memory);
-        release_resources_2(game, address_of(object->f60));
+        release_resources_2(game, address_of(object->second_node));
         release_block(game, word(game, object + 0x5Cu));
         for (u32 entry_offset = 0x48u; entry_offset >= 0x38u; entry_offset -= 0x10u) {
             release_resources_2(game, object + entry_offset);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Pt
     const u32 name_owner = call_virtual(game, host, 0x104u, {host}).v0;
     format_value_by_index(game, flag == 0u ? 4u : 5u, 0u, name_owner, address_of(buffer), 0x20u);
     Ptr<Object_088737EC> made = out->f0;
-    Ptr<Object_08BACAE8> block = out->f4;
+    Ptr<Object_08BACAE8> block = out->shared_pointer;
     put(game, frame.at(0x1Cu), made);
     put(game, frame.at(0x20u), block);
     retain_block(game, block);
@@ -87,12 +87,12 @@ GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Pt
 
     format_value_by_index(game, flag == 0u ? 6u : 7u, 0u, name_owner, address_of(buffer), 0x20u);
     made = out->f0;
-    block = out->f4;
+    block = out->shared_pointer;
     local_14.f0 = made;
-    local_14.f4 = block;
+    local_14.body = block;
     retain_block(game, block);
     start_resource_load(game, made + 0x28u, block_a, address_of(buffer), 0u, user, &local_14);
-    release_block(game, local_14.f4);
+    release_block(game, local_14.body);
 
     format_value_by_index(game, 0xAu, 0u, name_owner, address_of(buffer), 0x20u);
     const u32 target = out->f0 + 0x58u;
@@ -104,12 +104,12 @@ GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Pt
     if (call_virtual(game, host, 0xFCu, {host}).v0 == 0u) return;
     format_value_by_index(game, 3u, 0u, name_owner, address_of(buffer), 0x20u);
     made = out->f0;
-    block = out->f4;
-    local_4.f4 = block;
+    block = out->shared_pointer;
+    local_4.body = block;
     local_4.f0 = made;
     retain_block(game, block);
     start_resource_load(game, made + 0x60u, block_b, address_of(buffer), 0u, user, &local_4);
-    release_block(game, local_4.f4);
+    release_block(game, local_4.body);
 }
 
 } // namespace gt::game

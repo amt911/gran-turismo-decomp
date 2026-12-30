@@ -177,7 +177,7 @@ GT_DECLARE(0x08837BECu, mController_register_members, Word, (Game &game, Ptr<Obj
 GT_DECLARE(0x08837DA4u, mController_fill_class, Word, (Game &game), (game))
 GT_DECLARE(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u32 argument_word, u32 parameter), (game, self, argument_word, parameter))
 GT_DECLARE(0x088381F8u, MController_setConfig, Word, (Game &game, u32 a0, u32 script_context, s32 argc, Ptr<Object_088381F8_3> arguments), (game, a0, script_context, argc, arguments))
-GT_DECLARE(0x088382DCu, func_088382DC, Word, (Game &game, Ptr<mController> self, Ptr<Object_088382DC_1> holder), (game, self, holder))
+GT_DECLARE(0x088382DCu, mController_apply_controller_config_from_holder, Word, (Game &game, Ptr<mController> self, Ptr<Object_088382DC_1> holder), (game, self, holder))
 GT_DECLARE(0x08838380u, build_controller_config_map, Void, (Game &game, Ptr<Object_08838380> result_ref, Ptr<Object_08838380_1> object, u32 query), (game, result_ref, object, query))
 GT_DECLARE(0x088387DCu, MController_getConfig, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<u32> argv), (game, result, self, argc, argv))
 GT_DECLARE(0x088388BCu, mController_get_controller_config_map, Word, (Game &game, Ptr<mController> value, u32 list_source), (game, value, list_source))

@@ -29,13 +29,13 @@ void handle_wrapper(Game &game, u32 maker, u32 self, u32 next) {
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08B9BCB8.
 
-GT_FUNCTION(0x08B9BD70u, func_08B9BD70, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08B9BD70u, construct_global_list_record_handle, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08B9BCB8u, self, next);
 }
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08B9CEBC.
 
-GT_FUNCTION(0x08B9CF6Cu, func_08B9CF6C, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08B9CF6Cu, construct_current_thread_handle, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08B9CEBCu, self, next);
 }
 
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B9D5B4u, func_08B9D5B4, Void, (Game &game, Ptr<Object_08B9BD70> 
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08B9D714.
 
-GT_FUNCTION(0x08B9D7E0u, func_08B9D7E0, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08B9D7E0u, construct_indexed_record_handle, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08B9D714u, self, next);
 }
 
@@ -79,13 +79,13 @@ GT_FUNCTION(0x08B9DC50u, func_08B9DC50, Void, (Game &game, Ptr<Object_08B9BD70> 
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08B9DDB0.
 
-GT_FUNCTION(0x08B9DE60u, func_08B9DE60, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08B9DE60u, construct_holding_thread_handle, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08B9DDB0u, self, next);
 }
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08B9E208.
 
-GT_FUNCTION(0x08B9E2D4u, func_08B9E2D4, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08B9E2D4u, construct_default_settings_handle, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08B9E208u, self, next);
 }
 
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08BB992Cu, func_08BB992C, Void, (Game &game, Ptr<Object_08B9BD70> 
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08BBD034.
 
-GT_FUNCTION(0x08BBD0E4u, func_08BBD0E4, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08BBD0E4u, wrap_static_object_record_handle, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08BBD034u, self, next);
 }
 
@@ -139,31 +139,31 @@ GT_FUNCTION(0x08BC420Cu, func_08BC420C, Void, (Game &game, Ptr<Object_08B9BD70> 
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08BC42D4.
 
-GT_FUNCTION(0x08BC4384u, func_08BC4384, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08BC4384u, wrap_signed_int_type, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08BC42D4u, self, next);
 }
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08BC444C.
 
-GT_FUNCTION(0x08BC44FCu, func_08BC44FC, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08BC44FCu, wrap_unsigned_short_type, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08BC444Cu, self, next);
 }
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08BC45C4.
 
-GT_FUNCTION(0x08BC4674u, func_08BC4674, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08BC4674u, wrap_signed_short_type, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08BC45C4u, self, next);
 }
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08BC473C.
 
-GT_FUNCTION(0x08BC47ECu, func_08BC47EC, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08BC47ECu, wrap_signed_char_type, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08BC473Cu, self, next);
 }
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08BC48B4.
 
-GT_FUNCTION(0x08BC4964u, func_08BC4964, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08BC4964u, wrap_unsigned_char_type, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08BC48B4u, self, next);
 }
 
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08BC4F64u, func_08BC4F64, Void, (Game &game, Ptr<Object_08B9BD70> 
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08BC593C.
 
-GT_FUNCTION(0x08BC5A08u, func_08BC5A08, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08BC5A08u, wrap_handle_with_static_pair, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08BC593Cu, self, next);
 }
 
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08BC5E74u, func_08BC5E74, Void, (Game &game, Ptr<Object_08B9BD70> 
 
 // Builds a wrapper at `self` with `next` as its second word, using maker 0x08C4D18C.
 
-GT_FUNCTION(0x08C4D23Cu, func_08C4D23C, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
+GT_FUNCTION(0x08C4D23Cu, wrap_64_bit_value_handle, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 next)) {
     handle_wrapper(game, 0x08C4D18Cu, self, next);
 }
 

@@ -17,10 +17,10 @@ GT_FUNCTION(0x08C5D020u, func_08C5D020, Void, (Game &game, Ptr<Object_08B60EDC> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     self->f4 = flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB798;
+    self->method_table = methods_08CDB798;
     self->f8 = 0u;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
-    self->f0 = methods_08CDB930;
+    self->method_table = methods_08CDB930;
     if (gt_libc_strcmp(game, name, table_08CB57E4) == 0u) return;
     if (gt_libc_strcmp(game, name, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), name);
@@ -32,10 +32,10 @@ GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     self->f4 = flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB798;
+    self->method_table = methods_08CDB798;
     self->f8 = 0u;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
-    self->f0 = methods_08CDB930;
+    self->method_table = methods_08CDB930;
     if (gt_libc_strcmp(game, name, table_08CB57E4) == 0u) return;
     if (gt_libc_strcmp(game, name, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), name);
@@ -46,14 +46,14 @@ GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> 
 // Sets the vtable at +0 to 0x08CDB9E0 and the word at +4 to (a1 != 0); returns nothing.
 GT_FUNCTION(0x08C5D1E8u, func_08C5D1E8, Void, (Game &game, Ptr<Object_08C5BCD4> self, u32, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB9E0;
+    self->method_table = methods_08CDB9E0;
     self->f4 = flag;
 }
 
 // Constructs a boolean value object.
 GT_FUNCTION(0x08C5D200u, func_08C5D200, Word, (Game &game, Ptr<Object_08C5BCD4> self, u32, u32 flag)) {
     const u32 value = flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB9E0;
+    self->method_table = methods_08CDB9E0;
     self->f4 = value;
     return methods_08CDB9E0;
 }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08C5D200u, func_08C5D200, Word, (Game &game, Ptr<Object_08C5BCD4> 
 // Sets the vtable pointer to 0x08CDBA20 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5D218u, func_08C5D218, Word, (Game &game, Ptr<Object_08C5BD28> self, u32, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDBA20;
+    self->method_table = methods_08CDBA20;
     self->f4 = flag;
     return methods_08CDBA20;
 }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C5D218u, func_08C5D218, Word, (Game &game, Ptr<Object_08C5BD28> 
 // Sets the vtable pointer to 0x08CDBA20 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5D230u, func_08C5D230, Word, (Game &game, Ptr<Object_08C5BD28> self, u32, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDBA20;
+    self->method_table = methods_08CDBA20;
     self->f4 = flag;
     return methods_08CDBA20;
 }
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08C5D248u, Moneypunct_construct, Word, (Game &game, Ptr<Object_08B
         u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60910> self = value;
         self->f4 = value_at_4;
-        self->f0 = methods_08CDB838;
-        self->f8 = 0u;
+        self->method_table = methods_08CDB838;
+        self->money_punctuation = 0u;
         return initialize_money_punctuation(game, self);
     }
 }
@@ -92,8 +92,8 @@ GT_FUNCTION(0x08C5D2A8u, Moneypunct_construct_2, Word, (Game &game, Ptr<Object_0
         u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60910> self = value;
         self->f4 = value_at_4;
-        self->f0 = methods_08CDB838;
-        self->f8 = 0u;
+        self->method_table = methods_08CDB838;
+        self->money_punctuation = 0u;
         return initialize_money_punctuation(game, self);
     }
 }
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08C5D308u, Moneypunct_construct_3, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     {
         self->f4 = flag != 0u ? 1u : 0u;
-        self->f0 = methods_08CDB838;
-        self->f8 = member;
+        self->method_table = methods_08CDB838;
+        self->money_punctuation = member;
         return initialize_money_punctuation(game, self);
     }
 }
@@ -112,8 +112,8 @@ GT_FUNCTION(0x08C5D368u, Moneypunct_construct_4, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     {
         self->f4 = flag != 0u ? 1u : 0u;
-        self->f0 = methods_08CDB838;
-        self->f8 = member;
+        self->method_table = methods_08CDB838;
+        self->money_punctuation = member;
         return initialize_money_punctuation(game, self);
     }
 }
@@ -124,8 +124,8 @@ GT_FUNCTION(0x08C5D478u, MoneypunctInternational_construct, Word, (Game &game, P
         u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60A94> self = value;
         self->f4 = value_at_4;
-        self->f0 = methods_08CDB800;
-        self->f8 = 0u;
+        self->method_table = methods_08CDB800;
+        self->inner = 0u;
         return initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(self));
     }
 }
@@ -136,8 +136,8 @@ GT_FUNCTION(0x08C5D4D8u, MoneypunctInternational_construct_2, Word, (Game &game,
         u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60A94> self = value;
         self->f4 = value_at_4;
-        self->f0 = methods_08CDB800;
-        self->f8 = 0u;
+        self->method_table = methods_08CDB800;
+        self->inner = 0u;
         return initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(self));
     }
 }
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C5D4D8u, MoneypunctInternational_construct_2, Word, (Game &game,
 GT_FUNCTION(0x08C5D6A8u, MoneypunctCache_construct, Void, (Game &game, Ptr<Object_08C58EBC> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
-    self->f0 = methods_08CDBAB8;
+    self->method_table = methods_08CDBAB8;
     self->f43 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C5D6A8u, MoneypunctCache_construct, Void, (Game &game, Ptr<Objec
 // Constructor: vtable, the flag flag != 0, everything else zero.
 GT_FUNCTION(0x08C5D6FCu, MoneypunctCache_construct_2, Void, (Game &game, Ptr<Object_08C58EBC> self, u32 flag)) {
     self->f4 = flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDBAB8;
+    self->method_table = methods_08CDBAB8;
     self->f43 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08C5D6FCu, MoneypunctCache_construct_2, Void, (Game &game, Ptr<Obj
 // MoneypunctCache_construct_2 with other constants:
 GT_FUNCTION(0x08C5D750u, MoneypunctInternationalCache_construct, Void, (Game &game, Ptr<Object_08C5905C> self, u32 flag)) {
     self->f4 = flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDBAC8;
+    self->method_table = methods_08CDBAC8;
     self->f43 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08C5D750u, MoneypunctInternationalCache_construct, Void, (Game &ga
 
 GT_FUNCTION(0x08C5D7A4u, MoneypunctInternationalCache_construct_2, Void, (Game &game, Ptr<Object_08C5905C> self, u32 flag)) {
     self->f4 = flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDBAC8;
+    self->method_table = methods_08CDBAC8;
     self->f43 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08C5D7A4u, MoneypunctInternationalCache_construct_2, Void, (Game &
 // Constructs a boolean value object.
 GT_FUNCTION(0x08C5D7F8u, func_08C5D7F8, Word, (Game &game, Ptr<Object_08C592D4> self, u32 flag)) {
     const u32 value = flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB900;
+    self->method_table = methods_08CDB900;
     self->f4 = value;
     return methods_08CDB900;
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08C5D7F8u, func_08C5D7F8, Word, (Game &game, Ptr<Object_08C592D4> 
 // Sets the vtable pointer to 0x08CDB900 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5D810u, func_08C5D810, Word, (Game &game, Ptr<Object_08C592D4> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB900;
+    self->method_table = methods_08CDB900;
     self->f4 = flag;
     return methods_08CDB900;
 }
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C5D810u, func_08C5D810, Word, (Game &game, Ptr<Object_08C592D4> 
 // Sets the vtable pointer to 0x08CDB918 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5D828u, func_08C5D828, Word, (Game &game, Ptr<Object_08C593D8> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB918;
+    self->method_table = methods_08CDB918;
     self->f4 = flag;
     return methods_08CDB918;
 }
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08C5D828u, func_08C5D828, Word, (Game &game, Ptr<Object_08C593D8> 
 // Sets the vtable pointer to 0x08CDB918 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5D840u, func_08C5D840, Word, (Game &game, Ptr<Object_08C593D8> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB918;
+    self->method_table = methods_08CDB918;
     self->f4 = flag;
     return methods_08CDB918;
 }
@@ -240,8 +240,8 @@ GT_FUNCTION(0x08C5D858u, Numpunct_construct, Word, (Game &game, Ptr<Object_08B60
         u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60F40> self = value;
         self->f4 = value_at_4;
-        self->f0 = methods_08CDB798;
-        self->f8 = 0u;
+        self->method_table = methods_08CDB798;
+        self->inner = 0u;
         return initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
     }
 }
@@ -252,8 +252,8 @@ GT_FUNCTION(0x08C5D8B4u, Numpunct_construct_2, Word, (Game &game, Ptr<Object_08B
         u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60F40> self = value;
         self->f4 = value_at_4;
-        self->f0 = methods_08CDB798;
-        self->f8 = 0u;
+        self->method_table = methods_08CDB798;
+        self->inner = 0u;
         return initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
     }
 }
@@ -262,8 +262,8 @@ GT_FUNCTION(0x08C5D910u, Numpunct_construct_3, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x10u);
     {
         self->f4 = flag != 0u ? 1u : 0u;
-        self->f0 = methods_08CDB798;
-        self->f8 = member;
+        self->method_table = methods_08CDB798;
+        self->inner = member;
         return initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
     }
 }
@@ -272,8 +272,8 @@ GT_FUNCTION(0x08C5D96Cu, Numpunct_construct_4, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x10u);
     {
         self->f4 = flag != 0u ? 1u : 0u;
-        self->f0 = methods_08CDB798;
-        self->f8 = member;
+        self->method_table = methods_08CDB798;
+        self->inner = member;
         return initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
     }
 }
@@ -282,8 +282,8 @@ GT_FUNCTION(0x08C5D96Cu, Numpunct_construct_4, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08C5DA78u, NumpunctCache_construct, Void, (Game &game, Ptr<Object_08C595BC> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
-    self->f0 = methods_08CDBAD8;
-    self->f64 = 0u;
+    self->method_table = methods_08CDBAD8;
+    self->owns_buffers = 0u;
     self->f8 = 0u;
     self->fC = 0u;
     self->f10 = 0u;
@@ -299,8 +299,8 @@ GT_FUNCTION(0x08C5DA78u, NumpunctCache_construct, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08C5DAB8u, NumpunctCache_construct_2, Void, (Game &game, Ptr<Object_08C595BC> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
-    self->f0 = methods_08CDBAD8;
-    self->f64 = 0u;
+    self->method_table = methods_08CDBAD8;
+    self->owns_buffers = 0u;
     self->f8 = 0u;
     self->fC = 0u;
     self->f10 = 0u;
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08C5DAB8u, NumpunctCache_construct_2, Void, (Game &game, Ptr<Objec
 // Sets the vtable pointer to 0x08CDB958 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5DAF8u, func_08C5DAF8, Word, (Game &game, Ptr<Object_08C59B3C> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB958;
+    self->method_table = methods_08CDB958;
     self->f4 = flag;
     return methods_08CDB958;
 }
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08C5DAF8u, func_08C5DAF8, Word, (Game &game, Ptr<Object_08C59B3C> 
 // Sets the vtable pointer to 0x08CDB958 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5DB10u, func_08C5DB10, Word, (Game &game, Ptr<Object_08C59B3C> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB958;
+    self->method_table = methods_08CDB958;
     self->f4 = flag;
     return methods_08CDB958;
 }
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08C5DB10u, func_08C5DB10, Word, (Game &game, Ptr<Object_08C59B3C> 
 // Sets the vtable pointer to 0x08CDB998 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5DB28u, func_08C5DB28, Word, (Game &game, Ptr<Object_08C59E90> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB998;
+    self->method_table = methods_08CDB998;
     self->f4 = flag;
     return methods_08CDB998;
 }
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08C5DB28u, func_08C5DB28, Word, (Game &game, Ptr<Object_08C59E90> 
 // Sets the vtable pointer to 0x08CDB998 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5DB40u, func_08C5DB40, Word, (Game &game, Ptr<Object_08C59E90> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB998;
+    self->method_table = methods_08CDB998;
     self->f4 = flag;
     return methods_08CDB998;
 }
@@ -350,10 +350,10 @@ GT_FUNCTION(0x08C5DB58u, Timepunct_construct, Word, (Game &game, Ptr<Object_08B6
     GT_FRAME(0x10u);
     const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
-    self->f0 = methods_08CDB7F0;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB7F0;
+    self->string_table = 0u;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->f10 = answer;
+    self->previous_object = answer;
     return initialize_string_table(game, self);
 }
 
@@ -362,10 +362,10 @@ GT_FUNCTION(0x08C5DBC0u, Timepunct_construct_2, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
-    self->f0 = methods_08CDB7F0;
-    self->f8 = 0u;
+    self->method_table = methods_08CDB7F0;
+    self->string_table = 0u;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->f10 = answer;
+    self->previous_object = answer;
     return initialize_string_table(game, self);
 }
 
@@ -375,17 +375,17 @@ GT_FUNCTION(0x08C5DC28u, Timepunct_construct_3, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
-    self->f0 = methods_08CDB7F0;
-    self->f8 = value;
+    self->method_table = methods_08CDB7F0;
+    self->string_table = value;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->f10 = answer;
+    self->previous_object = answer;
     return initialize_string_table(game, self);
 }
 
 // Constructor: vtable, one flag and everything else zero.
 GT_FUNCTION(0x08C5DEB8u, TimepunctCache_construct, Void, (Game &game, Ptr<Object_08C5A260> self, u32 flag)) {
     self->f4 = flag != 0 ? 1u : 0u;
-    self->f0 = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
+    self->method_table = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     for (u32 offset = 0x8u; offset <= 0x84u; offset += 4u) put(game, self + offset, 0u);
     self->fC4 = 0u;
     for (u32 offset = 0x88u; offset <= 0xC0u; offset += 4u) put(game, self + offset, 0u);
@@ -394,7 +394,7 @@ GT_FUNCTION(0x08C5DEB8u, TimepunctCache_construct, Void, (Game &game, Ptr<Object
 // TimepunctCache_construct with other constants:
 GT_FUNCTION(0x08C5DF90u, TimepunctCache_construct_2, Void, (Game &game, Ptr<Object_08C5A260> self, u32 flag)) {
     self->f4 = flag != 0 ? 1u : 0u;
-    self->f0 = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
+    self->method_table = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     for (u32 offset = 0x8u; offset <= 0x84u; offset += 4u) put(game, self + offset, 0u);
     self->fC4 = 0u;
     for (u32 offset = 0x88u; offset <= 0xC0u; offset += 4u) put(game, self + offset, 0u);
@@ -403,7 +403,7 @@ GT_FUNCTION(0x08C5DF90u, TimepunctCache_construct_2, Void, (Game &game, Ptr<Obje
 // Sets the vtable pointer to 0x08CDB9C8 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5E068u, func_08C5E068, Word, (Game &game, Ptr<Object_08C5A310> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB9C8;
+    self->method_table = methods_08CDB9C8;
     self->f4 = flag;
     return methods_08CDB9C8;
 }
@@ -411,7 +411,7 @@ GT_FUNCTION(0x08C5E068u, func_08C5E068, Word, (Game &game, Ptr<Object_08C5A310> 
 // Sets the vtable pointer to 0x08CDB9C8 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5E080u, func_08C5E080, Word, (Game &game, Ptr<Object_08C5A310> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB9C8;
+    self->method_table = methods_08CDB9C8;
     self->f4 = flag;
     return methods_08CDB9C8;
 }
@@ -419,7 +419,7 @@ GT_FUNCTION(0x08C5E080u, func_08C5E080, Word, (Game &game, Ptr<Object_08C5A310> 
 // Sets the vtable pointer to 0x08CDB9F8 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5E098u, func_08C5E098, Word, (Game &game, Ptr<Object_08C5A530> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB9F8;
+    self->method_table = methods_08CDB9F8;
     self->f4 = flag;
     return methods_08CDB9F8;
 }
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08C5E098u, func_08C5E098, Word, (Game &game, Ptr<Object_08C5A530> 
 // Sets the vtable pointer to 0x08CDB9F8 and stores a flag (argument is nonzero) at +4.
 GT_FUNCTION(0x08C5E0B0u, func_08C5E0B0, Word, (Game &game, Ptr<Object_08C5A530> self, u32 requested_flag)) {
     const u32 flag = requested_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDB9F8;
+    self->method_table = methods_08CDB9F8;
     self->f4 = flag;
     return methods_08CDB9F8;
 }
@@ -436,7 +436,7 @@ GT_FUNCTION(0x08C5E120u, MessagesByname_construct, Word, (Game &game, Ptr<Object
     u32 result = 0u;
     GT_FRAME(0x10u);
     Messages_construct(game, pointer_cast<Object_08C5A5F4>(self), name);
-    self->f0 = methods_08CDBA48;
+    self->method_table = methods_08CDBA48;
     if ((result = gt_libc_strcmp(game, flag, table_08CB57E4)) != 0u) {
         if ((result = gt_libc_strcmp(game, flag, text_08CB57E8)) != 0u) {
             func_08B61BC8(game, address_of(self->f8));
@@ -450,7 +450,7 @@ GT_FUNCTION(0x08C5E1DCu, MessagesByname_construct_2, Word, (Game &game, Ptr<Obje
     u32 result = 0u;
     GT_FRAME(0x10u);
     Messages_construct(game, pointer_cast<Object_08C5A5F4>(self), name);
-    self->f0 = methods_08CDBA48;
+    self->method_table = methods_08CDBA48;
     if ((result = gt_libc_strcmp(game, flag, table_08CB57E4)) != 0u) {
         if ((result = gt_libc_strcmp(game, flag, text_08CB57E8)) != 0u) {
             func_08B61BC8(game, address_of(self->f8));
@@ -464,9 +464,9 @@ GT_FUNCTION(0x08C5E298u, Messages_construct_2, Word, (Game &game, Ptr<Object_08C
     const u32 flag = flagged != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDB870;
+    self->method_table = methods_08CDB870;
     const u32 result = get_or_init_global_word(game);
-    self->f8 = result;
+    self->member = result;
     return result;
 }
 
@@ -476,7 +476,7 @@ GT_FUNCTION(0x08C5E450u, Collate_construct_2, Word, (Game &game, Ptr<Object_08C5
     {
         u32 value_slot = frame.at(0x0u);
         self->f4 = flag != 0u ? 1u : 0u;
-        self->f0 = methods_08CDB7C0;
+        self->method_table = methods_08CDB7C0;
         put(game, value_slot, value);
         self->f8 = (result = func_08B61BD0(game));
     }
@@ -484,12 +484,12 @@ GT_FUNCTION(0x08C5E450u, Collate_construct_2, Word, (Game &game, Ptr<Object_08C5
 }
 
 GT_FUNCTION(0x08C5FAA8u, func_08C5FAA8, Word, (Game &game, Ptr<Object_08C5A97C> self)) {
-    self->f0 = methods_08CDB7C0;
+    self->method_table = methods_08CDB7C0;
     {
         GT_FRAME(0x10u);
         func_08B61BC8(game, address_of(self->f8));
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08C5FAFCu, CollateByname_destroy, Word, (Game &game, Ptr<Object_08C5F8A8> self)) {

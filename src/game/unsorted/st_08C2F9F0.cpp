@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C2F9F0u, destroy_list_nodes, Void, (Game &game, Ptr<Object_08C2F
 
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
 // empty text.
-GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+GT_FUNCTION(0x08C308D4u, create_counted_string_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     const u32 length = end - begin;
     GT_FRAME(0x20u);
     Ptr<Object_0880D054_2> text = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
@@ -71,14 +71,14 @@ GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 en
         const Ptr<Object_08C308D4_block> block = func_08B8543C(game, length, 0u);
         text = address_of(block->fC);
         if (length == 1u) {
-            text->f0[0u] = *begin;
+            text->buffer[0u] = *begin;
         } else {
             gt_libc_memcpy(game, text, begin, length);
         }
         const u32 terminator = g_08CB7430;
         block->f0 = length;
         block->f8 = 0u;
-        text->f0[length] = terminator;
+        text->buffer[length] = terminator;
     }
     return text;
 }

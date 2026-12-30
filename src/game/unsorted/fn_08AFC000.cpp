@@ -169,7 +169,7 @@ GT_FUNCTION(0x08AFC8D0u, is_equal_to_2, Word, (Game &game, Ptr<Object_08AFC8D0> 
 
 // ---- 0x08AFC92C: compare self->+4 with other_record->+4; different -> sltu; equal -> when self->+0 is set,
 // 0x08B35FD8(self->+0, other_record->+0) >> 31 (unsigned), else 0. v0 = that. ----
-GT_FUNCTION(0x08AFC92Cu, func_08AFC92C, Word, (Game &game, Ptr<Object_08AFC92C> self, Ptr<Object_08AFC92C_1> other_record)) {
+GT_FUNCTION(0x08AFC92Cu, is_record_less_by_field_and_name, Word, (Game &game, Ptr<Object_08AFC92C> self, Ptr<Object_08AFC92C_1> other_record)) {
     GT_FRAME(0x10u);
     const u32 left = self->f4;
     const u32 right = other_record->f4;
@@ -565,16 +565,16 @@ GT_FUNCTION(0x08AFCE8Cu, func_08AFCE8C, Void, (Game &)) {
 
 // Points self at the source record: the pointer goes to word 0, then fields +4..+0x1C are copied (source +0x10..+0x1C land at +0xC..+0x18). Leaves v0/v1 as the last copied words.
 GT_FUNCTION(0x08AFCE94u, set_source, Void, (Game &game, Ptr<Object_08AFCE94> self, Ptr<Object_08AFCE94_1> source)) {
-    self->f0 = source;
+    self->source = source;
     if (source == 0u) return;
-    self->f4 = source->f4;
-    self->f8 = source->f8;
-    self->fC = source->f10;
-    self->f10 = source->f14;
-    const u32 answer = source->f18;
-    bits(self->f14) = answer;
-    const u32 value = source->f1C;
-    bits(self->f18) = value;
+    self->f4 = source->y;
+    self->f8 = source->x;
+    self->left = source->left;
+    self->top = source->top;
+    const u32 answer = source->width;
+    bits(self->width) = answer;
+    const u32 value = source->height;
+    bits(self->height) = value;
 }
 
 // set_source with other constants:
@@ -633,11 +633,11 @@ GT_FUNCTION(0x08AFD45Cu, get_cell, Word, (Game &game, Ptr<Object_08AFD45C> grid,
     return grid->f0 + index * 28u;
 }
 
-// make_cell_material_lists(this, x): func_08C45D0C(x, this), then render::make_material_list on each of the +0x4 x +0x6 28-byte cells
+// make_cell_material_lists(this, x): clamp_step_for_cell_material_lists(x, this), then render::make_material_list on each of the +0x4 x +0x6 28-byte cells
 // at +0x0.
 GT_FUNCTION(0x08AFD484u, make_cell_material_lists, Void, (Game &game, Ptr<Object_08AFD45C> self, Ptr<Object_08AF7460_1> limits)) {
     GT_FRAME(0x10u);
-    (void)func_08C45D0C(game, limits, self);
+    (void)clamp_step_for_cell_material_lists(game, limits, self);
     if (self->f0 == 0u) return;
     for (s32 i = 0; i < static_cast<s32>(self->f4 * self->f6); ++i)
         render::make_material_list(game, self->f0 + static_cast<u32>(i) * 28u);
@@ -645,9 +645,9 @@ GT_FUNCTION(0x08AFD484u, make_cell_material_lists, Void, (Game &game, Ptr<Object
 
 // lower_limit_to_next_index(this, n): the half at +0xE6 = n + 1 when n + 1 is below it (signed); v0 = that comparison.
 GT_FUNCTION(0x08AFD524u, lower_limit_to_next_index, Void, (Game &game, Ptr<Object_08AFD524> self, u32 candidate)) {
-    const u32 limit = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(self->fE6))));
+    const u32 limit = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(self->rank))));
     const u32 next_candidate = candidate + 1u;
-    if ((signed_of(next_candidate) < signed_of(limit) ? 1u : 0u) != 0u) self->fE6 = next_candidate;
+    if ((signed_of(next_candidate) < signed_of(limit) ? 1u : 0u) != 0u) self->rank = next_candidate;
 }
 
 // is_touching_body(a, b) -> whether two bodies touch: their centres (+0x20, func_08BAC270 / subtract_vectors /
@@ -656,15 +656,15 @@ GT_FUNCTION(0x08AFD524u, lower_limit_to_next_index, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08AFD540u, is_touching_body, Word, (Game &game, Ptr<Object_08AFD524> a, Ptr<Object_08AFD524> b)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08BAE2B0, local_18, 0x18u);
-    const Ptr<Object_088A82F8_2> shape_a = a->fD8;
-    const Ptr<Object_088A82F8_2> shape_b = b->fD8;
+    const Ptr<Object_088A82F8_2> shape_a = a->collision_shape;
+    const Ptr<Object_088A82F8_2> shape_b = b->collision_shape;
     const u64 offset = func_08BAC270(game, a + 32u, b + 32u);
     put(game, frame.at(48u), static_cast<u32>(offset));
     put(game, frame.at(52u), static_cast<u32>(offset >> 32));
     put(game, frame.at(16u), static_cast<u32>(offset));
     put(game, frame.at(20u), static_cast<u32>(offset >> 32));
-    (void)subtract_vectors(game, &local_18.f0, static_cast<u32>(offset), static_cast<u32>(offset >> 32));
-    const float reach = shape_a->f20 + shape_b->f20;
+    (void)subtract_vectors(game, &local_18.x, static_cast<u32>(offset), static_cast<u32>(offset >> 32));
+    const float reach = shape_a->reach + shape_b->reach;
     const float distance = func_08BBBEC4(game, &local_18, &local_18);
     if (hot::psp_mul(reach, reach) < distance) return 0u;
     for (const auto [from, to, low, high] : {std::array<u32, 4>{b + 164u, a + 152u, 8u, 12u},
@@ -683,7 +683,7 @@ GT_FUNCTION(0x08AFD540u, is_touching_body, Word, (Game &game, Ptr<Object_08AFD52
 // update_downward_query(this, object): when bit 0 of +0xE2 is set, +0xD0 = object's virtual +0x8 (object, this +
 // 0xB0, this + 0x20, &{0, -1.0, 0}, +0xD0).
 GT_FUNCTION(0x08AFD748u, update_downward_query, Void, (Game &game, Ptr<Object_08AFD67C> self, Ptr<Object_08AFD748_1> object)) {
-    const u32 answer = self->fE2 & 1u;
+    const u32 answer = self->flags & 1u;
     if (answer == 0u) return;
     GT_FRAME(0x20u);
     put(game, frame.at(4u), std::bit_cast<u32>(-1.0f));
@@ -723,9 +723,9 @@ GT_FUNCTION(0x08AFD7B0u, add_drag_force, Void, (Game &game, Ptr<Object_08AFD7B0>
     const float dx = points->f10 - x0;
     const float dy = points->f14 - y0;
     const float dz = points->f18 - z0;
-    const float px = out.f0;
-    const float py = out.f4;
-    const float pz = out.f8;
+    const float px = out.x;
+    const float py = out.y;
+    const float pz = out.z;
     const float projected_area = (std::fabs(hot::psp_mul(hot::psp_mul(dx, dy), pz)) + std::fabs(hot::psp_mul(hot::psp_mul(dy, dz), px))) +
                       std::fabs(hot::psp_mul(hot::psp_mul(dx, dz), py));
     const float length_squared = func_08BBBEC4(game, &out, &out);  // v0 of this call is the exit v0 when length_squared == 0
@@ -756,17 +756,17 @@ GT_FUNCTION(0x08AFE0C4u, collide_with_plane, Word, (Game &game, Ptr<Object_08AFD
     Frame frame(game, 0xD0u);
     put(game, frame.at(0x80u), first_argument);
     put(game, frame.at(0x84u), second_argument);
-    if ((self->fE2 & 1u) == 0u || signed_of(self->fD0) < 0) {
+    if ((self->flags & 1u) == 0u || signed_of(self->collision_limit) < 0) {
         return 0u;
     }
-    const Ptr<Object_08BAE2B0> bounds = address_of(self->f20);
-    const Ptr<Vector4> origin = address_of(self->fB0);
-    put_float(game, frame.at(0x40u), bounds->f0);
-    put_float(game, frame.at(0x44u), bounds->f4);
-    put_float(game, frame.at(0x48u), bounds->f8);
+    const Ptr<Object_08BAE2B0> bounds = address_of(self->position);
+    const Ptr<Vector4> origin = address_of(self->plane_origin);
+    put_float(game, frame.at(0x40u), bounds->x);
+    put_float(game, frame.at(0x44u), bounds->y);
+    put_float(game, frame.at(0x48u), bounds->z);
     put_float(game, frame.at(0x4Cu), 1.0f);
     const float plane_distance = func_08C46364(game, origin, frame.at(0x40u));
-    if (self->fD8->f20 < plane_distance) {
+    if (self->collision_shape->reach < plane_distance) {
         return 0u;
     }
     const u32 source = func_08BAC230(game, self);
@@ -793,11 +793,11 @@ GT_FUNCTION(0x08AFE0C4u, collide_with_plane, Word, (Game &game, Ptr<Object_08AFD
     const float base_offset = float_at(game, frame.at(0x5Cu));
     const float box_distance = func_08BBBEC4(game, plane, bounds);
     const float offset = base_offset + box_distance;
-    Ptr<Object_088A82F8_2> owner = self->fD8;
+    Ptr<Object_088A82F8_2> owner = self->collision_shape;
     put(game, frame.at(0x1Cu), 0u);
     put_float(game, frame.at(0x5Cu), offset);
     const u32 cursor = frame.at(0x20u);
-    if (owner->f7E != 0u) {
+    if (owner->element_count != 0u) {
         u32 group_index = 0u;
         u32 group_offset = 0x80u;
         do {
@@ -834,20 +834,20 @@ GT_FUNCTION(0x08AFE0C4u, collide_with_plane, Word, (Game &game, Ptr<Object_08AFD
                             return word(game, frame.at(0x1Cu)) != 0u ? 1u : 0u;
                         }
                         object->f30 = -distance;
-                        const Ptr<Object_088A82F8_2> body = self->fD8;
-                        object->f24 = psp_mul(body->f68 + self->fC4, 0.5f);
-                        object->f28 = psp_mul(body->f64 + self->fC0, 0.5f);
-                        const Ptr<Object_088A82F8_2> body_again = self->fD8;
-                        object->f2C = psp_mul(body_again->f6C, self->fC8);
+                        const Ptr<Object_088A82F8_2> body = self->collision_shape;
+                        object->f24 = psp_mul(body->y_coordinate + self->body_offset_y, 0.5f);
+                        object->f28 = psp_mul(body->x_coordinate + self->body_offset_x, 0.5f);
+                        const Ptr<Object_088A82F8_2> body_again = self->collision_shape;
+                        object->f2C = psp_mul(body_again->z_coordinate, self->body_scale);
                     }
                     ++item_index;
                     put(game, cursor, word(game, cursor) + 0x10u);
                 } while (word(game, cursor) != end);
             }
-            owner = self->fD8;
+            owner = self->collision_shape;
             ++group_index;
             group_offset += 0x200u;
-        } while (static_cast<s32>(group_index) < static_cast<s32>(owner->f7E));
+        } while (static_cast<s32>(group_index) < static_cast<s32>(owner->element_count));
     }
     const Ptr<u16> out = word(game, frame.at(0x1Cu));
     if (out != 0u) {
@@ -868,10 +868,10 @@ GT_FUNCTION(0x08AFEA94u, copy_four_words_and_update, Void, (Game &game, Ptr<Obje
     const u32 w1 = source->f4;
     const u32 w2 = source->f8;
     const u32 w3 = source->fC;
-    dest->fC = w3;
-    dest->f0 = w0;
-    dest->f4 = w1;
-    dest->f8 = w2;
+    dest->rotation_w = w3;
+    dest->rotation_x = w0;
+    dest->rotation_y = w1;
+    dest->rotation_z = w2;
     func_08AFEA88(game, dest);
 }
 
@@ -885,14 +885,14 @@ GT_FUNCTION(0x08AFEB98u, set_angular_velocity, Void, (Game &game, Ptr<Object_08A
     const u32 w0 = vector->f0;
     const u32 w2 = vector->f8;
     const u32 w1 = vector->f4;
-    const Ptr<Object_088A82F8_2> block = self->fD8;
-    bits(self->f50.f0) = w0;
-    bits(self->f50.f4) = w1;
-    bits(self->f50.f8) = w2;
-    if (block->f60 == 0.0f) {
-        self->f44.f0 = 0.0f;
-        self->f44.f8 = 0.0f;
-        self->f44.f4 = 0.0f;
+    const Ptr<Object_088A82F8_2> block = self->collision_shape;
+    bits(self->f50.x) = w0;
+    bits(self->f50.y) = w1;
+    bits(self->f50.z) = w2;
+    if (block->scale == 0.0f) {
+        self->angular_velocity.x = 0.0f;
+        self->angular_velocity.z = 0.0f;
+        self->angular_velocity.y = 0.0f;
         return;
     }
     const u32 first = func_08C45F94(game, self + 0x5Cu);
@@ -903,7 +903,7 @@ GT_FUNCTION(0x08AFEB98u, set_angular_velocity, Void, (Game &game, Ptr<Object_08A
     put(game, frame.at(0x34u), static_cast<u32>(second >> 32));
     local_0[1] = static_cast<u32>(second);
     func_08C464B4(game, frame.at(0xCu), word(game, static_cast<u32>(second)));
-    transform_vector3(game, address_of(self->f44), frame.at(0xCu), local_0[2]);
+    transform_vector3(game, address_of(self->angular_velocity), frame.at(0xCu), local_0[2]);
 }
 
 // (object, rows, index, source, t0, position): composes the source's inverse rotation with the object's (a quaternion
@@ -976,7 +976,7 @@ GT_FUNCTION(0x08AFF7E0u, transform_vertices_to_relative_frame, Void, (Game &game
     local_4C.z = product_z;
     build_transform_matrix(game, frame.at(0x5Cu), &local_4C, factors_high);
 
-    const Ptr<Object_08AFF7E0_block> block = object->fD8 + block_offset;
+    const Ptr<Object_08AFF7E0_block> block = object->collision_shape + block_offset;
     const u32 size = block->f1FC & 0xF0u;
     const u32 end = block + size;
     if (end != block) {
@@ -1020,12 +1020,12 @@ GT_FUNCTION(0x08AFFECCu, align_to_plane, Void, (Game &game, Ptr<Object_08AFD524>
     GT_LOCAL(Vector3, offset, 0x44u);
     GT_LOCAL(Vector3, scaled_axis, 0x50u);
     GT_LOCAL(Vector3, prepared_axis, 0x5Cu);
-    const u32 enabled = self->fE2 & 1u;
+    const u32 enabled = self->flags & 1u;
     if (enabled == 0u) {
         return;
     }
 
-    const Ptr<Vector4> plane = address_of(self->fB0);
+    const Ptr<Vector4> plane = address_of(self->plane_origin);
     GT_LOCAL(Object_08BAE2B0, second_vector, 0x74u);
     GT_LOCAL(Object_08BAE2B0, first_vector, 0x68u);
     const float one = 1.0f;
@@ -1061,9 +1061,9 @@ GT_FUNCTION(0x08AFFECCu, align_to_plane, Void, (Game &game, Ptr<Object_08AFD524>
         const Ptr<Object_08AFFECC_vector> vector = holder->f4;
         const Ptr<Vector3> source = vector->f0;
         bits(axis_scale) = static_cast<u32>(scaled >> 32);
-        first_vector.f0 = source->x;
-        first_vector.f4 = source->y;
-        first_vector.f8 = source->z;
+        first_vector.x = source->x;
+        first_vector.y = source->y;
+        first_vector.z = source->z;
         compute_cross_product(game, &second_vector, holder->f0, pointer_cast<Vector3>(&first_vector));
         normalize_vector(game, &prepared_axis, pointer_cast<Vector3>(&second_vector));
         scale_vector(game, &scaled_axis, &prepared_axis, &axis_scale);
@@ -1090,16 +1090,16 @@ GT_FUNCTION(0x08AFFECCu, align_to_plane, Void, (Game &game, Ptr<Object_08AFD524>
     const float qw = hot::psp_mul(aw, bw) - hot::psp_mul(ax, bx) - hot::psp_mul(ay, by) - hot::psp_mul(az, bz);
 
     self->f0 = qx;
-    self->f4 = qy;
-    self->f8 = qz;
-    self->fC = qw;
+    self->quat_y = qy;
+    self->quat_z = qz;
+    self->quat_w = qw;
 
     // The children are 0x200 apart from +0x80 of the block at +0xD8. The one with the smallest float at +4 is kept in the
     // frame's +0xC word; the previous pick stays unless the new one is smaller.
     put(game, frame.at(0x0Cu), 0u);
     u32 index = 0u;
-    while (index < u32(self->fD8->f7E)) {
-        const Ptr<Object_08B03124> entry = find_lowest_entry(game, self->fD8 + 0x80u + 0x200u * index);
+    while (index < u32(self->collision_shape->element_count)) {
+        const Ptr<Object_08B03124> entry = find_lowest_entry(game, self->collision_shape + 0x80u + 0x200u * index);
         const Ptr<Object_08AFFECC_previous> previous = word(game, frame.at(0x0Cu));
         if (previous == 0u || entry->f4 < previous->f4) {
             put(game, frame.at(0x0Cu), entry);
@@ -1120,16 +1120,16 @@ GT_FUNCTION(0x08AFFECCu, align_to_plane, Void, (Game &game, Ptr<Object_08AFD524>
     put(game, frame.at(0x10u), static_cast<u32>(placed));
     put(game, frame.at(0x14u), static_cast<u32>(placed >> 32));
     plane_slot = plane;
-    add_vector3_2(game, &first_vector.f0, static_cast<u32>(placed), static_cast<u32>(placed >> 32));
+    add_vector3_2(game, &first_vector.x, static_cast<u32>(placed), static_cast<u32>(placed >> 32));
 
     const Ptr<Vector3> normal = plane_slot;
-    second_vector.f4 = normal->y;
-    second_vector.f8 = normal->z;
-    second_vector.f0 = normal->x;
+    second_vector.y = normal->y;
+    second_vector.z = normal->z;
+    second_vector.x = normal->x;
     const float dot = func_08BBBEC4(game, &first_vector, &second_vector);
     const float distance = dot + plane->w;
     const float along_y = distance / plane->y;
-    self->f20.f4 -= along_y;
+    self->position.y -= along_y;
     update_bounding_box(game, pointer_cast<Object_08AFD67C>(self));
 }
 

@@ -108,12 +108,12 @@ GT_FUNCTION(0x089626C8u, get_free_block_sizes, DoubleWord, (Game &game, u32 obje
 
 // Sets up `object`: feeds its first word and the third argument to the member at +8, caches that member's 0x80 query at
 // +0x3C and calls 0x08B28D34 on the member at +0x40.
-GT_FUNCTION(0x08962918u, func_08962918, Void, (Game &game, Ptr<Object_08962918> object, u32 from, u32 value)) {
+GT_FUNCTION(0x08962918u, initialize_shared_object, Void, (Game &game, Ptr<Object_08962918> object, u32 from, u32 value)) {
     GT_FRAME(0x20u);
     copy_and_add_ref(game, pointer_cast<Object_08BE43B0>(object), from);
     const Ptr<Object_08BE3F0C> member = address_of(object->f8);
     initialize_block_lists(game, member, object->f0, value);
-    object->f8.fC.f28.f0 = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
+    object->f8.lock.channel.waiters = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
     RecursiveLock_reset(game, object + 0x40u);
 }
 
@@ -152,7 +152,7 @@ GT_FUNCTION(0x0896545Cu, find_first_candidate_answer, Word, (Game &game, Ptr<mWi
 // 0x089B9E60 and registers the handler 0x0896585C on the object.
 GT_FUNCTION(0x089655B4u, mWidgetEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
     release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
 GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidget> object, Ptr<Object_08970A94_1> reader)) {
     GT_FRAME(0x30u);
     const u32 empty_text = &g_08D74FDC;
-    if ((object->fE4 & 0x20u) == 0u) {
+    if ((object->control_flags & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }
     const Ptr<Object_08970A94_table> table = reader->f0;
@@ -233,8 +233,8 @@ GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidge
     put(game, record, methods_08CCD990);
     release_string_340(game.rt, game.ctx, record_text, frame.at(0u));
     edit_two_flag_fields(game, object, 1u, text);
-    const u32 flags = object->fE4 | 0x20u;
-    object->fE4 = flags;
+    const u32 flags = object->control_flags | 0x20u;
+    object->control_flags = flags;
     return flags;
 }
 

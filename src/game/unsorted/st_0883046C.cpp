@@ -120,7 +120,7 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
     u32 high = 0u;
     if (is_string) {
         call_virtual(game, object, 0xCu, {frame.at(0xCu), object});
-        const u64 parsed = func_08931014(game, word(game, frame.at(0xCu)));
+        const u64 parsed = get_specdb_slot_34_value(game, word(game, frame.at(0xCu)));
         const u32 characters = word(game, frame.at(0xCu));
         low = static_cast<u32>(parsed);
         high = static_cast<u32>(parsed >> 32);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32
     GT_FRAME(0x30u);
     const Ptr<Object_0885EEEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
     if (count <= 0) {
-        const u32 value = func_0885EEEC(game, context);
+        const u32 value = get_pause_handle_available(game, context);
         adhoc_new_integer_object(game, frame.at(0u), value);
         move_holder_010(game.rt, game.ctx, destination, frame.at(0u));
         return;
@@ -235,7 +235,7 @@ GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, frame.at(4u), text_08C9B5DC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     release_string_010(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));

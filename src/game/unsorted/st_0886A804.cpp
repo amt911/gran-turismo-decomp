@@ -23,7 +23,7 @@ GT_FUNCTION(0x0886A804u, func_0886A804, Void, (Game &game, Ptr<Object_0886A804> 
         Class_08CBF748_destroy(game, address_of(self->f4238));
         LightMutex_delete_mutex(game, self + 0x4210u);
     }
-    func_08875138(game, address_of(self->f8));
+    destroy_owner_subobject(game, address_of(self->f8));
 }
 
 } // namespace gt::game

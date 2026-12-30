@@ -31,7 +31,7 @@ using namespace st_08AED688;
 GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<Object_08AEE934_1> handle_slot, Ptr<u32> offset, u32 buffer, u32 length, Ptr<Object_08AEE6E0> stop)) {
     GT_FRAME(0x40u);
     const bool has_data = signed_of(length) > 0;
-    if (stop->f0 != 0u) return;
+    if (stop->stop_flag != 0u) return;
     put(game, frame.at(4u), has_data ? 1u : 0u);
     for (;;) {
         if (matches_six_byte_prefix(game, path) != 0u) {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_0
         bool reopened = false;
         if (signed_of(moved) < 0) {
             if (matches_four_byte_prefix(game, path) != 0u) {
-                func_08AEE8C0(game, path, handle_slot->f0);
+                close_file_with_error_log(game, path, handle_slot->f0);
                 platform::delay_thread(game, 10000u);
                 const u32 old_handle = handle_slot->f0;
                 handle_slot->f0 = 0xFFFFFFFFu;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_0
             }
         }
         if (!reopened) wait_for_nonzero_word(game, stop);
-        const u32 stop_now = stop->f0;
+        const u32 stop_now = stop->stop_flag;
         if (stop_now != 0u) return;
     }
 }

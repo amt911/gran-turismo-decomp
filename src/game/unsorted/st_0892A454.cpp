@@ -25,7 +25,7 @@ GT_FUNCTION(0x089333A0u, get_record_third_byte, Word, (Game &game, Ptr<Object_08
     const u32 low = self->fB0;  // both read again after the call
     const u32 high = self->fB4;
     load_record_by_key(game, handle, 0u, low, high, &local_0);
-    return local_0.f0[2];
+    return local_0.buffer[2];
 }
 
 // Fills the object a0 from the records of the 64-bit id (a2, a3) and of the id that first record names. Answers 0 when a
@@ -77,11 +77,11 @@ GT_FUNCTION(0x08935640u, load_setup_from_car_id, Word, (Game &game, Ptr<Object_0
         put(game, frame.at(staged + 4u), word(game, second_record + field + 4u));
         staged += 8u;
     }
-    object->f0[0u].f0 = word(game, first_record);
+    object->primary_record[0u].f0 = word(game, first_record);
     put(game, object + 4u, word(game, first_record + 4u));
-    object->f0[0u].f8[4u] = word(game, second_record);
-    object->f0[0u].f8[0u] = word(game, saved_low);
-    object->f0[0u].f8[1u] = word(game, saved_high);
+    object->primary_record[0u].f8[4u] = word(game, second_record);
+    object->primary_record[0u].f8[0u] = word(game, saved_low);
+    object->primary_record[0u].f8[1u] = word(game, saved_high);
     for (const auto &field : kFields) put(game, object + field[0], word(game, second_record + field[1]));
     put(game, object + 0xE8u, 0xFFFFFFFFu);
     put(game, object + 0xECu, 0xFFFFFFFFu);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08935640u, load_setup_from_car_id, Word, (Game &game, Ptr<Object_0
         }
     }
     // The pairs +0x64 and +0xA0..+0xAC of the second record are still in the argument registers here.
-    func_08934238(game, object);
+    run_twelve_object_checks(game, object);
     const u32 extra_low = word(game, first_record + 0x10u);
     const u32 extra_high = word(game, first_record + 0x14u);
     put8(game, object + 0x10u, 0u);

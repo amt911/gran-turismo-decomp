@@ -26,22 +26,22 @@ using namespace st_08B2C2E0;
 // Inserts the node a1 into the list owned by a0: a0's next (+4) becomes a1, a1's links are set, and the old next's back
 // pointer is rewritten only when it is below the limit at a0+8. Returns whether that back pointer was rewritten.
 GT_FUNCTION(0x08B2C458u, merge_into_first_block, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node)) {
-    const Ptr<Object_08B2C42C_1> next = node->f4;
-    const Ptr<Object_08B2C42C_1> old_next = self->f4;
+    const Ptr<Object_08B2C42C_1> next = node->next;
+    const Ptr<Object_08B2C42C_1> old_next = self->first_free_block;
     self->fC = old_next;
-    old_next->f0 = 0u;
-    old_next->f4 = next;
+    old_next->previous = 0u;
+    old_next->next = next;
     const bool rewritten = next < self->f8;
-    if (rewritten) next->f0 = old_next;
+    if (rewritten) next->previous = old_next;
 }
 
 // Links a1 in front of a2's next: a2+4 becomes a1+4, and a2 is written into a1's old next when it is below the limit at a0+8.
 // Returns whether that write happened.
 GT_FUNCTION(0x08B2C484u, absorb_next_block, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node, Ptr<Object_08B2C484_2> prev)) {
     const Ptr<Object_08B2C42C_1> old_next = prev->f4;
-    node->f4 = old_next;
+    node->next = old_next;
     const bool rewritten = old_next < self->f8;
-    if (rewritten) old_next->f0 = node;
+    if (rewritten) old_next->previous = node;
 }
 
 // Size-class index of the size a1: bits = 32 - clz(a1 - 1), index = bits - 5 clamped to 0xF, or 0 when a1 == 0 or bits < 5.

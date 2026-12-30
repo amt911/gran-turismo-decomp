@@ -17,17 +17,17 @@ using namespace structured;
 GT_FUNCTION(0x08B0B1F8u, relocate_swapped_table, Word, (Game &game, Ptr<Object_08B0B1F8> table, Ptr<Object_08B0B1F8> available)) {
     GT_FRAME(0x20u);
     constexpr u32 magic = 0x33627067u;
-    if (__builtin_bswap32(table->f0[0u]) != magic) {
+    if (__builtin_bswap32(table->header[0u]) != magic) {
         return magic;
     }
-    const u32 size = __builtin_bswap32(table->f0[1u]);
+    const u32 size = __builtin_bswap32(table->header[1u]);
     const u32 remaining = available - size;
-    table->f0[1u] = __builtin_bswap32(remaining);
+    table->header[1u] = __builtin_bswap32(remaining);
     if (remaining == 0u) {
         return size;
     }
-    Ptr<Object_08B0B1D8> entry = address_of(table->f20);
-    for (s32 index = 0; index < signed_of(__builtin_bswap32(table->f0[3u])); ++index) {
+    Ptr<Object_08B0B1D8> entry = address_of(table->entry);
+    for (s32 index = 0; index < signed_of(__builtin_bswap32(table->header[3u])); ++index) {
         relocate_swapped_offset(game, entry, remaining);
         ++entry;
     }
@@ -36,10 +36,10 @@ GT_FUNCTION(0x08B0B1F8u, relocate_swapped_table, Word, (Game &game, Ptr<Object_0
 
 // Initialises self (arg 0) with vtable 0x08CD7B98 and links its node at self+4 at the head of the list at 0x08D7734C.
 GT_FUNCTION(0x08B0D800u, construct_and_register_2, Void, (Game &game, Ptr<Object_08B0CE8C> self)) {
-    self->f0 = pointer_cast<Object_08B0D01C_table>(methods_08CD7B98);
+    self->method_table = pointer_cast<Object_08B0D01C_table>(methods_08CD7B98);
     const u32 next = g_08D7734C;
-    self->f8 = self;
-    self->f4 = next;
+    self->self_ref = self;
+    self->next = next;
     g_08D7734C = self + 4u;
 }
 

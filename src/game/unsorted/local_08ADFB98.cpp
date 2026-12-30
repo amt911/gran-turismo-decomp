@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AE22E8u, set_category_levels, Void, (Game &game, u32 category, u
         const Ptr<Object_08ADDF88> object = *slot;
         --remaining;
         ++slot;
-        if (static_cast<u32>(object->f20) == category) func_08ADDF88(game, object, 1u);
+        if (static_cast<u32>(object->mode) == category) store_scaled_sine_values(game, object, 1u);
     } while (remaining != 0);
 }
 
@@ -112,10 +112,10 @@ GT_FUNCTION(0x08C3E4E8u, partial_sort_wide_keys, Void, (Game &game, Ptr<Object_0
         }
         for (Ptr<Object_08AD6A00_1> cursor = middle; cursor < last; ++cursor) {
             const s32 high = signed_of(cursor->f4);
-            const s32 top_high = signed_of(first->f4);
-            if (top_high < high || (high == top_high && first->f0 < cursor->f0)) {
-                const u32 top_low = first->f0;
-                const u32 top_word = first->f4;
+            const s32 top_high = signed_of(first->key_high);
+            if (top_high < high || (high == top_high && first->key_low < cursor->f0)) {
+                const u32 top_low = first->key_low;
+                const u32 top_word = first->key_high;
                 const u32 low = cursor->f0;
                 const u32 value_high = cursor->f4;
                 cursor->f0 = top_low;

@@ -58,7 +58,7 @@ GT_FUNCTION(0x089DF688u, mImageShape_load_image_path, Void, (Game &game, Ptr<mIm
 
 // Path property of `self`: reads it through `visitor` and stores the path into the string at +0x1A4.
 GT_FUNCTION(0x089E3D58u, mImageFace_load_image_path, Void, (Game &game, Ptr<mImageFace> self, u32 visitor)) {
-    path_property(game, visitor, [&](u32 path) { String_assign(game, address_of(self->f1A4), path); });
+    path_property(game, visitor, [&](u32 path) { String_assign(game, address_of(self->image_path), path); });
 }
 
 // Path property of `self`: reads it through `visitor` and hands the path to func_089F2F00.

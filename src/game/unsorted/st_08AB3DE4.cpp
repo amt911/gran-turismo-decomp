@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB6958u, hBinaryReader_fill_class, Word, (Game &game)) {
 // String scanner (leaf): the cursor at *(self+4) is advanced past blanks; returns 0x3B at NUL, 0x20 at ';', 9 at ' ',
 // 0xA at '\t', 0xD at '\n' (cursor not advanced), 0xD at '\r' (advanced). A null cursor returns with v0 unchanged.
 GT_FUNCTION(0x08AB83CCu, skip_to_delimiter, Void, (Game &game, Ptr<Object_088755E4_2> self)) {
-    u32 cursor = self->f4;
+    u32 cursor = self->cursor;
     if (cursor == 0u) return;
     s32 ch = s8_at(game, cursor);
     for (;;) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AB83CCu, skip_to_delimiter, Void, (Game &game, Ptr<Object_088755
         if (ch == 0xA) {  return; }
         if (ch == 0xD) return;
         cursor += 1u;
-        self->f4 = cursor;
+        self->cursor = cursor;
         ch = s8_at(game, cursor);
     }
 }

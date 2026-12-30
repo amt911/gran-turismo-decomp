@@ -92,7 +92,7 @@ GT_FUNCTION(0x08851670u, adhoc_init_04B808_equalSettings, Word, (Game &game, u32
     GT_FRAME(0x30u);
     const Ptr<Object_088A78B4> first = converted_value_017(game.rt, game.ctx, frame.at(8u), first_source);
     const Ptr<Object_088A78B4_1> second = converted_value_017(game.rt, game.ctx, frame.at(4u), second_source);
-    const u32 combined = func_088A78B4(game, first, second);
+    const u32 combined = compare_settings_records(game, first, second);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_integer_object(game, address_of(result), combined);
     if (output != address_of(result)) gt_core_holder_reset(game, output, result);

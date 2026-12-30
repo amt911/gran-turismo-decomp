@@ -77,7 +77,7 @@ GT_FUNCTION(0x08937F60u, load_gtid_file, Word, (Game &game, Ptr<Object_08937F60>
     GT_FRAME(0xA0u);
     const u32 built = frame.at(0x40u);
     const u32 copy = frame.at(0u);
-    func_08B10170(game, built, attribute, field_4, field_8, 1u);
+    build_file_record_with_empty_ranges(game, built, attribute, field_4, field_8, 1u);
     for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(game, copy + offset, word(game, built + offset));
     const u32 first = word(game, built + 0x30u);
     const u32 third = word(game, built + 0x38u);
@@ -94,8 +94,8 @@ GT_FUNCTION(0x08937F60u, load_gtid_file, Word, (Game &game, Ptr<Object_08937F60>
 // Binary search of the code a1 in the table of a0 (8-byte rows: bit length, symbol, code), trying lengths 9 to 32. Writes
 // the symbol to a2 and answers the length, or 0 when no row matches.
 GT_FUNCTION(0x089382B0u, find_symbol_by_code, Word, (Game &game, Ptr<Object_089382B0> self, Ptr<Object_089382B0_1> code, Ptr<u8> symbol)) {
-    const Ptr<Object_089382B0_header> header = self->f10;
-    const Ptr<Object_089382B0_row> rows = self->f18;
+    const Ptr<Object_089382B0_header> header = self->symbol_header;
+    const Ptr<Object_089382B0_row> rows = self->rows;
     const u32 count = header->f4;
     for (u32 length = 9u; length != 33u; ++length) {
         const u32 key = code & ((1u << (length & 31u)) - 1u);
@@ -134,10 +134,10 @@ GT_FUNCTION(0x08938770u, count_entries_with_key, Word, (Game &game, Ptr<Object_0
         u32 value = 0xFFFFFFFFu;
         if (signed_of(next) >= 0) {
             const Ptr<Object_08938AA4_1> table = self->f4;
-            if (signed_of(next) < signed_of(table->f8)) value = table->f10[next].f0;
+            if (signed_of(next) < signed_of(table->entry_count)) value = table->entries[next].f0;
         }
         if (value != wanted) break;
-        if (signed_of(index) >= signed_of(self->f4->f8)) break;
+        if (signed_of(index) >= signed_of(self->f4->entry_count)) break;
         index = next;
         ++matches;
     }

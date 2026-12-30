@@ -63,8 +63,8 @@ GT_FUNCTION(0x08916EFCu, update_cached_nodes, Word, (Game &game, Ptr<Object_0891
                 ++index;
                 const Ptr<Object_08916AC0> node = find_or_refill_cache_node(game, self, key);
                 if (node != 0u) {
-                    update_helper_from_provider(game, node, local_4, local_8, key, value, self->f19);
-                    const u32 node_dirty = node->f15;
+                    update_helper_from_provider(game, node, local_4, local_8, key, value, self->status_flags);
+                    const u32 node_dirty = node->is_dirty;
                     self->f18 = (self->f18 | node_dirty) != 0u ? 1u : 0u;
                 }
             } while (index != count);
@@ -77,14 +77,14 @@ GT_FUNCTION(0x08916EFCu, update_cached_nodes, Word, (Game &game, Ptr<Object_0891
 // Unless the byte +0x1FCF is set: +0x1FB8 = item, set_current_entry(self, item), the virtual +0x18 of the object +0x1FA4
 // with argument, and the byte +0x1FC5 = 1.
 GT_FUNCTION(0x08927550u, select_item_unless_locked, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> item, u32 argument)) {
-    const u32 blocked = self->f1FCF;
+    const u32 blocked = self->locked_flag;
     if (blocked != 0u) return blocked;
     GT_FRAME(0x10u);
-    self->f1FB8 = item;
+    self->mode = item;
     set_current_entry(game, self, item);
-    const Ptr<Object_0891FC34_3> object = self->f1FA4;
+    const Ptr<Object_0891FC34_3> object = self->current_entry;
     const u32 answer = call_virtual(game, object, 0x18u, {object, argument}).v0;
-    self->f1FC5 = 1u;
+    self->pending_flag = 1u;
     return answer;
 }
 
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089699D8u, mWidget_draw_item, Word, (Game &game, Ptr<Object_089699
     u32 mode = 0u;
     {
         GT_FRAME(0x10u);
-        if ((self->fE0 & 0x10000u) == 0u) return 0u;
+        if ((self->widget_flags & 0x10000u) == 0u) return 0u;
         if (item->f120 == 0u) return 0u;
         if (is_visible_in_clip(game, item) == 0u) return 0u;
         const GuestResult opacity = call_address(game, 0x089A8BF4u, {item});
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089699D8u, mWidget_draw_item, Word, (Game &game, Ptr<Object_089699
         mode = func_089A91CC(game, item);
         if (mode == 2u) {
             call_slot(game, item, 0x11Cu, {item});
-            const bool front = (self->fE0 & 0x2000u) != 0u;
+            const bool front = (self->widget_flags & 0x2000u) != 0u;
             call_virtual(game, item, front ? 0x128u : 0x130u, {item});
             call_virtual(game, self, front ? 0x218u : 0x214u, {self, item});
             call_virtual(game, item, front ? 0x12Cu : 0x134u, {item});
@@ -110,13 +110,13 @@ GT_FUNCTION(0x089699D8u, mWidget_draw_item, Word, (Game &game, Ptr<Object_089699
     }
     if (mode == 2u) return call_slot(game, item, 0x120u, {item}).v0;
     if (mode != 1u) return 2u;  // v0 still holds the 2 it was compared with
-    if ((self->fE0 & 0x8000u) == 0u) return 0u;
+    if ((self->widget_flags & 0x8000u) == 0u) return 0u;
     return call_slot(game, self, 0x210u, {self, item}).v0;
 }
 
 // The 64-bit answer of the object func_08B0C43C finds (virtual +0x88 with first, second and the 64-bit low:high);
 // -1 without one.
-GT_FUNCTION(0x08B0C5C0u, func_08B0C5C0, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> first, u32 second, u32 low, u32 high)) {
+GT_FUNCTION(0x08B0C5C0u, seek_file, DoubleWord, (Game &game, Ptr<Object_08AC0290_1> first, u32 second, u32 low, u32 high)) {
     u32 object = 0u;
     {
         GT_FRAME(0x20u);

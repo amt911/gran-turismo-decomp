@@ -28,13 +28,13 @@ u32 release_chain_and_array(Game &game, u32 self) {
     }
     s0 = word(game, a0 + 0x80u);
     if (s0 != 0u) {
-        func_08894028(game, s0);
+        release_handle_2(game, s0);
         operator_delete(game, s0);
         a0 = word(game, self);
     }
     s0 = word(game, a0 + 0x84u);
     if (s0 != 0u) {
-        func_08893CC0(game, s0);
+        release_object_and_payload(game, s0);
         operator_delete(game, s0);
         a0 = word(game, self);
     }

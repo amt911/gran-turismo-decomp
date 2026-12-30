@@ -127,7 +127,7 @@ using namespace st_0896E0EC;
 // Returns the handler's result, or 1.
 GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<mWidget> object, u32 first, u32 second)) {
     Frame frame(game, 0x50u);
-    if ((object->f60 & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
+    if ((object->event_flags & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
         return 1u;
     }
     return dispatch_event_r508(game.rt, game.ctx, frame, object, first, second, text_08CA2B20, 0x04000000u, 1u);
@@ -135,14 +135,14 @@ GT_FUNCTION(0x0896F5ACu, mWidget_send_event_if_enabled, Word, (Game &game, Ptr<m
 
 // Notifies the object (a0) about `sender` (a2) and `child` (a1), then sends it the event named at 0x08CA2B54 when its two
 // enable bits are set. Returns the handler's result, or 0.
-GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08809BB0_1> child, u32 sender)) {
+GT_FUNCTION(0x0897006Cu, mWidget_notify_object_of_child, Word, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_08809BB0_1> child, u32 sender)) {
     Frame frame(game, 0x50u);
     if (call_virtual(game, sender, 0x118u, {sender}).v0 == object && child != 0u) {
         const Ptr<Object_08968668> found = mRenderContext_getRootWindow(game, child);
         if (found != 0u) update_tooltip_label(game, found);
         visit_tree_attachments_first(game, child, object);
     }
-    if ((object->f60 & 4u) == 0u || (object->fE0 & 0x10000000u) == 0u) {
+    if ((object->flags & 4u) == 0u || (object->state_flags & 0x10000000u) == 0u) {
         return 0u;
     }
     return dispatch_event_r508(game.rt, game.ctx, frame, object, child, sender, text_08CA2B54, 0x10000000u, 0u);

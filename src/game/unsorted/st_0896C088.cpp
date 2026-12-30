@@ -55,7 +55,7 @@ GT_FUNCTION(0x0896C088u, mWidget_register_members, Word, (Game &game, Ptr<Object
     GT_LOCAL(Object_08BEA080_2, local_18, 0x18u);
     GT_LOCAL(Object_08BEA7C0_2, local_410, 0x410u);
     const u32 name = frame.at(4u);
-    const u32 get_name = object->f0->f108;
+    const u32 get_name = object->method_table->f108;
     String_from_text(game, name, text_08CA2880, frame.at(1u));
     call_pointer(game, get_name, {object, name});
 

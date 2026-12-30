@@ -71,7 +71,7 @@ GT_FUNCTION(0x08988708u, parse_int64_member, Void, (Game &game, u32 self, Ptr<Ob
 }
 
 // Parses a 64-bit member (converter 08985DC8); `self` and `source` as for the byte member.
-GT_FUNCTION(0x08988898u, func_08988898, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
+GT_FUNCTION(0x08988898u, parse_64bit_member, Void, (Game &game, u32 self, Ptr<Object_08970758_1> source)) {
     parse_member(game, self, source, [&game](u32 target, u32 text) {
         const u64 value = func_08985DC8(game, text);
         put(game, target, static_cast<u32>(value));

@@ -45,25 +45,25 @@ GT_FUNCTION(0x088D7214u, shut_down_service, Void, (Game &game, Ptr<Object_08865F
     GT_FRAME(0x20u);
     const u32 wait = wait_word & 0xFFu;
     clear_flag_bits_from(game, self, 0u);
-    const Ptr<Object_088DE24C_2> busy = self->f5E8.f28.f2C.f4;
-    self->f5BC = 0u;
+    const Ptr<Object_088DE24C_2> busy = self->race_session.channel.node.f4;
+    self->online_link_ready = 0u;
     if (busy != 0u) {
         do {
             sleep_microseconds(game, 0x3E8u);
-        } while (self->f5E8.f28.f2C.f4 != 0u);
+        } while (self->race_session.channel.node.f4 != 0u);
     }
-    if (self->f5B5 == 0u) {
+    if (self->ready_flag == 0u) {
         return;
     }
     if (func_088DAA84(game, self) != 0u) {
         if (wait != 0u) {
             for (;;) {
                 if (schedule_delayed_deadline(game, self, 0u, 0u, 0xFFFFFFFFu) != 0u) break;
-                if (func_08B1A844(game) != 0u) break;
+                if (query_exit_game_flag(game) != 0u) break;
                 sleep_microseconds(game, 0x7D0u);
             }
             while (func_088DAA84(game, self) != 0u) {
-                if (func_08B1A844(game) != 0u) break;
+                if (query_exit_game_flag(game) != 0u) break;
                 sleep_microseconds(game, 0x7D0u);
             }
         } else if (schedule_delayed_deadline(game, self, 0u, 0u, 0xFFFFFFFFu) == 0u) {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088D7214u, shut_down_service, Void, (Game &game, Ptr<Object_08865F
                 const s32 total = static_cast<s32>(func_088D9F80(game, self));
                 const s32 at = index++;
                 if (!(at < total)) break;
-                if (word(game, self->fC0 + static_cast<u32>(stride) + 4u) != 3u) {
+                if (word(game, self->slot_table + static_cast<u32>(stride) + 4u) != 3u) {
                     if (withdraw_entry(game, self, static_cast<u32>(at)) == 0u) quiet = false;
                 }
             }
@@ -100,8 +100,8 @@ GT_FUNCTION(0x088D7214u, shut_down_service, Void, (Game &game, Ptr<Object_08865F
                     withdraw_entry(game, self, static_cast<u32>(index));
                 }
             }
-            if (func_08B1A844(game) != 0u) {
-                self->fC8.f28.f2C.f0 = 0u;
+            if (query_exit_game_flag(game) != 0u) {
+                self->lock.channel.node.f0 = 0u;
                 put(game, self + 0x134u, 0u);
                 sleep_microseconds(game, 0x3E80u);
                 break;
@@ -110,14 +110,14 @@ GT_FUNCTION(0x088D7214u, shut_down_service, Void, (Game &game, Ptr<Object_08865F
         }
     }
     func_088D1E78(game);
-    if (self->f5E8.f28.f18 != 0u) self->f5E8.f28.f18 = 0u;
-    if (self->f5E8.f28.f20 != 0u) self->f5E8.f28.f20 = 0u;
+    if (self->race_session.channel.owner_thread != 0u) self->race_session.channel.owner_thread = 0u;
+    if (self->race_session.channel.depth != 0u) self->race_session.channel.depth = 0u;
     release_all_entries_locked(game, self);
-    clear_all_lists(game, self->f5D0);
-    set_default_2(game, address_of(self->f4[0u]));
-    set_default_2(game, address_of(self->f4[1u]));
-    clear_delay_start_seconds(game, address_of(self->f4[0u]));
-    self->f5B5 = 0u;
+    clear_all_lists(game, self->list_table);
+    set_default_2(game, address_of(self->course_codes[0u]));
+    set_default_2(game, address_of(self->course_codes[1u]));
+    clear_delay_start_seconds(game, address_of(self->course_codes[0u]));
+    self->ready_flag = 0u;
     self->f80 = 0u;
     self->f84 = 0u;
     self->f59C = 0u;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x088D78ECu, start_race_once, Word, (Game &game, Ptr<Object_08865F04
     if (word(game, self + 0x30u) != 3u || u8_at(game, self + 0x22u) != 0u) {
         return 1u;
     }
-    const Ptr<Object_088DE24C_2> counter = self->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> counter = self->race_session.channel.node.f4;
     if (counter != 0u) {
         if (flag_own_entry(game, counter) != 0u) handle = 0u;
     } else if (handle != 0u && RaceParameter_online_on(game, handle) != 0u) {
@@ -147,13 +147,13 @@ GT_FUNCTION(0x088D78ECu, start_race_once, Word, (Game &game, Ptr<Object_08865F04
             if (object != 0u) call_virtual(game, object, 0x5Cu, {object, (mode == 1u && known != 0u) ? 1u : 0u});
         }
     }
-    const Ptr<Object_08861CB0_1> inner = address_of(self->f4[0u]);
+    const Ptr<Object_08861CB0_1> inner = address_of(self->course_codes[0u]);
     if (handle != 0u) {
         copy_selected_fields(game, inner, handle);
         const u32 value = RaceParameter_grid_sort_type(game, inner);
         sort_grid_order(game, self, value);
         write_header_to_buffer(game, inner, word(game, self + 0x130u) + 0x5Cu);
-    } else if (self->f5E8.f28.f2C.f4 != 0u) {
+    } else if (self->race_session.channel.node.f4 != 0u) {
         read_header_from_buffer(game, inner, word(game, self + 0x130u) + 0x5Cu);
     }
     set_course_code(game, inner, 0u, word(game, self + 0x6C0u), word(game, self + 0x6C4u), 0u);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x088D78ECu, start_race_once, Word, (Game &game, Ptr<Object_08865F04
 
 // Address of slot index (a1) in the table at self (self) + 0xC0 (0x2F8 bytes each).
 GT_FUNCTION(0x088D9B9Cu, get_slot, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
-    const Ptr<Object_088D9B9C_table> table = self->fC0;
+    const Ptr<Object_088D9B9C_table> table = self->slot_table;
     return table + ((index << 7) - (index << 5) - index) * 8u;
 }
 
@@ -179,9 +179,9 @@ GT_FUNCTION(0x088D9C24u, func_088D9C24, DoubleWord, (Game &, Ptr<Object_08865F04
 }
 
 // Calls 0x088E5DC4 on the object at self (self) + 0x640; returns 0 without one.
-GT_FUNCTION(0x088D9C50u, func_088D9C50, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    const Ptr<Object_088DE24C_2> object = self->f5E8.f28.f2C.f4;
-    if (object != 0u) return func_088E5DC4(game, object);
+GT_FUNCTION(0x088D9C50u, query_attached_object_result, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+    const Ptr<Object_088DE24C_2> object = self->race_session.channel.node.f4;
+    if (object != 0u) return poll_match_id_confirmation_record(game, object);
     return 0u;
 }
 
@@ -196,8 +196,8 @@ GT_FUNCTION(0x088D9F88u, set_record_words, Word, (Game &game, Ptr<Object_088D9F8
 
 // Forwards to 0x088E49E4 on the object at self (a0) + 0x640, with override_object defaulting to self + 4; returns 0 without one.
 GT_FUNCTION(0x088D9FB4u, forward_to_child_with_default, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08861CB0_1> override_object)) {
-    const Ptr<Object_088DE24C_2> object = self->f5E8.f28.f2C.f4;
-    const Ptr<Object_08861CB0_1> second = override_object == 0u ? address_of(self->f4[0u]) : override_object;
+    const Ptr<Object_088DE24C_2> object = self->race_session.channel.node.f4;
+    const Ptr<Object_08861CB0_1> second = override_object == 0u ? address_of(self->course_codes[0u]) : override_object;
     if (object != 0u) func_088E49E4(game, object, second);
 }
 

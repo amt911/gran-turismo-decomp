@@ -48,7 +48,7 @@ GT_FUNCTION(0x0887BB3Cu, build_missing_child_objects, Word, (Game &game, Ptr<Obj
         }
         if (signed_of(count) > 0 && word(game, self) == 0u) {
             const Ptr<Object_08891080_2> made = static_cast<u32>(operator_new(game, 0x64u));
-            func_088A31B4(game, made, word(game, self + 0xCu));
+            construct_slot_array_holder(game, made, word(game, self + 0xCu));
             put(game, self, made);
             call_virtual(game, made, 8u, {made});
             const Ptr<Object_08891080_2> owner = word(game, self);
@@ -59,13 +59,13 @@ GT_FUNCTION(0x0887BB3Cu, build_missing_child_objects, Word, (Game &game, Ptr<Obj
             return pending;
         }
         const Ptr<Object_08865F04_2> made = static_cast<u32>(operator_new(game, 0x44u));
-        func_088982C4(game, made);
+        construct_screen_subobject_pair(game, made);
         const Ptr<Object_08891080_2> owner = word(game, self);
         put(game, self + 4u, made);
-        func_08898664(game, made, owner->f54);
+        func_08898664(game, made, owner->world);
         last = word(game, self + 4u);
-        table = last->f0;
-        target = table->f14.f0;
+        table = last->replay;
+        target = table->replay_stream.head;
         low_word_before(game, table);
     }
     low_word_before(game, table);

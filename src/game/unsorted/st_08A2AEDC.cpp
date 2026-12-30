@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 cou
     GT_LOCAL(Object_08C19C20, record, 0xCu);
     Class_08CD0E18_construct(game, &record, text);
     set_bool_value(game, pointer_cast<Object_08C1A114>(&record), enabled != 0u ? 1u : 0u);
-    const u32 answer = func_08C19BEC(game, pointer_cast<Object_08C19BEC>(&record));
+    const u32 answer = get_system_config_member_value(game, pointer_cast<Object_08C19BEC>(&record));
 
     GT_LOCAL(u32, value, 4u);
     adhoc_new_integer_object(game, address_of(value), answer);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
     GT_LOCAL(Object_08C1A21C, scratch, 0x14u);
     Class_08CD1D88_construct(game, &scratch, first_text);
     set_string_value(game, pointer_cast<Object_08C1A0F0>(&scratch), second_text);
-    const u32 combined = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&scratch));
+    const u32 combined = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&scratch));
     if (combined != 0u) {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, value, 8u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     call_virtual(game, first_object, 0xCu, {address_of(first_text), first_object});
     GT_LOCAL(Object_08C1A254, first_parser, 0x28u);
     Class_08CD1DA0_construct(game, &first_parser, first_text);
-    const Ptr<Object_0880D054_2> first = func_08C1A18C(game, pointer_cast<Object_08C1A18C>(&first_parser));
+    const Ptr<Object_0880D054_2> first = get_dynres_blob_first_value(game, pointer_cast<Object_08C1A18C>(&first_parser));
     Class_08CD1DA0_destroy(game, &first_parser);
 
     GT_LOCAL(u32, second_text, 0xCu);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     call_virtual(game, second_object, 0xCu, {address_of(second_text), second_object});
     GT_LOCAL(Object_08C1A28C, second_parser, 0x10u);
     Class_08CD1DB8_construct(game, &second_parser, second_text);
-    const u32 second = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&second_parser));
+    const u32 second = get_dynres_blob_second_value(game, pointer_cast<Object_08C1A1B8>(&second_parser));
     Class_08CD1DB8_destroy(game, &second_parser);
 
     if (first != 0u) {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 
 
     GT_LOCAL(Object_08C1A348, record, 0xCu);
     Class_08CD1DE8_construct(game, &record, text, enabled);
-    const u32 answer = func_08C19BEC(game, pointer_cast<Object_08C19BEC>(&record));
+    const u32 answer = get_system_config_member_value(game, pointer_cast<Object_08C19BEC>(&record));
     Class_08CD1DE8_destroy(game, &record);
 
     GT_LOCAL(u32, value, 4u);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
 
     GT_LOCAL(Object_08C1A21C, scratch, 0x10u);
     Class_08CD1D88_construct(game, &scratch, input);
-    const u32 converted = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&scratch));
+    const u32 converted = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&scratch));
     Class_08CD1D88_destroy(game, &scratch);
     if (converted != 0u) {
         GT_LOCAL(u32, text, 4u);

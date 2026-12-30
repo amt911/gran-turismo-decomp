@@ -68,9 +68,9 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> handle = func_0881B068(game, object);
     gt_core_holder_destroy(game, &holder);
-    const u32 index = parse_car_argument(game, address_of(handle->f0), static_cast<u32>(count), pointer_cast<Object_0881BF5C_2>(array), &local_10, &local_8);
-    const u32 first_output = local_10.f0;
-    const u32 second_output = local_10.f4;
+    const u32 index = parse_car_argument(game, address_of(handle->row_count), static_cast<u32>(count), pointer_cast<Object_0881BF5C_2>(array), &local_10, &local_8);
+    const u32 first_output = local_10.code_low;
+    const u32 second_output = local_10.code_high;
     if (first_output == 0xFFFFFFFFu && second_output == 0xFFFFFFFFu) {
         adhoc_new_bool_object(game, address_of(local_0), 0u);
         if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);

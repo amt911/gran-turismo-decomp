@@ -42,8 +42,8 @@ GT_FUNCTION(0x08A4CFECu, print_aligned_line, Void, (Game &game, Ptr<Object_08A4C
         self->f30 = 0.0f;
     }
     const u32 kind = u8_at(game, self + 0x58u) & 3u;
-    const float span = self->f50 - self->f48;
-    self->f34 = held;
+    const float span = self->high_y - self->base_y;
+    self->max_width = held;
     if (kind == 1u) self->f28 = (span - held) * 0.5f;
     else if (kind == 2u) self->f28 = span - held;
     if ((choose & 0xFFu) == 0u) print_text_with_optional_value(game, self, first, second, third & 0xFFu, 0u);
@@ -59,17 +59,17 @@ using namespace structured;
 
 // Registers five script callbacks on the holder stored in *this: builds a 0x38-byte object, a holder at frame+8 and
 // adds (name, callback) entries through 0x08B86FB0; finally calls 0x08A7CE50(this->object, holder) and destroys the holder.
-GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A46DCCu, register_hmodule_methods, Void, (Game &game, Ptr<Object_08858E20> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     Symbol_from_text(game, &local_0, text_08CAEAA4);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.symbol);
     local_4 = object;
     Holder_copy(game, &local_8, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     struct Binding {
         u32 name;
         u32 callback;

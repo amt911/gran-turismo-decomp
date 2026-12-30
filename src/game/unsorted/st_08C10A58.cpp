@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C10A58u, Class_08CCFFD8_get_indexed_color, Word, (Game &game, Pt
 
     GT_LOCAL(Object_08BEFE64_1, local, 0x10u);
     copy_vec4_over_default_2(game, address_of(local), answer);
-    local.f10 = answer->f10;
+    local.color = answer->f10;
     make_color_object(game, address_of(local_0), &local);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);

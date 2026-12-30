@@ -73,10 +73,10 @@ GT_FUNCTION(0x0897BB68u, reset_event_state, Word, (Game &game, Ptr<Object_089771
     const u32 out = mEvent_the_class(game);
     destroy_nodes_of_class_locked(game, self, out);
     reset_two_holder_lists(game, self);
-    Ptr<Object_0897876C_end_word> pointer = self->f48.f2C.f0;
-    u32 bit = self->f48.f2C.f4;
-    const Ptr<Object_0897876C_end_word> end = self->f48.f2C.f8.f0;
-    const u32 end_bit = self->f48.f2C.f8.f4;
+    Ptr<Object_0897876C_end_word> pointer = self->signal_waiter.node.f0;
+    u32 bit = self->signal_waiter.node.f4;
+    const Ptr<Object_0897876C_end_word> end = self->signal_waiter.node.f8.f0;
+    const u32 end_bit = self->signal_waiter.node.f8.f4;
     for (;;) {
         const u32 mask = 1u << (bit & 31u);
         if (pointer == end && bit == end_bit) return mask;
@@ -93,8 +93,8 @@ GT_FUNCTION(0x0897BB68u, reset_event_state, Word, (Game &game, Ptr<Object_089771
 // +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
 GT_FUNCTION(0x089EFA48u, mGraphFace_destroy_2, Word, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CBF080;
-    self->f38 = methods_08CBF2BC;
+    self->method_table = methods_08CBF080;
+    self->secondary_method_table = methods_08CBF2BC;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
     const u32 strings[2] = {0x23Cu, 0x238u};
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08B10A7Cu, insert_by_key_and_signal, Void, (Game &game, Ptr<Object
             range = node->f0;
         }
     }
-    const Ptr<Object_08ACD404_1> slot = address_of(keyed->f4);
+    const Ptr<Object_08ACD404_1> slot = address_of(keyed->lock);
     RecursiveLock_acquire(game, slot);
     put(game, keyed + 0xA4u, 2u);
     insert_node_before_2(game, pointer_cast<Object_08B1FC10>(list), pointer_cast<Object_0886B5A4>(node), keyed + 0x3Cu);

@@ -139,7 +139,7 @@ GT_FUNCTION(0x088745ACu, func_088745AC, Word, (Game &game, u32 self)) {
 }
 
 // 0x088812F8: guarded init on the 0x0887E1E0 base, 0x40-byte block stored at +0xC, slot 0x08D75E20.
-GT_FUNCTION(0x088812F8u, func_088812F8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088812F8u, guarded_init_member_block, Word, (Game &game, u32 self)) {
     return guarded_init(game, self, GuardedInit{0x0887E1E0u, methods_08CC12A0, 0x40u, 0x088811F8u, 0u, 0xCu, table_08D75E18, table_08D75E20, methods_08CC1378, false});
 }
 

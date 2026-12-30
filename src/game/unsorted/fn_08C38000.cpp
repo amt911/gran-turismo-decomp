@@ -72,12 +72,12 @@ GT_FUNCTION(0x08C38A98u, func_08C38A98, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 GT_FUNCTION(0x08C38AE0u, func_08C38AE0, Word, (Game &game, Ptr<Object_08C37DC4> self)) {
-    self->f0 = methods_08CD4580;
-    return func_08A8036C(game, address_of(self->f0));
+    self->method_table = methods_08CD4580;
+    return func_08A8036C(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08C38AF0u, Class_08CD5A40_destroy, Void, (Game &game, Ptr<Object_08C37DC4> self)) {
-    self->f0 = methods_08CD4580;
+    self->method_table = methods_08CD4580;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08C38AF0u, Class_08CD5A40_destroy, Void, (Game &game, Ptr<Object_0
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C38C34u, func_08C38C34, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, Ptr<Object_08C38C34_2> source)) {
+GT_FUNCTION(0x08C38C34u, set_two_pair_property, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, Ptr<Object_08C38C34_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C38B2C_2, local_0, 0u);
     GT_LOCAL(Object_08C38B2C_3, local_8, 8u);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C38FC4u, Class_08CD5968_destroy, Void, (Game &game, Ptr<u32> sel
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C39108u, func_08C39108, Void, (Game &game, Ptr<Object_08808D54> owner, u32 text_08CB3FA4, Ptr<Object_08C39108_2> source)) {
+GT_FUNCTION(0x08C39108u, add_paired_method_from_pairs, Void, (Game &game, Ptr<Object_08808D54> owner, u32 text_08CB3FA4, Ptr<Object_08C39108_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
@@ -379,7 +379,7 @@ GT_FUNCTION(0x08C39BB4u, read_int32, Word, (Game &game, Ptr<Object_08AB5F54> sel
 }
 
 // Same as read_int32 (helper read_four_bytes).
-GT_FUNCTION(0x08C39D94u, func_08C39D94, Word, (Game &game, Ptr<Object_08AB5F9C> self)) {
+GT_FUNCTION(0x08C39D94u, read_unsigned_int_with_byte_order, Word, (Game &game, Ptr<Object_08AB5F9C> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     const u32 read_count = call_pointer(game, self->f0->f108, {self, buffer, 4u}).v0;
@@ -862,12 +862,12 @@ GT_FUNCTION(0x08C3BAC4u, func_08C3BAC4, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C3BD78u, Class_08CD5E30_destroy, Word, (Game &game, Ptr<Object_08AB7190> self)) {
-    self->f0 = methods_08CD5E30;
+    self->method_table = methods_08CD5E30;
     {
         GT_FRAME(0x10u);
         gt_core_holder_destroy(game, address_of(self->fC));
     }
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 } // namespace gt::game

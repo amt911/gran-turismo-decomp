@@ -54,13 +54,13 @@ GT_FUNCTION(0x088F9008u, call_method_on_all_objects, Word, (Game &game, Ptr<Obje
 }
 
 // Runs Holder_copy on the object, then assign_as_double with the object and the source.
-GT_FUNCTION(0x08A8AEB0u, func_08A8AEB0, Word, (Game &game, u32 object, u32 source)) {
+GT_FUNCTION(0x08A8AEB0u, copy_holder_then_assign_double, Word, (Game &game, u32 object, u32 source)) {
     return check_then_tail(game, object, source, with_words<Holder_copy>, with_words<assign_as_double>);
 }
 
 // Stores into `destination` the holder Holder_make_empty gives. With mode 1 it first builds an object from `source` (func_08A8AE70)
 // and passes it the 64-bit value of the virtual +0x58 of the object in `source_slot`.
-GT_FUNCTION(0x08A8AF5Cu, func_08A8AF5C, Word, (Game &game, u32 destination, Ptr<Object_08A8ADC0_1> source, u32 mode, Ptr<Object_08A8AF5C_3> source_slot)) {
+GT_FUNCTION(0x08A8AF5Cu, apply_virtual_double_to_object, Word, (Game &game, u32 destination, Ptr<Object_08A8ADC0_1> source, u32 mode, Ptr<Object_08A8AF5C_3> source_slot)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {

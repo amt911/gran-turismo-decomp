@@ -29,23 +29,23 @@ GT_FUNCTION(0x088D07F0u, set_wrapped_value_and_lap, Void, (Game &game, Ptr<Objec
         wrapped = value + get_first_header_float(game, source);
     }
     self->f10 = count;
-    self->f0 = wrapped;
-    self->f4 = wrapped;
-    self->f1C = count;
+    self->current_position = wrapped;
+    self->previous_position = wrapped;
+    self->lap_count = count;
     self->f18 = count;
-    self->f14 = count;
+    self->current_lap = count;
 }
 
 // Sets the byte at +0x25 of the object (a0); when the low byte of the flag (flag_word) is 1, also +0x27 = 1 and copies +0x78 to +0x74.
-GT_FUNCTION(0x088D08B8u, func_088D08B8, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 flag_word)) {
+GT_FUNCTION(0x088D08B8u, initialize_timestamp_flags, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     object->f25 = 1u;
     if (flag != 1u) {
         return;
     }
-    const u32 field_78 = object->f78;
-    object->f27 = flag;
-    object->f74 = field_78;
+    const u32 field_78 = object->time;
+    object->is_flagged = flag;
+    object->accumulated_value = field_78;
 }
 
 // Sets the byte at +0x25 of the object (a0) and stores the value (a1) at +0x74; when the low byte of flag_word is 1, also stores it at +0x27,
@@ -53,15 +53,15 @@ GT_FUNCTION(0x088D08B8u, func_088D08B8, Void, (Game &game, Ptr<Object_0888C228_1
 GT_FUNCTION(0x088D08E0u, set_value_and_track_lowest, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 value, u32 flag_word)) {
     object->f25 = 1u;
     const u32 flag = flag_word & 0xFFu;
-    object->f74 = value;
+    object->accumulated_value = value;
     if (flag != 1u) {
         return;
     }
-    const u32 lowest = object->f7C;
-    object->f27 = flag;
+    const u32 lowest = object->lowest_value;
+    object->is_flagged = flag;
     const bool below = value < lowest;
-    object->f194 = value;
-    if (below) object->f7C = value;
+    object->total_time = value;
+    if (below) object->lowest_value = value;
 }
 
 // Returns 1 when the words at +0x78 and +0x7C of the object (a0) are equal and are not 0x481907FF.
@@ -73,10 +73,10 @@ GT_FUNCTION(0x088D09E8u, has_matching_valid_time, Word, (Game &game, Ptr<Object_
 
 // Counts down the positive counter at +0x4C of the object (a0); returns 1 on the step that reaches zero.
 GT_FUNCTION(0x088D0AB4u, tick_countdown, Word, (Game &game, Ptr<Object_0888C228_1> object)) {
-    const s32 count = signed_of(object->f4C);
+    const s32 count = signed_of(object->countdown);
     u32 expired = 0u;
     if (count > 0) {
-        object->f4C = static_cast<u32>(count - 1);
+        object->countdown = static_cast<u32>(count - 1);
         if (count == 1) expired = 1u;
     }
     return expired;
@@ -94,21 +94,21 @@ GT_FUNCTION(0x088D0C80u, add_ticks_to_time, Word, (Game &game, Ptr<Object_0888C2
 // converts it with 0x088D0C80, runs 0x088D0934 with a3 if the byte at a1 is set, and stores the result at +0x140.
 GT_FUNCTION(0x088D1034u, record_last_row_crossing_time, Void, (Game &game, Ptr<Object_0888C228_1> record, Ptr<u8> pointer, Ptr<Object_08898918_1> source, u32 extra)) {
     GT_FRAME(0x20u);
-    if (record->f34 == 0u) {
+    if (record->mode == 0u) {
         return;
     }
-    const u32 count = record->f2C;
+    const u32 count = record->slot_index;
     if (count == 0u) {
         return;
     }
     const float sample = get_row_value_3(game, source, count - 1u, 0u);
-    const float upper = record->f4;
-    const float lower = record->f0;
+    const float upper = record->previous_position;
+    const float lower = record->current_position;
     const float mapped = get_crossing_ratio_3(game, source, sample, upper, lower);
     const u32 converted = add_ticks_to_time(game, record, pointer, mapped);
     const u32 enabled = *pointer;
     if (enabled != 0u) record_sample_and_best_delta(game, record, extra, converted);
-    record->f140 = converted;
+    record->last_row_crossing_time = converted;
 }
 
 // Per-object state machine on holder->+0x54 (a0 = holder, a1 = passed on to 0x088D0F38, a2 = context, a3 = object used by the
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088D13E0u, update_passage_state_machine, Void, (Game &game, Ptr<Ob
     bits(local_4) = 0u;
     bits(local_8) = 0u;
     const u32 list = call_virtual(game, inner, 0x2Cu, {inner}).v0;
-    put(game, frame.at(0x30u), context->f5E8.f28.fC);
+    put(game, frame.at(0x30u), context->race_session.channel.tail);
 
     s32 inside = 0;
     for (s32 index = 0; index < count; ++index) {
@@ -146,45 +146,45 @@ GT_FUNCTION(0x088D13E0u, update_passage_state_machine, Void, (Game &game, Ptr<Ob
     local_4 = angle1;
     const float angle2 = wrap_by_period_3(game, object, raw2);
     const float start = local_0;
-    const float heading = holder->f0;
+    const float heading = holder->current_position;
     local_8 = angle2;
     const float first_delta = get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(object), 0u, start, heading);
     const float second_delta =
-        get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(object), 0u, local_8, holder->f0);
+        get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(object), 0u, local_8, holder->current_position);
 
-    const u32 state = holder->f54;
+    const u32 state = holder->passage_state;
     // What the jump through the table at 0x08C89E94 leaves as the return value: the entry's address.
 
     switch (state) {
     case 1u:
-        holder->f54 = 2u;
+        holder->passage_state = 2u;
         return;
     case 2u: {
         if (call_nested_object_query(game, holder, param, context) != 0u) {
-            holder->f54 = 3u;
+            holder->passage_state = 3u;
         }
-        const u32 crossed = get_turn_orientation_2(game, pointer_cast<Object_088FB144>(object), local_8, holder->f4, holder->f0);
+        const u32 crossed = get_turn_orientation_2(game, pointer_cast<Object_088FB144>(object), local_8, holder->previous_position, holder->current_position);
         if (crossed != 0u) {
-            holder->f54 = 5u;
+            holder->passage_state = 5u;
             return;
         }
         if (inside != 0) return;
-        holder->f54 = 5u;
+        holder->passage_state = 5u;
         if (std::fabs(first_delta) < std::fabs(second_delta)) {
-            holder->f54 = 6u;
+            holder->passage_state = 6u;
         }
         return;
     }
     case 3u:
-        holder->f54 = 4u;
+        holder->passage_state = 4u;
         return;
     case 4u:
         if (call_nested_object_query(game, holder, param, context) != 0u) return;
-        holder->f54 = 2u;
+        holder->passage_state = 2u;
         return;
     case 5u:
     case 6u:
-        holder->f54 = 0u;
+        holder->passage_state = 0u;
         return;
     default:
         break;
@@ -192,31 +192,31 @@ GT_FUNCTION(0x088D13E0u, update_passage_state_machine, Void, (Game &game, Ptr<Ob
 
     // State 0, and any state above 6.
     if (inside == 0) return;
-    const s32 past_first = signed_of(get_turn_orientation_2(game, pointer_cast<Object_088FB144>(object), local_0, holder->f4, holder->f0));
+    const s32 past_first = signed_of(get_turn_orientation_2(game, pointer_cast<Object_088FB144>(object), local_0, holder->previous_position, holder->current_position));
     if (past_first > 0) {
-        holder->f54 = 1u;
+        holder->passage_state = 1u;
         return;
     }
-    const s32 past_second = signed_of(get_turn_orientation_2(game, pointer_cast<Object_088FB144>(object), local_4, holder->f4, holder->f0));
+    const s32 past_second = signed_of(get_turn_orientation_2(game, pointer_cast<Object_088FB144>(object), local_4, holder->previous_position, holder->current_position));
     if (past_second < 0) {
-        holder->f54 = 1u;
+        holder->passage_state = 1u;
         return;
     }
     if (count == inside) {
         const float range =
             get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(object), 0u, local_4, local_0);
         const float offset =
-            get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(object), 0u, holder->f0, local_0);
+            get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(object), 0u, holder->current_position, local_0);
         if (offset < range) {
             if (0.0f < offset) {
-                holder->f54 = 1u;
+                holder->passage_state = 1u;
                 return;
             }
         }
     }
 
     if (inside <= 0) return;
-    compute_view_from_track(game, word(game, frame.at(0x30u)), frame.at(0xCu), frame.at(0x18u), 6u, holder->f0, 0.0f);
+    compute_view_from_track(game, word(game, frame.at(0x30u)), frame.at(0xCu), frame.at(0x18u), 6u, holder->current_position, 0.0f);
     const Ptr<Object_088D13E0_vtable> vtable = scene->f0;
     const u32 method = vtable->f3C;
     low_word_before(game, method);
@@ -225,15 +225,15 @@ GT_FUNCTION(0x088D13E0u, update_passage_state_machine, Void, (Game &game, Ptr<Ob
     // a1 goes on to 0x088D2DE0 as the virtual call left it.
     const float movement = normalize_angle(game, span);
     if (!(std::fabs(first_delta) < std::fabs(second_delta))) return;
-    if (float_of(0x3FB2B8C3u) < std::fabs(movement)) holder->f54 = 1u;
+    if (float_of(0x3FB2B8C3u) < std::fabs(movement)) holder->passage_state = 1u;
 }
 
 // Copies three words from the source (a1) to the destination (a0) and returns the destination.
 GT_FUNCTION(0x088D1DACu, copy_three_words, Void, (Game &game, Ptr<Object_088D1D90> destination, Ptr<Object_088D1D90> source)) {
-    const u32 first = source->f0;
+    const u32 first = source->key;
     const u32 third = source->f8;
     const u32 second = source->f4;
-    destination->f0 = first;
+    destination->key = first;
     destination->f4 = second;
     destination->f8 = third;
 }
@@ -251,7 +251,7 @@ GT_FUNCTION(0x088D2674u, gather_entry_first_words, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088D4D24u, clear_delay_start_seconds, Word, (Game &game, Ptr<Object_08861CB0_1> holder)) {
     Ptr<Object_08847958_result> address = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        address = holder->f0 + i;
+        address = holder->inner + i;
         address->f58 = 0u;
     }
     return address;
@@ -259,11 +259,11 @@ GT_FUNCTION(0x088D4D24u, clear_delay_start_seconds, Word, (Game &game, Ptr<Objec
 
 // Sets the byte at +0x4E of the table the holder (a0) points to and copies four halfwords from a1 to its +0x40.
 GT_FUNCTION(0x088D4D48u, set_grid_list, Void, (Game &game, Ptr<Object_08861CB0_1> holder, Ptr<u16> source)) {
-    holder->f0->f4E = 1u;
+    holder->inner->f4E = 1u;
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Object_088D5AA8_result> table = holder->f0;
+        const Ptr<Object_088D5AA8_result> table = holder->inner;
         const u32 value = source[i];
-        table->f40[i] = value;
+        table->grid_list[i] = value;
     }
 }
 

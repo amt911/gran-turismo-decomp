@@ -22,7 +22,7 @@ GT_FUNCTION(0x08A870C8u, hFunctionObject_invoke_target_without_arguments, Word, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
-    const Ptr<Object_08A870C8_object> object = holder->f14;
+    const Ptr<Object_08A870C8_object> object = holder->target;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x38u, {object, address_of(local_0), 0u, 0u});
     return gt_core_holder_destroy(game, &local_0);
@@ -33,12 +33,12 @@ GT_FUNCTION(0x08A876C8u, hFloat_construct, Word, (Game &game, Ptr<hFloat> self, 
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->f0 = pointer_cast<Object_08A876C8_0>(methods_08CBBF20);
+    self->method_table = pointer_cast<Object_08A876C8_0>(methods_08CBBF20);
     return methods_08CBBF20;
 }
 
 // If dst != src, calls 0x08A781D4(dst, src) and copies the float at src+0x14 to dst+0x14 (f0 = it); returns dst.
-GT_FUNCTION(0x08A877D0u, func_08A877D0, Word, (Game &game, Ptr<Object_08A877D0> dst, Ptr<Object_08A877D0_1> src)) {
+GT_FUNCTION(0x08A877D0u, copy_tree_with_float_field, Word, (Game &game, Ptr<Object_08A877D0> dst, Ptr<Object_08A877D0_1> src)) {
     GT_FRAME(0x10u);
     if (dst != src) {
         assign_tree(game, pointer_cast<Object_08A5B8B0>(dst), pointer_cast<Object_08A5D888_1>(src));
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A877D0u, func_08A877D0, Word, (Game &game, Ptr<Object_08A877D0> 
 
 // Adds 1.0 to the float at self+0x14 (stored back), fills the slot with 0x08A87EEC(slot, f12), releases arg1 if it is
 // not the slot (0x08A5BAD8(arg1, slot)), then destroys the slot (0x08A5B9EC).
-GT_FUNCTION(0x08A88838u, func_08A88838, Word, (Game &game, Ptr<Object_08A88838> self, u32 arg1)) {
+GT_FUNCTION(0x08A88838u, increment_float_member_prefix, Word, (Game &game, Ptr<Object_08A88838> self, u32 arg1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const float value = self->f14 + 1.0f;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A88838u, func_08A88838, Word, (Game &game, Ptr<Object_08A88838> 
 
 // Subtracts 1.0 from the float at self+0x14 (stored back), fills the slot with 0x08A87EEC(slot, f12), releases arg1 if it
 // is not the slot (0x08A5BAD8(arg1, slot)), then destroys the slot (0x08A5B9EC).
-GT_FUNCTION(0x08A88894u, func_08A88894, Word, (Game &game, Ptr<Object_08A88894> self, u32 arg1)) {
+GT_FUNCTION(0x08A88894u, decrement_float_member_prefix, Word, (Game &game, Ptr<Object_08A88894> self, u32 arg1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const float value = self->f14 - 1.0f;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A8A214u, hElementVariable_construct_2, Word, (Game &game, Ptr<hE
     {
         GT_FRAME(0x10u);
         hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
-        object->f0 = methods_08CD3438;
+        object->method_table = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
     return Holder_copy_3(game, object + 0x1Cu, last);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hEle
     {
         GT_FRAME(0x10u);
         hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
-        object->f0 = methods_08CD3438;
+        object->method_table = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
     Holder_copy_3(game, object + 0x1Cu, last);
@@ -110,9 +110,9 @@ GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hEle
 GT_FUNCTION(0x08A8A690u, hElementVariable_destroy, Word, (Game &game, Ptr<hElementVariable> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD3438;
+        self->method_table = methods_08CD3438;
         gt_core_holder_destroy(game, self + 0x1Cu);
-        gt_core_holder_destroy(game, address_of(self->f18));
+        gt_core_holder_destroy(game, address_of(self->element_value));
     }
     return hVariable_destroy_2(game, pointer_cast<hVariable>(self));
 }

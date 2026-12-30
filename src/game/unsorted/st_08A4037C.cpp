@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A43288u, add_attribute, Void, (Game &game, Ptr<Object_08A43288> 
     String_assign(game, address_of(object->f44), value);
     String_copy(game, key, name);
     func_08A40C24(game, entry_holder, object_holder);
-    const u64 answer = func_08C1C1A8(game, address_of(self->f2C), key);
+    const u64 answer = insert_attribute_string_key(game, address_of(self->f2C), key);
     const u32 position = static_cast<u32>(answer);
     put(game, frame.at(0x24u), static_cast<u32>(answer >> 32));
     const u32 inserted = u8_at(game, frame.at(0x24u));
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08A44B64u, MBlob_reserve, Void, (Game &game, u32, u32 source, s32 
     if (data == 0u) gt_core_null_object_check(game);
     const u32 size = call_virtual(game, data, 0x3Cu, {data}).v0;
     const Ptr<Object_0880D054_2> buffer = allocate_with_retry(game, size);
-    gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
+    gt_libc_memset(game, address_of(buffer->buffer[0u]), 0u, size);
     GT_LOCAL(u32, holder, 0u);
     mBlob_holder_from_2(game, &holder, source);
     const Ptr<mBlob> object = holder;

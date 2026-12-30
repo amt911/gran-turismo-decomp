@@ -16,7 +16,7 @@ namespace gt::game {
 
 using namespace structured;
 
-// Walks the list given by func_08BF0BB0(0) (next node at +0xC): converts each node's name into two temporary strings on the
+// Walks the list given by push_registered_name_node(0) (next node at +0xC): converts each node's name into two temporary strings on the
 // frame, looks the name up in the tree at `self`, then releases both strings.
 GT_FUNCTION(0x08997794u, register_listed_names, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     constexpr u32 empty_string = &g_08D74FD0;
@@ -29,12 +29,12 @@ GT_FUNCTION(0x08997794u, register_listed_names, Void, (Game &game, Ptr<Object_08
         if (static_cast<s32>(references) <= 0) String_free_block(game, cell);
     };
     func_08A02C2C(game, self);
-    Ptr<Object_08997794_node> node = func_08BF0BB0(game, 0u);
+    Ptr<Object_08997794_node> node = push_registered_name_node(game, 0u);
     while (node != 0u) {
         String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
-        const u64 found = func_08BE9D90(game, self, frame.at(0x10u));
+        const u64 found = find_or_insert_string_key_3(game, self, frame.at(0x10u));
         const u32 low = static_cast<u32>(found);
         const u32 high = static_cast<u32>(found >> 32);
         put(game, frame.at(0x24u), high);

@@ -104,7 +104,7 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
     GT_LOCAL(Object_08BF7F14_2, local_8, 8u);
     const u32 string = frame.at(4u);
 
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, string, text_08CA4F8C, frame.at(1u));
     call_pointer(game, method, {object, string});
 
@@ -153,12 +153,12 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
     const u32 second = g_08C8C6E8;
     local_8.f0 = first;
     local_8.f4 = second;
-    return func_08BF7F14(game, object, text_08CA5064, &local_8, 0u);
+    return register_root_transition_method_pair(game, object, text_08CA5064, &local_8, 0u);
 }
 
 // If 0x089A717C(object, value) and 0x089A6EA4(object) accept, notifies the handle from 0x089A6FCC and sends `value`
 // to the member at +0x28, then sets state 0.
-GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
+GT_FUNCTION(0x089A7A38u, clear_root_transition_state, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
     if (mRootTransition_root_window(game, object) == 0u) return;
     if (get_first_state(game, object) == 0u) return;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> 
 
 // If 0x089A717C(object, value) accepts and 0x089A6EA4(object) is not 2, notifies the handle from 0x089A7024 and sends
 // `value` to the member at +0x30, then sets state 2.
-GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
+GT_FUNCTION(0x089A7F7Cu, set_root_transition_state_two, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
     if (mRootTransition_root_window(game, object) == 0u) return;
     if (get_first_state(game, object) == 2u) return;

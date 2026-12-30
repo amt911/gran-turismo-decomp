@@ -61,13 +61,13 @@ GT_FUNCTION(0x08B3E5F8u, free_held_blocks, Void, (Game &game, Ptr<Object_08B3E5F
 
 // (self): tail-calls 0x08B79A88(word +0x58, word +4, word +0xC), returns self.
 GT_FUNCTION(0x08B3E65Cu, func_08B3E65C, Void, (Game &game, Ptr<Object_08B3E65C> self)) {
-    gt_libc_memcpy(game, self->f58, pointer_cast<u8>(self->f4), self->fC);
+    gt_libc_memcpy(game, self->copy_buffer, pointer_cast<u8>(self->buffer), self->size);
 }
 
 // (self): returns 1 when guest::memcmp(word +4, word +0x58, word +0xC) is non-zero, else 0.
 GT_FUNCTION(0x08B3E6BCu, has_buffer_mismatch, Word, (Game &game, Ptr<Object_08B3E65C> self)) {
     GT_FRAME(0x10u);
-    const u32 compared = gt_libc_memcmp(game, self->f4, self->f58, self->fC);
+    const u32 compared = gt_libc_memcmp(game, self->buffer, self->copy_buffer, self->size);
     return compared != 0u ? 1u : 0u;
 }
 
@@ -75,9 +75,9 @@ GT_FUNCTION(0x08B3E6BCu, has_buffer_mismatch, Word, (Game &game, Ptr<Object_08B3
 GT_FUNCTION(0x08B3F478u, reset_both_records, Void, (Game &game, Ptr<Object_08B3E788> self)) {
     {
         GT_FRAME(0x10u);
-        func_08B3FA98(game, address_of(self->f12));
+        reset_record_2(game, address_of(self->record));
     }
-    func_08B3E788(game, self);
+    reset_record_3(game, self);
 }
 
 // (self): compares the 6-byte key at self+0x10 with an all-zero key on the frame; returns 1 when guest::memcmp reports a
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B3FF44u, func_08B3FF44, Void, (Game &game, Ptr<u8> self, u32 sec
     const u32 masked = raw & 0xFFFFu;
     {
         GT_FRAME(0x10u);
-        func_08B3F838(game, self);
+        clear_record_words_and_bytes(game, self);
         func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(self), masked);
     }
     func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(self));
@@ -108,37 +108,37 @@ GT_FUNCTION(0x08B3FF44u, func_08B3FF44, Void, (Game &game, Ptr<u8> self, u32 sec
 GT_FUNCTION(0x08B3FF98u, reset_state_record, Word, (Game &game, Ptr<Object_08B08450> self)) {
     {
         GT_FRAME(0x10u);
-        self->f93C = 0xFFFFFFFFu;
-        for (u32 k = 0u; k < 8u; ++k) self->f910[k] = 0u;
-        self->fC0 = 0xFFFFFFFFu;
-        self->fAD = 0u;
-        self->fB0 = 0u;
+        self->record_id = 0xFFFFFFFFu;
+        for (u32 k = 0u; k < 8u; ++k) self->timestamps[k] = 0u;
+        self->request_id = 0xFFFFFFFFu;
+        self->busy_flag = 0u;
+        self->owner = 0u;
         self->fB4 = 0u;
-        for (u32 k = 0u; k < 5u; ++k) self->fB6[k] = 0u;
+        for (u32 k = 0u; k < 5u; ++k) self->flags[k] = 0u;
         self->fBC = 0u;
-        self->fC4 = 0u;
-        self->f930 = 0u;
-        self->f934 = 0u;
-        self->f936 = 0u;
-        self->f938 = 0u;
-        self->f940 = 0u;
-        self->f944 = 0u;
+        self->pass_count = 0u;
+        self->throttle_state = 0u;
+        self->group_limit = 0u;
+        self->slot_kind = 0u;
+        self->scale = 0u;
+        self->current_value = 0u;
+        self->search_flag = 0u;
         self->f988 = 0u;
         self->f98C = 0u;
         clear_all_entries(game, self + 0x154u);
         gt_libc_memset(game, self + 0x454u, 0u, 0x200u);
         gt_libc_memset(game, self + 0x654u, 0u, 0x200u);
-        gt_libc_memset(game, address_of(self->f454.f400[0u]), 0u, 0x80u);
-        self->f454.f484 = 0u;
+        gt_libc_memset(game, address_of(self->table.f400[0u]), 0u, 0x80u);
+        self->table.f484 = 0u;
     }
-    return clear_slot_map(game, address_of(self->f8DC));
+    return clear_slot_map(game, address_of(self->slot_map));
 }
 
 // (self): calls 0x08B40238(self) and stores the low byte of its result at self + 0xB6; returns that result.
 GT_FUNCTION(0x08B402ACu, update_cached_byte, Void, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08B40238(game, self);
-    self->fB6[0u] = result;
+    const u32 result = check_object_method_agreement(game, self);
+    self->flags[0u] = result;
 }
 
 } // namespace gt::game

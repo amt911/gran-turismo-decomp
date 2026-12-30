@@ -48,7 +48,7 @@ float unit_channel(s32 value) {
 //   - slot 0x78 answers 0: four channel reads (slot 0x84 at sp+0x2C/0x28/0x24/0x20 with indices 1..4, each object
 //     answering slot 0x3C, scaled by 1/255) go to the frame at sp+0x90 and, with a -1 word at sp+0xA0,
 //     register_named_entry(index, sp+0x3C, sp+0x90) stores them;
-//   - otherwise a 4 x 0x20-byte block is built (gt_libc_memalign(0x10, 0x80) filled by func_08BE6028 with the value at
+//   - otherwise a 4 x 0x20-byte block is built (gt_libc_memalign(0x10, 0x80) filled by fill_32byte_vec4_records with the value at
 //     sp+0x50 = four 1.0 floats and -1) and for each of the four indices 1..4 a grandchild (slot 0x84 at sp+0x40,
 //     sp+0x4, sp+0x8, sp+0xC) is asked: slot 0x78 zero copies the sp+0x70 structure built by construct_from_key from the
 //     sp+0x18 temporary (its +0x10 word comes from sp+0x80) into the element with Vector4_assign, otherwise the four
@@ -138,8 +138,8 @@ GT_FUNCTION(0x08964B48u, load_named_color_entries, Word, (Game &game, u32, u32 m
             put_float(game, frame.at(0x5Cu), 1.0f);
             put_float(game, frame.at(0x58u), 1.0f);
             put_float(game, frame.at(0x54u), 1.0f);
-            put_float(game, frame.at(0x50u), 1.0f);  // the delay slot of func_08BE6028 reads this structure
-            func_08BE6028(game, block, 4u, frame.at(0x50u));
+            put_float(game, frame.at(0x50u), 1.0f);  // the delay slot of fill_32byte_vec4_records reads this structure
+            fill_32byte_vec4_records(game, block, 4u, frame.at(0x50u));
             bits(local_94) = bits(local_90) + 0x80u;
             // The same channel read, one element of the block: child = sp+0x40's object.
             const auto element_channel = [&](u32 slot, u32 index_of_child, Ptr<float> dest) {
@@ -175,15 +175,15 @@ GT_FUNCTION(0x08964B48u, load_named_color_entries, Word, (Game &game, u32, u32 m
                     construct_from_key(game, shaped, address_of(local_18));
                     if (base != shaped) {
                         Vector4_assign(game, base, shaped);
-                        base->f10 = word(game, frame.at(0x80u));
+                        base->color_index = word(game, frame.at(0x80u));
                     }
                     release_cell(game, local_18, frame.at(2u));
                     gt_core_holder_destroy(game, &local_14);
                 } else {
-                    element_channel(0x10u, 0u, address_of(base->f0));
-                    element_channel(0x0Cu, 1u, address_of(base->f4));
-                    element_channel(0x08u, 2u, address_of(base->f8));
-                    element_channel(0x04u, 3u, address_of(base->fC));
+                    element_channel(0x10u, 0u, address_of(base->red));
+                    element_channel(0x0Cu, 1u, address_of(base->green));
+                    element_channel(0x08u, 2u, address_of(base->blue));
+                    element_channel(0x04u, 3u, address_of(base->alpha));
                 }
                 gt_core_holder_destroy(game, &local_40);
                 if (step == 4u) break;

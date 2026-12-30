@@ -145,14 +145,14 @@ GT_FUNCTION(0x08BD4654u, Class_08CC54E0_process_list_if_enabled, Word, (Game &ga
     u32 result = 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08BD3088, local_20, 0x20u);
-    const Ptr<Object_089099A0> list = address_of(self->fC);
+    const Ptr<Object_089099A0> list = address_of(self->list);
     const u32 enabled = u16_at(game, self + 0x26u) & 1u;
     if (enabled == 0u) return enabled;
     convert_and_forward_value(game, list, a1);
     const u32 selected = static_cast<u32>(s8_at(game, self + 0x25u));
     out->f7334 = selected;
-    const u32 flags = self->f24;
-    const Ptr<Object_08AF7FF8_1> owner = self->f4;
+    const u32 flags = self->flags;
+    const Ptr<Object_08AF7FF8_1> owner = self->holder;
     if ((result = func_089099A0(game, list)) == 0u) return result;
     const Ptr<u16> first = func_08909A28(game, list);
     const u32 second = get_counted_array_end(game, list);
@@ -183,27 +183,27 @@ GT_FUNCTION(0x08BD5F20u, call_or_queue_callback, Void, (Game &game, Ptr<Object_0
     const u32 function_field = callback->f0;
     const u32 selector = callback->f4;
     if (head != 0u) {
-        RecursiveLock_acquire(game, address_of(head->f6C));
+        RecursiveLock_acquire(game, address_of(head->lock));
         const Ptr<Object_08BBEA18> node = find_node_by_string_key(game, slot->f0, key);
         const Ptr<Object_08BBEA18> sentinel = slot->f0 + 0x98u;
         if (sentinel != node) {
-            if (node->f14 != 0u) {
+            if (node->enabled != 0u) {
                 const Ptr<Object_08BD6054> entry = static_cast<u32>(operator_new(game, 0x14u));
-                const Ptr<Object_08BBD1B8> list = address_of(node->f18);
+                const Ptr<Object_08BBD1B8> list = address_of(node->list);
                 entry->f0 = methods_08CC55F8;
                 entry->f8 = receiver;
                 entry->f10 = selector;
                 entry->fC = function_field;
                 entry->f4 = 0u;
-                const Ptr<Object_08BD6054> tail = pointer_cast<Object_08BD6054>(list->f4);
-                list->f4 = pointer_cast<Object_08BBD5F8>(entry);
+                const Ptr<Object_08BD6054> tail = pointer_cast<Object_08BD6054>(list->tail);
+                list->tail = pointer_cast<Object_08BBD5F8>(entry);
                 if (tail != 0u) {
                     tail->f4 = entry;
                 } else {
-                    node->f18.f0 = pointer_cast<Object_08BBD5F8>(entry);
+                    node->list.head = pointer_cast<Object_08BBD5F8>(entry);
                 }
                 entry->f4 = 0u;
-                list->f8 += 1u;
+                list->count += 1u;
             } else {
                 const Ptr<Object_08BD5F20_target> target = receiver + static_cast<u32>(signed_of(selector) >> 1);
                 u32 function = function_field;

@@ -23,7 +23,7 @@ using namespace structured;
 // Three-vector geometry helper (a0 = vector, a1 = second vector, a3 = third vector): copies the vector to the frame, normalises
 // it through 0x08B4AA68 and 0x08B4A720 (f20 = sqrt of its length), dots it with a1 and a3 (0x08B4A9A0, f21 = the first dot);
 // returns (343.3 * f20 - min(343.3 * f20, f21)) / (343.3 * f20 - a3 dot), or 0x7F7FFFFF when that denominator is below zero.
-GT_FUNCTION(0x08AD11E4u, func_08AD11E4, Float, (Game &game, Ptr<Vector3> vector, Ptr<Vector3> second, Ptr<float> a2, Ptr<Vector3> third)) {
+GT_FUNCTION(0x08AD11E4u, compute_geometry_interpolation_ratio, Float, (Game &game, Ptr<Vector3> vector, Ptr<Vector3> second, Ptr<float> a2, Ptr<Vector3> third)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Vector3, buffer, 0u);
     buffer.y = vector->y;
@@ -49,9 +49,9 @@ GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1
     constexpr u32 kTable = &g_08D77268;
     constexpr u32 kFlag = &g_08D77260;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AD31E0_member> member = address_of(self->f29C);
+    const Ptr<Object_08AD31E0_member> member = address_of(self->member);
     reset_matrices(game, self);
-    func_08AD1098(game, address_of(self->f1D0));
+    reset_08ad1528_record_fields(game, address_of(self->f1D0));
     self->f260 = 50.0f;
     self->f268 = 1.0f;
     self->f250 = 1.0f;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1
     }
     member->f4 = kTable;
     func_08C3DECC(game, address_of(self->f2A4));
-    LightMutex_create(game, address_of(self->f40B0));
+    LightMutex_create(game, address_of(self->mutex));
     self->f1D0.f70 = std::bit_cast<u32>(1.0f);
 }
 
@@ -129,20 +129,20 @@ GT_FUNCTION(0x08AD6AB8u, initialize_voice_pool, Void, (Game &game, Ptr<Object_08
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;
-    local_8.f4 = 0u;
-    local_8.f0 = 0u;
+    local_8.high = 0u;
+    local_8.low = 0u;
     func_08C3E1CC(game, block, count, &local_8);
     const u32 begin = self->f34;
     self->f38 = bytes + begin;
-    func_08B2AE10(game, address_of(self->f40), count);
-    for (u32 offset = 0x50u; offset <= 0x90u; offset += 0x10u) func_08B2AE10(game, self + offset, count);
+    construct_bitset_for_pool(game, address_of(self->f40), count);
+    for (u32 offset = 0x50u; offset <= 0x90u; offset += 0x10u) construct_bitset_for_pool(game, self + offset, count);
 }
 
 // Calls 0x08AD7E28(a0, a1, a2, flag & 0xFF), then tail-calls 0x08AD7EB0 with the same four arguments.
-GT_FUNCTION(0x08AD800Cu, func_08AD800C, Void, (Game &game, Ptr<Object_08AD7E28> first, u32 second, u32 third, u32 flag)) {
+GT_FUNCTION(0x08AD800Cu, update_entry_level_and_crossfade, Void, (Game &game, Ptr<Object_08AD7E28> first, u32 second, u32 third, u32 flag)) {
     {
         GT_FRAME(0x20u);
-        func_08AD7E28(game, first, second, third);
+        compute_level_scaled_entry_value(game, first, second, third);
     }
     compute_crossfade_amplitude(game, first, second, third);
 }

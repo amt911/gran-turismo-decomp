@@ -29,7 +29,7 @@ void clear_circular_list(Game &game, u32 sentinel) {
 } // namespace
 
 // 0x08C2AB00: the same loop.
-GT_FUNCTION(0x08C2AB00u, func_08C2AB00, Void, (Game &game, Ptr<Object_089613A8> sentinel)) {
+GT_FUNCTION(0x08C2AB00u, clear_circular_list_2, Void, (Game &game, Ptr<Object_089613A8> sentinel)) {
     clear_circular_list(game, sentinel);
 }
 

@@ -27,7 +27,7 @@ using namespace st_088A9464;
 // Answers the object at +0x10 of a0, or the constant 0x08C89CDC when there is none; with an object, tail-calls
 // 0x088A6088 with the object in a0 and its default string in v0.
 GT_FUNCTION(0x088A9464u, Class_08CC2CB8_get_model_code_or_default, Word, (Game &game, Ptr<Object_08899D84> self)) {
-    const Ptr<Object_088A5928> object = self->f10;
+    const Ptr<Object_088A5928> object = self->car_parameters;
     if (object == 0u) {
         return data_08C89CDC;
     }
@@ -36,8 +36,8 @@ GT_FUNCTION(0x088A9464u, Class_08CC2CB8_get_model_code_or_default, Word, (Game &
 
 // Forwards to the object at +0xC of a0 through 0x0893A808 when there is one, with 1 in v0; with no object it just
 // answers 1.
-GT_FUNCTION(0x088A9504u, func_088A9504, Word, (Game &game, Ptr<Object_08899D84> self)) {
-    const Ptr<Car> object = self->fC;
+GT_FUNCTION(0x088A9504u, Class_08CC2CB8_check_car_or_one, Word, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->car;
     if (object == 0u) {
         return 1u;
     }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088AAF00u, release_shared_references, Void, (Game &game, Ptr<Objec
 
 // Tail-calls 0x088AB45C with a0 = word(a0 + 0x10) + a1 * 0x428 (a1 * 0x400 + a1 * 0x40 + a1 * 0x28).
 GT_FUNCTION(0x088AF2F8u, func_088AF2F8, Void, (Game &game, Ptr<Object_088AF0F8> object, u32 index)) {
-    const Ptr<Object_088AB42C> base = object->f10;
+    const Ptr<Object_088AB42C> base = object->record_array;
     reset_contact_state(game, base + (index << 6) + (index << 10));
 }
 

@@ -72,22 +72,22 @@ static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u3
 // from the value with 0x08BF3BD0, assigns it to a1 and destroys it. a0 = object, a1 = destination, a2 = holder.
 GT_FUNCTION(0x08C37078u, Class_08CD5690_call_uint_getter_chain, Word, (Game &game, Ptr<Object_08C36BAC> object, u32 destination, Ptr<Object_08C37078_2> holder)) {
     GT_FRAME(0x20u);
-    const u32 adjust = object->f18;
+    const u32 adjust = object->adjust;
     const u32 base = holder->f0;
-    const u32 function = object->f14;
+    const u32 function = object->function;
     const Ptr<Object_08C37078_receiver> receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 method = function;
     if ((adjust & 1u) != 0u) method = word(game, receiver->f0 + function);
     const u32 result = call_pointer(game, method, {receiver, function, base, adjust}).v0;
 
-    const u32 next_adjust = object->f20;
+    const u32 next_adjust = object->next_adjust;
     const Ptr<Object_08C37078_self> self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_method = 0u;
     if ((next_adjust & 1u) != 0u) {
-        const u32 offset = object->f1C;
+        const u32 offset = object->offset;
         next_method = word(game, self->f0 + offset);
     } else {
-        next_method = object->f1C;
+        next_method = object->offset;
     }
     const u32 value = call_pointer(game, next_method, {self, result}).v0;
 

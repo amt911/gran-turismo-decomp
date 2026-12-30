@@ -48,10 +48,10 @@ using namespace st_088D0B0C;
 // tail-calls 0x088FB0C8(answer, scale), with the answer still in v0.
 GT_FUNCTION(0x088D2BC8u, wrap_by_selected_period, Float, (Game &game, Ptr<Object_088C9544_1> holder, float scale)) {
     GT_FRAME(0x20u);
-    if (func_088DB5C4(game, holder->f0) == 0u) {
+    if (func_088DB5C4(game, holder->course) == 0u) {
         return scale;
     }
-    const u32 answer = func_088DB5C4(game, holder->f0);
+    const u32 answer = func_088DB5C4(game, holder->course);
     frame.close();
     return wrap_by_period_3(game, answer, scale);
 }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088D2BC8u, wrap_by_selected_period, Float, (Game &game, Ptr<Object
 // non-null its virtual slot 0x18(answer, value) is the result, otherwise 0.
 GT_FUNCTION(0x088D2C30u, query_through_helper, Word, (Game &game, Ptr<Object_088C9544_1> self, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08865F04_2> helper = word(game, self->f0 + 0x14Cu);
+    const Ptr<Object_08865F04_2> helper = word(game, self->course + 0x14Cu);
     const u32 answer = call_virtual(game, helper, 0x2Cu, {helper, value}).v0;
     u32 result = 0u;
     if (answer != 0u) result = call_virtual(game, answer, 0x18u, {answer, value}).v0;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088D2C8Cu, get_clamped_track_position, Float, (Game &game, Ptr<Obj
     }
     const Ptr<Object_08898918_1> second = func_088DB5C4(game, self->f0);
     locate_point_on_track_pair(game, &local_0, second, value, scale);
-    const float raw = local_0.f4;
+    const float raw = local_0.track_position;
     return raw < 0.0f ? 0.0f : raw;
 }
 

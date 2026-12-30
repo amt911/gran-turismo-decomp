@@ -54,11 +54,11 @@ u32 compare_field(Game &game, u32 self, u32 out, u32 arguments, u32 slot, FieldK
 
 } // namespace
 
-GT_FUNCTION(0x08AB08A8u, func_08AB08A8, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08AB08A8u, compare_unsigned_halfword_not_equal, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return compare_field(game, self, out, arguments, 0x48u, FieldKind::UnsignedHalf, CompareOp::NotEqual, text_08CB3A78, 0x08A97A6Cu);
 }
 
-GT_FUNCTION(0x08AB1FD0u, func_08AB1FD0, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08AB1FD0u, equal_unsigned_byte_field, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return compare_field(game, self, out, arguments, 0x44u, FieldKind::UnsignedByte, CompareOp::Equal, text_08CB3AF0, 0x08A97A6Cu);
 }
 

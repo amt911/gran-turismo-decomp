@@ -96,45 +96,45 @@ GT_FUNCTION(0x08AEC1A4u, shut_down_sas, Void, (Game &game)) {
 GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08AEF1D0> self, u32 event, Ptr<Object_08AEDBF8_1> scope)) {
     GT_FRAME(0x10u);
     if (event == 0u) {
-        const Ptr<Object_08AEF484_holder> node = scope->f48;
+        const Ptr<Object_08AEF484_holder> node = scope->holder;
         const u32 kind = node->f0;
         if (kind == 1u || kind == 2u) {
             const u32 amount = word(game, node + (kind == 2u ? 4u : 8u));
-            const u32 base = scope->f2C;
-            const u32 high = scope->f38 < 0 ? 0xFFFFFFFFu : u32(scope->f40);
+            const u32 base = scope->member_offset;
+            const u32 high = scope->f38 < 0 ? 0xFFFFFFFFu : u32(scope->high);
             const u32 sum = amount + base;
             u32 handle;
             if (kind == 2u) {
-                handle = open_channel_entry_mode_one(game, scope->f0, scope->f24, scope->f20, node->f8, sum, scope->f28, high, scope->f4C);
+                handle = open_channel_entry_mode_one(game, scope->f0, scope->member, scope->f20, node->f8, sum, scope->f28, high, scope->f4C);
             } else {
-                handle = open_channel_entry_mode_zero(game, scope->f0, scope->f24, scope->f20, sum, scope->f28, high);
+                handle = open_channel_entry_mode_zero(game, scope->f0, scope->member, scope->f20, sum, scope->f28, high);
             }
-            self->f1C = handle;
+            self->handle = handle;
             if (signed_of(handle) < 0) return;
         }
-        const u32 flags = self->f4 & 0xEDu;
-        self->f4 = flags;
+        const u32 flags = self->flags & 0xEDu;
+        self->flags = flags;
         return;
     }
-    const u32 handle = self->f1C;
+    const u32 handle = self->handle;
     if (signed_of(handle) < 0 || event >= 7u) return;
     switch (event) {
     case 1u:
         return;
     case 2u:
     case 3u:
-        func_08AEDAC4(game, self->f1C);
-        self->f1C = 0xFFFFFFFFu;
+        mark_available_record_active(game, self->handle);
+        self->handle = 0xFFFFFFFFu;
         return;
     case 4u:
         apply_panned_volumes(game, self, scope);
         return;
     case 5u:
         table_08D41EF4[handle] = scope;
-        set_record_clamped_value(game, self->f1C, scope);
+        set_record_clamped_value(game, self->handle, scope);
         return;
     default:
-        set_record_option_byte(game, self->f1C, scope);
+        set_record_option_byte(game, self->handle, scope);
         return;
     }
 }

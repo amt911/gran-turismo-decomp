@@ -18,7 +18,7 @@ u32 initialise_three_arguments(Game &game, u32 self, u32 first, u32 second, u32 
         put(game, self, methods_08CC67A8);
         func_0893168C(game, self);
     }
-    return func_08931D70(game, self, first, second, third);
+    return update_pair_state_for_key(game, self, first, second, third);
 }
 
 } // namespace

@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A767ECu, print_indented_format, Word, (Game &game, Ptr<Object_08
     const u32 buffer = frame.at(4u);
     u32 start = buffer;
     if (object->f4 != 0u) {
-        const s32 count = signed_of(object->f0 << 2);
+        const s32 count = signed_of(object->indent_level << 2);
         if (count > 0) {
             s32 index = 0;
             do {

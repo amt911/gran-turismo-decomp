@@ -139,7 +139,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
     Ptr<Object_08C699FC_cache> item = entry->f0;
     if (item == 0u) {
         const Ptr<Object_08C595BC> fresh = operator_new(game, 0x68u);
-        fresh->f0 = methods_08CDBAD8;
+        fresh->method_table = methods_08CDBAD8;
         fresh->f4 = 0u;
         fresh->f8 = 0u;
         fresh->fC = 0u;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
         fresh->f20 = 0u;
         fresh->f24 = 0u;
         fresh->f25 = 0u;
-        fresh->f64 = 0u;
+        fresh->owns_buffers = 0u;
         func_08C661C4(game, fresh, format + 0x6Cu);
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(format->f6C), pointer_cast<Object_08B5C2F8_1>(fresh), key);
         item = entry->f0;

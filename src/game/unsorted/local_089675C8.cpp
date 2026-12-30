@@ -68,7 +68,7 @@ GT_FUNCTION(0x089675C8u, mWidget_enlist_class, Word, (Game &game, u32 mode, u32 
                 const u32 stage = frame.at(kFirstSlot - 8u * index);
                 put(game, stage, source->f0);
                 put(game, stage + 4u, source->f4);
-                result = func_08BE8E0C(game, kFirstEntry - 16u * index, kDescriptions[index], stage);
+                result = initialize_widget_enlist_node(game, kFirstEntry - 16u * index, kDescriptions[index], stage);
             }
             return result;
         }

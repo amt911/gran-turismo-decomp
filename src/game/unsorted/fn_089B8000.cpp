@@ -74,12 +74,12 @@ GT_FUNCTION(0x089B80ACu, close_popup_list, Void, (Game &game, Ptr<Object_0896F9D
             const s32 slot = static_cast<s32>(get_unflagged_child_index(game, self, index));
             if (slot >= 0) func_08B207A4(game, self + 0x138u, static_cast<u32>(slot));
         }
-        func_089B7A08(game, self, handle);
+        build_labelled_option_item(game, self, handle);
         call_handler_with_value_and_index(game, self, handle);
     }
     set_focused_widget(game, object, pointer_cast<Object_08808D54>(self));
     set_selected_object(game, handle, 0u);
-    const u32 answer = self->f130;
+    const u32 answer = self->answer;
     put8(game, self + 0x158u, 0u);
     put8(game, self + 0x159u, 0u);
     if (answer == 0u) return;
@@ -89,10 +89,10 @@ GT_FUNCTION(0x089B80ACu, close_popup_list, Void, (Game &game, Ptr<Object_0896F9D
     Holder_copy_2(game, address_of(local_4), address_of(local_0));
     if (address_of(local_10) != address_of(local_4)) gt_core_holder_reset(game, &local_10, local_4);
     gt_core_holder_destroy(game, &local_4);
-    const u32 target = self->f130;
+    const u32 target = self->answer;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xCCu, {target, address_of(local_C), 1u, address_of(local_10)});
-    gt_core_holder_destroy(game, &local_10.f0);
+    gt_core_holder_destroy(game, &local_10.core);
     gt_core_holder_destroy(game, &local_C);
 }
 
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089B80ACu, close_popup_list, Void, (Game &game, Ptr<Object_0896F9D
 // otherwise 0x089B80AC(a0, handle, 1) runs and the function returns 2 itself.
 GT_FUNCTION(0x089B8260u, mOptionMenu_close_popup_list_or_forward, Word, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08809BB0_1> handle, u32 value)) {
     GT_FRAME(0x10u);
-    if (object->f124 == 0u || u8_at(game, object + 0x158u) == 0u)
+    if (object->child_list == 0u || u8_at(game, object + 0x158u) == 0u)
         { frame.close();
           return func_0896FE3C(game, object, handle, value);  }
     close_popup_list(game, object, handle, 1u);
@@ -109,15 +109,15 @@ GT_FUNCTION(0x089B8260u, mOptionMenu_close_popup_list_or_forward, Word, (Game &g
 }
 
 // mOptionMenu_reset_item_range(this, x): the hovered object (+0x120) loses bit 14 of +0xE0; with a list (+0x124) the
-// cursor +0x138 is reset to its count (count_unflagged_children, set_position_and_end) and func_089B7A08(this, x) runs for a
+// cursor +0x138 is reset to its count (count_unflagged_children, set_position_and_end) and build_labelled_option_item(this, x) runs for a
 // non-empty one; +0x158 cleared.
 GT_FUNCTION(0x089B82F4u, mOptionMenu_reset_item_range, Void, (Game &game, Ptr<Object_0896F9DC> self, u32 x)) {
-    if (const Ptr<Object_08808D54> hovered = self->f120; hovered != 0u) hovered->fE0 &= ~0x4000u;
-    if (const Ptr<Object_08808D54> list = self->f124; list != 0u) {
+    if (const Ptr<Object_08808D54> hovered = self->fader; hovered != 0u) hovered->state_flags &= ~0x4000u;
+    if (const Ptr<Object_08808D54> list = self->child_list; list != 0u) {
         GT_FRAME(0x10u);
         const u32 count = count_unflagged_children(game, list);
         (void)set_position_and_end(game, self + 312u, 0u, count);
-        if (static_cast<s32>(count) > 0) (void)func_089B7A08(game, self, x);
+        if (static_cast<s32>(count) > 0) (void)build_labelled_option_item(game, self, x);
     }
     put8(game, self + 344u, 0u);
 }
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089B837Cu, mOptionMenu_register_members, Word, (Game &game, Ptr<Ob
     GT_LOCAL(Object_08BFE2E8_2, local_8, 8u);
     GT_LOCAL(Object_08BFE438_2, local_10, 0x10u);
     const u32 name = frame.at(4u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 set_name = table->f108;
     String_from_text(game, name, text_08CA5920, frame.at(1u));
     call_address(game, set_name, {object, name});
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089B86A4u, func_089B86A4, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BFE51C(game);
+        object = get_option_menu_property_map(game);
     }
     func_089B8580(game, object);
 }
@@ -224,8 +224,8 @@ GT_FUNCTION(0x089B87F8u, func_089B87F8, Word, (Game &game)) {
 // Class_08CCEF10_construct_2 with other constants:
 GT_FUNCTION(0x089B8804u, Class_08CCEF10_construct, Word, (Game &game, Ptr<Object_089B8804> self, Ptr<Object_08808D54> owner)) {
     constexpr u32 kVtableEF10 = methods_08CCEF10;
-    self->f0 = kVtableEF10;
-    self->f4 = owner;
+    self->method_table = kVtableEF10;
+    self->owner = owner;
     for (u32 offset = 0x8u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     return push_node_to_front(game, owner, self);
 }
@@ -234,25 +234,25 @@ GT_FUNCTION(0x089B8804u, Class_08CCEF10_construct, Word, (Game &game, Ptr<Object
 // push_node_to_front(owner, this).
 GT_FUNCTION(0x089B883Cu, Class_08CCEF10_construct_2, Word, (Game &game, Ptr<Object_089B8804> self, Ptr<Object_08808D54> owner)) {
     constexpr u32 kVtableEF10 = methods_08CCEF10;
-    self->f0 = kVtableEF10;
-    self->f4 = owner;
+    self->method_table = kVtableEF10;
+    self->owner = owner;
     for (u32 offset = 0x8u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     return push_node_to_front(game, owner, self);
 }
 
 GT_FUNCTION(0x089B8874u, func_089B8874, Word, (Game &game, Ptr<Object_089B8804> self)) {
-    self->f0 = methods_08CCEF10;
+    self->method_table = methods_08CCEF10;
     return methods_08CCEF10;
 }
 
 GT_FUNCTION(0x089B8884u, Class_08CCEF10_destroy, Word, (Game &game, Ptr<Object_089B8804> self)) {
     constexpr u32 kVtableEF10 = methods_08CCEF10;
-    self->f0 = kVtableEF10;
+    self->method_table = kVtableEF10;
     return kVtableEF10;
 }
 
 GT_FUNCTION(0x089B8894u, Class_08CCEF10_destroy_and_free, Void, (Game &game, Ptr<Object_089B8804> self)) {
-    self->f0 = methods_08CCEF10;
+    self->method_table = methods_08CCEF10;
     operator_delete(game, self);
 }
 
@@ -305,7 +305,7 @@ GT_FUNCTION(0x089B8980u, enter_nested_lock, Void, (Game &game)) {
     if (depth == 0u) gt_libc_page_heap_heap_lock(game, kNestedLockMutex);
 }
 
-GT_FUNCTION(0x089B89B4u, func_089B89B4, Word, (Game &game, Ptr<Object_089B89B4> self, Ptr<u32> wanted)) {
+GT_FUNCTION(0x089B89B4u, find_node_by_key, Word, (Game &game, Ptr<Object_089B89B4> self, Ptr<u32> wanted)) {
     GT_FRAME(0x10u);
     Ptr<Object_08808D54> node = self->fC;
     while (node != 0u) {
@@ -313,7 +313,7 @@ GT_FUNCTION(0x089B89B4u, func_089B89B4, Word, (Game &game, Ptr<Object_089B89B4> 
         if (*answer == *wanted) {
             return node;
         }
-        node = node->f54;
+        node = node->next_sibling;
     }
     return 0u;
 }
@@ -326,14 +326,14 @@ GT_FUNCTION(0x089B8A10u, find_child_by_key, Word, (Game &game, Ptr<Object_089B8A
         if (*answer == *wanted) {
             return node;
         }
-        node = node->f54;
+        node = node->next_sibling;
     }
     return 0u;
 }
 
 // func_089B8BA0(this) -> remove_node_range(this, the words at +0xC and +0x10).
 GT_FUNCTION(0x089B8BA0u, func_089B8BA0, Word, (Game &game, Ptr<Object_089B8804> list)) {
-    return remove_node_range(game, list, list->fC, list->f10);
+    return remove_node_range(game, list, list->head, list->tail);
 }
 
 // Tail calls with an argument derived from another.
@@ -341,9 +341,9 @@ GT_FUNCTION(0x089B8BACu, func_089B8BAC, Void, (Game &game, Ptr<Object_089B8804> 
     remove_node_range(game, list, node, node);
 }
 
-// func_089B8BB4(a, b, c): c retained (gt_core_object_retain) for func_089B8BAC(a, c) and handle_object_and_grandparent(c, b)
+// retain_handle_object_and_grandparent(a, b, c): c retained (gt_core_object_retain) for func_089B8BAC(a, c) and handle_object_and_grandparent(c, b)
 // (when b), then released (gt_core_object_release).
-GT_FUNCTION(0x089B8BB4u, func_089B8BB4, Word, (Game &game, Ptr<Object_089B8804> a, Ptr<Object_08809BB0_1> b, Ptr<Object_08808D54> c)) {
+GT_FUNCTION(0x089B8BB4u, retain_handle_object_and_grandparent, Word, (Game &game, Ptr<Object_089B8804> a, Ptr<Object_08809BB0_1> b, Ptr<Object_08808D54> c)) {
     {
         GT_FRAME(0x10u);
         (void)gt_core_object_retain(game, c);
@@ -357,9 +357,9 @@ GT_FUNCTION(0x089B8BB4u, func_089B8BB4, Word, (Game &game, Ptr<Object_089B8804> 
 // and the next node is its word at +0x54 (read before the call).
 GT_FUNCTION(0x089B8C18u, process_list_nodes, Void, (Game &game, Ptr<Object_089B8804> self, Ptr<Object_08809BB0_1> argument_value)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08808D54> node = self->fC; node != 0u;) {
-        const Ptr<Object_08808D54> next = node->f54;
-        func_089B8BB4(game, self, argument_value, node);
+    for (Ptr<Object_08808D54> node = self->head; node != 0u;) {
+        const Ptr<Object_08808D54> next = node->next_sibling;
+        retain_handle_object_and_grandparent(game, self, argument_value, node);
         node = next;
     }
 }
@@ -371,27 +371,27 @@ GT_FUNCTION(0x089B8C18u, process_list_nodes, Void, (Game &game, Ptr<Object_089B8
 GT_FUNCTION(0x089B8DA0u, attach_child_before, Word, (Game &game, Ptr<Object_089B8804> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
     GT_FRAME(0x20u);
     gt_core_object_retain(game, object);
-    const Ptr<Object_089B8F38> member = object->f48;
-    if (member != 0u) func_089B8BB4(game, pointer_cast<Object_089B8804>(member), flag, object);
+    const Ptr<Object_089B8F38> member = object->parent_container;
+    if (member != 0u) retain_handle_object_and_grandparent(game, pointer_cast<Object_089B8804>(member), flag, object);
     if (flag != 0u) {
         set_reference_and_cached_word(game, object, pointer_cast<Object_089B8F38>(self));
-        func_089BAA60(game, object, flag);
+        notify_attached_listener(game, object, flag);
         set_reference_and_cached_word(game, object, 0u);
     }
     insert_child_before(game, self, object, extra);
-    const Ptr<Object_08808D54> owner = self->f4;
+    const Ptr<Object_08808D54> owner = self->owner;
     call_virtual(game, owner, 0x190u, {owner, object});
     frame.close();
     return gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
 }
 
-// replace_child(a0, a1, object, other): gt_core_object_retain(object); func_089B8BB4(a0, a1, other); attach_child_before(a0, a1, object,
+// replace_child(a0, a1, object, other): gt_core_object_retain(object); retain_handle_object_and_grandparent(a0, a1, other); attach_child_before(a0, a1, object,
 // other->+0x54 read before); then a tail jump to gt_core_object_release(object).
 GT_FUNCTION(0x089B8E5Cu, replace_child, Word, (Game &game, Ptr<Object_089B8804> first, Ptr<Object_08809BB0_1> second, Ptr<Object_08808D54> object, Ptr<Object_08808D54> other)) {
     GT_FRAME(0x20u);
     gt_core_object_retain(game, object);
-    const Ptr<Object_08808D54> field = other->f54;
-    func_089B8BB4(game, first, second, other);
+    const Ptr<Object_08808D54> field = other->next_sibling;
+    retain_handle_object_and_grandparent(game, first, second, other);
     attach_child_before(game, first, second, object, field);
     frame.close();
     return gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
@@ -451,7 +451,7 @@ GT_FUNCTION(0x089B94ACu, mNodeGroup_copy_from, Void, (Game &game, Ptr<mNodeGroup
         clone_object(game, &local_0, pointer_cast<Object_08A77444_1>(child));
         mNode_holder_from(game, address_of(local_4), address_of(local_0));
         gt_core_holder_destroy(game, pointer_cast<u32>(&local_0));
-        func_089B8F30(game, address_of(self->f64), local_4);
+        func_089B8F30(game, address_of(self->child_list), local_4);
         gt_core_holder_destroy(game, &local_4);
         child = child->f54;
     }
@@ -571,9 +571,9 @@ GT_FUNCTION(0x089B98C8u, mNodeGroup_new_into, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x089B9990u, mNodeGroup_destroy_and_free, Void, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCA7C8;
-        self->f38 = methods_08CCA978;
-        Class_08CCEF10_destroy(game, address_of(self->f64));
+        self->method_table = methods_08CCA7C8;
+        self->secondary_method_table = methods_08CCA978;
+        Class_08CCEF10_destroy(game, address_of(self->child_list));
         mNode_destroy_2(game, pointer_cast<mNode>(self));
     }
     free_memory(game, self);
@@ -586,12 +586,12 @@ GT_FUNCTION(0x089B9C6Cu, func_089B9C6C, Void, (Game &game)) {
 
 GT_FUNCTION(0x089B9CBCu, func_089B9CBC, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BFE5F4(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    const Ptr<Object_0896BF44> list = get_node_group_property_map(game);
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -599,7 +599,7 @@ GT_FUNCTION(0x089B9D00u, func_089B9D00, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BFE5F4(game);
+        object = get_node_group_property_map(game);
     }
     walk_list_with_callbacks(game, object);
 }
@@ -639,8 +639,8 @@ GT_FUNCTION(0x089B9EA4u, mNodeEvent_construct, Void, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x089B9EE4u, mNodeEvent_construct_2, Word, (Game &game, Ptr<mNodeEvent> self, u32 name)) {
     GT_FRAME(0x10u);
     mEvent_construct(game, pointer_cast<Object_089FD978>(self));
-    self->f1C = name;
-    self->f0 = methods_08CBC990;
+    self->name = name;
+    self->method_table = methods_08CBC990;
     return methods_08CBC990;
 }
 
@@ -658,7 +658,7 @@ GT_FUNCTION(0x089B9F24u, mNodeEvent_enlist_class, Word, (Game &game, u32 phase, 
 // Builds a named object, lets the virtual at +0x108 fill it, swaps the held child and registers three handlers.
 GT_FUNCTION(0x089B9F80u, mNodeEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     const u32 name = frame.at(4u);
     String_from_text(game, name, text_08CA5C04, frame.at(1u));
     call_address(game, method, {self, name});
@@ -736,17 +736,17 @@ GT_FUNCTION(0x089BA264u, get_event_value, Word, (Game &game, u32 destination, u3
 }
 
 GT_FUNCTION(0x089BA380u, func_089BA380, Word, (Game &game, Ptr<mNodeEvent> self)) {
-    self->f0 = methods_08CBC990;
+    self->method_table = methods_08CBC990;
     return func_089FDE00(game, pointer_cast<mEvent>(self));
 }
 
 GT_FUNCTION(0x089BA390u, mNodeEvent_destroy, Word, (Game &game, Ptr<mNodeEvent> self)) {
-    self->f0 = methods_08CBC990;
+    self->method_table = methods_08CBC990;
     return func_089FDE00(game, pointer_cast<mEvent>(self));
 }
 
 GT_FUNCTION(0x089BA3A0u, mNodeEvent_destroy_and_free, Void, (Game &game, Ptr<mNodeEvent> self)) {
-    self->f0 = methods_08CBC990;
+    self->method_table = methods_08CBC990;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -805,7 +805,7 @@ GT_FUNCTION(0x089BA4D8u, handle_object_and_grandparent, Void, (Game &game, u32 s
         GT_FRAME(0x10u);
         call_slot(game, self, 0x164u, {self, x});
     }
-    const Ptr<Object_089771F4> link = x->f14;
+    const Ptr<Object_089771F4> link = x->event_listener;
     if (link == 0u) return;
     const u32 object = link->f14;
       // v0 on the empty exit
@@ -833,8 +833,8 @@ GT_FUNCTION(0x089BA54Cu, mNode_call_member, Word, (Game &game, Ptr<mNode> self, 
 
 // Sets flag bit 8 and clears bit 9 at +0x60.
 GT_FUNCTION(0x089BA588u, func_089BA588, Word, (Game &game, Ptr<mNode> self)) {
-    const u32 flags = (self->f60 | 0x100u) & ~0x200u;
-    self->f60 = flags;
+    const u32 flags = (self->flags | 0x100u) & ~0x200u;
+    self->flags = flags;
     return flags;
 }
 
@@ -846,8 +846,8 @@ GT_FUNCTION(0x089BA59Cu, mNode_set_low_flags_to_one, Word, (Game &game, Ptr<mNod
         result = func_08A76E88(game, pointer_cast<Object_08A76E88>(self));
     }
     if (result == 0u) {
-        result = (self->f60 & ~3u) | 1u;
-        self->f60 = result;
+        result = (self->flags & ~3u) | 1u;
+        self->flags = result;
     }
     return result;
 }
@@ -882,8 +882,8 @@ GT_FUNCTION(0x089BA654u, mNode_set_low_flags_to_three, Word, (Game &game, Ptr<Ob
         result = func_08A76E88(game, pointer_cast<Object_08A76E88>(self));
     }
     if (result == 0u) {
-        result = (self->f60 & ~3u) | 3u;
-        self->f60 = result;
+        result = (self->flags & ~3u) | 3u;
+        self->flags = result;
     }
     return result;
 }
@@ -895,13 +895,13 @@ GT_FUNCTION(0x089BA68Cu, mNode_destroy_tree_if_mode_three, Void, (Game &game, Pt
 
 // set_reference_and_cached_word(this, x): +0x48 = x, +0x4C = x's word at +0x4 (0 for a null x).
 GT_FUNCTION(0x089BA6CCu, set_reference_and_cached_word, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_089B8F38> x)) {
-    self->f48 = x;
+    self->parent_container = x;
     if (x == 0u) {
-        self->f4C = 0u;
+        self->parent = 0u;
         return;
     }
     const Ptr<Object_08808D54> answer = x->f4;
-    self->f4C = answer;
+    self->parent = answer;
 }
 
 GT_FUNCTION(0x089BA6E8u, func_089BA6E8, Void, (Game &game, Ptr<Object_08808D54> self, u32 value, Ptr<Object_089BA6E8_2> second, u32 node)) {
@@ -920,9 +920,9 @@ GT_FUNCTION(0x089BA700u, func_089BA700, Void, (Game &)) {
 GT_FUNCTION(0x089BA708u, set_weak_reference, Void, (Game &game, Ptr<Object_089BA708> self, u32 replacement)) {
     GT_FRAME(0x10u);
     if (replacement != 0u) gt_core_object_retain_weak(game, replacement);
-    const u32 previous = self->f3C;
+    const u32 previous = self->weak_reference;
     if (previous != 0u) gt_core_object_release_weak(game, previous);
-    self->f3C = replacement;
+    self->weak_reference = replacement;
 }
 
 GT_FUNCTION(0x089BA928u, mNode_notify_listener_and_children, Word, (Game &game, Ptr<Object_089BA928> self, Ptr<Object_089BA928_1> listener)) {
@@ -946,19 +946,19 @@ GT_FUNCTION(0x089BA928u, mNode_notify_listener_and_children, Word, (Game &game, 
 
 // 0x089BA9B4: first node of the list at self + 0x4C whose word at +0x60 has bit 3 set; 0 when the list ends.
 GT_FUNCTION(0x089BA9B4u, find_flagged_ancestor, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Ptr<Object_08808D54> node = self->f4C;
+    Ptr<Object_08808D54> node = self->parent;
     while (node != 0u) {
-        if ((node->f60 & 8u) != 0u) break;
-        node = node->f4C;
+        if ((node->flags & 8u) != 0u) break;
+        node = node->parent;
     }
     return node;
 }
 
-// func_089BAA60(this, x): for a non-null x, virtual +0x150(the object of x's +0x14's +0x14) when there is
+// notify_attached_listener(this, x): for a non-null x, virtual +0x150(the object of x's +0x14's +0x14) when there is
 // one, then virtual +0x160(x).
-GT_FUNCTION(0x089BAA60u, func_089BAA60, Void, (Game &game, u32 self, Ptr<Object_08809BB0_1> x)) {
+GT_FUNCTION(0x089BAA60u, notify_attached_listener, Void, (Game &game, u32 self, Ptr<Object_08809BB0_1> x)) {
     if (x == 0u) return;
-    if (const Ptr<Object_089771F4> link = x->f14; link != 0u) {
+    if (const Ptr<Object_089771F4> link = x->event_listener; link != 0u) {
         if (const u32 object = link->f14; object != 0u) {
             GT_FRAME(0x10u);
             (void)call_slot(game, self, 0x150u, {self, object});
@@ -979,7 +979,7 @@ GT_FUNCTION(0x089BAADCu, find_flagged_ancestor_2, Word, (Game &game, Ptr<Object_
 
 // get_linked_or_self(this) -> this->ptr3C when it and its +4 word are set, else this.
 GT_FUNCTION(0x089BAB0Cu, get_linked_or_self, Word, (Game &game, Ptr<Object_089B3448> self)) {
-    const Ptr<Object_089B3448> link = self->f3C;
+    const Ptr<Object_089B3448> link = self->link;
     Ptr<Object_089B3448> result = self;
     if (link != 0u && link->f4 != 0u) result = link->f4 != 0u ? link : nullptr;
     return result;
@@ -1023,7 +1023,7 @@ GT_FUNCTION(0x089BAC4Cu, get_shared_manager_object, Word, (Game &game)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        func_089C9C34(game, slot);
+        get_shared_manager_singleton(game, slot);
         const Ptr<Object_089C4DD8> first = word(game, slot);
         gt_core_holder_destroy(game, slot);
         return first;
@@ -1045,8 +1045,8 @@ GT_FUNCTION(0x089BACA0u, mNode_get_alias_name, Word, (Game &game, Ptr<Object_089
 }
 
 // mNode_set_name(this, name): a lookup of `name` (a string cell: its length is the word at data - 0xC) in the registry s4 = this[0x4C]. With an empty name or a null registry: sp = set_interned_name(sp, name), func_08A7BCC8(this, sp), Symbol_release(sp) and done. Otherwise p = func_08A7BCC0(this, name), the pair of holders sp + 0x1C = Symbol_copy(_, p) and
-// sp + 0x20 = set_interned_name(_, name), func_08A5D438(sp + 0x24) and find_value_through_cache(s4, sp + 0x24, sp + 0x1C) find the entry e = sp[0x24]. With an entry: Holder_make_empty(sp + 0x28), its virtual slot 0x1C (e, sp + 0x28, sp + 0x18 (Holder_make_empty first)) fills sp + 0x28 and sp + 0x18 is destroyed; when sp[0x28] is this itself and the two holders differ (sp[0x1C] != sp[0x20]) gt_core_object_retain(this), func_08A7DE18(s4, sp + 0x1C),
-// make_unique_name(sp + 0x14, s4, sp + 0x20), func_08A7BCC8(this, sp + 0x14) (destroyed with Symbol_release), wrap_in_new_object(sp + 0x10, this), call_method_with_resolved_value(s4, sp + 0x10) (destroyed) and gt_core_object_release(this) run; when sp[0x28] is something else the same without gt_core_object_retain / func_08A7DE18 (make_unique_name(sp + 0xC, s4, sp + 0x20), func_08A7BCC8(this, sp + 0xC), Symbol_release(sp + 0xC),
+// sp + 0x20 = set_interned_name(_, name), func_08A5D438(sp + 0x24) and find_value_through_cache(s4, sp + 0x24, sp + 0x1C) find the entry e = sp[0x24]. With an entry: Holder_make_empty(sp + 0x28), its virtual slot 0x1C (e, sp + 0x28, sp + 0x18 (Holder_make_empty first)) fills sp + 0x28 and sp + 0x18 is destroyed; when sp[0x28] is this itself and the two holders differ (sp[0x1C] != sp[0x20]) gt_core_object_retain(this), remove_registry_entry_by_key(s4, sp + 0x1C),
+// make_unique_name(sp + 0x14, s4, sp + 0x20), func_08A7BCC8(this, sp + 0x14) (destroyed with Symbol_release), wrap_in_new_object(sp + 0x10, this), call_method_with_resolved_value(s4, sp + 0x10) (destroyed) and gt_core_object_release(this) run; when sp[0x28] is something else the same without gt_core_object_retain / remove_registry_entry_by_key (make_unique_name(sp + 0xC, s4, sp + 0x20), func_08A7BCC8(this, sp + 0xC), Symbol_release(sp + 0xC),
 // wrap_in_new_object(sp + 8, this), call_method_with_resolved_value(s4, sp + 8), destroy); sp + 0x28 is destroyed. Without an entry: func_08A7BCC8(this, sp + 0x20) when the holders differ, then wrap_in_new_object(sp + 4, this), call_method_with_resolved_value(s4, sp + 4), destroy. At the end sp + 0x24 is destroyed and the holders sp + 0x20 / sp + 0x1C get Symbol_release. v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, word(rt, name) - 0xCu) == 0u || registry == 0u) {`; `if (word(rt, found) != 0u) {`; `if (entry == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5CA0u});`; `if (word(rt, result) != self) {`; `} else if (word(rt, first) != word(rt, second)) {`; `if (word(rt, first) != word(rt, second)) (void)call_set(rt, ctx, 0x08A7BCC8u, {self, second});`
 GT_FUNCTION(0x089BACACu, mNode_set_name, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> name)) {
@@ -1055,11 +1055,11 @@ GT_FUNCTION(0x089BACACu, mNode_set_name, Void, (Game &game, Ptr<Object_08808D54>
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     GT_LOCAL(Object_08A7C5C8_1, local_8, 8u);
     GT_LOCAL(Object_08A7C5C8_1, local_10, 0x10u);
-    const Ptr<Object_08808D54> registry = self->f4C;
+    const Ptr<Object_08808D54> registry = self->parent;
     if (word(game, *name - 0xCu) == 0u || registry == 0u) {
         set_interned_name(game, &local_0, name);
         func_08A7BCC8(game, self, pointer_cast<Object_08A6A23C_1>(&local_0));
-        Symbol_release(game, &local_0.f0);
+        Symbol_release(game, &local_0.name);
         return;
     }
     GT_LOCAL(u32, first, 0x1Cu);
@@ -1082,33 +1082,33 @@ GT_FUNCTION(0x089BACACu, mNode_set_name, Void, (Game &game, Ptr<Object_08808D54>
         gt_core_holder_destroy(game, &scratch);
         if (result != self) {
             GT_LOCAL(u32, local, 0xCu);
-            make_unique_name(game, &local, registry, &second.f0);
+            make_unique_name(game, &local, registry, &second.name);
             func_08A7BCC8(game, self, pointer_cast<Object_08A6A23C_1>(&local));
             Symbol_release(game, &local);
             wrap_in_new_object(game, address_of(local_8), self);
             call_method_with_resolved_value(game, registry, &local_8);
-            gt_core_holder_destroy(game, &local_8.f0);
-        } else if (first != second.f0) {
+            gt_core_holder_destroy(game, &local_8.value_holder);
+        } else if (first != second.name) {
             gt_core_object_retain(game, self);
             GT_LOCAL(u32, local, 0x14u);
-            func_08A7DE18(game, registry, address_of(first));
-            make_unique_name(game, &local, registry, &second.f0);
+            remove_registry_entry_by_key(game, registry, address_of(first));
+            make_unique_name(game, &local, registry, &second.name);
             func_08A7BCC8(game, self, pointer_cast<Object_08A6A23C_1>(&local));
             Symbol_release(game, &local);
             wrap_in_new_object(game, address_of(local_10), self);
             call_method_with_resolved_value(game, registry, &local_10);
-            gt_core_holder_destroy(game, &local_10.f0);
+            gt_core_holder_destroy(game, &local_10.value_holder);
             gt_core_object_release(game, pointer_cast<Object_08A5B970>(self));
         }
         gt_core_holder_destroy(game, &result);
     } else {
-        if (first != second.f0) (void)func_08A7BCC8(game, self, pointer_cast<Object_08A6A23C_1>(&second));
+        if (first != second.name) (void)func_08A7BCC8(game, self, pointer_cast<Object_08A6A23C_1>(&second));
         wrap_in_new_object(game, address_of(local_4), self);
         call_method_with_resolved_value(game, registry, &local_4);
-        gt_core_holder_destroy(game, &local_4.f0);
+        gt_core_holder_destroy(game, &local_4.value_holder);
     }
     gt_core_holder_destroy(game, &found);
-    Symbol_release(game, &second.f0);
+    Symbol_release(game, &second.name);
     Symbol_release(game, &first);
 }
 
@@ -1117,20 +1117,20 @@ GT_FUNCTION(0x089BACACu, mNode_set_name, Void, (Game &game, Ptr<Object_08808D54>
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): mNode_has_alias_name answering 0 (v0 = 0, no tail call).
 GT_FUNCTION(0x089BB1E8u, mNode_mark_and_lookup_in_scene, Void, (Game &game, Ptr<Object_08808D54> self)) {
     u32 answer = 0u;
-    self->f60 = (self->f60 & ~0x100u) | 0x200u;
+    self->flags = (self->flags & ~0x100u) | 0x200u;
     {
         GT_FRAME(0x10u);
         answer = mNode_has_alias_name(game, self);
     }
     if (answer == 0u) return;
-    mNode_set_alias_name(game, self, self->f58 + 4u);
+    mNode_set_alias_name(game, self, self->alias_name + 4u);
 }
 
 GT_FUNCTION(0x089BB23Cu, get_shared_manager_object_2, Word, (Game &game)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        func_089C9C34(game, slot);
+        get_shared_manager_singleton(game, slot);
         const u32 first = word(game, slot);
         gt_core_holder_destroy(game, slot);
         return first;
@@ -1208,11 +1208,11 @@ GT_FUNCTION(0x089BB504u, query_and_store_flag, Word, (Game &game, u32, u32 selec
     return result;
 }
 
-GT_FUNCTION(0x089BB55Cu, func_089BB55C, Void, (Game &game, Ptr<Object_089BA708> self, Ptr<Object_089BB55C_1> other)) {
+GT_FUNCTION(0x089BB55Cu, bind_node_tree_contexts, Void, (Game &game, Ptr<Object_089BA708> self, Ptr<Object_089BB55C_1> other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     set_weak_reference(game, self, other);
-    Ptr<Object_089BA9E4_list> list = self->f44;
+    Ptr<Object_089BA9E4_list> list = self->list;
     Ptr<Object_089BB55C_other_list> other_list = other->f44;  // the branch's delay slot: loaded even when `list` is null
     if (list != 0u) {
         do {
@@ -1220,8 +1220,8 @@ GT_FUNCTION(0x089BB55Cu, func_089BB55C, Void, (Game &game, Ptr<Object_089BA708> 
             Ptr<Object_089BB55C_1> other_child = other_list->fC;  // delay slot of the null test on child
             if (child != 0u) {
                 do {
-                    func_089BB55C(game, child, other_child);
-                    child = child->f54;
+                    bind_node_tree_contexts(game, child, other_child);
+                    child = child->next_child;
                     other_child = other_child->f54;  // delay slot
                 } while (child != 0u);
             }
@@ -1261,7 +1261,7 @@ GT_FUNCTION(0x089BB55Cu, func_089BB55C, Void, (Game &game, Ptr<Object_089BA708> 
 }
 
 // copy_node_3(holder *out, node, a, b) -> out: the node's context (clone_object, mNode_holder_from) with
-// func_089BB55C; then the node's handler (its virtual +0x10C with 0x08CF6F24) builds a value
+// bind_node_tree_contexts; then the node's handler (its virtual +0x10C with 0x08CF6F24) builds a value
 // (its virtual +0x1C) whose virtual +0xCC gets (a, b).
 GT_FUNCTION(0x089BB6C0u, copy_node_3, Void, (Game &game, Ptr<Object_089BB6C0> out, Ptr<Object_089BB55C_1> node, u32 a, u32 b)) {
     GT_FRAME(0x30u);
@@ -1272,7 +1272,7 @@ GT_FUNCTION(0x089BB6C0u, copy_node_3, Void, (Game &game, Ptr<Object_089BB6C0> ou
     (void)clone_object(game, &local_0, pointer_cast<Object_08A77444_1>(node));
     (void)mNode_holder_from(game, out, address_of(local_0));
     (void)gt_core_holder_destroy(game, pointer_cast<u32>(&local_0));
-    (void)func_089BB55C(game, out->f0, node);
+    (void)bind_node_tree_contexts(game, out->f0, node);
     (void)Holder_make_empty(game, address_of(local_4));
     (void)func_08A5D438(game, &local_8);
     (void)call_slot(game, node, 268u, {node, address_of(local_8), table_08CF6F24});
@@ -1294,13 +1294,13 @@ GT_FUNCTION(0x089BB6C0u, copy_node_3, Void, (Game &game, Ptr<Object_089BB6C0> ou
 GT_FUNCTION(0x089BB804u, mNode_construct, Void, (Game &game, Ptr<mNode> self)) {
     GT_FRAME(0x10u);
     (void)hModule_construct_2(game, pointer_cast<hModule>(self), &g_08CF6FDC);
-    self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
-    self->f38 = methods_08CB90F4;
+    self->method_table = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
+    self->second_method_table = methods_08CB90F4;
     for (u32 offset = 0x3Cu; offset <= 0x54u; offset += 4u) put(game, self + offset, 0u);
     (void)get_global_reference(game, address_of(self->alias_name));
     self->f5C = 0u;
-    const u32 answer = self->f60 & ~0x3FFu;
-    self->f60 = answer;
+    const u32 answer = self->flags & ~0x3FFu;
+    self->flags = answer;
 }
 
 // mNode_find_value_in_ancestors(this, holder *out, const key *k): after hObject_forward_to_class_method, searches this and its parents (+0x4C)
@@ -1311,7 +1311,7 @@ GT_FUNCTION(0x089BB8F4u, mNode_find_value_in_ancestors, Void, (Game &game, Ptr<O
     GT_LOCAL(u32, local_0, 0u);
     (void)hObject_forward_to_class_method(game, pointer_cast<hObject>(self), out, key);
     if (*out != 0u) return;
-    for (Ptr<Object_08808D54> node = self; node != 0u; node = node->f4C) {
+    for (Ptr<Object_08808D54> node = self; node != 0u; node = node->parent) {
         if (get_live_attached_object_2(game, node) == 0u &&
             *Ptr<u32>{func_08A7BCC0(game, node)} == *key) {
             (void)wrap_in_new_object(game, address_of(local_0), node);
@@ -1332,7 +1332,7 @@ GT_FUNCTION(0x089BB9DCu, add_object_name_to_list, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u8, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    Ptr<Object_08BFE9FC> list = self->f5C;
+    Ptr<Object_08BFE9FC> list = self->object_name_list;
     if (list == 0u) {
         const Ptr<Object_08BFE9FC> block = allocate_memory(game, 0x240u, 4u);
         block->f10 = block + 4u;
@@ -1340,7 +1340,7 @@ GT_FUNCTION(0x089BB9DCu, add_object_name_to_list, Void, (Game &game, Ptr<Object_
         block->f4 = 0u;
         block->f8 = 0u;
         block->fC = block + 4u;
-        self->f5C = block;
+        self->object_name_list = block;
         list = block;
     }
     const Ptr<Object_08808D54> object = param->f0;
@@ -1360,14 +1360,14 @@ GT_FUNCTION(0x089BB9DCu, add_object_name_to_list, Void, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x089BBAC8u, mNode_destroy_2, Word, (Game &game, Ptr<mNode> self)) {
-    self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
-    self->f38 = methods_08CB90F4;
+    self->method_table = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
+    self->second_method_table = methods_08CB90F4;
     {
         GT_FRAME(0x10u);
         (void)Symbol_release(game, address_of(self->alias_name));
         for (const u32 member : {0x40u, 0x3Cu})
             if (const u32 object = word(game, self + member); object != 0u) (void)gt_core_object_release_weak(game, object);
-        func_0897D548(game, address_of(self->f38));
+        func_0897D548(game, address_of(self->second_method_table));
     }
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }

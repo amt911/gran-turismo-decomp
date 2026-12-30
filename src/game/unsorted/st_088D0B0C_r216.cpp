@@ -31,15 +31,15 @@ using namespace st_088D0B0C_r216;
 GT_FUNCTION(0x088D0B0Cu, advance_track_position_and_count, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 first, Ptr<Object_08898918_1> context)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088FAC80, local_0, 0u);
-    locate_point_on_track_pair(game, &local_0, context, first, object->f0);
-    const float value = local_0.f4;
+    locate_point_on_track_pair(game, &local_0, context, first, object->current_position);
+    const float value = local_0.track_position;
     if (value < 0.0f) return;
-    object->f0 = value;
+    object->current_position = value;
     const float clock = get_third_header_float(game, context);
-    const s32 steps = signed_of(get_turn_orientation_2(game, pointer_cast<Object_088FB144>(context), clock, object->f4, object->f0));
+    const s32 steps = signed_of(get_turn_orientation_2(game, pointer_cast<Object_088FB144>(context), clock, object->previous_position, object->current_position));
     bool advance = false;
     if (steps > 0) {
-        const float rate = object->f4;
+        const float rate = object->previous_position;
         const float level = get_first_header_float(game, pointer_cast<Object_088FB028>(context));
         advance = (level - 10.0f) <= rate;
     } else if (steps < 0) {
@@ -49,34 +49,34 @@ GT_FUNCTION(0x088D0B0Cu, advance_track_position_and_count, Void, (Game &game, Pt
         const u32 count = static_cast<u32>(steps) + object->f18;
         object->f18 = count;
         const float clock_again = get_third_header_float(game, context);
-        const float level = get_crossing_ratio_3(game, context, clock_again, object->f4, object->f0);
+        const float level = get_crossing_ratio_3(game, context, clock_again, object->previous_position, object->current_position);
         const u32 current = object->f18;
-        const u32 stored = object->f14;
-        object->f28 = level;
+        const u32 stored = object->current_lap;
+        object->tick_offset = level;
         const bool passed = signed_of(stored) < signed_of(current);
         if (passed) {
-            const u32 held = object->f27;
+            const u32 held = object->is_flagged;
             if (held == 0u) {
-                object->f14 = current;
+                object->current_lap = current;
                 object->f24 = 1u;
             }
-            object->fC = 0.0f;
+            object->limit_position = 0.0f;
         }
     }
-    const float limit = object->f0;
-    if (limit <= object->fC) return;
-    const float reached = get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(context), 0u, limit, object->f4);
+    const float limit = object->current_position;
+    if (limit <= object->limit_position) return;
+    const float reached = get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(context), 0u, limit, object->previous_position);
     if (reached <= 0.0f) return;
-    const u32 target = object->f14;
+    const u32 target = object->current_lap;
     const u32 current = object->f18;
     if (target != current) return;
-    object->fC = object->f0;
+    object->limit_position = object->current_position;
 }
 
 // (self, index): tail-calls 0x088E845C with slot `index` (0x2F8 bytes each) of the array at self + 0xC0.
 GT_FUNCTION(0x088DAA64u, forward_slot_query, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
     const u32 offset = index * 0x2F8u;
-    return func_088E845C(game, self->fC0 + offset);
+    return func_088E845C(game, self->slot_table + offset);
 }
 
 // Walks the 0x2F8-byte slots of `object` (count from 0x088D9F80, asked every step) and sets up the trackers:
@@ -92,12 +92,12 @@ GT_FUNCTION(0x088DF63Cu, update_slot_trackers, Void, (Game &game, Ptr<Object_088
         return;
     }
     for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, object)); ++index) {
-        const Ptr<Object_088D9B9C_table> slots = object->fC0;
+        const Ptr<Object_088D9B9C_table> slots = object->slot_table;
         const Ptr<Object_088E7E94> slot = address_of(slots->f0[index]);
         const Ptr<Object_088DF63C_tracker> tracker = get_selected_slot_object(game, word(game, object + 0x14Cu), index);
         const u32 kind = get_effective_mode(game, slot);
         if (kind == 4u) {
-            const Ptr<Object_088E4B6C_2> flag = object->f598 + index * 8u;
+            const Ptr<Object_088E4B6C_2> flag = object->entry_flags + index * 8u;
             if (flag->f0 == 0u) {
                 set_mode(game, slot, 5u);
                 const Ptr<Object_0888B208> first = word(game, object + 0x134u);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088DF63Cu, update_slot_trackers, Void, (Game &game, Ptr<Object_088
                 call_virtual(game, tracker, 0x10u, {tracker, 1u});
             }
         } else if (kind == 3u) {
-            if (slot->f2A2 != 0u && tracker->f9 != 0u)
+            if (slot->mode_flag != 0u && tracker->f9 != 0u)
                 call_virtual(game, tracker, 0x10u, {tracker, 0u, index * 8u});
         }
     }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x088DF63Cu, update_slot_trackers, Void, (Game &game, Ptr<Object_088
 // the object's table when the target starts.
 GT_FUNCTION(0x088E46F0u, func_088E46F0, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 first, u32 second, u32 flag)) {
     const Ptr<Object_088EB410> object = holder->f0;
-    const Ptr<Object_088E444C_table> table = object->f0;
+    const Ptr<Object_088E444C_table> table = object->method_table;
     const u32 target = table->f84;
     low_word_before(game, table);
     return call_address(game, target, {object, first, second, flag & 0xFFu}).v0;

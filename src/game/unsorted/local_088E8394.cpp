@@ -119,11 +119,11 @@ u32 apply_stream_value_twice(Game &game, u32 self, u32 stream, u32 first, u32 se
 // 0x088E8394: when a0's link at +0x2E4 is valid (its byte +0 is not -1, its byte +0x37 is set, a0's kind at +4 is not 3) and the object
 // 0x088E7EA0 returns (byte +5 set) has the link's +0x14 word as its first word, not equal to the kind: stores that word into *a1 and
 // returns 1, unless the word is 1, where it returns 1 only when the object's byte +4 equals the link's byte +0x3F. Otherwise 0.
-GT_FUNCTION(0x088E8394u, func_088E8394, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E8394_1> out)) {
+GT_FUNCTION(0x088E8394u, validate_qualifying_car_record, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E8394_1> out)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
-    const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
-    const u32 kind = self->f4;
+    const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
+    const u32 kind = self->entry_type;
     if (link != 0u && kind != 3u && sext(link->f0, 8) != 0xFFFFFFFFu && sext(link->f37, 8) != 0u) {
         const Ptr<Object_088E8394_answer> answer = get_sum_if_set(game, self);
         const Ptr<Object_088E8394_answer> object = answer;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088E8394u, func_088E8394, Word, (Game &game, Ptr<Object_088E7E94> 
                 if (object_word != 1u) {
                     result = 1u;
                 } else {
-                    result = u32(object->f4) == sext(u8_at(game, self->f2E4 + 0x3Fu), 8) ? 1u : 0u;
+                    result = u32(object->f4) == sext(u8_at(game, self->attached_vector + 0x3Fu), 8) ? 1u : 0u;
                 }
             }
         }

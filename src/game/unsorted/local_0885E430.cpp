@@ -44,15 +44,15 @@ u32 push_list_node(Game &game, u32 node, u32 head, u32 first_value, u32 second_v
 
 // Chains 0x08916474, 0x08916194, 0x088C7F64 and 0x088C78B4, sets word(self)[0x5AC] to 1 (0x088D7214) and back to 0
 // (0x088DAFBC), then jumps to 0x088D4D24 with word(self)[0x3F50]->+0x7C.
-GT_FUNCTION(0x0885E430u, func_0885E430, Void, (Game &game, Ptr<Object_0885E430> self)) {
+GT_FUNCTION(0x0885E430u, reset_race_services, Void, (Game &game, Ptr<Object_0885E430> self)) {
     GT_FRAME(0x10u);
-    func_08916474(game);
+    get_static_zero_flag_instance(game);
     func_08916194(game);
     func_088C7F64(game);
     func_088C78B4(game);
-    shut_down_service(game, self->f0->f5AC, 1u);
-    set_and_attach_listener(game, self->f0->f5AC, 0u);
-    const Ptr<Object_08861CB0_1> holder = self->f0->f3F50->f7C;
+    shut_down_service(game, self->owner->session, 1u);
+    set_and_attach_listener(game, self->owner->session, 0u);
+    const Ptr<Object_08861CB0_1> holder = self->owner->request_table->f7C;
     frame.close();
     clear_delay_start_seconds(game, holder);
 }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0885E430u, func_0885E430, Void, (Game &game, Ptr<Object_0885E430> 
 // 0x08893C78(self); then, when there is an object at self+4, its first virtual function releases word +0, and both are cleared.
 GT_FUNCTION(0x08893E90u, release_data, Word, (Game &game, Ptr<Object_08893E90> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08893C78_result> left = func_08893C78(game, pointer_cast<Object_08893C78>(self));
+    const Ptr<Object_08893C78_result> left = free_object_payload(game, pointer_cast<Object_08893C78>(self));
     const Ptr<Object_08893E90_object> object = self->f4;
     if (object == 0u) return left;
     const Ptr<Object_08893E90_table> table = object->f0;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x089EDEDCu, compute_segment_lengths, Void, (Game &game, Ptr<Object_
 }
 
 // Runs 0x08C24F04 over the object's range (words +0, +4), then hands the buffer at +0 to 0x08A5BC54 when there is one.
-GT_FUNCTION(0x08A75AE0u, func_08A75AE0, Void, (Game &game, Ptr<Object_08A75AE0> object)) {
+GT_FUNCTION(0x08A75AE0u, destroy_symbol_range_pair, Void, (Game &game, Ptr<Object_08A75AE0> object)) {
     GT_FRAME(0x20u);
     release_symbol_range(game, object->f0, object->f4);
     const u32 begin = object->f0;

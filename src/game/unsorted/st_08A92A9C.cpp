@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
         if (pool->f4 == 0u) return;
         if (word(game, self + 0x38u) == 0u) return;
         Symbol_copy(game, &local_20, &g_08CF6F08);
-        const Ptr<Object_08A92A9C_entry> entry = func_08BFE7D0(game, second, &local_20);
+        const Ptr<Object_08A92A9C_entry> entry = find_symbol_table_lower_bound(game, second, &local_20);
         u32 found;
         if (entry == second + 0x4u || local_20 < entry->f10) {
             GT_LOCAL(u32, copy1, 0xCu);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
             func_08A5D438(game, &copy1);
             Symbol_copy(game, &copy2, &local_20);
             func_08A5D424(game, &copy3, address_of(copy1));
-            found = func_08BFEBAC(game, second, pointer_cast<Object_08B5F174>(entry), address_of(copy2));
+            found = insert_unsigned_key_with_hint(game, second, pointer_cast<Object_08B5F174>(entry), address_of(copy2));
             gt_core_holder_destroy(game, &copy3);
             Symbol_release(game, &copy2);
             gt_core_holder_destroy(game, &copy1);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
         local_14 = live != 0u && live->f4 != 0u ? live.address : 0u;
         const u32 ahead = found + 0x14u;
         func_08A924F0(game, address_of(local_18), address_of(local_14));
-        func_08A91A38(game, &local_1C, address_of(local_20), address_of(local_18));
+        build_named_value_wrapper_2(game, &local_1C, address_of(local_20), address_of(local_18));
         if (ahead != address_of(local_1C)) gt_core_holder_reset(game, ahead, local_1C);
         gt_core_holder_destroy(game, &local_1C);
         gt_core_holder_destroy(game, &local_18);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
 GT_FUNCTION(0x08A92DF8u, hClass_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(0x4u);
-    const u32 virtual_call = object->f0->f108;
+    const u32 virtual_call = object->method_table->f108;
     String_from_text(game, text, text_08CB1FDC, frame.at(0x1u));
     call_address(game, virtual_call, {object, text});
     const u32 data = word(game, text);
@@ -157,10 +157,10 @@ GT_FUNCTION(0x08A9402Cu, hByteStream_construct_2, Void, (Game &game, Ptr<hByteSt
     {
         GT_FRAME(0x10u);
         hStream_construct(game, pointer_cast<Object_08A719F0>(self));
-        self->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
+        self->method_table = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
         Holder_make_empty(game, self + 0x1Cu);
         func_08A94CE8(game, self + 0x20u);
-        self->f24 = 0u;
+        self->cursor = 0u;
     }
     open_empty_buffer(game, self);
 }
@@ -169,10 +169,10 @@ GT_FUNCTION(0x08A9402Cu, hByteStream_construct_2, Void, (Game &game, Ptr<hByteSt
 GT_FUNCTION(0x08A942A0u, hByteStream_destroy, Word, (Game &game, Ptr<hByteStream> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
+        self->method_table = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
         reset_stream_state(game, self);
         gt_core_holder_destroy(game, self + 0x20u);
-        gt_core_holder_destroy(game, address_of(self->f1C));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     return func_08A72308(game, pointer_cast<hStream>(self));
 }
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08A94BE8u, hByteData_copy_bytes_from_object, Word, (Game &game, Pt
         object = object_of();
         const Ptr<u8> p = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
         result = hByteData_set_size(game, self, n);
-        if (p != 0u && n != 0u) { frame.close(); return gt_libc_memcpy(game, self->f14, p, n); }
+        if (p != 0u && n != 0u) { frame.close(); return gt_libc_memcpy(game, self->buffer, p, n); }
     }
     return result;
 }
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A95718u, hByteData_to_string, Word, (Game &game, Ptr<hByteData> 
         const Ptr<hByteData> self = value;
         const Ptr<Object_08A95718_1> source = source_object;
         const Ptr<Object_08A95718_sentinel> sentinel = &g_08D74FD0;
-        self->f0 = address_of(sentinel->fC);
+        self->method_table = address_of(sentinel->fC);
         const u32 extra = source->f1C;
         if (extra != 0u) {
             create_chars_from_bytes(game, frame.at(4u), source->f14, extra, frame.at(1u));

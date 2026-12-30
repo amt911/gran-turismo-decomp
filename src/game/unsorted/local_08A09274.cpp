@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A2B5DCu, MSystemUtility_disconnectAdHoc, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     const Ptr<Object_08B0980C> owner = func_08B0979C(game);
     const Ptr<Object_08B2F44C> record = func_08B09A04(game, owner);
-    if (record->f4 != 0u) func_08B3027C(game, record);
+    if (record->is_initialized != 0u) func_08B3027C(game, record);
     const u32 value = Class_08CDA730_switch_network_mode(game, &g_08D69170, 0u);
     return assign_bool_582(game, object, frame.at(0u), value);
 }

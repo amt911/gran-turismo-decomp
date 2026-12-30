@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A625E8u, Class_08CD2A48_read_symbols_and_names, Void, (Game &gam
     visible.set(2u, stream);
     visible.set(3u, self + 0x18u);
     visible.set(4u, address_of(text));
-    read_symbol_vector(game, address_of(self->f8), stream);
+    read_symbol_vector(game, address_of(self->symbols), stream);
     visible.set(5u, &g_08D74FD0);
     text = &g_08D74FDC;
     GT_LOCAL(Object_08A69654, first, 8u);
@@ -48,14 +48,14 @@ GT_FUNCTION(0x08A625E8u, Class_08CD2A48_read_symbols_and_names, Void, (Game &gam
     read_versioned_string(game, stream, &text);
     set_interned_name(game, &first, address_of(text));
     assign_reference_2(game, self + 0x14u, pointer_cast<Object_08A6A23C_1>(&first));
-    Symbol_release(game, &first.f0);
+    Symbol_release(game, &first.name);
     GT_LOCAL(Object_08A69654, second, 4u);
     visible.set(0u, address_of(second));
-    if (signed_of(stream->f28) >= 10) {
+    if (signed_of(stream->version) >= 10) {
         read_versioned_string(game, stream, &text);
         set_interned_name(game, &second, address_of(text));
         assign_reference_2(game, self + 0x18u, pointer_cast<Object_08A6A23C_1>(&second));
-        Symbol_release(game, &second.f0);
+        Symbol_release(game, &second.name);
     }
     const u32 data = text;
     visible.set(0u, data - 0xCu);
@@ -78,10 +78,10 @@ GT_FUNCTION(0x08A6FD00u, hString_set_element, Void, (Game &game, Ptr<hString> se
     call_virtual(game, source, 0xCu, {address_of(text_slot), source});
     Ptr<s8> text = text_slot;
     if (word(game, text - 0xCu) != 0u) {
-        Ptr<Object_08838DA8_1> table = self->f14;
+        Ptr<Object_08838DA8_1> table = self->string_data;
         if (s32_at(game, table - 4u) >= 0) {
-            String_leak_hard(game, address_of(self->f14));
-            table = self->f14;
+            String_leak_hard(game, address_of(self->string_data));
+            table = self->string_data;
             text = text_slot;
         }
         const Ptr<u8> target = table + offset;

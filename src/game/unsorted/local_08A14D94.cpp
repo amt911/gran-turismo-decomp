@@ -46,14 +46,14 @@ GT_FUNCTION(0x08A14D94u, load_project_and_start_thread, Void, (Game &game, Ptr<O
     GT_LOCAL(u32, registry_ref, 0xCu);
     GT_LOCAL(Object_089C9F24_1, handle_ref, 0x10u);
     const Ptr<u8> name = address_of(self->f10D);
-    func_089C9C34(game, address_of(registry_ref));
+    get_shared_manager_singleton(game, address_of(registry_ref));
     func_089C4CC4(game, registry(game, address_of(registry_ref)), name);
     const Ptr<Object_089C5D04_1> found_in = registry(game, address_of(registry_ref));
     GT_LOCAL(Object_08B85EB8, text, 8u);
     String_from_text(game, &text, kEmptyText, frame.at(3u));
-    get_project_value_by_name(game, &handle_ref.f0, found_in, address_of(text));
+    get_project_value_by_name(game, &handle_ref.object_handle, found_in, address_of(text));
     release(game, address_of(text), frame.at(1u));
-    if (handle_ref.f0 == 0u) {
+    if (handle_ref.object_handle == 0u) {
         GT_LOCAL(u8, buffer, 0x24u);
         gt_libc_snprintf(game, address_of(buffer), 0x80u, kFormatText, name);
         const Ptr<Object_089C4FD4> owner = registry(game, address_of(registry_ref));
@@ -76,8 +76,8 @@ GT_FUNCTION(0x08A14D94u, load_project_and_start_thread, Void, (Game &game, Ptr<O
     const u32 state = func_08B2E134(game, attributes);
     const Ptr<Object_08B1BA0C> handle = create_thread_record(game, frame.at(0x1Cu), frame.at(0x14u), state);
     put(game, self + 0x104u, handle);
-    func_08B2E214(game, address_of(handle->f0));
-    gt_core_holder_destroy(game, &handle_ref.f0);
+    func_08B2E214(game, address_of(handle->thread));
+    gt_core_holder_destroy(game, &handle_ref.object_handle);
     gt_core_holder_destroy(game, &registry_ref);
 }
 

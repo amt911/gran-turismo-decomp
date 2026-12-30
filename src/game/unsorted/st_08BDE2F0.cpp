@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BEB7BCu, Class_08CCDB70_assign_string_from_getters, Void, (Game 
 // down by one (the 0x2C bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns buffer.
 GT_FUNCTION(0x08BECA44u, erase_vector_record, Word, (Game &game, Ptr<Object_08BE5A78> container, u32 buffer)) {
     GT_FRAME(0x10u);
-    Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(container->f4);
+    Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(container->end);
     if (buffer + 0x30u != end) {
         const s32 units = signed_of(end - (buffer + 0x30u)) >> 4;
         // Exact division by 3: the low word of the product with the inverse of 3.
@@ -87,11 +87,11 @@ GT_FUNCTION(0x08BECA44u, erase_vector_record, Word, (Game &game, Ptr<Object_08BE
             for (s32 index = 0; index != moved; ++index, record += 0x30u) {
                 for (u32 offset = 4u; offset < 0x30u; offset += 4u) put(game, record + offset, word(game, record + 0x30u + offset));
             }
-            end = pointer_cast<Object_0897434C>(container->f4);
+            end = pointer_cast<Object_0897434C>(container->end);
         }
     }
     const Ptr<Object_0897434C> last = end - 0x30u;
-    container->f4 = pointer_cast<Object_08BECEAC_2>(last);
+    container->end = pointer_cast<Object_08BECEAC_2>(last);
     const Ptr<u32> table = word(game, end - 0x30u);
     call_address(game, *table, {last});
     return buffer;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08BECA44u, erase_vector_record, Word, (Game &game, Ptr<Object_08BE
 // down by one (the 0x24 bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns destination.
 GT_FUNCTION(0x08BF4814u, erase_record, Word, (Game &game, Ptr<Object_08BE5A78> self, u32 destination)) {
     GT_FRAME(0x10u);
-    Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(self->f4);
+    Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(self->end);
     if (destination + 0x28u != end) {
         const s32 units = signed_of(end - (destination + 0x28u)) >> 3;
         // Exact division by 5: the low word of the product with the inverse of 5.
@@ -111,11 +111,11 @@ GT_FUNCTION(0x08BF4814u, erase_record, Word, (Game &game, Ptr<Object_08BE5A78> s
             for (s32 index = 0; index != moved; ++index, record += 0x28u) {
                 for (u32 offset = 4u; offset < 0x28u; offset += 4u) put(game, record + offset, word(game, record + 0x28u + offset));
             }
-            end = pointer_cast<Object_089A0774>(self->f4);
+            end = pointer_cast<Object_089A0774>(self->end);
         }
     }
     const Ptr<Object_089A0774> last = end - 0x28u;
-    self->f4 = pointer_cast<Object_08BECEAC_2>(last);
+    self->end = pointer_cast<Object_08BECEAC_2>(last);
     const Ptr<u32> table = word(game, end - 0x28u);
     call_address(game, *table, {last});
     return destination;

@@ -159,7 +159,7 @@ GT_FUNCTION(0x08C4AD94u, copy_24_byte_records, Void, (Game &game, Ptr<Object_08C
 GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_08B19EBC> descriptor, Ptr<Object_08B19EBC_1> out)) {
     GT_FRAME(0x10u);
     u32 token = descriptor->f0;
-    if (token == static_cast<u32>(func_08B9DDB0(game))) {
+    if (token == static_cast<u32>(get_holding_thread_record(game))) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
             const u64 converted = float_to_double(game, payload->f0);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
         }
     }
     token = descriptor->f0;
-    if (token == func_08C4D18C(game)) {
+    if (token == get_64_bit_value_type_tag(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
             const u32 high = payload->f4;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC473C(game)) {
+    if (token == get_signed_char_type(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
             put_wide_207(game, out, convert_int_to_double(game, static_cast<u32>(s8_at(game, payload))));
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC48B4(game)) {
+    if (token == get_unsigned_char_type(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
             put_wide_207(game, out, biased_double_207(game.rt, game.ctx, s8_at(game, payload), 0x40700000u));
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC45C4(game)) {
+    if (token == get_signed_short_type(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
             put_wide_207(game, out, convert_int_to_double(game, static_cast<u32>(s16_at(game, payload))));
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC42D4(game)) {
+    if (token == get_signed_int_type(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
             put_wide_207(game, out, convert_int_to_double(game, bits(payload->f0)));
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
         }
     }
     token = descriptor->f0;
-    if (token == static_cast<u32>(func_08B9CEBC(game))) {
+    if (token == static_cast<u32>(get_current_thread_record(game))) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
             put_wide_207(game, out, biased_double_207(game.rt, game.ctx, s8_at(game, payload), 0x40700000u));
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08C4E448u, get_value_as_bool, Word, (Game &game, Ptr<Object_08B19EF4> descriptor, Ptr<u8> out)) {
     GT_FRAME(0x10u);
     u32 token = descriptor->f0;
-    if (token == static_cast<u32>(func_08B9DDB0(game))) {
+    if (token == static_cast<u32>(get_holding_thread_record(game))) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
         if (payload != 0u) {
             *out = payload->f0 == 0.0f ? 0u : 1u;
@@ -289,18 +289,18 @@ GT_FUNCTION(0x08C4E448u, get_value_as_bool, Word, (Game &game, Ptr<Object_08B19E
         }
     }
     token = descriptor->f0;
-    if (token == func_08C4D18C(game)) {
+    if (token == get_64_bit_value_type_tag(game)) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
         if (payload != 0u) {
             const u32 high = payload->f4;
             const u32 low = bits(payload->f0);
-            const u32 differs = func_08B71A08(game, low, high, 0u, 0u);
+            const u32 differs = compare_double_zero_for_bool(game, low, high, 0u, 0u);
             *out = differs != 0u ? 1u : 0u;
             return 1u;
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC473C(game)) {
+    if (token == get_signed_char_type(game)) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
         if (payload != 0u) {
             *out = s8_at(game, payload) != 0 ? 1u : 0u;
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08C4E448u, get_value_as_bool, Word, (Game &game, Ptr<Object_08B19E
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC48B4(game)) {
+    if (token == get_unsigned_char_type(game)) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
         if (payload != 0u) {
             *out = u8_at(game, payload) != 0u ? 1u : 0u;
@@ -316,7 +316,7 @@ GT_FUNCTION(0x08C4E448u, get_value_as_bool, Word, (Game &game, Ptr<Object_08B19E
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC45C4(game)) {
+    if (token == get_signed_short_type(game)) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
         if (payload != 0u) {
             *out = s16_at(game, payload) != 0 ? 1u : 0u;
@@ -332,7 +332,7 @@ GT_FUNCTION(0x08C4E448u, get_value_as_bool, Word, (Game &game, Ptr<Object_08B19E
         }
     }
     token = descriptor->f0;
-    if (token == func_08BC42D4(game)) {
+    if (token == get_signed_int_type(game)) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
         if (payload != 0u) {
             *out = bits(payload->f0) != 0u ? 1u : 0u;
@@ -368,7 +368,7 @@ GT_FUNCTION(0x08C4E448u, get_value_as_bool, Word, (Game &game, Ptr<Object_08B19E
         }
     }
     token = descriptor->f0;
-    if (token == static_cast<u32>(func_08B9CEBC(game))) {
+    if (token == static_cast<u32>(get_current_thread_record(game))) {
         const Ptr<Object_08C4E448_payload> payload = descriptor->f4;
         if (payload != 0u) {
             *out = u8_at(game, payload);

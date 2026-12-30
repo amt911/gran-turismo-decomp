@@ -151,7 +151,7 @@ u32 locale_digit_step(Game &game, u32 out, u32 text, u32 flag_word) {
 
 } // namespace
 
-GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, Ptr<Object_08A8D308_2> source)) {
+GT_FUNCTION(0x08C2B298u, insert_path_vector_element, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, Ptr<Object_08A8D308_2> source)) {
     insert_one_element(game, self, position, source, 0x08AAE3A8u, 0x08C2B234u, 0x08C2AD88u, text_08CB1CA0);
 }
 
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08C3548Cu, insert_one_element_2, Void, (Game &game, Ptr<Object_08A
     insert_one_element(game, self, position, source, 0x08AAE214u, 0x08C35428u, 0x08C35154u, text_08CB398C);
 }
 
-GT_FUNCTION(0x08C55FDCu, func_08C55FDC, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55FDC_1> text, u32 flag_word)) {
+GT_FUNCTION(0x08C55FDCu, forward_locale_digit_step, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55FDC_1> text, u32 flag_word)) {
     return locale_digit_step(game, out, text, flag_word);
 }
 

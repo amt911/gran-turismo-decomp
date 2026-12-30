@@ -21,7 +21,7 @@ s32 trunc_w_s(float value) {
 GT_FUNCTION(0x08907ADCu, wrap_into_period, Float, (Game &game, Ptr<Object_08907A60> self, float x)) {
     GT_FRAME(0x20u);
     float wrapped = x;
-    if (!(x < 0.0f) && !(x < self->f18)) {
+    if (!(x < 0.0f) && !(x < self->period)) {
         const float period = get_inner_step_span(game, self);
         const float turns = static_cast<float>(trunc_w_s(period / x));
         wrapped = x - hot::psp_mul(period, turns);

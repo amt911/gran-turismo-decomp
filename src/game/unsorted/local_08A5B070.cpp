@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A5B070u, stArray_assign_from_value, Word, (Game &game, Ptr<stArr
     if (call_pointer(game, Ptr<Object_08A5B070_object>(object)->f0->f78, {object}).v0 != 0u) {
         object = object_of(game, argument_value, kArgumentName);
         const u32 length = call_pointer(game, Ptr<Object_08A5B070_object>(object)->f0->f7C, {object}).v0;
-        const u32 limit = source->f3C;
+        const u32 limit = source->count;
         const u32 count = limit < length ? limit : length;
           // sltu v0, v1, v0 (movn leaves it)
         if (count == 0u) return limit < length ? 1u : 0u;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A5B070u, stArray_assign_from_value, Word, (Game &game, Ptr<stArr
                 if (reference == 0u) gt_core_null_object_check(game);
                 data = reference->fC;
             }
-            func_08A57B54(game, address_of(view), address_of(source->f38), address_of(destination->f18), data + offset);
+            construct_st_record(game, address_of(view), address_of(source->holder), address_of(destination->f18), data + offset);
             const Ptr<Object_08A5B070_made> made = view;
             if (made == 0u) gt_core_null_object_check(game);
             const u32 store = made->f0->fF4;

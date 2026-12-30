@@ -91,14 +91,14 @@ static void construct_object_315(Game &game, u32 self) {
 
 // Constructor of the object in a0: its 0xEC-byte shared part, default floats and flags, zeroed tables and sixteen empty
 // 6-byte records. Returns 2 in v0.
-GT_FUNCTION(0x088865C8u, func_088865C8, Word, (Game &game, Ptr<Object_088737EC> self)) {
+GT_FUNCTION(0x088865C8u, construct_shared_part_object, Word, (Game &game, Ptr<Object_088737EC> self)) {
     GT_FRAME(0x20u);
     construct_object_315(game, self);
     return 2u;
 }
 
 // Constructor of the object in a0, the same code as 0x088865C8. Returns 2 in v0.
-GT_FUNCTION(0x08886814u, func_08886814, Word, (Game &game, Ptr<Object_088737EC> self)) {
+GT_FUNCTION(0x08886814u, construct_subobject_block, Word, (Game &game, Ptr<Object_088737EC> self)) {
     GT_FRAME(0x20u);
     construct_object_315(game, self);
     return 2u;

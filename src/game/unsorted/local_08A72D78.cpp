@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A72DBCu, func_08A72DBC, Word, (Game &game, u32 self, Ptr<u8> oth
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CD1FB0, 0x14u, Field::Half);
 }
 
-GT_FUNCTION(0x08A8550Cu, func_08A8550C, Word, (Game &game, u32 self, Ptr<u8> other)) {
+GT_FUNCTION(0x08A8550Cu, copy_construct_word_field, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CB8578, 0x14u, Field::Word);
 }
 
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A95AECu, func_08A95AEC, Word, (Game &game, u32 self, Ptr<u8> oth
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CD21A8, 0x14u, Field::Byte);
 }
 
-GT_FUNCTION(0x08A95B30u, func_08A95B30, Word, (Game &game, u32 self, Ptr<u8> other)) {
+GT_FUNCTION(0x08A95B30u, construct_copy_byte_object, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CD21A8, 0x14u, Field::Byte);
 }
 
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A973FCu, func_08A973FC, Word, (Game &game, u32 self, Ptr<u8> oth
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CBCC00, 0x14u, Field::Byte);
 }
 
-GT_FUNCTION(0x08A97440u, func_08A97440, Word, (Game &game, u32 self, Ptr<u8> other)) {
+GT_FUNCTION(0x08A97440u, copy_byte_field_object, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CBCC00, 0x14u, Field::Byte);
 }
 

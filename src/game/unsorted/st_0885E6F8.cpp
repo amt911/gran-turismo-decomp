@@ -61,7 +61,7 @@ GT_FUNCTION(0x0885EBB0u, func_0885EBB0, Word, (Game &game, Ptr<Object_0885EBB0> 
 
 // Calls 0x0885DFF4 on the held object with `index`, `argument` and a last argument of 1.
 GT_FUNCTION(0x0885EC8Cu, func_0885EC8C, Void, (Game &game, Ptr<Object_0885E4D0> holder, u32 index, Ptr<Object_0881AFA0_1> argument)) {
-    const Ptr<Object_0885DFF4> object = holder->f0;
+    const Ptr<Object_0885DFF4> object = holder->entry_table;
     rebuild_entry_car_parameter(game, object, index, argument, 1u);
 }
 

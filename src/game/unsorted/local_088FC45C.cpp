@@ -27,7 +27,7 @@ u32 release_keeping_result(Game &game, u32 block, u32 left) {
 
 // (self, a, b, c): virtual 0x38 of self fills a {target, block} pair; if the target accepts (a, b, c) through 0x089064D8,
 // a copy of the pair goes to virtual 0x1C of the object at 0x08CFFAAC. The pair's block is released at the end.
-GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> self, Ptr<Object_088FC45C_1> a, u32 b, u32 c)) {
+GT_FUNCTION(0x088FC45Cu, submit_record_parts_to_receiver, Word, (Game &game, Ptr<Object_088FC45C> self, Ptr<Object_088FC45C_1> a, u32 b, u32 c)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], copy, 0u);
     const u32 result = frame.at(8u);
@@ -62,9 +62,9 @@ GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> 
 // from its +0x28 records of 16 bytes at +0x24, then applies the changes pending in the two 16-byte entries at +4.
 GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Object_08AD7E28> self)) {
     GT_FRAME(0x20u);
-    s32 level = self->f2C;
-    const s32 count = self->f28;
-    Ptr<Object_08AD7E28_record> record = self->f24;
+    s32 level = self->level;
+    const s32 count = self->record_count;
+    Ptr<Object_08AD7E28_record> record = self->record_table;
     if (level < 200) level = 200;
 
     if (count > 0) {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
     }
 
     const s32 chosen = s8_at(game, self + 9u);
-    const s32 active = self->f18;
+    const s32 active = self->active_index;
     const u32 other = self->f19;
     if (active == chosen || static_cast<s8>(other) == s8_at(game, self + 8u)) {
         put8(game, self + 9u, other);
@@ -108,14 +108,14 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
             low_word_before(game, left);
             const u32 known = call_virtual(game, self, 0x18u, {self, static_cast<u32>(old), static_cast<u32>(next)}).v0;
             if (known != 0u) {
-                func_08AD800C(game, self, i, static_cast<u32>(level), 1u);
+                update_entry_level_and_crossfade(game, self, i, static_cast<u32>(level), 1u);
                 left = call_virtual(game, self, 0x20u, {self, i}).v0;
             } else {
                 // v0 holds the table, not the method, during this call.
                 const Ptr<Object_08AD8094_table> table = word(game, self);
                 low_word_before(game, table);
                 call_pointer(game, table->f28, {self, i, static_cast<u32>(level), 1u});
-                func_08AD800C(game, self, i, static_cast<u32>(level), 0u);
+                update_entry_level_and_crossfade(game, self, i, static_cast<u32>(level), 0u);
                 call_virtual(game, self, 0x1Cu, {self, entry, static_cast<u32>(next)});
                 left = call_virtual(game, self, 0x24u, {self, i}).v0;
             }

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
         const u32 prefix = frame.at(8u);
         GT_LOCAL(u8, path, 0x408u);
         const u32 owner = func_08AD354C(game);
-        const u32 label = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&g_08D00138));
+        const u32 label = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_08D00138));
         gt_libc_sprintf(game, prefix, kFormat, owner, label);
         const Ptr<u32> list = call_child_third_method(game, pointer_cast<Object_08C3CEDC>(&g_08D00120));
         if (*list == 0u) {
@@ -56,10 +56,10 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
         while (list[count] != 0u) ++count;
 
         entry = add_record_by_name_hash(game, kListName);
-        const Ptr<Object_08C3D0C8> objects = address_of(Ptr<Object_08AC9240>(entry)->f30);
+        const Ptr<Object_08C3D0C8> objects = address_of(Ptr<Object_08AC9240>(entry)->record_list);
         local_4.f0 = 0u;
-        const Ptr<Object_08C3D0A4_1> end = objects->f4;
-        const Ptr<Object_08AC9CC8_begin> begin = objects->f0;
+        const Ptr<Object_08C3D0A4_1> end = objects->end;
+        const Ptr<Object_08AC9CC8_begin> begin = objects->begin;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
         if (count < size) {
             erase_range_3(game, objects, begin + count * 4u, address_of(end->f0));
@@ -71,18 +71,18 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
         for (s32 index = 0; index < signed_of(count); ++index) {
             const Ptr<Object_08AD5358> object = static_cast<u32>(operator_new(game, 0x14u));
             Class_08CD6E90_construct_2(game, object);
-            objects->f0->f0[index] = object;
+            objects->begin->f0[index] = object;
             gt_libc_sprintf(game, address_of(path), kFormat, prefix, u32(list[index]));
             if (load_from_file(game, object, &path) != 0u) {
                 reregister_sgxd_bank(game, object);
-                total += collect_type_fourteen_entries(game, object->f10, 0u);
+                total += collect_type_fourteen_entries(game, object->bank_handle, 0u);
             }
         }
         set_capacity(game, entry, total);
 
         u32 offset = 0u;
         for (s32 index = 0; index < signed_of(count); ++index) {
-            const Ptr<Object_08AC9CC8_object> object = objects->f0->f0[index];
+            const Ptr<Object_08AC9CC8_object> object = objects->begin->f0[index];
             const u32 resource = object->f10;
             const u32 bytes = collect_type_fourteen_entries(game, resource, &text);
             add_found_entries_as_slots(game, entry, resource, &text, bytes, static_cast<u32>(index), offset);
@@ -98,22 +98,22 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
             return 0u;
         }
         reregister_sgxd_bank(game, object);
-        const u32 resource = object->f10;
+        const u32 resource = object->bank_handle;
         const u32 bytes = collect_type_fourteen_entries(game, resource, &text);
         set_capacity(game, entry, bytes);
 
         // push the object on the entry's vector (end at +4, capacity end at +8)
         put(game, frame.at(0u), object);
-        const Ptr<Object_08C3D0C8> objects = address_of(Ptr<Object_08AC9240>(entry)->f30);
-        Ptr<Object_08C3D0A4_1> end = objects->f4;
-        if (end == objects->f8) {
-            func_08C3D12C(game, objects, end, frame.at(0u));
+        const Ptr<Object_08C3D0C8> objects = address_of(Ptr<Object_08AC9240>(entry)->record_list);
+        Ptr<Object_08C3D0A4_1> end = objects->end;
+        if (end == objects->capacity) {
+            insert_single_word_into_vector(game, objects, end, frame.at(0u));
         } else {
             if (end != 0u) {
                 put(game, end, object);
-                end = objects->f4;
+                end = objects->end;
             }
-            objects->f4 = end + 4u;
+            objects->end = end + 4u;
         }
         add_found_entries_as_slots(game, entry, resource, &text, bytes, 0u, 0u);
     }
@@ -128,12 +128,12 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
 
 // Calls 0x08ACA02C with (0, 0xFFFF) as a tail call.
 GT_FUNCTION(0x08ACA12Cu, func_08ACA12C, Word, (Game &game)) {
-    return func_08ACA02C(game, 0u, 0xFFFFu);
+    return manage_shared_game_state(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08ACA02C with (1, 0xFFFF) as a tail call.
 GT_FUNCTION(0x08ACA138u, func_08ACA138, Word, (Game &game)) {
-    return func_08ACA02C(game, 1u, 0xFFFFu);
+    return manage_shared_game_state(game, 1u, 0xFFFFu);
 }
 
 // Maps the error code in handle to the 0x8000xxxx code the game reports; unknown codes give 0x80001063.

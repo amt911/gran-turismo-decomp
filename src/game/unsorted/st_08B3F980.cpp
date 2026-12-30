@@ -68,12 +68,12 @@ GT_FUNCTION(0x08B42710u, send_throttled_timestamp, Void, (Game &game, Ptr<Object
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x550u);
     GT_LOCAL(Object_08B47B28, local_0, 0u);
-    const Ptr<Object_08B46270> source = self->fB0;
+    const Ptr<Object_08B46270> source = self->owner;
     const GuestResult both = call_virtual(game, source, 0x1Cu, {source});
     const u32 stamp_low = both.v0;
     const u32 stamp_high = both.v1;
-    const u32 prev_low = self->f910[2u];
-    const u32 prev_high = self->f910[3u];
+    const u32 prev_low = self->timestamps[2u];
+    const u32 prev_high = self->timestamps[3u];
     u32 low = stamp_low - prev_low;
     const u32 borrow = stamp_low < low ? 1u : 0u;
     u32 high = stamp_high - prev_high - borrow;
@@ -85,22 +85,22 @@ GT_FUNCTION(0x08B42710u, send_throttled_timestamp, Void, (Game &game, Ptr<Object
     bool work = mode != 0u || static_cast<s32>(high_magnitude) > 0;
     if (!work && high_magnitude == 0u && low_magnitude >= 0x4E21u) work = true;
     if (!work) {
-        const Ptr<Object_08B3E8B4> previous = self->f930;
-        if (previous->f644 == 0x64u) {
+        const Ptr<Object_08B3E8B4> previous = self->throttle_state;
+        if (previous->throttle_counter == 0x64u) {
             return;
         }
         if (high_magnitude != 0u || low_magnitude < 0xBB9u) return;
     }
     func_08B47AB8(game, pointer_cast<u8>(&local_0));
-    local_0.f14 = 2u;
-    func_08B47AD4(game, &local_0.f0, 0x10u);
+    local_0.message_type = 2u;
+    func_08B47AD4(game, &local_0.answer, 0x10u);
     const Ptr<Object_08B42710_record> record = func_08B47B40(game, &local_0, 0u);
     record->f8 = stamp_low;
     record->fC = stamp_high;
     record->f0 = 0u;
     record->f4 = 0u;
-    self->f910[2u] = stamp_low;
-    self->f910[3u] = stamp_high;
+    self->timestamps[2u] = stamp_low;
+    self->timestamps[3u] = stamp_high;
     const u32 handler = call_virtual(game, self, 0x94u, {self}).v0;
     apply_to_entry_by_key(game, self, handler, pointer_cast<Object_08B42618_2>(&local_0), 1u);
     func_08B47ACC(game);

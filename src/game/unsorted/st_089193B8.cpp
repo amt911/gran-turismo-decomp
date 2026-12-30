@@ -20,18 +20,18 @@ GT_FUNCTION(0x0891A344u, Class_08CC5AE8_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = methods_08CC5AE8;
-        const Ptr<Object_0891A698> member = self->f204;
+        self->method_table = methods_08CC5AE8;
+        const Ptr<Object_0891A698> member = self->block;
         if (member != 0u) {
             call_virtual(game, member, 4u, {member});
-            self->f204 = 0u;
+            self->block = 0u;
         }
-        self->f20C.f0 = methods_08CC6130;
+        self->f20C.method_table = methods_08CC6130;
         for (const u32 offset : {0x3CCu, 0x3A0u, 0x374u, 0x348u, 0x31Cu, 0x2F0u, 0x2C4u, 0x294u, 0x268u, 0x238u}) {
             put(game, self + offset, methods_08CC6130);
         }
     }
-    return func_08925FF8(game, address_of(self->f0));
+    return func_08925FF8(game, address_of(self->method_table));
 }
 
 // Blends two rows of 7 floats (a2 = a, a3 = b) by `scale` (f12) into `out` (a0): out[i] = a[i] + (b[i] - a[i]) * scale
@@ -56,17 +56,17 @@ GT_FUNCTION(0x0891C8A4u, Class_08CC5CC0_reset_float_fields, Word, (Game &game, P
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     call_virtual(game, self, 0x44u, {self});
-    self->f1F8.z = -90.0f;
-    self->f1F8.y = 0.0f;
-    self->f204.z = 360.0f;
-    self->f204.y = 0.0f;
-    self->f210.z = 10.0f;
-    self->f210.y = 0.0f;
-    self->f1F8.x = 0.0f;
-    self->f204.x = 0.0f;
-    self->f23C = 0u;
-    self->f210.x = 0.0f;
-    self->f238 = 0.0f;
+    self->row_a.z = -90.0f;
+    self->row_a.y = 0.0f;
+    self->row_b.z = 360.0f;
+    self->row_b.y = 0.0f;
+    self->row_c.z = 10.0f;
+    self->row_c.y = 0.0f;
+    self->row_a.x = 0.0f;
+    self->row_b.x = 0.0f;
+    self->phase = 0u;
+    self->row_c.x = 0.0f;
+    self->step_accumulator = 0.0f;
     return self + 0x1F8u;
 }
 

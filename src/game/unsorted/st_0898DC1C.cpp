@@ -18,10 +18,10 @@ using namespace structured;
 GT_FUNCTION(0x0898DC1Cu, draw_scrolling_lines, Void, (Game &game, Ptr<mTextBoxFace> self, float limit)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0898D9E8_1, local_0, 0u);
-    const float current = self->f4B8;
+    const float current = self->scroll_position;
     if (0.0f < current) {
-        const float target = static_cast<float>(signed_of(self->f4BC));
-        self->f4B8 = current + (target - current) * 0.2f;
+        const float target = static_cast<float>(signed_of(self->cursor_offset));
+        self->scroll_position = current + (target - current) * 0.2f;
     }
     update_fade_window(game, pointer_cast<Object_0898D9C0>(self));
     const Ptr<Object_0898DC1C_global> global = g_08CF68E8;
@@ -29,16 +29,16 @@ GT_FUNCTION(0x0898DC1Cu, draw_scrolling_lines, Void, (Game &game, Ptr<mTextBoxFa
     const float scale = global->f24;
     const float unit = psp_mul(base + 14.0f, scale);
     const float offset = psp_mul(base, scale);
-    float cursor = (limit - psp_mul(unit, static_cast<float>(signed_of(self->f4A8)))) +
-                   psp_mul(unit, self->f4B8 + 1.0f) + offset;
-    const u32 first = self->f220.f0;
-    const u32 count = self->f224.f0;
-    local_0.f0 = first;
+    float cursor = (limit - psp_mul(unit, static_cast<float>(signed_of(self->total_count)))) +
+                   psp_mul(unit, self->scroll_position + 1.0f) + offset;
+    const u32 first = self->begin_index.ring_index;
+    const u32 count = self->end_index.ring_index;
+    local_0.ring_index = first;
     if (first == count) {
         return;
     }
     do {
-        const u32 index = local_0.f0;
+        const u32 index = local_0.ring_index;
         const s32 span = s8_at(game, self + index + 0x428u);
         const float width = psp_mul(unit, static_cast<float>(span));
         if (cursor <= -width) {
@@ -48,17 +48,17 @@ GT_FUNCTION(0x0898DC1Cu, draw_scrolling_lines, Void, (Game &game, Ptr<mTextBoxFa
             if (limit <= cursor) {  // NaN goes on, as the unordered `c.le` does
                 return;
             }
-            func_08A4D738(game, g_08CF68E8, 0.0f, cursor);
-            const u32 value = update_entry_line_count(game, self, local_0.f0);
-            const u32 accumulate = self->f4C0;
-            const float total = self->f4B8 + static_cast<float>(static_cast<s32>(value));
-            const u32 entry = local_0.f0;
-            self->f4B8 = total;
-            if (accumulate != 0u) self->f4BC = value + self->f4BC;
+            set_position_2(game, g_08CF68E8, 0.0f, cursor);
+            const u32 value = update_entry_line_count(game, self, local_0.ring_index);
+            const u32 accumulate = self->advance_flag;
+            const float total = self->scroll_position + static_cast<float>(static_cast<s32>(value));
+            const u32 entry = local_0.ring_index;
+            self->scroll_position = total;
+            if (accumulate != 0u) self->cursor_offset = value + self->cursor_offset;
             cursor += psp_mul(unit, static_cast<float>(s8_at(game, self + entry + 0x428u)));
             advance_ring_index(game, self, &local_0, 0x80u, 1u);
         }
-    } while (local_0.f0 != self->f224.f0);
+    } while (local_0.ring_index != self->end_index.ring_index);
 }
 
 } // namespace gt::game

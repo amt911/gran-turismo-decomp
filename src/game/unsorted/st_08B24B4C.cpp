@@ -24,13 +24,13 @@ using namespace structured;
 // into `destination`, in two copies when the run wraps. Returns how many elements were read.
 GT_FUNCTION(0x08B24B4Cu, read_elements, Word, (Game &game, Ptr<Object_08B2432C> ring, u32 destination, u32 requested)) {
     GT_FRAME(0x20u);
-    u32 count = ring->fC;
+    u32 count = ring->count;
     if (requested < count) count = requested;
     if (count != 0u) {
         const Ptr<u8> data = ring->f10;
-        const u32 index = ring->f8;
-        u32 element_size = ring->f14;
-        const u32 capacity = ring->f18;
+        const u32 index = ring->index;
+        u32 element_size = ring->element_size;
+        const u32 capacity = ring->capacity;
         Ptr<u8> source = data + index * element_size;
         u32 end = count + index;
         u32 run = count;
@@ -40,12 +40,12 @@ GT_FUNCTION(0x08B24B4Cu, read_elements, Word, (Game &game, Ptr<Object_08B2432C> 
             gt_libc_memcpy(game, destination, source, first_bytes);
             destination += first_bytes;
             source = ring->f10;
-            element_size = ring->f14;
+            element_size = ring->element_size;
             run = end;
         }
         gt_libc_memcpy(game, destination, source, run * element_size);
-        ring->f8 = end;
-        ring->fC -= count;
+        ring->index = end;
+        ring->count -= count;
     }
     return count;
 }
@@ -54,12 +54,12 @@ GT_FUNCTION(0x08B24B4Cu, read_elements, Word, (Game &game, Ptr<Object_08B2432C> 
 // +0x18 capacity), in two copies when the run wraps. Returns how many elements were written.
 GT_FUNCTION(0x08B24C1Cu, write_elements, Word, (Game &game, Ptr<Object_08B2440C> ring, Ptr<u8> source, u32 requested)) {
     GT_FRAME(0x20u);
-    const u32 capacity = ring->f18;
-    u32 count = capacity - ring->fC;
+    const u32 capacity = ring->capacity;
+    u32 count = capacity - ring->used_count;
     if (requested < count) count = requested;
     if (count != 0u) {
-        const u32 index = ring->f4;
-        const u32 element_size = ring->f14;
+        const u32 index = ring->write_index;
+        const u32 element_size = ring->element_size;
         const Ptr<Object_0880D054_2> data = ring->f10;
         u32 end = count + index;
         const Ptr<Object_0880D054_2> destination = data + index * element_size;
@@ -72,12 +72,12 @@ GT_FUNCTION(0x08B24C1Cu, write_elements, Word, (Game &game, Ptr<Object_08B2440C>
             source += first_bytes;
             const Ptr<Object_0880D054_2> start = ring->f10;
             if (end != 0u) {
-                const u32 bytes = ring->f14 * end;
+                const u32 bytes = ring->element_size * end;
                 gt_libc_memcpy(game, start, source, bytes);
             }
         }
-        ring->f4 = end;
-        ring->fC = count + ring->fC;
+        ring->write_index = end;
+        ring->used_count = count + ring->used_count;
     }
     return count;
 }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B26CA8u, init_tree_nodes, Void, (Game &game, Ptr<Object_08B26C84
             do {
                 init_tree_node(game, record, index);
                 ++index;
-                record->f6 = index;
+                record->next = index;
                 ++record;
             } while (index != last);
         }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B26CA8u, init_tree_nodes, Void, (Game &game, Ptr<Object_08B26C84
 // 0x08B27474 with the length; the last one or two units are sent with the code at +0x3C. The count ends at 0.
 GT_FUNCTION(0x08B27488u, flush_zero_length_run, Void, (Game &game, Ptr<Object_08B272A0> object)) {
     GT_FRAME(0x20u);
-    u32 left = object->f3E;
+    u32 left = object->pending_count;
     while (left > 2u) {
         u32 step = left;
         if (left < 11u) {
@@ -133,19 +133,19 @@ GT_FUNCTION(0x08B27488u, flush_zero_length_run, Void, (Game &game, Ptr<Object_08
             }
             func_08B27474(game, object, length);
         }
-        const u32 remaining = u32(object->f3E) - step;
-        object->f3E = remaining;
+        const u32 remaining = u32(object->pending_count) - step;
+        object->pending_count = remaining;
         left = remaining & 0xFFFFu;
     }
     if (left == 2u) {
-        func_08B27474(game, object, object->f3C);
-        count_code_length_symbol(game, object, object->f3C);
+        func_08B27474(game, object, object->pending_length);
+        count_code_length_symbol(game, object, object->pending_length);
     }
     if (left != 0u) {
-        func_08B27474(game, object, object->f3C);
-        count_code_length_symbol(game, object, object->f3C);
+        func_08B27474(game, object, object->pending_length);
+        count_code_length_symbol(game, object, object->pending_length);
     }
-    object->f3E = 0u;
+    object->pending_count = 0u;
 }
 
 // Splits a packed 0xBBGGRR color into three floats in 0..1 and passes them to 0x08B29ECC (RGB to HSV), which writes the hue,
@@ -177,11 +177,11 @@ GT_FUNCTION(0x08B2A680u, decrypt_and_verify_buffer, Word, (Game &game, Ptr<Objec
     swap_ranges_at_scaled_offset(game, checksum_field, length_after_first, pointer_cast<u8>(checksum_field), 4u, scale);
     const u32 seed_word = data->f0;
     const u32 seed = __builtin_bswap32(data->f4.f0) + __builtin_bswap32(seed_word);
-    local_4.f0[0] = seed_word;
+    local_4.state[0] = seed_word;
     func_08B1EDE0(game, address_of(local_9CC), seed);
     const u32 header = data->f0;
     local_0 = __builtin_bswap32(data->f4.f0) ^ __builtin_bswap32(header);
-    local_4.f0[0] = header;
+    local_4.state[0] = header;
     decode_bytes_add_then_xor(game, body, body_length, &local_9CC, address_of(local_0));
     checksum_field->f0 = __builtin_bswap32(key ^ __builtin_bswap32(checksum_field->f0));
     const u32 crc = gt_game_crc32(game, 0u, body, body_length);
@@ -192,14 +192,14 @@ GT_FUNCTION(0x08B2A680u, decrypt_and_verify_buffer, Word, (Game &game, Ptr<Objec
 // and then address; the block at +0x50 is replaced when it goes last in the highest used class.
 GT_FUNCTION(0x08B2C504u, insert_free_block_by_size, Void, (Game &game, Ptr<Object_08B2C2E0> pool, Ptr<Object_08B2C42C_1> block)) {
     GT_FRAME(0x10u);
-    const s32 size = signed_of(block->f4 - block);
+    const s32 size = signed_of(block->next - block);
     const u32 index = get_size_class_index(game, pool, static_cast<u32>(size));
     const u32 slot = pool + index * 4u;
     Ptr<Object_08B2C42C_1> previous = 0u;
-    Ptr<Object_08B2C42C_1> current = pool->f10[index];
+    Ptr<Object_08B2C42C_1> current = pool->free_lists[index];
     u32 left_in_result = slot;
     while (current != 0u) {
-        const u32 current_end = current->f4;
+        const u32 current_end = current->next;
         const s32 current_size = signed_of(current_end - current);
         if (size < current_size) {
             if (previous != 0u) left_in_result = current_end;
@@ -210,20 +210,20 @@ GT_FUNCTION(0x08B2C504u, insert_free_block_by_size, Void, (Game &game, Ptr<Objec
             break;
         }
         previous = current;
-        current = current->fC;
+        current = current->next_free;
     }
-    if (previous != 0u) previous->fC = block;
-    else pool->f10[index] = block;
-    block->f8 = previous;
-    block->fC = current;
+    if (previous != 0u) previous->next_free = block;
+    else pool->free_lists[index] = block;
+    block->previous_free = previous;
+    block->next_free = current;
     if (current != 0u) {
-        current->f8 = block;
+        current->previous_free = block;
         return;
     }
     for (s32 level = 15; level >= 0; --level) {
-        const u32 head = pool->f10[level];
+        const u32 head = pool->free_lists[level];
         if (head != 0u) {
-            if (index == static_cast<u32>(level)) pool->f50 = block;
+            if (index == static_cast<u32>(level)) pool->boundary_block = block;
             break;
         }
     }
@@ -235,20 +235,20 @@ GT_FUNCTION(0x08B2C8A0u, init_memory_pool, Word, (Game &game, Ptr<Object_08B2C2E
     GT_FRAME(0x10u);
     const Ptr<Object_08B2C42C_1> first = (start + 0xFu) & ~0xFu;
     const u32 size = (bytes - (first - start)) & ~0xFu;
-    const Ptr<Object_08B2C42C_1> previous_first = pool->f4;
+    const Ptr<Object_08B2C42C_1> previous_first = pool->first_free_block;
     pool->f8 = first + size;
     pool->fC = first;
-    pool->f4 = first;
-    for (u32 level = 0u; level < 16u; ++level) pool->f10[level] = 0u;
-    pool->f50 = first;
-    pool->f54 = 0xFFFFFFFFu;
+    pool->first_free_block = first;
+    for (u32 level = 0u; level < 16u; ++level) pool->free_lists[level] = 0u;
+    pool->boundary_block = first;
+    pool->min_block_size = 0xFFFFFFFFu;
     const u32 index = get_size_class_index(game, pool, size);
-    pool->f10[index] = first;
-    first->f0 = 0u;
+    pool->free_lists[index] = first;
+    first->previous = 0u;
     const Ptr<Object_08B2C42C_1> end = pool->f8;
-    pool->f4->f4 = end;
-    pool->f4->f8 = 0u;
-    pool->f4->fC = 0u;
+    pool->first_free_block->next = end;
+    pool->first_free_block->previous_free = 0u;
+    pool->first_free_block->next_free = 0u;
     return previous_first;
 }
 
@@ -263,13 +263,13 @@ GT_FUNCTION(0x08B2CA08u, align_block_payload, Word, (Game &game, Ptr<Object_08B2
     if (payload != aligned) {
         const Ptr<Object_08B2C42C_1> moved = aligned - 0x10u;
         if (gap < 0x20u) {
-            const Ptr<Object_08B2C42C_1> end = block->f4;
-            const Ptr<Object_08B2C42C_1> previous = block->f0;
-            moved->f4 = end;
-            moved->f0 = previous;
-            if (previous != 0u) previous->f4 = moved;
+            const Ptr<Object_08B2C42C_1> end = block->next;
+            const Ptr<Object_08B2C42C_1> previous = block->previous;
+            moved->next = end;
+            moved->previous = previous;
+            if (previous != 0u) previous->next = moved;
             else pool->fC = moved;
-            if (end < pool->f8) end->f0 = moved;
+            if (end < pool->f8) end->previous = moved;
             block = moved;
         } else {
             const Ptr<Object_08B2C42C_1> split = split_block_at_offset(game, pool, block, gap);

@@ -30,12 +30,12 @@ s32 trunc_w_s(float value) {
 
 // Converts the turn fraction at word(car+8)+0x590 (in 1/60 units) into whole turns, truncating toward
 // zero; stores the count at object+0x58E and leaves v0 and f0 holding it.
-GT_FUNCTION(0x08940120u, func_08940120, Void, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x08940120u, truncate_turn_fraction_to_whole_turns, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> object = car->state;
-    const float scaled = hot::psp_mul(object->f590, 60.0f);
+    const float scaled = hot::psp_mul(object->engine_speed, 60.0f);
     const float turns = scaled / std::bit_cast<float>(0x40C90FDBu);
     const s32 whole = trunc_w_s(turns);
-    object->f58E = static_cast<u32>(whole);
+    object->rpm_limit = static_cast<u32>(whole);
 }
 
 // what is left of `dividend` after whole times `divisor`; with `wrap_negative`, a negative dividend gets one more divisor
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B40B48u, set_table_entry, Void, (Game &game, Ptr<Object_08B08450
     const u32 value = sext(raw_value, 16u);
     if (static_cast<s32>(index) < 0x20) {
         if (static_cast<s32>(value) >= 0) {
-            self->f948[index] = value;
+            self->table_entries[index] = value;
         }
     }
 }

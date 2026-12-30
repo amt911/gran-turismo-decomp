@@ -26,11 +26,11 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
         return answer;
     }
     stream->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 1u);
     if (u8_at(game, frame.at(0u)) == 0u || limit <= 0) {
         return stream;
     }
-    const Ptr<Object_08B5FE68_buffer> buffer = word(game, stream + word(game, stream->f0 - 0xCu) + 0x78u);
+    const Ptr<Object_08B5FE68_buffer> buffer = word(game, stream + word(game, stream->base_pointer - 0xCu) + 0x78u);
     const u32 delimiter_byte = static_cast<u32>(static_cast<s8>(delimiter));
     // The character under the get pointer, refilling through slot 0x24 when the window is empty.
     const auto peek = [&]() {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
     }
     if (unlimited) stream->f4 = kNoLimit;
     if (current == kEof) {
-        const Ptr<Object_08B5FE68_base> base = stream + word(game, stream->f0 - 0xCu);
+        const Ptr<Object_08B5FE68_base> base = stream + word(game, stream->base_pointer - 0xCu);
         Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
     } else if (current == delimiter) {
         const u32 counted = stream->f4;

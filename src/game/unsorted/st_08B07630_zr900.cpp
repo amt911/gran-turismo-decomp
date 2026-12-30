@@ -25,11 +25,11 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     const u32 y = word(game, source + 4u);
     const u32 z = word(game, source + 8u);
     put(game, frame.at(0x94u), source + 0x0Cu);
-    gt::bits(out->f0.f0) = x;
+    gt::bits(out->f0.x) = x;
     put(game, frame.at(0x98u), arg1);
-    gt::bits(out->f0.f4) = y;
+    gt::bits(out->f0.y) = y;
     put(game, frame.at(0x9Cu), field_a);
-    gt::bits(out->f0.f8) = z;
+    gt::bits(out->f0.z) = z;
     put(game, frame.at(0xA0u), field_b);
     put(game, frame.at(0xA4u), field_c);
     put(game, frame.at(0xA8u), field_d);
@@ -55,21 +55,21 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     const auto finish = [&](Ptr<Object_08B057F0_1> record, u32 top_offset, float scale, const auto &parts) {
         const float top = float_at(game, source + top_offset);
         record->f68 = scale;
-        record->f60 = top;
-        const float first_height = func_08BBBEC4(game, address_of(record->f0), slot(0x8Cu));
-        const float second_height = func_08BBBEC4(game, address_of(record->fC), slot(0x88u));
+        record->length = top;
+        const float first_height = func_08BBBEC4(game, address_of(record->first_vector), slot(0x8Cu));
+        const float second_height = func_08BBBEC4(game, address_of(record->second_vector), slot(0x88u));
         const Ptr<Object_08B07630_third_part> third_part = parts(0u);
         const Ptr<Object_08B07630_third_argument> third_argument = slot(0x84u);
         const float third_height = func_08BBBEC4(game, address_of(third_part->f0), address_of(third_argument->f0));
         const Ptr<Object_08B07630_fourth_part> fourth_part = parts(1u);
         const Ptr<Object_08B07630_fourth_argument> fourth_argument = slot(0x80u);
         const float fourth_height = func_08BBBEC4(game, address_of(fourth_part->f0), address_of(fourth_argument->f0));
-        u32 fields = record->f6C;
+        u32 fields = record->index;
         fields = with_bit_field(fields, slot(0xA8u), 0u, 12u);
         fields = with_bit_field(fields, slot(0xA0u), 12u, 10u);
         fields = with_bit_field(fields, slot(0xA4u), 22u, 10u);
-        record->f64 = (first_height + second_height) + (third_height + fourth_height);
-        record->f6C = fields;
+        record->scale = (first_height + second_height) + (third_height + fourth_height);
+        record->index = fields;
         prepare_two_body_constraint(game, record, other, slot(0x9Cu), slot(0x98u));
     };
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     compute_cross_product(game, address_of(out->fC), first_low, first_high);
     const Ptr<float> helper = func_08C46D64(game, source);
     put(game, frame.at(0x14u), helper);
-    negate_vector3(game, address_of(out->f18.f0), helper);
+    negate_vector3(game, address_of(out->f18.x), helper);
     keep_pair(0x38u, func_08BAE264(game, slot(0x90u), source));
     build_last(out + 0x24u, 0x10u, func_08C4ACC8(game, frame.at(0x38u)));
 
@@ -112,9 +112,9 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     const u32 a_x = triple_a[0];
     const u32 a_z = triple_a[2];
     const u32 a_y = triple_a[1];
-    gt::bits(second->f0.f0) = a_x;
-    gt::bits(second->f0.f8) = a_z;
-    gt::bits(second->f0.f4) = a_y;
+    gt::bits(second->first_vector.x) = a_x;
+    gt::bits(second->first_vector.z) = a_z;
+    gt::bits(second->first_vector.y) = a_y;
     const u64 second_copy = func_08BAE264(game, slot(0x94u), address_of(triple_a[0]));
     const Ptr<Vector3> second_low = static_cast<u32>(second_copy);
     const Ptr<Vector3> second_high = static_cast<u32>(second_copy >> 32);
@@ -128,10 +128,10 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     const u32 field_high = slot(0x9Cu) + 0x50u;
     put(game, frame.at(0x84u), field_low);
     put(game, frame.at(0x80u), field_high);
-    compute_cross_product(game, address_of(second->fC), second_low, second_high);
+    compute_cross_product(game, address_of(second->second_vector), second_low, second_high);
     const Ptr<float> second_helper = func_08C46D64(game, address_of(triple_a[0]));
     put(game, frame.at(0x0Cu), second_helper);
-    negate_vector3(game, address_of(second->f18[0u].f0), second_helper);
+    negate_vector3(game, address_of(second->vector_array[0u].x), second_helper);
     const u64 second_mid = func_08BAE264(game, slot(0x90u), address_of(triple_a[0]));
     const Ptr<Object_08B057F0_1> third = address_of(out->fE0);
     put(game, frame.at(0xACu), third + 0x18u);
@@ -143,9 +143,9 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     const u32 b_x = triple_b[0];
     const u32 b_z = triple_b[2];
     const u32 b_y = triple_b[1];
-    gt::bits(third->f0.f0) = b_x;
-    gt::bits(third->f0.f8) = b_z;
-    gt::bits(third->f0.f4) = b_y;
+    gt::bits(third->first_vector.x) = b_x;
+    gt::bits(third->first_vector.z) = b_z;
+    gt::bits(third->first_vector.y) = b_y;
     const u64 third_copy = func_08BAE264(game, slot(0x94u), address_of(triple_b[0]));
     const Ptr<Vector3> third_low = static_cast<u32>(third_copy);
     const Ptr<Vector3> third_high = static_cast<u32>(third_copy >> 32);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     put(game, frame.at(0x24u), third_high);
     put(game, frame.at(0x70u), third_low);
     put(game, frame.at(0x20u), third_low);
-    compute_cross_product(game, address_of(third->fC), third_low, third_high);
+    compute_cross_product(game, address_of(third->second_vector), third_low, third_high);
     const Ptr<float> third_helper = func_08C46D64(game, address_of(triple_b[0]));
     put(game, frame.at(0x04u), third_helper);
     negate_vector3(game, slot(0xACu), third_helper);

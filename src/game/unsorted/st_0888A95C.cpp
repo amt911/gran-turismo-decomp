@@ -33,21 +33,21 @@ GT_FUNCTION(0x0888A95Cu, init_record, Word, (Game &game, Ptr<Object_0888A95C> se
 GT_FUNCTION(0x0888B5CCu, Class_08CC1B78_post_byte_value_message, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 byte_word, u32 value)) {
     const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0xB0u);
-    if (self->f1C == 1u) func_08891EF8(game, self->f14, byte);
+    if (self->state == 1u) func_08891EF8(game, self->f14, byte);
     put(game, frame.at(0u), 0xBu);
     put8(game, frame.at(8u), byte);
     put(game, frame.at(0xCu), value);
-    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
 }
 
 // Calls 0x088D7744(word(self+4), 1), then posts a record {0x15, first at +8, second at +0xC} through 0x088936A4(word(self+0x18)).
 GT_FUNCTION(0x0888BA60u, Class_08CC1B78_set_busy_and_post_message, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second)) {
     GT_FRAME(0xB0u);
-    set_first_busy_flag(game, self->f4, 1u);
+    set_first_busy_flag(game, self->entry_list, 1u);
     put(game, frame.at(8u), first);
     put(game, frame.at(0xCu), second);
     put(game, frame.at(0u), 0x15u);
-    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
 }
 
 // owner, index, flag, descriptor, named: builds a record {3, index, flag, pair from 0x088A5EE0(descriptor+8, index, flag, descriptor), name},
@@ -68,15 +68,15 @@ GT_FUNCTION(0x0888BF70u, Class_08CC1B78_post_car_record_and_count, Word, (Game &
     } else {
         local_18 = 0u;
     }
-    const Ptr<Object_08861538_1> counters = owner->f34;
-    const Ptr<Object_0888B88C_uses> slot = address_of(counters->f1560[index]);
+    const Ptr<Object_08861538_1> counters = owner->record_table;
+    const Ptr<Object_0888B88C_uses> slot = address_of(counters->counters[index]);
     if (counters != 0u) {
         const u32 first = slot->f0;
         const u32 second = slot->f4;
         slot->f2 = second;
         slot->f0 = first + 1u;
     }
-    return invoke_object_callback(game, pointer_cast<Object_088936A4>(owner->f18), frame.at(0u));
+    return invoke_object_callback(game, pointer_cast<Object_088936A4>(owner->callback_target), frame.at(0u));
 }
 
 // self, key, flag, descriptor, text_holder: builds a {2, key, flag, pair from 0x088A5EE0(descriptor+8, key, flag, descriptor), text} record,
@@ -97,8 +97,8 @@ GT_FUNCTION(0x0888CFCCu, Class_08CC1B78_post_car_record_and_notify, Word, (Game 
     } else {
         local_18 = 0u;
     }
-    invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
-    const u32 object = get_slot_selected_object(game, self->f4, key);
+    invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
+    const u32 object = get_slot_selected_object(game, self->entry_list, key);
     if (object != 0u) return call_slot(game, object, 0x10u, {object, 0u}).v0;
     return object;
 }
@@ -107,12 +107,12 @@ GT_FUNCTION(0x0888CFCCu, Class_08CC1B78_post_car_record_and_notify, Word, (Game 
 // 0x0888D088(self, a, b, race->0x74, 1); otherwise posts a {0xE, b, c, d} record through 0x088936A4(self->0x18).
 GT_FUNCTION(0x0888D20Cu, Class_08CC1B78_dispatch_or_post_message, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0xC0u);
-    const Ptr<Object_088E7790> session = pointer_cast<Object_088E7790>(self->f4->f5E8.f28.f20);
+    const Ptr<Object_088E7790> session = pointer_cast<Object_088E7790>(self->entry_list->race_session.channel.depth);
     if (session != 0u) {
         const Ptr<Object_0888D20C_message> message = func_0889414C(game, self->fC);
-        if (message->f0 == 9u && !(signed_of(session->f1C) < signed_of(message->f4))) {
-            const Ptr<Object_0888D20C_race> race = get_slot_subobject(game, self->f4, second);
-            func_0888D088(game, self, first, second, race->f74, 1u);
+        if (message->f0 == 9u && !(signed_of(session->slot_index) < signed_of(message->f4))) {
+            const Ptr<Object_0888D20C_race> race = get_slot_subobject(game, self->entry_list, second);
+            check_limit_then_call_virtual(game, self, first, second, race->f74, 1u);
             return;
         }
     }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0888D20Cu, Class_08CC1B78_dispatch_or_post_message, Void, (Game &g
     put(game, frame.at(8u), second);
     put(game, frame.at(0xCu), third);
     put(game, frame.at(0x10u), fourth);
-    invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+    invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
 }
 
 } // namespace gt::game

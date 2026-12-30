@@ -38,7 +38,7 @@ GT_FUNCTION(0x0885D010u, set_up_race_locked, Word, (Game &game, Ptr<Object_0885B
     GT_FRAME(0x10u);
     const u32 lock = self + 8u;
     gt_libc_page_heap_heap_lock(game, lock);
-    const Ptr<Object_0885CF00_table> vtable = self->f0;
+    const Ptr<Object_0885CF00_table> vtable = self->table;
     u32 result;
     if (vtable->f17 != 0u) result = set_up_replay_race(game, self);
     else result = submit_pending_drivers(game, self);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0885DF24u, create_slot_driver, Void, (Game &game, Ptr<Object_0885D
     const Ptr<Object_088F8924> node = create_by_driver_type(game, address_of(self->f5BC), third, first, fourth, flag);
     if (node == 0u) return;
     node->f4 = second;
-    set_slot_object(game, self->f5B4, node, first, fourth);
+    set_slot_object(game, self->slot_objects, node, first, fourth);
     if (func_0889717C(game, pointer_cast<Object_0889717C>(third)) != 0u) func_088F8924(game, node);
     node->f50 = flag;
 }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0885E25Cu, forward_to_static_instance, Word, (Game &game, u32 firs
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_088CA548(game);
+        result = get_forwarded_static_instance(game);
     }
     return func_088C97A4(game, result, second, third);
 }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0885E360u, register_or_destroy_script_bindings, Word, (Game &game,
         if (priority == 0xFFFFu) {
             {
                 GT_FRAME(0x10u);
-                func_0890974C(game, &g_08CE2D90);
+                reset_script_binding_record(game, &g_08CE2D90);
             }
             return Class_08CBCD48_construct(game, &g_08CE2D7C, text_08C9F58C, &g_08CE2D90);
         }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0885EAFCu, wait_while_entries_match, Word, (Game &game, Ptr<Object
         const u64 both = get_timeout_time_left(game, object);
         const u32 low = static_cast<u32>(both);
         const u32 high = static_cast<u32>(both >> 32);
-        if (func_08B1A844(game) != 0u) {
+        if (query_exit_game_flag(game) != 0u) {
             return 1u;
         }
         if (!(signed_of(high) > 0 || (high == 0u && low != 0u))) {

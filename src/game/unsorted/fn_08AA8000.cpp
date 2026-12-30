@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AA8F1Cu, assign_held_member, Word, (Game &game, u32 owner, Ptr<O
 // the word table at 0x08CFF7D8. v0 = that word.
 GT_FUNCTION(0x08AA8F38u, read_table_entry, Word, (Game &game, Ptr<Object_08AA8F38> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A71B00> handle = self->f4;
+    const Ptr<Object_08A71B00> handle = self->stream;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 index = read_variable_length_number(game, handle);
     return table_08CFF7D8[index];
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AA91F8u, func_08AA91F8, Void, (Game &game, Ptr<Object_08AA91F8> 
 }
 
 GT_FUNCTION(0x08AA9240u, func_08AA9240, Void, (Game &game, Ptr<Object_08AA8F38> o, u32 x)) {
-    const Ptr<Object_08A71B00> object = o->f4;
+    const Ptr<Object_08A71B00> object = o->stream;
     if (object == 0u) {
         GT_FRAME(0x10u);
         gt_core_null_object_check(game);
@@ -198,9 +198,9 @@ GT_FUNCTION(0x08AA95A0u, forward_byte_to_held_2, Void, (Game &game, Ptr<Object_0
 // 0x08AA9744 (a0 = the object): the vtable 0x08CD5358 at *this, 0x08C2FBF8 over the three words at +0x38 / +0x3C /
 // +0x40 (sp is its scratch), then the vector at +0x38 freed with 0x08A5BC54 (its size from the word distance, rounded
 // down to a multiple of four), the containers at +0x20 and +8 destroyed with their words at +8, and +4 with 0x08A5B9EC.
-GT_FUNCTION(0x08AA9744u, func_08AA9744, Word, (Game &game, Ptr<Object_08AA961C> self)) {
+GT_FUNCTION(0x08AA9744u, destroy_string_range_containers, Word, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD5358;
+    self->method_table = methods_08CD5358;
     const Ptr<Object_08AA961C_list> vector = self + 0x38u;
     release_string_range_2(game, vector->f0, vector->f4);
     const Ptr<u32> begin = vector->f0;
@@ -208,68 +208,68 @@ GT_FUNCTION(0x08AA9744u, func_08AA9744, Word, (Game &game, Ptr<Object_08AA961C> 
         free_memory(game, begin);
     }
     const Ptr<Object_0896BF44> member = address_of(self->f20);
-    erase_subtree_3(game, member, member->f4.f4.f0);
+    erase_subtree_3(game, member, member->string_tree.parent.root);
     const Ptr<Object_0896BF44> other = self + 0x8u;
-    func_08C3295C(game, other, other->f4.f4.f0);
-    return gt_core_holder_destroy(game, address_of(self->f4));
+    destroy_string_tree_via_erase_str(game, other, other->string_tree.parent.root);
+    return gt_core_holder_destroy(game, address_of(self->source_holder));
 }
 
 // 0x08AA98E4 (a0 = self): vtable 0x08CD5358, 0x08A71E28(self + 4), then three empty circular lists at +8, +0x20 and
 // +0x38 (each {next+0 = 0, prev at +4 = its tail, its own next at +0xC / +0x10}); v0 = self + 8.
 GT_FUNCTION(0x08AA98E4u, Class_08CD5358_construct, Word, (Game &game, Ptr<Object_08AA961C> self, u32 source)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD5358;
+    self->method_table = methods_08CD5358;
      // the vtable also sits in v0 across the call
-    func_08A71E28(game, address_of(self->f4), source);
+    func_08A71E28(game, address_of(self->source_holder), source);
     const Ptr<Object_0896BF44> head = self + 8u;
     const Ptr<Object_0896BF44> tail = address_of(self->f20);
-    head->f4.f10.f0 = 0u;
-    head->f4.fC.f0 = address_of(head->f4);
-    head->f4.f0 = 0u;
-    head->f4.f4.f0 = 0u;
-    head->f4.f8.f0 = address_of(head->f4);
-    tail->f4.fC.f0 = address_of(tail->f4);
-    tail->f4.f0 = 0u;
-    tail->f4.f10.f0 = 0u;
-    tail->f4.f4.f0 = 0u;
-    tail->f4.f8.f0 = address_of(tail->f4);
-    self->f20.f4.f10.f4 = 0u;
-    self->f20.f4.f10.fC = 0u;
-    self->f20.f4.f10.f8 = 0u;
+    head->string_tree.entry.f0 = 0u;
+    head->string_tree.rightmost.f0 = address_of(head->string_tree);
+    head->string_tree.node_colour = 0u;
+    head->string_tree.parent.root = 0u;
+    head->string_tree.leftmost.f0 = address_of(head->string_tree);
+    tail->string_tree.rightmost.f0 = address_of(tail->string_tree);
+    tail->string_tree.node_colour = 0u;
+    tail->string_tree.entry.f0 = 0u;
+    tail->string_tree.parent.root = 0u;
+    tail->string_tree.leftmost.f0 = address_of(tail->string_tree);
+    self->f20.string_tree.entry.f4 = 0u;
+    self->f20.string_tree.entry.fC = 0u;
+    self->f20.string_tree.entry.f8 = 0u;
     return head;
 }
 
 // Class_08CD5358_construct_2(this): vtable 0x08CD5358, func_08A71E28(this + 4), the list heads at +0x8 (self-linked through +0xC) and +0x20 (through
 // +0x24), +0x38 cleared.
 GT_FUNCTION(0x08AA9960u, Class_08CD5358_construct_2, Void, (Game &game, Ptr<Object_08AA961C> self, u32 source)) {
-    self->f0 = methods_08CD5358;
+    self->method_table = methods_08CD5358;
     {
         GT_FRAME(0x10u);
-        (void)func_08A71E28(game, address_of(self->f4), source);
+        (void)func_08A71E28(game, address_of(self->source_holder), source);
     }
     put(game, self + 28u, 0u);
     put(game, self + 24u, self + 12u);
     self->fC = 0u;
     put(game, self + 16u, 0u);
     put(game, self + 20u, self + 12u);
-    self->f20.f4.fC.f0 = address_of(self->f20.f4);
-    self->f20.f4.f0 = 0u;
-    self->f20.f4.f10.f0 = 0u;
-    self->f20.f4.f4.f0 = 0u;
-    self->f20.f4.f8.f0 = address_of(self->f20.f4);
-    self->f20.f4.f10.f4 = 0u;
-    self->f20.f4.f10.fC = 0u;
-    self->f20.f4.f10.f8 = 0u;
+    self->f20.string_tree.rightmost.f0 = address_of(self->f20.string_tree);
+    self->f20.string_tree.node_colour = 0u;
+    self->f20.string_tree.entry.f0 = 0u;
+    self->f20.string_tree.parent.root = 0u;
+    self->f20.string_tree.leftmost.f0 = address_of(self->f20.string_tree);
+    self->f20.string_tree.entry.f4 = 0u;
+    self->f20.string_tree.entry.fC = 0u;
+    self->f20.string_tree.entry.f8 = 0u;
 }
 
 // 0x08AA9AC8 (a0 = an object, a1 = a second word): 0x08B85EB8 fills a block on the frame, 0x08C31E0C(a0 + 8, block) finds an
 // entry; the block's first word minus 0xC is released (0x08B8542C) unless it is the sentinel 0x08D74FD0 or 0x08B60804 says it
 // is still in use; v0 = the word at +0x14 of the entry, or 0 when the entry is the end marker a0 + 0xC.
-GT_FUNCTION(0x08AA9AC8u, func_08AA9AC8, Word, (Game &game, Ptr<Object_08AA8F38> self, u32 second)) {
+GT_FUNCTION(0x08AA9AC8u, find_named_entry_value, Word, (Game &game, Ptr<Object_08AA8F38> self, u32 second)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, block, 4u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&block), second, frame.at(1));
-    const Ptr<Object_08C00B08_result> entry = func_08C31E0C(game, address_of(self->f8), address_of(block));
+    const Ptr<Object_08C00B08_result> entry = find_entry_in_string_tree(game, address_of(self->map), address_of(block));
     const u32 node = block - 0xCu;
     if (node != &g_08D74FD0) {
         const s32 order = static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu));
@@ -361,7 +361,7 @@ GT_FUNCTION(0x08AAB67Cu, append_char, Word, (Game &game, Ptr<Object_08AAB67C> se
         const u32 cap = word(game, base0 - 8u);
         const u32 need = size0 + 1u;
         const bool grow = cap < need || static_cast<s32>(word(game, base0 - 4u)) > 0;
-        if (grow) func_08B864EC(game, pointer_cast<u32>(self), need);
+        if (grow) reserve_byte_string_capacity(game, pointer_cast<u32>(self), need);
         const Ptr<u8> base = self->f0;
         const u32 size = word(game, base - 0xCu);
         put8(game, base + size, ch);
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08AAB67Cu, append_char, Word, (Game &game, Ptr<Object_08AAB67C> se
 
 GT_FUNCTION(0x08AAB710u, append_text_3, Word, (Game &game, u32 self, u32 packed_colour)) {
     GT_FRAME(0x10u);
-    func_08B89054(game, self, packed_colour);
+    append_byte_string_in_place(game, self, packed_colour);
     return self;
 }
 
@@ -539,7 +539,7 @@ GT_FUNCTION(0x08AABD2Cu, stUShort_get_value, Word, (Game &game, Ptr<stUShort> ou
         if (node == 0) gt_core_null_object_check(game);
         value = node->fC;
     }
-    func_08AB022C(game, &local_0, *value);
+    assign_ushort_from_low_halfword(game, &local_0, *value);
     Holder_copy_3(game, output, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return output;
@@ -554,8 +554,8 @@ GT_FUNCTION(0x08AABF00u, create_ushort, Word, (Game &game, u32 out)) {
     const Ptr<stUShort> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CB322C);
     stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
-    object->f0 = methods_08CD4E58;
+    Symbol_release(game, &local_0.symbol);
+    object->method_table = methods_08CD4E58;
     local_4 = object;
     Holder_copy_6(game, address_of(local_8), address_of(local_4));
     if (out != address_of(local_8)) gt_core_holder_reset(game, out, local_8);

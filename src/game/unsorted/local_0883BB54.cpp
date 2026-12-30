@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B4F82Cu, set_from_mat3, Word, (Game &game, Ptr<Vector4> object, 
 
 // Turns `code` into an answer (0, 1 and 2 go through their own library call, others are the answer themselves).
 // A non-negative answer is passed to platform::close and its result returned; a negative one gives -9.
-GT_FUNCTION(0x08B77954u, func_08B77954, Word, (Game &game, u32 code)) {
+GT_FUNCTION(0x08B77954u, close_file_or_standard_stream, Word, (Game &game, u32 code)) {
     GT_FRAME(0x10u);
     u32 answer = code;
     // On code 1 the second argument of both calls is the caller's own, which stays in its register.

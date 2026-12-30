@@ -70,7 +70,7 @@ GT_FUNCTION(0x08890448u, read_header_block, Void, (Game &game, u32 self, Ptr<Obj
 GT_FUNCTION(0x08891460u, reset_object, Void, (Game &game, Ptr<Object_08891014> object)) {
     {
         GT_FRAME(0x10u);
-        func_08891424(game, object);
+        reset_fields_to_defaults(game, object);
     }
     func_0889144C(game, object);
 }
@@ -91,14 +91,14 @@ GT_FUNCTION(0x08891574u, reset_ghost_data, Word, (Game &game, Ptr<Object_0889157
 // 0x0888F53C on it. Returns 1 when stored, else 0.
 GT_FUNCTION(0x08891710u, copy_in_replay_data, Word, (Game &game, Ptr<Object_08891650> self, Ptr<u8> source, u32 count)) {
     GT_FRAME(0x10u);
-    if (self->f4 < count || is_replay_data_valid(game, source) == 0u) {
+    if (self->size < count || is_replay_data_valid(game, source) == 0u) {
         return 0u;
     }
-    const Ptr<Object_0880D054_2> buffer = self->f0;
-    self->f4 = count;
+    const Ptr<Object_0880D054_2> buffer = self->buffer;
+    self->size = count;
     gt_libc_memcpy(game, buffer, source, count);
-    const u32 size = self->f4;
-    func_0888F53C(game, address_of(self->f8), pointer_cast<Object_0888F53C_1>(self->f0), size);
+    const u32 size = self->size;
+    func_0888F53C(game, address_of(self->replay_buffer), pointer_cast<Object_0888F53C_1>(self->buffer), size);
     return 1u;
 }
 
@@ -106,19 +106,19 @@ GT_FUNCTION(0x08891710u, copy_in_replay_data, Word, (Game &game, Ptr<Object_0889
 // slot (+0x74), the two slot indices (+0x70, +0x74) swap and 0x088DF160 fills the other slot (+0x5C, +0x50). Returns 0.
 GT_FUNCTION(0x088918F8u, swap_slots_at_limit, Void, (Game &game, Ptr<Object_08891014> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088CEA34> list = pointer_cast<Object_088CEA34>(self->f4->f5E8.f28.f18);
+    const Ptr<Object_088CEA34> list = pointer_cast<Object_088CEA34>(self->f4->race_session.channel.owner_thread);
     if (list != 0u) {
         const u32 value = func_088CEF70(game, list);
-        const u32 index = self->f74;
-        if (signed_of(value) >= signed_of(self->f5C[index])) {
-            const u32 previous = self->f70;
+        const u32 index = self->current_index;
+        if (signed_of(value) >= signed_of(self->slot_limits[index])) {
+            const u32 previous = self->pending_index;
             const u32 field_18 = self->f18;
             const Ptr<Object_08865F04_2> owner = self->f4;
-            self->f70 = index;
-            self->f74 = previous;
-            self->f5C[previous] = value;
+            self->pending_index = index;
+            self->current_index = previous;
+            self->slot_limits[previous] = value;
             const u32 handle = get_entry_data_word(game, owner, field_18);
-            self->f50[previous] = handle;
+            self->slot_values[previous] = handle;
         }
     }
 }
@@ -129,22 +129,22 @@ GT_FUNCTION(0x08891A74u, split_buffer_into_three, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
     if (buffer != 0u) {
         const u32 part = (buffer_size / 3u) & ~0xFu;
-        self->f2C[0u] = buffer;
+        self->buffers[0u] = buffer;
         const u32 second = buffer + part;
-        self->f2C[2u] = part + second;
-        self->f38[2u] = part;
-        self->f38[1u] = part;
-        self->f38[0u] = part;
-        self->f2C[1u] = second;
+        self->buffers[2u] = part + second;
+        self->sizes[2u] = part;
+        self->sizes[1u] = part;
+        self->sizes[0u] = part;
+        self->buffers[1u] = second;
         for (u32 i = 0u; i < 3u; ++i) {
-            const Ptr<Object_0888F53C> target = self->f44[i];
-            const u32 start = self->f2C[i];
-            const u32 size = self->f38[i];
+            const Ptr<Object_0888F53C> target = self->entries[i];
+            const u32 start = self->buffers[i];
+            const u32 size = self->sizes[i];
             func_0888F53C(game, target, start, size);
         }
     }
-    self->f74 = 1u;
-    self->f70 = 0u;
+    self->current_index = 1u;
+    self->pending_index = 0u;
     self->f6B = 0u;
     self->f6C = 0u;
     reset_object(game, self);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08891A74u, split_buffer_into_three, Word, (Game &game, Ptr<Object_
 
 // a0 = self. Gets a handle from 0x088DF160 (0x481907FF = none) and, if the info of 0x088DA788 is free (+0x199) and the handle
 // is not above the current slot's (+0x50), swaps slots and registers it (0x08891488). Returns 1 once registered, else 0.
-GT_FUNCTION(0x08891C5Cu, func_08891C5C, Void, (Game &game, Ptr<Object_08891014> self)) {
+GT_FUNCTION(0x08891C5Cu, register_handle_with_slot_swap, Void, (Game &game, Ptr<Object_08891014> self)) {
     GT_FRAME(0x10u);
     const u32 handle = get_entry_data_word(game, self->f4, self->f18);
     if (handle == 0x481907FFu) {
@@ -164,15 +164,15 @@ GT_FUNCTION(0x08891C5Cu, func_08891C5C, Void, (Game &game, Ptr<Object_08891014> 
     if (info->f199 != 0u) {
         return;
     }
-    const u32 index = self->f74;
-    if (self->f50[index] < handle) {
+    const u32 index = self->current_index;
+    if (self->slot_values[index] < handle) {
         return;
     }
-    const u32 pending = self->f70;
-    self->f70 = index;
-    self->f74 = pending;
-    self->f50[pending] = handle;
-    if (func_08891488(game, self) != 0u && self->f58 >= handle) {
+    const u32 pending = self->pending_index;
+    self->pending_index = index;
+    self->current_index = pending;
+    self->slot_values[pending] = handle;
+    if (func_08891488(game, self) != 0u && self->limit >= handle) {
         func_0889144C(game, self);
     }
 }
@@ -184,11 +184,11 @@ GT_FUNCTION(0x08891E78u, finish_replay_recording, Void, (Game &game, Ptr<Object_
     u32 field_8C;
     {
         GT_FRAME(0x10u);
-        if (self->fA0 == 0u || self->f0 == 0u) {
+        if (self->is_recording == 0u || self->f0 == 0u) {
             return;
         }
-        self->fA0 = 0u;
-        flush_pending_replay_stream(game, address_of(self->f14), 0u);
+        self->is_recording = 0u;
+        flush_pending_replay_stream(game, address_of(self->replay_stream), 0u);
         const Ptr<Object_08865F04_2> object = self->f94;
         call_virtual(game, object, 0x20u, {object});
         field_8C = self->f8C;

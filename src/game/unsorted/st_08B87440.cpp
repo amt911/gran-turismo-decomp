@@ -47,9 +47,9 @@ using namespace st_08B87440;
 GT_FUNCTION(0x08B87440u, stArray_destroy, Word, (Game &game, Ptr<stArray> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
-        gt_core_holder_destroy(game, address_of(object->f38));
-        object->f0 = pointer_cast<Object_08B86DFC_table>(methods_08CB7440);
+        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
+        gt_core_holder_destroy(game, address_of(object->holder));
+        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB7440);
     }
     return hModule_destroy_2(game, pointer_cast<hModule>(object));
 }
@@ -95,26 +95,26 @@ GT_FUNCTION(0x08B896E4u, Class_08CBCFE8_destroy_and_free, Void, (Game &game, Ptr
 
 // Ring of 100 (a0, a1 = step): advances the position at +8 (wrapping once) and takes the step from the total at +0xC. Returns the new position.
 GT_FUNCTION(0x08B89DACu, consume_ring_entries, Void, (Game &game, Ptr<Object_08B89DAC> ring, u32 step)) {
-    u32 position = ring->f8 + step;
-    const u32 total = ring->fC - step;
+    u32 position = ring->read_position + step;
+    const u32 total = ring->entry_count - step;
     if (position >= 100u) position -= 100u;
-    ring->f8 = position;
-    ring->fC = total;
+    ring->read_position = position;
+    ring->entry_count = total;
 }
 
 // Ring of 100 (a0, a1 = step): advances the position at +4 (wrapping once) and adds the step to the total at +0xC. Returns the new position.
 GT_FUNCTION(0x08B89DD4u, add_ring_entries, Void, (Game &game, Ptr<Object_08B89DAC> ring, u32 step)) {
-    u32 position = ring->f4 + step;
-    const u32 total = ring->fC + step;
+    u32 position = ring->write_position + step;
+    const u32 total = ring->entry_count + step;
     if (position >= 100u) position -= 100u;
-    ring->f4 = position;
-    ring->fC = total;
+    ring->write_position = position;
+    ring->entry_count = total;
 }
 
 // Calls the function pointer at +4 of a0 with a2 as its first argument.
 GT_FUNCTION(0x08B8A624u, Class_08CBE7E0_call_with_value_first, Word, (Game &game, Ptr<Object_08B8A624> functor, u32 a1, u32 value)) {
     GT_FRAME(0x10u);
-    return call_pointer(game, functor->f4, {value, a1}).v0;
+    return call_pointer(game, functor->function_pointer, {value, a1}).v0;
 }
 
 // Fills the halfwords of [first, last) (a0, a1) with the one at fill_source; returns last (v0 is left alone for an empty range).

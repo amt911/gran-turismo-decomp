@@ -49,24 +49,24 @@ GT_FUNCTION(0x08B1A9E4u, run_shutdown_callbacks, Void, (Game &game)) {
 
 // Initialises the 16-byte node at `node`: the rank at +4 is set to `rank`, the links/fields to -1 or 0.
 GT_FUNCTION(0x08B26C84u, init_tree_node, Void, (Game &game, Ptr<Object_08B26C84> node, u32 rank)) {
-    node->f4 = rank;
-    node->fA = 0xFFFFu;
-    node->fE = 0u;
-    node->f0 = 0u;
-    node->f6 = 0xFFFFu;
-    node->f8 = 0xFFFFu;
-    node->fC = 0u;
+    node->rank = rank;
+    node->second_child = 0xFFFFu;
+    node->code_length = 0u;
+    node->key = 0u;
+    node->next = 0xFFFFu;
+    node->first_child = 0xFFFFu;
+    node->code = 0u;
 }
 
 // Clears the object: words +0x4, +0x8, +0xC and the 16 words from +0x10 to +0x4C, then +0x54 = -1 and +0x50 = 0.
 // Returns -1.
 GT_FUNCTION(0x08B2C2E0u, clear_all_fields, Word, (Game &game, Ptr<Object_08B2C2E0> self)) {
-    self->f4 = 0u;
+    self->first_free_block = 0u;
     self->f8 = 0u;
     self->fC = 0u;
-    for (u32 i = 0u; i < 16u; ++i) self->f10[i] = 0u;
-    self->f54 = 0xFFFFFFFFu;
-    self->f50 = 0u;
+    for (u32 i = 0u; i < 16u; ++i) self->free_lists[i] = 0u;
+    self->min_block_size = 0xFFFFFFFFu;
+    self->boundary_block = 0u;
     return 0xFFFFFFFFu;
 }
 

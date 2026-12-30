@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 cou
 // and registers its members.
 GT_FUNCTION(0x08A32BF4u, mXml_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CACBA8, frame.at(1u));
     call_pointer(game, method, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
@@ -133,13 +133,13 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
 GT_FUNCTION(0x08A37B88u, mRecorder_construct, Void, (Game &game, Ptr<mRecorder> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CD17F0;
+    self->method_table = methods_08CD17F0;
     self->f14 = static_cast<u32>(operator_new(game, 1u));
     const Ptr<s8> guard = &g_08D77160;
     const Ptr<Object_08C1B394> descriptor = &g_08D77168;
     const bool ready = *guard != 0;
     if (!ready && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        descriptor->f0 = methods_08CD1E30;
+        descriptor->method_table = methods_08CD1E30;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f18 = descriptor;
@@ -181,12 +181,12 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     if (count >= 2) {
-        construct_and_assign_entry(game, &local_14, args);
+        construct_entry_and_assign(game, &local_14, args);
         u32 object = local_14;
         if (object == 0u) gt_core_null_object_check(game);
         const float from = float_method_089(game.rt, game.ctx, object);
         gt_core_holder_destroy(game, &local_14);
-        construct_and_assign_entry(game, &local_10, args + 4u);
+        construct_entry_and_assign(game, &local_10, args + 4u);
         object = local_10;
         if (object == 0u) gt_core_null_object_check(game);
         const float to = float_method_089(game.rt, game.ctx, object);
@@ -308,9 +308,9 @@ GT_FUNCTION(0x08A3B330u, set_data_and_holders, Void, (Game &game, Ptr<Object_08A
     } else {
         const u32 link = object->f18;
         if (link == 0u) return;
-        if (first_slot != first_source) gt_core_holder_reset(game, first_slot, first_source->f0);
+        if (first_slot != first_source) gt_core_holder_reset(game, first_slot, first_source->holder);
         if (second_slot != second_source) gt_core_holder_reset(game, second_slot, second_source->f0);
-        func_08ABCBB4(game, link, count, data);
+        pass_count_and_data_to_link(game, link, count, data);
     }
 }
 

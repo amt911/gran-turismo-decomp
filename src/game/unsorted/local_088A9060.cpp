@@ -38,16 +38,16 @@ u32 scaled_entry(Game &game, u32 table, u32 index, u32 extra) {
 
 // Tails to 0x08957930(object, a1, f12 = self[0x34]) where object = self[0xC]; without one returns 0 in v0 and 0.0 in f0.
 GT_FUNCTION(0x088A9060u, Class_08CC2CB8_get_car_control_value, Float, (Game &game, Ptr<Object_08899D84> self, u32 input)) {
-    const Ptr<Car> object = self->fC;
+    const Ptr<Car> object = self->car;
     if (object == 0u) return 0.0f;
     return get_control_value(game, object, input);
 }
 
-// reset_record_and_fields(this): func_088D43A8(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
+// reset_record_and_fields(this): clear_record_storage(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
 GT_FUNCTION(0x088D43E4u, reset_record_and_fields, Word, (Game &game, Ptr<Object_088D43A8> self)) {
     GT_FRAME(0x10u);
-    func_088D43A8(game, self);
-    self->f7C = 0xFFFFFFFFu;
+    clear_record_storage(game, self);
+    self->session_id = 0xFFFFFFFFu;
     self->f84 = 0u;
     self->f80 = 0u;
     self->f81 = 0u;
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08964254u, pack_color_scaled_alpha, Word, (Game &game, u32 color, 
     return word(game, frame.at(0u));
 }
 
-// func_08A17C48(this) -> func_08A17B28(this), after which the words at +0x4..+0x14 are cleared.
-GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, Ptr<Object_08A17C10> self, u32 value)) {
+// construct_layout_transform(this) -> func_08A17B28(this), after which the words at +0x4..+0x14 are cleared.
+GT_FUNCTION(0x08A17C48u, construct_layout_transform, Void, (Game &game, Ptr<Object_08A17C10> self, u32 value)) {
     GT_FRAME(0x10u);
     func_08A17B28(game, pointer_cast<Object_08A17B28>(self), value);
     self->f14 = 0u;
@@ -101,8 +101,8 @@ GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, Ptr<Object_08A17C10> 
 // the pair's two words.
 GT_FUNCTION(0x08A9E1B0u, Class_08CD48E0_forward_next_double_word, Word, (Game &game, Ptr<Object_08A9E0F4> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A9E1B0_entry> entry = (self->f24 + 7u) & ~7u;
-    self->f24 = address_of(entry->f8);
+    const Ptr<Object_08A9E1B0_entry> entry = (self->cursor + 7u) & ~7u;
+    self->cursor = address_of(entry->f8);
     const u32 low = entry->f0;
     const u32 high = entry->f4;
     return call_address(game, 0x08B71EC8u, {low, high}).v0;
@@ -115,9 +115,9 @@ GT_FUNCTION(0x08B34DB0u, func_08B34DB0, Void, (Game &game)) {
 // This-adjusting thunk (-8).
 GT_FUNCTION(0x08BD2ACCu, Class_08CC5454_destroy_and_delete, Void, (Game &game, u32 self)) {
     const Ptr<Object_08BBC024> object = self - 8u;
-    object->f0 = methods_08CC4338;
-    object->f8 = methods_08CC4320;
-    object->f4 = methods_08CD7118;
+    object->method_table = methods_08CC4338;
+    object->third_method_table = methods_08CC4320;
+    object->second_method_table = methods_08CD7118;
     operator_delete(game, object);
 }
 
@@ -137,15 +137,15 @@ GT_FUNCTION(0x08BD2B14u, forward_with_third_zeroed, Void, (Game &game, Ptr<Objec
     local_24 = sixth;
     local_28 = seventh;
     local_2C = eighth;
-    func_08BBD0E4(game, first, second, 0u, fourth, fifth, sixth, seventh, eighth);
+    wrap_static_object_record_handle(game, first, second, 0u, fourth, fifth, sixth, seventh, eighth);
 }
 
 // This-adjusting thunk (-8).
 GT_FUNCTION(0x08BD2B80u, Class_08CC5454_destroy, Word, (Game &game, u32 self)) {
     const Ptr<Object_08BBC024> object = self - 8u;
-    object->f0 = methods_08CC4338;
-    object->f8 = methods_08CC4320;
-    object->f4 = methods_08CD7118;
+    object->method_table = methods_08CC4338;
+    object->third_method_table = methods_08CC4320;
+    object->second_method_table = methods_08CD7118;
     return methods_08CD7118;
 }
 

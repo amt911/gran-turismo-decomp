@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A5BA78u, gt_core_holder_copy, Word, (Game &game, Ptr<Object_08A5
 // holder_copy_2(holder *to, const holder *from): identical instantiation of holder_copy.
 GT_FUNCTION(0x08A5BAB8u, gt_core_holder_copy_2, Word, (Game &game, Ptr<Object_08A5BAB8> target, Ptr<Object_08A5BAB8_1> source)) {
     const u32 object = source->f0;
-    target->f0 = object;
+    target->core_holder = object;
     if (object == 0u) return 0u;
     return gt_core_object_retain(game, object);
 }
@@ -127,10 +127,10 @@ GT_FUNCTION(0x08A5BAD8u, gt_core_holder_reset, Word, (Game &game, Ptr<Object_08A
     local_4 = holder;
     local_0 = object;
     if (object != 0u) (void)gt_core_object_retain(game, object);
-    const u32 previous = holder->f0;
+    const u32 previous = holder->core;
     u32 result = previous;
     if (previous != 0u) result = gt_core_object_release(game, previous);
-    holder->f0 = object;
+    holder->core = object;
     return result;
 }
 

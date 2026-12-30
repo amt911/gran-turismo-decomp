@@ -27,8 +27,8 @@ GT_FUNCTION(0x088A5D50u, create_level_record_data, Void, (Game &game, Ptr<Object
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         const Ptr<Object_0892C4B8_1> made = static_cast<u32>(operator_new(game, 0x18u));
         Class_08CC6798_construct_2(game, made);
-        object->f4C0 = made;
-        const s32 level = s8(object->f4.f4[0u]);
+        object->level_record = made;
+        const s32 level = s8(object->level_records.f4[0u]);
         const Ptr<Object_0892C9F0> record = object + static_cast<u32>(level) * 384u + 0x38u;
         const u64 both = func_08932558(game, record);
         const u32 low = static_cast<u32>(both);
@@ -42,11 +42,11 @@ GT_FUNCTION(0x088A5D50u, create_level_record_data, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088A7C20u, find_element_index_by_key, Word, (Game &game, Ptr<Object_088A7C20> object, u32 key, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 found = func_08AF569C(game, object, key, a2, a3);
+    const u32 found = find_128_byte_element_by_key(game, object, key, a2, a3);
     if (found == 0u) {
         return 0xFFFFFFFFu;
     }
-    const s32 difference = signed_of(found - object->f9C);
+    const s32 difference = signed_of(found - object->entries_base);
     return static_cast<u32>(difference >> 7);
 }
 
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088A7C78u, Class_08CC2C30_forward_value_if_type_matches, Word, (Ga
     }
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const Ptr<Object_088A7C78_entry> entry = get_element_3(game, self->f8, value);
+    const Ptr<Object_088A7C78_entry> entry = get_element_3(game, self->elements, value);
     if (entry->fE0 != 0x1000) {
         return 0x1000u;
     }
@@ -76,11 +76,11 @@ GT_FUNCTION(0x088A86BCu, Class_08CC2C68_interpolate_stored_quaternions, Void, (G
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4FC34, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    slerp_quaternions(game, &local_0, pointer_cast<Object_088A09DC_1>(source->f4), pointer_cast<Object_088A09DC_1>(source->f8), source->f10);
-    target->y = local_0.f0.y;
-    target->x = local_0.f0.x;
-    target->w = local_0.f0.w;
-    target->z = local_0.f0.z;
+    slerp_quaternions(game, &local_0, pointer_cast<Object_088A09DC_1>(source->left_value), pointer_cast<Object_088A09DC_1>(source->right_value), source->right_weight);
+    target->y = local_0.quaternion.y;
+    target->x = local_0.quaternion.x;
+    target->w = local_0.quaternion.w;
+    target->z = local_0.quaternion.z;
 }
 
 // `object` (a0), `slot` (a1): blends the 4-float blocks at word(object+4)+0x34 and word(object+8)+0x34 scaled by the
@@ -91,10 +91,10 @@ GT_FUNCTION(0x088A8710u, Class_08CC2C68_blend_vectors_and_check_nonzero, Word, (
     const Saved saved(game.rt, game.ctx, frame,
                       {{20u, 0x50u}, {31u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
     put(game, frame.at(0x30u), slot);
-    const Ptr<Object_088A8AC4_1> first = object->f4;
-    const Ptr<Object_088A8AC4_1> second = object->f8;
-    const float input_x = object->fC;
-    const float input_y = object->f10;
+    const Ptr<Object_088A8AC4_1> first = object->left_value;
+    const Ptr<Object_088A8AC4_1> second = object->right_value;
+    const float input_x = object->left_weight;
+    const float input_y = object->right_weight;
     const u32 vec_a = frame.at(0x10u);
     const u32 vec_b = frame.at(0x0u);
     const u32 pack = frame.at(0x20u);
@@ -131,9 +131,9 @@ GT_FUNCTION(0x088A8710u, Class_08CC2C68_blend_vectors_and_check_nonzero, Word, (
 
 // `owner` (self): if its member at +8 is non-null, tail-calls that member's virtual slot 0x18 with the member as self.
 GT_FUNCTION(0x088A95A4u, Class_08CC2DF8_call_member_virtual, Word, (Game &game, Ptr<Object_088A95A4> self)) {
-    const Ptr<Object_088A95A4_result> object = self->f8;
+    const Ptr<Object_088A95A4_result> object = self->child;
     if (object == 0u) return object;
-    const Ptr<Object_088A95A4_table> table = object->f0;
+    const Ptr<Object_088A95A4_table> table = object->method_table;
     low_word_before(game, table);
     return call_address(game, table->f18, {object}).v0;
 }

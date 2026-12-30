@@ -129,8 +129,8 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
 GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFace> self, u32 enabled_word)) {
     const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x30u);
-    const u32 flags = with_bit_field(self->f1A0, enabled, 5u, 1u);
-    self->f1A0 = flags;
+    const u32 flags = with_bit_field(self->grid_flags, enabled, 5u, 1u);
+    self->grid_flags = flags;
     if ((flags & 0x20u) == 0u) {
         return;
     }
@@ -140,10 +140,10 @@ GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFa
     if (old_begin != old_end) {
         return;
     }
-    const u32 max_x = self->fEC;
-    const u32 max_y = self->fF8;
-    const u32 min_x = self->fE8;
-    const u32 min_y = self->fF4;
+    const u32 max_x = self->grid_max_x;
+    const u32 max_y = self->grid_max_y;
+    const u32 min_x = self->grid_min_x;
+    const u32 min_y = self->grid_min_y;
     const s32 columns = (signed_of(max_x - min_x) >> 2) + 1;
     const s32 rows = (signed_of(max_y - min_y) >> 2) + 1;
     const s32 count = signed_of(static_cast<u32>(columns) * static_cast<u32>(rows));
@@ -153,13 +153,13 @@ GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFa
     const Ptr<Object_089F9B34> begin = elements->f0[0u];
     const s32 size = signed_of(end - begin) >> 4;
     if (static_cast<u32>(count) < static_cast<u32>(size)) {
-        func_08C122C8(game, elements, begin + static_cast<u32>(count) * 16u, pointer_cast<Object_089F7BD4_1>(end));
+        erase_16_byte_range(game, elements, begin + static_cast<u32>(count) * 16u, pointer_cast<Object_089F7BD4_1>(end));
     } else {
-        func_08C12BDC(game, elements, end, static_cast<u32>(count - size), element);
+        fill_insert_16_byte_elements(game, elements, end, static_cast<u32>(count - size), element);
     }
     destroy_range_and_free(game, element);
     for (s32 i = 0; i < count; ++i) {
-        func_089FB570(game, elements->f0[0u] + static_cast<u32>(i) * 16u, address_of(self->face_color));
+        assign_element_vector_and_word(game, elements->f0[0u] + static_cast<u32>(i) * 16u, address_of(self->face_color));
     }
 }
 
@@ -224,13 +224,13 @@ GT_FUNCTION(0x08A102D8u, mActor_destroy_and_free, Void, (Game &game, Ptr<mActor>
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
-        self->f0 = methods_08CB9110;
-        self->f38 = methods_08CB92DC;
+        self->method_table = methods_08CB9110;
+        self->second_method_table = methods_08CB92DC;
         if (owner != 0u) gt_core_object_release_weak(game, owner);
         gt_core_holder_destroy(game, self + 0x70u);
         gt_core_holder_destroy(game, self + 0x6Cu);
         gt_core_holder_destroy(game, self + 0x68u);
-        gt_core_holder_destroy(game, address_of(self->f64));
+        gt_core_holder_destroy(game, address_of(self->core_holder));
         mNode_destroy_2(game, pointer_cast<mNode>(self));
     }
     free_memory(game, self);

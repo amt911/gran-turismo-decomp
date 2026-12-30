@@ -42,7 +42,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
     const u32 language = get_language_code(game, word(game, kLanguageIndex));
     gt_libc_snprintf(game, sp(0x28u), 0x80u, kKeyFormat, word(game, first), language, word(game, third));
     String_from_text(game, sp(0x10u), sp(0x28u), sp(4u));
-    const u32 found = func_08C00DB4(game, map, sp(0x10u));
+    const u32 found = find_by_key(game, map, sp(0x10u));
     release_string(game, sp(0x10u), sp(2u));
 
     if (header == found) {
@@ -51,7 +51,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
         if (object == 0u) (void)gt_core_null_object_check(game);
         func_089F0AF4(game, object, sp(0x28u));
         String_from_text(game, sp(0xCu), sp(0x28u), sp(3u));
-        const u32 point = func_08C00D14(game, map, sp(0xCu));
+        const u32 point = find_lower_bound(game, map, sp(0xCu));
 
         u32 node = point;
         bool existing = false;
@@ -71,7 +71,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
             Class_08CCFA50_new_object(game, sp(8u));
             String_copy(game, sp(0x20u), sp(0xCu));
             func_089F09EC(game, sp(0x24u), sp(8u));
-            const u32 inserted = func_08C0195C(game, map, point, sp(0x20u));
+            const u32 inserted = insert_with_hint_2(game, map, point, sp(0x20u));
             gt_core_holder_destroy(game, sp(0x24u));
             release_string(game, sp(0x20u), sp(1u));
             gt_core_holder_destroy(game, sp(8u));

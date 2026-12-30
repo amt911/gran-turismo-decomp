@@ -47,10 +47,10 @@ GT_FUNCTION(0x08AEF9CCu, get_record_table_value, Float, (Game &game, u32 index, 
 
 // (this): stores the vtable 0x08CD7000 at +0, allocates and zeroes a 0x330-byte state block at 0x08B62344 (stored at +4),
 // then stores the lazily initialised singleton 0x08D77278 (guard 0x08D77270, first use sets 0x08CD7018) at +8.
-GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
+GT_FUNCTION(0x08AF1FC0u, construct_list_state_holder, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
-    self->f0 = methods_08CD7000;
+    self->method_table = methods_08CD7000;
     const Ptr<Object_08AF12D0_result> block = static_cast<u32>(operator_new(game, 0x330u));
     block->f4 = 0u;
     block->f8 = 0u;
@@ -58,36 +58,36 @@ GT_FUNCTION(0x08AF1FC0u, func_08AF1FC0, Void, (Game &game, Ptr<Object_08AF11A0> 
     block->f10 = 0u;
     block->f14 = 0u;
     for (u32 index = 0u; index < 0x20u; ++index) {
-        block->f18[index].f0 = 0u;
-        block->f18[index].f4.f0 = 0u;
-        block->f18[index].f8 = 0u;
+        block->layers[index].f0 = 0u;
+        block->layers[index].f4.f0 = 0u;
+        block->layers[index].f8 = 0u;
     }
-    block->f2AC = 0xFFFFFFFFu;
+    block->shared_mask = 0xFFFFFFFFu;
     block->f313 = 1u;
-    block->f320 = text_08CB4AA8;
-    block->f298 = 0u;
+    block->text = text_08CB4AA8;
+    block->layer_count = 0u;
     block->f29C = 0u;
     block->f2A0 = 0u;
     block->f2A4 = 0u;
     block->f2A8 = 0u;
     block->f2B0 = 0u;
-    block->f2B4 = 0u;
+    block->shared_object = 0u;
     block->f2B8 = 0u;
     block->f2BC = 0u;
     block->f310 = 0u;
     block->f311 = 1u;
     block->f312 = 1u;
-    block->f314[2u] = 0.0f;
-    block->f314[1u] = 0.0f;
-    block->f314[0u] = 0.0f;
-    self->f4 = block;
+    block->colour[2u] = 0.0f;
+    block->colour[1u] = 0.0f;
+    block->colour[0u] = 0.0f;
+    self->draw_data = block;
     constexpr u32 kGuard = &g_08D77270;
     constexpr u32 kObject = &g_08D77278;
     if (s8_at(game, kGuard) == 0 && static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
         put(game, kObject, methods_08CD7018);
         cxa_guard_release(game, kGuard);
     }
-    self->f8 = kObject;
+    self->owner = kObject;
 }
 
 } // namespace gt::game

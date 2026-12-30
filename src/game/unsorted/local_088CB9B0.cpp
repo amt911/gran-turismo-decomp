@@ -28,14 +28,14 @@ u32 mips_hi(u32 dividend, u32 divisor) {
 // v0 = self[0x600], v1 = i % self[0x600] (the div's HI).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (!(j < 0x24)) j = i - 0x23;`; `const bool inside_i = low < xi && xi < high;`; `const bool inside_j = low < xj && xj < high;`; `wi = wi + psp_mul((inside_i ? 0.0f : 1.0f) - wi, rate);`; `wj = wj + psp_mul((inside_j ? 0.0f : 1.0f) - wj, rate);`; `if (wi < 0.0f) wi = 0.0f;`; `if (1.0f < wi) wi = 1.0f;`; `if (wj < 0.0f) wj = 0.0f;`; `if (1.0f < wj) wj = 1.0f;`; `if (n < 0) {`
 GT_FUNCTION(0x088CB9B0u, update_ring_record_weights, Void, (Game &game, Ptr<Object_088CB9B0> self, s32 n)) {
-    s32 i = signed_of(self->fB50.f0 + static_cast<u32>(n));
+    s32 i = signed_of(self->window.f0 + static_cast<u32>(n));
     if (!(i < 0x24)) i -= 0x24;
     s32 j = i + 1;
     if (!(j < 0x24)) j = i - 0x23;
     const auto record = [&](s32 index) { return self + 0x640u + 36u * static_cast<u32>(index); };
     const Ptr<Object_088CB9B0_ri> ri = record(i);
     const Ptr<Object_088CB9B0_ri> rj = record(j);
-    const Ptr<Object_088CB9B0_window> window = address_of(self->fB50);  // t0 of the asm
+    const Ptr<Object_088CB9B0_window> window = address_of(self->window);  // t0 of the asm
     const float low = window->f8, high = window->f4;
     const float xi = ri->f18, xj = rj->f18;
     const bool inside_i = low < xi && xi < high;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088CB9B0u, update_ring_record_weights, Void, (Game &game, Ptr<Obje
         scale = hot::psp_mul(hot::psp_mul(1.0f - static_cast<float>(n - 0x1E) / 5.0f, 0.5f), 0.5f);
     }
     ri->f20 = scale;
-    const u32 divisor = self->f600;
+    const u32 divisor = self->divisor;
     const u32 remainder = mips_hi(static_cast<u32>(i), divisor);
     if (remainder != 0u) ri->f20 = hot::psp_mul(1.0f - wi, scale);
 }
@@ -74,47 +74,47 @@ GT_FUNCTION(0x08905300u, locate_point_on_track_2, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08904E08_2, local_4, 4u);
     GT_LOCAL(Object_08905000, local_C, 0xCu);
     GT_LOCAL(Object_088D2D10_1, local_20, 0x20u);
-    if (t <= 0.0f || obj->f14 < t) {
+    if (t <= 0.0f || obj->period < t) {
         local_20.f34 = 0xFFFFFFFFu;
         local_20.f30 = 0u;
         for (u32 offset = 0u; offset != 0xCu; offset += 4u) put(game, frame.at(0x14u) + offset, word(game, arr + offset));
         put_float(game, frame.at(0x18u), float_at(game, frame.at(0x18u)) + 0.5f);
         cast_segment_down_to_floor(game, obj, &local_20, frame.at(0x14u));
-        local_4.f0 = local_20.f30;
-        local_4.f4 = local_20.f34;
+        local_4.found = local_20.f30;
+        local_4.key = local_20.f34;
         const float w = get_distance_along_track_2(game, obj, frame.at(0x14u), &local_4);
         local_C.f0 = w;
         if (w < 0.0f) {
             out->f0 = 0.0f;
-            out->f4 = -1.0f;
+            out->track_position = -1.0f;
             return;
         }
         local_0 = 0.0f;
         t = (0.0f < w) ? local_C.f0 : local_0;
     }
     u32 start = find_key_index_before_2(game, obj, t);
-    u32 n = obj->f3C;
+    u32 n = obj->record_count;
     if (n != 0u) {
         for (u32 round = 0u;;) {
             start = (round & 1u) == 0u ? start - round : start + round;
             const u32 wrapped = signed_of(start) < 0 ? start + n : start;
             const u32 k = mips_hi(wrapped, n);
-            const Ptr<Object_08905000_3> base = obj->f60;
+            const Ptr<Object_08905000_3> base = obj->points;
             ++round;
             const Ptr<Object_08905000_3> current = base + 40u * k;
             const Ptr<Object_08905000_4> next = base + ((n == k + 1u) ? 0u : 40u * (k + 1u));
             locate_point_between_rows_2(game, &local_C, obj, address_of(arr->f0), current, next);
             const float found = local_C.f4;
             if (0.0f <= found) {
-                out->f4 = found;
+                out->track_position = found;
                 out->f0 = local_C.f0;
                 return;
             }
-            n = obj->f3C;
+            n = obj->record_count;
             if (!(signed_of(round) < signed_of(n))) break;
         }
     }
-    out->f4 = -1.0f;
+    out->track_position = -1.0f;
     out->f0 = 0.0f;
 }
 

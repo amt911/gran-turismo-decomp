@@ -39,7 +39,7 @@ GT_FUNCTION(0x088CD73Cu, fill_settings_from_source, Void, (Game &game, Ptr<Objec
     };
     // These getters are reached through the table pointer, so the second result word keeps what it held before the call.
     const auto get_keeping_high = [&](u32 slot) {
-        const Ptr<Object_088CD73C_table> table = source->f0;
+        const Ptr<Object_088CD73C_table> table = source->method_table;
         const GuestResult result = call_pointer(game, word(game, table + slot), {source, table});
         remember(result);
         return result;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088CD73Cu, fill_settings_from_source, Void, (Game &game, Ptr<Objec
     local_14 = high;
     local_10 = low;
     local_0 = low;
-    const Ptr<Object_088CD73C_table> table = source->f0;
+    const Ptr<Object_088CD73C_table> table = source->method_table;
     settings->f3C = call_pointer(game, table->f88, {source, 0u, table}).v0;
     settings->f30 = get(0x74u).v0;
 }

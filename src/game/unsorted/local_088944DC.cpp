@@ -58,9 +58,9 @@ GT_FUNCTION(0x088D667Cu, construct_with_default, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         const Ptr<Object_088D5AA8_result> obj = allocate(game, 0x118u);
         func_088EF524(game, address_of(obj->f82));
-        self->f0 = obj;
+        self->inner = obj;
         guarded_static(game, &g_08D75FD8, &g_08D75FE0, methods_08CC36F8);
-        self->f4 = pointer_cast<Object_08BB8500>(&g_08D75FE0);
+        self->owner = pointer_cast<Object_08BB8500>(&g_08D75FE0);
     }
     return set_default_2(game, self);
 }
@@ -70,9 +70,9 @@ GT_FUNCTION(0x088EF110u, create_listener_and_entries_2, Word, (Game &game, Ptr<O
         GT_FRAME(0x20u);
         const Ptr<Object_08BB86E4> obj = allocate(game, 0x3Cu);
         Class_08CD79E0_construct(game, pointer_cast<Object_088A10B4>(obj));
-        obj->f0 = methods_08CC3A20;
-        obj->f38 = self;
-        self->f0 = obj;
+        obj->method_table = methods_08CC3A20;
+        obj->owner = self;
+        self->method_table = obj;
         const Ptr<Object_088EEF20_block> arr = static_cast<u32>(operator_new_array(game, 0x240u));
         Ptr<Object_088EEF20_block> slot = arr;
         for (u32 i = 0; i < 4u; ++i) {
@@ -81,9 +81,9 @@ GT_FUNCTION(0x088EF110u, create_listener_and_entries_2, Word, (Game &game, Ptr<O
             gt_libc_memset(game, address_of(slot->f48), 0u, 0x40u);
             ++slot;
         }
-        self->f4 = arr;
+        self->block = arr;
     }
-    return LightMutex_create(game, address_of(self->f8));
+    return LightMutex_create(game, address_of(self->mutex));
 }
 
 } // namespace gt::game

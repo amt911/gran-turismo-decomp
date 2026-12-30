@@ -25,7 +25,7 @@ GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self,
     const Ptr<Object_08C60DE8_right_stream> right_stream = right->f0;
     const u32 right_character = right->f4;
     const u32 index = LocaleId_index_of(game, &g_08D77478);
-    const Ptr<Object_08C5FBAC_locale> table = pointer_cast<Object_08C5FBAC_locale>(context->f6C.f0);
+    const Ptr<Object_08C5FBAC_locale> table = pointer_cast<Object_08C5FBAC_locale>(context->f6C.descriptor);
     Ptr<Object_08C60DE8_entry> entry = 0u;
     if (index < table->f8) entry = table->f4[index];
     if (entry == 0u) {

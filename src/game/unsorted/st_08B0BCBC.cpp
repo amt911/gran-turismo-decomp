@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B0C4B8u, forward_request_to_device, Word, (Game &game, Ptr<Objec
 }
 
 // Looks up the object for a0 and hands (object, a0, a1) to its method at vtable +0x90; -1 when there is none.
-GT_FUNCTION(0x08B0C508u, func_08B0C508, Word, (Game &game, Ptr<Object_08AC0290_1> handle, u32 value)) {
+GT_FUNCTION(0x08B0C508u, call_handle_virtual_with_value, Word, (Game &game, Ptr<Object_08AC0290_1> handle, u32 value)) {
     u32 object;
     u32 method;
     {
@@ -124,9 +124,9 @@ GT_FUNCTION(0x08B0C6B8u, forward_value_to_device_2, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08B0C7C4u, Class_08CD7B80_destroy_and_free, Void, (Game &game, Ptr<Object_08AC0290_1> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CD7B80;
+        object->method_table = methods_08CD7B80;
         close_and_release_file(game, object);
-        Class_08CD7C38_destroy(game, address_of(object->f20));
+        Class_08CD7C38_destroy(game, address_of(object->archive_data));
         func_08B0C1D8(game, pointer_cast<Object_08B0C1D8>(object));
     }
     operator_delete(game, object);
@@ -138,17 +138,17 @@ GT_FUNCTION(0x08B0C8D8u, open_with_pool_block, Word, (Game &game, Ptr<Object_08A
     GT_FRAME(0x20u);
     close_and_release_file(game, object);
     const Ptr<Object_08AC0248_1> block = func_08B0EA48(game, object + 0x20u, name);
-    object->f8 = block;
+    object->stream = block;
     if (block == 0u) {
         object->f4 = 2u;
         return 0xFFFFFFFFu;
     }
     put(game, block + 0x54u, object);
-    set_optional_three_words(game, object->f8, mode);
-    put(game, object->f8 + 0x7Cu, field_7c);
-    put(game, object->f8 + 0x94u, field_94);
-    func_08B0DF0C(game, object->f8);
-    const u32 status = func_08B0C880(game, object);
+    set_optional_three_words(game, object->stream, mode);
+    put(game, object->stream + 0x7Cu, field_7c);
+    put(game, object->stream + 0x94u, field_94);
+    func_08B0DF0C(game, object->stream);
+    const u32 status = open_file_through_device(game, object);
     if (signed_of(status) < 0) detach_and_release_object(game, object);
     return status;
 }
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08B0CD6Cu, Class_08CD7B68_construct_2, Void, (Game &game, Ptr<Obje
     object->f18 = 0x08B0C9B8u;
     object->f20 = 0u;
     object->f24 = 0u;
-    object->f0 = methods_08CD7B68;
+    object->method_table = methods_08CD7B68;
     object->f28 = 0u;
     object->f2C = 0u;
     object->f30 = 0u;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08B0D01Cu, Class_08CD7B98_try_primary_then_fallback, Word, (Game &
     {
         GT_FRAME(0x10u);
         if ((result = call_virtual(game, object, 0x3Cu, {object}).v0) != 0u) return result;
-        table = object->f0;
+        table = object->method_table;
         method = Ptr<Object_08B0D01C_table>(table)->f60;
     }
     low_word_before(game, table);

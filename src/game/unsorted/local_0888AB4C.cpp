@@ -24,20 +24,20 @@ GT_FUNCTION(0x0888AB4Cu, initialize_entry_table_2, Word, (Game &game, Ptr<Object
                                                {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     const u32 masked = value & 0xFFu;
     for (u32 i = 0u; i < 0x14u; ++i) {
-        object->f0[i].f11 = 0u;
-        object->fD20[i] = i;
+        object->entries[i].f11 = 0u;
+        object->indices[i] = i;
     }
     object->fD70 = 0u;
     u32 result = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
         result = initialize_entry(game, object, i, table_08C89A84, fourth, 0u, 0u, 1u);
-        object->f1C2A[i] = 0u;
+        object->layout_indices[i] = 0u;
         object->f1558[i] = 0xFFFFu;
         object->f1C20[i] = 0u;
     }
-    object->f1C35 = masked;
+    object->colour_mode = masked;
     object->f1C28 = 0u;
-    object->f1C32 = 0u;
+    object->entry_count = 0u;
     object->f1C34 = 0u;
     return result;
 }

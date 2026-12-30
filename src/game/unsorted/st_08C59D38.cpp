@@ -113,8 +113,8 @@ GT_FUNCTION(0x08C6EE0Cu, Collate_do_compare, Word, (Game &game, u32 collator, Pt
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
-    func_08C74968(game, &local_4, range_begin, range_end, frame.at(3u));
-    func_08C74968(game, &local_8, second_begin, second_end, frame.at(2u));
+    construct_string_for_collation(game, &local_4, range_begin, range_end, frame.at(3u));
+    construct_string_for_collation(game, &local_8, second_begin, second_end, frame.at(2u));
     Ptr<u8> left = local_4;
     Ptr<u8> right = local_8;
     const u32 left_end = left + word(game, left - 0xCu);

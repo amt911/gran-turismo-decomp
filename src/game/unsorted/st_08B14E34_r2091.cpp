@@ -128,9 +128,9 @@ GT_FUNCTION(0x08B18534u, read_directory_entries, Void, (Game &game, Ptr<Object_0
                     put(game, builder, frame.at(0x4Cu));
                     put(game, builder + 8u, 0u);
                     put8(game, frame.at(0x4Cu), 0u);
-                    func_08B1CBFC(game, builder, name);
-                    func_08B1CD8C(game, builder, table_08CB4C14);
-                    func_08B1CD8C(game, builder, address_of(entry->fC));
+                    assign_bounded_string_and_terminate(game, builder, name);
+                    append_string_to_buffer(game, builder, table_08CB4C14);
+                    append_string_to_buffer(game, builder, address_of(entry->fC));
                     read_file_info(game, parsed, word(game, builder));
                     copy_words_r2091(game, result, parsed, 15u);
                     if (word(game, result) != 0u) {

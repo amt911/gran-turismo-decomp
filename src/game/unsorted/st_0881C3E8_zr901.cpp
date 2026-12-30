@@ -70,7 +70,7 @@ GT_FUNCTION(0x0881C3E8u, mCarCollection_register_members, Word, (Game &game, Ptr
     };
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 build = script->f0->f108;
+    const u32 build = script->method_table->f108;
     String_from_text(game, text, text_08C98F48, frame.at(1u));
     call_address(game, build, {script, text});
     const u32 characters = word(game, text);

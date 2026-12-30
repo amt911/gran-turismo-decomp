@@ -33,7 +33,7 @@ GT_FUNCTION(0x08BABEFCu, Class_08CC2020_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC2020;
-        func_088978B4(game, address_of(self->f20));
+        release_held_object_2(game, address_of(self->f20));
         self->f0 = methods_08CC3E60;
     }
     operator_delete(game, self);
@@ -81,21 +81,21 @@ GT_FUNCTION(0x08BB1F48u, get_size_class_pools, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (*guard == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
-            object->f38 = 0x20u;
+            object->default_element_size = 0x20u;
             object->f10 = 0x24u;
-            object->f4 = 0u;
-            object->f8 = 0u;
-            object->fC = 0u;
-            object->f14 = 0x20u;
+            object->end = 0u;
+            object->capacity = 0u;
+            object->record_copy = 0u;
+            object->element_size = 0x20u;
             object->f18 = 0u;
             object->f1C = 0u;
             object->f20 = 0u;
-            object->f24.f0 = 0u;
-            object->f24.f4 = 0u;
-            object->f24.f8 = 0u;
-            object->f30 = 0u;
-            object->f34 = 0u;
-            object->f0 = 0u;
+            object->map.f0 = 0u;
+            object->map.f4 = 0u;
+            object->map.f8 = 0u;
+            object->pool = 0u;
+            object->entry = 0u;
+            object->begin = 0u;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             libc_atexit(game, 0x088B82DCu);
         }

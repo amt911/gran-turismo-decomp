@@ -48,25 +48,25 @@ u32 ptmf_call_float(Game &game, u32 self, u32 holder, u32 argument, u32 adjust_o
 
 // Table row flag check: the words at self+4..+0x1C, the byte at self+0x24 and the word at self+0xE8 must be set, then
 // is_busy must answer 0 and func_088DAA84 non-zero; the (row, column) key selects entries at table+row*84+4.
-// A valid key returns early; otherwise clear_elements counts 8-byte entries and func_088EFD54 receives each one.
-GT_FUNCTION(0x088F024Cu, func_088F024C, Void, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<Object_088F024C_1> key)) {
+// A valid key returns early; otherwise clear_elements counts 8-byte entries and update_element_by_threshold receives each one.
+GT_FUNCTION(0x088F024Cu, Class_08CC3A50_clear_row_entries_by_key, Void, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<Object_088F024C_1> key)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08865F04_2> handle = self->f4.f0;
+    const Ptr<Object_08865F04_2> handle = self->record_list.vehicle;
     if (handle == 0u) return;
-    const Ptr<Object_088F024C_1> fields = address_of(self->f4);
-    if (fields->f4 == 0u) return;
+    const Ptr<Object_088F024C_1> fields = address_of(self->record_list);
+    if (fields->watcher == 0u) return;
     if (fields->f8 == 0u) return;
     if (fields->fC == 0u) return;
-    if (fields->f10 == 0u) return;
-    if (fields->f14 == 0u) return;
+    if (fields->table == 0u) return;
+    if (fields->part == 0u) return;
     if (fields->f18 == 0u) return;
-    if (self->f24.f0 == 0u) return;
-    if (self->fE8 == 0u) return;
+    if (self->list.f0 == 0u) return;
+    if (self->flags == 0u) return;
     if (is_busy(game, handle) != 0u) return;
     if (func_088DAA84(game, handle) == 0u) return;
     const Ptr<Object_088EFA1C_pairs> table = word(game, self + 0xCCu);
-    const s32 row = static_cast<s32>(key->f0);
-    const s32 column = static_cast<s32>(key->f4);
+    const s32 row = static_cast<s32>(key->vehicle);
+    const s32 column = static_cast<s32>(key->watcher);
     const s32 rows = static_cast<s32>(table->f4);
     if (row < 0) return;
     if (row >= rows) return;
@@ -77,12 +77,12 @@ GT_FUNCTION(0x088F024Cu, func_088F024C, Void, (Game &game, Ptr<Object_088DB5CC_1
     const u32 row_bytes = static_cast<u32>(row) * 12u;
     const u32 row_offset = (row_bytes << 3) - row_bytes;
     const Ptr<Object_088F1268> table_base = table->f0;
-    const u32 count = clear_elements(game, table_base + row_offset, static_cast<u32>(row), static_cast<u32>(flag), address_of(self->f4), key);
+    const u32 count = clear_elements(game, table_base + row_offset, static_cast<u32>(row), static_cast<u32>(flag), address_of(self->record_list), key);
     if (count == 0u) return;
     for (u32 index = 0u; index < count; ++index) {
         const Ptr<Object_088F1268> base = word(game, word(game, self + 0xCCu));
         const Ptr<Object_088F024C_element> element = base + row_offset + 4u + index * 8u;
-        func_088EFD54(game, self, element->f4, element->f0, static_cast<u32>(row));
+        update_element_by_threshold(game, self, element->f4, element->f0, static_cast<u32>(row));
     }
 }
 

@@ -51,14 +51,14 @@ GT_FUNCTION(0x08AF4CECu, get_point_along_view_axis, Word, (Game &game, Ptr<Vecto
 GT_FUNCTION(0x08AF6D2Cu, place_object_texture, Void, (Game &game, Ptr<Object_0890153C> owner, Ptr<Object_08AF6D2C_1> object, u32 flag)) {
     {
         GT_FRAME(0x10u);
-        const u32 row_offset = static_cast<u32>(object->f8E) * 32u;
-        const Ptr<Object_08AF6D2C_rows> rows = pointer_cast<Object_08AF6D2C_rows>(owner->f1C.f0);
+        const u32 row_offset = static_cast<u32>(object->row_index) * 32u;
+        const Ptr<Object_08AF6D2C_rows> rows = pointer_cast<Object_08AF6D2C_rows>(owner->texture_rows.f0);
         const s32 index = s16_at(game, object + 0x8Au);
         const Ptr<Object_08AF6D2C_row> row = rows + row_offset;
         u32 entry_value = 0u;
         if (index >= 0) {
-            if (owner->f26 != 0u) {
-                const Ptr<Object_08AF7148_1> entry = static_cast<u32>(index) * 12u + owner->f2C.f0;
+            if (owner->flag_record_count != 0u) {
+                const Ptr<Object_08AF7148_1> entry = static_cast<u32>(index) * 12u + owner->flag_records.f0;
                 entry_value = entry->f8;
             }
         }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AF6DCCu, update_entry_textures, Void, (Game &game, Ptr<Object_08
     if (signed_of(index) >= signed_of(u16(*list))) {
         return;
     }
-    u32 count = self->f14;
+    u32 count = self->texture_count;
     const u32 start = list + (index * count) * 2u;
     if (signed_of(count) <= 0) {
         return;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AF6DCCu, update_entry_textures, Void, (Game &game, Ptr<Object_08
     Ptr<s16> cursor = start + 2u;
     u32 offset = 0u;
     for (s32 step = 1;; ++step) {
-        const Ptr<Object_08AF6D2C_1> entries = self->f18.f0;
+        const Ptr<Object_08AF6D2C_1> entries = self->texture_entries.f0;
         const s32 expected = *cursor;
         const Ptr<Object_08AF6D2C_1> entry = entries + offset;
         const s32 stored = s16_at(game, entry + 0x8Au);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AF6DCCu, update_entry_textures, Void, (Game &game, Ptr<Object_08
         if (stored != expected) {
             put16(game, entry + 0x8Au, static_cast<u32>(expected));
             place_object_texture(game, self, entry, 0xFFFFFFFFu);
-            count = self->f14;
+            count = self->texture_count;
         }
         if (step >= signed_of(count)) break;
     }
@@ -103,12 +103,12 @@ GT_FUNCTION(0x08AF6DCCu, update_entry_textures, Void, (Game &game, Ptr<Object_08
 // +0x18..+0x24; then calls 0x08C3FF20(base, base + u16_at(self + 0x16)*32, {0x08AF7320, 0}) and stores 0x54585333 at self.
 GT_FUNCTION(0x08AF7504u, reset_entries_and_restore_magic, Void, (Game &game, Ptr<Object_0890153C> self)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08AF7148_1> object = self->f2C.f0;
+    const Ptr<Object_08AF7148_1> object = self->flag_records.f0;
     if (object != 0u) {
-        const u32 index = self->f26;
+        const u32 index = self->flag_record_count;
         put(game, frame.at(0x10u), 0x08AF7420u);
         put(game, frame.at(0x14u), 0u);
-        const u64 result = func_08C3FFD4(game, object, object + index * 12u, frame.at(0x10u));
+        const u64 result = call_method_on_record_entries(game, object, object + index * 12u, frame.at(0x10u));
         const u32 low = static_cast<u32>(result);
         const u32 high = static_cast<u32>(result >> 32);
         put(game, frame.at(0x18u), low);
@@ -116,24 +116,24 @@ GT_FUNCTION(0x08AF7504u, reset_entries_and_restore_magic, Void, (Game &game, Ptr
         put(game, frame.at(0x20u), low);
         put(game, frame.at(0x24u), high);
     }
-    const u32 count = self->f16;
-    const Ptr<Object_08AF6D2C_rows> base = pointer_cast<Object_08AF6D2C_rows>(self->f1C.f0);
+    const u32 count = self->row_count;
+    const Ptr<Object_08AF6D2C_rows> base = pointer_cast<Object_08AF6D2C_rows>(self->texture_rows.f0);
     put(game, frame.at(0u), 0x08AF7320u);
     put(game, frame.at(4u), 0u);
-    func_08C3FF20(game, base, base + count * 32u, frame.at(0u));
-    self->f0 = 0x54585333u;
+    call_method_on_entry_rows(game, base, base + count * 32u, frame.at(0u));
+    self->magic = 0x54585333u;
 }
 
 // (object, value, selector, index, extra): checks index < u16_at(object + 0x10) and the state bits 0/1 of the 0x30-byte entry.
 // Selector 0 with entry byte +0x13 set calls 0x08AFCC0C; a non-zero selector stores value in the frame and calls 0x08C44434.
-GT_FUNCTION(0x08AFA208u, func_08AFA208, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 value, u32 selector_word, u32 index, Ptr<Object_08AF7FF8_1> extra)) {
+GT_FUNCTION(0x08AFA208u, run_entry_by_selector, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 value, u32 selector_word, u32 index, Ptr<Object_08AF7FF8_1> extra)) {
     const u32 selector = selector_word & 0xFFu;
     GT_FRAME(0x20u);
-    if (index >= object->f10) {
+    if (index >= object->entry_count) {
         return;
     }
-    const Ptr<Object_08AF8CAC> entry = object->f30 + index * 0x30u;
-    const u32 state = entry->f2E;
+    const Ptr<Object_08AF8CAC> entry = object->entries + index * 0x30u;
+    const u32 state = entry->flags;
     const u32 first_bit = state & 0x1u;
     const u32 second_bit = bit_field(state, 1u, 1u);
     if (first_bit == 0u && second_bit == 0u) {

@@ -29,7 +29,7 @@ float mul_first(float first, float second) { return std::isnan(first) ? first + 
 // +0xC unless a flag is set, 4 hands over to 0x08954F18 with half of `amount`; any other kind gives 0.
 GT_FUNCTION(0x08958410u, get_value_by_record_kind, Float, (Game &game, Ptr<Car> self, u32 amount)) {
     GT_FRAME(0x10u);
-    const u32 index = self->record->f140E;
+    const u32 index = self->record->suspension_type;
     const Ptr<Object_08958410_record> record = index * 24u + &g_08CF3440;
     const u32 kind = record->f0;
     if (kind == 2u) {

@@ -46,8 +46,8 @@ GT_FUNCTION(0x08965984u, mWidgetEvent_construct, Void, (Game &game, Ptr<Object_0
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         mNodeEvent_construct(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    self->f0 = methods_08CC6970;
-    self->f20 = value;
+    self->method_table = methods_08CC6970;
+    self->member = value;
     if (value != 0u) gt_core_object_retain_weak(game, value);
 }
 
@@ -59,8 +59,8 @@ GT_FUNCTION(0x089659E0u, mWidgetEvent_construct_2, Word, (Game &game, Ptr<Object
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         mNodeEvent_construct(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    self->f0 = methods_08CC6970;
-    self->f20 = value;
+    self->method_table = methods_08CC6970;
+    self->member = value;
     if (value != 0u) return gt_core_object_retain_weak(game, value);
     return methods_08CC6970;
 }
@@ -75,14 +75,14 @@ GT_FUNCTION(0x08965B78u, free_if_not_null, Void, (Game &game, u32 object)) {
 // from it, stores value there and sets bits 0x00100000 / 4 in the flag words object+0xE0 / object+0xE4 (v0 = 0x00100000).
 GT_FUNCTION(0x08965C40u, set_width, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     if (value < 0.0f) value = 0.0f;  // NaN keeps its value
-    const float old = object->f70.f8;
+    const float old = object->rect.f8;
     if (value == old) return;
     {
-        const u32 low = object->fE0 | 0x00100000u;
-        const Ptr<Object_0896B0E4_result> high = object->fE4 | 4u;
-        object->f70.f8 = value;
-        object->fE4 = high;
-        object->fE0 = low;
+        const u32 low = object->state_flags | 0x00100000u;
+        const Ptr<Object_0896B0E4_result> high = object->layout_flags | 4u;
+        object->rect.f8 = value;
+        object->layout_flags = high;
+        object->state_flags = low;
     }
 }
 
@@ -90,33 +90,33 @@ GT_FUNCTION(0x08965C40u, set_width, Void, (Game &game, Ptr<Object_08808D54> obje
 // from it, stores value there and sets bits 0x00100000 / 4 in the flag words object+0xE0 / object+0xE4 (v0 = 0x00100000).
 GT_FUNCTION(0x08965C90u, set_height, Void, (Game &game, Ptr<Object_08808D54> object, float value)) {
     if (value < 0.0f) value = 0.0f;  // NaN keeps its value
-    const float old = object->f70.fC;
+    const float old = object->rect.fC;
     if (value == old) return;
     {
-        const u32 low = object->fE0 | 0x00100000u;
-        const Ptr<Object_0896B0E4_result> high = object->fE4 | 4u;
-        object->f70.fC = value;
-        object->fE4 = high;
-        object->fE0 = low;
+        const u32 low = object->state_flags | 0x00100000u;
+        const Ptr<Object_0896B0E4_result> high = object->layout_flags | 4u;
+        object->rect.fC = value;
+        object->layout_flags = high;
+        object->state_flags = low;
     }
 }
 
 // (object, value): replaces the low four bits of the flag word at object+0xE0 by ((value & 0xFF) | (old & 0xE)) & 0xF
 // and stores the result (v0 = the new word).
 GT_FUNCTION(0x08965DDCu, set_low_flag_bits_2, Word, (Game &game, Ptr<Object_08808D54> object, u32 value)) {
-    const u32 old = object->fE0;
+    const u32 old = object->state_flags;
     const u32 merged = (value & 0xFFu) | (old & 0xEu);
     const u32 result = with_bit_field(old, merged, 0u, 4u);
-    object->fE0 = result;
+    object->state_flags = result;
     return result;
 }
 
 // (object, on): sets bit 1 of the flag word at object+0xE0 to on != 0, keeping bits 0, 2 and 3; returns the new low four bits.
 GT_FUNCTION(0x0896601Cu, set_flag_bit_one, Void, (Game &game, Ptr<Object_08808D54> object, u32 on)) {
-    const u32 flags = object->fE0;
+    const u32 flags = object->state_flags;
     const u32 low = ((on & 0xFFu) != 0u ? 2u : 0u) | (flags & 0xDu);
     const u32 updated = with_bit_field(flags, low, 0u, 4u);
-    object->fE0 = updated;
+    object->state_flags = updated;
 }
 
 } // namespace gt::game

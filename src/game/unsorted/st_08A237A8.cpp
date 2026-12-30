@@ -61,11 +61,11 @@ using namespace st_08A237A8;
 // If the object (argument 0) has a buffer at +0x6C: calls 0x08AB9144 on the object, frees the buffer and clears the pointer.
 GT_FUNCTION(0x08A237A8u, free_buffer_3, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     GT_FRAME(0x10u);
-    const u32 buffer = self->f6C;
+    const u32 buffer = self->buffer;
     if (buffer != 0u) {
         set_buffer_and_size(game, self, 0u, 0u);
-        gt_libc_free(game, self->f6C);
-        self->f6C = 0u;
+        gt_libc_free(game, self->buffer);
+        self->buffer = 0u;
     }
 }
 
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A237ECu, reallocate_aligned_buffer, Void, (Game &game, Ptr<Objec
         GT_FRAME(0x10u);
         free_buffer_3(game, self);
         buffer = static_cast<u32>(gt_libc_memalign(game, 0x80u, size));
-        self->f6C = buffer;
+        self->buffer = buffer;
     }
     set_buffer_and_size(game, self, buffer, size);
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A237ECu, reallocate_aligned_buffer, Void, (Game &game, Ptr<Objec
 // When the object's +0x58 pointer is set, deletes what its +0x5C and +0x60 pointers hold.
 GT_FUNCTION(0x08A23838u, delete_held_objects, Void, (Game &game, Ptr<Object_08A23838> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ABBB60> field_58 = object->f58;
+    const Ptr<Object_08ABBB60> field_58 = object->holder;
     if (field_58 == 0u) return;
     delete_pointee_360(game.rt, game.ctx, object + 0x5Cu);
     delete_pointee_360(game.rt, game.ctx, object + 0x60u);
@@ -109,20 +109,20 @@ GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 sour
 
 // Constructor of the object in argument 0: its two list links (+0x10, +0x34), vtables, default fields and the resource
 // 0x08ABB9E8 returns at +0x58; both links then point back to the object.
-GT_FUNCTION(0x08A24D04u, func_08A24D04, Void, (Game &game, Ptr<Object_08A24D04> self)) {
+GT_FUNCTION(0x08A24D04u, construct_engine_sound_member, Void, (Game &game, Ptr<Object_08A24D04> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08911ED8_2> first_link = address_of(self->f10);
+    const Ptr<Object_08911ED8_2> first_link = address_of(self->first_link);
     func_08AB9270(game, self);
-    const Ptr<Object_08911ED8_2> second_link = address_of(self->f34);
+    const Ptr<Object_08911ED8_2> second_link = address_of(self->second_link);
     Class_08CD5F28_construct(game, first_link);
     Class_08CD5F28_construct(game, second_link);
     const u32 vtable = &g_08D74FDC;
-    self->f68 = vtable;
+    self->second_method_table = vtable;
     self->f88 = 1.0f;
     self->f58 = 0u;
     self->f5C = 0u;
     self->f60 = 0u;
-    self->f64 = vtable;
+    self->method_table = vtable;
     self->f6C = 0u;
     self->f70 = 0u;
     self->f74 = 1.0f;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
 // and phase 0 tail-calls 0x08A26DA8, both on 0x08CF64FC.
 GT_FUNCTION(0x08A26E3Cu, run_static_init_or_fini, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08A26D68(game, &g_08CF64FC);
+        if (priority == 0xFFFFu) return construct_static_light_mutex(game, &g_08CF64FC);
     } else if (phase == 0u) {
         if (priority == 0xFFFFu) return func_08A26DA8(game, &g_08CF64FC);
     }
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A28D8Cu, MProductInformation_SetGameProductNumberShort, Void, (G
 
 // Static constructor/destructor dispatch: with priority (argument 1) 0xFFFF, phase (argument 0) 1 constructs the objects
 // at 0x08CF6558 and 0x08CF6540, phase 0 destroys them in reverse order.
-GT_FUNCTION(0x08A29688u, func_08A29688, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A29688u, dispatch_script_static_objects, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase != 1u && phase != 0u) {
         return 1u;
     }

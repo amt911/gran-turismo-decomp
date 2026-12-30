@@ -18,20 +18,20 @@ using namespace structured;
 GT_FUNCTION(0x088A26E0u, create_car_in_free_slot, Word, (Game &game, Ptr<Object_08891080_2> self, u32 key, Ptr<Object_088A26E0_2> args)) {
     GT_FRAME(0x20u);
     const u32 first = args->f0;
-    if (first != 0u) set_record_value(game, self->f3C, key, first);
-    const s32 count = signed_of(self->f14);
+    if (first != 0u) set_record_value(game, self->record_map, key, first);
+    const s32 count = signed_of(self->slot_count);
     if (count <= 0) return 0u;
-    const Ptr<u8> flags = self->fC;
+    const Ptr<u8> flags = self->slot_flags;
     s32 index = 0;
     while (flags[index] != 0u) {
         ++index;
         if (index == count) return 0u;
     }
     const u32 slot = static_cast<u32>(index);
-    const Ptr<Object_088A1324_array> pool = self->f8;
+    const Ptr<Object_088A1324_array> pool = self->entries;
     flags[slot] = 1u;
     const Ptr<Object_088A3710> object = address_of(pool->f0[slot]);
-    const Ptr<s16> indices = self->f10;
+    const Ptr<s16> indices = self->slot_map;
     indices[key] = slot;
     if (object == 0u) return 0u;
     const Ptr<Object_0881AFA0_1> extra = args->f4;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x088A26E0u, create_car_in_free_slot, Word, (Game &game, Ptr<Object_
         high_word_before(game, indices + key * 2u);
         set_car_parameter_2(game, object, extra);
     }
-    const Ptr<Object_088A26E0_table> table = object->f0;
+    const Ptr<Object_088A26E0_table> table = object->table;
     const u32 method = table->f30;
     low_word_before(game, table);
     high_word_before(game, method);
@@ -50,16 +50,16 @@ GT_FUNCTION(0x088A26E0u, create_car_in_free_slot, Word, (Game &game, Ptr<Object_
     } else {
         call_address(game, method, {object, 0u, slot * 1072u, wide_slot});
     }
-    const Ptr<Object_088A6068_1> elements = self->f4C;
+    const Ptr<Object_088A6068_1> elements = self->records;
     low_word_before(game, slot * 112u);
     high_word_before(game, elements);
-    build_current_entry_parameters(game, address_of(object->f8), elements + slot * 1680u);
+    build_current_entry_parameters(game, address_of(object->car_parameters), elements + slot * 1680u);
     if (args->f9 == 0u) {
-        const Ptr<Object_088A3710_1> entries = self->f60;
+        const Ptr<Object_088A3710_1> entries = self->slot_entries;
         func_088A3710(game, object, entries + slot * 20u);
     }
-    if (self->f18 != 0u) free_node_and_linked(game, self->f3C, key);
-    self->f1C += 1u;
+    if (self->is_initialized != 0u) free_node_and_linked(game, self->record_map, key);
+    self->used_count += 1u;
     return object;
 }
 
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088A657Cu, create_and_unpack_record_sections, Void, (Game &game, P
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0892EFB4> created = static_cast<u32>(operator_new(game, 0x318u));
-        func_0892EFB4(game, created);
+        clear_allocated_object_fields(game, created);
         object->f4C4 = created;
         current = holder->f0;
     }

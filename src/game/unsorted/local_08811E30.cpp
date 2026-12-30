@@ -36,7 +36,7 @@ inline std::array<float, 4> record_floats(Game &game, u32 row) {
 
 // update_elapsed_time_display(self, n): the elapsed-time display of the milliseconds n (a window found through self[0x178]).
 // n >= self[0x290]: bit 14 of self[0x178][0xE0] is cleared. Otherwise s = n / 1000 (nothing more when s equals self[0x294]); self[0x294] = s;
-// sp[4] is built with Symbol_from_text(sp, 0x08C98878), func_08969160(sp + 4), func_08A7BFD0(self[0x178], sp + 4, sp), w = sp[4]
+// sp[4] is built with Symbol_from_text(sp, 0x08C98878), func_08969160(sp + 4), lookup_named_value_by_key(self[0x178], sp + 4, sp), w = sp[4]
 // (nothing more than gt_core_holder_destroy(sp + 4) and Symbol_release(sp) when it is 0). When get_vertex_count(w) is not 0xA:
 // w[0xE8] = 6, resize_vertices(w, 0xA), resize_texture_coords(w, 0xA) and glyph widths set_glyph_quad(self + 0x224, w, i, c) with f12 = running x,
 // f13 = 0.0f for (i, c) = (6, 0x30), (4, 0x30), (8, 0x3A), (2, 0x30), (0, 0x30), x += width. Then table = self[0x224], digits of s
@@ -59,14 +59,14 @@ GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Obj
     GT_LOCAL(u32, record, 4u);
     Symbol_from_text(game, &local_0, text_08C98878);
     func_08969160(game, &record);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(overlay), address_of(record), address_of(local_0));
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(overlay), address_of(record), address_of(local_0));
     const Ptr<mImageShape> window = record;
     gt_core_holder_destroy(game, &record);
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     if (window == 0u) return;
     const Ptr<u32> list = address_of(self->f224);
     if (get_vertex_count(game, window) != 0xAu) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vertices(game, window, 0xAu);
         resize_texture_coords(game, window, 0xAu);
         const auto glyph = [&](float at, u32 slot, u32 code) {

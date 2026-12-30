@@ -87,7 +87,7 @@ GT_FUNCTION(0x08C070FCu, assign_vec4_vector, Void, (Game &game, Ptr<u32> self, u
 
 // Assigns a vector of 8-byte elements from `other` into `self`.
 GT_FUNCTION(0x08C07E24u, assign_float_pair_vector, Void, (Game &game, u32 self, u32 other)) {
-    vector_assign<8u, with_words<func_08C066F4>, func_08BF0BF0, with_words<func_08BF1070>, false>(game, self, other);
+    vector_assign<8u, with_words<copy_float_pair_range>, func_08BF0BF0, with_words<func_08BF1070>, false>(game, self, other);
 }
 
 } // namespace gt::game

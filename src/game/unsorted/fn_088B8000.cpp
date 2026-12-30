@@ -22,7 +22,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x088B822Cu, func_088B822C, Word, (Game &game, Ptr<Object_088B723C> self, Ptr<Object_088B7F74_1> other, Ptr<Object_088B7F74_1> third)) {
-    return func_088B7F74(game, self, other, third);
+    return build_culled_position_list(game, self, other, third);
 }
 
 // Adds to the list `out` the nodes of `map` that a path from node key `from` may go to next (from, context, to are 4-byte node
@@ -47,7 +47,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
     // `out`, `context` and the other frame words are read back after every call, as the original does.
     const auto emit = [&](u32 at) { push_pooled_key_copy(game, word(game, frame.at(0x9Cu)), frame.at(at)); };
     const auto allowed = [&](Ptr<Object_088B6C1C_3> node) {
-        return func_088B6C1C(game, map, word(game, frame.at(0x98u)), from, node);
+        return test_target_between_key_points(game, map, word(game, frame.at(0x98u)), from, node);
     };
 
     const u32 from_group = from->f0;
@@ -64,8 +64,8 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
     const u32 blocked = does_segment_cross_any_polygon(game, map, from_node, to_node);
     const u32 group_now = from->f0;
     if (blocked != 0u) {
-        const float low = float_of(0xBDCCCCCDu) - map->f84;   // -0.1 - margin
-        const float high = map->f80 + float_of(0x3DCCCCCDu);  // margin + 0.1
+        const float low = float_of(0xBDCCCCCDu) - map->low_bound;   // -0.1 - margin
+        const float high = map->high_bound + float_of(0x3DCCCCCDu);  // margin + 0.1
         // A node is outside when its y is at or below the floor, or its x lies past either side of the band (never for a NaN).
         const auto outside = [&](Ptr<float> node, float floor) { return y(pointer_cast<Object_088B859C_node_y>(node)) <= floor || *node < low || high < *node; };
         // The middle of a group: halfway between its first node and its node count / 2.
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
             put16(game, frame.at(0x26u), from->f2);
             put(game, frame.at(0xA0u), map + 0xA4u);
             const Ptr<float> self = find(0x24u);
-            const u32 count = map->f188;
+            const u32 count = map->record_count;
             put(game, frame.at(0x94u), count);
             const float floor = y(pointer_cast<Object_088B859C_node_y>(self));
             if (count == 0u) return;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
         put(game, frame.at(0xA0u), map + 0xA4u);
         const Ptr<float> self = find(0xCu);
         const float floor = y(pointer_cast<Object_088B859C_node_y>(self));
-        const u32 count = map->f188;
+        const u32 count = map->record_count;
         put(game, frame.at(0x88u), count);
         if (count == 0u) return;
         for (u32 g = 0u; g != word(game, frame.at(0x88u)); ++g) {
@@ -304,7 +304,7 @@ GT_FUNCTION(0x088BA628u, unpack_scaled_parameters, Void, (Game &game, Ptr<Object
         dst->f8C = byte(0x2Eu) * kTenth;
     }
     const u32 spread = src[48u];
-    dst->fC = spread;
+    dst->spread = spread;
     if (spread != 0u) {
         dst->f90 = byte(0x31u) * kHundredth;
         dst->f94 = byte(0x32u) * kHundredth;
@@ -339,7 +339,7 @@ GT_FUNCTION(0x088BA628u, unpack_scaled_parameters, Void, (Game &game, Ptr<Object
     check_three_conditions_and_clear(game, address_of(dst->fB4), 2u, address_of(dst->f9C), address_of(dst->fA4));
     check_three_conditions_and_clear(game, address_of(dst->fC0), 2u, address_of(dst->f9C), address_of(dst->fAC));
 
-    dst->fF = 0u;
+    dst->gate = 0u;
     dst->fCC = byte(0x40u) / k100;
     dst->fD0 = byte(0x41u) / k100;
     dst->fD4 = byte(0x42u) / kMinus100;
@@ -349,7 +349,7 @@ GT_FUNCTION(0x088BA628u, unpack_scaled_parameters, Void, (Game &game, Ptr<Object
     check_three_conditions_and_clear(game, address_of(dst->fE4), 2u, address_of(dst->fCC), address_of(dst->fD4));
     check_three_conditions_and_clear(game, address_of(dst->fF0), 2u, address_of(dst->fCC), address_of(dst->fDC));
 
-    dst->fFC = byte(0x46u) / k100;
+    dst->scale = byte(0x46u) / k100;
     const u32 entries = src[71u];
     for (u32 i = 0u; i < entries; ++i) {
         dst->f100[i] = byte(0x48u + i) / k100;
@@ -370,8 +370,8 @@ GT_FUNCTION(0x088BA628u, unpack_scaled_parameters, Void, (Game &game, Ptr<Object
         dst->f1F8[i] = byte(0x78u + i) / k100;
         dst->f210[i] = byte(0x7Eu + i) / k100;
     }
-    check_three_conditions_and_clear(game, address_of(dst->f228), 6u, address_of(dst->f1B0[0u]), address_of(dst->f1C8[0u]));
-    check_three_conditions_and_clear(game, address_of(dst->f234), 6u, address_of(dst->f1B0[0u]), address_of(dst->f1E0[0u]));
+    check_three_conditions_and_clear(game, address_of(dst->first_curve), 6u, address_of(dst->f1B0[0u]), address_of(dst->f1C8[0u]));
+    check_three_conditions_and_clear(game, address_of(dst->second_curve), 6u, address_of(dst->f1B0[0u]), address_of(dst->f1E0[0u]));
     check_three_conditions_and_clear(game, address_of(dst->f240), 6u, address_of(dst->f1B0[0u]), address_of(dst->f1F8[0u]));
     check_three_conditions_and_clear(game, address_of(dst->f24C), 6u, address_of(dst->f1B0[0u]), address_of(dst->f210[0u]));
 
@@ -399,7 +399,7 @@ GT_FUNCTION(0x088BADB4u, unpack_parameters_with_override, Void, (Game &game, Ptr
     (void)unpack_scaled_parameters(game, self, address_of(other->f0));
     if (flag == 0u) return;
     self->fE = other->f38;
-    self->fF = other->f38;
+    self->gate = other->f38;
 }
 
 // Float of the slot chosen by a byte of the record.
@@ -421,7 +421,7 @@ GT_FUNCTION(0x088BB4B8u, get_curve_factor, Float, (Game &game, u32 kind, Ptr<Obj
         if (mode == 2u && kind == 5u) kind = 15u;
         if (kind == 5u || kind == 3u || kind == 15u) {
             const float value = float_at(game, curve + (kind == 15u ? 412u : 408u));
-            const float low = curve->f1A0, high = curve->f1A4;
+            const float low = curve->low_factor, high = curve->high_factor;
             if (high <= low) result = value;
             else if (!(low < x)) result = 1.0f;
             else if (!(x < high)) result = value;
@@ -434,23 +434,23 @@ GT_FUNCTION(0x088BB4B8u, get_curve_factor, Float, (Game &game, u32 kind, Ptr<Obj
 // advance_random_seed(this): the C library rand() step on the u16 seed at +0x68:
 // seed = ((seed * 1103515245 + 12345) >> 16) & 0x7FFF.
 GT_FUNCTION(0x088BB57Cu, advance_random_seed, Word, (Game &game, Ptr<Object_088BB57C> self)) {
-    const u32 seed = self->f68;
+    const u32 seed = self->random_seed;
     const u32 next = ((seed * 1103515245u + 12345u) >> 16) & 0x7FFFu;
-    self->f68 = static_cast<u16>(next);
+    self->random_seed = static_cast<u16>(next);
     return next;
 }
 
 // advance_second_random_seed(this) -> the next value of the 15-bit random generator at +0x6A
 // (x = x * 0x41C64E6D + 0x3039, bits 16..30 kept — the ANSI C rand constants).
 GT_FUNCTION(0x088BB5A0u, advance_second_random_seed, Void, (Game &game, Ptr<Object_088BB57C> state)) {
-    const u32 seed = state->f6A;
+    const u32 seed = state->second_random_seed;
     const u32 next = ((seed * 0x41C64E6Du + 0x3039u) >> 16) & 0x7FFFu;
-    state->f6A = static_cast<u16>(next);
+    state->second_random_seed = static_cast<u16>(next);
 }
 
 // Reads the halfword at self+0x68: v0 = bits 8-14 (`ext`), v1 = the low byte; scale = ((high / 2) + (low / 256) - 1) * 2 * f12.
 GT_FUNCTION(0x088BB5ECu, get_scaled_random_offset, Float, (Game &game, Ptr<Object_088BB57C> self, float scale)) {
-    const u32 half = self->f68;
+    const u32 half = self->random_seed;
     const u32 low = half & 0xFFu;
     const u32 high = (half >> 8) & 127u;
     const float scaled_high = hot::psp_mul(static_cast<float>(static_cast<s32>(high)), std::bit_cast<float>(0x3C000000u));
@@ -462,7 +462,7 @@ GT_FUNCTION(0x088BB5ECu, get_scaled_random_offset, Float, (Game &game, Ptr<Objec
 // iterate_square_root_estimate(this, curve, x) -> three fixed-point steps of y = sqrt_or_zero(x * f), f = offset + 1 +
 // k y^2 (k = curve +0x44, offset = curve +0x48, or 0 with f starting at 1 in mode 1 of +0x28).
 GT_FUNCTION(0x088BB664u, iterate_square_root_estimate, Float, (Game &game, Ptr<Object_088BB664> self, Ptr<Object_088BB664_1> curve, float x)) {
-    float offset = curve->f48;
+    float offset = curve->sqrt_offset;
     float factor;
     if (self->f28 == 1u) {
         factor = 1.0f;
@@ -474,7 +474,7 @@ GT_FUNCTION(0x088BB664u, iterate_square_root_estimate, Float, (Game &game, Ptr<O
     float y = 0.0f;
     for (int step = 0; step < 3; ++step) {
         y = sqrt_or_zero(game, hot::psp_mul(x, factor));
-        factor = offset + (hot::psp_mul(hot::psp_mul(y, curve->f44), y) + 1.0f);
+        factor = offset + (hot::psp_mul(hot::psp_mul(y, curve->quadratic_coefficient), y) + 1.0f);
     }
     return y;
 }
@@ -483,17 +483,17 @@ GT_FUNCTION(0x088BB664u, iterate_square_root_estimate, Float, (Game &game, Ptr<O
 // reaches 1, else lerp(+0x24, +0x28, x * +0x20).
 GT_FUNCTION(0x088BB704u, evaluate_clamped_ramp, Float, (Game &game, Ptr<Object_088BB664_1> self, float x)) {
     if (x <= 0.0f) {
-        return self->f24;
+        return self->lower_clamp;
     }
     if (!(x <= std::bit_cast<float>(0x42FA0001u))) {
-        return self->f28;
+        return self->upper_clamp;
     }
-    const float t = hot::psp_mul(x, self->f20);
+    const float t = hot::psp_mul(x, self->ramp_scale);
     if (1.0f <= t) {
-        return self->f28;
+        return self->upper_clamp;
     }
-    const float low = self->f24;
-    return low + hot::psp_mul(t, self->f28 - low);
+    const float low = self->lower_clamp;
+    return low + hot::psp_mul(t, self->upper_clamp - low);
 }
 
 // compute_clamped_rate(a, b, rate, gain) -> the clamp to [0, 1] of rate + gain x (a - b), the difference limited to
@@ -527,7 +527,7 @@ GT_FUNCTION(0x088BBB68u, Class_08CC3288_is_type_nine_flagged, Word, (Game &game,
 
 // func_088BBB98(this) -> whether this->ptr24's byte at +0x6E is 60 or more.
 GT_FUNCTION(0x088BBB98u, func_088BBB98, Word, (Game &game, Ptr<Object_088BBB98> self)) {
-    return self->f24->f6E >= 0x3Cu ? 1u : 0u;
+    return self->car->f6E >= 0x3Cu ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088BBBACu, Class_08CC3288_get_entry_time_and_reached, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBBAC_1> object, Ptr<Object_088BBBAC_2> out)) {
@@ -554,7 +554,7 @@ GT_FUNCTION(0x088BBBACu, Class_08CC3288_get_entry_time_and_reached, Float, (Game
 // object at +0x24.
 GT_FUNCTION(0x088BBC40u, query_object_with_entry_byte, Word, (Game &game, Ptr<Object_088BBC40> self)) {
     const Ptr<Object_088BBC40_object> object = self->f1C;
-    const u32 value = self->f24->f10;
+    const u32 value = self->inner->f10;
     GT_FRAME(0x10u);
     return call_pointer(game, object->f0->f18, {object, value}).v0;
 }
@@ -563,20 +563,20 @@ GT_FUNCTION(0x088BBC40u, query_object_with_entry_byte, Word, (Game &game, Ptr<Ob
 // self->+0x24->+0x11 words, skip_marked_records_forward feeds it `count` times and func_088C50C4 finishes it. A negative count skips the
 // loop and only finishes.
 GT_FUNCTION(0x088BBC70u, skip_records_repeatedly, Word, (Game &game, Ptr<Object_088BBC40> self, s32 count)) {
-    const Ptr<Object_088BBC70_inner> inner = self->f24;
+    const Ptr<Object_088BBC70_inner> inner = self->inner;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088C50B8, hash, 0u);
     func_088C50B8(game, &hash, self->f1C, inner->f10);
     u32 value = inner->f11 - 1u;
     if (count >= 0) {
-        const u32 last = hash.f0;
+        const u32 last = hash.count;
         u32 argument = value + 1u;
         u32 index = 0u;
         do {
             const u32 mixed = last ^ argument;
             ++index;
             if (mixed == 0u) argument = 0u;
-            const u32 answer = skip_marked_records_forward(game, &hash.f0, argument);
+            const u32 answer = skip_marked_records_forward(game, &hash.count, argument);
             value = answer;
             argument = value + 1u;
         } while (static_cast<u32>(count) + 1u != index);
@@ -599,9 +599,9 @@ GT_FUNCTION(0x088BBED4u, find_nearest_point_id, Word, (Game &game, Ptr<Object_08
     float nearest = std::bit_cast<float>(0x7F7FFFFFu);
     for (Ptr<u32> entry = table_08C89DC4; entry != data_08C89DD0; ++entry) {
         const u32 id = *entry;
-        if (call_pointer(game, self->f0->f24, {self, id}).v0 != id) continue;
+        if (call_pointer(game, self->method_table->f24, {self, id}).v0 != id) continue;
         put(game, query + 8u, id);
-        const Ptr<Object_088BBED4_source> source = call_pointer(game, self->f0->f1C, {self}).v0;
+        const Ptr<Object_088BBED4_source> source = call_pointer(game, self->method_table->f1C, {self}).v0;
         if (call_pointer(game, source->f0->f8, {source, self, query}).v0 == 0u) continue;
         const float dy = float_at(game, query + 40u) - y, dz = float_at(game, query + 44u) - z;
         if (const float distance = hot::psp_mul(dy, dy) + hot::psp_mul(dz, dz); distance < nearest) {

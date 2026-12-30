@@ -43,11 +43,11 @@ static void make_paired_205(Game &game, u32 owner, u32 text, u32 pair, u32 other
     put(game, object + 0x14u, first);
     put(game, object + 0x20u, other_second);
     put(game, object + 0x1Cu, other_first);
-    Symbol_release(game, &temporary.f0);
+    Symbol_release(game, &temporary.symbol);
     pointer_slot = object;
-    func_08A5D414(game, &holder.f0, address_of(pointer_slot));
+    func_08A5D414(game, &holder.value_holder, address_of(pointer_slot));
     call_method_with_resolved_value(game, owner, &holder);
-    gt_core_holder_destroy(game, &holder.f0);
+    gt_core_holder_destroy(game, &holder.value_holder);
 }
 
 // Builds a 0x2C-byte object (vtable 0x08CD5690) from a text and three word pairs, wraps it in a holder and hands that to
@@ -67,19 +67,19 @@ GT_FUNCTION(0x08C36CE8u, set_three_pair_object, Void, (Game &game, u32 owner, u3
     const u32 sixth = third_pair->f4;
     Symbol_from_text(game, temporary, text);
     const Ptr<Object_08C36BAC> object = allocate_memory(game, 0x2Cu, 4u);
-    Class_08CD4730_construct(game, address_of(object->f0), temporary);
-    object->f0 = methods_08CD5690;
-    object->f18 = second;
-    object->f14 = first;
-    object->f20 = fourth;
-    object->f1C = third;
+    Class_08CD4730_construct(game, address_of(object->method_table), temporary);
+    object->method_table = methods_08CD5690;
+    object->adjust = second;
+    object->function = first;
+    object->next_adjust = fourth;
+    object->offset = third;
     object->f28 = sixth;
     object->f24 = fifth;
     Symbol_release(game, temporary);
     pointer_slot = object;
-    func_08A5D414(game, &holder.f0, address_of(pointer_slot));
+    func_08A5D414(game, &holder.value_holder, address_of(pointer_slot));
     call_method_with_resolved_value(game, word(game, owner_slot), &holder);
-    gt_core_holder_destroy(game, &holder.f0);
+    gt_core_holder_destroy(game, &holder.value_holder);
 }
 
 // Two bound member calls in a row: argument 1 describes them (+0x14/+0x18 and +0x1C/+0x20: function or vtable offset,
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08C3B134u, make_paired_object_4, Void, (Game &game, Ptr<Object_088
 }
 
 // Destroys the holders (4 bytes each) in [first, last).
-GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
+GT_FUNCTION(0x08C3BACCu, destroy_four_byte_holder_range, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     GT_FRAME(0x10u);
     for (u32 cursor = first; cursor != last; cursor += 4u) {
         gt_core_holder_destroy(game, cursor);
@@ -172,16 +172,16 @@ GT_FUNCTION(0x08C3BACCu, func_08C3BACC, Void, (Game &game, Ptr<u32> first, u32 l
 // capacity end), shifting in place when there is room and reallocating to twice the size otherwise.
 GT_FUNCTION(0x08C3BBB8u, insert_holder_at, Void, (Game &game, Ptr<Object_08B8A03C> vector, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08B859C4_1> end = vector->f4;
-    if (end != vector->f8) {
+    Ptr<Object_08B859C4_1> end = vector->end;
+    if (end != vector->capacity) {
         if (end != 0u) {
             func_08AB6F6C(game, end, end - 4u);
-            end = vector->f4;
+            end = vector->end;
         }
-        vector->f4 = end + 4u;
+        vector->end = end + 4u;
         GT_LOCAL(u32, copy, 4u);
         func_08AB6F6C(game, address_of(copy), value);
-        const Ptr<Object_08B859C4_1> new_end = vector->f4;
+        const Ptr<Object_08B859C4_1> new_end = vector->end;
         u32 source = new_end - 8u;
         const s32 count = signed_of(source - position) >> 2;
         u32 target = new_end - 8u;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08C3BBB8u, insert_holder_at, Void, (Game &game, Ptr<Object_08B8A03
         gt_core_holder_destroy(game, &copy);
         return;
     }
-    u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
+    u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2);
     if (size == 0x3FFFFFFFu) {
         size = static_cast<u32>(throw_length_error(game, text_08CB425C));
     }
@@ -205,16 +205,16 @@ GT_FUNCTION(0x08C3BBB8u, insert_holder_at, Void, (Game &game, Ptr<Object_08B8A03
         bytes = doubled < size ? 0xFFFFFFFCu : doubled * 4u;
     }
     const Ptr<u32> storage = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C3BBB8_middle> middle = func_08C3BB54(game, vector->f0, position, storage);
+    const Ptr<Object_08C3BBB8_middle> middle = copy_u32_range_for_holder_vector(game, vector->begin, position, storage);
     if (middle != 0u) func_08AB6F6C(game, middle, value);
-    const Ptr<Object_08B859C4_1> moved_end = func_08C3BB54(game, position, vector->f4, address_of(middle->f4));
-    func_08C3BB10(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<u32> old_begin = vector->f0;
+    const Ptr<Object_08B859C4_1> moved_end = copy_u32_range_for_holder_vector(game, position, vector->end, address_of(middle->f4));
+    destroy_holders_via_helper(game, vector->begin, vector->end, frame.at(0u));
+    const Ptr<u32> old_begin = vector->begin;
     if (old_begin != 0u) free_memory(game, old_begin);
     const u32 capacity_end = storage + bytes;
-    vector->f8 = capacity_end;
-    vector->f4 = moved_end;
-    vector->f0 = storage;
+    vector->capacity = capacity_end;
+    vector->end = moved_end;
+    vector->begin = storage;
 }
 
 // Destructor of the object at argument 0: destroys and frees the vector at +0x14, then the base part (vtable 0x08CD5E30,
@@ -222,13 +222,13 @@ GT_FUNCTION(0x08C3BBB8u, insert_holder_at, Void, (Game &game, Ptr<Object_08B8A03
 GT_FUNCTION(0x08C3BF2Cu, Class_08CD5E80_destroy, Word, (Game &game, Ptr<Object_08AB70A4> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> vector = object + 0x14u;
-    object->f0 = methods_08CD5E80;
+    object->method_table = methods_08CD5E80;
     destroy_holders_3(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> begin = vector->f0;
     if (begin != 0u) free_memory(game, begin);
-    object->f0 = methods_08CD5E30;
-    gt_core_holder_destroy(game, address_of(object->fC));
-    return func_08A5BB5C(game, address_of(object->f0));
+    object->method_table = methods_08CD5E30;
+    gt_core_holder_destroy(game, address_of(object->member_holder));
+    return func_08A5BB5C(game, address_of(object->method_table));
 }
 
 // Sift-down of a heap of (word, float key) pairs: base, hole index, length, pointer to the pair to place. The larger child
@@ -236,8 +236,8 @@ GT_FUNCTION(0x08C3BF2Cu, Class_08CD5E80_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08C3E6F0u, sift_down_heap_float_key, Void, (Game &game, Ptr<Object_08C3E628> base, u32 top, s32 length, Ptr<Object_08C3E6F0_3> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C3E628_3, value, 0u);
-    const float key = pair->f4;
-    const u32 payload = pair->f0;
+    const float key = pair->key;
+    const u32 payload = pair->payload;
     u32 child = top * 2u + 2u;
     value.f4 = key;
     value.f0 = payload;

@@ -114,7 +114,7 @@ GT_FUNCTION(0x089CAF80u, mMBox_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089CB0C0u, mMBox_property_map, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089CB0C0_found> found = func_08C021D0(game);
+        const Ptr<Object_089CB0C0_found> found = get_mbox_property_map(game);
         if (found->f14 != 0u) return found;
     }
     return mBox_property_map(game, self);

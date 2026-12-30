@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AB173Cu, assign_or_insert_3, Word, (Game &game, Ptr<u32> out, u3
     return assign_or_insert(game, out, holder_ref, 0x08AB1304u, 0x08AA25F0u);
 }
 
-GT_FUNCTION(0x08B89338u, func_08B89338, Void, (Game &game, Ptr<Object_08B89338> self, u32 destination, u32 source)) {
+GT_FUNCTION(0x08B89338u, erase_sixteen_byte_record_range, Void, (Game &game, Ptr<Object_08B89338> self, u32 destination, u32 source)) {
     move_record_range(game, self, destination, source, 0x08B89328u, 4u, 16u, 0xFFFFFFF0u);
 }
 

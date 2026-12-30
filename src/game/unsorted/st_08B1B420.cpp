@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B1BC20u, advance_three_slot_index, Void, (Game &game, Ptr<Object
 
 // Looks up argument 1 with 0x08B1BE40 and tries 0x08B1C140 on the owner (argument 0) with what it found.
 // When that fails, goes on to 0x08B1C158(owner, argument 1); otherwise returns what was found.
-GT_FUNCTION(0x08B1C1A4u, func_08B1C1A4, Word, (Game &game, Ptr<u32> owner, Ptr<Object_08B1BE38> key)) {
+GT_FUNCTION(0x08B1C1A4u, find_key_value_with_fallback, Word, (Game &game, Ptr<u32> owner, Ptr<Object_08B1BE38> key)) {
     {
         GT_FRAME(0x10u);
         const u32 found = func_08B1BE40(game, key);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u3
         if (priority != 0xFFFFu) {
             return 0xFFFFu;
         }
-        func_08C4E874(game, object, object->f8);
+        destroy_string_tree_subtree(game, object, object->f8);
     }
     return LightMutex_delete_mutex(game, &g_08D68B00);
 }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B1EB50u, rebuild_target_and_entry_table, Word, (Game &game, Ptr<
     object->f8 = 0u;
     put(game, frame.at(4u), object);
     for (u32 offset = 8u; offset <= 0x20u; offset += 4u) put(game, frame.at(offset), 0u);
-    func_08C4F32C(game, frame.at(0x18u), 100u);
+    reserve_16_byte_element_capacity(game, frame.at(0x18u), 100u);
     const Ptr<Object_08B376F4> target = build_tables_from_source(game, frame.at(4u), setting);
     object->f0 = target;
     if (target != 0u) {
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08B20A78u, build_packet_from_record, Void, (Game &game, u32 object
     const u32 source = func_08B21894(game, pointer_cast<Object_08B21894>(record));
     func_08B217A0(game, &local_0.f0);
     const u32 flags = grouped < 0x38u ? 0x4Bu : 0u;
-    local_0.f4 = 0x4Bu;
+    local_0.bit_count = 0x4Bu;
     if (slot != 0u) {
         copy_bit_range(game, pointer_cast<Object_08B217AC>(&local_0), source, 0x4Bu, flags, 0u);
     } else if (kind == 0x48u) {
@@ -230,17 +230,17 @@ GT_FUNCTION(0x08B212D8u, construct_or_destroy_static_objects, Word, (Game &game,
 // Constructor of the object in argument 0: its vtable, the members at +4, +0x34 and +0x40, and an empty holder at +0x5C.
 GT_FUNCTION(0x08B21B8Cu, Class_08CD9538_construct, Void, (Game &game, Ptr<Object_0892B9DC> object)) {
     GT_FRAME(0x10u);
-    object->f0 = methods_08CD9538;
-    LightMutex_create(game, address_of(object->f4));
-    object->f4.f28.f0 = 0u;
-    object->f4.f28.f4 = 0u;
+    object->method_table = methods_08CD9538;
+    LightMutex_create(game, address_of(object->mutex));
+    object->mutex.channel.waiters = 0u;
+    object->mutex.channel.f4 = 0u;
     func_08C4FB18(game, object + 0x34u, object);
     Class_08CD95B0_construct(game, object + 0x40u);
     const u32 table = pointer_cast<Object_08B1EB50_old_table>(&g_08D68B7C);
-    object->f4.f28.f2C.f8.f0 = table;
+    object->mutex.channel.node.f8.f0 = table;
     put(game, object + 0x6Cu, 0u);
-    object->f4.f28.f2C.f4 = table;
-    object->f4.f28.f2C.f8.f4 = 0u;
+    object->mutex.channel.node.f4 = table;
+    object->mutex.channel.node.f8.f4 = 0u;
     put(game, object + 0x68u, 0u);
 }
 

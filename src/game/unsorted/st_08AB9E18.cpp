@@ -32,12 +32,12 @@ GT_FUNCTION(0x08ABA258u, func_08ABA258, Word, (Game &game)) {
 
 // Tail-calls 0x08ABA6A4 with (1, 0xFFFF).
 GT_FUNCTION(0x08ABA744u, func_08ABA744, Word, (Game &game)) {
-    return func_08ABA6A4(game, 1u, 0xFFFFu);
+    return init_or_destroy_static_pair_mutex(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08ABA6A4 with (0, 0xFFFF).
 GT_FUNCTION(0x08ABA750u, func_08ABA750, Word, (Game &game)) {
-    return func_08ABA6A4(game, 0u, 0xFFFFu);
+    return init_or_destroy_static_pair_mutex(game, 0u, 0xFFFFu);
 }
 
 // holder: if *holder is an object, tail-calls its vtable slot +0x34 with the object; otherwise returns 0.
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08ABB5E4u, func_08ABB5E4, Void, (Game &game)) {
 }
 
 // holder: if *holder is an object, tail-calls its vtable slot +0x44 with (object, holder); otherwise returns untouched.
-GT_FUNCTION(0x08ABB678u, func_08ABB678, Void, (Game &game, Ptr<Object_08ABB678> holder)) {
+GT_FUNCTION(0x08ABB678u, stop_started_voice, Void, (Game &game, Ptr<Object_08ABB678> holder)) {
     if (holder == 0u) return;
     const Ptr<Object_08ABB678_object> object = holder->f0;
     if (object == 0u) return;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08ABB678u, func_08ABB678, Void, (Game &game, Ptr<Object_08ABB678> 
 GT_FUNCTION(0x08ABBEF8u, set_held_object_flag, Void, (Game &game, Ptr<Object_08ABBEF8> holder, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     if (holder == 0u) return;
-    const Ptr<Object_08ABBEF8_object> object = holder->f0;
+    const Ptr<Object_08ABBEF8_object> object = holder->held_object;
     if (object == 0u) return;
     const Ptr<Object_08ABBEF8_vtable> vtable = object->f0;
     call_address(game, vtable->f78, {object, holder, value});

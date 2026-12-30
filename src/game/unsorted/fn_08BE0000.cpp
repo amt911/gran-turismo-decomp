@@ -15,7 +15,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08BE0548u, func_08BE0548, Word, (Game &game, Ptr<Object_08BE0548> self)) {
+GT_FUNCTION(0x08BE0548u, install_callbacks, Word, (Game &game, Ptr<Object_08BE0548> self)) {
     const Ptr<Object_08BE0548_target> target = self->f8;
     self->f10 = 0x08BE09C0u;
     self->f14 = self;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BE0584u, func_08BE0584, Word, (Game &)) {
     return 0x08BE1430u;
 }
 
-GT_FUNCTION(0x08BE0590u, func_08BE0590, Word, (Game &game, Ptr<Object_08BE0590> self, u32 enable_word)) {
+GT_FUNCTION(0x08BE0590u, set_callbacks_enabled, Word, (Game &game, Ptr<Object_08BE0590> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BE0590_result> target = self->f8;
     if (enable != 0u) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BE0590u, func_08BE0590, Word, (Game &game, Ptr<Object_08BE0590> 
     return 0x08BE0EB8u;
 }
 
-GT_FUNCTION(0x08BE05E4u, func_08BE05E4, Word, (Game &game, Ptr<Object_08BE05E4> self)) {
+GT_FUNCTION(0x08BE05E4u, install_callbacks_2, Word, (Game &game, Ptr<Object_08BE05E4> self)) {
     const Ptr<Object_08BE05E4_target> target = self->f8;
     self->f10 = 0x08BE0FC4u;
     self->f14 = self;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08BE05E4u, func_08BE05E4, Word, (Game &game, Ptr<Object_08BE05E4> 
     return 0x08BE0EB8u;
 }
 
-GT_FUNCTION(0x08BE0614u, func_08BE0614, Word, (Game &game, Ptr<Object_08BE0614> self, u32 enable_word)) {
+GT_FUNCTION(0x08BE0614u, set_callbacks_enabled_2, Word, (Game &game, Ptr<Object_08BE0614> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BE0614_result> target = self->f8;
     if (enable != 0u) {
@@ -80,10 +80,10 @@ GT_FUNCTION(0x08BE0614u, func_08BE0614, Word, (Game &game, Ptr<Object_08BE0614> 
 }
 
 GT_FUNCTION(0x08BE0668u, Class_08CC6910_call_child_method, Word, (Game &game, Ptr<Object_08BE0668> self)) {
-    const Ptr<Object_08BE0828_2> child = self->fC;
+    const Ptr<Object_08BE0828_2> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BE0668_table> table = child->f0;
+        const Ptr<Object_08BE0668_table> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -103,8 +103,8 @@ GT_FUNCTION(0x08BE068Cu, Class_08CC68A8_call_child_method, Word, (Game &game, Pt
 
 // Copies the shared-pointer pair of the weak reference at a1 (object +0x20, control block +0x24) into the pointer at a0 and returns it.
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
-GT_FUNCTION(0x08BE13DCu, func_08BE13DC, Void, (Game &game, Ptr<Object_08BE13DC> out, Ptr<Object_08AC032C> source)) {
-    const Ptr<Object_08BC0DA8_block> control = source->f24;
+GT_FUNCTION(0x08BE13DCu, lock_weak_pointer, Void, (Game &game, Ptr<Object_08BE13DC> out, Ptr<Object_08AC032C> source)) {
+    const Ptr<Object_08BC0DA8_block> control = source->control;
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
@@ -116,14 +116,14 @@ GT_FUNCTION(0x08BE13DCu, func_08BE13DC, Void, (Game &game, Ptr<Object_08BE13DC> 
             }
         }
     }
-    const u32 object = source->f20;
+    const u32 object = source->weak_object;
     out->f0 = object;
 }
 
 // Copies the shared-pointer pair of the weak reference at a1 (object +0x20, control block +0x24) into the pointer at a0 and returns it.
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
-GT_FUNCTION(0x08BE1528u, func_08BE1528, Void, (Game &game, Ptr<Object_08BE1528> out, Ptr<Object_08AC032C> source)) {
-    const Ptr<Object_08BC0DA8_block> control = source->f24;
+GT_FUNCTION(0x08BE1528u, lock_weak_pointer_2, Void, (Game &game, Ptr<Object_08BE1528> out, Ptr<Object_08AC032C> source)) {
+    const Ptr<Object_08BC0DA8_block> control = source->control;
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
@@ -135,29 +135,29 @@ GT_FUNCTION(0x08BE1528u, func_08BE1528, Void, (Game &game, Ptr<Object_08BE1528> 
             }
         }
     }
-    const u32 object = source->f20;
+    const u32 object = source->weak_object;
     out->f0 = object;
 }
 
 // Destroys the members of the object: releases its shared and weak blocks, frees its text, then resets its vtable.
 GT_FUNCTION(0x08BE1AD4u, Class_08CC68D0_destroy, Word, (Game &game, Ptr<Object_08BE0828_2> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
+    object->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     const u32 first = object->f68;
     if (first != 0u) release_block(game, first);
-    const u32 text = object->f50.f0;
+    const u32 text = object->text.string_data;
     if (text - 0xCu != data_08D75298) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, text - 0xCu);
     }
     const u32 offsets[4] = {0x4Cu, 0x44u, 0x3Cu, 0x2Cu};
     for (const u32 offset : offsets) {
-        if (offset == 0x2Cu) object->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68F0);
+        if (offset == 0x2Cu) object->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC68F0);
         const u32 block = word(game, object + offset);
         if (block != 0u) release_block(game, block);
     }
-    const u32 weak = object->f24;
+    const u32 weak = object->weak_count;
     if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
-    object->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC3000);
+    object->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC3000);
     return methods_08CC3000;
 }
 
@@ -165,27 +165,27 @@ GT_FUNCTION(0x08BE1AD4u, Class_08CC68D0_destroy, Word, (Game &game, Ptr<Object_0
 // then calls 0x08B64654 on it.
 GT_FUNCTION(0x08BE1DA4u, Class_08CC68D0_destroy_and_free, Void, (Game &game, Ptr<Object_08BE0828_2> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
+    self->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     release_block(game, self->f68);
-    const u32 text = self->f50.f0;
+    const u32 text = self->text.string_data;
     if (text - 0xCu != data_08D75298) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, text - 0xCu);
     }
     release_block(game, self->f4C);
     release_block(game, self->f44);
-    release_block(game, self->f3C);
-    const u32 base_block = self->f2C;
-    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68F0);
+    release_block(game, self->body);
+    const u32 base_block = self->base_block;
+    self->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC68F0);
     release_block(game, base_block);
-    const u32 weak = self->f24;
+    const u32 weak = self->weak_count;
     if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
-    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC3000);
+    self->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC3000);
     operator_delete(game, self);
 }
 
 // Calls the function pointer at +0x10 with the word at +0xC.
 GT_FUNCTION(0x08BE3BC0u, func_08BE3BC0, Word, (Game &game, Ptr<Object_08BE3BC0> self)) {
-    const u32 method = self->f10;
+    const u32 method = self->method;
     const u32 argument_value = self->fC;
     low_word_before(game, self);
     return call_address(game, method, {argument_value}).v0;
@@ -198,24 +198,24 @@ GT_FUNCTION(0x08BE3BD0u, split_off_block, Word, (Game &game, Ptr<Object_08BE3BD0
     GT_FRAME(0x10u);
     const Ptr<Object_08BE3BD0_1> record = static_cast<u32>(operator_new(game, 0x1Cu));
     if (record != 0u) {
-        record->f18 = amount;
-        record->f14 = node->f14;
-        record->fC = node->fC;
-        const Ptr<Object_08BE3BD0_1> owner_link = node->fC;
-        node->f14 += amount;
-        node->f18 -= amount;
-        record->f10 = node;
-        if (owner_link != 0u) owner_link->f10 = record;
-        const Ptr<Object_08BE3BD0_head> head = node->f0;
-        node->fC = record;
+        record->capacity = amount;
+        record->start = node->start;
+        record->after_block = node->after_block;
+        const Ptr<Object_08BE3BD0_1> owner_link = node->after_block;
+        node->start += amount;
+        node->capacity -= amount;
+        record->before_block = node;
+        if (owner_link != 0u) owner_link->before_block = record;
+        const Ptr<Object_08BE3BD0_head> head = node->head;
+        node->after_block = record;
         if (head == 0u) {
-            record->f0 = 0u;
+            record->head = 0u;
         } else {
-            record->f4 = 0u;
-            record->f0 = head;
-            record->f8 = head->f0;
+            record->previous = 0u;
+            record->head = head;
+            record->next = head->f0;
             const Ptr<Object_08BE3BD0_1> head_next = head->f0;
-            if (head_next != 0u) head_next->f4 = record;
+            if (head_next != 0u) head_next->previous = record;
             head->f0 = record;
         }
     }

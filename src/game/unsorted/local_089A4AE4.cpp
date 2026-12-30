@@ -34,7 +34,7 @@ void walk_list(Game &game, u32 self, u32 prepare, u32 head) {
         String_from_text(game, text, word(game, node), flag);
         String_copy(game, name, text);
         put(game, name + 4u, node);
-        const u64 consumed = func_08BE9D90(game, self, name);
+        const u64 consumed = find_or_insert_string_key_3(game, self, name);
         put(game, frame.at(0x24u), static_cast<u32>(consumed >> 32));
         put(game, frame.at(0x8u), static_cast<u32>(consumed));
         put8(game, frame.at(0xCu), static_cast<u8>(u8_at(game, (frame.at(0x24u)))));

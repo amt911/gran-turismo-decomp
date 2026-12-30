@@ -33,7 +33,7 @@ u32 member_or_complain(Game &game, u32 self, u32 offset, u32 text) {
 
 } // namespace
 
-GT_FUNCTION(0x0898949Cu, func_0898949C, Void, (Game &game, u32 self, Ptr<u32> second)) {
+GT_FUNCTION(0x0898949Cu, set_localized_text_from_holder, Void, (Game &game, u32 self, Ptr<u32> second)) {
     u32 member;
     {
         GT_FRAME(0x10u);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A352F4u, set_stream_paused, Void, (Game &game, u32 created, u32 
 
 // 0x08A97A6C(slot, half(self + 0x14) == 0) fills the frame slot; then out is rebuilt from the slot (unless it is the
 // slot) and the slot released.
-GT_FUNCTION(0x08A73C54u, func_08A73C54, Word, (Game &game, Ptr<Object_08A73C54> self, u32 out)) {
+GT_FUNCTION(0x08A73C54u, logical_not_signed_half, Word, (Game &game, Ptr<Object_08A73C54> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 value = sext(self->f14, 16u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A73C54u, func_08A73C54, Word, (Game &game, Ptr<Object_08A73C54> 
 
 // 0x08A85B1C(slot, -half(self + 0x14)) fills the frame slot; then out is rebuilt from the slot (unless it is the
 // slot) and the slot released.
-GT_FUNCTION(0x08A73C9Cu, func_08A73C9C, Word, (Game &game, Ptr<Object_08A73C9C> self, u32 out)) {
+GT_FUNCTION(0x08A73C9Cu, negate_signed_half, Word, (Game &game, Ptr<Object_08A73C9C> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 value = sext(self->f14, 16u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A73CE4u, get_integer_value, Word, (Game &game, Ptr<Object_08A73C
 
 // 0x08A85B1C(slot, ~half(self + 0x14)) fills the frame slot; then out is rebuilt from the slot (unless it is the
 // slot) and the slot released.
-GT_FUNCTION(0x08A74104u, func_08A74104, Word, (Game &game, Ptr<Object_08A74104> self, u32 out)) {
+GT_FUNCTION(0x08A74104u, bitwise_not_signed_half, Word, (Game &game, Ptr<Object_08A74104> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     const u32 value = sext(self->f14, 16u);

@@ -28,7 +28,7 @@ u32 release_holder(Game &game, u32 holder, u32 value) {
 // *p, else *p + (word +0 or +4 chosen by comparing *p, unsigned, with the bounds); the result is v0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): *p != 0 with the upper bound +12 equal to 0 (the word +4 nonzero: the lower
 // bound +8 is loaded in the delay slot of the bne and the compares go on as with +12 set; the word +4 zero: *p = word +0 + *p, v0 the same, the lw / addu sitting in the
-// j's delay slot) and a lower bound at or above the upper one (sltu of *p with the lower bound, then word +4 when it holds, else word +0), as for func_08C4045C of batch 63.
+// j's delay slot) and a lower bound at or above the upper one (sltu of *p with the lower bound, then word +4 when it holds, else word +0), as for clamp_element_flag_relocation of batch 63.
 void clamp_step_void(Game &game, u32 limits, u32 p) {
     const u32 x = word(game, p);
     u32 result = 0u;
@@ -74,53 +74,53 @@ GT_FUNCTION(0x0886FCA4u, Class_08CBF868_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x0887172Cu, Class_08CBF9A0_destroy, Word, (Game &game, Ptr<Object_08871338> self)) {
-    self->f0 = methods_08CBF9A0;
-    const Ptr<u32> holder = self->f10;
+    self->method_table = methods_08CBF9A0;
+    const Ptr<u32> holder = self->shared_object;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)release_holder(game, holder, self->fC);
+            (void)release_holder(game, holder, self->bound_holder);
         }
-        self->fC = 0u;
-        self->f10 = 0u;
+        self->bound_holder = 0u;
+        self->shared_object = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
 GT_FUNCTION(0x0887AD7Cu, Class_08CBFDA8_destroy, Word, (Game &game, Ptr<Object_08869D28_1> self)) {
-    self->f0 = methods_08CBFDA8;
-    const Ptr<u32> holder = self->f8;
+    self->method_table = methods_08CBFDA8;
+    const Ptr<u32> holder = self->child;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)release_holder(game, holder, self->f4);
+            (void)release_holder(game, holder, self->entry_store);
         }
-        self->f4 = 0u;
-        self->f8 = 0u;
+        self->entry_store = 0u;
+        self->child = 0u;
     }
-    self->f0 = methods_08CBFDE8;
+    self->method_table = methods_08CBFDE8;
     return methods_08CBFDE8;
 }
 
 GT_FUNCTION(0x0887C644u, Class_08CBFE88_destroy, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
-    self->f0 = methods_08CBFE88;
-    const Ptr<u32> holder = self->f8;
+    self->method_table = methods_08CBFE88;
+    const Ptr<u32> holder = self->instance;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)release_holder(game, holder, self->f4);
+            (void)release_holder(game, holder, self->holder);
         }
-        self->f4 = 0u;
-        self->f8 = 0u;
+        self->holder = 0u;
+        self->instance = 0u;
     }
-    self->f0 = methods_08CBFEB0;
+    self->method_table = methods_08CBFEB0;
     return methods_08CBFEB0;
 }
 
-// func_0890AFC0(this): when the holder this[1] is set, vtable[0](holder, this[0]) and both words cleared. v0 = the call's result (untouched without a holder).
+// release_holder_via_vtable(this): when the holder this[1] is set, vtable[0](holder, this[0]) and both words cleared. v0 = the call's result (untouched without a holder).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (the beqz skips the call and both clears; v0 untouched).
-GT_FUNCTION(0x0890AFC0u, func_0890AFC0, Void, (Game &game, Ptr<Object_0890AFC0> self)) {
+GT_FUNCTION(0x0890AFC0u, release_holder_via_vtable, Void, (Game &game, Ptr<Object_0890AFC0> self)) {
     const Ptr<u32> holder = self->f4;
     if (holder == 0u) return;
     {
@@ -131,17 +131,17 @@ GT_FUNCTION(0x0890AFC0u, func_0890AFC0, Void, (Game &game, Ptr<Object_0890AFC0> 
     self->f4 = 0u;
 }
 
-// func_08AD0700(this): func_08B1A3F4(this + 0x368); then, for a set holder this[0x364 / 4], vtable[0](holder, this[0x360 / 4]) and both words cleared; tail call of Class_08CD7B80_destroy(this + 0x248).
+// destroy_object_and_release_holder(this): func_08B1A3F4(this + 0x368); then, for a set holder this[0x364 / 4], vtable[0](holder, this[0x360 / 4]) and both words cleared; tail call of Class_08CD7B80_destroy(this + 0x248).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a set holder (the routes see only a null one: the virtual call vtable[0](holder, this[0x360 / 4]) and the two clears are checked against the asm only).
-GT_FUNCTION(0x08AD0700u, func_08AD0700, Void, (Game &game, Ptr<Object_08AD0700> self)) {
+GT_FUNCTION(0x08AD0700u, destroy_object_and_release_holder, Void, (Game &game, Ptr<Object_08AD0700> self)) {
     {
         GT_FRAME(0x10u);
         func_08B1A3F4(game, self + 0x368u);
-        const u32 holder = self->f248.f20.fF8.f4;
+        const u32 holder = self->f248.archive_data.file_request.f4;
         if (holder != 0u) {
-            (void)(release_holder(game, holder, self->f248.f20.fF8.f0));
-            self->f248.f20.fF8.f4 = 0u;
-            self->f248.f20.fF8.f0 = 0u;
+            (void)(release_holder(game, holder, self->f248.archive_data.file_request.method_table));
+            self->f248.archive_data.file_request.f4 = 0u;
+            self->f248.archive_data.file_request.method_table = 0u;
         }
     }
     Class_08CD7B80_destroy(game, address_of(self->f248));
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08C41444u, func_08C41444, Void, (Game &game, Ptr<Object_08AF7460_1
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C4199Cu, func_08C4199C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
+GT_FUNCTION(0x08C4199Cu, clamp_step_for_mesh_relocation, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 

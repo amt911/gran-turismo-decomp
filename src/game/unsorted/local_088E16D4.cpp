@@ -26,7 +26,7 @@ u32 call_with_constant_pair(Game &game, u32 table, u32 copy, u32 object, u32 nam
     const u32 low = word(game, table);
     put(game, copy, low);
     put(game, copy + 4u, high);
-    return func_08BF0A6C(game, object, name, copy);
+    return set_and_push_node_2(game, object, name, copy);
 }
 
 } // namespace
@@ -40,11 +40,11 @@ GT_FUNCTION(0x088E16D4u, get_remaining_time, DoubleWord, (Game &game, Ptr<Object
     const u32 limit = func_088D9F80(game, self);
     if (!(index < static_cast<s32>(limit))) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (func_088DAA84(game, self) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    const Ptr<Object_088E7E94> entry = address_of(self->fC0->f0[index]);
-    if (entry->fC == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    if (static_cast<s32>(entry->f4) != 1) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[index]);
+    if (entry->linked_object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    if (static_cast<s32>(entry->entry_type) != 1) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (is_effective_flag_set(game, entry) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    const u32 scale = func_088D5D34(game, address_of(self->f4[0u]));
+    const u32 scale = func_088D5D34(game, address_of(self->course_codes[0u]));
     if (static_cast<s32>(scale) < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     const u64 position_pair = get_time_milliseconds(game, self);
     const u32 position = static_cast<u32>(position_pair);

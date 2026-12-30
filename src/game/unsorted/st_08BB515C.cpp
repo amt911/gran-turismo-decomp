@@ -186,57 +186,57 @@ GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08BB1D0C_2, local_0, 0u);
     const Ptr<Object_08BB3B64> holder = get_size_class_pools(game);
-    local_0.f0 = 0x14u;
-    Ptr<Object_08BB3B64> pool = holder->f30;
+    local_0.key = 0x14u;
+    Ptr<Object_08BB3B64> pool = holder->pool;
     Ptr<Object_08BB515C_record> record = 0u;
     if (pool != 0u && pool->f10 == 0x14u) {
-        if (pool->fC == 0u) {
-            const u32 bytes = pool->f14 * 0x14u;
+        if (pool->record_copy == 0u) {
+            const u32 bytes = pool->element_size * 0x14u;
             pool_grow_zr914(game.rt, game.ctx, pool, 0x14u, bytes, 0u, frame.at(0x4u), frame.at(0xCu));
         }
         record = pool_pop_zr914(game, pool);
     } else {
-        const Ptr<Object_08BB35FC> map = address_of(holder->f24);
-        const Ptr<Object_08BB515C_found> found = find_upper_bound(game, pointer_cast<u32>(holder->f24.f0), holder->f24.f4, &local_0, 0x08BB1B40u);
+        const Ptr<Object_08BB35FC> map = address_of(holder->map);
+        const Ptr<Object_08BB515C_found> found = find_upper_bound(game, pointer_cast<u32>(holder->map.f0), holder->map.f4, &local_0, 0x08BB1B40u);
         bool have_pool = false;
-        if (holder->f24.f4 != found) {
+        if (holder->map.f4 != found) {
             pool = found->f0;
-            if (pool->f10 == local_0.f0) {
-                holder->f30 = pool;
+            if (pool->f10 == local_0.key) {
+                holder->pool = pool;
                 have_pool = true;
             }
         }
         if (!have_pool) {
             // No pool of this size yet: the holder's own chunks hold the new pool object.
-            if (holder->fC == 0u) {
+            if (holder->record_copy == 0u) {
                 const u32 unit = ((holder->f10 - 1u) & ~3u) + 4u;
-                const u32 bytes = unit * holder->f14;
+                const u32 bytes = unit * holder->element_size;
                 put(game, frame.at(0x10u), bytes);
                 pool_grow_zr914(game.rt, game.ctx, holder, unit, bytes, frame.at(0x10u), frame.at(0x8u), frame.at(0xCu));
             }
             const Ptr<Object_08BB515C_created> created = pool_pop_zr914(game, holder);
             put(game, frame.at(0x4u), created);
             if (created != 0u) {
-                created->f14 = holder->f38;
+                created->f14 = holder->default_element_size;
                 created->f20 = 0u;
-                created->f10 = local_0.f0;
+                created->f10 = local_0.key;
                 created->f0 = 0u;
                 created->f4 = 0u;
                 created->f8 = 0u;
                 created->fC = 0u;
                 created->f18 = 0u;
                 created->f1C = 0u;
-                const Ptr<Object_08BB515C_slot> slot = func_08BB3AE4(game, map, pointer_cast<Object_08BB35FC_1>(found), frame.at(0x4u));
-                holder->f34 = map->f0->f0;
+                const Ptr<Object_08BB515C_slot> slot = insert_word_returning_slot(game, map, pointer_cast<Object_08BB35FC_1>(found), frame.at(0x4u));
+                holder->entry = map->f0->f0;
                 pool = slot->f0;
-                holder->f30 = pool;
+                holder->pool = pool;
                 have_pool = true;
             }
         }
         if (have_pool) {
-            if (pool->fC == 0u) {
+            if (pool->record_copy == 0u) {
                 const u32 unit = ((pool->f10 - 1u) & ~3u) + 4u;
-                const u32 bytes = unit * pool->f14;
+                const u32 bytes = unit * pool->element_size;
                 pool_grow_zr914(game.rt, game.ctx, pool, unit, bytes, 0u, frame.at(0xCu), frame.at(0x8u));
             }
             record = pool_pop_zr914(game, pool);

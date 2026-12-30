@@ -145,7 +145,7 @@ GT_FUNCTION(0x08808690u, get_xml_file_text, Void, (Game &game, u32 result, Ptr<O
     const u32 built = frame.at(0x50u);
     const u32 copy = frame.at(8u);
     GT_LOCAL(u32, holder, 0u);
-    request_file_with_zero_pair_2(game, built, text_slot->f0, 1u);
+    request_file_with_zero_pair_2(game, built, text_slot->text, 1u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, built + offset));
     if (word(game, copy) != 0u) {
         func_08A40C14(game, result, &g_08CF6ED8);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08808CC8u, create_object_for_owner_2, Word, (Game &game, u32 owner
 // registers its handlers.
 GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 handler = self->f0->f108;
+    const u32 handler = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08C98334, frame.at(1u));
     call_pointer(game, handler, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
@@ -205,21 +205,21 @@ GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &ga
 GT_FUNCTION(0x0880B41Cu, mSpectatorDisplayFace_construct, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CBA3A0;
-    self->f38 = methods_08CBA5D8;
+    self->method_table = methods_08CBA3A0;
+    self->second_method_table = methods_08CBA5D8;
     const Ptr<Object_0880B41C_block> block = static_cast<u32>(operator_new(game, 0x1Cu));
     block->f0 = 0u;
     block->f4 = 0u;
     block->f8 = 0u;
     for (u32 i = 0u; i < 4u; ++i) block->fC[i] = 0u;
-    self->fE8.f0 = pointer_cast<Object_0880B34C_allocated>(block);
+    self->inner_object.f0 = pointer_cast<Object_0880B34C_allocated>(block);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D74FF8);
     const Ptr<u32> global = &g_08D75000;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *global = methods_08CBCBD0;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    self->fE8.f4 = global;
+    self->inner_object.f4 = global;
 }
 
 // (self, value): runs 0x0886923C and 0x088692E8 on the member at +0x30, then stores value at +0x200.

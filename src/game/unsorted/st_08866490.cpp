@@ -24,7 +24,7 @@ GT_FUNCTION(0x08866490u, clear_slot, Void, (Game &game, u32 self, u32 index)) {
 
 // Initialises the object at a0: sets its vtable to 0x08CBFE58, clears +0x14 and fills the four floats at +4 with 1.0; v0 = a0 + 0x10.
 GT_FUNCTION(0x0887BE64u, Class_08CBFE58_construct, Void, (Game &game, Ptr<Object_0887BE64> self)) {
-    self->f0 = methods_08CBFE58;
+    self->method_table = methods_08CBFE58;
     self->f14 = 0u;
     u32 cursor = self;
     for (u32 i = 0u; i != 4u; ++i) {

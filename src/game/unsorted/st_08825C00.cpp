@@ -59,7 +59,7 @@ GT_FUNCTION(0x08835168u, mRaceFadeActor_copy_from, Void, (Game &game, Ptr<mRaceF
     target->speed = value;
     put8(game, target + 0x80u, byte_80);
     put8(game, target + 0x81u, byte_81);
-    target->f78 = 0u;
+    target->target = 0u;
 }
 
 // One-time initialisation: if the flag byte at 0x08CE2C20 is zero, calls 0x08930864 and 0x08930844 and sets it to 1.

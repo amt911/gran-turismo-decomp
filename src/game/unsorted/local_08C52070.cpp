@@ -23,13 +23,13 @@ void copy_buffer(Runtime &rt, u32 buffer_slot, u32 length_slot, u32 source_buffe
 
 } // namespace
 
-GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> self, Ptr<Object_08C52070_1> other)) {
+GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Object_089613A8> self, Ptr<Object_08C52070_1> other)) {
     GT_FRAME(0x20u);
     if (self == other) {
         return;
     }
 
-    Ptr<Object_08C5201C_1> destination = pointer_cast<Object_08C5201C_1>(self->f0);
+    Ptr<Object_08C5201C_1> destination = pointer_cast<Object_08C5201C_1>(self->next);
     Ptr<Object_08C52070_source> source = other->f0;
 
     // Both lists have nodes: the values are assigned in place (0x08C520B4).
@@ -69,18 +69,18 @@ GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> 
     do {
         const Ptr<Object_08B5F174> node = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
         if (node + 8u != 0u) {
-            node->f10.f0 = source->f10;
-            node->fC.f0 = source->fC;
+            node->entry.f0 = source->f10;
+            node->rightmost.f0 = source->fC;
             put8(game, node + 8u, source->f8);
-            node->f10.f8 = 0u;
-            node->f10.f4 = 0u;
+            node->entry.f8 = 0u;
+            node->entry.f4 = 0u;
             const s32 length = static_cast<s32>(source->f18);
             if (length > 0) {
-                node->f10.f8 = static_cast<u32>(length);
-                node->f10.f4 = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
+                node->entry.f8 = static_cast<u32>(length);
+                node->entry.f4 = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
                 copy_buffer(game, node + 0x14u, node + 0x18u, source + 0x14u);
             } else {
-                node->f10.f8 = static_cast<u32>(length);
+                node->entry.f8 = static_cast<u32>(length);
             }
         }
         ListNode_hook(game, pointer_cast<Object_089613A8>(node), self);

@@ -32,7 +32,7 @@ GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game,
     if (object == 0u) gt_core_null_object_check(game);
     set_data_and_holders(game, object, 0x08809740u, object_slot, &first_slot, &second_slot);
     gt_core_holder_destroy(game, &second_slot.f0);
-    gt_core_holder_destroy(game, &first_slot.f0);
+    gt_core_holder_destroy(game, &first_slot.holder);
     gt_core_holder_destroy(game, &object_slot);
 }
 

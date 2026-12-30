@@ -52,10 +52,10 @@ GT_FUNCTION(0x08ACBFF0u, request_infrastructure_status, Word, (Game &game, Ptr<O
         const u32 locked = Class_08CDA730_switch_network_mode(game, &g_08D69170, 1u);
         if (locked == 0u) return 0u;
     }
-    if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&local_0)) == 0u) {
+    if (initialize_record_from_global_table(game, self, pointer_cast<Object_08ACB910_1>(&local_0)) == 0u) {
         return 0u;
     }
-    local_0.f0[3].f0 = 1u;
+    local_0.requests[3].f0 = 1u;
     return start_with_record_if_idle(game, self, &local_0);
 }
 
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AD0C9Cu, Class_08CD6BF8_load_named_resources, Word, (Game &game,
         GT_FRAME(0x140u);
         const u32 pointers = frame.at(0x0u);
         const u32 sizes = frame.at(0x20u);
-        const Ptr<Object_08AD0C9C_vtable> vtable = self->f0;
+        const Ptr<Object_08AD0C9C_vtable> vtable = self->method_table;
         put(game, frame.at(0x100u), self + 4u);
         call_pointer(game, vtable->f6C, {self, names});
         RecursiveLock_acquire(game, word(game, frame.at(0x100u)));
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AD0C9Cu, Class_08CD6BF8_load_named_resources, Word, (Game &game,
             if (size == 0u) {
                 continue;
             }
-            func_08B10170(game, frame.at(0xC0u), name, word(game, pointers + offset), size, 1u);
+            build_file_record_with_empty_ranges(game, frame.at(0xC0u), name, word(game, pointers + offset), size, 1u);
             for (u32 field = 0u; field != 0x3Cu; field += 4u)
                 put(game, frame.at(0x40u) + field, word(game, frame.at(0xC0u) + field));
             const Ptr<Object_0890153C> created = word(game, frame.at(0x60u));

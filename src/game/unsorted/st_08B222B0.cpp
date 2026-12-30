@@ -22,16 +22,16 @@ GT_FUNCTION(0x08B222B0u, Class_08CD9538_construct_4, Void, (Game &game, Ptr<Obje
     u32 child;
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD9538;
-        LightMutex_create(game, address_of(self->f4));
-        self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
-        self->f4.f28.f4 = pointer_cast<Object_08B34748_answer>(second);
+        self->method_table = methods_08CD9538;
+        LightMutex_create(game, address_of(self->mutex));
+        self->mutex.channel.waiters = pointer_cast<Object_08B34748_answer>(first);
+        self->mutex.channel.f4 = pointer_cast<Object_08B34748_answer>(second);
         func_08C4FB18(game, self + 0x34u, self);
         Class_08CD95B0_construct(game, self + 0x40u);
-        child = self->f4.f28.f4;
-        self->f4.f28.f2C.f8.f0 = &g_08D68B7C;
-        self->f4.f28.f2C.f4 = &g_08D68B7C;
-        self->f4.f28.f2C.f8.f4 = 0u;
+        child = self->mutex.channel.f4;
+        self->mutex.channel.node.f8.f0 = &g_08D68B7C;
+        self->mutex.channel.node.f4 = &g_08D68B7C;
+        self->mutex.channel.node.f8.f4 = 0u;
         put(game, self + 0x68u, 0u);
         put(game, self + 0x6Cu, 0u);
     }
@@ -41,8 +41,8 @@ GT_FUNCTION(0x08B222B0u, Class_08CD9538_construct_4, Void, (Game &game, Ptr<Obje
 // (self): calls 0x08B219B0(self), then sets the vtable 0x08CD95C0 and clears the words at +4 and +8.
 GT_FUNCTION(0x08B22C04u, Class_08CD95C0_construct, Void, (Game &game, Ptr<Object_08B22C04> self)) {
     GT_FRAME(0x10u);
-    func_08B219B0(game, address_of(self->f0));
-    self->f0 = methods_08CD95C0;
+    func_08B219B0(game, address_of(self->method_table));
+    self->method_table = methods_08CD95C0;
     self->f8 = 0u;
     self->f4 = 0u;
 }
@@ -50,8 +50,8 @@ GT_FUNCTION(0x08B22C04u, Class_08CD95C0_construct, Void, (Game &game, Ptr<Object
 // (text): text is a string object (data at +0, size at +8). Scans backwards from the last byte for '/', zeroes it and
 // tail-calls 0x08B1CB80(text, slash address); without a slash the second argument is size - 1.
 GT_FUNCTION(0x08B238C0u, remove_last_path_component, Void, (Game &game, Ptr<Object_08B1262C> text)) {
-    const Ptr<u8> begin = text->f0;
-    const u32 end = begin + text->f8;
+    const Ptr<u8> begin = text->buffer;
+    const u32 end = begin + text->length;
     if (begin == end) {
         terminate_and_update_length(game, text);
         return;
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08B278A0u, write_bits_2, Word, (Game &game, Ptr<Object_08B272A0> w
     if (count == 0) {
         return 1u;
     }
-    Ptr<u8> pointer = writer->f80;
-    s32 position = s8(writer->f84);
+    Ptr<u8> pointer = writer->output_cursor;
+    s32 position = s8(writer->bit_position);
     const u32 current = *pointer;
-    const u32 end = writer->f78;
+    const u32 end = writer->output_end;
     const u32 masked = value & ((1u << (static_cast<u32>(count) & 31u)) - 1u);
     const u32 below = current & ((1u << (static_cast<u32>(position) & 31u)) - 1u);
     const u32 shifted = masked << (static_cast<u32>(position) & 31u);
@@ -122,14 +122,14 @@ GT_FUNCTION(0x08B278A0u, write_bits_2, Word, (Game &game, Ptr<Object_08B272A0> w
             pointer = after;
         }
     }
-    writer->f84 = static_cast<u32>(position);
-    writer->f80 = pointer;
+    writer->bit_position = static_cast<u32>(position);
+    writer->output_cursor = pointer;
     return 1u;
 }
 
 // (self, limit): the smaller (unsigned) of limit and word(self+0x60), which counts as 0xFFFF unless it is in [1, 0xFFFE].
 GT_FUNCTION(0x08B28068u, clamp_to_size_limit, Word, (Game &game, Ptr<Object_08B272A0> self, u32 limit)) {
-    u32 value = self->f60;
+    u32 value = self->size_limit;
     if (0xFFFDu < value - 1u) value = 0xFFFFu;
     return limit < value ? limit : value;
 }

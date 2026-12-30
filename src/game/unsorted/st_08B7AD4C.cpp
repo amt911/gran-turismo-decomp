@@ -42,19 +42,19 @@ GT_FUNCTION(0x08B81F40u, convert_double_to_big_integer, Word, (Game &game, Ptr<O
             const u32 w4 = local_4.f0;
             level = w4 == 0u ? 1u : 2u;
             entry->f4 = w4;
-            base->f10 = level;
+            base->count = level;
         } else {
             const u32 shifted_low = (local_4.f0 << ((0u - offset) & 31u)) | local_0.f0;
             entry->f0[0u].f0 = shifted_low;
             const u32 shifted = local_4.f0 >> (offset & 31u);
             level = shifted == 0u ? 1u : 2u;
             local_4.f0 = shifted;
-            base->f10 = level;
+            base->count = level;
             entry->f4 = shifted;
         }
     } else {
         offset = func_08B815E4(game, &local_4) + 0x20u;
-        base->f10 = 1u;
+        base->count = 1u;
         level = 1u;
         entry->f0[0u].f0 = local_4.f0;
     }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B85200u, hModule_set_item, Word, (Game &game, Ptr<Object_08B8520
 // The object's virtual at vtable +0x5C fills a stack record with (record, object); the member takes it (0x08A6A23C) and
 // the record is released (0x08A69D68, whose v0 is returned).
 GT_FUNCTION(0x08B85860u, hSymbol_assign_member_from_object, Void, (Game &game, Ptr<hSymbol> self, Ptr<Object_08B85860_1> holder)) {
-    const Ptr<u32> member = address_of(self->f14);
+    const Ptr<u32> member = address_of(self->symbol_value);
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});

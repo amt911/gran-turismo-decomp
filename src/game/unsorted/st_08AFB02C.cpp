@@ -20,11 +20,11 @@ namespace gt::game {
 using namespace structured;
 
 // Constructor: sets the vtable at self to 0x08CD76F8, runs 0x08AFAC58(self), then sets the vtable to 0x08CBF428.
-GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
+GT_FUNCTION(0x08AFB02Cu, construct_base_with_reset_size, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD76F8;
+    self->method_table = methods_08CD76F8;
     reset_size(game, pointer_cast<Object_08AFAC58>(self));
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 
@@ -72,16 +72,16 @@ GT_FUNCTION(0x08AFC360u, mark_pairs_outside_tetrahedra, Void, (Game &game, u32 b
 // Scales the ints of the object at [a0] (+0x18 by f13, +0x14 by f12), stores the truncated values at +8 and +4,
 // and tail-calls the object's virtual +0x34 with (object, 0, 0, y, x). Does nothing when the object is null.
 GT_FUNCTION(0x08AFCF50u, apply_scaled_size, Word, (Game &game, Ptr<Object_08AFCE94> self, float scale_x, float scale_y)) {
-    const Ptr<Object_08AFCE94_1> object = self->f0;
+    const Ptr<Object_08AFCE94_1> object = self->source;
       // also what the virtual method finds in v0
     if (object == 0u) return self;
-    const float scaled_x = static_cast<float>(static_cast<s32>(bits_of(self->f18))) * scale_y;
-    const float scaled_y = static_cast<float>(static_cast<s32>(bits_of(self->f14))) * scale_x;
-    const Ptr<Object_08AFCED4_table> table = object->f0;
+    const float scaled_x = static_cast<float>(static_cast<s32>(bits_of(self->height))) * scale_y;
+    const float scaled_y = static_cast<float>(static_cast<s32>(bits_of(self->width))) * scale_x;
+    const Ptr<Object_08AFCED4_table> table = object->table;
     const s32 x = gt::trunc_word(scaled_x);
     const s32 y = gt::trunc_word(scaled_y);
-    object->f8 = static_cast<u32>(x);
-    object->f4 = static_cast<u32>(y);
+    object->x = static_cast<u32>(x);
+    object->y = static_cast<u32>(y);
     return call_address(game, table->f34, {object, 0u, 0u, static_cast<u32>(y), static_cast<u32>(x)}).v0;
 }
 
@@ -98,10 +98,10 @@ GT_FUNCTION(0x08B020ECu, remove_unmarked_records, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_08C47DFC_1> records = object + 0x98u;
     const Ptr<Object_08C46CB0_1> ring = object + 0x88u;
-    const s32 index = records->f0;
+    const s32 index = records->index;
     Ptr<Object_08B020EC_base> record = 0u;
-    if (index >= 0) record = word(game, object->f60.f40) + static_cast<u32>(index) * 6u;
-    const Ptr<Object_08B020EC_table_pointer> table_pointer = records->f8;
+    if (index >= 0) record = word(game, object->node_array.f40) + static_cast<u32>(index) * 6u;
+    const Ptr<Object_08B020EC_table_pointer> table_pointer = records->table_pointer;
     const u32 garbage = local_0;
     put(game, frame.at(0x14u), table_pointer);
     put(game, frame.at(0x10u), garbage);
@@ -130,14 +130,14 @@ GT_FUNCTION(0x08B020ECu, remove_unmarked_records, Void, (Game &game, Ptr<Object_
         put(game, frame.at(0x14u), word(game, frame.at(0x24u)));
         put(game, frame.at(0x18u), word(game, frame.at(0x28u)));
         put(game, frame.at(0x1Cu), word(game, frame.at(0x2Cu)));
-        record->f4 = u16(ring->f0);
-        const u32 table = word(game, object->f60.f30);
-        const u32 ring_value = ring->f0;
+        record->f4 = u16(ring->next);
+        const u32 table = word(game, object->node_array.max_count);
+        const u32 ring_value = ring->next;
         const s32 ring_index = static_cast<s16>(static_cast<u32>(signed_of(record - table) >> 1) * 0xAAAAAAABu);
-        if (ring_value == 0xFFFFFFFFu) ring->f2 = static_cast<u32>(ring_index);
-        const u32 count = ring->f4;
-        ring->f0 = static_cast<u32>(ring_index);
-        ring->f4 = count + 1u;
+        if (ring_value == 0xFFFFFFFFu) ring->index = static_cast<u32>(ring_index);
+        const u32 count = ring->count;
+        ring->next = static_cast<u32>(ring_index);
+        ring->count = count + 1u;
         record = word(game, frame.at(0x18u));
     }
 }

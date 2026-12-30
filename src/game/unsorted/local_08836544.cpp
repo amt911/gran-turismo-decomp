@@ -21,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x08836544u, mRaceSound_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name_string = frame.at(4u);
-    const u32 base_setup = self->f0->f108;
+    const u32 base_setup = self->method_table->f108;
     String_from_text(game, name_string, text_08C9B7B8, frame.at(1u));
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08836544u, mRaceSound_register_members, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08A22E38u, mSoundContext_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name_string = frame.at(4u);
-    const u32 base_setup = self->f0->f108;
+    const u32 base_setup = self->method_table->f108;
     String_from_text(game, name_string, text_08CAAA84, frame.at(1u));
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);

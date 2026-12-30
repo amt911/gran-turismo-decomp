@@ -78,40 +78,40 @@ GT_FUNCTION(0x08ABA9D8u, Class_08CD6018_forward_entry_to_owner, Word, (Game &gam
 // [0, 1]; returns the product of the floats at +0x2598, +0x259C, the level and +0x25A4.
 GT_FUNCTION(0x08AC4B78u, update_fade_level, Void, (Game &game, Ptr<Object_08AC4B78> object, float delta)) {
     float level;
-    const float up_rate = object->f25A8;
+    const float up_rate = object->up_rate;
     if (0.0f < up_rate) {
         const float step = multiply_r2260(up_rate, delta);
-        const float raised = add_r2260(object->f25A0, step);
+        const float raised = add_r2260(object->fade_level, step);
         if (!(1.0f <= raised)) {
-            object->f25A0 = raised;
+            object->fade_level = raised;
             level = raised;
         } else {
-            object->f25A0 = raised;
-            object->f25A8 = 0.0f;
-            object->f25A0 = 1.0f;
+            object->fade_level = raised;
+            object->up_rate = 0.0f;
+            object->fade_level = 1.0f;
             level = 1.0f;
         }
     } else {
-        const float down_rate = object->f25AC;
+        const float down_rate = object->down_rate;
         if (0.0f < down_rate) {
             const float step = multiply_r2260(down_rate, delta);
-            const float lowered = subtract_r2260(object->f25A0, step);
-            object->f25A0 = lowered;
+            const float lowered = subtract_r2260(object->fade_level, step);
+            object->fade_level = lowered;
             if (!(lowered <= 0.0f)) {
                 level = lowered;
             } else {
-                object->f25AC = 0.0f;
-                object->f25A0 = 0.0f;
+                object->down_rate = 0.0f;
+                object->fade_level = 0.0f;
                 object->f25B2 = 0u;
                 level = 0.0f;
             }
         } else {
-            level = object->f25A0;
+            level = object->fade_level;
         }
     }
     const float first = object->f2598;
     const float second = object->f259C;
-    const float last = object->f25A4;
+    const float last = object->last_value;
     (void)(multiply_r2260(multiply_r2260(multiply_r2260(first, second), level), last));
 }
 
@@ -124,9 +124,9 @@ GT_FUNCTION(0x08B86CA8u, stArray_forward_to_held_object, Word, (Game &game, Ptr<
         {
             GT_FRAME(0x10u);
             const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-            holder = self->f38;
+            holder = self->holder;
             if (holder == 0u) gt_core_null_object_check(game);
-            method = Ptr<stArray>(holder)->f0->f124;
+            method = Ptr<stArray>(holder)->method_table->f124;
         }
         if (method != 0x08B86CA8u) {
             return call_pointer(game, method, {holder}).v0;

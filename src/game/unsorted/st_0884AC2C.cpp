@@ -106,7 +106,7 @@ static u32 build_object_016(Game &game, u32 slot, u32 value, u32 a3, u32 a4, u32
 }
 
 // Builds a 0x28-byte object from the four values and passes it to 0x08A76AB4 with `slot`.
-GT_FUNCTION(0x0884CC98u, func_0884CC98, Word, (Game &game, u32 slot, u32, u32 first, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x0884CC98u, assign_new_car_thin_2, Word, (Game &game, u32 slot, u32, u32 first, u32 second, u32 third, u32 fourth)) {
     return build_object_016(game, slot, first, second, third, fourth);
 }
 

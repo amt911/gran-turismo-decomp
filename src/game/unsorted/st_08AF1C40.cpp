@@ -20,53 +20,53 @@ using namespace structured;
 GT_FUNCTION(0x08AF1C40u, add_to_matching_buckets, Void, (Game &game, Ptr<Object_08AF1C40> self, u32 object, u32 mask)) {
     GT_FRAME(0x30u);
     if (mask == 0u) return;
-    const s32 buckets = self->f298;
+    const s32 buckets = self->bucket_count;
     if (buckets <= 0) return;
     for (s32 bucket = 0; bucket != buckets; ++bucket) {
-        const Ptr<Object_08AF1C40_entry> entry = address_of(self->f10[bucket]);
+        const Ptr<Object_08AF1C40_entry> entry = address_of(self->entries[bucket]);
         const u32 hit = entry->f10 & mask;
         if (hit == 0u) {
             continue;
         }
-        const Ptr<Object_08AF1C40_advanced> block = self->fC;
+        const Ptr<Object_08AF1C40_advanced> block = self->block;
         const Ptr<Object_08AF1C40_list> list = entry->f8;
         if (block == 0u) {
             const Ptr<Object_08AF1C40_advanced> first_block = static_cast<u32>(gt_libc_malloc(game, 0x88u));
-            self->f10[0u].f0 = first_block;
-            self->fC = first_block;
-            const Ptr<Object_08AF1C40_advanced> cursor = self->f10[0u].f0;
-            self->f4 = first_block;
-            self->f8 = cursor;
+            self->entries[0u].f0 = first_block;
+            self->block = first_block;
+            const Ptr<Object_08AF1C40_advanced> cursor = self->entries[0u].f0;
+            self->first_block = first_block;
+            self->cursor = cursor;
             first_block->f80 = 0u;
             first_block->f84 = 0u;
-        } else if (self->f10[0u].f0 == block + 0x80u) {
+        } else if (self->entries[0u].f0 == block + 0x80u) {
             const Ptr<Object_08AF1C40_advanced> fresh = static_cast<u32>(gt_libc_malloc(game, 0x88u));
             fresh->f84 = 0u;
             block->f84 = fresh;
-            self->fC = fresh;
+            self->block = fresh;
             fresh->f80 = block;
-            self->f10[0u].f0 = fresh;
+            self->entries[0u].f0 = fresh;
         }
-        const Ptr<Object_08AF1C40_advanced> slot = self->f10[0u].f0;
+        const Ptr<Object_08AF1C40_advanced> slot = self->entries[0u].f0;
         if (slot != 0u) slot->f4 = object;
 
         // Step the cursor, moving on to the next block when this one is used up.
-        const Ptr<Object_08AF1C40_advanced> advanced = self->f10[0u].f0 + 8u;
-        const Ptr<Object_08AF1C40_advanced> current = self->fC;
-        self->f10[0u].f0 = advanced;
+        const Ptr<Object_08AF1C40_advanced> advanced = self->entries[0u].f0 + 8u;
+        const Ptr<Object_08AF1C40_advanced> current = self->block;
+        self->entries[0u].f0 = advanced;
         if (advanced == current + 0x80u) {
             const Ptr<Object_08AF1C40_advanced> next = current->f84;
             if (next != 0u) {
-                self->f10[0u].f0 = next;
-                self->fC = next;
+                self->entries[0u].f0 = next;
+                self->block = next;
             }
         }
-        self->f10[0u].f4 += 1u;
+        self->entries[0u].f4 += 1u;
 
         // Append the entry just filled to the bucket's list.
-        const Ptr<Object_08AF1C40_advanced> cursor = self->f10[0u].f0;
+        const Ptr<Object_08AF1C40_advanced> cursor = self->entries[0u].f0;
         Ptr<Object_08AF1C40_added> added = cursor - 8u;
-        if (self->fC == cursor) added = address_of(cursor->f80->f78);
+        if (self->block == cursor) added = address_of(cursor->f80->f78);
         const Ptr<Object_08AF1C40_header> header = address_of(list->f4);
         const Ptr<Object_08AF1C40_added> tail = header->f4;
         header->f4 = added;
@@ -157,12 +157,12 @@ GT_FUNCTION(0x08AF48BCu, func_08AF48BC, Float, (Game &)) {
 
 // The object's float at +0x38 divided by (float at +0x28 minus 1).
 GT_FUNCTION(0x08AF49B4u, divide_by_value_minus_one, Float, (Game &game, Ptr<Object_08AF4504_1> object)) {
-    return object->f38 / (object->f28 - 1.0f);
+    return object->depth_term / (object->depth_ratio - 1.0f);
 }
 
 // The object's float at +0x38 divided by (float at +0x28 plus 1).
 GT_FUNCTION(0x08AF49D0u, divide_by_value_plus_one, Float, (Game &game, Ptr<Object_08AF4504_1> object)) {
-    return object->f38 / (object->f28 + 1.0f);
+    return object->depth_term / (object->depth_ratio + 1.0f);
 }
 
 // The object's virtual function +8 fills a 0x40-byte stack record, from which 0x08AF4B0C computes the result.

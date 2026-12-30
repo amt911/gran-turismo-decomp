@@ -35,18 +35,18 @@ GT_FUNCTION(0x0898D484u, mTextFace_construct, Void, (Game &game, Ptr<Object_0896
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CBC030;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
+    self->method_table = methods_08CBC030;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     Class_08CCE158_construct_2(game, self + 0xF0u);
-    create_string_holder(game, address_of(self->f1E0));
-    self->f1F4 = &g_08D74FDC;
+    create_string_holder(game, address_of(self->name_string));
+    self->text = &g_08D74FDC;
     self->f1E4 = 0u;
     put8(game, self + 0x1E8u, 0u);
     put8(game, self + 0x1E9u, 0u);
     put8(game, self + 0x1EAu, 0u);
     put8(game, self + 0x1EBu, 0u);
     put(game, self + 0x1ECu, 0u);
-    self->f1F0 = 0.0f;
+    self->timer = 0.0f;
     local_4 = 256.0f;
     local_0 = 24.0f;
     set_bounds_2(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
@@ -88,14 +88,14 @@ GT_FUNCTION(0x0898D848u, mTextBoxFace_forget_class, Word, (Game &game)) {
 // cursor at +0x4BC advances by amount when amount is below that, or to the end otherwise, the flag byte at +0x4C0 becomes 1
 // and the function returns 1.
 GT_FUNCTION(0x0898D854u, advance_cursor_2, Word, (Game &game, Ptr<mTextBoxFace> object, u32 amount)) {
-    const u32 begin = object->f4BC;
-    const s32 available = static_cast<s32>(object->f4A8 - begin - object->f4AC);
+    const u32 begin = object->cursor_offset;
+    const s32 available = static_cast<s32>(object->total_count - begin - object->content_count);
     if (available <= 0) {
         return 0u;
     }
     const bool fits = static_cast<s32>(amount) < available;
-    object->f4BC = fits ? begin + amount : begin + static_cast<u32>(available);
-    object->f4C0 = 1u;
+    object->cursor_offset = fits ? begin + amount : begin + static_cast<u32>(available);
+    object->advance_flag = 1u;
     return 1u;
 }
 
@@ -103,15 +103,15 @@ GT_FUNCTION(0x0898D854u, advance_cursor_2, Word, (Game &game, Ptr<mTextBoxFace> 
 // count reaches zero. Returns 1 when the count was decremented, else 0.
 GT_FUNCTION(0x0898D8A0u, rewind_cursor, Word, (Game &game, Ptr<mTextBoxFace> self, u32 amount)) {
     u32 result = 0u;
-    if (self->f4C0 != 0u) {
-        const u32 count = self->f4BC;
+    if (self->advance_flag != 0u) {
+        const u32 count = self->cursor_offset;
         const u32 remaining = count - amount;
         if (static_cast<s32>(count) > 0) {
-            self->f4BC = remaining;
+            self->cursor_offset = remaining;
             result = 1u;
             if (static_cast<s32>(remaining) <= 0) {
-                self->f4C0 = 0u;
-                self->f4BC = 0u;
+                self->advance_flag = 0u;
+                self->cursor_offset = 0u;
             }
         }
     }
@@ -138,9 +138,9 @@ GT_FUNCTION(0x0898D910u, mTextBoxFace_key_pressed, Word, (Game &game, Ptr<mTextB
         rewind_cursor(game, object, 0x10u);
         answer = 0x2u;
     } else if (code == 0xFF1Bu) {
-        if (object->f4C0 != 0u) {
-            object->f4BC = 0u;
-            object->f4C0 = 0u;
+        if (object->advance_flag != 0u) {
+            object->cursor_offset = 0u;
+            object->advance_flag = 0u;
         }
         answer = 0x2u;
     }
@@ -150,14 +150,14 @@ GT_FUNCTION(0x0898D910u, mTextBoxFace_key_pressed, Word, (Game &game, Ptr<mTextB
 // 0x0898D9E8: adds increment to the accumulator at a1, subtracting a2 once when the sum is not below a2 and clamping
 // a negative result by adding a2; v0 = 1 when the sum was below a2, 0 otherwise.
 GT_FUNCTION(0x0898D9E8u, advance_ring_index, Void, (Game &game, Ptr<mTextBoxFace>, Ptr<Object_0898D9E8_1> address, u32 modulus, u32 increment)) {
-    u32 value = address->f0 + increment;
+    u32 value = address->ring_index + increment;
     const bool below = static_cast<s32>(value) < static_cast<s32>(modulus);
-    address->f0 = value;
+    address->ring_index = value;
     if (!below) {
         value -= modulus;
-        address->f0 = value;
+        address->ring_index = value;
     }
-    if (static_cast<s32>(value) < 0) address->f0 = modulus + value;
+    if (static_cast<s32>(value) < 0) address->ring_index = modulus + value;
 }
 
 GT_FUNCTION(0x0898DA18u, mTextBoxFace_call_member, Word, (Game &game, Ptr<mTextBoxFace> self, Ptr<Object_0898DA18_1> pointer, u32 argument_value)) {
@@ -331,12 +331,12 @@ GT_FUNCTION(0x0898FF78u, func_0898FF78, Void, (Game &game)) {
 
 GT_FUNCTION(0x0898FFC8u, func_0898FFC8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BF08A8(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    const Ptr<Object_0896BF44> list = get_empty_textbox_face_property_map(game);
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 

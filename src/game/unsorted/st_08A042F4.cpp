@@ -103,20 +103,20 @@ GT_FUNCTION(0x08A06E9Cu, func_08A06E9C, Word, (Game &game, Ptr<mColorFace> objec
 // +0xF4 and +0xE8, then runs 0x0896BC0C on the object.
 GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x20u);
-    object->f0 = methods_08CBC288;
-    object->f38 = methods_08CBC4C0;
+    object->method_table = methods_08CBC288;
+    object->second_method_table = methods_08CBC4C0;
     destroy_range_and_free(game, address_of(object->face_color));
 
-    func_08C12060(game, object->f100.f0, object->f100.f4);
+    destroy_element_range_2(game, object->f100.f0, object->f100.f4);
     const u32 buffer = object->f100.f0;
     if (buffer != 0u) gt_libc_free(game, buffer);
 
-    func_08BEEA84(game, object->fF4.f0, object->fF4.f4);
-    const u32 second = object->fF4.f0;
+    func_08BEEA84(game, object->fF4.begin, object->fF4.end);
+    const u32 second = object->fF4.begin;
     if (second != 0u) free_memory(game, second);
 
-    func_08BEEA84(game, object->fE8.f0, object->fE8.f4);
-    const u32 first = object->fE8.f0;
+    func_08BEEA84(game, object->fE8.begin, object->fE8.end);
+    const u32 first = object->fE8.begin;
     if (first != 0u) free_memory(game, first);
 
     return mWidget_destroy_2(game, pointer_cast<mWidget>(object));
@@ -127,14 +127,14 @@ GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1
 GT_FUNCTION(0x08A08D14u, mColorFace_construct, Void, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(object));
-    object->f0 = methods_08CBC288;
-    object->f38 = methods_08CBC4C0;
-    object->fE8.f8 = 0.0f;
-    object->fE8.f4 = 0u;
-    object->fF4.f8 = 0.0f;
-    object->fF4.f4 = 0u;
-    object->fE8.f0 = 0u;
-    object->fF4.f0 = 0u;
+    object->method_table = methods_08CBC288;
+    object->second_method_table = methods_08CBC4C0;
+    object->fE8.storage_end = 0.0f;
+    object->fE8.end = 0u;
+    object->fF4.storage_end = 0.0f;
+    object->fF4.end = 0u;
+    object->fE8.begin = 0u;
+    object->fF4.begin = 0u;
     object->f100.f0 = 0u;
     object->f100.f8 = 0u;
     object->f100.f4 = 0u;
@@ -160,8 +160,8 @@ GT_FUNCTION(0x08A08D14u, mColorFace_construct, Void, (Game &game, Ptr<Object_089
     object->f184 = 0u;
     object->f188 = 0u;
     object->f18C = 0u;
-    const u32 flags = object->f1A0 & ~0xFFu;
-    object->f1A0 = flags;
+    const u32 flags = object->mode_flags & ~0xFFu;
+    object->mode_flags = flags;
 }
 
 // Forwards (a0, a1) to the virtual +0x1F8 of the object in a2, as (a2, a1, a0); 0 when a2 is null or refused.
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A0D51Cu, set_bounds, Word, (Game &game, Ptr<mVBox> object, u32 f
 GT_FUNCTION(0x08A0E888u, mAdjustment_construct_2, Word, (Game &game, Ptr<mAdjustment> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = methods_08CC6BD0;
+    object->method_table = methods_08CC6BD0;
     object->f18 = 1.0f;
     object->f1D = 0u;
     object->f14 = 0u;

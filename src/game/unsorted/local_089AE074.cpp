@@ -22,7 +22,7 @@ u32 destroy_with_vectors(Game &game, u32 self) {
     put(game, self, methods_08CBB598);
     gt_libc_free(game, word(game, self + 0xB0u));
     gt_libc_free(game, word(game, self + 0x58u));
-    func_08BF8B64(game, self + 0x178u);
+    clear_circular_holder_list(game, self + 0x178u);
     {
         func_08BF919C(game, word(game, self + 0x12Cu), word(game, self + 0x12Cu + 4u));
         const u32 base = word(game, self + 0x12Cu);
@@ -58,7 +58,7 @@ u32 destroy_with_vectors(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x089AE074u, func_089AE074, Word, (Game &game, Ptr<Object_089A8CA8> self)) {
+GT_FUNCTION(0x089AE074u, destroy_render_context_vectors, Word, (Game &game, Ptr<Object_089A8CA8> self)) {
     return destroy_with_vectors(game, self);
 }
 

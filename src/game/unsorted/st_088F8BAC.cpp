@@ -12,7 +12,7 @@ using namespace structured;
 
 // Asks the two objects of each of the four slots of self (virtual +0x24) and returns how many answered yes; the first
 // `limit` of them are stored in the array `out`, when there is one. A set bit of the mask at self + 0x2C skips a slot.
-GT_FUNCTION(0x088F8BACu, func_088F8BAC, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<u32> out, u32 max_count)) {
+GT_FUNCTION(0x088F8BACu, collect_answered_slot_objects, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<u32> out, u32 max_count)) {
     GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                         {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});

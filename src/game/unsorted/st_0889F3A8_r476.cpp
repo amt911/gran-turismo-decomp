@@ -47,12 +47,12 @@ GT_FUNCTION(0x088A24D0u, relink_entry_pair, Word, (Game &game, Ptr<Object_088A11
     Ptr<u8> result = free_node_and_linked(game, self, second);
     // v0 is the second call's result unless a store below leaves its address there.
     if (first != 0xFFFFFFFFu) {
-        const Ptr<u8> address = self->fC + first;
+        const Ptr<u8> address = self->links + first;
         result = address;
         *address = second;
     }
     if (second != 0xFFFFFFFFu) {
-        const Ptr<u8> address = self->fC + second;
+        const Ptr<u8> address = self->links + second;
         result = address;
         *address = first;
     }
@@ -65,23 +65,23 @@ GT_FUNCTION(0x088A24D0u, relink_entry_pair, Word, (Game &game, Ptr<Object_088A11
 GT_FUNCTION(0x088A2B1Cu, Class_08CC27E8_construct, Word, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
-    object->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
+    object->method_table = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<Object_088A2B1C_block> block = static_cast<u32>(operator_new_array(game, count * 0x7Cu + 4u));
     block->f0 = count;
     const Ptr<Object_088A0EB4> items = address_of(block->f4);
     if (count != 0u) {
         for (u32 i = 0u; i != count; ++i) construct_without_result(game, items + i * 0x7Cu);
     }
-    object->f4 = items;
+    object->records = items;
     const Ptr<Object_088A10B4> table = static_cast<u32>(operator_new(game, 0x40u));
-    Class_08CC27D0_construct(game, table, count, object->f4);
-    object->f8 = table;
+    Class_08CC27D0_construct(game, table, count, object->records);
+    object->table = table;
     const Ptr<s8> bytes = static_cast<u32>(operator_new_array(game, count));
-    object->fC = bytes;
+    object->links = bytes;
     if (signed_of(count) > 0) {
         Ptr<s8> end = bytes;
         for (u32 i = 0u; i != count; ++i) {
-            end = address_of(object->fC[i]);
+            end = address_of(object->links[i]);
             *end = 0xFFu;
         }
         return end;

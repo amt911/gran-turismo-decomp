@@ -15,7 +15,7 @@ namespace gt::game {
 using namespace structured;
 
 // Destructor: releases the shared block at +0x100, then destroys the owned members at +0x28, +0x20, +0x18, +0x10, +0x8 and +0.
-GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, Ptr<Object_0890B3D0> self)) {
+GT_FUNCTION(0x0890B7ACu, destroy_shared_block_and_members, Void, (Game &game, Ptr<Object_0890B3D0> self)) {
     GT_FRAME(0x10u);
     func_0890B3D0(game, self);
     release_block(game, self->f100);

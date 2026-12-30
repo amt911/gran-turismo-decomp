@@ -71,7 +71,7 @@ static u32 construct_041(Game &game, u32 self) {
     put(game, block, 0u);
     put(game, block + 4u, 1u);
     const u32 first = static_cast<u32>(operator_new_array(game, 0x54u));
-    func_088F1310(game, first);
+    reset_reader_scratch_record(game, first);
     put(game, block, first);
     put(game, block + 0xCu, 1u);
     put(game, block + 8u, 0u);
@@ -112,9 +112,9 @@ static u32 construct_041(Game &game, u32 self) {
 GT_FUNCTION(0x088EC56Cu, queue_found_entry_request, Word, (Game &game, u32 caller, u32 lookup_key, Ptr<Object_088EC56C_2> object)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    const u32 source = object->f538;
+    const u32 source = object->source;
     const Ptr<Object_088EC56C_found> found = call_virtual(game, source, 0x74u, {source, lookup_key}).v0;
-    const u32 enabled = object->fB4;
+    const u32 enabled = object->callback;
     if (enabled == 0u) {
         return enabled;
     }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x088EC56Cu, queue_found_entry_request, Word, (Game &game, u32 calle
     put(game, frame.at(0x14u), 0u);
     put8(game, frame.at(0x18u), 0u);
     queue_ring_request_2(game, object, found, frame.at(0u));
-    const u32 current = object->f538;
+    const u32 current = object->source;
     if ((result = call_virtual(game, current, 0xA0u, {current}).v0) == 0u) return result;
     return push_ring_value(game, object, caller);
 }
@@ -350,12 +350,12 @@ GT_FUNCTION(0x088ED758u, handle_message, Word, (Game &game, u32 id, u32 message,
 
 // Under the lock at object +8, runs 0x088EEDD8 on each of the four 0x90-byte entries of the table at object +4.
 GT_FUNCTION(0x088EF0A8u, copy_all_source_buffers, Word, (Game &game, Ptr<Object_088EEF20> object)) {
-    const Ptr<Object_08ACD7F4_1> section = address_of(object->f8);
+    const Ptr<Object_08ACD7F4_1> section = address_of(object->mutex);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, section);
         for (u32 offset = 0u; offset != 0x240u; offset += 0x90u) {
-            copy_between_source_and_buffer(game, object->f4 + offset);
+            copy_between_source_and_buffer(game, object->block + offset);
         }
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
@@ -372,10 +372,10 @@ GT_FUNCTION(0x088F03E4u, Class_08CC3A50_write_description, Word, (Game &game, Pt
     const u32 head = word(game, word(game, self + 0xCCu) + 4u);
     put(game, stream, dest);
     count_slot = head;
-    func_08BB8ABC(game, stream, self + 0xC8u);
-    const u32 next = func_08BB8ABC(game, stream, self + 0xC9u);
-    func_08BB8ABC(game, next, self + 0xCAu);
-    func_08BB8B14(game, stream, self + 0xCBu);
+    write_description_byte_returning_writer(game, stream, self + 0xC8u);
+    const u32 next = write_description_byte_returning_writer(game, stream, self + 0xC9u);
+    write_description_byte_returning_writer(game, next, self + 0xCAu);
+    write_description_byte_void(game, stream, self + 0xCBu);
     const u32 result = write_four_bytes_2(game, stream, address_of(count_slot));
     u32 count = count_slot;
     if (count == 0u) return result;
@@ -399,7 +399,7 @@ GT_FUNCTION(0x088F03E4u, Class_08CC3A50_write_description, Word, (Game &game, Pt
     if (count != 0u) {
         index = 0u;
         do {
-            func_08BB8B14(game, stream, word(game, self + 0xD4u) + index);
+            write_description_byte_void(game, stream, word(game, self + 0xD4u) + index);
             ++index;
         } while (index < count_slot);
     }

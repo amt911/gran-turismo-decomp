@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B3393Cu, func_08B3393C, Void, (Game &game)) {
 // negative answer of 0x08B33B30, or 0x80020130 when that value changed.
 GT_FUNCTION(0x08B33E50u, read_file_with_retry, Word, (Game &game, u32 object, u32 option, u32 request)) {
     GT_FRAME(0x20u);
-    const u64 initial = func_08B33B30(game, object, option, 0u, 0u, 1u);
+    const u64 initial = seek_file_with_retry(game, object, option, 0u, 0u, 1u);
     const u32 low = static_cast<u32>(initial);
     const u32 high = static_cast<u32>(initial >> 32);
     if (signed_of(high) < 0) return static_cast<u32>(initial);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B33E50u, read_file_with_retry, Word, (Game &game, u32 object, u3
             return step;
         }
         // The second argument is not set again here: it is whatever the calls above left in that register.
-        const u64 current = func_08B33B30(game, object, option, low, high, 0u);
+        const u64 current = seek_file_with_retry(game, object, option, low, high, 0u);
         const u32 current_low = static_cast<u32>(current);
         const u32 current_high = static_cast<u32>(current >> 32);
         if (signed_of(current_high) < 0) return static_cast<u32>(current);

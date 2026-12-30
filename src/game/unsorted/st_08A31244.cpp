@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A32B74u, mXml_construct_2, Word, (Game &game, Ptr<Object_08A32B7
     constexpr u32 vtable = methods_08CB8AC8;
     object->f0 = vtable;
     mDomNode_new_object(game, address_of(object->f14));
-    const u32 result = func_08A32A14(game, object + 0x18u, address_of(object->f14));
+    const u32 result = construct_mxml_member(game, object + 0x18u, address_of(object->f14));
     object->f42C = 0u;
     return result;
 }
@@ -224,9 +224,9 @@ GT_FUNCTION(0x08A34B04u, mThread_destroy, Word, (Game &game, Ptr<mThread> object
         GT_FRAME(0x10u);
         const u32 member = object->f14;
         constexpr u32 vtable = methods_08CD1B20;
-        object->f0 = vtable;
+        object->method_table = vtable;
         if (member != 0u) destroy_and_delete_thread(game, member);
-        gt_core_holder_destroy(game, address_of(object->f18));
+        gt_core_holder_destroy(game, address_of(object->core_holder));
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
@@ -237,9 +237,9 @@ GT_FUNCTION(0x08A34B50u, mThread_destroy_and_free, Void, (Game &game, Ptr<mThrea
         GT_FRAME(0x10u);
         const u32 member = object->f14;
         constexpr u32 vtable = methods_08CD1B20;
-        object->f0 = vtable;
+        object->method_table = vtable;
         if (member != 0u) destroy_and_delete_thread(game, member);
-        gt_core_holder_destroy(game, address_of(object->f18));
+        gt_core_holder_destroy(game, address_of(object->core_holder));
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
     }
     free_memory(game, object);
@@ -258,12 +258,12 @@ GT_FUNCTION(0x08A34DBCu, replace_held_sound, Void, (Game &game, Ptr<mSound> self
     }
     if (owner == 0u) return;
     if (get_values_for_key(game, owner, &local_0, &local_4) == 0u) return;
-    const Ptr<Object_08ABBEF8> object = func_08ABBE00(game, local_0, local_4);
+    const Ptr<Object_08ABBEF8> object = get_voice_from_holder(game, local_0, local_4);
     if (object == 0u) return;
     set_volume(game, pointer_cast<Object_08ABBFAC>(object), first);
     set_pan(game, pointer_cast<Object_08ABBF54>(object), second, 1.0f);
     set_pitch(game, pointer_cast<Object_08ABBF80>(object), third);
-    func_08ABC1A8(game, object);
+    start_voice_playback(game, object);
     put(game, self + 0x20u, object);
 }
 

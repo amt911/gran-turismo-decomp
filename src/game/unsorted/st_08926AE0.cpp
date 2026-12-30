@@ -83,28 +83,28 @@ GT_FUNCTION(0x08927BE4u, skip_to_usable_entry, Word, (Game &game, Ptr<Object_089
     const bool rewind = (rewind_mode & 0xFFu) == 1u;
     const bool backwards = (backwards_flag & 0xFFu) != 0u;
     GT_FRAME(0x20u);
-    const u32 start = list->f8;
+    const u32 start = list->current_index;
     u32 index = start;
-    if (list->f0[start].f0 == 0u) {
-        s32 count = signed_of(list->f4);
+    if (list->records[start].f0 == 0u) {
+        s32 count = signed_of(list->count);
         for (s32 step = 0; step < count; ++step) {
-            const Ptr<Object_089274C8_record> entry = list->f0 + index * 8u;
+            const Ptr<Object_089274C8_record> entry = list->records + index * 8u;
             const u32 accepted = is_slot_usable_2(game, owner, entry->f4);
-            index = list->f8;
+            index = list->current_index;
             if (accepted != 0u) break;
             index = backwards ? index - 1u : index + 1u;
-            list->f8 = index;
+            list->current_index = index;
             if (rewind) {
-                list->f8 = 0u;
+                list->current_index = 0u;
                 index = 0u;
             }
-            count = signed_of(list->f4);
+            count = signed_of(list->count);
             if (signed_of(index) >= count) {
                 index = 0u;
-                list->f8 = index;
+                list->current_index = index;
             } else if (signed_of(index) < 0) {
                 index = static_cast<u32>(count) - 1u;
-                list->f8 = index;
+                list->current_index = index;
             }
         }
     }
@@ -120,18 +120,18 @@ GT_FUNCTION(0x08927BE4u, skip_to_usable_entry, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x089282E0u, update_mode_three, Void, (Game &game, Ptr<Object_0891FC34_3> object)) {
     {
         GT_FRAME(0x10u);
-        if (object->f1FB8 != 3u) return;
+        if (object->mode != 3u) return;
         if (is_neither_flag_set(game, object) != 0u) return;
-        const u32 pending = object->f2050;
+        const u32 pending = object->mode_counter;
         if (pending != 0u) return;
-        const u32 blocked = object->f2054;
+        const u32 blocked = object->step;
         if (blocked == 1u) return;
         const Ptr<Object_089282E0_record> record = func_0892778C(game, object, 3u);
         if (record->fCC == 0u) {
-            const Ptr<Object_0891FC34_3> holder = object->f1F70[0u];
-            object->f1FA4 = holder;
+            const Ptr<Object_0891FC34_3> holder = object->entries[0u];
+            object->current_entry = holder;
             call_virtual(game, holder, 0x18u, {holder, 0u});
-            object->f1FC5 = 1u;
+            object->pending_flag = 1u;
             return;
         }
         const u32 first = func_08927120(game, object);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089282E0u, update_mode_three, Void, (Game &game, Ptr<Object_0891FC
 
 // A float of the object (a0): for kind 3 (0x089277BC) the larger of 1.0 and sqrt(0x08B4A720 of the offset between two points) - 2.0,
 // otherwise the float at +0xA8 of its record (0x089277B4).
-GT_FUNCTION(0x08928794u, func_08928794, Float, (Game &game, Ptr<Object_0891FC34_3> object)) {
+GT_FUNCTION(0x08928794u, get_object_reach_distance, Float, (Game &game, Ptr<Object_0891FC34_3> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08926AB8_1, local_14, 0x14u);
     GT_LOCAL(Object_08917F78, offset_vector, 8u);
@@ -155,12 +155,12 @@ GT_FUNCTION(0x08928794u, func_08928794, Float, (Game &game, Ptr<Object_0891FC34_
     const Ptr<Object_08926AB8> record = func_089277B4(game, object);
     get_vector(game, record, &local_14);
     get_three_floats(game, &offset_vector, pointer_cast<Object_08928194_1>(object));
-    const float x = float_of(offset_vector.f0) - float_of(local_14.f0);
-    const float y = float_of(offset_vector.f4) - float_of(local_14.f4);
-    const float z = float_of(offset_vector.f8) - float_of(local_14.f8);
-    offset_vector.f0 = bits_of(x);
-    offset_vector.f4 = bits_of(y);
-    offset_vector.f8 = bits_of(z);
+    const float x = float_of(offset_vector.x) - float_of(local_14.x);
+    const float y = float_of(offset_vector.y) - float_of(local_14.y);
+    const float z = float_of(offset_vector.z) - float_of(local_14.z);
+    offset_vector.x = bits_of(x);
+    offset_vector.y = bits_of(y);
+    offset_vector.z = bits_of(z);
     put_float(game, frame.at(4u), 1.0f);
     const float square = get_squared_length_vector3(game, pointer_cast<Vector3>(&offset_vector));
     const float reach = std::sqrt(square) - 2.0f;
@@ -180,43 +180,43 @@ GT_FUNCTION(0x0892AB78u, apply_selected_change, Void, (Game &game, Ptr<Object_08
     case 1u:
     case 2u: {
         const u32 delta = selector == 1u ? 2u : 0xFFFFFFFEu;
-        const u32 flags = object->f0;
-        const u32 count = delta + object->f4;
-        object->f1 = 0u;
-        object->f4 = count;
-        object->f0 = flags & ~1u;
+        const u32 flags = object->flags;
+        const u32 count = delta + object->handle;
+        object->kind = 0u;
+        object->handle = count;
+        object->flags = flags & ~1u;
         break;
     }
     case 3u: {
-        const u32 flags = object->f0;
-        object->f8 = 1u;
-        object->f0 = flags & 0x9Du;
+        const u32 flags = object->flags;
+        object->first_capped_handle = 1u;
+        object->flags = flags & 0x9Du;
         break;
     }
     case 5u: {
-        const u32 flags = object->f0;
-        object->fA = 1u;
-        object->f0 = flags & ~4u;
+        const u32 flags = object->flags;
+        object->second_capped_half = 1u;
+        object->flags = flags & ~4u;
         break;
     }
     case 6u: {
-        const u32 flags = object->f0;
-        object->fE = 1u;
-        object->f0 = flags & ~0x10u;
+        const u32 flags = object->flags;
+        object->fourth_capped_half = 1u;
+        object->flags = flags & ~0x10u;
         break;
     }
     case 7u: {
-        const u32 flags = object->f0;
-        const u32 value = object->fC | 1u;
-        object->fC = value;
-        object->f0 = flags & ~8u;
+        const u32 flags = object->flags;
+        const u32 value = object->third_capped_half | 1u;
+        object->third_capped_half = value;
+        object->flags = flags & ~8u;
         break;
     }
     case 8u:
     case 9u: {
         const u32 delta = selector == 8u ? 1u : 0xFFFFFFFFu;
-        const u32 count = delta + object->f2;
-        object->f2 = count;
+        const u32 count = delta + object->count;
+        object->count = count;
         break;
     }
     case 4u: (void)(set_byte_bits_048(game, object + 7u, 1u)); break;
@@ -255,37 +255,37 @@ GT_FUNCTION(0x0892BA30u, set_up_resources_from_value, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     const Ptr<u8> source = func_0892B714(game, value);
     object->f2C = find_value_in_chain(game, source);
-    const Ptr<Object_0892BA30_current> state = object->f260;
+    const Ptr<Object_0892BA30_current> state = object->state;
     state->f0 = call_virtual(game, factory, 0x14u, {factory, value}).v0;
-    const Ptr<Object_0892BA30_current> current = object->f260;
+    const Ptr<Object_0892BA30_current> current = object->state;
     current->f98 = value;
 }
 
 // Constructor of the object (a0): base construction, vtable, a new 0x9C-byte state block at +0x260 with its members, and at
 // +0x264 the address of a shared static that is set up on first use.
-GT_FUNCTION(0x0892BE4Cu, func_0892BE4C, Void, (Game &game, Ptr<Object_0892B974> object)) {
+GT_FUNCTION(0x0892BE4Cu, construct_input_object_with_shared_table, Void, (Game &game, Ptr<Object_0892B974> object)) {
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D76A18);
     const Ptr<u32> shared = table_08D76A20;
     GT_FRAME(0x20u);
     Class_08CD9560_construct_3(game, pointer_cast<Object_08B21A98>(object));
-    object->f0 = methods_08CC6740;
+    object->method_table = methods_08CC6740;
     const Ptr<Object_0892BB9C_record> state = static_cast<u32>(operator_new(game, 0x9Cu));
     reset_input_and_fields(game, address_of(state->f4));
     func_0892B758(game, address_of(state->f78));
     state->f90.f0 = 0u;
     state->f90.f4 = 0u;
-    object->f260.f0 = state;
+    object->member.f0 = state;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *shared = methods_08CC6768;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    const Ptr<Object_0892BB9C_record> block = object->f260.f0;
-    object->f260.f4 = shared;
+    const Ptr<Object_0892BB9C_record> block = object->member.f0;
+    object->member.f4 = shared;
     block->f0 = 0u;
-    clear_input_record(game, object->f260.f0 + 4u);
-    initialize_halfword_header(game, object->f260.f0 + 0x40u);
-    initialize_halfword_header(game, object->f260.f0 + 0x5Cu);
-    put(game, object->f260.f0 + 0x98u, 0xFFFFFFFFu);
+    clear_input_record(game, object->member.f0 + 4u);
+    initialize_halfword_header(game, object->member.f0 + 0x40u);
+    initialize_halfword_header(game, object->member.f0 + 0x5Cu);
+    put(game, object->member.f0 + 0x98u, 0xFFFFFFFFu);
 }
 
 // Looks up the name in (a0, a1): when 0x0893656C finds nothing and 0x08938CB4 can build the record from the global at
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08931E54u, apply_id_found_by_name, Word, (Game &game, Ptr<Object_0
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return 0u;
     }
-    return func_08931D70(game, object, 0xFFFFFFFFu, low, high);
+    return update_pair_state_for_key(game, object, 0xFFFFFFFFu, low, high);
 }
 
 // Unpacks the record of the id at +0xD8 of the object (a0) and stores what 0x089324EC makes of four of its byte pairs at

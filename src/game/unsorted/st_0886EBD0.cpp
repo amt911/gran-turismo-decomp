@@ -60,7 +60,7 @@ using namespace st_0886EBD0;
 
 // Resets the object: when 0x0886A9A0(object, 5) answers non-zero, releases through 0x0886F884 / 0x0886AA0C; then clears the
 // three parts of the member at +0x70 and two of its flag bytes.
-GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> object)) {
+GT_FUNCTION(0x0886EBD0u, reset_child_five_and_member, Void, (Game &game, Ptr<Object_0886EBD0> object)) {
     GT_FRAME(0x10u);
     if (get_child(game, pointer_cast<Object_0886A9A0>(object), 5u) != 0u) {
         func_0886F884(game);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> 
     }
     set_enabled_and_path(game, object->f70, 0u, 0u);
     set_flag_and_text_2(game, object->f70, 0u, 0u);
-    func_08873260(game, object->f70, 0u, 0u);
+    set_item_flag_and_name(game, object->f70, 0u, 0u);
     const Ptr<Object_08872150> member = object->f70;
     member->f7C = 0u;
     object->f70->f140 = 0u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x0886EBD0u, func_0886EBD0, Void, (Game &game, Ptr<Object_0886EBD0> 
 GT_FUNCTION(0x0886F0E0u, rebuild_camera_matrices, Void, (Game &game, Ptr<Object_0886F0E0> object)) {
     GT_FRAME(0x120u);
     GT_LOCAL(Object_08AF4504_1, local_0, 0u);
-    const Ptr<Object_08872834_1> member = address_of(object->fC);
+    const Ptr<Object_08872834_1> member = address_of(object->view_matrix);
     const u32 first = frame.at(0x40u);
     const u32 second = frame.at(0xC0u);
     const u32 third = frame.at(0x80u);
@@ -97,36 +97,36 @@ GT_FUNCTION(0x0886F0E0u, rebuild_camera_matrices, Void, (Game &game, Ptr<Object_
 
 // Constructor: builds the 0x1D0-byte member kept at +0x70, sets the shared static at 0x08D752F8 once (kept at +0x74) and
 // ends in 0x0886AAA4(object, member).
-GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> name, Ptr<Object_0886AF24> index)) {
+GT_FUNCTION(0x0886F5FCu, construct_first_child, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> name, Ptr<Object_0886AF24> index)) {
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D752F0);
     const Ptr<u32> shared = &g_08D752F8;
     u32 attached;
     {
         GT_FRAME(0x20u);
         Class_08CBF710_construct_2(game, pointer_cast<Object_08854CAC>(object), name, index);
-        object->f0 = methods_08CBF7D8;
+        object->method_table = methods_08CBF7D8;
         const Ptr<Object_08872150> member = static_cast<u32>(operator_new(game, 0x1D0u));
         func_0887347C(game, member);
         Class_08CBF868_construct_2(game, member + 0x64u);
         const u32 empty_string = table_08D752A4;
         member->f84 = 1.0f;
-        member->f90 = methods_08CD71E8;
-        member->f134 = empty_string;
-        member->f130 = empty_string;
+        member->method_table = methods_08CD71E8;
+        member->second_string = empty_string;
+        member->first_string = empty_string;
         member->f78 = 0u;
         member->f7C = 0u;
         member->f80 = 0.0f;
         member->f138 = 0u;
         member->f13C = 0u;
         member->f140 = 0u;
-        object->f70 = member;
+        object->child = member;
         const s32 built = *guard;
         if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *shared = methods_08CBF810;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
-        attached = object->f70;
-        object->f74 = shared;
+        attached = object->child;
+        object->shared = shared;
     }
     attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(object), pointer_cast<Object_0886AAA4_1>(Ptr<Object_08872150>(attached)));
 }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x088721DCu, Class_08CBFA00_rebuild_item_pair, Void, (Game &game, Pt
     {
         GT_FRAME(0x20u);
         if (keep != 0u) return;
-        const Ptr<Object_088721DC_pair_slot> pair_slot = address_of(object->f5C);
+        const Ptr<Object_088721DC_pair_slot> pair_slot = address_of(object->pair_slot);
         Ptr<Object_08872548> pair = pair_slot->f0;
         for (u32 field = 0u; field <= 4u; field += 4u) {
             const u32 old = word(game, pair + field);
@@ -163,12 +163,12 @@ GT_FUNCTION(0x088721DCu, Class_08CBFA00_rebuild_item_pair, Void, (Game &game, Pt
         }
         Ptr<Object_088721DC_last> other = 0u;
         if (source != 0u) other = call_virtual(game, source, 0x18u, {source}).v0;
-        pair->f4 = other;
+        pair->last = other;
         const Ptr<Object_08872548> current = pair_slot->f0;
-        const Ptr<Object_088721DC_last> second = current->f4;
+        const Ptr<Object_088721DC_last> second = current->last;
         if (second == 0u) return;
         set_up_item_023(game.rt, game.ctx, object, pair_slot, 4u, second, 4u, 0x08B96E5Cu);
-        last = pair_slot->f0->f4;
+        last = pair_slot->f0->last;
         table = Ptr<Object_088721DC_last>(last)->f0;
     }
     call_address(game, Ptr<Object_088721DC_table>(table)->f28, {last});
@@ -215,11 +215,11 @@ GT_FUNCTION(0x08872AC8u, blend_look_at_view, Void, (Game &game, Ptr<Object_08872
     low_word_before(game, get_depth);
     float depth = call_pointer(game, get_depth, {source}).f0;
     if (angle < 1.0f) return;
-    const float time = object->f24.f0 + object->f24.f18;
+    const float time = object->easing.f0 + object->easing.f18;
     if (time < 1.0f) {
-        const Ptr<float> saved_eye = address_of(object->f48);
-        const Ptr<float> saved_target = address_of(object->f54);
-        const Ptr<float> saved_up = address_of(object->f60);
+        const Ptr<float> saved_eye = address_of(object->eye);
+        const Ptr<float> saved_target = address_of(object->target);
+        const Ptr<float> saved_up = address_of(object->up);
 
         GT_LOCAL(float, eye_delta, 0x54u);
         GT_LOCAL(float, eye_step, 0x60u);
@@ -253,8 +253,8 @@ GT_FUNCTION(0x08872AC8u, blend_look_at_view, Void, (Game &game, Ptr<Object_08872
         copy_vector_023(game, saved_up, address_of(up_blend));
         add_vector3(game, &up_blend, &up_blend, &up_step);
 
-        const float saved_depth = object->f70;
-        const float saved_angle = object->f6C;
+        const float saved_depth = object->depth;
+        const float saved_angle = object->angle;
         depth = saved_depth + psp_mul(time, depth - saved_depth);
         angle = saved_angle + psp_mul(time, angle - saved_angle);
         copy_vector_023(game, address_of(up_blend), address_of(up));
@@ -265,27 +265,27 @@ GT_FUNCTION(0x08872AC8u, blend_look_at_view, Void, (Game &game, Ptr<Object_08872
     const float distance = std::sqrt(get_squared_length_vector3(game, &offset));
     set_look_at_vectors(game, out, eye, pointer_cast<Object_08AF43D0_1>(&target), &up);
     func_08AF4458(game, pointer_cast<Object_08AF4458>(out), angle);
-    out->f3C = depth;
-    out->f38 = distance;
+    out->depth = depth;
+    out->distance = distance;
 }
 
 // Constructor: base and the member at +0xC, a 0x170-byte state kept at +0x5C, the shared static 0x08D753AC linked at +0x60,
 // three parameters of the member; ends in 0x08872548(state, member).
 GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> object)) {
-    const Ptr<Object_08872548_1> member = address_of(object->fC);
+    const Ptr<Object_08872548_1> member = address_of(object->vectors);
     const Ptr<s8> guard = &g_08D75398;
     const Ptr<u32> shared = &g_08D753AC;
     {
         GT_FRAME(0x20u);
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(object));
         Class_08CD72C0_construct(game, member);
-        object->f0.x = float_of(methods_08CBFA00);
-        object->fC.f0 = pointer_cast<Object_08872548_table>(methods_08CBFA2C);
+        object->position.x = float_of(methods_08CBFA00);
+        object->vectors.method_table = pointer_cast<Object_08872548_table>(methods_08CBFA2C);
         const Ptr<Object_08872548> state = static_cast<u32>(operator_new(game, 0x170u));
         state->f0 = 0u;
-        state->f4 = 0u;
-        create_default_settings_2(game, address_of(state->f8));
-        const Ptr<Object_088725E4_packet> transform = address_of(state->f24);
+        state->last = 0u;
+        create_default_settings_2(game, address_of(state->settings));
+        const Ptr<Object_088725E4_packet> transform = address_of(state->packet);
         const u32 empty_string = table_08D752A4;
         state->f14 = 3.0f;
         state->f10 = 0u;
@@ -301,28 +301,28 @@ GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> 
         transform->f4 = 1.0f;
         bits(transform->f18) = one;
         bits(transform->f1C) = zero;
-        const u32 options = state->f100;
+        const u32 options = state->options;
         put(game, state + 0x10Cu, empty_string);
-        state->f100 = with_bit_field(options, 0u, 0u, 4u);
-        state->f104.f0 = empty_string;
+        state->options = with_bit_field(options, 0u, 0u, 4u);
+        state->name.string_data = empty_string;
         put(game, state + 0x108u, empty_string);
         state->f74 = 0u;
         state->f18 = 0u;
         state->f20 = 0u;
         state->f1C = 0u;
         transform->f20 |= 4u;
-        object->f5C.f0 = state;
+        object->pair_slot.f0 = state;
         const s32 built = *guard;
         if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *shared = methods_08CBFA60;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
-        object->f5C.f4 = shared;
+        object->pair_slot.f4 = shared;
         func_08AF4468(game, pointer_cast<Object_08AF4468>(member), 1.0f);
         func_08AF4470(game, pointer_cast<Object_08AF4470>(member), 200.0f);
         func_08AF4460(game, member, float_of(0x3FE1E1E2u));
     }
-    copy_state_from_source(game, object->f5C.f0, member);
+    copy_state_from_source(game, object->pair_slot.f0, member);
 }
 
 // (holder, mode, source): in mode 1, drops the object in `holder` (virtual slot 0x2C), makes a new one from `source` (slot
@@ -333,26 +333,26 @@ GT_FUNCTION(0x088737ECu, replace_held_object, Word, (Game &game, Ptr<Object_0887
     {
         GT_FRAME(0x10u);
         if (mode != 1u) return 1u;
-        const Ptr<Object_088737EC_result> old = holder->f0;
+        const Ptr<Object_088737EC_result> old = holder->held_object;
         Ptr<Object_088737EC_result> result = old;
         if (old != 0u) {
             const Ptr<Object_088737EC_methods> methods = old->f0;
             low_word_before(game, methods);
             result = call_address(game, methods->f2C, {old}).v0;
-            holder->f0 = 0u;
+            holder->held_object = 0u;
         }
         Ptr<Object_088737EC_result> made = 0u;
         if (source != 0u) made = (result = call_virtual(game, source, 0x18u, {source}).v0);
-        holder->f0 = made;
+        holder->held_object = made;
         if (made == 0u) return result;
         const u32 method = made->f0->f8;
         const u32 code = get_offset_table_value(game, 0xEu);
         call_address(game, method, {made, code});
-        const Ptr<Object_088737EC_result> attached = holder->f0;
+        const Ptr<Object_088737EC_result> attached = holder->held_object;
         call_virtual(game, attached, 0x14u, {attached, holder});
-        const Ptr<Object_088737EC_result> named = holder->f0;
+        const Ptr<Object_088737EC_result> named = holder->held_object;
         call_virtual(game, named, 0x18u, {named, 0x08B97450u});
-        last = holder->f0;
+        last = holder->held_object;
         table = Ptr<Object_088737EC_result>(last)->f0;
     }
     low_word_before(game, table);

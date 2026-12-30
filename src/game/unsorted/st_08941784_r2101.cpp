@@ -77,7 +77,7 @@ GT_FUNCTION(0x08944304u, fill_percentage_ramp_table, Void, (Game &game)) {
 GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Object_0895E63C> self, Ptr<Object_0895E6A8_1> record, u32 mode)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    func_0895E63C(game, self);
+    clear_world_record_members(game, self);
     if ((mode & 0xFFu) == 0u) {
         return 0x08CF0000u;
     }
@@ -99,15 +99,15 @@ GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Obj
         self->f44 = static_cast<float>(g_08CDE6F4) * kThousandth;
         self->f48 = static_cast<float>(g_08CDE6F2) * kThousandth;
         self->f4C = static_cast<float>(g_08CDE6F0) * kThousandth * tiny;
-        self->f50 = static_cast<float>(g_08CDE6EF) * kNegHundredth;
-        self->f54 = static_cast<float>(g_08CDE6EE) * kHundredth;
-        self->f58 = static_cast<float>(g_08CDE6ED) * kHundredth;
+        self->low_value = static_cast<float>(g_08CDE6EF) * kNegHundredth;
+        self->scaling_reduction = static_cast<float>(g_08CDE6EE) * kHundredth;
+        self->slip_start = static_cast<float>(g_08CDE6ED) * kHundredth;
         const u32 level = g_08CF35ED;
-        self->f60 = 1.0f;
-        self->f5C = static_cast<float>(level) * kHundredth;
+        self->slip_end = 1.0f;
+        self->base_factor = static_cast<float>(level) * kHundredth;
         result = g_08CDE6EC;
         self->f69 = 1u;
-        self->f64 = static_cast<float>(result) * kHundredth;
+        self->end_factor = static_cast<float>(result) * kHundredth;
     }
 
     const u32 b0 = record->f0;
@@ -134,20 +134,20 @@ GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Obj
     }
 
     const u32 fixed = self->f69;
-    self->f18 = static_cast<float>(b0) * kTenThousand;
+    self->top_value = static_cast<float>(b0) * kTenThousand;
     self->f1C = static_cast<float>(record->f1) * kHundredth;
     self->f20 = static_cast<float>(signed_of(100u - record->f2)) * kHundredth;
     if (fixed == 0u) {
-        self->f0 = static_cast<float>(record->f3) * kNegTenThousand;
-        self->f4 = static_cast<float>(record->f4) * kHundredth;
+        self->negative_slip_threshold = static_cast<float>(record->f3) * kNegTenThousand;
+        self->reduction_factor = static_cast<float>(record->f4) * kHundredth;
     } else {
-        self->f0 = 0.0f;
-        self->f4 = 0.0f;
+        self->negative_slip_threshold = 0.0f;
+        self->reduction_factor = 0.0f;
     }
-    self->f8 = static_cast<float>(record->f5) * kTenThousand;
-    self->fC = static_cast<float>(record->f6) * kHundredth;
-    self->f10 = static_cast<float>(record->f7) * kTenThousand;
-    self->f14 = static_cast<float>(record->f8) * kHundredth;
+    self->upper_slip_threshold = static_cast<float>(record->f5) * kTenThousand;
+    self->base_value = static_cast<float>(record->f6) * kHundredth;
+    self->lower_slip_threshold = static_cast<float>(record->f7) * kTenThousand;
+    self->base_value_2 = static_cast<float>(record->f8) * kHundredth;
     const Ptr<Object_0895E6A8_table> table = pointer_cast<Object_0895E6A8_table>(&g_08CDE508);
     self->f24 = static_cast<float>(table->f10A) / 100.0f;
     self->f68 = 1u;

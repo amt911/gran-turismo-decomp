@@ -131,14 +131,14 @@ GT_FUNCTION(0x08A812D4u, register_native_function, Void, (Game &game, Ptr<u32> s
     const u32 holder = frame.at(0x4u);
     Symbol_from_text(game, &name, text_08CB15EC);
     const Ptr<Object_089382B0_1> node = allocate_memory(game, 0x18u, 4u);
-    Class_08CD42B8_construct(game, address_of(node->f0), address_of(name));
-    node->f0 = methods_08CD4658;
-    node->f14 = 0x08A80F14u;
+    Class_08CD42B8_construct(game, address_of(node->method_table), address_of(name));
+    node->method_table = methods_08CD4658;
+    node->callback = 0x08A80F14u;
     const Ptr<hFunctionObject> wrapper = allocate_memory(game, 0x18u, 4u);
     hFunctionObject_construct(game, wrapper, node);
     put(game, holder, wrapper);
     Holder_copy(game, self, holder);
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
 }
 
 // Looks up (a1, a2) and, when the result is held and found in the map at a1+0x14, copies the entry's two holders into the
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A8207Cu, find_entry_as_pair, Void, (Game &game, Ptr<u32> object,
     func_08A983D8(game, object, &g_08CF6ED8);
     assign_converted_value(game, address_of(found), list, key);
     if (found != 0u) {
-        const Ptr<Object_08A8207C_entry> entry = func_08C29370(game, address_of(list->f14), address_of(found));
+        const Ptr<Object_08A8207C_entry> entry = find_predicate_map_node(game, address_of(list->root), address_of(found));
         if (list + 0x18u != entry) {
             ArrayObject_make(game, &created, 2u);
             if (object != address_of(created)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(object), created);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A87558u, hFunctionObject_register_members, Word, (Game &game, Pt
     GT_LOCAL(Object_08C2A53C_2, local_8, 8u);
     GT_LOCAL(Object_08C2A53C_2, local_10, 0x10u);
     const u32 text = frame.at(0x4u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 method = table->f108;
     String_from_text(game, text, text_08CB194C, frame.at(0x1u));
     call_address(game, method, {object, text});
@@ -205,13 +205,13 @@ GT_FUNCTION(0x08A87558u, hFunctionObject_register_members, Word, (Game &game, Pt
     put(game, object + 0x38u, found);
     local_10.f0 = first_low;
     local_10.f4 = first_high;
-    func_08C2A53C(game, object, table_08CF6FC0, &local_10);
+    register_function_object_member_pair(game, object, table_08CF6FC0, &local_10);
 
     const u32 second_high = g_08C8F4F0;
     const u32 second_low = method_08C8F4EC[0u];
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    return func_08C2A53C(game, object, table_08CF6F9C, &local_8);
+    return register_function_object_member_pair(game, object, table_08CF6F9C, &local_8);
 }
 
 // Native method: asks the object *a3 twice for its virtual +0x54, combines the second answer with the float at a0+0x14
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A882A0u, compute_float_remainder_3, Word, (Game &game, Ptr<Objec
 }
 
 // Native method: stores in the holder a1 a new bool, "float at a0+0x14 <= what the object *a3 returns from virtual +0x54".
-GT_FUNCTION(0x08A886C8u, func_08A886C8, Word, (Game &game, Ptr<Object_08A886C8> self, u32 destination, u32, Ptr<Object_08A886C8_3> object_holder)) {
+GT_FUNCTION(0x08A886C8u, compare_float_virtual_less_equal, Word, (Game &game, Ptr<Object_08A886C8> self, u32 destination, u32, Ptr<Object_08A886C8_3> object_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, result, 0u);
 
@@ -289,15 +289,15 @@ GT_FUNCTION(0x08A889E4u, hFloat_register_members, Word, (Game &game, Ptr<Object_
 // +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A89308u, hFileStream_destroy, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
-    func_08A88DA4(game, self);
+    self->method_table = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
+    close_file_stream_state(game, self);
     const u32 owns_handle = u8_at(game, self + 0x144u);
     if (owns_handle != 0u) {
-        const Ptr<u8> handle = self->f20.f20.fF8.f0;
+        const Ptr<u8> handle = self->buffer.archive_data.file_request.method_table;
         if (handle != 0u) operator_delete_array(game, handle);
     }
-    Class_08CD7B80_destroy(game, address_of(self->f20));
-    release_text_099(game.rt, game.ctx, self->f1C, frame.at(0x0u));
+    Class_08CD7B80_destroy(game, address_of(self->buffer));
+    release_text_099(game.rt, game.ctx, self->text, frame.at(0x0u));
     return func_08A72308(game, pointer_cast<hStream>(self));
 }
 

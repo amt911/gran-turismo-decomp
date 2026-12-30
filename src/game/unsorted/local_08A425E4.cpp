@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
             const Ptr<Object_08A40BF8> found = shared;
             if (found == 0u) (void)gt_core_null_object_check(game);
             serialize_items_to_xml(game, &fragment, found, &names, word(game, frame.at(0xA4u)) + 1u);
-            func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&fragment));
+            append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&fragment));
             release_string(game, address_of(fragment), frame.at(0xEu));
             gt_core_holder_destroy(game, &shared);
             release_string(game, address_of(names), frame.at(0xDu));
@@ -107,11 +107,11 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
         String_assign(game, &indent, pointer_cast<u32>(&local_3C));
         release_string(game, address_of(local_3C), frame.at(0xCu));
     }
-    func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
+    append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
     // The opening tag.
     GT_LOCAL(Object_08B89054_1, opening, 0x38u);
     concatenate_text_and_string(game, pointer_cast<u32>(&opening), table_08CADD08, word(game, frame.at(0xA0u)));
-    func_08B89054(game, pointer_cast<Object_08B89054>(out), &opening);
+    append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), &opening);
     release_string(game, address_of(opening), frame.at(0xBu));
     // The attributes: name, "=\"", value, "\"".
     GT_LOCAL(u32, attrs, 0x4Cu);
@@ -123,14 +123,14 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
         concatenate_text_and_string(game, &local_30, table_08CADD0C, frame.at(0x54u));
         String_copy(game, &local_34, &local_30);
         String_append_text(game, pointer_cast<Object_08BEED1C>(&local_34), text_08CADD10, 2u);
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_34));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_34));
         release_string(game, address_of(local_34), frame.at(0xAu));
         release_string(game, address_of(local_30), frame.at(9u));
         get_attribute(game, address_of(local_28), node, frame.at(0x54u));
         const Ptr<Object_08A425E4_value> value = local_28;
         if (value == 0u) (void)gt_core_null_object_check(game);
         String_copy(game, &local_2C, address_of(value->f44));
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_2C));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_2C));
         release_string(game, address_of(local_2C), frame.at(8u));
         gt_core_holder_destroy(game, &local_28);
         String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD14, 1u);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
     } else {
         String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD18, 1u);
         String_copy(game, &local_20, member);
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_20));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_20));
         release_string(game, address_of(local_20), frame.at(5u));
         if (count(&kids) != 0u) (void)String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CADD1C, 1u);
         for (u32 i = 0u; i < count(&kids); ++i) {
@@ -160,16 +160,16 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
             const Ptr<Object_08A40BF8> found = local_18;
             if (found == 0u) (void)gt_core_null_object_check(game);
             serialize_items_to_xml(game, &local_1C, found, frame.at(0x54u), word(game, frame.at(0xA4u)) + 1u);
-            func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_1C));
+            append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_1C));
             release_string(game, address_of(local_1C), frame.at(4u));
             gt_core_holder_destroy(game, &local_18);
             release_string(game, frame.at(0x54u), frame.at(3u));
         }
-        if (count(&kids) != 0u) (void)func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
+        if (count(&kids) != 0u) (void)append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
         concatenate_text_and_string(game, &local_10, text_08CADD20, word(game, frame.at(0xA0u)));
         String_copy(game, &local_14, &local_10);
         String_append_text(game, pointer_cast<Object_08BEED1C>(&local_14), text_08CADD24, 2u);
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_14));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_14));
         release_string(game, address_of(local_14), frame.at(2u));
         release_string(game, address_of(local_10), frame.at(1u));
     }

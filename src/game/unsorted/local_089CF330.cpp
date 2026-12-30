@@ -54,31 +54,31 @@ GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9
         const u32 second = get_record_flag_bit20_locked(game, self, key);
         mWidget_set_insensitive(game, node, second);
         node = node_of(game, address_of(temporary));
-        node->f60 |= 8u;
+        node->flags |= 8u;
         if (value != 0u) {
             node = node_of(game, address_of(temporary));
-            func_089BAA60(game, node, value);
+            notify_attached_listener(game, node, value);
         }
         gt_core_holder_destroy(game, &temporary);
     }
 
-    func_08969188(game, &result.f0, &g_08CF6ED8);
+    func_08969188(game, &result.core, &g_08CF6ED8);
     gt_libc_page_heap_heap_lock(game, kMutex);
     const Ptr<Object_089CF330_element> element = address_of(Ptr<Object_089CF330_given>(get_active_array_element(game, self, key))->fC);
     if (address_of(result) != element) gt_core_holder_reset(game, &result, element->f0);
     if (holder != element) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(element), *holder);
-    if (key == self->fF0.fA8) self->fF0.fCC.f4 = 1u;
+    if (key == self->style.fA8) self->style.fCC.f4 = 1u;
     gt_libc_page_heap_heap_unlock(game, kMutex);
-    Ptr<Object_08808D54> node = result.f0;
+    Ptr<Object_08808D54> node = result.core;
     if (node != 0u) {
         if (value != 0u) {
             handle_object_and_grandparent(game, node, value);
-            node = result.f0;
+            node = result.core;
         }
         if (node == 0u) gt_core_null_object_check(game);
         set_reference_and_cached_word(game, node, 0u);
     }
-    gt_core_holder_destroy(game, &result.f0);
+    gt_core_holder_destroy(game, &result.core);
 }
 
 } // namespace gt::game

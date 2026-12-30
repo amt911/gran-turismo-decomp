@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BF3FC4u, func_08BF3FC4, Word, (Game &game, Ptr<Object_08808D54> 
     return pair_call_b(game, destination, text_08CA4778, second, third, method_08C8C43C, 0x08BF3EA4u);
 }
 
-GT_FUNCTION(0x08BF44D0u, func_08BF44D0, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CA48AC, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF44D0u, register_scale_bar_member, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CA48AC, u32 second, u32 third)) {
     pair_call_b_void(game, destination, text_08CA48AC, second, third, method_08C8C4CC, 0x08BF43B0u);
 }
 

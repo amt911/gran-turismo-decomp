@@ -28,7 +28,7 @@ GT_FUNCTION(0x089EDED0u, mGraphFace_enlist_at_end, Void, (Game &game)) {
 GT_FUNCTION(0x089EF1F4u, mGraphFace_property_map, Word, (Game &game, Ptr<mGraphFace> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089EF1F4_answer> answer = func_08C0B2D8(game);
+        const Ptr<Object_089EF1F4_answer> answer = get_graph_face_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mImageFace_property_map(game, pointer_cast<Object_089E1F4C>(self));
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089F37ACu, mFrameImageFace_copy_from, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x40u);
     for (u32 i = 0u; i != 8u; ++i) {
         const u32 temporary = frame.at(0x1Cu - 4u * i);
-        const Ptr<Object_089F3108_slot> slot = address_of(self->f24C[i]);
+        const Ptr<Object_089F3108_slot> slot = address_of(self->slots[i]);
         func_089E4C14(game, temporary, &g_08CF6ED8);
         if (slot != temporary) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, temporary));
         gt_core_holder_destroy(game, temporary);
@@ -69,8 +69,8 @@ GT_FUNCTION(0x089F37ACu, mFrameImageFace_copy_from, Void, (Game &game, Ptr<Objec
     mImageFace_copy_from(game, pointer_cast<Object_089E1F4C>(self), other);
     if (other == 0u) return;
     for (u32 offset = 0x22Cu; offset != 0x24Cu; offset += 4u) String_assign(game, self + offset, other + offset);
-    const float high = float_of(other->f264.f0[0u].fC);
-    const float low = float_of(other->f264.f0[0u].f8);
+    const float high = float_of(other->point_data.f0[0u].fC);
+    const float low = float_of(other->point_data.f0[0u].f8);
     put_float(game, self + 0x270u, high);
     put_float(game, self + 0x26Cu, low);
 }

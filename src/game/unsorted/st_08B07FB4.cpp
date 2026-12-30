@@ -19,9 +19,9 @@ using namespace structured;
 GT_FUNCTION(0x08B08544u, set_first_callback, Void, (Game &game, Ptr<Object_08B08544> object, u32 first, Ptr<Object_088EB964> second)) {
     GT_FRAME(0x10u);
     call_virtual(game, object, 0xD4u, {object});
-    const Ptr<Object_08B08544_vtable> vtable = object->f0;
-    object->f4 = first;
-    object->f8 = second;
+    const Ptr<Object_08B08544_vtable> vtable = object->method_table;
+    object->first_callback_id = first;
+    object->first_callback = second;
     frame.close();
     call_address(game, vtable->fD8, {object});
 }
@@ -31,9 +31,9 @@ GT_FUNCTION(0x08B08544u, set_first_callback, Void, (Game &game, Ptr<Object_08B08
 GT_FUNCTION(0x08B0859Cu, set_second_callback, Void, (Game &game, Ptr<Object_08B08544> object, u32 first, Ptr<Object_088EB964> second)) {
     GT_FRAME(0x10u);
     call_virtual(game, object, 0xD4u, {object});
-    const Ptr<Object_08B08544_vtable> vtable = object->f0;
-    object->fC = first;
-    object->f10 = second;
+    const Ptr<Object_08B08544_vtable> vtable = object->method_table;
+    object->second_callback_id = first;
+    object->second_callback = second;
     frame.close();
     call_address(game, vtable->fD8, {object});
 }
@@ -43,9 +43,9 @@ GT_FUNCTION(0x08B0859Cu, set_second_callback, Void, (Game &game, Ptr<Object_08B0
 GT_FUNCTION(0x08B085F4u, set_third_callback, Void, (Game &game, Ptr<Object_08B08544> object, u32 first, Ptr<Object_088EB964> second)) {
     GT_FRAME(0x10u);
     call_virtual(game, object, 0xD4u, {object});
-    const Ptr<Object_08B08544_vtable> vtable = object->f0;
-    object->f14 = first;
-    object->f18 = second;
+    const Ptr<Object_08B08544_vtable> vtable = object->method_table;
+    object->third_callback_id = first;
+    object->third_callback = second;
     frame.close();
     call_address(game, vtable->fD8, {object});
 }
@@ -67,9 +67,9 @@ GT_FUNCTION(0x08B0864Cu, set_fourth_callback, Word, (Game &game, Ptr<Object_08B0
 GT_FUNCTION(0x08B086A4u, set_fifth_callback, Void, (Game &game, Ptr<Object_08B08544> object, u32 first, Ptr<Object_088EB964> second)) {
     GT_FRAME(0x10u);
     call_virtual(game, object, 0xD4u, {object});
-    const Ptr<Object_08B08544_vtable> vtable = object->f0;
-    object->f24 = first;
-    object->f28 = second;
+    const Ptr<Object_08B08544_vtable> vtable = object->method_table;
+    object->fifth_callback_id = first;
+    object->fifth_callback = second;
     frame.close();
     call_address(game, vtable->fD8, {object});
 }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B08B1Cu, func_08B08B1C, Void, (Game &game, Ptr<Object_08B08AE0> 
     GT_FRAME(0x10u);
     const Ptr<Object_08B08AE0_object> block = static_cast<u32>(operator_new(game, 0x1ACu));
     func_08B09F98(game, address_of(block->f10));
-    out->f0 = block;
+    out->block = block;
     frame.close();
     clear_network_game_information(game, out);
 }

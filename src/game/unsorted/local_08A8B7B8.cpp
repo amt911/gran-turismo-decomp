@@ -85,7 +85,7 @@ u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 ho
 // 0x08A8B678: v0 < 1 (unsigned).
 // 0x08A8B718: 0 < v0 (unsigned).
 // 0x08A8B7B8: 0 < v0 (signed).
-GT_FUNCTION(0x08A8B7B8u, func_08A8B7B8, Word, (Game &game, Ptr<Object_08A8B7B8> self, u32 destination, u32, Ptr<Object_08A8B7B8_3> arguments)) {
+GT_FUNCTION(0x08A8B7B8u, pair_predicate_greater_than_zero_signed, Word, (Game &game, Ptr<Object_08A8B7B8> self, u32 destination, u32, Ptr<Object_08A8B7B8_3> arguments)) {
     return predicate_pair_compare(game, self, destination, arguments, text_08CB1BE8, 0x08B71A90u, PairOrder::GreaterThanZeroSigned);
 }
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C0B204u, build_int_result_2, Word, (Game &game, u32 destination,
     return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x089EE140u, 0x08A85B1Cu, false);
 }
 
-GT_FUNCTION(0x08C1B07Cu, func_08C1B07C, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+GT_FUNCTION(0x08C1B07Cu, build_mtime_day_dow_value, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
     return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x08A33604u, 0x08A85B1Cu, false);
 }
 

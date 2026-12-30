@@ -25,9 +25,9 @@ GT_FUNCTION(0x08B044C0u, step_body_simulation, Void, (Game &game, Ptr<Object_08A
     GT_FRAME(0x80u);
 
     // The original also loads the second chain's first entry address (a dead value) and so reads through +0x24.
-    if (view->f2 >= 0) (void)word(game, word(game, self + 0x24u));
-    Ptr<Object_08B02938_table> container = view->f8;
-    u32 entry = entry_at(game, container, view->f0);
+    if (view->position >= 0) (void)word(game, word(game, self + 0x24u));
+    Ptr<Object_08B02938_table> container = view->table;
+    u32 entry = entry_at(game, container, view->index);
     while (entry != 0u) {
         const u32 flags = Ptr<Object_08AFF62C>(entry)->fE2;
         if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u && (flags & 0x100u) == 0u)
@@ -38,14 +38,14 @@ GT_FUNCTION(0x08B044C0u, step_body_simulation, Void, (Game &game, Ptr<Object_08A
     update_element_collisions(game, self);
     solve_record_chain_constraints(game, self, dt);
 
-    container = view->f8;
-    entry = entry_at(game, container, view->f0);
+    container = view->table;
+    entry = entry_at(game, container, view->index);
     while (entry != 0u) {
-        const u32 flags = Ptr<Object_08AFD67C>(entry)->fE2;
+        const u32 flags = Ptr<Object_08AFD67C>(entry)->flags;
         if ((flags & 0x4u) == 0u && (flags & 0x80u) == 0u) {
             advance_motion_step(game, entry, dt);
-            const Ptr<Object_08B03BD0_first> first = self->f0.f38;
-            if (first != self->f0.f3C) (void)update_downward_query(game, entry, first->f0);
+            const Ptr<Object_08B03BD0_first> first = self->record_array.row_count;
+            if (first != self->record_array.constraint_count) (void)update_downward_query(game, entry, first->f0);
         }
         entry = entry_at(game, container, Ptr<Object_08AFD67C>(entry)->fE8);
     }

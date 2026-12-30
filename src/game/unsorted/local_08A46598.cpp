@@ -28,10 +28,10 @@ u32 build_list_08A46598(Game &game, u32 holder, u32 message, u32 table, u32 tabl
     GT_LOCAL(u32, local_C, 0xCu);
     Symbol_from_text(game, &local_0, message);
     const u32 object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.symbol);
     local_4 = object;
     Holder_copy(game, &local_C, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     for (u32 entry = table; entry != table_end; entry += 8u) {
         const u32 list = local_C;
         if (list == 0u) (void)gt_core_null_object_check(game);

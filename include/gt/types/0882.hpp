@@ -912,16 +912,16 @@ GT_STRUCT(Object_0882FEB0_3, 0x4) {
 
 GT_STRUCT(mOrganizer, 0x20) {
     GT_STRUCT_BEGIN(mOrganizer, 0x20)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(Ptr<Object_0885DD70>, f14, 0x14);
-    GT_MEMBER(Object_0882C234_holder_slot, f18, 0x18);
+    GT_MEMBER(Object_0882C234_holder_slot, holder_slot, 0x18);
 };
 
 GT_STRUCT(mRaceOperator, 0x18) {
     GT_STRUCT_BEGIN(mRaceOperator, 0x18)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(Ptr<Object_0885C3C8>, f14, 0x14);
 };
 

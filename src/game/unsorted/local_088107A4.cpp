@@ -36,14 +36,14 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     if (object == 0u) return;
     const s32 remaining = signed_of(high_limit - low_limit - 1u);
     if (signed_of(low_limit) > 0 && remaining <= 0) {
-        object->fE0 &= ~(1u << 14);
+        object->flags &= ~(1u << 14);
         return;
     }
     const u32 negated = 0u - value;
     const s32 magnitude = signed_of(value) >= signed_of(negated) ? signed_of(value) : signed_of(negated);
     const Ptr<Object_0880E0F8> text = address_of(self->f224);
     if (get_vertex_count(game, object) != 0x18u) {
-        object->fE8 = 6u;
+        object->digit_count = 6u;
         resize_vertices(game, object, 0x18u);
         resize_texture_coords(game, object, 0x18u);
         float x = set_glyph_quad(game, pointer_cast<Object_0880E024>(text), object, 0xCu, 0x30u, 0.0f, 0.0f) + 0.0f;
@@ -59,13 +59,13 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
         const float previous = set_scaled_glyph_quad(game, text, object, 0xEu, 0x30u, last, 1.0f, 0.9f);
         set_scaled_glyph_quad(game, text, object, 0x12u, 0x3Au, previous, 1.0f, 0.9f);
     }
-    object->fE0 |= 0x4000u;
+    object->flags |= 0x4000u;
     const Ptr<Vector4> blank = &g_08CE29F0;
     if (magnitude > 0x481907FE) {
         // Too large to draw: every quad is blanked.
         set_color_2(game, object, self->f23C);
         for (u32 slot = 0u; slot != 0xEu; slot += 2u) {
-            const Ptr<Object_0880E0F8_row> atlas = text->f0;
+            const Ptr<Object_0880E0F8_row> atlas = text->row_table;
             const u32 rows = glyph_rows(game, atlas);
             set_quad(game, object, slot, atlas + ((0x2Du - (rows - 1u)) << 4));
         }
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     }
     for (u32 slot = 0u; slot != 0xCu; slot += 2u) {
         if (slot != 0u) next_digit(slot == 8u ? 6 : 10);
-        const Ptr<Object_0880E0F8_row> atlas = text->f0;
+        const Ptr<Object_0880E0F8_row> atlas = text->row_table;
         const u32 rows = glyph_rows(game, atlas);
         set_quad(game, object, slot, atlas + ((static_cast<u32>(digit) - (rows - 1u)) << 4) + 0x300u);
     }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     next_digit(10);
     Ptr<Vector4> record = blank;
     if (digit != 0) {
-        const Ptr<Object_0880E0F8_row> atlas = text->f0;
+        const Ptr<Object_0880E0F8_row> atlas = text->row_table;
         record = address_of(atlas->f300[static_cast<u32>(digit) - (glyph_rows(game, atlas) - 1u)]);
     }
     set_quad(game, object, 0xCu, record);
@@ -112,16 +112,16 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
         units = remaining % 10;
         tens = remaining / 10;
     }
-    const Ptr<Object_0880E0F8_row> units_atlas = text->f0;
+    const Ptr<Object_0880E0F8_row> units_atlas = text->row_table;
     const u32 units_rows = glyph_rows(game, units_atlas);
     set_quad(game, object, 0xEu, units_atlas + ((static_cast<u32>(units) - (units_rows - 1u)) << 4) + 0x300u);
     record = blank;
     if (tens != 0) {
-        const Ptr<Object_0880E0F8_row> atlas = text->f0;
+        const Ptr<Object_0880E0F8_row> atlas = text->row_table;
         record = address_of(atlas->f300[static_cast<u32>(tens) - (glyph_rows(game, atlas) - 1u)]);
     }
     set_quad(game, object, 0x10u, record);
-    const Ptr<Object_0880E0F8_row> atlas = text->f0;
+    const Ptr<Object_0880E0F8_row> atlas = text->row_table;
     const u32 rows = glyph_rows(game, atlas);
     set_quad(game, object, 0x12u, atlas + ((0x3Bu - rows) << 4));
 

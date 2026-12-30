@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Pt
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<Object_08A6BFFC> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08AB398C(game, address_of(result), object, &list);
+    build_keyed_string_from_holder(game, address_of(result), object, &list);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, pointer_cast<u32>(&list));
@@ -234,16 +234,16 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
         const Ptr<Object_08A6F704_object_v2> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> vector = address_of(object->f14);
-        Ptr<Object_08B859C4_1> end = vector->f4;
-        const u32 capacity = vector->f8;
+        Ptr<Object_08B859C4_1> end = vector->end;
+        const u32 capacity = vector->capacity;
         if (end == capacity) {
             insert_into_holder_vector(game, vector, end, item);
         } else {
             if (end != 0u) {
                 Holder_copy_3(game, end, item);
-                end = vector->f4;
+                end = vector->end;
             }
-            vector->f4 = end + 4u;
+            vector->end = end + 4u;
         }
         if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     }
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
 // Initialises the object `self`: takes a new object for +0x38 (weak reference) and registers three named entries.
 GT_FUNCTION(0x08A70820u, hStreamWriter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880FA20_table> table = self->f0;
+    const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 name = frame.at(4u);
     const u32 method = table->f108;
     String_from_text(game, name, text_08CB0964, frame.at(1u));

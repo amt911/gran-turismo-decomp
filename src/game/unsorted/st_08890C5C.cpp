@@ -59,15 +59,15 @@ GT_FUNCTION(0x08891080u, func_08891080, Void, (Game &game, Ptr<Object_08891080> 
 }
 
 // Resets the object (a0) through 0x088DAD00(object->0x8C, 0), then tail-calls the virtual slot +0x20 of object->0x94.
-GT_FUNCTION(0x088910E4u, func_088910E4, Void, (Game &game, Ptr<Object_088910E4> object)) {
+GT_FUNCTION(0x088910E4u, reset_object_and_call_virtual, Void, (Game &game, Ptr<Object_088910E4> object)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
         func_088DAD00(game, object->f8C, 0u);
     }
     const Ptr<Object_08865F04_2> target = object->f94;
-    const Ptr<Object_088910E4> vtable = target->f0;
-    call_address(game, vtable->f14.fC, {target});
+    const Ptr<Object_088910E4> vtable = target->replay;
+    call_address(game, vtable->replay_stream.fC, {target});
 }
 
 // Stores five words into the object: the five arguments at +4..+0x14.
@@ -93,17 +93,17 @@ GT_FUNCTION(0x088914B4u, set_values_on_both_members, Void, (Game &game, Ptr<Obje
 // Loads the entry `key` of `count` bytes into the buffer at self+0x34: when the capacity (+0x40) is at least `count`,
 // 0x08891124(key, count) accepts it, the bytes are copied, the stream at self+0x4C is reset and 0x0889095C opens the
 // record, whose flags (+0x7C, big-endian) go to self+0x58 with the byte at self+0x6A set. Returns 1 on success, 0 else.
-GT_FUNCTION(0x08891854u, func_08891854, Void, (Game &game, Ptr<Object_08891014> self, Ptr<u8> key, u32 count)) {
+GT_FUNCTION(0x08891854u, load_replay_entry_into_buffer, Void, (Game &game, Ptr<Object_08891014> self, Ptr<u8> key, u32 count)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    if (self->f38[2u] >= count && is_replay_data_valid(game, key) != 0u) {
-        gt_libc_memcpy(game, self->f2C[2u], key, count);
-        relocate_file_pointers(game, self->f44[2u]);
-        const Ptr<Object_08891854_stream> stream = func_0889095C(game, self->f44[2u], 0u);
+    if (self->sizes[2u] >= count && is_replay_data_valid(game, key) != 0u) {
+        gt_libc_memcpy(game, self->buffers[2u], key, count);
+        relocate_file_pointers(game, self->entries[2u]);
+        const Ptr<Object_08891854_stream> stream = get_entry_address_for_stream_record(game, self->entries[2u], 0u);
         const Ptr<Object_08891854_record> record = byte_swapped_521(stream->fC);
         const u32 flags = record->f7C;
         self->f6A = 1u;
-        self->f58 = flags;
+        self->limit = flags;
     }
 }
 
@@ -117,23 +117,23 @@ GT_FUNCTION(0x08891984u, prepare_current_replay_entry, Word, (Game &game, Ptr<Ob
     const Ptr<Object_0889605C> first = func_088984D4(game, self->fC, self->f18);
     self->f24 = first;
     const Ptr<Object_0889605C> second = func_088984D4(game, self->fC, self->f1C);
-    const u32 entry = self->f44[self->f70];
+    const u32 entry = self->entries[self->pending_index];
     const Ptr<Object_08865F04_2> arg_c = self->fC;
     const u32 arg_10 = self->f10;
     const u32 arg_14 = self->f14;
     const u32 arg_18 = self->f18;
     const u32 arg_8 = self->f8;
     const Ptr<Object_08865F04_2> arg_4 = self->f4;
-    self->f28 = second;
+    self->second_stream = second;
     write_replay_data_with_flag(game, entry, arg_4, arg_8, arg_c, arg_10, arg_14, 1u, arg_18);
     const Ptr<Object_0889605C> key = self->f24;
-    const Ptr<u32> entry2 = self->f44[self->f70];
+    const Ptr<u32> entry2 = self->entries[self->pending_index];
     const Ptr<Object_08894B60> first_value = get_secondary_entry_data(game, entry2, 0u);
-    const Ptr<u32> entry3 = self->f44[self->f70];
+    const Ptr<u32> entry3 = self->entries[self->pending_index];
     const u32 second_value = get_secondary_entry_word(game, entry3, 0u);
     func_0889605C(game, key, first_value, second_value);
     flag_and_dispatch_by_state(game, self->f24);
-    const u32 slot = self + self->f70 * 4u;
+    const u32 slot = self + self->pending_index * 4u;
     put(game, slot + 0x50u, 0x481907FFu);
     self->f6B = 1u;
     return 0x481907FFu;

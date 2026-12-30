@@ -37,7 +37,7 @@ void walk_names(Game &game, u32 tree, void (*base)(Game &, u32), u32 (*first)(Ga
         String_from_text(game, frame.at(4u), word(game, node), frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
-        const u64 inserted = func_08BE9D90(game, tree, frame.at(0x10u));
+        const u64 inserted = find_or_insert_string_key_3(game, tree, frame.at(0x10u));
         const u32 low = static_cast<u32>(inserted);
         const u32 high = static_cast<u32>(inserted >> 32);
         const u32 key_text = word(game, frame.at(0x10u));
@@ -53,14 +53,14 @@ void walk_names(Game &game, u32 tree, void (*base)(Game &, u32), u32 (*first)(Ga
 
 } // namespace
 
-// Fills the tree `tree` with the named nodes of the list from func_08BFFAD0.
+// Fills the tree `tree` with the named nodes of the list from push_named_global_list_node.
 GT_FUNCTION(0x089C0F84u, register_global_list_names, Void, (Game &game, u32 tree)) {
-    walk_names(game, tree, with_words<func_089E2DB0>, with_words<func_08BFFAD0>);
+    walk_names(game, tree, with_words<register_global_list_node_names>, with_words<push_named_global_list_node>);
 }
 
 // Fills the tree `tree` with the named nodes of the list from push_node_on_list.
 GT_FUNCTION(0x08A0598Cu, collect_named_nodes, Void, (Game &game, u32 tree)) {
-    walk_names(game, tree, with_words<func_089D8F3C>, with_words<push_node_on_list>);
+    walk_names(game, tree, with_words<register_named_node_names>, with_words<push_node_on_list>);
 }
 
 } // namespace gt::game
