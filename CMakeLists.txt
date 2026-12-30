@@ -278,7 +278,7 @@ if(GT_PLAY)
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
-        host/draw_composite.cpp
+        host/draw_composite.cpp host/draw_log.cpp
         "${GT_LCS_HOST_DIR}/display_window.cpp"
         "${GT_LCS_HOST_DIR}/display_window_sdl.cpp"
         "${GT_LCS_HOST_DIR}/ge_gpu_backend_vulkan.cpp"
@@ -386,6 +386,9 @@ add_executable(list_log_tests host/tests/list_log_test.cpp host/list_log.cpp)
 target_include_directories(list_log_tests PRIVATE host)
 target_link_libraries(list_log_tests PRIVATE psprecomp_core)
 add_test(NAME list_log COMMAND list_log_tests)
+add_executable(draw_log_tests host/tests/draw_log_test.cpp host/draw_log.cpp)
+target_include_directories(draw_log_tests PRIVATE host "${GT_LCS_HOST_DIR}")
+add_test(NAME draw_log COMMAND draw_log_tests)
 add_executable(render_commands_tests host/tests/render_commands_test.cpp)
 target_include_directories(render_commands_tests PRIVATE include)
 add_test(NAME render_commands COMMAND render_commands_tests)

@@ -1,0 +1,115 @@
+diff --git a/lcs/host/ge_gpu_backend.hpp b/lcs/host/ge_gpu_backend.hpp
+index 2b810d3..ebdcd44 100644
+--- a/lcs/host/ge_gpu_backend.hpp
++++ b/lcs/host/ge_gpu_backend.hpp
+@@ -15,6 +15,13 @@ enum class GeGpuBackendKind : std::uint8_t {
+     Vulkan,
+ };
+ 
++// GT patch 0078: this one and GeGpuHardwareTransform are compared byte by byte (memcmp) to join draws with the same state, so no byte of them may be left
++// without a value: a copy need not keep the gaps between fields, and two equal draws then looked different, or not, by what was in the memory before.
++// Each gap has a name; a new one does not compile.
++#if defined(__GNUC__)
++#pragma GCC diagnostic push
++#pragma GCC diagnostic error "-Wpadded"
++#endif
+ struct GeGpuDrawDescriptor {
+     std::uint32_t primitive{};
+     std::uint32_t vertex_count{};
+@@ -30,6 +37,7 @@ struct GeGpuDrawDescriptor {
+     std::uint32_t texture_function{};
+     bool texture_use_alpha{};
+     bool texture_double_color{};
++    std::array<std::uint8_t, 2> nobody_1{};
+     std::uint32_t texture_env{};
+     std::uint32_t clut_address{};
+     std::uint32_t clut_format{};
+@@ -46,6 +54,7 @@ struct GeGpuDrawDescriptor {
+     bool texture_mag_linear{};
+     bool texture_mipmap_enabled{};
+     bool texture_mipmap_linear{};
++    std::array<std::uint8_t, 2> nobody_2{};
+     std::uint32_t texture_max_level{};
+     std::uint32_t texture_level_mode{};
+     std::int32_t texture_level_offset16{};
+@@ -57,6 +66,7 @@ struct GeGpuDrawDescriptor {
+     std::array<std::uint32_t, 8> texture_level_heights{};
+     bool texture_clamp_u{};
+     bool texture_clamp_v{};
++    std::array<std::uint8_t, 2> nobody_3{};
+     std::int32_t scissor_x0{};
+     std::int32_t scissor_y0{};
+     std::int32_t scissor_x1{479};
+@@ -72,13 +82,16 @@ struct GeGpuDrawDescriptor {
+     std::uint32_t blend_fix_dest{};
+     std::uint32_t color_write_mask{};
+     bool alpha_test_enabled{};
++    std::array<std::uint8_t, 3> nobody_4{};
+     std::uint32_t alpha_function{};
+     std::uint32_t alpha_reference{};
+     std::uint32_t alpha_mask{};
+     bool depth_test_enabled{};
+     bool depth_write_enabled{};
++    std::array<std::uint8_t, 2> nobody_5{};
+     std::uint32_t depth_function{};
+     bool fog_enabled{};
++    std::array<std::uint8_t, 3> nobody_6{};
+     std::uint32_t fog_color{};
+     float fog_end{};
+     float fog_slope{};
+@@ -94,10 +107,18 @@ struct GeGpuDrawDescriptor {
+     std::uint32_t stencil_fail_op{};
+     std::uint32_t stencil_zfail_op{};
+     std::uint32_t stencil_zpass_op{};
++    std::array<std::uint8_t, 4> nobody_7{};
+     // GT patch 0046: member-wise, so padding never makes two equal states differ (a copy does not keep padding).
+     bool operator==(const GeGpuDrawDescriptor &) const = default;
+ };
+-
++#if defined(__GNUC__)
++#pragma GCC diagnostic pop
++#endif
++
++#if defined(__GNUC__)
++#pragma GCC diagnostic push
++#pragma GCC diagnostic error "-Wpadded"
++#endif
+ struct GeGpuHardwareTransform {
+     std::array<float, 16> model_to_clip{};
+     std::array<float, 4> model_to_view_z{};
+@@ -118,8 +139,10 @@ struct GeGpuHardwareTransform {
+     bool depth_clip_enabled{};
+     bool cull_enabled{};
+     bool accept_counter_clockwise{};
++    std::array<std::uint8_t, 1> nobody_1{};
+     std::uint32_t primitive{3u};
+     bool vertex_color_affine{};
++    std::array<std::uint8_t, 3> nobody_2{};
+     std::array<float, 4> vertex_color_mul{1.0f, 1.0f, 1.0f, 1.0f};
+     std::array<float, 4> vertex_color_add{};
+     std::uint32_t logical_prim_batches{1u};
+@@ -127,6 +150,9 @@ struct GeGpuHardwareTransform {
+     std::uint32_t index_reuses{};
+     bool operator==(const GeGpuHardwareTransform &) const = default;  // GT patch 0077
+ };
++#if defined(__GNUC__)
++#pragma GCC diagnostic pop
++#endif
+ 
+ // GT patch 0077: one picture as the graphics card gets it, after the PSP's commands have been worked out.
+ struct GeGpuUploadVertex {
+diff --git a/lcs/host/ge_gpu_backend_vulkan.cpp b/lcs/host/ge_gpu_backend_vulkan.cpp
+index 431f017..537ffa0 100644
+--- a/lcs/host/ge_gpu_backend_vulkan.cpp
++++ b/lcs/host/ge_gpu_backend_vulkan.cpp
+@@ -907,8 +907,8 @@ struct UvBox {
+ };
+ 
+ // GT patch 0051: whether two descriptors are equal but for the fields a batch merge lets differ (the vertex count and
+-// the texture level selection, which the vertices carry), without copying 352 bytes first. Padding is zero in every
+-// descriptor (patch 0046), so the byte compare is the one the copy-and-memcmp made.
++// the texture level selection, which the vertices carry), without copying 352 bytes first. A descriptor has
++// no byte without a field (patch 0078), so the byte compare is the one the copy-and-memcmp made.
+ bool same_draw_but_per_draw_fields(const GeGpuDrawDescriptor &a, const GeGpuDrawDescriptor &b) noexcept {
+     struct Skip {
+         std::size_t offset;

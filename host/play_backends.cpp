@@ -10,6 +10,7 @@
 #endif
 #include "display_window.hpp"
 #include "draw_composite.hpp"
+#include "draw_log.hpp"
 #include "frame_dump.hpp"
 #include "frontend.hpp"
 #include "ge_gpu_backend.hpp"
@@ -34,6 +35,7 @@
 #include <vector>
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <cstdlib>
 #include <thread>
 #include <iostream>
@@ -101,6 +103,20 @@ void frame_composer(std::vector<std::uint8_t> &rgb, std::uint32_t width, std::ui
 
 } // namespace
 
+// GT_DRAW_LOG: the record of what each picture gives to the graphics card (host/draw_log.hpp).
+static void start_draw_log() {
+    const char *path = std::getenv("GT_DRAW_LOG"), *full = std::getenv("GT_DRAW_WORDS");
+    if (path == nullptr || *path == '\0') return;
+    std::FILE *file = std::fopen(path, "w");
+    if (file == nullptr) {
+        std::cerr << "[ge] GT_DRAW_LOG: cannot write " << path << "\n";
+        std::exit(2);  // a comparison without its record must not pass
+    }
+    static gt::DrawLog log(file, full != nullptr ? std::strtoll(full, nullptr, 0) : -1ll);
+    lcs::ge_gpu_backend_set_picture_hook([](std::uint64_t vblank, std::span<const lcs::GeGpuBatch> draws, std::span<const lcs::GeGpuUploadVertex> vertices,
+                                            std::span<const std::uint32_t> indices) { log.add(vblank, draws, vertices, indices); });
+}
+
 // Settings come from gt_play.ini next to the executable (config/gt_play.ini, copied by CMake;
 // PSPRECOMP_CONFIG overrides; lcs-recomp's format).
 void gt::frontend_init(const std::filesystem::path &executable_directory) {
@@ -117,6 +133,7 @@ void gt::frontend_init(const std::filesystem::path &executable_directory) {
     lcs::host_set_debug_key_handler(&gt::request_ge_trace);  // F8: trace the next frame's GE lists to a file (host/ge_trace.hpp)
     // The screen-side times (VK_KHR_present_wait, when the device has it): the vblank pacer locks to them
     // (host/display_phase.hpp), and GT_FRAME_LOG records them.
+    start_draw_log();
     lcs::ge_gpu_backend_set_display_hook([](std::uint64_t present_id) {
         gt::display_phase().on_shown(std::chrono::steady_clock::now());
         if (gt::frame_log() != nullptr) gt::frame_log()->add_display(gt::frame_log_now_us(), present_id);

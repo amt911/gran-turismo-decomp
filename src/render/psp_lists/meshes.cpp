@@ -9,6 +9,7 @@
 #include "gt/globals/08D69.hpp"
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
@@ -21,10 +22,7 @@ using render::Command;
 namespace {
 
 void emit_color_words(u32 low24_source, u32 high8_source) {
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = render::command(render::Command::AmbientColour, low24_source);
-    list->word[1] = render::command(render::Command::AmbientAlpha, high8_source & 0xFFu);
-    render_state->list = list + 8u;
+    render::write(render::command(render::Command::AmbientColour, low24_source), render::command(render::Command::AmbientAlpha, high8_source & 0xFFu));
 }
 
 void write_record_state(Game &game, u32 self) {
@@ -44,10 +42,7 @@ void write_record_state(Game &game, u32 self) {
     }
     if (colored) {
         const u32 colour = render_state->ambient_colour;
-        const Ptr<render::List> list = render_state->list;
-        list->word[0] = render::command(render::Command::AmbientColour, colour);
-        list->word[1] = render::command(render::Command::AmbientAlpha, u32(render_state->ambient_alpha));
-        render_state->list = list + 8u;
+        render::write(render::command(render::Command::AmbientColour, colour), render::command(render::Command::AmbientAlpha, u32(render_state->ambient_alpha)));
     }
     u32 bits = word(game, self + 0x1Cu);
     if ((bits & 0xFu) != 0u) {
@@ -409,11 +404,8 @@ GT_FUNCTION(0x08B53844u, PspLists_set_morph, Void, (Game &game, float amount)) {
     const float complement = g_08CB618C - amount;
     const u32 second = render::command(Command::Morph0, complement);
     const u32 first = render::command(Command::Morph1, amount);
-    const Ptr<render::List> list = render_state->list;
     g_08D695C4 = amount;
-    list->word[0] = second;
-    list->word[1] = first;
-    render_state->list = list + 8u;
+    render::write(second, first);
 }
 
 } // namespace gt::game

@@ -5,6 +5,7 @@
 #include "gt/globals/08C95.hpp"
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B5.hpp"
@@ -111,42 +112,39 @@ GT_FUNCTION(0x08B52578u, PspLists_use_texture, Word, (Game &game, Ptr<Object_08A
     for (u32 i = 0u; i < 11u; ++i) render_state->texture_commands[i] = params->f0[i];
     const u32 reference = texture->f0;
     if (reference != 0u) {
-        const Ptr<render::List> list = render_state->list;
-        list->word[0] = render::base_of(reference);
-        list->word[1] = render::command(Command::Call, texture->f0);
+        render::Output out(&render_state);
+        out.add(render::base_of(reference));
+        out.add(render::command(Command::Call, texture->f0));
+        out.end();
         render_state->texture_changed = 0x800u;
-        render_state->list = list + 8u;
     } else {
         const u32 base = texture->f8;
-        const Ptr<render::List> list = render_state->list;
-        list->word[0] = render::command(Command::TextureScaleU, base >> 8);
-        list->word[1] = render::command(Command::TextureScaleV, texture->fC >> 8);
-        list->word[2] = render::command(Command::TextureOffsetU, texture->f10 >> 8);
-        list->word[3] = render::command(Command::TextureOffsetV, texture->f14 >> 8);
-        u32 out = list + 0x10u;
+        render::Output out(&render_state);
+        out.add(render::command(Command::TextureScaleU, base >> 8));
+        out.add(render::command(Command::TextureScaleV, texture->fC >> 8));
+        out.add(render::command(Command::TextureOffsetU, texture->f10 >> 8));
+        out.add(render::command(Command::TextureOffsetV, texture->f14 >> 8));
         u32 row = texture + 0x40u;
         u32 size = 0u;
         s32 rows_done = 0;
         do {
-            put(game, out, render::command(Command::Texture0 + size, word(game, row + 8u)));
+            out.add(render::command(Command::Texture0 + size, word(game, row + 8u)));
             ++rows_done;
             const u32 format = u8_at(game, row + 0xBu);
             const u32 width = u16_at(game, row + 0xCu);
-            put(game, out + 4u, render::command(Command::TextureWidth0 + size, format << 16 | (width & 0x7FFu)));
+            out.add(render::command(Command::TextureWidth0 + size, format << 16 | (width & 0x7FFu)));
             const u32 high = u8_at(game, row + 0xFu);
             const u32 low = u8_at(game, row + 0xEu);
-            put(game, out + 8u, render::command(Command::TextureSize0 + size, high << 8 | low));
+            out.add(render::command(Command::TextureSize0 + size, high << 8 | low));
             ++size;
             row += 8u;
-            out += 0xCu;
         } while (signed_of(params->fA) >= rows_done);
         if (((params->fC - 4u) & 0xFFu) < 4u) {
-            put(game, out, render::command(Command::Palette, texture->f40.f4));
-            put(game, out + 4u, render::command(Command::PaletteTop, u8_at(game, texture + 0x47u) << 16));
-            out += 8u;
+            out.add(render::command(Command::Palette, texture->f40.f4));
+            out.add(render::command(Command::PaletteTop, u8_at(game, texture + 0x47u) << 16));
         }
         render_state->texture_changed = 0xFFFu;
-        render_state->list = out;
+        out.end();
     }
     const u32 flags = render_state->pending;
     render_state->texture_given = 0xFFFu;
