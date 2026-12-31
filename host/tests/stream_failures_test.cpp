@@ -1,6 +1,7 @@
 // What the C++ library's streams leave when something throws inside them, with the game's own code for all of it: the throw, the catch and the streams. No route
 // makes a stream fail, and the gate stops at the throw, so this is the only thing that runs the handlers. What is expected is read from the original's handlers:
 // the stream is bad; the exception goes on only when the stream's owner asked for that; a stream that keeps nothing back writes at the end, but not with an exception on its way.
+#include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
@@ -11,6 +12,7 @@
 
 #include <cstdio>
 #include <functional>
+#include <map>
 #include <vector>
 
 using gt::Game;
@@ -41,6 +43,27 @@ void throws(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void syncs(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ++synced, ctx.gpr[2] = 0u, ctx.pc = ctx.gpr[31]; }
 void deletes(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ++deleted, ctx.pc = ctx.gpr[31]; }
 
+// The library's own way to throw, std::bad_cast for a facet that the locale has not: what it takes from the program's memory comes from here.
+constexpr uint32_t kMalloc = 0x08B35DA0u, kFreeCharacters = 0x08C74884u, kFloatReader = 0x08C69534u, kNumberCacheMethods = 0x08CDBAD8u, kUnfinished = 0x09100020u;
+constexpr uint32_t kLocale = 0x09008000u, kSlots = 0x09008100u, kRoom = 0x09200000u;
+uint32_t room = kRoom;
+unsigned characters = 0, unfinished = 0;
+void gives_room(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
+    const uint32_t bytes = ctx.gpr[4];
+    ctx.gpr[2] = room, room += (bytes + 15u) & ~15u, ctx.pc = ctx.gpr[31];
+}
+void frees_characters(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ++characters, ctx.pc = ctx.gpr[31]; }
+void deletes_unfinished(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ++unfinished, ctx.pc = ctx.gpr[31]; }
+void by_address(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    static const auto functions = [] {
+        std::map<uint32_t, gt::DecompiledFn> all;
+        for (const auto &function : gt::decompiled_functions()) all.emplace(function.address, function.fn);
+        return all;
+    }();
+    const uint32_t address = ctx.pc;
+    gt::run_decompiled(rt, ctx, functions.at(address), address);
+}
+
 struct Case {
     const char *name;
     std::function<uint32_t(Game &)> call;
@@ -55,7 +78,13 @@ struct Case {
 int main() {
     psprecomp::Runtime rt;
     gt::exceptions_in_cpp = true;
-    for (const auto &function : gt::decompiled_functions()) gt::allow_direct_calls(function.address);
+    for (const auto &function : gt::decompiled_functions()) {
+        gt::allow_direct_calls(function.address);
+        rt.register_function(function.address, &by_address, function.name);
+    }
+    for (const uint32_t ours : {kMalloc, kFreeCharacters}) gt::hold_direct_calls(ours, true);
+    rt.register_function(kMalloc, &gives_room, "gives_room"), rt.register_function(kFreeCharacters, &frees_characters, "frees_characters");
+    rt.register_function(kUnfinished, &deletes_unfinished, "deletes_unfinished");
     rt.register_function(kThrows, &throws, "throws"), rt.register_function(kSyncs, &syncs, "syncs"), rt.register_function(kDeleted, &deletes, "deletes");
     psprecomp::AllegrexContext ctx{};
     ctx.gpr[29] = kStack;
@@ -155,6 +184,19 @@ int main() {
                 check(synced == (one.writes ? 1u : 0u), "the writes at the end", synced);
             }
         }
+    }
+    // A float, read by the game's own reader in a locale without the facet that says how numbers are written.
+    for (uint32_t at = kStream; at < kStream + 0x200u; at += 4u) memory.store32(at, 0u);
+    memory.store32(kStream, kMethods), memory.store32(kState + 0x78u, kBuffer), memory.store32(kState + 0x84u, kFacet), memory.store32(kState + 0x6Cu, kLocale);
+    memory.store32(kLocale + 0xCu, kSlots), memory.store32(kFacetMethods + 0x24u, kFloatReader), memory.store32(kNumberCacheMethods + 4u, kUnfinished);
+    deleted = 0u;
+    const uint32_t gave = read_float_from_stream(game, kStream, kPlace);
+    const uint32_t globals = get_exception_globals(game), state = memory.load32(kState + 0x14u);
+    if (gave != kStream || state != kBad || deleted != 1u || characters != 1u || unfinished != 1u || memory.load32(globals) != 0u || memory.load32(globals + 4u) != 0u ||
+        ctx.gpr[29] != kStack || rt.stopped()) {
+        std::fprintf(stderr, "FAIL: a float without its facet: gave 0x%X, state %u, exceptions %u, strings %u, caches %u, open %u, stack 0x%X %s\n", gave, state, deleted, characters,
+                     unfinished, memory.load32(globals + 4u), ctx.gpr[29], rt.stopped() ? rt.stop_reason().c_str() : "");
+        ++failures;
     }
     if (failures == 0) std::printf("stream_failures: ok, %zu functions\n", cases.size());
     return failures == 0 ? 0 : 1;

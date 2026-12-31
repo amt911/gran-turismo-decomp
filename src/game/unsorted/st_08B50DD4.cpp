@@ -41,6 +41,7 @@ GT_FUNCTION(0x08B5C2F8u, install_slot_entry, Void, (Game &game, Ptr<Object_08B5C
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     g_08D6E12C = platform::cpu_suspend_intr(game);
+    const OnException resume([&] { platform::cpu_resume_intr(game, g_08D6E12C); });
     const Ptr<u32> slot = owner->fC + index;
     if (*slot == 0u) {
         func_08B6085C(game, address_of(handle->f4), 1u);

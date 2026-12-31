@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/game/stream_failure.hpp"
 #include "gt/globals/08CE0.hpp"
 #include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
@@ -61,6 +62,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
         release(sp(first), sp(first_frame));
         const u32 buffer = static_cast<u32>(operator_new_array(game, word(game, self + length_field)));
         (void)ask(slot, sp(second));
+        const OnException leave([&] { structured::leave_characters(game, sp(second)); });
         func_08C742D8(game, sp(second), buffer, word(game, self + length_field), 0u);
         release(sp(second), sp(second_frame));
         put(game, self + buffer_field, buffer);
@@ -70,6 +72,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
     if (word(game, self + 0xCu) != 0u) {
         // With a string present, its first character (a signed byte) decides the flag byte at +0x10.
         (void)ask(0x10u, sp(0x2Cu));
+        const OnException leave([&] { structured::leave_characters(game, sp(0x2Cu)); });
         u32 data = word(game, sp(0x2Cu));
         if (static_cast<s32>(word(game, data - 4u)) >= 0) {
             mark_string_unshareable_2(game, sp(0x2Cu));

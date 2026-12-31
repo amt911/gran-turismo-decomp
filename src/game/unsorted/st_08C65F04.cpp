@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C65F04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/game/stream_failure.hpp"
 #include "gt/globals/08D77.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
@@ -33,6 +34,7 @@ GT_FUNCTION(0x08C69534u, NumGet_do_get_float, DoubleWord,
     put(game, frame.at(0x1Cu), first_stream);
     local_14.f0 = second_stream;
     put(game, frame.at(8u), table_shared_empty_string);
+    const OnException leave([&] { leave_characters(game, frame.at(8u)); });
     reserve_string_capacity_2(game, frame.at(8u), 0x20u);
     const u64 converted = extract_float(game, self, frame.at(0x1Cu), &local_14, format, flags, frame.at(8u));
     put(game, frame.at(0x1Cu), static_cast<u32>(converted));

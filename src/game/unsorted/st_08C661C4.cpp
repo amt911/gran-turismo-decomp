@@ -1,6 +1,7 @@
 // Structured rewrites of functions from 08C661C4 on, in address order (each was a register-style body before; same address, same behaviour).
 #include "gt/globals/08CE0.hpp"
 #include "gt/globals/08D77.hpp"
+#include "gt/game/stream_failure.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -44,6 +45,7 @@ static void widen_zr903(Runtime &rt, AllegrexContext &ctx, u32 ctype, u32 first,
 void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     const u32 source = argument(ctx, 1);
+    Game game{rt, ctx};
     GuestFrame frame(ctx, 0x150u);
     const Saved callers(rt, ctx, frame, {{21u, 0x144u}, {19u, 0x13Cu}, {31u, 0x14Cu}, {22u, 0x148u}, {20u, 0x140u},
                                          {18u, 0x138u}, {17u, 0x134u}, {16u, 0x130u}});
@@ -76,6 +78,7 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
         release_chars_zr903(rt, ctx, chars, frame.at(first_scratch), empty);
         const u32 buffer = call(rt, ctx, 0x08B6461Cu, {word(rt, self + length_field)});
         call_virtual(rt, ctx, facet, slot, {frame.at(second), facet});
+        const OnException leave([&] { leave_characters(game, frame.at(second)); });
         call(rt, ctx, 0x08C742D8u, {frame.at(second), buffer, word(rt, self + length_field), 0u});
         release_chars_zr903(rt, ctx, word(rt, frame.at(second)), frame.at(second_scratch), empty);
         put(rt, self + buffer_field, buffer);
@@ -88,6 +91,7 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
     }
     if (has_grouping) {
         call_virtual(rt, ctx, facet, 0x10u, {frame.at(0x18u), facet});
+        const OnException leave([&] { leave_characters(game, frame.at(0x18u)); });
         u32 chars = word(rt, frame.at(0x18u));
         if (s32_at(rt, chars - 4u) >= 0) {
             call(rt, ctx, 0x08C75524u, {frame.at(0x18u)});
