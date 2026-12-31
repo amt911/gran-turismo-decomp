@@ -28,22 +28,8 @@ GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08
                 const u32 thrown = state & self->f10;
                 self->f14 = state;
                 if (thrown != 0u) {
-                    func_08B5AA30(game, text_08CB5BA8);
-                    begin_catch(game, text_08CB5BA8);
-                    const u32 state2 = self->f14 | 1u;
-                    const u32 thrown2 = state2 & self->f10;
-                    self->f14 = state2;
-                    if (thrown2 != 0u) {
-                        func_08B5AA30(game, text_08CB5B7C);
-                        end_catch(game);
-                        const u64 result = func_08B75710(game, text_08CB5B7C);
-                        initialize_format_state(game, pointer_cast<Object_08B658FC>(text_08CB5B7C));
-                        return static_cast<u32>(result);
-                    }
-                    if (flag_byte != 0u) self->f20 = 0u;
-                    else self->f1C = 0u;
-                    end_catch(game);
-                    return self + 0x1Cu;
+                    func_08B5AA30(game, text_08CB5BA8);  // throws
+                    return 0u;
                 }
                 if (flag_byte != 0u) self->f20 = 0u;
                 else self->f1C = 0u;

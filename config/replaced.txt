@@ -2,3 +2,8 @@
 # docs/superpowers/specs/2026-12-31-last-22-design.md). Counted apart, never as decompiled. ADDRESS<TAB>what takes their place.
 08B7B2E4	setjmp: gt::until_jump (host/jump_out.hpp), a try and catch
 08B7B34C	longjmp: gt::jump_out (host/jump_out.hpp), a throw
+08B7470C	part of the PSP's unwinder: the platform's own C++ exceptions (host/game_exception.hpp)
+08B754C4	part of the PSP's unwinder: the platform's own C++ exceptions (host/game_exception.hpp)
+08B75710	_Unwind_Resume: the platform's own C++ exceptions (host/game_exception.hpp)
+08B758A4	_Unwind_RaiseException: the platform's own C++ exceptions (host/game_exception.hpp)
+08B75B04	_Unwind_Resume_or_Rethrow: the platform's own C++ exceptions (host/game_exception.hpp)

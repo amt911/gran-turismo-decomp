@@ -5094,3 +5094,16 @@ on the stack: a saved register, `08CF0000` in the original and `08D69100` in our
 - `gt::until_jump` fills the original's block of registers as `setjmp` does, with the return address that the original's `jal` leaves, not the one of `call_guest`. So the
   memory is equal in a case, and a recompiled `longjmp` lands too: `call_guest` sees the program go on at that address with that stack, and throws the same exception.
 - An exception goes up through `GuestFrame`, `CallPlace` and the depth of the chained calls, which all give back what they hold. It does not carry the vector unit's registers.
+
+## What the C++ library does with an exception, and what of it can be seen (2026-12-31)
+
+- **Only the library catches and cleans up** (GCC 3.3's libstdc++). The game's own code has no landing pad at all: 90 functions catch and 235 clean up, every one at `08B54000`-`08B7FFFF` or `08C50000`-`08C7BFFF`.
+  So a throw is heard only when a stream is above it; any other ends the program, without a clean-up, as in the original (its unwinder looks for who catches before it touches anything).
+- **The unwinder leaves something for `begin_catch`:** the address of the object, 0x28 into the header. Without the unwinder nobody wrote it, and the program's last words (`08B65A7C`, which prints what a
+  `std::exception` says) would have read address 0. `raise` writes it.
+- **The gate cannot see a handler.** It stops at the throw.
+  `host/tests/stream_failures_test.cpp` runs them, with the whole game linked; what is expected there was read from the asm, and twice it was the expectation that was wrong, not the function.
+- **Random inputs found what the synthetic cases had not** (`08C71D00` had 17 equal ones, `08C56804` none that compared): both kept the stream's state across a call that may change it; the original reads it again. And the readers of numbers read the
+  facet's table after they had written in their frame: it only shows when the facet is inside that frame.
+- **A pad that only goes on is not a clean-up.** 67 of the 235 have a landing pad with nothing in it (`throw()` specifications that hold, or a guard with nothing to give back).
+- **One clang per file, for 110 files at once, is 19.6 GB,** and `systemd-oomd` closes the whole terminal: `xargs -P4`, inside `gt-heavy.slice`.

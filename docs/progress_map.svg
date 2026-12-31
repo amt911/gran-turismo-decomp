@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="sans-serif">
 <rect width="1200" height="760" fill="#1d2129"/>
 <text x="6" y="16" fill="#e6e8ec" font-size="13" font-weight="bold">Gran Turismo (PSP) — decompilation progress</text>
-<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 35996 / 36009 (99.96 %) · bytes: 4672244 / 4679488 (99.85 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
+<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 36002 / 36009 (99.98 %) · bytes: 4674664 / 4679488 (99.90 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
 <g transform="translate(0,40)">
 <rect x="0.0" y="0.0" width="342.9" height="720.0" fill="#262b35" stroke="#12151b" stroke-width="1"/>
 <rect class="f" x="1.0" y="14.0" width="36.9" height="31.1" fill="#3fa65a"/>
@@ -275,9 +275,9 @@
 <rect class="f" x="237.4" y="201.6" width="10.5" height="11.0" fill="#3fa65a"/>
 <rect class="f" x="247.9" y="201.6" width="10.5" height="11.0" fill="#3fa65a"/>
 <rect class="f" x="258.3" y="201.6" width="10.5" height="11.0" fill="#3fa65a"/>
-<rect class="f" x="268.8" y="201.6" width="10.5" height="11.0" fill="#4a5260"/>
-<rect class="f" x="279.3" y="201.6" width="10.5" height="11.0" fill="#4a5260"/>
-<rect class="f" x="289.8" y="201.6" width="10.5" height="11.0" fill="#4a5260"/>
+<rect class="f" x="268.8" y="201.6" width="10.5" height="11.0" fill="#3fa65a"/>
+<rect class="f" x="279.3" y="201.6" width="10.5" height="11.0" fill="#3fa65a"/>
+<rect class="f" x="289.8" y="201.6" width="10.5" height="11.0" fill="#3fa65a"/>
 <rect class="f" x="300.2" y="201.6" width="10.4" height="11.0" fill="#3fa65a"/>
 <rect class="f" x="310.7" y="201.6" width="10.4" height="11.0" fill="#3fa65a"/>
 <rect class="f" x="321.1" y="201.6" width="10.4" height="11.0" fill="#3fa65a"/>
@@ -1323,7 +1323,7 @@
 <rect class="f" x="7.7" y="705.8" width="6.6" height="6.6" fill="#3fa65a"/>
 <rect class="f" x="7.7" y="712.4" width="6.6" height="6.6" fill="#3fa65a"/>
 <rect class="f" x="14.4" y="390.2" width="6.6" height="6.7" fill="#3fa65a"/>
-<rect class="f" x="20.9" y="390.2" width="6.6" height="6.7" fill="#4a5260"/>
+<rect class="f" x="20.9" y="390.2" width="6.6" height="6.7" fill="#3fa65a"/>
 <rect class="f" x="27.5" y="390.2" width="6.6" height="6.7" fill="#3fa65a"/>
 <rect class="f" x="34.1" y="390.2" width="6.6" height="6.7" fill="#3fa65a"/>
 <rect class="f" x="40.7" y="390.2" width="6.6" height="6.7" fill="#3fa65a"/>
@@ -2789,7 +2789,7 @@
 <rect class="f" x="284.5" y="469.8" width="4.8" height="4.8" fill="#3fa65a"/>
 <rect class="f" x="289.3" y="469.8" width="4.8" height="4.8" fill="#3fa65a"/>
 <rect class="f" x="294.1" y="469.8" width="4.8" height="4.8" fill="#3fa65a"/>
-<rect class="f" x="298.9" y="469.8" width="4.8" height="4.8" fill="#4a5260"/>
+<rect class="f" x="298.9" y="469.8" width="4.8" height="4.8" fill="#3fa65a"/>
 <rect class="f" x="303.6" y="469.8" width="4.8" height="4.8" fill="#3fa65a"/>
 <rect class="f" x="308.4" y="469.8" width="4.8" height="4.8" fill="#3fa65a"/>
 <rect class="f" x="313.2" y="469.8" width="4.8" height="4.8" fill="#3fa65a"/>
@@ -3101,7 +3101,7 @@
 <rect class="f" x="310.4" y="484.0" width="4.5" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="314.9" y="484.0" width="4.5" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="319.4" y="484.0" width="4.5" height="4.6" fill="#3fa65a"/>
-<rect class="f" x="323.9" y="484.0" width="4.5" height="4.6" fill="#4a5260"/>
+<rect class="f" x="323.9" y="484.0" width="4.5" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="328.4" y="484.0" width="4.5" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="332.9" y="484.0" width="4.5" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="337.4" y="484.0" width="4.5" height="4.6" fill="#3fa65a"/>
@@ -12033,7 +12033,7 @@
 <rect class="f" x="339.9" y="716.8" width="1.0" height="1.5" fill="#3fa65a"/>
 <rect class="f" x="340.9" y="716.8" width="1.0" height="1.5" fill="#3fa65a"/>
 <rect class="f" x="339.9" y="718.3" width="2.0" height="0.7" fill="#3fa65a"/>
-<text x="3.0" y="10.0" fill="#e6e8ec" font-size="9">SDK and libraries 99.5 %</text>
+<text x="3.0" y="10.0" fill="#e6e8ec" font-size="9">SDK and libraries 99.6 %</text>
 <rect x="342.9" y="0.0" width="201.9" height="240.1" fill="#262b35" stroke="#12151b" stroke-width="1"/>
 <rect class="f" x="343.9" y="14.0" width="44.7" height="31.9" fill="#3fa65a"/>
 <rect class="f" x="388.6" y="14.0" width="29.5" height="31.9" fill="#3fa65a"/>

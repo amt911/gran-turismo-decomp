@@ -14,9 +14,9 @@ compilers are not public).
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are C/C++ in `src/` (by hand or from a template); structured
+> - **🧩 Decompilation:** 36,002 of 36,009 functions (99.98 %; 99.90 % of the bytes) are C/C++ in `src/` (by hand or from a template); structured
 >   rewrites: 7,663 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
->   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
+>   other 7 are the PSP's jumps and exceptions, which C++ of our own replaces (below). The rest were checked against the
 >   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 109 have none of the
 >   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 24,757 functions have a name, each
 >   with its evidence in `config/names.tsv` or `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
@@ -42,7 +42,7 @@ compilers are not public).
 | Phase | What it means | State |
 | --- | --- | --- |
 | 1. Runs on PC | the original code, translated by a program, runs natively | done |
-| 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
+| 2. Decompiled | every function has a C/C++ version in `src/` | 36,002 of 36,009 (99.98 %); the other 7 are replaced by C++ of our own |
 | 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,663 of 7,764 (99 %), **in progress** |
 | 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; the game asks the system by name and draws without the PSP's lists of commands; four of the five parts of moving the objects out of the emulated memory are done; it plays its sounds by name (`sound::key_on`), and its threads are C++ functions that wait (`platform::wait_semaphore`), one after the other in the order of the PSP |
 | 5. Understood | real names and types, so that anyone can change the game | **in progress**: 24,757 of 36,009 functions have a name (68.8 %): 1,255 of them given by the game itself, which also names 199 classes; about 16,000 written by a model from what the code does and checked in part by another; 4,105 say what they do for a class that nobody knows yet |
@@ -51,9 +51,9 @@ compilers are not public).
 
 <!-- progress:start -->
 ```text
-FUNCTIONS   ████████████████████████████████████████  99.96 %  35996 / 36009
-BYTES       ████████████████████████████████████████  99.85 %  4672244 / 4679488
-NAMED       ████████████████████████████░░░░░░░░░░░░  68.80 %  24774 / 36009
+FUNCTIONS   ████████████████████████████████████████  99.98 %  36002 / 36009
+BYTES       ████████████████████████████████████████  99.90 %  4674664 / 4679488
+NAMED       ████████████████████████████░░░░░░░░░░░░  68.84 %  24790 / 36009
 ```
 <!-- progress:end -->
 
@@ -70,16 +70,16 @@ verified against the original with the differential harness.
 bars) is regenerated with `.venv/bin/python -m tools.progress_map`; it holds only addresses, sizes and the
 project's own names.
 
-### What stays recompiled, and why
+### What is replaced instead of decompiled, and why
 
-13 functions of 36,009 have no decompiled version. They are the machinery of C++ exceptions, and they go one after the other
-([design](docs/superpowers/specs/2026-12-31-last-22-design.md)):
+7 functions of 36,009 have no decompiled version, because C++ has its own way of doing their work
+([design](docs/superpowers/specs/2026-12-31-last-22-design.md)). They are counted apart, never as decompiled, and the program that is played does not run them; the gate
+does, and so does a game mixed with recompiled code:
 
 | Functions | What they are | What takes their place |
 | --- | --- | --- |
-| `08B7470C` `08B754C4` `08B75710` `08B758A4` `08B75B04` | the PSP's exception unwinder: it rewrites `sp` and `ra` of another function | the C++ of each platform has its own |
-| `08B7B2E4` `08B7B34C` | `setjmp` and `longjmp`, which only the decompressor uses | a C++ exception ([`host/jump_out.hpp`](host/jump_out.hpp)); only the gate still runs them |
-| `08B62498` `08B6250C` `08B63AF8` `08C71544` `08C717C8` `08C71A7C` | throw, rethrow and three functions that catch | next: C++ exceptions too |
+| `08B7470C` `08B754C4` `08B75710` `08B758A4` `08B75B04` | the PSP's exception unwinder: it rewrites `sp` and `ra` of another function | C++ exceptions ([`host/game_exception.hpp`](host/game_exception.hpp)) |
+| `08B7B2E4` `08B7B34C` | `setjmp` and `longjmp`, which only the decompressor uses | a C++ exception ([`host/jump_out.hpp`](host/jump_out.hpp)) |
 
 Three functions differ from the original in one known way, and the gate excuses only that ([`config/known_differences.txt`](config/known_differences.txt)): the
 bits of a NaN in `08B57F2C`, and words of the stack that nobody wrote in `08B04D98` and `08B05084`. Four more (`08B35530`, `08B35EC4`, `08BB1534`,
