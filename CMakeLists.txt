@@ -161,6 +161,7 @@ add_library(gt_platform OBJECT
     host/platform/console.cpp
     host/platform/controls.cpp
     host/platform/dialogs.cpp
+    host/first_start.cpp
     host/iso_disc.cpp
     host/platform/files.cpp
     host/platform/films.cpp
@@ -566,6 +567,10 @@ endforeach()
 add_executable(iso_disc_tests host/tests/iso_disc_test.cpp host/iso_disc.cpp)
 target_include_directories(iso_disc_tests PRIVATE host)
 add_test(NAME iso_disc COMMAND iso_disc_tests)
+add_executable(first_start_tests host/tests/first_start_test.cpp host/first_start.cpp host/iso_disc.cpp)
+target_include_directories(first_start_tests PRIVATE host)
+target_link_libraries(first_start_tests PRIVATE PkgConfig::LIBCRYPTO)
+add_test(NAME first_start COMMAND first_start_tests)
 foreach(answers own_module platform_console platform_dialogs platform_disc platform_files platform_films platform_fonts platform_screen platform_sound platform_threads platform_waits)
     add_executable(${answers}_tests host/tests/${answers}_test.cpp host/direct_call.cpp host/guest_call.cpp $<TARGET_OBJECTS:gt_platform>)
     target_include_directories(${answers}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")

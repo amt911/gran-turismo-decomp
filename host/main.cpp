@@ -7,11 +7,14 @@
 #include "pad_record.hpp"
 #include "diff_harness.hpp"
 #include "direct_call.hpp"
+#include "first_start.hpp"
 #include "frontend.hpp"
 #include "game_window.hpp"
 #include "import_lists.hpp"
+#include "iso_disc.hpp"
 #include "lcs_profile.hpp"
 #include "own_functions.hpp"
+#include "platform/files.hpp"
 #include "platform/modules.hpp"
 #include "platform/scheduler.hpp"
 #include "platform/turns.hpp"
@@ -32,6 +35,7 @@
 #include <optional>
 #include <limits>
 #include <map>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -49,8 +53,8 @@ namespace {
 constexpr std::uint32_t kLoadBase = 0x08804000u;  // measured in PPSSPP, docs/FACTS.md § Runtime
 
 struct Options {
-    std::filesystem::path game_root = "extracted/iso";
-    std::filesystem::path elf = "extracted/EBOOT.elf";
+    std::filesystem::path game_root;  // --game: the image of the disc, or a folder with its files
+    std::filesystem::path elf;        // --elf: the executable without the PSP's cipher; an image does not need it
     double max_seconds = 0.0;
     std::filesystem::path trace;  // import-call trace for tools/trace_compare.py; empty = off
     std::uint64_t trace_limit = 200'000u;  // lines written; later calls are only counted
@@ -113,6 +117,35 @@ Options parse_options(int argc, char **argv) {
     return options;
 }
 
+// The disc and the executable. Without --game: the folder of tools/extract.py, and then the image of the last start.
+void find_game(Options &options, const std::filesystem::path &program) {
+    namespace fs = std::filesystem;
+    const fs::path extracted = "extracted";
+    std::error_code error;
+    if (options.game_root.empty()) {
+        options.game_root = extracted / "iso";
+        if (!fs::is_directory(options.game_root, error)) {
+            options.game_root = gt::first_start::last_disc(gt::first_start::data_folder());
+            if (options.game_root.empty()) throw std::runtime_error("which game? --game FILE.iso, the image of your Gran Turismo disc");
+        }
+    }
+    if (fs::is_directory(options.game_root, error)) {
+        if (options.elf.empty()) options.elf = extracted / "EBOOT.elf";
+        return;
+    }
+    const auto disc = std::make_shared<const gt::IsoDisc>(options.game_root);
+    gt::host::play_from(disc);
+    if (!options.elf.empty()) return;
+    fs::path decrypter = program.parent_path() / "pspdecrypt";
+    if (!fs::exists(decrypter, error)) decrypter = "tools/bin/pspdecrypt";
+    int shown = -1;
+    options.elf = gt::first_start::ready(*disc, gt::first_start::data_folder(), decrypter, [&](std::uint64_t done, std::uint64_t all) {
+        const int part = static_cast<int>(done * 100u / std::max<std::uint64_t>(all, 1u));
+        if (part / 10 != shown / 10 || shown < 0) std::cout << "Checking the disc: " << part << " %\n" << std::flush;
+        shown = part;
+    });
+}
+
 std::uint32_t user_arena_start(const psprecomp::Elf32Image &elf) {
     std::uint64_t image_end = 0u;
     for (std::size_t index = 0; index < elf.segments().size(); ++index) {
@@ -128,7 +161,7 @@ std::uint32_t user_arena_start(const psprecomp::Elf32Image &elf) {
 int main(int argc, char **argv) {
     // Not a game run: names and writes the textures of GT.VOL's files (host/texture_extract.hpp).
     if (argc >= 2 && std::string_view(argv[1]) == "--texture-extract") return gt::texture_extract::run(argc - 1, argv + 1);
-    const Options options = parse_options(argc, argv);
+    Options options = parse_options(argc, argv);
     if (const char *record = std::getenv("GT_PAD_RECORD"); record != nullptr && *record != '\0') {
         // A recording becomes a gate route, and gate routes run without mods and with only the player's input
         // (pad route recorder spec § 1, § 4).
@@ -159,6 +192,8 @@ int main(int argc, char **argv) {
 #ifdef GT_WITHOUT_RECOMPILED
         if (options.decomp != gt::DecompMode::On) throw std::runtime_error("this build has no recompiled code: only --decomp on");
 #endif
+        std::error_code program_error;
+        find_game(options, argc > 0 ? std::filesystem::absolute(argv[0], program_error) : std::filesystem::path());
         auto elf = psprecomp::Elf32Image::from_file(options.elf);
 #ifdef GT_PLAIN_MEMORY
         // The comparison runs copies of the process (fork), and the copies would share this memory.

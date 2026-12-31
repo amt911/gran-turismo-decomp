@@ -37,11 +37,11 @@ file. A first start checks the SHA1 of the ISO, runs `pspdecrypt` as a program a
 - [x] An open file has a start and a length; a directory entry has a name, a kind and a length. Writing to the disc is refused.
 
 ### Task 3: the first start
-**Files:** `host/sha1.hpp`, `host/first_start.{hpp,cpp}`, tests, `host/main.cpp`.
+**Files:** `host/first_start.{hpp,cpp}`, tests, `host/main.cpp`.
 **Interfaces:** `std::string gt::sha1_of(std::istream &, const std::function<void(std::uint64_t)> &progress)`; `std::filesystem::path gt::first_start::elf_from(const IsoDisc &, data folder, pspdecrypt program)`.
-- [ ] SHA1 test with the three examples of FIPS 180 and a file longer than one read.
-- [ ] Test with a false decrypter: a good one, one that fails, one with another result; a second start does not run it again.
-- [ ] The size and the date of the ISO are kept with its hash: it is read whole once.
+- [x] SHA1 test with the three examples of FIPS 180 and a file longer than one read.
+- [x] Test with a false decrypter: a good one, one that fails, one with another result; a second start does not run it again.
+- [x] The size and the date of the ISO are kept with its hash: it is read whole once.
 
 ### Task 4: checks
 - [ ] `tools/both_forms.sh`-like run of the title, the garage and a race from the ISO and from the folder: the same pictures, sound and memory.
