@@ -350,6 +350,8 @@ GT_DECLARE(0x08B578E8u, set_light_direction, Void, (Game &game, Ptr<render::Stat
 GT_DECLARE(0x08B57938u, write_indexed_float_command, Void, (Game &game, Ptr<render::State> self, u32 base_command, u32 index, float value), (game, self, base_command, index, value))
 GT_DECLARE(0x08B57968u, PspLists_set_light_number, Void, (Game &game, u32 light, u32 which, float value), (game, light, which, value))
 GT_DECLARE(0x08B57AB8u, PspLists_set_light, Void, (Game &game, u32 light, u32 what, Ptr<float> values), (game, light, what, values))
+GT_DECLARE(0x08B57BF4u, PspLists_set_light_integer, Void, (Game &game, u32 light, u32 which, s32 value), (game, light, which, value))
+GT_DECLARE(0x08B57C00u, PspLists_set_light_integers, Void, (Game &game, u32 light, u32 what, Ptr<s32> values), (game, light, what, values))
 GT_DECLARE(0x08B57D40u, set_fog_colour_2, Void, (Game &game, u32 value), (game, value))
 GT_DECLARE(0x08B57D6Cu, PspLists_set_fog_colour, Void, (Game &game, float red, float green, float blue), (game, red, green, blue))
 GT_DECLARE(0x08B57D90u, PspLists_set_fog_range, Word, (Game &game, float nearest, float farthest), (game, nearest, farthest))

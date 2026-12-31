@@ -7,6 +7,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
+#include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 
 namespace gt::game {
@@ -731,6 +732,33 @@ GT_FUNCTION(0x08B3FF88u, func_08B3FF88, Word, (Game &game, Ptr<Object_08B3F7CC> 
 
 GT_FUNCTION(0x08B3FF90u, func_08B3FF90, Void, (Game &game, Ptr<Object_08B3F7CC> target, Ptr<Object_08B3F7CC> source)) {
     copy_record_4(game, target, source);
+}
+
+// A voice with a copy of its data (or zeros, without data) and a second block of the same size with zeros. The last four
+// arguments come in the stack of the caller.
+GT_FUNCTION(0x08B3E314u, func_08B3E314, Void, (Game &game, Ptr<Object_08B3E280> self, u32 voice_id, u32 name, u32 data, u32 size, u32 x, u32 a6, u32 a7)) {
+    GT_FRAME(0x40u);
+    const u32 channel_key = u16_at(game, frame.at(0x40u)), a9 = u8_at(game, frame.at(0x44u));
+    const u32 voice_group = u16_at(game, frame.at(0x48u)), heap = word(game, frame.at(0x4Cu));
+    init_object_with_1000(game, self);
+    self->voice_id = voice_id;
+    self->f8 = a9;
+    self->size = size;
+    self->block = allocate_aligned_block_3(game, heap, size, 0x10u);
+    if (data != 0u) {
+        gt_libc_memcpy(game, self->block, data, self->size);
+    } else {
+        gt_libc_memset(game, pointer_cast<u8>(self->block), 0u, self->size);
+    }
+    self->x = x;
+    self->f14 = a6;
+    self->channel_key = channel_key;
+    self->f15 = a7;
+    self->voice_group = voice_group;
+    self->f58 = allocate_aligned_block_3(game, heap, self->size, 0x10u);
+    gt_libc_memset(game, self->f58, 0u, self->size);
+    if (name != 0u) libc_strncpy(game, self + 0x34u, name, 0x20u);
+    self->heap = heap;
 }
 
 } // namespace gt::game

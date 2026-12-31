@@ -29,7 +29,7 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880DBCC> s, Ptr<Object_0880F6B0_1> p)) {
+GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880DBCC> s, Ptr<Object_0880F6B0_1> p, u32 other)) {
     constexpr u32 kNameThrottleZero = text_08C98778;
     constexpr u32 kNameThrottleSet = text_08C98C48;
     constexpr u32 kLookupName = text_08C98878;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880
     s32 mode = static_cast<s32>(p->fA8);
     if (static_cast<s32>(s->mode) != mode) {
         if (mode == 1) {
-            enter_race_display_mode_one(game, s, p);
+            enter_race_display_mode_one(game, s, p, other);
             mode = static_cast<s32>(p->fA8);
             if (static_cast<s32>(s->mode) != mode && mode >= 2) {
                 enter_race_display_high_mode(game, s, p);

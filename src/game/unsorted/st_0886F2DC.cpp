@@ -75,7 +75,7 @@ GT_FUNCTION(0x08875330u, find_member_function_by_name, Word, (Game &game, u32, P
     Ptr<Object_08875330_result> record = &g_member_function_record;
     Ptr<u8> name = record->name;
     while (name != 0u) {
-        const u32 result = static_cast<u32>(libc_strcasecmp(game, name, key));
+        const u32 result = libc_strcasecmp(game, name, key);
         if (result == 0u) {
             return record;
         }

@@ -32,6 +32,21 @@ GT_FUNCTION(0x08934238u, run_twelve_object_checks, Void, (Game &game, Ptr<Object
     }
 }
 
+namespace {
+
+// Where each kind of part keeps its number of 64 bits (0: nowhere).
+struct Case {
+    std::uint16_t first;
+    std::uint16_t second;
+};
+constexpr Case kCases[32] = {
+    {0, 0},       {0x18, 0x1C}, {0x20, 0x24}, {0x48, 0x4C}, {0xD8, 0xDC}, {0xE0, 0xE4}, {0x28, 0x2C}, {0x78, 0x7C},
+    {0x70, 0x74}, {0x68, 0x6C}, {0x38, 0x3C}, {0x40, 0x44}, {0x30, 0x34}, {0xA0, 0xA4}, {0xA8, 0xAC}, {0x80, 0x84},
+    {0x88, 0x8C}, {0x90, 0x94}, {0x98, 0x9C}, {0xD0, 0xD4}, {0xC8, 0xCC}, {0xB8, 0xBC}, {0xB0, 0xB4}, {0xC0, 0xC4},
+    {0x50, 0x54}, {0x58, 0x5C}, {0x60, 0x64}, {0xF0, 0xF4}, {0x100, 0x104}, {0xE8, 0xEC}, {0xF8, 0xFC}, {0, 0}};
+
+} // namespace
+
 // set_setup_value_by_kind(self, selector, low, high): the kind k = func_0893656C(SpecDB_instance(self), selector, low, high) picks one case of a
 // 32-entry table (0 and kinds of 32 and above do nothing): most store the (low, high) pair into two adjacent words of self
 // (case 1 at +0x18, 2 at +0x20, 3 at +0x48, ... 28 at +0x100; offsets below), several then tail jump to an update function
@@ -45,15 +60,6 @@ GT_FUNCTION(0x089348D0u, set_setup_value_by_kind, Void, (Game &game, Ptr<Object_
         put8(game, self + 0x15Eu, 1u);
         return;
     }
-    struct Case {
-        std::uint16_t first;
-        std::uint16_t second;
-    };
-    static constexpr Case kCases[32] = {
-        {0, 0},       {0x18, 0x1C}, {0x20, 0x24}, {0x48, 0x4C}, {0xD8, 0xDC}, {0xE0, 0xE4}, {0x28, 0x2C}, {0x78, 0x7C},
-        {0x70, 0x74}, {0x68, 0x6C}, {0x38, 0x3C}, {0x40, 0x44}, {0x30, 0x34}, {0xA0, 0xA4}, {0xA8, 0xAC}, {0x80, 0x84},
-        {0x88, 0x8C}, {0x90, 0x94}, {0x98, 0x9C}, {0xD0, 0xD4}, {0xC8, 0xCC}, {0xB8, 0xBC}, {0xB0, 0xB4}, {0xC0, 0xC4},
-        {0x50, 0x54}, {0x58, 0x5C}, {0x60, 0x64}, {0xF0, 0xF4}, {0x100, 0x104}, {0xE8, 0xEC}, {0xF8, 0xFC}, {0, 0}};
     const Case &entry = kCases[kind];
     put(game, self + entry.first, low);
     put(game, self + entry.second, high);
@@ -70,6 +76,14 @@ GT_FUNCTION(0x089348D0u, set_setup_value_by_kind, Void, (Game &game, Ptr<Object_
     case 27u: frame.close(); load_record_sixth_byte(game, self); return;
     default: return;
     }
+}
+
+// Leaves without number (all ones) the part of that kind.
+GT_FUNCTION(0x08934BB0u, clear_setup_value_by_kind, Void, (Game &game, Ptr<Object_0892C9F0> self, u32 kind)) {
+    const u32 index = kind & 0xFFFFu;
+    if (index == 0u || index >= 31u) return;
+    put(game, self + kCases[index].first, 0xFFFFFFFFu);
+    put(game, self + kCases[index].second, 0xFFFFFFFFu);
 }
 
 // 0x08935044 (a0 = object): 0x08934F78(*object, *(object + 4)); then copies the table at 0x08CF2968's words +0xC0..+0xCC into

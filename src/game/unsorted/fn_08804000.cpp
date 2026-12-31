@@ -13,6 +13,7 @@
 #include "gt/types/0880.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/functions/0880.hpp"
+#include "gt/functions/08C7.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -104,20 +105,20 @@ GT_FUNCTION(0x08804220u, run_main_thread, Word, (Game &game, u32 size, u32 block
     }
 
     put(game, thread_block(game) + 4u, reent);  // the running thread's control block
-    libc_atexit(game, 0x08C7A7DCu);           // atexit(destructors)
-    call_address(game, 0x08804000u, {});
+    libc_atexit(game, program_fini_address);           // atexit(destructors)
+    program_init(game);
 
     const u32 init_hook = 0u;  // weak symbols, absent in this file
     const u32 fini_hook = 0u;
     if (init_hook != 0u && fini_hook != 0u) {
         libc_atexit(game, fini_hook);
-        call_address(game, 0x08804000u, {});
+        program_init(game);
     }
     for (;;) {
         const u32 status = run_game_main(game, argc, argv);
         exit_with_handlers(game, status);  // exit: does not return
         libc_atexit(game, later_argument(game, 0u));  // passes on what exit left in the first argument register
-        call_address(game, 0x08804000u, {});
+        program_init(game);
     }
 }
 
@@ -758,6 +759,19 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &wrapper);
     gt_core_holder_destroy(game, &source);
+}
+
+// The section .init, which the start of the program calls: the frames of the exceptions, then the constructors of the globals.
+GT_FUNCTION(0x08804000u, program_init, Void, (Game &game)) {
+    GT_FRAME(0x20u);
+    register_exception_frames(game);
+    run_global_constructors(game);
+}
+
+// The section .fini, which the start of the program leaves for `atexit`: the destructors of the globals.
+GT_FUNCTION(0x08C7A7DCu, program_fini, Void, (Game &game)) {
+    GT_FRAME(0x20u);
+    run_static_constructors_once(game);
 }
 
 } // namespace gt::game

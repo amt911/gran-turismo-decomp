@@ -108,7 +108,7 @@ GT_FUNCTION(0x088818A0u, find_string_index_in_table, Word, (Game &game, Ptr<u8> 
     GT_FRAME(0x60u);
     for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, data_string_index_table + offset));
     for (u32 index = 0u; index < 14u; ++index) {
-        if (static_cast<u32>(libc_strcasecmp(game, key, word(game, frame.at(index * 4u)))) == 0u) {
+        if (libc_strcasecmp(game, key, word(game, frame.at(index * 4u))) == 0u) {
             return index;
         }
     }

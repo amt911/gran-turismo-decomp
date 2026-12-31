@@ -120,6 +120,7 @@ GT_DECLARE(0x08B451A0u, Class_08CDA9A0_construct_2, Void, (Game &game, Ptr<Objec
 GT_DECLARE(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sender, u32 a1, u32 a2, Ptr<Object_08B452EC_3> descriptor, u32 size), (game, sender, a1, a2, descriptor, size))
 GT_DECLARE(0x08B456D0u, dispatch_message, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B456D0_1> object), (game, self, object))
 GT_DECLARE(0x08B45EB8u, dispatch_message_2, Word, (Game &game, Ptr<Object_08B456D0_1> first, Ptr<Object_08B08450> second), (game, first, second))
+GT_DECLARE(0x08B45EC8u, create_own_voice, Word, (Game &game, Ptr<Object_08B08450> self, u32 index, u32 a2, u32 a3, Ptr<u8> data, u32 flag), (game, self, index, a2, a3, data, flag))
 GT_DECLARE(0x08B46270u, Class_08CDAAB8_get_elapsed_milliseconds, DoubleWord, (Game &game, Ptr<Object_08B46270> object), (game, object))
 GT_DECLARE(0x08B462B8u, Class_08CDAAB8_get_elapsed_time, DoubleWord, (Game &game, Ptr<Object_08B46270> self), (game, self))
 GT_DECLARE(0x08B462F8u, Class_08CDAAB8_build_key_from_address, Word, (Game &game, Ptr<Object_08B46270> base), (game, base))

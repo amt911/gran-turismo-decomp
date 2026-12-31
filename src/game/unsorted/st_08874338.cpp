@@ -151,14 +151,14 @@ GT_FUNCTION(0x08875418u, configure_child_from_options, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     const Ptr<Object_08875418_object> object = get_child(game, pointer_cast<Object_0886A9A0>(source), 3u);
     if (object != 0u) {
-        const bool first_match = static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF70)) == 0u;
+        const bool first_match = libc_strcasecmp(game, text, text_08C9FF70) == 0u;
         u32 options = object->options;
         options = with_bit_field(options, first_option, 0u, 1u);
         options = with_bit_field(options, second_option, 1u, 1u);
         options = with_bit_field(options, first_match ? 1u : 0u, 2u, 1u);
         object->options = options;
-        const u32 second_result = static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF78));
-        const u32 third_result = static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF80));
+        const u32 second_result = libc_strcasecmp(game, text, text_08C9FF78);
+        const u32 third_result = libc_strcasecmp(game, text, text_08C9FF80);
         u32 flags = 0x80u;
         if (first_option != 0u) {
             if (second_result == 0u) flags = 0x92u;
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08876EC0u, set_named_child_mode, Void, (Game &game, Ptr<Object_088
     if (s32_at(game, address_of(reader.count)) > 0 && find_by_name_and_qualifier(game, self, text_08CA0070, text_08CA0074) != 0u) {
         const Ptr<Object_088723DC> entry = find_named_child_two(game, self, text_08CA0074);
         if (entry != 0u) {
-            const u32 differs = static_cast<u32>(libc_strcasecmp(game, text, text_08CA007C));
+            const u32 differs = libc_strcasecmp(game, text, text_08CA007C);
             func_088723DC(game, entry, differs != 0u ? 0u : 4u);
         }
     }

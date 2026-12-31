@@ -482,7 +482,7 @@ GT_FUNCTION(0x0886AC1Cu, Class_08CBF710_construct, Word, (Game &game, Ptr<Object
     for (u32 i = 0u; i < 3u; ++i) self->f4.key[i] = 0u;
     for (u32 i = 0u; i < 8u; ++i) self->f24[i] = 0u;
     if (text != 0u && s8(*text) != 0) {
-        result = static_cast<u32>(libc_strncpy(game, address_of(self->name), text, 0x1Fu));
+        result = libc_strncpy(game, address_of(self->name), text, 0x1Fu);
         self->f63 = 0u;
     } else {
         result = gt_libc_sprintf(game, self + 0x44u, text_08C9F65C, static_cast<u32>(g_cbf710_construct_counter->number));
@@ -496,7 +496,7 @@ GT_FUNCTION(0x0886AEDCu, is_name_equal_ignoring_case, Word, (Game &game, Ptr<Obj
     u32 matched = 0u;
     if (argument_value != 0u) {
         const Ptr<u8> found = func_0886A948(game, self);
-        matched = static_cast<u32>(libc_strcasecmp(game, found, argument_value)) == 0u ? 1u : 0u;
+        matched = libc_strcasecmp(game, found, argument_value) == 0u ? 1u : 0u;
     }
     return matched;
 }

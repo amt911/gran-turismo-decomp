@@ -63,9 +63,9 @@ GT_FUNCTION(0x088669B4u, set_five_floats, Void, (Game &game, float first, float 
     g_owner_view_b = fourth;
 }
 
-// Tail thunk: a0 points at the word holding the real object; calls 0x08892684 with that word.
+// The parameter is where the object is written; the work is done on the object.
 GT_FUNCTION(0x088928F4u, func_088928F4, Void, (Game &game, Ptr<u32> holder)) {
-    call_address(game, 0x08892684u, {*holder});
+    start_replay_playback(game, *holder);
 }
 
 // Stores the low byte of a2 at 0x08CE6DE0 and returns the base address 0x08CE0000 in v0.
@@ -188,13 +188,9 @@ GT_FUNCTION(0x08B77A90u, get_clock, DoubleWord, (Game &game)) {
     return pair(result.v0, result.v1);
 }
 
-// Loop test of a byte fill of [a0, a1): while not at the end, loads the word at a2 into v0 and goes on at 0x08BB88F4,
-// which stores it; when at the end v0 is left alone.
+// Fills the bytes [begin, end) with the low byte of the word at source.
 GT_FUNCTION(0x08BB88FCu, func_08BB88FC, Void, (Game &game, Ptr<s8> begin, u32 end, Ptr<u32> source)) {
-    if (begin != end) {
-        low_word_before(game, *source);
-        call_address(game, 0x08BB88F4u, {begin, end, source});
-    }
+    for (; begin != end; ++begin) *begin = *source;
 }
 
 } // namespace gt::game

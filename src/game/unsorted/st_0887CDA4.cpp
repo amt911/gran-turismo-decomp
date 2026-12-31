@@ -362,14 +362,14 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
         payload.f0 = child;
         func_08AC26DC(game);
         if (kind != 0u) {
-            if (static_cast<u32>(libc_strcasecmp(game, kind, text_08CA03B8)) == 0u) {
+            if (libc_strcasecmp(game, kind, text_08CA03B8) == 0u) {
                 reset_state_fields(game, owner->member_cell.f0 + 0x28u);
                 const Ptr<Object_0886AF24> context = owner->context;
                 const u32 string = func_08AC2900(game, &payload);
                 build_source_text_string(game, &name, context, string);
                 set_member_source_from_text(game, owner, name.text);
                 release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x2u));
-            } else if (static_cast<u32>(libc_strcasecmp(game, kind, text_08CA03BC)) == 0u) {
+            } else if (libc_strcasecmp(game, kind, text_08CA03BC) == 0u) {
                 const Ptr<Object_0886AF24> context = owner->context;
                 const u32 string = func_08AC2900(game, &payload);
                 build_source_text_string(game, &name, context, string);
@@ -380,7 +380,7 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
                 add_entry_to_list(game, owner, entry_name, number);
                 func_08AC26DC(game);
                 release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x1u));
-            } else if (static_cast<u32>(libc_strcasecmp(game, kind, text_08CA03C0)) != 0u) {
+            } else if (libc_strcasecmp(game, kind, text_08CA03C0) != 0u) {
                 libc_strcasecmp(game, kind, text_08CA03C4);
             }
         }

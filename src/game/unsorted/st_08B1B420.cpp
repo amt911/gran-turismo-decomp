@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B1DE24u, insert_node_sorted_by_name, Void, (Game &game, Ptr<Obje
         list->fC = node;
     } else {
         for (;;) {
-            if (signed_of(static_cast<u32>(libc_strcasecmp(game, node->name, next->name))) <= 0) {
+            if (signed_of(libc_strcasecmp(game, node->name, next->name)) <= 0) {
                 if (previous == 0u) {
                     const Ptr<Object_08B1DE24_list> owner = node->list;
                     owner->fC = node;

@@ -485,19 +485,24 @@ class TextImage:
     text: bytes
     relocs: dict[int, int]
     segments: list[int] = field(default_factory=list)  # p_vaddr of each program header
+    others: list[tuple[int, bytes]] = field(default_factory=list)  # (address, code) of .init and .fini: the compiler's own, no relocations read
 
     @classmethod
     def from_elf(cls, elf: bytes) -> TextImage:
+        others = [(s[3], elf[s[4]:s[4] + s[5]]) for name, s in _sections(elf) if name in (b".init", b".fini")]
         for name, s in _sections(elf):
             if name == b".text":
                 phoff, = struct.unpack_from("<I", elf, 28)
                 phentsize, phnum = struct.unpack_from("<HH", elf, 42)
                 segments = [struct.unpack_from("<I", elf, phoff + i * phentsize + 8)[0] for i in range(phnum)]
-                return cls(s[3], elf[s[4]:s[4] + s[5]], elf_relocations(elf), segments)
+                return cls(s[3], elf[s[4]:s[4] + s[5]], elf_relocations(elf), segments, others)
         raise ValueError("no .text section")
 
     def function(self, vaddr: int, size: int) -> tuple[list[int], dict[int, int]]:
         """(words, {word index: r_info}) of the function at ELF vaddr `vaddr`, `size` bytes."""
+        for at, code in self.others:
+            if at <= vaddr < at + len(code):
+                return list(struct.unpack_from(f"<{size // 4}I", code, vaddr - at)), {}
         start = vaddr - self.base
         words = list(struct.unpack(f"<{size // 4}I", self.text[start:start + size // 4 * 4]))
         relocs = {i: self.relocs[vaddr + 4 * i] for i in range(len(words)) if vaddr + 4 * i in self.relocs}

@@ -112,6 +112,7 @@ GT_DECLARE(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> h
 GT_DECLARE(0x08892474u, rebuild_replay_objects, Word, (Game &game, Ptr<Object_08891014> object), (game, object))
 GT_DECLARE(0x08892544u, rebuild_current_replay_entry, Void, (Game &game, Ptr<Object_08891014> object), (game, object))
 GT_DECLARE(0x08892678u, rebuild_owned_replay_entry, Void, (Game &game, Ptr<Object_08865F04_2> self), (game, self))
+GT_DECLARE(0x08892684u, start_replay_playback, Void, (Game &game, Ptr<Object_088910E4> self), (game, self))
 GT_DECLARE(0x088928F4u, func_088928F4, Void, (Game &game, Ptr<u32> holder), (game, holder))
 GT_DECLARE(0x088928FCu, load_entry_cars_from_table, Word, (Game &game, Ptr<Object_088910E4> self), (game, self))
 GT_DECLARE(0x08892988u, func_08892988, Word, (Game &game, Ptr<Object_08865F04_2> self), (game, self))

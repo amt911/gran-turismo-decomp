@@ -89,7 +89,7 @@ GT_FUNCTION(0x0886E4D8u, Class_08CBF770_load_fser_record_for_object, Void, (Game
         lookup_variable_stride_entry(game, address_of(local_C), key, 0u);
         const Ptr<u8> cell = func_08AC2900(game, &local_C);
         func_08AC26DC(game);
-        if (static_cast<u32>(libc_strcasecmp(game, cell, text_08C9F788)) == 0u) {
+        if (libc_strcasecmp(game, cell, text_08C9F788) == 0u) {
             lookup_variable_stride_entry(game, frame.at(8u), key, 2u);
             read_kind_four_or_default(game, frame.at(8u), &local_14, 0u);
             func_08AC26DC(game);

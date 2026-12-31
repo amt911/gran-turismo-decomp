@@ -536,7 +536,7 @@ GT_FUNCTION(0x08B36358u, format_to_sink, Word, (Game &game, Ptr<Object_08B36358>
 
     for (;;) {
         // 0x08B36398: the literal run up to the next '%' goes straight to the sink.
-        const u32 percent = static_cast<u32>(gt_libc_strchrnul(game, sink->f8, 0x25u));
+        const u32 percent = gt_libc_strchrnul(game, sink->f8, 0x25u);
         put(game, frame.at(0), percent);
         const u32 segment = sink->f4;
         const u32 run = percent - segment;

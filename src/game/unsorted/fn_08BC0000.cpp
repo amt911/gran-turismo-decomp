@@ -184,9 +184,8 @@ GT_FUNCTION(0x08BC21B4u, Class_08CC43B8_construct_from_typed_data, Word, (Game &
     return out;
 }
 
-// Destructor thunk entry (this - 0xC): drops the shared count, then restores the base vtables.
-GT_FUNCTION(0x08BC2214u, Class_08CC4264_destroy, Word, (Game &game, u32 subobject)) {
-    const Ptr<Object_088F200C> self = subobject - 0xCu;
+// Releases what it holds, sets the method tables of its bases.
+GT_FUNCTION(0x08BC2224u, Class_08CC4200_destroy, Word, (Game &game, Ptr<Object_088F200C> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BC2214_shared> shared = self->shared;
     self->method_table = methods_08CC4200;
@@ -212,9 +211,17 @@ GT_FUNCTION(0x08BC2214u, Class_08CC4264_destroy, Word, (Game &game, u32 subobjec
     return methods_08CBF548;
 }
 
-// Deleting form of the destructor thunk (this - 0xC): as above, then frees the object.
-GT_FUNCTION(0x08BC22FCu, Class_08CC4264_destroy_2, Void, (Game &game, u32 subobject)) {
-    const Ptr<Object_088F200C> self = subobject - 0xCu;
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BC2214u, Class_08CC4264_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC4200_destroy(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BC221Cu, Class_08CC4250_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC4200_destroy(game, part - 0x8u);
+}
+
+// Releases what it holds, sets the method tables of its bases and frees the object.
+GT_FUNCTION(0x08BC230Cu, Class_08CC4200_destroy_and_delete, Void, (Game &game, Ptr<Object_088F200C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BC2214_shared> shared = self->shared;
@@ -240,6 +247,15 @@ GT_FUNCTION(0x08BC22FCu, Class_08CC4264_destroy_2, Void, (Game &game, u32 subobj
         self->method_table = methods_08CBF518;
     }
     operator_delete(game, self);
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BC22FCu, Class_08CC4264_destroy_2, Void, (Game &game, u32 part)) {
+    Class_08CC4200_destroy_and_delete(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BC2304u, Class_08CC4250_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC4200_destroy_and_delete(game, part - 0x8u);
 }
 
 GT_FUNCTION(0x08BC250Cu, func_08BC250C, Void, (Game &game, Ptr<u32> self)) {

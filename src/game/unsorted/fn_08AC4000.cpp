@@ -208,7 +208,7 @@ GT_FUNCTION(0x08AC45C0u, Class_08CD66B8_destroy_and_free, Void, (Game &game, Ptr
 // Whether libc_strcasecmp finds a1 equal to the constant string.
 GT_FUNCTION(0x08AC4690u, Class_08CD66B8_is_matching_constant_string, Word, (Game &game, Ptr<u32>, Ptr<u8> text)) {
     GT_FRAME(0x10u);
-    const u32 difference = static_cast<u32>(libc_strcasecmp(game, text, text_08CB4708));
+    const u32 difference = libc_strcasecmp(game, text, text_08CB4708);
     return difference == 0u ? 1u : 0u;
 }
 
@@ -915,7 +915,7 @@ GT_FUNCTION(0x08AC6B24u, Class_08CD6740_destroy_worker_slots, Void, (Game &game)
 GT_FUNCTION(0x08AC6BD8u, Class_08CD6740_is_supported_stream_kind, Word, (Game &game, Ptr<Object_08AC6A10>, Ptr<u8> name)) {
     GT_FRAME(0x10u);
     for (const u32 kind : {text_08CB4744.address, text_08CB474C.address, text_08CB4758.address})
-        if (static_cast<u32>(libc_strcasecmp(game, name, kind)) == 0u) return 1u;
+        if (libc_strcasecmp(game, name, kind) == 0u) return 1u;
     return 0u;
 }
 

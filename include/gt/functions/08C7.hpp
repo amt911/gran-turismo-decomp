@@ -337,5 +337,6 @@ GT_DECLARE(0x08C7A688u, assign_file_stream_from_source, Word, (Game &game, Ptr<O
 GT_DECLARE(0x08C7A710u, func_08C7A710, Void, (Game &game, Ptr<Object_08C78724> self), (game, self))
 GT_DECLARE(0x08C7A724u, func_08C7A724, Void, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08C7A730u, Fstream_destroy, Void, (Game &game, Ptr<Object_08C553B0> object), (game, object))
+GT_DECLARE(0x08C7A7DCu, program_fini, Void, (Game &game), (game))
 
 } // namespace gt::game

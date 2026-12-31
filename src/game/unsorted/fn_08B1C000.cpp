@@ -648,7 +648,7 @@ GT_FUNCTION(0x08B1D7F0u, get_string_or_default, Word, (Game &game, u32 key, u32 
     u32 entry;
     {
         GT_FRAME(0x10u);
-        entry = static_cast<u32>(find_node_by_path(game, &g_global_tree, key));
+        entry = find_node_by_path(game, &g_global_tree, key);
     }
     if (entry != 0u) {
         if (const Ptr<Object_08B1D7F0_value> value = Ptr<Object_08B1D7F0_entry>(entry)->f0; value != 0u && value->f0 == 6u) {
@@ -664,7 +664,7 @@ GT_FUNCTION(0x08B1D7F0u, get_string_or_default, Word, (Game &game, u32 key, u32 
 GT_FUNCTION(0x08B1D860u, get_integer_or_default, Word, (Game &game, u32 path, u32 fallback)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D860_outer> outer = static_cast<u32>(find_node_by_path(game, &g_global_tree, path));
+    const Ptr<Object_08B1D860_outer> outer = find_node_by_path(game, &g_global_tree, path);
     if (outer == 0u) { return fallback;  }
     const Ptr<Object_08B1D860_record> record = outer->f0;
     if (record == 0u) { return fallback;  }
@@ -685,7 +685,7 @@ GT_FUNCTION(0x08B1D860u, get_integer_or_default, Word, (Game &game, u32 path, u3
 // `low` / `high` are the default, returned when there is no entry or its type is not handled.
 GT_FUNCTION(0x08B1DA9Cu, get_value_as_int64, DoubleWord, (Game &game, u32 key, u32, u32 low, u32 high)) {
     Frame frame(game, 0x10u);
-    const Ptr<Object_08B1DA9C_slot> slot = static_cast<u32>(find_node_by_path(game, &g_global_tree, key));
+    const Ptr<Object_08B1DA9C_slot> slot = find_node_by_path(game, &g_global_tree, key);
     if (slot == 0u) return pair(low, high);
     const Ptr<Object_08B1DA9C_entry> entry = slot->f0;
     if (entry == 0u) return pair(low, high);
@@ -825,7 +825,7 @@ GT_FUNCTION(0x08B1DF7Cu, insert_pending_nodes_sorted, Void, (Game &game)) {
 // Skips a leading slash of the path and passes it on with a global object.
 GT_FUNCTION(0x08B1DFC0u, find_global_node_by_path, Word, (Game &game, Ptr<u8> path)) {
     const u32 slash = *path == 0x2Fu ? 1u : 0u;
-    return static_cast<u32>(find_node_by_path(game, pointer_cast<Object_08B1DEB4>(&g_path_node), address_of(path[slash])));
+    return find_node_by_path(game, pointer_cast<Object_08B1DEB4>(&g_path_node), address_of(path[slash]));
 }
 
 GT_FUNCTION(0x08B1DFE0u, get_global_value_by_path, Word, (Game &game, u32 path)) {
@@ -1638,6 +1638,34 @@ GT_FUNCTION(0x08B1FF60u, Class_08CCE030_construct_2, Void, (Game &game, Ptr<Obje
     self->f114 = 0u;
     for (u32 i = 0; i < 256u; i += 4u) put(game, self + 280u + i, word(game, data_08C9334C + i));
     self->f218 = 0u;
+}
+
+// Looks `key` up in the table at 0x08D68A94 and returns its tagged value as a float; `fallback` when there is no entry or its type
+// is another one.
+GT_FUNCTION(0x08B1DB70u, get_float_by_path, Float, (Game &game, u32 key, float fallback)) {
+    GT_FRAME(0x20u);
+    const Ptr<Object_08B1DA9C_slot> slot = find_node_by_path(game, &g_global_tree, key);
+    if (slot == 0u) return fallback;
+    const Ptr<Object_08B1DA9C_entry> entry = slot->f0;
+    if (entry == 0u) return fallback;
+    const u32 low = bits(entry->f8), high = entry->fC;
+    switch (entry->f0) {
+    case 0u: return static_cast<float>(signed_of(low));
+    case 1u: {
+        if (signed_of(low) >= 0) return static_cast<float>(signed_of(low));
+        const float half = static_cast<float>(signed_of((low >> 1) | (low & 1u)));
+        return half + half;
+    }
+    case 2u: return convert_int64_to_float(game, low, high);
+    case 3u: {
+        if (signed_of(compare_signed_int64(game, low, high, 0u, 0u)) > 0) return convert_int64_to_float(game, low, high);
+        const float half = convert_int64_to_float(game, (low & 1u) | (high << 31) | (low >> 1), high >> 1);
+        return half + half;
+    }
+    case 4u: return entry->f8;
+    case 5u: return double_to_float(game, low, high);
+    default: return fallback;
+    }
 }
 
 } // namespace gt::game

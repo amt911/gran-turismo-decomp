@@ -1,5 +1,6 @@
 # What each function is called (tools/names.py). Class `-`: none. Kinds: game, library, ours.
 # address	name	class	kind	evidence
+08804000	program_init	-	ours	The section .init of the executable, which the start of the program calls (section header)
 08804028	run_static_constructors_once	-	ours	Runs the static constructor list once, registers a hook, sets flag (read by a model, a second one chose it among three; sure)
 088040AC	register_exception_frames	-	ours	Registers a static pair, then calls an optional hook if set (read by a model, a second one chose it among three; likely)
 0880410C	create_and_start_thread	-	ours	Creates a thread from stored settings and starts it with arguments (read by a model, a second one chose it among three; sure)
@@ -244,6 +245,8 @@
 088152F8	beginN	mRaceDisplayFace	game	the text at 08C987C4, a method that 0880FA20 registers for mRaceDisplayFace
 08815364	update_panel_group	-	ours	Per-frame update and animation of a HUD panel group (read by a model; sure)
 08815DBC	update_race_display	-	ours	Updates digits, sounds and counters from the current state (read by a model; likely)
+088162F4	update_race_hud	-	ours	Brings up to date the pieces that update_race_display, draw_lap_time and draw_current_clock_time draw, from the record of the frame
+088171DC	update_held_race_hud	-	ours	Calls update_race_hud (088162F4) with the display that its object holds
 088171E4	set_minimap_transform	-	ours	Computes minimap scale, rotation and offset into the global transform (read by a model; likely)
 088173AC	rebuild_marker_sprites	-	ours	Rebuilds point sprites for entries, positioning labels at the selected one (read by a model; likely)
 088175B8	register_subsystems	-	ours	Builds the subsystem table once and registers and sets up each on the host (read by a model; sure)
@@ -1746,6 +1749,7 @@
 08892474	rebuild_replay_objects	-	ours	Reattaches the replay buffer and rebuilds the objects depending on it (read by a model; likely)
 08892544	rebuild_current_replay_entry	-	ours	Rebuilds replay objects for the currently selected slot (read by a model; likely)
 08892678	rebuild_owned_replay_entry	-	ours	Rebuilds the current replay entry of the owned object (read by a model; sure)
+08892684	start_replay_playback	-	ours	The counterpart of start_replay_recording (08891F04) on the same object: reads back what that one writes
 088928FC	load_entry_cars_from_table	-	ours	Loads an entry car for each record of a byte-swapped table (read by a model; sure)
 08892990	construct	Class_08CC1D48	ours	Allocates and initialises the handle's object, returning it (read by a model; likely)
 08892A7C	construct_2	Class_08CC1D48	ours	Allocates and initialises the handle's object (read by a model; likely)
@@ -4538,6 +4542,7 @@
 08934480	is_record_flag_zero_or_two	-	ours	Loads record by key, checks its byte is 0 or 2 (read by a model; sure)
 089344D8	is_changed_from_linked_record	-	ours	Tests whether settings differ from the linked base record (read by a model; likely)
 089348D0	set_setup_value_by_kind	-	ours	Stores an id pair by looked-up kind and reloads dependent fields (read by a model; likely)
+08934BB0	clear_setup_value_by_kind	-	ours	Writes -1 where set_setup_value_by_kind (089348D0) puts the number of that kind
 08934E38	copy_string_for_id	-	ours	Copies the looked-up string of a 64-bit id to a target (read by a model, a second one chose it among three; likely)
 08934F78	create_linked_record_copy	-	ours	Allocates a global object filled from the linked record (read by a model; likely)
 08935044	copy_record_and_table_words	-	ours	Copies a linked record and four global table words into the object (read by a model; likely)
@@ -15393,6 +15398,7 @@
 08B1D900	get_uint_by_path	-	ours	Looks up path and converts value to word, else fallback (read by a model; sure)
 08B1D9C8	get_int64_value_or_default	-	ours	Looks up a key, converting its value to 64 bits (read by a model; sure)
 08B1DA9C	get_value_as_int64	-	ours	Looks up a key and converts its tagged value to 64 bits (read by a model; sure)
+08B1DB70	get_float_by_path	-	ours	As get_uint_by_path (08B1D900) and get_value_as_int64 (08B1DA9C), for a float
 08B1DCB8	init_or_destroy_static_node_2	-	ours	Links a global node at startup or destroys at exit (read by a model; sure)
 08B1DD50	construct_empty_container_for_static_init	-	ours	empty container constructor called by static init on global container (read by a model, a second one chose it among three; named with its callers in sight)
 08B1DD74	link_node_to_global_list	-	ours	Fills a node with three values and pushes it on a list (read by a model, a second one chose it among three; sure)
@@ -15931,6 +15937,10 @@
 08B30660	send_matching_data	-	ours	Sends or queues data over ad hoc matching, noting pending offsets (read by a model; likely)
 08B308FC	send_data_to_entries	-	ours	runs entries for pair, used to send matching data (read by a model; likely)
 08B30A6C	handle_matching_message	-	ours	Builds a message, processes it and calls the registered callback (read by a model; sure)
+08B30D64	handle_equal_matching_event	-	ours	The handler of the mode 3 (PTP) of sceNetAdhocMatchingCreate, on the matcher of the game
+08B30DA0	on_equal_matching_event	-	ours	The handler that sceNetAdhocMatchingCreate gets with the mode 3 (PTP)
+08B30DAC	handle_client_matching_event	-	ours	The handler of the mode 2 (CLIENT) of sceNetAdhocMatchingCreate, on the matcher of the game
+08B30F78	on_client_matching_event	-	ours	The handler that sceNetAdhocMatchingCreate gets with the mode 2 (CLIENT)
 08B30F84	send_current_time	-	ours	Stores the scaled current time and sends it to the entries (read by a model; likely)
 08B31000	update_shared_object	-	ours	Builds a stamped message, sends it to entries and updates the local entry (read by a model; likely)
 08B31150	clear_shared_objects_by_key	-	ours	Clears shared objects of entries matching a six-byte key (read by a model; likely)
@@ -16279,6 +16289,7 @@
 08B452EC	create_voice_from_message	-	ours	Creates the described voice, inserts it in the table, marks channel (read by a model; sure)
 08B456D0	dispatch_message	-	ours	Calls the handler for a message id, then forwards the message (read by a model; likely)
 08B45EB8	dispatch_message_2	-	ours	Forwards to message dispatch with the arguments exchanged (read by a model; sure)
+08B45EC8	create_own_voice	-	ours	What create_voice_from_message (08B452EC) does for the message of another console, for this one: it sends that message
 08B46270	get_elapsed_milliseconds	Class_08CDAAB8	ours	Divides time elapsed since a stored 64-bit timestamp by 1000 (read by a model; likely)
 08B462B8	get_elapsed_time	Class_08CDAAB8	ours	Returns current 64-bit time minus the stored start value (read by a model; likely)
 08B462F8	build_key_from_address	Class_08CDAAB8	ours	Builds a record from the six bytes at +0x70 and returns it (read by a model; likely)
@@ -16707,6 +16718,8 @@
 08B57860	set_light_position	-	ours	Stores a light's position, transforms it and turns it on (read by a model; likely)
 08B578E8	set_light_direction	-	ours	Stores a light's rotated direction and turns it on (read by a model; sure)
 08B57938	write_indexed_float_command	-	ours	Appends an indexed command carrying a float value (read by a model; sure)
+08B57BF4	set_light_integer	PspLists	ours	As PspLists_set_light_number (08B57968), with a whole number
+08B57C00	set_light_integers	PspLists	ours	As PspLists_set_light (08B57AB8), with whole numbers
 08B57D40	set_fog_colour_2	-	ours	Stores the fog colour and appends its command (read by a model; sure)
 08B57DF4	pack_colour_vector	-	ours	Converts the vector in C000 to a packed colour word (read by a model; likely)
 08B57E10	pack_scaled_colour	-	ours	Scales a four-float colour by a factor, then packs it (read by a model; sure)
@@ -18656,7 +18669,13 @@
 08BB6BFC	free_heap_block_2	-	ours	Frees a pointer into the address-ordered free ring, merging neighbours (read by a model; sure)
 08BB6D50	expand_best_path_node	-	ours	Removes the best candidate, scores its successor path nodes and queues them (read by a model; likely)
 08BB8090	destroy_from_interior_pointer	Class_08CC332C	ours	Adjusts the pointer, resets four vtables and frees the object (read by a model; sure)
+08BB8098	destroy_and_delete	Class_08CC3318	ours	The entry of a secondary base: moves `this` to the whole object
+08BB80A0	destroy_and_delete	Class_08CC3300	ours	The entry of a secondary base: moves `this` to the whole object
+08BB80A8	destroy_and_delete	Class_08CC32D0	ours	Sets the method tables of its bases and frees the object
 08BB810C	destroy	Class_08CC332C	ours	Adjusts interior pointer back 0xC and resets four vtables (read by a model; likely)
+08BB8114	destroy	Class_08CC3318	ours	The entry of a secondary base: moves `this` to the whole object
+08BB811C	destroy	Class_08CC3300	ours	The entry of a secondary base: moves `this` to the whole object
+08BB8124	destroy	Class_08CC32D0	ours	Sets the method tables of its bases
 08BB8158	destroy	Class_08CC33C0	ours	place 00 of the method table 08CC33C0, which it puts in the object first
 08BB8168	destroy_and_free	Class_08CC33C0	ours	place 04 of the method table 08CC33C0, which it puts in the object first, and then it frees the object
 08BB81F8	destroy	Class_08CC33A8	ours	place 00 of the method table 08CC33A8, which it puts in the object first
@@ -18754,7 +18773,11 @@
 08BBB14C	get_group_entry_count	Class_08CC3F68	ours	Returns the number of 32-byte elements in the current group (read by a model; likely)
 08BBB178	insert_32_byte_element_copies	-	ours	Vector of 32-byte elements; inserts count copies at position (read by a model, a second one chose it among three; named with its callers in sight)
 08BBB450	destroy_and_delete	Class_08CC3FBC	ours	Destroys the three member ranges and base, then frees the object (read by a model; sure)
+08BBB458	destroy_and_delete	Class_08CC3FA0	ours	The entry of a secondary base: moves `this` to the whole object
+08BBB460	destroy_and_delete	Class_08CC3F68	ours	Releases what it holds, sets the method tables of its bases and frees the object
 08BBB540	destroy	Class_08CC3FBC	ours	Destroys the three member ranges and the base (read by a model; sure)
+08BBB548	destroy	Class_08CC3FA0	ours	The entry of a secondary base: moves `this` to the whole object
+08BBB550	destroy	Class_08CC3F68	ours	Releases what it holds, sets the method tables of its bases
 08BBB628	destroy_from_part	Class_08CC3FD8	ours	destroy, for who knows the object by a part inside it; it calls 08BBB630, and has the shape of 08BFD308
 08BBB630	destroy	Class_08CC3FD8	ours	Resets method tables and destroys the base (read by a model; likely)
 08BBB654	destroy_and_delete	Class_08CC3FD8	ours	Destroys the base and frees the object (read by a model; sure)
@@ -18823,7 +18846,11 @@
 08BBD540	call_child_virtual	Class_08CC52A0	ours	Calls a virtual method on the child object, if there is one (read by a model; sure)
 08BBD564	call_child_virtual	Class_08CC51B8	ours	Calls a virtual method on the child object, if there is one (read by a model; sure)
 08BBD588	destroy	Class_08CC4160	ours	Destructor thunk from a subobject that resets the three vtable pointers (read by a model; likely)
+08BBD590	destroy	Class_08CC41D0	ours	The entry of a secondary base: moves `this` to the whole object
+08BBD598	destroy	Class_08CC4180	ours	Sets the method tables of its bases
 08BBD5C0	destroy_and_delete	Class_08CC4160	ours	Destructor thunk that resets the vtables, then frees the object (read by a model; sure)
+08BBD5C8	destroy_and_delete	Class_08CC41D0	ours	The entry of a secondary base: moves `this` to the whole object
+08BBD5D0	destroy_and_delete	Class_08CC4180	ours	Sets the method tables of its bases and frees the object
 08BBD5F8	destroy	Class_08CC52D0	ours	place 00 of the method table 08CC52D0, which it puts in the object first
 08BBD66C	destroy_and_free	Class_08CC52D0	ours	place 04 of the method table 08CC52D0, which it puts in the object first, and then it frees the object
 08BBD79C	assign_weak_pointer	-	ours	Assigns a value and control block to a weak pointer (read by a model; sure)
@@ -18905,6 +18932,8 @@
 08BC0DFC	assign_shared_reference	-	ours	Reassigns the shared object and block pair, releasing the previous block (read by a model; sure)
 08BC0F50	invoke_member_pointer	-	ours	Calls stored member pointer while keeping the shared block alive (read by a model; likely)
 08BC1048	destroy	Class_08CC42E4	ours	Releases three shared pointers, restores base vtables and frees the object (read by a model; sure)
+08BC1050	destroy_and_delete	Class_08CC42D0	ours	The entry of a secondary base: moves `this` to the whole object
+08BC1058	destroy_and_delete	Class_08CC4280	ours	Releases what it holds, sets the method tables of its bases and frees the object
 08BC1170	assign_cloned_reference	Class_08CC4EA8	ours	Stores a new reference from the source, releasing the previous one (read by a model; likely)
 08BC11DC	release_holder_reference	Class_08CC4EA8	ours	Drops a holder's count, destroying its object and holder when exhausted (read by a model; sure)
 08BC1240	assign_cloned_reference_2	Class_08CC4EA8	ours	Stores a new reference from the source, releasing the previous one (read by a model; likely)
@@ -18920,8 +18949,14 @@
 08BC207C	destroy_held_object	Class_08CC5258	ours	Destroys and frees the held object, then prunes the owner's entries (read by a model; sure)
 08BC21B4	construct_from_typed_data	Class_08CC43B8	ours	Clears handle, then fills it from holder's data if type matches (read by a model; likely)
 08BC2214	destroy	Class_08CC4264	ours	Drops the shared pointer and restores the base vtables (read by a model; sure)
+08BC221C	destroy	Class_08CC4250	ours	The entry of a secondary base: moves `this` to the whole object
+08BC2224	destroy	Class_08CC4200	ours	Releases what it holds, sets the method tables of its bases
 08BC22FC	destroy_2	Class_08CC4264	ours	Drops the shared pointer, restores base vtables and frees the object (read by a model; sure)
+08BC2304	destroy_and_delete	Class_08CC4250	ours	The entry of a secondary base: moves `this` to the whole object
+08BC230C	destroy_and_delete	Class_08CC4200	ours	Releases what it holds, sets the method tables of its bases and frees the object
 08BC23E8	destroy_2	Class_08CC42E4	ours	Releases three shared pointers and restores the base vtables (read by a model; sure)
+08BC23F0	destroy	Class_08CC42D0	ours	The entry of a secondary base: moves `this` to the whole object
+08BC23F8	destroy	Class_08CC4280	ours	Releases what it holds, sets the method tables of its bases
 08BC264C	construct	Class_08CC44E8	ours	Sets vtable and fields, then appends itself to static record (read by a model; sure)
 08BC26B0	destroy	Class_08CC4310	ours	place 00 of the method table 08CC4310, which it puts in the object first
 08BC2B1C	destroy_and_free	Class_08CC4310	ours	place 04 of the method table 08CC4310, which it puts in the object first, and then it frees the object
@@ -19110,9 +19145,13 @@
 08BD2A58	copy_three_floats_3	-	ours	Copies three floats from a pointed-to object (read by a model; sure)
 08BD2A80	copy_four_floats_3	-	ours	Copies four floats from a pointed-to object (read by a model; sure)
 08BD2ACC	destroy_and_delete	Class_08CC5454	ours	Adjusting thunk that resets method tables and deletes the object (read by a model; likely)
+08BD2AD4	destroy_and_delete	Class_08CC5438	ours	The entry of a secondary base: moves `this` to the whole object
+08BD2ADC	destroy_and_delete	Class_08CC5408	ours	Sets the method tables of its bases and frees the object
 08BD2B14	forward_with_third_zeroed	-	ours	Forwards its arguments to another function with the third zeroed (read by a model; sure)
 08BD2B48	construct_and_forward	-	ours	Clears three words, then forwards with third argument zeroed (read by a model; likely)
 08BD2B80	destroy	Class_08CC5454	ours	Adjusting thunk that resets the object's method tables (read by a model; likely)
+08BD2B88	destroy	Class_08CC5438	ours	The entry of a secondary base: moves `this` to the whole object
+08BD2B90	destroy	Class_08CC5408	ours	Sets the method tables of its bases
 08BD2C68	relocate_pointer_by_delta	-	ours	Adds a delta to a non-null pointer and relocates its target (read by a model; sure)
 08BD2C94	relocate_resource_pointer	-	ours	Offsets a non-null pointer by delta and relocates its resource (read by a model; sure)
 08BD2CB8	offset_nonzero_word	-	ours	Adds a delta to a nonzero word and passes it on (read by a model; sure)
@@ -22937,3 +22976,4 @@
 08C7A470	construct_virtual_base_file_stream	-	ours	File stream with virtual base; name/mode; failure sets failbit (read by a model, a second one chose it among three; named with its callers in sight)
 08C7A688	assign_file_stream_from_source	-	ours	Fills object from source; destroys buffer; installs vtable pointers (read by a model, a second one chose it among three; named with its callers in sight)
 08C7A730	destroy	Fstream	library	libstdc++: place 00 of the method table 08CDC454, whose type is called St13basic_fstreamIcSt11char_traitsIcEE
+08C7A7DC	program_fini	-	ours	The section .fini of the executable, which the start of the program leaves for atexit (section header)

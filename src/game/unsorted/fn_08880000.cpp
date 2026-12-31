@@ -235,7 +235,7 @@ GT_FUNCTION(0x0888195Cu, lookup_table_value_by_name, Word, (Game &game, Ptr<u8> 
     Ptr<u8> key = g_lookup_table_key;
     Ptr<Object_0888195C_pair_value> pair_value = &g_lookup_table_pair_value;
     while (key != 0u) {
-        if (static_cast<u32>(libc_strcasecmp(game, needle, key)) == 0u) {
+        if (libc_strcasecmp(game, needle, key) == 0u) {
             return word(game, pair_value - 4u);
         }
         key = pair_value->key;

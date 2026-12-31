@@ -29,10 +29,10 @@ GT_FUNCTION(0x08AC14E8u, Class_08CD6530_apply_matching_item, Word, (Game &game, 
         ++tried;
         const Ptr<u8> first = call_virtual(game, object, 0x8u, {object}).v0;
         const Ptr<u8> first_key = func_08AC242C(game, record->entry_table + offset);
-        if (static_cast<u32>(libc_strcasecmp(game, first, first_key)) == 0u) {
+        if (libc_strcasecmp(game, first, first_key) == 0u) {
             const Ptr<u8> second = call_virtual(game, object, 0xCu, {object}).v0;
             const Ptr<u8> second_key = func_08AC2434(game, record->entry_table + offset);
-            if (static_cast<u32>(libc_strcasecmp(game, second, second_key)) == 0u) return finish(record->entry_table + offset);
+            if (libc_strcasecmp(game, second, second_key) == 0u) return finish(record->entry_table + offset);
         }
         offset += 0x2Cu;
     } while (tried < u32(record->entry_count));

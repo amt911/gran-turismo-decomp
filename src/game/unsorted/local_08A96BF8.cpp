@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A96C78u, bitwise_or_signed_byte_with_list, Word, (Game &game, u3
 // on a miss returns the fallback pair.
 GT_FUNCTION(0x08B1D9C8u, get_int64_value_or_default, DoubleWord, (Game &game, u32 key, u32, u32 fallback_low, u32 fallback_high)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D9C8_holder> holder = static_cast<u32>(find_node_by_path(game, &g_global_tree, key));
+    const Ptr<Object_08B1D9C8_holder> holder = find_node_by_path(game, &g_global_tree, key);
     const u64 fallback = pair(fallback_low, fallback_high);
     if (holder == 0u) return fallback;
     const Ptr<Object_08B1D9C8_entry> entry = holder->f0;

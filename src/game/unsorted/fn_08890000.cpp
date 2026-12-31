@@ -10,6 +10,7 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/0889.hpp"
+#include "gt/functions/088F.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08B2.hpp"
@@ -803,6 +804,53 @@ GT_FUNCTION(0x08893ED8u, Class_08CC1DA8_construct, Word, (Game &game, Ptr<Object
     self->f4 = object;
     frame.close();
     return reallocate_cleared_entries(game, pointer_cast<Object_08893BAC>(self), 0x40u);
+}
+
+// Starts a replay from the recorded data: every object that answers gets its record, the course, the cars and the rest are read from the
+// buffer, and the shortest record gives the length (three seconds more for the first kind of replay).
+GT_FUNCTION(0x08892684u, start_replay_playback, Void, (Game &game, Ptr<Object_088910E4> self)) {
+    VariableFrame frame(game, 0x60u);
+    const auto stored = [&](u32 address) { return __builtin_bswap32(word(game, address)); };
+    const Ptr<Object_0888F53C> buffer = address_of(self->replay_buffer);
+    const Ptr<Object_088921E0_1> data = func_0888F548(game, buffer);
+    const u32 count = stored(data + 0xE8u);
+    const Ptr<u32> objects = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);
+    collect_answered_slot_objects(game, self->f94, objects, count);
+    s32 length = 0x7FFFFFFF;
+    if (signed_of(count) > 0) {
+        for (u32 index = 0u; index != count; ++index) {
+            const u32 object = objects[index];
+            const u32 record = get_secondary_entry_data(game, pointer_cast<u32>(buffer), index);
+            func_0889604C(game, object, record, get_secondary_entry_word(game, pointer_cast<u32>(buffer), index));
+            const s32 record_length = signed_of(stored(get_secondary_entry_address(game, pointer_cast<u32>(buffer), index) + 0x10u));
+            if (record_length > 0) length = std::min(length, record_length);
+        }
+    }
+    length = std::min(length, signed_of(stored(data + 0xE0u)));
+    const bool first_kind = stored(data + 0x68u) == 1u;
+    if (first_kind) {
+        length += 0xB4;
+        reset_object(game, address_of(self->replay_stream));
+    }
+    const u32 course = frame.at(0u);
+    Class_08CC36F8_construct(game, course);
+    read_header_front_part(game, buffer, course);
+    is_same_course_2(game, self->f8C + 4u, course);
+    if (stored(func_0888F548(game, buffer) + 0x68u) == 1u) func_088D4DC8(game, self->f8C + 4u, 1u);
+    release_owned_object(game, course);
+    const u32 rest = unpack_record_and_advance(game, pointer_cast<Object_088DA030>(self->f8C), stored(data + 0xA4u));
+    call_member_virtual(game, pointer_cast<Object_088DA088>(self->f8C), rest);
+    read_header_block(game, buffer, self->f98);
+    read_header_array(game, buffer, self->f9C);
+    func_088DAD00(game, self->f8C, static_cast<u32>(length));
+    compute_buffer_end(game, self->f90, stored(data + 0xBCu));
+    load_selection_from_buffer(game, pointer_cast<Object_088988B4>(self->f94), stored(data + 0xCCu), stored(data + 0xD8u));
+    for (u32 index = 0u; signed_of(index) < signed_of(stored(data + 0xD8u)); ++index) {
+        const u32 car = stored(stored(data + 0xDCu) + index * 32u);
+        load_entry_car_from_data(game, self, data, index, car, self->f8C, self->f94, 0u);
+    }
+    const Ptr<Object_08865F04_2> object = self->f94;
+    call_virtual(game, object, 0x1Cu, {object});
 }
 
 } // namespace gt::game

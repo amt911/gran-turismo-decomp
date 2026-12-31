@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B1D7B0u, func_08B1D7B0, Void, (Game &game)) {
 // True when the table 0x08D68A94 has an entry for key = a0 whose first word is nonzero.
 GT_FUNCTION(0x08B1D7BCu, has_value_at_path, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D7BC_slot> slot = static_cast<u32>(find_node_by_path(game, &g_global_tree, key));
+    const Ptr<Object_08B1D7BC_slot> slot = find_node_by_path(game, &g_global_tree, key);
     const u32 node = slot != 0u ? u32(slot->f0) : 0u;
     return node != 0u ? 1u : 0u;
 }

@@ -27,7 +27,7 @@ using namespace structured;
 // replaced by (c ^ 0xFF) so they never match. For c == 0xFF that replacement is 0, which looks like
 // the terminator: with an unaligned string the original returns the aligned word's first address,
 // before the string. The high word is the word read from that aligned block.
-GT_FUNCTION(0x08B35ED0u, gt_libc_strchrnul, DoubleWord, (Game &game, u32 string, u32 wanted)) {
+GT_FUNCTION(0x08B35ED0u, gt_libc_strchrnul, Word, (Game &game, u32 string, u32 wanted)) {
     const u32 wanted_byte = wanted & 0xFFu;
     const u32 offset = string & 3u;
     Ptr<u32> block = string & ~3u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B35ED0u, gt_libc_strchrnul, DoubleWord, (Game &game, u32 string,
     for (;;) {
         for (u32 byte = 0u; byte < 4u; ++byte) {
             const u32 current = (value >> (byte * 8u)) & 0xFFu;
-            if (current == 0u || current == wanted_byte) return pair(block + byte, value);
+            if (current == 0u || current == wanted_byte) return block + byte;
         }
         ++block;
         value = *block;

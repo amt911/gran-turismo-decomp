@@ -100,12 +100,10 @@ GT_FUNCTION(0x08B2F854u, get_entry_by_index_2, Word, (Game &game, Ptr<Object_08B
 
 // 1 when the id at object + 0xC is not negative and sceNetAdhocMatchingSelectTarget (platform::net_adhoc_matching_select_target) with it and the three arguments is not
 // negative either, else 0.
-GT_FUNCTION(0x08B2FE44u, select_matching_target, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 target, u32 option_bytes, u32 option)) {
+GT_FUNCTION(0x08B2FE44u, select_matching_target, Void, (Game &game, Ptr<Object_08B2F44C> self, u32 target, u32 option_bytes, u32 option)) {
     GT_FRAME(0x10u);
     const u32 id = self->matching_id;
-    bool valid = false;
-    if (signed_of(id) >= 0) valid = platform::net_adhoc_matching_select_target(game, id, target, option_bytes, option) >= 0;
-    return valid ? 1u : 0u;
+    if (signed_of(id) >= 0) platform::net_adhoc_matching_select_target(game, id, target, option_bytes, option);
 }
 
 // When 0x08B319FC(object) is 3, makes sure the word at +0x18 is filled (0x08B318E4(0x2C00)) and answers whether it is

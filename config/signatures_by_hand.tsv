@@ -21,6 +21,10 @@
 08AEFABC	float	1	0	hands on the float of 08AEFA5C; nobody known reads it
 08AF4930	float	1	0	its value is computed in f0; only 08AF4CBC calls it, and hands the result on
 08AF4CBC	float	1	0	hands on the float of 08AF4930; nobody known reads it
+08B30D64	void	5	0	a handler of sceNetAdhocMatchingCreate, which gives nothing back
+08B30DA0	void	5	0	a handler of sceNetAdhocMatchingCreate, which gives nothing back
+08B30DAC	void	5	0	a handler of sceNetAdhocMatchingCreate, which gives nothing back
+08B30F78	void	5	0	a handler of sceNetAdhocMatchingCreate, which gives nothing back
 08B35840	u32	2	0	memalign returns a pointer; v1 is what its last computation left, and no caller reads it
 08B35DA0	u32	1	0	malloc returns the pointer of memalign
 08B52A48	u32	1	0	calls itself for ever with the a0 it got; 08AFA498 passes its object + 0x2C

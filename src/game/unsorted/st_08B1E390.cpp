@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B1E390u, parse_boolean_or_default, Word, (Game &game, Ptr<u8> se
             static constexpr u32 strings[4] = {text_08CB5374, text_08CB537C, text_08CB5380, text_08CB5388};
             result = 0u;
             for (const u32 string : strings) {
-                if (static_cast<u32>(libc_strcasecmp(game, self, string)) == 0u) {
+                if (libc_strcasecmp(game, self, string) == 0u) {
                     result = 1u;
                     break;
                 }

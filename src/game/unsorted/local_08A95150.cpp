@@ -52,10 +52,20 @@ GT_FUNCTION(0x08AD5B80u, Class_08CD6EA0_construct, Word, (Game &game, Ptr<Object
 // Merges the sorted ranges of 8-byte {object, order} elements [first, first_end) and [second, second_end) into out, by the
 // signed key at object+0x134 and then the order word, the first range winning ties. Returns the end of the output.
 GT_FUNCTION(0x08BF9F3Cu, merge_sorted_runs_2, Word, (Game &game, Ptr<Object_08BF93C8_4> first, Ptr<Object_08BF9C34_1> first_end, Ptr<Object_08BF9ECC_2> second, u32 second_end, Ptr<Object_08BF9ECC_4> out)) {
-    if (second != second_end) {
-        // The merge loop sits before this entry point and comes back here for its end test.
-        low_word_before(game, first_end - first);
-        return call_address(game, 0x08BF9ED4u, {first, first_end, second, second_end, out}).v0;
+    while (second != second_end && first != first_end) {
+        const Ptr<Object_08BF93C8_first_element> first_object = first->elements[0u].f0, second_object = second->f0;
+        const s32 first_key = first_object->f134, second_key = second_object->f134;
+        const u32 first_order = first->elements[0u].f4, second_order = second->f4;
+        if (second_key < first_key || (second_key == first_key && signed_of(second_order) < signed_of(first_order))) {
+            out->f0 = second_object;
+            out->f4 = second_order;
+            ++second;
+        } else {
+            out->f0 = first_object;
+            out->f4 = first_order;
+            ++first;
+        }
+        ++out;
     }
     for (s32 count = static_cast<s32>(first_end - first) >> 3; count > 0; --count) {
         const u32 low = first->elements[0u].f0;

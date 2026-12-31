@@ -43,32 +43,15 @@ GT_FUNCTION(0x0882897Cu, MRaceOperator_representative_slot_id, Word, (Game &game
     return guarded_value(game, target, source, guard, 0x0885C0DCu);
 }
 
-// libc_strncpy(dst, src, count): strncpy-like copy; writes `count` bytes and returns dst in v0.
-// The high word v1 is dst + count except when the aligned zero fill ends on a single byte, where it is dst + count - 1.
-GT_FUNCTION(0x08B7C830u, libc_strncpy, DoubleWord, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 count)) {
-    const u32 full = count - (count & 3u);
+// strncpy: writes `count` bytes, zeros after the end of the text, and returns dst.
+GT_FUNCTION(0x08B7C830u, libc_strncpy, Word, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 count)) {
     bool ended = false;
-    u32 zero_at = count;
     for (u32 i = 0u; i != count; ++i) {
-        u32 c = 0u;
-        if (!ended) {
-            c = src[i];
-            if (c == 0u) {
-                ended = true;
-                zero_at = i;
-            }
-        }
+        const u32 c = ended ? 0u : *address_of(src[i]);
+        if (c == 0u) ended = true;
         dst[i] = c;
     }
-    u32 high = dst + count;
-    if (ended && zero_at < full) {
-        const u32 after = zero_at + 1u;
-        const u32 remaining = count - after;
-        const u32 align = (4u - ((dst + after) & 3u)) & 3u;
-        const u32 done = remaining < align ? remaining : align;
-        if (((remaining - done) & 1u) != 0u) high -= 1u;
-    }
-    return pair(dst, high);
+    return dst;
 }
 
 } // namespace gt::game

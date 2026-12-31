@@ -158,7 +158,7 @@ GT_FUNCTION(0x0886B30Cu, func_0886B30C, Void, (Game &game, Ptr<Object_0886AF24> 
 // Forwards to 0x08B7C830 on the member at +0x30C of the object held at self+4, with 0x1E as third argument.
 GT_FUNCTION(0x0886B328u, func_0886B328, Word, (Game &game, Ptr<Object_0886B328> self, Ptr<u8> src)) {
     const Ptr<u8> member = address_of(self->f4->f30C);
-    return static_cast<u32>(libc_strncpy(game, member, src, 0x1Eu));
+    return libc_strncpy(game, member, src, 0x1Eu);
 }
 
 } // namespace gt::game

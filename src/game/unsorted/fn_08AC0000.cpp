@@ -584,8 +584,8 @@ GT_FUNCTION(0x08AC1B48u, Class_08CD6530_rebuild_deduplicated_target_entries, Voi
         const Ptr<Object_08C3C7F0> end = word(game, end_at);
         bool duplicate = false;
         for (u32 at = word(game, begin_at); at != end; at += 0xCu) {
-            if (static_cast<u32>(libc_strcasecmp(game, word(game, at), triple.first_string)) != 0u) continue;
-            if (static_cast<u32>(libc_strcasecmp(game, word(game, at + 4u), triple.second_string)) == 0u) {
+            if (libc_strcasecmp(game, word(game, at), triple.first_string) != 0u) continue;
+            if (libc_strcasecmp(game, word(game, at + 4u), triple.second_string) == 0u) {
                 duplicate = true;
                 break;
             }

@@ -721,7 +721,7 @@ GT_FUNCTION(0x0880F2C8u, mRaceDisplayFace_setCountdownOffset, Void, (Game &game,
 // get their virtual slot 0x1A8 (o, 1) and mActor_restart(o); set_color_2(self->+0xD0 / +0xD4, self->+0x23C); bit 0x4000
 // of +0xE0 is cleared on the 10 objects at +0xDC; self->+0x26C = other->+0x8C; then a tail jump to
 // play_sound_by_key(0x08C9876C, 0x7FFFFFFF; f12 = 0, f13 = 1.0, f14 = self->+0x2D4).
-GT_FUNCTION(0x0880F6B0u, enter_race_display_mode_one, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other)) {
+GT_FUNCTION(0x0880F6B0u, enter_race_display_mode_one, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other, u32)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0880F6B0_flags> flags = self->flags;
     flags->flags |= 0x4000u;
