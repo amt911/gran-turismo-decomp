@@ -12,8 +12,8 @@
 // several identical template instantiations; each address the recompiler knows is registered.
 //
 // Disposing an object can block in the kernel (seen under --decomp on); the strong release and the
-// holder reset call dispose and then carry on, which works because decompiled code runs on fibers
-// (host/fiber.hpp). Where the original ends in a tail call (weak release -> delete, holder destroy ->
+// holder reset call dispose and then carry on, which works because each thread has a C++ stack of its own
+// (host/platform/turns.hpp). Where the original ends in a tail call (weak release -> delete, holder destroy ->
 // strong release), the decompiled code does the same with gt::tail_call.
 #include "gt/types/0881.hpp"
 #include "gt/types/08A5.hpp"

@@ -2,9 +2,9 @@
 // after it begins, a thread to run on, and the functions that it calls outside itself. For one source of each test.
 #pragma once
 
+#include "game_thread.hpp"
 #include "game_window.hpp"
 #include "platform/answers.hpp"
-#include "fiber.hpp"
 #include "gt/globals/08D6C.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -37,7 +37,7 @@ using u32 = std::uint32_t;
 namespace render = gt::render;
 using render::Command;
 
-constexpr u32 kList = 0x09000000u, kVertices = 0x09010000u, kData = 0x09020000u, kCallerReturn = 0x08A00000u;
+constexpr u32 kList = 0x09000000u, kVertices = 0x09010000u, kData = 0x09020000u;
 
 // ---- The game's own data that the library reads: made here, with the meaning that its code gives it.
 
@@ -87,23 +87,11 @@ inline void installed(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return all;
     }();
     const u32 address = ctx.pc;
-    gt::fiber::run(rt, ctx, functions.at(address), address);
+    gt::run_decompiled(rt, ctx, functions.at(address), address);
 }
 
-// Runs `body` as a decompiled function that the dispatcher entered, until the thread is back at its caller.
-inline bool on_a_fiber(psprecomp::Runtime &rt, std::function<void(Game &)> body) {
-    static std::function<void(Game &)> current;
-    current = std::move(body);
-    psprecomp::AllegrexContext ctx{};
-    ctx.gpr[29] = 0x09F00000u, ctx.gpr[31] = kCallerReturn;
-    gt::fiber::run(rt, ctx, [](psprecomp::Runtime &r, psprecomp::AllegrexContext &c) { Game game{r, c}; current(game); }, 0x08900A00u);
-    for (int step = 0; step < 4096 && ctx.pc != kCallerReturn && !rt.stopped(); ++step) {
-        const auto function = rt.function_at(ctx.pc);
-        if (function == nullptr) break;
-        function(rt, ctx);
-    }
-    return ctx.pc == kCallerReturn && ctx.gpr[29] == 0x09F00000u && !rt.stopped();
-}
+// Runs `body` on a thread of the game; false when the game stopped or its stack is not where it was.
+inline bool runs(psprecomp::Runtime &rt, const std::function<void(Game &)> &body) { return on_a_thread(rt, body).gpr[29] == 0x09F00000u && !rt.stopped(); }
 
 }  // namespace render_stand_in
 
@@ -122,6 +110,9 @@ s32 ge_list_enqueue(u32, u32, s32, u32) { return {}; }
 s32 ge_list_sync(u32, u32) { return {}; }
 s32 ge_set_callback(u32) { return {}; }
 s32 ge_unset_callback(u32) { return {}; }
+s32 display_wait_vblank_start_cb() { return {}; }
+s32 lock_lw_mutex_cb(u32, s32, u32) { return {}; }
+s32 unlock_lw_mutex(u32, s32) { return {}; }
 }  // namespace gt::host
 namespace gt::game {
 GT_FUNCTION(0x08B84B5Cu, set_sub_interrupt_handler, Word, (Game &, u32, u32, u32)) { return 0u; }

@@ -2,6 +2,7 @@
 #include "platform/answers.hpp"
 #include "platform/console.hpp"
 #include "platform/dialogs.hpp"
+#include "platform/scheduler.hpp"
 #include "utility_dialog.hpp"
 
 #include <algorithm>
@@ -52,6 +53,8 @@ s32 host::utility_get_system_param_string(u32 id, u32 text, s32) {
     return 0;
 }
 
+// A module takes about 25 ms to load, and the others run meanwhile (measured in PPSSPP): without it the threads of the start take their turns in another order.
+s32 host::utility_load_module(u32) { return static_cast<s32>(threads::pause(25'000u)); }
 s32 host::utility_unload_module(u32) { return 0; }
 
 }  // namespace gt

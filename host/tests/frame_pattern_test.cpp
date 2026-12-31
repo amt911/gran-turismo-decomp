@@ -46,7 +46,7 @@ int main(int, char **argv) {
 #ifdef GT_PLAIN_MEMORY
     const gt::GameWindow window;
     psprecomp::Runtime runtime(window.ram(), window.video());
-    // Without a fiber the arrays of these functions are in the program's own stack, which no address of the game reaches: only their contents matter here.
+    // Without a thread the arrays of these functions are in the program's own stack, which no address of the game reaches: only their contents matter here.
 #else
     psprecomp::Runtime runtime;
 #endif

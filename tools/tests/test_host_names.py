@@ -28,8 +28,8 @@ def test_the_adapter_takes_the_arguments_from_their_registers():
 
 
 def test_an_answer_without_a_result_leaves_the_register_as_it_is():
-    assert "{ host::cpu_resume_intr(word(registers, 4)); }" in adapter(RESUME)
-    assert "[](Runtime &, Registers &) { host::cpu_resume_intr(); }" in adapter(replace(RESUME, arguments=()))
+    assert "{ host::cpu_resume_intr(word(registers, 4)); go_back(registers); }" in adapter(RESUME)
+    assert "[](Runtime &, Registers &registers) { host::cpu_resume_intr(); go_back(registers); }" in adapter(replace(RESUME, arguments=()))
 
 
 def test_a_number_of_64_bits_without_a_sign():
@@ -46,26 +46,19 @@ def test_only_the_areas_that_moved_are_written():
     text = answers_header(TABLE, ["files"])
     assert "// Files, directories and the disc.\ns32 close(s32 file);" in text
     assert "resume" not in text
-    assert "0x810C4BC3u" in by_number(TABLE, ["files"], {}) and "cpu_resume_intr" not in by_number(TABLE, ["files"], {})
-
-
-def test_an_adapter_written_by_hand_is_not_written_here_and_says_where_it_is():
-    text = by_number({**TABLE, READ.stub: READ}, ["files"], {"read": "it can give the turn to another thread: gt_kernel.cpp"})
-    assert "    // sceIoRead: it can give the turn to another thread: gt_kernel.cpp\n" in text
-    assert "host::read(" not in text
+    assert "0x810C4BC3u" in by_number(TABLE, ["files"]) and "cpu_resume_intr" not in by_number(TABLE, ["files"])
 
 
 def test_what_is_not_a_function_here_is_not_declared_and_says_where_it_is():
     elsewhere = {"close": "it waits (gt_kernel.cpp)"}
     assert " close(" not in answers_header(TABLE, ["files"], elsewhere) and " lseek(" in answers_header(TABLE, ["files"], elsewhere)
-    text = by_number(TABLE, ["files"], {}, elsewhere)
+    text = by_number(TABLE, ["files"], elsewhere)
     assert "    // sceIoClose: it waits (gt_kernel.cpp)\n" in text and "host::close(" not in text
 
 
-@pytest.mark.parametrize("where", [({"reed": "a mistake"}, {}), ({}, {"reed": "a mistake"})])
-def test_a_reason_for_a_function_that_is_not_there_is_refused(where):
+def test_a_reason_for_a_function_that_is_not_there_is_refused():
     with pytest.raises(ValueError, match="reed"):
-        by_number(TABLE, ["files"], *where)
+        by_number(TABLE, ["files"], {"reed": "a mistake"})
 
 
 def test_a_function_whose_arguments_nobody_published_is_refused():
@@ -87,6 +80,5 @@ def test_the_files_are_the_ones_that_the_table_gives(monkeypatch):
 def test_what_the_game_may_call_straight(monkeypatch):
     monkeypatch.chdir(REPO)
     names = by_name({**TABLE, READ.stub: READ})
-    assert {"close", "lseek", "cpu_resume_intr"} <= names
-    assert "read" not in names, "it gives the turn to another thread after its answer"
+    assert {"close", "lseek", "cpu_resume_intr", "read"} <= names, "one that gives the turn to another thread is a function as any other"
     assert UNKNOWN.cxx not in names

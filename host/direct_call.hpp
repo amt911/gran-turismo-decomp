@@ -13,7 +13,6 @@
 #pragma once
 
 #include "decomp_registry.hpp"
-#include "fiber.hpp"
 #include "guest_call.hpp"
 
 #include <cstddef>
@@ -81,7 +80,7 @@ struct DirectRegistrar {
 };
 
 // What the dispatcher does after a call: time advances, and when the scheduler gives the processor to another thread this one
-// waits here (host/fiber.hpp). Without it the threads of the game would switch at other points than in the original.
+// waits here (host/platform/scheduler.hpp). Without it the threads of the game would switch at other points than in the original.
 void after_direct_call(Game &game);
 
 // The arguments also go in their registers, as at the original's call: a function may pass on some that its body does not name (to a

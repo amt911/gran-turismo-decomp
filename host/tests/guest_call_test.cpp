@@ -18,7 +18,7 @@ void check(bool condition, const char *what) {
 
 constexpr std::uint32_t kAdd = 0x08900000u;
 constexpr std::uint32_t kDoubleThenAdd = 0x08900100u;
-constexpr std::uint32_t kSwitchThread = 0x08900200u;
+constexpr std::uint32_t kReads = 0x08900200u, kFails = 0x08900500u, kFailed = 0x08900600u;
 constexpr std::uint32_t kScale = 0x08900300u;
 constexpr std::uint32_t kLoadMatrix = 0x08900400u;
 
@@ -57,9 +57,18 @@ void unit(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 int g_boundaries = 0;
 void count_boundary(psprecomp::Runtime &, psprecomp::AllegrexContext &) { ++g_boundaries; }
 
-void switch_thread(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    psprecomp::set_runtime_thread_identity(7, "other");
-    ctx.pc = ctx.gpr[31];
+// The game's setjmp and longjmp: `reads` keeps the place where it goes on after a failure, and what it calls jumps there over the calls between them.
+std::uint32_t back = 0u, went_on = 0u;
+void reads(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    back = ctx.gpr[31];
+    (void)gt::call_guest(rt, ctx, kDoubleThenAdd, {1u, 2u});  // a call that ends, before
+    (void)gt::call_guest(rt, ctx, kFails, {});
+    ++went_on;
+}
+void fails(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.pc = kFailed; }
+void failed(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {  // in the middle of `reads`, for the game
+    ctx.gpr[2] = 99u;
+    ctx.pc = back;
 }
 
 } // namespace
@@ -68,7 +77,9 @@ int main() {
     psprecomp::Runtime rt;
     rt.register_function(kAdd, &add, "test_add");
     rt.register_function(kDoubleThenAdd, &double_then_add, "test_double_then_add");
-    rt.register_function(kSwitchThread, &switch_thread, "test_switch_thread");
+    rt.register_function(kReads, &reads, "test_reads");
+    rt.register_function(kFails, &fails, "test_fails");
+    rt.register_function(kFailed, &failed, "test_failed");
     rt.register_function(kScale, &scale, "test_scale");
     rt.register_function(kLoadMatrix, &load_matrix, "test_load_matrix");
     psprecomp::AllegrexContext caller{};
@@ -93,9 +104,10 @@ int main() {
     psprecomp::set_runtime_starvation_hook(nullptr, 0u);
     check(g_boundaries == 2, "one scheduler boundary per guest dispatch");
 
-    check(gt::call_guest(rt, caller, kSwitchThread, {}) == 0u, "a thread switch returns 0");
-    check(rt.stopped() && rt.stop_reason().find("switched PSP threads") != std::string::npos,
-          "a thread switch stops the runtime with the reason");
+    check(gt::call_guest(rt, caller, kReads, {}) == 99u && went_on == 0u && !rt.stopped(), "a longjmp of the game ends the calls that it goes over");
+    check(gt::call_place.depth == 0u && gt::call_place.registers == nullptr, "and none of them is left");
+    check(gt::call_guest(rt, caller, kAdd, {40u, 2u}) == 42u, "the next call is as any other");
+    rt.stop("test");
 
     psprecomp::Runtime units;
     units.register_generated_unit(0u, kUnit, 0x4000u, &unit);

@@ -130,7 +130,7 @@ the kernel (a semaphore, an LwMutex under contention). Recompiled code survives 
 to the dispatcher with everything in guest registers; a native C++ frame can't.
 **Fix / workaround.** Fibers (`host/fiber.cpp`): each decompiled call from the dispatcher runs on its
 own native stack; `call_guest` suspends it on a thread switch and resumes it when the thread
-returns to the fiber's return address. To the menu: 3 fibers, 41 suspensions, no stop.
+returns to the fiber's return address. To the menu: 3 fibers, 41 suspensions, no stop. (Until 2026-12-30: now each thread of the game has its own C++ stack, `host/platform/turns.cpp`.)
 **Why it isn't obvious.** In `--decomp diff` the same function never blocked — the sampled calls
 happened not to dispose anything that waits.
 
@@ -5046,3 +5046,43 @@ once, without going through the reader's draw command, so with the graphics card
 sees it: the picture is right. Whoever adds a shortcut to `host/gt_ge_exec.cpp` has to look for what hangs from command `0x04`. The dump turns the groups off.
 
 Found: 2026-12-30 · host/gt_ge_exec.cpp, host/tests/direct_draw_test.cpp, before it reached main
+
+## A variable that the disc is read into: its place within 64 bytes moves the clock (2026-12-30)
+
+`08B33D3C` cleans the cache around what it reads: one call for the whole lines, and one more for each end that is not at a multiple of 64. `open_movie_stream` reads 2,048 bytes into a variable of its own, which on the
+PSP is 48 bytes past such a multiple. In the plain form it is in the C++ stack, and with the new stacks of the threads it came to a multiple of 64: one call less, so the clock 64 us behind, and
+from there other turns (`race`: one turn; `save_garage`: other pictures). With the stacks 16, 32 or 48 bytes lower the two forms were equal, which is why it had never been seen. The frame of that function
+stays in the emulated stack now (`GT_SHARED_FRAME`). Compare the forms with the pattern builds (`-DGT_FRAME_PATTERN=ON`, `GT_FRAME_PATTERN=0x5A`), or garbage of the host hides this.
+
+## The clock of the console goes on with the calls, so a change of the scheduler moves it (2026-12-30)
+
+The virtual time advances one microsecond for each so many calls (`Runtime::dispatch_boundary`), and who has waited enough runs at that moment. When the threads were copies of the
+registers, each change of turn went back to the dispatcher twice and counted two calls. With one C++ stack for each thread nothing goes back, those two calls are missing, and every later turn
+comes at another time: another order, other pictures. `host/platform/scheduler.cpp` (`arrive`) still counts them, before the thread that got the turn goes on.
+
+Three more places count in a way of their own, and each was found by comparing the two programs count by count (thread, place, stack pointer), not by reading. A callback that the console
+calls counts one less at its end if the turn was lost right at that call or at its return. A function that jumps to another one after the turn changed inside it counts once more
+(`call_guest`, `counted_from_outside`): the old dispatcher went on with it from outside of all its calls. A `longjmp` over several calls counts once, where it is seen, and not again where it lands.
+
+What the game's `longjmp` does (gzip, `08B25968` to `08B181E0`) is no longer a call that never returns: the return address of each nested call is another one (`0x0BAE0000 + 4 * depth`), so
+the call that is reached is known, and a C++ exception (`JumpedOut`) ends the ones in between.
+
+Three mistakes of the old scheduler that the new tests showed, none of them seen in the game: a thread suspended by another one while it slept for a time stopped the program with "deadlock" if it
+was the first to wake; a thread that waited for a semaphore could be woken by `sceKernelWakeupThread`; and a case of the harness that went on for real gave back the return address
+of another case that had begun inside it.
+
+### A system call that gives the turn must leave `pc` at who called (2026-12-30)
+
+The stub of a system call in the recompiled code goes back to who called only when no other thread had the turn during the answer: with the old scheduler a changed thread meant that the registers
+were another thread's. With a C++ stack for each thread the answer comes back to its own thread, the stub saw a changed turn, left `pc` where it was and asked again: `sceKernelStartThread` twice, then
+"PSP scheduler deadlock while waiting for sleep". Only `--decomp off` and `--decomp diff` go through those stubs, so eight equal routes with `--decomp on` did not show it and every route of the gate
+did. The answers by number (`go_back` in `host/platform/by_number.cpp`) set `pc` themselves now. With the original functions the clock may be some counts of calls away from the old scheduler's (the
+first time 64 µs, at the 15th turn): the recompiled code leaves its calls one by one after a changed turn. With `--decomp on` 46,783 turns are the same.
+**Rule:** a change of the scheduler or of the system calls is tried in the three modes before its verdict.
+
+### `0898A5F8`: a made-up text that ends in a cut letter reads what is left on the stack (2026-12-31)
+
+`0898A5F8` differs in 1 of 16 synthetic cases of `garage` once the threads are C++ functions: the objects alive at the start of the cases are others (1,492 for 1,428), so the made-up text is another
+one. It ends in the first two bytes of a three-byte letter; `read_utf8_code_point` (`08B1AC1C`) has no check, takes the final zero as the third byte and goes on into the bytes that earlier calls left
+on the stack: a saved register, `08CF0000` in the original and `08D69100` in ours. Traced read by read; the same letters are read until there. Nothing to fix in the C; a text of the game is never cut.
+**How to repeat one case in a minute:** in `run_synthetic_cases` let only the function in question spawn (all of them stay installed, or the state changes) and print every word that differs.

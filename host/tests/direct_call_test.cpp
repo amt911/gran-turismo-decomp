@@ -1,10 +1,10 @@
 // Unit tests for host/direct_call.hpp: a function written with typed parameters (GT_FUNCTION), entered from guest code through its
 // adapter, called directly, and called through the dispatcher when direct calls are off or a mod hooks its address.
 #include "direct_call.hpp"
-#include "fiber.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/memory.hpp"
 
+#include "game_thread.hpp"
 #include "game_window.hpp"
 
 #include <cstdio>
@@ -48,7 +48,7 @@ void check(bool condition, const char *what) {
     ++failures;
 }
 
-constexpr u32 kBlocking = 0x08900700u, kAfterWake = 0x08900800u, kThreadB = 0x08900900u, kMethod = 0x08900C00u, kGivesAll = 0x08900F00u, kCallerReturn = 0x08A00000u;
+constexpr u32 kBlocking = 0x08900700u, kMethod = 0x08900C00u, kGivesAll = 0x08900F00u;
 }  // namespace
 
 GT_FUNCTION(0x08900000u, mix, Float, (Game &, s32 a, float x, u32 b, float y)) { return static_cast<float>(a) * x + static_cast<float>(b) * y; }
@@ -154,42 +154,15 @@ void gives_all(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.pc = ctx.gpr[31];
 }
 
-psprecomp::AllegrexContext thread_a{};
 void blocking(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    thread_a = ctx;
-    thread_a.pc = kAfterWake;
-    psprecomp::set_runtime_thread_identity(2, "B");
-    ctx = psprecomp::AllegrexContext{};
-    ctx.pc = kThreadB;
-}
-void after_wake(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
+    gt::turns::give(kOtherThread);
     ctx.gpr[2] = 7u;
     ctx.pc = ctx.gpr[31];
 }
-void thread_b(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    psprecomp::set_runtime_thread_identity(1, "A");
-    ctx = thread_a;
-}
 
-// The dispatcher's part of --decomp on: every converted function installed at its address, each entry on a fiber.
+// The dispatcher's part of --decomp on: every converted function installed at its address.
 template <gt::DecompiledFn Fn, u32 Address>
-void installed(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { gt::fiber::run(rt, ctx, Fn, Address); }
-
-// Runs `body` as a decompiled function that the dispatcher entered, until the thread is back at its caller.
-psprecomp::AllegrexContext on_a_fiber(psprecomp::Runtime &rt, std::function<void(Game &)> body) {
-    static std::function<void(Game &)> current;
-    current = std::move(body);
-    psprecomp::AllegrexContext ctx{};
-    ctx.gpr[29] = 0x09F00000u;
-    ctx.gpr[31] = kCallerReturn;
-    gt::fiber::run(rt, ctx, [](psprecomp::Runtime &r, psprecomp::AllegrexContext &c) { Game game{r, c}; current(game); }, 0x08900A00u);
-    for (int step = 0; step < 64 && ctx.pc != kCallerReturn && !rt.stopped(); ++step) {
-        const auto function = rt.function_at(ctx.pc);
-        if (function == nullptr) break;
-        function(rt, ctx);
-    }
-    return ctx;
-}
+void installed(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { gt::run_decompiled(rt, ctx, Fn, Address); }
 
 u32 results(Game &game) {  // every function once; the same answer whichever way the calls go
     u32 hash = 0u;
@@ -218,7 +191,7 @@ int main() {
     const gt::GameWindow window;
     psprecomp::Runtime rt(window.ram(), window.video());
     rt.memory().give(gt::GameWindow::kStacks, window.stacks());
-    gt::fiber::stacks_from(window.stacks());
+    gt::turns::stacks_from(window.stacks());
 #else
     psprecomp::Runtime rt;
 #endif
@@ -237,9 +210,7 @@ int main() {
     rt.register_function(0x08900E00u, &installed<&ends_in_a_function_entry, 0x08900E00u>, "ends_in_a_function");
     rt.register_function(0x08901000u, &installed<&sum_of_entry, 0x08901000u>, "sum_of");
     rt.register_function(kBlocking, &blocking, "blocking");
-    rt.register_function(kAfterWake, &after_wake, "after_wake");
-    rt.register_function(kThreadB, &thread_b, "thread_b");
-    psprecomp::set_runtime_thread_identity(1, "A");
+    other_thread([] {});
 
     const auto &registered = gt::decompiled_functions();
     check(registered.size() == 15u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
@@ -267,34 +238,34 @@ int main() {
     count_of_entry(rt, ctx);
     check(ctx.gpr[2] == 42u, "a pointer to an object comes from its register");
     u32 count_through = 0u, count_direct = 0u;
-    on_a_fiber(rt, [&](Game &game) { count_through = count_of(game, Ptr<Thing>(0x08001000u), 3.0f); });
+    on_a_thread(rt, [&](Game &game) { count_through = count_of(game, Ptr<Thing>(0x08001000u), 3.0f); });
     gt::allow_direct_calls(0x08901100u);
-    on_a_fiber(rt, [&](Game &game) { count_direct = count_of(game, 0x08001000u, 4.0f); });
+    on_a_thread(rt, [&](Game &game) { count_direct = count_of(game, 0x08001000u, 4.0f); });
     check(count_through == 43u && count_direct == 44u, "a pointer to an object is passed on through the dispatcher and directly");
 
     u32 through = 0u, direct = 0u, hooked = 0u;
     check(!factorial_direct, "direct calls are off until the installer allows them");
-    on_a_fiber(rt, [&](Game &game) { through = results(game); });
+    on_a_thread(rt, [&](Game &game) { through = results(game); });
     for (const u32 address : {0x08900000u, 0x08900100u, 0x08900200u, 0x08900300u, 0x08900400u, 0x08900500u}) gt::allow_direct_calls(address);
     check(factorial_direct && mix_direct, "the installer allows them function by function");
-    const psprecomp::AllegrexContext end = on_a_fiber(rt, [&](Game &game) { direct = results(game); });
+    const psprecomp::AllegrexContext end = on_a_thread(rt, [&](Game &game) { direct = results(game); });
     check(through != 0u && direct == through, "the same results through the dispatcher and directly, also over a thread switch");
-    check(end.pc == kCallerReturn && end.gpr[29] == 0x09F00000u && !rt.stopped(), "the thread is back at its caller with its stack");
+    check(end.gpr[29] == 0x09F00000u && !rt.stopped(), "the thread is back at its caller with its stack");
     check(stack_seen == 0x09F00000u - 0x20u, "a frame closed before the last call does not lower the callee's stack");
 
     // What a function passes on without naming it is in the registers, as after the original's call.
     u32 on_through = 0u, on_direct = 0u;
-    on_a_fiber(rt, [&](Game &game) { on_through = hands_on(game, 1u, 2u, 3.0f); });
+    on_a_thread(rt, [&](Game &game) { on_through = hands_on(game, 1u, 2u, 3.0f); });
     gt::allow_direct_calls(0x08900B00u);
-    on_a_fiber(rt, [&](Game &game) { on_direct = hands_on(game, 1u, 2u, 3.0f); });
+    on_a_thread(rt, [&](Game &game) { on_direct = hands_on(game, 1u, 2u, 3.0f); });
     check(on_through == 123u && on_direct == 123u, "the arguments of a direct call are in the registers too");
 
     // A function with `...` finds what follows its parameters in the registers, however it is called.
     u32 sum_through = 0u, sum_direct = 0u;
-    on_a_fiber(rt, [&](Game &game) { sum_through = sum_of(game, 3u, 10u, 20u, 30u) + sum_of(game, 7u, 1u, 1u, 1u, 1u, 1u, 1u, 100u); });
+    on_a_thread(rt, [&](Game &game) { sum_through = sum_of(game, 3u, 10u, 20u, 30u) + sum_of(game, 7u, 1u, 1u, 1u, 1u, 1u, 1u, 100u); });
     gt::allow_direct_calls(0x08901000u);
     check(sum_of_direct, "a function with `...` can be called directly");
-    on_a_fiber(rt, [&](Game &game) { sum_direct = sum_of(game, 3u, 10u, 20u, 30u) + sum_of(game, 7u, 1u, 1u, 1u, 1u, 1u, 1u, 100u); });
+    on_a_thread(rt, [&](Game &game) { sum_direct = sum_of(game, 3u, 10u, 20u, 30u) + sum_of(game, 7u, 1u, 1u, 1u, 1u, 1u, 1u, 100u); });
     check(sum_through == 166u && sum_direct == 166u, "and reads all of them, through the dispatcher and directly");
 
     // Local variables: in the plain form in this program's stack, which the game can reach; in the checked one where the original has them.
@@ -304,14 +275,14 @@ int main() {
     for (const bool direct : {false, true}) {
         if (direct) for (const u32 address : {0x08901400u, 0x08901500u}) gt::allow_direct_calls(address);
         u32 nine = 0u;
-        on_a_fiber(rt, [&](Game &game) { nine = with_nine(game); });
+        on_a_thread(rt, [&](Game &game) { nine = with_nine(game); });
         check(nine == 9828u, "the arguments that do not fit in the registers are found in the caller's frame");
     }
     rt.register_function(0x08901300u, &installed<&with_locals_entry, 0x08901300u>, "with_locals");
     u32 locals_through = 0u, locals_direct = 0u;
-    on_a_fiber(rt, [&](Game &game) { locals_through = with_locals(game, 2u); });
+    on_a_thread(rt, [&](Game &game) { locals_through = with_locals(game, 2u); });
     for (const u32 address : {0x08901200u, 0x08901300u}) gt::allow_direct_calls(address);
-    on_a_fiber(rt, [&](Game &game) { locals_direct = with_locals(game, 2u); });
+    on_a_thread(rt, [&](Game &game) { locals_direct = with_locals(game, 2u); });
     check(locals_through == 36u && locals_direct == 36u, "the local variables are reached by their address, over calls and thread switches");
 #ifdef GT_PLAIN_MEMORY
     check(stack_seen == 0x09F00000u, "and take nothing of the emulated stack");
@@ -347,7 +318,7 @@ int main() {
     const auto handed_on = [&](bool directly) {
         for (const u32 address : {0x08900200u, 0x08900D00u, 0x08900E00u}) directly ? gt::allow_direct_calls(address) : gt::hold_direct_calls(address, true);
         gt::GuestResult method_result, function_result, nested;
-        on_a_fiber(rt, [&](Game &game) {
+        on_a_thread(rt, [&](Game &game) {
             method_result = gt::call_guest(game.rt, game.ctx, 0x08900D00u, {7u}, {});
             function_result = gt::call_guest(game.rt, game.ctx, 0x08900E00u, {5u}, {});
             ends_in_a_method(game, 8u);
@@ -366,12 +337,12 @@ int main() {
     rt.register_function(0x08900200u, [](psprecomp::Runtime &r, psprecomp::AllegrexContext &c) { ++seen; original(r, c); }, "hook");
     gt::hold_direct_calls(0x08900200u, true);
     check(!factorial_direct && mix_direct, "a hooked function goes through the dispatcher, the others do not");
-    on_a_fiber(rt, [&](Game &game) { hooked = factorial(game, 4u); });
+    on_a_thread(rt, [&](Game &game) { hooked = factorial(game, 4u); });
     check(hooked == 24u && seen == 4, "the hook runs at each of the four nested calls");
     gt::hold_direct_calls(0x08900200u, false);
     rt.register_function(0x08900200u, original, "unhooked");
     seen = 0;
-    on_a_fiber(rt, [&](Game &game) { hooked = factorial(game, 4u); });
+    on_a_thread(rt, [&](Game &game) { hooked = factorial(game, 4u); });
     check(factorial_direct && hooked == 24u && seen == 0, "and it is direct again when the mod goes");
     gt::hold_direct_calls(0x08900600u, true);  // an address nobody converted: nothing to hold
 
@@ -379,49 +350,42 @@ int main() {
     static int boundaries;
     psprecomp::set_runtime_starvation_hook([](psprecomp::Runtime &, psprecomp::AllegrexContext &) { ++boundaries; }, 1u);
     bodies_run = boundaries = 0;
-    on_a_fiber(rt, [&](Game &game) { (void)factorial(game, 6u); });
+    on_a_thread(rt, [&](Game &game) { (void)factorial(game, 6u); });
     const int direct_boundaries = boundaries;
     check(bodies_run == 6, "each call runs the body once");
     gt::hold_direct_calls(0x08900200u, true);
     boundaries = 0;
-    on_a_fiber(rt, [&](Game &game) { (void)factorial(game, 6u); });
+    on_a_thread(rt, [&](Game &game) { (void)factorial(game, 6u); });
     check(direct_boundaries == 6 && boundaries == 6, "six calls, six dispatches, both ways");
     gt::hold_direct_calls(0x08900200u, false);
 
-    // A thread switch at that boundary, with no import involved: the frames wait for their thread, which continues where it was.
-    psprecomp::set_runtime_starvation_hook([](psprecomp::Runtime &, psprecomp::AllegrexContext &c) {
-        if (++boundaries != 3) return;
-        thread_a = c;
-        psprecomp::set_runtime_thread_identity(2, "B");
-        c = psprecomp::AllegrexContext{};
-        c.pc = kThreadB;
+    // Another thread gets the turn at that boundary, with no import involved: the calls are there when it comes back.
+    psprecomp::set_runtime_starvation_hook([](psprecomp::Runtime &, psprecomp::AllegrexContext &) {
+        if (++boundaries == 3) gt::turns::give(kOtherThread);
     }, 1u);
     boundaries = 0;
     u32 switched = 0u;
-    const std::uint64_t suspensions = gt::fiber::suspensions();
-    const psprecomp::AllegrexContext last = on_a_fiber(rt, [&](Game &game) { switched = factorial(game, 6u); });
+    const std::uint64_t turns = gt::turns::turns_given();
+    const psprecomp::AllegrexContext last = on_a_thread(rt, [&](Game &game) { switched = factorial(game, 6u); });
     psprecomp::set_runtime_starvation_hook(nullptr, 0u);
-    check(switched == 720u && gt::fiber::suspensions() == suspensions + 1u, "a switch between two direct calls loses nothing");
-    check(last.pc == kCallerReturn && last.gpr[31] == kCallerReturn && last.gpr[29] == 0x09F00000u && !rt.stopped(),
-          "and the thread returns to its caller");
+    check(switched == 720u && gt::turns::turns_given() - turns >= 2u, "a turn between two direct calls loses nothing");
+    check(last.gpr[29] == 0x09F00000u && !rt.stopped(), "nor moves the stack");
 
-    // A callee that waited for another thread inside is back when it returns: its callers do not wait again, whichever way they called it.
+    // A callee that waited for another thread, whichever way it was called.
     const auto waits = [&](bool directly) {
         gt::hold_direct_calls(0x08900400u, !directly);
-        const std::uint64_t before = gt::fiber::suspensions();
         u32 woken = 0u;
-        on_a_fiber(rt, [&](Game &game) { woken = sleeps(game); });
+        on_a_thread(rt, [&](Game &game) { woken = sleeps(game); });
         gt::hold_direct_calls(0x08900400u, false);
-        return woken == 0u ? 0u : gt::fiber::suspensions() - before;
+        return woken;
     };
-    check(waits(true) == 1u, "one wait inside a direct call suspends the thread once");
-    check(waits(false) == 1u, "and once through the dispatcher");
+    check(waits(true) == 8u && waits(false) == 8u, "what it waited for reaches its caller");
 
-    // A stopped runtime: the direct call unwinds to the fiber, as call_guest does.
+    // A stopped runtime: the direct call unwinds to its thread, as call_guest does.
     bool went_on = false;
     rt.stop("test");
-    on_a_fiber(rt, [&](Game &game) { (void)factorial(game, 3u); went_on = true; });
-    check(!went_on && !gt::fiber::on_fiber(), "a direct call on a stopped runtime unwinds");
+    on_a_thread(rt, [&](Game &game) { (void)factorial(game, 3u); went_on = true; });
+    check(!went_on, "a direct call on a stopped runtime unwinds");
 
     if (failures == 0) std::puts("direct_call: all tests passed");
     return failures == 0 ? 0 : 1;

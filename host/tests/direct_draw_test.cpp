@@ -240,18 +240,17 @@ int main() {
     const gt::GameWindow window;
     psprecomp::Runtime rt(window.ram(), window.video());
     rt.memory().give(gt::GameWindow::kStacks, window.stacks());
-    gt::fiber::stacks_from(window.stacks());
+    gt::turns::stacks_from(window.stacks());
 #else
     psprecomp::Runtime rt;
 #endif
     gt::use_memory(rt.memory());
-    psprecomp::set_runtime_thread_identity(1, "A");
     for (const auto &one : gt::decompiled_functions()) {
         rt.register_function(one.address, &installed, one.name);
         gt::allow_direct_calls(one.address);
     }
     game_data(rt.memory());
-    check(on_a_fiber(rt, everything), "the thread is back at its caller " + rt.stop_reason());
+    check(runs(rt, everything), "the thread is back at its caller " + rt.stop_reason());
     if (failures == 0) std::puts("direct_draw tests passed");
     return failures == 0 ? 0 : 1;
 }

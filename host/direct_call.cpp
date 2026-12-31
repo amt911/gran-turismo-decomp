@@ -61,20 +61,7 @@ void note_system_call(std::uint32_t import) {
 }
 
 void after_direct_call(Game &game) {
-    if (game.rt.stopped()) return;  // the callee stopped the game: this call ends, the next one throws
-    // The scheduler saves the thread with the pc it continues at: this fiber's return address, as after a call_guest.
-    const std::uint32_t pc = game.ctx.pc;
-    const std::uint64_t generation = psprecomp::runtime_thread_switch_generation();
-    game.ctx.pc = fiber::on_fiber() ? fiber::return_address() : kCallReturnSentinel;
-    (void)game.rt.dispatch_boundary(game.ctx);
-    if (!psprecomp::runtime_thread_switch_generation_matches(generation)) {
-        if (!fiber::on_fiber()) {
-            game.rt.stop("a direct call switched PSP threads outside a fiber");
-            throw GuestStopped{};
-        }
-        fiber::suspend(game.ctx);
-    }
-    game.ctx.pc = pc;
+    if (!game.rt.stopped()) count_call(game.rt, game.ctx);  // else the callee stopped the game: this call ends, the next one throws
 }
 
 } // namespace gt

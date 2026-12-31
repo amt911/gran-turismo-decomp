@@ -44,7 +44,7 @@ compilers are not public).
 | 1. Runs on PC | the original code, translated by a program, runs natively | done |
 | 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
 | 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,663 of 7,764 (99 %), **in progress** |
-| 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; the game asks the system by name and draws without the PSP's lists of commands; four of the five parts of moving the objects out of the emulated memory are done; it plays its sounds by name (`sound::key_on`) and threads are next |
+| 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; the game asks the system by name and draws without the PSP's lists of commands; four of the five parts of moving the objects out of the emulated memory are done; it plays its sounds by name (`sound::key_on`), and its threads are C++ functions that wait (`platform::wait_semaphore`), one after the other in the order of the PSP |
 | 5. Understood | real names and types, so that anyone can change the game | **in progress**: 24,757 of 36,009 functions have a name (68.8 %): 1,255 of them given by the game itself, which also names 199 classes; about 16,000 written by a model from what the code does and checked in part by another; 4,105 say what they do for a class that nobody knows yet |
 
 ## Map of what is left

@@ -1,6 +1,7 @@
 #include "platform/console.hpp"
 
 #include "platform/answers.hpp"
+#include "platform/scheduler.hpp"
 
 namespace gt {
 namespace {
@@ -23,6 +24,8 @@ s32 host::new_number() { return next_number++; }
 s32 host::power_get_cpu_clock_frequency_int() { return 333; }
 s32 host::power_register_callback(s32, s32) { return 0; }
 s32 host::power_unregister_callback(s32) { return 0; }
+// Who asks sleeps for about 150 ms meanwhile, and the others run (measured in PPSSPP).
+s32 host::power_set_clock_frequency(u32, u32, u32) { return static_cast<s32>(threads::pause(150'000u)); }
 s32 host::power_tick(s32) { return 0; }
 u32 host::hprm_is_headphone_exist() { return 0u; }
 s32 host::impose_set_language_mode(s32, s32) { return 0; }
