@@ -77,6 +77,7 @@ struct Case {
 
 int main() {
     psprecomp::Runtime rt;
+    gt::use_memory(rt.memory());
     gt::exceptions_in_cpp = true;
     for (const auto &function : gt::decompiled_functions()) {
         gt::allow_direct_calls(function.address);

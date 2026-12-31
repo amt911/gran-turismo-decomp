@@ -586,11 +586,14 @@ add_executable(game_exception_tests host/tests/game_exception_test.cpp host/gues
 target_include_directories(game_exception_tests PRIVATE host include)
 target_link_libraries(game_exception_tests PRIVATE psprecomp_core)
 add_test(NAME game_exception COMMAND game_exception_tests)
-# The handlers of the C++ library's streams, with the whole game linked: they call each other.
-add_executable(stream_failures_tests host/tests/stream_failures_test.cpp $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
-target_include_directories(stream_failures_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
-target_link_libraries(stream_failures_tests PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
-add_test(NAME stream_failures COMMAND stream_failures_tests)
+# The handlers of the C++ library's streams, with the whole game linked: they call each other. Not with plain memory: there the functions' variables need the
+# stacks of the game's threads.
+if(NOT GT_PLAIN_MEMORY)
+    add_executable(stream_failures_tests host/tests/stream_failures_test.cpp $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
+    target_include_directories(stream_failures_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+    target_link_libraries(stream_failures_tests PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
+    add_test(NAME stream_failures COMMAND stream_failures_tests)
+endif()
 add_executable(inflate_streams_tests host/tests/inflate_streams_test.cpp src/game/unsorted/inflate_streams.cpp host/guest_call.cpp host/direct_call.cpp host/kernel_isolation.cpp)
 target_include_directories(inflate_streams_tests PRIVATE host include)
 target_link_libraries(inflate_streams_tests PRIVATE psprecomp_core)
