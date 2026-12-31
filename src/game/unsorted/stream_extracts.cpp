@@ -62,14 +62,28 @@ GT_FUNCTION(0x08C58094u, read_unsigned_int_from_stream, Word, (Game &game, u32 s
 GT_FUNCTION(0x08C58314u, read_unsigned_short_from_stream, Word, (Game &game, u32 stream, u32 value)) { return extract_number(game, stream, 0x10u, value); }
 GT_FUNCTION(0x08C585C4u, read_bool_from_stream, Word, (Game &game, u32 stream, u32 value)) { return extract_number(game, stream, 0x08u, value); }
 
-// An int is read as a long, and given only when it was one.
-GT_FUNCTION(0x08C581D0u, read_int_from_stream, Word, (Game &game, u32 stream, u32 value)) {
+// An int and a short are read as a long, and given only when it was one.
+template <typename Give>
+u32 extract_narrow(Game &game, u32 stream, Give &&give) {
     GT_FRAME(0x50u);
     const u32 whole = frame.at(8u);
     return extract_number(game, frame, 0x14u, frame.at(0x30u), stream, 0x0Cu, whole, [&](u32 errors) {
         const u32 wrong = word(game, errors);
-        if ((wrong & kStreamFailed) == 0u) put(game, value, word(game, whole));
-        else put(game, errors, wrong | kStreamFailed);
+        if ((wrong & kStreamFailed) != 0u || !give(s32_at(game, whole))) put(game, errors, wrong | kStreamFailed);
+    });
+}
+
+GT_FUNCTION(0x08C581D0u, read_int_from_stream, Word, (Game &game, u32 stream, u32 value)) {
+    return extract_narrow(game, stream, [&](s32 whole) {
+        put(game, value, static_cast<u32>(whole));
+        return true;
+    });
+}
+GT_FUNCTION(0x08C58450u, read_short_from_stream, Word, (Game &game, u32 stream, u32 value)) {
+    return extract_narrow(game, stream, [&](s32 whole) {
+        if (whole < -0x8000 || whole > 0x7FFF) return false;
+        put16(game, value, static_cast<u32>(whole));
+        return true;
     });
 }
 

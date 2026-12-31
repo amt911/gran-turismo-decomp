@@ -255,7 +255,7 @@ GT_DECLARE(0x08C57F58u, read_long_from_stream, Word, (Game &game, u32 stream, u3
 GT_DECLARE(0x08C58094u, read_unsigned_int_from_stream, Word, (Game &game, u32 stream, u32 value), (game, stream, value))
 GT_DECLARE(0x08C581D0u, read_int_from_stream, Word, (Game &game, u32 stream, u32 value), (game, stream, value))
 GT_DECLARE(0x08C58314u, read_unsigned_short_from_stream, Word, (Game &game, u32 stream, u32 value), (game, stream, value))
-GT_DECLARE(0x08C58450u, read_short_from_stream, Word, (Game &game, Ptr<Object_08C58450> stream, Ptr<u16> destination), (game, stream, destination))
+GT_DECLARE(0x08C58450u, read_short_from_stream, Word, (Game &game, u32 stream, u32 value), (game, stream, value))
 GT_DECLARE(0x08C585C4u, read_bool_from_stream, Word, (Game &game, u32 stream, u32 value), (game, stream, value))
 GT_DECLARE(0x08C58700u, skip_whitespace, Word, (Game &game, Ptr<u32> stream), (game, stream))
 GT_DECLARE(0x08C58894u, Ctype_do_widen_one, Word, (Game &game, u32 a0, u32 byte_value), (game, a0, byte_value))

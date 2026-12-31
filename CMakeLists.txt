@@ -182,8 +182,11 @@ add_dependencies(gt_platform gt_kirk_slot_keys)
 # PSP fonts fetched by tools/setup.sh (never committed): where host/platform/fonts.cpp looks for them.
 target_compile_definitions(gt_platform PRIVATE
     GT_DEFAULT_FONT_DIR="${CMAKE_SOURCE_DIR}/tools/src/ppsspp-fonts/assets/flash0/font")
+add_library(gt_main_obj OBJECT host/main.cpp)  # apart: a test has a main of its own
+target_include_directories(gt_main_obj PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
+target_link_libraries(gt_main_obj PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
+add_dependencies(gt_main_obj gt_kirk_slot_keys)
 add_library(gt_host_objs OBJECT
-    host/main.cpp
     host/diff_harness.cpp
     host/type_notes.cpp
     host/synth_case.cpp
@@ -235,7 +238,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
-add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
+add_executable(gt_native $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_native PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
@@ -279,7 +282,7 @@ if(GT_PLAY)
         COMMENT "Packing host menu font"
         VERBATIM)
     add_executable(gt_play
-        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs>
+        $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs>
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
@@ -583,6 +586,11 @@ add_executable(game_exception_tests host/tests/game_exception_test.cpp host/gues
 target_include_directories(game_exception_tests PRIVATE host include)
 target_link_libraries(game_exception_tests PRIVATE psprecomp_core)
 add_test(NAME game_exception COMMAND game_exception_tests)
+# The handlers of the C++ library's streams, with the whole game linked: they call each other.
+add_executable(stream_failures_tests host/tests/stream_failures_test.cpp $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
+target_include_directories(stream_failures_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+target_link_libraries(stream_failures_tests PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
+add_test(NAME stream_failures COMMAND stream_failures_tests)
 add_executable(inflate_streams_tests host/tests/inflate_streams_test.cpp src/game/unsorted/inflate_streams.cpp host/guest_call.cpp host/direct_call.cpp host/kernel_isolation.cpp)
 target_include_directories(inflate_streams_tests PRIVATE host include)
 target_link_libraries(inflate_streams_tests PRIVATE psprecomp_core)

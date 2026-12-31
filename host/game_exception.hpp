@@ -70,8 +70,9 @@ private:
 
 // Throws to the innermost `catching`. Comes back when nobody catches, as the original's unwinder: whoever threw ends the program then, and the log says what it was.
 inline void raise(Game &game, std::uint32_t exception) {
-    if (call_place.caught) throw GameException{exception};
     auto &memory = game.rt.memory();
+    memory.store32(exception - 8u, exception + 0x20u);  // the object, for begin_catch to give: the original's unwinder writes it on the way
+    if (call_place.caught) throw GameException{exception};
     std::string name;  // of the type of the object that was thrown, as the compiler wrote it
     for (std::uint32_t at = memory.load32(memory.load32(exception - 0x30u) + 4u); name.size() < 100u && memory.load8(at) != 0u; ++at) name += static_cast<char>(memory.load8(at));
     std::cerr << "[game] it threw " << name << " and nobody catches it\n";
