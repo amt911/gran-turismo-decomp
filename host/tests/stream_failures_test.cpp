@@ -52,6 +52,7 @@ void gives_room(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     const uint32_t bytes = ctx.gpr[4];
     ctx.gpr[2] = room, room += (bytes + 15u) & ~15u, ctx.pc = ctx.gpr[31];
 }
+void answers(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0u, ctx.pc = ctx.gpr[31]; }
 void frees_characters(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ++characters, ctx.pc = ctx.gpr[31]; }
 void deletes_unfinished(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ++unfinished, ctx.pc = ctx.gpr[31]; }
 void by_address(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -86,6 +87,7 @@ int main() {
     for (const uint32_t ours : {kMalloc, kFreeCharacters}) gt::hold_direct_calls(ours, true);
     rt.register_function(kMalloc, &gives_room, "gives_room"), rt.register_function(kFreeCharacters, &frees_characters, "frees_characters");
     rt.register_function(kUnfinished, &deletes_unfinished, "deletes_unfinished");
+    for (const uint32_t interrupts : {0x08C7A888u, 0x08C7A8A8u}) rt.register_function(interrupts, &answers, "interrupts");  // off and on again
     rt.register_function(kThrows, &throws, "throws"), rt.register_function(kSyncs, &syncs, "syncs"), rt.register_function(kDeleted, &deletes, "deletes");
     psprecomp::AllegrexContext ctx{};
     ctx.gpr[29] = kStack;
