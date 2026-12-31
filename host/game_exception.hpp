@@ -11,7 +11,6 @@
 
 #include <cstdint>
 #include <iostream>
-#include <optional>
 #include <string>
 #include <utility>
 
@@ -36,21 +35,21 @@ private:
     bool before_;
 };
 
-// Runs `body`, and `handler` with the exception when one comes out of it. The handler may throw again: that one goes further out.
+// Runs `body`, and `handler` with the exception when one comes out of it. The handler may throw again: that one goes further out. What the body gives back is
+// given back; the handler gives back the same type.
 template <typename Body, typename Handler>
-void catching(Game &game, Body &&body, Handler &&handler) {
+auto catching(Game &game, Body &&body, Handler &&handler) -> decltype(body()) {
     if (!exceptions_in_cpp) return std::forward<Body>(body)();
     const CallersRegisters callers(game.ctx);
-    std::optional<GameException> caught;
+    std::uint32_t caught = 0u;
     try {
         const Catches open;
-        std::forward<Body>(body)();
+        return std::forward<Body>(body)();
     } catch (const GameException &exception) {
-        caught = exception;
+        caught = exception.exception;
     }
-    if (!caught) return;
     callers.give_back(game.ctx);
-    std::forward<Handler>(handler)(caught->exception);
+    return std::forward<Handler>(handler)(caught);
 }
 
 // What a function gives back only when an exception goes through it.

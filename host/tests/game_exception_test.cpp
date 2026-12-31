@@ -73,6 +73,11 @@ int main() {
     gt::catching(game, call, [&](uint32_t exception) { handled = exception; gt::raise(game, exception), ++came_back; });
     check(handled == kException && came_back == 1 && as_it_was(), "and to nobody when there is no other");
 
+    const auto number = [&](bool one_that_throws) {
+        return gt::catching(game, [&]() -> uint32_t { if (one_that_throws) call(); return 5u; }, [](uint32_t) -> uint32_t { return 6u; });
+    };
+    check(number(false) == 5u && number(true) == 6u && as_it_was(), "what the body or the handler gives back");
+
     gt::exceptions_in_cpp = false, came_back = 0, handled = 0u;
     gt::catching(game, call, handler);
     check(handled == 0u && came_back == 1 && as_it_was(), "in the gate only the body runs, and nothing is caught in C++");
