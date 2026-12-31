@@ -22,6 +22,7 @@ struct CallPlace {
     psprecomp::AllegrexContext *registers{};  // of the innermost call by address
     std::uint32_t depth{};                    // how many of those are inside each other
     const Landing *landing{};                 // the innermost function that waits for a jump out of what it called (jump_out.hpp)
+    bool caught{};                            // some function on the way catches what the game throws (game_exception.hpp)
 };
 extern CallPlace call_place;
 

@@ -17,7 +17,7 @@ constexpr unsigned kArgumentRegisters[] = {4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u};
 
 struct Inside {
     CallPlace before = call_place;
-    explicit Inside(psprecomp::AllegrexContext &registers) { call_place = {&registers, before.depth + 1u, before.landing}; }
+    explicit Inside(psprecomp::AllegrexContext &registers) { call_place = {&registers, before.depth + 1u, before.landing, before.caught}; }
     ~Inside() { call_place = before; }
     Inside(const Inside &) = delete;
     Inside &operator=(const Inside &) = delete;
@@ -29,6 +29,7 @@ CallPlace call_place;
 std::uint32_t depth_with_filled_stack = 0u;
 bool call_counted = false;
 bool turn_lost_in_count = false;
+bool exceptions_in_cpp = false;
 bool counted_from_outside = false;
 bool called_from_outside = false;
 
