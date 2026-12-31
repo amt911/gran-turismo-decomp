@@ -234,52 +234,52 @@ GT_FUNCTION(0x08B4CE38u, multiply_by_three_angles_tftf, Void, (Game &game, Ptr<V
 
 // Whether two nine-float records are equal.
 GT_FUNCTION(0x08B4CE6Cu, is_matrix3_equal, Word, (Game &game, Ptr<Object_08B4CE6C> left, Ptr<Object_08B4CE6C_1> right)) {
-    const bool equal = left->f0 == right->f0 &&
-                       left->fC == right->fC &&
-                       left->f18 == right->f18 &&
-                       left->f4 == right->f4 &&
-                       left->f10 == right->f10 &&
-                       left->f1C == right->f1C &&
-                       left->f8 == right->f8 &&
-                       left->f14 == right->f14 &&
-                       left->f20 == right->f20;
+    const bool equal = left->f0 == right->matrix_element_0 &&
+                       left->matrix_element_3 == right->matrix_element_3 &&
+                       left->matrix_element_6 == right->f18 &&
+                       left->f4 == right->matrix_element_1 &&
+                       left->matrix_element_4 == right->matrix_element_4 &&
+                       left->matrix_element_7 == right->matrix_element_7 &&
+                       left->matrix_element_2 == right->matrix_element_2 &&
+                       left->matrix_element_5 == right->matrix_element_5 &&
+                       left->matrix_element_8 == right->matrix_element_8;
     return equal ? 1u : 0u;
 }
 
 // Copies four words, if there is a source.
 GT_FUNCTION(0x08B4CF50u, copy_xyzw_quad_from_source, Void, (Game &game, Ptr<Object_08B4CF50> target, Ptr<Object_08B4CF50_1> source)) {
     if (source == 0u) return;
-    const u32 x = source->f0;
-    const u32 z = source->f8;
+    const u32 x = source->x_component;
+    const u32 z = source->z_component;
     const u32 y = source->f4;
-    const u32 w = source->fC;
-    target->f0 = x;
+    const u32 w = source->w_component;
+    target->x_component = x;
     target->fC = w;
-    target->f8 = z;
-    target->f4 = y;
+    target->z_component = z;
+    target->y_component = y;
 }
 
 // Copies a 3x3 matrix (a1 may be null).
 GT_FUNCTION(0x08B4CF80u, copy_matrix3, Void, (Game &game, Ptr<Object_08B4CF80> out, Ptr<Object_08B4CF80_1> in)) {
     if (in == 0u) return;
-    const u32 m0 = in->f0;
-    const u32 m3 = in->fC;
-    const u32 m6 = in->f18;
+    const u32 m0 = in->matrix_element_0;
+    const u32 m3 = in->matrix_element_3;
+    const u32 m6 = in->matrix_element_6;
     const u32 m1 = in->f4;
     const u32 m4 = in->f10;
-    const u32 m7 = in->f1C;
-    const u32 m2 = in->f8;
-    const u32 m5 = in->f14;
-    const u32 m8 = in->f20;
-    out->f0 = m0;
-    out->f20 = m8;
-    out->fC = m3;
-    out->f18 = m6;
-    out->f4 = m1;
-    out->f10 = m4;
+    const u32 m7 = in->matrix_element_7;
+    const u32 m2 = in->matrix_element_2;
+    const u32 m5 = in->matrix_element_5;
+    const u32 m8 = in->matrix_element_8;
+    out->matrix_element_0 = m0;
+    out->matrix_element_8 = m8;
+    out->matrix_element_3 = m3;
+    out->matrix_element_6 = m6;
+    out->matrix_element_1 = m1;
+    out->matrix_element_4 = m4;
     out->f1C = m7;
     out->f8 = m2;
-    out->f14 = m5;
+    out->matrix_element_5 = m5;
 }
 
 // 0x08B4CFD8 (a0 = the destination 2x2, a1 = the left matrix, a2 = the right matrix; each as +0, +4, +8, +0xC):
@@ -304,8 +304,8 @@ GT_FUNCTION(0x08B4D05Cu, copy_matrix2_transposed, Void, (Game &game, Ptr<Object_
 // func_08B4D0C8(v): swaps the floats at v + 4 and v + 8 (f0 / f1 keep the two loaded values).
 GT_FUNCTION(0x08B4D0C8u, func_08B4D0C8, Void, (Game &game, Ptr<Object_08B4D0C8> v)) {
     const float upper_value = v->f8;
-    const float lower_value = v->f4;
-    v->f4 = upper_value;
+    const float lower_value = v->lower_value;
+    v->lower_value = upper_value;
     v->f8 = lower_value;
 }
 
@@ -324,10 +324,10 @@ GT_FUNCTION(0x08B4D0DCu, add_matrix2_column, Void, (Game &game, Ptr<float> base,
 GT_FUNCTION(0x08B4D11Cu, add_matrix2_row, Void, (Game &game, Ptr<Object_08B4D11C> base, u32 index, u32 source_index)) {
     const Ptr<Object_08B4D11C> to = base + index * 8u;
     const Ptr<Object_08B4D11C> from = base + source_index * 8u;
-    const float addend = from->f0;
-    const float value = to->f0;
+    const float addend = from->addend;
+    const float value = to->addend;
     const Ptr<float> second = address_of(base[index].f4);
-    to->f0 = value + addend;
+    to->addend = value + addend;
     const float other = from->f4;
     *second += other;
 }
@@ -378,18 +378,18 @@ GT_FUNCTION(0x08B4D24Cu, multiply_matrix3, Void, (Game &game, Ptr<float> dst, Pt
 
 // Transposes the 3x3 part of a matrix with 4-word rows.
 GT_FUNCTION(0x08B4D400u, transpose_matrix3_in_place, Void, (Game &game, Ptr<Object_08B4D400> self)) {
-    const u32 at_0c = self->fC;
-    const u32 at_18 = self->f18;
-    const u32 at_1c = self->f1C;
+    const u32 at_0c = self->matrix_element_3;
+    const u32 at_18 = self->matrix_element_6;
+    const u32 at_1c = self->matrix_element_7;
     const u32 at_04 = self->f4;
-    const u32 at_08 = self->f8;
+    const u32 at_08 = self->matrix_element_2;
     const u32 at_14 = self->f14;
-    self->fC = at_04;
+    self->matrix_element_3 = at_04;
     self->f14 = at_1c;
-    self->f18 = at_08;
+    self->matrix_element_6 = at_08;
     self->f4 = at_0c;
-    self->f1C = at_14;
-    self->f8 = at_18;
+    self->matrix_element_7 = at_14;
+    self->matrix_element_2 = at_18;
 }
 
 GT_FUNCTION(0x08B4D434u, copy_matrix3_transposed, Void, (Game &game, u32 destination, u32 source)) {
@@ -507,13 +507,13 @@ GT_FUNCTION(0x08B4D730u, multiply_matrix4_keep_last_column, Void, (Game &game, u
 // inf*0 NaN and no FMA contraction reorders it) and every sum goes left to right. Returns the raw word of the first value of that last row.
 GT_FUNCTION(0x08B4D994u, multiply_rotation_keep_translation, Word, (Game &game, Ptr<Object_08B4D994> out, Ptr<Object_08B4D994_1> a, Ptr<Object_08B4D994_2> b)) {
     GT_FRAME(0x70u);
-    const float ax0 = a->f0, ay0 = a->f4, az0 = a->f8, aw0 = a->fC;
-    const float ax1 = a->f10, ay1 = a->f14, az1 = a->f18, aw1 = a->f1C;
-    const float ax2 = a->f20, ay2 = a->f24, az2 = a->f28, aw2 = a->f2C;
-    const float ax3 = a->f30, ay3 = a->f34, az3 = a->f38, aw3 = a->f3C;
-    const float bx0 = b->f0, by0 = b->f4, bz0 = b->f8;
-    const float bx1 = b->f10, by1 = b->f14, bz1 = b->f18;
-    const float bx2 = b->f20, by2 = b->f24, bz2 = b->f28;
+    const float ax0 = a->x0, ay0 = a->y0, az0 = a->f8, aw0 = a->w0;
+    const float ax1 = a->x1, ay1 = a->y1, az1 = a->f18, aw1 = a->w1;
+    const float ax2 = a->x2, ay2 = a->y2, az2 = a->z2, aw2 = a->w2;
+    const float ax3 = a->x3, ay3 = a->f34, az3 = a->f38, aw3 = a->w3;
+    const float bx0 = b->x0, by0 = b->y0, bz0 = b->z0;
+    const float bx1 = b->x1, by1 = b->y1, bz1 = b->z1;
+    const float bx2 = b->x2, by2 = b->y2, bz2 = b->z2;
     const float out_x0 = hot::psp_mul(ax0, bx0) + hot::psp_mul(ax1, by0) + hot::psp_mul(ax2, bz0);
     const float out_y0 = hot::psp_mul(ay0, bx0) + hot::psp_mul(ay1, by0) + hot::psp_mul(ay2, bz0);
     const float out_z0 = hot::psp_mul(az0, bx0) + hot::psp_mul(az1, by0) + hot::psp_mul(az2, bz0);
@@ -526,22 +526,22 @@ GT_FUNCTION(0x08B4D994u, multiply_rotation_keep_translation, Word, (Game &game, 
     const float out_y2 = hot::psp_mul(ay0, bx2) + hot::psp_mul(ay1, by2) + hot::psp_mul(ay2, bz2);
     const float out_z2 = hot::psp_mul(az0, bx2) + hot::psp_mul(az1, by2) + hot::psp_mul(az2, bz2);
     const float out_w2 = hot::psp_mul(aw0, bx2) + hot::psp_mul(aw1, by2) + hot::psp_mul(aw2, bz2);
-    out->f0 = out_x0;
-    out->f4 = out_y0;
-    out->f8 = out_z0;
-    out->fC = out_w0;
-    out->f10 = out_x1;
+    out->x0 = out_x0;
+    out->y0 = out_y0;
+    out->z0 = out_z0;
+    out->w0 = out_w0;
+    out->x1 = out_x1;
     out->f14 = out_y1;
-    out->f18 = out_z1;
-    out->f1C = out_w1;
-    out->f20 = out_x2;
+    out->z1 = out_z1;
+    out->w1 = out_w1;
+    out->x2 = out_x2;
     out->f24 = out_y2;
     out->f28 = out_z2;
-    out->f2C = out_w2;
-    out->f30 = ax3;
+    out->w2 = out_w2;
+    out->x3 = ax3;
     out->f34 = ay3;
-    out->f38 = az3;
-    out->f3C = aw3;
+    out->z3 = az3;
+    out->w3 = aw3;
     return std::bit_cast<u32>(ax3);
 }
 
@@ -573,7 +573,7 @@ GT_FUNCTION(0x08B4DBC4u, premultiply_matrix3x4_in_place, Void, (Game &game, Ptr<
 
 // Translates the matrix at a0 by the translation row of the matrix at a1, in matrix space.
 GT_FUNCTION(0x08B4DDD4u, translate_in_local_space, Void, (Game &game, Ptr<Object_08B4DDD4> matrix, Ptr<Object_08B4DDD4_1> other)) {
-    const float x = other->f30, y = other->f34, z = other->f38;
+    const float x = other->translation_x, y = other->translation_y, z = other->translation_z;
     float row[4];
     for (u32 column = 0; column < 4; ++column) {
         const u32 offset = column * 4u;
@@ -582,18 +582,18 @@ GT_FUNCTION(0x08B4DDD4u, translate_in_local_space, Void, (Game &game, Ptr<Object
         const float along_z = hot::psp_mul(float_at(game, matrix + 0x20u + offset), z);
         row[column] = ((along_x + along_y) + along_z) + float_at(game, matrix + 0x30u + offset);
     }
-    matrix->f30 = row[0];
-    matrix->f3C = row[3];
+    matrix->translation_0 = row[0];
+    matrix->translation_3 = row[3];
     matrix->f34 = row[1];
-    matrix->f38 = row[2];
+    matrix->translation_2 = row[2];
 }
 
 // Sum of the four floats at +0, +0x14, +0x28, +0x3C, added in that order.
 GT_FUNCTION(0x08B4DE94u, get_trace, Float, (Game &game, Ptr<Object_08B4DE94> self)) {
     const float a = self->f0;
-    const float b = self->f14;
-    const float c = self->f28;
-    const float d = self->f3C;
+    const float b = self->trace_b;
+    const float c = self->trace_c;
+    const float d = self->trace_d;
     return ((a + b) + c) + d;
 }
 
@@ -619,21 +619,21 @@ GT_FUNCTION(0x08B4DF34u, sum_squared_matrix4_elements, Float, (Game &game, Ptr<f
 // Inverts in place a 4x4 matrix made of a rotation and a translation: the 3x3 is transposed and the translation becomes
 // minus its dot product with each of the old rows.
 GT_FUNCTION(0x08B4DFF4u, invert_rigid_transform, Void, (Game &game, Ptr<Object_08B4DFF4> matrix)) {
-    const float x0 = matrix->f0, y0 = matrix->f4, z0 = matrix->f8;
-    const float x1 = matrix->f10, y1 = matrix->f14, z1 = matrix->f18;
-    const float x2 = matrix->f20, y2 = matrix->f24, z2 = matrix->f28;
-    const float tx = matrix->f30, ty = matrix->f34, tz = matrix->f38;
+    const float x0 = matrix->row0_x, y0 = matrix->row0_y, z0 = matrix->row0_z;
+    const float x1 = matrix->f10, y1 = matrix->row1_y, z1 = matrix->f18;
+    const float x2 = matrix->row2_x, y2 = matrix->row2_y, z2 = matrix->row2_z;
+    const float tx = matrix->translation_x, ty = matrix->translation_y, tz = matrix->translation_z;
     const float new_tx = hot::psp_mul(-x0, tx) - hot::psp_mul(y0, ty) - hot::psp_mul(z0, tz);
     const float new_ty = hot::psp_mul(tx, -x1) - hot::psp_mul(ty, y1) - hot::psp_mul(tz, z1);
     const float new_tz = hot::psp_mul(tx, -x2) - hot::psp_mul(ty, y2) - hot::psp_mul(tz, z2);
     matrix->f10 = y0;
-    matrix->f20 = z0;
-    matrix->f38 = new_tz;
-    matrix->f30 = new_tx;
-    matrix->f4 = x1;
-    matrix->f24 = z1;
-    matrix->f34 = new_ty;
-    matrix->f8 = x2;
+    matrix->row2_x = z0;
+    matrix->translation_z = new_tz;
+    matrix->translation_x = new_tx;
+    matrix->row0_y = x1;
+    matrix->row2_y = z1;
+    matrix->translation_y = new_ty;
+    matrix->row0_z = x2;
     matrix->f18 = y2;
 }
 
@@ -655,8 +655,8 @@ GT_FUNCTION(0x08B4E094u, add_matrix4_column, Void, (Game &game, Ptr<float> matri
 
 // Adds one row of a 4x4 matrix to another.
 GT_FUNCTION(0x08B4E10Cu, add_matrix4_row, Void, (Game &game, Ptr<Object_08B4E10C> matrix, u32 row, u32 index)) {
-    const Ptr<Vector4> source = address_of(matrix->f0[index]);
-    const Ptr<Vector4> first = address_of(matrix->f0[row]);
+    const Ptr<Vector4> source = address_of(matrix->rows[index]);
+    const Ptr<Vector4> first = address_of(matrix->rows[row]);
     const float x = source->x;
     first->x += x;
     const u32 base = row << 2;
@@ -875,12 +875,12 @@ GT_FUNCTION(0x08B4E660u, is_matrix4_equal, Word, (Game &game, Ptr<float> left, P
 // Outer product of two 2D vectors into a 2x2 matrix.
 GT_FUNCTION(0x08B4E6BCu, compute_outer_product2, Void, (Game &game, Ptr<Vector4> out, Ptr<Object_08B4E6BC_1> a, Ptr<Object_08B4E6BC_2> b)) {
     const float b0 = b->f0;
-    out->x = hot::psp_mul(a->f0, b0);
+    out->x = hot::psp_mul(a->x, b0);
     const float b1 = b->f4;
-    out->z = hot::psp_mul(a->f0, b1);
+    out->z = hot::psp_mul(a->x, b1);
     const float again = b->f0;
-    out->y = hot::psp_mul(a->f4, again);
-    const float left_y = a->f4;
+    out->y = hot::psp_mul(a->y, again);
+    const float left_y = a->y;
     out->w = hot::psp_mul(left_y, b->f4);
 }
 
@@ -909,22 +909,22 @@ GT_FUNCTION(0x08B4E734u, copy_matrix4_vfpu, Void, (Game &game, u32 to, u32 from)
 GT_FUNCTION(0x08B4E878u, copy_and_translate_by_vector, Void, (Game &game, Ptr<Object_08B4E878> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E878_2> vector)) {
     GT_FRAME(0x10u);
     copy_matrix4_vfpu(game, out, matrix);
-    const float o0 = out->f30, o1 = out->f34;
-    const float o2 = out->f38, o3 = out->f3C;
-    const float first0 = vector->f30, first1 = vector->f34;
-    const float first2 = vector->f38;
-    out->f30 = o0 + ((hot::psp_mul(matrix->m0, first0) + hot::psp_mul(matrix->m4, first1)) +
+    const float o0 = out->translation_x, o1 = out->translation_y;
+    const float o2 = out->translation_z, o3 = out->f3C;
+    const float first0 = vector->f30, first1 = vector->translation_y;
+    const float first2 = vector->translation_z;
+    out->translation_x = o0 + ((hot::psp_mul(matrix->m0, first0) + hot::psp_mul(matrix->m4, first1)) +
                                     hot::psp_mul(matrix->m8, first2));
-    const float second0 = vector->f30, second1 = vector->f34;
-    const float second2 = vector->f38;
-    out->f34 = o1 + ((hot::psp_mul(matrix->m1, second0) + hot::psp_mul(matrix->m5, second1)) +
+    const float second0 = vector->f30, second1 = vector->translation_y;
+    const float second2 = vector->translation_z;
+    out->translation_y = o1 + ((hot::psp_mul(matrix->m1, second0) + hot::psp_mul(matrix->m5, second1)) +
                                      hot::psp_mul(matrix->m9, second2));
-    const float third0 = vector->f30, third1 = vector->f34;
-    const float third2 = vector->f38;
-    out->f38 = o2 + ((hot::psp_mul(matrix->m2, third0) + hot::psp_mul(matrix->m6, third1)) +
+    const float third0 = vector->f30, third1 = vector->translation_y;
+    const float third2 = vector->translation_z;
+    out->translation_z = o2 + ((hot::psp_mul(matrix->m2, third0) + hot::psp_mul(matrix->m6, third1)) +
                                      hot::psp_mul(matrix->m10, third2));
-    const float fourth0 = vector->f30, fourth1 = vector->f34;
-    const float fourth2 = vector->f38;
+    const float fourth0 = vector->f30, fourth1 = vector->translation_y;
+    const float fourth2 = vector->translation_z;
     out->f3C = o3 + ((hot::psp_mul(matrix->m3, fourth0) + hot::psp_mul(matrix->m7, fourth1)) +
                                      hot::psp_mul(matrix->m11, fourth2));
 }
@@ -983,10 +983,10 @@ GT_FUNCTION(0x08B4EAD4u, set_matrix2_product, Void, (Game &game, Ptr<Object_08B4
     const u32 w = bits(out.w);
     const u32 z = bits(out.z);
     const u32 y = bits(out.y);
-    self->f8 = z;
-    self->f0 = x;
-    self->fC = w;
-    self->f4 = y;
+    self->z = z;
+    self->x = x;
+    self->w = w;
+    self->y = y;
 }
 
 // Outer product of two 4-vectors into a 4x4 matrix.
@@ -1039,11 +1039,11 @@ GT_FUNCTION(0x08B4EBECu, get_matrix4_block2, Void, (Game &game, Ptr<Object_08B4E
     const u32 row = static_cast<u32>(static_cast<s32>(column_index) % 4);
     const u32 block = static_cast<u32>(static_cast<s32>(row_index) / 4);
     const Ptr<u32> low = address_of(matrix[row]);
-    out->f0 = word(game, low + (block << 4));
-    out->f8 = word(game, low + ((block + 0x1u) << 4));
+    out->upper_left = word(game, low + (block << 4));
+    out->lower_left = word(game, low + ((block + 0x1u) << 4));
     const Ptr<u32> high = address_of(matrix[row + 0x1u]);
-    out->f4 = word(game, (block << 4) + high);
-    out->fC = word(game, ((block + 0x1u) << 4) + high);
+    out->upper_right = word(game, (block << 4) + high);
+    out->lower_right = word(game, ((block + 0x1u) << 4) + high);
 }
 
 // Reads the 3x3 block of a 4x4 matrix that starts at column column_index % 4, row row_index / 4.
@@ -1063,11 +1063,11 @@ GT_FUNCTION(0x08B4ED2Cu, set_matrix4_block2, Void, (Game &game, Ptr<u32> matrix,
     const u32 row = static_cast<u32>(static_cast<s32>(column_index) % 4);
     const u32 block = static_cast<u32>(static_cast<s32>(row_index) / 4);
     const Ptr<u32> low = address_of(matrix[row]);
-    put(game, low + (block << 4), source->f0);
-    put(game, low + ((block + 0x1u) << 4), source->f8);
+    put(game, low + (block << 4), source->upper_left);
+    put(game, low + ((block + 0x1u) << 4), source->lower_left);
     const Ptr<u32> high = address_of(matrix[row + 0x1u]);
-    put(game, (block << 4) + high, source->f4);
-    put(game, ((block + 0x1u) << 4) + high, source->fC);
+    put(game, (block << 4) + high, source->upper_right);
+    put(game, ((block + 0x1u) << 4) + high, source->lower_right);
 }
 
 // Copies the four corners of one cell of a grid of 3 columns.
@@ -1077,10 +1077,10 @@ GT_FUNCTION(0x08B4EDA4u, get_matrix3_block2, Void, (Game &game, Ptr<Object_08B4E
     const u32 row_offset = row * 12u;
     const u32 next_row_offset = (row + 1u) * 12u;
     const u32 left = grid + (static_cast<u32>(column) << 2);
-    out->f0 = word(game, left + row_offset);
+    out->upper_left = word(game, left + row_offset);
     const u32 right = grid + (static_cast<u32>(column + 1) << 2);
-    out->f8 = word(game, left + next_row_offset);
-    out->f4 = word(game, row_offset + right);
+    out->lower_left = word(game, left + next_row_offset);
+    out->upper_right = word(game, row_offset + right);
     out->fC = word(game, next_row_offset + right);
 }
 
@@ -1101,12 +1101,12 @@ GT_FUNCTION(0x08B4EF04u, set_matrix3_block2, Void, (Game &game, u32 matrix, Ptr<
     const u32 column = static_cast<u32>(index % 3);
     const u32 row = static_cast<u32>(static_cast<s32>(row_index) / 3);
     const Ptr<Object_08B4EF04_cell> cell = matrix + column * 4u + row * 12u;
-    cell->f0 = block->f0;
+    cell->upper_left = block->upper_left;
     const Ptr<Object_08B4EF04_below> below = matrix + column * 4u + (row + 1u) * 12u;
-    below->f0 = block->f8;
-    const u32 upper_right = block->f4;
+    below->lower_left = block->f8;
+    const u32 upper_right = block->upper_right;
     put(game, matrix + (column + 1u) * 4u + row * 12u, upper_right);
-    put(game, matrix + (column + 1u) * 4u + (row + 1u) * 12u, block->fC);
+    put(game, matrix + (column + 1u) * 4u + (row + 1u) * 12u, block->lower_right);
 }
 
 // Builds at a0 the rotation by the angle f15 around the axis (f12, f13, f14), sine and cosine from the polynomial at 0x08CB69D0.
@@ -1336,9 +1336,9 @@ GT_FUNCTION(0x08B4F798u, normalize_negated_vector, Float, (Game &game, Ptr<Objec
     const float length = call_pointer(game, 0x08B4A744u, {vector}).f0;
     if (length != 0.0f) {
         const float inverse = 1.0f / length;
-        out->f0 = -vector->f0;
-        out->f4 = -vector->f4;
-        out->f8 = -vector->f8;
+        out->x = -vector->x;
+        out->y = -vector->f4;
+        out->f8 = -vector->z;
         out->fC = vector->fC;
         call_pointer(game, 0x08B4A6A0u, {out}, {inverse});
     }
@@ -1395,14 +1395,14 @@ GT_FUNCTION(0x08B4F984u, get_axis_angle, Float, (Game &game, Ptr<Object_08B4F984
     const float sine = compute_cosine(game, half);
     if (sine == 0.0f) {
         axis->f8 = 0.0f;
-        axis->f0 = 0.0f;
-        axis->f4 = 0.0f;
+        axis->axis_x = 0.0f;
+        axis->axis_y = 0.0f;
     } else {
         const float inverse = 1.0f / sine;
-        bits(axis->f0) = source->f0;
-        bits(axis->f4) = source->f4;
+        bits(axis->axis_x) = source->axis_x;
+        bits(axis->axis_y) = source->f4;
         bits(axis->f8) = source->f8;
-        scale_vector3(game, address_of(axis->f0), inverse);
+        scale_vector3(game, address_of(axis->axis_x), inverse);
     }
     *angle_out = half + half;
     return sine;

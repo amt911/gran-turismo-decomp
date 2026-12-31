@@ -65,8 +65,8 @@ GT_FUNCTION(0x08A22CF0u, get_or_set_effect_value, Void, (Game &game, u32 out, u3
     if (count > 0) {
         const Ptr<Object_08A22CF0_object> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A22CF0_table> table = object->f0;
-        const u32 method = table->f54;
+        const Ptr<Object_08A22CF0_table> table = object->method_table;
+        const u32 method = table->method;
         low_word_before(game, table);
         const float answer = call_address(game, method, {object}).f0;
         if (answer == *slot) return;

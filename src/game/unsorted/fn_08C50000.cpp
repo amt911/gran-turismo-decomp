@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C503DCu, create_thread_record_2, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0xB0u);
     const u32 priority = clamp_priority_level(game, priority_level);
     u32 stack = 5120u;
-    const u32 requested = params->f4;
+    const u32 requested = params->requested;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
     const u32 flags = platform::cpu_suspend_intr(game);
     const u32 counter = g_thread_record_counter + 1u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C503DCu, create_thread_record_2, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08B1BA0C> record = static_cast<u32>(operator_new(game, 24u));
     (void)initialize_thread_record(game, record, 0u);
     record->high = high;
-    record->entry_point = info->f0;
+    record->entry_point = info->entry_point;
     record->f8 = info->f4;
     record->low = low;
     record->thread = thread;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08C5060Cu, Class_08CDA8E8_destroy, Word, (Game &game, Ptr<Object_0
     if (references != 0) return references;
     const Ptr<Object_08C5060C_table> table = shared->table;
     low_word_before(game, table);
-    return call_address(game, table->f4, {shared}).v0;
+    return call_address(game, table->destroy_function, {shared}).v0;
 }
 
 // --- 0x08C50F00 (86 insns): walks the tree at *a0 / +8 by the key record at a1 (+0 a marker byte, +4 the byte pointer,
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
     if (root == 0u) {
         return head;
     }
-    const u32 marker = argument_value->f0;
+    const u32 marker = argument_value->marker;
     const Ptr<Object_08C50F00_key> key = address_of(argument_value->f4);
     Ptr<Object_08B5F174> node = root;
     Ptr<Object_08B5F174> result = head;
@@ -240,22 +240,22 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
         if (right) {
             child = node->rightmost.f0;
         } else if (left) {
-            child = node->leftmost.f0;
+            child = node->leftmost.leftmost;
             result = node;
         } else {
             // t1 = node + 0x10 + 4 (`addiu v1,a2,0x10` then `addiu t1,v1,4`); the length is t1+4.
             const s32 node_length = static_cast<s32>(node->entry.f8);
-            const s32 key_length = static_cast<s32>(key->f4);
+            const s32 key_length = static_cast<s32>(key->key_length);
             if (node_length < key_length) {
                 child = node->rightmost.f0;
             } else if (key_length < node_length) {
-                child = node->leftmost.f0;
+                child = node->leftmost.leftmost;
                 result = node;
             } else {
                 bool node_less = false;
                 if (node_length > 0) {
                     const Ptr<Object_08A5D460> node_bytes = node->entry.key;
-                    const Ptr<u8> key_bytes = key->f0;
+                    const Ptr<u8> key_bytes = key->key_bytes;
                     for (s32 i = 0; i < node_length; ++i) {
                         const u32 node_byte = u8_at(game, node_bytes + static_cast<u32>(i));
                         const u32 key_byte = key_bytes[i];
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
                 if (node_less) {
                     child = node->rightmost.f0;
                 } else {
-                    child = node->leftmost.f0;
+                    child = node->leftmost.leftmost;
                     result = node;
                 }
             }
@@ -284,12 +284,12 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
 // Find in an ordered tree keyed by (flag byte, string {data, length}); tree has header at +4 and root at +8, key has flag at +0 and string at +4.
 // Returns the node found, or the tree's header when there is no match.
 GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object_08C51058> tree, Ptr<Object_08C51058_1> key)) {
-    const Ptr<Object_08C51058_result> header = address_of(tree->f4);
-    Ptr<Object_08C51058_result> node = tree->f4.f4;
+    const Ptr<Object_08C51058_result> header = address_of(tree->header);
+    Ptr<Object_08C51058_result> node = tree->header.f4;
     Ptr<Object_08C51058_result> candidate = header;
 
     while (node != 0u) {
-        const u32 key_flag = key->f0;
+        const u32 key_flag = key->key_flag;
         const u32 node_flag = node->node_meta.f0;
         const Ptr<Object_08C51058_node_meta> node_meta = address_of(node->node_meta);
         bool go_right = false;
@@ -299,16 +299,16 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
             go_right = false;
         } else {
             const Ptr<Object_08C51058_node_string> node_string = address_of(node_meta->f4);
-            const Ptr<Object_08C51058_key_string> key_string = address_of(key->f4);
-            const u32 node_length = node_string->f4;
-            const u32 key_length = key_string->f4;
+            const Ptr<Object_08C51058_key_string> key_string = address_of(key->key_string);
+            const u32 node_length = node_string->node_length;
+            const u32 key_length = key_string->key_length;
             if (signed_of(node_length) < signed_of(key_length)) {
                 go_right = true;
             } else if (!(signed_of(key_length) < signed_of(node_length))) {
                 // Same length: is the node's text below the key's?
                 if (signed_of(0u) < signed_of(node_length)) {
                     const u32 node_text = node_string->f0;
-                    const u32 key_text = key_string->f0;
+                    const u32 key_text = key_string->key_text;
                     for (u32 index = 0u;;) {
                         const u32 node_char = u8_at(game, node_text + index);
                         const u32 key_char = u8_at(game, key_text + index);
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
                 }
                 // The reverse comparison: every way out of it goes left.
                 if (!go_right && signed_of(0u) < signed_of(key_length)) {
-                    const u32 key_text = key_string->f0;
+                    const u32 key_text = key_string->key_text;
                     const u32 node_text = node_string->f0;
                     for (u32 index = 0u;;) {
                         const u32 key_char = u8_at(game, key_text + index);
@@ -343,7 +343,7 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
 
     Ptr<Object_08C51058_result> found = header;
     if (candidate != header) {
-        const u32 key_flag = key->f0;
+        const u32 key_flag = key->key_flag;
         const Ptr<Object_08C51058_node_meta> node_meta = address_of(candidate->node_meta);
         const u32 node_flag = candidate->node_meta.f0;
         if (key_flag == 0u && node_flag != 0u) {
@@ -351,10 +351,10 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
         } else if (key_flag != 0u && node_flag == 0u) {
             found = candidate;
         } else {
-            const Ptr<Object_08C51058_key_string> key_string = address_of(key->f4);
+            const Ptr<Object_08C51058_key_string> key_string = address_of(key->key_string);
             const Ptr<Object_08C51058_node_string> node_string = address_of(node_meta->f4);
-            const u32 key_length = key_string->f4;
-            const u32 node_length = node_string->f4;
+            const u32 key_length = key_string->key_length;
+            const u32 node_length = node_string->node_length;
             if (signed_of(key_length) < signed_of(node_length)) {
                 found = header;
             } else if (signed_of(node_length) < signed_of(key_length)) {
@@ -362,7 +362,7 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
             } else {
                 bool below = false;  // key < node
                 if (signed_of(0u) < signed_of(key_length)) {
-                    const u32 key_text = key_string->f0;
+                    const u32 key_text = key_string->key_text;
                     const u32 node_text = node_string->f0;
                     for (u32 index = 0u;;) {
                         const u32 key_char = u8_at(game, key_text + index);
@@ -382,7 +382,7 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
                     found = header;
                 } else if (signed_of(0u) < signed_of(node_length)) {
                     const u32 node_text = node_string->f0;
-                    const u32 key_text = key_string->f0;
+                    const u32 key_text = key_string->key_text;
                     for (u32 index = 0u;;) {
                         const u32 node_char = u8_at(game, node_text + index);
                         const u32 key_char = u8_at(game, key_text + index);
@@ -426,16 +426,16 @@ GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, P
                 went_left = true;
             }
             if (!decided) {
-                const Ptr<Object_08C515B4_mine> mine = address_of(value->f4);
+                const Ptr<Object_08C515B4_mine> mine = address_of(value->mine);
                 const Ptr<Object_08C515B4_theirs> theirs = address_of(key->string_data);
-                const s32 key_length = static_cast<s32>(theirs->f4);
+                const s32 key_length = static_cast<s32>(theirs->key_length);
                 const s32 node_length = static_cast<s32>(mine->f4);
                 if (key_length < node_length) {
                     went_left = true;
                 } else if (!(node_length < key_length)) {
                     if (key_length > 0) {
-                        const Ptr<u8> key_data = theirs->f0;
-                        const Ptr<u8> node_data = mine->f0;
+                        const Ptr<u8> key_data = theirs->key_data;
+                        const Ptr<u8> node_data = mine->node_data;
                         s32 index = 0;
                         do {
                             const u32 a = key_data[index];
@@ -457,7 +457,7 @@ GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, P
     }
 
     if (went_left) {
-        if (parent == tree->tree_header.leftmost.f0) return insert();
+        if (parent == tree->tree_header.leftmost.leftmost) return insert();
         node = get_previous_tree_node(game, parent);
     }
 
@@ -467,14 +467,14 @@ GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, P
     } else if (key->f0 != 0u) {
         return insert();
     }
-    const Ptr<Object_08C515B4_mine> mine = address_of(value->f4);
+    const Ptr<Object_08C515B4_mine> mine = address_of(value->mine);
     const Ptr<Object_08C515B4_theirs> theirs = address_of(key->string_data);
     const s32 node_length = static_cast<s32>(mine->f4);
-    const s32 key_length = static_cast<s32>(theirs->f4);
+    const s32 key_length = static_cast<s32>(theirs->key_length);
     if (node_length < key_length) return insert();
     if (!(key_length < node_length) && node_length > 0) {
-        const Ptr<u8> node_data = mine->f0;
-        const Ptr<u8> key_data = theirs->f0;
+        const Ptr<u8> node_data = mine->node_data;
+        const Ptr<u8> key_data = theirs->key_data;
         s32 index = 0;
         do {
             const u32 a = node_data[index];
@@ -812,17 +812,17 @@ GT_FUNCTION(0x08C52910u, get_euler_zyx_from_quaternion, Void, (Game &game, Ptr<V
 // out3 = 0x08B4A430(-f[+0x24], f[+0x28]).
 GT_FUNCTION(0x08C52EE4u, get_euler_xyz_from_mat4, Void, (Game &game, Ptr<Object_08B50938> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
     GT_FRAME(0x20u);
-    const float angle = compute_clamped_arcsine(game, source->f20);
+    const float angle = compute_clamped_arcsine(game, source->row2_col0);
     *out1 = angle;
     const float probe = compute_sine(game, angle);
     if (probe == 0.0f) {
         *out2 = 0.0f;
-        const float last = compute_arctangent2(game, source->f18, source->f14);
+        const float last = compute_arctangent2(game, source->row1_col2, source->row1_col1);
         *out3 = last;
     } else {
-        const float middle = compute_arctangent2(game, -source->f10, source->f0);
+        const float middle = compute_arctangent2(game, -source->row1_col0, source->row0_col0);
         *out2 = middle;
-        const float last = compute_arctangent2(game, -source->f24, source->f28);
+        const float last = compute_arctangent2(game, -source->row2_col1, source->f28);
         *out3 = last;
     }
 }
@@ -840,7 +840,7 @@ GT_FUNCTION(0x08C5355Cu, solve_linear_system_2x2, Word, (Game &game, Ptr<Vector4
     put_float(game, m + 0x8u, matrix->z);
     put_float(game, m + 0xCu, matrix->w);
     put_float(game, v + 0x0u, rhs->f0);
-    put_float(game, v + 0x4u, rhs->f4);
+    put_float(game, v + 0x4u, rhs->second_rhs);
     u32 step = 0u;
     for (;;) {
         const u32 next = step + 1u;
@@ -939,18 +939,18 @@ GT_FUNCTION(0x08C5355Cu, solve_linear_system_2x2, Word, (Game &game, Ptr<Vector4
 // are 0x08B4A430(-+0x08, +0x20) and 0x08B4A430(-+0x0C, +0x10); at zero, 0x08B4A430(+0x04, +0x00). Nothing writes v0.
 GT_FUNCTION(0x08C5380Cu, get_euler_zxy_from_mat3, Void, (Game &game, Ptr<Object_08B509A4> self, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> third_out)) {
     GT_FRAME(0x20u);
-    const float clamped = compute_clamped_arcsine(game, self->f14);
+    const float clamped = compute_clamped_arcsine(game, self->row1_col2);
     *first_out = clamped;
     const float angle = compute_sine(game, clamped);
     if (angle == 0.0f) {
         *second_out = 0.0f;
-        const float product = compute_arctangent2(game, self->f4, self->f0);
+        const float product = compute_arctangent2(game, self->f4, self->row0_col0);
         *third_out = product;
         return;
     }
-    const float a = compute_arctangent2(game, -self->f8, self->f20);
+    const float a = compute_arctangent2(game, -self->row0_col2, self->row2_col2);
     *second_out = a;
-    const float b = compute_arctangent2(game, -self->fC, self->f10);
+    const float b = compute_arctangent2(game, -self->row1_col0, self->row1_col1);
     *third_out = b;
 }
 
@@ -959,18 +959,18 @@ GT_FUNCTION(0x08C5380Cu, get_euler_zxy_from_mat3, Void, (Game &game, Ptr<Object_
 // zero, 0x08B4A430(-+0x1C, +0x20). Nothing writes v0.
 GT_FUNCTION(0x08C538B4u, get_euler_xzy_from_mat3, Void, (Game &game, Ptr<Object_08B509AC> self, Ptr<float> third_out, Ptr<float> second_out, Ptr<float> first_out)) {
     GT_FRAME(0x20u);
-    const float clamped = compute_clamped_arcsine(game, -self->fC);
+    const float clamped = compute_clamped_arcsine(game, -self->row1_col0);
     *first_out = clamped;
     const float angle = compute_sine(game, clamped);
     if (angle == 0.0f) {
         *second_out = 0.0f;
-        const float product = compute_arctangent2(game, -self->f1C, self->f20);
+        const float product = compute_arctangent2(game, -self->row2_col1, self->f20);
         *third_out = product;
         return;
     }
-    const float a = compute_arctangent2(game, self->f18, self->f0);
+    const float a = compute_arctangent2(game, self->row2_col0, self->f0);
     *second_out = a;
-    const float b = compute_arctangent2(game, self->f14, self->f10);
+    const float b = compute_arctangent2(game, self->row1_col2, self->row1_col1);
     *third_out = b;
 }
 
@@ -979,18 +979,18 @@ GT_FUNCTION(0x08C538B4u, get_euler_xzy_from_mat3, Void, (Game &game, Ptr<Object_
 // 0x08B4A430(-+0x08, +0x00). Nothing writes v0.
 GT_FUNCTION(0x08C5395Cu, get_euler_yxz_from_mat3, Void, (Game &game, Ptr<Object_08B509B4> self, Ptr<float> first_out, Ptr<float> third_out, Ptr<float> second_out)) {
     GT_FRAME(0x20u);
-    const float clamped = compute_clamped_arcsine(game, -self->f1C);
+    const float clamped = compute_clamped_arcsine(game, -self->row2_col1);
     *first_out = clamped;
     const float angle = compute_sine(game, clamped);
     if (angle == 0.0f) {
         *second_out = 0.0f;
-        const float product = compute_arctangent2(game, -self->f8, self->f0);
+        const float product = compute_arctangent2(game, -self->row0_col2, self->row0_col0);
         *third_out = product;
         return;
     }
-    const float a = compute_arctangent2(game, self->f4, self->f10);
+    const float a = compute_arctangent2(game, self->row0_col1, self->row1_col1);
     *second_out = a;
-    const float b = compute_arctangent2(game, self->f18, self->f20);
+    const float b = compute_arctangent2(game, self->row2_col0, self->row2_col2);
     *third_out = b;
 }
 
@@ -998,18 +998,18 @@ GT_FUNCTION(0x08C5395Cu, get_euler_yxz_from_mat3, Void, (Game &game, Ptr<Object_
 // on the non-zero path, and a1 the final angle on both paths. f0 = the last 0x08B4A430 result.
 GT_FUNCTION(0x08C53A04u, get_euler_xyz_from_mat3, Void, (Game &game, Ptr<Object_08B509BC> params, Ptr<float> out_final, Ptr<float> out_first, Ptr<float> out_zeroed)) {
     GT_FRAME(0x20u);
-    const float clamped = compute_clamped_arcsine(game, params->f18);
+    const float clamped = compute_clamped_arcsine(game, params->row2_col0);
     *out_first = clamped;  // stored in the second call's delay slot, i.e. before it runs
     const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_zeroed = 0.0f;  // the likely branch's delay slot
-        const float answer = compute_arctangent2(game, params->f14, params->f10);
+        const float answer = compute_arctangent2(game, params->row1_col2, params->row1_col1);
         *out_final = answer;
         return;
     }
-    const float answer_2 = compute_arctangent2(game, -params->fC, params->f0);
+    const float answer_2 = compute_arctangent2(game, -params->row1_col0, params->row0_col0);
     *out_zeroed = answer_2;
-    const float answer_3 = compute_arctangent2(game, -params->f1C, params->f20);
+    const float answer_3 = compute_arctangent2(game, -params->row2_col1, params->f20);
     *out_final = answer_3;  // the `j` to the epilogue's delay slot
 }
 
@@ -1022,13 +1022,13 @@ GT_FUNCTION(0x08C53AACu, get_euler_zxy_from_mat4, Void, (Game &game, Ptr<Object_
     const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_second = 0.0f;
-        const float answer = compute_arctangent2(game, params->f4, params->f0);
+        const float answer = compute_arctangent2(game, params->row0_col1, params->row0_col0);
         *out_final = answer;
         return;
     }
-    const float answer_2 = compute_arctangent2(game, -params->f8, params->f28);
+    const float answer_2 = compute_arctangent2(game, -params->row0_col2, params->row2_col2);
     *out_second = answer_2;
-    const float answer_3 = compute_arctangent2(game, -params->f10, params->f14);
+    const float answer_3 = compute_arctangent2(game, -params->row1_col0, params->row1_col1);
     *out_final = answer_3;
 }
 
@@ -1036,18 +1036,18 @@ GT_FUNCTION(0x08C53AACu, get_euler_zxy_from_mat4, Void, (Game &game, Ptr<Object_
 // first call), a2 the second angle on the non-zero path, and a1 the final angle on both paths.
 GT_FUNCTION(0x08C53B54u, get_euler_xzy_from_mat4, Void, (Game &game, Ptr<Object_08B509DC> params, Ptr<float> out_final, Ptr<float> out_second, Ptr<float> out_first)) {
     GT_FRAME(0x20u);
-    const float clamped = compute_clamped_arcsine(game, -params->f10);
+    const float clamped = compute_clamped_arcsine(game, -params->row1_col0);
     *out_first = clamped;
     const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_second = 0.0f;
-        const float answer = compute_arctangent2(game, -params->f24, params->f28);
+        const float answer = compute_arctangent2(game, -params->row2_col1, params->row2_col2);
         *out_final = answer;
         return;
     }
-    const float answer_2 = compute_arctangent2(game, params->f20, params->f0);
+    const float answer_2 = compute_arctangent2(game, params->f20, params->row0_col0);
     *out_second = answer_2;
-    const float answer_3 = compute_arctangent2(game, params->f18, params->f14);
+    const float answer_3 = compute_arctangent2(game, params->row1_col2, params->row1_col1);
     *out_final = answer_3;
 }
 
@@ -1060,13 +1060,13 @@ GT_FUNCTION(0x08C53BFCu, get_euler_yxz_from_mat4, Void, (Game &game, Ptr<Object_
     const float completed = compute_sine(game, clamped);
     if (completed == 0.0f) {
         *out_second = 0.0f;
-        const float answer = compute_arctangent2(game, -params->f8, params->f0);
+        const float answer = compute_arctangent2(game, -params->row0_col2, params->row0_col0);
         *out_final = answer;
         return;
     }
-    const float answer_2 = compute_arctangent2(game, params->f4, params->f14);
+    const float answer_2 = compute_arctangent2(game, params->row0_col1, params->row1_col1);
     *out_second = answer_2;
-    const float answer_3 = compute_arctangent2(game, params->f20, params->f28);
+    const float answer_3 = compute_arctangent2(game, params->f20, params->row2_col2);
     *out_final = answer_3;
 }
 

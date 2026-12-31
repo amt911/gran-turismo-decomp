@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AB91D8u, reset_record_from_object, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         if (object != 0u) {
-            const u32 busy = object->fA8;
+            const u32 busy = object->busy;
             if (busy == 0u) {
                 const u32 first = object->fC8;
                 const u32 second = object->fB8;
@@ -99,16 +99,16 @@ GT_FUNCTION(0x08AB91D8u, reset_record_from_object, Void, (Game &game, Ptr<Object
 // +0x18 link; returns 0 once the flag is clear.
 GT_FUNCTION(0x08ABAC94u, run_work_list_loop, Word, (Game &game, Ptr<Object_08ABAC94> container)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ACD404_1> base = address_of(container->f14);
+    const Ptr<Object_08ACD404_1> base = address_of(container->base);
     while (u8_at(game, container + 0x4Cu) != 0u) {
         wait_for_signal_locked(game, base);
         for (;;) {
             RecursiveLock_acquire(game, base);
-            const Ptr<Object_08ABA404> node = container->f14.node.f4;
+            const Ptr<Object_08ABA404> node = container->base.node.f4;
             if (node != 0u) {
                 const Ptr<Object_08ABA404> next = node->next;
-                container->f14.node.f4 = next;
-                if (next == 0u) container->f14.node.f8.count = 0u;
+                container->base.node.f4 = next;
+                if (next == 0u) container->base.node.f8.count = 0u;
             }
             RecursiveLock_release(game, base);
             if (node == 0u) break;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08ABD44Cu, process_queued_work, Word, (Game &game, Ptr<Object_08AB
     for (u32 i = 0u; i < 0x20u; i += 4u) put(game, matrix + i, 0u);
     const u32 scratch = frame.at(8u);
     Class_08CD6350_construct(game, scratch, matrix, 4u);
-    const Ptr<Object_08B242AC> list = address_of(self->f20);
+    const Ptr<Object_08B242AC> list = address_of(self->work_list);
     if (list->count != 0u) {
         const u32 lock = self + 0x3Cu;
         do {
@@ -202,22 +202,22 @@ GT_FUNCTION(0x08AC391Cu, pick_next_entry_index, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08AC7A98u, run_audio_decode_loop, Word, (Game &game, Ptr<Object_08AC7A98> self)) {
     u32 result = 0u;
     const Ptr<Object_08AC6FE0> ring = self + 0x5BCu;
-    const Ptr<u8> samples = address_of(self->f20680);
-    const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
-    const Ptr<Object_08B242AC> state = address_of(self->f578);
+    const Ptr<u8> samples = address_of(self->samples);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
+    const Ptr<Object_08B242AC> state = address_of(self->state);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[2], remaining_slot, 4u);
     const u32 channels = ring->f30;
     u32 out = 0u;
     u32 filled = 0u;
-    while (self->f567 != 0u) {
-        const s32 request = signed_of(self->f578.f2C);
+    while (self->running != 0u) {
+        const s32 request = signed_of(self->state.f2C);
         remaining_slot[0] = 0u;
         if (request > 0) {
             const u32 chunk = request < 0x801 ? static_cast<u32>(request) : 0x800u;
             local_0 = 0x800u;
-            self->f578.f2C = static_cast<u32>(request) - chunk;
+            self->state.f2C = static_cast<u32>(request) - chunk;
             remaining_slot[0] = chunk;
             gt_libc_memset(game, samples, 0u, chunk * 4u);
         } else {
@@ -240,9 +240,9 @@ GT_FUNCTION(0x08AC7A98u, run_audio_decode_loop, Word, (Game &game, Ptr<Object_08
                     }
                     out = state->f10 + state->write_index * state->stride;
                     RecursiveLock_release(game, lock);
-                    if (self->f567 == 0u || out != 0u) break;
+                    if (self->running == 0u || out != 0u) break;
                 }
-                if (self->f567 == 0u) break;
+                if (self->running == 0u) break;
             }
             const u32 remaining = remaining_slot[0];
             const u32 room = 0x400u - filled;

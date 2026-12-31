@@ -115,7 +115,7 @@ GT_FUNCTION(0x08891984u, prepare_current_replay_entry, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_0889605C> first = func_088984D4(game, self->fC, self->f18);
-    self->f24 = first;
+    self->stream = first;
     const Ptr<Object_0889605C> second = func_088984D4(game, self->fC, self->f1C);
     const u32 entry = self->entries[self->pending_index];
     const Ptr<Object_08865F04_2> arg_c = self->fC;
@@ -126,13 +126,13 @@ GT_FUNCTION(0x08891984u, prepare_current_replay_entry, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08865F04_2> arg_4 = self->f4;
     self->second_stream = second;
     write_replay_data_with_flag(game, entry, arg_4, arg_8, arg_c, arg_10, arg_14, 1u, arg_18);
-    const Ptr<Object_0889605C> key = self->f24;
+    const Ptr<Object_0889605C> key = self->stream;
     const Ptr<u32> entry2 = self->entries[self->pending_index];
     const Ptr<Object_08894B60> first_value = get_secondary_entry_data(game, entry2, 0u);
     const Ptr<u32> entry3 = self->entries[self->pending_index];
     const u32 second_value = get_secondary_entry_word(game, entry3, 0u);
     func_0889605C(game, key, first_value, second_value);
-    flag_and_dispatch_by_state(game, self->f24);
+    flag_and_dispatch_by_state(game, self->stream);
     const u32 slot = self + self->pending_index * 4u;
     put(game, slot + 0x50u, 0x481907FFu);
     self->f6B = 1u;

@@ -64,7 +64,7 @@ GT_FUNCTION(0x08BA86F4u, insert_n_shared_pairs, Void, (Game &game, Ptr<Object_08
     }
     // With room: the value goes to the frame element first, holding one use of its control block.
     const u32 element = frame.at(0xCu);
-    const Ptr<Object_08BA86F4_block> block = value->f4;
+    const Ptr<Object_08BA86F4_block> block = value->block;
     put(game, element + 4u, block);
     put(game, element, value->f0);
     if (block != 0u) {
@@ -85,18 +85,18 @@ GT_FUNCTION(0x08BA86F4u, insert_n_shared_pairs, Void, (Game &game, Ptr<Object_08
                 source -= 8u;
                 destination -= 8u;
                 const u32 moved = Ptr<Object_08BA86F4_source>(source)->f0;
-                const u32 old_block = Ptr<Object_08BA76B8_1>(destination)->f4.f0;
+                const u32 old_block = Ptr<Object_08BA76B8_1>(destination)->f4.previous;
                 Ptr<Object_08BA76B8_1>(destination)->f0 = moved;
                 const Ptr<Object_08BA86F4_new_block> new_block = Ptr<Object_08BA86F4_source>(source)->f4;
                 const Ptr<Object_08BA86F4_slot> slot = address_of(Ptr<Object_08BA76B8_1>(destination)->f4);
                 if (new_block == old_block) continue;
                 if (new_block != 0u) {
-                                         Ptr<Object_08BA86F4_address_v2> address = address_of(new_block->f4);
+                                         Ptr<Object_08BA86F4_address_v2> address = address_of(new_block->address);
                                          address->f0 += 1u;
                                      }
-                const Ptr<Object_08BA86F4_new_block> previous = slot->f0;
+                const Ptr<Object_08BA86F4_new_block> previous = slot->previous;
                 if (previous != 0u) release_shared(game, previous);
-                slot->f0 = new_block;
+                slot->previous = new_block;
             }
         }
         fill_inserted_shared_pairs(game, position, position + (word(game, frame.at(0x20u)) << 3), element);

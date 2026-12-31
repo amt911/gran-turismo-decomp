@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C7327Cu, Streambuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457
         put(game, frame.at(0u), available);
         if (available != 0u) {
             put(game, frame.at(4u), remaining);
-            const u32 chunk = smaller->f0;
+            const u32 chunk = smaller->chunk_size;
             gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(position->buffer[0u]), chunk);
             total += chunk;
             stream->f8 = stream->f8 + chunk;

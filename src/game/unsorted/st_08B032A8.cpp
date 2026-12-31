@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B032A8u, clip_segment_to_planes, Word, (Game &game, Ptr<Object_0
             const Ptr<Vector4> plane = func_08C45D84(game, pointer_cast<Object_08C45D84>(&local_0));
             const float distance = func_08C46364(game, plane, point);
             const Ptr<Object_08B032A8_normal> normal = func_08C45D7C(game, &local_0);
-            const float slope = func_08BBBEC4(game, address_of(normal->f0), address_of(direction->f0));
+            const float slope = func_08BBBEC4(game, address_of(normal->normal), address_of(direction->direction));
             if (slope == 0.0f) {
                 if (0.0f <= distance) {
                     return 0u;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B058A0u, apply_impulses_and_store_values, Void, (Game &game, Ptr
     Ptr<Object_08B00E90_base> source = pointer_cast<Object_08B00E90_base>(self->begin);
     while (row != rows_end) {
         const s32 weight = row->weight;
-        Ptr<float> out = address_of(other->node_array.begin->f0[weight].f34[0u]);
+        Ptr<float> out = address_of(other->node_array.begin->records[weight].f34[0u]);
         if (row->f2 > 0) {
             // The count is read again after every store.
             for (s32 k = 0; k < row->f2; ++k) {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B063FCu, build_one_body_axis_constraints, Word,
         put(game, frame.at(0x10u - axis * 8u), low);
         put(game, frame.at(0x14u - axis * 8u), high);
         compute_cross_product(game, address_of(block->second_vector), low, high);
-        const float sample = source->f0[0u].f34[axis];
+        const float sample = source->records[0u].f34[axis];
         const float weight = float_at(game, frame.at(0x28u + axis * 4u));
         block->f68 = float_of(0xFF7FFFFFu);
         block->length = sample;
@@ -193,14 +193,14 @@ GT_FUNCTION(0x08B066B8u, build_one_body_constraints, Word,
         compute_cross_product(game, address_of(base->second_vector), low, high);
     };
     convert(self, func_08BAE264(game, src + 0xCu, src), 0x10u);
-    const float top = src->f0[0u].f34[0u];
+    const float top = src->records[0u].f34[0u];
     self->f68 = 0.0f;
     self->length = top;
     const float scored = compute_two_product_total(game, self, src, other, first, second);
     self->f64 = scored;
     put_packed_word_r177(game, self, 0xFFFu, word(game, frame.at(0x48u)));
     prepare_one_body_constraint(game, self, other, word(game, frame.at(0x44u)));
-    const float scale = src->f0[0u].f28;
+    const float scale = src->records[0u].f28;
     if (scale == 0.0f) {
         return 1u;
     }

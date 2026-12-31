@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
     if (second_word != 0u) {
         const u32 remembered = mDomNode_the_class(game);
         const u32 asked = gt_game_isInstanceOf(game, second_word, remembered);
-        const u32 source = first_input->f0;
+        const u32 source = first_input->source;
         if (asked != 0u) {
             if (source == 0u) gt_core_null_object_check(game);
             call_slot(game, source, 0x0Cu, {sp + 0x18u, source});
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
             release(word(game, sp + 0x10u), sp + 1u);
         }
     } else {
-        const u32 source = first_input->f0;
+        const u32 source = first_input->source;
         if (source == 0u) gt_core_null_object_check(game);
         call_slot(game, source, 0x0Cu, {sp + 8u, source});
         func_08A40C14(game, sp + 4u, &g_empty_holder);

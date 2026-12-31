@@ -27,15 +27,15 @@ GT_FUNCTION(0x08A79AECu, hObject_copy_container, Word, (Game &game, u32 result, 
     constexpr u32 kPairText = text_08CB0E38;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, container, 0xCu);
-    if (call_pointer(game, object->f0->f78, {object}).v0 != 0u) {
-        const u32 size = call_pointer(game, object->f0->f7C, {object}).v0;
+    if (call_pointer(game, object->method_table->f78, {object}).v0 != 0u) {
+        const u32 size = call_pointer(game, object->method_table->f7C, {object}).v0;
         ArrayObject_make(game, &container, size);
         if (size != 0u) {
             GT_LOCAL(u32, element, 8u);
             u32 index = 0u;
             do {
                 const u32 target = word(game, container + 0x14u) + 4u * index;
-                const u32 method = object->f0->f84;
+                const u32 method = object->method_table->f84;
                 call_pointer(game, method, {address_of(element), object, index});
                 ++index;
                 if (target != address_of(element)) (void)gt_core_holder_reset(game, target, element);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A79AECu, hObject_copy_container, Word, (Game &game, u32 result, 
         gt_core_holder_destroy(game, &container);
         return result;
     }
-    if (call_pointer(game, object->f0->f90, {object}).v0 == 0u) {
+    if (call_pointer(game, object->method_table->f90, {object}).v0 == 0u) {
         Holder_make_empty(game, result);
         return result;
     }
@@ -55,21 +55,21 @@ GT_FUNCTION(0x08A79AECu, hObject_copy_container, Word, (Game &game, u32 result, 
     GT_LOCAL(u32, key_slot, 4u);
     GT_LOCAL(u32, value_slot, 0u);
     hMap_new_object(game, &container);
-    call_pointer(game, object->f0->fA8, {address_of(iterator_ref), object});
+    call_pointer(game, object->method_table->fA8, {address_of(iterator_ref), object});
     for (;;) {
         Ptr<Object_08A79AEC_holder> holder = checked(game, address_of(iterator_ref), kIteratorText);
-        Ptr<Object_08A79AEC_inner> inner = holder->f14;
-        if (call_pointer(game, inner->f0->f8, {inner}).v0 == 0u) break;
-        inner = holder->f14;
-        call_pointer(game, inner->f0->fC, {inner, address_of(container)});
+        Ptr<Object_08A79AEC_inner> inner = holder->inner;
+        if (call_pointer(game, inner->method_table->f8, {inner}).v0 == 0u) break;
+        inner = holder->inner;
+        call_pointer(game, inner->method_table->fC, {inner, address_of(container)});
         holder = checked(game, address_of(iterator_ref), kIteratorText);
-        Holder_copy_3(game, address_of(pair_ref), address_of(holder->f14->f4));
+        Holder_copy_3(game, address_of(pair_ref), address_of(holder->inner->f4));
         const Ptr<Object_08A79AEC_dictionary> dictionary = checked(game, address_of(container), kDictionaryText);
-        const u32 setter = dictionary->f0->fA0;
+        const u32 setter = dictionary->method_table->fA0;
         Ptr<Object_08A79AEC_pair_value> pair_value = checked(game, address_of(pair_ref), kPairText);
-        call_pointer(game, pair_value->f0->f84, {address_of(key_slot), pair_value, 0u});
+        call_pointer(game, pair_value->method_table->f84, {address_of(key_slot), pair_value, 0u});
         pair_value = checked(game, address_of(pair_ref), kPairText);
-        call_pointer(game, pair_value->f0->f84, {address_of(value_slot), pair_value, 1u});
+        call_pointer(game, pair_value->method_table->f84, {address_of(value_slot), pair_value, 1u});
         call_pointer(game, setter, {dictionary, address_of(key_slot), address_of(value_slot)});
         gt_core_holder_destroy(game, &value_slot);
         gt_core_holder_destroy(game, &key_slot);

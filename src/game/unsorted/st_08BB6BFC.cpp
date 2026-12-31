@@ -39,33 +39,33 @@ GT_FUNCTION(0x08BB6BFCu, free_heap_block_2, Void, (Game &game, u32 pointer)) {
     Ptr<Object_08BB6BFC_block> ring = state->f14;
     const Ptr<Object_08BB6BFC_block> block = pointer - 8u;
     for (;;) {
-        const Ptr<Object_08BB6BFC_block> next = ring->f0;
+        const Ptr<Object_08BB6BFC_block> next = ring->next;
         if (ring < block && block < next) break;
         // The wrap-around of the ring: the block lies past its highest node or before its lowest.
         if (!(ring < next) && (ring < block || block < next)) break;
         ring = next;
     }
-    state->f20 -= block->f4;
+    state->f20 -= block->size;
 
-    const u32 size = block->f4;
-    const Ptr<Object_08BB6BFC_block> following = ring->f0;
+    const u32 size = block->size;
+    const Ptr<Object_08BB6BFC_block> following = ring->next;
     if (block + size * 8u == following) {
-        const u32 following_size = following->f4;
-        const Ptr<Object_08BB6BFC_block> following_next = following->f0;
-        block->f4 = size + following_size;
-        block->f0 = following_next;
+        const u32 following_size = following->size;
+        const Ptr<Object_08BB6BFC_block> following_next = following->next;
+        block->size = size + following_size;
+        block->next = following_next;
     } else {
-        block->f0 = following;
+        block->next = following;
     }
 
-    const u32 ring_size = ring->f4;
+    const u32 ring_size = ring->size;
     if (block == ring + ring_size * 8u) {
-        const u32 block_size = block->f4;
-        const Ptr<Object_08BB6BFC_block> block_next = block->f0;
-        ring->f4 = ring_size + block_size;
-        ring->f0 = block_next;
+        const u32 block_size = block->size;
+        const Ptr<Object_08BB6BFC_block> block_next = block->next;
+        ring->size = ring_size + block_size;
+        ring->next = block_next;
     } else {
-        ring->f0 = block;
+        ring->next = block;
     }
     state->f14 = ring;
 }

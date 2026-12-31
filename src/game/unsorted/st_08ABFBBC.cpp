@@ -49,7 +49,7 @@ using namespace st_08ABFBBC;
 
 // Passes the object's field at +0x58 to 0x08B2235C when it is not null. self = object.
 GT_FUNCTION(0x08ABFBBCu, remove_node_from_member, Word, (Game &game, Ptr<Object_08ABFBBC> self, Ptr<Object_0892B9DC> a1)) {
-    const Ptr<Object_0892B9DC_1> field_58 = self->f58;
+    const Ptr<Object_0892B9DC_1> field_58 = self->member;
     if (field_58 != 0u) return remove_object_node_locked(game, field_58, a1);
     return field_58;
 }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AC1264u, forward_with_zeros_and_pair, Word, (Game &game, Ptr<Obj
     GT_LOCAL(u32[2], local_0, 0u);
     GT_LOCAL(Object_08AC0880_2, local_8, 8u);
     const u32 flag = flags & 0xFFu;
-    const u32 low = source->f0;
+    const u32 low = source->low;
     const u32 high = source->f4;
     local_8.lower_first = low;
     local_8.lower_second = high;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08AC1654u, Class_08CD6530_refresh_all_entries, Word, (Game &game, 
             ++index;
             const Ptr<Object_08AC1654_record> record = self->entry_table + offset;
             offset += 0x2Cu;
-            if (record->f8 != 0u) record->f20 |= 2u;
+            if (record->f8 != 0u) record->flags |= 2u;
         } while (index < u32(self->entry_count));
     }
     return 0u;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887
     out->f0 = 0u;
     out->f4 = 0u;
     const u32 first = block->f0;
-    const u32 count = block->f2;
+    const u32 count = block->count;
     if (count == 0u) {
         return;
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887
         const u32 size = u8_at(game, record + 6u);
         record += size;
         func_08AC26B4(game);
-    } while (index < signed_of(block->f2));
+    } while (index < signed_of(block->count));
 }
 
 // Tears down the object in a0: destroys its element array and the member at +4 and leaves it with the base vtable.
@@ -177,16 +177,16 @@ GT_FUNCTION(0x08AC1FE0u, destroy_elements_and_member, Word, (Game &game, Ptr<Obj
 // Virtual +0x1C of `object` with `value` passed on as 16.16 fixed point.
 GT_FUNCTION(0x08AC2520u, Class_08CD65F0_call_virtual_with_fixed_point, Word, (Game &game, Ptr<Object_08AC2520> object, u32 argument, float value)) {
     const float scaled = value * 65536.0f;
-    const Ptr<Object_08AC2520_table> table = object->f0;
+    const Ptr<Object_08AC2520_table> table = object->method_table;
     const u32 fixed = static_cast<u32>(gt::trunc_word(scaled));
     low_word_before(game, table);
-    return call_address(game, table->f1C, {object, argument, fixed}).v0;
+    return call_address(game, table->method, {object, argument, fixed}).v0;
 }
 
 // 1 when the pointer at self is not null and the word at +4 of its target is not zero, else 0.
 GT_FUNCTION(0x08AC2894u, has_nonzero_target_word, Word, (Game &game, Ptr<Object_08AC2894> self)) {
     const Ptr<Object_08AC2894_object> object = self->f0;
-    return object != 0u && object->f4 != 0u ? 1u : 0u;
+    return object != 0u && object->target_word != 0u ? 1u : 0u;
 }
 
 // The float at +4 of the object the pointer at self refers to, or 0 when that pointer is null.

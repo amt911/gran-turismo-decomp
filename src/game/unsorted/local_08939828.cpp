@@ -73,9 +73,9 @@ GT_FUNCTION(0x08B5D6B0u, install_facet_by_id, Void, (Game &game, Ptr<Object_08B5
     GT_FRAME(0x10u);
     const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 index = LocaleId_index_of(game, value);
-    const u32 last = state->f8 - 1u;
+    const u32 last = state->count - 1u;
     u32 entry = 0u;
-    if (index <= last) entry = state->f4[index];
+    if (index <= last) entry = state->entries[index];
     if (entry == 0u) {
         func_08B5AFDC(game, text_08CB57AC);
         const Ptr<Object_08B5D3DC> first = later_argument(game, 0u);

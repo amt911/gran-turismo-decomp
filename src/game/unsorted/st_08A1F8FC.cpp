@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 held = slot->f0;
+    const u32 held = slot->held;
     if (held == 0u) {
         if (self->count != 0u) {
             u32 index = 0u;
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
         return 0u;
     }
     if ((result = call_virtual(game, held, 0x78u, {held}).v0) == 0u) return result;
-    const u32 sized = slot->f0;
+    const u32 sized = slot->held;
     if (sized == 0u) gt_core_null_object_check(game);
     u32 count = call_virtual(game, sized, 0x7Cu, {sized}).v0;
     const u32 limit = self->count;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
     }
     u32 index = 0u;
     do {
-        const u32 source = slot->f0;
+        const u32 source = slot->held;
         if (source == 0u) gt_core_null_object_check(game);
         call_virtual(game, source, 0x84u, {address_of(local_0), source, index});
         set_element_2(game, list, index, address_of(local_0));

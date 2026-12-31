@@ -84,11 +84,11 @@ GT_FUNCTION(0x089481FCu, get_limited_lateral_acceleration, Float, (Game &game, P
 
     const u32 side = 0.0f < state->steering_angle ? 1u : 0u;
     const Ptr<Object_089481FC_wheel> wheel = get_indexed_state_member(game, object, side);
-    const Ptr<Object_089481FC_target> target = get_slot_by_row_and_column(game, table, side, wheel->fE9);
+    const Ptr<Object_089481FC_target> target = get_slot_by_row_and_column(game, table, side, wheel->column_index);
     float slip = state->steering_angle * 1.5f;
     if (slip < 0.0f) slip = -slip;
-    const float curve = evaluate_curve_at(game, address_of(target->f6C), slip);
-    float bound = mul_r285(curve, target->f0);
+    const float curve = evaluate_curve_at(game, address_of(target->curve), slip);
+    float bound = mul_r285(curve, target->limit);
     bound = bound + bound;
     if (bound < 0.0f) bound = -bound;
     if (bound < magnitude) magnitude = bound;

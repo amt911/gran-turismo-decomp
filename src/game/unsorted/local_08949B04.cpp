@@ -26,8 +26,8 @@ using namespace structured;
 GT_FUNCTION(0x08949B04u, get_low_speed_ramp_factor, Float, (Game &game, u32 base, float value)) {
     const Ptr<Object_08949B04_record> record = base + &g_settings_table;
     if (record->f102 == 0u) return 1.0f;
-    const float k = static_cast<float>(record->f104) * float_of(0x3C23D70Au);
-    const float m = static_cast<float>(record->f106) * float_of(0x3E8E38E4u);
+    const float k = static_cast<float>(record->ramp_k) * float_of(0x3C23D70Au);
+    const float m = static_cast<float>(record->ramp_m) * float_of(0x3E8E38E4u);
     const float rest = 1.0f - k;
     if (value < 0.0f) value = -value;
     if (value < m) return k + (value * rest) / m;

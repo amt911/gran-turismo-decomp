@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 des
     if (count <= 0) return;
     const Ptr<Object_08A25A9C_object> object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f54;
+    const u32 method = object->method_table->f54;
     low_word_before(game, method);
     const float velocity = call_pointer(game, method, {object}).f0;
 
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game 
     hArray_new_object(game, &list);
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08A27FB0_head> head = list;
-        const Ptr<Object_08B8A03C> elements = address_of(head->f14);  // vector: end of the elements at +4, end of the storage at +8
+        const Ptr<Object_08B8A03C> elements = address_of(head->language_elements);  // vector: end of the elements at +4, end of the storage at +8
         if (head == 0u) gt_core_null_object_check(game);
         adhoc_new_integer_object(game, address_of(item), word(game, values + i * 4u));
         const Ptr<Object_08B859C4_1> end = elements->end;
@@ -217,19 +217,19 @@ GT_FUNCTION(0x08A29B1Cu, MSystemConfiguration_GetSystemAudioOutputMode, Word, (G
 GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A29C9C_2> arguments)) {
     GT_FRAME(0x50u);
     if (count < 2) return;
-    const u32 flags_object = arguments->f0;
+    const u32 flags_object = arguments->flags_object;
     if (flags_object == 0u) gt_core_null_object_check(game);
     const s32 flags = signed_of(call_virtual(game, flags_object, 0x3Cu, {flags_object}).v0);
-    const u32 time_object = arguments->f4;
+    const u32 time_object = arguments->time_object;
     if (time_object == 0u) gt_core_null_object_check(game);
     const s32 time = signed_of(call_virtual(game, time_object, 0x3Cu, {time_object}).v0);
 
     const u32 digits = frame.at(0x14u);
     const Ptr<Object_08A29C9C_pattern> pattern = pointer_cast<Object_08A29C9C_pattern>(text_08CABB4C);
-    const u32 word0 = pattern->f0;
-    const u32 word1 = pattern->f4;
-    const u32 word2 = pattern->f8;
-    const u32 word3 = pattern->fC;
+    const u32 word0 = pattern->word0;
+    const u32 word1 = pattern->word1;
+    const u32 word2 = pattern->word2;
+    const u32 word3 = pattern->word3;
     put(game, digits, word0);
     put(game, digits + 4u, word1);
     put(game, digits + 8u, word2);

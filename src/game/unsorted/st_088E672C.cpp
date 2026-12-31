@@ -37,7 +37,7 @@ GT_FUNCTION(0x088E672Cu, do_entries_match_first, Word, (Game &game, Ptr<Object_0
         gt_libc_page_heap_heap_unlock(game, holder->f0 + 0xECu);
         return 0u;
     }
-    const u32 kind = first->fA;
+    const u32 kind = first->kind;
     s32 count = 0;
     u32 all_match = 1u;
     object = holder->f0;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x088E672Cu, do_entries_match_first, Word, (Game &game, Ptr<Object_0
         if (!count_all && entry->f7 == 0u) continue;
         ++count;
         if (object->has_present_slots != 0u && object->f4AC[index] == 0) continue;
-        if (entry->fA != kind) {
+        if (entry->kind != kind) {
             all_match = 0u;
             break;
         }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088E6A14u, set_selection, Void, (Game &game, Ptr<Object_088DE24C_2
         const Ptr<Object_088EB410> object = holder->f0;
         const Ptr<Object_088E6A14_record> record = call_virtual(game, object, 0x50u, {object, 0xFFFFFFFFu}).v0;
         if (record != 0u) {
-            record->f9 = value;
+            record->selection = value;
             const Ptr<Object_088EB410> updated = holder->f0;
             updated->selection = value;
         }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088E6A14u, set_selection, Void, (Game &game, Ptr<Object_088DE24C_2
 // Stores the bytes arg 1 at object+0x2A1 and arg 2 at object+0x2A0; when the child at +0x2E4 exists and word +0x1C is zero,
 // copies them to the child's bytes +0x3E and +0x3D.
 GT_FUNCTION(0x088E7EDCu, set_mirrored_byte_pair, Void, (Game &game, Ptr<Object_088E7EDC> object, u32 second, u32 first)) {
-    const Ptr<Object_088E7EDC_child> child = object->f2E4;
+    const Ptr<Object_088E7EDC_child> child = object->child;
     object->f2A1 = second;
     object->f2A0 = first;
     if (child == 0u) return;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x088E7EDCu, set_mirrored_byte_pair, Void, (Game &game, Ptr<Object_0
         return;
     }
     child->f3D = first;
-    const Ptr<Object_088E7EDC_child> reloaded = object->f2E4;
+    const Ptr<Object_088E7EDC_child> reloaded = object->child;
     reloaded->f3E = second;
 }
 
@@ -223,12 +223,12 @@ GT_FUNCTION(0x088EB530u, update_record_ready_flags, Void, (Game &game, Ptr<Objec
             record->f1C = call_virtual(game, manager, 0x98u, {manager}).v0;
             s32 used = 0;
             for (u32 i = 0u; i != 4u; ++i) used += record->f0[i] != 0u ? 1 : 0;
-            const u32 limit_9 = record->f9;
-            const u32 limit_8 = record->f8;
+            const u32 limit_9 = record->limit_9;
+            const u32 limit_8 = record->limit_8;
             const u32 reaches_9 = used >= signed_of(limit_9) ? 1u : 0u;
             u32 last_loaded = used >= signed_of(limit_8) ? 1u : 0u;  // what v0 holds on the way out
-            record->f5 = last_loaded;
-            record->f4 = reaches_9;
+            record->last_loaded = last_loaded;
+            record->reaches_9 = reaches_9;
             u32 flag_5B8 = 1u;
             u32 flag_5B9 = 1u;
             for (u32 i = 0u; i != 4u; ++i) {
@@ -345,11 +345,11 @@ GT_FUNCTION(0x088EC3C4u, release_slot_4, Word, (Game &game, u32 index, u32, Ptr<
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B09DE4> session = func_08B0979C(game);
-        const Ptr<Object_088EC3C4_record> record = object->f5A8[index];
+        const Ptr<Object_088EC3C4_record> record = object->slot_records[index];
         clear_flag_and_send_event(game, session, record + 0xBu, record->f38);
         gt_libc_page_heap_heap_lock(game, lock);
         object->f598[index] = 0xFFFFFFFFu;
-        object->f5A8[index] = 0u;
+        object->slot_records[index] = 0u;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
 }
@@ -374,17 +374,17 @@ GT_FUNCTION(0x088EC42Cu, create_session_entry, Void, (Game &game, Ptr<Object_088
     func_08B09F98(game, &local_0);
     func_08B09528(game);
     const u32 value_60 = func_08B09530(game, &local_0);
-    u32 manager = object->f538;
+    u32 manager = object->manager;
     put(game, frame.at(0x60u), value_60);
     const u32 field_584 = static_cast<u32>(object->f584);
     const u32 id = call_virtual(game, manager, 0x68u, {manager, field_584, text_08CA0AC0, 0u, options, 0u}).v0;
-    manager = object->f538;
+    manager = object->manager;
     const u32 index = call_virtual(game, manager, 0x90u, {manager}).v0;
-    manager = object->f538;
+    manager = object->manager;
     const u32 record = call_virtual(game, manager, 0x70u, {manager, id}).v0;
     gt_libc_page_heap_heap_lock(game, lock);
-    object->f5A8[index] = record;
-    object->f598[index] = id;
+    object->slot_records[index] = record;
+    object->slot_ids[index] = id;
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B09290(game);
 }

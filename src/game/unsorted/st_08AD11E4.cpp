@@ -70,14 +70,14 @@ GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1
     reset_to_default_values_2(game, address_of(self->f27C));
     const Ptr<Object_08AD6AB8> allocation = static_cast<u32>(operator_new(game, 0xA0u));
     initialize_voice_pool(game, allocation, 0x80u, 0x18u);
-    member->f0 = allocation;
+    member->allocation = allocation;
     if (s8_at(game, kFlag) == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, kFlag)) != 0u) {
             put(game, kTable, methods_08CD6CF0);
             cxa_guard_release(game, kFlag);
         }
     }
-    member->f4 = kTable;
+    member->table = kTable;
     func_08C3DECC(game, address_of(self->f2A4));
     LightMutex_create(game, address_of(self->mutex));
     self->f1D0.f70 = std::bit_cast<u32>(1.0f);
@@ -116,10 +116,10 @@ GT_FUNCTION(0x08AD4388u, call_virtuals_24_and_6c, Word, (Game &game, u32 object)
 GT_FUNCTION(0x08AD6AB8u, initialize_voice_pool, Void, (Game &game, Ptr<Object_08AD6AB8> self, u32 count, u32 half)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C3E19C_2, local_8, 8u);
-    self->f6 = half;
+    self->half = half;
     self->f0 = 1.0f;
-    self->f4 = count;
-    create_element_pool_2(game, address_of(self->f8), 0x38u, count);
+    self->count = count;
+    create_element_pool_2(game, address_of(self->element_pool), 0x38u, count);
     self->f34 = 0u;
     self->f38 = 0u;
     self->f3C = 0u;

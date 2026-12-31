@@ -45,7 +45,7 @@ GT_FUNCTION(0x08902120u, intersect_ray_with_tree, Word, (Game &game, Ptr<Object_
     const u32 upper_bounds = frame.at(0x2Cu);
     const u32 stack = frame.at(0x38u);      // records of 0x2C bytes: t_min, t_max, node, cell, level, box[6]
 
-    if (intersect_ray_with_box(game, box, address_of(ray->f0), &span[0], &span[1]) == 0u) {
+    if (intersect_ray_with_box(game, box, address_of(ray->x), &span[0], &span[1]) == 0u) {
         return 0u;
     }
     put_float(game, stack, span[0]);
@@ -59,14 +59,14 @@ GT_FUNCTION(0x08902120u, intersect_ray_with_tree, Word, (Game &game, Ptr<Object_
     do {
         --depth;
         Ptr<Object_08902120_record> record = stack + static_cast<u32>(depth) * 0x2Cu;
-        const float t_min = record->f0;
+        const float t_min = record->t_min;
         span[0] = t_min;
         float t_max = record->f4;
         span[1] = t_max;
         u32 node = record->f8;
-        s32 level = signed_of(record->f10);
+        s32 level = signed_of(record->level);
         u32 cell = record->fC;
-        for (u32 i = 0u; i < 6u; ++i) put(game, lower_bounds + i * 4u, record->f14[i]);
+        for (u32 i = 0u; i < 6u; ++i) put(game, lower_bounds + i * 4u, record->lower_bounds[i]);
 
         while (level >= 0) {
             const u32 packed = u8_at(game, tree->far_nodes + node);
@@ -106,15 +106,15 @@ GT_FUNCTION(0x08902120u, intersect_ray_with_tree, Word, (Game &game, Ptr<Object_
             } else {
                 // The segment crosses the plane: keep the second child for later, up to where this one ends.
                 record->f4 = t_max;
-                record->f0 = t;
+                record->t_min = t;
                 record->f8 = second_node;
                 record->fC = second_cell;
-                record->f10 = static_cast<u32>(level);
+                record->level = static_cast<u32>(level);
                 for (u32 i = 0u; i < 3u; ++i) {
                     const u32 low = word(game, lower_bounds + i * 4u);
                     const u32 high = word(game, upper_bounds + i * 4u);
-                    record->f14[i] = low;
-                    record->f14[i + 3u] = high;
+                    record->lower_bounds[i] = low;
+                    record->lower_bounds[i + 3u] = high;
                 }
                 put_float(game, first_side + axis, split);
                 put_float(game, record + (upper_first ? 0x20u : 0x14u) + axis, split);
@@ -127,11 +127,11 @@ GT_FUNCTION(0x08902120u, intersect_ray_with_tree, Word, (Game &game, Ptr<Object_
             }
         }
 
-        const float dx = ray->fC;
-        const float dy = ray->f10;
-        const float dz = ray->f14;
-        const float x = ray->f0;
-        const float y = ray->f4;
+        const float dx = ray->dx;
+        const float dy = ray->dy;
+        const float dz = ray->dz;
+        const float x = ray->x;
+        const float y = ray->y;
         const float z = ray->f8;
         near_point.x = x + psp_mul(t_min, dx);
         far_point.x = x + psp_mul(dx, t_max);
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object
     const Ptr<Object_08904A8C_following> following = records + (index + 1u != count ? (index + 1u) * 0x28u : 0u);
     const float length = current->track_position;
     const float travelled = get_wrapped_difference(game, track, 0u, position, length);
-    const float span = get_wrapped_difference(game, track, 0u, following->f24, length);
+    const float span = get_wrapped_difference(game, track, 0u, following->track_position, length);
     const float ratio = travelled / span;
 
     GT_LOCAL(float, origin, 0x78u);
@@ -329,25 +329,25 @@ GT_FUNCTION(0x08905D18u, relocate_resource_and_swap_dxt1, Void, (Game &game, Ptr
     }
     const Ptr<Object_08905D18_image> image = self->image;
     if (image == 0u) return;
-    const s32 tag = image->f0;
+    const s32 tag = image->tag;
     if (tag != 0x44) return;
-    const s32 format_tag = image->f54;
+    const s32 format_tag = image->format_tag;
     if (format_tag != tag) {
         return;
     }
-    if (image->f55 != 0x58) return;
-    if (image->f56 != 0x54) return;
-    if (image->f57 != 0x31) return;
-    const u32 area = image->fC * image->f10;
-    image->f0 = 0x64u;
+    if (image->x_char != 0x58) return;
+    if (image->t_char != 0x54) return;
+    if (image->one_char != 0x31) return;
+    const u32 area = image->first_dimension * image->second_dimension;
+    image->tag = 0x64u;
     const u32 biased = signed_of(area) < 0 ? area + 0xFu : area;
     const s32 pairs = signed_of(biased) >> 4;
-    Ptr<Object_08905D18_cursor> cursor = address_of(image->f80);
+    Ptr<Object_08905D18_cursor> cursor = address_of(image->cursor);
     for (s32 i = 0; i < pairs; ++i) {
-        const u32 low = cursor->f0;
-        const u32 high = cursor->f4;
-        cursor->f4 = low;
-        cursor->f0 = high;
+        const u32 low = cursor->low;
+        const u32 high = cursor->high;
+        cursor->high = low;
+        cursor->low = high;
         ++cursor;
     }
 }

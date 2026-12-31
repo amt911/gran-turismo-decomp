@@ -26,18 +26,18 @@ GT_FUNCTION(0x08B1928Cu, find_scope_entry_by_name, Word, (Game &game, Ptr<Object
     u32 recurse = recurse_word & 0xFFu;
     for (;;) {
         GT_FRAME(0x20u);
-        Ptr<Object_08B1928C_result> entry = scope->fC;
+        Ptr<Object_08B1928C_result> entry = scope->head;
         if (entry == 0u) {
             return 0u;
         }
         while (entry != 0u) {
-            if (gt_libc_strcmp(game, entry->f8, name) == 0u) {
+            if (gt_libc_strcmp(game, entry->name, name) == 0u) {
                 return entry;
             }
-            entry = entry->f4;
+            entry = entry->next;
         }
         if (recurse == 0u) return 0u;
-        scope = scope->f30;
+        scope = scope->parent_scope;
         if (scope == 0u) return 0u;
         recurse = 1u;
     }
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B1B40Cu, func_08B1B40C, Word, (Game &game, Ptr<Object_08B1B40C> 
 
 // Reads three bytes at a0 and tail-calls 0x08B1B5E0 with them.
 GT_FUNCTION(0x08B1B60Cu, func_08B1B60C, Word, (Game &game, Ptr<Object_08B1B60C> record)) {
-    return convert_hms_to_seconds(game, record->f0, record->f1, record->f2);
+    return convert_hms_to_seconds(game, record->hours, record->minutes, record->f2);
 }
 
 // Calls 0x08B1BE58(a1), then 0x08B1BAA4(self, result); returns the first result when the second is nonzero, else -1.
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B1BF1Cu, store_accepted_value, Void, (Game &game, Ptr<Object_08B
     GT_FRAME(0x10u);
     if (other != 0u) {
         const u32 result = get_value_if_accepted(game, address_of(self->f0), other);
-        self->f8 = result;
+        self->accepted_value = result;
     }
 }
 

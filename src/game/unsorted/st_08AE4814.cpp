@@ -61,8 +61,8 @@ GT_FUNCTION(0x08AE9630u, set_entry_subrange, Void, (Game &game, u32 index, u32 r
     if (!failed && signed_of(high) < signed_of(low)) failed = true;
     if (!failed) {
         const Ptr<Object_08AE9630_row> row = &g_numbered_entry_table + row_index * 16u;
-        const u32 low_word = row->fC;
-        const u32 high_word = row->f10;
+        const u32 low_word = row->low_word;
+        const u32 high_word = row->high_word;
         const u32 sum_a2 = low_word + low;
         const u32 sum_a3 = low_word + high;
         const bool bad = signed_of(sum_a2) < signed_of(low_word) || signed_of(high_word) < signed_of(sum_a2) ||
@@ -71,17 +71,17 @@ GT_FUNCTION(0x08AE9630u, set_entry_subrange, Void, (Game &game, u32 index, u32 r
             failed = true;
         } else {
             const Ptr<Object_08AE9630_base> base = ((row_index * 32u + index) * 16u) + &g_numbered_entry_table;
-            base->f98 = sum_a2;
+            base->sum_a2_copy = sum_a2;
             base->f90 = sum_a3;
-            base->f94 = sum_a3 - sum_a2 + 1u;
-            base->f8C = sum_a2;
+            base->range_count = sum_a3 - sum_a2 + 1u;
+            base->sum_a2 = sum_a2;
         }
     }
     if (failed) {
-        const u32 reporting = g_log_flags->f0 & 1u;
+        const u32 reporting = g_log_flags->flags & 1u;
         if (reporting != 0u) {
               // a callee that leaves v0 alone gives this back
-            log_formatted_message(game, g_logger->f0, text_08C91AB4, 0xB2u, text_08C91ABC, index, row_index, low, high);
+            log_formatted_message(game, g_logger->log_handle, text_08C91AB4, 0xB2u, text_08C91ABC, index, row_index, low, high);
         }
     }
 }

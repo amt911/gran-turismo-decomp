@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B7831Cu, get_file_descriptor, Word, (Game &game, Ptr<Object_08B7
         GT_FRAME(0x10u);
         if (Ptr<Object_08B7831C_given>(libc_reent(game))->f38 == 0u) initialize_standard_streams(game, libc_reent(game));
     }
-    return sext(self->fE, 16u);
+    return sext(self->file_descriptor, 16u);
 }
 
 // Lazily initialises: on the first call runs 0x08C5477C(self, 0x20), keeps its byte at +0x74 and marks +0x75 done;
@@ -107,9 +107,9 @@ GT_FUNCTION(0x08C54880u, get_fill_char, Word, (Game &game, Ptr<Object_08C54880> 
         if (self->f75 == 0u) {
             const u32 value = func_08C5477C(game, self, 0x20u);
             self->f75 = 1u;
-            self->f74 = value;
+            self->fill_char = value;
         }
-        return sext(self->f74, 8u);
+        return sext(self->fill_char, 8u);
     }
 }
 

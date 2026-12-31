@@ -85,8 +85,8 @@ GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &ga
 GT_FUNCTION(0x08A83824u, equal_pair_holder, Word, (Game &game, Ptr<Object_08A83824> self, u32 destination, u32, Ptr<Object_08A83824_3> holder)) {
     GT_FRAME(0x30u);
     const u32 object = holder->f0;
-    const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 low = self->low_word;
+    const u32 high = self->high_word;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = call_virtual(game, object, 0x40u, {object});
     const bool match = method.v0 == low && method.v1 == high;
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08A83824u, equal_pair_holder, Word, (Game &game, Ptr<Object_08A838
 GT_FUNCTION(0x08A838C0u, not_equal_pair_holder, Word, (Game &game, Ptr<Object_08A838C0> self, u32 destination, u32, Ptr<Object_08A838C0_3> holder)) {
     GT_FRAME(0x30u);
     const u32 object = holder->f0;
-    const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 low = self->low_word;
+    const u32 high = self->high_word;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = call_virtual(game, object, 0x40u, {object});
     const bool match = method.v0 == low && method.v1 == high;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A8B224u, add_virtual_double_to_self, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     const u32 object = holder->f0;
     const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 high = self->high;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = own_call_virtual(game, object, 0x58u, {object});
     const u64 compared = double_add(game, low, high, method.v0, method.v1);

@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A6933Cu, adhoc_init_265208_writeLine, Word, (Game &game, u32, u3
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A6933C_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A6933C_table> table = object->f0;
+    const Ptr<Object_08A6933C_table> table = object->method_table;
     const u32 method = table->fC;
     call_pointer(game, method, {address_of(value), object});
     write_line(game, handle, &value);
@@ -145,8 +145,8 @@ GT_FUNCTION(0x08A69420u, adhoc_init_265208_writeChar, Word, (Game &game, u32, u3
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A69420_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A69420_table> table = object->f0;
-    const u32 method = table->fC;
+    const Ptr<Object_08A69420_table> table = object->method_table;
+    const u32 method = table->method;
     call_pointer(game, method, {address_of(value), object});
     Ptr<s8> data = value;
     if (static_cast<s32>(word(game, data - 4u)) >= 0) {

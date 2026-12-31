@@ -58,11 +58,11 @@ GT_FUNCTION(0x08BB2FB4u, destroy_tree_container, Void, (Game &game, Ptr<Object_0
     put(game, self + 0x10u, header);
     put(game, self + 0xCu, header);
     put(game, self + 8u, 0u);
-    self->f4.f10 = 0u;
-    for_each_counted_pointer(game, word(game, self + 0x18u), self->f18.f4, 0x08BB1B08u);
-    erase_handle_range(game, address_of(self->f18), word(game, self + 0x18u), self->f18.f4);
-    const Ptr<Object_08BB2FB4_record> record = self->f28;
-    if (record != 0u && record->f10 == 0u) free_record(game, record, frame.at(0u));
+    self->f4.element = 0u;
+    for_each_counted_pointer(game, word(game, self + 0x18u), self->counted_pointers.end, 0x08BB1B08u);
+    erase_handle_range(game, address_of(self->counted_pointers), word(game, self + 0x18u), self->counted_pointers.end);
+    const Ptr<Object_08BB2FB4_record> record = self->record;
+    if (record != 0u && record->reference_count == 0u) free_record(game, record, frame.at(0u));
     drop_record_field(game, self + 0x28u, frame.at(0u));
     drop_record_field(game, self + 0x24u, frame.at(0u));
     drop_record_field(game, self + 0x2Cu, frame.at(0u));

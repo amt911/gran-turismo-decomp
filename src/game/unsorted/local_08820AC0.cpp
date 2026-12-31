@@ -91,10 +91,10 @@ GT_FUNCTION(0x08C55090u, set_fill_char, Word, (Game &game, Ptr<Object_08C55090> 
     if (self->f75 == 0u) {
         const u32 answer = func_08C5477C(game, self, 0x20u);
         self->f75 = 1u;
-        self->f74 = answer;
+        self->fill_char = answer;
     }
-    const u32 result = static_cast<u32>(static_cast<s32>(static_cast<s8>(self->f74)));
-    self->f74 = value;
+    const u32 result = static_cast<u32>(static_cast<s32>(static_cast<s8>(self->fill_char)));
+    self->fill_char = value;
     return result;
 }
 

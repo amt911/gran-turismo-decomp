@@ -59,7 +59,7 @@ GT_FUNCTION(0x089773BCu, func_089773BC, Void, (Game &game, Ptr<Object_089771F4> 
 
 // Returns the unsigned word at +0x1B0 of the object as a float divided by 60.
 GT_FUNCTION(0x089775D8u, get_time_after_last_input, Float, (Game &game, Ptr<Object_089775D8> self)) {
-    const u32 ticks = self->f1B0;
+    const u32 ticks = self->idle_ticks;
     return static_cast<float>(ticks) / 60.0f;
 }
 
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0897767Cu, mUpdateContext_forward_value_to_target, Word, (Game &ga
         const u32 enabled = Ptr<Object_0897767C_target>(target)->f6E;
         if (enabled == 0u) return enabled;
         const Ptr<Object_0897767C_table> table = Ptr<Object_0897767C_target>(target)->f0;
-        method = table->f16C;
+        method = table->method;
         low_word_before(game, table);
     }
     return call_address(game, method, {target}, {value}).v0;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089777E0u, mUpdateContext_forward_value_to_target_alternate, Word,
         const u32 enabled = Ptr<Object_089777E0_target>(target)->f6E;
         if (enabled == 0u) return enabled;
         const Ptr<Object_089777E0_table> table = Ptr<Object_089777E0_target>(target)->f0;
-        method = table->f168;
+        method = table->method;
         low_word_before(game, table);
     }
     return call_address(game, method, {target}, {value}).v0;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
         const Ptr<Object_089795AC_list> list = list_slot;
         const float number = float_at(game, frame.at(0x18u + index * 4u));
         const u32 number_slot = frame.at(0x10u - index * 4u);
-        const u32 element = list->f14 + index * 4u;
+        const u32 element = list->element_base + index * 4u;
         adhoc_new_float_object(game, number_slot, number);
         if (element != number_slot) gt_core_holder_reset(game, element, word(game, number_slot));
         gt_core_holder_destroy(game, number_slot);

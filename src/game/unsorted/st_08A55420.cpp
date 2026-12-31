@@ -25,7 +25,7 @@ GT_FUNCTION(0x08A55420u, stString_load_string_value, Word, (Game &game, Ptr<stSt
     if (count != 0u) {
         value = other->f1C;
         if (value == 0u) {
-            const Ptr<Object_08A55420_handle> handle = other->f18;
+            const Ptr<Object_08A55420_handle> handle = other->handle;
             if (handle == 0u) {
                 gt_core_null_object_check(game);
                 count = source->f38;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A57548u, stRecord_to_float, Float, (Game &game, Ptr<Object_08A54
         build_held_value_from_object(game, pointer_cast<stArray>(&local_0), self);
         const Ptr<Object_08A57548_record> record = local_0;
         if (record == 0u) gt_core_null_object_check(game);
-        result = call_pointer(game, record->f0->f54, {record}).f0;
+        result = call_pointer(game, record->method_table->f54, {record}).f0;
         gt_core_holder_destroy(game, &local_0);
     }
     return result;

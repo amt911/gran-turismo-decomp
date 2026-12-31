@@ -38,16 +38,16 @@ using namespace st_08ADD6FC;
 // index at a2 and returns +0x10; a miss returns 0 and stores the fallback index (when >= 0) at a3 if *a3 is still negative.
 GT_FUNCTION(0x08ADD6FCu, find_table_entry_by_name, Word, (Game &game, Ptr<Object_08ADD6FC> object, Ptr<u8> name, Ptr<u32> index_out, Ptr<u32> fallback_out)) {
     GT_FRAME(0x30u);
-    const u32 base = object->f0;
+    const u32 base = object->base;
     if (base == 0u) {
         return 0u;
     }
-    s32 last = signed_of(object->f8 - 1u);
+    s32 last = signed_of(object->count - 1u);
     s32 first = 0;
     if (last >= 0) {
         do {
             const s32 middle = first + ((last - first) >> 1);
-            const u32 offset = object->fC[middle];
+            const u32 offset = object->offsets[middle];
             const Ptr<u8> entry_name = offset == 0u ? table_entry_default_text.address : base + offset;
             const s32 order = signed_of(gt_libc_strcmp(game, entry_name, name));
             if (order == 0) {
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08ADD6FCu, find_table_entry_by_name, Word, (Game &game, Ptr<Object
             else first = middle + 1;
         } while (last >= first);
     }
-    const s32 fallback = object->f4;
+    const s32 fallback = object->fallback;
     if (fallback >= 0 && signed_of(*fallback_out) < 0) *fallback_out = static_cast<u32>(fallback);
     return 0u;
 }
@@ -68,11 +68,11 @@ GT_FUNCTION(0x08ADD6FCu, find_table_entry_by_name, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08ADEB40u, set_and_log_state, Void, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
     constexpr Ptr<Object_08ADEB40_object> object = pointer_cast<Object_08ADEB40_object>(&g_settings_pool);
-    if (object->f2B4 == value) {
+    if (object->state == value) {
         return;
     }
-    const u32 log_flags = g_log_flags->f0;
-    object->f2B4 = value;
+    const u32 log_flags = g_log_flags->flags;
+    object->state = value;
     if ((log_flags & 4u) == 0u) return;
     const u32 text = value != 0u ? text_08C91034.address : text_08C91048.address;
     print_formatted_message(game, text_08C91038, text, value);
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08ADF39Cu, post_slot_data_request, Word, (Game &game, u32 self, u3
             return create_pool_object(game, 1u, self, first, second, third, 0u);
         }
     }
-    if ((g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x46Fu, text_08C910CC, self, first, second);
+    if ((g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C90FE4, 0x46Fu, text_08C910CC, self, first, second);
     }
     return 0xFFFFFFFEu;
 }

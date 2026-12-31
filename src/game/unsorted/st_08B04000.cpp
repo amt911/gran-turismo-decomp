@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B04000u, update_element_collisions, Void, (Game &game, Ptr<Objec
             }
             flags = current->flags;
         }
-        if ((flags & 0x4u) == 0u) found->f2 = with_bit_field(found->f2, 0u, 14u, 1u);
+        if ((flags & 0x4u) == 0u) found->flags = with_bit_field(found->flags, 0u, 14u, 1u);
         prune_element_chain(game, current, self);
         current->assigned_index = 0xFFFFu;
         cursor = next_cursor;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08B088ACu, delete_held_object, Void, (Game &game, Ptr<Object_08B08
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = self->f0;
+        object = self->held_object;
         if (object == 0u) return;
         func_08B09290(game);
     }

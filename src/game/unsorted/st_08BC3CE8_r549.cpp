@@ -79,13 +79,13 @@ GT_FUNCTION(0x08BC3CE8u, Class_08CC4CD0_replace_held_words_and_byte, Word, (Game
     object->f8 = second;
     object->fC = third;
     object->f10 = source->fC;
-    const Ptr<Object_08BBE560> old = slot->f0;
-    slot->f0 = object;
+    const Ptr<Object_08BBE560> old = slot->old;
+    slot->old = object;
     if (old == 0u) {
         return object;
     }
     const Ptr<Object_08BC3CE8_vtable> vtable = old->method_table;
-    const u32 destroy = vtable->f4;
+    const u32 destroy = vtable->destroy;
     frame.close();
     low_word_before(game, vtable);
     return call_address(game, destroy, {old, third}).v0;
@@ -105,13 +105,13 @@ GT_FUNCTION(0x08BC3F18u, Class_08CC4428_replace_held_four_words, Word, (Game &ga
     object->f8 = second;
     object->fC = third;
     object->f10 = fourth;
-    const Ptr<Object_08BBE628> old = slot->f0;
-    slot->f0 = object;
+    const Ptr<Object_08BBE628> old = slot->old;
+    slot->old = object;
     if (old == 0u) {
         return object;
     }
     const Ptr<Object_08BC3F18_vtable> vtable = old->method_table;
-    const u32 destroy = vtable->f4;
+    const u32 destroy = vtable->destroy;
     frame.close();
     low_word_before(game, vtable);
     return call_address(game, destroy, {old, third, fourth}).v0;
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08BE81A0u, mColorInterpolator_resize_elements, Word, (Game &game, 
 // Calls 0x08969B98 with the second argument (a1) as its first argument and self (a0), self+4 and two zeros after it, then returns self.
 GT_FUNCTION(0x08BE9218u, mWidget_get_screen_position, Word, (Game &game, Ptr<Object_08BE9218> self, u32 value)) {
     GT_FRAME(0x10u);
-    get_screen_box(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
+    get_screen_box(game, value, address_of(self->f0), address_of(self->y), 0u, 0u);
     return self;
 }
 

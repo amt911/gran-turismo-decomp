@@ -108,22 +108,22 @@ GT_FUNCTION(0x08B52560u, PspLists_set_texture_option_of, Void, (Game &game, Ptr<
 // a two-word reference (block[0] set) or the base commands, one triple per row (block+0x40) and, for types 4-7, two more.
 GT_FUNCTION(0x08B52578u, PspLists_use_texture, Word, (Game &game, Ptr<Object_08AF6CE0> texture)) {
     constexpr u32 kState = &render_state;
-    const Ptr<Object_08B52578_params> params = address_of(texture->f18);
-    for (u32 i = 0u; i < 11u; ++i) render_state->texture_commands[i] = params->f0[i];
-    const u32 reference = texture->f0;
+    const Ptr<Object_08B52578_params> params = address_of(texture->params);
+    for (u32 i = 0u; i < 11u; ++i) render_state->texture_commands[i] = params->texture_commands[i];
+    const u32 reference = texture->reference;
     if (reference != 0u) {
         render::Output out(&render_state);
         out.add(render::base_of(reference));
-        out.add(render::command(Command::Call, texture->f0));
+        out.add(render::command(Command::Call, texture->reference));
         out.end();
         render_state->texture_changed = 0x800u;
     } else {
         const u32 base = texture->f8;
         render::Output out(&render_state);
         out.add(render::command(Command::TextureScaleU, base >> 8));
-        out.add(render::command(Command::TextureScaleV, texture->fC >> 8));
-        out.add(render::command(Command::TextureOffsetU, texture->f10 >> 8));
-        out.add(render::command(Command::TextureOffsetV, texture->f14 >> 8));
+        out.add(render::command(Command::TextureScaleV, texture->scale_v >> 8));
+        out.add(render::command(Command::TextureOffsetU, texture->offset_u >> 8));
+        out.add(render::command(Command::TextureOffsetV, texture->offset_v >> 8));
         u32 row = texture + 0x40u;
         u32 size = 0u;
         s32 rows_done = 0;
@@ -138,9 +138,9 @@ GT_FUNCTION(0x08B52578u, PspLists_use_texture, Word, (Game &game, Ptr<Object_08A
             out.add(render::command(Command::TextureSize0 + size, high << 8 | low));
             ++size;
             row += 8u;
-        } while (signed_of(params->fA) >= rows_done);
+        } while (signed_of(params->row_count) >= rows_done);
         if (((params->fC - 4u) & 0xFFu) < 4u) {
-            out.add(render::command(Command::Palette, texture->f40.f4));
+            out.add(render::command(Command::Palette, texture->palette_row.f4));
             out.add(render::command(Command::PaletteTop, u8_at(game, texture + 0x47u) << 16));
         }
         render_state->texture_changed = 0xFFFu;

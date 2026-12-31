@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B11F30u, seek_and_read_file, Void, (Game &game, Ptr<Object_08B0C
 // Each byte is mapped through the table at 0x08C92BC0; bit 7 of the mapped byte says another digit follows.
 GT_FUNCTION(0x08B12268u, read_mapped_varint, Word, (Game &game, Ptr<Object_08B12268> slot)) {
     constexpr u32 kTable = table_08C92BC0;
-    Ptr<u8> cursor = slot->f0;
+    Ptr<u8> cursor = slot->cursor;
     u32 mapped = u8_at(game, kTable + *cursor);
     ++cursor;
     u32 number = mapped & 0x7Fu;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B12268u, read_mapped_varint, Word, (Game &game, Ptr<Object_08B12
         ++cursor;
         number = shifted + (mapped & 0x7Fu);
     }
-    slot->f0 = cursor;
+    slot->cursor = cursor;
     return number;
 }
 
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B15090u, open_link_file, Word, (Game &game, u32 self, Ptr<Object
 // a0, and finishes the handle at holder (a2) with 0x08B17AA8. a1 is passed on to 0x08B0CE58; returns the output.
 GT_FUNCTION(0x08B15268u, get_file_info, Word, (Game &game, Ptr<Object_08B15268> out, u32 first, Ptr<Object_08B15268_2> holder)) {
     GT_FRAME(0x90u);
-    const u32 handle = holder->f50;
+    const u32 handle = holder->handle;
     reset_fields_and_records(game, pointer_cast<Object_08B0CE58>(out));
     const Ptr<u8> value = func_08B17A98(game, handle);
     read_file_info(game, frame.at(0x40u), value);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B15268u, get_file_info, Word, (Game &game, Ptr<Object_08B15268> 
     const u32 tail4 = word(game, frame.at(0x34u));
     out->f38 = tail8;
     out->f30 = tail0;
-    out->f34 = tail4;
+    out->tail4 = tail4;
     func_08B17AA8(game, handle);
     return out;
 }

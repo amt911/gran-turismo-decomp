@@ -44,13 +44,13 @@ GT_FUNCTION(0x08B1D5C0u, get_double_by_path, DoubleWord, (Game &game, u32 key, u
     const Ptr<Object_08B1D5C0_slot> slot = find_node_by_path(game, &g_global_tree, key);
     const Ptr<Object_08B1D5C0_node> node = slot != 0u ? Ptr<Object_08B1D5C0_node>(slot->f0) : nullptr;
     if (node != 0u) {
-        switch (node->f0) {
+        switch (node->type) {
         case 0u:
-            low = static_cast<u32>(both = convert_int_to_double(game, bits(node->f8)));
+            low = static_cast<u32>(both = convert_int_to_double(game, bits(node->value_low)));
             high = static_cast<u32>(both >> 32);
             break;
         case 1u: {
-            const u32 number = bits(node->f8);
+            const u32 number = bits(node->value_low);
             low = static_cast<u32>(both_2 = convert_int_to_double(game, number));
             high = static_cast<u32>(both_2 >> 32);
             if (static_cast<s32>(number) < 0) {
@@ -60,11 +60,11 @@ GT_FUNCTION(0x08B1D5C0u, get_double_by_path, DoubleWord, (Game &game, u32 key, u
             break;
         }
         case 2u:
-            low = static_cast<u32>(both_4 = convert_int64_to_double(game, bits(node->f8), node->fC));
+            low = static_cast<u32>(both_4 = convert_int64_to_double(game, bits(node->value_low), node->fC));
             high = static_cast<u32>(both_4 >> 32);
             break;
         case 3u: {
-            const u32 value_low = bits(node->f8);
+            const u32 value_low = bits(node->value_low);
             const u32 value_high = node->fC;
             if (static_cast<s32>(compare_signed_int64(game, value_low, value_high, 0u, 0u)) > 0) {
                 low = static_cast<u32>(both_5 = convert_int64_to_double(game, value_low, value_high));
@@ -82,11 +82,11 @@ GT_FUNCTION(0x08B1D5C0u, get_double_by_path, DoubleWord, (Game &game, u32 key, u
             break;
         }
         case 4u:
-            low = static_cast<u32>(both_8 = float_to_double(game, node->f8));
+            low = static_cast<u32>(both_8 = float_to_double(game, node->value_low));
             high = static_cast<u32>(both_8 >> 32);
             break;
         case 5u:
-            low = bits(node->f8);
+            low = bits(node->value_low);
             high = node->fC;
             break;
         default:
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B1D7B0u, func_08B1D7B0, Void, (Game &game)) {
 GT_FUNCTION(0x08B1D7BCu, has_value_at_path, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B1D7BC_slot> slot = find_node_by_path(game, &g_global_tree, key);
-    const u32 node = slot != 0u ? u32(slot->f0) : 0u;
+    const u32 node = slot != 0u ? u32(slot->node) : 0u;
     return node != 0u ? 1u : 0u;
 }
 
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08B1E03Cu, func_08B1E03C, Word, (Game &game)) {
 GT_FUNCTION(0x08B1E048u, find_object_by_name, Word, (Game &game, Ptr<u8> name)) {
     GT_FRAME(0x20u);
     Ptr<Object_08B1E048_result> found = 0u;
-    for (Ptr<Object_08B1E048_node> node = g_named_objects_list; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B1E048_node> node = g_named_objects_list; node != 0u; node = node->next) {
         const Ptr<Object_08B1E048_result> object = node->f4;
         const Ptr<u8> inner = object->fC;
         if (inner != 0u && gt_libc_strcmp(game, inner, name) == 0u) found = object;

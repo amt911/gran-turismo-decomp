@@ -166,7 +166,7 @@ GT_FUNCTION(0x08B3846Cu, clear_entries_2, Void, (Game &game, Ptr<Object_08B37B34
     if (count > 0) {
         s32 index = 0;
         do {
-            Ptr<Object_08C5068C> node = pointer_cast<Object_08C5068C>(entries[index].f0);
+            Ptr<Object_08C5068C> node = pointer_cast<Object_08C5068C>(entries[index].head);
             if (node != 0u) {
                 do {
                     const Ptr<Object_08B379E0_owner> owner = node->owner;

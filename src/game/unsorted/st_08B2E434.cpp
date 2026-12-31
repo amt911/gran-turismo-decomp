@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B2E434u, register_thread_stack_range, Void, (Game &game)) {
     platform::refer_thread_status(game, handle, record);
     const u32 other = platform::cpu_suspend_intr(game);
     const u32 position = ~find_range_index(game, word(game, first_key));
-    const u32 count = g_thread_stack_range_count->f0;
+    const u32 count = g_thread_stack_range_count->count;
     if (signed_of(position) < signed_of(count)) {
         for (u32 i = count; signed_of(position) < signed_of(i); --i) {
             const Ptr<Object_08B2E434_from> from = &g_thread_stack_range_table + (i - 1u) * 12u;
@@ -41,9 +41,9 @@ GT_FUNCTION(0x08B2E434u, register_thread_stack_range, Void, (Game &game)) {
     const Ptr<Object_08B2E434_row> row = &g_thread_stack_range_table + position * 12u;
     const u32 second = word(game, first_key);
     const u32 third = word(game, second_key);
-    row->f8 = third + second;
-    g_thread_stack_range_count->f0 = count + 1u;
-    row->f0 = handle;
+    row->end = third + second;
+    g_thread_stack_range_count->count = count + 1u;
+    row->handle = handle;
     row->f4 = second;
     platform::cpu_resume_intr(game, other);
 }

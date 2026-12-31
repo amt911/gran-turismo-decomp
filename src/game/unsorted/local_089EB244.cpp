@@ -122,11 +122,11 @@ GT_FUNCTION(0x08BF5120u, insert_vector_element_with_reallocation, Void, (Game &g
             copy_head(pointer_cast<Object_08BF5120_to_copy_head>(created), pointer_cast<Object_08BF5120_from_copy_head>(source));
             const u32 last_field = bits(source->f24);
             const u32 other_field = bits(source->f20);
-            created->f0 = kVtable;
+            created->method_table = kVtable;
             created->f20 = other_field;
             created->f24 = last_field;
         }
-        const Ptr<Object_089A0774> tail = copy_40_byte_range_returning_end(game, pointer_cast<Object_08BE5DC0_2>(position), container->end, address_of(created->f28));
+        const Ptr<Object_089A0774> tail = copy_40_byte_range_returning_end(game, pointer_cast<Object_08BE5DC0_2>(position), container->end, address_of(created->tail_record));
         destroy_40_byte_elements(game, container->begin, container->end, base);
         const Ptr<Object_089A0774> old_begin = container->begin;
         if (old_begin != 0u) free_memory(game, old_begin);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08BF5120u, insert_vector_element_with_reallocation, Void, (Game &g
     Ptr<Object_08BF5120_last> last = end - kElement;
     if (end != 0u) {
         copy_head(pointer_cast<Object_08BF5120_to_copy_head>(end), pointer_cast<Object_08BF5120_from_copy_head>(last));
-        const u32 last_field = last->f24;
+        const u32 last_field = last->last_field;
         const u32 other_field = last->f20;
         end->method_table = kVtable;
         bits(end->f24) = last_field;

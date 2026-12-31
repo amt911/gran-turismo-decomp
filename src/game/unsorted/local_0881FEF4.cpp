@@ -269,11 +269,11 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
 
     // The two static guards: 0x08CF5F70 has no initializer, 0x08CF5F68 fills the eight sin/cos pairs at
     // 0x08CF5F7C and stores the table pointer 0x08CF5F78. The steps apart, the delay loops.
-    if (g_rounded_gradient_border_guard_2->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_gradient_border_guard_2))) != 0u) {
+    if (g_rounded_gradient_border_guard_2->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_gradient_border_guard_2))) != 0u) {
         spin(7u);
         cxa_guard_release(game, &g_rounded_gradient_border_guard_2);
     }
-    if (g_rounded_gradient_border_guard_1->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_gradient_border_guard_1))) != 0u) {
+    if (g_rounded_gradient_border_guard_1->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_gradient_border_guard_1))) != 0u) {
         float angle = 0.0f;
         for (Ptr<Object_08A076B4_slot> slot = &g_circle_slot_array; slot != data_gradient_border_slots_end; ++slot) {
             const float sampled = angle;  // f12 for both calls: the step is added after it is loaded
@@ -321,10 +321,10 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
         u32 quad_b = quad_a + 0x10u;
         for (u32 sample = 0u; sample != 0x40u; sample += 8u) {
             Vector4_assign(game, quad_a, block_a);
-            const float pitch = table->f0;
-            const float yaw = table->f4;
+            const float pitch = table->pitch;
+            const float yaw = table->yaw;
             const Ptr<Object_08A076B4_circle> circle = g_circle_slot_base + sample;
-            const float sin = circle->f0;
+            const float sin = circle->sin;
             const float cos = circle->f4;
             const float base_x = float_at(game, centre);
             const float base_y = float_at(game, centre + 4u);

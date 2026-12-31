@@ -66,12 +66,12 @@ static u32 record_address_079(Game &game, u32 object, u32 offset) {
 // Brings the list at owner+0x20 to `count` items (second argument): a longer list loses its tail through 0x08B85798, a
 // shorter one gets the missing ones from 0x08B85F30. The scratch value built by 0x08A76AA0 is destroyed afterwards.
 GT_FUNCTION(0x089F1550u, resize_holder_list, Void, (Game &game, Ptr<Object_089F1550> owner, u32 count)) {
-    const Ptr<Object_089F1550_list> list = address_of(owner->f20);
+    const Ptr<Object_089F1550_list> list = address_of(owner->holder_list);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 0u);
     Holder_make_empty(game, address_of(scratch));
-    const u32 first = owner->f20.f0;
-    const Ptr<u32> end = list->f4;
+    const u32 first = owner->holder_list.f0;
+    const Ptr<u32> end = list->end;
     const u32 size = static_cast<u32>(signed_of(end - first) >> 2);
     if (count < size) {
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(list), first + count * 4u, end);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x089F5660u, set_event_context_and_widget, Word, (Game &game, u32, u
     GT_LOCAL(u32, handle_holder, 8u);
     mFocusLeaveEvent_holder_from(game, address_of(target_holder), second);
     mRenderContext_holder_from(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
-    mWidget_holder_from(game, address_of(handle_holder), address_of(source->f4));
+    mWidget_holder_from(game, address_of(handle_holder), address_of(source->widget_holder));
 
     u32 target = target_holder;
     u32 value = value_holder;

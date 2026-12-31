@@ -75,14 +75,14 @@ GT_FUNCTION(0x08AD78C8u, set_bandpass_from_band_edges, Void, (Game &game, Ptr<Ob
 // Walks the list after `list` (node: +4 next, +8 a signed value; a negative value ends the walk). When `buffer` is set, stores
 // each node's value there in turn. Returns the number of nodes.
 GT_FUNCTION(0x08AD8C5Cu, collect_node_values, Word, (Game &game, Ptr<Object_08AD8C5C> list, Ptr<u32> buffer)) {
-    Ptr<Object_08AD8C5C_node> node = list->f4;
+    Ptr<Object_08AD8C5C_node> node = list->head;
     if (signed_of(node->f8) < 0) node = 0u;
     u32 count = 0u;
     Ptr<u32> out = buffer;
     while (node != 0u) {
         ++count;
         if (buffer != 0u) *out = node->f8;
-        node = node->f4;
+        node = node->next;
         ++out;
         if (signed_of(node->f8) < 0) node = 0u;
     }

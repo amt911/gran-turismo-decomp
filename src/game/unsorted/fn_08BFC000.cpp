@@ -46,8 +46,8 @@ GT_FUNCTION(0x08BFCB24u, Class_08CCED20_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08BFCC68u, func_08BFCC68, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BFCC68_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8C7E4;
     const u32 static_lo = method_08C8C7E0[0u];
     put(game, frame.at(12u), arg_hi);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08BFCE04u, func_08BFCE04, Void, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8C7EC;
     const u32 static_lo = method_08C8C7E8[0u];
     put(game, frame.at(12u), arg_hi);
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08BFCE5Cu, Class_08CCEC48_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08BFCFA0u, func_08BFCFA0, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BFCFA0_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8C7F4;
     const u32 static_lo = method_08C8C7F0[0u];
     put(game, frame.at(12u), arg_hi);
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08BFCFF8u, Class_08CCEB28_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08BFD13Cu, register_mrendercontext_bound_method, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BFD13C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8C7FC;
     const u32 static_lo = method_08C8C7F8[0u];
     put(game, frame.at(12u), arg_hi);
@@ -402,13 +402,13 @@ GT_FUNCTION(0x08BFDC6Cu, Class_08CCEDF0_get_chained_holder_value, Word, (Game &g
     const u32 pointer = self->f14;
     const Ptr<Object_08BFDC6C_object> object = base + static_cast<u32>(static_cast<s32>(delta) >> 1);
     u32 method = pointer;
-    if ((delta & 1u) != 0u) method = word(game, object->f0 + pointer);
+    if ((delta & 1u) != 0u) method = word(game, object->method_table + pointer);
     const u32 first = call_pointer(game, method, {object, pointer, base, delta}).v0;
-    const u32 second_delta = self->f20;
+    const u32 second_delta = self->second_delta;
     const Ptr<Object_08BFDC6C_second> second = first + static_cast<u32>(static_cast<s32>(second_delta) >> 1);
     u32 target;
     if ((second_delta & 1u) != 0u)
-        target = word(game, second->f0 + self->f1C);
+        target = word(game, second->method_table + self->f1C);
     else
         target = self->f1C;
     const Ptr<u32> value = call_pointer(game, target, {second, first}).v0;
@@ -428,7 +428,7 @@ GT_FUNCTION(0x08BFDECCu, mParallelActor_destroy_and_free_from_part, Void, (Game 
 }
 
 GT_FUNCTION(0x08BFDED4u, mOptionMenu_is_popuped, Word, (Game &game, Ptr<Object_08BFDED4> self)) {
-    return self->f158;
+    return self->is_popuped;
 }
 
 GT_FUNCTION(0x08BFDEDCu, func_08BFDEDC, Word, (Game &game, Ptr<Object_08BFDEDC> node)) {
@@ -692,14 +692,14 @@ GT_FUNCTION(0x08BFE7C8u, func_08BFE7C8, Word, (Game &)) {
 // Looks up the key at *object in the tree at a0+8 (nodes: left +8, right +0xC, key +0x10): the lower-bound node when its key equals it,
 // else the header a0+4 (the end).
 GT_FUNCTION(0x08BFE8D8u, find_entry_table_node_by_key, Word, (Game &game, Ptr<Object_08BFE8D8> header, Ptr<Object_08BFE8D8_1> object)) {
-    const Ptr<Object_08BFE8D8_best> end = address_of(header->f4);
+    const Ptr<Object_08BFE8D8_best> end = address_of(header->end_node);
     Ptr<Object_08BFE8D8_best> best = end;
-    Ptr<Object_08BFE8D8_best> node = header->f4.f4;
+    Ptr<Object_08BFE8D8_best> node = header->end_node.f4;
     u32 key = 0u;
     if (node != 0u) {
-        key = object->f0;
+        key = object->key;
         while (node != 0u) {
-            if (node->f10 < key) {
+            if (node->key < key) {
                 node = node->fC;
             } else {
                 best = node;
@@ -707,7 +707,7 @@ GT_FUNCTION(0x08BFE8D8u, find_entry_table_node_by_key, Word, (Game &game, Ptr<Ob
             }
         }
     }
-    const bool found = best != end && !(key < best->f10);
+    const bool found = best != end && !(key < best->key);
     return found ? best : end;
 }
 
@@ -783,8 +783,8 @@ GT_FUNCTION(0x08BFF8E4u, Class_08CCEFB0_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08BFFA28u, register_mnode_bound_method, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BFFA28_2> second, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 second_hi = second->f4;
-    const u32 second_lo = second->f0;
+    const u32 second_hi = second->second_hi;
+    const u32 second_lo = second->second_lo;
     const u32 static_hi = g_08C8CAA4;
     const u32 static_lo = method_08C8CAA0[0u];
     put(game, frame.at(0xCu), second_hi);
@@ -819,7 +819,7 @@ GT_FUNCTION(0x08BFFAC8u, func_08BFFAC8, Void, (Game &game, Ptr<Object_08BFFAC8> 
 
 GT_FUNCTION(0x08BFFAD0u, push_named_global_list_node, Word, (Game &game, Ptr<Object_08BFFAD0> node)) {
     if (node != 0u) {
-        node->fC = g_named_global_list_head;
+        node->next = g_named_global_list_head;
         g_named_global_list_head = node;
     }
     return g_named_global_list_head;

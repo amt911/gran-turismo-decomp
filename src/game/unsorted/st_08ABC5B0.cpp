@@ -22,12 +22,12 @@ GT_FUNCTION(0x08ABC5B0u, query_held_object_with_value, Word, (Game &game, Ptr<Ob
     if (holder == 0u) {
         return 0xFFFFFFFFu;
     }
-    const Ptr<Object_08ABC5B0_object> object = holder->f0;
+    const Ptr<Object_08ABC5B0_object> object = holder->held_object;
     if (object == 0u) {
         return 0xFFFFFFFFu;
     }
-    const Ptr<Object_08ABC5B0_table> table = object->f0;
-    const u32 method = table->f30;
+    const Ptr<Object_08ABC5B0_table> table = object->method_table;
+    const u32 method = table->query_method;
     low_word_before(game, table);
     return call_address(game, method, {object, holder, value}).v0;
 }
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08ABCC1Cu, stop_handle_immediately, Void, (Game &game, Ptr<Object_
     const Ptr<Object_08ABCC1C_child> child = self->child;
     if (child == 0u) return;
     const Ptr<Object_08ABCC1C_table> table = child->f0;
-    call_address(game, table->f28, {child, self});
+    call_address(game, table->method, {child, self});
 }
 
 // Tail-calls 0x08ABD144 with the pointer stored at 0x08CFFABC.
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08ABF7ECu, unlink_node_2, Void, (Game &game, Ptr<Object_08ABF6E0> 
     u32 node = nodes + index * 8u;
     const Ptr<Object_08ABF7EC_prev> prev = word(game, node + 0x18u);
     if (prev != 0u) {
-        prev->f1C[index].f0 = word(game, node + 0x1Cu);
+        prev->prev_links[index].f0 = word(game, node + 0x1Cu);
         index = header->index;
     } else {
         header->f4 = word(game, node + 0x1Cu);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08ABF7ECu, unlink_node_2, Void, (Game &game, Ptr<Object_08ABF6E0> 
     node = nodes + index * 8u;
     const Ptr<Object_08ABF7EC_next> next = word(game, node + 0x1Cu);
     if (next != 0u) {
-        next->f18[index].f0 = word(game, node + 0x18u);
+        next->next_links[index].f0 = word(game, node + 0x18u);
         index = header->index;
     } else {
         header->f8 = word(game, node + 0x18u);

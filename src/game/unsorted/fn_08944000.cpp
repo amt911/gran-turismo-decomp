@@ -284,7 +284,7 @@ GT_FUNCTION(0x08945F6Cu, update_ground_height_and_tilt, Void, (Game &game, Ptr<C
     body->ground_y = body->position[1u];
     if (func_0894CCB8(game) != 0u && func_089557BC(game, self) != 0u) {
         const Ptr<Object_08945F6C_point> point = func_0893C780(game, self, 0u);
-        body->ground_height = point->fC;
+        body->ground_height = point->ground_height;
     } else {
         const float scale = limits->axle_shares[0u];
         const float across = hot::psp_mul(part[2] - part[0], scale);
@@ -451,11 +451,11 @@ GT_FUNCTION(0x089468C0u, evaluate_curve_by_bisection, Float, (Game &game, Ptr<Ob
 
 // The value of a keyed curve at a time: linear between keys, cut to zero where the values are not negative.
 GT_FUNCTION(0x08946A28u, evaluate_negative_curve_at, Float, (Game &game, Ptr<Object_08946A28> curve, float time)) {
-    const Ptr<float> keys = curve->f8;
+    const Ptr<float> keys = curve->keys;
     if (time <= *keys) {
         return *curve->f4;
     }
-    const s32 count = curve->f0;
+    const s32 count = curve->count;
     const Ptr<float> values = curve->f4;
     float value = *values;
     const s32 last = count - 1;
@@ -491,11 +491,11 @@ GT_FUNCTION(0x08946A28u, evaluate_negative_curve_at, Float, (Game &game, Ptr<Obj
 // keys at +0x8. The last value when x <= the last key; going down, 0 at a value <= 0, else the blend with
 // the key below once that key is not under x, the first value when the walk reaches it.
 GT_FUNCTION(0x08946B38u, evaluate_positive_curve_at, Float, (Game &game, Ptr<Object_08946B38> curve, float x)) {
-    const Ptr<float> keys = curve->f8;
+    const Ptr<float> keys = curve->keys;
     const Ptr<float> values = curve->f4;
     const auto key = [&](s32 i) { return float(keys[i]); };
     const auto value = [&](s32 i) { return float(values[i]); };
-    s32 i = curve->f0 - 1;
+    s32 i = curve->count - 1;
     if (x <= key(i) || i <= 0) {
         return value(i);
     }
@@ -670,14 +670,14 @@ GT_FUNCTION(0x08946EC0u, compute_wheel_drive_forces, Void, (Game &game, Ptr<Car>
         const Ptr<Object_0893BB3C_wheel> wheel = wheel_of(index);
         const Ptr<Object_08946EC0_contact> contact = get_indexed_member(game, car, index);
         const u32 slot = u8_at(game, state + axle * 24u + wheel->column_index + 0x1318u);
-        contact->f20 = slot % 3u;
+        contact->slot_mod3 = slot % 3u;
         const Ptr<Object_0894268C_result> tyre = address_of(state->tyres[slot]);
-        contact->f21 = (u32(tyre->f251) << 1) | u32(tyre->f250);
+        contact->tyre_flags = (u32(tyre->f251) << 1) | u32(tyre->f250);
         float force = wheel->f54;
         const float shaped = func_08946C58(game, state, index, force);
         force = hot::psp_mul(force, evaluate_curve_at(game, address_of(tyre->f224), shaped));
         const Ptr<Object_08946EC0_geometry> geometry = func_0893C780(game, car, index);
-        if ((geometry->f2F & 0x40u) != 0u) force = hot::psp_mul(force, car->world->parameters_and_tables.parameter_record.f144);
+        if ((geometry->flags & 0x40u) != 0u) force = hot::psp_mul(force, car->world->parameters_and_tables.parameter_record.f144);
         if (grip_scaled) force = hot::psp_mul(force, wheel->f5C);
         if (use_side) force = hot::psp_mul(force, wheel->fA8);
         force = hot::psp_mul(force, state->f1350[axle]);
@@ -911,7 +911,7 @@ GT_FUNCTION(0x08947F70u, compute_gear_ratio_and_level, Float, (Game &game, Ptr<C
         const Ptr<Object_08947F70_entry> entry = get_indexed_state_member(game, car, gear);
         if (entry->f84 == 0.0f) continue;
         const Ptr<Object_08947F70_second> second = get_indexed_state_member(game, car, gear);
-        const float level = second->f98;  // the delay slot of the next jal
+        const float level = second->level;  // the delay slot of the next jal
         const Ptr<Object_08947F70_third> third = get_indexed_state_member(game, car, gear);
         float value = level * third->f34;
         if (value < 0.0f) value = -value;

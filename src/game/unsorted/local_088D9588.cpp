@@ -161,8 +161,8 @@ GT_FUNCTION(0x08C178B0u, sort_heap_entries, Void, (Game &game, Ptr<Object_08A158
     while (static_cast<s32>((static_cast<u32>(static_cast<s32>(span) >> 2)) * 0xBA2E8BA3u) >= 2) {
         Record copy_one;
         load_record(game, copy_one, key);
-        const Ptr<Object_08C15F9C> key_begin = key->f3C;
-        const u32 key_end = key->f40;
+        const Ptr<Object_08C15F9C> key_begin = key->key_begin;
+        const u32 key_end = key->key_end;
         const u32 alloc_size = (key_end - key_begin) & ~0xFu;
         last_end -= 0x2Cu;
         const Ptr<Object_08A15800_1> element = last_end;
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08C178B0u, sort_heap_entries, Void, (Game &game, Ptr<Object_08A158
         copy_one.begin = block_one;
         copy_one.capacity = block_one + alloc_size;
         copy_one.end = block_one;
-        copy_one.end = copy_block_range(game, key->f3C, key->f40, block_one);
-        copy_one.tail = key->f48;
+        copy_one.end = copy_block_range(game, key->key_begin, key->key_end, block_one);
+        copy_one.tail = key->tail;
         // the last element's data, read before it is overwritten
         const u32 last_first = word(game, last_word - 0x28u);
         const u32 last_second = word(game, last_word - 0x24u);

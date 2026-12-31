@@ -20,7 +20,7 @@ GT_FUNCTION(0x089343A8u, is_kind_20_record_unset, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
     const Ptr<Object_089364AC> manager = SpecDB_instance(game);
-    load_record_by_key(game, manager, kind, self->f0, self->f4, frame.at(0u));
+    load_record_by_key(game, manager, kind, self->key_low, self->key_high, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
@@ -45,7 +45,7 @@ GT_FUNCTION(0x089344D8u, is_changed_from_linked_record, Word, (Game &game, Ptr<O
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
 
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
-    load_record_by_key(game, reader, 0u, record->f0, record->f4, frame.at(0u));
+    load_record_by_key(game, reader, 0u, record->key_low, record->key_high, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x089344D8u, is_changed_from_linked_record, Word, (Game &game, Ptr<O
             return 1u;
         }
     }
-    const u32 marker = record->fF0;
+    const u32 marker = record->marker;
     if (marker != 0xFFFFFFFFu) {
         return 1u;
     }
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08942548u, scale_tyre_values_by_curve, Void, (Game &game, Ptr<CarR
         const float input = half + object->axles[pair].maximum;
         const float mixed = func_08946C58(game, object, pair * 2u, input);
         const float before = tyre->f0;
-        const float factor = evaluate_curve_at(game, address_of(tyre->f224), mixed);
+        const float factor = evaluate_curve_at(game, address_of(tyre->curve), mixed);
         tyre->f0 = before * factor;
     }
     const float left = object->tyres[0u].f8[0u];

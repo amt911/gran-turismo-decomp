@@ -54,9 +54,9 @@ GT_FUNCTION(0x08B3883Cu, construct_or_destroy_static_holder, Word, (Game &game, 
     const u32 references = shared->f4 - 1;
     shared->f4 = references;
     if (references != 0) return references;
-    const Ptr<Object_08B3883C_table> table = shared->f0;
+    const Ptr<Object_08B3883C_table> table = shared->table;
     low_word_before(game, table);
-    return call_address(game, table->f4, {shared}).v0;
+    return call_address(game, table->destroy_method, {shared}).v0;
 }
 
 // 0x08B388FC (a0 = a pointer to a string block): steps the end pointer at +8 down over continuation bytes (a negative signed
@@ -156,11 +156,11 @@ GT_FUNCTION(0x08B38CF0u, destroy_shared_reference_object, Word, (Game &game, Ptr
     const Ptr<Object_08B38CF0_shared> shared = self->shared;
     self->secondary_method_table = methods_08CDA8F8;
     if (shared != 0u) {
-        const u32 references = shared->f4 - 1u;
-        shared->f4 = references;
+        const u32 references = shared->reference_count - 1u;
+        shared->reference_count = references;
         if (references == 0u) {
-            const Ptr<Object_08B38CF0_vtable> vtable = shared->f0;
-            call_pointer(game, vtable->f4, {shared});
+            const Ptr<Object_08B38CF0_vtable> vtable = shared->vtable;
+            call_pointer(game, vtable->destroy_method, {shared});
         }
     }
     self->method_table = methods_08CD9428;
@@ -178,17 +178,17 @@ GT_FUNCTION(0x08B394E4u, func_08B394E4, Word, (Game &game, Ptr<Object_08B394E4> 
     record->fA = second_half;
     record->f4 = 0u;
     record->f10 = 0u;
-    const Ptr<Object_08B394E4_node> node = holder->f4;
-    record->f14 = initial_member_methods;
-    record->fC = second_member_methods;
-    record->f18 = node;
+    const Ptr<Object_08B394E4_node> node = holder->node;
+    record->initial_member_methods = initial_member_methods;
+    record->second_member_methods = second_member_methods;
+    record->node = node;
     u32 result = initial_member_methods;
     if (node != 0u) {
         result = node->f4 + 1u;
         node->f4 = result;
     }
-    record->f1C = final_member_methods;
-    record->f14 = final_member_methods;
+    record->final_member_methods = final_member_methods;
+    record->initial_member_methods = final_member_methods;
     record->f20 = 0u;
     return result;
 }
@@ -201,21 +201,21 @@ GT_FUNCTION(0x08B39548u, func_08B39548, Void, (Game &game, Ptr<Object_08B39548> 
     const u32 second_member_methods = methods_08CDA8E8;
     const u32 final_member_methods = methods_08CDA908;
     record->f0 = record_methods;
-    record->f8 = first_half;
-    record->fA = second_half;
+    record->first_half = first_half;
+    record->second_half = second_half;
     record->f4 = 0u;
     record->f10 = 0u;
-    const Ptr<Object_08B39548_node> node = holder->f4;
-    record->f14 = initial_member_methods;
+    const Ptr<Object_08B39548_node> node = holder->node;
+    record->initial_member_methods = initial_member_methods;
     record->fC = second_member_methods;
-    record->f18 = node;
+    record->node = node;
     u32 count = initial_member_methods;
     if (node != 0u) {
-        count = node->f4 + 1u;
-        node->f4 = count;
+        count = node->count + 1u;
+        node->count = count;
     }
-    record->f1C = final_member_methods;
-    record->f14 = final_member_methods;
+    record->final_member_methods = final_member_methods;
+    record->initial_member_methods = final_member_methods;
     record->f20 = 0u;
 }
 
@@ -230,14 +230,14 @@ GT_FUNCTION(0x08B395ACu, concatenate_terms, Void, (Game &game, Ptr<Object_08B395
     constexpr u32 first_vtable = methods_08CDA8F8;
     constexpr u32 second_vtable = methods_08CDA908;
     const Ptr<Object_08B395AC_held> held = holder->held;
-    out->f0 = first_vtable;
-    out->f4 = held;
+    out->first_vtable = first_vtable;
+    out->held = held;
     if (held != 0u) add_ref(pointer_cast<Object_08B395AC_obj_add_ref>(held));
 
     const Ptr<Object_08B395AC_other> other = source->f4;
-    out->f0 = second_vtable;
+    out->first_vtable = second_vtable;
     if (other != 0u) {
-        const u32 kind = other->f8;
+        const u32 kind = other->kind;
         if (kind != 5u) {
             const Ptr<Object_08B38C00> fresh = static_cast<u32>(operator_new(game, 0x24u));
             func_08B38C78(game, fresh, 1u, pointer_cast<Object_08B38C78_2>(holder), pointer_cast<Object_08B38C78_3>(source));
@@ -247,18 +247,18 @@ GT_FUNCTION(0x08B395ACu, concatenate_terms, Void, (Game &game, Ptr<Object_08B395
             put(game, frame.at(0u), second_vtable);
 
             if (out != frame.at(0u)) {
-                const Ptr<Object_08B395AC_held> old = out->f4;
+                const Ptr<Object_08B395AC_held> old = out->held;
                 Ptr<Object_08B395AC_held> replacement = word(game, frame.at(4u));
                 if (old != 0u) {
-                    const u32 references = old->f4 - 1u;
-                    old->f4 = references;
+                    const u32 references = old->reference_count - 1u;
+                    old->reference_count = references;
                     if (references == 0u) {
                         const Ptr<Object_08B395AC_vtable> vtable = old->f0;
                         call_pointer(game, vtable->f4, {old});
                     }
                     replacement = word(game, frame.at(4u));
                 }
-                out->f4 = replacement;
+                out->held = replacement;
                 if (replacement != 0u) add_ref(pointer_cast<Object_08B395AC_obj_add_ref>(replacement));
             }
             Class_08CDA908_destroy(game, frame.at(0u));

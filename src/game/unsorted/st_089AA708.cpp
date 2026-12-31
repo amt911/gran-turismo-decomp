@@ -54,7 +54,7 @@ GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Obj
         const float one = 1.0f;
         const float step = (dt * 60.0f) * float_of(0x3E666667u);
         const float target_y = self->target_y;
-        const float current_y = y_channel->f8;
+        const float current_y = y_channel->current_y;
         const float distance_x = std::fabs(target_x - current_x);
         const float distance_y = std::fabs(target_y - current_y);
 
@@ -70,12 +70,12 @@ GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Obj
         if (distance_y < one) {
             const float arrived = self->target_y;
             y_channel->f0 = 0u;
-            y_channel->f8 = arrived;
+            y_channel->current_y = arrived;
             y_channel->f4 = 0u;
         } else {
             const float from = self->target_y;
-            const float moved = approach_target_value_2(game, from, y_channel->f8, 8.0f, step);
-            y_channel->f8 = moved;
+            const float moved = approach_target_value_2(game, from, y_channel->current_y, 8.0f, step);
+            y_channel->current_y = moved;
             y_channel->f0 = 0u;
             y_channel->f4 = 0u;
         }

@@ -31,40 +31,40 @@ GT_FUNCTION(0x08B5CFFCu, construct_copy_from_source, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     const OnException nothing_leaves([&] { func_08B6459C(game); });
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    u32 count = source->f8;
+    u32 count = source->count;
     object->f0 = value;
-    object->f4 = 0u;
-    object->f8 = count;
-    object->fC = 0u;
-    object->f10 = 0u;
+    object->elements = 0u;
+    object->count = count;
+    object->second_elements = 0u;
+    object->entries = 0u;
     const OnException cleanup([&] { release_buffers_and_table(game, pointer_cast<Object_08B5CC1C>(object)); });
     const Ptr<u32> first_array = static_cast<u32>(operator_new_array(game, count * 4u));
-    count = object->f8;
-    object->f4 = first_array;
+    count = object->count;
+    object->elements = first_array;
     if (count != 0u) {
         u32 index = 0u;
         do {
-            const Ptr<Object_08B5CFFC_element> element = source->f4[index];
-            object->f4[index] = element;
+            const Ptr<Object_08B5CFFC_element> element = source->elements[index];
+            object->elements[index] = element;
             if (element != 0u) {
                 func_08B6085C(game, address_of(element->f4), 1u);
-                count = object->f8;
+                count = object->count;
             }
             ++index;
         } while (index < count);
     }
 
     const Ptr<u32> second_array = static_cast<u32>(operator_new_array(game, count * 4u));
-    count = object->f8;
-    object->fC = second_array;
+    count = object->count;
+    object->second_elements = second_array;
     if (count != 0u) {
         u32 index = 0u;
         do {
             const Ptr<Object_08B5CFFC_element_v2> element = source->fC[index];
-            object->fC[index] = element;
+            object->second_elements[index] = element;
             if (element != 0u) {
                 func_08B6085C(game, address_of(element->f4), 1u);
-                count = object->f8;
+                count = object->count;
             }
             ++index;
         } while (index < count);
@@ -72,20 +72,20 @@ GT_FUNCTION(0x08B5CFFCu, construct_copy_from_source, Word, (Game &game, Ptr<Obje
 
     const u32 strings = static_cast<u32>(operator_new_array(game, 0x18u));
     u32 result = strings;
-    object->f10 = strings;
+    object->entries = strings;
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, strings + offset, 0u);
 
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) {
-        const Ptr<Object_08B5CFFC_entry> entry = source->f10 + offset;
-        const u32 text = entry->f0;
+        const Ptr<Object_08B5CFFC_entry> entry = source->entries + offset;
+        const u32 text = entry->text;
         if (text == 0u) {
             return entry;
         }
         const u32 size = gt_libc_strlen(game, text) + 1u;
-        const Ptr<Object_08B5CFFC_slot> slot = object->f10 + offset;
+        const Ptr<Object_08B5CFFC_slot> slot = object->entries + offset;
         const u32 copy = static_cast<u32>(operator_new_array(game, size));
-        const u32 copies = object->f10;
-        const u32 texts = source->f10;
+        const u32 copies = object->entries;
+        const u32 texts = source->entries;
         slot->f0 = copy;
         const Ptr<u8> from = word(game, texts + offset);
         const Ptr<Object_0880D054_2> to = word(game, copies + offset);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B5CFFCu, construct_copy_from_source, Word, (Game &game, Ptr<Obje
 // the shorter of the two: answers whether it matches, also checking the text byte after the compared part against the string's
 // first byte.
 GT_FUNCTION(0x08B60568u, verify_digit_grouping, Word, (Game &game, u32 text, u32 length, Ptr<Object_08B60568_2> expected)) {
-    const Ptr<s8> pattern = expected->f0;
+    const Ptr<s8> pattern = expected->pattern;
     const u32 text_last = length - 1u;
     u32 remaining = word(game, pattern - 0xCu) - 1u;
     GT_FRAME(0x10u);
@@ -155,14 +155,14 @@ GT_FUNCTION(0x08B61674u, close_stream_slot, Word, (Game &game, Ptr<Object_08B616
     if (slot->f4 != 0u) {
         const Ptr<u32> error = get_thread_record(game);
         *error = 0u;
-        while (close_stream_2(game, slot->f0) != 0u) {
+        while (close_stream_2(game, slot->file) != 0u) {
             if (*Ptr<u32>{get_thread_record(game)} != 4u) {
-                slot->f0 = 0u;
+                slot->file = 0u;
                 return 0u;
             }
         }
     }
-    slot->f0 = 0u;
+    slot->file = 0u;
     return slot;
 }
 
@@ -196,8 +196,8 @@ GT_FUNCTION(0x08B61A80u, scan_long_double_c_locale, Void, (Game &game, u32 text,
     if (matched != 0u && matched != 0xFFFFFFFFu && *Ptr<u32>{get_thread_record(game)} != 0x22u) {
         const u32 low = word(game, frame.at(0x0u));
         const u32 high = word(game, frame.at(0x4u));
-        out->f0 = low;
-        out->f4 = high;
+        out->low = low;
+        out->high = high;
     } else {
         *state |= 4u;
     }
@@ -244,8 +244,8 @@ GT_FUNCTION(0x08B61DF4u, free_pooled_block, Void, (Game &game, u32 block)) {
             const u32 offset = block - pool_begin;
             const u32 slot = offset >> 9;
             const u32 interrupts = platform::cpu_suspend_intr(game);
-            const u32 used = used_mask->f0;
-            used_mask->f0 = used & ~(1u << (slot & 31u));
+            const u32 used = used_mask->used_mask;
+            used_mask->used_mask = used & ~(1u << (slot & 31u));
             g_pool_interrupt_state = interrupts;
             platform::cpu_resume_intr(game, interrupts);
             return;
@@ -258,10 +258,10 @@ GT_FUNCTION(0x08B61DF4u, free_pooled_block, Void, (Game &game, u32 block)) {
 // are both set, stores the record's first word at a2 and returns 1, else 0.
 GT_FUNCTION(0x08B62E34u, ClassTypeInfo_do_upcast_to, Word, (Game &game, Ptr<Object_08B62E34> object, u32 mode, Ptr<Object_08B62E34_2> handle)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B62E34_table> table = object->f0;
-    const u32 current = handle->f0;
+    const Ptr<Object_08B62E34_table> table = object->table;
+    const u32 current = handle->current;
     put(game, frame.at(0x8u), 0x10u);
-    const u32 method = table->f18;
+    const u32 method = table->method;
     put(game, frame.at(0x0u), 0u);
     put(game, frame.at(0x4u), 0u);
     put(game, frame.at(0xCu), 0u);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B62E34u, ClassTypeInfo_do_upcast_to, Word, (Game &game, Ptr<Obje
     if ((word(game, frame.at(0x4u)) & 6u) != 6u) {
         return 0u;
     }
-    handle->f0 = word(game, frame.at(0x0u));
+    handle->current = word(game, frame.at(0x0u));
     return 1u;
 }
 

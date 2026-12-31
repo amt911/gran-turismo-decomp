@@ -57,7 +57,7 @@ GT_FUNCTION(0x088F77ACu, enforce_minimum_magnitude, Float, (Game &, float value,
 // Runs 0x08A3A480 on the object held at self+0x1C with `amount`, after the null-object report when it is null.
 GT_FUNCTION(0x08A35040u, fade_out_music, Void, (Game &game, Ptr<Object_08A35040> self, float amount)) {
     GT_FRAME(0x20u);
-    const Ptr<mMusic> member = self->f1C;
+    const Ptr<mMusic> member = self->music;
     if (member == 0u) gt_core_null_object_check(game);
     frame.close();
     stop_playback_with_fade(game, member, amount);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A35040u, fade_out_music, Void, (Game &game, Ptr<Object_08A35040>
 // Calls 0x08C31394(object at self+4, value), after the null-object report when that object is null.
 GT_FUNCTION(0x08AA9070u, forward_float_to_held, Void, (Game &game, Ptr<Object_08AA9070> self, float value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A71B00> object = self->f4;
+    const Ptr<Object_08A71B00> object = self->held_object;
     if (object == 0u) gt_core_null_object_check(game);
     frame.close();
     func_08C31394(game, object, value);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08ADBE50u, find_value_by_formatted_name, Word, (Game &game, u32 fo
 // Returns 1 in the low word when the negative word stopped it; the high word is 0.
 GT_FUNCTION(0x08AE74F4u, release_all_voice_groups, DoubleWord, (Game &game, Ptr<Object_08AE74F4> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE74F4_list> list = address_of(self->f18);
+    const Ptr<Object_08AE74F4_list> list = address_of(self->voice_groups);
     while (true) {
         const Ptr<Object_08AE740C> entry = list->f4;
         if (signed_of(entry->f8) < 0) return pair(1u, 0u);

@@ -57,8 +57,8 @@ using namespace st_08BF9C34;
 
 // Tail-calls virtual slot +0x38 of the object at a0.
 GT_FUNCTION(0x08BFD3F0u, func_08BFD3F0, Word, (Game &game, Ptr<Object_08BFD3F0> object)) {
-    const Ptr<Object_08BFD3F0_table> table = object->f0;
-    const u32 target = table->f38;
+    const Ptr<Object_08BFD3F0_table> table = object->method_table;
+    const u32 target = table->target;
     low_word_before(game, table);
     return call_address(game, target, {object}).v0;
 }

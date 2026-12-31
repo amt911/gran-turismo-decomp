@@ -16,7 +16,7 @@ GT_FUNCTION(0x08A4F3CCu, layout_character_or_ellipsis, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x30u);
     const u32 mode = selector & 0xFFu;
     const u32 accepted = layout_next_character(game, pointer_cast<Object_08A4CDD8>(object), data, mode);
-    if (accepted != 0u && (object->f58 & 0x4000u) != 0u) {
+    if (accepted != 0u && (object->flags & 0x4000u) != 0u) {
         const u64 converted = convert_character_code(game, 0x2Eu);
         const u32 characters = static_cast<u32>(converted);
         put16(game, frame.at(0x14u), static_cast<u32>(converted >> 32));

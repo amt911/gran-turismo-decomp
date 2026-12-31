@@ -89,10 +89,10 @@ GT_FUNCTION(0x088798D0u, call_method_on_named_item, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08AB1E50u, modulo_value_3, Word, (Game &game, Ptr<Object_08AB1E50> self, u32 out, u32, Ptr<Object_08AB1E50_3> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    u32 holder = object->f0;
+    u32 holder = object->holder;
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0x44u, {holder});
-    holder = object->f0;
+    holder = object->holder;
     const u32 dividend = self->f14;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 divisor = call_virtual(game, holder, 0x44u, {holder}).v0;

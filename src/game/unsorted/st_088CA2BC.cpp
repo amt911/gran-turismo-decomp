@@ -77,10 +77,10 @@ GT_FUNCTION(0x088CF2E0u, accumulate_weighted_increment, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x088D53FCu, write_front_part_to_buffer, Word, (Game &game, Ptr<Object_088D53FC> self, Ptr<Object_088D53FC_1> destination)) {
     GT_FRAME(0x10u);
     const u32 size = func_088D4800(game);
-    if (signed_of(size - 0x82u) > 0) gt_libc_memset(game, address_of(destination->f0), 0u, size);
-    Ptr<Object_088D53FC_source> source = self->f0;
+    if (signed_of(size - 0x82u) > 0) gt_libc_memset(game, address_of(destination->buffer), 0u, size);
+    Ptr<Object_088D53FC_source> source = self->source;
     copy_bytes_r276(game, destination, source, 0x60u);
-    source = self->f0;
+    source = self->source;
     copy_bytes_r276(game, destination + 0x60u, source + 0x60u, 0x20u);
     destination->f80 = source->f80;
     destination->f81 = source->f81;

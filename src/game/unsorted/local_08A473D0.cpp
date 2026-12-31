@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A473D0u, copy_with_decimal_comma, Void, (Game &game, u32 destina
                             {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {31u, 0x40u}});
     const u32 empty_data = &g_empty_string_table;
     put(game, frame.at(0x0Cu), empty_data);  // the string handed to the final construction
-    const u32 mode = g_language_setting->f0;
+    const u32 mode = g_language_setting->language_index;
     const bool replace_dots = mode < 10u && ((1u << mode) & 0x3D8u) != 0u;
     if (replace_dots) {
         put(game, frame.at(0x10u), empty_data);  // the accumulated copy

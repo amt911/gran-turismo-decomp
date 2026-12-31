@@ -95,13 +95,13 @@ GT_FUNCTION(0x08AE753Cu, release_matching_voice_groups, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08B2D45Cu, stop_usb_drivers, Void, (Game &game)) {
     constexpr Ptr<Object_08B2D45C_state_address> state_address = &g_usb_device_state;
     GT_FRAME(0x10u);
-    const u32 state = state_address->f0;
+    const u32 state = state_address->state;
     if (state == 1u || state == 2u || state == 3u) {
         if (state == 3u) platform::usb_deactivate(game, later_argument(game, 0u));  // sceUsbDeactivate: a0 is what was left there
         if (state != 1u) platform::usb_stop(game, text_08CB5400, 0u, 0u);
         platform::usb_stop(game, text_08CB541C, 0u, 0u);
     }
-    state_address->f0 = 0u;
+    state_address->state = 0u;
 }
 
 } // namespace gt::game

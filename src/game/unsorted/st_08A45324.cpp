@@ -127,9 +127,9 @@ GT_FUNCTION(0x08A4CD7Cu, parse_decimal_number, Word, (Game &game, u32 cursor, Pt
 // (float at +0x50 minus +0x48 minus 14 times the float at +0x20), else 0.
 GT_FUNCTION(0x08A4CEDCu, advance_x_and_check_fit, Word, (Game &game, Ptr<Object_08A4CEDC> object, float step)) {
     const float scaled = psp_mul(object->f20, 14.0f);
-    const float limit = object->f50 - object->f48 - scaled;
-    const float progress = object->f28 + step;
-    object->f28 = progress;
+    const float limit = object->width - object->offset_x - scaled;
+    const float progress = object->progress + step;
+    object->progress = progress;
     return progress < limit ? 1u : 0u;
 }
 
@@ -147,14 +147,14 @@ GT_FUNCTION(0x08A4DC8Cu, find_record_by_key, Word, (Game &game, Ptr<Object_08A4D
     s32 high = self->record_count - 1;
     while (low < high) {
         const s32 middle = (low + high) >> 1;
-        if (table[middle].f0 < static_cast<s32>(key)) {
+        if (table[middle].key < static_cast<s32>(key)) {
             low = middle + 1;
         } else {
             high = middle;
         }
     }
     const Ptr<Object_08A4DC8C_record> record = table + static_cast<u32>(low) * 10u;
-    const u32 difference = static_cast<u32>(record->f0) ^ key;
+    const u32 difference = static_cast<u32>(record->key) ^ key;
     return difference == 0u ? record.address : 0u;
 }
 
@@ -175,12 +175,12 @@ GT_FUNCTION(0x08A4DD4Cu, free_record_table, Void, (Game &game, Ptr<Object_08A4CD
 // Reads up to eight hex digits from the string at *cursor (a1), advancing *cursor after each byte, and returns their
 // value (a non-hex byte contributes 0xF); v1 = the value, a3 = the cursor.
 GT_FUNCTION(0x08A4DFB4u, parse_hex_word, Word, (Game &game, Ptr<Object_08A4DFB4>, Ptr<Object_08A4DFB4_1> slot)) {
-    u32 cursor = slot->f0;
+    u32 cursor = slot->cursor;
     u32 value = 0u;
     for (unsigned digits = 0; digits < 8u; ++digits) {
         const u32 byte = *Ptr<u8>{cursor};
         ++cursor;
-        slot->f0 = cursor;
+        slot->cursor = cursor;
         u32 nibble = 0xFu;
         if (byte - 0x30u < 10u) nibble = byte - 0x30u;
         else if (byte - 0x61u < 6u) nibble = byte - 0x57u;

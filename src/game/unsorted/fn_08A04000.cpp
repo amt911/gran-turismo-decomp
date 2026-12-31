@@ -198,13 +198,13 @@ GT_FUNCTION(0x08A04C14u, mColorInterpolator_release_references, Word, (Game &gam
 }
 
 GT_FUNCTION(0x08A04C3Cu, mColorInterpolator_call_member, Word, (Game &game, Ptr<mColorInterpolator> self, Ptr<Object_08A04C3C_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A04C3C_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
         const u32 offset = pointer->f4;
-        const Ptr<Object_08A04C3C_slot> slot = object->f0 + offset;
+        const Ptr<Object_08A04C3C_slot> slot = object->method_table + offset;
         method = slot->f0;
         low_word_before(game, slot);
     } else {
@@ -215,17 +215,17 @@ GT_FUNCTION(0x08A04C3Cu, mColorInterpolator_call_member, Word, (Game &game, Ptr<
 }
 
 GT_FUNCTION(0x08A04C78u, Class_08CCFF88_call_member_pointer, Word, (Game &game, Ptr<Object_089D76A8> self, Ptr<Object_08A04C78_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A04C78_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_08A04C78_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_08A04C78_slot> slot = object->method_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -278,8 +278,8 @@ GT_FUNCTION(0x08A04E84u, mColorInterpolator_set_style_and_load_value, Void, (Gam
     mActor_set_style(game, pointer_cast<Object_08A0FEC8>(self), style);
     func_08A5D438(game, &local_4);
     const Ptr<Object_08A04E84_object> object = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
-    const Ptr<Object_08A04E84_table> table = object->f0;
-    const Ptr<Object_08808D54> made = call_pointer(game, table->f24, {object}).v0;
+    const Ptr<Object_08A04E84_table> table = object->table;
+    const Ptr<Object_08808D54> made = call_pointer(game, table->method, {object}).v0;
     func_08A76724(game, &local_8, self + 0x78u);
     evaluate_path_in_scope_chain(game, &local_0, made, &local_4, address_of(local_8));
     gt_core_holder_destroy(game, &local_0);
@@ -287,13 +287,13 @@ GT_FUNCTION(0x08A04E84u, mColorInterpolator_set_style_and_load_value, Void, (Gam
     const Ptr<Object_08A04E84_result> result = local_4;
     if (result != 0u) {
         const Ptr<Object_08A04E84_resultTable> resultTable = result->f0;
-        self->fB4 = call_pointer(game, resultTable->f24, {result}).v0;
+        self->fB4 = call_pointer(game, resultTable->method, {result}).v0;
     }
     gt_core_holder_destroy(game, &local_4);
 }
 
 GT_FUNCTION(0x08A04FB4u, mColorInterpolator_getStartValue, Word, (Game &game, Ptr<Object_08A04FB4> self, u32 index)) {
-    return self->fA8 + index * 96u + 0x20u;
+    return self->entries + index * 96u + 0x20u;
 }
 
 GT_FUNCTION(0x08A04FD0u, mColorInterpolator_getEndValue, Word, (Game &game, Ptr<Object_08A04FD0> self, u32 index)) {
@@ -400,10 +400,10 @@ GT_FUNCTION(0x08A05214u, mColorInterpolator_apply_interpolated_color, Word, (Gam
     const u32 mode = self->mode;
     if (mode == 1u) {
         const Ptr<Object_08A05214_object> object = self->fB4;
-        const u32 last_target = object->f0->f3C;
+        const u32 last_target = object->method_table->f3C;
         const u32 first_answer = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         const Ptr<Object_08A05214_object> second_object = self->fB4;
-        const u32 filler_target = second_object->f0->f38;
+        const u32 filler_target = second_object->method_table->f38;
         const u32 second_answer = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         call_address(game, filler_target, {frame.at(0x50u), second_object, second_answer});
         put_float(game, frame.at(0x70u), float_at(game, frame.at(0x50u)) + float_at(game, frame.at(0x90u)));
@@ -415,10 +415,10 @@ GT_FUNCTION(0x08A05214u, mColorInterpolator_apply_interpolated_color, Word, (Gam
     }
     if (mode == 2u) {
         const Ptr<Object_08A05214_object> object = self->fB4;
-        const u32 last_target = object->f0->f3C;
+        const u32 last_target = object->method_table->f3C;
         const u32 first_answer = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         const Ptr<Object_08A05214_object> second_object = self->fB4;
-        const u32 filler_target = second_object->f0->f38;
+        const u32 filler_target = second_object->method_table->f38;
         const u32 second_answer = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         call_address(game, filler_target, {frame.at(0x10u), second_object, second_answer});
         put_float(game, frame.at(0x30u), hot::psp_mul(float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x90u))));
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08A05214u, mColorInterpolator_apply_interpolated_color, Word, (Gam
     }
     if (mode == 0u) {
         const Ptr<Object_08A05214_object> object = self->fB4;
-        const u32 target = object->f0->f3C;
+        const u32 target = object->method_table->f3C;
         const u32 answer = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         return call_address(game, target, {object, answer, frame.at(0x90u)}).v0;
     }
@@ -494,7 +494,7 @@ GT_FUNCTION(0x08A05C34u, func_08A05C34, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -525,7 +525,7 @@ GT_FUNCTION(0x08A05CD8u, func_08A05CD8, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -543,39 +543,39 @@ GT_FUNCTION(0x08A05D1Cu, collect_property_map_nodes, Void, (Game &game)) {
 // self is the owning object, index selects the slot, source is the payload to copy.
 GT_FUNCTION(0x08A060F4u, mColorInterpolator_setEndValue, Word, (Game &game, Ptr<Object_08A060F4> self, u32 index, Ptr<Object_08A060F4_2> source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A060F4_table> table = address_of(self->fA8);
+    const Ptr<Object_08A060F4_table> table = address_of(self->table);
     const u32 stride = index * 0x60u;
-    Ptr<Object_08A060F4_base> base = table->f0;
+    Ptr<Object_08A060F4_base> base = table->base;
     Ptr<Object_08A060F4_payload> payload = base + stride + 0x40u;
     if (source != payload) {
         Vector4_assign(game, payload, source);
-        payload->f10 = source->f10;
-        base = table->f0;
+        payload->end_value = source->f10;
+        base = table->base;
     }
     if (word(game, stride + base + 8u) == 1u) {
         const s32 previous = static_cast<s32>(index - 1u);
         if (previous >= 0) {
             const Ptr<Object_08A060F4_base> element = base + static_cast<u32>(previous) * 0x60u;
             if (element->f8 == 0u) {
-                payload = address_of(element->f40);
+                payload = address_of(element->payload);
                 if (source != payload) {
                     Vector4_assign(game, payload, source);
-                    payload->f10 = source->f10;
+                    payload->end_value = source->f10;
                 }
             }
         }
     }
-    base = table->f0;
+    base = table->base;
     if (word(game, stride + base + 8u) != 0u) return 0xAAAA0000u;
-    const u32 count = static_cast<u32>(static_cast<s32>(table->f4 - base) >> 5) * 0xAAAAAAABu;
+    const u32 count = static_cast<u32>(static_cast<s32>(table->end - base) >> 5) * 0xAAAAAAABu;
     const s32 next = static_cast<s32>(index + 1u);
     if (!(next < static_cast<s32>(count))) return 0xAAAAAAABu;
     const Ptr<Object_08A060F4_base> next_element = base + static_cast<u32>(next) * 0x60u;
     if (next_element->f8 != 1u) return 1u;
-    payload = address_of(next_element->f40);
+    payload = address_of(next_element->payload);
     if (source == payload) return 1u;
     const u32 copied = Vector4_assign(game, payload, source);
-    payload->f10 = source->f10;
+    payload->end_value = source->f10;
     return copied;
 }
 
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08A06BF8u, set_first_colors_from_source, Word, (Game &game, Ptr<Ob
     put_float(game, frame.at(0x24u), 1.0f);
     put_float(game, frame.at(0x28u), 1.0f);
     put_float(game, frame.at(0x2Cu), 1.0f);
-    call_pointer(game, source->f0->f8, {source, frame.at(4u)});
+    call_pointer(game, source->method_table->f8, {source, frame.at(4u)});
     const u32 temporary = word(game, frame.at(8u));
     const u32 head = temporary - 0xCu;
     put(game, frame.at(4u), methods_08CCD990);
@@ -695,17 +695,17 @@ GT_FUNCTION(0x08A06E50u, mColorFace_holder_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A06E58u, mColorFace_call_member, Word, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_08A06E58_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A06E58_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_08A06E58_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_08A06E58_slot> slot = object->method_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -718,8 +718,8 @@ GT_FUNCTION(0x08A06E94u, func_08A06E94, Word, (Game &game, Ptr<Object_08A06E94> 
 
 // Virtual call through slot +0x1B0 with a zero argument.
 GT_FUNCTION(0x08A06EACu, func_08A06EAC, Word, (Game &game, Ptr<Object_08A06EAC> self)) {
-    const Ptr<Object_08A06EAC_vtable> vtable = self->f0;
-    const u32 method = vtable->f1B0;
+    const Ptr<Object_08A06EAC_vtable> vtable = self->method_table;
+    const u32 method = vtable->method;
     low_word_before(game, method);
     return call_pointer(game, method, {self, 0u}).v0;
 }
@@ -803,7 +803,7 @@ GT_FUNCTION(0x08A0758Cu, mColorFace_get_clamped_element_level, Float, (Game &gam
     s32 index = requested > 0 ? requested : 0;
     if (!(index < count)) index = count - 1;
     const Ptr<Object_08A0758C_element> element = func_089F9B54(game, list, static_cast<u32>(index));
-    return element->fC;
+    return element->element_level;
 }
 
 GT_FUNCTION(0x08A07660u, mColorFace_set_penumbra_color, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A07660_1> source)) {
@@ -812,7 +812,7 @@ GT_FUNCTION(0x08A07660u, mColorFace_set_penumbra_color, Word, (Game &game, Ptr<O
         const Ptr<Object_08A07660_target> target = address_of(self->penumbra_color);
         if (target != source) {
             Vector4_assign(game, target, source);
-            target->f10 = source->f10;
+            target->penumbra_color = source->penumbra_color;
         }
     }
     return update_both_values_one_flag(game, self);

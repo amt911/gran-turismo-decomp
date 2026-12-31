@@ -30,12 +30,12 @@ using namespace structured;
 GT_FUNCTION(0x088F7490u, dispatch_first_draw_node, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F7490_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD78C;
     const u32 target = entry->f0;
-    const u32 flags = entry->f4;
+    const u32 flags = entry->flags;
     if (target == 0u) return;
     const Ptr<Object_088F7490_offset> offset = self + static_cast<u32>(signed_of(flags) >> 1);
     u32 next = target;
     if ((flags & 1u) != 0u) {
-        next = word(game, offset->f0 + target);
+        next = word(game, offset->base_offset + target);
     }
     call_address(game, next, {self, state});
 }
@@ -44,13 +44,13 @@ GT_FUNCTION(0x088F7490u, dispatch_first_draw_node, Void, (Game &game, Ptr<Object
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
 GT_FUNCTION(0x088F74DCu, dispatch_second_draw_node, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F74DC_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD784;
-    const u32 target = entry->f0;
+    const u32 target = entry->target;
     const u32 flags = entry->f4;
     if (target == 0u) return;
     const Ptr<Object_088F74DC_offset> offset = self + static_cast<u32>(signed_of(flags) >> 1);
     u32 next = target;
     if ((flags & 1u) != 0u) {
-        next = word(game, offset->f0 + target);
+        next = word(game, offset->base_offset + target);
     }
     call_address(game, next, {self, state});
 }
@@ -104,14 +104,14 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     Ptr<Object_088CE7F0_result> object = self->container;
     u32 element = object->f10.f0;
-    if (element != object->f10.f4) {
+    if (element != object->f10.end) {
         do {
             func_08B03A40(game, object->f1C, Ptr<Object_088F9F00_element>(element)->f0[0u]);
             element += 4u;
             object = self->container;
-        } while (element != object->f10.f4);
+        } while (element != object->f10.end);
     }
-    erase_word_vector_entries(game, address_of(object->f10), object->f10.f0, object->f10.f4);
+    erase_word_vector_entries(game, address_of(object->f10), object->f10.f0, object->f10.end);
     object = self->container;
     element = object->item_list.begin;
     if (element != object->item_list.end) {
@@ -128,8 +128,8 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
     local_18 = 0u;
     local_10 = object->f10.f0;
     object->f10.f0 = 0u;
-    local_14 = object->f10.f4;
-    object->f10.f4 = 0u;
+    local_14 = object->f10.end;
+    object->f10.end = 0u;
     local_18 = object->f18;
     object->f18 = 0u;
     func_08BBB838(game, local_10, local_14);
@@ -153,8 +153,8 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
 // Walks the polygon edge list built by 0x088FAD1C (self + 4) and tests the point against each edge; on a hit writes the
 // edge's plane to `out` and returns the id given in t0, else -1.
 GT_FUNCTION(0x088FA8ACu, Class_08CC4160_find_crossed_edge_plane, Word, (Game &game, Ptr<Object_088FA8AC> self, Ptr<Object_088FA8AC_1> out, Ptr<Object_088FA8AC_2> point, Ptr<Object_088FA8AC_3> direction, u32 id)) {
-    const float negated_x = -direction->f0;
-    const float z = direction->f8;
+    const float negated_x = -direction->x;
+    const float z = direction->z;
     GT_FRAME(0xC0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x088FA8ACu, Class_08CC4160_find_crossed_edge_plane, Word, (Game &ga
     put_float(game, frame.at(0x3Cu), negated_x);
     put_float(game, frame.at(0x30u), z);
     put_float(game, frame.at(0x34u), negated_x);
-    const Ptr<Object_088FAD1C_1> list = self->f4;
+    const Ptr<Object_088FAD1C_1> list = self->list;
     put(game, frame.at(0x10u), id);
     put(game, frame.at(0x14u), id);
     get_entry_index_range_2(game, frame.at(0x60u), list, frame.at(0x10u));
@@ -184,8 +184,8 @@ GT_FUNCTION(0x088FA8ACu, Class_08CC4160_find_crossed_edge_plane, Word, (Game &ga
         const s32 link = vertices->f0[index].fC;
         u32 second = first + 0x10u;
         if (link < 0) second += static_cast<u32>(link) << 4;
-        const float point_z = point->f8;
-        const float point_x = point->f0;
+        const float point_z = point->point_z;
+        const float point_x = point->point_x;
         const float first_z = vertices->f0[index].f8;
         const float second_x = float_at(game, second);
         const float second_z = float_at(game, second + 8u);
@@ -224,9 +224,9 @@ GT_FUNCTION(0x088FA8ACu, Class_08CC4160_find_crossed_edge_plane, Word, (Game &ga
         const float normal_z = local_24.z;
         const float normal_x = local_24.x;
         const float normal_y = local_24.y;
-        out->f8 = normal_z;
-        out->f0 = normal_x;
-        out->f4 = normal_y;
+        out->normal_z = normal_z;
+        out->normal_x = normal_x;
+        out->normal_y = normal_y;
         const float base_z = vertices->f0[index].f8;
         const float base_x = vertices->f0[index].f0;
         out->f18 = 0.0f;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x088FA8ACu, Class_08CC4160_find_crossed_edge_plane, Word, (Game &ga
         const float x_term = psp_mul(normal_x, base_x);
         out->f14 = 0.5f;
         out->f10 = 0.5f;
-        out->fC = -(x_term + z_term);
+        out->plane_constant = -(x_term + z_term);
         result = id;
         break;
     }
@@ -253,9 +253,9 @@ GT_FUNCTION(0x088FB728u, clip_line_to_box, Word, (Game &game, Ptr<float> box, Pt
             if (direction[axis] <= 0.0f) {
                 return 0u;
             }
-            compute_line_point_at_axis(game, address_of(near->point), address_of(point->f0), pointer_cast<Vector3>(direction), axis, low);
+            compute_line_point_at_axis(game, address_of(near->point), address_of(point->point), pointer_cast<Vector3>(direction), axis, low);
             const float high = box[axis + 3u];
-            compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
+            compute_line_point_at_axis(game, far, address_of(point->point), pointer_cast<Vector3>(direction), axis, high);
             return is_segment_in_bounds(game, box, address_of(near->point.x), address_of(far->x), axis + 1u);
         }
         const float high = box[axis + 3u];
@@ -263,9 +263,9 @@ GT_FUNCTION(0x088FB728u, clip_line_to_box, Word, (Game &game, Ptr<float> box, Pt
             if (0.0f <= direction[axis]) {
                 return 0u;
             }
-            compute_line_point_at_axis(game, address_of(near->point), address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
+            compute_line_point_at_axis(game, address_of(near->point), address_of(point->point), pointer_cast<Vector3>(direction), axis, high);
             const float minimum = box[axis];
-            compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, minimum);
+            compute_line_point_at_axis(game, far, address_of(point->point), pointer_cast<Vector3>(direction), axis, minimum);
             return is_segment_in_bounds(game, box, address_of(near->point.x), address_of(far->x), axis + 1u);
         }
         if (direction[axis] != 0.0f) {
@@ -273,7 +273,7 @@ GT_FUNCTION(0x088FB728u, clip_line_to_box, Word, (Game &game, Ptr<float> box, Pt
             const float heading = direction[axis];
             const float plane = heading < 0.0f ? box[axis]
                                                : float(box[axis + 3u]);
-            compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, plane);
+            compute_line_point_at_axis(game, far, address_of(point->point), pointer_cast<Vector3>(direction), axis, plane);
             return is_segment_in_bounds(game, box, address_of(near->point.x), address_of(far->x), axis + 1u);
         }
         axis += 1u;
@@ -312,7 +312,7 @@ GT_FUNCTION(0x088FE5B4u, find_value_for_entry, Word, (Game &game, Ptr<Object_088
         return 0u;
     }
     const Ptr<Object_088FE5B4_entry> entry = address_of(table->entry_list->f0[i]);
-    const u32 index = static_cast<u32>(entry->f2C);
+    const u32 index = static_cast<u32>(entry->index);
     if (!(signed_of(index) < static_cast<s32>(table->entry_count))) {
         return 0u;
     }

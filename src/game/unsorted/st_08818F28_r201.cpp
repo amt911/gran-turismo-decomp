@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B10598u, call_slots_8_and_14, Void, (Game &game, Ptr<Object_08B1
         GT_FRAME(0x10u);
         call_virtual(game, self, 8u, {self});
         const Ptr<Object_08B10598_table> table = self->f0;
-        target = table->f14;
+        target = table->target_method;
     }
     call_address(game, target, {self});
 }

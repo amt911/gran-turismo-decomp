@@ -756,8 +756,8 @@ GT_FUNCTION(0x08B8E358u, func_08B8E358, Void, (Game &)) {
 GT_FUNCTION(0x08B8E360u, call_second_virtual_if_present, Void, (Game &game, Ptr<Object_08B8E360> object)) {
     if (object == 0u) return;
     {
-        const Ptr<Object_08B8E360_table> table = object->f0;
-        const u32 method = table->f4;
+        const Ptr<Object_08B8E360_table> table = object->method_table;
+        const u32 method = table->method;
         call_address(game, method, {object});
     }
 }
@@ -874,7 +874,7 @@ GT_FUNCTION(0x08B8E4E0u, fill_byte_range, Void, (Game &game, u32 p, u32 last, Pt
 // Function-local static: built on first use.
 GT_FUNCTION(0x08B8E510u, func_08B8E510, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D75200->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75200))) != 0u) {
+    if (g_08D75200->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75200))) != 0u) {
         g_08D75238 = data_static_type_info;
         g_08D75234 = data_08D7523C;
         g_08D75230 = 0u;
@@ -945,7 +945,7 @@ GT_FUNCTION(0x08B8E770u, copy_eight_byte_records, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B8E808u, func_08B8E808, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        if (g_linked_static_object_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_static_object_is_ready))) != 0u) {
+        if (g_linked_static_object_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_static_object_is_ready))) != 0u) {
             g_08D75254 = data_static_type_info;
             g_08D75250 = data_type_name;
             g_08D7524C->f0 = 0u;
@@ -981,7 +981,7 @@ GT_FUNCTION(0x08B8EB80u, Class_08CBF458_call_child_virtual_method, Word, (Game &
     const Ptr<Object_0889DB2C> child = self->child;
     if (child == 0u) return child;
     const Ptr<Object_08B8EB80_table> table = child->method_table;
-    const u32 method = table->f4;
+    const u32 method = table->method;
     low_word_before(game, table);
     return call_address(game, method, {child}).v0;
 }
@@ -1078,7 +1078,7 @@ GT_FUNCTION(0x08B8ED74u, func_08B8ED74, Word, (Game &game, Ptr<Object_08B8EBE4> 
 }
 
 GT_FUNCTION(0x08B8ED84u, func_08B8ED84, Void, (Game &game, Ptr<Object_088D8B20_1> self)) {
-    self->second_previous.f0 = 0u;
+    self->second_previous.previous = 0u;
     for (u32 at = 0; at <= 8u; at += 4u) put(game, self + at, 0u);
 }
 
@@ -1095,7 +1095,7 @@ GT_FUNCTION(0x08B8EEACu, func_08B8EEAC, Void, (Game &game, Ptr<Object_08B8EB80> 
 // Function-local static: built on first use.
 GT_FUNCTION(0x08B8EEBCu, func_08B8EEBC, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D75200->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75200))) != 0u) {
+    if (g_08D75200->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75200))) != 0u) {
         g_08D75238 = data_static_type_info;
         g_08D75234 = data_08D7523C;
         g_08D75230 = 0u;
@@ -1111,15 +1111,15 @@ GT_FUNCTION(0x08B8EF30u, func_08B8EF30, Word, (Game &game)) {
 // One-time construction of guarded static objects and their links.
 GT_FUNCTION(0x08B8EF38u, get_linked_static_object, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D75158->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75158))) != 0u) {
-        if (g_linked_static_object_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_static_object_is_ready))) != 0u) {
+    if (g_08D75158->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75158))) != 0u) {
+        if (g_linked_static_object_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_static_object_is_ready))) != 0u) {
             g_08D75254 = data_static_type_info;
             g_08D75250 = data_type_name;
             g_08D7524C->f0 = 0u;
             cxa_guard_release(game, &g_linked_static_object_is_ready);
         }
         g_08D75270 = &g_08D7524C;
-        if (g_08D75138->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75138))) != 0u) {
+        if (g_08D75138->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75138))) != 0u) {
             g_08D75248 = 0x00000000u;
             g_08D75244 = 0x00000000u;
             g_08D75240 = 0u;
@@ -1128,7 +1128,7 @@ GT_FUNCTION(0x08B8EF38u, get_linked_static_object, Word, (Game &game)) {
         g_08D75274 = &g_08D75240;
         cxa_guard_release(game, &g_08D75158);
     }
-    if (g_08D75150->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75150))) != 0u) {
+    if (g_08D75150->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75150))) != 0u) {
         g_08D7526C = data_static_type_info;
         g_08D75268 = &g_08D75270;
         g_08D75264->f0 = 0u;

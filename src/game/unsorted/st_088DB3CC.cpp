@@ -59,7 +59,7 @@ GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088
             frame.close();
             return call_address(game, owner->f118, {0xFFFFFFFFu, params, static_cast<u32>(index)}).v0;
         }
-        const u32 cars = owner->fC0;
+        const u32 cars = owner->car_array;
         const u32 field_C = params->fC;
         const u32 field_8 = params->f8;
         car = cars + car_offset;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088
         gt_libc_page_heap_heap_lock(game, lock);
         const u32 car_index = static_cast<u32>(driver->driver_index);
         slot->f20 = car_index;
-        slot->f1C = owner->fC0 + car_index * 760u;
+        slot->car_record = owner->car_array + car_index * 760u;
         slot->f24 = owner->f118;
         const u32 value_0 = params->f0;
         const u32 value_4 = params->f4;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088
         slot->f0 = value_0;
         slot->f4 = value_4;
         slot->f8 = value_8;
-        slot->f28 = owner;
+        slot->owner = owner;
         slot->fC = value_C;
         slot->f10 = value_10;
         slot->f14 = value_14;
@@ -99,17 +99,17 @@ GT_FUNCTION(0x088DB990u, assign_car_to_driver, Word, (Game &game, Ptr<Object_088
 // occupant byte at +0x54, swapping with the previous occupant, and a2 is stored at +0x58.
 GT_FUNCTION(0x088DC180u, move_entry_to_place, Void, (Game &game, Ptr<Object_088DC180> table, u32 index, u32 place, u32 entry)) {
     const Ptr<Object_088DC180_row> row = index + table;
-    const s32 current = row->f58;
+    const s32 current = row->current;
     if (entry == 0xFFFFFFFFu) entry = index;
     if (static_cast<u32>(current) == place) return;
-    const s32 occupant = row->f54;
+    const s32 occupant = row->occupant;
     if (entry != static_cast<u32>(occupant)) {
         const Ptr<Object_088DC180_other> other = static_cast<u32>(occupant) + table;
-        other->f54 = static_cast<u32>(occupant);
+        other->occupant = static_cast<u32>(occupant);
         other->f58 = 0u;
-        row->f54 = entry;
+        row->occupant = entry;
     }
-    row->f58 = place;
+    row->current = place;
 }
 
 // Asks 0x088DC858 about entry a0 of object a1; when it answers nonzero, 0x088E4DFC fills stack buffers from the object's +0x640

@@ -76,13 +76,13 @@ GT_FUNCTION(0x08C37320u, Class_08CD5648_call_string_getter_chain, Void, (Game &g
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 adjust = self->f18;
-    const u32 base = holder->f0;
-    const u32 entry = self->f14;
+    const u32 adjust = self->adjust;
+    const u32 base = holder->base;
+    const u32 entry = self->entry;
     const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
     const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
     const u32 answer = call_pointer(game, getter, {object, entry, base}).v0;
-    const u32 next_adjust = self->f20;
+    const u32 next_adjust = self->next_adjust;
     const u32 next_object = answer + static_cast<u32>(signed_of(next_adjust) >> 1);
     const u32 next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
     low_word_before(game, (next_adjust & 1u) != 0u ? next_object : 0u);
@@ -109,15 +109,15 @@ GT_FUNCTION(0x08C38048u, Class_08CD5A88_call_chained_setter_with_pair, Word, (Ga
     {
         GT_FRAME(0x20u);
         pair = read_held_double_pair(game, key);
-        const u32 adjust = self->f18;
+        const u32 adjust = self->adjust;
         const u32 base = holder->f0;
-        const u32 entry = self->f14;
+        const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
         const u32 next_adjust = self->f20;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->member_function);
     }
     return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C38110u, Class_08CD5A40_call_chained_setter_with_float, Word, (G
         GT_FRAME(0x20u);
         value = get_held_float(game, key);
         const u32 adjust = self->adjust;
-        const u32 base = holder->f0;
+        const u32 base = holder->base;
         const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
@@ -155,15 +155,15 @@ GT_FUNCTION(0x08C381C8u, Class_08CD59F8_call_chained_setter_with_long, Word, (Ga
     {
         GT_FRAME(0x20u);
         pair = get_held_long(game, key);
-        const u32 adjust = self->f18;
-        const u32 base = holder->f0;
-        const u32 entry = self->f14;
+        const u32 adjust = self->adjust;
+        const u32 base = holder->base;
+        const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
-        const u32 next_adjust = self->f20;
+        const u32 next_adjust = self->next_adjust;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
+        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->member_function);
         // v0 at the tail call: the slot of a virtual member function, else the tested bit (0).
         if ((next_adjust & 1u) == 0u) low_word_before(game, 0u);
     }
@@ -180,9 +180,9 @@ GT_FUNCTION(0x08C384B8u, Class_08CD58D8_call_chained_setter_with_pair, Word, (Ga
     {
         GT_FRAME(0x20u);
         pair = func_08AA29EC(game, key);
-        const u32 adjust = self->f18;
-        const u32 base = holder->f0;
-        const u32 entry = self->f14;
+        const u32 adjust = self->adjust;
+        const u32 base = holder->base;
+        const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08C3CEDCu, call_child_third_method, Word, (Game &game, Ptr<Object_
     }
     const Ptr<Object_08C3CEDC_table> table = child->f0;
     low_word_before(game, table);
-    return call_address(game, table->f8, {child}).v0;
+    return call_address(game, table->third_method, {child}).v0;
 }
 
 // Erases [first, end_of_range) from the buffer: moves the tail down and shrinks the length at +4 by the span in

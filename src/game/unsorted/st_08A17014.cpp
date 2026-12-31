@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A17428u, dispose_request, Void, (Game &game, u32, Ptr<Object_08A
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_pending_request_mutex);
-        const bool busy = request->fE9 != 0u;
+        const bool busy = request->busy != 0u;
         const u32 buffer = request->fC8;
         if (!busy && request->fA8 == 0u) {
             const u32 listener = g_pending_listener;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A17CD8u, get_padding_oriented, Void, (Game &game, Ptr<Object_08A
     const Ptr<u32> second = out1;
     const Ptr<u32> third = out2;
     const Ptr<u32> fourth = out3;
-    const u32 swapped = holder->f0->f0;
+    const u32 swapped = holder->padding->f0;
     if (swapped == 0u) {
         get_padding(game, subject, first, second, third, fourth);
     } else {
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A18010u, get_rectangle_maybe_transposed, Void, (Game &game, Ptr<
     const Ptr<float> y_out = y;
     const Ptr<float> width_out = width;
     const Ptr<float> height_out = height;
-    const Ptr<u32> swapped = object->f0;
+    const Ptr<u32> swapped = object->rectangle;
     if (*swapped != 0u) {
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(target), y_out, x_out, height_out, width_out);
     } else {

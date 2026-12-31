@@ -407,13 +407,13 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
     read.groups = frame.at(0x00u);
     read.digits = frame.at(0x04u);
     set_slot_r2188(game, read, kStream_r2188, stream);
-    read.end_buffer = end->f0;
-    read.end_next = end->f4;
+    read.end_buffer = end->buffer;
+    read.end_next = end->next;
     set_slot_r2188(game, read, kState_r2188, state);
     set_slot_r2188(game, read, kOutput_r2188, output);
-    read.buffer = input->f0;
+    read.buffer = input->buffer;
     const Ptr<Object_08B64C80> locale = address_of(stream->locale);
-    read.next = input->f4;
+    read.next = input->next;
 
     const u32 ctype = get_entry_for_locale_id(game, locale);
     set_slot_r2188(game, read, kCtype_r2188, ctype);
@@ -447,7 +447,7 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
 
     const bool both_signs = facet->f20 != 0u && facet->f28 != 0u;
     set_slot_r2188(game, read, kBothSigns_r2188, both_signs ? 1u : 0u);
-    const bool grouping = facet->f10 != 0u;
+    const bool grouping = facet->grouping != 0u;
     put(game, read.groups, table_shared_empty_string);  // the empty string
     const OnException leave_groups([&] { release_string_data_3(game, read.groups); });
     if (grouping) reserve_string_capacity_2(game, read.groups, 0x20u);  // reserve
@@ -455,7 +455,7 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
     const OnException leave_digits([&] { release_string_data_3(game, read.digits); });
     reserve_string_capacity_2(game, read.digits, 0x20u);
 
-    const u32 pattern = facet->f34;
+    const u32 pattern = facet->pattern;
     set_slot_r2188(game, read, kSignLength_r2188, 0u);
     set_slot_r2188(game, read, kPattern_r2188, pattern);
     const u32 atoms = slot_r2188(game, read, kAtoms_r2188);
@@ -529,8 +529,8 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
     fill_r2188(game.rt, game.ctx, read.end_buffer, end_next);
     if (at_end_r2188(seen, read.end_buffer, end_next)) {
         const Ptr<Object_08C637BC_state_word> state_word = slot_r2188(game, read, kState_r2188);
-        const u32 flags = state_word->f0 | 2u;  // eofbit
-        state_word->f0 = flags;
+        const u32 flags = state_word->flags | 2u;  // eofbit
+        state_word->flags = flags;
     }
 
     put(game, frame.at(0x0Cu), read.buffer);

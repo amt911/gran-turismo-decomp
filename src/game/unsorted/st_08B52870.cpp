@@ -36,8 +36,8 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
         const u32 delimiter_byte = static_cast<u32>(static_cast<s8>(delimiter));
         // The character under the get pointer, refilling through slot 0x24 when the window is empty.
         const auto peek = [&]() {
-            const u32 next = buffer->f8;
-            if (next < buffer->fC) return u32(Ptr<Object_08B5FE68_next>(next)->f0);
+            const u32 next = buffer->current;
+            if (next < buffer->end) return u32(Ptr<Object_08B5FE68_next>(next)->f0);
             return call_virtual(game, buffer, 0x24u, {buffer}).v0;
         };
         u32 current = peek();
@@ -45,8 +45,8 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
         bool unlimited = false;
         for (;;) {
             if (signed_of(gcount) < limit && current != kEof && current != delimiter) {
-                const u32 end = buffer->fC;
-                const Ptr<Object_08B5FE68_next> start = buffer->f8;
+                const u32 end = buffer->end;
+                const Ptr<Object_08B5FE68_next> start = buffer->current;
                 const s32 wanted = signed_of(static_cast<u32>(limit) - gcount);
                 const s32 available = signed_of(end - start);
                 put(game, frame.at(4u), static_cast<u32>(wanted));
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
                     u32 next;
                     if (start < end) {
                         next = start->f0;
-                        buffer->f8 = start + 1u;
+                        buffer->current = start + 1u;
                     } else {
                         next = call_virtual(game, buffer, 0x28u, {buffer}).v0;
                     }
@@ -67,12 +67,12 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
                     continue;
                 }
                 const u32 found = find_byte_in_memory(game, address_of(start->f0), delimiter_byte, chunk);
-                const Ptr<Object_08B5FE68_next> window = buffer->f8;
+                const Ptr<Object_08B5FE68_next> window = buffer->current;
                 if (found != 0u) chunk = found - window;
                 gcount = stream->f4 + chunk;
                 const Ptr<Object_08B5FE68_next> position = window + chunk;
-                const bool inside = position < buffer->fC;
-                buffer->f8 = position;
+                const bool inside = position < buffer->end;
+                buffer->current = position;
                 stream->f4 = gcount;
                 if (!inside) {
                     current = call_virtual(game, buffer, 0x24u, {buffer}).v0;
@@ -94,13 +94,13 @@ GT_FUNCTION(0x08B5FE68u, ignore_until_delimiter, Word, (Game &game, Ptr<Object_0
         if (unlimited) stream->f4 = kNoLimit;
         if (current == kEof) {
             const Ptr<Object_08B5FE68_base> base = stream + word(game, stream->base_pointer - 0xCu);
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->flags | 2u);
         } else if (current == delimiter) {
             const u32 counted = stream->f4;
             if (counted != kNoLimit) stream->f4 = counted + 1u;
-            const u32 next = buffer->f8;
-            if (next < buffer->fC) {
-                buffer->f8 = next + 1u;
+            const u32 next = buffer->current;
+            if (next < buffer->end) {
+                buffer->current = next + 1u;
             } else {
                 call_virtual(game, buffer, 0x28u, {buffer});
             }

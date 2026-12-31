@@ -89,16 +89,16 @@ GT_FUNCTION(0x08BDAA80u, partial_sort_by_string, Void, (Game &game, Ptr<Object_0
 // and ends in the second method with the adjusted result and that float.
 GT_FUNCTION(0x08C00610u, Class_08CCF080_call_methods_with_float, Word, (Game &game, Ptr<Object_08C00610> invoker, Ptr<Object_08C00610_1> index_slot, u32 value)) {
     GT_FRAME(0x10u);
-    const u32 tag = invoker->f18;
+    const u32 tag = invoker->tag;
     const u32 index = index_slot->f0;
-    const u32 base = invoker->f14;
+    const u32 base = invoker->base;
     const Ptr<Object_08C00610_adjusted> adjusted = index + static_cast<u32>(signed_of(tag) >> 1);
     u32 method = base;
-    if ((tag & 1u) != 0u) method = word(game, adjusted->f0 + base);
+    if ((tag & 1u) != 0u) method = word(game, adjusted->method_table + base);
     high_word_before(game, tag & 1u);
     const u32 result = call_pointer(game, method, {adjusted, index, base, tag}).v0;
 
-    const u32 next_tag = invoker->f28;
+    const u32 next_tag = invoker->next_tag;
     const u32 half = static_cast<u32>(signed_of(next_tag) >> 1);
     const Ptr<Object_08C00610_object> object = result + half;
     u32 next_method;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C00610u, Class_08CCF080_call_methods_with_float, Word, (Game &ga
     } else {
         const u32 next_base = invoker->f24;
         const Ptr<Object_08C00610_entry> entry = object->f0 + next_base;
-        next_method = entry->f0;
+        next_method = entry->next_method;
         low_word_before(game, entry);
         high_word_before(game, next_base);
     }

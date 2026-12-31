@@ -42,26 +42,26 @@ GT_FUNCTION(0x08A9A704u, hArray_to_string, Word, (Game &game, Ptr<hArray> output
 
     func_08AAB5DC(game, &text);
     const u32 first = append_c_string_3(game, address_of(text), kLiteralHead);
-    const u32 target = list->f0->f24;
+    const u32 target = list->method_table->f24;
     const u32 named = call_pointer(game, target, {list}).v0;
     const u32 name = func_08A7BDB0(game, named);
     append_c_string_3(game, first, name);
     const u32 stream = append_c_string_3(game, address_of(text), kLiteralHead);
-    const Ptr<u32> begin = list->f14;
-    const u32 end = list->f18;
+    const Ptr<u32> begin = list->begin;
+    const u32 end = list->end;
     const u32 counted = append_unsigned_int(game, stream, static_cast<u32>(static_cast<s32>(end - begin) >> 2));
     append_c_string_3(game, counted, kLiteralCount);
     append_c_string_3(game, address_of(text), kLiteralOpen);
 
-    Ptr<u32> cursor = list->f14;
-    if (cursor != list->f18) {
+    Ptr<u32> cursor = list->begin;
+    if (cursor != list->end) {
         for (;;) {
-            if (list->f14 != cursor) append_c_string_3(game, address_of(text), kLiteralSeparator);
+            if (list->begin != cursor) append_c_string_3(game, address_of(text), kLiteralSeparator);
             const Ptr<Object_08A9A704_element> element = *cursor;
             if (element == 0u) {
                 append_c_string_3(game, address_of(text), kLiteralNull);
             } else {
-                call_pointer(game, element->f0->fC, {temporary, element});
+                call_pointer(game, element->method_table->fC, {temporary, element});
                 append_text_3(game, address_of(text), temporary);
                 release(game, temporary, frame.at(1u));
             }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A9A704u, hArray_to_string, Word, (Game &game, Ptr<hArray> output
                 break;
             }
             ++cursor;
-            if (cursor == list->f18) break;
+            if (cursor == list->end) break;
         }
     }
     append_c_string_3(game, address_of(text), kLiteralClose);

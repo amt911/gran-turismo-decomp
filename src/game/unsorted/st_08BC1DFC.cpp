@@ -96,9 +96,9 @@ GT_FUNCTION(0x08BC26B0u, Class_08CC4310_destroy, Void, (Game &game, Ptr<Object_0
         release_block(game, self->f53C);
         const u32 pair = self->f528.f4;
         if (pair != 0u) {
-            call_virtual(game, pair, 0u, {pair, self->f528.f0});
+            call_virtual(game, pair, 0u, {pair, self->f528.created_object});
             self->f528.f4 = 0u;
-            self->f528.f0 = 0u;
+            self->f528.created_object = 0u;
         }
         self->f6C.third_method_table = methods_08CC5454;
         self->f6C.second_method_table = methods_08CC5438;

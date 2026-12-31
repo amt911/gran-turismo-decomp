@@ -20,16 +20,16 @@ GT_FUNCTION(0x08B0A1F0u, handle_owner_record, Word, (Game &game, Ptr<Object_08B0
     GT_LOCAL(u32, local_4, 4u);
     const Saved callers(game.rt, game.ctx, frame,
                         {{20u, 0x40u}, {16u, 0x30u}, {31u, 0x48u}, {21u, 0x44u}, {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}});
-    const u32 kind = owner->f4;
+    const u32 kind = owner->kind;
     if (kind == 1u) {
         const Ptr<Object_08B08D30> entry = func_08B0980C(game, arg);
-        const Ptr<Object_0885E194_2> text = owner->f14;
+        const Ptr<Object_0885E194_2> text = owner->text;
         if (text == 0u) {
             return text;
         }
-        const u32 expected = owner->f10;
+        const u32 expected = owner->expected_value;
         if ((result = func_08B089D4(game)) != expected) return result;
-        func_08B08D30(game, entry, owner->f14);
+        func_08B08D30(game, entry, owner->text);
     } else if (kind == 2u) {
         const Ptr<Object_08B08898> entry = func_08B0980C(game, arg);
         if ((result = func_08B08898(game, entry)) == 0u) return result;

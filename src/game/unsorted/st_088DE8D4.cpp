@@ -169,11 +169,11 @@ GT_FUNCTION(0x088E1404u, queue_pending_entry_tasks, Void, (Game &game, Ptr<Objec
         const bool pending = entry->f2C == 0u && id != 0xFFFFFFFFu;
         gt_libc_page_heap_heap_unlock(game, lock);
         if (!pending) continue;
-        const u32 stamp_low = entry->f30;
+        const u32 stamp_low = entry->stamp_low;
         const u32 stamp_high = entry->f34;
         if (stamp_low == 0xFFFFFFFFu && stamp_high == 0xFFFFFFFFu) {
             const u64 now = func_08B2E05C(game);
-            entry->f30 = static_cast<u32>(now);
+            entry->stamp_low = static_cast<u32>(now);
             entry->f34 = static_cast<u32>(now >> 32);
         }
         if (check_state_ready_for_queue(game, state) == 0u) {
@@ -182,7 +182,7 @@ GT_FUNCTION(0x088E1404u, queue_pending_entry_tasks, Void, (Game &game, Ptr<Objec
         }
         local_8.callback = 0x088DCFD0u;
         local_8.f4 = entry;
-        enqueue_shared_value_with_pair(game, frame.at(0u), address_of(owner->f718.f0), &local_8);
+        enqueue_shared_value_with_pair(game, frame.at(0u), address_of(owner->f718.recursive_lock), &local_8);
         release_block(game, word(game, frame.at(4u)));
         entry->f2C = 1u;
     }

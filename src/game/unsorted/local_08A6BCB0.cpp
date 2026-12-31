@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A6BD88u, invoke_virtual_with_named_text, Word, (Game &game, u32 
     GT_LOCAL(u32, holder, 8u);
     const Ptr<Object_08A6BD88_object> object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f9C;
+    const u32 method = object->method_table->f9C;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
     StringObject_make(game, &holder, &text);
     call_pointer(game, method, {out, object, address_of(holder)});

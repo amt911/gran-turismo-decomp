@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A4F5C0u, convert_character_code, DoubleWord, (Game &game, u32 ch
     u32 converted = 0u;
     u32 category = 1u;
     if (found != 0u) {
-        converted = (signed_character - found->f0 + found->f4) & 0xFFFFu;
+        converted = (signed_character - found->source_base + found->target_base) & 0xFFFFu;
         category = 0u;
     } else if (character - 0x3131u < 0x5Eu || character - 0x3200u < 0x1Du || character - 0x3260u < 0x1Cu ||
                character == 0x327Fu || character - 0xAC00u < 0x2BA4u || character == 0xFFE6u) {
@@ -116,11 +116,11 @@ GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F7
         s32 row_number = 0;
         do {
             s32 index = signed_of(row->f0);
-            if (index < signed_of(row->f2)) {
+            if (index < signed_of(row->end_index)) {
                 do {
                     cache_glyph_image(game, record, builder, static_cast<u32>(index));
                     ++index;
-                } while (index < signed_of(row->f2));
+                } while (index < signed_of(row->end_index));
             }
             ++row_number;
             ++row;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4C
     const u32 positions = frame.at(0u);
     const u32 coordinates = frame.at(0x20u);
     const Ptr<Object_08A50CF4_renderer> renderer = g_game_global;
-    const Ptr<Object_08B53D2C_1> texture = renderer->f6C;
+    const Ptr<Object_08B53D2C_1> texture = renderer->texture;
     if (texture != 0u) {
         const float epsilon = float_of(0x34000000u);
         const bool four_corners = epsilon <= std::fabs(float(texture->f4)) ||
@@ -234,8 +234,8 @@ GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4C
         render::draw_coloured_points(game, 4u, texture, 4u, positions, coordinates);
         return;
     }
-    const float scale_y = renderer->f4C;
-    const float scale_x = renderer->f48;
+    const float scale_y = renderer->scale_y;
+    const float scale_x = renderer->scale_x;
     const float height = sprite->height;
     const float width = sprite->width;
     const float scaled_height = psp_mul(scale_y, height);

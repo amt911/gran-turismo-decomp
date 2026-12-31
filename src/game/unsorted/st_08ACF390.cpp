@@ -31,9 +31,9 @@ GT_FUNCTION(0x08ACF390u, Class_08CD6B38_refresh_timer_and_report_seconds, Word, 
         func_08AF4F24(game, tracker, object->lock.channel.owner_thread);
         token = platform::get_thread_current_priority(game);
         platform::change_thread_priority(game, 0, 0x10);
-        const u32 old = slot->f0;
+        const u32 old = slot->timer;
         const u32 swapped = render::wait_vblanks_since(game, object->vblank_count, old, 1u);
-        slot->f0 = swapped;
+        slot->timer = swapped;
         record_interval(game, timer);
         const u64 pair = get_last_interval(game, timer);
         object->lock.channel.first_node = static_cast<u32>(pair);

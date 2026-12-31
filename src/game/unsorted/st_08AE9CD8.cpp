@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AF6D2Cu, place_object_texture, Void, (Game &game, Ptr<Object_089
     {
         GT_FRAME(0x10u);
         const u32 row_offset = static_cast<u32>(object->row_index) * 32u;
-        const Ptr<Object_08AF6D2C_rows> rows = pointer_cast<Object_08AF6D2C_rows>(owner->texture_rows.f0);
+        const Ptr<Object_08AF6D2C_rows> rows = pointer_cast<Object_08AF6D2C_rows>(owner->texture_rows.array);
         const s32 index = s16_at(game, object + 0x8Au);
         const Ptr<Object_08AF6D2C_row> row = rows + row_offset;
         u32 entry_value = 0u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AF7504u, reset_entries_and_restore_magic, Void, (Game &game, Ptr
         put(game, frame.at(0x24u), high);
     }
     const u32 count = self->row_count;
-    const Ptr<Object_08AF6D2C_rows> base = pointer_cast<Object_08AF6D2C_rows>(self->texture_rows.f0);
+    const Ptr<Object_08AF6D2C_rows> base = pointer_cast<Object_08AF6D2C_rows>(self->texture_rows.array);
     put(game, frame.at(0u), 0x08AF7320u);
     put(game, frame.at(4u), 0u);
     call_method_on_entry_rows(game, base, base + count * 32u, frame.at(0u));

@@ -346,8 +346,8 @@ GT_FUNCTION(0x08891D60u, flush_pending_replay_stream, Void, (Game &game, Ptr<Obj
     const u32 answer = self->f6B;
     if (answer != 0u) {
         self->f6B = 0u;
-        finish_stream(game, self->f24);
-        const Ptr<Object_0889605C> owner = self->f24;
+        finish_stream(game, self->stream);
+        const Ptr<Object_0889605C> owner = self->stream;
         const u32 index = self->pending_index;
         update_replay_header_for_entry(game, self->entries[index], owner->fF4, self->f4, self->f18, flag);
         const Ptr<Object_08891D60_link> link = get_slot_subobject(game, self->f4, self->f18);

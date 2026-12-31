@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A33AA8u, MTime_toGMT, Word, (Game &game, u32 out, u32 source)) {
     local_4[4] = high;
     local_4[1] = low;
     local_4[2] = high;
-    target->f18 = high;
+    target->seconds_high = high;
     target->f14 = low;
     if (out != address_of(local_4[0])) gt_core_holder_reset(game, out, local_4[0]);
     return gt_core_holder_destroy(game, &local_4[0]);

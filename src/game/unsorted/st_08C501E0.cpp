@@ -87,12 +87,12 @@ GT_FUNCTION(0x08C557CCu, get_stream_position, Word, (Game &game, Ptr<u32> object
     object[1u] = 0xFFFFFFFFu;
     const Ptr<Object_08C557CC_sub> sub = source + sub_offset;
     *object = 0xFFFFFFFFu;
-    if ((sub->f14 & 5u) != 0u) {
+    if ((sub->flags & 5u) != 0u) {
         return object;
     }
-    const Ptr<Object_08C557CC_stream> stream = sub->f78;
+    const Ptr<Object_08C557CC_stream> stream = sub->stream;
     return catching(game, [&]() -> u32 {
-        call_pointer(game, stream->f0->f10, {frame.at(0x20u), stream, 0u, 0u, 1u, 8u});
+        call_pointer(game, stream->method_table->f10, {frame.at(0x20u), stream, 0u, 0u, 1u, 8u});
         u32 block[8];
         for (u32 index = 0u; index < 8u; ++index) block[index] = word(game, frame.at(0x20u + 4u * index));
         for (u32 index = 0u; index < 8u; ++index) object[index] = block[index];
@@ -115,26 +115,26 @@ GT_FUNCTION(0x08C5693Cu, read_available_characters, Word, (Game &game, Ptr<Objec
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     return catching(game, [&]() -> u32 {
         if (local_0 != 0u) {
-            const Ptr<Object_08C5693C_base> base = object + word(game, object->f0 - 0xCu);
-            const Ptr<Object_08C5693C_source> source = base->f78;
+            const Ptr<Object_08C5693C_base> base = object + word(game, object->method_table - 0xCu);
+            const Ptr<Object_08C5693C_source> source = base->source;
             const u32 end = source->fC;
-            u32 available = end - source->f8;
+            u32 available = end - source->position;
             if (available == 0u) {
                 available = call_pointer(game, source->f0->f1C, {source, 0u, 0u}).v0;
             }
             put(game, frame.at(4u), available);
             if (signed_of(available) > 0) {
-                const u32 table = object->f0;
+                const u32 table = object->method_table;
                 const s32 wanted = s32_at(game, frame.at(0x10u));
                 const Ptr<Object_08C5693C_now> now = object + word(game, table - 0xCu);
-                const Ptr<Object_08C5693C_stream> stream = now->f78;
+                const Ptr<Object_08C5693C_stream> stream = now->stream;
                 const Ptr<Object_08C5693C_smaller> smaller = wanted < signed_of(available) ? frame.at(0x10u) : frame.at(4u);
-                const u32 amount = smaller->f0;
-                const u32 copied = call_pointer(game, stream->f0->f20, {stream, destination, amount, smaller}).v0;
+                const u32 amount = smaller->amount;
+                const u32 copied = call_pointer(game, stream->method_table->f20, {stream, destination, amount, smaller}).v0;
                 object->f4 = copied;
             } else if (available == 0xFFFFFFFFu) {
-                const Ptr<Object_08C5693C_block> block = object + word(game, object->f0 - 0xCu);
-                Ios_clear(game, pointer_cast<Object_08C54CFC>(block), block->f14 | 2u);
+                const Ptr<Object_08C5693C_block> block = object + word(game, object->method_table - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(block), block->flags | 2u);
             }
         }
         return object->f4;

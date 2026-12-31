@@ -195,7 +195,7 @@ GT_FUNCTION(0x089A4C58u, func_089A4C58, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -432,7 +432,7 @@ GT_FUNCTION(0x089A6C20u, set_root_transition_held_value, Void, (Game &game, Ptr<
     if (self + 0x14u != address_of(staged)) gt_core_holder_reset(game, self + 0x14u, staged);
     gt_core_holder_destroy(game, &staged);
     const Ptr<Object_089A717C_result> holder = self->root_window;
-    if (holder != 0u) holder->f134 = 0x64u;
+    if (holder != 0u) holder->held_value = 0x64u;
     gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
 }
 

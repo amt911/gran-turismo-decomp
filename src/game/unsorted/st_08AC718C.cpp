@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AC87E4u, Class_08CD67A0_shut_down_and_unload_modules, Word, (Gam
 GT_FUNCTION(0x08AC8B7Cu, func_08AC8B7C, Word, (Game &game, Ptr<Object_08AC8B7C> self)) {
     GT_FRAME(0x10u);
     const u32 result = Class_08CD6EA0_construct(game, address_of(self->f8));
-    self->f4 = self;
+    self->self_pointer = self;
     self->f0 = 0u;
     return result;
 }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AC8BACu, reinitialize_pooled_block, Void, (Game &game, Ptr<Objec
 // tail-calls 0x08AC9240(block). Returns immediately when the block is null.
 GT_FUNCTION(0x08AC98C0u, Class_08CD6890_release_record_block, Void, (Game &game, Ptr<Object_08AC9294>, Ptr<Object_08AC98C0_1> owner, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AC9240> block = owner->f4;
+    const Ptr<Object_08AC9240> block = owner->block;
     if (block == 0u) return;
     const Ptr<u32> begin = address_of(block->record_list.begin->f0[0u]);
     const u32 end = block->record_list.end;

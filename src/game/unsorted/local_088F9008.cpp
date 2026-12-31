@@ -35,7 +35,7 @@ GT_FUNCTION(0x088F9008u, call_method_on_all_objects, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     Ptr<Object_088F9008_result> result = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Object_088F9008_result> skip_word = address_of(self->f2C[index >> 5]);
+        const Ptr<Object_088F9008_result> skip_word = address_of(self->skip_bitmask[index >> 5]);
         result = skip_word;
         if (((skip_word->f0 >> (index & 31u)) & 1u) != 0u) continue;
         for (u32 side = 0u; side != 2u; ++side) {
@@ -43,7 +43,7 @@ GT_FUNCTION(0x088F9008u, call_method_on_all_objects, Word, (Game &game, Ptr<Obje
             result = object;
             if (object == 0u) continue;
             const Ptr<Object_088F9008_table> table = object->f0;
-            const u32 method = table->f3C;
+            const u32 method = table->method;
             low_word_before(game, table);
             high_word_before(game, method);
             low_word_before(game, table);
@@ -70,8 +70,8 @@ GT_FUNCTION(0x08A8AF5Cu, apply_virtual_double_to_object, Word, (Game &game, u32 
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A8AF5C_provider> provider = source_slot->f0;
         if (provider == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A8AF5C_table> table = provider->f0;
-        const u32 method = table->f58;
+        const Ptr<Object_08A8AF5C_table> table = provider->method_table;
+        const u32 method = table->method;
         low_word_before(game, table);
         const GuestResult value = call_address(game, method, {provider, method});
         func_08A8A9BC(game, object, 0u, value.v0, value.v1);

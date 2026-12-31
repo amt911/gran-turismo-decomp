@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A103E0u, mActor_prev_actor, Word, (Game &game, u32 value, u32)) 
     {
         const u32 out = value;
         const Ptr<Object_08A103E0_object> object = produce(game, 0x08A0FD80u, frame.at(0u), text_08CA97A4);
-        local_4 = object->f50;
+        local_4 = object->prev_actor;
         Holder_copy_2(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);

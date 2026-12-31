@@ -58,11 +58,11 @@ GT_FUNCTION(0x08A56A24u, stRecord_to_symbol, Word, (Game &game, Ptr<Object_08A54
 GT_FUNCTION(0x08A56F80u, stRecord_get_member_by_object, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A56F80_1> owner, Ptr<Object_08A56F80_2> source_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A56F80_target> target = owner->f14;
+    const Ptr<Object_08A56F80_target> target = owner->target;
     if (target == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A56F80_table> table = target->f0;
+    const Ptr<Object_08A56F80_table> table = target->method_table;
     const u32 source = source_holder->f0;
-    const u32 method = table->f148;
+    const u32 method = table->method;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0x5Cu, {address_of(local_0), source});
     call_address(game, method, {result, target, owner, address_of(local_0)});
@@ -142,13 +142,13 @@ GT_FUNCTION(0x08A58910u, func_08A58910, Void, (Game &game, Ptr<Object_08A58910>,
 // (owner, value): calls virtual +4 of the object at owner+0x38, if there is one, then stores value there.
 GT_FUNCTION(0x08A58928u, replace_attached_object, Void, (Game &game, Ptr<Object_08A58928> owner, Ptr<Object_08A58910> value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A58910> object = owner->f38;
+    const Ptr<Object_08A58910> object = owner->attached_object;
     if (object != 0u) {
         const Ptr<Object_08A58928_table> table = object->method_table;
         low_word_before(game, table);
-        call_address(game, table->f4, {object, value});
+        call_address(game, table->method, {object, value});
     }
-    owner->f38 = value;
+    owner->attached_object = value;
 }
 
 } // namespace gt::game

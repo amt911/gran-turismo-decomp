@@ -101,8 +101,8 @@ GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTip
 GT_FUNCTION(0x089833D0u, store_queried_64_bit_value, Void, (Game &game, Ptr<Object_089833D0> self)) {
     GT_FRAME(0x10u);
     const u64 value = func_08B2E05C(game);
-    self->fD8 = static_cast<u32>(value);
-    self->fDC = static_cast<u32>(value >> 32);
+    self->low_value = static_cast<u32>(value);
+    self->high_value = static_cast<u32>(value >> 32);
 }
 
 // a2 lists five source objects: the first one's virtual +0x3C goes to a0+0xE0, the floats of the others' virtual +0x54 to the
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08983A18u, gather_source_values, Void, (Game &game, Ptr<Object_089
     if (first == 0u) gt_core_null_object_check(game);
     self->fE0 = call_virtual(game, first, 0x3Cu, {first}).v0;
     for (u32 index = 0u; index < 4u; ++index) {
-        const u32 source = sources->f4[index];
+        const u32 source = sources->sources[index];
         const Ptr<float> values = self->fE4;
         if (source == 0u) gt_core_null_object_check(game);
         put_float(game, values + index * 4u, virtual_float_343(game.rt, game.ctx, source, 0x54u));

@@ -26,7 +26,7 @@ GT_FUNCTION(0x08900E14u, get_second_pair_row_value, Float, (Game &game, Ptr<Obje
 // Float at index a2 of the table at word(a0 + 0x14) (entries 8 bytes, the second word points at floats indexed by a1 * 4).
 // f0 = 0.0 unless a2 < the count at +0x10 (signed). v0 = 1 when in range, else 0 (and 0 is returned).
 GT_FUNCTION(0x08900F20u, get_row_value_2, Float, (Game &game, Ptr<Object_08900F20> self, u32 column, u32 index)) {
-    const u32 count = self->f10;
+    const u32 count = self->count;
     const bool in_range = signed_of(index) < signed_of(count);
     if (!in_range) return 0.0f;
     const Ptr<Object_08900F20_entry> entry = self->f14 + index * 8u;
@@ -50,10 +50,10 @@ GT_FUNCTION(0x0890103Cu, wrap_by_period, Float, (Game &game, Ptr<Object_08900DE8
 // out[1] = obj->+0x8C + (packed & 0xFFFFFF) * 2, out[2] = out[1] + (packed >> 24) * 2. Returns out.
 GT_FUNCTION(0x089032FCu, get_entry_index_range, Void, (Game &game, Ptr<Object_089032FC> out, Ptr<Object_089032FC_1> obj, Ptr<Object_088FAD1C_2> object)) {
     const u32 index = object->index;
-    const Ptr<Object_089032FC_entry> entry = obj->f78 + index * 12u;
+    const Ptr<Object_089032FC_entry> entry = obj->entries + index * 12u;
     const u32 first_value = obj->f84;
-    const u32 packed = entry->f8;
-    const u32 first = obj->f8C + (packed & 0x00FFFFFFu) * 2u;
+    const u32 packed = entry->packed_value;
+    const u32 first = obj->index_base + (packed & 0x00FFFFFFu) * 2u;
     const u32 second = first + (packed >> 24) * 2u;
     out->begin = first_value;
     out->cursor = first;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x0890337Cu, get_first_pair_row_value, Float, (Game &game, Ptr<Objec
     const u32 count = self->row_count;
     if (!(signed_of(row_index) < signed_of(count))) return 0.0f;
     const Ptr<Object_0890337C_row> row = self->rows + row_index * 8u;
-    const Ptr<float> element = address_of(row->f4[column]);
+    const Ptr<float> element = address_of(row->column_values[column]);
     return *element;
 }
 

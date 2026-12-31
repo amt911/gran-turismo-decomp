@@ -15,7 +15,7 @@ using namespace structured;
 // If `flag` (a1) is set, tail-calls 0x08B08B60 with the word at *`object` (a0) as its argument.
 GT_FUNCTION(0x08B08D30u, func_08B08D30, Void, (Game &game, Ptr<Object_08B08D30> object, Ptr<Object_0885E194_2> flag)) {
     if (flag == 0u) return;
-    copy_game_information(game, object->f0, flag);
+    copy_game_information(game, object->game_information, flag);
 }
 
 // Maps the mode in a1: 0x10 gives 4, 0x100 gives 5, others 1, returned in both v0 and v1.

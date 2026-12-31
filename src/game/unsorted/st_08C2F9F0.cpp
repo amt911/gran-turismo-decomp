@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C308D4u, create_counted_string_from_range, Word, (Game &game, Pt
     Ptr<Object_0880D054_2> text = pointer_cast<Object_0880D054_2>(&g_empty_string_table);
     if (begin != end) {
         const Ptr<Object_08C308D4_block> block = func_08B8543C(game, length, 0u);
-        text = address_of(block->fC);
+        text = address_of(block->text);
         if (length == 1u) {
             text->buffer[0u] = *begin;
         } else {

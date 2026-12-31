@@ -68,10 +68,10 @@ GT_FUNCTION(0x08B439A4u, refresh_handles_if_top_ranked, Void, (Game &game, Ptr<O
             Ptr<Object_08B439A4_item> item = 0u;
             do {
                 item = node->f0;
-                const u32 key = item->f2;
-                node = node->f8;
+                const u32 key = item->key;
+                node = node->next;
                 if (best_key < key) {
-                    candidate = item->f0;
+                    candidate = item->candidate;
                     best_key = key;
                 }
             } while (node != 0u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B48258u, send_request_with_blank_address, Void, (Game &game, Ptr
     set_payload(game, request, second, third);
     reset_record_2(game, &address);
     const Ptr<Object_08B48258_table> table = object->f0;
-    const u32 method = table->fB0;
+    const u32 method = table->method;
     const u32 data = get_data_with_optional_size(game, request, 0u);
     const u32 size = func_08B47BB4(game, request);
     // v0 is still the size when the virtual starts, which an empty one gives back.

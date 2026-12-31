@@ -29,8 +29,8 @@ GT_FUNCTION(0x08A575DCu, stRecord_to_double, DoubleWord, (Game &game, Ptr<Object
         high_word_before(game, last.v1);
         last = call_address(game, 0x08A5BB7Cu, {});
     }
-    const Ptr<Object_08A575DC_item_vtable> item_vtable = item->f0;
-    const u32 method = item_vtable->f58;
+    const Ptr<Object_08A575DC_item_vtable> item_vtable = item->method_table;
+    const u32 method = item_vtable->method;
     low_word_before(game, item_vtable);
     high_word_before(game, last.v1);
     low_word_before(game, item_vtable);

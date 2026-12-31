@@ -73,11 +73,11 @@ static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u3
 GT_FUNCTION(0x08C37078u, Class_08CD5690_call_uint_getter_chain, Word, (Game &game, Ptr<Object_08C36BAC> object, u32 destination, Ptr<Object_08C37078_2> holder)) {
     GT_FRAME(0x20u);
     const u32 adjust = object->adjust;
-    const u32 base = holder->f0;
+    const u32 base = holder->base;
     const u32 function = object->function;
     const Ptr<Object_08C37078_receiver> receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 method = function;
-    if ((adjust & 1u) != 0u) method = word(game, receiver->f0 + function);
+    if ((adjust & 1u) != 0u) method = word(game, receiver->method_table + function);
     const u32 result = call_pointer(game, method, {receiver, function, base, adjust}).v0;
 
     const u32 next_adjust = object->next_adjust;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C37078u, Class_08CD5690_call_uint_getter_chain, Word, (Game &gam
     u32 next_method = 0u;
     if ((next_adjust & 1u) != 0u) {
         const u32 offset = object->offset;
-        next_method = word(game, self->f0 + offset);
+        next_method = word(game, self->method_table + offset);
     } else {
         next_method = object->offset;
     }

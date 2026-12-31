@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A78EE0u, Object_toInt, Void, (Game &game, u32 out, Ptr<Object_08
 // self.toFloat(): a new float with the value's float conversion.
 GT_FUNCTION(0x08A791A0u, Object_toFloat, Void, (Game &game, u32 out, Ptr<Object_08A791A0_1> self_holder)) {
     GT_FRAME(0x20u);
-    const u32 self = self_holder->f0;
+    const u32 self = self_holder->self;
     if (self == 0u) gt_core_null_object_check(game);
     return_float(game, out, frame.at(0u), to_float(game, self));
 }
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A78C6Cu, Object_isInstanceOf, Void, (Game &game, u32 out, Ptr<Ob
     GT_FRAME(0x30u);
     GT_LOCAL(u32, class_holder, 4u);
     hClass_holder_from_2(game, address_of(class_holder), argv);
-    const u32 self = self_holder->f0;
+    const u32 self = self_holder->self;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 wanted = class_holder;
     if (wanted == 0u) gt_core_null_object_check(game);
@@ -59,9 +59,9 @@ GT_FUNCTION(0x08A78C6Cu, Object_isInstanceOf, Void, (Game &game, u32 out, Ptr<Ob
 // self.getObjectAttribute(name): *out = self's attribute `name` (argv[0] as a symbol; argc is not checked).
 GT_FUNCTION(0x08A7758Cu, Object_getObjectAttribute, Void, (Game &game, u32 out, Ptr<Object_08A7758C_1> self_holder, u32, Ptr<Object_08A7758C_3> argv)) {
     GT_FRAME(0x20u);
-    const u32 self = self_holder->f0;
+    const u32 self = self_holder->self;
     if (self == 0u) gt_core_null_object_check(game);
-    const u32 name = argv->f0;
+    const u32 name = argv->name;
     if (name == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, symbol, 0u);
     call_virtual(game, name, kToSymbol, {address_of(symbol), name});
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A7788Cu, Object_setObjectAttribute, Void, (Game &game, u32, Ptr<
     Holder_copy_3(game, address_of(holder), self_holder);
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
-    const u32 name = argv->f0;
+    const u32 name = argv->name;
     if (name == 0u) gt_core_null_object_check(game);
     call_virtual(game, name, kToSymbol, {address_of(symbol), name});
     set_attribute_value(game, self, address_of(symbol), argv + 4u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A7788Cu, Object_setObjectAttribute, Void, (Game &game, u32, Ptr<
 // self.toBool(): a new boolean with the value's truth.
 GT_FUNCTION(0x08A78D84u, Object_toBool, Void, (Game &game, u32 out, Ptr<Object_08A78D84_1> self_holder)) {
     GT_FRAME(0x20u);
-    const u32 self = self_holder->f0;
+    const u32 self = self_holder->self;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 truth = call_virtual(game, self, kToBool, {self}).v0;
     return_bool(game, out, frame.at(0u), truth);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A78D84u, Object_toBool, Void, (Game &game, u32 out, Ptr<Object_0
 // self.toULong(): a new 64-bit integer.
 GT_FUNCTION(0x08A79128u, Object_toULong, Void, (Game &game, u32 out, Ptr<Object_08A79128_1> self_holder)) {
     GT_FRAME(0x20u);
-    const Ptr<u32> self = self_holder->f0;
+    const Ptr<u32> self = self_holder->self;
     if (self == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, made, 0u);
     high_word_before(game, *self);  // the table: a method that returns no high word leaves it

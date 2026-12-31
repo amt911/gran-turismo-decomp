@@ -124,13 +124,13 @@ GT_FUNCTION(0x08B325E0u, request_adhoc_scan, Word, (Game &game, Ptr<Object_08B32
     u32 result = 0u;
     bool go = call_virtual(game, object, 0x60u, {object}).v0 != 0u;
     if (!go) go = call_virtual(game, object, 0x58u, {object, 2u}).v0 != 0u;
-    if (go && object->f4 != 1u) {
-        object->f4 = 1u;
+    if (go && object->scan_state != 1u) {
+        object->scan_state = 1u;
         const s32 status = platform::net_adhocctl_scan(game);
         if (status >= 0) {
             result = 1u;
         } else {
-            object->f4 = 0u;
+            object->scan_state = 0u;
         }
     }
     return result;

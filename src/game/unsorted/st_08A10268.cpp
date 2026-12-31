@@ -288,7 +288,7 @@ GT_FUNCTION(0x08A1503Cu, MMenuGameObjectManager_setProjectRoot, Void, (Game &gam
     mMenuGameObjectManager_holder_from(game, address_of(holder), object_reference);
     const Ptr<Object_08A142B8> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 source = reference->f0;
+    const u32 source = reference->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(text), source});
     func_08A142B8(game, target, &text);

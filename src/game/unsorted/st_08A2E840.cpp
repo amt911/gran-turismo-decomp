@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     const Ptr<Object_08A2F8A8_jobs> jobs = func_08B09A04(game, g_pdi_network);
     const Ptr<Object_08B0980C> service = g_pdi_network;
     jobs->f14 = 0x08B0A1F0u;
-    jobs->f18 = service;
+    jobs->service = service;
     const Ptr<Object_08B2F44C> job = func_08B09A04(game, service);
     const u32 started = start_adhoc_matching(game, job, request);
 

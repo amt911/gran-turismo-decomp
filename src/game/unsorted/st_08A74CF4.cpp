@@ -94,12 +94,12 @@ GT_FUNCTION(0x08A78B20u, hObject_rc_count, Word, (Game &game, u32 out, Ptr<Objec
 
 // As 0x08A78B20, with the word at +8 of the owner held at *owner_slot passed to 0x08A85B1C. Arguments: out, owner_slot.
 GT_FUNCTION(0x08A78B84u, hObject_weak_count, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> object)) {
-    const Ptr<Object_08A78B84_owner> owner = object->f0;
+    const Ptr<Object_08A78B84_owner> owner = object->owner;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (owner == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, address_of(local_0), owner->f8);
+    adhoc_new_integer_object(game, address_of(local_0), owner->weak_count);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

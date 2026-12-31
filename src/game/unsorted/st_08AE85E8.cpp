@@ -93,8 +93,8 @@ GT_FUNCTION(0x08AE8EACu, update_voices_and_collect_flags, Word, (Game &game, Ptr
         if (first >= 0 && object->f28 != 0u) {
             const u32 answer_2 = get_record_value_difference(game, static_cast<u32>(first));
             const Ptr<Object_08AE8EAC_link> link = object->link;
-            const Ptr<Object_08AE8EAC_owner> owner = link->f10;
-            const u32 context = owner->f8;
+            const Ptr<Object_08AE8EAC_owner> owner = link->owner;
+            const u32 context = owner->context;
             const u32 value54 = object->f54;
             const u32 value58 = object->f58;
             const Ptr<Object_08AE1D6C_3> value2c = object->f2C;
@@ -195,8 +195,8 @@ GT_FUNCTION(0x08AEBB0Cu, start_task_thread, Word,
     record->f8 = name;
     record->f10 = count;
     const auto report = [&](u32 line, u32 message) {
-        if ((g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C91F50, line, message);
+        if ((g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C91F50, line, message);
         }
     };
     const u32 buffer = allocate_aligned_block_2(game, (count << 3) + 0x40u, 1u);

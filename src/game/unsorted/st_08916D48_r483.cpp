@@ -37,7 +37,7 @@ GT_FUNCTION(0x08916D48u, update_helper_from_provider, Void, (Game &game, Ptr<Obj
     if (flag == 0u) return;
     if (provider == 0u) return;
     const Ptr<Object_0890B014> helper = address_of(self->state);
-    const u32 handle = source->fC;
+    const u32 handle = source->handle;
     if (handle != 0u) {
         const u32 key = call_virtual(game, handle, 8u, {handle, source, flag, provider, receiver, update_argument}).v0;
         const bool stale = self->is_valid == 0u || key != self->cached_key;

@@ -361,7 +361,7 @@ GT_FUNCTION(0x08B5A2E8u, PspLists_unlock, Word, (Game &game)) {
 
 // If the callback at object + 0x12E0 is set, tail-calls it with the same a0 and object = a2.
 GT_FUNCTION(0x08B5A2F8u, call_first_callback, Void, (Game &game, u32 a0, Ptr<Object_08B5A2F8_1> object, u32 a2)) {
-    const u32 callback = object->f12E0;
+    const u32 callback = object->first_callback;
     if (callback != 0u) call_address(game, callback, {a0, a2, a2});
 }
 

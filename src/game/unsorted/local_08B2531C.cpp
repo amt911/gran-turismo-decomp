@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B2531Cu, inflate_huffman_block, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, local_C, 0xCu);
     Stream stream{game, self};
     const s32 root_bits_1 = first_table->entries[0u].f2;
-    const s32 root_bits_2 = second_table->f2;
+    const s32 root_bits_2 = second_table->root_bits;
     stream.load();
     const u32 mask_1 = (1u << (static_cast<u32>(root_bits_1) & 31u)) - 1u;
     const u32 mask_2 = (1u << (static_cast<u32>(root_bits_2) & 31u)) - 1u;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B2531Cu, inflate_huffman_block, Word, (Game &game, Ptr<Object_08
                 if (!(e > 0)) break;
             }
         }
-        stream.drop(entry->f3);
+        stream.drop(entry->drop_count);
         if (e == 0) {
             if (value < 0x100u) {
                 const u32 literal = value & 0xFFu;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B2531Cu, inflate_huffman_block, Word, (Game &game, Ptr<Object_08
         const u32 length = (((1u << (extra_bits & 31u)) - 1u) & stream.bits) + value;
         stream.drop(extra_bits);
         if (length == 0u) break;
-        entry = address_of(second_table->f4[stream.bits & local_4]);
+        entry = address_of(second_table->entries[stream.bits & local_4]);
         e = entry->f2;
         value = entry->f0;
         if (e > 0) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B2531Cu, inflate_huffman_block, Word, (Game &game, Ptr<Object_08
                 if (!(e > 0)) break;
             }
         }
-        stream.drop(entry->f3);
+        stream.drop(entry->drop_count);
         if (e >= 0) break;
         const u32 distance_bits = ~static_cast<u32>(e);
         const u32 distance = (((1u << (distance_bits & 31u)) - 1u) & stream.bits) + value;

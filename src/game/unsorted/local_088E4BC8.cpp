@@ -53,7 +53,7 @@ GT_FUNCTION(0x08977610u, set_time_after_last_input, Void, (Game &game, Ptr<Objec
         excess_value = std::bit_cast<float>(shifted);
         value = shifted | 0x80000000u;
     }
-    self->f1B0 = value;
+    self->idle_ticks = value;
 }
 
 // Calls 0x08C74FAC(self, 0, word(word(self) - 0xC), 1, character sign-extended from a byte), then returns self.

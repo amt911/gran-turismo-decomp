@@ -26,12 +26,12 @@ GT_FUNCTION(0x089F9234u, set_end_values_from_object, Void, (Game &game, Ptr<Obje
     const u32 empty_header = &g_empty_string_sentinel;
     construct_with_default_record_2(game, pointer_cast<Object_089F9B34>(&temporary));
 
-    const Ptr<Object_089F9234_table> table = source->f0;
+    const Ptr<Object_089F9234_table> table = source->method_table;
     put(game, frame.at(0x18u), empty_header + 0xCu);
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
     put(game, record, methods_08CCFCB0);
     put(game, frame.at(0x20u), address_of(temporary));
-    call_pointer(game, table->f8, {source, record, table});
+    call_pointer(game, table->set_end_values, {source, record, table});
 
     const u32 text = word(game, frame.at(0x18u));
     const u32 header = text - 0xCu;

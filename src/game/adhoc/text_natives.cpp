@@ -231,7 +231,7 @@ GT_FUNCTION(0x08A26C38u, MMisc_GetMoneyString, Void, (Game &game, u32 result, u3
     if (signed_of(argc) <= 0) return;
     GT_FRAME(0x70u);
     GT_LOCAL(u8, local_C, 0xCu);
-    const Ptr<u32> amount = argv->f0;
+    const Ptr<u32> amount = argv->amount;
     if (amount == 0u) call_address(game, kNullObjectCheck, {});
     high_word_before(game, *amount);
     const GuestResult value = call_virtual(game, amount, kToLongSlot, {amount});

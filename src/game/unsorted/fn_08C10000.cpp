@@ -126,14 +126,14 @@ GT_FUNCTION(0x08C10228u, mColorObject_set_r, Word, (Game &game, Ptr<Object_08C10
 GT_FUNCTION(0x08C10238u, mColorObject_set_g, Word, (Game &game, Ptr<Object_08C10238> self, float value)) {
     const Ptr<Object_08C10238_member> member = address_of(self->r);
     member->f10 = 0xFFFFFFFFu;
-    member->f4 = value;
+    member->green = value;
     return 0xFFFFFFFFu;
 }
 
 GT_FUNCTION(0x08C1024Cu, mColorObject_set_b, Word, (Game &game, Ptr<Object_08C1024C> self, float value)) {
     const Ptr<Object_08C1024C_member> member = address_of(self->r);
     member->f10 = 0xFFFFFFFFu;
-    member->f8 = value;
+    member->blue = value;
     return 0xFFFFFFFFu;
 }
 
@@ -727,20 +727,20 @@ GT_FUNCTION(0x08C13078u, func_08C13078, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08C13628u, Class_08CD0080_get_color_array_via_members, Void, (Game &game, Ptr<Object_08C13628> self, u32 out, Ptr<Object_08C13628_2> holder)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    const u32 delta = self->f18;
-    const u32 base = holder->f0;
+    const u32 delta = self->delta;
+    const u32 base = holder->base;
     const u32 pointer = self->f14;
     const Ptr<Object_08C13628_object> object = base + static_cast<u32>(static_cast<s32>(delta) >> 1);
     u32 method = pointer;
-    if ((delta & 1u) != 0u) method = word(game, object->f0 + pointer);
+    if ((delta & 1u) != 0u) method = word(game, object->base + pointer);
     const u32 first = call_pointer(game, method, {object, pointer, base, delta}).v0;
     const u32 second_delta = self->f20;
     const Ptr<Object_08C13628_second> second = first + static_cast<u32>(static_cast<s32>(second_delta) >> 1);
     u32 target;
     if ((second_delta & 1u) != 0u)
-        target = word(game, second->f0 + self->f1C);
+        target = word(game, second->f0 + self->offset);
     else
-        target = self->f1C;
+        target = self->offset;
     const Ptr<Object_089F9B34> value = call_pointer(game, target, {second, first}).v0;
     copy_color_array_storage(game, sp + 4u, value);
     build_color_array_from_copy(game, sp, sp + 4u);
@@ -776,23 +776,23 @@ GT_FUNCTION(0x08C13D14u, Class_08CD0068_destroy_and_delete, Void, (Game &game, P
 }
 
 GT_FUNCTION(0x08C13D88u, mButtonEvent_button, Word, (Game &game, Ptr<Object_08C13D88> self)) {
-    return self->f24;
+    return self->button;
 }
 
 GT_FUNCTION(0x08C13D90u, mButtonEvent_state, Word, (Game &game, Ptr<Object_08C13D90> self)) {
-    return self->f28;
+    return self->state;
 }
 
 GT_FUNCTION(0x08C13D98u, mButtonEvent_port, Word, (Game &game, Ptr<Object_08C13D98> self)) {
-    return self->f28 & 15u;
+    return self->port & 15u;
 }
 
 GT_FUNCTION(0x08C13DA4u, mButtonEvent_x, Float, (Game &game, Ptr<Object_08C13DA4> self)) {
-    return self->f2C;
+    return self->x;
 }
 
 GT_FUNCTION(0x08C13DACu, mButtonEvent_y, Float, (Game &game, Ptr<Object_08C13DAC> self)) {
-    return self->f30;
+    return self->y;
 }
 
 GT_FUNCTION(0x08C13DB4u, func_08C13DB4, Word, (Game &)) {

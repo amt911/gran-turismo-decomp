@@ -506,7 +506,7 @@ GT_FUNCTION(0x08A61830u, func_08A61830, Void, (Game &)) {
 GT_FUNCTION(0x08A61838u, Class_08CD2F98_read_word_and_versioned_flag, Void, (Game &game, Ptr<Object_08A61838> self, Ptr<Object_08A61838_1> x)) {
     GT_FRAME(0x10u);
     (void)func_08AA6404(game, x, address_of(self->target_index));
-    const u32 answer = static_cast<s32>(x->f28) < 12 ? 1u : 0u;
+    const u32 answer = static_cast<s32>(x->version) < 12 ? 1u : 0u;
     if (answer != 0u) return;
     const u32 answer_2 = func_08AA64DC(game, x) == 1u ? 1u : 0u;
     self->versioned_flag = static_cast<u8>(answer_2);
@@ -584,7 +584,7 @@ GT_FUNCTION(0x08A619A8u, func_08A619A8, Word, (Game &game, Ptr<Object_08A619A8> 
 }
 
 GT_FUNCTION(0x08A619B8u, func_08A619B8, Word, (Game &game, Ptr<Object_08A619B8> self, u32 a1)) {
-    return read_bool_3(game, a1, address_of(self->f8));
+    return read_bool_3(game, a1, address_of(self->bool_value));
 }
 
 // Sets the vtable and continues with size 8.
@@ -619,12 +619,12 @@ GT_FUNCTION(0x08A61A84u, copy_three_fields, Word, (Game &game, Ptr<Object_08A61A
 
 GT_FUNCTION(0x08A61AA0u, hThread_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A61AA0_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = hThread_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -711,7 +711,7 @@ GT_FUNCTION(0x08A61E58u, hThread_is_alive, Word, (Game &game, u32 out, u32 sourc
     hThread_holder_from_2(game, frame.at(0u), source);
     const Ptr<Object_08A61E58_object> object = word(game, frame.at(0u));
     if (object == 0u) gt_core_null_object_check(game);
-    adhoc_new_bool_object(game, temp, object->f50 != 0u ? 1u : 0u);
+    adhoc_new_bool_object(game, temp, object->is_alive != 0u ? 1u : 0u);
     if (out != temp) gt_core_holder_reset(game, out, word(game, temp));
     gt_core_holder_destroy(game, temp);
     return gt_core_holder_destroy(game, frame.at(0u));
@@ -735,8 +735,8 @@ GT_FUNCTION(0x08A62908u, print_entries_in_reverse, Void, (Game &game, Ptr<Object
     do {
         position -= 4u;
         const Ptr<Object_08A62908_element> element = *Ptr<u32>{position};
-        const Ptr<Object_08A62908_vtable> vtable = element->f0;
-        const u32 method = vtable->f14;
+        const Ptr<Object_08A62908_vtable> vtable = element->method_table;
+        const u32 method = vtable->method;
         if (call_pointer(game, method, {element, vector}).v0 != 0u) {
             get_string_or_default_2(game, &local_4, vector);
             print_indented_format(game, destination, text_08CB0360, static_cast<u32>(local_4), word(game, frame.at(8u)));
@@ -832,7 +832,7 @@ GT_FUNCTION(0x08A62DC8u, call_script_function, Word, (Game &game, Ptr<Object_08A
     saved->last = vm->tag;
     {
         const Ptr<Object_08A62DC8_entry> entry = word(game, function() + 0x14u);
-        vm->f30 = entry != 0u && entry->f4 != 0u ? entry.address : 0u;
+        vm->f30 = entry != 0u && entry->is_valid != 0u ? entry.address : 0u;
     }
     {
         const Ptr<Object_08A905B4> taken = function();
@@ -844,7 +844,7 @@ GT_FUNCTION(0x08A62DC8u, call_script_function, Word, (Game &game, Ptr<Object_08A
     put(game, sp(0x58u), captures);
     {
         const Ptr<Object_08A62DC8_code_a> code_a = code_of(vm->holder);
-        const u32 count = static_cast<u32>(signed_of(captures->f4 - captures->f0) >> 2) * 0xAAAAAAABu;
+        const u32 count = static_cast<u32>(signed_of(captures->end - captures->begin) >> 2) * 0xAAAAAAABu;
         const Ptr<Object_08A62DC8_code_b> code_b = code_of(vm->holder);
         const Ptr<Object_08A62DC8_code_c> code_c = code_of(vm->holder);
         vm->value_stack = create_with_groups(game, code_a->f18, count, code_b->f14, code_c->f10);
@@ -869,11 +869,11 @@ GT_FUNCTION(0x08A62DC8u, call_script_function, Word, (Game &game, Ptr<Object_08A
     };
     const Ptr<Object_08A62DC8_parameters> parameters = address_of(vm->holder->f18);
     put(game, sp(0x54u), parameters);
-    if (parameters->f0 != parameters->f4) {
-        const s32 count = signed_of(static_cast<u32>(signed_of(parameters->f4 - parameters->f0) >> 2) * 0xAAAAAAABu);
+    if (parameters->begin != parameters->end) {
+        const s32 count = signed_of(static_cast<u32>(signed_of(parameters->end - parameters->begin) >> 2) * 0xAAAAAAABu);
         const s32 last = count - 1;
         put(game, sp(0x50u), static_cast<u32>(last));
-        const auto parameter = [&](s32 i) { return parameters->f0 + static_cast<u32>(i) * 12u; };
+        const auto parameter = [&](s32 i) { return parameters->begin + static_cast<u32>(i) * 12u; };
         const auto varargs = [&] {
             (void)function();
             return u8_at(game, code_of(*holder) + 0x39u) != 0u;
@@ -920,10 +920,10 @@ GT_FUNCTION(0x08A62DC8u, call_script_function, Word, (Game &game, Ptr<Object_08A
         const Ptr<Object_08A726B0> locals = vm->value_stack;
         set_frame_item(game, locals, word(game, code_of(vm->holder) + 0xCu), self_value);
     }
-    if (captures->f0 != captures->f4) {
-        const s32 count = signed_of(static_cast<u32>(signed_of(captures->f4 - captures->f0) >> 2) * 0xAAAAAAABu);
+    if (captures->begin != captures->end) {
+        const s32 count = signed_of(static_cast<u32>(signed_of(captures->end - captures->begin) >> 2) * 0xAAAAAAABu);
         for (s32 k = 0; k < count; ++k) {
-            const Ptr<Object_08A84910_1> capture = captures->f0 + static_cast<u32>(k) * 12u;
+            const Ptr<Object_08A84910_1> capture = captures->begin + static_cast<u32>(k) * 12u;
             bind(capture, capture + 8u, sp(4u), sp(0u));
             release({sp(4u), sp(0u)});
         }

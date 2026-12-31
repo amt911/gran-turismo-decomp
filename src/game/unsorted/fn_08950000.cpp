@@ -116,16 +116,16 @@ GT_FUNCTION(0x089513D8u, load_percentage_tables, Void, (Game &game)) {
 GT_FUNCTION(0x089514A4u, compute_entry_dimensions, Void, (Game &game, Ptr<Object_0893C2C0> table_base, u32 entry_index, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
     const Ptr<Object_089514A4_entry> entry = entry_index + table_base;
     const float inch = std::bit_cast<float>(0x3CD013A9u), twentieth = std::bit_cast<float>(0x3D4CCCCDu);
-    const u32 steps = entry->f1C8 * 5u;
+    const u32 steps = entry->step_count * 5u;
     const float units = steps == 0u ? 10.0f : static_cast<float>(static_cast<s32>(steps));
     const float base = hot::psp_mul(units, std::bit_cast<float>(0x3A83126Fu));
     *base_out = base;
     const float width = static_cast<float>(entry->f1CC);
-    const float extra = hot::psp_mul(hot::psp_mul(static_cast<float>(entry->f1CA), inch), twentieth);
+    const float extra = hot::psp_mul(hot::psp_mul(static_cast<float>(entry->extra_length), inch), twentieth);
     const float part = hot::psp_mul(hot::psp_mul(base, width), twentieth);
     *part_out = part;
     *total_out = extra + part;
-    const auto shift = s32(entry->f1E2);
+    const auto shift = s32(entry->shift);
     if (shift != 0) {
         float half = hot::psp_mul(hot::psp_mul(static_cast<float>(shift), inch), 0.5f);
         if (extra + half < inch) half = inch - extra;
@@ -191,17 +191,17 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
         if (fourth != 0u && fourth != 100u) {
             const float per_hundred = static_cast<float>(fourth) / 100.0f;
             out->f0 = 1u;
-            out->f4 = per_hundred;
+            out->per_hundred = per_hundred;
             const u32 fifth = in->f5;
             // Byte 5 zero leaves the byte 4 value in $f1: the same number is stored at +8.
-            out->f8 = fifth != 0u ? static_cast<float>(fifth) / 100.0f : per_hundred;
+            out->fifth_ratio = fifth != 0u ? static_cast<float>(fifth) / 100.0f : per_hundred;
             scaled = true;
         }
     }
     if (!scaled) {
         out->f0 = 0u;
-        out->f4 = kOne;
-        out->f8 = kOne;
+        out->per_hundred = kOne;
+        out->fifth_ratio = kOne;
     }
 
     if (in->f2 != 0u && in->f0 != 0u) {
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
     out->f20 = 0u;
     out->f24 = 0u;
     for (u32 index = 0u; index < 3u; ++index) {
-        const u32 factor = in->f6[index];
+        const u32 factor = in->factors[index];
         if (factor == 0u) continue;
         out->f18 = 1u;
         out->f1C[index] = static_cast<float>(factor) * kHundredth;
@@ -238,11 +238,11 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
     out->f5C = static_cast<float>(in->f34 * 10u) * kTenth;
     out->f60 = static_cast<float>(in->f35 * 10u) * kTenth;
 
-    const u32 high = in->f33;
-    const u32 low = in->f32;
-    out->f50 = high != 0u && low < high ? 1u : 0u;
-    out->f54 = static_cast<float>(low * 10u) * kTenThirtySixths;
-    out->f58 = static_cast<float>(high * 10u) * kTenThirtySixths;
+    const u32 high = in->high;
+    const u32 low = in->low;
+    out->is_valid_range = high != 0u && low < high ? 1u : 0u;
+    out->low_value = static_cast<float>(low * 10u) * kTenThirtySixths;
+    out->high_value = static_cast<float>(high * 10u) * kTenThirtySixths;
 
     // First angle pass: a3 starts at a1 and moves 2 bytes per pass, a2 at a0 and 4 bytes per pass.
     for (u32 index = 0u; index < 2u; ++index) {
@@ -253,9 +253,9 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
 
     out->f64 = 1u;
     const u32 before = in->f3A;
-    const u32 after = in->f3B;
+    const u32 after = in->after;
     if (!(before < after)) out->f64 = 0u;
-    out->f68 = static_cast<float>(before * 10u) * kTenThirtySixths;
+    out->before_value = static_cast<float>(before * 10u) * kTenThirtySixths;
     out->f6C = static_cast<float>(after * 10u) * kTenThirtySixths;
 
     // Second angle pass: the same shape with the halfwords at 0x48 / 0x4C / 0x50 into 0x88 / 0x90 / 0x98.

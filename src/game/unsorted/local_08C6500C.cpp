@@ -54,10 +54,10 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
     const u32 number = frame.at(8u);   // string: the grouped amount with its decimal point
     const u32 output = frame.at(0xCu);  // string: the whole formatted field
     const u32 result_failed = frame.at(0x14u);
-    const Ptr<Object_08B64C80> locale = address_of(ios->f6C);
+    const Ptr<Object_08B64C80> locale = address_of(ios->locale);
 
-    const u32 buffer = iterator->f0;
-    u32 failed = iterator->f4;
+    const u32 buffer = iterator->buffer;
+    u32 failed = iterator->failed;
     put(game, frame.at(0x4Cu), ios);
     put(game, frame.at(0x50u), fill_character);
     put(game, frame.at(0x20u), buffer);
@@ -66,8 +66,8 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
     put(game, frame.at(0x48u), ctype_value);
     const u32 index = LocaleId_index_of(game, &g_money_format_facet);
     const Ptr<Object_08C6500C_ios_loaded> ios_loaded = word(game, frame.at(0x4Cu));
-    const Ptr<Object_08C6500C_cache_slot> cache_slot = ios_loaded->f6C->fC + index * 4u;
-    Ptr<Object_08C6500C_punct> punct = cache_slot->f0;
+    const Ptr<Object_08C6500C_cache_slot> cache_slot = ios_loaded->cache_slot_table->fC + index * 4u;
+    Ptr<Object_08C6500C_punct> punct = cache_slot->punct;
     if (punct == 0u) {  // build the money punctuation cache and install it
         const Ptr<Object_08C5905C> made = operator_new(game, 0x44u);
         made->method_table = methods_08CDBAC8;
@@ -84,28 +84,28 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
             func_08C6304C(game, made, locale);
         }
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(made), index);
-        punct = cache_slot->f0;
+        punct = cache_slot->punct;
     }
 
-    u32 digits = digits_string->f0;
-    const Ptr<s8> atoms = address_of(punct->f38);  // '-' and '0'
+    u32 digits = digits_string->digits;
+    const Ptr<s8> atoms = address_of(punct->atoms);  // '-' and '0'
     put(game, frame.at(0x44u), atoms);
     const bool negative = s8(*Ptr<u8>{digits}) == *atoms;
     const Ptr<u32> length_field = digits - 0xCu;
     u32 sign;
     u32 sign_length;
     if (negative) {
-        const u32 pattern = punct->f34;
+        const u32 pattern = punct->second_pattern;
         put_unaligned(game, frame.at(2u), pattern);
         sign = punct->f24;
         put(game, frame.at(0x40u), sign);
         if (*length_field != 0u) ++digits;
-        sign_length = punct->f28;
+        sign_length = punct->second_sign_length;
         put(game, frame.at(0x3Cu), sign_length);
     } else {
-        const u32 pattern = punct->f30;
+        const u32 pattern = punct->first_pattern;
         put_unaligned(game, frame.at(2u), pattern);
-        sign = punct->f1C;
+        sign = punct->first_sign;
         put(game, frame.at(0x40u), sign);
         sign_length = punct->f20;
         put(game, frame.at(0x3Cu), sign_length);
@@ -127,21 +127,21 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
         put(game, number, table_shared_empty_string);
         const OnException release_number([&] { release_string_675(game, word(game, number)); });
         reserve_string_capacity_2(game, number, count * 2u);
-        const s32 fraction = signed_of(punct->f2C);
+        const s32 fraction = signed_of(punct->fraction);
         s32 whole = signed_of(count - static_cast<u32>(fraction));
         if (whole > 0) {
-            const u32 grouping_length = punct->fC;
+            const u32 grouping_length = punct->grouping_length;
             if (fraction < 0) whole = signed_of(count);
             if (grouping_length != 0u) {
                 const Ptr<u8> grouped = frame.alloca_bytes(count * 2u, 0x1Eu, 4u);
-                const u32 separator = static_cast<u32>(punct->f12);
+                const u32 separator = static_cast<u32>(punct->separator);
                 const u32 grouped_end = insert_digit_separators(game, grouped, separator, punct->f8, grouping_length, digits, digits + static_cast<u32>(whole));
                 assign_characters(game, number, grouped, grouped_end - grouped);
             } else {
                 assign_characters(game, number, digits, static_cast<u32>(whole));
             }
         }
-        if (signed_of(punct->f2C) > 0) {
+        if (signed_of(punct->fraction) > 0) {
             const u32 point = static_cast<u32>(punct->f11);
             put(game, frame.at(0x34u), point);
             const u32 grown = make_room_675(game, number);
@@ -151,12 +151,12 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
                 func_08C7598C(game, number, 0u - static_cast<u32>(whole), zero);
                 func_08C75AF8(game, number, digits, count);
             } else {
-                func_08C75AF8(game, number, digits + static_cast<u32>(whole), punct->f2C);
+                func_08C75AF8(game, number, digits + static_cast<u32>(whole), punct->fraction);
             }
         }
 
         const Ptr<Object_08C6500C_ios_flags> ios_flags = word(game, frame.at(0x4Cu));
-        const u32 flags = ios_flags->fC;
+        const u32 flags = ios_flags->flags;
         const u32 adjust = flags & 0xB0u;
         u32 total = word(game, frame.at(0x3Cu)) + word(game, word(game, number) - 0xCu);
         if ((flags & 0x200u) != 0u) total += punct->f18;

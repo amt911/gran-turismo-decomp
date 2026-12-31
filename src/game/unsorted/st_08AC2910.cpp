@@ -55,8 +55,8 @@ GT_FUNCTION(0x08AC2A34u, read_float_or_default, Word, (Game &game, u32 owner, Pt
 GT_FUNCTION(0x08AC2BACu, call_global_virtual_with_value, Void, (Game &game, u32 value)) {
     const Ptr<Object_08AC2BAC_instance> instance = g_08CFFCA0;
     if (instance == 0u) return;
-    const Ptr<Object_08AC2BAC_table> table = instance->f0;
-    call_address(game, table->f5C, {instance, value});
+    const Ptr<Object_08AC2BAC_table> table = instance->method_table;
+    call_address(game, table->callback, {instance, value});
 }
 
 // Initialises the 12-byte header at object (words -1, -1, 0) and tail-calls guest::memset(object + 12, 0, 0x180).
@@ -78,9 +78,9 @@ GT_FUNCTION(0x08AC2CB8u, reset_header_and_clear_body_alt, Void, (Game &game, Ptr
 // Takes the s32 handle at *holder: a negative one is returned unchanged; otherwise it is cleared to -1 and
 // platform::dclose(handle) is tail-called.
 GT_FUNCTION(0x08AC2CDCu, close_directory_handle, Word, (Game &game, Ptr<Object_08AC2CDC> holder)) {
-    const u32 handle = holder->f0;
-    if (signed_of(holder->f0) < 0) return handle;
-    holder->f0 = 0xFFFFFFFFu;
+    const u32 handle = holder->directory_handle;
+    if (signed_of(holder->directory_handle) < 0) return handle;
+    holder->directory_handle = 0xFFFFFFFFu;
     return platform::dclose(game, handle);
 }
 
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08AC2F90u, set_handle_float, Void, (Game &game, Ptr<Object_08AC2F9
     const u32 child = holder->f4;
     if (child == 0u) return;
     const Ptr<Object_08AC2F90_object> object = holder->f0;
-    const Ptr<Object_08AC2F90_table> table = object->f0;
-    call_address(game, table->f34, {object, child}, {f0});
+    const Ptr<Object_08AC2F90_table> table = object->method_table;
+    call_address(game, table->callback, {object, child}, {f0});
 }
 
 // Copies the 0x120-byte block at base + 0xC94 to destination when length >= 0x118, word-wise when both are aligned, else
@@ -99,8 +99,8 @@ GT_FUNCTION(0x08AC3490u, copy_block_if_fits, Word, (Game &game, Ptr<Object_08AC3
     if (signed_of(length) < 0x118) {
         return 0u;
     }
-    const Ptr<Object_08AC3490_end> end = address_of(base->fDA4);
-    Ptr<Object_08AC3490_in> in = address_of(base->fC94);
+    const Ptr<Object_08AC3490_end> end = address_of(base->block_end);
+    Ptr<Object_08AC3490_in> in = address_of(base->block_start);
     Ptr<Object_08AC3490_1> out = destination;
     if (((in | out) & 3u) == 0u) {
         do {

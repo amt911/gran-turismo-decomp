@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 ar
         return_integer(game, result, frame.at(0x8u), truncated_word(drawn));
         return;
     }
-    const u32 seed = argv->f8;
+    const u32 seed = argv->seed;
     if (seed == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, state, 4u);
     state = to_int(game, seed);

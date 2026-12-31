@@ -100,11 +100,11 @@ GT_FUNCTION(0x08BEFE64u, make_color_object, Void, (Game &game, u32 object, Ptr<O
 GT_FUNCTION(0x08BF738Cu, destroy_weak_ref_tree, Void, (Game &game, Ptr<Object_08BF738C> tree, Ptr<Object_08BF738C_1> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        destroy_weak_ref_tree(game, tree, node->fC);
-        const u32 holder = node->f14;
-        const Ptr<Object_08BF738C_1> next = node->f8;
+        destroy_weak_ref_tree(game, tree, node->child);
+        const u32 holder = node->holder;
+        const Ptr<Object_08BF738C_1> next = node->next;
         if (holder != 0u) gt_core_object_release_weak(game, holder);
-        const u32 text = node->f10;
+        const u32 text = node->text;
         release_string_886(game.rt, game.ctx, text, frame.at(0u));
         free_memory(game, node);
         node = next;

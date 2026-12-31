@@ -28,21 +28,21 @@ GT_FUNCTION(0x088F7D54u, advance_particle, Void, (Game &game, Ptr<Object_088F6F0
     const Ptr<Object_088F7D54_state> state = address_of(object->state);  // +0x34 flags source, +0x38 decay, +0x6C growth, +0x70 log2 rate
     object->accumulator += step;
 
-    const float exponent = psp_mul(mul_from(step, state->f3C), float_of(0x3FB8AA3Bu));  // log2 e
-    const float decay = mul_from(step, state->f4);
-    const float dust = psp_mul(state->f4, float_of(0x3F83D70Au));
+    const float exponent = psp_mul(mul_from(step, state->exponent), float_of(0x3FB8AA3Bu));  // log2 e
+    const float decay = mul_from(step, state->decay);
+    const float dust = psp_mul(state->decay, float_of(0x3F83D70Au));
     const float base = emitter->f10;
-    float position = state->f38 - base;
+    float position = state->position - base;
     float tick = 1.0f - decay;
-    state->f4 = dust;
+    state->decay = dust;
     // 2^exponent through the vector unit; the word at state+0x38 carries it out and is written again just below.
     vfpu::prefix(game.ctx, 0u, 0u);
     vfpu::move_to(game.ctx, bits_of(exponent), 2u);
     vfpu::unary(game.ctx, 0u, 0u, 2u, 4u);
     vfpu::unary(game.ctx, 20u, 1u, 0u, 1u);
     vfpu::store_scalar(game.rt, game.ctx, 1u, state + 0x38u);
-    position = psp_mul(position, state->f38);
-    state->f38 = add_from(position, base);
+    position = psp_mul(position, state->position);
+    state->position = add_from(position, base);
     if (tick < float_of(0x3C23D70Au)) tick = float_of(0x3C23D70Au);
 
     const u32 count = object->count;
@@ -78,11 +78,11 @@ GT_FUNCTION(0x088F7D54u, advance_particle, Void, (Game &game, Ptr<Object_088F6F0
     }
     if ((flags & 0x400u) != 0u) {
         // A particle below the surface plane (normal at state+0x1C) is lifted onto it.
-        const float facing = psp_mul(object->position.x, state->f1C.f0) +
-                             psp_mul(object->position.y, state->f1C.f4) +
-                             psp_mul(object->position.z, state->f1C.f8) + state->f1C.fC;
+        const float facing = psp_mul(object->position.x, state->facing_vector.x_coefficient) +
+                             psp_mul(object->position.y, state->facing_vector.y_coefficient) +
+                             psp_mul(object->position.z, state->facing_vector.z_coefficient) + state->facing_vector.offset;
         if (facing < 0.0f) {
-            const float height = get_plane_height_at(game, address_of(state->f1C), object->position.x, object->position.z);
+            const float height = get_plane_height_at(game, address_of(state->facing_vector), object->position.x, object->position.z);
             object->position.y = height;
             flags = object->flags;
         }
@@ -102,16 +102,16 @@ GT_FUNCTION(0x088F7D54u, advance_particle, Void, (Game &game, Ptr<Object_088F6F0
             put(game, frame.at(0x10u), 0u);
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            const u32 bounced = apply_friction_and_push(game, inner, frame.at(0x10u), address_of(object->f1C), address_of(emitter->f0), address_of(state->f1C), float_of(0x3E19999Au), step);
+            const u32 bounced = apply_friction_and_push(game, inner, frame.at(0x10u), address_of(object->f1C), address_of(emitter->f0), address_of(state->facing_vector), float_of(0x3E19999Au), step);
             add_scaled_vector_2(game, address_of(object->position), inner, step);
-            const float height = get_plane_height_at(game, address_of(state->f1C), object->position.x, object->position.z);
+            const float height = get_plane_height_at(game, address_of(state->facing_vector), object->position.x, object->position.z);
             object->position.y = height + psp_mul(object->f2C, 0.5f);
             if (bounced != 0u) object->flags &= ~0x100u;
         } else {
             // Free flight; a step that crosses the plane is split at the crossing.
             const float source_height = emitter->f4;
             const float ratio = source_height / float_at(game, object + 0x1Cu);
-            const float strength = state->f18;
+            const float strength = state->strength;
             const float seed = mul_from(source_height, strength);
             const float spread = psp_mul(emitter->f0, 1.0f - ratio);
             apply_drag_and_fall(game, inner, seed, spread, step);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088F7D54u, advance_particle, Void, (Game &game, Ptr<Object_088F6F0
                     object->flags = flags;
                 }
                 if ((flags & 0x200u) != 0u) {
-                    const float height = get_plane_height_at(game, address_of(state->f1C), object->position.x, object->position.z);
+                    const float height = get_plane_height_at(game, address_of(state->facing_vector), object->position.x, object->position.z);
                     object->position.y = height + psp_mul(object->f2C, 0.5f);
                 }
             }

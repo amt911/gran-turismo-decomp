@@ -32,11 +32,11 @@ GT_FUNCTION(0x08C468E4u, transform_vector3, Void, (Game &game, Ptr<Object_08BAE2
         const float y = out->y;
         const float z = out->z;
         const float new_x = psp_mul(x, matrix->f0) + 0.0f
-            + psp_mul(y, matrix->fC) + psp_mul(z, matrix->f18);
-        const float new_y = psp_mul(x, matrix->f4) + 0.0f
-            + psp_mul(y, matrix->f10) + psp_mul(z, matrix->f1C);
-        const float new_z = psp_mul(x, matrix->f8) + 0.0f
-            + psp_mul(y, matrix->f14) + psp_mul(z, matrix->f20);
+            + psp_mul(y, matrix->m10) + psp_mul(z, matrix->m20);
+        const float new_y = psp_mul(x, matrix->m01) + 0.0f
+            + psp_mul(y, matrix->m11) + psp_mul(z, matrix->m21);
+        const float new_z = psp_mul(x, matrix->m02) + 0.0f
+            + psp_mul(y, matrix->m12) + psp_mul(z, matrix->f20);
         local_18 = bits_of(new_x);
         local_1C = bits_of(new_y);
         local_20 = bits_of(new_z);

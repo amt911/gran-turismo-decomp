@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AFF62Cu, integrate_forces, Void, (Game &game, Ptr<Object_08AFF62
     const u32 force = self + 0x80u;
     const u32 torque = self + 0x8Cu;
     const Ptr<Object_08AFF62C_holder> holder = self->fD8;
-    const float scale = holder->f60;
+    const float scale = holder->scale;
     if (scale == 0.0f) return;
     GT_FRAME(0xA0u);
     GT_LOCAL(u32, local_0, 0u);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AFF62Cu, integrate_forces, Void, (Game &game, Ptr<Object_08AFF62
     put(game, frame.at(0x54u), high);
     put(game, frame.at(0x24u), high);
     const Ptr<Object_08AFF62C_first> first = Ptr<Object_08AFF62C_high>(high)->f0;
-    scale_vector3_2(game, frame.at(0x40u), address_of(first->f0), first->f4);
+    scale_vector3_2(game, frame.at(0x40u), address_of(first->scale), first->vector);
     add_vector3_2(game, &local_34, frame.at(0x40u), Ptr<Object_08AFF62C_high>(high)->f4);
     scale_vector3_2(game, &local_28.x, frame.at(0x20u), &local_34);
     add_to_vector3(game, address_of(self->f38), &local_28);
@@ -124,19 +124,19 @@ GT_FUNCTION(0x08AFFCF4u, update_bounding_box, Word, (Game &game, Ptr<Object_08AF
     local_18[2] = pair_low;
     local_18[3] = pair_high;
     build_transform_matrix(game, frame.at(0x44u), pair_low, pair_high);
-    self->box_min.f0 = float_of(0x7F7FFFFFu);
-    minimum->f8 = 0x7F7FFFFFu;
-    minimum->f4 = 0x7F7FFFFFu;
+    self->box_min.x = float_of(0x7F7FFFFFu);
+    minimum->z = 0x7F7FFFFFu;
+    minimum->y = 0x7F7FFFFFu;
     self->box_max.f0 = float_of(0xFF7FFFFFu);
-    maximum->f8 = 0xFF7FFFFFu;
-    maximum->f4 = 0xFF7FFFFFu;
+    maximum->z = 0xFF7FFFFFu;
+    maximum->y = 0xFF7FFFFFu;
     const Ptr<Object_08B00484_1> pool = self->pool;
     Ptr<Object_08AFFCF4_block> block = address_of(pool->block);
-    const Ptr<Object_08AFFCF4_result> end = address_of(block->f0[pool->index]);
+    const Ptr<Object_08AFFCF4_result> end = address_of(block->results[pool->index]);
     put(game, frame.at(0xA0u), end);
     if (block == end) return end;
     for (;;) {
-        const u32 last = block + bit_field(block->f0[0u].f1FC, 8u, 4u) * 16u;
+        const u32 last = block + bit_field(block->results[0u].f1FC, 8u, 4u) * 16u;
         put(game, frame.at(4u), block);
         if (last != block) {
             do {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08AFFCF4u, update_bounding_box, Word, (Game &game, Ptr<Object_08AF
                 local_18[1] = entry_high;
                 put(game, frame.at(0x90u), entry_low);
                 put(game, frame.at(0x94u), entry_high);
-                transform_vector4(game, frame.at(0x34u), source->f0, source->f4);
+                transform_vector4(game, frame.at(0x34u), source->input_vector, source->output_vector);
                 local_28[0] = word(game, frame.at(0x34u));
                 local_28[1] = word(game, frame.at(0x38u));
                 local_28[2] = word(game, frame.at(0x3Cu));
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08AFFCF4u, update_bounding_box, Word, (Game &game, Ptr<Object_08AF
                 put(game, frame.at(0x14u), low_high);
                 put(game, frame.at(0x90u), low);
                 put(game, frame.at(0x94u), low_high);
-                get_componentwise_min(game, address_of(minimum->f0), word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
+                get_componentwise_min(game, address_of(minimum->x), word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
                 const u64 upper = func_08C45E58(game, maximum, address_of(local_28[0]));
                 const u32 high = static_cast<u32>(upper);
                 const u32 high_extra = static_cast<u32>(upper >> 32);

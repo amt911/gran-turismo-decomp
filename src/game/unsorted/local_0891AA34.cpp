@@ -94,7 +94,7 @@ GT_FUNCTION(0x08BD5D54u, find_node_by_string_key, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08BBEA18> sentinel = map + 0x98u;
     Ptr<Object_08BBEA18> node = map->lock.node.f0;
     if (node != sentinel) {
-        const Ptr<Object_08838DA8_1> key = key_holder->f0;
+        const Ptr<Object_08838DA8_1> key = key_holder->key;
         do {
             const u32 value_length = word(game, node->name - 0xCu);
             put(game, frame.at(0u), value_length);

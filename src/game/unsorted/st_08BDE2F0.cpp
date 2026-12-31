@@ -45,20 +45,20 @@ GT_FUNCTION(0x08BEB7BCu, Class_08CCDB70_assign_string_from_getters, Void, (Game 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 member = self->f18;
+    const u32 member = self->member;
     const u32 object = holder->f0;
-    const u32 adjust = self->f14;
+    const u32 adjust = self->adjust;
     const Ptr<Object_08BEB7BC_target> target = object + static_cast<u32>(signed_of(member) >> 1);
     const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
     const u32 answer = call_pointer(game, function, {target, adjust, object}).v0;
-    const u32 second_member = self->f20;
+    const u32 second_member = self->second_member;
     const Ptr<Object_08BEB7BC_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
     u32 second_function = 0u;
     if ((second_member & 1u) != 0u) {
         const u32 table = second_target->f0;
-        second_function = word(game, table + self->f1C);
+        second_function = word(game, table + self->second_offset);
     } else {
-        second_function = self->f1C;
+        second_function = self->second_offset;
     }
     low_word_before(game, (second_member & 1u) != 0u ? second_target.address : 0u);
     const Ptr<u32> result = call_address(game, second_function, {second_target, second_member, answer}).v0;

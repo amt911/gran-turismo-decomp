@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B61010u, format_time_in_locale, Void, (Game &game, Ptr<Object_08
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}});
     const u32 current = set_name_if_known(game, 0u, 0u);
     const Ptr<u8> kept = duplicate_string_2(game, current);
-    set_name_if_known(game, 0u, object->f10);
+    set_name_if_known(game, 0u, object->name);
     const u32 result = format_time_2(game, buffer, size, format, time);
     set_name_if_known(game, 0u, kept);
     gt_libc_free(game, kept);

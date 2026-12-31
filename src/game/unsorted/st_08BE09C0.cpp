@@ -73,13 +73,13 @@ using namespace st_08BE09C0;
 // holding the shared block at +0x2C. Returns the word at +0x1C as the call left it.
 GT_FUNCTION(0x08BE09C0u, invoke_bound_method_with_value, Word, (Game &game, Ptr<Object_08BE09C0> self, u32 value)) {
     GT_FRAME(0x10u);
-    const u32 block = self->f2C;
+    const u32 block = self->block;
     retain_block(game, block);
     const u32 flags = self->f34;
     self->f18 = value;
     self->fE = 0u;
     self->f1C = 0u;
-    const u32 base = self->f28;
+    const u32 base = self->base;
     const u32 object = base + static_cast<u32>(signed_of(flags) >> 1);
     const u32 target = member_target_148(game, self, object, flags);
     call_pointer(game, target, {object, base, flags});
@@ -93,13 +93,13 @@ GT_FUNCTION(0x08BE09C0u, invoke_bound_method_with_value, Word, (Game &game, Ptr<
 // holding the shared block at +0x2C. Returns the word at +0x1C as the call left it.
 GT_FUNCTION(0x08BE0FC4u, invoke_bound_method_with_value_2, Word, (Game &game, Ptr<Object_08BE0FC4> self, u32 value)) {
     GT_FRAME(0x10u);
-    const u32 block = self->f2C;
+    const u32 block = self->block;
     retain_block(game, block);
     const u32 flags = self->f34;
     self->f18 = value;
     self->fE = 0u;
     self->f1C = 0u;
-    const u32 base = self->f28;
+    const u32 base = self->base;
     const u32 object = base + static_cast<u32>(signed_of(flags) >> 1);
     const u32 target = member_target_148(game, self, object, flags);
     call_pointer(game, target, {object, base, flags});
@@ -113,12 +113,12 @@ GT_FUNCTION(0x08BE0FC4u, invoke_bound_method_with_value_2, Word, (Game &game, Pt
 // Returns the word at +0x1C as the call left it.
 GT_FUNCTION(0x08BE16D0u, invoke_bound_method_2, Word, (Game &game, Ptr<Object_08BE16D0> self)) {
     GT_FRAME(0x10u);
-    const u32 block = self->f2C;
+    const u32 block = self->block;
     retain_block(game, block);
     const u32 flags = self->f34;
     self->fE = 0u;
     self->f1C = 0u;
-    const u32 base = self->f28;
+    const u32 base = self->base;
     const u32 object = base + static_cast<u32>(signed_of(flags) >> 1);
     const u32 target = member_target_148(game, self, object, flags);
     call_pointer(game, target, {object, flags, base});
@@ -133,33 +133,33 @@ GT_FUNCTION(0x08BE38CCu, Class_08CC68A8_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_08961EF0_owner> object = self->owner;
     self->method_table = methods_08CC68A8;
-    RecursiveLock_acquire(game, address_of(object->f0));
-    if (object->f0.node.f0 == 0u) {
+    RecursiveLock_acquire(game, address_of(object->lock));
+    if (object->lock.node.f0 == 0u) {
         const Ptr<Object_08BE38CC_member> member = object + 0x34u;
-        RecursiveLock_release(game, address_of(object->f0));
-        const u32 owner = member->f4;
+        RecursiveLock_release(game, address_of(object->lock));
+        const u32 owner = member->owner;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, object->f0.node.f8.count});
-            member->f4 = 0u;
-            object->f0.node.f8.count = 0u;
+            call_virtual(game, owner, 0u, {owner, object->lock.node.f8.count});
+            member->owner = 0u;
+            object->lock.node.f8.count = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, object);
     } else {
         u32 block = 0u;
         u32 owner = 0u;
-        object->f0.node.f0 -= 1u;
-        if (object->f0.node.f0 == 0u) {
-            const u32 held = object->f0.node.f8.count;
+        object->lock.node.f0 -= 1u;
+        if (object->lock.node.f0 == 0u) {
+            const u32 held = object->lock.node.f8.count;
             if (held != 0u) {
-                owner = object->f0.node.f8.interrupt_state;
+                owner = object->lock.node.f8.interrupt_state;
                 block = held;
-                object->f0.node.f8.count = 0u;
-                object->f0.node.f8.interrupt_state = 0u;
+                object->lock.node.f8.count = 0u;
+                object->lock.node.f8.interrupt_state = 0u;
             }
-            if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, address_of(object->f0));
+            if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, address_of(object->lock));
         }
-        RecursiveLock_release(game, address_of(object->f0));
+        RecursiveLock_release(game, address_of(object->lock));
         if (block != 0u) call_virtual(game, block, 8u, {block});
         if (owner != 0u) call_virtual(game, owner, 0u, {owner, block});
     }
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08BE449Cu, make_shared_object, Void, (Game &game, Ptr<Object_08BE4
     control->method_table = methods_08CC6940;
     control->f8 = 1u;
     control->child = object;
-    out->f4 = control;
+    out->control_block = control;
     if (control == 0u && object != 0u) {
         destroy_shared_object(game, object);
         operator_delete(game, object);

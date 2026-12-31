@@ -51,12 +51,12 @@ GT_FUNCTION(0x08C06104u, Class_08CCF460_get_bound_string, Void, (Game &game, Ptr
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     const u32 object = holder->f0;
-    const u32 adjust = self->f18;
-    const u32 function = self->f14;
+    const u32 adjust = self->adjust;
+    const u32 function = self->function;
     const u32 receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
     const u32 answer = call_pointer(game, member_function_r423(game, receiver, adjust, function), {receiver, function, object}).v0;
-    const u32 second_adjust = self->f20;
-    const u32 second_function = self->f1C;
+    const u32 second_adjust = self->second_adjust;
+    const u32 second_function = self->second_function;
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
     const Ptr<u32> result = call_pointer(game, member_function_r423(game, second_receiver, second_adjust, second_function), {second_receiver, second_adjust, answer}).v0;
     String_copy(game, pointer_cast<Object_08B88F44>(&local_4), result);
@@ -74,13 +74,13 @@ GT_FUNCTION(0x08C064C8u, Class_08CCF658_call_member_chain_with_argument, Word, (
     u32 leftover = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 adjust = self->f18;
+        const u32 adjust = self->adjust;
         const u32 function = self->f14;
         const u32 first_receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
         const u32 callee = member_function_r423(game, first_receiver, adjust, function);
         const u32 answer = call_pointer(game, callee, {first_receiver, object, function}).v0;
-        const u32 second_adjust = self->f28;
-        const u32 second_function = self->f24;
+        const u32 second_adjust = self->second_adjust;
+        const u32 second_function = self->second_function;
         receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
         if ((second_adjust & 1u) != 0u) {
             leftover = Ptr<Object_08C064C8_receiver>(receiver)->f0 + second_function;

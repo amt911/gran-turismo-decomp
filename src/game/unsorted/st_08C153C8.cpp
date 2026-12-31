@@ -103,14 +103,14 @@ GT_FUNCTION(0x08C153C8u, Class_08CD0350_call_getter_then_method, Word, (Game &ga
 // Bound getter of a1 applied to a2, then the bound method of a1 on that result, writing into a0; returns a0.
 GT_FUNCTION(0x08C159E4u, Class_08CD02C0_call_getter_then_method_into, Word, (Game &game, u32 output, Ptr<Object_08C159E4_1> binding, u32 base)) {
     GT_FRAME(0x10u);
-    const u32 adjustment = binding->f18;
+    const u32 adjustment = binding->adjustment;
     const u32 object = base + static_cast<u32>(signed_of(adjustment) >> 1);
     const u32 offset = binding->f14;
     const u32 getter = member_target_201(game, object, adjustment, offset);
     const u32 result = call_pointer(game, getter, {object, offset, base}).v0;
-    const u32 next_adjustment = binding->f20;
+    const u32 next_adjustment = binding->next_adjustment;
     const u32 receiver = result + static_cast<u32>(signed_of(next_adjustment) >> 1);
-    const u32 method = member_target_201(game, receiver, next_adjustment, binding->f1C);
+    const u32 method = member_target_201(game, receiver, next_adjustment, binding->method_index);
     call_pointer(game, method, {output, receiver});
     return output;
 }
@@ -144,10 +144,10 @@ GT_FUNCTION(0x08C15B68u, register_24_byte_property, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08C15FE4u, copy_44_byte_record_range, Word, (Game &game, Ptr<Object_08C15FE4> source, Ptr<Object_08A15800_1> end, Ptr<Object_08C15FE4_2> output)) {
     for (; source != end; ++source, ++output) {
         if (output == 0u) continue;
-        const u32 key_low = source->f0;
-        const u32 key_high = source->f4;
+        const u32 key_low = source->key_low;
+        const u32 key_high = source->key_high;
         output->f0 = key_low;
-        output->f4 = key_high;
+        output->key_high = key_high;
         for (u32 block = 8u; block <= 0x18u; block += 0x10u) {
             const u32 x = word(game, source + block);
             const u32 y = word(game, source + block + 4u);
@@ -170,14 +170,14 @@ GT_FUNCTION(0x08C19348u, make_filled_string, Word, (Game &game, u32 length, u32 
     Ptr<u8> characters = pointer_cast<u8>(&g_empty_string_table);
     if (length != 0u) {
         const Ptr<Object_08C19348_rep> rep = func_08B8543C(game, length, 0u);
-        characters = address_of(rep->fC);
+        characters = address_of(rep->characters);
         if (length != 1u) {
             gt_libc_memset(game, characters, fill, length);
         } else {
-            rep->fC = fill;
+            rep->characters = fill;
         }
         const u32 terminator = g_narrow_string_terminator;
-        rep->f0 = length;
+        rep->length = length;
         rep->f8 = 0u;
         characters[length] = terminator;
     }
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C1ABE0u, insert_holder_into_vector, Word, (Game &game, Ptr<Objec
     const Ptr<u32> storage = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08C1ABE0_slot> slot = copy_4_byte_holder_range(game, vector->begin, position, storage);
     if (slot != 0u) func_08A40C24(game, slot, value);
-    const u32 new_end = copy_4_byte_holder_range(game, position, vector->end, address_of(slot->f4));
+    const u32 new_end = copy_4_byte_holder_range(game, position, vector->end, address_of(slot->holder));
     destroy_4_byte_holder_range(game, vector->begin, vector->end, frame.at(0u));
     const Ptr<u32> old_begin = vector->begin;
     if (old_begin != 0u) free_memory(game, old_begin);
@@ -233,10 +233,10 @@ GT_FUNCTION(0x08C1ABE0u, insert_holder_into_vector, Word, (Game &game, Ptr<Objec
 
 // Reads up to a2 bytes into a1 from the 0x100-byte ring a0 (read cursor +8, bytes held +0xC, data +0x10); returns the count.
 GT_FUNCTION(0x08C1B56Cu, read_from_ring_buffer, Word, (Game &game, Ptr<Object_08C1B56C> ring, u32 output, u32 wanted)) {
-    const u32 held = ring->fC;
+    const u32 held = ring->held;
     const u32 count = wanted < held ? wanted : held;
     if (count != 0u) {
-        const u32 cursor = ring->f8;
+        const u32 cursor = ring->cursor;
         u32 next = count + cursor;
         u32 source = ring + cursor + 0x10u;
         u32 remaining = count;
@@ -248,9 +248,9 @@ GT_FUNCTION(0x08C1B56Cu, read_from_ring_buffer, Word, (Game &game, Ptr<Object_08
             remaining = next;
         }
         for (u32 i = 0u; i != remaining; ++i) put8(game, output++, u8_at(game, source++));
-        const u32 left = ring->fC;
-        ring->f8 = next;
-        ring->fC = left - count;
+        const u32 left = ring->held;
+        ring->cursor = next;
+        ring->held = left - count;
     }
     return count;
 }

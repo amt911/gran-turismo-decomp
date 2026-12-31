@@ -105,19 +105,19 @@ GT_FUNCTION(0x0895469Cu, compute_wheel_offsets_xy, Void, (Game &game, Ptr<Car> o
             x = -x;
             y = -y;
         }
-        point->f0 = x;
-        point->f4 = y;
+        point->x = x;
+        point->y = y;
         const float reach = table->f10[wheel >> 1];
         const float shift_x = ordered_mul_r524(data->forward.x, reach);
         const float shift_y = ordered_mul_r524(reach, data->forward.y);
-        const float old_x = point->f0;
-        const float old_y = point->f4;
+        const float old_x = point->x;
+        const float old_y = point->y;
         if (wheel < 2u) {
-            point->f0 = ordered_add_r524(shift_x, old_x);
-            point->f4 = ordered_add_r524(shift_y, old_y);
+            point->x = ordered_add_r524(shift_x, old_x);
+            point->y = ordered_add_r524(shift_y, old_y);
         } else {
-            point->f0 = old_x - shift_x;
-            point->f4 = old_y - shift_y;
+            point->x = old_x - shift_x;
+            point->y = old_y - shift_y;
         }
     }
       // the rear axle's address, left from the last wheel

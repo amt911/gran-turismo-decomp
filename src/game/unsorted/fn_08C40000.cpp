@@ -17,8 +17,8 @@ GT_FUNCTION(0x08C40088u, visit_entries_copy_range_header, Word, (Game &game, Ptr
     GT_LOCAL(u32, local_0, 0u);
     const u32 flag = range->f8;
     local_0 = flag;  // spilled before the other two header words are read
-    const u32 table = range->f0;
-    const u32 size = range->f4;
+    const u32 table = range->table;
+    const u32 size = range->size;
     u32 source = begin;
     if (begin != end) {
         const u32 half = static_cast<u32>(static_cast<s32>(size) >> 1);
@@ -26,16 +26,16 @@ GT_FUNCTION(0x08C40088u, visit_entries_copy_range_header, Word, (Game &game, Ptr
         const u32 kind = flag & 0xFFu;
         do {
             const Ptr<Object_08C40088_element> element = source + half;
-            const u32 target = indirect ? word(game, element->f0 + table) : table;
+            const u32 target = indirect ? word(game, element->offset + table) : table;
             call_pointer(game, target, {element, kind});
             source += 0x20u;
         } while (end != source);
     }
-    out->f0 = table;
-    out->f4 = size;
+    out->table = table;
+    out->size = size;
     // The flag byte comes back from the stack slot (a callee may have changed it), and stays in v1.
     const u32 kept_flag = local_0;
-    out->f8 = kept_flag;
+    out->kept_flag = kept_flag;
     return out;
 }
 
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08C422ACu, find_lower_bound_by_halfword_2, Word, (Game &game, Ptr<
             const u32 probe = low + (half << 2);
             const Ptr<Object_08C422AC_entry> entry = word(game, probe);
             count -= half;
-            const bool below = static_cast<s32>(entry->f4) < key;
+            const bool below = static_cast<s32>(entry->key) < key;
             count -= 1u;
             if (below) low = probe + 4u;
             else count = half;

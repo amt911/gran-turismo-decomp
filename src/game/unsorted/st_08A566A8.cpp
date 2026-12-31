@@ -54,8 +54,8 @@ GT_FUNCTION(0x08A56974u, call_held_object_virtual_with_self, Void, (Game &game, 
         GT_FRAME(0x10u);
         const Ptr<Object_08A56974_object> object = self->f14;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A56974_table> table = object->f0;
-        const u32 target = table->f154;
+        const Ptr<Object_08A56974_table> table = object->method_table;
+        const u32 target = table->target;
         frame.close();
         call_address(game, target, {object, self});
     }

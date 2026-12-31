@@ -90,14 +90,14 @@ GT_FUNCTION(0x08C23038u, Class_08CD3610_push_object_scope_with_string, Word, (Ga
 // the count bytes at set, or -1.
 GT_FUNCTION(0x08C24530u, find_first_not_of_2, Word, (Game &game, Ptr<Object_08C24530> self, Ptr<u8> set, u32 index, u32 count)) {
     GT_FRAME(0x20u);
-    u32 characters = self->f0;
+    u32 characters = self->characters;
     if (index < word(game, characters - 0xCu)) {
         do {
             const s32 character = s8_at(game, index + characters);
             if (find_byte_in_memory(game, set, static_cast<u32>(character), count) == 0u) {
                 return index;
             }
-            characters = self->f0;
+            characters = self->characters;
             ++index;
         } while (index < word(game, characters - 0xCu));
     }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C26328u, Class_08CD3F18_call_method_with_two_strings, Word, (Gam
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     Holder_copy_3(game, address_of(local_4), pointer_cast<u32>(names));
-    Holder_copy_3(game, address_of(local_0), address_of(names->f4));
+    Holder_copy_3(game, address_of(local_0), address_of(names->holder));
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     call_pointer(game, method.function, {method.object, address_of(local_4), address_of(local_0)});

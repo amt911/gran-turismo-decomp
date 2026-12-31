@@ -43,7 +43,7 @@ using namespace st_08B011F0;
 GT_FUNCTION(0x08B011F0u, find_node_by_keys, Word, (Game &game, Ptr<Object_08B011F0> holder, Ptr<Object_08AFD994_1> container, u32 key0, u32 key1, u32 key2, u32 key3, u32 key4)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089AFA10_2> table = address_of(container->node_array);
-    s32 index = s16(holder->f4);
+    s32 index = s16(holder->index);
     Ptr<Object_08B011F0_result> node = 0u;
     while (index >= 0) {
         node = table->begin + static_cast<u32>(index) * 84u;
@@ -65,8 +65,8 @@ GT_FUNCTION(0x08B015D4u, remove_value_from_queue, Word, (Game &game, Ptr<Object_
     GT_LOCAL(u32, local, 0u);
     const Ptr<Object_08C471AC> member = address_of(self->f38);
     local = value;
-    const Ptr<Object_08C471AC_1> answer = find_word_in_range(game, self->f38.f0, self->f38.f4, address_of(local));
-    if (self->f38.f4 != answer) return erase_word_and_return_position(game, member, answer);
+    const Ptr<Object_08C471AC_1> answer = find_word_in_range(game, self->f38.f0, self->f38.end, address_of(local));
+    if (self->f38.end != answer) return erase_word_and_return_position(game, member, answer);
     return answer;
 }
 

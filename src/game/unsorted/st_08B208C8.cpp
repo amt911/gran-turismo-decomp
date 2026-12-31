@@ -27,13 +27,13 @@ GT_FUNCTION(0x08B208C8u, count_entries_until_null, Word, (Game &game, Ptr<Object
 // and stores the entry's value through a2 when a2 is set; otherwise 0.
 GT_FUNCTION(0x08B209C4u, find_table_value_by_name_string, Void, (Game &game, Ptr<Object_08B209C4> table, Ptr<u8> name, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const u32 count = table->f4;
+    const u32 count = table->count;
     if (count != 0u) {
         Ptr<Object_08B209C4_entry> entry = table->f0;
         u32 index = 0u;
         do {
             ++index;
-            if (gt_libc_strcmp(game, entry->f4, name) == 0u) {
+            if (gt_libc_strcmp(game, entry->name, name) == 0u) {
                 if (out != 0u) *out = entry->f0;
                 break;
             }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B2213Cu, is_bit_in_second_only, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     const Ptr<Object_08B2213C_block> block = object->record->fF4;
     bool result = false;
-    if ((block->f2 & 1u) != 0u) {
+    if ((block->flags & 1u) != 0u) {
         const u32 first = is_bit_set_2(game, pointer_cast<Object_08B21410>(block), key) & 0xFFu;
         const u32 other = object->f5C->fF4;
         const u32 second = is_bit_set_2(game, other, key) & 0xFFu;

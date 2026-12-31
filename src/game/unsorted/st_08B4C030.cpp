@@ -80,10 +80,10 @@ GT_FUNCTION(0x08B4FA78u, interpolate_vector4, Void, (Game &game, Ptr<Object_08B4
     const u32 y = word(game, sum + 4u);
     const u32 z = word(game, sum + 8u);
     const u32 w = word(game, sum + 0xCu);
-    result->f4 = y;
-    result->f0 = x;
-    result->fC = w;
-    result->f8 = z;
+    result->y = y;
+    result->x = x;
+    result->w = w;
+    result->z = z;
 }
 
 // Blends two quaternions into `quaternion` (0x08B4FA78) and normalises it; one of zero length becomes (0, 0, 0, 1).
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B5168Cu, destroy_held_child_via_vtable, Word, (Game &game, Ptr<O
     }
     const Ptr<Object_08B5168C_table> table = held->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f4, {held, held}).v0;
+    return call_address(game, table->destroy_method, {held, held}).v0;
 }
 
 // Sets four fields of the object.
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08B521A8u, read_next_nonzero_character, Word, (Game &game, Ptr<Obj
         if (entry == 0u) {
             return 0u;
         }
-        value = entry->fC != 0u ? s32(entry->f4) : 0;
+        value = entry->is_valid != 0u ? s32(entry->character) : 0;
         *output = static_cast<u32>(value);
     } while (value == 0);
     return 1u;

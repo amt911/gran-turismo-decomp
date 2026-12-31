@@ -84,15 +84,15 @@ GT_FUNCTION(0x08C47C08u, insert_eight_byte_element_2, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 end = container->f4;
-    if (end != container->f8) {
+    const u32 end = container->end;
+    if (end != container->capacity) {
         if (end != 0u) {
             for (u32 offset = 0u; offset < 8u; offset += 2u) {
                 put16(game, end + offset, u16_at(game, end - 0x8u + offset));
             }
         }
-        const u32 slot = container->f4;
-        container->f4 = slot + 0x8u;
+        const u32 slot = container->end;
+        container->end = slot + 0x8u;
         const u32 gap = slot - 0x8u - position;
         local_4 = unaligned_word(game, value);
         local_8 = unaligned_word(game, value + 0x4u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C47C08u, insert_eight_byte_element_2, Void, (Game &game, Ptr<Obj
         put_unaligned(game, position + 4u, local_8);
         return;
     }
-    const Ptr<Object_08C470F4> begin = container->f0;
+    const Ptr<Object_08C470F4> begin = container->begin;
     const u32 used = static_cast<u32>(sar(static_cast<s32>(end - begin), 3));
     if (used == 0x1FFFFFFFu) throw_length_error(game, text_08CB4AD4);
     Ptr<Object_08C470F4> allocated = 0u;
@@ -132,20 +132,20 @@ GT_FUNCTION(0x08C47C08u, insert_eight_byte_element_2, Void, (Game &game, Ptr<Obj
             allocated = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
     }
-    const Ptr<Object_08C47C08_first_slot> first_slot = copy_eight_byte_records_2(game, container->f0, position, allocated);
+    const Ptr<Object_08C47C08_first_slot> first_slot = copy_eight_byte_records_2(game, container->begin, position, allocated);
     if (first_slot != 0u) {
         for (u32 offset = 0u; offset < 8u; offset += 2u) {
             put16(game, first_slot + offset, u16_at(game, value + offset));
         }
     }
-    const u32 new_end = copy_eight_byte_records_2(game, position, container->f4, address_of(first_slot->f8));
-    func_08C470F4(game, container->f0, container->f4);
-    const Ptr<Object_08C470F4> old_begin = container->f0;
+    const u32 new_end = copy_eight_byte_records_2(game, position, container->end, address_of(first_slot->f8));
+    func_08C470F4(game, container->begin, container->end);
+    const Ptr<Object_08C470F4> old_begin = container->begin;
     const u32 new_capacity = allocated + bytes;
     if (old_begin != 0u) gt_libc_free(game, old_begin);
-    container->f8 = new_capacity;
-    container->f4 = new_end;
-    container->f0 = allocated;
+    container->capacity = new_capacity;
+    container->end = new_end;
+    container->begin = allocated;
 }
 
 } // namespace gt::game

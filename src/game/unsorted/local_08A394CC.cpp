@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A394CCu, mProgress_offset, Void, (Game &game, u32 out, u32 holde
         mProgress_holder_from_2(game, &holder, holder_source);
         const Ptr<Object_08A394CC_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A394CC_node> node = source->f0;
+        const Ptr<Object_08A394CC_node> node = source->node;
         if (node == 0u) gt_core_null_object_check(game);
         const u32 getter = node->f0->f54;
         object->f1C = call_pointer(game, getter, {node}).f0;

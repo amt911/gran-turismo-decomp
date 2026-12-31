@@ -136,10 +136,10 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
 
     // Driver weight.
     if (self->vehicle_state.drivetrain_type == 7u) {
-        mass = add_zr926(mass, static_cast<float>(settings->f3));
+        mass = add_zr926(mass, static_cast<float>(settings->mass_increment));
         self->mass = mass;
     } else {
-        const u32 weight = settings->f3 + settings->f4;
+        const u32 weight = settings->mass_increment + settings->weight_increment;
         self->mass = add_zr926(mass, static_cast<float>(weight));
     }
 
@@ -222,8 +222,8 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
     for (u32 axle = 0u; axle < 2u; ++axle) self->camber_gain[axle] = float_of(0x4198C9EBu);
     // Spring force scales.
     for (u32 axle = 0u; axle < 2u; ++axle) {
-        const float low = mul_zr926(static_cast<float>(settings->f108), float_of(0x42C40000u));  // 98
-        const float high = mul_zr926(static_cast<float>(settings->f109), float_of(0x42C40000u));
+        const float low = mul_zr926(static_cast<float>(settings->low_value), float_of(0x42C40000u));  // 98
+        const float high = mul_zr926(static_cast<float>(settings->high_value), float_of(0x42C40000u));
         const float difference = high - low;
         self->f1420[axle] = low - difference;
         self->f1428[axle] = difference / mul_zr926(self->vehicle_state.fB8[axle], float_of(0x46192000u));  // 9800
@@ -280,7 +280,7 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
 
     {
         const float downforce = add_zr926(self->axle_drag[0u], self->axle_drag[1u]);
-        const float extra = mul_zr926(mul_zr926(static_cast<float>(settings->fA), milli), downforce);
+        const float extra = mul_zr926(mul_zr926(static_cast<float>(settings->downforce_extra), milli), downforce);
         self->drag_factor = add_zr926(self->drag_factor, extra);
         self->kind = rec->f2C;
         self->side_scale = mul_zr926(static_cast<float>(rec->f2D), centi);
@@ -393,7 +393,7 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
             denominator = denominator - unsprung;
         }
         ratio = numerator / denominator;
-        const u32 strength = power_scale >= 1.0f ? u32(settings->f19B) : u32(settings->f19C);
+        const u32 strength = power_scale >= 1.0f ? u32(settings->high_power_strength) : u32(settings->f19C);
         if (strength == 0u)
             ratio = 1.0f;
         else if (strength != 100u)
@@ -406,9 +406,9 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
 
     // The three moments of inertia.
     const u32 record_inertia = rec->inertia;
-    const u32 third_percent = settings->f1A0;
-    const u32 first_percent = settings->f19E;
-    const u32 second_percent = settings->f19F;
+    const u32 third_percent = settings->third_percent;
+    const u32 first_percent = settings->first_percent;
+    const u32 second_percent = settings->second_percent;
     float inertia = float_of(0x45BB8000u);  // 6000
     if (record_inertia != 0u) inertia = mul_zr926(static_cast<float>(record_inertia), 100.0f);
 
@@ -533,7 +533,7 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
         const float front_arm = self->f10[0u];
         const float rear_arm = self->f10[1u];
         const float total_mass = self->mass;
-        const float step = mul_zr926(static_cast<float>(settings->f7), centi);
+        const float step = mul_zr926(static_cast<float>(settings->step), centi);
         const float rear_sum = add_zr926(second_inertia, mul_zr926(rear_arm, mul_zr926(total_mass, rear_arm)));
         const float front_sum = add_zr926(second_inertia, mul_zr926(front_arm, mul_zr926(total_mass, front_arm)));
         self->axle_factor[1u] = step / rear_arm;
@@ -547,8 +547,8 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
     for (u32 axle = 0u; axle < 2u; ++axle) {
         const Ptr<Object_089426C4_tyre> tyre = get_slot_by_row_and_column(game, self, 2u * axle, 0u);
         u32 slip_setting = rec->slip_setting[axle];
-        const float friction = tyre->f8;
-        const float friction_gain = tyre->f16C;
+        const float friction = tyre->friction;
+        const float friction_gain = tyre->friction_gain;
         const float grip = self->grip[axle];
         const float threshold = self->f1350[axle];
         float force;
@@ -659,7 +659,7 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
         const Ptr<Object_089426C4_gearbox> gearbox = word(game, frame.at(0x158u));
         const s32 wanted = static_cast<s32>(u16_at(game, frame.at(0x58u)));
         const s32 cap = static_cast<s32>(gearbox->f36) - 0x1F4;
-        gearbox->f48 = static_cast<u32>(wanted < cap ? wanted : cap);
+        gearbox->clamped_value = static_cast<u32>(wanted < cap ? wanted : cap);
     }
 
     // Top speed: step up through the speeds while the drive force beats the resistance.
@@ -702,8 +702,8 @@ GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRe
                     drive = mul_zr926(drive, local_4);
                 const float front_load = add_zr926(mul_zr926(squared, self->axle_drag[0u]), self->weight);
                 const float total_load = add_zr926(mul_zr926(squared, self->axle_drag[1u]), front_load);
-                const float curve = evaluate_curve_at(game, address_of(torque_curve->f0), metres_per_second);
-                const float rolling = mul_zr926(mul_zr926(curve, torque_curve->f148), total_load);
+                const float curve = evaluate_curve_at(game, address_of(torque_curve->curve), metres_per_second);
+                const float rolling = mul_zr926(mul_zr926(curve, torque_curve->rolling_coefficient), total_load);
                 float resistance;
                 if (self->layout == 8u) {
                     const float air_scale = func_08954AE0(game);

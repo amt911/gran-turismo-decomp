@@ -840,12 +840,12 @@ GT_FUNCTION(0x08887F14u, Class_08CC1918_refill_slot_element_list, Void, (Game &g
         const u32 payload = source->payload;
         retain_block(game, holder);
         const Ptr<Object_08BA76B8> element = elements->begin + index * 8u;
-        const u32 current = element->f4;
-        element->f0 = payload;
+        const u32 current = element->current;
+        element->payload = payload;
         if (holder != current) {
             retain_block(game, holder);
-            release_block(game, element->f4);
-            element->f4 = holder;
+            release_block(game, element->current);
+            element->current = holder;
         }
         release_block(game, holder);
         ++index;

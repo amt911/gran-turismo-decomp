@@ -94,9 +94,9 @@ GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Ca
     main->f6B0 = 0.0f;
     main->first_curve_damping = 0.0f;
     main->second_curve_damping = 0.0f;
-    main->velocity.f0[0u] = 0.0f;
-    main->velocity.f0[1u] = 0.0f;
-    main->velocity.f0[2u] = 0.0f;
+    main->velocity.velocity[0u] = 0.0f;
+    main->velocity.velocity[1u] = 0.0f;
+    main->velocity.velocity[2u] = 0.0f;
     main->scaled_input = 0.0f;
     main->input_value = 0u;
     main->throttle = 0.0f;

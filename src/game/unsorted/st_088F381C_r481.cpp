@@ -101,8 +101,8 @@ GT_FUNCTION(0x08902C00u, locate_point_between_rows, Void, (Game &game, Ptr<Objec
     GT_LOCAL(Vector3, measure, 0x60u);
     const Ptr<Object_08902C00_row_a> row_a = second + step;
     const Ptr<Object_08902C00_row_b> row_b = third + step;
-    const float second_dx = row_a->fC - row_a->f0;
-    const float second_dz = row_a->f14 - row_a->f8;
+    const float second_dx = row_a->second_x - row_a->first_x;
+    const float second_dz = row_a->second_z - row_a->first_z;
     const float third_dx = row_b->fC - row_b->f0;
     const float third_dz = row_b->f14 - row_b->f8;
     put_float(game, across + 8u, third_dz);

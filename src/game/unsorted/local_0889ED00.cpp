@@ -128,7 +128,7 @@ GT_FUNCTION(0x0889ED00u, Class_08CC2420_destroy_and_free, Void, (Game &game, Ptr
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08BED9A0u, Class_08CCDE20_read_element_vector, Void, (Game &game, Ptr<Object_08BED9A0> self, Ptr<Object_08970758_1> target)) {
     GT_FRAME(0xB0u);
-    const u32 n = self->f8;
+    const u32 n = self->count;
     if (signed_of(n) > 0) {
         const Ptr<Object_08BE5A78> vec = self->fC;
         GT_LOCAL(Object_089D76A8, temp, 0x44u);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08BED9A0u, Class_08CCDE20_read_element_vector, Void, (Game &game, 
 GT_FUNCTION(0x08C0D538u, Class_08CCFCC8_read_element_list, Void, (Game &game, Ptr<Object_08C0D538> self, Ptr<Object_08970758_1> target)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(Object_089F9B34, local_84, 0x84u);
-    const u32 n = self->f8;
+    const u32 n = self->element_count;
     if (signed_of(n) > 0) {
         const Ptr<Object_08BE5A78> vec = self->fC;
         GT_LOCAL(u32, temp, 0x54u);
@@ -261,9 +261,9 @@ GT_FUNCTION(0x08C11D08u, Class_08CCFFA8_serialize_element_vector, Void, (Game &g
         temp->element[0u].f48 = 1.0f;
         temp->element[0u].f44 = 1.0f;
     };
-    const u32 n = self->f8;
+    const u32 n = self->count;
     if (signed_of(n) > 0) {
-        const Ptr<Object_08BE6244> vec = self->fC;
+        const Ptr<Object_08BE6244> vec = self->vector;
         GT_LOCAL(Object_089D76A8, temp, 0x80u);
         fill_default(&temp);
         const Ptr<Object_08BE7730_1> end = vec->end;
@@ -279,13 +279,13 @@ GT_FUNCTION(0x08C11D08u, Class_08CCFFA8_serialize_element_vector, Void, (Game &g
         const u32 desc = frame.at(4u);
         for (u32 i = 0u; i != n; ++i) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
-            descriptor_init(game, desc, methods_08CCFFC0, self->fC->begin + 0x60u * i);
+            descriptor_init(game, desc, methods_08CCFFC0, self->vector->begin + 0x60u * i);
             call_pointer(game, vtable->read_method, {target, desc, vtable});
             descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
         }
         return;
     }
-    const Ptr<Object_08BE6244> vec = self->fC;
+    const Ptr<Object_08BE6244> vec = self->vector;
     GT_LOCAL(Object_089D76A8, temp, 0x20u);
     fill_default(&temp);
     const Ptr<Object_08BE7730_1> end = vec->end;
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08C11D08u, Class_08CCFFA8_serialize_element_vector, Void, (Game &g
     temp.element[0].f0 = methods_08CCFF88;
     func_089D6684(game, &temp.element[0].f0);
     const u32 desc = frame.at(4u);
-    const Ptr<Object_08BE7730> first = self->fC->begin;
+    const Ptr<Object_08BE7730> first = self->vector->begin;
     descriptor_init(game, desc, methods_08CCFFC0, first);
     Class_08CCFFC0_read_named_block(game, desc, target);
     descriptor_release(game, desc, methods_08CCD990, frame.at(0u));

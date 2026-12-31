@@ -23,8 +23,8 @@ GT_FUNCTION(0x08C10A58u, Class_08CCFFD8_get_indexed_color, Word, (Game &game, Pt
     const u32 extra = get_held_integer(game, context);
 
     const u32 object = source->f0;
-    const u32 first_code = self->f18;
-    const u32 first_member = self->f14;
+    const u32 first_code = self->first_code;
+    const u32 first_member = self->first_member;
     const Ptr<Object_08C10A58_first_this> first_this = object + static_cast<u32>(signed_of(first_code) >> 1);
     u32 first_target = first_member;
     if ((first_code & 1u) != 0u) {
@@ -34,12 +34,12 @@ GT_FUNCTION(0x08C10A58u, Class_08CCFFD8_get_indexed_color, Word, (Game &game, Pt
     }
     const u32 middle = call_address(game, first_target, {first_this, first_code, first_member, first_target}).v0;
 
-    const u32 second_code = self->f20;
+    const u32 second_code = self->second_code;
     const Ptr<Object_08C10A58_second_this> second_this = middle + static_cast<u32>(signed_of(second_code) >> 1);
     u32 second_target;
     if ((second_code & 1u) != 0u) {
         const u32 offset = self->f1C;
-        second_target = word(game, second_this->f0 + offset);
+        second_target = word(game, second_this->base + offset);
     } else {
         second_target = self->f1C;
     }
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C10A58u, Class_08CCFFD8_get_indexed_color, Word, (Game &game, Pt
 
     GT_LOCAL(Object_08BEFE64_1, local, 0x10u);
     copy_vec4_over_default_2(game, address_of(local), answer);
-    local.color = answer->f10;
+    local.color = answer->color;
     make_color_object(game, address_of(local_0), &local);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);

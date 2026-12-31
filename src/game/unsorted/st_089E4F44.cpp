@@ -41,7 +41,7 @@ GT_FUNCTION(0x089E4F44u, mIconBox_handle_direction_key, Word, (Game &game, Ptr<m
     if (busy != 0u) {
         return busy;
     }
-    const u32 key = event->f28;
+    const u32 key = event->key;
     u32 stored = 0u;
     bool first = false;
     switch (key) {
@@ -108,7 +108,7 @@ GT_FUNCTION(0x089E6520u, mIconBox_set_owner_and_reload_object, Void, (Game &game
     self->last_row = 0xFFFFFFFFu;
     self->f1D0 = 0u;
     const Ptr<Object_089E6520_source> source = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
-    if (source != 0u) String_assign(game, address_of(self->text), address_of(source->f128));
+    if (source != 0u) String_assign(game, address_of(self->text), address_of(source->text));
     static constexpr u32 kNames[3] = {text_08CA7A1C, text_08CA7A2C, text_08CA7A3C};
     static constexpr u32 kFields[3] = {0x184u, 0x188u, 0x18Cu};
     const u32 temps[3] = {frame.at(8u), frame.at(4u), frame.at(0u)};
@@ -162,7 +162,7 @@ GT_FUNCTION(0x089E8340u, get_cell_gap_y, Float, (Game &game, Ptr<Object_089699D8
         return self->source.f14;
     }
     const Ptr<Object_089E8340_entry> entry = get_current_array_element_2(game, self, static_cast<u32>(index));
-    return entry->f1C;
+    return entry->cell_gap_y;
 }
 
 // get_cell_gap_x(self, index_word, row): index = get_cell_index(self, index_word, row); if index is in [0, get_item_count(self)) returns the
@@ -178,7 +178,7 @@ GT_FUNCTION(0x089E83A4u, get_cell_gap_x, Float, (Game &game, Ptr<Object_089699D8
         return self->source.f8[0u].f8;
     }
     const Ptr<Object_089E83A4_entry> entry = get_current_array_element_2(game, self, static_cast<u32>(index));
-    return entry->f18;
+    return entry->cell_gap_x;
 }
 
 // mIconBox_construct(self): constructor: builds the base mScrollArea_construct(self), sets vtables +0/+0x38, initialises the fields
@@ -188,11 +188,11 @@ GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> se
     {
         GT_FRAME(0x10u);
         mScrollArea_construct(game, pointer_cast<mScrollArea>(self));
-        const u32 flags = (self->f150 | 0x1u) & ~0x1Eu;
+        const u32 flags = (self->flags | 0x1u) & ~0x1Eu;
         self->method_table = methods_of_mIconBox;
         self->secondary_method_table = methods_08CC9608;
         self->interpolate_ratio = float_of(0x3E4CCCCDu);
-        self->f150 = flags;
+        self->flags = flags;
         self->step_min[1u] = 1u;
         self->v_magnify = 1.0f;
         self->y_scroll_point = 0.5f;
@@ -276,7 +276,7 @@ GT_FUNCTION(0x089EF8A8u, mGraphFace_destroy_and_free, Void, (Game &game, Ptr<mGr
 GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> object, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    String_assign(game, address_of(object->f23C), source);
+    String_assign(game, address_of(object->string), source);
     const u32 entry = object + 0x244u;
     func_089E4C14(game, &slot, &g_empty_holder);
     if (entry != address_of(slot)) gt_core_holder_reset(game, entry, slot);
@@ -308,7 +308,7 @@ GT_FUNCTION(0x089F531Cu, construct_variant, Word, (Game &game, Ptr<Object_089F51
     GT_FRAME(0x10u);
     Class_08CCF8B0_construct(game, pointer_cast<Object_089E4AEC>(self), source);
     self->method_table = methods_08CCFB80;
-    self->held_object = source->f14C;
+    self->held_object = source->held_object;
     return methods_08CCFB80;
 }
 

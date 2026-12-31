@@ -138,7 +138,7 @@ GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Obj
     self->f1C = static_cast<float>(record->f1) * kHundredth;
     self->f20 = static_cast<float>(signed_of(100u - record->f2)) * kHundredth;
     if (fixed == 0u) {
-        self->negative_slip_threshold = static_cast<float>(record->f3) * kNegTenThousand;
+        self->negative_slip_threshold = static_cast<float>(record->negative_slip_threshold) * kNegTenThousand;
         self->reduction_factor = static_cast<float>(record->f4) * kHundredth;
     } else {
         self->negative_slip_threshold = 0.0f;
@@ -184,14 +184,14 @@ GT_FUNCTION(0x08A1E0BCu, run_delete_request, Word, (Game &game, u32 context, u32
         put(game, frame.at(0x1Cu), first_name);
         put(game, frame.at(0x20u), second_name);
         Ptr<Object_08A1CECC_3> records = 0u;
-        const u32 name_list = objects->f8;
+        const u32 name_list = objects->name_list;
         if (count == 3 && name_list != 0u) {
             GT_LOCAL(u32, list, 8u);
             const s32 name_count = static_cast<s32>(call_virtual(game, name_list, 0x7Cu, {name_list}).v0);
             const u32 bytes = static_cast<u32>(name_count + 1) * 0x14u;
             records = static_cast<u32>(operator_new_array(game, bytes));
             for (s32 i = 0; i < name_count; ++i) {
-                const u32 item = objects->f8;
+                const u32 item = objects->name_list;
                 if (item == 0u) gt_core_null_object_check(game);
                 call_virtual(game, item, 0x84u, {address_of(list), item, static_cast<u32>(i)});
                 const u32 name = list;

@@ -574,7 +574,7 @@ GT_FUNCTION(0x08B36358u, format_to_sink, Word, (Game &game, Ptr<Object_08B36358>
             put(game, frame.at(0), cursor);
             character = *Ptr<s8>{cursor};
         }
-        sink->fC = flags;
+        sink->flags = flags;
 
         // 0x08B36484: the width: digits, '*' (a negative one negates and sets the '+' bit, as the
         // original does), or none.
@@ -703,7 +703,7 @@ GT_FUNCTION(0x08B36358u, format_to_sink, Word, (Game &game, Ptr<Object_08B36358>
             failed = !float_field(game, frame, sink, va, spec, static_cast<u32>(character));
             break;
         default: {
-            const u32 slot = sink->f0->f8;
+            const u32 slot = sink->vtable->f8;
             // a2 still holds the address of the conversion character, and the callee sees it.
             failed = call_pointer(game, slot, {sink, static_cast<u32>(character), cursor}).v0 == 0xFFFFFFFFu;
             if (!failed) put(game, frame.at(0x2C8), va);

@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A6A40Cu, quote_identifier_if_needed, Void, (Game &game, u32 resu
     constexpr u32 kFree = 0x08B8542Cu;
     GT_LOCAL(u32, working, 4u);
     GT_LOCAL(u32, second, 8u);
-    u32 text = source->f4;
+    u32 text = source->text;
     working = kEmpty + 0xCu;
     u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(*Ptr<u8>{text})));
     if (character == 0u) {

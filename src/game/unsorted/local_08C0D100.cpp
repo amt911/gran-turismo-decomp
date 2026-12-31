@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> 
         if (constructed != 0u) {
             element_copy_value(game, constructed, value);
             constructed->f0 = kElementVtable;  // delay slot of the first call
-            copy_color_array_storage(game, address_of(constructed->f20), address_of(value->f20));
+            copy_color_array_storage(game, address_of(constructed->color_array), address_of(value->f20));
             copy_color_array_storage(game, constructed + 0x30u, value + 0x30u);
         }
         const Ptr<Object_089F7908> end_stale = pointer_cast<Object_089F7908>(vector->end);

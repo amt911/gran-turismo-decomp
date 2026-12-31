@@ -78,10 +78,10 @@ GT_FUNCTION(0x08B18B98u, parse_decimal_digits, Word, (Game &game, Ptr<s8> start,
 // Appends node to the list at list+0xC (head +0, tail +4, count +8, node next at +4), clearing node's next.
 // v0 is node+4 (0 when node is null) and v1 the new count.
 GT_FUNCTION(0x08B18DC4u, append_node_to_external_list, Void, (Game &game, Ptr<Object_08B18DC4> list, Ptr<Object_08B18DC4_1> node)) {
-    const Ptr<Object_08B18DC4_1> tail = list->f10;
-    list->f10 = node;
-    if (tail != 0u) tail->f4 = node;
-    else list->fC = node;
+    const Ptr<Object_08B18DC4_1> tail = list->tail;
+    list->tail = node;
+    if (tail != 0u) tail->next = node;
+    else list->head = node;
     const Ptr<u32> next_field = node != 0u ? node + 0x4u : 0u;
     *next_field = 0u;
     const u32 count = list->f14 + 1u;
@@ -91,11 +91,11 @@ GT_FUNCTION(0x08B18DC4u, append_node_to_external_list, Void, (Game &game, Ptr<Ob
 // Appends node (next at +0) to the global list at 0x08D688EC and returns the new count in v0.
 GT_FUNCTION(0x08B18E40u, append_to_global_list_2, Void, (Game &game, Ptr<Object_08B18E40> node)) {
     const Ptr<Object_08B18E40_list> list = &g_table_a_list;
-    const Ptr<Object_08B18E40> tail = list->f4;
-    list->f4 = node;
-    if (tail != 0u) tail->f0 = node;
-    else list->f0 = node;
-    node->f0 = 0u;
+    const Ptr<Object_08B18E40> tail = list->tail;
+    list->tail = node;
+    if (tail != 0u) tail->next = node;
+    else list->head = node;
+    node->next = 0u;
     const u32 count = list->f8 + 1u;
     list->f8 = count;
 }
@@ -116,8 +116,8 @@ GT_FUNCTION(0x08B18F18u, find_node_by_id, Word, (Game &game, u32 key)) {
 // (guest::strcmp returns 0), or 0 when the list ends.
 GT_FUNCTION(0x08B18FA8u, find_node_by_name, Word, (Game &game, Ptr<u8> key)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B18FA8_result> node = g_table_b_list->f0; node != 0u; node = node->f4) {
-        if (gt_libc_strcmp(game, node->f8, key) == 0u) {
+    for (Ptr<Object_08B18FA8_result> node = g_table_b_list->f0; node != 0u; node = node->next) {
+        if (gt_libc_strcmp(game, node->name, key) == 0u) {
             return node;
         }
     }

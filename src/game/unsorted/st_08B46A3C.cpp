@@ -92,9 +92,9 @@ GT_FUNCTION(0x08B46AA0u, accept_connection, Void, (Game &game, Ptr<Object_08B462
     }
 
     const Ptr<Object_08B46AA0_entry> entry = call_virtual(game, self, 0xA0u, {self, 0x2400u}).v0;
-    entry->f0 = received;
-    const Ptr<Object_08B3F7CC> entry_name = address_of(entry->f1A);
-    set_six_byte_key(game, address_of(entry->f4), self + 0x70u);
+    entry->received = received;
+    const Ptr<Object_08B3F7CC> entry_name = address_of(entry->name);
+    set_six_byte_key(game, address_of(entry->key), self + 0x70u);
     copy_record_4(game, entry_name, &address);
     func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(entry_name), port);
     put8(game, entry + 0x30u, 1u);
@@ -145,13 +145,13 @@ GT_FUNCTION(0x08B46ED8u, Class_08CDAAB8_open_pdp_socket, Word, (Game &game, Ptr<
     }
     const Ptr<Object_08B46ED8_record> record = call_virtual(game, object, 0xA0u, {object, 0u}).v0;
     const u32 block = record + 4u;
-    record->f0 = handle;
+    record->handle = handle;
     set_six_byte_key(game, block, object + 0x70u);
     func_08B3FA3C(game, block, port);
     record->f30 = 1u;
     record->f32 = 1u;
     append_new_record(game, object, record);
-    return record->f0;
+    return record->handle;
 }
 
 // Builds a request on the stack from a1-a3 and the object's virtual +0x3C, then passes it to the virtual +0x64 with t0 and

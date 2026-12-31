@@ -298,7 +298,7 @@ GT_FUNCTION(0x08BAA534u, func_08BAA534, Void, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08BAA544u, Class_08CC1B18_call_object_virtual, Void, (Game &game, Ptr<u32>, Ptr<Object_08BAA544_1> object)) {
     if (object == 0u) return;
-    const u32 handler = object->f0->f4;
+    const u32 handler = object->method_table->f4;
     call_address(game, handler, {object});
 }
 
@@ -311,15 +311,15 @@ GT_FUNCTION(0x08BAA564u, func_08BAA564, Void, (Game &game, Ptr<u32>, u32 ptr)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the plain (non-virtual) form of the pointer to member (adjust bit 0 clear), and an element 0 (`movz`: the next pointer is read from address 0). The compared cases walk non-empty lists with the virtual form.
 GT_FUNCTION(0x08BAA56Cu, call_method_on_each, Word, (Game &game, Ptr<Object_08BAA56C> begin, Ptr<Object_08BAA56C_1> end_pointer, Ptr<Object_08BAA56C_2> pair)) {
     GT_FRAME(0x40u);
-    u32 element = begin->f0;
-    const u32 end = end_pointer->f0;
+    u32 element = begin->element;
+    const u32 end = end_pointer->end;
     const u32 function_word = pair->function_word;
     const u32 adjust = pair->adjust;
     low_word_before(game, element);
     if (element != end) {
         for (;;) {
             const Ptr<Object_08BAA56C_receiver> receiver = element + static_cast<u32>((static_cast<s32>(adjust) >> 1));
-            const u32 function = (adjust & 1u) != 0u ? word(game, receiver->f0 + function_word) : function_word;
+            const u32 function = (adjust & 1u) != 0u ? word(game, receiver->function_base + function_word) : function_word;
             call_address(game, function, {receiver});
             const u32 next = word(game, element == 0u ? 0u : element + 4u);
             if (next == end) break;
@@ -355,17 +355,17 @@ GT_FUNCTION(0x08BAA694u, func_08BAA694, Word, (Game &game)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the plain (non-virtual) form of the pointer to member (adjust bit 0 clear: v1 stays the function word), and an element 0 (`movz`: the next pointer is read from address 0). The compared cases walk non-empty lists with the virtual form.
 GT_FUNCTION(0x08BAA778u, call_method_on_each_with_args, Word, (Game &game, Ptr<Object_08BAA778> out, Ptr<Object_08BAA778_1> begin, Ptr<Object_08BAA778_2> end_pointer, Ptr<Object_08BAA778_3> functor)) {
     GT_FRAME(0x30u);
-    u32 element = begin->f0;
+    u32 element = begin->element;
     const u32 end = end_pointer->f0;
-    const u32 adjust = functor->fC;
+    const u32 adjust = functor->adjust;
     const u32 second = functor->f4;
     const u32 first = functor->f0;
-    const u32 function_word = functor->f8;
+    const u32 function_word = functor->function_word;
     low_word_before(game, element);
     if (element != end) {
         for (;;) {
             const Ptr<Object_08BAA778_receiver> receiver = element + static_cast<u32>((static_cast<s32>(adjust) >> 1));
-            const u32 function = (adjust & 1u) != 0u ? word(game, receiver->f0 + function_word) : function_word;
+            const u32 function = (adjust & 1u) != 0u ? word(game, receiver->function_base + function_word) : function_word;
             call_address(game, function, {receiver, first, second});
             const u32 next = word(game, element == 0u ? 0u : element + 4u);
             if (next == end) break;
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08BAA778u, call_method_on_each_with_args, Word, (Game &game, Ptr<O
     }
     out->f4 = second;
     out->f0 = first;
-    out->f8 = function_word;
+    out->function_word = function_word;
     out->fC = adjust;
     return out;
 }
@@ -405,8 +405,8 @@ GT_FUNCTION(0x08BAAA68u, Class_08CC1A10_get_current_group_item_member, Word, (Ga
     const Ptr<Object_08BAAA68_record> record = self + (group << 4) + (group << 6) + 0x10;
     u32 item = 0;
     if (static_cast<s32>(group) >= 0 && record != 0 && static_cast<s32>(index) >= 0) {
-        const u32 end = record->f44;
-        const Ptr<Object_08BAAA68_begin> begin = record->f40;
+        const u32 end = record->end;
+        const Ptr<Object_08BAAA68_begin> begin = record->begin;
         const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2) * 0x2FA0BE83u;
         if (static_cast<s32>(index) < static_cast<s32>(count)) item = begin + index * 0xAC + 0xA4;
     }
@@ -425,7 +425,7 @@ GT_FUNCTION(0x08BAAAE0u, copy_record_range_wordwise, Void, (Game &game, Ptr<Obje
                 for (u32 offset = 0u; offset <= 0xA0u; offset += 4u)
                     put(game, destination + offset, word(game, source + offset));
                 const u32 carried = source->fA8;
-                destination->fA4 = methods_08CC3528;
+                destination->method_table = methods_08CC3528;
                 destination->fA8 = carried;
             }
             ++source;

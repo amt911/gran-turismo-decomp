@@ -156,10 +156,10 @@ GT_FUNCTION(0x089306DCu, load_databases_for_index, Word, (Game &game, u32 index,
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     const Ptr<Object_089306DC_primary> primary = slot_offset + &g_ring_slot_table;
-    if (primary->f0 != 0u) return 0x1u;
+    if (primary->database != 0u) return 0x1u;
     u32 object = static_cast<u32>(operator_new(game, 0x64u));
     Class_08CC67E8_construct_2(game, object);
-    primary->f0 = object;
+    primary->database = object;
     const u32 source = SpecDB_instance(game);
     const u32 name = word(game, slot_offset + data_database_name_table);
     const u32 other = source + 0xCu;
@@ -170,16 +170,16 @@ GT_FUNCTION(0x089306DCu, load_databases_for_index, Word, (Game &game, u32 index,
     Frame buffer_frame(game, with_bit_field(length + 0x23u, 0u, 0u, 4u));
     const u32 buffer = buffer_frame.at(0u);
     gt_libc_snprintf(game, buffer, length + 5u, text_08CA1F20, other, name);
-    load_gtdb_record(game, primary->f0, buffer);
+    load_gtdb_record(game, primary->database, buffer);
     const Ptr<Object_089306DC_secondary> secondary = slot_offset + table_ring_slots;
-    if (flag != 1u || secondary->f0 != 0u) {
+    if (flag != 1u || secondary->database != 0u) {
         return 1u;
     }
     const Ptr<Object_08937DE8> created = static_cast<u32>(operator_new(game, 0xCu));
     Class_08CC67D8_construct_2(game, created);
-    secondary->f0 = created;
+    secondary->database = created;
     gt_libc_snprintf(game, buffer, length + 5u, text_08CA1F2C, other, name);
-    load_gtid_record(game, secondary->f0, buffer);
+    load_gtid_record(game, secondary->database, buffer);
     return 1u;
 }
 
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08930A9Cu, copy_car_short_name, Word, (Game &game, u32 self, u32 k
     const u32 result = get_record_three_words(game, self, key_high, &local_0);
     if (result == 0u) return result;
     const Ptr<Object_08930A9C_table> table = SpecDB_instance(game);
-    const Ptr<u8> name = get_string_by_index(game, table->f1F0, local_0.short_name_index);
+    const Ptr<u8> name = get_string_by_index(game, table->string_table, local_0.short_name_index);
     return libc_strncpy(game, out, name, n);
 }
 
@@ -292,7 +292,7 @@ GT_FUNCTION(0x08931044u, get_table_entry_count, Word, (Game &game, u32 self)) {
     u32 result = 0xFFFFFFFFu;
     if (found != 0u) {
         const Ptr<Object_08931044_answer> answer = found->f4;
-        result = answer->f4;
+        result = answer->entry_count;
     }
     return result;
 }
@@ -327,7 +327,7 @@ GT_FUNCTION(0x089311ECu, copy_car_name, Word, (Game &game, u32 self, u32 code_hi
     const u32 found = get_record_three_words(game, self, code_high, &local_0);
     if (found == 0u) return found;
     const Ptr<Object_089311EC_owner> owner = SpecDB_instance(game);
-    const Ptr<u8> answer = get_string_by_index(game, owner->f1F0, local_0.name_index);
+    const Ptr<u8> answer = get_string_by_index(game, owner->string_table, local_0.name_index);
     return libc_strncpy(game, sink, answer, tail);
 }
 
@@ -355,7 +355,7 @@ GT_FUNCTION(0x08931350u, get_record_string_for_key, Word, (Game &game, u32 self,
     u32 result = 0u;
     if (found != 0u) {
         const Ptr<Object_08931350_r5> holder = SpecDB_instance(game);
-        const Ptr<Object_08937B28> object = holder->f1EC;
+        const Ptr<Object_08937B28> object = holder->string_table;
         const u32 index = word(game, record + 4u);
         result = get_string_by_index(game, object, index);
     }
@@ -367,22 +367,22 @@ GT_FUNCTION(0x0893168Cu, func_0893168C, Void, (Game &game, Ptr<Object_08838DA8> 
 }
 
 GT_FUNCTION(0x08931694u, func_08931694, Word, (Game &game, Ptr<Object_08931694> self)) {
-    const Ptr<Object_08931694_inner> inner = self->f4;
+    const Ptr<Object_08931694_inner> inner = self->inner;
     return inner->f8A;
 }
 
 GT_FUNCTION(0x089316A0u, func_089316A0, Word, (Game &game, Ptr<Object_089316A0> self)) {
-    const Ptr<Object_089316A0_inner> inner = self->f4;
+    const Ptr<Object_089316A0_inner> inner = self->inner;
     return inner->f8B;
 }
 
 GT_FUNCTION(0x089316ACu, func_089316AC, Word, (Game &game, Ptr<Object_089316AC> self)) {
-    const Ptr<Object_089316AC_inner> inner = self->f4;
+    const Ptr<Object_089316AC_inner> inner = self->inner;
     return inner->f8C;
 }
 
 GT_FUNCTION(0x089316B8u, func_089316B8, Word, (Game &game, Ptr<Object_089316B8> self)) {
-    const Ptr<Object_089316B8_inner> inner = self->f4;
+    const Ptr<Object_089316B8_inner> inner = self->inner;
     return inner->f8D;
 }
 
@@ -605,7 +605,7 @@ GT_FUNCTION(0x08931910u, get_second_id_string, Word, (Game &game, Ptr<Object_089
     GT_FRAME(0x10u);
     const Ptr<Object_089364AC> first = SpecDB_instance(game);
     frame.close();
-    return find_string_by_ids(game, first, 0u, self->f8, self->fC);
+    return find_string_by_ids(game, first, 0u, self->second_id_low, self->second_id_high);
 }
 
 // 0x08931940: the same with the words at +0x10 and +0x14.
@@ -613,7 +613,7 @@ GT_FUNCTION(0x08931940u, get_third_id_string, Word, (Game &game, Ptr<Object_0893
     GT_FRAME(0x10u);
     const Ptr<Object_089364AC> first = SpecDB_instance(game);
     frame.close();
-    return find_string_by_ids(game, first, 0u, self->f10, self->f14);
+    return find_string_by_ids(game, first, 0u, self->third_id_low, self->f14);
 }
 
 GT_FUNCTION(0x08931970u, func_08931970, DoubleWord, (Game &game, Ptr<Object_089316D0> self)) {
@@ -630,9 +630,9 @@ GT_FUNCTION(0x08931990u, get_prize_by_index, Word, (Game &game, Ptr<Object_08931
 // A time record (minutes, seconds, milliseconds) as milliseconds.
 GT_FUNCTION(0x089319C8u, get_first_time_in_milliseconds, Word, (Game &game, Ptr<Object_089319C8> self)) {
     const Ptr<Object_089319C8_record> record = self->f4;
-    const u32 seconds = record->f73;
-    const u32 minutes = record->f72;
-    const u32 millis = record->f10;
+    const u32 seconds = record->seconds;
+    const u32 minutes = record->minutes;
+    const u32 millis = record->millis;
     return seconds * 1000u + minutes * 0xEA60u + millis;
 }
 
@@ -640,16 +640,16 @@ GT_FUNCTION(0x089319C8u, get_first_time_in_milliseconds, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08931A04u, get_second_time_in_milliseconds, Word, (Game &game, Ptr<Object_08931A04> self)) {
     const Ptr<Object_08931A04_record> record = self->f4;
     const u32 seconds = record->f75;
-    const u32 minutes = record->f74;
-    const u32 millis = record->f12;
+    const u32 minutes = record->minutes;
+    const u32 millis = record->millis;
     return seconds * 1000u + minutes * 0xEA60u + millis;
 }
 
 GT_FUNCTION(0x08931A40u, get_third_time_in_milliseconds, Word, (Game &game, Ptr<Object_08931A40> self)) {
     const Ptr<Object_08931A40_record> record = self->f4;
-    const u32 seconds = record->f77;
-    const u32 minutes = record->f76;
-    const u32 millis = record->f14;
+    const u32 seconds = record->seconds;
+    const u32 minutes = record->minutes;
+    const u32 millis = record->millis;
     return seconds * 1000u + minutes * 0xEA60u + millis;
 }
 
@@ -811,7 +811,7 @@ GT_FUNCTION(0x08932528u, get_first_id_string, Word, (Game &game, Ptr<Object_0893
     GT_FRAME(0x10u);
     const Ptr<Object_089364AC> first = SpecDB_instance(game);
     frame.close();
-    return find_string_by_ids(game, first, 0u, self->f0, self->f4);
+    return find_string_by_ids(game, first, 0u, self->first_id_low, self->first_id_high);
 }
 
 // func_08932558(pair) -> the 64-bit value at pair; CarParameter::car_code(holder) -> that of row (signed byte
@@ -828,7 +828,7 @@ GT_FUNCTION(0x08932564u, func_08932564, DoubleWord, (Game &game, Ptr<Object_0893
 GT_FUNCTION(0x08932598u, is_cvt, Word, (Game &game, Ptr<Object_08932598> self)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089364AC> object = SpecDB_instance(game);
-    load_record_by_key(game, object, 0u, self->f40, self->f44, frame.at(0u));
+    load_record_by_key(game, object, 0u, self->key_low, self->key_high, frame.at(0u));
     const u32 kind = (u8_at(game, frame.at(0x23u)) - 1u) & 0xFFu;
     return kind < 2u ? 1u : 0u;
 }
@@ -837,8 +837,8 @@ GT_FUNCTION(0x089325E0u, is_automatic_only, Word, (Game &game, Ptr<Object_089325
     GT_FRAME(0x40u);
     {
         const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-        const u32 key_a = self->f40;
-        const u32 key_b = self->f44;
+        const u32 key_a = self->key_a;
+        const u32 key_b = self->key_b;
         (void)load_record_by_key(game, registry, 0u, key_a, key_b, frame.at(0u));
     }
     const u32 kind = u8_at(game, frame.at(35u));
@@ -851,8 +851,8 @@ GT_FUNCTION(0x08932688u, is_transmission_kind_1_3_4_7, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x40u);
     const u32 slot = frame.at(0u);
     const Ptr<Object_089364AC> first = SpecDB_instance(game);
-    const u32 key_low = self->f40;
-    const u32 key_high = self->f44;
+    const u32 key_low = self->key_low;
+    const u32 key_high = self->key_high;
     load_record_by_key(game, first, 0u, key_low, key_high, slot);
     const u32 kind = u8_at(game, slot + 0x23u);
     return (kind == 1u || kind == 3u || kind == 4u || kind == 7u) ? 1u : 0u;
@@ -861,11 +861,11 @@ GT_FUNCTION(0x08932688u, is_transmission_kind_1_3_4_7, Word, (Game &game, Ptr<Ob
 // Forwarders: func_08932730(pair) -> query_database_by_id(pair[0], pair[1]); func_089F0AFC(this) ->
 // release_decoded_buffer(this + 0xC); func_08A94CE8(key) -> Holder_copy(key, the table at 0x08CF6ED8).
 GT_FUNCTION(0x08932730u, func_08932730, DoubleWord, (Game &game, Ptr<Object_08932730> self)) {
-    return query_database_by_id(game, self->f0, self->f4);
+    return query_database_by_id(game, self->database_id_low, self->database_id_high);
 }
 
 GT_FUNCTION(0x0893273Cu, func_0893273C, Word, (Game &game, Ptr<Object_0893273C> self)) {
-    return count_entries_for_database_id(game, self->f0, self->f4);
+    return count_entries_for_database_id(game, self->database_id_low, self->f4);
 }
 
 // set_color_index(this, n) -> whether n is under func_0893273C's limit (then stored as the byte +0x10).
@@ -888,7 +888,7 @@ GT_FUNCTION(0x08932798u, func_08932798, Word, (Game &)) {
 // is v0; a -1 byte answers 0.
 GT_FUNCTION(0x089327A0u, query_selected_index, Word, (Game &game, Ptr<Object_089327A0> self, u32 second)) {
     GT_FRAME(0x10u);
-    const s32 selector = self->f10;
+    const s32 selector = self->selector;
     ;  // v1 = -1, as the asm sets it before the test
     u32 value = 0u;
     if (selector != -1) value = func_08932798(game);
@@ -898,8 +898,8 @@ GT_FUNCTION(0x089327A0u, query_selected_index, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x08932890u, get_drivetrain_type, Word, (Game &game, Ptr<Object_08932890> self)) {
     GT_FRAME(0x30u);
     {
-        u32 key_a = self->f38;
-        u32 key_b = self->f3C;
+        u32 key_a = self->key_a;
+        u32 key_b = self->key_b;
         const Ptr<Object_089364AC> registry = SpecDB_instance(game);
         (void)load_record_by_key(game, registry, 0u, key_a, key_b, frame.at(0u));
     }
@@ -909,8 +909,8 @@ GT_FUNCTION(0x08932890u, get_drivetrain_type, Word, (Game &game, Ptr<Object_0893
 GT_FUNCTION(0x08932944u, is_drivetrain_flag_set, Word, (Game &game, Ptr<Object_08932944> self)) {
     GT_FRAME(0x30u);
     {
-        u32 key_a = self->f38;
-        u32 key_b = self->f3C;
+        u32 key_a = self->key_a;
+        u32 key_b = self->key_b;
         const Ptr<Object_089364AC> registry = SpecDB_instance(game);
         (void)load_record_by_key(game, registry, 0u, key_a, key_b, frame.at(0u));
     }
@@ -921,7 +921,7 @@ GT_FUNCTION(0x08932944u, is_drivetrain_flag_set, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08932988u, get_catalog_power, Word, (Game &game, Ptr<Object_08932988> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> handle = SpecDB_instance(game);
-    (void)load_record_by_key(game, handle, 0u, self->f30, self->f34, frame.at(0u));
+    (void)load_record_by_key(game, handle, 0u, self->key_low, self->f34, frame.at(0u));
     const float value = static_cast<float>(static_cast<s32>(u16_at(game, frame.at(0x0000001Eu))));
     const float answer = UnitSystem_get_power_for_display(game, pointer_cast<Object_08B48C30>(&g_unit_system), value);
     const u32 truncated = truncated_word(answer);
@@ -931,7 +931,7 @@ GT_FUNCTION(0x08932988u, get_catalog_power, Word, (Game &game, Ptr<Object_089329
 GT_FUNCTION(0x089329E0u, get_catalog_torque, Word, (Game &game, Ptr<Object_089329E0> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> handle = SpecDB_instance(game);
-    (void)load_record_by_key(game, handle, 0u, self->f30, self->f34, frame.at(0u));
+    (void)load_record_by_key(game, handle, 0u, self->key_low, self->key_high, frame.at(0u));
     const float value = static_cast<float>(static_cast<s32>(u16_at(game, frame.at(0x00000020u))));
     const float answer = UnitSystem_get_torque_for_display(game, &g_unit_system, value);
     const u32 truncated = truncated_word(answer);
@@ -942,21 +942,21 @@ GT_FUNCTION(0x089329E0u, get_catalog_torque, Word, (Game &game, Ptr<Object_08932
 GT_FUNCTION(0x08932A38u, get_record_fifth_halfword, Word, (Game &game, Ptr<Object_08932A38> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-    (void)load_record_by_key(game, registry, 0u, self->f28, self->f2C, frame.at(0u));
+    (void)load_record_by_key(game, registry, 0u, self->key_low, self->f2C, frame.at(0u));
     return u16_at(game, frame.at(0x00000008u));
 }
 
 GT_FUNCTION(0x08932A74u, get_record_sixth_halfword, Word, (Game &game, Ptr<Object_08932A74> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-    (void)load_record_by_key(game, registry, 0u, self->f28, self->f2C, frame.at(0u));
+    (void)load_record_by_key(game, registry, 0u, self->key_low, self->key_high, frame.at(0u));
     return u16_at(game, frame.at(0x0000000Au));
 }
 
 GT_FUNCTION(0x08932AB0u, get_other_record_fifth_halfword, Word, (Game &game, Ptr<Object_08932AB0> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-    (void)load_record_by_key(game, registry, 0u, self->f78, self->f7C, frame.at(0u));
+    (void)load_record_by_key(game, registry, 0u, self->key_low, self->f7C, frame.at(0u));
     return u16_at(game, frame.at(0x00000008u));
 }
 
@@ -968,7 +968,7 @@ GT_FUNCTION(0x08932AECu, get_keyed_record_halfword, Word, (Game &game, Ptr<Objec
     {
         const Ptr<Object_089364AC> registry = SpecDB_instance(game);
         const u32 a1 = later_argument(game, 1);
-        (void)load_record_by_key(game, registry, a1, self->f28, self->f2C, frame.at(0u));
+        (void)load_record_by_key(game, registry, a1, self->key_low, self->key_high, frame.at(0u));
     }
     return u16_at(game, frame.at(12u));
 }

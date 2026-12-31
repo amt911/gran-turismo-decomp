@@ -144,7 +144,7 @@ GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> han
     put(game, kBlock + 0xA0u, func_08AE9534(game));
     for (s32 index = 0; index < static_cast<s32>(list_count.count); ++index) {
         const Ptr<Object_08AEAD38_entry> entry = static_cast<u32>(index) * 0x38u + word(game, kBlock + 0x9Cu);
-        entry->f1C = static_cast<u32>(index);
+        entry->index = static_cast<u32>(index);
     }
     put(game, kBlock + 0x90u, 1u);
 

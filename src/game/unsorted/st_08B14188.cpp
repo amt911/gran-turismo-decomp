@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B16B1Cu, update_value_by_kind_eight, Word, (Game &game, u32 self
         } else {
             answer = call_virtual(game, self, 0xBCu, {self, second, second}).v0;
         }
-        record->fA8 = answer;
+        record->answer = answer;
     }
     return func_08B17AA8(game, handle);
 }

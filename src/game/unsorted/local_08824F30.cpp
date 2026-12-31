@@ -127,7 +127,7 @@ GT_FUNCTION(0x08ADC27Cu, update_while_record_busy, Void, (Game &game, u32 object
     GT_FRAME(0x10u);
     const Ptr<Object_08ADC27C_found> found = get_live_record(game, object, text_08C90EA4);
     if (found == 0u) return;
-    while (nonzero != 0u && static_cast<s32>(found->f198) > 0) {
+    while (nonzero != 0u && static_cast<s32>(found->reference_count) > 0) {
         apply_changes_and_update_submodules(game, 0.0f);
     }
 }
@@ -146,10 +146,10 @@ GT_FUNCTION(0x08B87514u, hMap_get_item, Word, (Game &game, Ptr<Object_08A80F84> 
 // v1 = the low byte of its high result word placed in a frame slot and read back as a word.
 GT_FUNCTION(0x08C59DE0u, func_08C59DE0, DoubleWord, (Game &game, Ptr<Object_08C59DE0> object, Ptr<Object_08C59DE0_1> record, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08C59DE0_table> table = object->f0;
-    const u32 tag = record->f4;
+    const Ptr<Object_08C59DE0_table> table = object->method_table;
+    const u32 tag = record->tag;
     const u32 record_word = record->f0;
-    const u32 target = table->f24;
+    const u32 target = table->method;
     put8(game, frame.at(0xCu), tag);
     put(game, frame.at(8u), record_word);
     high_word_before(game, tag);

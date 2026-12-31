@@ -170,12 +170,12 @@ GT_FUNCTION(0x08889628u, Class_08CC19B0_refill_slot_item_list, Void, (Game &game
         const u32 value = item->f0;
         retain_block(game, block);
         const Ptr<Object_08BA8D90> element = list->begin + index * 8u;
-        const u32 old_block = element->f4;
+        const u32 old_block = element->old_block;
         element->f0 = value;
         if (block != old_block) {
             retain_block(game, block);
-            release_block(game, element->f4);
-            element->f4 = block;
+            release_block(game, element->old_block);
+            element->old_block = block;
         }
         release_block(game, block);
     }

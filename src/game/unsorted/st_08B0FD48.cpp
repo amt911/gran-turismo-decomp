@@ -45,8 +45,8 @@ GT_FUNCTION(0x08B0FD48u, request_configured_file_trailing_pair, Word, (Game &gam
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = pair->f4;
-    const u32 low = pair->f0;
+    const u32 high = pair->high;
+    const u32 low = pair->low;
     local_0.second_end = high;
     local_0.second_start = low;
     local_0.first_start = 0u;
@@ -63,8 +63,8 @@ GT_FUNCTION(0x08B0FF00u, request_file_with_leading_pair, Word, (Game &game, u32 
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = pair->f4;
-    const u32 low = pair->f0;
+    const u32 high = pair->high;
+    const u32 low = pair->low;
     local_0.first_end = high;
     local_0.first_start = low;
     local_0.second_start = 0u;
@@ -81,8 +81,8 @@ GT_FUNCTION(0x08B0FFA4u, request_configured_file_leading_pair, Word, (Game &game
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = pair->f4;
-    const u32 low = pair->f0;
+    const u32 high = pair->high;
+    const u32 low = pair->low;
     local_0.first_end = high;
     local_0.first_start = low;
     local_0.second_start = 0u;

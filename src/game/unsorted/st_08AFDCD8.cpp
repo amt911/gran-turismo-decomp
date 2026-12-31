@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B02D8Cu, merge_element_chains, Word, (Game &game, Ptr<Object_08A
     const Ptr<Object_08C470A4> record_offset = record->node_array.f1C;
     const u32 scaled = static_cast<u32>(signed_of(first - record_offset) >> 1) * 0xAAAAAAABu;
     const Ptr<Object_08AFD524> base = pointer_cast<Object_08AFD524>(record->record_array.begin);
-    const Ptr<Object_08AFD524> walk_start = base + static_cast<u32>(second->f0) * 240u;
+    const Ptr<Object_08AFD524> walk_start = base + static_cast<u32>(second->index) * 240u;
     const u32 spill = word(game, frame.at(0x50u));
     put(game, frame.at(0x70u), spill);
     put(game, frame.at(0x78u), walk_start);
@@ -129,8 +129,8 @@ GT_FUNCTION(0x08B02D8Cu, merge_element_chains, Word, (Game &game, Ptr<Object_08A
         if (step >= 0) next = word(game, word(game, frame.at(0x74u))) + static_cast<u32>(step) * 240u;
         put(game, frame.at(0x78u), next);
     }
-    const u32 first_k = static_cast<u32>(first->f0);
-    const u32 second_k = static_cast<u32>(second->f0);
+    const u32 first_k = static_cast<u32>(first->index);
+    const u32 second_k = static_cast<u32>(second->index);
     put8(game, frame.at(0x30u), record);
     put8(game, frame.at(0x20u), record);
     const u32 first_offset = first_k * 240u;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B02D8Cu, merge_element_chains, Word, (Game &game, Ptr<Object_08A
     put(game, frame.at(0x28u), end_a);
     local_0.three_value = 0u;
     remove_member_from_node_table(game, frame.at(0x10u), &local_0, block);
-    first->f0 = u16(second->f0);
+    first->index = u16(second->index);
     second->f2 |= 0x8000u;
     return first;
 }

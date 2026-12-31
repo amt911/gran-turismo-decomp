@@ -17,16 +17,16 @@ using namespace structured;
 // Returns the address of entry `index`; 0x7FFFFFFF picks the spare entry at self+0x1C or +0x20 by the low byte of flag.
 GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08B65728> self, u32 index, u32 flag)) {
     const u32 flag_byte = flag & 0xFFu;
-    const Ptr<Object_08B65728_inline_table> inline_table = address_of(self->f24);
+    const Ptr<Object_08B65728_inline_table> inline_table = address_of(self->inline_table);
     Frame frame(game, 0x20u);
     u32 capacity = 8u;
     Ptr<Object_08B65728_inline_table> table = inline_table;
     return catching(game, [&]() -> u32 {
         if (signed_of(index) >= 8) {
             if (index == 0x7FFFFFFFu) {
-                const u32 state = self->f14 | 1u;
-                const u32 thrown = state & self->f10;
-                self->f14 = state;
+                const u32 state = self->flags | 1u;
+                const u32 thrown = state & self->mask;
+                self->flags = state;
                 if (thrown != 0u) {
                     func_08B5AA30(game, text_08CB5BA8);  // throws
                     return 0u;
@@ -43,8 +43,8 @@ GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08
                     table[i].f4 = 0u;
                 }
             }
-            const s32 previous_capacity = signed_of(self->f64);
-            const Ptr<Object_08B65728_inline_table> previous = self->f68;
+            const s32 previous_capacity = signed_of(self->capacity);
+            const Ptr<Object_08B65728_inline_table> previous = self->table;
             if (previous_capacity > 0) {
                 for (s32 i = 0; i < previous_capacity; ++i) {
                     const u32 offset = 8u * static_cast<u32>(i);
@@ -54,18 +54,18 @@ GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08
             }
             if (previous != 0u && previous != inline_table) {
                 operator_delete_array(game, previous);
-                self->f68 = 0u;
+                self->table = 0u;
             }
         }
-        self->f64 = capacity;
-        self->f68 = table;
+        self->capacity = capacity;
+        self->table = table;
         return table + (index << 3);
     }, [&](u32 exception) -> u32 {
         begin_catch(game, exception);
         const OnException end([&] { end_catch(game); });
-        const u32 state2 = self->f14 | 1u;
-        const u32 thrown2 = state2 & self->f10;
-        self->f14 = state2;
+        const u32 state2 = self->flags | 1u;
+        const u32 thrown2 = state2 & self->mask;
+        self->flags = state2;
         if (thrown2 != 0u) func_08B5AA30(game, text_08CB5B7C);  // throws
         if (flag_byte != 0u) self->f20 = 0u;
         else self->f1C = 0u;

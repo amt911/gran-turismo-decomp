@@ -24,7 +24,7 @@ using namespace structured;
 // Tail jump to the virtual slot 0x110 of the object `*a0` (a0 and a1 pass through, a2 = 1).
 GT_FUNCTION(0x08AA19C8u, func_08AA19C8, Void, (Game &game, Ptr<Object_08A71B00> self, u32 other)) {
     const Ptr<Object_08AA19C8_object> object = self->f0;
-    const u32 method = object->f110;
+    const u32 method = object->method;
     call_address(game, method, {self, other, 1u});
 }
 
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08AA1A28u, read_int16_big_endian, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 buffer = frame.at(0u);
-    const u32 method = self->f0->f110;
+    const u32 method = self->method_table->f110;
     call_pointer(game, method, {self, buffer, 2u});
     *destination = 0u;
     u32 value = 0u;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AA1DE8u, read_uint64_big_endian, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 buffer = frame.at(0u);
-    const u32 method = self->f0->f110;
+    const u32 method = self->method_table->f110;
     call_pointer(game, method, {self, buffer, 8u});
     destination->low = 0u;
     destination->high = 0u;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AA1F40u, read_variable_length_string, Void, (Game &game, Ptr<Obj
     if (n == 0u) return;
     resize_byte_string_fill(game, address_of(text->string), n, 0u);
     u32 body = text->string;
-    const u32 method = stream->f0->f110;
+    const u32 method = stream->f0->method;
     if (signed_of(word(game, body - 4u)) >= 0) {
         String_leak_hard(game, pointer_cast<u32>(text));
         body = text->string;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08AA3DD0u, Math_floor, Word, (Game &game, u32 self, u32, Ptr<Objec
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const Ptr<Object_08AA3DD0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f54;
+    const u32 method = object->method_table->f54;
     const float value = call_pointer(game, method, {object}).f0;
     const float converted = floor_float_2(game, value);
     GT_LOCAL(u32, slot, 0u);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08AA5D2Cu, write_bytes_via_held_object, Word, (Game &game, Ptr<Obj
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08AA5D2C_object> object = holder->held_object;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f10C;
+    const u32 method = object->method_table->f10C;
     frame.close();
     return call_pointer(game, method, {object, first, second}).v0;
 }

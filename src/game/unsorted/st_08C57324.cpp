@@ -56,12 +56,12 @@ GT_FUNCTION(0x08C57324u, read_character_2, Word, (Game &game, Ptr<Object_08C5732
     u32 state = 0u;
     catching(game, [&] {
         if (local_0 != 0u) {
-            const Ptr<Object_08C57324_buffer> buffer = word(game, stream + word(game, stream->f0 - 0xCu) + 0x78u);
-            const Ptr<Object_08C57324_position> position = buffer->f8;
+            const Ptr<Object_08C57324_buffer> buffer = word(game, stream + word(game, stream->method_table - 0xCu) + 0x78u);
+            const Ptr<Object_08C57324_position> position = buffer->position;
             u32 character;
-            if (position < buffer->fC) {
-                character = position->f0;
-                buffer->f8 = position + 1u;
+            if (position < buffer->end) {
+                character = position->character;
+                buffer->position = position + 1u;
             } else {
                 character = call_virtual(game, buffer, 0x28u, {buffer}).v0;
             }
@@ -78,8 +78,8 @@ GT_FUNCTION(0x08C57324u, read_character_2, Word, (Game &game, Ptr<Object_08C5732
     });
     if (stream->f4 == 0u) state |= 4u;
     if (state != 0u) {
-        const Ptr<Object_08C57324_base> base = stream + word(game, stream->f0 - 0xCu);
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | state);
+        const Ptr<Object_08C57324_base> base = stream + word(game, stream->method_table - 0xCu);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->flags | state);
     }
     return stream;
 }
@@ -99,10 +99,10 @@ GT_FUNCTION(0x08C58700u, skip_whitespace, Word, (Game &game, Ptr<u32> stream)) {
             return stream;
         }
         for (;;) {
-            const Ptr<Object_08C58700_position> position = reader->f8;
-            if (position < reader->fC) {
+            const Ptr<Object_08C58700_position> position = reader->position;
+            if (position < reader->end_position) {
                 character = position->f0;
-                reader->f8 = position + 1u;
+                reader->position = position + 1u;
             } else {
                 character = call_virtual(game, reader, 0x28u, {reader}).v0;
             }
@@ -124,12 +124,12 @@ GT_FUNCTION(0x08C5921Cu, call_virtual_with_pairs_and_flag, Word, (Game &game, Pt
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
-    const Ptr<Object_08C5921C_table> table = object->f0;
-    const u32 right_low = right->f0;
-    const u32 left_high = left->f4;
-    const u32 left_low = left->f0;
+    const Ptr<Object_08C5921C_table> table = object->method_table;
+    const u32 right_low = right->low_part;
+    const u32 left_high = left->high_part;
+    const u32 left_low = left->low_part;
     const u32 right_high = right->f4;
-    const u32 method = table->f8;
+    const u32 method = table->method;
     put(game, frame.at(0x14u), left_high);
     put(game, frame.at(0x10u), left_low);
     local_8[1] = right_high;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08C59BE8u, func_08C59BE8, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08C59BE8_table> table = object->f0;
     const u32 record_byte = record->f4;
     const u32 record_word = record->f0;
-    const u32 method = table->fC;
+    const u32 method = table->method;
     put8(game, frame.at(0xCu), record_byte);
     put(game, frame.at(0x8u), record_word);
     high_word_before(game, record_byte);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08C59BE8u, func_08C59BE8, DoubleWord, (Game &game, Ptr<Object_08C5
 
 // Forwards to virtual +0x10 of the object with the arguments unchanged.
 GT_FUNCTION(0x08C5A5E4u, func_08C5A5E4, Word, (Game &game, Ptr<Object_08C5A5E4> self)) {
-    const Ptr<Object_08C5A5E4_table> table = self->f0;
+    const Ptr<Object_08C5A5E4_table> table = self->table;
     low_word_before(game, table);
     return call_address(game, table->f10, {self}).v0;
 }

@@ -48,7 +48,7 @@ GT_FUNCTION(0x088CD208u, assign_passing_entries_to_windows, Void, (Game &game, P
 GT_FUNCTION(0x08A86078u, raise_integer_to_power, Word, (Game &game, Ptr<Object_08A86078> holder, u32 target, u32, Ptr<Object_08A86078_3> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const float first = static_cast<float>(holder->f14);
+    const float first = static_cast<float>(holder->integer_value);
     const u32 object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const s32 second = signed_of(call_virtual(game, object, 0x3Cu, {object}).v0);

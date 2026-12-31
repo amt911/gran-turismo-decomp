@@ -53,10 +53,10 @@ GT_FUNCTION(0x08B18D64u, total_sizes_and_set_cursor, Word, (Game &game, Ptr<Obje
     u32 total = 0u;
     Ptr<Object_08B18D64_block> block = 0u;
     for (;;) {
-        block = address_of(node->fC);
-        total = total + block->f8;
+        block = address_of(node->block);
+        total = total + block->third_size;
         self->count = total;
-        const Ptr<Object_08B1913C_1> next = node->f30;
+        const Ptr<Object_08B1913C_1> next = node->next;
         if (next == 0u) break;
         node = next;
     }
@@ -65,10 +65,10 @@ GT_FUNCTION(0x08B18D64u, total_sizes_and_set_cursor, Word, (Game &game, Ptr<Obje
         return 0u;
     } else {
         self->f8 = node;
-        const u32 first = block->f0;
+        const u32 first = block->first_size;
         self->f10 = 0u;
         self->fC = first;
-        const u32 second = block->f4;
+        const u32 second = block->second_size;
         self->f14 = 0u;
         self->f18 = second;
         return first;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B213ACu, Class_08CD94F8_construct_2, Word, (Game &game, Ptr<Obje
 // strcmp(word(self), name (a1)); returns word(self + 4) on a match, else 0.
 GT_FUNCTION(0x08B218F0u, get_value_if_name_matches_2, Word, (Game &game, Ptr<Object_08B218F0> self, Ptr<u8> name)) {
     GT_FRAME(0x10u);
-    const u32 compared = gt_libc_strcmp(game, self->f0, name);
+    const u32 compared = gt_libc_strcmp(game, self->name, name);
     return compared == 0u ? u32(self->f4) : 0u;
 }
 

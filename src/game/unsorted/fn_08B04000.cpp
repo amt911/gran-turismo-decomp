@@ -31,30 +31,30 @@ GT_FUNCTION(0x08B04908u, visit_pair_node, Word, (Game &game, Ptr<Object_08B04908
     {
         GT_FRAME(0x20u);
         if (static_cast<s32>(other_index) < 0) {
-            const u32 found = find_tagged_list_node_by_key(game, holder->f0, index, other_index);
+            const u32 found = find_tagged_list_node_by_key(game, holder->tagged_list, index, other_index);
             if (found == 0u) return 0u;
             target = 0x08B046C0u;
-            arguments[0] = holder->f0;
-            arguments[1] = holder->f0->record_array.begin + index * 240u;
+            arguments[0] = holder->tagged_list;
+            arguments[1] = holder->tagged_list->record_array.begin + index * 240u;
             arguments[2] = found;
             arguments[3] = extra;
             has_fifth_argument = false;
         } else if (static_cast<s32>(index) < static_cast<s32>(other_index)) {
-            const u32 found = find_tagged_list_node_by_key(game, holder->f0, index, other_index);
+            const u32 found = find_tagged_list_node_by_key(game, holder->tagged_list, index, other_index);
             if (found == 0u) return 0u;
             target = 0x08B047D0u;
-            arguments[0] = holder->f0;
-            arguments[1] = holder->f0->record_array.begin + index * 240u;
+            arguments[0] = holder->tagged_list;
+            arguments[1] = holder->tagged_list->record_array.begin + index * 240u;
             arguments[2] = other_index;
             arguments[3] = found;
             arguments[4] = extra;
         } else {
-            const u32 found = find_tagged_list_node_by_key(game, holder->f0, other_index, index);
+            const u32 found = find_tagged_list_node_by_key(game, holder->tagged_list, other_index, index);
             if (found == 0u) return 0u;
             target = 0x08B03CE4u;
-            arguments[0] = holder->f0;
+            arguments[0] = holder->tagged_list;
             arguments[1] = index;
-            arguments[2] = holder->f0->record_array.begin + other_index * 240u;
+            arguments[2] = holder->tagged_list->record_array.begin + other_index * 240u;
             arguments[3] = found;
             arguments[4] = extra;
         }
@@ -90,10 +90,10 @@ GT_FUNCTION(0x08B04C78u, visit_unpaired_element_nodes, Void, (Game &game, Ptr<Ob
     GT_LOCAL(u32, local_34, 0x34u);
     GT_LOCAL(u32, local_38, 0x38u);
     GT_LOCAL(u32, local_3C, 0x3Cu);
-    const s32 index = index_record->fEC;
+    const s32 index = index_record->index;
     if (index < 0) return;
     const Ptr<Object_08B04A40_links> base = address_of(self->links);
-    Ptr<Object_08B03CE4_3> stored = pointer_cast<Object_08B03CE4_3>(self->links.f0);
+    Ptr<Object_08B03CE4_3> stored = pointer_cast<Object_08B03CE4_3>(self->links.records);
     Ptr<Object_08B03CE4_3> current = stored + static_cast<u32>(index) * 8u;
     const u32 value = local_10;
     local_30 = value;
@@ -120,14 +120,14 @@ GT_FUNCTION(0x08B04C78u, visit_unpaired_element_nodes, Void, (Game &game, Ptr<Ob
         if (next < 0) {
             return;
         }
-        stored = pointer_cast<Object_08B03CE4_3>(self->links.f0);
+        stored = pointer_cast<Object_08B03CE4_3>(self->links.records);
         current = stored + static_cast<u32>(next) * 8u;
     }
 }
 
 // 0x08B04D5C: inner = *this (read before the call); v = func_2FFB98(self..a3); tail func_300C78(inner, v, a2, a3).
 GT_FUNCTION(0x08B04D5Cu, visit_unpaired_nodes, Void, (Game &game, Ptr<Object_08B04D5C> self, u32 index, u32 third)) {
-    const Ptr<Object_08B03CE4> inner = self->f0;
+    const Ptr<Object_08B03CE4> inner = self->inner_chain;
     u32 value;
     {
         GT_FRAME(0x10u);
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08B055ECu, reset_to_unit_y, Void, (Game &game, Ptr<Vector4> self))
 GT_FUNCTION(0x08B05618u, func_08B05618, Void, (Game &game, Ptr<Object_08B05618> self, float first, float second)) {
     const float first_squared = hot::psp_mul(first, first);
     const float second_squared = hot::psp_mul(second, second);
-    self->f44 = first_squared;
-    self->f48 = second_squared;
+    self->first_squared = first_squared;
+    self->second_squared = second_squared;
 }
 
 GT_FUNCTION(0x08B05788u, get_or_assign_index, Word, (Game &game, Ptr<Object_089AFA10_2> object, Ptr<Object_08AFD524> entry, u32 value)) {
@@ -303,7 +303,7 @@ GT_FUNCTION(0x08B07FB4u, dump_record_coupling_matrix, Word, (Game &game, u32 rec
             s32 columns = 0;
             do {
                 Ptr<Object_08B07FB4_carried> carried = column;
-                u32 other = column->f6C;
+                u32 other = column->other_index;
                 u32 own = row->f6C;
                 auto distance = [&](u32 left, u32 right) {
                     const GuestResult result = call_address(game, 0x08BBBEC4u, {left, right});
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08B07FB4u, dump_record_coupling_matrix, Word, (Game &game, u32 rec
                 if ((own & 0x003FF000u) == (other & 0x003FF000u)) {
                     float part = distance(row + 0x30u, column);
                     part = part + distance(row + 0x3Cu, column + 0xCu);
-                    other = column->f6C;
+                    other = column->other_index;
                     own = row->f6C;
                     total = part + total;
                 }
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08B07FB4u, dump_record_coupling_matrix, Word, (Game &game, u32 rec
                 if (((own >> 12) & 0x3FFu) == (other >> 22)) {
                     float part = distance(row + 0x30u, column + 0x18u);
                     part = part + distance(row + 0x3Cu, column + 0x24u);
-                    other = column->f6C;
+                    other = column->other_index;
                     own = row->f6C;
                     total = total + part;
                 }
@@ -333,7 +333,7 @@ GT_FUNCTION(0x08B07FB4u, dump_record_coupling_matrix, Word, (Game &game, u32 rec
                     part = part + distance(row + 0x54u, column + 0xCu);
                     total = total + part;
                 }
-                const u32 other_top = column->f6C >> 22;
+                const u32 other_top = column->other_index >> 22;
                 const u32 own_top = row->f6C >> 22;
                 carried = column + 0x18u;
                 u32 first_arg = row + 0x48u;

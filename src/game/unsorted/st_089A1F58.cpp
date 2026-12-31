@@ -59,7 +59,7 @@ GT_FUNCTION(0x089A361Cu, set_size_from_arguments, Void, (Game &game, u32, Ptr<Ob
     const float first_value = call_slot(game, first, 0x54u, {first}).f0;
     const Ptr<Object_089A361C_second> second = pair->f4;
     if (second == 0u) gt_core_null_object_check(game);
-    const float second_value = call_pointer(game, second->f0->f54, {second}).f0;
+    const float second_value = call_pointer(game, second->method_table->f54, {second}).f0;
     local_8 = first_value;
     local_4 = second_value;
     bits(local_10) = 0u;

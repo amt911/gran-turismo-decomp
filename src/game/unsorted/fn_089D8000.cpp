@@ -57,17 +57,17 @@ GT_FUNCTION(0x089D83ACu, mInterpolator_forget_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089D83B8u, mInterpolator_call_member, Word, (Game &game, Ptr<mInterpolator> self, Ptr<Object_089D83B8_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089D83B8_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089D83B8_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -121,10 +121,10 @@ GT_FUNCTION(0x089D8738u, mInterpolator_update_total_length, Void, (Game &game, P
     self->total_time = self->f84 + self->f88;
     {
         GT_FRAME(0x20u);
-        const auto count = static_cast<s32>(call_pointer(game, self->f0->f1C8, {self}).v0);
+        const auto count = static_cast<s32>(call_pointer(game, self->method_table->f1C8, {self}).v0);
         for (s32 i = 0; i < count; ++i) {
             const float total = self->total_time;
-            const Ptr<Object_089D8738_part> part = call_pointer(game, self->f0->f1D4, {self, static_cast<u32>(i)}).v0;
+            const Ptr<Object_089D8738_part> part = call_pointer(game, self->method_table->f1D4, {self, static_cast<u32>(i)}).v0;
             const float sum = part->fC + part->f10 + part->f14;
             self->total_time = total + sum;
         }
@@ -293,7 +293,7 @@ GT_FUNCTION(0x089D8EF8u, func_089D8EF8, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -310,7 +310,7 @@ GT_FUNCTION(0x089D9060u, func_089D9060, Void, (Game &game)) {
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
 GT_FUNCTION(0x089D95D0u, visit_bool_member, Void, (Game &game, u32 self, Ptr<Object_089D95D0_1> visitor)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089D95D0_table> table = visitor->f0;
+    const Ptr<Object_089D95D0_table> table = visitor->method_table;
     put(game, frame.at(0x8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x4u), methods_08CCD9C0);
@@ -337,7 +337,7 @@ GT_FUNCTION(0x089D9850u, mInterpolator_load_operation_type_name, Void, (Game &ga
     put(game, frame.at(4u), kEmptyBlock + 0x0Cu);
     put(game, frame.at(8u), methods_08CCD9D8);
     put(game, frame.at(0x14u), wrapper);
-    const Ptr<Object_089D9850_vtable> vtable = holder->f0;  // asm: a2 = lw 0($a1); v0 = lw 8($a2)
+    const Ptr<Object_089D9850_vtable> vtable = holder->method_table;  // asm: a2 = lw 0($a1); v0 = lw 8($a2)
     call_pointer(game, vtable->f8, {holder, frame.at(8u)});
     put(game, frame.at(8u), methods_08CCD990);
     const u32 first_block = word(game, frame.at(0x0Cu)) - 0x0Cu;
@@ -391,8 +391,8 @@ GT_FUNCTION(0x089D9F04u, set_easing_type_at_index, Word, (Game &game, Ptr<Object
     u32 result;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_089D9F04_table> table = self->f0;
-        const u32 method = table->f1D4;
+        const Ptr<Object_089D9F04_table> table = self->method_table;
+        const u32 method = table->method;
         if (self->f8C != 0u) {
             const u32 count = call_pointer(game, table->f1C8, {self}).v0;
             index = count - index - 1u;
@@ -406,16 +406,16 @@ GT_FUNCTION(0x089D9F7Cu, set_part_side, Word, (Game &game, Ptr<Object_089D9F7C> 
     u32 result_side = side;
     u32 wanted_index = index;
     GT_FRAME(0x20u);
-    const Ptr<Object_089D9F7C_vt> vt = self->f0;
-    const u32 reversed = self->f8C;
-    const u32 lookup = vt->f1D4;
+    const Ptr<Object_089D9F7C_vt> vt = self->method_table;
+    const u32 reversed = self->reverse_flag;
+    const u32 lookup = vt->lookup_method;
     if (reversed != 0u) {
         result_side = (side < 1u) ? 1u : 0u;
-        const u32 count = call_pointer(game, vt->f1C8, {self, index, side, vt}).v0;
+        const u32 count = call_pointer(game, vt->count_method, {self, index, side, vt}).v0;
         wanted_index = count - index - 1u;
     }
     const Ptr<Object_089D9F7C_result> result = call_pointer(game, lookup, {self, wanted_index, side, vt}).v0;
-    result->f8 = result_side;
+    result->side = result_side;
     return result;
 }
 
@@ -444,17 +444,17 @@ GT_FUNCTION(0x089DA100u, mInterpolator_setEndDuration, Word, (Game &game, Ptr<Ob
         GT_FRAME(0x20u);
         if (self->f8C != 0u) {
             const Ptr<Object_089DA100_answer> table = self->f0;
-            const u32 counter = table->f1C8;
-            const u32 picker = table->f1D4;
+            const u32 counter = table->counter;
+            const u32 picker = table->picker;
             const u32 count = call_pointer(game, counter, {self, index}).v0;
             low_word_before(game, count - index); const Ptr<Object_089DA100_child> child = call_address(game, picker, {self, count - index - 1u}).v0;
             child->fC = amount;
         } else {
-            const Ptr<Object_089DA100_child_v2> child = call_pointer(game, self->f0->f1D4, {self, index}).v0;
+            const Ptr<Object_089DA100_child_v2> child = call_pointer(game, self->f0->picker, {self, index}).v0;
             child->f10 = amount;
         }
         low_word_before(game, self->f0); answer = self->f0; low_word_before(game, answer);
-        method = answer->f198;
+        method = answer->method;
     }
     low_word_before(game, answer);
     return call_address(game, method, {self}).v0;
@@ -463,16 +463,16 @@ GT_FUNCTION(0x089DA100u, mInterpolator_setEndDuration, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x089DA190u, mInterpolator_setInterpolationPeriod, Word, (Game &game, Ptr<Object_089DA190> self, u32 index, float value)) {
     // Sets the float at +0x14 of the indexed item (counted from the end when flagged), then notifies.
     GT_FRAME(0x20);
-    const Ptr<Object_089DA190_current> table = self->f0;
+    const Ptr<Object_089DA190_current> table = self->method_table;
     const u32 flag = self->f8C;
     const u32 get_item = table->f1D4;
     if (flag != 0) {
-        const u32 count = call_pointer(game, table->f1C8, {self, index}).v0;
+        const u32 count = call_pointer(game, table->count_method, {self, index}).v0;
         index = count - index - 1;
     }
     const Ptr<Object_089DA190_item> item = call_pointer(game, get_item, {self, index}).v0;
-    item->f14 = value;
-    const Ptr<Object_089DA190_current> current = self->f0;
+    item->interpolation_period = value;
+    const Ptr<Object_089DA190_current> current = self->method_table;
     low_word_before(game, current);
     frame.close();
     return call_table(game, current, 0x198, {self}).v0;
@@ -483,9 +483,9 @@ GT_FUNCTION(0x089DA190u, mInterpolator_setInterpolationPeriod, Word, (Game &game
 GT_FUNCTION(0x089DA284u, get_part_second_word, Word, (Game &game, Ptr<Object_089DA284> self, u32 count)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089DA284_table> table = self->f0;
-    const u32 final_fn = table->f1D0;
+    const u32 final_fn = table->final_method;
     if (self->f8C != 0u) {
-        const u32 pre = table->f1C8;
+        const u32 pre = table->pre_method;
         const u32 n = call_pointer(game, pre, {self}).v0;
         count = n - count - 1u;
     }
@@ -496,8 +496,8 @@ GT_FUNCTION(0x089DA284u, get_part_second_word, Word, (Game &game, Ptr<Object_089
 // 0x089DA2EC: count_then_call with the final call 0x089D7640.
 GT_FUNCTION(0x089DA2ECu, build_from_part_entry, Word, (Game &game, u32 self, Ptr<Object_089DA2EC_1> other, u32 count)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089DA2EC_vtable> vtable = other->f0;
-    const u32 slot = vtable->f1D0;
+    const Ptr<Object_089DA2EC_vtable> vtable = other->method_table;
+    const u32 slot = vtable->slot;
     if (other->f8C != 0u) {
         const u32 r = call_pointer(game, vtable->f1C8, {other, other}).v0;
         count = r - count - 1u;
@@ -638,17 +638,17 @@ GT_FUNCTION(0x089DA904u, func_089DA904, Word, (Game &, Ptr<Object_089DA904> self
 }
 
 GT_FUNCTION(0x089DA950u, mImageShape_call_member, Word, (Game &game, Ptr<mImageShape> self, Ptr<Object_089DA950_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089DA950_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089DA950_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -677,12 +677,12 @@ GT_FUNCTION(0x089DAEA0u, set_vertex_rect, Void, (Game &game, Ptr<mImageShape> se
 // The object's size as two floats.
 GT_FUNCTION(0x089DB230u, get_image_size, Void, (Game &game, Ptr<Object_089DB230> self, Ptr<float> first, Ptr<float> second)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089DB230_again> info = self->f13C;
+    const Ptr<Object_089DB230_again> info = self->size_info;
     if (info != 0u) {
         *first = static_cast<float>(info->f12);
-        const Ptr<Object_089DB230_again> again = self->f13C;
+        const Ptr<Object_089DB230_again> again = self->size_info;
         if (again == 0u) gt_core_null_object_check(game);
-        *second = static_cast<float>(again->f14);
+        *second = static_cast<float>(again->second_size);
     }
 }
 
@@ -762,7 +762,7 @@ GT_FUNCTION(0x089DB78Cu, func_089DB78C, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

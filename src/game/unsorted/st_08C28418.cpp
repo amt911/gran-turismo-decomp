@@ -39,9 +39,9 @@ GT_FUNCTION(0x08C2973Cu, erase_map_range_by_key, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08C29D7Cu, Class_08CD4228_set_value_via_member_chain, Word, (Game &game, Ptr<Object_08C29D7C> self, Ptr<Object_08C29D7C_1> object_slot, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 getter_flags = self->f18;
+    const u32 getter_flags = self->getter_flags;
     const u32 object = object_slot->f0;
-    const u32 getter = self->f14;
+    const u32 getter = self->getter;
     const Ptr<Object_08C29D7C_adjusted> adjusted = object + static_cast<u32>(signed_of(getter_flags) >> 1);
     u32 getter_target = getter;
     if ((getter_flags & 1u) != 0u) getter_target = word(game, adjusted->f0 + getter);
@@ -51,11 +51,11 @@ GT_FUNCTION(0x08C29D7Cu, Class_08CD4228_set_value_via_member_chain, Word, (Game 
     const Ptr<Object_08C29D7C_base> base = result + static_cast<u32>(signed_of(method_flags) >> 1);
     u32 method;
     if ((method_flags & 1u) != 0u) {
-        const u32 offset = self->f24;
-        const Ptr<Object_08C29D7C_entry> entry = base->f0 + offset;
-        method = entry->f0;
+        const u32 offset = self->offset;
+        const Ptr<Object_08C29D7C_entry> entry = base->entry_base + offset;
+        method = entry->method;
     } else {
-        method = self->f24;
+        method = self->offset;
     }
     copy_holder_2(game, address_of(local_0), source);
     call_pointer(game, method, {base, address_of(local_0)});
@@ -67,10 +67,10 @@ GT_FUNCTION(0x08C29D7Cu, Class_08CD4228_set_value_via_member_chain, Word, (Game 
 GT_FUNCTION(0x08C2AE10u, destroy_class_list_subtree, Void, (Game &game, Ptr<Object_08C2AE10> self, Ptr<Object_08C2AE10_1> node)) {
     GT_FRAME(0x20u);
     while (node != 0u) {
-        destroy_class_list_subtree(game, self, node->fC);
-        const Ptr<Object_08C2AE10_1> next = node->f8;
+        destroy_class_list_subtree(game, self, node->child);
+        const Ptr<Object_08C2AE10_1> next = node->next;
         gt_core_holder_destroy(game, node + 0x14u);
-        Symbol_release(game, address_of(node->f10));
+        Symbol_release(game, address_of(node->symbol));
         free_memory(game, node);
         node = next;
     }
@@ -79,10 +79,10 @@ GT_FUNCTION(0x08C2AE10u, destroy_class_list_subtree, Void, (Game &game, Ptr<Obje
 // Frees every 0xC-byte node of the circular list whose sentinel is the argument: the holder at +8, then the node.
 GT_FUNCTION(0x08C2AF5Cu, free_circular_holder_list, Void, (Game &game, Ptr<Object_08C2AF5C> sentinel)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08C2AF5C_next> node = sentinel->f0;
+    Ptr<Object_08C2AF5C_next> node = sentinel->next;
     while (node != sentinel) {
         const Ptr<Object_08C2AF5C_next> next = node->f0;
-        gt_core_holder_destroy(game, address_of(node->f8));
+        gt_core_holder_destroy(game, address_of(node->holder));
         free_memory(game, node);
         node = next;
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C2BA70u, destroy_string_symbol_subtree, Void, (Game &game, u32 s
     while (node != 0u) {
         destroy_string_symbol_subtree(game, self, node->rightmost.f0);
         const Ptr<Object_08C4F1B4> characters = node->entry.fC;
-        const Ptr<Object_08B5F174> next = node->leftmost.f0;
+        const Ptr<Object_08B5F174> next = node->leftmost.leftmost;
         const u32 representation = characters - 0xCu;
         if (representation != &g_empty_string_sentinel) {
             const s32 uses_before = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08C2C2F0u, fill_construct_records, Void, (Game &game, u32 record, 
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
-        Symbol_copy(game, record, address_of(source->f0));
+        Symbol_copy(game, record, address_of(source->symbol));
         const u32 value = source->f4;
         put(game, record + 4u, value);
         Holder_copy_3(game, record + 8u, source + 8u);

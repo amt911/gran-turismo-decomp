@@ -52,16 +52,16 @@ using namespace st_08B346BC;
 GT_FUNCTION(0x08B346BCu, wake_pending_waiters, Void, (Game &game, Ptr<Object_08B346BC> object)) {
     GT_FRAME(0x10u);
     const u32 mask = platform::cpu_suspend_intr(game);
-    const u32 state = object->f20;
-    Ptr<Object_08B346BC_head> head = object->f8;
-    const Ptr<Object_08B346BC_queue_tail> tail = object->fC;
-    object->f8 = 0u;
-    object->fC = 0u;
-    const Ptr<Object_08B346BC_queue_tail> queue_tail = object->f14;
+    const u32 state = object->state;
+    Ptr<Object_08B346BC_head> head = object->head;
+    const Ptr<Object_08B346BC_queue_tail> tail = object->tail;
+    object->head = 0u;
+    object->tail = 0u;
+    const Ptr<Object_08B346BC_queue_tail> queue_tail = object->queue_tail;
     if (state != 0u && head != 0u) {
-        if (queue_tail == 0u) object->f10 = head;
-        else queue_tail->f0 = head;
-        object->f14 = tail;
+        if (queue_tail == 0u) object->queue_head = head;
+        else queue_tail->next = head;
+        object->queue_tail = tail;
         head = 0u;
     }
     platform::cpu_resume_intr(game, mask);
@@ -203,17 +203,17 @@ GT_FUNCTION(0x08B37954u, find_match_offsets, Word, (Game &game, Ptr<Object_08B37
     const Ptr<Object_08B3772C_1> entries = table->entries;
     const u32 position = reader->position;
     const u32 match = evaluate_tree_node_distances(game, table, entries + count * 8u, reader);
-    reader->output->f0 = 0xFFFFFFFFu;
-    reader->output->f4 = 0xFFFFFFFFu;
+    reader->output->position_offset = 0xFFFFFFFFu;
+    reader->output->match_offset = 0xFFFFFFFFu;
     u32 found = 0u;
     if (match != 0u) {
         const u32 base = reader->base;
         const Ptr<Object_08B37954_output> output = reader->output;
         found = 1u;
-        output->f0 = position - base;
+        output->position_offset = position - base;
         const u32 base_again = reader->base;
         const Ptr<Object_08B37954_output> output_again = reader->output;
-        output_again->f4 = match - base_again;
+        output_again->match_offset = match - base_again;
     }
     return found;
 }
@@ -224,16 +224,16 @@ GT_FUNCTION(0x08B37B44u, get_node_list_size, Word, (Game &game, Ptr<Object_08B37
     GT_FRAME(0x20u);
     u32 total = 0u;
     while (true) {
-        const Ptr<Object_08B37B44_node> node = cursor->f4;
+        const Ptr<Object_08B37B44_node> node = cursor->node;
         if (node == 0u) break;
-        const u32 kind = node->f8;
+        const u32 kind = node->kind;
         u32 extra;
         if (kind == 2u) extra = 0u;
         else if (kind == 3u || kind == 4u) extra = 2u;
         else if (kind == 1u) extra = 1u;
         else break;
-        total += get_node_list_size(game, address_of(node->f14)) + extra;
-        cursor = address_of(cursor->f4->f1C);
+        total += get_node_list_size(game, address_of(node->child_list)) + extra;
+        cursor = address_of(cursor->node->f1C);
     }
     return total;
 }
@@ -246,14 +246,14 @@ GT_FUNCTION(0x08B380C4u, push_bucket_node, Void, (Game &game, Ptr<Object_08B37B3
     const Ptr<Object_08B37C24_table> buckets = map->entries;
     const Ptr<Object_08B380C4_object> object = handle->f4;
     const Ptr<Object_08B37C24_table> slot = buckets + bucket * 4u;
-    const Ptr<Object_08C5060C> head = slot->f0;
+    const Ptr<Object_08C5060C> head = slot->head;
     node->method_table = methods_08CDA8F8;
     node->f4 = object;
     if (object != 0u) object->reference_count += 1u;
     node->method_table = methods_08CDA8E8;
     node->bit_set.f0 = value;
     node->bit_set.length = head;
-    slot->f0 = node;
+    slot->head = node;
 }
 
 // Builds the result handle (argument 0) with 0x08B3A1C4; while the token kind at argument 2 is 1, parses the rest

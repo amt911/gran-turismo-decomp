@@ -170,29 +170,29 @@ GT_FUNCTION(0x08B1C548u, Class_08CD9340_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B1C590u, wait_for_counter_value, DoubleWord, (Game &game, Ptr<Object_08B1C590> self, u32, u32 low, u32 high)) {
     GT_FRAME(0x60u);
     RecursiveLock_reset(game, frame.at(0u));
-    enter_critical_section(game, address_of(self->f4));
+    enter_critical_section(game, address_of(self->critical_section));
     if (static_cast<s32>(high) < 0 || (high == 0u && low == 0u)) {
-        const u32 base_low = self->f10;
+        const u32 base_low = self->base_low;
         const u32 base_high = self->f14;
         const u32 difference = base_low - low;
         const u32 borrow = base_low < difference ? 1u : 0u;
         high = base_high - high - borrow;
         low = difference;
     }
-    const u32 deadline_low = self->f10;
+    const u32 deadline_low = self->base_low;
     const u32 deadline_high = self->f14;
     const bool expired = static_cast<s32>(deadline_high) < static_cast<s32>(high) ||
                          (deadline_high == high && deadline_low < low);
     bool taken = false;
     if (expired) {
-        const u32 handle = self->f18;
-        self->f18 = frame.at(0u);
+        const u32 handle = self->handle;
+        self->handle = frame.at(0u);
         put(game, frame.at(0u) + 0x30u, low);
         put(game, frame.at(0u) + 0x34u, high);
         put(game, frame.at(0u) + 0x2Cu, handle);
         taken = true;
     }
-    leave_critical_section(game, address_of(self->f4));
+    leave_critical_section(game, address_of(self->critical_section));
     if (taken) wait_for_signal_guarded(game, frame.at(0u));
     func_08B28BE0(game);
     return pair(low, high);
@@ -209,15 +209,15 @@ GT_FUNCTION(0x08B1C68Cu, remove_entries_up_to_key, Void, (Game &game, Ptr<Object
     Ptr<Object_08B1C68C_following> kept = 0u;
     Ptr<Object_08B1C68C_following> unlinked = 0u;
     for (Ptr<Object_08B1C68C_following> node = owner->following_head; node != 0u;) {
-        const Ptr<Object_08B1C68C_following> next = node->f2C;
-        const u32 key = node->f34;
-        const bool keep = static_cast<s32>(key_a) < static_cast<s32>(key) || (key == key_a && key_b < node->f30);
+        const Ptr<Object_08B1C68C_following> next = node->next;
+        const u32 key = node->key;
+        const bool keep = static_cast<s32>(key_a) < static_cast<s32>(key) || (key == key_a && key_b < node->key_b);
         if (keep) {
             kept = node;
         } else {
             if (kept == 0u) owner->following_head = next;
             else put(game, kept + 0x2Cu, next);
-            node->f2C = unlinked;
+            node->next = unlinked;
             unlinked = node;
         }
         node = next;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08B1C68Cu, remove_entries_up_to_key, Void, (Game &game, Ptr<Object
 
     leave_critical_section(game, base);
     while (unlinked != 0u) {
-        const Ptr<Object_08B1C68C_following> following = unlinked->f2C;
+        const Ptr<Object_08B1C68C_following> following = unlinked->next;
         signal_waiter_guarded(game, pointer_cast<Object_08ACD404_1>(unlinked));
         unlinked = following;
     }
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08B1CB80u, terminate_and_update_length, Word, (Game &game, Ptr<Obj
 
 // Puts one character in a small string, or clears it when it already holds one.
 GT_FUNCTION(0x08B1CBC0u, assign_character, Word, (Game &game, Ptr<Object_08B1CBC0> self, u32 value)) {
-    const u32 state = self->f4;
+    const u32 state = self->state;
     const auto character = static_cast<u8>(value);
     if (state != 0u) {
         const Ptr<Object_08B1CBC0_text> text = self->f0;
@@ -373,12 +373,12 @@ GT_FUNCTION(0x08B1CBFCu, assign_bounded_string_and_terminate, Void, (Game &game,
 // Appends a character to a bounded string.
 GT_FUNCTION(0x08B1CC2Cu, append_character, Word, (Game &game, Ptr<Object_08B1CC2C> self, u32 value)) {
     const u32 length = self->f8;
-    const u32 capacity = self->f4;
+    const u32 capacity = self->capacity;
     const auto character = static_cast<u8>(value);
     if (capacity - length >= 0x2u) {
         const u32 next = length + 1u;
-        self->f0[length] = character;
-        self->f0[next] = 0u;
+        self->buffer[length] = character;
+        self->buffer[next] = 0u;
         self->f8 = next;
     }
     return self;
@@ -475,7 +475,7 @@ GT_FUNCTION(0x08B1D080u, find_entry_index_by_64bit_key, Word, (Game &game, Ptr<O
     s32 low = 0, high = static_cast<s32>(self->mutex.channel.head);
     s32 mid = high >> 1;
     while (low < high) {
-        const Ptr<Object_08B1D080_entry> entry = address_of(entries->f0[mid]);
+        const Ptr<Object_08B1D080_entry> entry = address_of(entries->entries[mid]);
         const u32 entry_low = entry->entry_low;
         const u32 entry_high = entry->entry_high;
         if (entry_low == key_low && entry_high == key_high) {
@@ -651,8 +651,8 @@ GT_FUNCTION(0x08B1D7F0u, get_string_or_default, Word, (Game &game, u32 key, u32 
         entry = find_node_by_path(game, &g_global_tree, key);
     }
     if (entry != 0u) {
-        if (const Ptr<Object_08B1D7F0_value> value = Ptr<Object_08B1D7F0_entry>(entry)->f0; value != 0u && value->f0 == 6u) {
-            return value->f8;
+        if (const Ptr<Object_08B1D7F0_value> value = Ptr<Object_08B1D7F0_entry>(entry)->f0; value != 0u && value->type == 6u) {
+            return value->string_value;
         }
     }
     return fallback != 0u ? fallback : data_default_string.address;
@@ -666,9 +666,9 @@ GT_FUNCTION(0x08B1D860u, get_integer_or_default, Word, (Game &game, u32 path, u3
     GT_FRAME(0x10u);
     const Ptr<Object_08B1D860_outer> outer = find_node_by_path(game, &g_global_tree, path);
     if (outer == 0u) { return fallback;  }
-    const Ptr<Object_08B1D860_record> record = outer->f0;
+    const Ptr<Object_08B1D860_record> record = outer->record;
     if (record == 0u) { return fallback;  }
-    const u32 kind = record->f0;
+    const u32 kind = record->kind;
     if (kind >= 6u) { return fallback;  }
     switch (kind) {
     case 0u:
@@ -676,7 +676,7 @@ GT_FUNCTION(0x08B1D860u, get_integer_or_default, Word, (Game &game, u32 path, u3
     case 2u:
     case 3u: result = bits(record->f8); break;
     case 4u: result = static_cast<u32>(gt::trunc_word(record->f8)); break;
-    default: result = convert_double_to_int(game, bits(record->f8), record->fC); break;
+    default: result = convert_double_to_int(game, bits(record->f8), record->value_high); break;
     }
     return result;
 }
@@ -689,24 +689,24 @@ GT_FUNCTION(0x08B1DA9Cu, get_value_as_int64, DoubleWord, (Game &game, u32 key, u
     if (slot == 0u) return pair(low, high);
     const Ptr<Object_08B1DA9C_entry> entry = slot->f0;
     if (entry == 0u) return pair(low, high);
-    const u32 type = entry->f0;
+    const u32 type = entry->type;
     if (type >= 6u) return pair(low, high);
     // The jump table of the original: the address of the case selects the conversion.
     switch (methods_08C93310[type]) {
     case 0x08B1DB04u: {
-        const u32 value = bits(entry->f8);
+        const u32 value = bits(entry->value_low);
         return pair(value, static_cast<u32>(static_cast<s32>(value) >> 31));
     }
     case 0x08B1DB14u:
-        return pair(bits(entry->f8), 0u);
+        return pair(bits(entry->value_low), 0u);
     case 0x08B1DB20u: {
-        const u32 first = bits(entry->f8);
+        const u32 first = bits(entry->value_low);
         return pair(first, entry->fC);
     }
     case 0x08B1DB2Cu:
-        return convert_float_to_uint64(game, entry->f8);
+        return convert_float_to_uint64(game, entry->value_low);
     case 0x08B1DB40u: {
-        const u32 first = bits(entry->f8);
+        const u32 first = bits(entry->value_low);
         return convert_double_to_uint64(game, first, entry->fC);
     }
     default:
@@ -754,7 +754,7 @@ GT_FUNCTION(0x08B1DD74u, link_node_to_global_list, Word, (Game &game, Ptr<Object
     node->fC = 0u;
     node->f10 = 0u;
     const u32 old_head = word(game, kListHead8ADC);
-    node->f14 = old_head;
+    node->next = old_head;
     put(game, kListHead8ADC, node);
     return old_head;
 }
@@ -768,7 +768,7 @@ GT_FUNCTION(0x08B1DD9Cu, link_node_to_global_list_2, Word, (Game &game, Ptr<Obje
     node->fC = 0u;
     node->f10 = 0u;
     const u32 old_head = word(game, kListHead8ADC);
-    node->f14 = old_head;
+    node->next = old_head;
     put(game, kListHead8ADC, node);
     return old_head;
 }
@@ -782,7 +782,7 @@ GT_FUNCTION(0x08B1DDC4u, link_node_to_global_list_3, Word, (Game &game, Ptr<Obje
     node->fC = 0u;
     node->f10 = 0u;
     const u32 old_head = word(game, kListHead8ADC);
-    node->f14 = old_head;
+    node->next = old_head;
     put(game, kListHead8ADC, node);
     return old_head;
 }
@@ -797,7 +797,7 @@ GT_FUNCTION(0x08B1DDECu, push_static_node_onto_global_list, Word, (Game &game, P
     node->fC = 0u;
     node->f10 = 0u;
     const u32 old_head = word(game, kListHead8ADC);
-    node->f14 = old_head;
+    node->next = old_head;
     put(game, kListHead8ADC, node);
     return old_head;
 }
@@ -889,9 +889,9 @@ GT_FUNCTION(0x08B1E218u, func_08B1E218, Word, (Game &)) {
 GT_FUNCTION(0x08B1E220u, apply_items_of_kind, Void, (Game &game, u32 wanted_word)) {
     const u32 wanted = wanted_word & 0xFFu;
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B1E220_node> node = g_kind_items_list; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B1E220_node> node = g_kind_items_list; node != 0u; node = node->next) {
         const Ptr<Object_08B1E220_object> object = node->f4;
-        const u32 kind = object->f10;
+        const u32 kind = object->kind;
         if (kind == wanted) fetch_item_and_apply(game, pointer_cast<Object_08B1E14C>(object));
     }
 }
@@ -1175,16 +1175,16 @@ GT_FUNCTION(0x08B1F118u, func_08B1F118, Word, (Game &game)) {
 GT_FUNCTION(0x08B1F12Cu, call_listed_objects_slot_c, Void, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        for (Ptr<Object_08B1F12C_node> node = g_listed_objects; node != 0u; node = node->f0) {
+        for (Ptr<Object_08B1F12C_node> node = g_listed_objects; node != 0u; node = node->next) {
             const Ptr<Object_08B1F12C_object> object = node->f4;
-            call_pointer(game, object->f0->fC, {object});
+            call_pointer(game, object->method_table->fC, {object});
         }
     }
 }
 
 GT_FUNCTION(0x08B1F178u, call_listed_objects_slot_8, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B1F178_node> node = g_listed_objects; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B1F178_node> node = g_listed_objects; node != 0u; node = node->next) {
         const Ptr<Object_08B1F178_object> object = node->f4;
         (void)call_pointer(game, object->f0->f8, {object});
     }
@@ -1287,12 +1287,12 @@ GT_FUNCTION(0x08B1F56Cu, set_value_if_key_matches, Word, (Game &game, Ptr<Object
     u32 result = 0u;
     {
         GT_FRAME(0x20u);
-        enter_critical_section(game, address_of(self->f8));
+        enter_critical_section(game, address_of(self->critical_section));
         if (self->f0 == wanted) {
             self->f4 = value;
             result = 1u;
         }
-        leave_critical_section(game, address_of(self->f8));
+        leave_critical_section(game, address_of(self->critical_section));
     }
     return result;
 }
@@ -1320,7 +1320,7 @@ GT_FUNCTION(0x08B1F810u, Class_08CD9488_construct, Void, (Game &game, Ptr<Object
         (void)func_08B1FD44(game, pointer_cast<Object_08B1FD44>(self));
     }
     self->f0 = kVtable9488;
-    LightMutex_create(game, address_of(self->fC));
+    LightMutex_create(game, address_of(self->light_mutex));
 }
 
 // 0x08B1F844: base constructor, vtable 0x08CD9488 at +0, tail LightMutex_create(this + 0xC).
@@ -1443,7 +1443,7 @@ GT_FUNCTION(0x08B1FB60u, pop_back_node_locked, Word, (Game &game, Ptr<Object_08B
 // is_node_in_list(this, node) -> whether `node` is on the chain (next at +0x8) that starts at the pointer +0x4.
 GT_FUNCTION(0x08B1FBACu, is_node_in_list, Word, (Game &game, Ptr<Object_08B1FBAC> self, Ptr<Object_0886B5A4> wanted)) {
     if (wanted == 0u) return 0u;
-    for (Ptr<Object_08B1FBAC_node> node = self->f4; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B1FBAC_node> node = self->f4; node != 0u; node = node->next) {
         if (node == wanted) {
             return 1u;
         }
@@ -1465,14 +1465,14 @@ GT_FUNCTION(0x08B1FBECu, append_node_to_doubly_linked_list, Word, (Game &game, P
 
 // remove_node(list, node): unlinks node from the doubly linked list of append_node_to_doubly_linked_list.
 GT_FUNCTION(0x08B1FC48u, remove_node, Void, (Game &game, Ptr<Object_08B1FC48> list, Ptr<Object_08B1FC48_1> node)) {
-    const Ptr<Object_08B1FC48_prev> prev = node->f4;
-    const Ptr<Object_08B1FC48_next> next = node->f8;
-    if (prev != 0u) prev->f8 = next;
-    else list->f4 = next;
+    const Ptr<Object_08B1FC48_prev> prev = node->prev;
+    const Ptr<Object_08B1FC48_next> next = node->next;
+    if (prev != 0u) prev->next = next;
+    else list->head = next;
     if (next == 0u) list->f8 = prev;
-    else next->f4 = prev;
-    node->f8 = 0u;
-    node->f4 = 0u;
+    else next->prev = prev;
+    node->next = 0u;
+    node->prev = 0u;
 }
 
 // 0x08B1FC78 (a0 = a list head, a1 and a2 = two nodes): splices the node at a1's +4 out of the chain through +8 and the
@@ -1480,19 +1480,19 @@ GT_FUNCTION(0x08B1FC48u, remove_node, Void, (Game &game, Ptr<Object_08B1FC48> li
 GT_FUNCTION(0x08B1FC78u, unlink_node_range, Void, (Game &game, Ptr<Object_08B1FAB4> head, Ptr<Object_08B1FAB4_1> first, Ptr<Object_08B1FAB4_2> second)) {
     const Ptr<Object_08B1FC78_first_link> first_link = first->f4;
     Ptr<Object_08B1FC78_first_successor> first_successor = 0u;
-    if (first_link != 0u) first_successor = first_link->f4;
+    if (first_link != 0u) first_successor = first_link->next;
     const Ptr<Object_08B1FC78_second_link> second_link = second->f8;
     Ptr<Object_08B1FC78_second_successor> second_successor = 0u;
-    if (second_link != 0u) second_successor = second_link->f8;
+    if (second_link != 0u) second_successor = second_link->prev;
     if (first_link == 0u) {
         head->f4 = second_successor;
     } else if (first_successor != 0u) {
-        first_successor->f8 = second_successor;
+        first_successor->prev = second_successor;
     }
     if (second_link == 0u) {
         head->f8 = first_successor;
     } else if (second_successor != 0u) {
-        second_successor->f4 = first_successor;
+        second_successor->next = first_successor;
     }
     first->f4 = 0u;
     second->f8 = 0u;
@@ -1525,7 +1525,7 @@ GT_FUNCTION(0x08B1FD34u, func_08B1FD34, Void, (Game &game, Ptr<Object_08B1FD34> 
 GT_FUNCTION(0x08B1FD44u, func_08B1FD44, Void, (Game &game, Ptr<Object_08B1FD44> self)) {
     constexpr u32 kVtable9498 = methods_08CD9498;
     {
-        self->f0 = kVtable9498;
+        self->method_table = kVtable9498;
     }
     self->f8 = 0u;
     self->f4 = 0u;
@@ -1560,10 +1560,10 @@ GT_FUNCTION(0x08B1FDA4u, func_08B1FDA4, Void, (Game &game, Ptr<Object_08B1F928> 
 
 // Counts the nodes of the chain that starts at *(self + 4), linked through +8.
 GT_FUNCTION(0x08B1FDB0u, count_linked_list_nodes_unlocked, Word, (Game &game, Ptr<Object_08B1FDB0> self)) {
-    Ptr<Object_08B1FDB0_node> node = self->f4;
+    Ptr<Object_08B1FDB0_node> node = self->head;
     u32 count = 0u;
     while (node != 0u) {
-        node = node->f8;
+        node = node->next;
         ++count;
     }
     return count;
@@ -1593,7 +1593,7 @@ GT_FUNCTION(0x08B1FE38u, get_node_at_index_2, Word, (Game &game, Ptr<Object_08B1
 }
 
 GT_FUNCTION(0x08B1FE78u, get_node_at_index_3, Word, (Game &game, Ptr<Object_08B1FE78> self, u32 target_index)) {
-    Ptr<Object_08B1FE78_result> node = self->f4;
+    Ptr<Object_08B1FE78_result> node = self->head;
     if (node == 0u) {
         return 0u;
     }
@@ -1602,7 +1602,7 @@ GT_FUNCTION(0x08B1FE78u, get_node_at_index_3, Word, (Game &game, Ptr<Object_08B1
     }
     u32 index = 0u;
     for (;;) {
-        node = node->f8;
+        node = node->next;
         if (node == 0u) {
             return 0u;
         }
@@ -1648,8 +1648,8 @@ GT_FUNCTION(0x08B1DB70u, get_float_by_path, Float, (Game &game, u32 key, float f
     if (slot == 0u) return fallback;
     const Ptr<Object_08B1DA9C_entry> entry = slot->f0;
     if (entry == 0u) return fallback;
-    const u32 low = bits(entry->f8), high = entry->fC;
-    switch (entry->f0) {
+    const u32 low = bits(entry->value_low), high = entry->fC;
+    switch (entry->type) {
     case 0u: return static_cast<float>(signed_of(low));
     case 1u: {
         if (signed_of(low) >= 0) return static_cast<float>(signed_of(low));
@@ -1662,7 +1662,7 @@ GT_FUNCTION(0x08B1DB70u, get_float_by_path, Float, (Game &game, u32 key, float f
         const float half = convert_int64_to_float(game, (low & 1u) | (high << 31) | (low >> 1), high >> 1);
         return half + half;
     }
-    case 4u: return entry->f8;
+    case 4u: return entry->value_low;
     case 5u: return double_to_float(game, low, high);
     default: return fallback;
     }

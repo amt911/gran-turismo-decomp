@@ -41,11 +41,11 @@ using namespace structured;
 GT_FUNCTION(0x08A840F4u, shift_right_long, Word, (Game &game, Ptr<Object_08A840F4> pair_value, u32 out, u32, Ptr<Object_08A840F4_3> holder_ref)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 low = pair_value->f18;
-    const u32 high = pair_value->f1C;
-    const Ptr<Object_08A840F4_holder> holder = holder_ref->f0;
+    const u32 low = pair_value->low_word;
+    const u32 high = pair_value->high_word;
+    const Ptr<Object_08A840F4_holder> holder = holder_ref->holder_object;
     if (holder == 0u) gt_core_null_object_check(game);
-    const u32 shift = call_pointer(game, holder->f0->f4C, {holder}).v0;
+    const u32 shift = call_pointer(game, holder->method_table->f4C, {holder}).v0;
     const u32 amount = shift & 31u;
     u32 result_low = (low >> amount) | ((high << 1u) << ((~shift) & 31u));
     u32 result_high = static_cast<u32>(static_cast<s32>(high) >> amount);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A840F4u, shift_right_long, Word, (Game &game, Ptr<Object_08A840F
 GT_FUNCTION(0x08A841A4u, bitwise_not_long, Word, (Game &game, Ptr<Object_08A841A4> self, u32 argument_value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, record, 0u);
-    new_long_holder_from_words(game, &record, argument_value, ~self->f18, ~self->f1C);
+    new_long_holder_from_words(game, &record, argument_value, ~self->low_word, ~self->f1C);
     if (argument_value != address_of(record)) gt_core_holder_reset(game, argument_value, record);
     return gt_core_holder_destroy(game, &record);
 }
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A847DCu, hLocalVariable_refresh_and_call_if_true, Void, (Game &g
             object = self->f1C;
         }
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const u32 answer = call_pointer(game, object->f0->fC8, {object}).v0;
+        const u32 answer = call_pointer(game, object->method_table->fC8, {object}).v0;
         if (answer == 0u) return;
         object = self->f1C;
         if (object == 0u) (void)gt_core_null_object_check(game);
@@ -456,10 +456,10 @@ GT_FUNCTION(0x08A85320u, hIterator_fetch_next, Void, (Game &game, u32 out, u32 s
     const Ptr<Object_08A85320_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     u32 flag = 0u;
-    const Ptr<Object_08A85320_again> member = object->f14;
-    if (call_pointer(game, member->f0->f8, {member}).v0 != 0u) {
-        const Ptr<Object_08A85320_again> again = object->f14;
-        call_pointer(game, again->f0->fC, {again});
+    const Ptr<Object_08A85320_again> member = object->member_object;
+    if (call_pointer(game, member->method_table->f8, {member}).v0 != 0u) {
+        const Ptr<Object_08A85320_again> again = object->member_object;
+        call_pointer(game, again->method_table->fC, {again});
         flag = 1u;
     }
     (void)adhoc_new_bool_object(game, address_of(local_4), flag);
@@ -502,7 +502,7 @@ GT_FUNCTION(0x08A85594u, copy_tree_with_word_field, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     if (self != other) {
         assign_tree(game, self, other);
-        self->string_vector.f0 = pointer_cast<u32>(other->string_vector.f0);
+        self->string_vector.begin = pointer_cast<u32>(other->string_vector.source);
     }
     return self;
 }
@@ -678,7 +678,7 @@ GT_FUNCTION(0x08A85B7Cu, hInt_converted, Word, (Game &game, Ptr<hInt> out, u32, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
     (void)adhoc_new_integer_object(game, address_of(local_0), value);
     (void)Holder_copy_3(game, out, &local_0);
     (void)gt_core_holder_destroy(game, &local_0);
@@ -754,13 +754,13 @@ GT_FUNCTION(0x08A86110u, int_equal_holder, Void, (Game &game, Ptr<Object_08A8611
 
 // int_less_than_holder(this, out, _, p): out = adhoc_new_integer_object(whether +0x14 is below *p's virtual +0x3C).
 GT_FUNCTION(0x08A8631Cu, int_less_than_holder, Void, (Game &game, Ptr<Object_08A8631C> self, u32 destination, u32, Ptr<Object_08A8631C_3> limit_holder)) {
-    const Ptr<Object_08A8631C_object> object = limit_holder->f0;
+    const Ptr<Object_08A8631C_object> object = limit_holder->limit_object;
     const auto value = static_cast<s32>(self->f14);
     u32 limit;
     {
         GT_FRAME(0x20u);
         if (object == 0u) (void)gt_core_null_object_check(game);
-        limit = call_pointer(game, object->f0->f3C, {object}).v0;
+        limit = call_pointer(game, object->method_table->f3C, {object}).v0;
     }
     {
         u32 x = value < static_cast<s32>(limit) ? 1u : 0u;
@@ -1347,7 +1347,7 @@ GT_FUNCTION(0x08A87F4Cu, hFloat_converted, Word, (Game &game, Ptr<hFloat> out, u
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const float value = call_pointer(game, object->f0->f54, {object}).f0;
+    const float value = call_pointer(game, object->method_table->f54, {object}).f0;
     (void)adhoc_new_float_object(game, address_of(local_0), value);
     (void)Holder_copy_3(game, out, &local_0);
     (void)gt_core_holder_destroy(game, &local_0);

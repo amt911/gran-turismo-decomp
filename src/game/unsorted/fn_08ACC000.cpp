@@ -110,7 +110,7 @@ GT_FUNCTION(0x08ACC504u, Class_08CD6AA0_update_message_dialog, Word, (Game &game
 
 // 0x08ACC5DC (self = object): lock object + 0x60, platform::utility_msg_dialog_abort asks for a value, unlock; v0 = (value < 1).
 GT_FUNCTION(0x08ACC5DCu, abort_message_dialog, Void, (Game &game, Ptr<Object_08ACC5DC> self)) {
-    const Ptr<Object_08ACD404_1> handle = address_of(self->f60);
+    const Ptr<Object_08ACD404_1> handle = address_of(self->handle);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, handle);
     platform::utility_msg_dialog_abort(game);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08ACC5DCu, abort_message_dialog, Void, (Game &game, Ptr<Object_08A
 // 0x08ACC624 (self = pointer to the object): 0x08ACC5DC(*self); v0 = its result.
 GT_FUNCTION(0x08ACC624u, abort_dialog, Void, (Game &game, Ptr<Object_08ACC624> self)) {
     GT_FRAME(0x10u);
-    abort_message_dialog(game, self->f0);
+    abort_message_dialog(game, self->message_dialog);
 }
 
 // 0x089F0AF4: j 0x08B0B8CC; addiu self, self, 0xC
@@ -353,8 +353,8 @@ GT_FUNCTION(0x08ACCF00u, initialize_entries_with_slices, Void, (Game &game, Ptr<
         (void)gt_libc_memset(game, memory, 0u, static_cast<u32>(static_cast<s32>(n) * static_cast<s32>(stride)));
     }
     for (u32 i = 0u; i != n; ++i, ++entry, memory += stride) {
-        entry->f4 = i;
-        entry->f0 = memory;
+        entry->index = i;
+        entry->memory = memory;
         for (const u32 at : {8u, 12u, 16u}) put(game, entry + at, 0u);
     }
 }
@@ -428,7 +428,7 @@ GT_FUNCTION(0x08ACD5D4u, run_video_decode_loop, Word, (Game &game, Ptr<Object_08
         gt_libc_page_heap_heap_unlock(game, mutex);
         const u32 inner = word(game, object + 0xB0u) + 0x164u;
         gt_libc_page_heap_heap_lock(game, inner);
-        const u32 hurry = owner->f304 & 0xFFu;
+        const u32 hurry = owner->hurry & 0xFFu;
         const u32 status = platform::mpeg_get_avc_au(game, word(game, object + 0xB4u), object->f0.fC0, object->f0.fBC, sp);
         gt_libc_page_heap_heap_unlock(game, inner);
         if (status != 0u) {
@@ -446,7 +446,7 @@ GT_FUNCTION(0x08ACD5D4u, run_video_decode_loop, Word, (Game &game, Ptr<Object_08
             continue;
         }
         const Ptr<Object_08ACCD34_argument1> list = object->f0.fBC;
-        u32 record = list->f4;
+        u32 record = list->record;
         const Ptr<u8> extra = word(game, object + 0xDCu);
         if (record == 0xFFFFFFFFu) record = word(game, object + 0xD4u) + 0xBBBu;
         put(game, object + 0xD4u, record);
@@ -473,8 +473,8 @@ GT_FUNCTION(0x08ACD5D4u, run_video_decode_loop, Word, (Game &game, Ptr<Object_08
         }
         const Ptr<Object_08ACD5D4_slot> slot = table->f10 + table->write_index * table->stride;
         const u32 stride = (owner->f518 << 17) + (owner->f518 << 13);
-        gt_libc_memcpy(game, slot->f0, word(game, object + 0xDCu), stride);
-        slot->f8 = record;
+        gt_libc_memcpy(game, slot->destination, word(game, object + 0xDCu), stride);
+        slot->record = record;
         slot->fC = word(game, object + 0xD8u);
         put(game, object + 0xD8u, word(game, object + 0xD8u) + 1u);
         advance_write_position(game, object->f0.list, 1u);
@@ -497,7 +497,7 @@ GT_FUNCTION(0x08ACD86Cu, set_flag_and_wait_signal_2, Void, (Game &game, Ptr<Obje
         put8(game, object + 0xCAu, 1u);
         gt_libc_page_heap_heap_unlock(game, handle);
     }
-    wait_for_signal_locked(game, address_of(object->f54));
+    wait_for_signal_locked(game, address_of(object->signal));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -584,7 +584,7 @@ GT_FUNCTION(0x08ACD920u, run_audio_decode_loop_2, Word, (Game &game, Ptr<Object_
                 } else {
                     put(game, state + 0xC4u, word(game, state + 0xC4u) + 0xA3u);
                 }
-                gt_libc_memcpy(game, slot, queue->f10, queue->f14);
+                gt_libc_memcpy(game, slot, queue->source, queue->f14);
                 sleep_microseconds(game, 0x1388u);
                 if (static_cast<s32>(attempts) < 0x10) continue;
                 put(game, frame.at(0x200Cu), 0x1400u);
@@ -1209,7 +1209,7 @@ GT_FUNCTION(0x08ACF17Cu, func_08ACF17C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08ACF184u, func_08ACF184, Word, (Game &game, Ptr<Object_08ACF184> self, u32 a1)) {
-    return set_flag_and_run_subobjects(game, address_of(self->fFC), a1 & 0xFFu);
+    return set_flag_and_run_subobjects(game, address_of(self->subobjects), a1 & 0xFFu);
 }
 
 // Scales the integer at +0xF0 to seconds, hands it to four setters of one global object and finishes the screen setup.
@@ -1258,7 +1258,7 @@ GT_FUNCTION(0x08ACF7ECu, Class_08CD6B38_queue_sound_item, Void, (Game &game, Ptr
     }
     if (const Ptr<Object_08ACF49C_at_> slot = cursor->current; slot != 0u) {
         slot->f0 = item->f0;
-        const Ptr<Object_0889B6B0_control> control = item->f4;
+        const Ptr<Object_0889B6B0_control> control = item->control;
         slot->control = control;
         if (control != 0u) control->reference_count += 1u;
     }
@@ -1302,17 +1302,17 @@ GT_FUNCTION(0x08ACF920u, Class_08CD6B38_construct, Word, (Game &game, Ptr<Object
 // Describes a buffer of 0x20000 bytes with its two ends.
 GT_FUNCTION(0x08ACFF00u, init_buffer_descriptor, Word, (Game &game, Ptr<Object_08ACFF00> self)) {
     self->f0 = data_08D00480;
-    self->f4 = data_08D20480;
-    self->f8 = 0x20000u;
+    self->buffer_end = data_08D20480;
+    self->buffer_size = 0x20000u;
     self->fC = 0u;
     return 0x20000u;
 }
 
 // init_buffer_descriptor with other constants:
 GT_FUNCTION(0x08ACFF28u, init_buffer_descriptor_copy, Word, (Game &game, Ptr<Object_08ACFF28> self)) {
-    self->f0 = data_08D00480;
-    self->f4 = data_08D20480;
-    self->f8 = 0x20000u;
+    self->buffer_start = data_08D00480;
+    self->buffer_end = data_08D20480;
+    self->buffer_size = 0x20000u;
     self->fC = 0u;
     return 0x20000u;
 }

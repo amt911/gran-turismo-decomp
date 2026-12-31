@@ -38,7 +38,7 @@ GT_FUNCTION(0x089C12F4u, set_movie_name, Void, (Game &game, Ptr<Object_089C12F4>
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     gt_libc_page_heap_heap_lock(game, mutex);
-    String_assign(game, address_of(self->f230), value);
+    String_assign(game, address_of(self->movie_name), value);
     const u32 object = self->f264;
     if (object != 0u) call_virtual(game, object, 0x1Cu, {object, member});
     frame.close();

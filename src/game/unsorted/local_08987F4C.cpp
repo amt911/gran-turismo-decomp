@@ -40,7 +40,7 @@ GT_FUNCTION(0x08987F4Cu, parse_byte_if_named, Void, (Game &game, Ptr<Object_0898
     put(game, frame.at(0x10u), text_length);
     const Ptr<Object_08987F4C_shorter> shorter = text_length < key_length ? frame.at(0x10u) : frame.at(0xCu);
     u32 difference = key_length - text_length;
-    const u32 compared = gt_libc_memcmp(game, key, text, shorter->f0);
+    const u32 compared = gt_libc_memcmp(game, key, text, shorter->length);
     if (compared != 0u) difference = compared;
     release(game, text, frame.at(0x2u));
     release(game, word(game, frame.at(0x8u)), frame.at(0x1u));
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08987F4Cu, parse_byte_if_named, Void, (Game &game, Ptr<Object_0898
     const u32 found = read_and_store_token(game, lookup, frame.at(0x14u));
     if (found == 0x101u) {
         const Ptr<s8> entry = word(game, frame.at(0x14u));
-        const Ptr<u8> dst = self->fC;
+        const Ptr<u8> dst = self->destination;
         const u32 value = parse_unsigned_byte(game, entry);
         *dst = value;
     }

@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A11A98u, assign_target_value_and_weak_handle, Word, (Game &game,
     GT_LOCAL(u32, handle_holder, 8u);
     mActivateEvent_holder_from_2(game, address_of(target_holder), target_reference);
     mRenderContext_holder_from(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
-    mWidget_holder_from(game, address_of(handle_holder), address_of(source->f4));
+    mWidget_holder_from(game, address_of(handle_holder), address_of(source->weak_handle));
 
     u32 target = target_holder;
     u32 value = value_holder;

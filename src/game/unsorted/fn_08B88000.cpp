@@ -567,7 +567,7 @@ GT_FUNCTION(0x08B887DCu, mNodeEvent_object_size, Word, (Game &)) {
 // mNodeEvent_is_query_nonzero(o) -> whether the virtual +0x114 answers nonzero.
 GT_FUNCTION(0x08B887E4u, mNodeEvent_is_query_nonzero, Word, (Game &game, Ptr<Object_08B887E4> o)) {
     GT_FRAME(0x10u);
-    return call_pointer(game, o->f0->f114, {o}).v0 != 0u ? 1u : 0u;
+    return call_pointer(game, o->method_table->f114, {o}).v0 != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08B8880Cu, mNodeEvent_get_class, Word, (Game &game, Ptr<mNodeEvent> self)) {
@@ -594,7 +594,7 @@ GT_FUNCTION(0x08B8883Cu, mScriptEvent_get_class, Word, (Game &game, Ptr<mScriptE
 GT_FUNCTION(0x08B88858u, mScriptEvent_get_object_if_filled, Word, (Game &game, Ptr<mScriptEvent> self)) {
     const Ptr<Object_08B88858_result> object = self->f20;
     Ptr<Object_08B88858_result> result = 0u;
-    if (object != 0u && object->f4 != 0u) result = object;
+    if (object != 0u && object->is_filled != 0u) result = object;
     return result;
 }
 
@@ -890,7 +890,7 @@ GT_FUNCTION(0x08B88F44u, String_copy, Word, (Game &game, Ptr<Object_08B88F44> ou
         if (rep != kEmptyStringRep) (void)func_08B6085C(game, data - 4u, 1u);
         answer = data; result = answer;
     }
-    out->f0 = answer;
+    out->answer = answer;
     return result;
 }
 
@@ -1405,10 +1405,10 @@ GT_FUNCTION(0x08B89E04u, func_08B89E04, Word, (Game &game)) {
 // the object's virtual at 0x4C with (object), then entry 0x84 of the a1 word's table with (result, argument, first result);
 // v0 = the result object.
 GT_FUNCTION(0x08B89E7Cu, hByteData_get_item, Word, (Game &game, Ptr<hByteData> out, Ptr<Object_08B89E7C_1> argument_value, Ptr<Object_08B89E7C_2> holder)) {
-    const Ptr<Object_08B89E7C_callee> callee = argument_value->f0;
+    const Ptr<Object_08B89E7C_callee> callee = argument_value->callee;
     const Ptr<Object_08B89E7C_object> object = holder->f0;
     GT_FRAME(0x20u);
-    const u32 entry = callee->f84;
+    const u32 entry = callee->entry;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08B89E7C_table> table = object->f0;
     const u32 first = call_pointer(game, table->f4C, {object}).v0;
@@ -1473,7 +1473,7 @@ GT_FUNCTION(0x08B8A03Cu, insert_into_holder_vector, Word, (Game &game, Ptr<Objec
     const Ptr<u32> block = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08B8A03C_middle> middle = copy_construct_u32_holders(game, vector->begin, position, block);
     if (middle != 0u) Holder_copy_3(game, middle, value);
-    const Ptr<Object_08B859C4_1> finish = copy_construct_u32_holders(game, position, vector->end, address_of(middle->f4));
+    const Ptr<Object_08B859C4_1> finish = copy_construct_u32_holders(game, position, vector->end, address_of(middle->holder));
     destroy_vector_holder_range(game, vector->begin, vector->end, frame.at(0u));
     const Ptr<u32> begin = vector->begin;
     if (begin != 0u) free_memory(game, begin);
@@ -1724,7 +1724,7 @@ GT_FUNCTION(0x08B8B0BCu, insertion_sort_by_halfword_vector, Void, (Game &game, P
                 const Ptr<Object_08B8B0BC_source> source = destination - kElement;
                 put(game, destination, source->f0);
                 put(game, destination + 4u, source->f4);
-                if (destination + 8u != source + 8u) (void)assign_halfword_vector(game, destination + 8u, address_of(source->f8));
+                if (destination + 8u != source + 8u) (void)assign_halfword_vector(game, destination + 8u, address_of(source->halfword_vector));
                 destination -= kElement;
             }
             first->f0 = word(game, frame.at(0x20u));
@@ -1777,7 +1777,7 @@ GT_FUNCTION(0x08B8B630u, push_heap_record, Void, (Game &game, Ptr<Object_08B8B63
         put(game, slot(hole), first);
         put(game, slot(hole) + 4u, second);
         tail_destination = slot(hole) + 8u;
-        tail_source = address_of(value->f8);
+        tail_source = address_of(value->tail_source);
         return tail_destination != tail_source;
     };
     bool done = false;
@@ -1787,7 +1787,7 @@ GT_FUNCTION(0x08B8B630u, push_heap_record, Void, (Game &game, Ptr<Object_08B8B63
     }
     while (!done) {
         const Ptr<Object_08B8B630> parent_slot = slot(static_cast<u32>(parent));
-        const bool parent_less = is_lexicographically_less(game, pointer_cast<u16>(parent_slot->key.begin), parent_slot->key.end, pointer_cast<u16>(value->f8.begin), value->f8.end) != 0u;
+        const bool parent_less = is_lexicographically_less(game, pointer_cast<u16>(parent_slot->key.begin), parent_slot->key.end, pointer_cast<u16>(value->tail_source.begin), value->tail_source.end) != 0u;
         if (!parent_less) {
             tail = place_value();
             break;

@@ -114,9 +114,9 @@ GT_FUNCTION(0x08C72FC4u, Streambuf_uflow, Word, (Game &game, Ptr<Object_08C72FC4
     GT_FRAME(0x10u);
     u32 byte = 0xFFFFFFFFu;
     if (call_virtual(game, self, 0x24u, {self}).v0 != 0xFFFFFFFFu) {
-        const Ptr<Object_08C72FC4_next> next = self->f8;
+        const Ptr<Object_08C72FC4_next> next = self->next;
         byte = next->f0;
-        self->f8 = next + 1u;
+        self->next = next + 1u;
     }
     return byte;
 }
@@ -126,22 +126,22 @@ GT_FUNCTION(0x08C733ECu, advance_and_peek_byte, Word, (Game &game, Ptr<Object_08
     u32 underflow = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C733EC_next> next = self->f8;
+        const Ptr<Object_08C733EC_next> next = self->next;
         u32 skipped;
-        if (next < self->fC) {
+        if (next < self->end) {
             skipped = next->f0;
-            self->f8 = next + 1u;
+            self->next = next + 1u;
         } else {
             skipped = call_virtual(game, self, 0x28u, {self, next + 1u}).v0;
         }
         if (skipped + 1u == 0u) {
             return 0xFFFFFFFFu;
         }
-        const Ptr<Object_08C733EC_next> peeked = self->f8;
-        if (peeked < self->fC) {
+        const Ptr<Object_08C733EC_next> peeked = self->next;
+        if (peeked < self->end) {
             return peeked->f0;
         }
-        underflow = self->f0->f24;
+        underflow = self->method_table->f24;
         low_word_before(game, underflow);
     }
     return call_pointer(game, underflow, {self}).v0;

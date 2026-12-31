@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AC4F98u, set_flag_unless_fading_out, Word, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, record);
-        if (object->f25AC == 0.0f) object->f25B1 = flag;
+        if (object->fade_alpha == 0.0f) object->f25B1 = flag;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, record));
 }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08AC960Cu, Class_08CD6890_dispatch_request_by_flag, Void, (Game &g
     const s32 flag = object->f35;
     if (flag == 0) {
         const Ptr<Object_08AC960C_table> table = self->method_table;
-        call_address(game, table->f70, {self, request, word0, word1, word2, word3, word4, word5});
+        call_address(game, table->function_pointer, {self, request, word0, word1, word2, word3, word4, word5});
     } else {
         dispatch_by_counter_and_float(game, object, request, word0, word1, word2, word3, word4, word5);
     }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08ACA30Cu, format_value_string, Word, (Game &game, Ptr<Object_08AC
 GT_FUNCTION(0x08ACA460u, construct_tagged_object_with_subsystems, Word, (Game &game, Ptr<Object_08ACA460> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x43554F56u;
+        self->tag = 0x43554F56u;
         self->f4 = 0u;
         func_08ACA300(game, address_of(self->f8));
     }

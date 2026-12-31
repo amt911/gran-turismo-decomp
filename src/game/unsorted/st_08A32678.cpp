@@ -246,11 +246,11 @@ GT_FUNCTION(0x08A39E64u, write_string_with_retry, Void, (Game &game, Ptr<Object_
         s32 remaining = signed_of(gt_libc_strlen(game, text));
         bool finished = false;
         for (u32 round = 0u; round < 10u && !finished; ++round) {
-            const s32 room = signed_of(0x100u - self->f14.fC);
+            const s32 room = signed_of(0x100u - self->string_buffer.used_count);
             if (room > 0) {
                 if (room >= remaining) {
                     gt_libc_page_heap_heap_lock(game, lock);
-                    write_to_ring_buffer(game, address_of(self->f14), text, static_cast<u32>(remaining));
+                    write_to_ring_buffer(game, address_of(self->string_buffer), text, static_cast<u32>(remaining));
                     gt_libc_page_heap_heap_unlock(game, lock);
                     finished = true;
                     continue;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08A39E64u, write_string_with_retry, Void, (Game &game, Ptr<Object_
                 const Ptr<u8> copy = static_cast<u32>(gt_libc_malloc(game, size));
                 libc_strncpy(game, copy, text, size);
                 gt_libc_page_heap_heap_lock(game, lock);
-                write_to_ring_buffer(game, address_of(self->f14), copy, size);
+                write_to_ring_buffer(game, address_of(self->string_buffer), copy, size);
                 gt_libc_page_heap_heap_unlock(game, lock);
                 gt_libc_free(game, copy);
                 text += size;
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08A3B330u, set_data_and_holders, Void, (Game &game, Ptr<Object_08A
         if (second_slot != address_of(local_0)) gt_core_holder_reset(game, second_slot, local_0);
         gt_core_holder_destroy(game, &local_0);
     } else {
-        const u32 link = object->f18;
+        const u32 link = object->link;
         if (link == 0u) return;
         if (first_slot != first_source) gt_core_holder_reset(game, first_slot, first_source->holder);
         if (second_slot != second_source) gt_core_holder_reset(game, second_slot, second_source->holder);

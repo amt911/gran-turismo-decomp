@@ -17,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x08934480u, is_record_flag_zero_or_two, Word, (Game &game, Ptr<Object_08934480> self)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
-    load_record_by_key(game, reader, 0u, self->f40, self->f44, frame.at(0u));
+    load_record_by_key(game, reader, 0u, self->key_low, self->key_high, frame.at(0u));
     const u32 flag = u8_at(game, frame.at(0x23u));
     return (flag == 0u || flag == 2u) ? 1u : 0u;
 }
@@ -199,9 +199,9 @@ GT_FUNCTION(0x089354CCu, load_record_into_settings, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08936370u, get_record_fourth_string, Word, (Game &game, Ptr<Object_08936370> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
-    load_record_by_key(game, reader, 0u, self->f30, self->f34, frame.at(0u));
+    load_record_by_key(game, reader, 0u, self->key_low, self->key_high, frame.at(0u));
     const Ptr<Object_08936370_again> again = SpecDB_instance(game);
-    const Ptr<Object_08937B28> target = again->f1EC;
+    const Ptr<Object_08937B28> target = again->string_table;
     return get_string_by_index(game, target, word(game, frame.at(0xCu)));
 }
 

@@ -97,7 +97,7 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
     const s32 segments = g_motion_segment_override != 0u ? static_cast<s32>(g_motion_segment_override) * 6 : chunk;
     const float rate = ordered_mul(ordered_div(total_span, chunk_float), object->rate_factor);
     if (chunk <= 0) return;
-    float spin = state->f1C;
+    float spin = state->spin;
     float scale = 1.0f;
     s32 index = 0;
     do {
@@ -110,13 +110,13 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
         }
         for (u32 k = 0u; k != 2u; ++k) {
             const float velocity = state->f14[k];
-            const float current = state->f8[k];
-            state->f8[k] = ordered_add_right(current, ordered_mul(rate, velocity));
+            const float current = state->current_value[k];
+            state->current_value[k] = ordered_add_right(current, ordered_mul(rate, velocity));
         }
-        const float position = ordered_add(state->f10, ordered_mul(rate, spin));
-        state->f10 = position;
+        const float position = ordered_add(state->position, ordered_mul(rate, spin));
+        state->position = position;
         if (!(segments < index)) {
-            const float speed_x = state->f20;
+            const float speed_x = state->speed_x;
             const float speed_y = state->f24;
             compute_sine_cosine(game, address_of(local_0), &local_4, position);
             const float s = local_0;
@@ -155,11 +155,11 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
                 state->f14[1u] = m1;
                 state->f14[0u] = m2;
             }
-            const float spin_add = ordered_mul(step_scale, state->f28);
-            const float current_spin = state->f1C;
+            const float spin_add = ordered_mul(step_scale, state->spin_increment);
+            const float current_spin = state->spin;
             const float updated = ordered_add_right(current_spin, spin_add);
             spin = updated;
-            state->f1C = updated;
+            state->spin = updated;
         }
         ++index;
     } while (index != chunk);

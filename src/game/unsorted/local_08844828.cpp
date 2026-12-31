@@ -170,12 +170,12 @@ GT_FUNCTION(0x089724D8u, mWidget_load_is_mask, Word, (Game &game, Ptr<mWidget> s
     {
         const Ptr<Object_089724D8_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089724D8_vtable> vtable = stream->f0;
+        const Ptr<Object_089724D8_vtable> vtable = stream->vtable;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->callback, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08984A40u, MTextSetting_load_alpha_proportional, Word, (Game &game
     {
         const Ptr<Object_08984A40_1> stream = value;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08984A40_vtable> vtable = stream->f0;
+        const Ptr<Object_08984A40_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -226,12 +226,12 @@ GT_FUNCTION(0x08984BBCu, MTextSetting_load_parse_enable, Word, (Game &game, Ptr<
     {
         const Ptr<Object_08984BBC_1> stream = value;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08984BBC_vtable> vtable = stream->f0;
+        const Ptr<Object_08984BBC_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->load_method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -255,12 +255,12 @@ GT_FUNCTION(0x08984DE0u, MTextSetting_load_equalized, Word, (Game &game, Ptr<Obj
     {
         const Ptr<Object_08984DE0_1> stream = value;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08984DE0_vtable> vtable = stream->f0;
+        const Ptr<Object_08984DE0_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->load_method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08999214u, read_second_flag_bit, Word, (Game &game, Ptr<Object_089
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -300,9 +300,9 @@ GT_FUNCTION(0x08999214u, read_second_flag_bit, Word, (Game &game, Ptr<Object_089
             }
         }
     }
-    const u32 flags = self->f12C;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f12C = ((flags & ~(1u << 1u)) | ((value & 1u) << 1u));
+    self->flags = ((flags & ~(1u << 1u)) | ((value & 1u) << 1u));
     return (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
@@ -312,12 +312,12 @@ GT_FUNCTION(0x08999370u, mScrollClip_load_edge_scroll_x, Word, (Game &game, Ptr<
     {
         const Ptr<Object_08999370_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08999370_vtable> vtable = stream->f0;
+        const Ptr<Object_08999370_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -340,12 +340,12 @@ GT_FUNCTION(0x089A6160u, mRootWindow_load_free_cursor_mode, Word, (Game &game, P
     {
         const Ptr<Object_089A6160_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089A6160_vtable> vtable = stream->f0;
+        const Ptr<Object_089A6160_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -356,9 +356,9 @@ GT_FUNCTION(0x089A6160u, mRootWindow_load_free_cursor_mode, Word, (Game &game, P
             }
         }
     }
-    const u32 flags = self->f138;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f138 = ((flags & ~(1u << 7u)) | ((value & 1u) << 7u));
+    self->flags = ((flags & ~(1u << 7u)) | ((value & 1u) << 7u));
     return (flags & ~(1u << 7u)) | ((value & 1u) << 7u);
 }
 
@@ -368,12 +368,12 @@ GT_FUNCTION(0x089A62D8u, mRootWindow_load_navigate_slant_move, Word, (Game &game
     {
         const Ptr<Object_089A62D8_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089A62D8_vtable> vtable = stream->f0;
+        const Ptr<Object_089A62D8_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -384,9 +384,9 @@ GT_FUNCTION(0x089A62D8u, mRootWindow_load_navigate_slant_move, Word, (Game &game
             }
         }
     }
-    const u32 flags = self->f138;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f138 = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
+    self->flags = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
     return (flags & ~(1u << 5u)) | ((value & 1u) << 5u);
 }
 
@@ -401,7 +401,7 @@ GT_FUNCTION(0x089BE400u, mNode_load_me_component, Word, (Game &game, Ptr<mNode> 
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -430,7 +430,7 @@ GT_FUNCTION(0x089D3EF0u, mListBox_load_linear_interpolate, Word, (Game &game, Pt
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -453,12 +453,12 @@ GT_FUNCTION(0x089D3FACu, mListBox_load_adjust_scale, Word, (Game &game, Ptr<mLis
     {
         const Ptr<Object_089D3FAC_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089D3FAC_vtable> vtable = stream->f0;
+        const Ptr<Object_089D3FAC_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -481,12 +481,12 @@ GT_FUNCTION(0x089D41E0u, mListBox_load_repeat, Word, (Game &game, Ptr<mListBox> 
     {
         const Ptr<Object_089D41E0_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089D41E0_vtable> vtable = stream->f0;
+        const Ptr<Object_089D41E0_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -509,12 +509,12 @@ GT_FUNCTION(0x089D44ECu, mListBox_load_keep_alignment, Word, (Game &game, Ptr<mL
     {
         const Ptr<Object_089D44EC_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089D44EC_vtable> vtable = stream->f0;
+        const Ptr<Object_089D44EC_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -538,7 +538,7 @@ GT_FUNCTION(0x089DF454u, mImageShape_load_from_disk, Word, (Game &game, Ptr<mIma
     {
         const Ptr<Object_089DF454_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089DF454_vtable> vtable = stream->f0;
+        const Ptr<Object_089DF454_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -596,7 +596,7 @@ GT_FUNCTION(0x089DF5CCu, mImageShape_load_cache, Word, (Game &game, Ptr<mImageSh
     {
         const Ptr<Object_089DF5CC_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089DF5CC_vtable> vtable = stream->f0;
+        const Ptr<Object_089DF5CC_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -653,7 +653,7 @@ GT_FUNCTION(0x089E403Cu, mImageFace_load_image_emission, Word, (Game &game, Ptr<
     {
         const Ptr<Object_089E403C_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089E403C_vtable> vtable = stream->f0;
+        const Ptr<Object_089E403C_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -681,7 +681,7 @@ GT_FUNCTION(0x089E40F8u, mImageFace_load_has_shadow, Word, (Game &game, Ptr<mIma
     {
         const Ptr<Object_089E40F8_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089E40F8_vtable> vtable = stream->f0;
+        const Ptr<Object_089E40F8_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -710,7 +710,7 @@ GT_FUNCTION(0x089E41B4u, mImageFace_load_has_emission, Word, (Game &game, Ptr<mI
     {
         const Ptr<Object_089E41B4_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089E41B4_vtable> vtable = stream->f0;
+        const Ptr<Object_089E41B4_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -738,7 +738,7 @@ GT_FUNCTION(0x089E4908u, mImageFace_load_image_shadow, Word, (Game &game, Ptr<mI
     {
         const Ptr<Object_089E4908_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_089E4908_vtable> vtable = stream->f0;
+        const Ptr<Object_089E4908_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -767,7 +767,7 @@ GT_FUNCTION(0x08A0311Cu, mComposite_load_mask_block, Word, (Game &game, Ptr<Obje
     {
         const Ptr<Object_08A0311C_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08A0311C_vtable> vtable = stream->f0;
+        const Ptr<Object_08A0311C_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
@@ -783,9 +783,9 @@ GT_FUNCTION(0x08A0311Cu, mComposite_load_mask_block, Word, (Game &game, Ptr<Obje
             }
         }
     }
-    const u32 flags = self->f110;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f110 = ((flags & ~(1u << 2u)) | ((value & 1u) << 2u));
+    self->flags = ((flags & ~(1u << 2u)) | ((value & 1u) << 2u));
     return (flags & ~(1u << 2u)) | ((value & 1u) << 2u);
 }
 
@@ -795,12 +795,12 @@ GT_FUNCTION(0x08A031D8u, mComposite_load_mask_cache, Word, (Game &game, Ptr<Obje
     {
         const Ptr<Object_08A031D8_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08A031D8_vtable> vtable = stream->f0;
+        const Ptr<Object_08A031D8_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -840,9 +840,9 @@ GT_FUNCTION(0x08A034A0u, mComposite_load_mask_from_disk, Word, (Game &game, Ptr<
             }
         }
     }
-    const u32 flags = self->f110;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f110 = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
+    self->flags = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
     return (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 
@@ -854,12 +854,12 @@ GT_FUNCTION(0x08A0AA60u, mColorFace_load_blend, Word, (Game &game, Ptr<Object_08
     {
         const Ptr<Object_08A0AA60_1> stream = source_stream;
         const u32 descriptor = frame.at(kWordSlots.descriptor);
-        const Ptr<Object_08A0AA60_vtable> vtable = stream->f0;
+        const Ptr<Object_08A0AA60_vtable> vtable = stream->method_table;
         put(game, frame.at(kWordSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kWordSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kWordSlots.text + 8u), frame.at(kWordSlots.value));
         put(game, descriptor, methods_08CCD978);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->load_method, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kWordSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -871,8 +871,8 @@ GT_FUNCTION(0x08A0AA60u, mColorFace_load_blend, Word, (Game &game, Ptr<Object_08
         }
     }
     const u32 value = word(game, frame.at(4u));
-    const u32 result = (self->f1A0 & 0xFFFFFF3Fu) | ((value & 3u) << 6);
-    self->f1A0 = result;
+    const u32 result = (self->blend_flags & 0xFFFFFF3Fu) | ((value & 3u) << 6);
+    self->blend_flags = result;
     return result;
 }
 
@@ -883,12 +883,12 @@ GT_FUNCTION(0x08A10F4Cu, mActor_load_playing, Word, (Game &game, Ptr<mActor> sel
     {
         const Ptr<Object_08A10F4C_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08A10F4C_vtable> vtable = stream->f0;
+        const Ptr<Object_08A10F4C_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->load_playing, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {
@@ -912,12 +912,12 @@ GT_FUNCTION(0x08A110C4u, mActor_load_pause, Word, (Game &game, Ptr<mActor> self,
     {
         const Ptr<Object_08A110C4_1> stream = source_stream;
         const u32 descriptor = frame.at(kByteSlots.descriptor);
-        const Ptr<Object_08A110C4_vtable> vtable = stream->f0;
+        const Ptr<Object_08A110C4_vtable> vtable = stream->method_table;
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
         put(game, descriptor, methods_08CCD9C0);
-        call_pointer(game, vtable->f8, {stream, descriptor, vtable});
+        call_pointer(game, vtable->load_pause, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
         put(game, descriptor, methods_08CCD990);
         {

@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BA7B0Cu, erase_ref_counted_range, Void, (Game &game, Ptr<Object_
     for (s32 index = 0; index < count; ++index, ++to, ++from) {
         const u32 old_pointer = to->slot.f0;
         to->f0 = from->f0;
-        const u32 new_pointer = from->f4;
+        const u32 new_pointer = from->new_pointer;
         if (new_pointer == old_pointer) continue;
         if (new_pointer != 0u) fetch_add(game, new_pointer + 4u, 1u);
         const Ptr<Object_08BA7B0C_released> released = pointer_cast<Object_08BA7B0C_released>(to->slot.f0);

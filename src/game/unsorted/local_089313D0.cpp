@@ -56,7 +56,7 @@ GT_FUNCTION(0x089313D0u, get_record_details, Word, (Game &game, u32 id, Ptr<Obje
             out->f0 = record;
             for (u32 i = 0u; i < 6u; ++i) {
                 const Ptr<Object_089313D0_current> current = SpecDB_instance(game);
-                const u32 converted = get_string_by_index(game, current->f1EC, word(game, frame.at(0x18u + 4u * i)));
+                const u32 converted = get_string_by_index(game, current->string_table, word(game, frame.at(0x18u + 4u * i)));
                 libc_strcpy(game, out + 0x18u + 8u * i, converted);
             }
             const u32 half = u16_at(game, frame.at(0x34u));
@@ -82,9 +82,9 @@ GT_FUNCTION(0x08970938u, mWidget_load_me_h_grid, Void, (Game &game, u32, Ptr<Obj
     GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     const u32 reader = frame.at(8u);
-    const Ptr<Object_08970938_table> table = stream->f0;
+    const Ptr<Object_08970938_table> table = stream->table;
     make_reader_r2258(game, reader, methods_08CCD978, frame.at(4u));
-    call_pointer(game, table->f8, {stream, reader, table});
+    call_pointer(game, table->callback, {stream, reader, table});
     destroy_reader_r2258(game, reader);
 }
 
@@ -98,9 +98,9 @@ GT_FUNCTION(0x08970B80u, mWidget_load_cond_focus, Word, (Game &game, Ptr<mWidget
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }
     const u32 reader = frame.at(8u);
-    const Ptr<Object_08970B80_table> table = stream->f0;
+    const Ptr<Object_08970B80_table> table = stream->table;
     make_reader_r2258(game, reader, methods_08CCD978, address_of(local_4));
-    call_pointer(game, table->f8, {stream, reader, table});
+    call_pointer(game, table->callback, {stream, reader, table});
     destroy_reader_r2258(game, reader);
     edit_two_flag_fields(game, object, 2u, local_4);
     const u32 flags = object->control_flags | 0x20u;

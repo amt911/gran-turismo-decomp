@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A10194u, func_08A10194, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A10358u, mActor_next_actor, Void, (Game &game, u32 out, Ptr<Obje
     (void)mActor_holder_from_2(game, address_of(local_0), source);
     const Ptr<Object_08A10358_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    local_4 = object->f54;
+    local_4 = object->next_actor;
     (void)Holder_copy_2(game, address_of(local_8), address_of(local_4));
     if (out != address_of(local_8)) (void)gt_core_holder_reset(game, out, local_8);
     (void)gt_core_holder_destroy(game, &local_8);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A106C0u, mActor_set_on_effect_start, Word, (Game &game, u32 owne
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_m_actor_effect_mutex);
-        if (target != source) gt_core_holder_reset(game, target, source->f0);
+        if (target != source) gt_core_holder_reset(game, target, source->on_effect_start);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_m_actor_effect_mutex));
 }
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A10718u, mActor_set_on_effect_end, Word, (Game &game, u32 owner,
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kLock61B0);
-        if (member != value) gt_core_holder_reset(game, member, value->f0);
+        if (member != value) gt_core_holder_reset(game, member, value->on_effect_end);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kLock61B0));
 }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A10770u, mActor_set_rt_effect_start, Word, (Game &game, u32 owne
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_m_actor_effect_mutex);
-        if (target != source) gt_core_holder_reset(game, target, source->f0);
+        if (target != source) gt_core_holder_reset(game, target, source->rt_effect_start);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_m_actor_effect_mutex));
 }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A107C8u, mActor_set_rt_effect_end, Word, (Game &game, u32 owner,
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_m_actor_effect_mutex);
-        if (target != source) gt_core_holder_reset(game, target, source->f0);
+        if (target != source) gt_core_holder_reset(game, target, source->rt_effect_end);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_m_actor_effect_mutex));
 }
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08A11F30u, advance_counter, Word, (Game &game, Ptr<Object_08A11F30
         return 0u;  // the delay slot of the branch clears a0, the value returned
     }
     const u32 counter = self->f18 + 1u;
-    const s32 limit = static_cast<s32>(self->f14);
+    const s32 limit = static_cast<s32>(self->limit);
     self->f18 = counter;
     if (static_cast<s32>(counter) < limit) {
         return 0u;
@@ -518,7 +518,7 @@ GT_FUNCTION(0x08A12364u, mStream_repeat, Word, (Game &game, u32 out, u32 source)
     mStream_holder_from(game, temp, source);
     const Ptr<Object_08A12364_object> object = word(game, temp);
     if (object == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), object->f1D != 0u ? 1u : 0u);
+    adhoc_new_integer_object(game, frame.at(0u), object->repeat != 0u ? 1u : 0u);
     if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     gt_core_holder_destroy(game, frame.at(0u));
     return gt_core_holder_destroy(game, temp);
@@ -552,8 +552,8 @@ GT_FUNCTION(0x08A12790u, Class_08CD03E0_attach_texture_block, Word, (Game &game,
     }
     (void)relocate_track_block(game, track, 0u);
     (void)place_all_textures(game, track, 0xFFFFFFFFu);
-    self->f12 = u16_at(game, track->texture_rows.f0 + 0xCu);
-    self->f14 = u16_at(game, track->texture_rows.f0 + 0xEu);
+    self->f12 = u16_at(game, track->texture_rows.array + 0xCu);
+    self->f14 = u16_at(game, track->texture_rows.array + 0xEu);
     const u32 one = std::bit_cast<u32>(1.0f);
     self->f1C = one;
     self->owned = static_cast<u8>(flag);
@@ -612,8 +612,8 @@ GT_FUNCTION(0x08A128FCu, advance_wrapping_accumulator, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08A12980u, get_total_microseconds, DoubleWord, (Game &game, Ptr<Object_08A12980> self)) {
     GT_FRAME(0x10u);
     const u64 scale = 1000000ull;
-    const u64 low = static_cast<u64>(self->f8) * scale;
-    const u64 high = static_cast<u64>(self->f4) * scale;
+    const u64 low = static_cast<u64>(self->low_part) * scale;
+    const u64 high = static_cast<u64>(self->high_part) * scale;
     const u64 result = divide_signed_int64(game, static_cast<u32>(low), static_cast<u32>(low >> 32), self->f10, 0u);
     const u64 total = high + ((static_cast<u64>(static_cast<u32>(result >> 32)) << 32) | static_cast<u32>(result));
     return pair(static_cast<u32>(total), static_cast<u32>(total >> 32));

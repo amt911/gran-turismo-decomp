@@ -122,7 +122,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     } else {
         const Ptr<Object_089AF6A0_source> source = b;
         if (source == 0u) gt_core_null_object_check(game);
-        self->cursor = source->fF4;
+        self->cursor = source->cursor;
     }
 
     mRenderContext_set_cursor_visible(game, self, 1u);

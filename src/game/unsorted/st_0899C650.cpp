@@ -131,13 +131,13 @@ GT_FUNCTION(0x089A0974u, mScalarInterpolator_enlist_at_start, Word, (Game &game)
 
 // Returns the float at table (at object+0xA8) + index * 40 + 0x20.
 GT_FUNCTION(0x089A0B98u, mScalarInterpolator_getStartValue, Float, (Game &game, Ptr<Object_089A0B98> object, u32 index)) {
-    const Ptr<Object_089A0B98_table> table = object->fA8;
+    const Ptr<Object_089A0B98_table> table = object->table;
     return table[index].f20;
 }
 
 // Returns the float at table (at object+0xA8) + index * 40 + 0x24.
 GT_FUNCTION(0x089A0BB4u, mScalarInterpolator_getEndValue, Float, (Game &game, Ptr<Object_089A0BB4> object, u32 index)) {
-    const Ptr<Object_089A0BB4_table> table = object->fA8;
+    const Ptr<Object_089A0BB4_table> table = object->table;
     return table[index].f24;
 }
 

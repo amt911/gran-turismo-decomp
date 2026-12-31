@@ -23,14 +23,14 @@ using namespace structured;
 
 // Advances a ring index of three slots (argument 0: index, +4 the slot to skip, +8 the previous index).
 GT_FUNCTION(0x08B1BC20u, advance_three_slot_index, Void, (Game &game, Ptr<Object_08B1BC20> ring)) {
-    const u32 current = ring->f0;
+    const u32 current = ring->current_index;
     const u32 busy = ring->f4;
     ring->f8 = current;
     const s32 next = signed_of(current + 1u) % 3;
-    ring->f0 = static_cast<u32>(next);
+    ring->current_index = static_cast<u32>(next);
     if (static_cast<u32>(next) == busy) {
         const s32 after = (next + 1) % 3;
-        ring->f0 = static_cast<u32>(after);
+        ring->current_index = static_cast<u32>(after);
     }
 }
 
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B1E14Cu, fetch_item_and_apply, Word, (Game &game, Ptr<Object_08B
     u32 item;
     {
         GT_FRAME(0x10u);
-        item = find_object_by_name(game, object->fC);
+        item = find_object_by_name(game, object->item_name);
         if (item == 0u) {
             if (g_items_enabled != 0u) {
                 return 0x08D70000u;
@@ -97,9 +97,9 @@ GT_FUNCTION(0x08B1E14Cu, fetch_item_and_apply, Word, (Game &game, Ptr<Object_08B
             if (item == 0u) return result;
         }
     }
-    const Ptr<Object_08B1E14C_table> table = object->f0;
+    const Ptr<Object_08B1E14C_table> table = object->table;
     low_word_before(game, table);
-    return call_address(game, table->f8, {object, item}).v0;
+    return call_address(game, table->callback, {object, item}).v0;
 }
 
 // Static constructor / destructor of the object at 0x08D68AE8: argument 0 is 1 to build and 0 to tear down,
@@ -136,17 +136,17 @@ GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u3
 // guard, and gives it a table of 8-byte entries of -1, one per count at +4. Returns whether a target was built.
 GT_FUNCTION(0x08B1EB50u, rebuild_target_and_entry_table, Word, (Game &game, Ptr<Object_08B1EB50> object, Ptr<u8> setting)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08B376F4> old_target = object->f0;
+    const Ptr<Object_08B376F4> old_target = object->target;
     if (old_target != 0u) call_virtual(game, old_target, 4u, {old_target, setting});
-    const Ptr<Object_08B1EB50_old_table> old_table = object->f8;
+    const Ptr<Object_08B1EB50_old_table> old_table = object->table;
     if (old_table != 0u) operator_delete_array(game, old_table);
     object->f4 = 1u;
-    object->f8 = 0u;
+    object->table = 0u;
     put(game, frame.at(4u), object);
     for (u32 offset = 8u; offset <= 0x20u; offset += 4u) put(game, frame.at(offset), 0u);
     reserve_16_byte_element_capacity(game, frame.at(0x18u), 100u);
     const Ptr<Object_08B376F4> target = build_tables_from_source(game, frame.at(4u), setting);
-    object->f0 = target;
+    object->target = target;
     if (target != 0u) {
         const u32 count = object->f4;
         const Ptr<Object_08B1EB50_old_table> table = static_cast<u32>(operator_new_array(game, count * 8u));
@@ -154,9 +154,9 @@ GT_FUNCTION(0x08B1EB50u, rebuild_target_and_entry_table, Word, (Game &game, Ptr<
             table[i].f0 = 0xFFFFFFFFu;
             table[i].f4 = 0xFFFFFFFFu;
         }
-        object->f8 = table;
+        object->table = table;
     }
-    const Ptr<Object_08B376F4> current = object->f0;
+    const Ptr<Object_08B376F4> current = object->target;
     const u32 built = current != 0u ? 1u : 0u;
     delete_arrays_in_range(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
     const u32 guard_block = word(game, frame.at(0x18u));
@@ -251,10 +251,10 @@ GT_FUNCTION(0x08B23DA8u, is_newer_path_match, Word, (Game &game, Ptr<Object_08B2
     const u32 lock = container + 4u;
     gt_libc_page_heap_heap_lock(game, lock);
     u32 accepted = 0u;
-    const u32 entry = container->f38;
+    const u32 entry = container->entry;
     if (entry != 0u) {
-        const s32 limit = container->f44;
-        if (limit < high || (limit == high && container->f40 < low)) {
+        const s32 limit = container->limit;
+        if (limit < high || (limit == high && container->low < low)) {
             accepted = is_path_prefix(game, handler, entry) != 0u ? 1u : 0u;
         }
     }

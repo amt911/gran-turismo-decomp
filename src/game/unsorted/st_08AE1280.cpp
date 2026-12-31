@@ -79,8 +79,8 @@ GT_FUNCTION(0x08AE2714u, start_object_sound, Word, (Game &game, Ptr<Object_08AE2
     const s32 sound = object->sound;
     object->f98 = 0xFFFFFFFFu;
     if (sound < 0) {
-        if ((g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C91428, 0x73u, text_08C91438, u32(object->f8));
+        if ((g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C91428, 0x73u, text_08C91438, u32(object->f8));
         }
         return 0u;
     }
@@ -142,12 +142,12 @@ GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> co
     const Ptr<Object_08AE2D38_manager> manager = pointer_cast<Object_08AE2D38_manager>(&g_voice_system);
     GT_FRAME(0x20u);
     gt_libc_memset(game, pointer_cast<u8>(manager), 0u, 0x48u);
-    get_string_or_default_3(game, config, text_08C91484, address_of(manager->f28), 0x20u);
-    get_string_or_default_3(game, config, text_08C91494, address_of(manager->f40), 0x20u);
-    const u32 records = allocate_aligned_block_2(game, manager->f28.count * 36u, 1u);
-    manager->f24 = records;
+    get_string_or_default_3(game, config, text_08C91484, address_of(manager->first_string), 0x20u);
+    get_string_or_default_3(game, config, text_08C91494, address_of(manager->second_string), 0x20u);
+    const u32 records = allocate_aligned_block_2(game, manager->first_string.count * 36u, 1u);
+    manager->records = records;
     if (records != 0u) {
-        const u32 record_count = manager->f28.count;
+        const u32 record_count = manager->first_string.count;
         manager->f10 = 0u;
         manager->f8 = manager + 4u;
         manager->fC = 0xFFFFFFFFu;
@@ -157,10 +157,10 @@ GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> co
         manager->f4 = manager + 4u;
         manager->f14.f0 = address_of(manager->f14);
         append_nodes_to_list(game, address_of(manager->f14), records, record_count, 0x24u);
-        const u32 voices = allocate_aligned_block_2(game, manager->f40.count * 0x8Cu, 1u);
-        manager->f3C = voices;
+        const u32 voices = allocate_aligned_block_2(game, manager->second_string.count * 0x8Cu, 1u);
+        manager->voices = voices;
         if (voices != 0u) {
-            const u32 voice_count = manager->f40.count;
+            const u32 voice_count = manager->second_string.count;
             manager->f2C.f8 = 0xFFFFFFFFu;
             manager->f2C.tail = address_of(manager->f2C);
             manager->f2C.fC = 0u;
@@ -170,9 +170,9 @@ GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> co
             return 1u;
         }
     }
-    const u32 voices = manager->f3C;
+    const u32 voices = manager->voices;
     if (voices != 0u) call_hook_if_non_null(game, voices);
-    const u32 allocated_records = manager->f24;
+    const u32 allocated_records = manager->records;
     if (allocated_records != 0u) call_hook_if_non_null(game, allocated_records);
     return 0u;
 }
@@ -187,22 +187,22 @@ GT_FUNCTION(0x08AE430Cu, mark_matching_voices, Void, (Game &game, Ptr<Object_08A
     Ptr<Object_08AE430C_group> group = live_node_111(game.rt, game.ctx, head);
     const s32 id = *info;
     while (group != 0u) {
-        const Ptr<Object_08AE430C_header> header = group->f10;
-        const bool group_matches = header != 0u && header->f12 == id && header->f14 == first_key &&
-                                   header->f18 == second_key;
-        Ptr<Object_08AE430C_voice> voice = live_node_111(game.rt, game.ctx, group->f18);
+        const Ptr<Object_08AE430C_header> header = group->header;
+        const bool group_matches = header != 0u && header->id == id && header->first_key == first_key &&
+                                   header->second_key == second_key;
+        Ptr<Object_08AE430C_voice> voice = live_node_111(game.rt, game.ctx, group->first_voice);
         while (voice != 0u) {
-            if (group_matches || (voice->f18 == id && static_cast<u32>(voice->f1E) == first_key &&
-                                  static_cast<u32>(voice->f20) == second_key)) {
+            if (group_matches || (voice->id == id && static_cast<u32>(voice->first_key) == first_key &&
+                                  static_cast<u32>(voice->second_key) == second_key)) {
                 if (mode == 1 || mode == 0) {
                     local_0.kind = mode == 1 ? 8u : 0xBu;
-                    dispatch_record_message(game, static_cast<u32>(voice->f1A), &local_0);
+                    dispatch_record_message(game, static_cast<u32>(voice->record_id), &local_0);
                 }
                 voice->f55 = 1u;
             }
-            voice = live_node_111(game.rt, game.ctx, voice->f4);
+            voice = live_node_111(game.rt, game.ctx, voice->next);
         }
-        group = live_node_111(game.rt, game.ctx, group->f4);
+        group = live_node_111(game.rt, game.ctx, group->next);
     }
 }
 
@@ -217,13 +217,13 @@ GT_FUNCTION(0x08AE4568u, send_to_same_id_voices, Void, (Game &game, Ptr<Object_0
     const s32 id = header->id;
     while (group != 0u) {
         if (group->f10->f12 == id) {
-            Ptr<Object_08AE4568_voice> voice = live_node_111(game.rt, game.ctx, group->f18);
+            Ptr<Object_08AE4568_voice> voice = live_node_111(game.rt, game.ctx, group->first_voice);
             while (voice != 0u) {
-                dispatch_record_message(game, static_cast<u32>(voice->f1A), message);
-                voice = live_node_111(game.rt, game.ctx, voice->f4);
+                dispatch_record_message(game, static_cast<u32>(voice->record_id), message);
+                voice = live_node_111(game.rt, game.ctx, voice->next);
             }
         }
-        group = live_node_111(game.rt, game.ctx, group->f4);
+        group = live_node_111(game.rt, game.ctx, group->next);
     }
 }
 

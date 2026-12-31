@@ -72,11 +72,11 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Obj
 GT_FUNCTION(0x08A8B2C8u, subtract_virtual_double_from_self, Word, (Game &game, Ptr<Object_08A8B2C8> self, u32 out, u32, Ptr<Object_08A8B2C8_3> operand)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A8B2C8_object> object = operand->f0;
-    const u32 own_low = self->f18;
-    const u32 own_high = self->f1C;
+    const u32 own_low = self->low;
+    const u32 own_high = self->high;
     require_object_r512(game, object);
-    const Ptr<Object_08A8B2C8_table> table = object->f0;
-    const u32 method = table->f58;
+    const Ptr<Object_08A8B2C8_table> table = object->method_table;
+    const u32 method = table->method;
     low_word_before(game, table);
     const GuestResult other = call_address(game, method, {object, method});
     const u64 outcome = subtract_doubles(game, own_low, own_high, other.v0, other.v1);

@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
             if (load_object_from_file(game, &item, self->object_id) != 0u) {
                 const Ptr<Object_08A189C0_current> object = word(game, self->object_id);
                 if (object == 0u) gt_core_null_object_check(game);
-                object->f60 |= 0x10u;
+                object->flags |= 0x10u;
             }
             skip_brace_block(game, other, 1u);
             release_string_793(game.rt, game.ctx, item, frame.at(3u));
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
     gt_core_holder_destroy(game, &local_18);
 
     const Ptr<Object_08A189C0_holder> holder = self->object_id;
-    const Ptr<Object_08A189C0_current> object = holder->f0;
+    const Ptr<Object_08A189C0_current> object = holder->current_object;
     if (object != 0u) {
         call_virtual(game, object, 0x128u, {object});
         for (;;) {

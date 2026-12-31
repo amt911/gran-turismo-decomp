@@ -68,15 +68,15 @@ GT_FUNCTION(0x08AE2C98u, get_active_record, Word, (Game &game, s32 index, u32 co
     GT_FRAME(0x10u);
     const Ptr<Object_08AE2C98_table> table = pointer_cast<Object_08AE2C98_table>(&g_voice_system);
     if (index >= 0) {
-        const s32 last = signed_of(table->f28 - 1u);
+        const s32 last = signed_of(table->count - 1u);
         if (!(last < index)) {
-            const Ptr<Object_08AE2C98_result> record = table->f24 + static_cast<u32>(index) * 36u;
+            const Ptr<Object_08AE2C98_result> record = table->records + static_cast<u32>(index) * 36u;
             if ((record->fC & 1u) != 0u) {
                 return record;
             }
         }
     }
-    if (complain != 0u && (g_log_flags->f0 & 2u) != 0u) {
+    if (complain != 0u && (g_log_flags->flags & 2u) != 0u) {
         log_formatted_message(game, g_log_target, text_08C9145C, 0xC3u, text_08C91468);
     }
     return 0u;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AE2C98u, get_active_record, Word, (Game &game, s32 index, u32 co
 // Returns the unsigned byte at (0x08ADA9A0's result for the signed half at object +0x1C) + offset (a1).
 GT_FUNCTION(0x08AE30E0u, get_record_byte_at_offset, Word, (Game &game, Ptr<Object_08AE30E0> object, u32 offset, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 base = get_read_pointer(game, static_cast<u32>(object->f1C));
+    const u32 base = get_read_pointer(game, static_cast<u32>(object->read_index));
     return u8_at(game, base + offset);
 }
 
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AE3110u, read_byte_from_ring_buffer, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     put8(game, buffer, 0u);
-    read_from_ring_buffer_2(game, static_cast<u32>(object->f1C), buffer, 1u, fourth, fifth, sixth, seventh, eighth);
+    read_from_ring_buffer_2(game, static_cast<u32>(object->buffer_index), buffer, 1u, fourth, fifth, sixth, seventh, eighth);
     return u8_at(game, buffer);
 }
 

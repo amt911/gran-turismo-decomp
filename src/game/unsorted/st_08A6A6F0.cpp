@@ -198,9 +198,9 @@ GT_FUNCTION(0x08A74B34u, Class_08CD3A58_build_state_description, Word, (Game &ga
     GT_LOCAL(u32, stream, 4u);
     func_08AAB5DC(game, &stream);
     const u32 opened = append_c_string_3(game, address_of(stream), text_08CB0C94);
-    const Ptr<Object_08A74B34_holder> holder = state->f14;
+    const Ptr<Object_08A74B34_holder> holder = state->holder;
     if (holder == 0u) gt_core_null_object_check(game);
-    Ptr<Object_08A74B34_item> item = holder->f14;
+    Ptr<Object_08A74B34_item> item = holder->item;
     if (item != 0u) {
         const u32 field_4 = item->f4;
         if (field_4 == 0u) item = 0u;

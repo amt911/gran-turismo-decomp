@@ -45,14 +45,14 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
     GT_LOCAL(u32, local_7C, 0x7Cu);
     put(game, frame.at(0x90u), out);  // the original keeps `out` here and reads it back at the end
     if (static_cast<s32>(count) <= 0) return;
-    const u32 held = holder->f0;
+    const u32 held = holder->held_value;
     if (held == 0u) gt_core_null_object_check(game);
     call_virtual(game, held, 0xCu, {address_of(local_78), held});
     const u32 name = local_78;
     mMusic_holder_from(game, &local_74, script);
     const Ptr<Object_08A3BE8C_music> music = local_74;
     if (music == 0u) gt_core_null_object_check(game);
-    const u32 table = music->f14;
+    const u32 table = music->table;
     gt_core_holder_destroy(game, &local_74);
     const u32 tracks = get_group_2(game, table, name);
     ArrayObject_make(game, &local_7C, tracks);

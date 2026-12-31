@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     hModule_insert_entries_from_head_node(game, pointer_cast<Object_08808D54>(self), first, second, pointer_cast<Object_08A7ED20_3>(holder));
-    const Ptr<Object_08A92A9C_current> node = holder->f0;
+    const Ptr<Object_08A92A9C_current> node = holder->node;
     if (node == holder) {
         const Ptr<Object_08808D54> pool = word(game, self + 0x38u);
         if (pool == 0u) return;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
         Symbol_copy(game, &local_20, &g_hclass_key);
         const Ptr<Object_08A92A9C_entry> entry = find_symbol_table_lower_bound(game, second, &local_20);
         u32 found;
-        if (entry == second + 0x4u || local_20 < entry->f10) {
+        if (entry == second + 0x4u || local_20 < entry->key) {
             GT_LOCAL(u32, copy1, 0xCu);
             GT_LOCAL(u32, copy2, 0x2Cu);
             GT_LOCAL(u32, copy3, 0x30u);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
     if (word(game, self + 0x38u) == 0u) return;
     if (word(game, word(game, self + 0x38u) + 0x4u) == 0u) return;
     if (word(game, self + 0x38u) == 0u) return;
-    const Ptr<Object_08A92A9C_current> current = holder->f0;
+    const Ptr<Object_08A92A9C_current> current = holder->node;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(current));
     const Ptr<Object_08838DA8_1> text = current->f0.f8;
     if (text - 0xCu != &g_empty_string_sentinel) {
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
     if (pool != 0u && pool->f4 == 0u) pool = 0u;
     call_virtual(game, pool, 0x11Cu, {pool, first, second, holder});
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_10), text_08CB1FD0, frame.at(0x4u));
-    const Ptr<Object_08A92A9C_current> removed = holder->f0;
+    const Ptr<Object_08A92A9C_current> removed = holder->node;
     const u32 record = allocate_memory(game, 0xCu, 4u);
     if (record + 0x8u != 0u) String_copy(game, record + 0x8u, &local_10);
     ListNode_hook(game, record, address_of(removed->f0));
@@ -218,8 +218,8 @@ GT_FUNCTION(0x08A95718u, hByteData_to_string, Word, (Game &game, Ptr<hByteData> 
         const Ptr<hByteData> self = value;
         const Ptr<Object_08A95718_1> source = source_object;
         const Ptr<Object_08A95718_sentinel> sentinel = &g_empty_string_sentinel;
-        self->method_table = address_of(sentinel->fC);
-        const u32 extra = source->f1C;
+        self->method_table = address_of(sentinel->method_table);
+        const u32 extra = source->extra;
         if (extra != 0u) {
             create_chars_from_bytes(game, frame.at(4u), source->f14, extra, frame.at(1u));
             const Ptr<u8> obj = word(game, frame.at(4u));

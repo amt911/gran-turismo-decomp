@@ -72,7 +72,7 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 GT_FUNCTION(0x08A5FD68u, subtract_boxed_value_from_word_field, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A5FD68_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A5FD68_box> box = object->f0;
+    const Ptr<Object_08A5FD68_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08A5FD68u, subtract_boxed_value_from_word_field, Word, (Game &game
 GT_FUNCTION(0x08A602F0u, test_word_field_below_boxed_value, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A602F0_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A602F0_box> box = object->f0;
+    const Ptr<Object_08A602F0_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_bool_object(game, address_of(local_0), apply_binary(Binary::FieldBelowValue, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -96,10 +96,10 @@ GT_FUNCTION(0x08A602F0u, test_word_field_below_boxed_value, Word, (Game &game, u
 GT_FUNCTION(0x08A73E84u, bitwise_and_signed_half, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A73E84_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A73E84_box> box = object->f0;
+    const Ptr<Object_08A73E84_box> box = object->boxed_value;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::And, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -108,10 +108,10 @@ GT_FUNCTION(0x08A73E84u, bitwise_and_signed_half, Word, (Game &game, u32 self, u
 GT_FUNCTION(0x08A73F04u, bitwise_or_signed_half, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A73F04_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A73F04_box> box = object->f0;
+    const Ptr<Object_08A73F04_box> box = object->boxed_value;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::Or, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -120,10 +120,10 @@ GT_FUNCTION(0x08A73F04u, bitwise_or_signed_half, Word, (Game &game, u32 self, u3
 GT_FUNCTION(0x08A73F84u, bitwise_xor_signed_half, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A73F84_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A73F84_box> box = object->f0;
+    const Ptr<Object_08A73F84_box> box = object->boxed_value;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::Xor, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -132,10 +132,10 @@ GT_FUNCTION(0x08A73F84u, bitwise_xor_signed_half, Word, (Game &game, u32 self, u
 GT_FUNCTION(0x08AB0A30u, is_unsigned_halfword_below_value, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0A30_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB0A30_box> box = object->f0;
+    const Ptr<Object_08AB0A30_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f48, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f48, {box}).v0;
     adhoc_new_bool_object(game, address_of(local_0), apply_binary(Binary::FieldBelowValue, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AB0F64u, shift_right_unsigned_halfword, Word, (Game &game, u32 s
     const Ptr<Object_08AB0F64_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::ShiftRightArithmetic, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -156,10 +156,10 @@ GT_FUNCTION(0x08AB0F64u, shift_right_unsigned_halfword, Word, (Game &game, u32 s
 GT_FUNCTION(0x08AB2510u, bitwise_and_byte_value, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB2510_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB2510_box> box = object->f0;
+    const Ptr<Object_08AB2510_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedByte);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::And, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -168,10 +168,10 @@ GT_FUNCTION(0x08AB2510u, bitwise_and_byte_value, Word, (Game &game, u32 self, u3
 GT_FUNCTION(0x08AB2710u, shift_right_byte_value, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB2710_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB2710_box> box = object->f0;
+    const Ptr<Object_08AB2710_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedByte);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::ShiftRightArithmetic, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);

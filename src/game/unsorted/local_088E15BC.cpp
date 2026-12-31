@@ -29,7 +29,7 @@ GT_FUNCTION(0x088E15BCu, start_slot_task, Word, (Game &game, u32 index, Ptr<Obje
     const Ptr<Object_088E15BC_task> task = word(game, object + 0x780u) + index * 8u;
     task->f0 = index;
     task->f4 = object;
-    const Ptr<Object_088E7E94> slot = object->fC0 + index * 760u;
+    const Ptr<Object_088E7E94> slot = object->slot_array + index * 760u;
     gt_libc_page_heap_heap_lock(game, lock);
     func_088E7F94(game, slot, slot->is_player, 0u, 0u);
     gt_libc_page_heap_heap_unlock(game, lock);

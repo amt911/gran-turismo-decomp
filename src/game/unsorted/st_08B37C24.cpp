@@ -27,9 +27,9 @@ GT_FUNCTION(0x08B37C24u, mark_reachable_nodes, Void, (Game &game, Ptr<Object_08B
     const Ptr<u8> mark = visited->f0 + static_cast<u32>(index / 8);
     *mark = (1u << (static_cast<u32>(index % 8) & 31u)) | *mark;
     const Ptr<Object_08B37C24_table> table = graph->entries;
-    Ptr<Object_08B37C24_edge> edge = pointer_cast<Object_08B37C24_edge>(table[index].f0);
+    Ptr<Object_08B37C24_edge> edge = pointer_cast<Object_08B37C24_edge>(table[index].head);
     for (; edge != 0u; edge = edge->fC) {
-        const u32 type = edge->f4;
+        const u32 type = edge->type;
         const u32 wanted = g_08D694D8;
         if (type != wanted) {
             if (type == 0u || wanted == 0u) {
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B37C24u, mark_reachable_nodes, Void, (Game &game, Ptr<Object_08B
             const u32 type_id = call_virtual(game, type, 8u, {type}).v0;
             const u32 wanted_type = g_08D694D8;
             if (type_id != call_virtual(game, wanted_type, 8u, {wanted_type}).v0) continue;
-            const u32 source = edge->f4;
+            const u32 source = edge->type;
             if (call_virtual(game, source, 0xCu, {source, g_08D694D8}).v0 == 0u) continue;
         }
         const s32 target = edge->f8;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BCFFF8u, fire_callback_and_release_child, Void, (Game &game, Ptr
         const Ptr<Object_08BCFFF8_target> target = base + static_cast<u32>(signed_of(selector) >> 1);
         u32 function;
         if ((selector & 1u) != 0u) {
-            function = word(game, target->f0 + self->method_offset);
+            function = word(game, target->method_table + self->method_offset);
         } else {
             function = self->method_offset;
         }

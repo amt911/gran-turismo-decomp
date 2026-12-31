@@ -21,19 +21,19 @@ GT_FUNCTION(0x089F8D94u, mFaceColorInterpolator_setStartValue, Word, (Game &game
         const s32 previous = signed_of(index - 1u);
         if (previous >= 0) {
             const Ptr<Object_089F8D94_base> record = table + static_cast<u32>(previous) * 64u;
-            if (record->f8 == 1u) assign_element_vector_and_word(game, address_of(record->f20), value);
+            if (record->is_start == 1u) assign_element_vector_and_word(game, address_of(record->start_value), value);
         }
     }
     const Ptr<Object_089F8D94_base> base = self->fA8;
     if (word(game, base + offset + 8u) != 1u) return base + offset;
     const s32 next = signed_of(index + 1u);
-    const s32 count = signed_of(self->fAC - base) >> 6;
+    const s32 count = signed_of(self->end - base) >> 6;
     if (next >= count) return 0u;
     const Ptr<Object_089F8D94_base> next_record = base + static_cast<u32>(next) * 64u;
-    const u32 state = next_record->f8;
+    const u32 state = next_record->is_start;
     if (state != 0u) return state;
     frame.close();
-    return assign_element_vector_and_word(game, address_of(next_record->f20), value);
+    return assign_element_vector_and_word(game, address_of(next_record->start_value), value);
 }
 
 // Takes the four elements of a 3x3 float matrix that remain without `row` and `column` (its cofactor) and returns their determinant.

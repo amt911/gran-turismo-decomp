@@ -111,8 +111,8 @@ GT_FUNCTION(0x08A8123Cu, hMap_destroy_2, Word, (Game &game, Ptr<Object_08A80F84>
 GT_FUNCTION(0x08A83C20u, is_zero_2, Word, (Game &game, Ptr<Object_08A83C20> object, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    const u32 high = object->f1C;
-    const u32 bits = object->f18 | high;
+    const u32 high = object->high_word;
+    const u32 bits = object->low_word | high;
     adhoc_new_bool_object(game, address_of(slot), bits == 0u ? 1u : 0u);
     if (result != address_of(slot)) gt_core_holder_reset(game, result, slot);
     return gt_core_holder_destroy(game, &slot);
@@ -123,13 +123,13 @@ GT_FUNCTION(0x08A83C20u, is_zero_2, Word, (Game &game, Ptr<Object_08A83C20> obje
 GT_FUNCTION(0x08A83D70u, pre_decrement_long, Word, (Game &game, Ptr<Object_08A83D70> object, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    const u32 low = object->f18;
-    const u32 high = object->f1C;
+    const u32 low = object->low_word;
+    const u32 high = object->high_word;
     const u32 next_low = low - 1u;
     const u32 carry = next_low < low ? 1u : 0u;
     const u32 next_high = carry + (high - 1u);
-    object->f18 = next_low;
-    object->f1C = next_high;
+    object->low_word = next_low;
+    object->high_word = next_high;
     new_long_holder_from_words(game, &slot, carry, next_low, next_high);
     if (result != address_of(slot)) gt_core_holder_reset(game, result, slot);
     return gt_core_holder_destroy(game, &slot);
@@ -139,12 +139,12 @@ GT_FUNCTION(0x08A83D70u, pre_decrement_long, Word, (Game &game, Ptr<Object_08A83
 GT_FUNCTION(0x08A83E34u, post_decrement_long, Word, (Game &game, Ptr<Object_08A83E34> object, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    const u32 low = object->f18;
-    const u32 high = object->f1C;
+    const u32 low = object->low_word;
+    const u32 high = object->high_word;
     const u32 next_low = low - 1u;
     const u32 carry = next_low < low ? 1u : 0u;
-    object->f18 = next_low;
-    object->f1C = carry + (high - 1u);
+    object->low_word = next_low;
+    object->high_word = carry + (high - 1u);
     new_long_holder_from_words(game, &slot, carry, low, high);
     if (result != address_of(slot)) gt_core_holder_reset(game, result, slot);
     return gt_core_holder_destroy(game, &slot);

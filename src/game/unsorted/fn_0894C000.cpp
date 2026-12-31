@@ -673,8 +673,8 @@ GT_FUNCTION(0x0894E614u, Class_08CC6818_construct_2, Word, (Game &game, Ptr<Worl
 GT_FUNCTION(0x0894E678u, load_float_triples, Void, (Game &game)) {
     const Ptr<Object_0894E678_base> base = pointer_cast<Object_0894E678_base>(&g_settings_table);
     const Ptr<Object_0894E678_state> state = &g_wheel_angle_state;
-    u32 selected = base->f139;
-    state->f0 = selected;
+    u32 selected = base->selected;
+    state->selected = selected;
     state->f4 = base->f13A;
     Ptr<float> out = table_triple_values;
     for (u32 entry = pointer_cast<Object_08BDFFB0>(data_float_triples_start); entry != data_float_triples_end; ++entry) {
@@ -687,11 +687,11 @@ GT_FUNCTION(0x0894E678u, load_float_triples, Void, (Game &game)) {
         out[2u] = static_cast<float>(static_cast<s32>(green)) * 10.0f;
         ++out;
     }
-    state->f0 = selected;
+    state->selected = selected;
 }
 
 GT_FUNCTION(0x0894E714u, func_0894E714, Word, (Game &game)) {
-    return g_wheel_angle_state->f0;
+    return g_wheel_angle_state->selected;
 }
 
 // Float of a table entry.

@@ -91,7 +91,7 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
         Ptr<Object_08BC17C8_entry> entry = word(game, list);
         Ptr<Object_08BC17C8_entry> previous = 0u;
         while (entry != 0u) {
-            const Ptr<Object_08BC17C8_entry> next = entry->f4;
+            const Ptr<Object_08BC17C8_entry> next = entry->next;
             put(game, pair, entry);
             put(game, pair + 4u, previous);
             unlink_list_node(game, list, pair);

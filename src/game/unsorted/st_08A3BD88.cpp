@@ -103,8 +103,8 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
         if (tag == 4u) {
             const Ptr<Object_08A3C6B8_source> source = payload->fC;
             if (source == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_08A3C6B8_table> table = source->f0;
-            const u32 method = table->f54;
+            const Ptr<Object_08A3C6B8_table> table = source->table;
+            const u32 method = table->method;
             low_word_before(game, method);
             value = call_pointer(game, method, {source}).f0;
         }
@@ -138,11 +138,11 @@ GT_FUNCTION(0x08A3D494u, MLocale_getOrdinalSuffix, Void, (Game &game, u32 out, s
     GT_FRAME(0x30u);
     u32 key = 0u;
     if (argc >= 2) {
-        const u32 value = args->f0;
+        const u32 value = args->ordinal;
         if (value == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, value, 0x3Cu, {value, 0u}).v0;
     }
-    const u32 found = get_ordinal_suffix(game, g_language_setting->f0, key);
+    const u32 found = get_ordinal_suffix(game, g_language_setting->language_index, key);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, result, 8u);
     String_from_text(game, &text, found, frame.at(1u));
@@ -178,13 +178,13 @@ GT_FUNCTION(0x08A3E250u, MGpb_get, Void, (Game &game, u32 out, u32 context, s32 
 // string at object+0x108 to the record's name, or to a fixed one when nothing was found.
 GT_FUNCTION(0x08A4094Cu, set_resource_from_record, Void, (Game &game, Ptr<Object_08A3EC10> object, Ptr<Object_08A4094C_1> record_slot)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08A6BFFC> record = record_slot->f0;
+    Ptr<Object_08A6BFFC> record = record_slot->record;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 key = func_08A6BFFC(game, record);
     const u32 found = find_value_in_chain(game, key);
     object->resource_id = found;
     if (found != 0u) {
-        record = record_slot->f0;
+        record = record_slot->record;
         if (record == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 4u);
         call_virtual(game, record, 0xCu, {address_of(text), record});

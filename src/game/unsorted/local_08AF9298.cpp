@@ -24,7 +24,7 @@ using namespace structured;
 
 // Counts up past the halfword at object+0x1E: high word count + 1, low word 0. When the count is 0, high word 0 and v0 is left alone.
 GT_FUNCTION(0x08AF9298u, get_count_plus_one, DoubleWord, (Game &game, Ptr<Object_08AF9298> object)) {
-    const u32 count = object->f1E;
+    const u32 count = object->count;
     if (count == 0u) return pair(low_word_left(game), 0u);
     return pair(0u, count + 1u);
 }
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B61F9Cu, abort_with_message, Word, (Game &game)) {
 GT_FUNCTION(0x08B796C4u, libc_reent, Word, (Game &game)) {
     const Ptr<Object_08B796C4_block> block = thread_block(game);
     u32 thread = 0u;
-    if (block != 0u) thread = block->f4;
+    if (block != 0u) thread = block->thread;
     return thread != 0u ? thread : g_default_thread_data;
 }
 

@@ -39,8 +39,8 @@ GT_FUNCTION(0x08B64260u, lock_guard_mutex, Word, (Game &game)) {
         GT_FRAME(0x10u);
         if (flag->f0 == 0) {
             const u32 caller = platform::cpu_suspend_intr(game);
-            const s32 entered = static_cast<s8>(flag->f1 + 1u);
-            flag->f1 = static_cast<u32>(entered);
+            const s32 entered = static_cast<s8>(flag->lock_count + 1u);
+            flag->lock_count = static_cast<u32>(entered);
             platform::cpu_resume_intr(game, caller);
             if (entered == 1) {
                 create_listed_mutex(game);

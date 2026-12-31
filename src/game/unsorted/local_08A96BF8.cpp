@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B1D9C8u, get_int64_value_or_default, DoubleWord, (Game &game, u3
     const Ptr<Object_08B1D9C8_holder> holder = find_node_by_path(game, &g_global_tree, key);
     const u64 fallback = pair(fallback_low, fallback_high);
     if (holder == 0u) return fallback;
-    const Ptr<Object_08B1D9C8_entry> entry = holder->f0;
+    const Ptr<Object_08B1D9C8_entry> entry = holder->entry;
     if (entry == 0u) return fallback;
     const u32 kind = entry->f0;
     if (kind >= 6u) return fallback;
@@ -79,12 +79,12 @@ GT_FUNCTION(0x08B1D9C8u, get_int64_value_or_default, DoubleWord, (Game &game, u3
         return convert_float_to_int64(game, entry->f8);
     case 5u: {
         const u32 low = bits(entry->f8);
-        const u32 high = entry->fC;
+        const u32 high = entry->high_word;
         return convert_double_to_int64(game, low, high);
     }
     default: {
         const u32 low = bits(entry->f8);
-        const u32 high = entry->fC;
+        const u32 high = entry->high_word;
         return pair(low, high);
     }
     }

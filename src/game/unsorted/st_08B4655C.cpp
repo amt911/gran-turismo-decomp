@@ -102,11 +102,11 @@ GT_FUNCTION(0x08B469E0u, Class_08CDAAB8_destroy, Word, (Game &game, Ptr<Object_0
 // Copies up to `wanted` bytes from offset `offset` of a counted buffer (length u16 at +0, data at +0x18) to `destination`,
 // clamped to what the buffer holds.
 GT_FUNCTION(0x08B47B7Cu, copy_payload_from_offset, Word, (Game &game, Ptr<Object_08B47B7C> self, Ptr<Object_0880D054_2> destination, u32 offset, u32 wanted)) {
-    const u32 length = self->f0;
+    const u32 length = self->payload_size;
     const u32 start = offset < length ? offset : length;
     const bool too_long = length < start + wanted;
     const u32 count = too_long ? length - start : wanted;
-    return gt_libc_memcpy(game, destination, address_of(self->f18[start]), count);
+    return gt_libc_memcpy(game, destination, address_of(self->payload_buffer[start]), count);
 }
 
 // Chain of virtuals on self: +0x84 turns `key` into an index (negative: stop), +0x80 turns the index into an item
@@ -134,10 +134,10 @@ GT_FUNCTION(0x08B4845Cu, dispatch_or_free_entry, Void, (Game &game, Ptr<Object_0
     u32 handler = 0u;
     {
         GT_FRAME(0x10u);
-        index = entry->f0;
+        index = entry->index;
         if (signed_of(index) >= 0) {
             const Ptr<Object_08B4845C_table> table = self->f0;
-            handler = table->fA4;
+            handler = table->handler;
         } else {
             const u32 pending = entry->f40;
             if (pending != 0u) free_block_3(game, self->f28, pending);
@@ -166,12 +166,12 @@ GT_FUNCTION(0x08B4AE1Cu, lerp_vector2, Void, (Game &game, Ptr<Object_08B4AE1C> o
     GT_LOCAL(float[2], to_part, 0u);
     GT_LOCAL(float[2], from_part, 8u);
     GT_LOCAL(float[2], sum, 0x10u);
-    const float from_y = from->f4;
-    const float from_x = from->f0;
+    const float from_y = from->y;
+    const float from_x = from->x;
     from_part[1] = from_y;
     from_part[0] = from_x;
     scale_vector2(game, &from_part[0], 1.0f - t);
-    const float to_y = to->f4;
+    const float to_y = to->y;
     const float to_x = to->f0;
     to_part[1] = to_y;
     to_part[0] = to_x;
@@ -183,8 +183,8 @@ GT_FUNCTION(0x08B4AE1Cu, lerp_vector2, Void, (Game &game, Ptr<Object_08B4AE1C> o
     add_vector2(game, &sum[0], &sum[0], &to_part[0]);
     const float result_y = sum[1];
     const float result_x = sum[0];
-    out->f4 = result_y;
-    out->f0 = result_x;
+    out->y = result_y;
+    out->x = result_x;
 }
 
 // Builds a temporary with 0x08B4BDB0 and passes it to 0x08B4B6B0 with self as both of the other arguments.

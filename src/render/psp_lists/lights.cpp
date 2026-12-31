@@ -84,8 +84,8 @@ GT_FUNCTION(0x08B571F4u, PspLists_set_dither, Void, (Game &game, Ptr<Object_08B5
         return static_cast<u32>(v) & 0xFu;
     };
     for (u32 row = 0u; row != 4u; ++row) {
-        const u32 packed = render::command(Command::Dither0 + row, (nibble(address_of(rows->fC)) << 12) | (nibble(address_of(rows->f8)) << 8) |
-                                                                       (nibble(address_of(rows->f4)) << 4) | nibble(address_of(rows->f0)));
+        const u32 packed = render::command(Command::Dither0 + row, (nibble(address_of(rows->fourth_nibble)) << 12) | (nibble(address_of(rows->third_nibble)) << 8) |
+                                                                       (nibble(address_of(rows->second_nibble)) << 4) | nibble(address_of(rows->f0)));
         out.add(packed);
         ++rows;
     }
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08B57420u, set_material_from_floats, Word, (Game &game, u32 mode, 
         return append(render::command(Command::MaterialSpecular, packed));
     }
     case 11u: {
-        const u32 raw = floats->f0;
+        const u32 raw = floats->raw_value;
         const u32 command = render::command(Command::MaterialShine, raw >> 8);
         (void)append(command);
         return command;

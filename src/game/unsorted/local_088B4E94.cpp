@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, Ptr<Object_08A6DB54> 
     const u32 other_length = word(game, other - 0xCu);
     const Ptr<Object_08A6DB54_shorter> shorter = other_length < own_length ? frame.at(0x10u) : frame.at(0xCu);
     put(game, frame.at(0x10u), other_length);
-    const u32 answer = gt_libc_memcmp(game, own, other, shorter->f0);
+    const u32 answer = gt_libc_memcmp(game, own, other, shorter->length);
     const u32 order = answer != 0u ? answer : own_length - other_length;
     adhoc_new_bool_object(game, address_of(local_8), ~order >> 31);
     if (out != address_of(local_8)) gt_core_holder_reset(game, out, local_8);

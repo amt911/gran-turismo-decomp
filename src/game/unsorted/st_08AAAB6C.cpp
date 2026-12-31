@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AAEA28u, Class_08CD5618_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_08AAEA28_elements> elements = address_of(self->elements);
     self->method_table = methods_08CD5618;
-    destroy_element_holders(game, elements->f0, elements->f4, frame.at(0u));
+    destroy_element_holders(game, elements->f0, elements->count, frame.at(0u));
     const u32 begin = elements->f0;
     if (begin != 0u) free_memory(game, begin);
     const Ptr<Object_08C2AE10> member = address_of(self->tree);
@@ -181,22 +181,22 @@ GT_FUNCTION(0x08AB2F10u, hTextReader_new_object_for_2, Void, (Game &game, u32 de
 // reader answers -1. Returns the string.
 GT_FUNCTION(0x08AB3330u, read_reader_line_into_string, Void, (Game &game, Ptr<Object_08AB3330> string, Ptr<Object_08A70D40> reader)) {
     GT_FRAME(0x30u);
-    string->f0 = pointer_cast<u8>(&g_empty_string_table);
+    string->string_data = pointer_cast<u8>(&g_empty_string_table);
     u32 character;
     do {
         character = read_char_counting_lines(game, reader);
         if (character == 0xFFFFFFFFu) break;
-        Ptr<u8> data = string->f0;
+        Ptr<u8> data = string->string_data;
         const u32 length = word(game, data - 0xCu) + 1u;
         // Grow when the capacity is too small or the buffer is shared.
         if (word(game, data - 8u) < length || s32_at(game, data - 4u) > 0) {
             reserve_byte_string_capacity(game, pointer_cast<u32>(string), length);
         }
-        data = string->f0;
+        data = string->string_data;
         const Ptr<u8> end = data + word(game, data - 0xCu);
         const u32 terminator = g_narrow_string_terminator;
         *end = character;
-        data = string->f0;
+        data = string->string_data;
         put(game, data - 4u, 0u);
         put(game, data - 0xCu, length);
         data[length] = terminator;

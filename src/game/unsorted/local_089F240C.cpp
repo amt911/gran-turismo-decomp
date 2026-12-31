@@ -41,14 +41,14 @@ u32 or_pair_into_string(Game &game, u32 klass, u32 build, u32 self, u32 destinat
 GT_FUNCTION(0x089F240Cu, mFrameImageFace_take_or_empty, Void, (Game &game, u32 map, Ptr<Object_089F240C_1> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 tree = holder->f0;
+    const u32 tree = holder->tree;
     if (tree == 0u) {
         gt_core_holder_reset(game, map, 0u);
         return;
     }
     const u32 key = mFrameImageFace_holder_class(game);
     if (gt_game_isInstanceOf(game, tree, key) != 0u) {
-        gt_core_holder_reset(game, map, holder->f0);
+        gt_core_holder_reset(game, map, holder->tree);
         return;
     }
     Holder_make_empty(game, address_of(local_0));

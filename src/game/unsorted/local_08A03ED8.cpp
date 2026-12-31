@@ -31,10 +31,10 @@ GT_FUNCTION(0x08A03ED8u, get_color_from_array, Void, (Game &game, Ptr<float> out
     out[1u] = 1.0f;
     float_before(game, 1.0f);  // f0 still holds it at the calls below
 
-    u32 array = holder->f0;
+    u32 array = holder->array;
     const u32 count = call_pointer(game, virtual_slot(game, array, kCountSlot), {array}).v0;
     for (u32 index = 0u; index != count; ++index) {
-        array = holder->f0;
+        array = holder->array;
         call_pointer(game, virtual_slot(game, array, kElementSlot), {address_of(slot), array, index});
         const u32 element = slot;
         const float value = call_pointer(game, virtual_slot(game, element, kToFloatSlot), {element}).f0;

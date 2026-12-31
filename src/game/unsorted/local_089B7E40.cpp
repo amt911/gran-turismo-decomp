@@ -205,7 +205,7 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
     answer = word(game, vtable + 0xDCu);
     const u32 first = call_pointer(game, answer, {object, 0u}).v0;
     object = object_slot;
-    local_14.f0 = first;
+    local_14.buffer = first;
     if (object == 0u) gt_core_null_object_check(game);
     vtable = word(game, object);
     answer_2 = word(game, vtable + 0xD8u);

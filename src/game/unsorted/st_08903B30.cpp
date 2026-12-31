@@ -193,8 +193,8 @@ GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<O
 // barycentric parameters at out[0]/out[1] and the point's height difference at out[2]. Returns 1 when inside, 0 otherwise.
 GT_FUNCTION(0x08905594u, locate_point_in_quad, Word, (Game &game, Ptr<Vector3> out, Ptr<Object_08905000_2> point, Ptr<Object_08905594_2> first, Ptr<Object_08905594_2> second, Ptr<Vector3> third, Ptr<Vector3> fourth)) {
     GT_FRAME(0x10u);
-    const float ax = first->f0, ay = first->f4, az = first->f8;
-    const float bx = second->f0, by = second->f4, bz = second->f8;
+    const float ax = first->x, ay = first->f4, az = first->z;
+    const float bx = second->x, by = second->f4, bz = second->z;
     const float cx = third->x, cy = third->y, cz = third->z;
     const float dx = fourth->x, dy = fourth->y, dz = fourth->z;
     const float zero = 0.0f;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08905594u, locate_point_in_quad, Word, (Game &game, Ptr<Vector3> o
     if (e_cx == zero && e_cz == zero && e_dx == zero && e_dz == zero) {
         return 0u;
     }
-    const float px = point->f0, pz = point->f8;
+    const float px = point->x, pz = point->z;
     const float p_ax = px - ax;
     const float p_az = pz - az;
     const float cross_ac = psp_mul(e_cx, p_az) - psp_mul(e_cz, p_ax);
@@ -277,7 +277,7 @@ GT_FUNCTION(0x0890804Cu, get_address_of_entry, Word, (Game &game, Ptr<Object_089
     GT_FRAME(0x10u);
     const u32 base = func_08907D64(game);
     const u32 index = base + offset;
-    return object->f30 + (index << 6) - (index << 4);
+    return object->entry_base + (index << 6) - (index << 4);
 }
 
 } // namespace gt::game

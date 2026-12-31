@@ -66,13 +66,13 @@ GT_FUNCTION(0x08A05FA4u, mColorInterpolator_setStartValue, Word, (Game &game, Pt
     GT_FRAME(0x20u);
     const Ptr<Object_08A05FA4_vector> vector = address_of(object->fA8);
     const u32 offset = index * 96u;
-    copy_sub_object_355(game, vector->f0 + offset + 0x20u, source);
-    Ptr<Object_08A05FA4_begin> begin = vector->f0;
+    copy_sub_object_355(game, vector->begin + offset + 0x20u, source);
+    Ptr<Object_08A05FA4_begin> begin = vector->begin;
     if (word(game, begin + offset + 8u) == 0u && signed_of(index - 1u) >= 0) {
         const Ptr<Object_08A05FA4_begin> previous = begin + (index - 1u) * 96u;
         if (previous->f8 == 1u) copy_sub_object_355(game, previous + 0x20u, source);
     }
-    begin = vector->f0;
+    begin = vector->begin;
     const Ptr<Object_08A05FA4_record> record = begin + offset;
     if (record->f8 != 1u) return record;
     const s32 shifted = signed_of(vector->f4 - begin) >> 5;
@@ -81,10 +81,10 @@ GT_FUNCTION(0x08A05FA4u, mColorInterpolator_setStartValue, Word, (Game &game, Pt
     if (signed_of(next_index) >= count) return 0xAAAAAAABu;
     const Ptr<Object_08A05FA4_begin> next = begin + next_index * 96u;
     if (next->f8 != 0u) return next;
-    const Ptr<Object_08A05FA4_target> target = address_of(next->f20);
+    const Ptr<Object_08A05FA4_target> target = address_of(next->target);
     if (source == target) return next;
     const u32 left = Vector4_assign(game, target, source);
-    target->f10 = source->f10;
+    target->start_value = source->start_value;
     return left;
 }
 

@@ -35,9 +35,9 @@ GT_FUNCTION(0x08C301B0u, destroy_string_subtree, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x30u);
     if (node != 0u) {
         do {
-            destroy_string_subtree(game, owner, node->fC);
+            destroy_string_subtree(game, owner, node->subtree);
             const u32 data = node->f10;
-            const Ptr<Object_08C301B0_1> next = node->f8;
+            const Ptr<Object_08C301B0_1> next = node->next;
             const u32 representation = data - 0xCu;
             if (representation != &g_empty_string_sentinel) {
                 const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08C30268u, Class_08CD48E0_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C303C4u, divide_small_quotient, Word, (Game &game, Ptr<Object_08C303C4> cell, u32 divisor)) {
     const u32 four = divisor << 2;
     const u32 two = divisor << 1;
-    u32 remainder = cell->f0;
+    u32 remainder = cell->remainder;
     u32 quotient = 0u;
     if (static_cast<s32>(remainder) >= static_cast<s32>(four)) {
         remainder -= four;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08C303C4u, divide_small_quotient, Word, (Game &game, Ptr<Object_08
         remainder -= divisor;
         quotient += 1u;
     }
-    cell->f0 = remainder;
+    cell->remainder = remainder;
     return quotient;
 }
 
@@ -829,16 +829,16 @@ GT_FUNCTION(0x08C32088u, Class_08CD5528_fill_buffer_and_store_result, Word, (Gam
     read_length_and_byte_buffer(game, pointer_cast<Object_08AA91F8>(request), sp);
     make_holder_from_source(game, sp + 4u, 0u, word(game, sp), 0x10u);
     const Ptr<Object_08C32088_buffer> buffer = word(game, sp + 4u);
-    const Ptr<Object_08C32088_sink> sink = request->f4;
+    const Ptr<Object_08C32088_sink> sink = request->sink;
     const u32 data = buffer->f14;
     const u32 length = word(game, sp);
     if (sink == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08C32088_table> table = sink->f0;
-    call_pointer(game, table->f110, {sink, data, length});
-    const Ptr<Object_08C32088_current> current = out->f0;
+    const Ptr<Object_08C32088_table> table = sink->table;
+    call_pointer(game, table->callback, {sink, data, length});
+    const Ptr<Object_08C32088_current> current = out->current;
     if (current != 0u) {
-        const Ptr<Object_08C32088_vtable> vtable = current->f0;
-        call_pointer(game, vtable->fF4, {current, sp + 4u});
+        const Ptr<Object_08C32088_vtable> vtable = current->method_table;
+        call_pointer(game, vtable->callback, {current, sp + 4u});
     } else {
         if (out != sp + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, sp + 4u));
     }
@@ -860,8 +860,8 @@ GT_FUNCTION(0x08C32210u, Class_08CD54E8_assign_held_float, Word, (Game &game, Pt
         if (holder != address_of(local_4)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_4);
         return gt_core_holder_destroy(game, &local_4);
     }
-    const Ptr<Object_08C32210_answer> answer = object->f0;
-    const u32 slot = answer->fF4;  // the delay slot of the call below
+    const Ptr<Object_08C32210_answer> answer = object->answer;
+    const u32 slot = answer->slot;  // the delay slot of the call below
     // a0 is frame +0 here too: the `addu $a0, $sp` in the bnez delay slot runs on both paths.
     assign_float_value(game, address_of(local_0), float_of(local_8));
     call_address(game, slot, {object, address_of(local_0)});
@@ -890,9 +890,9 @@ GT_FUNCTION(0x08C328B4u, Class_08CD5368_call_virtual_with_built_holder, Word, (G
     const Ptr<Object_08C328B4_record> record = local_0;
     const Ptr<Object_08C328B4_object> object = owner->f4;
     const u32 argument_value = holder->f8;
-    const u32 passed = record->f14;
+    const u32 passed = record->passed;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 target = object->f0->f110;
+    const u32 target = object->method_table->f110;
     call_pointer(game, target, {object, passed, argument_value});  // v0 = the target before the jalr
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -920,7 +920,7 @@ GT_FUNCTION(0x08C32AFCu, Class_08CD5568_read_array_elements, Word, (Game &game, 
     GT_LOCAL(Object_08AA9B68_1, value_ref, 8u);
 
     read_length_and_byte_buffer(game, pointer_cast<Object_08AA91F8>(source), &count_slot);
-    const u32 holder = array_ref->f0;
+    const u32 holder = array_ref->holder;
     if (holder == 0u) {
         ArrayObject_make(game, &local_ref, count_slot.f0);
         if (array_ref != address_of(local_ref)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(array_ref), local_ref);
@@ -930,7 +930,7 @@ GT_FUNCTION(0x08C32AFCu, Class_08CD5568_read_array_elements, Word, (Game &game, 
             do {
                 Holder_make_empty(game, address_of(value_ref));
                 invoke_handler_and_return_self(game, source, &value_ref);
-                const u32 array = array_ref->f0;
+                const u32 array = array_ref->holder;
                 if (array == 0u) gt_core_null_object_check(game);
                 call_virtual(game, array, 0x88u, {array, index, address_of(value_ref)});
                 ++index;
@@ -944,14 +944,14 @@ GT_FUNCTION(0x08C32AFCu, Class_08CD5568_read_array_elements, Word, (Game &game, 
     u32 index = 0u;
     if (writable != 0u) {
         do {
-            u32 array = array_ref->f0;
+            u32 array = array_ref->holder;
             if (array == 0u) gt_core_null_object_check(game);
             call_virtual(game, array, 0x8Cu, {address_of(value_ref), array, index});
             if (value_ref.f0 != 0u) {
                 invoke_handler_and_return_self(game, source, &value_ref);
             } else {
                 invoke_handler_and_return_self(game, source, &value_ref);
-                array = array_ref->f0;
+                array = array_ref->holder;
                 if (array == 0u) gt_core_null_object_check(game);
                 call_virtual(game, array, 0x88u, {array, index, address_of(value_ref)});
             }

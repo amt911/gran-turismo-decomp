@@ -132,7 +132,7 @@ GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u3
     GT_LOCAL(u32, second, 8u);
     mCompositeActor_holder_from(game, address_of(target), script);
     mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(values));
-    mActor_holder_from_2(game, address_of(second), address_of(values->f4));
+    mActor_holder_from_2(game, address_of(second), address_of(values->second_holder));
     const u32 object = target;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x1CCu, {object, first, second});
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08A0268Cu, mComposite_set_mask_path, Word, (Game &game, Ptr<Object
     const u32 current_length = word(game, current - 0xCu);
     const Ptr<Object_08A0268C_shorter> shorter = current_length < incoming_length ? frame.at(0xCu) : frame.at(8u);
     put(game, frame.at(0xCu), current_length);
-    const u32 difference = gt_libc_memcmp(game, incoming, current, shorter->f0);
+    const u32 difference = gt_libc_memcmp(game, incoming, current, shorter->length);
     if (difference == 0u && incoming_length == current_length) {
         if (word(game, current - 0xCu) == 0u) {
             return 0u;

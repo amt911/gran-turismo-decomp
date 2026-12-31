@@ -37,15 +37,15 @@ GT_FUNCTION(0x08C7A470u, construct_virtual_base_file_stream, Word, (Game &game, 
     const Ptr<Object_08C7A470_first_base> first_base = stream + word(game, first - 0xCu);
     const u32 second_virtual = vtables->fC;
     const u32 third_virtual = vtables->f14;
-    const u32 first_virtual = vtables->f18;
+    const u32 first_virtual = vtables->first_virtual;
     stream->stream_block.method_table = methods_08CDB088;
-    second_base->f0 = second_virtual;
-    third_base->f0 = third_virtual;
+    second_base->second_virtual = second_virtual;
+    third_base->third_virtual = third_virtual;
     stream->method_table = first;
-    first_base->f0 = first_virtual;
+    first_base->first_virtual = first_virtual;
 
     const u32 vtable_now = stream->method_table;
-    const u32 output_vtable = vtables->f1C;
+    const u32 output_vtable = vtables->output_vtable;
     ios->f70 = 0u;
     const u32 base_offset = word(game, vtable_now - 0xCu);
     stream->secondary_method_table = output_vtable;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C7A470u, construct_virtual_base_file_stream, Word, (Game &game, 
 
     const u32 vtable = stream->method_table;
     const Ptr<Object_08C7A470_state_base> state_base = stream + word(game, vtable - 0xCu);
-    const u32 state = opened != 0u ? 0u : state_base->f14 | 0x4u;
+    const u32 state = opened != 0u ? 0u : state_base->state | 0x4u;
     return Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state);
 }
 

@@ -128,7 +128,7 @@ GT_FUNCTION(0x08C28D70u, insert_script_value_tree_with_hint, Word, (Game &game, 
         Holder_make_empty(game, arguments + 4u);
         if (arguments != left) gt_core_holder_reset(game, arguments, left->f0);
         if (arguments + 4u != right) gt_core_holder_reset(game, arguments + 4u, right->f0);
-        const Ptr<Object_08C28D70_comparator> comparator = comparator_owner->f2C;
+        const Ptr<Object_08C28D70_comparator> comparator = comparator_owner->comparator;
         checked(comparator);
         call_virtual(game, comparator, 0xCCu, {comparator, address_of(result), 2u, arguments});
         const u32 answer_object = result;
@@ -152,16 +152,16 @@ GT_FUNCTION(0x08C28D70u, insert_script_value_tree_with_hint, Word, (Game &game, 
         return insert_plain();
     }
     if (less(value, hint + 0x10u)) {
-        if (tree->tree_header.leftmost.f0 == hint) return link(hint, pointer_cast<Object_08B5F2B8_1>(hint));
+        if (tree->tree_header.leftmost.leftmost == hint) return link(hint, pointer_cast<Object_08B5F2B8_1>(hint));
         const Ptr<Object_08C28D70_before> before = get_previous_tree_node(game, hint);
-        if (!less(address_of(before->f10), value)) return insert_plain();
+        if (!less(address_of(before->script_value), value)) return insert_plain();
         if (before->fC != 0u) return link(hint, pointer_cast<Object_08B5F2B8_1>(hint));
         return link(0u, pointer_cast<Object_08B5F2B8_1>(before));
     }
     if (!less(hint + 0x10u, value)) return hint;
     if (tree->tree_header.rightmost.f0 == hint) return link(0u, pointer_cast<Object_08B5F2B8_1>(hint));
     const Ptr<Object_08C28D70_after> after = tree_increment(game, pointer_cast<Object_08B5F100>(hint));
-    if (!less(value, address_of(after->f10))) return insert_plain();
+    if (!less(value, address_of(after->script_value))) return insert_plain();
     if (hint->rightmost.f0 != 0u) return link(after, pointer_cast<Object_08B5F2B8_1>(after));
     return link(0u, pointer_cast<Object_08B5F2B8_1>(hint));
 }
@@ -191,11 +191,11 @@ GT_FUNCTION(0x08C295D0u, find_lower_bound_by_method, Word, (Game &game, Ptr<Obje
         const Ptr<Object_08A82864_object> member = object_word->root.header.f14;
         if (member == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08C295D0_member_class> member_class = member->member_class;
-        call_address(game, member_class->fCC, {member, address_of(slot0), 2u, slot4});
+        call_address(game, member_class->method_address, {member, address_of(slot0), 2u, slot4});
         const Ptr<Object_08C295D0_produced> produced = slot0;
         if (produced == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08C295D0_produced_class> produced_class = produced->f0;
-        const u32 result = call_pointer(game, produced_class->f30, {produced}).v0;
+        const Ptr<Object_08C295D0_produced_class> produced_class = produced->object_type;
+        const u32 result = call_pointer(game, produced_class->method, {produced}).v0;
         u32 p = slot8;
         gt_core_holder_destroy(game, p);
         while (p != slot4) {
@@ -277,8 +277,8 @@ GT_FUNCTION(0x08C299D8u, Class_08CD41E0_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C29AD8u, create_node_with_method_pair, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C29AD8_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8F1F4;
     const u32 static_lo = method_08C8F1F0[0u];
     put(game, frame.at(12u), arg_hi);
@@ -290,13 +290,13 @@ GT_FUNCTION(0x08C29AD8u, create_node_with_method_pair, Void, (Game &game, Ptr<Ob
 
 GT_FUNCTION(0x08C29B20u, hLocalVariable_get_value, Word, (Game &game, u32 self, Ptr<Object_08C29B20_1> object)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(object->f18));
+    Holder_copy_3(game, self, address_of(object->holder));
     return self;
 }
 
 GT_FUNCTION(0x08C29B4Cu, hLocalVariable_get_finally, Word, (Game &game, u32 self, Ptr<Object_08C29B4C_1> object)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(object->f1C));
+    Holder_copy_3(game, self, address_of(object->holder));
     return self;
 }
 
@@ -310,8 +310,8 @@ GT_FUNCTION(0x08C29B84u, func_08C29B84, Word, (Game &)) {
 
 GT_FUNCTION(0x08C29C24u, get_function_pair, DoubleWord, (Game &game, Ptr<Object_08C29C24> self)) {
     GT_FRAME(0x10u);
-    u32 first = self->f0;
-    u32 second = self->f4;
+    u32 first = self->first_function;
+    u32 second = self->second_function;
     if (first == 0x08B867ACu && second == 0u) {
         first = 0x08B867ACu;
         second = 0u;
@@ -322,13 +322,13 @@ GT_FUNCTION(0x08C29C24u, get_function_pair, DoubleWord, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08C29C6Cu, hLocalVariable_set_value, Word, (Game &game, u32 owner, Ptr<Object_08C29C6C_1> object)) {
     const u32 member = owner + 0x18u;
     if (member == object) return member;
-    return gt_core_holder_reset(game, member, object->f0);
+    return gt_core_holder_reset(game, member, object->holder);
 }
 
 GT_FUNCTION(0x08C29C88u, hLocalVariable_set_finally, Word, (Game &game, u32 owner, Ptr<Object_08C29C88_1> object)) {
     const u32 member = owner + 0x1Cu;
     if (member == object) return member;
-    return gt_core_holder_reset(game, member, object->f0);
+    return gt_core_holder_reset(game, member, object->holder);
 }
 
 GT_FUNCTION(0x08C2A060u, func_08C2A060, Word, (Game &game, Ptr<u32> self)) {
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08C2A194u, Class_08CD4270_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C2A294u, create_node_with_method_pair_2, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C2A294_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
+    const u32 arg_hi = source->arg_hi;
     const u32 arg_lo = source->f0;
     const u32 static_hi = g_08C8F390;
     const u32 static_lo = method_08C8F38C[0u];
@@ -401,8 +401,8 @@ GT_FUNCTION(0x08C2A2FCu, func_08C2A2FC, Word, (Game &)) {
 
 GT_FUNCTION(0x08C2A3FCu, get_function_pair_2, DoubleWord, (Game &game, Ptr<Object_08C2A3FC> self)) {
     GT_FRAME(0x10u);
-    u32 first = self->f0;
-    u32 second = self->f4;
+    u32 first = self->first_function;
+    u32 second = self->second_function;
     if (first == 0x08B867ACu && second == 0u) {
         first = 0x08B867ACu;
         second = 0u;
@@ -492,7 +492,7 @@ GT_FUNCTION(0x08C2A7B8u, register_object_with_method_pair, Void, (Game &game, Pt
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8F514;
     const u32 static_lo = method_08C8F510[0u];
     put(game, frame.at(12u), arg_hi);
@@ -528,8 +528,8 @@ GT_FUNCTION(0x08C2A8E8u, Class_08CD4390_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C2A9E8u, create_node_with_method_pair_3, Void, (Game &game, Ptr<Object_08808D54> owner, Ptr<u32> name, Ptr<Object_08C2A9E8_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8F644;
     const u32 static_lo = method_08C8F640[0u];
     put(game, frame.at(12u), arg_hi);
@@ -591,14 +591,14 @@ GT_FUNCTION(0x08C2AED8u, copy_construct_elements, Word, (Game &game, u32 source,
 // Looks up the key at *wanted_key in the tree at a0+8 (nodes: left +8, right +0xC, key +0x10): the lower-bound node when its key equals it,
 // else the header a0+4 (the end).
 GT_FUNCTION(0x08C2AFBCu, func_08C2AFBC, Word, (Game &game, Ptr<Object_08C2AFBC> header, Ptr<u32> wanted_key)) {
-    const Ptr<Object_08C2AFBC_best> end = address_of(header->f4);
+    const Ptr<Object_08C2AFBC_best> end = address_of(header->end_node);
     Ptr<Object_08C2AFBC_best> best = end;
-    Ptr<Object_08C2AFBC_best> node = header->f4.f4;
+    Ptr<Object_08C2AFBC_best> node = header->end_node.f4;
     Ptr<Object_0897783C_object> key = 0u;
     if (node != 0u) {
         key = *wanted_key;
         while (node != 0u) {
-            if (node->f10 < key) {
+            if (node->key < key) {
                 node = node->fC;
             } else {
                 best = node;
@@ -606,7 +606,7 @@ GT_FUNCTION(0x08C2AFBCu, func_08C2AFBC, Word, (Game &game, Ptr<Object_08C2AFBC> 
             }
         }
     }
-    const bool found = best != end && !(key < best->f10);
+    const bool found = best != end && !(key < best->key);
     return found ? best : end;
 }
 
@@ -614,14 +614,14 @@ GT_FUNCTION(0x08C2AFBCu, func_08C2AFBC, Word, (Game &game, Ptr<Object_08C2AFBC> 
 // Looks up the key at *object in the tree at a0+8 (nodes: left +8, right +0xC, key +0x10): the lower-bound node when its key equals it,
 // else the header a0+4 (the end).
 GT_FUNCTION(0x08C2B010u, func_08C2B010, Word, (Game &game, Ptr<Object_08C2B010> header, Ptr<Object_08C2B010_1> object)) {
-    const Ptr<Object_08C2B010_best> end = address_of(header->f4);
+    const Ptr<Object_08C2B010_best> end = address_of(header->end_node);
     Ptr<Object_08C2B010_best> best = end;
-    Ptr<Object_08C2B010_best> node = header->f4.f4;
+    Ptr<Object_08C2B010_best> node = header->end_node.f4;
     u32 key = 0u;
     if (node != 0u) {
         key = object->key;
         while (node != 0u) {
-            if (node->f10 < key) {
+            if (node->key < key) {
                 node = node->fC;
             } else {
                 best = node;
@@ -629,7 +629,7 @@ GT_FUNCTION(0x08C2B010u, func_08C2B010, Word, (Game &game, Ptr<Object_08C2B010> 
             }
         }
     }
-    const bool found = best != end && !(key < best->f10);
+    const bool found = best != end && !(key < best->key);
     return found ? best : end;
 }
 
@@ -645,7 +645,7 @@ GT_FUNCTION(0x08C2B064u, find_lower_bound_for_range_count, Word, (Game &game, Pt
                 node = node->rightmost.f0;
             } else {
                 result = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
             if (node == 0u) break;
         }
@@ -672,11 +672,11 @@ GT_FUNCTION(0x08C2B54Cu, copy_assign_element_vector, Void, (Game &game, Ptr<Obje
         put(game, target + 4u, source->f4);
         if (target + 8u != source + 8u) gt_core_holder_reset(game, target + 8u, source->f8);
     };
-    const Ptr<u32> begin = self->f0;
-    const Ptr<u32> end = self->f4;
-    const u32 capacity_end = self->f8;
-    const Ptr<u32> source_begin = other->f0;
-    const u32 source_end = other->f4;
+    const Ptr<u32> begin = self->begin;
+    const Ptr<u32> end = self->end;
+    const u32 capacity_end = self->capacity_end;
+    const Ptr<u32> source_begin = other->source_begin;
+    const u32 source_end = other->source_end;
     const u32 count = (static_cast<u32>(signed_of((source_end - source_begin)) >> 2) * 0xAAAAAAABu);
     const u32 capacity = (static_cast<u32>(signed_of((capacity_end - begin)) >> 2) * 0xAAAAAAABu);
     if (capacity < count) {
@@ -685,9 +685,9 @@ GT_FUNCTION(0x08C2B54Cu, copy_assign_element_vector, Void, (Game &game, Ptr<Obje
         copy_construct_elements(game, source_begin, source_end, block);
         destroy_elements_2(game, begin, end, frame.at(3u));
         if (begin != 0u) free_memory(game, begin);
-        self->f8 = block + bytes;
-        self->f0 = block;
-        self->f4 = block + bytes;
+        self->capacity_end = block + bytes;
+        self->begin = block;
+        self->end = block + bytes;
         return;
     } else {
         const u32 size = (static_cast<u32>(signed_of((end - begin)) >> 2) * 0xAAAAAAABu);
@@ -709,7 +709,7 @@ GT_FUNCTION(0x08C2B54Cu, copy_assign_element_vector, Void, (Game &game, Ptr<Obje
             destroy_elements_3(game, target, end, frame.at(2u));
         }
     }
-    self->f4 = self->f0 + count * 12u;
+    self->end = self->begin + count * 12u;
 }
 
 // insert_element_at(vector, position, value): insert a copy of `value` before `position`. With room left the last
@@ -722,21 +722,21 @@ GT_FUNCTION(0x08C2B7F0u, insert_element_at, Void, (Game &game, Ptr<Object_08C2B7
     constexpr u32 kNodeHolder = 8u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_C, 0xCu);
-    Ptr<Object_08C2B7F0_finish> finish = vector->f4;
-    if (finish != vector->f8) {
+    Ptr<Object_08C2B7F0_finish> finish = vector->finish;
+    if (finish != vector->capacity_end) {
         // Room: the last element is copy-constructed into the free slot, so that [position, finish) can move back.
         if (finish != 0u) {
-            Symbol_copy(game, address_of(finish->f0), finish - kNodeSize);
+            Symbol_copy(game, address_of(finish->symbol), finish - kNodeSize);
             finish->f4 = word(game, finish - kNodeSize + 4u);
             Holder_copy_3(game, finish + kNodeHolder, finish - 4u);
         }
-        finish = vector->f4 + kNodeSize;
+        finish = vector->finish + kNodeSize;
         // The temporary copy of `value` at frame + 4 / + 8 / + 0xC.
-        vector->f4 = finish;
+        vector->finish = finish;
         Symbol_copy(game, frame.at(4u), address_of(value->f0));
         put(game, frame.at(8u), value->f4);
         Holder_copy_3(game, address_of(local_C), value + kNodeHolder);
-        finish = vector->f4;
+        finish = vector->finish;
         // count = ((finish - 0x18) - position) / 0x0C (the exact-multiple divide), the elements to slide back.
         const u32 count = static_cast<u32>(signed_of((finish - kNodeSize - kNodeSize) - position) >> 2) * 0xAAAAAAABu;
         if (signed_of(count) > 0) {
@@ -764,7 +764,7 @@ GT_FUNCTION(0x08C2B7F0u, insert_element_at, Void, (Game &game, Ptr<Object_08C2B7
         return;
     }
     // No room: grow.
-    const Ptr<u32> begin = vector->f0;
+    const Ptr<u32> begin = vector->begin;
     const u32 count = static_cast<u32>(signed_of(finish - begin) >> 2) * 0xAAAAAAABu;
     if (count == 0x15555555u) {
         throw_length_error(game, text_08CB1CA0);  // the length-error throw: it does not return
@@ -775,21 +775,21 @@ GT_FUNCTION(0x08C2B7F0u, insert_element_at, Void, (Game &game, Ptr<Object_08C2B7
     u32 bytes = (capacity << 4) - (capacity << 2);
     if (count != 0u && (count << 1) < count) bytes = 0xFFFFFFFCu;
     const Ptr<u32> block = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C2B7F0_head_end> head_end = copy_construct_elements_2(game, vector->f0, position, pointer_cast<Object_08C2B76C_2>(block));
+    const Ptr<Object_08C2B7F0_head_end> head_end = copy_construct_elements_2(game, vector->begin, position, pointer_cast<Object_08C2B76C_2>(block));
     if (head_end != 0u) {
-        Symbol_copy(game, address_of(head_end->f0), address_of(value->f0));
+        Symbol_copy(game, address_of(head_end->symbol), address_of(value->f0));
         head_end->f4 = value->f4;
         Holder_copy_3(game, head_end + kNodeHolder, value + kNodeHolder);
     }
-    const Ptr<Object_08C2B7F0_finish> tail_end = copy_construct_elements_2(game, position, vector->f4, head_end + kNodeSize);
-    destroy_elements_3(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<u32> old_begin = vector->f0;
+    const Ptr<Object_08C2B7F0_finish> tail_end = copy_construct_elements_2(game, position, vector->finish, head_end + kNodeSize);
+    destroy_elements_3(game, vector->begin, vector->finish, frame.at(0u));
+    const Ptr<u32> old_begin = vector->begin;
     if (old_begin != 0u) {
         free_memory(game, old_begin);
     }
-    vector->f8 = block + bytes;
-    vector->f4 = tail_end;
-    vector->f0 = block;
+    vector->capacity_end = block + bytes;
+    vector->finish = tail_end;
+    vector->begin = block;
 }
 
 // Makes a 0x24-byte node from `record`, links it under `parent` with tree_insert_and_rebalance, counts it in the object's word +0x14 and returns it.
@@ -803,7 +803,7 @@ GT_FUNCTION(0x08C2BB8Cu, insert_record_node, Word, (Game &game, Ptr<Object_08C2B
         flag = record->key < parent->entry.f0 ? 1u : 0u;
     }
     const Ptr<Object_08C2BB8C_result> node = allocate_memory(game, 0x24u, 0x4u);
-    const Ptr<u32> contents = address_of(node->f10);
+    const Ptr<u32> contents = address_of(node->contents);
     if (contents != 0u) {
         Symbol_copy(game, contents, address_of(record->key));
         const u32 second_word = record->f4;

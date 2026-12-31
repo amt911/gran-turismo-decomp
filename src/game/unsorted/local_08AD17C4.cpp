@@ -52,18 +52,18 @@ GT_FUNCTION(0x08AD17C4u, set_base_rotation_from_quaternion, Void, (Game &game, P
     const float m30 = local_30[0];
     const float m31 = local_30[1];
     const float m32 = local_30[2];
-    matrix->f0 = m00;
-    matrix->f4 = m01;
-    matrix->f8 = m02;
+    matrix->m00 = m00;
+    matrix->m01 = m01;
+    matrix->m02 = m02;
     matrix->f10 = m10;
-    matrix->f14 = m11;
+    matrix->m11 = m11;
     matrix->f18 = m12;
-    matrix->f20 = m20;
-    matrix->f24 = m21;
-    matrix->f28 = m22;
+    matrix->m20 = m20;
+    matrix->m21 = m21;
+    matrix->m22 = m22;
     matrix->f2C = 0.0f;
-    matrix->f30 = m30;
-    matrix->f34 = m31;
+    matrix->m30 = m30;
+    matrix->m31 = m31;
     put_float(game, frame.at(0x00u), m00);
     put_float(game, frame.at(0x14u), m11);
     put_float(game, frame.at(0x28u), m22);
@@ -73,9 +73,9 @@ GT_FUNCTION(0x08AD17C4u, set_base_rotation_from_quaternion, Void, (Game &game, P
     put(game, frame.at(0x2Cu), 0u);
     matrix->fC = 0.0f;
     matrix->f1C = 0.0f;
-    matrix->f38 = m32;
-    matrix->f3C = 1.0f;
-    const u32 index = self->f1C0;
+    matrix->m32 = m32;
+    matrix->m33 = 1.0f;
+    const u32 index = self->index;
     multiply_matrix4(game, self, matrix, self + index * 80u + 0x80u);
 }
 

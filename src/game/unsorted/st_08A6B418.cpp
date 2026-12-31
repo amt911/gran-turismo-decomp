@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A6BE64u, call_method_with_name, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, holder, 8u);
     const Ptr<Object_08A6BE64_object> object = self->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 function = object->f0->f98;
+    const u32 function = object->method_table->f98;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
     StringObject_make(game, &holder, &text);
     const u32 result = call_address(game, function, {object, address_of(holder)}).v0;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A6DE64u, set_handle_text_in_mode_one, Word, (Game &game, u32, Pt
     convert_to_string(game, &handle_holder, handle_source);
     const Ptr<Object_08A6C5C8> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A6DE64_source> source = holder->f0;
+    const Ptr<Object_08A6DE64_source> source = holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_pointer(game, source->f0->fC, {address_of(text), source});
     func_08A6C5C8(game, handle, &text);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A7051Cu, hStreamWriter_stream, Word, (Game &game, u32 target, u3
         hStreamWriter_holder_from(game, &target_holder, name);
         const Ptr<Object_08A7051C_holder> holder = target_holder;
         if (holder == 0u) gt_core_null_object_check(game);
-        if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->f14);
+        if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->stream);
         return gt_core_holder_destroy(game, &target_holder);
     }
     if (mode != 1u) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A71214u, hStreamReader_close_and_clear_buffer, Word, (Game &game
     func_08A71E18(game, &local_0, &g_empty_holder);
     if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);
     gt_core_holder_destroy(game, &local_0);
-    return erase_byte_range_2(game, address_of(self->f18), self->f18.f0, self->f18.f4);
+    return erase_byte_range_2(game, address_of(self->buffer), self->buffer.f0, self->buffer.f4);
 }
 
 // Two-mode assignment like 08A7051C but with holder lookup 0x08A70F28 and assert name 0x08CB0A14: mode 0 releases the
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A71294u, hStreamReader_stream, Word, (Game &game, u32 target, u3
         hStreamReader_holder_from_2(game, &target_holder, name);
         const Ptr<Object_08A71294_holder> holder = target_holder;
         if (holder == 0u) gt_core_null_object_check(game);
-        if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->f14);
+        if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->stream);
         return gt_core_holder_destroy(game, &target_holder);
     }
     if (mode != 1u) {

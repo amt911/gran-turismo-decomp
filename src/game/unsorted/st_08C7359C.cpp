@@ -26,7 +26,7 @@ using namespace st_08C7359C;
 GT_FUNCTION(0x08C735D0u, find_substring_3, Word, (Game &game, Ptr<Object_08C735D0> slot, u32 value, u32 offset, u32 size)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 base = slot->f0;
+    const u32 base = slot->base;
     const u32 length = word(game, base - 0xCu);
     const u32 end = base + length;
     const u32 wanted = offset + size;

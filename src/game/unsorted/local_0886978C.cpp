@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A0F1B4u, mActor_dispatch_action_by_kind, Word, (Game &game, Ptr<
 // otherwise runs one of three prefix hooks by the mode's group of five, then tail-calls the virtual 0x1B0/0x1B4/0x1B8
 // (positions 1-3 of the group) or mActor_restart / mActor_reset (positions 4 and 5) with (self).
 GT_FUNCTION(0x08A0F344u, mActor_dispatch_action_by_mode, Word, (Game &game, Ptr<Object_08A0F344> self)) {
-    const u32 mode = self->f63 & 0xFu;
+    const u32 mode = self->mode & 0xFu;
     const u32 address = methods_08C8E0D0 + mode * 4u;
     if (mode == 0u) return address;
     {

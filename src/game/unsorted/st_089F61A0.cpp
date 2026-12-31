@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A01014u, measure_largest_child_size, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A03ABCu, mColorObject_get_element, Word, (Game &game, Ptr<mColorObject> object, Ptr<Object_08A03ABC_1> table, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    adhoc_new_float_object(game, address_of(holder), table->f20[index]);
+    adhoc_new_float_object(game, address_of(holder), table->elements[index]);
     Holder_copy_3(game, object, &holder);
     gt_core_holder_destroy(game, &holder);
     return object;

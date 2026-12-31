@@ -86,18 +86,18 @@ GT_FUNCTION(0x08AD384Cu, release_owned_memory, Void, (Game &game, Ptr<Object_08A
 // v0 holds the vtable when the callee starts.
 GT_FUNCTION(0x08AD3FBCu, func_08AD3FBC, Word, (Game &game, Ptr<Object_08AD3FBC> self)) {
     const Ptr<Object_08AD3FBC_object> object = self->f14;
-    const Ptr<Object_08AD3FBC_table> table = object->f0;
+    const Ptr<Object_08AD3FBC_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f28, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 // self = object: tail-jumps to the virtual method at slot +0x2C of the member object at self + 0x14, called with it as self;
 // v0 holds the vtable when the callee starts.
 GT_FUNCTION(0x08AD3FD0u, func_08AD3FD0, Word, (Game &game, Ptr<Object_08AD3FD0> self)) {
     const Ptr<Object_08AD3FD0_object> object = self->f14;
-    const Ptr<Object_08AD3FD0_table> table = object->f0;
+    const Ptr<Object_08AD3FD0_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f2C, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 // self = object: tail-jumps to the virtual method at slot +0x34 of the member object at self + 0x14, called with it as self;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AD3FE4u, func_08AD3FE4, Word, (Game &game, Ptr<Object_08AD3FE4> 
     const Ptr<Object_08AD3FE4_object> object = self->f14;
     const Ptr<Object_08AD3FE4_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, table->f34, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 // a0 = object: calls 0x08AD5358(object), then, when its flag byte at +0xC is set, frees the pointer at +0x4 and clears the
@@ -129,12 +129,12 @@ GT_FUNCTION(0x08AD5394u, release_record_and_free_buffer, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08AD5AC4u, Class_08CD6EA0_start_slot_sound, Word, (Game &game, Ptr<Object_08AD5834> self, u32 index, u32, u32, u32, u32, u32, u32)) {
       // what the early return leaves in v0
     const Ptr<Object_08AD5AC4_record> record = pointer_cast<Object_08AD5AC4_record>(self->entries[index].f4);
-    const u32 handle = record->f0;
+    const u32 handle = record->handle;
     if (signed_of(handle) < 0) return self + index * 16u;
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        record->f4 = post_slot_descriptor_request(game, handle, 0u, 1u);
+        record->request_result = post_slot_descriptor_request(game, handle, 0u, 1u);
     }
     return call_slot(game, self, 0x20u, {self, index}).v0;
 }

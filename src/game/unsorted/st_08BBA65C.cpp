@@ -29,15 +29,15 @@ GT_FUNCTION(0x08BBA65Cu, Class_08CC4060_call_virtual_with_self, Void, (Game &gam
 // Tail-calls the virtual function at +8 of the object in a1 (argument 1), if there is one, with the object as a0 and a1.
 GT_FUNCTION(0x08BBA67Cu, Class_08CC4090_call_virtual_with_self, Void, (Game &game, Ptr<u32>, Ptr<Object_08BBA67C_1> object)) {
     if (object == 0u) return;
-    const Ptr<Object_08BBA67C_vtable> vtable = object->f0;
-    call_address(game, vtable->f8, {object, object});
+    const Ptr<Object_08BBA67C_vtable> vtable = object->vtable;
+    call_address(game, vtable->virtual_method, {object, object});
 }
 
 // Calls 0x08BBD2DC with `length` and the signed byte in `value`, and stores its answer at `out`.
 GT_FUNCTION(0x08BBD380u, construct_signed_filled_string, Void, (Game &game, Ptr<Object_08BBD380> out, u32 length, u32 value, u32)) {
     GT_FRAME(0x10u);
     const u32 signed_byte = static_cast<u32>(static_cast<s8>(value));
-    out->f0 = create_filled_string(game, length, signed_byte);
+    out->string = create_filled_string(game, length, signed_byte);
 }
 
 // Runs the member-function pointer at +0x30/+0x34 of the object (a0) while holding the shared block at +0x2C. Unless a flag
@@ -87,12 +87,12 @@ GT_FUNCTION(0x08BC0190u, invoke_callback_then_release, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08BC11DCu, Class_08CC4EA8_release_holder_reference, Void, (Game &game, u32, Ptr<Object_08BC11DC_1> holder)) {
     {
         GT_FRAME(0x10u);
-        const u32 count = holder->f4 - 1u;
-        holder->f4 = count;
+        const u32 count = holder->reference_count - 1u;
+        holder->reference_count = count;
         if (count != 0xFFFFFFFFu) return;
         const Ptr<Object_08BC11DC_object> object = holder->f0;
         if (object != 0u) {
-            const Ptr<Object_08BC11DC_vtable> vtable = object->f0;
+            const Ptr<Object_08BC11DC_vtable> vtable = object->method_table;
             low_word_before(game, vtable);
             call_address(game, vtable->f4, {object, holder});
         }
@@ -104,20 +104,20 @@ GT_FUNCTION(0x08BC11DCu, Class_08CC4EA8_release_holder_reference, Void, (Game &g
 // the block at +0x24, moving the vtable down to the base classes on the way.
 GT_FUNCTION(0x08BC12ACu, Class_08CC5200_destroy, Word, (Game &game, Ptr<Object_08BC12AC> self)) {
     GT_FRAME(0x10u);
-    const u32 first_block = self->fA0;
-    self->f0 = methods_08CC5200;
+    const u32 first_block = self->first_block;
+    self->method_table = methods_08CC5200;
     release_block(game, first_block);
     release_block(game, self->f98);
     release_block(game, self->f8C);
     release_block(game, self->f84);
     const u32 base_block = self->f2C;
-    self->f0 = methods_08CC5220;
+    self->method_table = methods_08CC5220;
     release_block(game, base_block);
-    const u32 weak_block = self->f24;
+    const u32 weak_block = self->weak_block;
     if (weak_block != 0u && count_down(game, weak_block + 8u)) {
         call_virtual(game, weak_block, 0xCu, {weak_block, 1u});
     }
-    self->f0 = methods_08CC3000;
+    self->method_table = methods_08CC3000;
     return methods_08CC3000;
 }
 

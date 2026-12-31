@@ -137,8 +137,8 @@ GT_FUNCTION(0x08BA4F74u, get_named_type_info, Word, (Game &game)) {
     constexpr u32 name = data_type_name;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        object->f8 = data_static_type_info;
-        object->f4 = name;
+        object->type_info = data_static_type_info;
+        object->name = name;
         object->f0 = 0u;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
@@ -168,8 +168,8 @@ GT_FUNCTION(0x08BA62F0u, Class_08CC1748_get_transformed_record_position, Void, (
     const u32 offset = object->index * 0x30u;
     const Ptr<Object_08BA62F0_record> record = table->entries + offset;
     const float y = record->f8;
-    const float x = record->f4;
-    const float z = record->fC;
+    const float x = record->x;
+    const float z = record->z;
     const Ptr<Object_088737EC> transform = object->transform;
     put_float(game, frame.at(4u), y);
     put_float(game, frame.at(0u), x);
@@ -252,13 +252,13 @@ GT_FUNCTION(0x08BA9388u, assign_shared_pairs_keeping_counts, Void, (Game &game, 
     GT_FRAME(0x20u);
     for (Ptr<Object_08BA9388> slot = first; slot != end; ++slot) {
         const u32 value = source->f0;
-        const u32 previous = slot->f4;
+        const u32 previous = slot->previous;
         slot->f0 = value;
-        const u32 block = source->f4;
+        const u32 block = source->block;
         if (block != previous) {
             retain_block(game, block);
-            release_block(game, slot->f4);
-            slot->f4 = block;
+            release_block(game, slot->previous);
+            slot->previous = block;
         }
     }
 }

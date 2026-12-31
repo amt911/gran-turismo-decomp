@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A4EE1Cu, layout_next_character, Word, (Game &game, Ptr<Object_08
     if (kind == 0x20u || kind == 0x3000u) {
         const u32 mode = self->flags;
         if ((mode & 0x300u) == 0x200u) {
-            const u32 row_kind = self->row.f0;
+            const u32 row_kind = self->row.row_kind;
             if (row_kind != 0u && row_kind != 10u && self->f28 == 0.0f) {
                 return 0u;
             }
@@ -65,16 +65,16 @@ GT_FUNCTION(0x08A4EE1Cu, layout_next_character, Word, (Game &game, Ptr<Object_08
 
     // Every other kind: look the row and the descriptor up in the character tables to decide whether to reset the row.
     const Ptr<Object_08A4EE1C_row> row = address_of(self->row);
-    if ((self->flags & 0x300u) == 0x200u && row->f0 != 0u) {
+    if ((self->flags & 0x300u) == 0x200u && row->row_kind != 0u) {
         bool reset = false;
-        if (contains_halfword(game, table_halfword_entries, table_word_entries, address_of(row->f0)) == 0u && row->f4 != 0u) {
+        if (contains_halfword(game, table_halfword_entries, table_word_entries, address_of(row->row_kind)) == 0u && row->f4 != 0u) {
             reset = contains_halfword(game, table_halfword_entries, table_word_entries, address_of(info->kind)) != 0u || info->f4 == 0u;
         } else {
             const u32 found = contains_halfword(game, table_halfword_entries, table_word_entries, address_of(info->kind));
             if (found == 0u && info->f4 != 0u) {
                 self->fA0 = 0.0f;
             } else {
-                reset = contains_halfword(game, table_word_entries, &g_character_range_count, address_of(row->f0)) != 0u;
+                reset = contains_halfword(game, table_word_entries, &g_character_range_count, address_of(row->row_kind)) != 0u;
             }
         }
         if (reset) update_and_draw_sprites(game, self, 0u, flag);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A4EE1Cu, layout_next_character, Word, (Game &game, Ptr<Object_08
     self->entry_count = static_cast<u32>(count) + 1u;
     entry->f0 = x;
     const float scale_y = self->y_scale;
-    entry->f4 = self->y_position - psp_mul(across, scale_y);
+    entry->y_position = self->y_position - psp_mul(across, scale_y);
     entry->f8 = unaligned_word(game, info);
     entry->fC = info->f4;
     if (advance_x_and_check_fit(game, pointer_cast<Object_08A4CEDC>(self), step) != 0u) {

@@ -36,18 +36,18 @@ GT_FUNCTION(0x088FBF58u, Class_08CC4280_store_slot_and_update_item, Void, (Game 
         const Ptr<Object_088FBE28_slot> source = pool->source_slot;
         const Ptr<Object_088FBE28_slot> slot = address_of(pool->slot_array[index]);
         const u32 value = source->f0;
-        const Ptr<Object_088FBF58_held> held = slot->f4.f0;
+        const Ptr<Object_088FBF58_held> held = slot->target.held;
         slot->f0 = value;
-        const Ptr<Object_088FBF58_held> incoming = source->f4.f0;
+        const Ptr<Object_088FBF58_held> incoming = source->target.held;
         if (incoming != held) {
-            const Ptr<Object_088FBF58_target> target = address_of(slot->f4);
+            const Ptr<Object_088FBF58_target> target = address_of(slot->target);
             if (incoming != 0u) atomic_add(game, incoming + 4u, 1u);
-            const Ptr<Object_088FBF58_held> old = target->f0;
+            const Ptr<Object_088FBF58_held> old = target->held;
             if (old != 0u && atomic_add(game, old + 4u, 0xFFFFFFFFu) == 1u) {
-                call_pointer(game, old->f0->f8, {old});
-                if (atomic_add(game, old + 8u, 0xFFFFFFFFu) == 1u) call_pointer(game, old->f0->fC, {old});
+                call_pointer(game, old->method_table->f8, {old});
+                if (atomic_add(game, old + 8u, 0xFFFFFFFFu) == 1u) call_pointer(game, old->method_table->fC, {old});
             }
-            target->f0 = incoming;
+            target->held = incoming;
         }
         pool->source_slot = slot;
     }
@@ -69,9 +69,9 @@ GT_FUNCTION(0x08BC1058u, Class_08CC4280_destroy_and_delete, Void, (Game &game, P
                 const Ptr<Object_08BC1048_block> block = Ptr<Object_08BC1048_cursor>(cursor)->f4;
                 if (block == 0u) continue;
                 if (atomic_add(game, block + 4u, 0xFFFFFFFFu) != 1u) continue;
-                call_pointer(game, block->f0->f8, {block});
+                call_pointer(game, block->method_table->f8, {block});
                 if (atomic_add(game, block + 8u, 0xFFFFFFFFu) != 1u) continue;
-                call_pointer(game, block->f0->fC, {block});
+                call_pointer(game, block->method_table->fC, {block});
             }
         }
         self->third_method_table = methods_08CBF560;
@@ -137,30 +137,30 @@ GT_FUNCTION(0x08C3F200u, Class_08CD7018_destroy, Void, (Game &game, Ptr<u32>, Pt
                 const Ptr<Object_08C3F200_block> block = Ptr<Object_08C3F200_cursor>(cursor)->f4;
                 if (block == 0u) continue;
                 if (atomic_add(game, block + 4u, 0xFFFFFFFFu) != 1u) continue;
-                call_pointer(game, block->f0->f8, {block});
+                call_pointer(game, block->method_table->f8, {block});
                 if (atomic_add(game, block + 8u, 0xFFFFFFFFu) != 1u) continue;
-                call_pointer(game, block->f0->fC, {block});
+                call_pointer(game, block->method_table->fC, {block});
             }
         }
-        Ptr<Object_08C3F200_next> root = self->f4;
-        const u32 spare = self->f8;
+        Ptr<Object_08C3F200_next> root = self->root;
+        const u32 spare = self->spare;
         self->f14 = 0u;
         self->f10 = spare;
         self->fC = root;
         if (root != 0u) {
-            Ptr<Object_08C3F200_next> node = root->f80;
+            Ptr<Object_08C3F200_next> node = root->node;
             if (node != 0u) {
                 do {
-                    const Ptr<Object_08C3F200_next> next = node->f80;
+                    const Ptr<Object_08C3F200_next> next = node->node;
                     gt_libc_free(game, node);
                     node = next;
                 } while (node != 0u);
-                root = self->f4;
+                root = self->root;
             }
             if (root != 0u) {
                 node = root;
                 do {
-                    const Ptr<Object_08C3F200_next> next = node->f84;
+                    const Ptr<Object_08C3F200_next> next = node->next;
                     gt_libc_free(game, node);
                     node = next;
                 } while (node != 0u);

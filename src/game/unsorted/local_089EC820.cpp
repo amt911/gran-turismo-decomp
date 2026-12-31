@@ -45,7 +45,7 @@ GT_FUNCTION(0x089EC820u, print_indented, Word, (Game &game, Ptr<Object_08985DD4>
     GT_SHARED_FRAME(0x250u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{19u, 0x21Cu}, {17u, 0x214u}, {31u, 0x224u}, {20u, 0x220u}, {18u, 0x218u}, {16u, 0x210u}});
-    const u32 line_start = self->f24;
+    const u32 line_start = self->line_start;
     const u32 variadic = frame.at(0x238u);
     for (u32 n = 2u; n < 8u; ++n) put(game, variadic + 4u * (n - 2u), later_argument(game, n));
     VisibleRegisters visible(game);
@@ -58,15 +58,15 @@ GT_FUNCTION(0x089EC820u, print_indented, Word, (Game &game, Ptr<Object_08985DD4>
             s32 tabs = 0;
             bool more = true;
             while (more) {
-                const Ptr<Object_08A71AB8> stream = self->f10;
+                const Ptr<Object_08A71AB8> stream = self->stream;
                 visible.set(0u, stream);
                 ++tabs;
                 visible.set(2u, static_cast<u32>(tabs));
                 if (stream == 0u) gt_core_null_object_check(game);
                 write_stream_byte_check_status(game, stream, 9u);
-                const u32 written = self->f28 + 1u;
+                const u32 written = self->written_count + 1u;
                 more = tabs < self->f20;
-                self->f28 = written;
+                self->written_count = written;
             }
         }
     }
@@ -74,14 +74,14 @@ GT_FUNCTION(0x089EC820u, print_indented, Word, (Game &game, Ptr<Object_08985DD4>
     visible.set(4u, text);
     local_0 = variadic;
     const u32 length = gt_libc_vsnprintf(game, text, 0x200u, format, variadic);
-    const Ptr<Object_08A71AB8> stream = self->f10;
+    const Ptr<Object_08A71AB8> stream = self->stream;
     visible.set(0u, stream);
     visible.set(2u, length);
     if (stream == 0u) gt_core_null_object_check(game);
     call_virtual(game, stream, 0x10Cu, {stream, text, length});
-    self->f28 = length + self->f28;
+    self->written_count = length + self->written_count;
     const u32 end = format + gt_libc_strlen(game, format);
-    self->f24 = s8_at(game, end - 1u) == '\n' ? 1u : 0u;
+    self->line_start = s8_at(game, end - 1u) == '\n' ? 1u : 0u;
     return end;
 }
 
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A56CD8u, stRecord_set_item, Void, (Game &game, Ptr<Object_08A541
             if (call_virtual(game, object, 0x164u, {object}).v0 == 0u) return;
             const Ptr<Object_08A56CD8_table> table = self->method_table;
             low_word_before(game, table);
-            target = table->fA0;
+            target = table->target;
         }
     }
     frame.close();

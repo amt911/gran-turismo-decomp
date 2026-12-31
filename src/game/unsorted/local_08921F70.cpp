@@ -380,7 +380,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
         release_string(game, frame.at(string), kEmpty, kRelease, frame.at(release_tag));
     };
     if (count == 2u) {
-        mRootWindow_holder_from(game, address_of(local_40), address_of(args->f0));
+        mRootWindow_holder_from(game, address_of(local_40), address_of(args->root_window_holder));
         if (args->f4 == 0u) {
             text_value(table_render_context_text, 0x34u, 0x38u, 0xDu, 7u);
         } else {
@@ -458,7 +458,7 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
         }
         vector->end = end + 4u;
         const u32 bytes = (end - 4u - position) & ~3u;
-        const Ptr<Object_08BB3B64_copy> copy = value->f0;
+        const Ptr<Object_08BB3B64_copy> copy = value->copy;
         gt_libc_memmove(game, end - bytes, pointer_cast<u8>(position), bytes);
         position->f0 = copy;
         return;
@@ -583,7 +583,7 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
     const Ptr<Object_08BB1B8C> begin_now = vector->begin;
     const Ptr<Object_08BB1B8C> slot = copy_words_for_pool_vector_insert(game, begin_now, position, pointer);
     Ptr<Object_08BB1B8C> after_slot = slot;
-    if (slot != 0u) slot->f0 = value->f0;
+    if (slot != 0u) slot->f0 = value->copy;
     ++after_slot;
     const Ptr<Object_08BB1CDC_1> new_end = copy_words_for_pool_vector_insert(game, position, vector->end, after_slot);
     func_08BB1B8C(game, vector->begin, vector->end);

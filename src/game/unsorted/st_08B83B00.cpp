@@ -38,8 +38,8 @@ GT_FUNCTION(0x08B92BF8u, fill_n_pairs_2, Void, (Game &game, Ptr<Object_08B92BF8>
             ++copied;
             if (destination != 0u) {
                 const u32 low = source->f0;
-                const u32 high = source->f4;
-                destination->f0 = low;
+                const u32 high = source->high_word;
+                destination->low_word = low;
                 destination->f4 = high;
             }
             ++destination;

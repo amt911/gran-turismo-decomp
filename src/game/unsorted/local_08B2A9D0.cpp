@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B2A9D0u, copy_bit_set, Word, (Game &game, Ptr<Object_08B2A9D0> o
     GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     out->f0 = source->f0;
     const Ptr<u32> begin = source->f4;
-    const u32 end = source->f8;
+    const u32 end = source->end;
     out->f4 = 0u;
     out->f8 = 0u;
     out->fC = 0u;

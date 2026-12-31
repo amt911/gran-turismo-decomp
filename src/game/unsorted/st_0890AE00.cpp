@@ -27,7 +27,7 @@ using namespace structured;
 // Checks a stored checksum: 1 when the byte-swapped word at a0 equals the crc32 of the buffer_length (t0) bytes at a3, else 0.
 GT_FUNCTION(0x0890AE00u, is_two_buffer_crc_valid, Word, (Game &game, Ptr<Object_0890AE00> checksum, Ptr<u8> buffer, u32 buffer_length, Ptr<u8> data, u32 length)) {
     GT_FRAME(0x10u);
-    const u32 stored = checksum->f0;
+    const u32 stored = checksum->stored_checksum;
     const u32 seed = gt_game_crc32(game, 0u, buffer, buffer_length);
     const u32 crc = gt_game_crc32(game, seed, data, length);
     return __builtin_bswap32(stored) == crc ? 1u : 0u;
@@ -58,10 +58,10 @@ GT_FUNCTION(0x0890B62Cu, release_all_references, Void, (Game &game, Ptr<Object_0
     release_block(game, self->f100);
     for (u32 offset = 0x28u; offset != 0u; offset -= 8u) {
         const Ptr<Object_0890B62C_pair> pair = self + offset;
-        const u32 owner = pair->f4;
+        const u32 owner = pair->owner;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, pair->f0});
-            pair->f4 = 0u;
+            pair->owner = 0u;
             pair->f0 = 0u;
         }
     }
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08917E30u, func_08917E30, Void, (Game &game, Ptr<Object_08917E30> 
 
 // Forwards to 0x089272FC with element a1 of the pointer array at a0+8 and the argument value.
 GT_FUNCTION(0x08917E5Cu, func_08917E5C, Void, (Game &game, Ptr<Object_08917E5C> table, u32 index, u32 value)) {
-    const Ptr<Object_089272FC> element = table->f8[index];
+    const Ptr<Object_089272FC> element = table->elements[index];
     func_089272FC(game, element, value);
 }
 

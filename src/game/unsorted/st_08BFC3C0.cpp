@@ -72,12 +72,12 @@ GT_FUNCTION(0x08BFC3C0u, Class_08CCEC00_call_chained_members, Word, (Game &game,
     GT_FRAME(0x10u);
     const s32 adjustment = binding->f18;
     const u32 object = target + static_cast<u32>(adjustment >> 1);
-    const u32 function = binding->f14;
+    const u32 function = binding->function;
     const u32 code = member_code_152(game, object, function, adjustment);
     const u32 result = call_pointer(game, code, {object, function, target}).v0;
-    const s32 next_adjustment = binding->f20;
+    const s32 next_adjustment = binding->next_adjustment;
     const u32 next_object = result + static_cast<u32>(next_adjustment >> 1);
-    const u32 next_code = member_code_152(game, next_object, binding->f1C, next_adjustment);
+    const u32 next_code = member_code_152(game, next_object, binding->next_function, next_adjustment);
     call_pointer(game, next_code, {output, next_object});
     return output;
 }
@@ -92,9 +92,9 @@ GT_FUNCTION(0x08BFDB48u, Class_08CCEE38_call_chained_members, Word, (Game &game,
 GT_FUNCTION(0x08BFDD50u, Class_08CCEDF0_call_member_chain_with_holder, Word, (Game &game, Ptr<Object_08BFDD50> binding, Ptr<Object_08BFDD50_1> target_reference, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const s32 adjustment = binding->f18;
-    const u32 target = target_reference->f0;
-    const u32 function = binding->f14;
+    const s32 adjustment = binding->adjustment;
+    const u32 target = target_reference->target;
+    const u32 function = binding->function;
     const u32 object = target + static_cast<u32>(adjustment >> 1);
     const u32 code = member_code_152(game, object, function, adjustment);
     const u32 result = call_pointer(game, code, {object, target, function, static_cast<u32>(adjustment)}).v0;
@@ -102,11 +102,11 @@ GT_FUNCTION(0x08BFDD50u, Class_08CCEDF0_call_member_chain_with_holder, Word, (Ga
     const Ptr<Object_08BFDD50_next_object> next_object = result + static_cast<u32>(next_adjustment >> 1);
     u32 next_code = 0u;
     if ((next_adjustment & 1) != 0) {
-        const u32 offset = binding->f24;
+        const u32 offset = binding->offset;
         const Ptr<Object_08BFDD50_slot> slot = next_object->f0 + offset;
-        next_code = slot->f0;
+        next_code = slot->next_code;
     } else {
-        next_code = binding->f24;
+        next_code = binding->offset;
     }
     copy_holder_2(game, address_of(local_0), source);
     call_address(game, next_code, {next_object, address_of(local_0)});
@@ -132,11 +132,11 @@ GT_FUNCTION(0x08C00420u, Class_08CCF0C8_call_chained_members, Word, (Game &game,
 // v0 = the new or already present node, v1 = the word holding the `inserted` byte.
 GT_FUNCTION(0x08C01800u, insert_unique_prefixed_string_key, DoubleWord, (Game &game, Ptr<Object_08BF7448> tree, Ptr<Object_08C016FC_3> key_holder)) {
     GT_FRAME(0x40u);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.parent.root);
-    Ptr<Object_08B5F174> parent = address_of(tree->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->tree.parent.root);
+    Ptr<Object_08B5F174> parent = address_of(tree->tree);
     bool below = true;  // the key sorts before `parent`; an empty tree counts as such
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = key_holder->f0;
+        const Ptr<Object_08838DA8_1> key = key_holder->key;
         for (;;) {
             const u32 key_size = word(game, key - 0xCu);
             put(game, frame.at(4u), key_size);
@@ -152,11 +152,11 @@ GT_FUNCTION(0x08C01800u, insert_unique_prefixed_string_key, DoubleWord, (Game &g
         }
         parent = node;
     }
-    bool insert = below && parent == tree->f4.leftmost.f0;
+    bool insert = below && parent == tree->tree.leftmost.leftmost;
     if (!insert) {
         if (below) node = get_previous_tree_node(game, parent);
         const Ptr<Object_08838DA8_1> node_key = node->entry.f0;
-        const Ptr<Object_08838DA8_1> key = key_holder->f0;
+        const Ptr<Object_08838DA8_1> key = key_holder->key;
         const u32 node_size = word(game, node_key - 0xCu);
         put(game, frame.at(0u), node_size);
         const u32 key_size = word(game, key - 0xCu);

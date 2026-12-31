@@ -114,7 +114,7 @@ GT_FUNCTION(0x08BDE70Cu, copy_28byte_record_range, Void, (Game &game, Ptr<Object
     for (Ptr<Object_08BDE70C> source = from; source != end; ++source, ++destination) {
         if (destination != 0u) {
             destination->f0 = source->f0;
-            const s32 first_span = signed_of(source->f8 - source->f4);
+            const s32 first_span = signed_of(source->first_span_end - source->first_span_begin);
             const u32 first_count = static_cast<u32>(first_span >> 1);
             destination->f4 = 0u;
             destination->f8 = 0u;
@@ -124,10 +124,10 @@ GT_FUNCTION(0x08BDE70Cu, copy_28byte_record_range, Void, (Game &game, Ptr<Object
             destination->f8 = first_block;
             destination->f4 = first_block;
             destination->fC = first_block + first_count * 2u;
-            const u32 first_end = copy_first_pair_vector(game, source->f4, source->f8, first_block);
+            const u32 first_end = copy_first_pair_vector(game, source->first_span_begin, source->first_span_end, first_block);
             destination->f8 = first_end;
 
-            const s32 second_span = signed_of(source->f14 - source->f10);
+            const s32 second_span = signed_of(source->f14 - source->second_span_begin);
             const u32 second_count = static_cast<u32>(second_span >> 1);
             destination->f10 = 0u;
             destination->f14 = 0u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08BDE70Cu, copy_28byte_record_range, Void, (Game &game, Ptr<Object
             destination->f14 = second_block;
             destination->f10 = second_block;
             destination->f18 = second_block + second_count * 2u;
-            const u32 second_end = copy_second_pair_vector(game, source->f10, source->f14, second_block);
+            const u32 second_end = copy_second_pair_vector(game, source->second_span_begin, source->f14, second_block);
             destination->f14 = second_end;
         }
     }
@@ -184,10 +184,10 @@ GT_FUNCTION(0x08BE1430u, invoke_bound_method, Word, (Game &game, Ptr<Object_08BE
     const u32 flags = self->f34;
     self->fE = 0u;
     self->f1C = 0u;
-    const u32 base = self->f28;
+    const u32 base = self->base;
     const Ptr<Object_08BE1430_this_ptr> this_ptr = base + static_cast<u32>(signed_of(flags) >> 1);
-    const u32 entry = self->f30;
-    const u32 target = (flags & 1u) != 0u ? word(game, this_ptr->f0 + entry) : entry;
+    const u32 entry = self->entry;
+    const u32 target = (flags & 1u) != 0u ? word(game, this_ptr->method_table + entry) : entry;
     call_address(game, target, {this_ptr, flags, base});
     const u32 result = self->f1C;
     release_block(game, holder);
@@ -203,12 +203,12 @@ GT_FUNCTION(0x08BE3B38u, get_largest_aligned_free_size, Word, (Game &game, Ptr<O
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 best = 0u;
-    Ptr<Object_08BE3B38_node> node = self->f4;
+    Ptr<Object_08BE3B38_node> node = self->head;
     if (node != 0u) {
         do {
-            const u32 start = node->f14;
-            const u32 size = node->f18;
-            node = node->f8;
+            const u32 start = node->start;
+            const u32 size = node->size;
+            node = node->next;
             const u32 gap = ((low_bits + start) & align_mask) - start;
             const u32 usable = (size - gap) & align_mask;
             if (best < usable) best = usable;

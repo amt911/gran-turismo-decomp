@@ -43,7 +43,7 @@ using namespace st_08B012D8;
 GT_FUNCTION(0x08B012D8u, remove_unflagged_chain_nodes, Void, (Game &game, Ptr<Object_08B012D8> list, Ptr<Object_08AFD994_1> owner)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_40, 0x40u);
-    const s32 head = list->f4;
+    const s32 head = list->head_index;
     if (head < 0) {
         return;
     }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B012D8u, remove_unflagged_chain_nodes, Void, (Game &game, Ptr<Ob
         node = word(game, iterator + 8u);
     }
     const s32 last = s16_at(game, cursor);
-    list->f4 = static_cast<u32>(last);
+    list->head_index = static_cast<u32>(last);
 }
 
 // Inserts a copy of a 0xF0-byte record into the container (appended when its slot half is -1, else written at that slot),
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B02938u, add_record, Word, (Game &game, Ptr<Object_08AFD994_1> c
         if (slot >= 0) element = word(game, word(game, container + 0x14u)) + static_cast<u32>(slot) * 0xF0u;
         const Ptr<Object_08B02938_table> table = slot_address->table;
         u32 at = 0u;
-        if (slot >= 0) at = table->f0 + static_cast<u32>(slot) * 0xF0u;
+        if (slot >= 0) at = table->record_base + static_cast<u32>(slot) * 0xF0u;
         // The iterator {unused, table, position, 0} that 0x08C48120 takes.
         put(game, frame.at(0x14u), word(game, frame.at(0x34u)));
         put(game, frame.at(0x18u), table);
@@ -166,20 +166,20 @@ GT_FUNCTION(0x08B02938u, add_record, Word, (Game &game, Ptr<Object_08AFD994_1> c
 // its item), divided by the count at +0x104; 1.0 when the count is 0.
 GT_FUNCTION(0x08B0E4B8u, get_list_average_ratio, Float, (Game &game, Ptr<Object_08B0E4B8> object)) {
     GT_FRAME(0x20u);
-    RecursiveLock_acquire(game, address_of(object->f4));
-    const float raw = object->f108;
+    RecursiveLock_acquire(game, address_of(object->recursive_lock));
+    const float raw = object->raw_value;
       // f0 holds the unconverted integer when the first item is asked: an empty method hands it back
     float total = static_cast<float>(signed_of(bits_of(raw)));
     float_before(game, raw);
-    for (Ptr<Object_08B0E4B8_node> node = word(game, object + 0xFCu); node != 0u; node = node->f8) {
-        const Ptr<Object_08B0E4B8_item> item = node->f0;
-        const Ptr<Object_08B0E4B8_table> table = item->f0;
-        total += call_pointer(game, table->f14, {item}).f0;
+    for (Ptr<Object_08B0E4B8_node> node = word(game, object + 0xFCu); node != 0u; node = node->next) {
+        const Ptr<Object_08B0E4B8_item> item = node->item;
+        const Ptr<Object_08B0E4B8_table> table = item->table;
+        total += call_pointer(game, table->value_getter, {item}).f0;
     }
     float ratio = 1.0f;
-    const s32 count = object->f104;
+    const s32 count = object->count;
     if (count != 0) ratio = total / static_cast<float>(count);
-    RecursiveLock_release(game, address_of(object->f4));
+    RecursiveLock_release(game, address_of(object->recursive_lock));
     return ratio;
 }
 
@@ -201,8 +201,8 @@ GT_FUNCTION(0x08B2F950u, update_entry_data, Void, (Game &game, Ptr<Object_08B2F4
         put(game, piece + offset + 8u, third);
         put(game, piece + offset + 0xCu, fourth);
     }
-    const u32 tail_high = source->f1A4;
-    const u32 tail_low = source->f1A0;
+    const u32 tail_high = source->tail_high;
+    const u32 tail_low = source->tail_low;
     piece->f1A4 = tail_high;
     piece->f1A0 = tail_low;
     frame.close();

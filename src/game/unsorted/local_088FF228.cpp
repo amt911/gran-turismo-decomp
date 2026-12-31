@@ -208,11 +208,11 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     }
 
     const Ptr<Object_088FF228_request> request = static_cast<u32>(operator_new(game, 0x3Cu));
-    RecursiveLock_reset(game, address_of(request->f0));
-    request->f0.node.f0 = 0u;
+    RecursiveLock_reset(game, address_of(request->lock));
+    request->lock.node.f0 = 0u;
     put8(game, request + 0x30u, 0u);
-    request->f0.node.f8.count = 0u;
-    request->f0.node.f8.interrupt_state = 0u;
+    request->lock.node.f8.count = 0u;
+    request->lock.node.f8.interrupt_state = 0u;
     put(game, request_slot, request);
     create_shared_object_2(game, frame.at(0x1Cu), self->f0, address_of(name_path), third_path, request_slot);
     advance_state_machine(game, word(game, frame.at(0x1Cu)));
@@ -225,13 +225,13 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     release(game, local_14.block);
 
     const Ptr<Object_088FF228_submitted> submitted = word(game, request_slot);
-    RecursiveLock_acquire(game, address_of(submitted->f0));
-    if (submitted->f0.node.f0 != 0u && u8_at(game, submitted + 0x30u) == 0u) {
+    RecursiveLock_acquire(game, address_of(submitted->lock));
+    if (submitted->lock.node.f0 != 0u && u8_at(game, submitted + 0x30u) == 0u) {
         put8(game, submitted + 0x30u, 1u);
-        wait_releasing_lock(game, address_of(submitted->f0));
+        wait_releasing_lock(game, address_of(submitted->lock));
         put8(game, submitted + 0x30u, 0u);
     }
-    RecursiveLock_release(game, address_of(submitted->f0));
+    RecursiveLock_release(game, address_of(submitted->lock));
     if (self->f0->f3C != 0u) (void)relocate_entry_table(game, self->f0->f3C);
 
     if (self->f0->owner == 0u || self->f9 == 0u) {
@@ -260,35 +260,35 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     }
 
     const Ptr<Object_088FF228_pending> pending = word(game, request_slot);
-    RecursiveLock_acquire(game, address_of(pending->f0));
-    if (pending->f0.node.f0 == 0u) {
-        RecursiveLock_release(game, address_of(pending->f0));
+    RecursiveLock_acquire(game, address_of(pending->lock));
+    if (pending->lock.node.f0 == 0u) {
+        RecursiveLock_release(game, address_of(pending->lock));
         const Ptr<Object_088FF228_callback_pair> callback_pair = pending + 0x34u;
-        const Ptr<Object_088FF228_callback> callback = callback_pair->f4;
+        const Ptr<Object_088FF228_callback> callback = callback_pair->callback;
         if (callback != 0u) {
-            call_pointer(game, *callback->f0, {callback, pending->f0.node.f8.count});
-            callback_pair->f4 = 0u;
-            pending->f0.node.f8.count = 0u;
+            call_pointer(game, *callback->f0, {callback, pending->lock.node.f8.count});
+            callback_pair->callback = 0u;
+            pending->lock.node.f8.count = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, pending);
     } else {
         Ptr<Object_088FF228_object> object = 0u;
         Ptr<Object_088FF228_owner> owner = 0u;
-        pending->f0.node.f0 -= 1u;
-        if (pending->f0.node.f0 == 0u) {
-            const Ptr<Object_088FF228_object> queued = pending->f0.node.f8.count;
+        pending->lock.node.f0 -= 1u;
+        if (pending->lock.node.f0 == 0u) {
+            const Ptr<Object_088FF228_object> queued = pending->lock.node.f8.count;
             if (queued != 0u) {
-                owner = pending->f0.node.f8.interrupt_state;
+                owner = pending->lock.node.f8.interrupt_state;
                 object = queued;
-                pending->f0.node.f8.count = 0u;
-                pending->f0.node.f8.interrupt_state = 0u;
+                pending->lock.node.f8.count = 0u;
+                pending->lock.node.f8.interrupt_state = 0u;
             }
-            if (u8_at(game, pending + 0x30u) != 0u) (void)pulse_first_waiter(game, address_of(pending->f0));
+            if (u8_at(game, pending + 0x30u) != 0u) (void)pulse_first_waiter(game, address_of(pending->lock));
         }
-        RecursiveLock_release(game, address_of(pending->f0));
-        if (object != 0u) (void)call_pointer(game, object->f0->f8, {object});
-        if (owner != 0u) (void)call_pointer(game, *owner->f0, {owner, object});
+        RecursiveLock_release(game, address_of(pending->lock));
+        if (object != 0u) (void)call_pointer(game, object->method_table->f8, {object});
+        if (owner != 0u) (void)call_pointer(game, *owner->function_pointer, {owner, object});
     }
     self->fA = 0u;
     self->fC = 0u;

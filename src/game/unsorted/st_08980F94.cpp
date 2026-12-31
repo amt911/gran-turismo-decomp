@@ -123,7 +123,7 @@ GT_FUNCTION(0x08980F94u, mToolTipFace_align, Word, (Game &game, u32 result, u32 
         return 1u;
     }
     mToolTipFace_holder_from(game, address_of(record_holder), object_holder);
-    const u32 source = source_holder->f0;
+    const u32 source = source_holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, source, 0x3Cu, {source}).v0;
     if (signed_of(number) < 0) {
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08981E40u, mToolTipFace_line_height, Word, (Game &game, u32 result
     mToolTipFace_holder_from(game, address_of(record_holder), receiver);
     const u32 record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 source = source_holder->f0;
+    const u32 source = source_holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0x54u, {source});
     return gt_core_holder_destroy(game, &record_holder);
@@ -193,12 +193,12 @@ GT_FUNCTION(0x08984AFCu, MTextSetting_load_proportional, Word, (Game &game, Ptr<
     GT_FRAME(0x30u);
     const u32 value = frame.at(1u);
     const u32 descriptor = frame.at(4u);
-    const Ptr<Object_08984AFC_table> table = stream->f0;
+    const Ptr<Object_08984AFC_table> table = stream->method_table;
     put(game, frame.at(8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), value);
     put(game, descriptor, methods_08CCD9C0);
-    call_pointer(game, table->f8, {stream, descriptor, table});
+    call_pointer(game, table->load_method, {stream, descriptor, table});
     const u32 text = word(game, frame.at(8u));
     put(game, descriptor, methods_08CCD990);
     release_string_058(game.rt, game.ctx, text, frame.at(0u));
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08985C60u, MTextSetting_load_REFmode, Word, (Game &game, u32 objec
 GT_FUNCTION(0x089860D4u, Class_08CCE1A8_invoke_if_name_matches, Word, (Game &game, Ptr<Object_08970758_1> object, Ptr<Object_089860D4_1> wanted_holder, u32 extra)) {
     GT_FRAME(0x30u);
     String_copy(game, frame.at(4u), address_of(object->name));
-    const Ptr<Object_08838DA8_1> wanted = wanted_holder->f0;
+    const Ptr<Object_08838DA8_1> wanted = wanted_holder->wanted_object;
     const Ptr<Object_08838DA8_1> current = word(game, frame.at(4u));
     const u32 wanted_length = word(game, wanted - 0xCu);
     put(game, frame.at(8u), wanted_length);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08988BB8u, Class_08CCD9F0_parse_float_if_named, Void, (Game &game,
     put(game, frame.at(0x10u), keyword_length);
     const Ptr<Object_08988BB8_shorter_at_> shorter_at = keyword_length < name_length ? frame.at(0x10u) : frame.at(0xCu);
     s32 difference = signed_of(name_length - keyword_length);
-    const s32 order = signed_of(gt_libc_memcmp(game, name, keyword, shorter_at->f0));
+    const s32 order = signed_of(gt_libc_memcmp(game, name, keyword, shorter_at->length));
     if (order != 0) difference = order;
     release_string_058(game.rt, game.ctx, keyword, frame.at(2u));
     name = word(game, frame.at(8u));

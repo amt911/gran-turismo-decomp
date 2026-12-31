@@ -110,9 +110,9 @@ GT_FUNCTION(0x08A8AB58u, hDouble_to_float, Word, (Game &game, Ptr<hDouble> self)
 // Pops the front node of `list` (head +0, tail +4, count +8). `pair` holds {that node, the node before it or 0}.
 // Returns the node after the popped one and the node before it.
 GT_FUNCTION(0x08BBD1B8u, unlink_list_node, DoubleWord, (Game &game, Ptr<Object_08BBD1B8> list, Ptr<Object_08BBD1B8_1> entry)) {
-    const u32 node = entry->f0;
+    const u32 node = entry->node;
     const u32 count = list->count;
-    const Ptr<Object_08BBD5F8> previous = entry->f4;
+    const Ptr<Object_08BBD5F8> previous = entry->previous;
     const Ptr<Object_08BBD5F8> next = word(game, node != 0u ? node + 4u : 0u);
     list->count = count - 1u;
     if (previous != 0u) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C39D10u, read_unsigned_short_with_byte_order, DoubleWord, (Game 
     u32 result = 0u;
     u32 high = 2u;
     if (answer == 2u) {
-        const u32 reversed = self->f24;
+        const u32 reversed = self->is_reversed;
         u32 packed = 0u;
         for (u32 i = 0u; i < 2u; ++i) {
             const u32 byte = u8_at(game, scratch + i);

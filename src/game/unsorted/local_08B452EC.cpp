@@ -25,15 +25,15 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
     const u32 sender_slot = frame.at(0x14u);
     put(game, sender_slot, sender);
     if (size < 0x18u) return;
-    const Ptr<Object_08B3ED00> entry = get_element_at(game, word(game, sender_slot) + 0x154u, static_cast<u32>(descriptor->fA));
+    const Ptr<Object_08B3ED00> entry = get_element_at(game, word(game, sender_slot) + 0x154u, static_cast<u32>(descriptor->index));
     if (entry == 0u) return;
     const u32 bank = entry->bank;
     if (bank == 0u) return;
     const Ptr<Object_08B452EC_table> table = word(game, sender_slot) + 0x454u;
-    const u32 used = table->f480;
-    const u32 sound = static_cast<u32>(descriptor->f8);
+    const u32 used = table->used_count;
+    const u32 sound = static_cast<u32>(descriptor->sound);
     for (u32 i = 0u; i != used; ++i) {
-        if (table->f400[i] == 0u || table->f200[i] != sound) continue;
+        if (table->f400[i] == 0u || table->sound_ids[i] != sound) continue;
         if (table->f0[i] != 0u) return;
         break;
     }
@@ -46,10 +46,10 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
     const u32 byte_9 = entry->f9;
     const Ptr<Object_08B3E280> voice = allocate_aligned_block_3(game, pool, 0x60u, 0x10u);
     if (voice != 0u) {
-        const u32 voice_sound = static_cast<u32>(descriptor->f8);
+        const u32 voice_sound = static_cast<u32>(descriptor->sound);
         put(game, frame.at(0u), descriptor->fC);
         put(game, frame.at(4u), descriptor->fF);
-        put(game, frame.at(8u), static_cast<u32>(descriptor->fA));
+        put(game, frame.at(8u), static_cast<u32>(descriptor->index));
         put(game, frame.at(0xCu), pool);
         initialize_record_with_buffers(game, voice, voice_sound, 0u, word(game, frame.at(0x10u)), bank, format, byte_8, byte_9);
     }
@@ -64,17 +64,17 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
     // What a1 holds at the last call: the original never sets it for that call, so it is what the code below last used it for.
     u32 leftover = later_argument(game, 1u);
     if (node != 0u) {
-        node->f0 = voice;
-        node->f4 = 0u;
-        node->f8 = 0u;
+        node->voice = voice;
+        node->previous = 0u;
+        node->following = 0u;
     }
     // Insert the node in the slot table, unless the key already has a list.
-    const u32 count = table->f480;
+    const u32 count = table->used_count;
     bool listed = false;
     if (count != 0u) {
         u32 index = 0u;
         for (; index != count; ++index) {
-            if (table->f400[index] == 0u || table->f200[index] != key) continue;
+            if (table->f400[index] == 0u || table->sound_ids[index] != key) continue;
             listed = table->f0[index] != 0u;
             break;
         }
@@ -90,37 +90,37 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
                 table->f400[free] = 1u;
             }
         }
-        const u32 total = table->f484 + 1u;
-        table->f200[slot] = key;
-        table->f484 = total;
+        const u32 total = table->total_count + 1u;
+        table->sound_ids[slot] = key;
+        table->total_count = total;
         table->f0[slot] = node;
-        node->f4 = 0u;
+        node->previous = 0u;
         // Link after the nearest list below the slot...
         if (slot > 0) {
-            const s32 limit = signed_of(table->f480);
+            const s32 limit = signed_of(table->used_count);
             leftover = table - 4u;
             for (s32 i = slot - 1; i >= 0; --i) {
                 if (!(i < limit) || table->f400[i] == 0u) continue;
                 const Ptr<Object_08B452EC_previous> previous = table->f0[i];
                 if (previous == 0u) continue;
-                previous->f8 = node;
-                node->f4 = previous;
+                previous->following = node;
+                node->previous = previous;
                 leftover = table + static_cast<u32>(i) * 4u;
                 break;
             }
         }
         // ...and before the nearest one above it.
         const u32 above = static_cast<u32>(slot) + 1u;
-        node->f8 = 0u;
+        node->following = 0u;
         if (above < 0x80u) {
-            const s32 limit = signed_of(table->f480);
+            const s32 limit = signed_of(table->used_count);
             leftover = table + 0x480u;
             for (u32 i = above; i != 0x80u; ++i) {
                 if (!(signed_of(i) < limit) || table->f400[i] == 0u) continue;
                 const Ptr<Object_08B452EC_following> following = table->f0[i];
                 if (following == 0u) continue;
-                following->f4 = node;
-                node->f8 = following;
+                following->previous = node;
+                node->following = following;
                 leftover = table + 0x400u + i;
                 break;
             }
@@ -139,9 +139,9 @@ namespace {
 
 // Puts the voice of that number in the table of the sender, linked with the nearest ones below and above; one that is there stays.
 void insert_voice(Ptr<Object_08B452EC_table> table, u32 number, Ptr<Object_08B452EC_node> node) {
-    const u32 count = table->f480;
+    const u32 count = table->used_count;
     for (u32 index = 0u; index != count; ++index) {
-        if (table->f400[index] == 0u || table->f200[index] != number) continue;
+        if (table->f400[index] == 0u || table->sound_ids[index] != number) continue;
         if (table->f0[index] != 0u) return;
         break;
     }
@@ -152,27 +152,27 @@ void insert_voice(Ptr<Object_08B452EC_table> table, u32 number, Ptr<Object_08B45
         table->f400[free] = 1u;
         break;
     }
-    const u32 total = table->f484 + 1u;
-    table->f200[slot] = number;
-    table->f484 = total;
+    const u32 total = table->total_count + 1u;
+    table->sound_ids[slot] = number;
+    table->total_count = total;
     table->f0[slot] = node;
-    node->f4 = 0u;
-    const s32 limit = signed_of(table->f480);
+    node->previous = 0u;
+    const s32 limit = signed_of(table->used_count);
     for (s32 i = slot - 1; i >= 0; --i) {
         if (!(i < limit) || table->f400[i] == 0u) continue;
         const Ptr<Object_08B452EC_previous> previous = table->f0[i];
         if (previous == 0u) continue;
-        previous->f8 = node;
-        node->f4 = previous;
+        previous->following = node;
+        node->previous = previous;
         break;
     }
-    node->f8 = 0u;
+    node->following = 0u;
     for (s32 i = slot + 1; i < 0x80; ++i) {
         if (!(i < limit) || table->f400[i] == 0u) continue;
         const Ptr<Object_08B452EC_following> following = table->f0[i];
         if (following == 0u) continue;
-        following->f4 = node;
-        node->f8 = following;
+        following->previous = node;
+        node->following = following;
         break;
     }
 }
@@ -214,9 +214,9 @@ GT_FUNCTION(0x08B45EC8u, create_own_voice, Word, (Game &game, Ptr<Object_08B0845
     send_create_voice_request(game, self, voice_id, voice_group, sender, 0u, 0u, data, marked);
     const Ptr<Object_08B452EC_node> node = allocate_aligned_block_3(game, pool, 0xCu, 0x10u);
     if (node != 0u) {
-        node->f0 = voice;
-        node->f4 = 0u;
-        node->f8 = 0u;
+        node->voice = voice;
+        node->previous = 0u;
+        node->following = 0u;
     }
     insert_voice(pointer_cast<Object_08B452EC_table>(address_of(self->table)), number, node);
     gt_libc_page_heap_heap_unlock(game, mutex);

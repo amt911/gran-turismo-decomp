@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C4C6A4u, Class_08CD7B20_destroy, Void, (Game &game, Ptr<u32>, Pt
         }
         Class_08CDA9A0_destroy(game, address_of(object->f9770));
         Class_08CDA720_destroy(game, address_of(object->f120));
-        delete_held_object(game, address_of(object->f100));
+        delete_held_object(game, address_of(object->held_object));
     }
     operator_delete(game, object);
 }

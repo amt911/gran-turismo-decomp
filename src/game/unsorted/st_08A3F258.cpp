@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A43180u, mDomNode_construct, Void, (Game &game, Ptr<mDomNode> se
     first_list->string_tree.rightmost.f0 = first_sentinel;
     first_list->string_tree.node_colour = 0u;
     first_list->string_tree.parent.root = 0u;
-    first_list->string_tree.leftmost.f0 = first_sentinel;
+    first_list->string_tree.leftmost.leftmost = first_sentinel;
     second_list->f10 = second_sentinel;
     second_list->f4 = 0u;
     second_list->f14 = 0u;
@@ -116,8 +116,8 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
     mBlob_new_object_2(game, &factory_holder);
     const Ptr<Object_08A43F60_factory> factory = factory_holder;
     if (factory == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A43F60_factory_table> factory_table = factory->f0;
-    const u32 create = factory_table->fE0;
+    const Ptr<Object_08A43F60_factory_table> factory_table = factory->factory_table;
+    const u32 create = factory_table->create;
     u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 name = call_virtual(game, object, 0xDCu, {object, 0u}).v0;

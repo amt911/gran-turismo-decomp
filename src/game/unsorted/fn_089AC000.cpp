@@ -607,7 +607,7 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
     const u32 stop = word(game, frame.at(0x14u));
     for (Ptr<Object_08BFB9D8_2> item = word(game, copy); item != stop; ++item) {
         const Ptr<Object_08B01680_1> value = pointer_cast<Object_08B01680_1>(item->element);
-        if ((value->f138 & 0x200u) != 0u) continue;
+        if ((value->flags & 0x200u) != 0u) continue;
         Ptr<Object_08C46F94_1> last = out->end;
         if (last != out->capacity) {
             if (last != 0u) {

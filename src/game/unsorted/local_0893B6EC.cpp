@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A4646Cu, define_constant_table, Word, (Game &game, Ptr<Object_08
     for (Ptr<Object_08A4646C_entry> entry = &g_constant_table_entries; entry != data_constant_table_end; ++entry) {
         const Ptr<Object_08808D54> list = local_C;
         if (list == 0u) gt_core_null_object_check(game);
-        const u32 name = entry->f0;
+        const u32 name = entry->name;
         const u32 value = entry->f4;
         adhoc_new_integer_object(game, address_of(local_8), value);
         call_named_method_with_argument(game, list, name, &local_8);

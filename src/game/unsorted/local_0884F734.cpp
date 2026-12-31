@@ -58,8 +58,8 @@ GT_FUNCTION(0x08944388u, clamp_byte_to_step, Word, (Game &game, u32 value, u32 l
 // Calls the function of every node of the list with its argument; a node is {function, argument, next}.
 GT_FUNCTION(0x08ABD144u, call_listed_functions, Void, (Game &game, Ptr<Object_08ABD144> list)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08ABD144> node = list; node != 0u; node = node->f8) {
-        const u32 function = node->f0;
+    for (Ptr<Object_08ABD144> node = list; node != 0u; node = node->next) {
+        const u32 function = node->function;
         call_pointer(game, function, {node->f4});
     }
 }
@@ -72,12 +72,12 @@ GT_FUNCTION(0x08B20C00u, call_listed_object_methods, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 answer = 0u;
     while (node != 0u) {
-        const Ptr<Object_08B20C00_body> body = node->f4;
-        const u32 entry = body->f8;
+        const Ptr<Object_08B20C00_body> body = node->body;
+        const u32 entry = body->entry;
         low_word_before(game, body);
         high_word_before(game, entry);
         answer = call_address(game, entry, {}).v0;
-        node = node->f0;
+        node = node->next;
     }
     return answer;
 }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B65C84u, get_current_exception_type, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B65C84_object> object = Ptr<Object_08B65C84_given>(get_exception_globals(game))->f0;
     if (object == 0u) return 0u;
-    return object->f0;
+    return object->exception_type;
 }
 
 // Copies a 3x3 float matrix to destination transposed (element row*3+col goes to col*3+row).

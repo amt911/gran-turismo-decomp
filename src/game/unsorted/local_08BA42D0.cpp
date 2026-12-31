@@ -54,7 +54,7 @@ GT_FUNCTION(0x08BA42D0u, build_name_record_from_pair, Void, (Game &game, Ptr<Obj
     put(game, frame.at(0x14u), control);
     put(game, frame.at(0x10u), pair_value->target);
     if (control != 0u) {
-        control->f4 += 1u;
+        control->counter += 1u;
           // the sc's success flag
     }
     const Ptr<Object_088B0418> block = static_cast<u32>(operator_new(game, 0x68u));

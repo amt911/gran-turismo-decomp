@@ -17,7 +17,7 @@ GT_FUNCTION(0x08B0FAECu, request_file_with_pair_ranges, Word, (Game &game, Ptr<O
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, ranges, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    ranges.first_start = source->f0;
+    ranges.first_start = source->first_start;
     ranges.first_end = source->f4;
     ranges.second_start = 0u;
     ranges.second_end = 0u;

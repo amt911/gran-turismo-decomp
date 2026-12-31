@@ -108,19 +108,19 @@ GT_FUNCTION(0x08B34890u, try_acquire, Word, (Game &game, Ptr<Object_08B34890> ob
     const u32 key = get_current_thread_id_2(game);
     if (flag) extra = raise_thread_priority(game);
     const u32 state = platform::cpu_suspend_intr(game);
-    const u32 count = object->f20;
+    const u32 count = object->count;
     bool matched = false;
     if (count == 0u) {
         object->f18 = key;
-        object->f20 = 1u;
+        object->count = 1u;
         matched = true;
     } else if (key == object->f18) {
-        object->f20 = count + 1u;
+        object->count = count + 1u;
         matched = true;
     }
     if (flag && matched && signed_of(object->f24) < 0) {
         object->f24 = count;
-        object->f1C = extra;
+        object->extra = extra;
     }
     platform::cpu_resume_intr(game, state);
     const u32 answer = matched ? 1u : 0u;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B3558Cu, func_08B3558C, Word, (Game &game)) {
 // kind: label, sequence, either, repeat, marked group or empty edge. 0x08B37B34 makes a state, 0x08B380C4 adds an edge.
 GT_FUNCTION(0x08B38160u, build_state_graph, Void, (Game &game, Ptr<Object_08B37B34> builder, Ptr<Object_08B38160_1> node, u32 from, u32 to)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08B38160_term> term = node->f4;
+    const Ptr<Object_08B38160_term> term = node->term;
     const Ptr<Object_08B380C4_3> empty_label = pointer_cast<Object_08B380C4_3>(&g_empty_label);
     switch (term->f8) {
     case 0:
@@ -159,19 +159,19 @@ GT_FUNCTION(0x08B38160u, build_state_graph, Void, (Game &game, Ptr<Object_08B37B
         break;
     case 1: {
         const u32 middle = func_08B37B34(game, builder);
-        build_state_graph(game, builder, address_of(node->f4->f14), from, middle);
-        build_state_graph(game, builder, address_of(node->f4->f1C), middle, to);
+        build_state_graph(game, builder, address_of(node->term->node), from, middle);
+        build_state_graph(game, builder, address_of(node->term->f1C), middle, to);
         break;
     }
     case 2:
-        build_state_graph(game, builder, address_of(term->f14), from, to);
-        build_state_graph(game, builder, address_of(node->f4->f1C), from, to);
+        build_state_graph(game, builder, address_of(term->node), from, to);
+        build_state_graph(game, builder, address_of(node->term->f1C), from, to);
         break;
     case 3: {
         const u32 entry = func_08B37B34(game, builder);
         const u32 exit = func_08B37B34(game, builder);
         push_bucket_node(game, builder, from, entry, empty_label);
-        build_state_graph(game, builder, address_of(node->f4->f14), entry, exit);
+        build_state_graph(game, builder, address_of(node->term->node), entry, exit);
         push_bucket_node(game, builder, exit, entry, empty_label);
         push_bucket_node(game, builder, entry, to, empty_label);
         break;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08B38160u, build_state_graph, Void, (Game &game, Ptr<Object_08B37B
         const u32 entry = func_08B37B34(game, builder);
         const u32 exit = func_08B37B34(game, builder);
         add_marker_edge_860(game.rt, game.ctx, frame.at(8u), 2u, tag, builder, from, entry);
-        build_state_graph(game, builder, address_of(node->f4->f14), entry, exit);
+        build_state_graph(game, builder, address_of(node->term->node), entry, exit);
         add_marker_edge_860(game.rt, game.ctx, frame.at(0u), 3u, tag, builder, exit, to);
         break;
     }

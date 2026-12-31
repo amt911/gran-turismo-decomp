@@ -43,9 +43,9 @@ GT_FUNCTION(0x08C556D0u, set_fill_char_2, Word, (Game &game, Ptr<u32> self, u32 
     if (flag == 0u) {
         func_08C5477C(game, object, 0x20u);
         object->f75 = 1u;
-        object->f74 = 0u;
+        object->fill_char = 0u;
     }
-    object->f74 = value;
+    object->fill_char = value;
     return self;
 }
 

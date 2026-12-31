@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 8u);
-    const u32 index = g_unit_system->f0;
+    const u32 index = g_unit_system->state;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_velocity_unit_keywords[index], frame.at(1u));
     StringObject_make(game, &value, &text);
     if (self != address_of(value)) gt_core_holder_reset(game, self, value);

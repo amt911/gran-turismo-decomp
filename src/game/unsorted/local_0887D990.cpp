@@ -266,8 +266,8 @@ GT_FUNCTION(0x0890B92Cu, render_view, Word, (Game &game, Ptr<Object_08869D04_1> 
             if (toggled != 0u) {
                 const Ptr<Object_0890B92C_size> size = second->size;
                 const float half = 0.5f;
-                const float height = static_cast<float>(signed_of(size->f1C));
-                const float width = static_cast<float>(signed_of(size->f18));
+                const float height = static_cast<float>(signed_of(size->height));
+                const float width = static_cast<float>(signed_of(size->width));
                 scale_y = half / height;
                 scale_x = half / width;
             }
@@ -393,7 +393,7 @@ GT_FUNCTION(0x08998838u, mScrollClip_reload_and_reset_scroll_clip, Word, (Game &
                 break;
             }
         }
-        entry = entry->f54;
+        entry = entry->next;
     }
     const Ptr<Object_0881B068> object = *slot_target;
     if (object != 0u) {
@@ -602,7 +602,7 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
 GT_FUNCTION(0x08BB1FF0u, release_node_chain, Void, (Game &game, Ptr<Object_08BB1FF0> holder)) {
     GT_FRAME(0x30u);
     const u32 key_slot = frame.at(0u);
-    const Ptr<Object_08BB1FF0_node> node = holder->f0;
+    const Ptr<Object_08BB1FF0_node> node = holder->node;
     if (node == 0u) return;
     const u32 uses = node->f10 - 1u;
     node->f10 = uses;
@@ -610,14 +610,14 @@ GT_FUNCTION(0x08BB1FF0u, release_node_chain, Void, (Game &game, Ptr<Object_08BB1
         return;
     }
     return_to_class(game, 4u, node->fC, key_slot);
-    const Ptr<Object_08BB1FF0_second> second = node->f0;
+    const Ptr<Object_08BB1FF0_second> second = node->next;
     node->fC = 0u;
     if (second != 0u) {
         const u32 second_uses = second->f10 - 1u;
         second->f10 = second_uses;
         if (second_uses == 0u) {
             return_to_class(game, 4u, second->fC, key_slot);
-            const Ptr<Object_08BB1FF0_third> third = second->f0;
+            const Ptr<Object_08BB1FF0_third> third = second->next;
             second->fC = 0u;
             if (third != 0u) {
                 const u32 third_uses = third->f10 - 1u;
@@ -677,7 +677,7 @@ GT_FUNCTION(0x08C160CCu, insert_record_into_vector, Void, (Game &game, Ptr<Objec
     const Ptr<Object_08A15800_1> block = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08C160CC_prefix_end> prefix_end = copy_44_byte_record_range(game, pointer_cast<Object_08C15FE4>(vector->begin), position, pointer_cast<Object_08C15FE4_2>(block));
     if (prefix_end != 0u) copy_words(game, prefix_end, value, kElementWords);
-    const Ptr<Object_08A15800_1> new_end = copy_44_byte_record_range(game, pointer_cast<Object_08C15FE4>(position), vector->end, address_of(prefix_end->f2C));
+    const Ptr<Object_08A15800_1> new_end = copy_44_byte_record_range(game, pointer_cast<Object_08C15FE4>(position), vector->end, address_of(prefix_end->record));
     func_08C15E7C(game, vector->begin, vector->end);
     const Ptr<Object_08A15800_1> old = vector->begin;
     if (old != 0u) free_memory(game, old);
@@ -746,7 +746,7 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
         append_byte_string_in_place(game, message, pointer_cast<Object_08B89054_1>(&path));
         String_append_text(game, message, text_08CB0384, 0x1Au);
         const Ptr<Object_08C227FC_list> list = checked(game, list_slot, text_08CB0294);
-        const u32 count = static_cast<u32>(signed_of(list->f18 - list->f14) >> 2);
+        const u32 count = static_cast<u32>(signed_of(list->end - list->begin) >> 2);
         if (signed_of(count) > 0) {
             String_append_text(game, message, text_08CB03A0, 4u);
             GT_LOCAL(u32, piece, 4u);

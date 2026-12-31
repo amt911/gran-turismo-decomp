@@ -37,8 +37,8 @@ void release_text(Game &game, u32 data) {
 GT_FUNCTION(0x08975088u, insert_listed_names_into_tree, Void, (Game &game, Ptr<Object_0896BF44> tree)) {
     GT_FRAME(0x50u);
     register_listed_names_3(game, tree);
-    for (Ptr<Object_08975088_node> node = push_listed_name_node(game, 0u); node != 0u; node = node->fC) {
-        String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
+    for (Ptr<Object_08975088_node> node = push_listed_name_node(game, 0u); node != 0u; node = node->next) {
+        String_from_text(game, frame.at(4u), node->text_id, frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
         const u64 inserted = find_or_insert_string_key_3(game, tree, frame.at(0x10u));
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08BE2D10u, Class_08CC6910_destroy, Word, (Game &game, Ptr<Object_0
     if (object->lock.node.f0 == 0u) {
         const Ptr<Object_08BD64D4_object> slot = object + 0x34u;
         RecursiveLock_release(game, address_of(object->lock));
-        const u32 owner = slot->f4;
+        const u32 owner = slot->owner;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, object->lock.node.f8.count});
-            slot->f4 = 0u;
+            slot->owner = 0u;
             object->lock.node.f8.count = 0u;
         }
         func_08B28BE0(game);

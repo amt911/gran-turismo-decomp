@@ -87,10 +87,10 @@ GT_FUNCTION(0x08A6C200u, query_member_as_u16, Word, (Game &game, Ptr<Object_08A6
 // the `scale` and at +0x10 the `level` cut to a whole number. Then goes on as 0x08AD44B4.
 GT_FUNCTION(0x08AD45C4u, set_entry_parameters, Word, (Game &game, Ptr<Object_08AD44B4> self, u32 index, u32 enabled, float level, float scale)) {
     const Ptr<Object_08AD45C4_entry> entry = self + ((index << 4) + 0x90u);
-    const Ptr<Object_08AD45C4_pair_value> pair_value = address_of(entry->fC);
+    const Ptr<Object_08AD45C4_pair_value> pair_value = address_of(entry->pair_value);
     const u32 whole_level = static_cast<u32>(trunc_w_s(level));
     const u32 enabled_byte = enabled & 0xFFu;
-    entry->fC.f0 = enabled_byte;
+    entry->pair_value.f0 = enabled_byte;
     bits(pair_value->scale) = bits_of(scale);
     pair_value->level = whole_level;
     return refresh_cached_record_state(game, self);

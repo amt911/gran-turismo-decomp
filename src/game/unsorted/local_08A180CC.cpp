@@ -75,8 +75,8 @@ GT_FUNCTION(0x08BDABCCu, introsort_by_string, Void, (Game &game, Ptr<Object_08BD
     for (;;) {
         const s32 count = signed_of(last - first) >> 3;
         const Ptr<Object_08BDABCC> middle = first + static_cast<u32>(count / 2) * 8u;
-        const Ptr<u8> middle_key = middle->f0;
-        const Ptr<u8> first_key = first->f0;
+        const Ptr<u8> middle_key = middle->key;
+        const Ptr<u8> first_key = first->key;
         put(game, frame.at(0x10u), last - 8u);
         const s32 first_middle = signed_of(static_cast<u32>(gt_libc_strcmp(game, first_key, middle_key)));
         depth -= 1u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08BDABCCu, introsort_by_string, Void, (Game &game, Ptr<Object_08BD
                 }
             }
         }
-        const Ptr<u8> low = pivot->f0;
+        const Ptr<u8> low = pivot->key;
         const u32 high = pivot->f4;
         put(game, frame.at(0u), low);
         const u32 rounds = word(game, frame.at(0x14u));

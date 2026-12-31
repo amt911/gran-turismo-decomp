@@ -29,13 +29,13 @@ using namespace st_08A5EC30;
 GT_FUNCTION(0x08A5EC30u, post_increment_value, Word, (Game &game, Ptr<Object_08A5EC30> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 low = self->low_word;
+    const u32 high = self->high_word;
     const u32 new_low = low + 1u;
     const u32 carry = new_low < low ? 1u : 0u;
     const u32 new_high = carry + high;
-    self->f18 = new_low;
-    self->f1C = new_high;
+    self->low_word = new_low;
+    self->high_word = new_high;
     adhoc_new_long_object(game, &local_0, carry, low, high);
     if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
     return gt_core_holder_destroy(game, &local_0);

@@ -93,12 +93,12 @@ GT_FUNCTION(0x08A24DACu, construct_engine_sound_member_returning_listener, Word,
 // Constructor: runs the base 0x08B28DCC(object) and clears the fields from +0x28 to +0x34.
 GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, Ptr<Object_08A26D30> object)) {
     GT_FRAME(0x10u);
-    const u32 result = LightMutex_create(game, address_of(object->f0));
-    object->f0.channel.tail = 0u;
-    object->f0.channel.waiters = 0u;
+    const u32 result = LightMutex_create(game, address_of(object->mutex));
+    object->mutex.channel.tail = 0u;
+    object->mutex.channel.waiters = 0u;
     put8(game, object + 0x2Cu, 0u);
     put8(game, object + 0x2Du, 0u);
-    object->f0.channel.head = 0u;
+    object->mutex.channel.head = 0u;
     return result;
 }
 
@@ -107,13 +107,13 @@ GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, Ptr<Object_08A26D30> 
 GT_FUNCTION(0x08A2703Cu, run_callback_and_record_result, Word, (Game &game, Ptr<Object_08A2703C> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 callback = object->f30;
+        const u32 callback = object->callback;
         u32 answer = 0u;
         if (callback != 0u) answer = call_pointer(game, callback, {object}).v0;
         gt_libc_page_heap_heap_lock(game, object);
-        object->f2D = answer;
+        object->callback_answer = answer;
         if (answer != 0u) object->f34 = 0x000F4240u;
-        object->f2C = 1u;
+        object->callback_called = 1u;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, object));
 }

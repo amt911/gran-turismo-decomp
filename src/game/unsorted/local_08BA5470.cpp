@@ -31,7 +31,7 @@ GT_FUNCTION(0x08BA5470u, insert_n_words, Void, (Game &game, Ptr<Object_08BA51C0>
     const u32 capacity_end = vector->capacity;
     const Ptr<Object_08BA5240_1> end = vector->end;
     if (static_cast<u32>(signed_of(capacity_end - end) >> 2) >= count) {
-        const u32 item = value->f0;
+        const u32 item = value->item;
         const u32 after = end - position;
         const u32 tail = static_cast<u32>(signed_of(after) >> 2);
         put(game, frame.at(8u), item);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08BA5470u, insert_n_words, Void, (Game &game, Ptr<Object_08BA51C0>
         begin = vector->begin;
     }
     const Ptr<u32> gap = copy_words_skipping_null(game, begin, position, buffer);
-    fill_float_slots(game, gap, word(game, frame.at(0x10u)), address_of(value->f0));
+    fill_float_slots(game, gap, word(game, frame.at(0x10u)), address_of(value->item));
     const Ptr<Object_08BA5240_1> new_end = copy_words_skipping_null(game, address_of(position->f0), vector->end, address_of(gap[word(game, frame.at(0x10u))]));
     const Ptr<u32> first = vector->begin;
     func_08B9A574(game, first, vector->end);
@@ -135,11 +135,11 @@ GT_FUNCTION(0x08C4A4ACu, reserve_halfword_capacity, Void, (Game &game, Ptr<Objec
         count = call_address(game, 0x08B5ADDCu, {text_08CB4AEC}).a1;
         source = pointer_cast<Object_08C4A4AC>(text_08CB4AEC);
     }
-    const u32 capacity_end = source->f8;
-    const u32 begin = source->f0;
+    const u32 capacity_end = source->capacity_end;
+    const u32 begin = source->begin;
     const u32 capacity = static_cast<u32>(signed_of(capacity_end - begin) >> 1);
     if (!(capacity < count)) return;
-    const u32 end = source->f4;
+    const u32 end = source->end;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 1);
     u32 block = 0u;
     u32 bytes = 0u;
@@ -148,13 +148,13 @@ GT_FUNCTION(0x08C4A4ACu, reserve_halfword_capacity, Void, (Game &game, Ptr<Objec
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
     }
     uninitialized_copy_halfwords_2(game, begin, end, block);
-    const u32 old_begin = vector->f0;
-    func_08C499B0(game, old_begin, vector->f4);
-    const u32 old_block = vector->f0;
+    const u32 old_begin = vector->begin;
+    func_08C499B0(game, old_begin, vector->end);
+    const u32 old_block = vector->begin;
     if (old_block != 0u) gt_libc_free(game, old_block);
-    vector->f8 = block + bytes;
-    vector->f4 = block + size * 2u;
-    vector->f0 = block;
+    vector->capacity_end = block + bytes;
+    vector->end = block + size * 2u;
+    vector->begin = block;
 }
 
 } // namespace gt::game

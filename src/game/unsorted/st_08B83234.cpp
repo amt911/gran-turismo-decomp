@@ -238,9 +238,9 @@ using namespace st_08B83234;
 // Returns a0.
 GT_FUNCTION(0x08B858C8u, hString_get_item, Word, (Game &game, Ptr<hString> result, Ptr<Object_08B858C8_1> target, Ptr<Object_08B858C8_2> holder)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B858C8_table> table = target->f0;
-    const u32 source = holder->f0;
-    const u32 handler = table->f84;
+    const Ptr<Object_08B858C8_table> table = target->table;
+    const u32 source = holder->source;
+    const u32 handler = table->handler;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, source, 0x4Cu, {source}).v0;
     call_pointer(game, handler, {result, target, value});
@@ -315,14 +315,14 @@ GT_FUNCTION(0x08B8A8A8u, fill_array_with_long_objects, Void, (Game &game, Ptr<u3
     const u32 forward = flag & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    const s32 bytes = signed_of(list->f4 - list->f0);
+    const s32 bytes = signed_of(list->end - list->begin);
     const u32 count = static_cast<u32>(bytes >> 3) * 0xAAAAAAABu;  // exact division of the size by 24
     if (count == 0u) {
         return;
     }
     u32 index = 0u;
     do {
-        const Ptr<Object_08B8A8A8_element> elements = list->f0;
+        const Ptr<Object_08B8A8A8_element> elements = list->begin;
         const u32 chosen = forward != 0u ? index : count - 1u - index;
         const Ptr<Object_0881B068> object = *self;
         const Ptr<Object_08B8A8A8_element> element = elements + chosen * 24u;

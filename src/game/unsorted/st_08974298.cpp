@@ -29,9 +29,9 @@ GT_FUNCTION(0x0897454Cu, mVectorInterpolator_enlist_at_start, Word, (Game &game)
 GT_FUNCTION(0x08974618u, set_all_start_values, Word, (Game &game, Ptr<Object_08974618> object, Ptr<Object_08974618_1> source)) {
     GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
-        const Ptr<Object_08974618_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
-        row->f20 = source->f0;
-        row->f24 = source->f4;
+        const Ptr<Object_08974618_row> row = object->rows + static_cast<u32>(index) * 0x30u;
+        row->f20 = source->start_x;
+        row->f24 = source->start_y;
     }
     return 0u;
 }
@@ -40,9 +40,9 @@ GT_FUNCTION(0x08974618u, set_all_start_values, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x08974698u, set_all_end_values, Word, (Game &game, Ptr<Object_08974698> object, Ptr<Object_08974698_1> source)) {
     GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(call_virtual(game, object, 0x1C8u, {object}).v0); ++index) {
-        const Ptr<Object_08974698_row> row = object->fA8 + static_cast<u32>(index) * 0x30u;
-        row->f28 = source->f0;
-        row->f2C = source->f4;
+        const Ptr<Object_08974698_row> row = object->rows + static_cast<u32>(index) * 0x30u;
+        row->f28 = source->end_x;
+        row->f2C = source->end_y;
     }
     return 0u;
 }
@@ -52,7 +52,7 @@ GT_FUNCTION(0x089751CCu, Class_08CCDE00_forward_unless_container_flag_set, Word,
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089751CC_state> state = get_listed_names_tree(game);
-        if (state->f14 != 0u) return state;
+        if (state->container_flag != 0u) return state;
     }
     return func_089D7D14(game, address_of(object->elements[0u].f0));
 }

@@ -445,7 +445,7 @@ GT_FUNCTION(0x08882030u, apply_named_settings, Void, (Game &game, Ptr<Object_088
             if (index == 2u) state->active_node = bits(values->active_node);
             const float radians_per_degree = float_of(0x3C8EFA35u);
             const u32 angles = state + index * 0x24u;
-            state->f16E0 |= 8u;
+            state->flags |= 8u;
             put_float(game, angles + 0x1018u, values->angle_degrees * radians_per_degree);
             const float second_angle = values->active_node;
             put(game, angles + 0x101Cu, 0u);

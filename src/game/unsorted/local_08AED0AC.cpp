@@ -228,7 +228,7 @@ GT_FUNCTION(0x08AED0ACu, run_stream_thread, Word, (Game &game, u32, Ptr<Object_0
     constexpr u32 kDebugFlags = &g_log_flags;
     GT_FRAME(0x2090u);
     const u32 buffer = frame.at(0x3Fu) & ~63u;
-    const Ptr<Object_08AEC6F8> player = holder->f0;
+    const Ptr<Object_08AEC6F8> player = holder->player;
     while (player->f10 != 0u) {
         platform::wait_semaphore(game, player->stream_semaphore, 1, 0u);
         platform::signal_semaphore(game, player->stream_semaphore, 1);

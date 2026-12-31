@@ -55,13 +55,13 @@ GT_FUNCTION(0x088703D4u, apply_pending_rotation, Word, (Game &game, Ptr<Object_0
     const float scale = std::bit_cast<float>(0x3C8EFA35u);
     GT_FRAME(0x50u);
     Ptr<Object_08B4DBC4> body = self->body;
-    const float value = body->f84;
+    const float value = body->pending_rotation;
     if (epsilon < std::fabs(value)) {
         call_pointer(game, 0x08B4F174u, {frame.at(0)}, {hot::psp_mul(value, scale)});
         premultiply_matrix3x4_in_place(game, self->body, frame.at(0));
         body = self->body;
     }
-    body->f84 = 0.0f;
+    body->pending_rotation = 0.0f;
     return body;
 }
 
@@ -151,7 +151,7 @@ GT_FUNCTION(0x088711E8u, func_088711E8, Word, (Game &game, Ptr<Object_08870210> 
     for (u32 index = 0u; index < 3u; ++index) object->pending_items[index].f0 = 0u;
     self->owner = object;
     u32 result = 0x08D70000u;
-    if (g_static_object_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_static_object_is_ready))) != 0u) {
+    if (g_static_object_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_static_object_is_ready))) != 0u) {
         g_static_object_methods = methods_08CBF970;
         result = static_cast<u32>(cxa_guard_release(game, &g_static_object_is_ready));
     }

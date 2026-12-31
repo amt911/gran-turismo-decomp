@@ -39,12 +39,12 @@ GT_FUNCTION(0x08C75510u, func_08C75510, Word, (Game &game, Ptr<Object_08C75510> 
 
 // Address of the character at offset a1 of the string at a0; when the count at data - 4 is not negative, 0x08C75524 is called first.
 GT_FUNCTION(0x08C756C4u, get_mutable_char_address, Word, (Game &game, Ptr<Object_08C756C4> self, u32 offset)) {
-    u32 data = self->f0;
+    u32 data = self->char_address;
     GT_FRAME(0x10u);
     const s32 references = s32_at(game, data - 4u);
     if (references >= 0) {
         mark_string_unshareable_2(game, pointer_cast<Object_08C75524>(self));
-        data = self->f0;
+        data = self->char_address;
     }
     return data + offset;
 }

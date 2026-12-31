@@ -34,7 +34,7 @@ using namespace st_089DD648;
 
 // Resets the shared pointer at self->+0x20[index] to the one at `source`, unless they are the same slot; tail-calls 0x08A5BAD8.
 GT_FUNCTION(0x089F107Cu, func_089F107C, Void, (Game &game, Ptr<Object_089F107C> self, u32 index, Ptr<u32> source)) {
-    const u32 slot = self->f20 + index * 4u;
+    const u32 slot = self->slot_array + index * 4u;
     if (slot == source) {
         return;
     }

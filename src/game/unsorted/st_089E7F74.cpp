@@ -24,7 +24,7 @@ GT_FUNCTION(0x089E80A4u, move_selection_left, Word, (Game &game, Ptr<mIconBox> s
         }
         --index;
         if (index < 0) {
-            if ((self->f150 & 2u) == 0u) {
+            if ((self->flags & 2u) == 0u) {
                 index = -1;
                 continue;
             }

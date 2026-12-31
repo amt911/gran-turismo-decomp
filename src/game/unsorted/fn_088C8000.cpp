@@ -66,7 +66,7 @@ GT_FUNCTION(0x088C8330u, draw_textured_strips, Word, (Game &game, Ptr<Object_088
     render::enable(game, 2u);
     const u32 current = self->index;
     const Ptr<Object_088C8330_table> table = self->table;
-    const u32 entries = table->f18;
+    const u32 entries = table->entry_count;
     const u32 entry = (((current << 2) + (current << 4)) - current) << 3;
     func_08AF6CE0(game, entries + entry);
     float value = self->fC4;
@@ -208,19 +208,19 @@ GT_FUNCTION(0x088C85E4u, build_oriented_track_quad, Void, (Game &game, Ptr<Objec
     const float offset_x = choice != 0u ? 1.5f : -1.5f;
     out->f0 = 0.0f;
     out->f4 = 1.0f;
-    out->f8 = 0.0f;
+    out->first_vertex_z = 0.0f;
     out->fC = 1.0f;
-    out->f10 = offset_x;
-    out->f14 = 1.0f;
-    out->f18 = 0.0f;
-    out->f1C = 1.0f;
+    out->second_vertex_x = offset_x;
+    out->second_vertex_y = 1.0f;
+    out->second_vertex_z = 0.0f;
+    out->second_vertex_w = 1.0f;
     out->f20 = offset_x;
-    out->f24 = 2.5f;
-    out->f28 = 0.0f;
+    out->third_vertex_y = 2.5f;
+    out->third_vertex_z = 0.0f;
     out->f2C = 1.0f;
-    out->f30 = 0.0f;
-    out->f34 = 2.5f;
-    out->f38 = 0.0f;
+    out->fourth_vertex_x = 0.0f;
+    out->fourth_vertex_y = 2.5f;
+    out->fourth_vertex_z = 0.0f;
     out->f3C = 1.0f;
     transform_vector4_by_matrix(game, out, frame.at(0x90u), out);
     transform_vector4_by_matrix(game, out + 0x10u, frame.at(0x90u), out + 0x10u);
@@ -322,7 +322,7 @@ GT_FUNCTION(0x088C95C4u, func_088C95C4, Void, (Game &game, u32, Ptr<Object_088C9
 GT_FUNCTION(0x088C95D0u, initialize_container, Void, (Game &game, Ptr<Object_088C95D0> self, u32 value, u32 count)) {
     self->f8 = 1u;
     self->f10 = value;
-    self->fC = count;
+    self->count = count;
     self->f0 = 0xFFFFFFFFu;
     self->f30 = 0xFFFFFFFFu;
     self->f34 = 0xFFFFFFFFu;
@@ -457,13 +457,13 @@ GT_FUNCTION(0x088C9F48u, draw_stage_sprites, Word, (Game &game, Ptr<Object_088C9
         const u32 stage = self + static_cast<u32>(index) * 0x108u;
         const u32 first = self->first_image;
         const Ptr<Object_088C9F48_first_owner> first_owner = self->resources;
-        const Ptr<Object_08AF6CE0> first_array = first_owner->f18;
+        const Ptr<Object_08AF6CE0> first_array = first_owner->first_array;
         func_08AF6CE0(game, first_array + first * 152u);
         draw_sprite_quad_2(game, self, address_of(self->sprite_quads[index]), 0u);
         draw_sprite_quad_2(game, self, stage + 0xA0u, 1u);
         const u32 second = self->second_image;
         const Ptr<Object_088C9F48_first_owner> second_owner = self->resources;
-        const Ptr<Object_08AF6CE0> second_array = second_owner->f18;
+        const Ptr<Object_08AF6CE0> second_array = second_owner->first_array;
         func_08AF6CE0(game, second_array + second * 152u);
         draw_sprite_quad_2(game, self, stage + 0xE0u, 0u);
         draw_sprite_quad_2(game, self, stage + 0x120u, 1u);
@@ -471,7 +471,7 @@ GT_FUNCTION(0x088C9F48u, draw_stage_sprites, Word, (Game &game, Ptr<Object_088C9
 
     const s32 extra_index = self->extra_index;
     if (extra_index >= 0) {
-        const Ptr<Object_08AF6CE0> array = self->resources->f18;
+        const Ptr<Object_08AF6CE0> array = self->resources->first_array;
         func_08AF6CE0(game, array + static_cast<u32>(extra_index) * 152u);
         render::set_blend(game, 0x400u, 0x302u, 1u);
         draw_quad_rows(game, self, context);
@@ -727,10 +727,10 @@ GT_FUNCTION(0x088CB3A4u, set_all_entry_flags, Void, (Game &game)) {
 // Flips the flag of entry entry_index (1 - value).
 GT_FUNCTION(0x088CB3F0u, toggle_entry_flag, DoubleWord, (Game &game, u32, u32 entry_index)) {
     const Ptr<Object_088CB3F0_slot> slot = entry_index * 4u + table_entry_flags;
-    const u32 old = slot->f0;
+    const u32 old = slot->entry_flag;
     const u32 flipped = 1u - old;
     const u64 result = pair(flipped, old);
-    slot->f0 = flipped;
+    slot->entry_flag = flipped;
     return result;
 }
 
@@ -814,12 +814,12 @@ GT_FUNCTION(0x088CB7F0u, compute_source_placement_points, Void, (Game &game, Ptr
 
 // copy_vector_as_point_3(-, vec3 *from, vec4 *to): to = {from->x, from->y, from->z, 1.0f}.
 GT_FUNCTION(0x088CB910u, copy_vector_as_point_3, Void, (Game &game, Ptr<Object_088CB910>, Ptr<Object_088CB910_1> from, Ptr<Object_088CB910_2> to)) {
-    const u32 x = from->f0;
-    const u32 y = from->f4;
-    const u32 z = from->f8;
+    const u32 x = from->x;
+    const u32 y = from->y;
+    const u32 z = from->z;
     to->fC = 0x3F800000u;  // 1.0f
-    to->f0 = x;
-    to->f4 = y;
+    to->x = x;
+    to->y = y;
     to->f8 = z;
 }
 

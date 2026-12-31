@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A141F0u, reset_resource_event_locked, Void, (Game &game, Ptr<Obj
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, lock);
         if (word(game, self + 0x108u) != 0u) {
-            const Ptr<Object_089771F4> resource = get_value_locked(game, address_of(self->f18));
+            const Ptr<Object_089771F4> resource = get_value_locked(game, address_of(self->resource));
             if (resource != 0u) reset_event_state(game, resource);
         }
     }
@@ -101,18 +101,18 @@ GT_FUNCTION(0x08A142C8u, submit_name_and_wait, Void, (Game &game, Ptr<Object_08A
         // The original's ll/sc compare-and-set of the word at +0x108 to 1: a non-zero word yields the lock back
         // (0x08B34B2C) once and re-reads it, then the store-conditional runs while the word still matches. One guest
         // thread runs, so the round succeeds at once and a zero word is set without the yield.
-        u32 expected = counter->f0;
+        u32 expected = counter->expected_value;
         for (;;) {
             if (expected != 0u) {
                 wait_releasing_lock(game, lock);
-                expected = counter->f0;
+                expected = counter->expected_value;
             }
-            const u32 observed = counter->f0;  // ll
+            const u32 observed = counter->expected_value;  // ll
             if (observed == expected) break;         // sc succeeds
             expected = observed;
         }
-        counter->f0 = 1u;
-        libc_strncpy(game, self + 0x18Du, cell->f0, 0x1Fu);
+        counter->expected_value = 1u;
+        libc_strncpy(game, self + 0x18Du, cell->name, 0x1Fu);
         RecursiveLock_release(game, lock);
         signal_waiter_locked(game, self + 0xD8u);
     }
@@ -151,12 +151,12 @@ GT_FUNCTION(0x08A14418u, shut_down_worker_thread, Void, (Game &game, Ptr<Object_
     const Ptr<Object_089C4FD4> first = local_0;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A14418_manager> manager = func_089C4FD4(game, first);
-    manager->f1B4 = 1u;
+    manager->shutdown_flag = 1u;
     func_08B1C47C(game);
     set_value_locked(game, address_of(self->f18), 0u);
     set_flag_under_lock(game, address_of(self->f18));
     wait_if_flag_set(game, address_of(self->f18));
-    call_pointer(game, manager->f0->f128, {manager});
+    call_pointer(game, manager->method_table->f128, {manager});
     const u32 second = local_0;
     if (second == 0u) gt_core_null_object_check(game);
     rebuild_name_members_2(game, second);
@@ -253,11 +253,11 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
             if (opened != 0u) {
                 Ptr<Object_08A14B14_object> object = local_10.object_handle;
                 if (object == 0u) gt_core_null_object_check(game);
-                call_pointer(game, object->f0->f158, {object, factory});
+                call_pointer(game, object->method_table->f158, {object, factory});
                 run_nested_event_loop(game, factory);
                 object = local_10.object_handle;
                 if (object == 0u) gt_core_null_object_check(game);
-                call_pointer(game, object->f0->f15C, {object, factory});
+                call_pointer(game, object->method_table->f15C, {object, factory});
                 context = local_C;
                 if (context == 0u) gt_core_null_object_check(game);
                 unload_and_remove_entry(game, context, pointer_cast<Object_089C5A28_1>(&local_10), 1u);
@@ -268,10 +268,10 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
             call_pointer(game, factory->method_table->f130, {factory});
             gt_core_holder_destroy(game, &local_10.object_handle);
         }
-        RecursiveLock_acquire(game, address_of(self->fAC));
+        RecursiveLock_acquire(game, address_of(self->lock));
         put(game, self + 0x108u, 0u);
-        move_pending_nodes_to_list(game, address_of(self->fAC));
-        RecursiveLock_release(game, address_of(self->fAC));
+        move_pending_nodes_to_list(game, address_of(self->lock));
+        RecursiveLock_release(game, address_of(self->lock));
     } while (u8_at(game, self + 0x10Cu) == 0u);
     return gt_core_holder_destroy(game, &local_C);
 }
@@ -298,9 +298,9 @@ GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u
         mMenuGameObjectManager_holder_from(game, address_of(holder), manager);
         const Ptr<Object_08A142C8> owner = holder;
         if (owner == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A1511C_source> source = source_pointer->f0;
+        const Ptr<Object_08A1511C_source> source = source_pointer->source;
         if (source == 0u) gt_core_null_object_check(game);
-        call_pointer(game, source->f0->fC, {element, source});
+        call_pointer(game, source->method_table->fC, {element, source});
         submit_name_and_wait(game, owner, element);
         const u32 text = word(game, element);
         const u32 header = text - 0xCu;
@@ -508,9 +508,9 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
             if (end != list->f8) {
                 if (end != 0u) {
                     end->fC = bottom;
-                    end->f8 = right;
-                    end->f0[0u] = std::bit_cast<u32>(x);
-                    end->f4 = y;
+                    end->z = right;
+                    end->x[0u] = std::bit_cast<u32>(x);
+                    end->y = y;
                 }
                 list->end = list->end + 0x10u;
             } else {
@@ -549,45 +549,45 @@ GT_FUNCTION(0x08A15F08u, collect_focus_entries, Word, (Game &game, Ptr<Object_08
 
 // construct_layout_cursor with other constants:
 GT_FUNCTION(0x08A165A0u, construct_normalized_layout_cursor, Void, (Game &game, Ptr<Object_08A165A0> self, u32 owner, float direction_x, float direction_y)) {
-    self->f4 = direction_x;
+    self->direction_x = direction_x;
     self->f8 = direction_y;
-    self->f0 = owner;
+    self->owner = owner;
     self->f11 = 1u;
     self->fC = 0u;
     self->f10 = 0u;
     for (const u32 at : {20u, 32u, 24u, 28u, 48u, 40u, 44u, 36u, 52u, 56u, 68u, 64u}) put(game, self + at, 0u);
-    const float x = self->f4, y = self->f8;
+    const float x = self->direction_x, y = self->f8;
     self->f3C = 0u;
     const float length = std::sqrt(hot::psp_mul(x, x) + hot::psp_mul(y, y));
     self->f48 = 0u;
     if (0.0f < length) {
         self->f8 = y / length;
-        self->f4 = x / length;
+        self->direction_x = x / length;
     } else {
         self->f8 = 0.0f;
-        self->f4 = 1.0f;
+        self->direction_x = 1.0f;
     }
 }
 
 // A layout cursor: the owner, the direction (x, y) normalised ((1, 0) when its length is not above zero), the rest cleared, +0x11 = 1.
 GT_FUNCTION(0x08A16654u, construct_layout_cursor, Void, (Game &game, Ptr<Object_08A16654> self, u32 owner, float direction_x, float direction_y)) {
-    self->f4 = direction_x;
-    self->f8 = direction_y;
-    self->f0 = owner;
+    self->direction_x = direction_x;
+    self->direction_y = direction_y;
+    self->owner = owner;
     self->f11 = 1u;
     self->fC = 0u;
     self->f10 = 0u;
     for (const u32 at : {20u, 32u, 24u, 28u, 48u, 40u, 44u, 36u, 52u, 56u, 68u, 64u}) put(game, self + at, 0u);
-    const float x = self->f4, y = self->f8;
+    const float x = self->direction_x, y = self->direction_y;
     self->f3C = 0u;
     const float length = std::sqrt(hot::psp_mul(x, x) + hot::psp_mul(y, y));
     self->f48 = 0u;
     if (0.0f < length) {
-        self->f8 = y / length;
-        self->f4 = x / length;
+        self->direction_y = y / length;
+        self->direction_x = x / length;
     } else {
-        self->f8 = 0.0f;
-        self->f4 = 1.0f;
+        self->direction_y = 0.0f;
+        self->direction_x = 1.0f;
     }
 }
 
@@ -619,8 +619,8 @@ GT_FUNCTION(0x08A16D08u, grow_extent_to_fit, Void, (Game &game, Ptr<Object_08A16
     const float bottom = static_cast<float>(down) + local_4;
     bits(local_0) = std::bit_cast<u32>(right);
     bits(local_4) = std::bit_cast<u32>(bottom);
-    if (extent->f0 < right) extent->f0 = right;
-    if (extent->f4 < bottom) extent->f4 = bottom;
+    if (extent->right < right) extent->right = right;
+    if (extent->bottom < bottom) extent->bottom = bottom;
 }
 
 // add_margins_to_size(float size[2], x): a positive size grows by x's margins (get_rectangle: left + right, top +
@@ -834,14 +834,14 @@ GT_FUNCTION(0x08A17BD0u, construct_bound_accumulator, Void, (Game &game, Ptr<Obj
 
 GT_FUNCTION(0x08A17C80u, get_second_float_pair_oriented, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> a, u32 b, u32 c)) {
     const Ptr<Object_08A17C80_answer> answer = self->answer;
-    const u32 value = answer->f0;
+    const u32 value = answer->second_float_pair;
     if (value != 0u) get_second_float_pair(game, a, c, b);
     else get_second_float_pair(game, a, b, c);
 }
 
 GT_FUNCTION(0x08A17CACu, get_size_oriented, Void, (Game &game, Ptr<Object_08A17CAC> self, Ptr<Object_08808D54> a, Ptr<float> b, Ptr<float> c)) {
-    const Ptr<Object_08A17CAC_answer> answer = self->f0;
-    const u32 value = answer->f0;
+    const Ptr<Object_08A17CAC_answer> answer = self->answer;
+    const u32 value = answer->size;
     if (value != 0u) get_size_2(game, pointer_cast<Object_08965BE0>(a), c, b);
     else get_size_2(game, pointer_cast<Object_08965BE0>(a), b, c);
 }
@@ -854,8 +854,8 @@ GT_FUNCTION(0x08A17D24u, get_optional_values_in_order, Void, (Game &game, Ptr<Ob
 }
 
 GT_FUNCTION(0x08A17D50u, get_start_flags_in_order, Void, (Game &game, Ptr<Object_08A17D50> self, Ptr<Object_08808D54> a, u32 b, u32 c)) {
-    const Ptr<Object_08A17D50_answer> answer = self->f0;
-    const u32 value = answer->f0;
+    const Ptr<Object_08A17D50_answer> answer = self->answer;
+    const u32 value = answer->start_flags;
     if (value != 0u) get_start_flags(game, a, c, b);
     else get_start_flags(game, a, b, c);
 }
@@ -882,14 +882,14 @@ GT_FUNCTION(0x08A17D7Cu, add_item_to_line, Void, (Game &game, Ptr<Object_08A17D7
     local_4 = width;
     local_8 = height;
     const Ptr<Object_08A17D7C_page> page = self->page;
-    if (page->f10 < width) {
-        page->f10 = width;
+    if (page->current_width < width) {
+        page->current_width = width;
         height = local_8;
         width = local_4;
     }
     self->width += width;
     if (self->height < height) self->height = height;
-    if (local_0 != 0u) page->fC += 1u;
+    if (local_0 != 0u) page->item_count += 1u;
     const u32 answer = self->item_count + 1u;
     self->item_count = answer;
 }
@@ -910,14 +910,14 @@ GT_FUNCTION(0x08A17E90u, get_end_flags_in_order, Void, (Game &game, Ptr<Object_0
 // page's gap (+0x8), plus count x its item width (+0x10) when fixed (+0x4) — and its margins
 // (get_rectangle_in_order).
 GT_FUNCTION(0x08A17F08u, add_spacing_and_margins, Void, (Game &game, Ptr<Object_08A17F08> self, Ptr<Object_08966DA4> owner)) {
-    if (!(0.0f < self->f4) && !(0.0f < self->f8)) return;
-    const Ptr<Object_08A17F08_page> page = self->f0;
+    if (!(0.0f < self->total_length) && !(0.0f < self->f8)) return;
+    const Ptr<Object_08A17F08_page> page = self->page;
     const u32 count = self->fC;
-    const float gaps = static_cast<float>(static_cast<s32>((count - 1u) * page->f8));
+    const float gaps = static_cast<float>(static_cast<s32>((count - 1u) * page->gap_size));
     if (page->f4 != 0u)
-        self->f4 = hot::psp_mul(static_cast<float>(static_cast<s32>(count)), page->f10) + gaps;
+        self->total_length = hot::psp_mul(static_cast<float>(static_cast<s32>(count)), page->item_size) + gaps;
     else
-        self->f4 += gaps;
+        self->total_length += gaps;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -925,7 +925,7 @@ GT_FUNCTION(0x08A17F08u, add_spacing_and_margins, Void, (Game &game, Ptr<Object_
     (void)get_rectangle_in_order(game, pointer_cast<Object_08A17EBC>(self), owner, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(12u));
     const float across = static_cast<float>(static_cast<s32>(local_0 + local_4));
     const float down = static_cast<float>(static_cast<s32>(local_8 + word(game, frame.at(12u))));
-    self->f4 += across;
+    self->total_length += across;
     self->f8 += down;
 }
 

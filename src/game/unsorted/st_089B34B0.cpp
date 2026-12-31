@@ -118,7 +118,7 @@ GT_FUNCTION(0x089B439Cu, load_and_set_held_object, Word, (Game &game, Ptr<Object
     func_08966040(game, pointer_cast<Object_08966040>(owner), 2u);
     const Ptr<Object_089B439C_first> first = holder.held_object;
     if (first == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_089B439C_vtable> vtable = first->f0;
+    const Ptr<Object_089B439C_vtable> vtable = first->method_table;
     low_word_before(game, vtable);
     call_address(game, vtable->f12C, {first});
     get_shared_manager_singleton(game, address_of(second_holder));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x089B4614u, build_joined_path, Void, (Game &game, u32 output, Ptr<O
     String_copy(game, pointer_cast<Object_08B88F44>(&prefix), &converted);
     String_append_text(game, pointer_cast<Object_08BEED1C>(&prefix), text_08CA573C, 2u);
     const Ptr<Object_089B4614_entry> entry = func_089BD5D4(game, container);
-    String_copy(game, pointer_cast<Object_08B88F44>(&suffix), address_of(entry->f130));
+    String_copy(game, pointer_cast<Object_08B88F44>(&suffix), address_of(entry->path));
     concatenate_strings(game, output, &prefix, &suffix);
     release_string_348(game.rt, game.ctx, suffix, frame.at(2u));
     release_string_348(game.rt, game.ctx, prefix, frame.at(1u));
@@ -255,14 +255,14 @@ GT_FUNCTION(0x089BA9E4u, set_weak_references_recursive, Void, (Game &game, Ptr<O
     Ptr<Object_089BA9E4_other_list> other_list = other->f44;
     while (list != 0u) {
         Ptr<Object_089BA708> child = list->first_child;
-        Ptr<Object_089BA9E4_1> other_child = other_list->fC;
+        Ptr<Object_089BA9E4_1> other_child = other_list->other_child;
         while (child != 0u) {
             set_weak_references_recursive(game, child, other_child);
             child = child->next_child;
-            other_child = other_child->f54;
+            other_child = other_child->next;
         }
         list = list->next;
-        other_list = other_list->f18;
+        other_list = other_list->next;
     }
 }
 

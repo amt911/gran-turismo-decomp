@@ -43,7 +43,7 @@ GT_FUNCTION(0x088FC6FCu, Class_08CC4280_reset_linked_shared_pointer, Word, (Game
     if (!count_down(game, block + 8u)) return 1u;
     const Ptr<Object_088FC6FC_table> table = block->f0;
     low_word_before(game, table);
-    const u32 destroy = table->fC;
+    const u32 destroy = table->destroy;
     frame.close();
     low_word_before(game, table);
     return call_address(game, destroy, {block}).v0;
@@ -56,11 +56,11 @@ GT_FUNCTION(0x0899AC9Cu, set_four_halfwords, Void, (Game &game, Ptr<Object_0899A
     for (u32 index = 0u; index < 4u; ++index) {
         const s32 value = signed_of(values[index]);
         if (value < 0) continue;
-        const Ptr<s16> field = address_of(record->f120[index]);
+        const Ptr<s16> field = address_of(record->halfwords[index]);
         if (value == *field) continue;
-        const u32 flags = record->fE4 | 8u;
+        const u32 flags = record->flags | 8u;
         *field = values[index];
-        record->fE4 = flags;
+        record->flags = flags;
     }
 }
 

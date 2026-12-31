@@ -200,7 +200,7 @@ GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Ob
         const Ptr<Object_08BB515C_found> found = find_upper_bound(game, pointer_cast<u32>(holder->map.begin), holder->map.end, &local_0, 0x08BB1B40u);
         bool have_pool = false;
         if (holder->map.end != found) {
-            pool = found->f0;
+            pool = found->pool;
             if (pool->f10 == local_0.key) {
                 holder->pool = pool;
                 have_pool = true;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Ob
                 created->f1C = 0u;
                 const Ptr<Object_08BB515C_slot> slot = insert_word_returning_slot(game, map, pointer_cast<Object_08BB35FC_1>(found), frame.at(0x4u));
                 holder->entry = map->begin->f0;
-                pool = slot->f0;
+                pool = slot->pool;
                 holder->pool = pool;
                 have_pool = true;
             }

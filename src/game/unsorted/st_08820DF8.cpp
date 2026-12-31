@@ -67,7 +67,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
         case 2u: {
             const Ptr<Object_088D45D8_1> member = record->member;
             const Ptr<Object_08820DF8_object> object = dump;
-            const u32 value = member->f0[0u].f0;
+            const u32 value = member->members[0u].f0;
             const u32 target = object->f14;
             GT_LOCAL(u32, holder, 0x24u);
             adhoc_new_integer_object(game, address_of(holder), value);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
             const Ptr<Object_088D45D8_1> sub = record->member;
             GT_LOCAL(u32, name, 0x2Cu);
             name = &g_empty_string_table;
-            const u32 sub_kind = sub->f0[0u].f0;
+            const u32 sub_kind = sub->members[0u].f0;
             Ptr<u8> literal = 0u;
             u32 length = 0u;
             switch (sub_kind) {
@@ -143,20 +143,20 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
             assign_chars(game, &name, literal, length);
 
             Ptr<Object_08820DF8_object_v5> object = dump;
-            const u32 low = sub->f0[0u].f8;
-            const u32 high = sub->f0[0u].fC;
+            const u32 low = sub->members[0u].f8;
+            const u32 high = sub->members[0u].fC;
             u32 target = object->f14;
             GT_LOCAL(u32, long_holder, 0x1Cu);
             adhoc_new_long_object(game, &long_holder, 0u, low, high);
             if (target != address_of(long_holder)) gt_core_holder_reset(game, target, long_holder);
             gt_core_holder_destroy(game, &long_holder);
 
-            const s32 size = signed_of(sub->f10);
+            const s32 size = signed_of(sub->size);
             if (size > 0) {
                 const Ptr<Object_0880D054_2> data = allocate_with_retry(game, static_cast<u32>(size));
-                gt_libc_memcpy(game, data, sub->f14, sub->f10);
+                gt_libc_memcpy(game, data, sub->source_data, sub->size);
                 GT_LOCAL(u32, data_holder, 0x30u);
-                create_blob_holder_2(game, &data_holder, data, sub->f10, 1u);
+                create_blob_holder_2(game, &data_holder, data, sub->size, 1u);
                 object = dump;
                 target = object->f14 + 4u;
                 if (target != address_of(data_holder)) gt_core_holder_reset(game, target, data_holder);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
             }
 
             object = dump;
-            const u32 value = sub->f0[0u].f4;
+            const u32 value = sub->members[0u].f4;
             target = object->f14 + 8u;
             GT_LOCAL(u32, holder, 0x18u);
             adhoc_new_integer_object(game, address_of(holder), value);

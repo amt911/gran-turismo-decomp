@@ -34,7 +34,7 @@ GT_FUNCTION(0x088F90CCu, call_next_method_on_all_objects, Word, (Game &game, Ptr
     GT_FRAME(0x20u);
     Ptr<u32> result = 0u;
     for (u32 slot = 0u; slot < 4u; ++slot) {
-        const Ptr<u32> mask_address = address_of(self->f2C[slot >> 5]);
+        const Ptr<u32> mask_address = address_of(self->slot_masks[slot >> 5]);
         result = mask_address;
         if (((*mask_address >> (slot & 31u)) & 1u) != 0u) continue;
         for (u32 part = 0u; part < 2u; ++part) {

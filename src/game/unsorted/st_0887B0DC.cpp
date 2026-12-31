@@ -150,7 +150,7 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     for (u32 i = 0u; i < 2u; ++i) list->table_entries[i] = table_shared_text;
     for (u32 i = 0u; i < 2u; ++i) {
         list->slots[i].f0 = 0u;
-        list->slots[i].f4 = 0u;
+        list->slots[i].previous = 0u;
     }
     put8(game, list + 0x24u, 0u);
     put8(game, list + 0x25u, 0u);

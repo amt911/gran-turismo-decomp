@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A40B58u, enlist_two_class_records, Word, (Game &game, u32 mode, 
 GT_FUNCTION(0x08A40F7Cu, has_attribute, Word, (Game &game, Ptr<Object_08A40F7C> self, Ptr<Object_08A40F7C_1> key_ref)) {
     GT_FRAME(0x10u);
     const u32 end = self + 0x30u;
-    const Ptr<Object_08C1B84C_result> found = find_by_string_key_2(game, address_of(self->f2C), key_ref);
+    const Ptr<Object_08C1B84C_result> found = find_by_string_key_2(game, address_of(self->attributes), key_ref);
     return found != end ? 1u : 0u;
 }
 
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A41824u, set_node_text_from_argument, Void, (Game &game, u32, u3
     const u32 value_object = value_holder;
     if (value_object == 0u) gt_core_null_object_check(game);
     const Ptr<u32> value = func_08A6BF80(game, value_object);
-    String_assign(game, address_of(target->f44), value);
+    String_assign(game, address_of(target->text), value);
     gt_core_holder_destroy(game, &target_holder);
     gt_core_holder_destroy(game, &value_holder);
 }
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A43288u, add_attribute, Void, (Game &game, Ptr<Object_08A43288> 
     String_assign(game, address_of(object->f44), value);
     String_copy(game, key, name);
     func_08A40C24(game, entry_holder, object_holder);
-    const u64 answer = insert_attribute_string_key(game, address_of(self->f2C), key);
+    const u64 answer = insert_attribute_string_key(game, address_of(self->attributes), key);
     const u32 position = static_cast<u32>(answer);
     put(game, frame.at(0x24u), static_cast<u32>(answer >> 32));
     const u32 inserted = u8_at(game, frame.at(0x24u));
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A449F8u, pass_node_values_to_blob, Void, (Game &game, u32, u32 s
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A449F8_table> table = object->f0;
     u32 node = node_slot->f0;
-    const u32 method = table->fE0;
+    const u32 method = table->method;
     if (node == 0u) gt_core_null_object_check(game);
     const u32 first = call_virtual(game, node, 0xDCu, {node, 0u}).v0;
     node = node_slot->f0;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A44ADCu, mBlob_size, Void, (Game &game, u32 destination, u32 sou
     mBlob_holder_from_2(game, &holder, source);
     const Ptr<Object_08A44ADC_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, address_of(result_holder), object->f18);
+    adhoc_new_integer_object(game, address_of(result_holder), object->size);
     if (destination != address_of(result_holder)) gt_core_holder_reset(game, destination, result_holder);
     gt_core_holder_destroy(game, &result_holder);
     gt_core_holder_destroy(game, &holder);

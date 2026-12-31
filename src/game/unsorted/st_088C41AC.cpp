@@ -18,12 +18,12 @@ using namespace structured;
 GT_FUNCTION(0x088C9630u, set_source_and_find_three_entries, Void, (Game &game, Ptr<Object_088C9630> self, Ptr<Object_088C7844_1> value)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    self->f18 = 0u;
+    self->source = 0u;
     if (value == 0u) return;
-    self->f18 = value;
-    self->f1C = find_entry_index_by_name(game, value, text_08CA0A7C);
-    self->f20 = find_entry_index_by_name(game, self->f18, text_08CA0A8C);
-    self->f24 = find_entry_index_by_name(game, self->f18, text_08CA0AA0);
+    self->source = value;
+    self->first_entry_index = find_entry_index_by_name(game, value, text_08CA0A7C);
+    self->f20 = find_entry_index_by_name(game, self->source, text_08CA0A8C);
+    self->f24 = find_entry_index_by_name(game, self->source, text_08CA0AA0);
 }
 
 } // namespace gt::game

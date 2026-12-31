@@ -47,7 +47,7 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
     if (stream == 0u) {
         return 0u;
     }
-    const u32 stream_length = stream->ring_buffer.fC;
+    const u32 stream_length = stream->ring_buffer.held;
     const u32 length = read_buffer_locked(game, stream, buffer, 0x101u);
     if (static_cast<s32>(length) <= 0) {
         return 0u;

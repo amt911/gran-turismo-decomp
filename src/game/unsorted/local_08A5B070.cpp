@@ -37,18 +37,18 @@ GT_FUNCTION(0x08A5B070u, stArray_assign_from_value, Word, (Game &game, Ptr<stArr
         if (count == 0u) return limit < length ? 1u : 0u;
         for (u32 index = 0u;;) {
             const Ptr<Object_08A5B070_holder> holder = object_of(game, source + 0x38u, kBufferName);
-            const u32 stride = call_pointer(game, holder->f0->f120, {holder}).v0;
+            const u32 stride = call_pointer(game, holder->method_table->f120, {holder}).v0;
             const u32 offset = index * stride;
             u32 data = destination->f1C;
             if (data == 0u) {
-                const Ptr<Object_08A5B070_reference> reference = destination->f18;
+                const Ptr<Object_08A5B070_reference> reference = destination->reference;
                 if (reference == 0u) gt_core_null_object_check(game);
                 data = reference->fC;
             }
-            construct_st_record(game, address_of(view), address_of(source->holder), address_of(destination->f18), data + offset);
+            construct_st_record(game, address_of(view), address_of(source->holder), address_of(destination->reference), data + offset);
             const Ptr<Object_08A5B070_made> made = view;
             if (made == 0u) gt_core_null_object_check(game);
-            const u32 store = made->f0->fF4;
+            const u32 store = made->method_table->fF4;
             const Ptr<u32> item = object_of(game, argument_value, kArgumentName);
             low_word_before(game, *item); call_slot(game, item, 0x84u, {address_of(element), item, index});
             ++index;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A5B070u, stArray_assign_from_value, Word, (Game &game, Ptr<stArr
 
     object = object_of(game, argument_value, kArgumentName);
     if ((result = call_pointer(game, Ptr<Object_08A5B070_object_v2>(object)->f0->fD4, {object}).v0) == 0u) return result;
-    const u32 store = destination->f0->fE0;
+    const u32 store = destination->method_table->fE0;
     object = object_of(game, argument_value, kArgumentName);
     const u32 first = call_pointer(game, Ptr<Object_08A5B070_object_v3>(object)->f0->fDC, {object, 0u}).v0;
     object = object_of(game, argument_value, kArgumentName);

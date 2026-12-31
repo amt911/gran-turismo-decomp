@@ -28,7 +28,7 @@ GT_FUNCTION(0x08C4FD6Cu, shuffle_ring_elements, Void, (Game &game, Ptr<u8> objec
     GT_LOCAL(u32, local_0, 0u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                    {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    const u32 span = bounds->f4;
+    const u32 span = bounds->span;
     const u32 limit = bounds->f0;
     const u32 linear_count = count < limit ? count : count - span;
     const u32 rounds = linear_count - 1u;

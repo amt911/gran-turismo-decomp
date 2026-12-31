@@ -133,12 +133,12 @@ GT_FUNCTION(0x08A38B14u, func_08A38B14, Void, (Game &game, Ptr<Object_08A38B14> 
     const float subtrahend = self->f1C;
     self->f40 = 0u;
     difference = difference - subtrahend;
-    self->f20 = bits_of(difference);
+    self->difference_bits = bits_of(difference);
 }
 
 GT_FUNCTION(0x08A38BD4u, func_08A38BD4, Void, (Game &game, Ptr<Object_08A38BD4> self)) {
     const float copied_value = self->f20;
-    self->f2C = bits_of(copied_value);
+    self->value_bits = bits_of(copied_value);
 }
 
 GT_FUNCTION(0x08A38CCCu, mProgress_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -617,12 +617,12 @@ GT_FUNCTION(0x08A3A340u, func_08A3A340, Void, (Game &game, Ptr<Object_08A3A340> 
 
 GT_FUNCTION(0x08A3A7E4u, copy_member_holder, Void, (Game &game, u32 self, Ptr<Object_08A3A7E4_1> record)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(record->f30));
+    Holder_copy_3(game, self, address_of(record->member_holder));
 }
 
 GT_FUNCTION(0x08A3A810u, copy_second_member_holder, Void, (Game &game, u32 self, Ptr<Object_08A3A810_1> record)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(record->f34));
+    Holder_copy_3(game, self, address_of(record->second_member_holder));
 }
 
 GT_FUNCTION(0x08A3A83Cu, mMusic_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -773,7 +773,7 @@ GT_FUNCTION(0x08A3AF3Cu, apply_held_value_to_music, Void, (Game &game, u32, u32 
     if (target == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_08A3AF3C_object> object = holder->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
     (void)func_08A3A340(game, target, value);
     gt_core_holder_destroy(game, &local_0);
 }

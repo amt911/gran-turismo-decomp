@@ -32,7 +32,7 @@ GT_FUNCTION(0x089312B0u, get_database_string, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089312B0_manager> manager = SpecDB_instance(game);
-        table = manager->f1EC;
+        table = manager->string_table;
     }
     return get_string_by_index(game, table, object);
 }
@@ -41,12 +41,12 @@ GT_FUNCTION(0x089312B0u, get_database_string, Word, (Game &game, u32 object)) {
 GT_FUNCTION(0x08932B74u, get_record_five_bytes, Word, (Game &game, Ptr<Object_08932B74> self, Ptr<Object_08932B74_1> out1, Ptr<u32> out2, Ptr<u32> out3, Ptr<Object_08932B74_4> out4)) {
     GT_FRAME(0x50u);
     const Ptr<Object_089364AC> record = SpecDB_instance(game);
-    load_record_by_key(game, record, out1, self->f40, self->f44, frame.at(0u));
+    load_record_by_key(game, record, out1, self->key_low, self->key_high, frame.at(0u));
     const u32 byte_2c = u8_at(game, frame.at(0x2Cu));
     const s32 byte_2a = s8_at(game, frame.at(0x2Au));
     const s32 byte_2b = s8_at(game, frame.at(0x2Bu));
     const u32 byte_24 = u8_at(game, frame.at(0x24u));
-    out1->f0 = byte_2c;
+    out1->byte_2c = byte_2c;
     *out2 = static_cast<u32>(byte_2a);
     *out3 = static_cast<u32>(byte_2b);
     out4->f0 = byte_24;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08936154u, get_entry_first_string, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x30u);
     read_entry_at_position(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
     const Ptr<Object_08936154_manager> manager = SpecDB_instance(game);
-    return get_string_by_index(game, manager->f1EC, word(game, frame.at(0u)));
+    return get_string_by_index(game, manager->string_table, word(game, frame.at(0u)));
 }
 
 // Same as 0x08936154 but passes the frame word at +0xC to 0x08937D90.

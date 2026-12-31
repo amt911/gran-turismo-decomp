@@ -85,14 +85,14 @@ GT_FUNCTION(0x08A9846Cu, create_indexed_iterator, Void, (Game &game, u32 self, u
 // a0 = self, a1 = a list header (begin at +0x14, end at +0x18). If begin == end calls 0x08A76AA0(self, begin); else
 // 0x08A76ABC(&frame, begin), 0x08C2E0AC(header+0x14, header->begin), 0x08A76ABC(self, &frame), destroy frame. Returns self.
 GT_FUNCTION(0x08A99050u, pop_first_element, Void, (Game &game, u32 self, Ptr<Object_08A99050_1> header)) {
-    const Ptr<Object_08A99050_record> record = address_of(header->f14);
+    const Ptr<Object_08A99050_record> record = address_of(header->record);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08C2E0AC_1> begin = record->f0;
+    const Ptr<Object_08C2E0AC_1> begin = record->begin;
     const u32 end = record->f4;
     if (begin != end) {
         Holder_copy_3(game, address_of(local_0), pointer_cast<u32>(begin));
-        erase_holder_at(game, pointer_cast<Object_08C2E0AC>(record), record->f0);
+        erase_holder_at(game, pointer_cast<Object_08C2E0AC>(record), record->begin);
         Holder_copy_3(game, self, &local_0);
         gt_core_holder_destroy(game, &local_0);
     } else {
@@ -106,8 +106,8 @@ GT_FUNCTION(0x08A99050u, pop_first_element, Void, (Game &game, u32 self, Ptr<Obj
 GT_FUNCTION(0x08A990D4u, shuffle_elements, Void, (Game &game, Ptr<Object_08A990D4> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 0u);
-    const u32 end = self->f18;
-    const Ptr<Object_08A990D4_begin> begin = self->f14;
+    const u32 end = self->end;
+    const Ptr<Object_08A990D4_begin> begin = self->begin;
     u32 cursor = begin + 4u;
     if (begin != end && end != cursor) {
         s32 stride = signed_of(cursor - begin);

@@ -24,8 +24,8 @@ GT_FUNCTION(0x08A8B36Cu, multiply_self_by_virtual_double, Word, (Game &game, Ptr
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A8B36C_object> object = callable_holder->f0;
-    const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 low = self->low;
+    const u32 high = self->high;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = call_table_a1(game, object, 0x58u);
     const u64 compared = multiply_doubles(game, low, high, method.v0, method.v1);

@@ -25,8 +25,8 @@ GT_FUNCTION(0x0898DC1Cu, draw_scrolling_lines, Void, (Game &game, Ptr<mTextBoxFa
     }
     update_fade_window(game, pointer_cast<Object_0898D9C0>(self));
     const Ptr<Object_0898DC1C_global> global = g_game_global;
-    const float base = global->f68;
-    const float scale = global->f24;
+    const float base = global->base;
+    const float scale = global->scale;
     const float unit = psp_mul(base + 14.0f, scale);
     const float offset = psp_mul(base, scale);
     float cursor = (limit - psp_mul(unit, static_cast<float>(signed_of(self->total_count)))) +

@@ -54,13 +54,13 @@ GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word,
     GT_LOCAL(float, local_14, 0x14u);
     GT_LOCAL(float, local_18, 0x18u);
     GT_LOCAL(float, local_1C, 0x1Cu);
-    const float blend = source->f0;
+    const float blend = source->blend;
     const float radians = std::bit_cast<float>(0x3C8EFA35u);  // degrees to radians
     const Ptr<Vector3> row_a = address_of(self->row_a);
     const Ptr<Vector3> row_b = address_of(self->row_b);
     const Ptr<Vector3> row_c = address_of(self->row_c);
 
-    const s32 steps = static_cast<s32>(source->fC);
+    const s32 steps = static_cast<s32>(source->steps);
     self->step_accumulator += static_cast<float>(steps);
     add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_a), -10.0f, 2.0f);
     add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_b), 180.0f, 2.0f);

@@ -44,13 +44,13 @@ using namespace st_089AA1C0;
 // count - 1 strips between adjacent rows with 0x089A9E58, between virtual +0x150 and virtual +0x154.
 GT_FUNCTION(0x089AA1C0u, draw_line_strips, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089A90B4_1> rows, u32 count, u32 value, Ptr<Object_089AA1C0_4> holder, float scale)) {
     GT_FRAME(0x80u);
-    const Ptr<Object_089E4BC4> resource = holder->f0;
+    const Ptr<Object_089E4BC4> resource = holder->resource;
     put(game, frame.at(0x30u), 0u);  // the block to draw with
     if (resource != 0u) {
         func_089E4BC4(game, resource, frame.at(0x10u), 0u);
         self->drawn = 1u;
         put(game, frame.at(0x30u), frame.at(0x10u));
-        self->delegate = pointer_cast<Object_089E02C4_2>(holder->f0);
+        self->delegate = pointer_cast<Object_089E02C4_2>(holder->resource);
     }
     const s32 strips = signed_of(count - 1u);
     call_virtual(game, self, 0x150u, {self});
@@ -127,19 +127,19 @@ GT_FUNCTION(0x08A1D07Cu, run_request_and_wait, Word, (Game &game, Ptr<Object_08A
     Saved(game.rt, game.ctx, frame, {{16u, 0xB0u}, {17u, 0xB4u}, {18u, 0xB8u}, {19u, 0xBCu}, {20u, 0xC0u}, {21u, 0xC4u}, {22u, 0xC8u},
                            {23u, 0xCCu}, {30u, 0xD0u}, {31u, 0xD4u}});
 
-    const u32 first_name = record->f0;
-    const u32 second_name = record->f4;
+    const u32 first_name = record->first_name;
+    const u32 second_name = record->second_name;
     put(game, frame.at(0x90u), first_name);
     put(game, frame.at(0x94u), second_name);
     put(game, frame.at(0xA0u), kind);
     const Ptr<u8> third_name = record->f8;
     for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(game, frame.at(offset), 0u);
     const u32 byte_value = record->f18;
-    const u32 extra = record->f20;
-    const u32 long_text = record->f14;
+    const u32 extra = record->extra;
+    const u32 long_text = record->long_text;
     put(game, frame.at(0x9Cu), byte_value);
     put(game, frame.at(0x98u), long_text);
-    const Ptr<u8> path = record->f10;
+    const Ptr<u8> path = record->path;
     const Ptr<u8> title = record->fC;
     const u32 count = record->f1C;
     fill_info_block(game, request);

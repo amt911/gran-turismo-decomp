@@ -28,16 +28,16 @@ GT_FUNCTION(0x08C29CA4u, Class_08CD4228_get_value_via_member_chain, Word, (Game 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 first_adjust = self->f18;
+    const u32 first_adjust = self->first_adjust;
     const u32 base = holder->f0;
-    const u32 first_member = self->f14;
+    const u32 first_member = self->first_member;
     const Ptr<Object_08C29CA4_target> first_target = base + static_cast<u32>(signed_of(first_adjust) >> 1);
-    const u32 first_function = (first_adjust & 1u) != 0u ? word(game, first_target->f0 + first_member) : first_member;
+    const u32 first_function = (first_adjust & 1u) != 0u ? word(game, first_target->base + first_member) : first_member;
     const u32 first_result = call_pointer(game, first_function, {first_target, first_member, base, first_adjust}).v0;
-    const u32 second_adjust = self->f20;
+    const u32 second_adjust = self->second_adjust;
     const Ptr<Object_08C29CA4_target2> second_target = first_result + static_cast<u32>(signed_of(second_adjust) >> 1);
-    const u32 second_member = self->f1C;
-    const u32 second_function = (second_adjust & 1u) != 0u ? word(game, second_target->f0 + second_member) : second_member;
+    const u32 second_member = self->second_member;
+    const u32 second_function = (second_adjust & 1u) != 0u ? word(game, second_target->base + second_member) : second_member;
     call_pointer(game, second_function, {address_of(local_0), second_target});
     copy_holder_via_temporary(game, address_of(local_4), &local_0);
     if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C33AE8u, find_or_insert_unique_string_key, DoubleWord, (Game &ga
             const u32 answer = gt_libc_memcmp(game, key, node_key, shorter);
             const s32 order = signed_of(answer != 0u ? answer : key_size - node_size);
             below = order < 0;
-            const Ptr<Object_08B5F174> next = below ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
+            const Ptr<Object_08B5F174> next = below ? Ptr<Object_08B5F174>(node->leftmost.leftmost) : Ptr<Object_08B5F174>(node->rightmost.f0);
             if (next == 0u) break;
             node = next;
         }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08C33AE8u, find_or_insert_unique_string_key, DoubleWord, (Game &ga
     }
     Ptr<Object_08B5F174> result = node;
     u32 inserted = 0u;
-    if (below && parent == tree->header.leftmost.f0) {
+    if (below && parent == tree->header.leftmost.leftmost) {
         result = insert_text_node_3(game, tree, 0u, parent, holder);
         inserted = 1u;
     } else {

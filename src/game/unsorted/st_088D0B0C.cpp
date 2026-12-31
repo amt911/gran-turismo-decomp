@@ -72,10 +72,10 @@ GT_FUNCTION(0x088D2C30u, query_through_helper, Word, (Game &game, Ptr<Object_088
 GT_FUNCTION(0x088D2C8Cu, get_clamped_track_position, Float, (Game &game, Ptr<Object_088D2C8C> self, u32 value, float scale)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088FAC80, local_0, 0u);
-    if (func_088DB5C4(game, self->f0) == 0u) {
+    if (func_088DB5C4(game, self->track) == 0u) {
         return 0.0f;
     }
-    const Ptr<Object_08898918_1> second = func_088DB5C4(game, self->f0);
+    const Ptr<Object_08898918_1> second = func_088DB5C4(game, self->track);
     locate_point_on_track_pair(game, &local_0, second, value, scale);
     const float raw = local_0.track_position;
     return raw < 0.0f ? 0.0f : raw;
@@ -92,10 +92,10 @@ GT_FUNCTION(0x088D45D8u, add_candidate_to_ring, Void, (Game &game, Ptr<Object_08
         index = 0u;
     }
     copy_ten_words(game, self + index * 40u, from);
-    const s32 count = self->f78;
+    const s32 count = self->count;
     const u32 next = self->f79 + 1u;
     self->f79 = next;
-    if (count < 3) self->f78 = static_cast<u32>(count + 1);
+    if (count < 3) self->count = static_cast<u32>(count + 1);
 }
 
 } // namespace gt::game

@@ -594,7 +594,7 @@ GT_FUNCTION(0x0887DD3Cu, func_0887DD3C, Void, (Game &game, Ptr<Object_0887DD3C> 
     for (u32 index = 0u; index < 2u; ++index) first->table_entries[index] = table_shared_text;
     for (u32 index = 0u; index < 2u; ++index) {
         first->slots[index].f0 = 0u;
-        first->slots[index].f4 = 0u;
+        first->slots[index].previous = 0u;
     }
     put8(game, first + 0x24u, 0u);
     put8(game, first + 0x25u, 0u);

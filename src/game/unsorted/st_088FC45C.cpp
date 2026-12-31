@@ -59,13 +59,13 @@ GT_FUNCTION(0x088FED3Cu, recreate_shared_buffer_pair, Word, (Game &game, Ptr<Obj
         const Ptr<Object_088FED3C_source> source = result + i * 8u;
         const Ptr<Object_088FED3C_holder> holder = address_of(object->shared_buffer_holders[i]);
         const u32 value = source->f0;
-        const u32 current = holder->f4;
+        const u32 current = holder->current;
         const u32 block = source->f4;
         holder->f0 = value;
         if (block != current) {
             retain_block(game, block);
-            release_block(game, holder->f4);
-            holder->f4 = block;
+            release_block(game, holder->current);
+            holder->current = block;
         }
     }
 

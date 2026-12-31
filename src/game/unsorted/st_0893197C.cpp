@@ -67,21 +67,21 @@ GT_FUNCTION(0x08932570u, has_secondary_id, Word, (Game &game, Ptr<Object_0892C9F
 
 // Returns 1 when the 64-bit field at object+0xE8 is all ones.
 GT_FUNCTION(0x08933844u, is_first_id_unset, Word, (Game &game, Ptr<Object_08933844> object)) {
-    const bool all_ones = object->fE8 == 0xFFFFFFFFu && object->fEC == 0xFFFFFFFFu;
+    const bool all_ones = object->first_id_low == 0xFFFFFFFFu && object->fEC == 0xFFFFFFFFu;
     return all_ones ? 1u : 0u;
 }
 
 // Returns 1 when the 64-bit field at object+0xF8 is all ones.
 GT_FUNCTION(0x08933868u, is_second_id_unset, Word, (Game &game, Ptr<Object_08933868> object)) {
-    const bool all_ones = object->fF8 == 0xFFFFFFFFu && object->fFC == 0xFFFFFFFFu;
+    const bool all_ones = object->second_id_low == 0xFFFFFFFFu && object->fFC == 0xFFFFFFFFu;
     return all_ones ? 1u : 0u;
 }
 
 // Takes the block held by the global at 0x08CF2968, clears the global and passes the block on to 0x08B64654.
 GT_FUNCTION(0x0893388Cu, func_0893388C, Void, (Game &game)) {
     const Ptr<Object_0893388C_global> global = &g_session_object;
-    const u32 block = global->f0;
-    global->f0 = 0u;
+    const u32 block = global->block;
+    global->block = 0u;
       // the high half of the global's address
     operator_delete(game, block);
 }

@@ -135,12 +135,12 @@ GT_FUNCTION(0x08B55E30u, build_ortho_matrix_2, Void, (Game &game, Ptr<Object_08B
     const float scale = g_ortho_matrix_scale;
     matrix->f3C = one;
     for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u}) put(game, matrix + offset, 0u);
-    matrix->f30 = psp_mul(inverse_x, x0 + x1);
+    matrix->x_translation = psp_mul(inverse_x, x0 + x1);
     matrix->f0 = psp_mul(inverse_x, scale);
     matrix->f14 = psp_mul(inverse_y, scale);
     matrix->f28 = inverse_z + inverse_z;
-    matrix->f34 = psp_mul(inverse_y, y0 + y1);
-    matrix->f38 = psp_mul(inverse_z, z0 + z1);
+    matrix->y_translation = psp_mul(inverse_y, y0 + y1);
+    matrix->z_translation = psp_mul(inverse_z, z0 + z1);
     matrix->f24 = 0u;
     matrix->f2C = 0u;
 }
@@ -575,17 +575,17 @@ GT_FUNCTION(0x08B567F4u, PspLists_store_matrix, Void, (Game &game, u32 out)) {
 // a0 = the object, a1 = a matrix: copies it to the current entry ([a0 + 0xD00 + 4 * [a0 + 0xD10]]) and merges the
 // dirty bits of +0xD20 / +0xD24 into +0xD18 / +0xD1C.
 GT_FUNCTION(0x08B56804u, load_aligned_matrix, DoubleWord, (Game &game, Ptr<Object_08B56804> self, u32 source)) {
-    const u32 depth = self->fD10;
-    u32 low = self->fD18;
-    u32 high = self->fD1C;
-    const u32 extraLow = self->fD20;
+    const u32 depth = self->depth;
+    u32 low = self->low;
+    u32 high = self->high;
+    const u32 extraLow = self->extra_low;
     const u32 extraHigh = self->fD24;
     low |= extraLow;
     high |= extraHigh;
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, source + 0x10u * column);
-    self->fD18 = low;
-    self->fD1C = high;
-    const u32 target = self->fD00[depth];
+    self->low = low;
+    self->high = high;
+    const u32 target = self->targets[depth];
     for (u32 column = 0u; column < 4u; ++column) vfpu::store_quad(game.rt, game.ctx, column, target + 0x10u * column);
     return pair(low, high);
 }
@@ -681,9 +681,9 @@ GT_FUNCTION(0x08B56A10u, reset_two_floats_and_word, Void, (Game &game, Ptr<Objec
     float initial_value = 0.0f;
     initial_value = g_reset_first_initial_value;
     self->f10 = 0u;
-    self->f0 = bits_of(initial_value);
+    self->first_float = bits_of(initial_value);
     initial_value = g_reset_second_initial_value;
-    self->f4 = bits_of(initial_value);
+    self->second_float = bits_of(initial_value);
 }
 
 // a0 = the object: copies the matrix at [a0 + 0xD00] to +0x700 and sets the dirty bits 0x01C001C0 / 0x01C00180.

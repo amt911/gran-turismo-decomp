@@ -68,7 +68,7 @@ using namespace st_08AF2AEC;
 // Pushes a 16-byte entry (the four values) on the stack of the object `self` points to (count at +0xA4, entries from +0x64).
 // Returns the entry's address minus 4.
 GT_FUNCTION(0x08AF2AECu, push_stack_entry, Word, (Game &game, Ptr<Object_08AF2AEC> self, u32 first, u32 second, u32 third, u32 fourth)) {
-    const Ptr<Object_08AF2AEC_stack> stack = self->f0;
+    const Ptr<Object_08AF2AEC_stack> stack = self->stack;
     const u32 count = stack->fA4;
     const u32 before_entry = stack + count * 16u + 0x60u;
     stack->fA4 = count + 1u;
@@ -81,13 +81,13 @@ GT_FUNCTION(0x08AF2AECu, push_stack_entry, Word, (Game &game, Ptr<Object_08AF2AE
 
 // Pops the top 16-byte entry of the stack `owner` points to into the four words `out_first` to `out_fourth`.
 GT_FUNCTION(0x08AF2B20u, pop_stack_entry_2, Void, (Game &game, Ptr<Object_08AF2B20> owner, Ptr<u32> out_first, Ptr<u32> out_second, Ptr<u32> out_third, Ptr<Object_08AF2B20_4> out_fourth)) {
-    const Ptr<Object_08AF2B20_stack> stack = owner->f0;
-    const u32 top = stack->fA4 - 1u;
-    stack->fA4 = top;
-    *out_first = stack->f64[top].f0;
-    *out_second = stack->f64[top].f4;
-    *out_third = stack->f64[top].f8;
-    out_fourth->f0 = stack->f64[top].fC;
+    const Ptr<Object_08AF2B20_stack> stack = owner->stack;
+    const u32 top = stack->count - 1u;
+    stack->count = top;
+    *out_first = stack->entries[top].f0;
+    *out_second = stack->entries[top].f4;
+    *out_third = stack->entries[top].f8;
+    out_fourth->f0 = stack->entries[top].fC;
 }
 
 // Jumps to 0x08AF3300 when the low byte of `selector` is set, else to 0x08AF3870; same arguments.
@@ -107,8 +107,8 @@ GT_FUNCTION(0x08AF4060u, forward_or_store_value, Word, (Game &game, Ptr<Object_0
         self->f4 = value;
         return 0u;
     }
-    const Ptr<Object_08AF4060_table> table = object->f0;
-    const u32 method = table->f30;
+    const Ptr<Object_08AF4060_table> table = object->method_table;
+    const u32 method = table->method;
     low_word_before(game, table);
     return call_address(game, method, {object, value}).v0;
 }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08AF4060u, forward_or_store_value, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08AF4130u, get_child_vector, Word, (Game &game, Ptr<Object_08AF4130> result, Ptr<Object_08AF4130_1> owner)) {
     GT_FRAME(0x10u);
     u32 object = owner->f4;
-    if (object == 0u) object = owner->f8;
+    if (object == 0u) object = owner->fallback_object;
     if (object == 0u) {
         result->f0 = 0u;
         result->f4 = 0u;

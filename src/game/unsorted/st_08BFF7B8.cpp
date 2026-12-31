@@ -36,14 +36,14 @@ GT_FUNCTION(0x08BFF7B8u, Class_08CCEF20_get_bound_string, Void, (Game &game, Ptr
     GT_LOCAL(u32, local_8, 8u);
     const u32 object = holder->f0;
     const u32 adjust = self->f18;
-    const u32 function = self->f14;
+    const u32 function = self->function;
     const Ptr<Object_08BFF7B8_target> target = object + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 callee = (adjust & 1u) != 0u ? word(game, target->f0 + function) : function;
+    const u32 callee = (adjust & 1u) != 0u ? word(game, target->method_table + function) : function;
     const u32 answer = call_pointer(game, callee, {target, function, object}).v0;
-    const u32 second_adjust = self->f20;
-    const u32 second_function = self->f1C;
+    const u32 second_adjust = self->second_adjustment;
+    const u32 second_function = self->second_function;
     const Ptr<Object_08BFF7B8_second_target> second_target = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    const u32 second_callee = (second_adjust & 1u) != 0u ? word(game, second_target->f0 + second_function) : second_function;
+    const u32 second_callee = (second_adjust & 1u) != 0u ? word(game, second_target->method_table + second_function) : second_function;
     low_word_before(game, (second_adjust & 1u) != 0u ? second_target.address : 0u);
     const Ptr<u32> result = call_address(game, second_callee, {second_target, second_adjust, answer}).v0;
     String_copy(game, pointer_cast<Object_08B88F44>(&local_4), result);
@@ -68,12 +68,12 @@ GT_FUNCTION(0x08C08F7Cu, Class_08CCF820_get_bound_string, Void, (Game &game, Ptr
     const u32 adjust = self->f18;
     const u32 function = self->f14;
     const Ptr<Object_08C08F7C_target> target = object + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 callee = (adjust & 1u) != 0u ? word(game, target->f0 + function) : function;
+    const u32 callee = (adjust & 1u) != 0u ? word(game, target->method_table + function) : function;
     const u32 answer = call_pointer(game, callee, {target, function, object}).v0;
-    const u32 second_adjust = self->f20;
-    const u32 second_function = self->f1C;
+    const u32 second_adjust = self->second_adjust;
+    const u32 second_function = self->second_function;
     const Ptr<Object_08C08F7C_second_target> second_target = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    const u32 second_callee = (second_adjust & 1u) != 0u ? word(game, second_target->f0 + second_function) : second_function;
+    const u32 second_callee = (second_adjust & 1u) != 0u ? word(game, second_target->method_table + second_function) : second_function;
     low_word_before(game, (second_adjust & 1u) != 0u ? second_target.address : 0u);
     call_address(game, second_callee, {address_of(local_4), second_target, answer});
     assign_string_value(game, address_of(local_8), &local_4);
@@ -90,23 +90,23 @@ GT_FUNCTION(0x08C08F7Cu, Class_08CCF820_get_bound_string, Void, (Game &game, Ptr
 // pointer itself otherwise), then the member bound at binding+0x1C/+0x20 on the answer.
 GT_FUNCTION(0x08C0BCDCu, Class_08CCFC00_call_bound_member_chain, Word, (Game &game, Ptr<Object_08C0BCDC> binding, u32 object)) {
     GT_FRAME(0x10u);
-    const u32 offset = binding->f18;
+    const u32 offset = binding->offset;
     const u32 pointer = binding->f14;
     const Ptr<Object_08C0BCDC_self> self = object + static_cast<u32>(signed_of(offset) >> 1);
     u32 target = pointer;
     Ptr<Object_08C0BCDC_entry> entry = 0u;
     if ((offset & 1u) != 0u) {
         entry = self->f0 + pointer;
-        target = entry->f0;
+        target = entry->target;
     }
     low_word_before(game, entry);
     const u32 first = call_address(game, target, {self, object, pointer, target}).v0;
 
-    const u32 second_offset = binding->f20;
+    const u32 second_offset = binding->second_offset;
     const u32 second_pointer = binding->f1C;
     const Ptr<Object_08C0BCDC_second_self> second_self = first + static_cast<u32>(signed_of(second_offset) >> 1);
     u32 second_target = second_pointer;
-    if ((second_offset & 1u) != 0u) second_target = word(game, second_self->f0 + second_pointer);
+    if ((second_offset & 1u) != 0u) second_target = word(game, second_self->base + second_pointer);
     return call_pointer(game, second_target, {second_self, first}).v0;
 }
 

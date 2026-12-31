@@ -37,7 +37,7 @@ GT_FUNCTION(0x08ADDCD4u, get_available_entry, Word, (Game &game, s32 index, u32 
             return entry;
         }
     }
-    if (report != 0u && (g_log_flags->f0 & 2u) != 0u) {
+    if (report != 0u && (g_log_flags->flags & 2u) != 0u) {
         log_formatted_message(game, g_log_target, text_08C90FE4, 0x5Bu, text_08C90FF0, report, static_cast<u32>(index));
     }
     return 0u;
@@ -74,22 +74,22 @@ GT_FUNCTION(0x08AE2FE8u, release_active_record, Void, (Game &game, u32 self, u32
     const Ptr<Object_08AE2FE8_after> node = get_active_record(game, self, 0u);
     if (node == 0u) return;
     dispatch_message_by_code(game, self, &g_active_record_release_message);
-    const Ptr<Object_08AE2FE8_after> next = node->f0;
+    const Ptr<Object_08AE2FE8_after> next = node->next;
     node->fC = 0u;
     if (next != node) {
-        const Ptr<Object_08AE2FE8_after> after = node->f4;
-        next->f4 = after;
-        const Ptr<Object_08AE2FE8_after> previous = node->f4;
-        node->f4 = node;
-        previous->f0 = next;
-        node->f0 = node;
+        const Ptr<Object_08AE2FE8_after> after = node->after;
+        next->after = after;
+        const Ptr<Object_08AE2FE8_after> previous = node->after;
+        node->after = node;
+        previous->next = next;
+        node->next = node;
     }
     const Ptr<Object_08AE2FE8_after> head = g_active_record_head;
-    node->f4 = pointer_cast<Object_08AE2FE8_after>(&g_active_record_head);
-    head->f4 = node;
-    const Ptr<Object_08AE2FE8_after> link = node->f4;
-    node->f0 = head;
-    link->f0 = node;
+    node->after = pointer_cast<Object_08AE2FE8_after>(&g_active_record_head);
+    head->after = node;
+    const Ptr<Object_08AE2FE8_after> link = node->after;
+    node->next = head;
+    link->next = node;
 }
 
 // Object in a0: counter at +0x6C, flag byte at +0x5A, entry at +0x10 whose +0x10 is a slot list. A negative counter is an
@@ -101,8 +101,8 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     const u32 counter = self->loop_count;
     if (signed_of(counter) < 0) {
-        if ((g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C9145C, 0x275u, text_08C91508);
+        if ((g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C9145C, 0x275u, text_08C91508);
         }
         return 1u;
     }
@@ -167,8 +167,8 @@ GT_FUNCTION(0x08AE417Cu, jump_to_position, Word, (Game &game, Ptr<Object_08AE367
         object->current_position = object->start_position + code;
         return 0u;
     }
-    if ((g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C9145C, 0x484u, text_08C91538, code);
+    if ((g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C9145C, 0x484u, text_08C91538, code);
     }
     return 1u;
 }
