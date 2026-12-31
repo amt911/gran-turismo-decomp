@@ -22,6 +22,7 @@
 // In the checked form a field is a reference to memory, not its value: `auto x = p->load;` does not compile, write the type.
 #pragma once
 
+#include "gt/memory_access.hpp"
 #include "gt/game_memory.hpp"
 
 #include <bit>
@@ -123,7 +124,7 @@ inline constexpr u32 bytes_of = detail::Shape<T>::bytes;
 #ifndef GT_PLAIN_MEMORY
 // ---- Checked: a field knows its address and reads or writes it through GuestMemory. ----
 
-inline void use_memory(psprecomp::GuestMemory &memory) { detail::memory = &memory; }
+inline void use_memory(gt::Memory &memory) { detail::memory = &memory; }
 
 namespace detail {
 
@@ -350,7 +351,7 @@ struct Bits {
 
 }  // namespace detail
 
-inline void use_memory(psprecomp::GuestMemory &memory) {
+inline void use_memory(gt::Memory &memory) {
     constexpr u32 kRam = 0x08000000u, kVideo = 0x04000000u;
     const auto ram = reinterpret_cast<std::uintptr_t>(memory.raw_pointer(kRam, 1u)), video = reinterpret_cast<std::uintptr_t>(memory.raw_pointer(kVideo, 1u));
 #ifdef GT_POINTER_BASE

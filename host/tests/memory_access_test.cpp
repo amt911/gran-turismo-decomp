@@ -79,7 +79,8 @@ void run(u32 megabytes) {
     old.give(kGiven, window.stacks().first(kGivenBytes));
     gt::PlacedMemory placed(window.base(), megabytes << 20u);
     check(!placed.contains(kGiven), "nothing is there before it is given");
-    placed.give(kGiven, kGivenBytes);
+    placed.give(kGiven, window.stacks().first(kGivenBytes));
+    check(!answer([&] { return placed.give(kGiven, window.ram().first(16u)), 0; }), "memory that is somewhere else is not given");
     std::mt19937 random(megabytes);
     compare(old, placed, megabytes << 20u, random);
 

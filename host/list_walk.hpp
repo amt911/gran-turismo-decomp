@@ -2,7 +2,7 @@
 // The same rules as the renderer that draws them (lcs-recomp, lcs/host/lcs_ge_exec.cpp).
 #pragma once
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <array>
 #include <cstdint>
@@ -24,7 +24,7 @@ struct ListWalk {
 inline constexpr std::uint32_t kLongestList = 2'000'000u;  // the renderer's
 
 template <class Visit>  // visit(address, word)
-ListWalk walk_list(const psprecomp::GuestMemory &memory, std::uint32_t list, Visit visit) {
+ListWalk walk_list(const gt::Memory &memory, std::uint32_t list, Visit visit) {
     ListWalk walk;
     std::array<std::uint32_t, 16> returns{};
     std::uint32_t depth = 0u, base = 0u, offset = 0u, next = list & 0x0FFFFFFFu;

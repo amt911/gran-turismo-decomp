@@ -3,7 +3,7 @@
 // The vertices and textures that a list points at are not in it.
 #pragma once
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -14,7 +14,7 @@ class ListLog {
 public:
     // Neither opens nor closes the file. `words`: the number of the list whose words are written; -1, none.
     ListLog(std::FILE *file, long long words) : file_(file), words_(words) {}
-    void add(const psprecomp::GuestMemory &memory, std::uint32_t list, std::uint64_t vblank);
+    void add(const gt::Memory &memory, std::uint32_t list, std::uint64_t vblank);
 
 private:
     std::FILE *file_;
@@ -23,6 +23,6 @@ private:
 };
 
 // Writes the list where GT_LIST_LOG says; nothing without it.
-void log_list(const psprecomp::GuestMemory &memory, std::uint32_t list, std::uint64_t vblank);
+void log_list(const gt::Memory &memory, std::uint32_t list, std::uint64_t vblank);
 
 } // namespace gt

@@ -6,6 +6,7 @@
 #define ge_gpu_backend_accumulate_hardware_triangles headless_accumulate
 #define ge_gpu_backend_append_strips headless_append
 #define lcs_render_configuration headless_configuration
+#include "gt/memory_access.hpp"
 #include "../headless_backends.cpp"
 #undef ge_gpu_backend_active
 #undef ge_gpu_backend_graphics_ready
@@ -122,7 +123,7 @@ std::array<u32, 256> start(u32 type, u32 material) {
 }
 
 // Draws the list as the reader does (host/gt_ge_exec.cpp): each word, and after a strip what follows it at once, when `groups`.
-Seen play(psprecomp::GuestMemory &memory, std::array<u32, 256> commands, std::uint64_t revision, bool groups) {
+Seen play(gt::Memory &memory, std::array<u32, 256> commands, std::uint64_t revision, bool groups) {
     card.clear(), indices.clear();
     u32 vertices = kVertices;
     for (u32 pc = kList;;) {
@@ -140,7 +141,7 @@ Seen play(psprecomp::GuestMemory &memory, std::array<u32, 256> commands, std::ui
     return {card, indices, commands, vertices};
 }
 
-void model(psprecomp::GuestMemory &memory, u32 seed, const std::vector<u32> &words) {
+void model(gt::Memory &memory, u32 seed, const std::vector<u32> &words) {
     u32 at = kList;
     for (const u32 word : words) memory.store32(at, word), at += 4u;
     memory.store32(at, 0x0B000000u);
@@ -151,7 +152,7 @@ void model(psprecomp::GuestMemory &memory, u32 seed, const std::vector<u32> &wor
 
 int main() {
     setenv("PSPRECOMP_GE_GPU_SKIP_SOFTWARE_RASTER", "1", 1);
-    psprecomp::GuestMemory memory;
+    gt::Memory memory;
     std::uint64_t revision = 1u;
     const auto strip = [](u32 count) { return 0x04040000u | count; };
     const auto level = [](u32 value) { return 0xC8000000u | value; };

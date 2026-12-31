@@ -5,7 +5,7 @@
 // (colour masked off), then the ghost is drawn with "alpha & 0x80 == 0x80", so only the pattern's pixels show it.
 #include "ge_renderer.hpp"
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <array>
 #include <memory>
@@ -28,7 +28,7 @@ constexpr std::uint32_t kRed = 0xFF0000FFu;
 constexpr std::uint32_t kBlue = 0x00FF0000u;  // alpha 0: outside the pattern
 constexpr std::uint32_t kBlueMarked = 0xFFFF0000u;  // alpha 0xFF: inside the pattern
 
-std::uint32_t pixel(psprecomp::GuestMemory &memory, std::uint32_t x, std::uint32_t y) {
+std::uint32_t pixel(gt::Memory &memory, std::uint32_t x, std::uint32_t y) {
     return memory.load32(kFramebuffer + (y * 512u + x) * 4u);
 }
 
@@ -43,9 +43,9 @@ struct Draw {
 
 // Columns 0-7 of rows 0-7: even columns hold kBlueMarked, odd ones kBlue. A red 8x8 rectangle (sprite, or two
 // through-mode triangles) is drawn over it with `d`.
-std::unique_ptr<psprecomp::GuestMemory> draw(const Draw &d) {
-    auto owned = std::make_unique<psprecomp::GuestMemory>();
-    psprecomp::GuestMemory &memory = *owned;
+std::unique_ptr<gt::Memory> draw(const Draw &d) {
+    auto owned = std::make_unique<gt::Memory>();
+    gt::Memory &memory = *owned;
     for (std::uint32_t y = 0; y < 16u; ++y)
         for (std::uint32_t x = 0; x < 16u; ++x)
             memory.store32(kFramebuffer + (y * 512u + x) * 4u, (x % 2u) == 0u ? kBlueMarked : kBlue);

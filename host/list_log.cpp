@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "list_log.hpp"
 
 #include "list_walk.hpp"
@@ -8,7 +9,7 @@
 
 namespace gt {
 
-void ListLog::add(const psprecomp::GuestMemory &memory, std::uint32_t list, std::uint64_t vblank) {
+void ListLog::add(const gt::Memory &memory, std::uint32_t list, std::uint64_t vblank) {
     std::uint64_t hash = 0xCBF29CE484222325u;  // FNV-1a, a word at a time
     const ListWalk walk = walk_list(memory, list, [&](std::uint32_t, std::uint32_t word) { hash = (hash ^ word) * 0x100000001B3u; });
     static const char *const kEnds[] = {"finished", "too long", "outside the memory"};
@@ -21,7 +22,7 @@ void ListLog::add(const psprecomp::GuestMemory &memory, std::uint32_t list, std:
     std::fflush(file_);  // a run that is stopped leaves what it had
 }
 
-void log_list(const psprecomp::GuestMemory &memory, std::uint32_t list, std::uint64_t vblank) {
+void log_list(const gt::Memory &memory, std::uint32_t list, std::uint64_t vblank) {
     static std::optional<ListLog> log = []() -> std::optional<ListLog> {
         const char *path = std::getenv("GT_LIST_LOG"), *words = std::getenv("GT_LIST_WORDS");
         if (path == nullptr || *path == '\0') return std::nullopt;

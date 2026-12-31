@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "platform/console.hpp"
 
 #include "platform/answers.hpp"
@@ -15,7 +16,7 @@ void host::start_console(psprecomp::Runtime &runtime) {
 }
 
 psprecomp::Runtime &host::console() { return *running; }
-psprecomp::GuestMemory &host::memory() { return running->memory(); }
+gt::Memory &host::memory() { return running->memory(); }
 std::string host::text_at(u32 address) { return memory().read_c_string(address); }
 s32 host::new_number() { return next_number++; }
 

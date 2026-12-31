@@ -1,4 +1,5 @@
 // host/game_state.hpp: the named accessors of the mod SDK against a guest memory image built here.
+#include "gt/memory_access.hpp"
 #include "game_state.hpp"
 
 #include <cmath>
@@ -19,8 +20,8 @@ constexpr std::uint32_t kCell = 0x08F6AC00u;
 
 int main() {
     using namespace gt::game_state;
-    auto owned = std::make_unique<psprecomp::GuestMemory>();
-    psprecomp::GuestMemory &m = *owned;
+    auto owned = std::make_unique<gt::Memory>();
+    gt::Memory &m = *owned;
     std::uint32_t value = 7u;
     check(!money_get(m, value) && value == 7u, "money: an empty cell is not the balance");
     m.store32(kCell, 100000u);

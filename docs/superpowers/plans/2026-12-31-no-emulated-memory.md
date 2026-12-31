@@ -41,18 +41,17 @@ the host uses, with the names and errors of `GuestMemory`.
 **Files:** `include/gt/guest.hpp`, `include/gt/memory.hpp`, `host/{game_state,mesh_blob,gt_ge_exec,texture_dump,texture_extract,utility_dialog,list_log,import_lists,draw/direct}.*`, their tests.
 
 - [ ] Replace the type's name. In the comparison build it is an alias: `tools.same_code` over the whole of `src/` says *same*.
-- [ ] `grep -rn GuestMemory include host src` gives only `memory_access.hpp`, `game_memory.hpp` and `diff_harness.cpp`.
+- [x] `grep -rn GuestMemory include host src` gives only `memory_access.hpp`, `game_memory.hpp` and `diff_harness.cpp`.
 
 ### Task 3: the played build's own runtime
 
-**Files:** create `include/gt/runtime.hpp`, `host/own_runtime.cpp`, `host/tests/own_runtime_test.cpp`; modify `CMakeLists.txt`.
+**Changed on the way:** the plan said a `gt::Runtime` that 96 files would have to name. There is a shorter way: `host/own/psprecomp/runtime.hpp` and `guest_memory.hpp`
+have the recompiler's names and come first in the played build (`gt_own_core`, `GT_OWN_RUNTIME`), so the host and the drawing library are written once and no patch is needed.
 
-**Produces:** `gt::Runtime` with what is used of `psprecomp::Runtime` without recompiled code: `memory()`, `cpu()`, `stop/stopped/stop_reason/clear_stop`,
-`register_function`, `register_hle`, `function_at`, `function_count`. The comparison build keeps the library's, by alias.
+**Files:** `host/own/psprecomp/{guest_memory,runtime}.hpp`, `host/own/runtime.cpp`, `host/tests/runtime_test.cpp`, `CMakeLists.txt`.
 
-- [ ] Count first what the 16 other members it uses are for (`drop_regs`, `spill`, `reload`, `call_slot_*`…): those of the calls by register go away with the
-  recompiled code, or stay in the comparison build only.
-- [ ] A test of its own for each member, against the library's as in Task 1.
+- [x] Count first what is used: 20 members of the runtime and 6 functions about threads and the clock. What counted the depth of generated calls does nothing here.
+- [x] One test, built with each of the two runtimes: the same expectations.
 - [ ] The played build links without `guest_memory.cpp` and `runtime.cpp` of the library.
 
 ### Task 4: checks

@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "own_module.hpp"
 
 #include <algorithm>
@@ -26,7 +27,7 @@ Module describe(const psprecomp::Elf32Image &program, const psprecomp::PspModule
     return module;
 }
 
-void write_info(psprecomp::GuestMemory &memory, std::uint32_t at, const Module &module) {
+void write_info(gt::Memory &memory, std::uint32_t at, const Module &module) {
     memory.store8(at + 4u, static_cast<std::uint8_t>(module.parts.size()));
     for (std::size_t i = 0u; i < kMostParts; ++i) {
         const Part part = i < module.parts.size() ? module.parts[i] : Part{};

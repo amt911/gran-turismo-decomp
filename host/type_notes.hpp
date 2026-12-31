@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <iosfwd>
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 namespace gt::type_notes {
 
@@ -14,7 +14,7 @@ namespace gt::type_notes {
 inline constexpr std::uint32_t kTablesStart = 0x08C7A7DCu, kTablesEnd = 0x08CDC500u;
 
 bool enabled();
-void note(const psprecomp::GuestMemory &memory, std::uint32_t function, const std::array<std::uint32_t, 8> &arguments);
+void note(const gt::Memory &memory, std::uint32_t function, const std::array<std::uint32_t, 8> &arguments);
 void write(std::ostream &out);  // one line per different one: `address parameter table count`
 void save();                    // to GT_TYPE_NOTES, when it is set
 

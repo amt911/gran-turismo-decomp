@@ -66,6 +66,19 @@ add_library(psprecomp_core STATIC
 )
 target_include_directories(psprecomp_core PUBLIC "${GT_FRAMEWORK_DIR}/include")
 
+option(GT_PLAIN_MEMORY "The game's memory at its real addresses, without a check per access" OFF)
+# The program that is played, without recompiled code and with the memory at its place, has a runtime of ours: no emulated memory inside. Of the
+# recompiler only the readers of the program's file stay. host/own/ comes first, so `psprecomp/runtime.hpp` is ours for every file that asks for it.
+add_library(gt_own_core STATIC host/own/runtime.cpp "${GT_FRAMEWORK_DIR}/src/elf32.cpp" "${GT_FRAMEWORK_DIR}/src/nid_registry.cpp"
+    "${GT_FRAMEWORK_DIR}/src/sha256.cpp")
+target_include_directories(gt_own_core PUBLIC host/own include "${GT_FRAMEWORK_DIR}/include")
+target_compile_definitions(gt_own_core PUBLIC GT_OWN_RUNTIME)
+if(GT_PLAIN_MEMORY AND NOT GT_RECOMPILED)
+    set(GT_CORE gt_own_core)
+else()
+    set(GT_CORE psprecomp_core)
+endif()
+
 if(GT_RECOMPILED)
     file(GLOB GT_GENERATED_SOURCES CONFIGURE_DEPENDS "${GT_GENERATED_DIR}/*.cpp")
     add_library(gt_generated STATIC ${GT_GENERATED_SOURCES})
@@ -76,7 +89,7 @@ if(GT_RECOMPILED)
 else()
     add_library(gt_own_functions STATIC host/own_functions.cpp)  # in its place: what the dispatcher finds at each address
     target_include_directories(gt_own_functions PRIVATE host include)
-    target_link_libraries(gt_own_functions PUBLIC psprecomp_core)
+    target_link_libraries(gt_own_functions PUBLIC ${GT_CORE})
     set(GT_FUNCTIONS gt_own_functions)
 endif()
 
@@ -89,7 +102,6 @@ endif()
 
 # The game's memory at the PSP's addresses, and the structs of include/gt/memory.hpp as plain C++ structs there: for playing. The gate needs
 # the checked form. GT_POINTER_BASE is for a system that does not give a program those addresses: the same, with a number added to each.
-option(GT_PLAIN_MEMORY "The game's memory at its real addresses, without a check per access" OFF)
 option(GT_POINTER_BASE "With GT_PLAIN_MEMORY: the memory anywhere, and its place added to each address" OFF)
 set(GT_PLAIN_FLAGS -DGT_PLAIN_MEMORY -fno-strict-aliasing -fno-delete-null-pointer-checks
     $<$<CXX_COMPILER_ID:GNU>:--param=min-pagesize=0>)
@@ -120,7 +132,7 @@ find_package(Threads REQUIRED)
 file(GLOB_RECURSE GT_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
 add_library(gt_game_objs OBJECT ${GT_DECOMP_SOURCES})
 target_include_directories(gt_game_objs PRIVATE host include "${GT_LCS_HOST_DIR}")
-target_link_libraries(gt_game_objs PRIVATE psprecomp_core)
+target_link_libraries(gt_game_objs PRIVATE ${GT_CORE})
 # A word where a float is wanted, or the other way round, is never meant in the decompiled code: the bits have to be kept (`float_of`, `bits_of`),
 # and C++ converts the number without a word (docs/FINDINGS.md).
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -187,14 +199,14 @@ add_library(gt_platform OBJECT
     host/utility_dialog.cpp
 )
 target_include_directories(gt_platform PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
-target_link_libraries(gt_platform PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
+target_link_libraries(gt_platform PRIVATE ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_platform gt_kirk_slot_keys)
 # PSP fonts fetched by tools/setup.sh (never committed): where host/platform/fonts.cpp looks for them.
 target_compile_definitions(gt_platform PRIVATE
     GT_DEFAULT_FONT_DIR="${CMAKE_SOURCE_DIR}/tools/src/ppsspp-fonts/assets/flash0/font")
 add_library(gt_main_obj OBJECT host/main.cpp)  # apart: a test has a main of its own
 target_include_directories(gt_main_obj PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
-target_link_libraries(gt_main_obj PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
+target_link_libraries(gt_main_obj PRIVATE ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_main_obj gt_kirk_slot_keys)
 if(NOT GT_RECOMPILED)
     target_compile_definitions(gt_main_obj PRIVATE GT_WITHOUT_RECOMPILED)
@@ -242,7 +254,7 @@ target_include_directories(gt_host_objs PRIVATE host include "${GT_LCS_HOST_DIR}
 # GT_TEXTURE_DUMP (host/texture_dump.cpp): stb_image_write and xxHash, header-only, fetched by tools/setup.sh.
 set_source_files_properties(host/texture_dump.cpp host/texture_name.cpp host/texture_extract.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/tools/src/stb;${CMAKE_SOURCE_DIR}/tools/src/xxhash")
-target_link_libraries(gt_host_objs PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
+target_link_libraries(gt_host_objs PRIVATE ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_host_objs gt_kirk_slot_keys)
 # Host UI (lcs patch 0069): Barlow + stb_truetype fetched by tools/setup.sh (never committed); without the font the UI draws in 5x7.
 set(GT_UI_FONT_DIR "${CMAKE_SOURCE_DIR}/tools/src/fonts")
@@ -253,7 +265,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 # and the boot checks run this one.
 add_executable(gt_native $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
-target_link_libraries(gt_native PRIVATE ${GT_FUNCTIONS} psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
+target_link_libraries(gt_native PRIVATE ${GT_FUNCTIONS} ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
 # gt_play: the same game with lcs-recomp's real host backends (SDL2 window and input, audio output,
 # Vulkan GE backend), compiled from the pinned checkout (MIT, not vendored), plus our hooks for what
@@ -359,7 +371,7 @@ if(GT_PLAY)
     endif()
     target_include_directories(gt_play BEFORE PRIVATE "${GT_PLAY_GENERATED}")
     target_include_directories(gt_play PRIVATE host "${GT_LCS_HOST_DIR}")
-    target_link_libraries(gt_play PRIVATE ${GT_FUNCTIONS} psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
+    target_link_libraries(gt_play PRIVATE ${GT_FUNCTIONS} ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
                           PkgConfig::VULKAN Threads::Threads ${CMAKE_DL_LIBS})
     # The user's settings live in build/gt_play.ini: copy the template only when there is none, so a reconfigure or a
     # pull that changes config/gt_play.ini doesn't wipe them (keys an older copy lacks take the program's defaults).
@@ -626,6 +638,13 @@ target_compile_options(game_window_at_zero_tests PRIVATE -UGT_POINTER_BASE)
 target_compile_options(game_window_based_tests PRIVATE -DGT_POINTER_BASE)
 target_compile_options(memory_access_at_zero_tests PRIVATE -UGT_POINTER_BASE)
 target_compile_options(memory_access_based_tests PRIVATE -DGT_POINTER_BASE)
+# The same test with the recompiler's runtime and with ours.
+foreach(core psprecomp_core gt_own_core)
+    add_executable(runtime_${core}_tests host/tests/runtime_test.cpp host/game_window.cpp)
+    target_include_directories(runtime_${core}_tests PRIVATE host include)
+    target_link_libraries(runtime_${core}_tests PRIVATE ${core})
+    add_test(NAME runtime_${core} COMMAND runtime_${core}_tests)
+endforeach()
 add_executable(guest_view_tests host/tests/guest_view_test.cpp)
 target_include_directories(guest_view_tests PRIVATE include)
 target_link_libraries(guest_view_tests PRIVATE psprecomp_core)

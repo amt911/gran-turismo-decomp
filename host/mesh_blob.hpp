@@ -4,7 +4,7 @@
 // are thin wrappers over these functions.
 #pragma once
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -30,7 +30,7 @@ inline std::uint32_t copy_bytes(const BlobInfo &info) { return info.command_byte
 // with the deformation probe 2026-11-14). False for a second, different VADR, an unknown format or vertices outside guest memory.
 // Known formats (FACTS): 0x122 stride 14 / position +8, 0x130, 0x112 and 0x11A stride 12 / position +6, 0x118 stride 8 / position +2 (GE vertex type:
 // uv, color, normal, position, each aligned to its size; a morphing type such as 0x40112 stays unknown).
-bool parse_blob(const psprecomp::GuestMemory &memory, std::uint32_t blob, BlobInfo &out);
+bool parse_blob(const gt::Memory &memory, std::uint32_t blob, BlobInfo &out);
 
 // One run of vertices a blob draws: a VADR (or a VTYPE change inside one) starts it, each PRIM continues it. Blobs of the player's body have
 // several (docs/FINDINGS.md "Crash deformation: the dent is not visible yet": 0x090EB4D0 has two VADRs, entry 22 two, ...). `parse_blob` refuses
@@ -44,18 +44,18 @@ struct Run {
 };
 constexpr std::uint32_t kMaxRuns = 16u;
 // True when the command list reaches its RET; `runs` then holds the runs (possibly none). Runs whose vertices are not in guest memory are skipped.
-bool parse_runs(const psprecomp::GuestMemory &memory, std::uint32_t blob, std::vector<Run> &runs);
-bool read_run_vertex(const psprecomp::GuestMemory &memory, const Run &run, std::uint32_t index, std::int16_t xyz[3]);
-bool write_run_vertex(psprecomp::GuestMemory &memory, const Run &run, std::uint32_t index, const std::int16_t xyz[3]);
+bool parse_runs(const gt::Memory &memory, std::uint32_t blob, std::vector<Run> &runs);
+bool read_run_vertex(const gt::Memory &memory, const Run &run, std::uint32_t index, std::int16_t xyz[3]);
+bool write_run_vertex(gt::Memory &memory, const Run &run, std::uint32_t index, const std::int16_t xyz[3]);
 // The s8 normal of a vertex of a run that has one (false for a run without, or an index past the count).
-bool read_run_normal(const psprecomp::GuestMemory &memory, const Run &run, std::uint32_t index, std::int8_t xyz[3]);
-bool write_run_normal(psprecomp::GuestMemory &memory, const Run &run, std::uint32_t index, const std::int8_t xyz[3]);
+bool read_run_normal(const gt::Memory &memory, const Run &run, std::uint32_t index, std::int8_t xyz[3]);
+bool write_run_normal(gt::Memory &memory, const Run &run, std::uint32_t index, const std::int8_t xyz[3]);
 
-bool read_vertex(const psprecomp::GuestMemory &memory, const BlobInfo &info, std::uint32_t index, std::int16_t xyz[3]);
-bool write_vertex(psprecomp::GuestMemory &memory, const BlobInfo &info, std::uint32_t index, const std::int16_t xyz[3]);
+bool read_vertex(const gt::Memory &memory, const BlobInfo &info, std::uint32_t index, std::int16_t xyz[3]);
+bool write_vertex(gt::Memory &memory, const BlobInfo &info, std::uint32_t index, const std::int16_t xyz[3]);
 
 // Copies the command list and the vertices to `destination` (copy_bytes(info) bytes) and points the copy's VADR (and the BASE before it) at
 // the copy's own vertices. False when the source does not parse or the destination does not fit.
-bool copy_blob(psprecomp::GuestMemory &memory, std::uint32_t blob, std::uint32_t destination);
+bool copy_blob(gt::Memory &memory, std::uint32_t blob, std::uint32_t destination);
 
 } // namespace gt::mesh

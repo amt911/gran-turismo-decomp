@@ -6,8 +6,12 @@
 #pragma once
 
 #include "psprecomp/common.hpp"
+#ifndef GT_OWN_RUNTIME
+#include "psprecomp/guest_memory.hpp"
+#endif
 
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -28,7 +32,10 @@ public:
     PlacedMemory &operator=(const PlacedMemory &) = delete;
 
     // One more piece that the console does not have, already at its place: the stacks of the threads.
-    void give(std::uint32_t address, std::uint32_t bytes) noexcept { given_ = address, given_bytes_ = bytes; }
+    void give(std::uint32_t address, std::span<std::uint8_t> memory) {
+        if (memory.data() != place(canonical(address))) throw psprecomp::Error("The memory given for " + hexadecimal(address) + " is not at its place");
+        given_ = address, given_bytes_ = static_cast<std::uint32_t>(memory.size());
+    }
 
     [[nodiscard]] std::uint32_t size() const noexcept { return main_bytes_; }
     [[nodiscard]] std::uint32_t vram_size() const noexcept { return kVideoSize; }
@@ -53,6 +60,16 @@ public:
     void store8(std::uint32_t address, std::uint8_t value) { store(address, value); }
     void store16(std::uint32_t address, std::uint16_t value) { store(address, value); }
     void store32(std::uint32_t address, std::uint32_t value) { store(address, value); }
+
+    void memory_barrier() const noexcept { std::atomic_thread_fence(std::memory_order_seq_cst); }
+
+    // The names by which the drawing library asks for the same (lcs-recomp's ge_renderer.cpp).
+    static constexpr std::uint32_t kVramPhysicalBase = kVideo;
+    [[nodiscard]] std::uint8_t aot_load8(std::uint32_t address) const { return load8(address); }
+    [[nodiscard]] std::uint16_t aot_load16(std::uint32_t address) const { return load16(address); }
+    [[nodiscard]] std::uint32_t aot_load32(std::uint32_t address) const { return load32(address); }
+    void aot_store16(std::uint32_t address, std::uint16_t value) { store16(address, value); }
+    void aot_store32(std::uint32_t address, std::uint32_t value) { store32(address, value); }
 
     void copy_in(std::uint32_t address, std::span<const std::uint8_t> data) {
         std::uint8_t *to = checked(address, data.size());
@@ -108,5 +125,11 @@ private:
     std::uintptr_t base_;
     std::uint32_t main_bytes_, given_ = 0u, given_bytes_ = 0u;
 };
+
+#ifdef GT_OWN_RUNTIME
+using Memory = PlacedMemory;
+#else
+using Memory = psprecomp::GuestMemory;
+#endif
 
 }  // namespace gt

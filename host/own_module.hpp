@@ -2,6 +2,7 @@
 // libraries are modules too on a PSP; here they are this host, and no list has them.)
 #pragma once
 
+#include "gt/memory_access.hpp"
 #include "psprecomp/elf32.hpp"
 #include "psprecomp/runtime.hpp"
 
@@ -38,6 +39,6 @@ Module describe(const psprecomp::Elf32Image &program, const psprecomp::PspModule
 
 // The record of sceKernelQueryModuleInfo, at `at`: there is memory for all of it.
 inline constexpr std::uint32_t kInfoBytes = 0x60u;
-void write_info(psprecomp::GuestMemory &memory, std::uint32_t at, const Module &module);
+void write_info(gt::Memory &memory, std::uint32_t at, const Module &module);
 
 } // namespace gt::own_module
