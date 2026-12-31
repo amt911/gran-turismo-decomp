@@ -5107,3 +5107,14 @@ on the stack: a saved register, `08CF0000` in the original and `08D69100` in our
   facet's table after they had written in their frame: it only shows when the facet is inside that frame.
 - **A pad that only goes on is not a clean-up.** 67 of the 235 have a landing pad with nothing in it (`throw()` specifications that hold, or a guard with nothing to give back).
 - **One clang per file, for 110 files at once, is 19.6 GB,** and `systemd-oomd` closes the whole terminal: `xargs -P4`, inside `gt-heavy.slice`.
+
+## The list of functions lacked 42, and the build without recompiled code found them (2026-12-31)
+
+- **36,051 functions, not 36,009.** The first program without recompiled code stopped at `08BB88F4`, a loop that a table of the program enters and no list had. Asking the
+  ELF for every address that something points at, and that belongs to no function, gave 42: 26 are doors of three instructions before a destructor (a class with two bases), two are the program's own `.init` and `.fini`, and among the
+  rest was the function that updates the whole display of a race (`088162F4`, 954 instructions), which only a method reaches.
+- **As long as the recompiled code is inside, a missing function costs nothing and says nothing:** the original runs in its place. Only the build without it is a proof that the list is complete.
+- **Random inputs said "equal" for a function that nobody had tested.** The display of the race takes sixty pointers of its object, and a random one is valid half of the times: no input went past the first few. Two of three faults put in on purpose were not seen.
+  With valid pointers in the object that the function receives, and a third of the other values 0, the runs reach the end and the fault is seen. Put a fault in before believing "equal" for a long function.
+- **A second reading written by another model, without seeing the first, found a real mistake** (a condition the wrong way round) that the random inputs had let pass.
+- **A syntax check that cuts its output at 8 lines hides the errors behind the warnings.** Errors first, or errors only.
