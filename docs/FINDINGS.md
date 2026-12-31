@@ -4465,6 +4465,7 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   before "fixing" a payload.
 
 ## A caller of setjmp cannot be decompiled either, and only `--decomp on` says so (2026-12-22)
+- **Superseded on 2026-12-31:** they are written now, with a C++ exception (last entry of this file). What it says about diff mode still holds.
 - With every function decompiled the game stopped before the main menu: "fiber return address reached with no suspended fiber" (exit 3) or a pad
   wait that timed out (exit 97). Eleven synthetic scenes, 18 live routes in diff mode and the 90 s diff run were clean: in diff mode the
   original's result is the one that goes on, so a body that breaks what happens *after* it is never seen.
