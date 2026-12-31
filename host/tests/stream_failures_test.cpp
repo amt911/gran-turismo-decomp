@@ -124,8 +124,8 @@ int main() {
         {"read_short_from_stream", [](Game &g) { return read_short_from_stream(g, kStream, kPlace); }},
         {"read_unsigned_short_from_stream", [](Game &g) { return read_unsigned_short_from_stream(g, kStream, kPlace); }},
         {"read_bool_from_stream", [](Game &g) { return read_bool_from_stream(g, kStream, kPlace); }},
-        {"read_character", [](Game &g) { return read_character(g, kStream, kPlace); }, kStream, kBad | kFailed},
-        {"read_character_2", [](Game &g) { return read_character_2(g, kStream, kPlace); }},
+        {"read_character", [](Game &g) { return read_character(g, kStream, kPlace); }},
+        {"read_character_2", [](Game &g) { return read_character_2(g, kStream, kPlace); }, kStream, kBad | kFailed},
         {"write_characters", [](Game &g) { return write_characters(g, kStream, kText, 3u); }},
         {"read_available_characters", [](Game &g) { return read_available_characters(g, kStream, kPlace, 3u); }, 0u},
         {"putback_character", [](Game &g) { return putback_character(g, kStream, 'a'); }},
@@ -160,7 +160,14 @@ int main() {
             const uint32_t globals = get_exception_globals(game);
             uint32_t gave = 0u, seen = 0u, object = 0u;
             unsigned synced_on_the_way = 0u;
-            gt::catching(game, [&] { gave = one.call(game); }, [&](uint32_t exception) {
+            const auto call = [&] {
+                try {
+                    gave = one.call(game);
+                } catch (const std::exception &error) {
+                    std::fprintf(stderr, "FAIL: %s: %s: %s\n", one.name, error.what(), rt.stop_reason().c_str()), std::exit(1);
+                }
+            };
+            gt::catching(game, call, [&](uint32_t exception) {
                 seen = exception, synced_on_the_way = synced;
                 object = begin_catch(game, exception);
                 end_catch(game);
