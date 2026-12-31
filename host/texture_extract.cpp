@@ -1,6 +1,7 @@
 #include "texture_extract.hpp"
 
 #include "ge_renderer.hpp"
+#include "game_window.hpp"
 #include "gt/memory_access.hpp"
 #include "texture_name.hpp"
 #include "txs3.hpp"
@@ -181,7 +182,12 @@ int run(int argc, char **argv) {
         if (entry.is_regular_file()) files.push_back(entry.path());
     std::sort(files.begin(), files.end());
 
+#ifdef GT_OWN_RUNTIME
+    const GameWindow window;
+    gt::Memory memory(window.base(), static_cast<std::uint32_t>(window.ram().size()));
+#else
     gt::Memory memory;
+#endif
     const std::vector<std::uint8_t> zeros(kSlack);
     std::map<std::string, std::size_t> counts;
     for (const fs::path &path : files) {
