@@ -198,7 +198,13 @@ int main() {
     memory.store32(kStream, kMethods), memory.store32(kState + 0x78u, kBuffer), memory.store32(kState + 0x84u, kFacet), memory.store32(kState + 0x6Cu, kLocale);
     memory.store32(kLocale + 0xCu, kSlots), memory.store32(kFacetMethods + 0x24u, kFloatReader), memory.store32(kNumberCacheMethods + 4u, kUnfinished);
     deleted = 0u;
-    const uint32_t gave = read_float_from_stream(game, kStream, kPlace);
+    uint32_t gave = 0u;
+    try {
+        gave = read_float_from_stream(game, kStream, kPlace);
+    } catch (const std::exception &error) {
+        std::fprintf(stderr, "FAIL: a float without its facet: %s: %s\n", error.what(), rt.stop_reason().c_str());
+        return 1;
+    }
     const uint32_t globals = get_exception_globals(game), state = memory.load32(kState + 0x14u);
     if (gave != kStream || state != kBad || deleted != 1u || characters != 1u || unfinished != 1u || memory.load32(globals) != 0u || memory.load32(globals + 4u) != 0u ||
         ctx.gpr[29] != kStack || rt.stopped()) {
