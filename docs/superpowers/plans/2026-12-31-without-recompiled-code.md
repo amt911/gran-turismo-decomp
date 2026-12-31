@@ -28,7 +28,7 @@ does not change: it needs the original.
 - [x] `tools/function_list.py` finds them: 36,051 functions in all.
 - [x] Written, with names, signatures and types. Compared with the original on random inputs; `08BB88FC`, `08BF9F3C` and `08B35ED0`, which that tool
   cannot run, by synthetic cases.
-- [ ] Six of them were never generated (nothing in the original points at them): `config/extra_seeds.txt`.
+- [x] Six of them were never generated (nothing in the original points at them): `config/extra_seeds.txt`.
 
 ### Task 2: the option
 
@@ -36,9 +36,9 @@ does not change: it needs the original.
 
 **Interfaces:** `void gt::register_own_functions(psprecomp::Runtime &, std::span<const psprecomp::ImportStub>)`: our functions and the imports of the ELF.
 
-- [ ] Test: a registered address runs our function; an import's address answers and returns to `ra`; an address with nothing stops the run with both addresses.
-- [ ] `GT_RECOMPILED` (default ON). OFF: no `gt_generated`, `GT_WITHOUT_RECOMPILED` defined, `gt_native` and `gt_play` linked with the file of ours.
-- [ ] `--decomp off` and `diff` refused there. Test of both messages.
+- [x] Test: a registered address runs our function; an import's address answers and returns to `ra`; an address with nothing stops the run with both addresses.
+- [x] `GT_RECOMPILED` (default ON). OFF: no `gt_generated`, `GT_WITHOUT_RECOMPILED` defined, `gt_native` and `gt_play` linked with the file of ours.
+- [x] `--decomp off` and `diff` refused there. Test of both messages.
 - [ ] The boot, the garage, a race and the saved game reach the same screens as the other build. Memory, pictures and saves are compared with `tools/both_forms.sh`.
 - [ ] Fault on purpose: one function taken out of its file: the run stops and names it.
 
