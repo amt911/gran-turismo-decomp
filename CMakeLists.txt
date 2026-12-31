@@ -20,7 +20,9 @@ set(GT_LCS_HOST_DIR "${GT_FRAMEWORK_DIR}/lcs/host")
 if(NOT EXISTS "${GT_FRAMEWORK_DIR}/src/runtime.cpp")
     message(FATAL_ERROR "Recompiler framework missing: run tools/setup.sh")
 endif()
-if(NOT EXISTS "${GT_GENERATED_DIR}/generated_registry.cpp")
+# OFF: the game with our functions only, for playing. The comparison with the original (--decomp off|diff, the gate) needs it ON.
+option(GT_RECOMPILED "The game's original code, recompiled, inside the program" ON)
+if(GT_RECOMPILED AND NOT EXISTS "${GT_GENERATED_DIR}/generated_registry.cpp")
     message(FATAL_ERROR "Generated code missing: run `.venv/bin/python -m tools.recomp` (after tools.extract)")
 endif()
 
@@ -64,11 +66,19 @@ add_library(psprecomp_core STATIC
 )
 target_include_directories(psprecomp_core PUBLIC "${GT_FRAMEWORK_DIR}/include")
 
-file(GLOB GT_GENERATED_SOURCES CONFIGURE_DEPENDS "${GT_GENERATED_DIR}/*.cpp")
-add_library(gt_generated STATIC ${GT_GENERATED_SOURCES})
-target_include_directories(gt_generated PRIVATE "${GT_GENERATED_DIR}")
-target_link_libraries(gt_generated PUBLIC psprecomp_core)
-target_compile_options(gt_generated PRIVATE ${GT_GENERATED_OPT} -w)
+if(GT_RECOMPILED)
+    file(GLOB GT_GENERATED_SOURCES CONFIGURE_DEPENDS "${GT_GENERATED_DIR}/*.cpp")
+    add_library(gt_generated STATIC ${GT_GENERATED_SOURCES})
+    target_include_directories(gt_generated PRIVATE "${GT_GENERATED_DIR}")
+    target_link_libraries(gt_generated PUBLIC psprecomp_core)
+    target_compile_options(gt_generated PRIVATE ${GT_GENERATED_OPT} -w)
+    set(GT_FUNCTIONS gt_generated)
+else()
+    add_library(gt_own_functions STATIC host/own_functions.cpp)  # in its place: what the dispatcher finds at each address
+    target_include_directories(gt_own_functions PRIVATE host include)
+    target_link_libraries(gt_own_functions PUBLIC psprecomp_core)
+    set(GT_FUNCTIONS gt_own_functions)
+endif()
 
 # The original's additions, subtractions and products wrap (MIPS `addu`, `mult`), and the decompiled code writes some of
 # them with signed numbers. Without this an overflow is undefined and clang drops the loop test or the range check after it
@@ -186,6 +196,9 @@ add_library(gt_main_obj OBJECT host/main.cpp)  # apart: a test has a main of its
 target_include_directories(gt_main_obj PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
 target_link_libraries(gt_main_obj PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_main_obj gt_kirk_slot_keys)
+if(NOT GT_RECOMPILED)
+    target_compile_definitions(gt_main_obj PRIVATE GT_WITHOUT_RECOMPILED)
+endif()
 add_library(gt_host_objs OBJECT
     host/diff_harness.cpp
     host/type_notes.cpp
@@ -240,7 +253,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 # and the boot checks run this one.
 add_executable(gt_native $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
-target_link_libraries(gt_native PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
+target_link_libraries(gt_native PRIVATE ${GT_FUNCTIONS} psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
 # gt_play: the same game with lcs-recomp's real host backends (SDL2 window and input, audio output,
 # Vulkan GE backend), compiled from the pinned checkout (MIT, not vendored), plus our hooks for what
@@ -346,7 +359,7 @@ if(GT_PLAY)
     endif()
     target_include_directories(gt_play BEFORE PRIVATE "${GT_PLAY_GENERATED}")
     target_include_directories(gt_play PRIVATE host "${GT_LCS_HOST_DIR}")
-    target_link_libraries(gt_play PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
+    target_link_libraries(gt_play PRIVATE ${GT_FUNCTIONS} psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
                           PkgConfig::VULKAN Threads::Threads ${CMAKE_DL_LIBS})
     # The user's settings live in build/gt_play.ini: copy the template only when there is none, so a reconfigure or a
     # pull that changes config/gt_play.ini doesn't wipe them (keys an older copy lacks take the program's defaults).
@@ -588,7 +601,7 @@ target_link_libraries(game_exception_tests PRIVATE psprecomp_core)
 add_test(NAME game_exception COMMAND game_exception_tests)
 # The handlers of the C++ library's streams, with the whole game linked: they call each other. Not with plain memory: there the functions' variables need the
 # stacks of the game's threads.
-if(NOT GT_PLAIN_MEMORY)
+if(GT_RECOMPILED AND NOT GT_PLAIN_MEMORY)
     add_executable(stream_failures_tests host/tests/stream_failures_test.cpp $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
     target_include_directories(stream_failures_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(stream_failures_tests PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
@@ -669,6 +682,16 @@ foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "
         set_tests_properties(typed_memory_wrong_${number} PROPERTIES PASS_REGULAR_EXPRESSION "${message}")
     endif()
 endforeach()
+add_executable(own_functions_tests host/tests/own_functions_test.cpp host/own_functions.cpp)
+target_include_directories(own_functions_tests PRIVATE host include)
+target_link_libraries(own_functions_tests PRIVATE psprecomp_core)
+add_test(NAME own_functions COMMAND own_functions_tests)
+if(NOT GT_RECOMPILED)  # there is nothing to run or to compare with
+    foreach(mode off diff)
+        add_test(NAME without_recompiled_refuses_${mode} COMMAND gt_native --decomp ${mode})
+        set_tests_properties(without_recompiled_refuses_${mode} PROPERTIES PASS_REGULAR_EXPRESSION "this build has no recompiled code")
+    endforeach()
+endif()
 add_executable(direct_call_tests host/tests/direct_call_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
 target_include_directories(direct_call_tests PRIVATE host include)
 target_link_libraries(direct_call_tests PRIVATE psprecomp_core)
