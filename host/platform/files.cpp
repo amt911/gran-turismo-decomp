@@ -1,5 +1,6 @@
-// The files that the game has open: on its disc, which here is a folder, and in the folder of its saved games.
+// The files that the game has open: on its disc, which here is a folder or the image of the disc, and in the folder of its saved games.
 #include "platform/files.hpp"
+#include "iso_disc.hpp"
 
 #include "pad_script.hpp"
 #include "platform/answers.hpp"
@@ -42,12 +43,28 @@ using host::u64;
 constexpr s32 kNotFound = static_cast<s32>(0x80010002u);
 constexpr s32 kNotOpen = static_cast<s32>(0x80010009u);
 constexpr s32 kBadArgument = static_cast<s32>(0x80010016u);
+constexpr s32 kReadOnly = static_cast<s32>(0x8001001Eu);
 constexpr s32 kNotSupported = static_cast<s32>(0x8001B000u);
 constexpr u64 kSector = 2048u;
 
+// Where a file of the disc image is in it. Its reads stop at its own end: the next file comes right after.
+struct Piece {
+    u64 start{};
+    u64 bytes{};
+    u64 position{};
+};
+
 struct OpenFile {
     std::fstream stream;
-    fs::path path;
+    std::optional<Piece> piece;  // of a disc image; a file of a folder has none
+};
+
+// Something of the disc, before it is opened.
+struct Item {
+    std::string name;  // in capital letters
+    bool directory{};
+    fs::path path;     // the file, or the whole image
+    std::optional<Piece> piece;
 };
 
 // Part of the disc by its place, with whatever files lie there: what a sector reader sees.
@@ -58,13 +75,14 @@ struct DiscPlace {
 };
 
 struct OpenDirectory {
-    std::vector<fs::directory_entry> entries;
+    std::vector<Item> entries;
     std::size_t next{};
 };
 
 // A file of the disc that the game has seen in a directory: it has the place that we gave it.
 struct DiscFile {
     fs::path path;
+    std::optional<Piece> piece;
     u32 sector{};
     u64 bytes{};
 };
@@ -80,6 +98,7 @@ struct State {
     u32 next_sector{32u};
 };
 State state;
+std::shared_ptr<const IsoDisc> image;  // the player's ISO, or null: a folder with its files
 
 // GT_IO_LOG=1: every absolute seek and every read, in the order the game makes them (to compare with PPSSPP's sceIoLseek / sceIoRead log lines).
 bool logged() {
@@ -113,14 +132,20 @@ static_assert(sizeof(Entry) == 0x160u);
 
 constexpr u32 kDirectory = 0x1000u, kFile = 0x2000u, kEverybody = 0x01FFu;
 
-Date date_of(const fs::path &path) {
+std::time_t written(const fs::path &path) {
     std::error_code error;
-    const auto written = std::chrono::clock_cast<std::chrono::system_clock>(fs::last_write_time(path, error));
-    const std::time_t seconds = std::chrono::system_clock::to_time_t(written);
+    return std::chrono::system_clock::to_time_t(std::chrono::clock_cast<std::chrono::system_clock>(fs::last_write_time(path, error)));
+}
+
+Date date_of(std::time_t seconds) {
     std::tm parts{};
     localtime_r(&seconds, &parts);
     const auto small = [](int value) { return static_cast<std::uint16_t>(value); };
     return {small(parts.tm_year + 1900), small(parts.tm_mon + 1), small(parts.tm_mday), small(parts.tm_hour), small(parts.tm_min), small(parts.tm_sec), 0u};
+}
+
+Status status_of(bool directory, u64 bytes, const Date &date) {
+    return {(directory ? kDirectory : kFile) | kEverybody, directory ? 0x10u : 0x20u, directory ? 0u : bytes, date, date, date, 0u, {}};
 }
 
 // ---- The disc: a file gets its sectors when the game first sees it in a directory
@@ -131,18 +156,30 @@ std::string name_on_disc(const fs::path &path) {
     return name;
 }
 
-const DiscFile *place_on_disc(const fs::path &path) {
+// The place in the image of what the game calls `name`; null if it is not on the disc, or there is no image.
+const IsoDisc::Entry *in_image(const std::string &name) {
+    if (image == nullptr || name.starts_with("ms0:") || name.starts_with("ef0:") || name.starts_with("flash")) return nullptr;
+    std::string inside = name.substr(name.find(':') + 1u);
+    std::ranges::replace(inside, '\\', '/');
+    return image->find(inside);
+}
+
+Item item_of(const IsoDisc::Entry &entry) { return {name_on_disc(entry.name), entry.directory, image->image(), Piece{entry.start, entry.bytes, 0u}}; }
+
+const DiscFile *place_on_disc(const Item &item) {
+    const fs::path &path = item.path;
     std::error_code error;
+    if (item.directory) return nullptr;
     if (!fs::is_regular_file(path, error) || error) return nullptr;
     fs::path whole = fs::weakly_canonical(path, error);
     if (error) whole = path.lexically_normal();
-    const std::string key = whole.generic_string();
+    const std::string key = item.piece ? item.name + "@" + std::to_string(item.piece->start) : whole.generic_string();
     if (const auto known = state.disc.find(key); known != state.disc.end()) return &known->second;
-    const u64 bytes = fs::file_size(path, error);
+    const u64 bytes = item.piece ? item.piece->bytes : fs::file_size(path, error);
     if (error) return nullptr;
     const u64 sectors = std::max<u64>(1u, (bytes + kSector - 1u) / kSector);
     if (state.next_sector + sectors > 0xFFFFFFFFull) return nullptr;
-    const DiscFile &file = state.disc.emplace(key, DiscFile{path, state.next_sector, bytes}).first->second;
+    const DiscFile &file = state.disc.emplace(key, DiscFile{path, item.piece, state.next_sector, bytes}).first->second;
     state.by_sector.emplace(file.sector, &file);
     state.next_sector += static_cast<u32>(sectors);
     return &file;
@@ -164,7 +201,7 @@ std::size_t read_place(DiscPlace &place, std::span<std::uint8_t> output) {
             const auto piece = static_cast<std::size_t>(std::min<u64>(wanted - done, file->bytes - offset));
             std::ifstream input(file->path, std::ios::binary);
             if (!input) break;
-            input.seekg(static_cast<std::streamoff>(offset));
+            input.seekg(static_cast<std::streamoff>(offset + (file->piece ? file->piece->start : 0u)));
             input.read(reinterpret_cast<char *>(output.data() + done), static_cast<std::streamsize>(piece));
             done += static_cast<std::size_t>(input.gcount());
             if (static_cast<std::size_t>(input.gcount()) != piece) break;
@@ -190,10 +227,10 @@ std::optional<DiscPlace> place_named(const std::string &path) {
     return DiscPlace{first * kSector, length, 0u};
 }
 
-s32 open_path(const fs::path &path, std::ios::openmode mode) {
+s32 open_path(const fs::path &path, std::ios::openmode mode, std::optional<Piece> piece = {}) {
     std::fstream stream(path, mode | std::ios::binary);
     if (!stream) return kNotFound;
-    state.files.emplace(state.next_number, OpenFile{std::move(stream), path});
+    state.files.emplace(state.next_number, OpenFile{std::move(stream), piece});
     return state.next_number++;
 }
 
@@ -204,9 +241,27 @@ s64 go_to(DiscPlace &place, s64 offset, s32 whence) {
     return static_cast<s64>(place.position);
 }
 
+// The same three origins as a file of a folder: past the end is a place too, before the start is none.
+s64 go_to(Piece &piece, s64 offset, s32 whence) {
+    const s64 from = whence == 1 ? static_cast<s64>(piece.position) : whence == 2 ? static_cast<s64>(piece.bytes) : 0;
+    if (from + offset < 0) return kBadArgument;
+    piece.position = static_cast<u64>(from + offset);
+    return from + offset;
+}
+
+s32 read_piece(std::fstream &stream, Piece &piece, std::uint8_t *target, u32 size) {
+    if (piece.position >= piece.bytes) return 0;
+    stream.seekg(static_cast<std::streamoff>(piece.start + piece.position));
+    stream.read(reinterpret_cast<char *>(target), static_cast<std::streamsize>(std::min<u64>(size, piece.bytes - piece.position)));
+    piece.position += static_cast<u64>(stream.gcount());
+    return static_cast<s32>(stream.gcount());
+}
+
 }  // namespace
 
 // ---- For the rest of the host
+
+void host::play_from(std::shared_ptr<const IsoDisc> disc) { image = std::move(disc); }
 
 void host::start_files(std::function<void()> disc_ready) {
     state = State{};
@@ -223,7 +278,7 @@ s32 host::open(u32 path, s32 flags, s32) {
     if (const auto place = place_named(name)) {
         const auto file = state.by_sector.find(static_cast<u32>(place->start / kSector));
         if (file != state.by_sector.end()) {
-            if (const s32 opened = open_path(file->second->path, std::ios::in); opened >= 0) return opened;
+            if (const s32 opened = open_path(file->second->path, std::ios::in, file->second->piece); opened >= 0) return opened;
         }
         state.places.emplace(state.next_number, *place);
         return state.next_number++;
@@ -231,6 +286,11 @@ s32 host::open(u32 path, s32 flags, s32) {
     std::ios::openmode mode{};
     if ((flags & 1) != 0) mode |= std::ios::in;
     if ((flags & 2) != 0) mode |= std::ios::out;
+    if (image != nullptr) {
+        const IsoDisc::Entry *entry = in_image(name);
+        if (entry == nullptr || entry->directory) return kNotFound;
+        return (flags & 2) != 0 ? kReadOnly : open_path(image->image(), mode, item_of(*entry).piece);
+    }
     return open_path(console().translate_path(name), mode);
 }
 
@@ -251,8 +311,13 @@ s32 host::read(s32 file, u32 data, s32 bytes) {
 
     std::fstream &stream = open->second.stream;
     stream.clear();
-    stream.read(reinterpret_cast<char *>(target), static_cast<std::streamsize>(size));
-    const auto count = static_cast<s32>(stream.gcount());
+    s32 count = 0;
+    if (open->second.piece) {
+        count = read_piece(stream, *open->second.piece, target, size);
+    } else {
+        stream.read(reinterpret_cast<char *>(target), static_cast<std::streamsize>(size));
+        count = static_cast<s32>(stream.gcount());
+    }
     if (logged()) std::cerr << "[io] read " << file << " " << size << " -> " << count << "\n";
     return count;
 }
@@ -281,6 +346,7 @@ s64 host::lseek(s32 file, s64 offset, s32 whence) {
     if (const auto place = state.places.find(file); place != state.places.end()) return go_to(place->second, offset, whence);
     const auto open = state.files.find(file);
     if (open == state.files.end()) return kNotOpen;
+    if (open->second.piece) return go_to(*open->second.piece, offset, whence);
     std::fstream &stream = open->second.stream;
     stream.clear();
     stream.seekg(static_cast<std::streamoff>(offset), whence == 0 ? std::ios::beg : whence == 1 ? std::ios::cur : std::ios::end);
@@ -288,14 +354,20 @@ s64 host::lseek(s32 file, s64 offset, s32 whence) {
 }
 
 s32 host::getstat(u32 path, u32 status) {
-    const fs::path file = console().translate_path(text_at(path));
+    const std::string name = text_at(path);
     if (status == 0u || !memory().contains(status, sizeof(Status))) return kBadArgument;
+    if (image != nullptr) {
+        const IsoDisc::Entry *entry = in_image(name);
+        if (entry == nullptr) return kNotFound;
+        const Date written = date_of(entry->written);
+        store(status, status_of(entry->directory, entry->bytes, written));
+        return 0;
+    }
+    const fs::path file = console().translate_path(name);
     std::error_code error;
     const bool directory = fs::is_directory(file, error);
     if (!directory && !fs::is_regular_file(file, error)) return kNotFound;
-    Status found{(directory ? kDirectory : kFile) | kEverybody, directory ? 0x10u : 0x20u, directory ? 0u : fs::file_size(file, error), {}, {}, {}, 0u, {}};
-    found.made = found.used = found.changed = date_of(file);
-    store(status, found);
+    store(status, status_of(directory, directory ? 0u : fs::file_size(file, error), date_of(written(file))));
     return 0;
 }
 
@@ -313,8 +385,17 @@ s32 host::print(u32) { return 0; }
 s32 host::dopen(u32 path) {
     try {
         OpenDirectory opened;
-        for (const auto &entry : fs::directory_iterator(console().translate_path(text_at(path)))) opened.entries.push_back(entry);
-        std::ranges::sort(opened.entries, {}, [](const fs::directory_entry &entry) { return name_on_disc(entry.path()); });
+        const std::string name = text_at(path);
+        if (image != nullptr) {
+            const IsoDisc::Entry *directory = in_image(name);
+            if (directory == nullptr || !directory->directory) return kNotFound;
+            std::string inside = name.substr(name.find(':') + 1u);
+            std::ranges::replace(inside, '\\', '/');
+            for (const IsoDisc::Entry *entry : image->list(inside)) opened.entries.push_back(item_of(*entry));
+        } else {
+            for (const auto &entry : fs::directory_iterator(console().translate_path(name))) opened.entries.push_back({name_on_disc(entry.path()), entry.is_directory(), entry.path(), {}});
+        }
+        std::ranges::sort(opened.entries, {}, &Item::name);
         state.directories.emplace(state.next_number, std::move(opened));
         return state.next_number++;
     } catch (const std::exception &) {
@@ -326,14 +407,14 @@ s32 host::dread(s32 directory, u32 entry) {
     const auto open = state.directories.find(directory);
     if (open == state.directories.end() || !memory().contains(entry, sizeof(Entry))) return kNotOpen;
     if (open->second.next >= open->second.entries.size()) return 0;
-    const fs::directory_entry &next = open->second.entries[open->second.next++];
+    const Item &next = open->second.entries[open->second.next++];
     Entry found;
-    found.status.mode = next.is_directory() ? kDirectory : kFile;
-    if (const DiscFile *file = place_on_disc(next.path())) {
+    found.status.mode = next.directory ? kDirectory : kFile;
+    if (const DiscFile *file = place_on_disc(next)) {
         found.status.bytes = file->bytes;
         found.status.sector = file->sector;
     }
-    name_on_disc(next.path()).copy(found.name.data(), found.name.size());
+    next.name.copy(found.name.data(), found.name.size());
     store(entry, found);
     return 1;
 }

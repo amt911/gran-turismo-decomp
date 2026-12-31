@@ -4,11 +4,19 @@
 #include "gt/memory.hpp"
 
 #include <functional>
+#include <memory>
+
+namespace gt {
+class IsoDisc;
+}
 
 namespace gt::host {
 
 // Before the game starts, with no file open. `disc_ready` is called when the game asks for the disc.
 void start_files(std::function<void()> disc_ready);
+
+// The game's disc is this image from now on, and not a folder; null goes back to the folder.
+void play_from(std::shared_ptr<const IsoDisc> disc);
 
 bool is_open(s32 file);
 // Opened by its place on the disc and not by its name.
