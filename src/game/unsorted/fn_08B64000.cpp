@@ -17,6 +17,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <bit>
 
@@ -281,59 +282,64 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
     if (local_0 == 0u || count <= 0) {
         return stream;
     }
-    const Ptr<Object_08B649D4_base> base = stream + word(game, stream->base_pointer - 0xCu);
-    const Ptr<Object_08B649D4_buffer> buffer = base->f78;
+    return catching(game, [&]() -> u32 {
+        const Ptr<Object_08B649D4_base> base = stream + word(game, stream->base_pointer - 0xCu);
+        const Ptr<Object_08B649D4_buffer> buffer = base->f78;
 
-    // The byte at the get pointer, or the answer of slot 0x24 (underflow) when the window is empty.
-    const auto current_byte = [&]() -> u32 {
-        const Ptr<Object_08B649D4_at_> at = buffer->f8;
-        if (at < buffer->fC) return at->f0;
-        return call_pointer(game, buffer->f0->f24, {buffer}).v0;
-    };
-
-    u32 current = current_byte();
-    bool widened = false;
-    for (;;) {
-        const s32 skipped = static_cast<s32>(stream->f4);
-        if (skipped < count && current != 0xFFFFFFFFu) {
+        // The byte at the get pointer, or the answer of slot 0x24 (underflow) when the window is empty.
+        const auto current_byte = [&]() -> u32 {
             const Ptr<Object_08B649D4_at_> at = buffer->f8;
-            const u32 end = buffer->fC;
-            const s32 available = static_cast<s32>(end - at);
-            const s32 wanted = count - skipped;
-            const s32 chunk = wanted < available ? wanted : available;
-            if (chunk < 2) {
-                // Count the current byte and move to the next one.
-                stream->f4 = static_cast<u32>(skipped) + 1u;
-                u32 taken;
-                if (at < end) {
-                    taken = at->f0;
-                    buffer->f8 = at + 1u;
-                } else {
-                    taken = call_pointer(game, buffer->f0->f28, {buffer}).v0;
+            if (at < buffer->fC) return at->f0;
+            return call_pointer(game, buffer->f0->f24, {buffer}).v0;
+        };
+
+        u32 current = current_byte();
+        bool widened = false;
+        for (;;) {
+            const s32 skipped = static_cast<s32>(stream->f4);
+            if (skipped < count && current != 0xFFFFFFFFu) {
+                const Ptr<Object_08B649D4_at_> at = buffer->f8;
+                const u32 end = buffer->fC;
+                const s32 available = static_cast<s32>(end - at);
+                const s32 wanted = count - skipped;
+                const s32 chunk = wanted < available ? wanted : available;
+                if (chunk < 2) {
+                    // Count the current byte and move to the next one.
+                    stream->f4 = static_cast<u32>(skipped) + 1u;
+                    u32 taken;
+                    if (at < end) {
+                        taken = at->f0;
+                        buffer->f8 = at + 1u;
+                    } else {
+                        taken = call_pointer(game, buffer->f0->f28, {buffer}).v0;
+                    }
+                    current = taken + 1u == 0u ? 0xFFFFFFFFu : current_byte();
+                    continue;
                 }
-                current = taken + 1u == 0u ? 0xFFFFFFFFu : current_byte();
+                const Ptr<Object_08B649D4_at_> moved = at + static_cast<u32>(chunk);
+                buffer->f8 = moved;
+                stream->f4 = static_cast<u32>(skipped + chunk);
+                if (!(moved < end)) {
+                    current = call_pointer(game, buffer->f0->f24, {buffer}).v0;
+                    continue;
+                }
+                current = moved->f0;
+                if (skipped + chunk < count) continue;
+            }
+            if (count == 0x7FFFFFFF && current != 0xFFFFFFFFu) {
+                widened = true;
+                stream->f4 = 0x80000000u;
                 continue;
             }
-            const Ptr<Object_08B649D4_at_> moved = at + static_cast<u32>(chunk);
-            buffer->f8 = moved;
-            stream->f4 = static_cast<u32>(skipped + chunk);
-            if (!(moved < end)) {
-                current = call_pointer(game, buffer->f0->f24, {buffer}).v0;
-                continue;
-            }
-            current = moved->f0;
-            if (skipped + chunk < count) continue;
+            break;
         }
-        if (count == 0x7FFFFFFF && current != 0xFFFFFFFFu) {
-            widened = true;
-            stream->f4 = 0x80000000u;
-            continue;
-        }
-        break;
-    }
-    if (widened) stream->f4 = 0x7FFFFFFFu;
-    if (current == 0xFFFFFFFFu) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
-    return stream;
+        if (widened) stream->f4 = 0x7FFFFFFFu;
+        if (current == 0xFFFFFFFFu) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+        return stream;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, stream, exception);
+        return stream;
+    });
 }
 
 GT_FUNCTION(0x08B64CC0u, func_08B64CC0, Word, (Game &)) {

@@ -10,6 +10,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -97,28 +98,33 @@ GT_FUNCTION(0x08C56804u, putback_character, Word, (Game &game, Ptr<Object_08C568
     if (local_0 == 0u) {
         return object;
     }
-    const u32 vtable = object->f0;
-    const u32 adjust = word(game, vtable - 0xCu);
-    const Ptr<Object_08C56804_stream> stream = word(game, object + adjust + 0x78u);
-    const Ptr<Object_08C56804_mark> mark = object + adjust;
-    if (stream != 0u) {
-        const u32 position = stream->f4;
-        const u32 end = stream->f8;
-        if (position < end) {
-            if (s8_at(game, end - 1u) == value) {
-                stream->f8 = end - 1u;
+    return catching(game, [&]() -> u32 {
+        const u32 vtable = object->f0;
+        const u32 adjust = word(game, vtable - 0xCu);
+        const Ptr<Object_08C56804_stream> stream = word(game, object + adjust + 0x78u);
+        const Ptr<Object_08C56804_mark> mark = object + adjust;
+        if (stream != 0u) {
+            const u32 position = stream->f4;
+            const u32 end = stream->f8;
+            if (position < end) {
+                if (s8_at(game, end - 1u) == value) {
+                    stream->f8 = end - 1u;
+                    return object;
+                }
+            }
+            const u32 result = call_pointer(game, stream->f0->f2C, {stream, static_cast<u32>(value) & 0xFFu}).v0;
+            if (result == 0xFFFFFFFFu) {
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
                 return object;
             }
-        }
-        const u32 result = call_pointer(game, stream->f0->f2C, {stream, static_cast<u32>(value) & 0xFFu}).v0;
-        if (result == 0xFFFFFFFFu) {
+        } else {
             Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
-            return object;
         }
-    } else {
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
-    }
-    return object;
+        return object;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception);
+        return object;
+    });
 }
 
 // (a0 = object; v0 = the object): the object's word +4 is cleared and 0x08C55FDC(sp, object, 1) is asked; when its byte at sp is
@@ -134,23 +140,28 @@ GT_FUNCTION(0x08C56CB4u, ignore_character, Word, (Game &game, Ptr<Object_08B5FE6
     if (local_0 == 0u) {
         return object;
     }
-    const Ptr<Object_08C56CB4_stream> stream = word(game, object + word(game, object->base_pointer - 0xCu) + 0x78u);
-    const Ptr<Object_08C56CB4_current> current = stream->f8;
-    const u32 end = stream->fC;
-    u32 byte;
-    if (current < end) {
-        byte = current->f0;
-        stream->f8 = current + 1u;
-    } else {
-        byte = call_pointer(game, stream->f0->f28, {stream}).v0;
-    }
-    if (byte == 0xFFFFFFFFu) {
-        const Ptr<Object_08C56CB4_base> base = object + word(game, object->base_pointer - 0xCu);
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
-    } else {
-        object->f4 = 1u;
-    }
-    return object;
+    return catching(game, [&]() -> u32 {
+        const Ptr<Object_08C56CB4_stream> stream = word(game, object + word(game, object->base_pointer - 0xCu) + 0x78u);
+        const Ptr<Object_08C56CB4_current> current = stream->f8;
+        const u32 end = stream->fC;
+        u32 byte;
+        if (current < end) {
+            byte = current->f0;
+            stream->f8 = current + 1u;
+        } else {
+            byte = call_pointer(game, stream->f0->f28, {stream}).v0;
+        }
+        if (byte == 0xFFFFFFFFu) {
+            const Ptr<Object_08C56CB4_base> base = object + word(game, object->base_pointer - 0xCu);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+        } else {
+            object->f4 = 1u;
+        }
+        return object;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception);
+        return object;
+    });
 }
 
 // Calls 0x08C5477C(object + the offset-to-top word at the vtable's -0xC, 0xA), then tail-calls 0x08C56DDC(object, a1, the result).

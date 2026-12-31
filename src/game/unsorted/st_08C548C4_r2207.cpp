@@ -95,73 +95,8 @@ void func_08C54DE4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, static_cast<u32>(static_cast<s8>(answer)));
 }
 
-// Stream extraction into *out through the handler at +0x84 of the base object (virtual +0xC), OR-ing the flags it
-// reports into the state word; a missing handler sets the bad bit and rethrows if the exception mask asks. Returns the stream.
-void func_08C581D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stream = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    Saved saved(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {31u, 0x48u}});
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
-    if (u8_at(rt, frame.at(0u)) == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    put(rt, frame.at(4u), 0u);  // the flags the handler reports
-    const u32 offset = word(rt, word(rt, stream) - 0xCu);
-    const u32 base = stream + offset;
-    const u32 handler = word(rt, base + 0x84u);
-    u32 flags;
-    if (handler == 0u) {
-        give(ctx, offset);
-        call(rt, ctx, 0x08B5A9FCu);
-        call(rt, ctx, 0x08B62198u);
-        const u32 failed = stream + word(rt, word(rt, stream) - 0xCu);
-        const u32 state = word(rt, failed + 0x14u) | 1u;
-        const u32 throws = word(rt, failed + 0x10u) & 1u;
-        put(rt, failed + 0x14u, state);
-        give(ctx, state);
-        if (throws != 0u) {
-            // The rest of this path (0x08C58304 on) hands a0 as the rethrow leaves it to the next calls: the original code runs it.
-            throw_call(frame, ctx, 0x08B6250Cu, 0x08C58304u, {failed});
-            return;
-        }
-        call(rt, ctx, 0x08B62260u, {failed});
-        flags = word(rt, frame.at(4u));
-    } else {
-        const u32 table = word(rt, handler);
-        put(rt, frame.at(0x1Cu), word(rt, base + 0x78u));
-        put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x14u), 0u);
-        const u32 method = word(rt, table + 0xCu);
-        give_pair(ctx, method, 0xFFFFFFFFu);
-        const GuestResult parsed = call_full(rt, ctx, method,
-                                             {handler, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u), table});
-        put(rt, frame.at(0xCu), parsed.v0);
-        put(rt, frame.at(0x10u), parsed.v1);
-        put(rt, frame.at(0x30u), parsed.v0);
-        put(rt, frame.at(0x34u), parsed.v1);
-        flags = word(rt, frame.at(4u));
-        if ((flags & 4u) == 0u) {
-            put(rt, out, word(rt, frame.at(8u)));
-        } else {
-            flags |= 4u;
-            put(rt, frame.at(4u), flags);
-        }
-    }
-    if (flags == 0u) {
-        give(ctx, stream);
-        return;
-    }
-    const u32 object = stream + word(rt, word(rt, stream) - 0xCu);
-    call(rt, ctx, 0x08C54CFCu, {object, word(rt, object + 0x14u) | flags, flags});
-    give(ctx, stream);
-}
-
 } // namespace st_08C548C4_r2207
 } // namespace gt::game
 
 GT_DECOMP(0x08C548C4u, gt::game::st_08C548C4_r2207::func_08C548C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C54DE4u, gt::game::st_08C548C4_r2207::func_08C54DE4, gt::ReturnKind::Word);
-GT_DECOMP(0x08C581D0u, gt::game::st_08C548C4_r2207::func_08C581D0, gt::ReturnKind::Word);

@@ -2,6 +2,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -33,36 +34,38 @@ u32 stream_sentry(Game &game, u32 stream, u32 size, u32 third, u32 fourth, u32 f
     const u32 table = word(game, stream);
     const u32 base = stream + word(game, table - 0xCu);
     if ((word(game, base + 0x14u) & 5u) != 0u) return stream;
-    const u32 buffer = word(game, base + 0x78u);
-    call_virtual(game, buffer, 0x10u, {frame.at(0x40u), buffer, third, fourth, fifth, size});
-    const u32 first = word(game, frame.at(0x40u));
-    const u32 second = word(game, frame.at(0x44u));
-    const u32 third_word = word(game, frame.at(0x48u));
-    const u32 fourth_word = word(game, frame.at(0x4Cu));
-    const u32 fifth_word = word(game, frame.at(0x50u));
-    const u32 sixth_word = word(game, frame.at(0x54u));
-    const u32 seventh_word = word(game, frame.at(0x58u));
-    const u32 eighth_word = word(game, frame.at(0x5Cu));
-    local_0 = first;
-    local_4 = second;
-    local_8 = third_word;
-    local_C = fourth_word;
-    local_10 = fifth_word;
-    local_14 = sixth_word;
-    local_18 = seventh_word;
-    local_1C = eighth_word;
-    local_20 = first;
-    local_24 = second;
-    local_28 = third_word;
-    local_2C = fourth_word;
-    local_30 = fifth_word;
-    local_34 = sixth_word;
-    local_38 = seventh_word;
-    local_3C = eighth_word;
-    if (first == 0xFFFFFFFFu && second == first) {
-        const u32 flags_base = stream + word(game, word(game, stream) - 0xCu);
-        Ios_clear(game, flags_base, word(game, flags_base + 0x14u) | 4u);
-    }
+    catching(game, [&] {
+        const u32 buffer = word(game, base + 0x78u);
+        call_virtual(game, buffer, 0x10u, {frame.at(0x40u), buffer, third, fourth, fifth, size});
+        const u32 first = word(game, frame.at(0x40u));
+        const u32 second = word(game, frame.at(0x44u));
+        const u32 third_word = word(game, frame.at(0x48u));
+        const u32 fourth_word = word(game, frame.at(0x4Cu));
+        const u32 fifth_word = word(game, frame.at(0x50u));
+        const u32 sixth_word = word(game, frame.at(0x54u));
+        const u32 seventh_word = word(game, frame.at(0x58u));
+        const u32 eighth_word = word(game, frame.at(0x5Cu));
+        local_0 = first;
+        local_4 = second;
+        local_8 = third_word;
+        local_C = fourth_word;
+        local_10 = fifth_word;
+        local_14 = sixth_word;
+        local_18 = seventh_word;
+        local_1C = eighth_word;
+        local_20 = first;
+        local_24 = second;
+        local_28 = third_word;
+        local_2C = fourth_word;
+        local_30 = fifth_word;
+        local_34 = sixth_word;
+        local_38 = seventh_word;
+        local_3C = eighth_word;
+        if (first == 0xFFFFFFFFu && second == first) {
+            const u32 flags_base = stream + word(game, word(game, stream) - 0xCu);
+            Ios_clear(game, flags_base, word(game, flags_base + 0x14u) | 4u);
+        }
+    }, [&](u32 exception) { mark_stream(game, stream, exception); });
     return stream;
 }
 

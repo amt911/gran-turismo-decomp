@@ -8,6 +8,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C6.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -42,7 +43,10 @@ u32 locale_cache_677(Game &game, u32 locale_slot, u32 index, u32 caller_frame, u
     put8(game, made + 0x25u, 0u);
     put8(game, made + 0x64u, 0u);
     const u32 slot = caller_frame != 0u ? word(game, caller_frame + 0x44u) : locale_slot;
-    func_08C661C4(game, made, slot);
+    {
+        const OnException unfinished([&] { delete_unfinished(game, made); });
+        func_08C661C4(game, made, slot);
+    }
     const u32 slot_after = caller_frame != 0u ? word(game, caller_frame + 0x44u) : locale_slot;
     install_slot_entry(game, word(game, slot_after), made, index);
     return word(game, record_address);

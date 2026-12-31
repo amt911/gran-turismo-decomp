@@ -11,6 +11,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -54,6 +55,7 @@ GT_FUNCTION(0x08B5C2F8u, install_slot_entry, Void, (Game &game, Ptr<Object_08B5C
 // Inserts element new_element into the container value at the slot index 0x08B5C2B0(index_key) gives: grows the two arrays when the index is
 // past count, retains element, releases the old slot entry, stores element and releases and clears the second array.
 GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> value, u32 index_key, Ptr<Object_08B5D3DC_2> new_element)) {
+    const OnException nothing_leaves([&] { func_08B6459C(game); });
     const Ptr<Object_08B5D3DC> container = value;
     const u32 temporary = index_key;
     const Ptr<Object_08B5D3DC_2> element = new_element;
@@ -65,6 +67,7 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
         const u32 new_count = index + 4u;
         const Ptr<Object_08B5D3DC_first> old_first = container->first_table;
         const Ptr<Object_08B5D3DC_first> first = static_cast<u32>(operator_new_array(game, new_count * 4u));
+        const OnException cleanup_first([&] { if (first != 0u) operator_delete_array(game, first); });
         u32 old_count = container->facet_count;
         if (old_count != 0u) {
             const Ptr<Object_08B5D3DC_first> source = container->first_table;
@@ -88,9 +91,14 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
     func_08B6085C(game, address_of(element->f4), 1u);
     const Ptr<Object_08B5D3DC_first> slot = container->first_table + index * 4u;
     const Ptr<Object_08B5D3DC_2> previous = slot->f0;
-    if (previous != 0u && exchange_and_add(game, address_of(previous->f4), 0xFFFFFFFFu) == 1u) {
-        call_virtual(game, previous, 4u, {previous});
-    }
+    catching(game, [&] {
+        if (previous != 0u && exchange_and_add(game, address_of(previous->f4), 0xFFFFFFFFu) == 1u) {
+            call_virtual(game, previous, 4u, {previous});
+        }
+    }, [&](u32 exception) {
+        begin_catch(game, exception);
+        end_catch(game);
+    });
     u32 count = container->facet_count;
     slot->f0 = element;
     if (count == 0u) return;
@@ -99,9 +107,14 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
     do {
         const Ptr<Object_08B5D3DC_item> item = pointer_cast<Object_08B5D3DC_item>(items[position].f0);
         if (item == 0u) continue;
-        if (exchange_and_add(game, address_of(item->f4), 0xFFFFFFFFu) == 1u) {
-            call_virtual(game, item, 4u, {item});
-        }
+        catching(game, [&] {
+            if (exchange_and_add(game, address_of(item->f4), 0xFFFFFFFFu) == 1u) {
+                call_virtual(game, item, 4u, {item});
+            }
+        }, [&](u32 exception) {
+            begin_catch(game, exception);
+            end_catch(game);
+        });
         items = container->second_table;
         count = container->facet_count;
         items[position].f0 = 0u;

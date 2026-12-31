@@ -1,5 +1,6 @@
 // Functions that share the helpers of this file.
 #include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDC.hpp"
 #include "gt/globals/08D72.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/functions/0880.hpp"
@@ -7,6 +8,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -68,7 +70,21 @@ GT_FUNCTION(0x08B65A7Cu, report_exception_and_abort, Word, (Game &game)) {
                 }
             }
             gt_libc_free(game, demangled);
-            throw_again(game);  // the rethrow; falling out of it reaches the recursion message
+            // throw again, to ask a std::exception what it was
+            catching(game, [&] { throw_again(game); }, [&](u32 exception) {
+                const u32 object = begin_catch(game, exception);
+                const u32 any_exception = word(game, address_of(data_08CDC048[8u]));  // what std::bad_exception comes from
+                GT_LOCAL(Object_08B639D8_2, found, 8u);
+                found.f0 = object;
+                if (can_catch_thrown_object(game, any_exception, thrown, &found) != 0u) {
+                    const u32 what = call_virtual(game, found.f0, 8u, {found.f0}).v0;
+                    write_error_text(game, text_08CB5DF4, 0xBu);  // "  what():  "
+                    write_error_string(game, what);
+                    put_byte_to_stream(game, '\n', standard_error(game));
+                }
+                end_catch(game);
+                func_08B77B04(game);  // abort
+            });
             recursive = true;
         }
     }

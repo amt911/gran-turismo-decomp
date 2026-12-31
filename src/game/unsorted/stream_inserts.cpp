@@ -63,6 +63,7 @@ u32 insert_number(Game &game, u32 stream, u32 method, std::initializer_list<u32>
 
 } // namespace
 
+GT_FUNCTION(0x08C70D64u, write_unsigned_long_to_stream, Word, (Game &game, u32 stream, u32 value)) { return insert_number(game, stream, 0x10u, {value}); }
 GT_FUNCTION(0x08C71544u, write_unsigned_int64_to_stream, Word, (Game &game, u32 stream, u32, u32 low, u32 high)) { return insert_number(game, stream, 0x18u, {low, high}); }
 GT_FUNCTION(0x08C717C8u, write_double_to_stream, Word, (Game &game, u32 stream, u32, u32 low, u32 high)) { return insert_number(game, stream, 0x1Cu, {low, high}); }
 GT_FUNCTION(0x08C71A7Cu, write_long_double_to_stream, Word, (Game &game, u32 stream, u32, u32 low, u32 high)) { return insert_number(game, stream, 0x20u, {low, high}); }

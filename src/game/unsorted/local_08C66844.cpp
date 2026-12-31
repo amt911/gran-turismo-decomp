@@ -9,6 +9,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C6.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -37,7 +38,10 @@ u32 number_cache(Game &game, u32 locale_at, u32 index, u32 slot) {
     put8(game, cache + 0x24u, 0u);
     put8(game, cache + 0x25u, 0u);
     put8(game, cache + 0x64u, 0u);
-    func_08C661C4(game, cache, locale_at);
+    {
+        const OnException unfinished([&] { delete_unfinished(game, cache); });
+        func_08C661C4(game, cache, locale_at);
+    }
     install_slot_entry(game, word(game, locale_at), cache, index);
     return word(game, slot);
 }

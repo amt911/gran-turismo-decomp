@@ -143,7 +143,7 @@ GT_DECLARE(0x08B6441Cu, cxa_guard_acquire, DoubleWord, (Game &game, Ptr<s8> obje
 GT_DECLARE(0x08B64494u, cxa_guard_release, DoubleWord, (Game &game, Ptr<Object_08B64494> self), (game, self))
 GT_DECLARE(0x08B644ACu, func_08B644AC, Word, (Game &game, Ptr<Object_08B644AC> self), (game, self))
 GT_DECLARE(0x08B644BCu, allocate_with_new_handler, Word, (Game &game, u32 size), (game, size))
-GT_DECLARE_GUEST(0x08B64564u, func_08B64564, Word, (Game &game, u32 a0), (game, a0))
+GT_DECLARE(0x08B64564u, end_program_after, Word, (Game &game, u32 last_words), (game, last_words))
 GT_DECLARE(0x08B6459Cu, func_08B6459C, DoubleWord, (Game &game), (game))
 GT_DECLARE(0x08B645B4u, func_08B645B4, Void, (Game &game, u32 handler), (game, handler))
 GT_DECLARE(0x08B645CCu, func_08B645CC, Void, (Game &game), (game))

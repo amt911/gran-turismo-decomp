@@ -10,6 +10,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -95,28 +96,33 @@ GT_FUNCTION(0x08C566ECu, unget_character, Word, (Game &game, Ptr<Object_08C566EC
     GT_LOCAL(u8, local_0, 0u);
     object->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (local_0 != 0u) {
-        const u32 base_offset = word(game, object->f0 - 0xCu);
-        const Ptr<Object_08C566EC_buffer> buffer = word(game, object + base_offset + 0x78u);
-        bool failed = true;
-        if (buffer != 0u) {
-            const u32 start = buffer->f4;
-            const u32 position = buffer->f8;
-            u32 value;
-            if (start < position) {
-                buffer->f8 = position - 1u;
-                value = u8_at(game, position - 1u);
-            } else {
-                value = call_virtual(game, buffer, 0x2Cu, {buffer, 0xFFFFFFFFu}).v0;
+    return catching(game, [&]() -> u32 {
+        if (local_0 != 0u) {
+            const u32 base_offset = word(game, object->f0 - 0xCu);
+            const Ptr<Object_08C566EC_buffer> buffer = word(game, object + base_offset + 0x78u);
+            bool failed = true;
+            if (buffer != 0u) {
+                const u32 start = buffer->f4;
+                const u32 position = buffer->f8;
+                u32 value;
+                if (start < position) {
+                    buffer->f8 = position - 1u;
+                    value = u8_at(game, position - 1u);
+                } else {
+                    value = call_virtual(game, buffer, 0x2Cu, {buffer, 0xFFFFFFFFu}).v0;
+                }
+                failed = value == 0xFFFFFFFFu;
             }
-            failed = value == 0xFFFFFFFFu;
+            if (failed) {
+                const Ptr<Object_08C566EC_state> state = object + word(game, object->f0 - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 1u);
+            }
         }
-        if (failed) {
-            const Ptr<Object_08C566EC_state> state = object + word(game, object->f0 - 0xCu);
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 1u);
-        }
-    }
-    return object;
+        return object;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception);
+        return object;
+    });
 }
 
 // Peeks the next byte of the stream object (argument 0) without consuming it. Returns it, or -1; an end of the buffer
@@ -127,21 +133,26 @@ GT_FUNCTION(0x08C56B9Cu, peek_character_2, Word, (Game &game, Ptr<Object_08C56B9
     u32 result = 0xFFFFFFFFu;
     object->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (local_0 != 0u) {
-        const u32 base_offset = word(game, object->f0 - 0xCu);
-        const Ptr<Object_08C56B9C_buffer> buffer = word(game, object + base_offset + 0x78u);
-        const Ptr<u8> position = buffer->f8;
-        if (position < buffer->fC) {
-            result = *position;
-        } else {
-            result = call_virtual(game, buffer, 0x24u, {buffer}).v0;
+    return catching(game, [&]() -> u32 {
+        if (local_0 != 0u) {
+            const u32 base_offset = word(game, object->f0 - 0xCu);
+            const Ptr<Object_08C56B9C_buffer> buffer = word(game, object + base_offset + 0x78u);
+            const Ptr<u8> position = buffer->f8;
+            if (position < buffer->fC) {
+                result = *position;
+            } else {
+                result = call_virtual(game, buffer, 0x24u, {buffer}).v0;
+            }
+            if (result == 0xFFFFFFFFu) {
+                const Ptr<Object_08C56B9C_state> state = object + word(game, object->f0 - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 2u);
+            }
         }
-        if (result == 0xFFFFFFFFu) {
-            const Ptr<Object_08C56B9C_state> state = object + word(game, object->f0 - 0xCu);
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 2u);
-        }
-    }
-    return result;
+        return result;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception);
+        return 0xFFFFFFFFu;
+    });
 }
 
 // Reads and consumes the next byte of the stream object (argument 0). Returns it, or -1; marks +4 when a byte was read and
@@ -153,22 +164,29 @@ GT_FUNCTION(0x08C57470u, read_stream_byte_and_set_flags, Word, (Game &game, Ptr<
     object->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     u32 flags = 0u;
-    if (local_0 != 0u) {
-        const u32 base_offset = word(game, object->f0 - 0xCu);
-        const Ptr<Object_08C57470_buffer> buffer = word(game, object + base_offset + 0x78u);
-        const Ptr<Object_08C57470_position> position = buffer->f8;
-        if (position < buffer->fC) {
-            result = position->f0;
-            buffer->f8 = position + 1u;
-        } else {
-            result = call_virtual(game, buffer, 0x28u, {buffer}).v0;
+    result = catching(game, [&]() -> u32 {
+        if (local_0 != 0u) {
+            const u32 base_offset = word(game, object->f0 - 0xCu);
+            const Ptr<Object_08C57470_buffer> buffer = word(game, object + base_offset + 0x78u);
+            const Ptr<Object_08C57470_position> position = buffer->f8;
+            if (position < buffer->fC) {
+                result = position->f0;
+                buffer->f8 = position + 1u;
+            } else {
+                result = call_virtual(game, buffer, 0x28u, {buffer}).v0;
+            }
+            if (result == 0xFFFFFFFFu) {
+                flags = 2u;
+            } else {
+                object->f4 = 1u;
+            }
         }
-        if (result == 0xFFFFFFFFu) {
-            flags = 2u;
-        } else {
-            object->f4 = 1u;
-        }
-    }
+        return result;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception);
+        flags = 0u;
+        return 0xFFFFFFFFu;
+    });
     if (object->f4 == 0u) flags |= 4u;
     if (flags != 0u) {
         const Ptr<Object_08C57470_state> state = object + word(game, object->f0 - 0xCu);

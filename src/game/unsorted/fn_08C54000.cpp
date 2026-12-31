@@ -13,6 +13,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -508,55 +509,62 @@ GT_FUNCTION(0x08C561C8u, extract_word_to_buffer, Word, (Game &game, Ptr<u32> str
         s32 width = static_cast<s32>(base->f8);
         if (width <= 0) width = 0x7FFFFFFF;
         GT_LOCAL(Object_08B5C450, locale, 4u);
-        copy_shared_reference(game, &locale, address_of(base->f6C));
-        const Ptr<Object_08C561C8_ctype> ctype = get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(&locale));
-        release_reference_3(game, &locale);
-        const Ptr<Object_08C561C8_buffer> buffer = word(game, ios() + 0x78u);
-        const auto peek = [&]() -> u32 {
-            const Ptr<Object_08C561C8_next> next = buffer->f8;
-            if (next < buffer->fC) return next->f0;
-            return call_pointer(game, buffer->f0->f24, {buffer}).v0;
-        };
-        const auto is_space = [&](u32 character) {
-            const u32 table = ctype->f18;
-            return (u8_at(game, table + (character & 0xFFu)) & 0x8u) != 0u;
-        };
-        u32 character = peek();
-        const s32 limit = width - 1;
-        if (limit <= 0) {
-            state = character == 0xFFFFFFFFu ? 2u : 0u;
-        } else if (character == 0xFFFFFFFFu) {
-            state = 2u;
-        } else if (!is_space(character)) {
-            s32 stored = 1;
-            for (;;) {
-                *Ptr<u8>{out} = static_cast<u8>(character);
-                count = stored;
+        catching(game, [&] {
+            copy_shared_reference(game, &locale, address_of(base->f6C));
+            const Ptr<Object_08C561C8_ctype> ctype = [&] {
+                const OnException leave([&] { release_reference_3(game, &locale); });
+                return get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(&locale));
+            }();
+            release_reference_3(game, &locale);
+            const Ptr<Object_08C561C8_buffer> buffer = word(game, ios() + 0x78u);
+            const auto peek = [&]() -> u32 {
                 const Ptr<Object_08C561C8_next> next = buffer->f8;
-                const bool buffered = next < buffer->fC;
-                ++out;
-                u32 taken = 0u;
-                if (buffered) {
-                    taken = next->f0;
-                    buffer->f8 = next + 1u;
-                } else {
-                    taken = call_pointer(game, buffer->f0->f28, {buffer}).v0;
+                if (next < buffer->fC) return next->f0;
+                return call_pointer(game, buffer->f0->f24, {buffer}).v0;
+            };
+            const auto is_space = [&](u32 character) {
+                const u32 table = ctype->f18;
+                return (u8_at(game, table + (character & 0xFFu)) & 0x8u) != 0u;
+            };
+            u32 character = peek();
+            const s32 limit = width - 1;
+            if (limit <= 0) {
+                state = character == 0xFFFFFFFFu ? 2u : 0u;
+            } else if (character == 0xFFFFFFFFu) {
+                state = 2u;
+            } else if (!is_space(character)) {
+                s32 stored = 1;
+                for (;;) {
+                    *Ptr<u8>{out} = static_cast<u8>(character);
+                    count = stored;
+                    const Ptr<Object_08C561C8_next> next = buffer->f8;
+                    const bool buffered = next < buffer->fC;
+                    ++out;
+                    u32 taken = 0u;
+                    if (buffered) {
+                        taken = next->f0;
+                        buffer->f8 = next + 1u;
+                    } else {
+                        taken = call_pointer(game, buffer->f0->f28, {buffer}).v0;
+                    }
+                    character = taken == 0xFFFFFFFFu ? 0xFFFFFFFFu : peek();
+                    if (!(stored < limit)) {
+                        state = character == 0xFFFFFFFFu ? 2u : 0u;
+                        break;
+                    }
+                    if (character == 0xFFFFFFFFu) {
+                        state = 2u;
+                        break;
+                    }
+                    ++stored;
+                    if (is_space(character)) break;
                 }
-                character = taken == 0xFFFFFFFFu ? 0xFFFFFFFFu : peek();
-                if (!(stored < limit)) {
-                    state = character == 0xFFFFFFFFu ? 2u : 0u;
-                    break;
-                }
-                if (character == 0xFFFFFFFFu) {
-                    state = 2u;
-                    break;
-                }
-                ++stored;
-                if (is_space(character)) break;
             }
-        }
-        *Ptr<u8>{out} = 0u;
-        put(game, ios() + 8u, 0u);
+            *Ptr<u8>{out} = 0u;
+            put(game, ios() + 8u, 0u);
+        }, [&](u32 exception) {
+            mark_stream(game, stream, exception);
+        });
         if (count == 0) state |= 4u;
     }
     if (state != 0u) {
@@ -584,27 +592,32 @@ GT_FUNCTION(0x08C564B0u, read_character, Word, (Game &game, Ptr<Object_08C564B0>
     if (local_0 == 0u) {
         low_word_before(game, self); return self;
     }
-    const u32 vtable = self->f0;
-    const Ptr<Object_08C564B0_base> base = self + word(game, vtable - 0xCu);
-    const Ptr<Object_08C564B0_buffer> buffer = base->f78;
-    const Ptr<Object_08C564B0_position> position = buffer->f8;
-    const u32 limit = buffer->fC;
-    u32 ch;
-    if (position < limit) {
-        ch = position->f0;
-        buffer->f8 = position + 1u;
-    } else {
-        const u32 fn = buffer->f0->f28;
-        ch = call_pointer(game, fn, {buffer}).v0;
-    }
-    if (ch != 0xFFFFFFFFu) {
-        *out = ch;
+    return catching(game, [&]() -> u32 {
+        const u32 vtable = self->f0;
+        const Ptr<Object_08C564B0_base> base = self + word(game, vtable - 0xCu);
+        const Ptr<Object_08C564B0_buffer> buffer = base->f78;
+        const Ptr<Object_08C564B0_position> position = buffer->f8;
+        const u32 limit = buffer->fC;
+        u32 ch;
+        if (position < limit) {
+            ch = position->f0;
+            buffer->f8 = position + 1u;
+        } else {
+            const u32 fn = buffer->f0->f28;
+            ch = call_pointer(game, fn, {buffer}).v0;
+        }
+        if (ch != 0xFFFFFFFFu) {
+            *out = ch;
+            return self;
+        }
+        const u32 vtable2 = self->f0;
+        const Ptr<Object_08C564B0_base2> base2 = self + word(game, vtable2 - 0xCu);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(base2), base2->f14 | 0x6u);
         return self;
-    }
-    const u32 vtable2 = self->f0;
-    const Ptr<Object_08C564B0_base2> base2 = self + word(game, vtable2 - 0xCu);
-    Ios_clear(game, pointer_cast<Object_08C54CFC>(base2), base2->f14 | 0x6u);
-    return self;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, self, exception);
+        return self;
+    });
 }
 
 // Tail call to 0x08C564B0 with the same arguments.
@@ -626,17 +639,22 @@ GT_FUNCTION(0x08C56A90u, write_characters, Word, (Game &game, Ptr<Object_08C56A9
     GT_LOCAL(u8, local_0, 0u);
     self->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
-    if (local_0 != 0u) {
-        const Ptr<Object_08C56A90_adjusted> adjusted = self + word(game, self->f0 - 0xCu);
-        const Ptr<Object_08C56A90_object> object = adjusted->f78;
-        const u32 answer = call_pointer(game, object->f0->f20, {object, key, value}).v0;
-        self->f4 = answer;  // stored in the `beq` delay slot, so on both paths below
-        if (value != answer) {
-            const Ptr<Object_08C56A90_again> again = self + word(game, self->f0 - 0xCu);
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(again), again->f14 | 6u);
+    return catching(game, [&]() -> u32 {
+        if (local_0 != 0u) {
+            const Ptr<Object_08C56A90_adjusted> adjusted = self + word(game, self->f0 - 0xCu);
+            const Ptr<Object_08C56A90_object> object = adjusted->f78;
+            const u32 answer = call_pointer(game, object->f0->f20, {object, key, value}).v0;
+            self->f4 = answer;  // stored in the `beq` delay slot, so on both paths below
+            if (value != answer) {
+                const Ptr<Object_08C56A90_again> again = self + word(game, self->f0 - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(again), again->f14 | 6u);
+            }
         }
-    }
-    return self;
+        return self;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, self, exception);
+        return self;
+    });
 }
 
 // Reads from the reader at self until the delimiter byte, the reader's -1 or a failed push into the sink, counting the
@@ -658,57 +676,62 @@ GT_FUNCTION(0x08C56DDCu, read_into_sink_until_delimiter, Word, (Game &game, Ptr<
         return self;
     }
 
-    const Ptr<Object_08C56DDC_reader> reader = word(game, self + word(game, self->method_table - 0xCu) + 0x78u);
-    u32 character;
-    if (reader->f8 < reader->fC) {
-        character = reader->f8->f0;
-    } else {
-        character = call_virtual(game, reader, 0x24u, {reader}).v0;
-    }
-    for (;;) {
-        if (character == 0xFFFFFFFFu) {
-            flags = 2u;
-            break;
-        }
-        if (delimiter_byte == character) {
-            flags = 0u;
-            break;
-        }
-        const u32 byte = character & 0xFFu;
-        const Ptr<Object_08C56DDC_current> current = sink->f14;
-        u32 pushed;
-        if (current < sink->f18) {
-            current->f0 = byte;
-            sink->f14 = sink->f14 + 1u;
-            pushed = byte;
+    catching(game, [&]() {
+        const Ptr<Object_08C56DDC_reader> reader = word(game, self + word(game, self->method_table - 0xCu) + 0x78u);
+        u32 character;
+        if (reader->f8 < reader->fC) {
+            character = reader->f8->f0;
         } else {
-            pushed = call_virtual(game, sink, 0x34u, {sink, byte}).v0;
+            character = call_virtual(game, reader, 0x24u, {reader}).v0;
         }
-        if (pushed == 0xFFFFFFFFu) {
-            flags = character == pushed ? 2u : 0u;
-            break;
-        }
-        self->f4 += 1u;
-        const Ptr<Object_08C56DDC_at_> at = reader->f8;
-        if (at < reader->fC) {
-            character = at->f0;
-            reader->f8 = at + 1u;
-        } else {
-            character = call_virtual(game, reader, 0x28u, {reader}).v0;
-        }
-        if (character != 0xFFFFFFFFu) {
-            const Ptr<Object_08C56DDC_at_> next = reader->f8;
-            if (next < reader->fC) {
-                character = next->f0;
+        for (;;) {
+            if (character == 0xFFFFFFFFu) {
+                flags = 2u;
+                break;
+            }
+            if (delimiter_byte == character) {
+                flags = 0u;
+                break;
+            }
+            const u32 byte = character & 0xFFu;
+            const Ptr<Object_08C56DDC_current> current = sink->f14;
+            u32 pushed;
+            if (current < sink->f18) {
+                current->f0 = byte;
+                sink->f14 = sink->f14 + 1u;
+                pushed = byte;
             } else {
-                character = call_virtual(game, reader, 0x24u, {reader}).v0;
+                pushed = call_virtual(game, sink, 0x34u, {sink, byte}).v0;
+            }
+            if (pushed == 0xFFFFFFFFu) {
+                flags = character == pushed ? 2u : 0u;
+                break;
+            }
+            self->f4 += 1u;
+            const Ptr<Object_08C56DDC_at_> at = reader->f8;
+            if (at < reader->fC) {
+                character = at->f0;
+                reader->f8 = at + 1u;
+            } else {
+                character = call_virtual(game, reader, 0x28u, {reader}).v0;
+            }
+            if (character != 0xFFFFFFFFu) {
+                const Ptr<Object_08C56DDC_at_> next = reader->f8;
+                if (next < reader->fC) {
+                    character = next->f0;
+                } else {
+                    character = call_virtual(game, reader, 0x24u, {reader}).v0;
+                }
+            }
+            if (character == 0xFFFFFFFFu) {
+                flags = 2u;
+                break;
             }
         }
-        if (character == 0xFFFFFFFFu) {
-            flags = 2u;
-            break;
-        }
-    }
+    }, [&](u32 exception) {
+        mark_stream(game, self, exception);
+        flags = 0u;
+    });
 
     if (self->f4 == 0u) {
         const Ptr<Object_08C56DDC_sub_v2> sub = self + word(game, self->method_table - 0xCu);

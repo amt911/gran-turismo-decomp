@@ -17,6 +17,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -245,24 +246,29 @@ GT_FUNCTION(0x08C57080u, read_until_delimiter, Word, (Game &game, Ptr<Object_08C
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
     u32 state = 0u;
     if (local_0 != 0u) {
-        const Ptr<Object_08C57080_buffer> buffer = word(game, self + word(game, self->method_table - 0xCu) + 0x78u);
-        u32 character = stream_peek(game, buffer);
-        for (;;) {
-            if (!(static_cast<s32>(self->f4 + 1u) < limit)) {
-                state = character != 0xFFFFFFFFu ? 0u : 2u;
-                break;
+        catching(game, [&]() {
+            const Ptr<Object_08C57080_buffer> buffer = word(game, self + word(game, self->method_table - 0xCu) + 0x78u);
+            u32 character = stream_peek(game, buffer);
+            for (;;) {
+                if (!(static_cast<s32>(self->f4 + 1u) < limit)) {
+                    state = character != 0xFFFFFFFFu ? 0u : 2u;
+                    break;
+                }
+                if (character == 0xFFFFFFFFu) {
+                    state = 2u;
+                    break;
+                }
+                if (character == delimiter) break;
+                *output = character;
+                ++output;
+                self->f4 += 1u;
+                character = stream_take(game, buffer);
+                if (character != 0xFFFFFFFFu) character = stream_peek(game, buffer);
             }
-            if (character == 0xFFFFFFFFu) {
-                state = 2u;
-                break;
-            }
-            if (character == delimiter) break;
-            *output = character;
-            ++output;
-            self->f4 += 1u;
-            character = stream_take(game, buffer);
-            if (character != 0xFFFFFFFFu) character = stream_peek(game, buffer);
-        }
+        }, [&](u32 exception) {
+            mark_stream(game, self, exception);
+            state = 0u;
+        });
     }
     if (limit > 0) *output = 0u;
     if (self->f4 == 0u) state |= 4u;

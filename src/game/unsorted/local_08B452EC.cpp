@@ -8,6 +8,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -138,16 +139,23 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
 // 0x08D721B4 when set (otherwise returns 0) and retries.
 GT_FUNCTION(0x08B644BCu, allocate_with_new_handler, Word, (Game &game, u32 size)) {
     GT_FRAME(0x10u);
+    const OnException nothing_leaves([&] { func_08B6459C(game); });
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 count = size != 0u ? size : 1u;
     u32 block = gt_libc_malloc(game, count);
-    while (block == 0u) {
-        const u32 handler = g_new_handler;
-        if (handler == 0u) return 0u;
-        call_pointer(game, handler, {});
-        block = gt_libc_malloc(game, count);
-    }
-    return block;
+    return catching(game, [&]() -> u32 {
+        while (block == 0u) {
+            const u32 handler = g_new_handler;
+            if (handler == 0u) return 0u;
+            call_pointer(game, handler, {});
+            block = gt_libc_malloc(game, count);
+        }
+        return block;
+    }, [&](u32 exception) -> u32 {
+        begin_catch(game, exception);
+        end_catch(game);
+        return 0u;
+    });
 }
 
 // Duplicates the string `text` in memory allocated from the reentrancy block. Returns the copy, or null when the allocation fails.

@@ -13,6 +13,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -40,12 +41,14 @@ GT_FUNCTION(0x08B5C450u, copy_shared_reference, Word, (Game &game, Ptr<Object_08
 // non-null entry retained, then a block of up to six strings (source +0x10) duplicated until the first null one.
 GT_FUNCTION(0x08B5CE18u, construct_table_copy, Word, (Game &game, Ptr<Object_08B5CE18> self, Ptr<Object_08B5CE18_1> source, u32 field_0)) {
     GT_FRAME(0x20u);
+    const OnException nothing_leaves([&] { func_08B6459C(game); });
     u32 count = source->f8;
     self->f0 = field_0;
     self->f4 = 0u;
     self->f8 = count;
     self->fC = 0u;
     self->f10 = 0u;
+    const OnException cleanup([&] { release_buffers_and_table(game, pointer_cast<Object_08B5CC1C>(self)); });
     for (const u32 array_offset : {4u, 0xCu}) {
         const u32 array = static_cast<u32>(operator_new_array(game, count * 4u));
         count = self->f8;

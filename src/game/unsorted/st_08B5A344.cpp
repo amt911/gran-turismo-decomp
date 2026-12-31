@@ -17,6 +17,7 @@
 #include "gt/platform/screen.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -28,6 +29,7 @@ using namespace structured;
 // non-null one) and duplicates up to six strings, stopping at the first null one.
 GT_FUNCTION(0x08B5CFFCu, construct_copy_from_source, Word, (Game &game, Ptr<Object_08B5CFFC> object, Ptr<Object_08B5CFFC_1> source, u32 value)) {
     GT_FRAME(0x20u);
+    const OnException nothing_leaves([&] { func_08B6459C(game); });
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     u32 count = source->f8;
     object->f0 = value;
@@ -35,6 +37,7 @@ GT_FUNCTION(0x08B5CFFCu, construct_copy_from_source, Word, (Game &game, Ptr<Obje
     object->f8 = count;
     object->fC = 0u;
     object->f10 = 0u;
+    const OnException cleanup([&] { release_buffers_and_table(game, pointer_cast<Object_08B5CC1C>(object)); });
     const Ptr<u32> first_array = static_cast<u32>(operator_new_array(game, count * 4u));
     count = object->f8;
     object->f4 = first_array;

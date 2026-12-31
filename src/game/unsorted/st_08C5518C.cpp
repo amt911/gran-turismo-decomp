@@ -6,6 +6,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -109,17 +110,22 @@ GT_FUNCTION(0x08C565F4u, flush_stream_buffer, Word, (Game &game, Ptr<u32> object
     if (local_0 == 0u) {
         return 0xFFFFFFFFu;
     }
-    const Ptr<Object_08C565F4_base> base = object + word(game, *object - 0xCu);
-    const u32 member = base->f78;
-    if (member == 0u) {
+    return catching(game, [&]() -> u32 {
+        const Ptr<Object_08C565F4_base> base = object + word(game, *object - 0xCu);
+        const u32 member = base->f78;
+        if (member == 0u) {
+            return 0xFFFFFFFFu;
+        }
+        if (call_virtual(game, member, 0x18u, {member, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) {
+            return 0u;
+        }
+        const Ptr<Object_08C565F4_state_base> state_base = object + word(game, *object - 0xCu);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 1u);
         return 0xFFFFFFFFu;
-    }
-    if (call_virtual(game, member, 0x18u, {member, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) {
-        return 0u;
-    }
-    const Ptr<Object_08C565F4_state_base> state_base = object + word(game, *object - 0xCu);
-    Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 1u);
-    return 0xFFFFFFFFu;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception);
+        return 0xFFFFFFFFu;
+    });
 }
 
 // Passes argument 1 to 0x08B6065C on the member at +0x78 of the base of the object in argument 0, when its guard allows it.
@@ -129,16 +135,21 @@ GT_FUNCTION(0x08C575B8u, write_stream_buffer, Word, (Game &game, Ptr<u32> object
     GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 0u);
-    bool failed = source == 0u;
-    if (local_0 != 0u && source != 0u) {
-        const Ptr<Object_08C575B8_base> base = object + word(game, *object - 0xCu);
-        failed = copy_stream_buffer(game, base->f78, source) == 0u;
-    }
-    if (failed) {
-        const Ptr<Object_08C575B8_state_base> state_base = word(game, *object - 0xCu) + object;
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 4u);
-    }
-    return object;
+    return catching(game, [&]() -> u32 {
+        bool failed = source == 0u;
+        if (local_0 != 0u && source != 0u) {
+            const Ptr<Object_08C575B8_base> base = object + word(game, *object - 0xCu);
+            failed = copy_stream_buffer(game, base->f78, source) == 0u;
+        }
+        if (failed) {
+            const Ptr<Object_08C575B8_state_base> state_base = word(game, *object - 0xCu) + object;
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 4u);
+        }
+        return object;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception, 4u);
+        return object;
+    });
 }
 
 // Calls the virtual at +0xC of the object in argument 0 with stack copies of the word pairs at arguments 1 and 2 and the low

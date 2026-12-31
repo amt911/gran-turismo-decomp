@@ -23,6 +23,19 @@ constexpr u32 kDeleteForeignException = 0x08B62450u, kDestroyBadException = 0x08
 
 } // namespace
 
+// The program's last words, and its end whatever comes out of them (std::terminate with the function that the thrower had chosen).
+GT_FUNCTION(0x08B64564u, end_program_after, Word, (Game &game, u32 last_words)) {
+    GT_FRAME(0x10u);
+    catching(game, [&] {
+        call_pointer(game, last_words, {last_words});
+        func_08B77B04(game);  // abort
+    }, [&](u32 exception) {
+        begin_catch(game, exception);
+        func_08B77B04(game);
+    });
+    return 0u;
+}
+
 // __cxa_throw: comes back from nothing. When nobody catches, the exception counts as caught and the program ends.
 GT_FUNCTION(0x08B62498u, throw_exception, Void, (Game &game, u32 object, u32 type, u32 destructor)) {
     Frame frame(game, 0x10u);
@@ -88,7 +101,7 @@ GT_FUNCTION(0x08B63AF8u, handle_unexpected_exception, DoubleWord, (Game &game, u
             put(game, bad_exception, methods_08CDC088);
             throw_exception(game, bad_exception, data_08CDC048, kDestroyBadException);
         }
-        func_08B64564(game, terminate_handler);
+        end_program_after(game, terminate_handler);
     });
     return 0u;
 }

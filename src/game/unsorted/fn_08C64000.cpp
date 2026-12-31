@@ -14,6 +14,7 @@
 #include "gt/functions/08C6.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -195,7 +196,10 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
         created->f24 = 0u;
         created->f25 = 0u;
         created->owns_buffers = 0u;
-        func_08C661C4(game, created, locale);
+        {
+            const OnException unfinished([&] { delete_unfinished(game, created); });
+            func_08C661C4(game, created, locale);
+        }
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = slot->f0;
     }

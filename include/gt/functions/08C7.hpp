@@ -33,7 +33,7 @@ GT_DECLARE(0x08C70A34u, install_vtable_and_word, Word, (Game &game, Ptr<Object_0
 GT_DECLARE(0x08C70A50u, write_integer_to_stream, Word, (Game &game, Ptr<Object_08C70A50> self, u32 value), (game, self, value))
 GT_DECLARE(0x08C70D24u, func_08C70D24, Word, (Game &game, u32 self, u32 value), (game, self, value))
 GT_DECLARE(0x08C70D2Cu, write_short_to_stream, Word, (Game &game, Ptr<Object_08C70D2C> stream, u32 number), (game, stream, number))
-GT_DECLARE_GUEST(0x08C70D64u, func_08C70D64, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08C70D64u, write_unsigned_long_to_stream, Word, (Game &game, u32 stream, u32 value), (game, stream, value))
 GT_DECLARE(0x08C70FD8u, func_08C70FD8, Word, (Game &game, u32 base, u32 offset), (game, base, offset))
 GT_DECLARE(0x08C70FE0u, func_08C70FE0, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
 GT_DECLARE(0x08C70FE8u, write_bool_to_stream, Word, (Game &game, Ptr<u32> object, u32 value), (game, object, value))

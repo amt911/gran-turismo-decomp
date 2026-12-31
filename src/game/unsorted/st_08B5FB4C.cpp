@@ -13,6 +13,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -33,102 +34,106 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
     Ptr<u8> buffer = buffer_first;
     u32 flags = 0u;
     if (u8_at(game, frame.at(0u)) != 0u) {
-        const Ptr<Object_08B5FB4C_streambuf> streambuf = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);
-        u32 pending;
-        if (streambuf->f8 < streambuf->fC) {
-            pending = streambuf->f8->f0;
-        } else {
-            pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
-        }
-        for (;;) {
-            const u32 count = self->f4;
-            const u32 next_count = count + 1u;
-            if (signed_of(next_count) < size) {
-                if (pending == 0xFFFFFFFFu) {  // end of file
+        catching(game, [&] {
+            const Ptr<Object_08B5FB4C_streambuf> streambuf = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);
+            u32 pending;
+            if (streambuf->f8 < streambuf->fC) {
+                pending = streambuf->f8->f0;
+            } else {
+                pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
+            }
+            for (;;) {
+                const u32 count = self->f4;
+                const u32 next_count = count + 1u;
+                if (signed_of(next_count) < size) {
+                    if (pending == 0xFFFFFFFFu) {  // end of file
+                        flags = 2u;
+                        break;
+                    }
+                    if (delimiter == pending) {  // the delimiter is consumed, not stored
+                        const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
+                        if (gptr < streambuf->fC) {
+                            self->f4 = next_count;
+                            streambuf->f8 = gptr + 1u;
+                        } else {
+                            call_virtual(game, streambuf, 0x28u, {streambuf, gptr, count});
+                        }
+                        flags = 0u;
+                        break;
+                    }
+                    const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
+                    const u32 available = streambuf->fC - gptr;
+                    const u32 room = static_cast<u32>(size) - count - 1u;
+                    put(game, frame.at(8u), available);
+                    put(game, frame.at(4u), room);
+                    const u32 take = signed_of(room) < signed_of(available) ? room : available;
+                    if (signed_of(take) < 2) {
+                        // One char at a time: store it, count it, then take the next one from the buffer.
+                        *buffer = pending;
+                        ++buffer;
+                        const u32 stored = self->f4 + 1u;
+                        self->f4 = stored;
+                        const Ptr<Object_08B5FB4C_char_ptr> char_ptr = streambuf->f8;
+                        if (char_ptr < streambuf->fC) {
+                            streambuf->f8 = char_ptr + 1u;
+                            const u32 next = char_ptr->f0 + 1u;
+                            if (next == 0u) {
+                                pending = 0xFFFFFFFFu;
+                            } else {
+                                const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->f8;
+                                if (ptr < streambuf->fC) pending = ptr->f0;
+                                else pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
+                            }
+                        } else {
+                            pending = call_virtual(game, streambuf, 0x28u, {streambuf, char_ptr, stored}).v0;
+                            if (pending + 1u == 0u) {
+                                pending = 0xFFFFFFFFu;
+                            } else {
+                                const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->f8;
+                                if (ptr < streambuf->fC) pending = ptr->f0;
+                                else pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
+                            }
+                        }
+                        continue;
+                    }
+                    const u32 found = find_byte_in_memory(game, address_of(gptr->f0), delimiter_arg, take);
+                    u32 copied = take;
+                    if (found != 0u) copied = found - streambuf->f8;
+                    gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(streambuf->f8->f0), copied);
+                    const Ptr<Object_08B5FB4C_char_ptr> next_ptr = streambuf->f8 + copied;
+                    const u32 new_count = self->f4 + copied;
+                    buffer += copied;
+                    streambuf->f8 = next_ptr;
+                    self->f4 = new_count;
+                    if (!(next_ptr < streambuf->fC)) {
+                        pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
+                        continue;
+                    }
+                    pending = next_ptr->f0;
+                    continue;
+                }
+                // The buffer is full: end of file is eofbit, a missing delimiter failbit.
+                if (pending == 0xFFFFFFFFu) {
                     flags = 2u;
                     break;
                 }
-                if (delimiter == pending) {  // the delimiter is consumed, not stored
-                    const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
-                    if (gptr < streambuf->fC) {
-                        self->f4 = next_count;
-                        streambuf->f8 = gptr + 1u;
-                    } else {
-                        call_virtual(game, streambuf, 0x28u, {streambuf, gptr, count});
-                    }
-                    flags = 0u;
+                if (delimiter != pending) {
+                    flags = 4u;
                     break;
                 }
                 const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
-                const u32 available = streambuf->fC - gptr;
-                const u32 room = static_cast<u32>(size) - count - 1u;
-                put(game, frame.at(8u), available);
-                put(game, frame.at(4u), room);
-                const u32 take = signed_of(room) < signed_of(available) ? room : available;
-                if (signed_of(take) < 2) {
-                    // One char at a time: store it, count it, then take the next one from the buffer.
-                    *buffer = pending;
-                    ++buffer;
-                    const u32 stored = self->f4 + 1u;
-                    self->f4 = stored;
-                    const Ptr<Object_08B5FB4C_char_ptr> char_ptr = streambuf->f8;
-                    if (char_ptr < streambuf->fC) {
-                        streambuf->f8 = char_ptr + 1u;
-                        const u32 next = char_ptr->f0 + 1u;
-                        if (next == 0u) {
-                            pending = 0xFFFFFFFFu;
-                        } else {
-                            const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->f8;
-                            if (ptr < streambuf->fC) pending = ptr->f0;
-                            else pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
-                        }
-                    } else {
-                        pending = call_virtual(game, streambuf, 0x28u, {streambuf, char_ptr, stored}).v0;
-                        if (pending + 1u == 0u) {
-                            pending = 0xFFFFFFFFu;
-                        } else {
-                            const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->f8;
-                            if (ptr < streambuf->fC) pending = ptr->f0;
-                            else pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
-                        }
-                    }
-                    continue;
+                if (gptr < streambuf->fC) {
+                    self->f4 = next_count;
+                    streambuf->f8 = gptr + 1u;
+                } else {
+                    call_virtual(game, streambuf, 0x28u, {streambuf, gptr, 4u});
                 }
-                const u32 found = find_byte_in_memory(game, address_of(gptr->f0), delimiter_arg, take);
-                u32 copied = take;
-                if (found != 0u) copied = found - streambuf->f8;
-                gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(streambuf->f8->f0), copied);
-                const Ptr<Object_08B5FB4C_char_ptr> next_ptr = streambuf->f8 + copied;
-                const u32 new_count = self->f4 + copied;
-                buffer += copied;
-                streambuf->f8 = next_ptr;
-                self->f4 = new_count;
-                if (!(next_ptr < streambuf->fC)) {
-                    pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
-                    continue;
-                }
-                pending = next_ptr->f0;
-                continue;
-            }
-            // The buffer is full: end of file is eofbit, a missing delimiter failbit.
-            if (pending == 0xFFFFFFFFu) {
-                flags = 2u;
+                flags = 0u;
                 break;
             }
-            if (delimiter != pending) {
-                flags = 4u;
-                break;
-            }
-            const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
-            if (gptr < streambuf->fC) {
-                self->f4 = next_count;
-                streambuf->f8 = gptr + 1u;
-            } else {
-                call_virtual(game, streambuf, 0x28u, {streambuf, gptr, 4u});
-            }
-            flags = 0u;
-            break;
-        }
+        }, [&](u32 exception) {
+            mark_stream(game, self, exception);
+        });
     }
     if (size > 0) *buffer = 0u;  // the terminator goes where the copy stopped
     if (self->f4 == 0u) flags |= 4u;
@@ -268,9 +273,10 @@ GT_FUNCTION(0x08B64CD0u, Ctype_construct, Void, (Game &game, Ptr<Object_08B64CD0
 // (a1, a0, its argument) until the end of the list.
 GT_FUNCTION(0x08B6534Cu, invoke_event_callbacks, Void, (Game &game, Ptr<Object_08B6534C> self, u32 value)) {
     GT_FRAME(0x10u);
+    const OnException nothing_leaves([&] { func_08B6459C(game); });
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     for (Ptr<Object_08B6534C_node> node = self->callback_list; node != 0u; node = node->next) {
-        call_pointer(game, node->callback, {value, self, node->callback_data});
+        lose_exceptions(game, [&] { call_pointer(game, node->callback, {value, self, node->callback_data}); });
     }
 }
 

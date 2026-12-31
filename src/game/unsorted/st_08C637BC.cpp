@@ -12,6 +12,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -434,7 +435,10 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
         cache->f12 = 0u;
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, cache + offset, 0u);
         cache->f43 = 0u;
-        func_08C6304C(game, cache, locale);
+        {
+            const OnException unfinished([&] { delete_unfinished(game, cache); });
+            func_08C6304C(game, cache, locale);
+        }
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(cache), id);
         read.facet = *facet_slot;
     }
@@ -445,8 +449,10 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
     set_slot_r2188(game, read, kBothSigns_r2188, both_signs ? 1u : 0u);
     const bool grouping = facet->f10 != 0u;
     put(game, read.groups, table_shared_empty_string);  // the empty string
+    const OnException leave_groups([&] { release_string_data_3(game, read.groups); });
     if (grouping) reserve_string_capacity_2(game, read.groups, 0x20u);  // reserve
     put(game, read.digits, table_shared_empty_string);
+    const OnException leave_digits([&] { release_string_data_3(game, read.digits); });
     reserve_string_capacity_2(game, read.digits, 0x20u);
 
     const u32 pattern = facet->f34;

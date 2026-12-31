@@ -358,7 +358,7 @@ GT_FUNCTION(0x08B62450u, clean_up_thrown_exception, Void, (Game &game, u32 index
     const u32 self = base + 0x20u;
     GT_FRAME(0x10u);
     if (index >= 2u) {
-        func_08B64564(game, word(game, base - 0x30u + 0xCu));
+        end_program_after(game, word(game, base - 0x30u + 0xCu));
         return;
     }
     const u32 handler = word(game, base - 0x30u + 4u);

@@ -16940,6 +16940,7 @@
 08B6441C	cxa_guard_acquire	-	library	libstdc++ __cxa_guard_acquire: 1 when the static variable has to be built, with the lock taken
 08B64494	cxa_guard_release	-	library	libstdc++ __cxa_guard_release: marks the static variable as built and leaves the lock
 08B644BC	allocate_with_new_handler	-	ours	Mallocs memory, calling the new-handler and retrying on failure (read by a model; sure)
+08B64564	end_program_after	-	ours	calls the function it is given, then abort (08B77B04), also when that function throws: __terminate of libsupc++
 08B6461C	operator_new_array	-	library	libstdc++ operator new[]: calls operator new
 08B64654	operator_delete	-	library	libstdc++ operator delete(void *): gives the block back when there is one
 08B6466C	do_out	Codecvt	library	libstdc++: place 08 of the method table 08CDBA68, whose type is called St14codecvt_bynameIcc9mbstate_tE
@@ -22516,11 +22517,19 @@
 08C57324	read_character_2	-	ours	Reads one byte into destination, updating stream state (read by a model; sure)
 08C57470	read_stream_byte_and_set_flags	-	ours	reads next stream byte; marks read flag or state bits (read by a model, a second one chose it among three; named with its callers in sight)
 08C575B8	write_stream_buffer	-	ours	Copies a source buffer's contents into the stream's buffer (read by a model; likely)
-08C577F0	extract_from_stream	-	ours	Extracts a value through one of the buffer's virtual methods (read by a model; likely)
-08C57A68	extract_number_from_stream	-	ours	Parses a value from the stream through a facet virtual method (read by a model; likely)
-08C57E1C	extract_from_stream_2	-	ours	Extracts a value through one of the buffer's virtual methods (read by a model; likely)
-08C57F58	extract_from_stream_3	-	ours	Extracts a value through one of the buffer's virtual methods (read by a model; likely)
+08C576B4	read_pointer_from_stream	-	ours	asks the facet for numbers for its method at 0x30 of 08CDB958, which in the order of num_get is do_get of this type
+08C577F0	read_long_double_from_stream	-	ours	asks the facet for numbers for its method at 0x2C of 08CDB958, which in the order of num_get is do_get of this type
+08C5792C	read_double_from_stream	-	ours	asks the facet for numbers for its method at 0x28 of 08CDB958, which in the order of num_get is do_get of this type
+08C57A68	read_float_from_stream	-	ours	asks the facet for numbers for its method at 0x24 of 08CDB958, which in the order of num_get is do_get of this type
+08C57BA4	read_unsigned_int64_from_stream	-	ours	asks the facet for numbers for its method at 0x20 of 08CDB958, which in the order of num_get is do_get of this type
+08C57CE0	read_int64_from_stream	-	ours	asks the facet for numbers for its method at 0x1C of 08CDB958, which in the order of num_get is do_get of this type
+08C57E1C	read_unsigned_long_from_stream	-	ours	asks the facet for numbers for its method at 0x18 of 08CDB958, which in the order of num_get is do_get of this type
+08C57F58	read_long_from_stream	-	ours	asks the facet for numbers for its method at 0xC of 08CDB958, which in the order of num_get is do_get of this type
+08C58094	read_unsigned_int_from_stream	-	ours	asks the facet for numbers for its method at 0x14 of 08CDB958, which in the order of num_get is do_get of this type
+08C581D0	read_int_from_stream	-	ours	asks the facet for do_get of a long (0xC of 08CDB958) and gives the word when it did not fail
+08C58314	read_unsigned_short_from_stream	-	ours	asks the facet for numbers for its method at 0x10 of 08CDB958, which in the order of num_get is do_get of this type
 08C58450	read_short_from_stream	-	ours	Parses a range-checked signed 16-bit value from the stream (read by a model; sure)
+08C585C4	read_bool_from_stream	-	ours	asks the facet for numbers for its method at 0x8 of 08CDB958, which in the order of num_get is do_get of this type
 08C58700	skip_whitespace	-	ours	Skips leading white space in a stream, setting eof at end (read by a model; sure)
 08C58894	do_widen_one	Ctype	library	libstdc++: place 18 of the method table 08CDB738, whose type is called St12ctype_bynameIcE
 08C5889C	do_widen_range	Ctype	library	libstdc++: place 1C of the method table 08CDB738, whose type is called St12ctype_bynameIcE
@@ -22753,6 +22762,7 @@
 08C70A34	install_vtable_and_word	-	ours	Stores a vtable and a second word at its given offset (read by a model; sure)
 08C70A50	write_integer_to_stream	-	ours	Formats an integer to the stream through its number facet (read by a model; sure)
 08C70D2C	write_short_to_stream	-	ours	Writes a short as signed or unsigned, according to stream flags (read by a model; likely)
+08C70D64	write_unsigned_long_to_stream	-	ours	asks the facet for numbers for its method at 0x10 of 08CDB998, which is NumPut::do_put_unsigned_long
 08C70FE8	write_bool_to_stream	-	ours	Writes a byte value through the number facet's first virtual (read by a model; likely)
 08C7125C	write_int64_to_stream	-	ours	Formats a 64-bit integer to the stream through its facet (read by a model; sure)
 08C71544	write_unsigned_int64_to_stream	-	ours	asks the facet for numbers for its method at 0x18 of 08CDB998, which is NumPut::do_put of unsigned long long
