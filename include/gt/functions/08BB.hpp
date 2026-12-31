@@ -66,7 +66,7 @@ GT_DECLARE(0x08BB1314u, func_08BB1314, Void, (Game &game, u32 cursor, Ptr<Object
 GT_DECLARE(0x08BB1324u, erase_range_2, Void, (Game &game, Ptr<Object_08BB1324> vector, Ptr<u8> first, Ptr<u8> last), (game, vector, first, last))
 GT_DECLARE(0x08BB13A4u, copy_words_for_vector_insert, Word, (Game &game, u32 from, u32 last, u32 out), (game, from, last, out))
 GT_DECLARE(0x08BB13D4u, insert_word_with_malloc_growth, Void, (Game &game, Ptr<Object_08BB13D4> vector, Ptr<Object_08BB13D4_1> position, Ptr<Object_08BB13D4_2> value), (game, vector, position, value))
-GT_DECLARE_GUEST(0x08BB1534u, func_08BB1534, Void, (Game &game), (game))
+GT_DECLARE(0x08BB1534u, hang, Void, (Game &game), (game))
 GT_DECLARE(0x08BB153Cu, Class_08CC30A0_destroy_and_free_from_part, Void, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08BB1544u, get_heap_state, Word, (Game &game), (game))
 GT_DECLARE(0x08BB15DCu, Class_08CC30A0_destroy_from_part, Word, (Game &game, u32 self), (game, self))

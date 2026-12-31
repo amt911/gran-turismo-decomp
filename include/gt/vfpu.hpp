@@ -346,6 +346,16 @@ inline void dot(psprecomp::AllegrexContext &ctx, std::uint32_t destination, std:
     ctx.execute_vfpu_vdot(destination, source, target, length);
 }
 
+// vfad destination scalar, source: the sum of the lanes.
+inline void sum(psprecomp::AllegrexContext &ctx, std::uint32_t destination, std::uint32_t source, std::uint32_t length) {
+    ctx.execute_vfpu_horizontal(destination, source, length, false);
+}
+
+// vmscl destination, source, scalar: every number of a side x side matrix by the scalar.
+inline void matrix_scale(psprecomp::AllegrexContext &ctx, std::uint32_t destination, std::uint32_t source, std::uint32_t scalar, std::uint32_t side) {
+    ctx.execute_vfpu_vmscl(destination, source, scalar, side);
+}
+
 // vuc2i / vc2i / vus2i / vs2i (operation 0 / 1 / 2 / 3): packed bytes or halfwords unpacked to integer lanes.
 inline void unpack_ints(psprecomp::AllegrexContext &ctx, std::uint32_t operation, std::uint32_t destination,
                         std::uint32_t source, std::uint32_t source_length) {

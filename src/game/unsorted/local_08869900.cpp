@@ -37,7 +37,7 @@ GT_FUNCTION(0x08869900u, Class_08CD70F8_construct, Word, (Game &game, Ptr<Object
     LightMutex_create(game, address_of(self->f0));
     init_list_and_lock(game, self + 0x28u);
     construct_clear_header_holder(game, self + 0x74u);
-    func_08B04D98(game, self + 0x80u, 0u, 0u, 0u);
+    construct_contact_world(game, self + 0x80u, 0u, 0u, 0u);
     construct_screen_component(game, self + 0x90u);
     self->f1A0 = methods_08CD70F8;
     const Ptr<Object_08B8EA8C> words = address_of(self->f1A4);

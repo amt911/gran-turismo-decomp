@@ -51,9 +51,9 @@ compilers are not public).
 
 <!-- progress:start -->
 ```text
-FUNCTIONS   ████████████████████████████████████████  99.94 %  35987 / 36009
-BYTES       ████████████████████████████████████████  99.79 %  4669860 / 4679488
-NAMED       ████████████████████████████░░░░░░░░░░░░  68.77 %  24762 / 36009
+FUNCTIONS   ████████████████████████████████████████  99.96 %  35996 / 36009
+BYTES       ████████████████████████████████████████  99.85 %  4672244 / 4679488
+NAMED       ████████████████████████████░░░░░░░░░░░░  68.80 %  24774 / 36009
 ```
 <!-- progress:end -->
 
@@ -72,21 +72,20 @@ project's own names.
 
 ### What stays recompiled, and why
 
-22 functions of 36,009 (9,628 bytes) have no decompiled version the gate can accept. They are the C++ runtime's own machinery and a few
-special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.md)):
+13 functions of 36,009 have no decompiled version. They are the machinery of C++ exceptions, and they go one after the other
+([design](docs/superpowers/specs/2026-12-31-last-22-design.md)):
 
-| Functions | What they are | Until when |
+| Functions | What they are | What takes their place |
 | --- | --- | --- |
-| `08B7470C` `08B754C4` `08B75710` `08B758A4` `08B75B04` `08B7B2E4` `08B7B34C` | the exception unwinder, `setjmp` and `longjmp`: they rewrite `sp` and `ra` of another function | platform code: replaced by the host's when the emulated CPU goes |
-| `08B62498` `08B6250C` `08B63AF8` `08C71544` `08C717C8` `08C71A7C` | throw, rethrow and the functions that catch | the same |
-| `08B17848` `08B181E0` | call `setjmp`: a later `longjmp` must come back into the original's frame, and a C++ frame is gone by then | the same |
-| `08B04D98` `08B05084` | copy stack words nobody wrote | parked |
-| `08B57F2C` | VFPU 4x4 inverse: 21 of 22 cases equal, one lane of a NaN differs | parked |
-| `08BB1534` | jumps to itself: there is nothing to compare | read, not verified |
-| `08B35530` `08B35EC4` | `break 0`: the console stops there | read, not verified |
-| `08BEFE30` | drafted, no case runs to its end yet | open |
+| `08B7470C` `08B754C4` `08B75710` `08B758A4` `08B75B04` | the PSP's exception unwinder: it rewrites `sp` and `ra` of another function | the C++ of each platform has its own |
+| `08B7B2E4` `08B7B34C` | `setjmp` and `longjmp`, which only the decompressor uses | a C++ exception ([`host/jump_out.hpp`](host/jump_out.hpp)); only the gate still runs them |
+| `08B62498` `08B6250C` `08B63AF8` `08C71544` `08C717C8` `08C71A7C` | throw, rethrow and three functions that catch | next: C++ exceptions too |
 
-Of the rest, 109 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
+Three functions differ from the original in one known way, and the gate excuses only that ([`config/known_differences.txt`](config/known_differences.txt)): the
+bits of a NaN in `08B57F2C`, and words of the stack that nobody wrote in `08B04D98` and `08B05084`. Four more (`08B35530`, `08B35EC4`, `08BB1534`,
+`08BEFE30`) stop, hang or fail in the original, so they were read but cannot be compared.
+
+Another 109 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
 
 ## What is here and what is not
 

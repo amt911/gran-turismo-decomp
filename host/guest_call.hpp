@@ -32,6 +32,11 @@ extern bool called_from_outside;   // and so does the next call by address, when
 extern bool call_counted;  // the next one is counted already
 extern bool turn_lost_in_count;  // the last one cost this thread the turn
 
+// For a case of the gate whose function copies words of the stack that nobody wrote (known_difference.hpp): the calls at this depth find the room below them
+// filled with a pattern. 0: none.
+extern std::uint32_t depth_with_filled_stack;
+inline constexpr std::uint32_t kFilledStack = 0x2000u;
+
 // Runs the guest function at `address` as a nested call and returns its v0. Arguments go in
 // a0-a3, t0-t3 (EABI); the callee's stack frame goes below the caller's sp. Everything else starts
 // from `caller` and is discarded afterwards: the decompiled caller keeps its own state in C++.

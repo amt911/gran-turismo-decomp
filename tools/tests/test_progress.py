@@ -248,3 +248,17 @@ def test_progress_says_how_many_have_a_name_and_where_the_names_come_from(tmp_pa
     assert "with a name: 3 / 4 (75.0 %): 1 of the game, 1 of a public library, 0 ours, 1 of the tables from before" in lines
     lines = progress.report(sizes, dict.fromkeys(sizes, "game"), None, names={**names, 0x100: "Class_08CB0000_destroy"}, kinds={0x28: "library", 0x200: "game", 0x100: "ours"})
     assert "  1 of them say what they do for a class that has no name yet (Class_ADDRESS)" in lines
+
+
+def test_progress_counts_replaced_functions_apart(tmp_path: Path):
+    path = tmp_path / "replaced.txt"
+    path.write_text("# note\n08B7B2E4\tsetjmp: until_jump\n")
+    replaced = progress.load_scripted(path)
+    vaddr = 0x08B7B2E4 - progress.LOAD_BASE
+    assert replaced == {vaddr: "setjmp: until_jump"}
+    lines = progress.report({0x28: 132, vaddr: 104}, {0x28: "game"}, None, replaced=replaced)
+    assert lines[0].startswith("functions: 1 / 2 decompiled")
+    assert "replaced by C++ of our own, not decompiled: 1 functions, 104 bytes" in lines
+    # one that somebody decompiled after all counts once, as decompiled
+    lines = progress.report({0x28: 132, vaddr: 104}, {0x28: "game", vaddr: "game"}, None, replaced=replaced)
+    assert not any(line.startswith("replaced") for line in lines)

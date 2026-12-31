@@ -353,7 +353,7 @@ const std::vector<Case> &cases() {
 }
 
 
-// 08B57F2C, which is not decompiled yet: a0 = the inverse of the matrix a1, or as it was when there is none. The original's code, run on three matrices,
+// Stands in for 08B57F2C (invert_matrix), which has its own test in the gate: a0 = the inverse of the matrix a1, or as it was when there is none. The original's code, run on three matrices,
 // gives the inverse of two and leaves the target of the third, whose columns depend on each other.
 void inverse(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     std::array<std::array<double, 8>, 4> row{};

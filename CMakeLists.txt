@@ -192,6 +192,7 @@ add_library(gt_host_objs OBJECT
     host/unwind_input.cpp
     host/terminal_stop.cpp
     host/diff_compare.cpp
+    host/known_difference.cpp
     host/probes.cpp
     host/direct_call.cpp
     host/guest_call.cpp
@@ -422,6 +423,9 @@ add_executable(unwind_input_tests host/tests/unwind_input_test.cpp host/unwind_i
 target_include_directories(unwind_input_tests PRIVATE host)
 add_test(NAME unwind_input COMMAND unwind_input_tests)
 
+add_executable(known_difference_tests host/tests/known_difference_test.cpp host/known_difference.cpp)
+target_include_directories(known_difference_tests PRIVATE host)
+add_test(NAME known_difference COMMAND known_difference_tests)
 add_executable(terminal_stop_tests host/tests/terminal_stop_test.cpp host/terminal_stop.cpp)
 target_include_directories(terminal_stop_tests PRIVATE host)
 add_test(NAME terminal_stop COMMAND terminal_stop_tests)

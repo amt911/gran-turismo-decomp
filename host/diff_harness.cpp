@@ -8,6 +8,7 @@
 #include "terminal_stop.hpp"
 #include "type_notes.hpp"
 #include "unwind_input.hpp"
+#include "known_difference.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 
@@ -170,6 +171,7 @@ struct Entry {
     // there and no further.
     unsigned terminal_cases{};
     unsigned terminal_equal{};
+    unsigned excused_cases{};  // of `compared`, those with the difference that config/known_differences.txt writes down for this function
     std::uint64_t calls{};    // all calls seen, to spread the compared cases over the run
     std::uint64_t next_sample{};
     std::string first_mismatch;
@@ -404,6 +406,26 @@ void install_terminal_stops(psprecomp::Runtime &runtime) {
         g_terminal.emplace(routine.address, TerminalHook{original, routine.arguments});
         runtime.register_function(routine.address, &terminal_stop, "terminal-stop:" + routine.name);
     }
+}
+
+// The calls that the body under test makes find the stack below them filled.
+struct FilledStack {
+    explicit FilledStack(bool fill) { depth_with_filled_stack = fill ? call_place.depth + 1u : 0u; }
+    ~FilledStack() { depth_with_filled_stack = 0u; }
+    FilledStack(const FilledStack &) = delete;
+    FilledStack &operator=(const FilledStack &) = delete;
+};
+
+// The known difference of a function, or none (config/known_differences.txt). A bad line throws: nothing is compared with half a list.
+std::optional<KnownDifference> known_difference_of(std::uint32_t address) {
+    static const auto known = [] {
+        std::ifstream file("config/known_differences.txt");
+        std::stringstream text;
+        text << file.rdbuf();
+        return parse_known_differences(text.str());
+    }();
+    const auto found = known.find(address);
+    return found == known.end() ? std::nullopt : std::optional(found->second);
 }
 
 // Whole-RAM snapshots, now only around a recorded import (record_import). They reuse a few 32 MiB buffers:
@@ -880,8 +902,10 @@ void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexCon
     bool decompiled_ran = false;
     std::string decompiled_fault;
     std::string replay_error;
+    const auto known_difference = known_difference_of(entry.info.address);
     try {
         InCase in_case;
+        const FilledStack filled(known_difference == KnownDifference::UnwrittenStack);
         PhaseScope replaying(ImportPhase::Replaying);
         if (g_synthetic_call) {  // the original returned: a hang from here on is the decompiled body's (a mismatch)
             send_progress("[p] dec " + std::to_string(g_case_ordinal) + "\n");
@@ -935,7 +959,7 @@ void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexCon
         return;
     }
     decompiled_ctx.gpr[31] = entry_ctx.gpr[31];
-    const EndState decompiled = end_state(decompiled_ctx, {}, entry_ctx.gpr[29]);
+    EndState decompiled = end_state(decompiled_ctx, {}, entry_ctx.gpr[29]);
 
     std::optional<std::string> unwind_difference;
     if (original_unwound && decompiled_unwound) {
@@ -981,6 +1005,14 @@ void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexCon
         if (original_slot[page] >= 0) by_original.push_back({guest_address(page), g_pages.pristine_page(page), original_image(page)});
     }
     if (first_page_difference(by_original, kPage, original.ignore_begin, original.ignore_end)) ++entry.informative;
+    if (known_difference) {  // the original's result is put back below, so the decompiled one can be written over
+        unsigned words = 0u;
+        for (const std::size_t page : pages) words += excuse(*known_difference, {original_image(page), kPage}, {g_pages.page_address(page), kPage});
+        if (*known_difference == KnownDifference::NanBits)
+            words += excuse(*known_difference, {reinterpret_cast<const std::uint8_t *>(original.vfpu_bits.data()), sizeof original.vfpu_bits},
+                            {reinterpret_cast<std::uint8_t *>(decompiled.vfpu_bits.data()), sizeof decompiled.vfpu_bits});
+        if (words != 0u) ++entry.excused_cases;
+    }
     auto difference = !replay_error.empty() ? std::optional<std::string>("import replay: " + replay_error)
                       : !decompiled_fault.empty() ? std::optional<std::string>("decompiled run faulted: " + decompiled_fault)
                                                   : terminal ? terminal_mismatch
@@ -1556,6 +1588,7 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                  std::to_string(entry.unwound_equal - base.unwound_equal) + '\n');
             send("[terminal] " + std::to_string(entry.terminal_cases - base.terminal_cases) + ' ' +
                  std::to_string(entry.terminal_equal - base.terminal_equal) + '\n');
+            if (entry.excused_cases != base.excused_cases) send("[excused] " + std::to_string(entry.excused_cases - base.excused_cases) + '\n');
             if (__llvm_profile_get_size_for_buffer != nullptr && __llvm_profile_write_buffer != nullptr) {
                 if (const char *pattern = std::getenv("LLVM_PROFILE_FILE"); pattern != nullptr) {
                     const std::string path(pattern);
@@ -1665,6 +1698,7 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             entry.unwound_cases += report.unwound_cases;
             entry.unwound_equal += report.unwound_equal;
             entry.terminal_cases += report.terminal_cases;
+            entry.excused_cases += report.excused_cases;
             entry.terminal_equal += report.terminal_equal;
             entry.calls += report.compared + report.skipped;
             if (!report.first_mismatch.empty()) entry.first_mismatch = report.first_mismatch;
@@ -1790,6 +1824,7 @@ int decomp_report() {
         if (g_synth_mode && entry.terminal_cases != 0u)
             std::cerr << "[decomp]   terminal stop: " << entry.terminal_cases << " cases (equal " << entry.terminal_equal << ")\n";
         if (!entry.first_mismatch.empty()) std::cerr << "[decomp]   first mismatch: " << entry.first_mismatch << "\n";
+        if (entry.excused_cases != 0u) std::cerr << "[decomp]   with its known difference: " << entry.excused_cases << " cases\n";
         if (!entry.first_skip.empty()) std::cerr << "[decomp]   first not comparable: " << entry.first_skip << "\n";
         if (entry.mismatched != 0u) status = 2;
         if (entry.compared == 0u && entry.nested_equal + entry.nested_mismatched == 0u)

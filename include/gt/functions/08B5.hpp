@@ -362,7 +362,7 @@ GT_DECLARE(0x08B57E7Cu, convert_8888_to_5551, DoubleWord, (Game &game, u32 colou
 GT_DECLARE(0x08B57E9Cu, convert_5551_to_8888, Word, (Game &game, u32 packed), (game, packed))
 GT_DECLARE(0x08B57EDCu, pack_fixed_colour_channels, Word, (Game &game, u32 red, u32 green, u32 blue, u32 alpha), (game, red, green, blue, alpha))
 GT_DECLARE(0x08B57F14u, func_08B57F14, Word, (Game &game, Ptr<Object_08B57598_2> self), (game, self))
-GT_DECLARE_GUEST(0x08B57F2Cu, func_08B57F2C, Void, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08B57F2Cu, invert_matrix, Void, (Game &game, u32 target, u32 source), (game, target, source))
 GT_DECLARE(0x08B580F0u, PspLists_sin_cos, Void, (Game &game, u32 sine, u32 cosine, float angle), (game, sine, cosine, angle))
 GT_DECLARE(0x08B58134u, sin_degrees, Float, (Game &game, float degrees), (game, degrees))
 GT_DECLARE(0x08B58178u, cos_degrees, Float, (Game &game, float degrees), (game, degrees))

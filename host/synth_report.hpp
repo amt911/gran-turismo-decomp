@@ -20,6 +20,7 @@ struct ChildReport {
     unsigned scripted_calls{}, scripted_cases{}, scripted_equal{};  // `[scripted] CALLS CASES EQUAL` (spec 2026-12-21-synth-blocking-imports-design.md)
     unsigned unwound_cases{}, unwound_equal{};  // `[unwound] CASES EQUAL` (spec 2026-12-21-synth-exceptions-design.md)
     unsigned terminal_cases{}, terminal_equal{};  // `[terminal] CASES EQUAL` (spec 2026-12-22-last-functions-design.md)
+    unsigned excused_cases{};  // `[excused] CASES`: those with the known difference of the function (known_difference.hpp)
     std::string first_mismatch, first_skip;
     std::vector<std::string> other_lines;  // mismatch case lines and [corpus] lines, as sent
 };

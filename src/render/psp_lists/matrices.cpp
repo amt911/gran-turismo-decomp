@@ -10,6 +10,7 @@
 #include "gt/vfpu.hpp"
 
 #include <bit>
+#include <utility>
 
 namespace gt::game {
 
@@ -393,7 +394,7 @@ GT_FUNCTION(0x08B56384u, invert_matrix_2, Void, (Game &game, Ptr<render::Matrice
     const u32 record = self->top[index];
     self->unsent_word = first;
     self->stale = second;
-    func_08B57F2C(game, record, record);
+    invert_matrix(game, record, record);
 }
 
 // PspLists_invert_matrix(): bit 1 of the flags, then invert_matrix_2(block) (tail call).
@@ -902,7 +903,7 @@ GT_FUNCTION(0x08B56EC0u, get_inverse_matrix, Word, (Game &game, Ptr<render::Matr
     if ((bit & pending) != 0u) {
         object->stale = pending & ~bit;
         const u32 source = get_matrix_by_selector(game, object, index);
-        func_08B57F2C(game, item, source);
+        invert_matrix(game, item, source);
     }
     return item;
 }
@@ -931,6 +932,78 @@ GT_FUNCTION(0x08B56F34u, get_world_since_kept, Word, (Game &game, Ptr<render::Ma
 GT_FUNCTION(0x08B56FACu, get_matrix_or_inverse, Word, (Game &game, Ptr<render::Matrices> matrices, u32 source, u32 flag)) {
     const u32 flag_byte = flag & (0xFFu);
     return call_address(game, flag_byte == 0u ? 0x08B56E20u : 0x08B56EC0u, {matrices, source, flag_byte}).v0;
+}
+
+// Puts in `target` the inverse of the matrix at `source` (the same place, often), or leaves it as it was when the determinant is 0. The vector unit's registers
+// are written as `C120`: matrix 1, column 2, from row 0 on; `R120` is a row.
+//
+// The inverse is the matrix of the cofactors, turned over its diagonal, by 1 / determinant. The cofactors of the first row come from three numbers of the other
+// columns each; the others from the 2x2 determinants of two columns, which two rows of the result share.
+GT_FUNCTION(0x08B57F2Cu, invert_matrix, Void, (Game &game, u32 target, u32 source)) {
+    using vfpu::Binary;
+    auto &ctx = game.ctx;
+    // The order of the numbers that a prefix takes from a register, and with which sign (0: a zero).
+    constexpr u32 kXzyw = 0xD8u, kYxzw = 0xE1u, kZyxw = 0xC6u;
+    constexpr u32 k0zyy = 0x1058u, k0wwz = 0x10BCu, kX0wz = 0x20B0u, kY0xx = 0x2001u;
+    constexpr u32 kXyzwMinusYw = 0xA00E4u, kXyzwMinusY = 0x200E4u;
+    constexpr u32 kKeepXz = 0x500u, kKeepYw = 0xA00u;  // numbers of the target that are not written
+    const auto order = [&](u32 of_source, u32 of_target) { vfpu::prefix(ctx, 0u, of_source), vfpu::prefix(ctx, 1u, of_target); };
+
+    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, ctx, column, source + 16u * column);
+
+    // Rows 1 to 3 of two of the other columns, multiplied crosswise (C100-C130 one way, C200-C230 the other), and by the third column.
+    constexpr u32 kOthers[4][3] = {{0x41u, 0x42u, 0x43u}, {0x40u, 0x42u, 0x43u}, {0x40u, 0x41u, 0x43u}, {0x40u, 0x41u, 0x42u}};
+    for (const auto &[first_register, way] : {std::pair{4u, kXzyw}, {8u, kZyxw}}) {
+        for (u32 column = 0u; column < 4u; ++column) {
+            order(way, kYxzw);
+            vfpu::binary(ctx, Binary::Mul, first_register + column, kOthers[column][0], kOthers[column][1], 3u);
+        }
+        for (u32 column = 0u; column < 4u; ++column) {
+            vfpu::prefix(ctx, 1u, way == kXzyw ? kZyxw : kXzyw);
+            vfpu::dot(ctx, first_register + column, first_register + column, kOthers[column][2], 3u);
+        }
+    }
+    vfpu::binary(ctx, Binary::Sub, 0x24u, 0x24u, 0x28u, 4u);  // R100: the cofactors, without their signs
+    vfpu::binary(ctx, Binary::Mul, 0x25u, 0x20u, 0x24u, 4u);  // R101: by the first row
+    vfpu::prefix(ctx, 0u, kXyzwMinusYw);
+    vfpu::sum(ctx, 0x08u, 0x25u, 4u);  // S200: the determinant
+    constexpr u32 kIsZero = 8u;
+    vfpu::compare(ctx, 0x08u, 0x08u, 1u, kIsZero);
+    const u32 determinant = ctx.vfpu_scalar_bits(0x08u);
+    if (vfpu::condition(ctx, 0u)) return;
+
+    // The 2x2 determinants of columns `a` and `b`, laid out in matrix 1 so that by another column they give a row of cofactors.
+    const auto two_rows = [&](u32 a, u32 b, u32 row, u32 by_first, u32 by_second) {
+        order(k0zyy, k0wwz);
+        vfpu::binary(ctx, Binary::Mul, 4u, a, b, 4u);
+        order(kX0wz, kY0xx);
+        vfpu::binary(ctx, Binary::Mul, 5u, a, b, 4u);
+        order(k0zyy, k0wwz);
+        vfpu::binary(ctx, Binary::Mul, 6u, b, a, 4u);
+        order(kX0wz, kY0xx);
+        vfpu::binary(ctx, Binary::Mul, 7u, b, a, 4u);
+        vfpu::binary(ctx, Binary::Sub, 4u, 4u, 6u, 4u);
+        vfpu::binary(ctx, Binary::Sub, 5u, 5u, 7u, 4u);
+        vfpu::unary(ctx, 0u, 0x66u, 0x24u, 2u);
+        vfpu::unary(ctx, 0u, 0x67u, 0x05u, 2u);
+        vfpu::prefix(ctx, 0u, kXyzwMinusY);
+        vfpu::unary(ctx, 0u, 0x64u, 0x44u, 3u);
+        vfpu::prefix(ctx, 0u, kXyzwMinusY);
+        vfpu::unary(ctx, 0u, 0x65u, 0x45u, 2u);
+        vfpu::transform(ctx, row, 0x24u, by_first, 4u, 4u);
+        vfpu::transform(ctx, row + 1u, 0x24u, by_second, 4u, 4u);
+    };
+    two_rows(2u, 3u, 0x28u, 1u, 0u);
+    two_rows(0u, 1u, 0x2Au, 3u, 2u);
+
+    for (u32 column = 0u; column < 4u; ++column) {  // every other sign, as on a chessboard
+        vfpu::prefix(ctx, 2u, column % 2u == 0u ? kKeepXz : kKeepYw);
+        vfpu::unary(ctx, 2u, 8u + column, 8u + column, 4u);
+    }
+    vfpu::move_to(ctx, determinant, 0u);
+    vfpu::unary(ctx, 16u, 0u, 0u, 1u);  // 1 / determinant
+    vfpu::matrix_scale(ctx, 0x28u, 0x28u, 0u, 4u);
+    for (u32 column = 0u; column < 4u; ++column) vfpu::store_quad(game.rt, ctx, 8u + column, target + 16u * column);
 }
 
 } // namespace gt::game

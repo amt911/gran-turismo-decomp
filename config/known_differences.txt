@@ -1,0 +1,5 @@
+# Functions that differ from the original in one known way, each approved by the user (2026-12-31, docs/superpowers/specs/2026-12-31-last-22-design.md). The gate
+# excuses that difference in them and nothing else (host/known_difference.hpp). ADDRESS<TAB>nan-bits|unwritten-stack<TAB>evidence. Never add one without a yes.
+08B57F2C	nan-bits	the inverse of a matrix with a NaN in it: which NaN a sum keeps depends on the order that the compiler gives to its two sides; 400,000 matrices, 0 other differences
+08B04D98	unwritten-stack	the seven reserve_* that it calls fill new records with a local one of which they write only a part
+08B05084	unwritten-stack	the same instructions as 08B04D98

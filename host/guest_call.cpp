@@ -2,6 +2,7 @@
 
 #include "direct_call.hpp"
 #include "kernel_isolation.hpp"
+#include "known_difference.hpp"
 
 #include "psprecomp/common.hpp"
 
@@ -25,6 +26,7 @@ struct Inside {
 } // namespace
 
 CallPlace call_place;
+std::uint32_t depth_with_filled_stack = 0u;
 bool call_counted = false;
 bool turn_lost_in_count = false;
 bool counted_from_outside = false;
@@ -50,6 +52,9 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     }
     const Inside inside(ctx);
     const std::uint32_t depth = call_place.depth;
+    if (depth == depth_with_filled_stack) [[unlikely]] {
+        for (std::uint32_t at = ctx.gpr[29] - kFilledStack; at != ctx.gpr[29]; ++at) rt.memory().store8(at, kUnwritten[at % 4u]);
+    }
     const std::uint64_t changes = psprecomp::runtime_thread_switch_generation();
     bool outside = std::exchange(called_from_outside, false);
     const std::uint32_t sentinel = kernel_isolated() ? kCallReturnSentinel : kCallReturns + 4u * depth;

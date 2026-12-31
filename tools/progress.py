@@ -121,7 +121,8 @@ def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
 def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
            proven: Mapping[int, str] | None = None, imports: Collection[int] = (),
            fuzzed: Mapping[int, str] | None = None, scripted: Mapping[int, str] | None = None,
-           names: Collection[int] | None = None, kinds: Mapping[int, str] | None = None, classes: Mapping[int, str] | None = None) -> list[str]:
+           names: Collection[int] | None = None, kinds: Mapping[int, str] | None = None, classes: Mapping[int, str] | None = None,
+           replaced: Collection[int] = ()) -> list[str]:
     stubs = set(imports) & set(functions)
     functions = {entry: size for entry, size in functions.items() if entry not in stubs}
     total_bytes = sum(functions.values())
@@ -134,6 +135,8 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
     for kind in ("game", "sdk"):
         entries = [entry for entry, k in done.items() if k == kind]
         lines.append(f"  {kind}: {len(entries)} functions, {sum(functions[e] for e in entries)} bytes")
+    if instead := [entry for entry in replaced if entry in functions and entry not in done]:  # config/replaced.txt: the platform's C++ does their work
+        lines.append(f"replaced by C++ of our own, not decompiled: {len(instead)} functions, {sum(functions[entry] for entry in instead)} bytes")
     if proven is not None:
         bounds = [bound for entry, bound in proven.items() if entry in done]
         complete = bounds.count("complete")
@@ -169,6 +172,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--proven", type=Path, default=Path("config/proven.txt"))
     parser.add_argument("--fuzzed", type=Path, default=Path("config/fuzzed.txt"))
     parser.add_argument("--scripted", type=Path, default=Path("config/scripted.txt"))
+    parser.add_argument("--replaced", type=Path, default=Path("config/replaced.txt"))
     parser.add_argument("--names", type=Path, default=Path("config/names.tsv"))
     parser.add_argument("--classes", type=Path, default=Path("config/classes.tsv"))
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
@@ -180,6 +184,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     proven = load_proven(args.proven) if args.proven.is_file() else None
     fuzzed = load_proven(args.fuzzed) if args.fuzzed.is_file() else None  # same line format
     scripted = load_scripted(args.scripted) if args.scripted.is_file() else None
+    replaced = load_scripted(args.replaced) if args.replaced.is_file() else {}  # same line format
     kinds = {}
     if args.names.is_file():
         from tools.names import read_table
@@ -198,7 +203,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             classes = {address - LOAD_BASE: name for address, name in found.items()}
     else:
         print(f"{args.elf} not found: import stubs counted as functions (tools.extract)", file=sys.stderr)
-    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed, scripted, names_in(args.src), kinds, classes):
+    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed, scripted, names_in(args.src), kinds, classes, replaced):
         print(line)
     return 0
 

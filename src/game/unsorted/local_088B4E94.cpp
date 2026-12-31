@@ -27,7 +27,7 @@ void reset_global_list(Game &game) {
     const u32 head = &g_pool_state;
     u32 cursor = word(game, head + 4u);
     while (cursor != word(game, head)) {
-        func_08BB1534(game);
+        hang(game);
         cursor -= 4u;
     }
     erase_range_2(game, head, word(game, head), word(game, head + 4u));

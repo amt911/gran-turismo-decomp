@@ -60,7 +60,7 @@ def test_the_library_has_no_number_of_a_command() -> None:
             if FIRST <= address < END:
                 functions += 1
                 found += [f"{path.name}, {address:08X}: {number}" for number in numbers(text, known)]
-    assert functions == 389
+    assert functions == 390
     assert not found
 
 

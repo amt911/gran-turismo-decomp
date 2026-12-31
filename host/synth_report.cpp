@@ -100,6 +100,11 @@ bool take_terminal(const std::string &line, ChildReport &report) {
     return true;
 }
 bool take_counts(const std::string &line, ChildReport &report) {
+    if (line.rfind("[excused] ", 0) == 0) {
+        std::istringstream text(line.substr(10));
+        text >> report.excused_cases;
+        return true;
+    }
     return take_scripted(line, report) || take_unwound(line, report) || take_terminal(line, report);
 }
 }  // namespace

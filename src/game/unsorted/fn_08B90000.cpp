@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B907F8u, construct_large_scheduler_object, Void, (Game &game, Pt
         visible.set(0u, self + 0x3FDCu);
         visible.set(1u, 0u);
         visible.set(6u, self);
-        func_08B04D98(game, self + 0x3FDCu, 0u, 0u, 0u);
+        construct_contact_world(game, self + 0x3FDCu, 0u, 0u, 0u);
     }
     make_object_with_static(game, address_of(self->f3FE4), address_of(self->f3FDC));
     for (u32 record = 0u; record < 4u; ++record) {

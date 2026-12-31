@@ -5086,3 +5086,10 @@ first time 64 µs, at the 15th turn): the recompiled code leaves its calls one b
 one. It ends in the first two bytes of a three-byte letter; `read_utf8_code_point` (`08B1AC1C`) has no check, takes the final zero as the third byte and goes on into the bytes that earlier calls left
 on the stack: a saved register, `08CF0000` in the original and `08D69100` in ours. Traced read by read; the same letters are read until there. Nothing to fix in the C; a text of the game is never cut.
 **How to repeat one case in a minute:** in `run_synthetic_cases` let only the function in question spawn (all of them stay installed, or the state changes) and print every word that differs.
+
+## setjmp and longjmp belong to the decompressor, and a jump out of C++ can still be compared (2026-12-31)
+- `08B181E0` and `08B17848` call `setjmp`, `08B17104`, `08B17374` and `08B177E4` `longjmp`: they start and end `inflate_compressed_stream` (`08B25968`), which cannot say
+  that its input is over. (The first version of the design called them the scripts' interpreter: nobody had read what ran between the two calls.)
+- `gt::until_jump` fills the original's block of registers as `setjmp` does, with the return address that the original's `jal` leaves, not the one of `call_guest`. So the
+  memory is equal in a case, and a recompiled `longjmp` lands too: `call_guest` sees the program go on at that address with that stack, and throws the same exception.
+- An exception goes up through `GuestFrame`, `CallPlace` and the depth of the chained calls, which all give back what they hold. It does not carry the vector unit's registers.

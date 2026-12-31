@@ -14711,6 +14711,8 @@
 08B04B40	visit_linked_element_nodes	-	ours	Visits an element's nodes, plus those of linked elements (read by a model; likely)
 08B04C78	visit_unpaired_element_nodes	-	ours	Walks the element's chain, visiting only nodes with negative keys (read by a model; likely)
 08B04D5C	visit_unpaired_nodes	-	ours	Gets an element and visits its unpaired nodes (read by a model; sure)
+08B04D98	construct_contact_world	-	ours	makes the 0x120-byte object with gravity -9.8, 5 steps and the vectors that 08C4A2C4-08C4A8F8 make room in, and puts it in the holder at a0
+08B05084	construct_contact_world_2	-	ours	the same instructions as 08B04D98: the second constructor that the compiler writes
 08B05370	draw_line_pairs	-	ours	Draws a line for each stored pair of point indices (read by a model; sure)
 08B053E8	draw_all_element_lines	-	ours	Draws line pairs for every element in the container (read by a model; sure)
 08B05444	draw_element_lines	-	ours	Draws all element lines under the object's transform (read by a model; likely)
@@ -16052,9 +16054,11 @@
 08B35418	get_available_memory_size	-	ours	Returns largest free block size minus a 0x2800 margin (read by a model; sure)
 08B35454	clear_ten_words_2	-	ours	Zeroes ten words of the object (read by a model; sure)
 08B354AC	get_cleared_ten_words	-	ours	Builds a cleared 40-byte structure and copies it to the output (read by a model; sure)
+08B35530	break_to_debugger	-	ours	its only instruction is break 0; abort (08B77B04) calls it
 08B3553C	construct_or_destroy_static_mutex	-	ours	Creates or deletes a global mutex at static init or exit (read by a model; sure)
 08B35598	alloc_block_outside_region	-	ours	Allocates a memory block that does not overlap the reserved region (read by a model; sure)
 08B35DB4	allocate_all_but_reserve	-	ours	Allocates the available memory minus the given amount (read by a model; likely)
+08B35EC4	break_to_debugger_2	-	ours	its only instruction is break 0
 08B362C8	destroy	Class_08CDA878	ours	place 00 of the method table 08CDA878, which it puts in the object first
 08B362D8	destroy_and_free	Class_08CDA878	ours	place 04 of the method table 08CDA878, which it puts in the object first, and then it frees the object
 08B36358	format_to_sink	-	ours	Printf engine writing formatted output into a sink (read by a model; sure)
@@ -16710,6 +16714,7 @@
 08B57E7C	convert_8888_to_5551	-	ours	Packs a 32-bit colour into 16-bit 5551 form (read by a model; sure)
 08B57E9C	convert_5551_to_8888	-	ours	Expands a 16-bit 5551 colour into 32-bit 8888 (read by a model; sure)
 08B57EDC	pack_fixed_colour_channels	-	ours	Packs top bits of four channels, clamping negatives to zero (read by a model; likely)
+08B57F2C	invert_matrix	-	ours	cofactors of the 4x4 matrix at a1 by 1 / determinant, stored at a0; run on matrices with a known inverse (host/tests/render_names_test.cpp)
 08B58134	sin_degrees	-	ours	Returns the sine of an angle in degrees (read by a model; sure)
 08B58178	cos_degrees	-	ours	Returns the cosine of an angle in degrees (read by a model; sure)
 08B583FC	set_target_blend_colour	-	ours	Stores blend colour B, marking blend dirty if target uses it (read by a model; sure)
@@ -18592,6 +18597,7 @@
 08BB1324	erase_range_2	-	ours	Removes a range of four-byte elements from a vector (read by a model; sure)
 08BB13A4	copy_words_for_vector_insert	-	ours	vector insert copies word ranges into new block (read by a model, a second one chose it among three; named with its callers in sight)
 08BB13D4	insert_word_with_malloc_growth	-	ours	Comment: inserts word before position, growing vector when full (read by a model; named with its callers in sight)
+08BB1534	hang	-	ours	a jump to itself
 08BB153C	destroy_and_free_from_part	Class_08CC30A0	ours	destroy_and_free, for who knows the object by a part inside it; it calls 088B230C, and has the shape of 08BFD308
 08BB1544	get_heap_state	-	ours	Initialises once and returns a static allocator-like state block (read by a model; likely)
 08BB15DC	destroy_from_part	Class_08CC30A0	ours	destroy, for who knows the object by a part inside it; it calls 088B32FC, and has the shape of 08BFD308
@@ -19923,6 +19929,7 @@
 08BEFD08	set_and_push_node	-	ours	Fills node fields and pushes it onto the free list (read by a model; sure)
 08BEFD54	call_member_with_argument	Class_08CCE1C8	ours	Tail-calls a pointer-to-member on an object with an argument (read by a model; likely)
 08BEFE08	read_color_from_array	-	ours	Reads a color from the held array (read by a model; sure)
+08BEFE30	construct_from_no_object	-	ours	copies a vector and a word from an object at address 0; place 38 of the method table 08CCE210
 08BEFE64	make_color_object	-	ours	Builds a color record from the holder and creates its object (read by a model; sure)
 08BEFEF8	destroy	Class_08CCE210	ours	place 00 of the method table 08CCE210, which it puts in the object first
 08BEFF08	destroy_and_free	Class_08CCE210	ours	place 04 of the method table 08CCE210, which it puts in the object first, and then it frees the object

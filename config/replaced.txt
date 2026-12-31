@@ -1,0 +1,4 @@
+# Functions of the original that are not decompiled because C++ has its own way of doing their work (approved by the user on 2026-12-31,
+# docs/superpowers/specs/2026-12-31-last-22-design.md). Counted apart, never as decompiled. ADDRESS<TAB>what takes their place.
+08B7B2E4	setjmp: gt::until_jump (host/jump_out.hpp), a try and catch
+08B7B34C	longjmp: gt::jump_out (host/jump_out.hpp), a throw
