@@ -25,7 +25,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
         const u32 count = call_pointer(game, method, {owner, index}).v0;
         if (static_cast<s32>(index) < static_cast<s32>(count)) {
             const u32 at = word(game, owner + 0xA8u) + index * 96u;
-            return func_08C11A30(game, owner + 0xA8u, after ? at + 0x60u : at, at);
+            return insert_96_byte_element(game, owner + 0xA8u, after ? at + 0x60u : at, at);
         }
     }
     const u32 vec = owner + 0xA8u;
@@ -41,7 +41,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
     put(game, frame.at(0x30u), 0xFFFFFFFFu);
     for (u32 at = 0x44u; at <= 0x4Cu; at += 4u) put_float(game, frame.at(at), 1.0f);
     if (end == capacity_end) {
-        func_08C11600(game, vec, end, temp);
+        insert_96_byte_element_copy(game, vec, end, temp);
     } else {
         scale = float_at(game, frame.at(0xCu));
         if (end != 0u) {

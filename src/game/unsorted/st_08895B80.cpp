@@ -38,19 +38,19 @@ using namespace st_08895B80;
 GT_FUNCTION(0x08895B80u, attach_source_buffer, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<Object_08894B60> source, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08894E24_sub> record = self->f1C;
-    self->f4 = value;
-    self->f0 = source;
-    self->f8 = 0u;
-    self->fC = 0u;
+    self->capacity = value;
+    self->header = source;
+    self->record_count = 0u;
+    self->buffer_offset = 0u;
     clear_input_state(game, pointer_cast<Object_0892B440>(record));
     clear_input_state(game, address_of(record->f20));
     record->f40 = 0u;
-    self->f24 = 0u;
-    self->f18 = 0u;
-    self->f28.f0 = source + 0x20u;
-    self->f28.f4 = address_of(source->f20);
-    self->f28.fC = 0u;
-    self->f28.f8 = 0u;
+    self->repeat_count = 0u;
+    self->is_done = 0u;
+    self->bit_stream.f0 = source + 0x20u;
+    self->bit_stream.cursor = address_of(source->buffer);
+    self->bit_stream.bit_count = 0u;
+    self->bit_stream.current_byte = 0u;
 }
 
 // Gives the object (a0) a new 0x44-byte record at +0x1C, builds the static pair at 0x08D75EE0 on the first use and links it at
@@ -70,49 +70,49 @@ GT_FUNCTION(0x08895D88u, Class_08CC1F30_construct_2, Void, (Game &game, Ptr<Obje
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
-    const Ptr<Object_08B1C920> list = address_of(object->f28);
+    const Ptr<Object_08B1C920> list = address_of(object->bit_stream);
     object->f20 = pair;
     func_08B1C920(game, list);
-    const Ptr<u8> head = object->f28.f0;
-    object->f14 = 0u;
-    object->f4 = 0u;
-    object->f0 = 0u;
-    object->f8 = 0u;
-    object->fC = 0u;
-    object->f24 = 0u;
-    object->f18 = 0u;
-    list->f4 = head;
-    list->fC = 0u;
-    list->f8 = 0u;
+    const Ptr<u8> head = object->bit_stream.f0;
+    object->mode = 0u;
+    object->capacity = 0u;
+    object->header = 0u;
+    object->record_count = 0u;
+    object->buffer_offset = 0u;
+    object->repeat_count = 0u;
+    object->is_done = 0u;
+    list->cursor = head;
+    list->bit_count = 0u;
+    list->current_byte = 0u;
 }
 
 // Passes `value` (a1) on for the object (a0). With the byte at +0xF0 clear, to 0x0892B440 when virtual +0x24 returns zero. With
 // it set, counts at +0xF4 and, by the state at +0xEC, waits for the part at +0xB4 before going on.
-GT_FUNCTION(0x0889608Cu, func_0889608C, Void, (Game &game, Ptr<Object_08895E74> object, u32 value)) {
+GT_FUNCTION(0x0889608Cu, advance_part_input_state, Void, (Game &game, Ptr<Object_08895E74> object, u32 value)) {
     bool finish = false;
     {
         GT_FRAME(0x10u);
         if (object->fF0 == 0u) {
             if (call_virtual(game, object, 0x24u, {object, value}).v0 != 0u) return;
         } else {
-            const u32 count = object->fF4 + 1u;
-            const u32 state = object->fEC;
-            object->fF4 = count;
+            const u32 count = object->counter + 1u;
+            const u32 state = object->state;
+            object->counter = count;
             if (state == 0u) {
-                if (dispatch_by_mode(game, address_of(object->fB4), value) != 0u) return;
+                if (dispatch_by_mode(game, address_of(object->dispatch_stream), value) != 0u) return;
                 finish = true;
             } else {
                 if (state != 1u) return;
-                if (func_08895544(game, address_of(object->fB4), value) != 0u) return;
+                if (dispatch_part_state_by_mode(game, address_of(object->dispatch_stream), value) != 0u) return;
                 object->fF1 = state;
                 object->fF0 = 0u;
             }
         }
     }
     if (finish) {
-        const u32 count = object->fF4;
+        const u32 count = object->counter;
         object->fF0 = 0u;
-        set_seventh_word(game, address_of(object->fB4), count);
+        set_seventh_word(game, address_of(object->dispatch_stream), count);
         return;
     }
     clear_input_state(game, value);
@@ -131,16 +131,16 @@ GT_FUNCTION(0x08898744u, pass_entry_record_to_object, Word, (Game &game, Ptr<Wor
 
 // Sends requests built on the stack for `self` (a0): one through the object at +0x3C (value a1 is stored in the object at +0x38),
 // then, if there is a listener at +0x40, a larger one with a3 and the four words of the item *a2 points to.
-GT_FUNCTION(0x08898918u, func_08898918, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08898918_1> value, Ptr<Object_08898918_2> reference, u32 extra)) {
+GT_FUNCTION(0x08898918u, Class_08CC20A8_send_member_reference_requests, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08898918_1> value, Ptr<Object_08898918_2> reference, u32 extra)) {
     GT_FRAME(0x40u);
     const u32 record = frame.at(0u);
     if (word(game, self + 0x3Cu) != 0u) {
         const Ptr<Object_088C4D5C> target = word(game, self + 0x38u);
         if (target != 0u) {
-            target->f10 = value;
-            const Ptr<Object_088CB414> first = func_088CBFD4(game);
+            target->track = value;
+            const Ptr<Object_088CB414> first = get_driving_line_disp_flags(game);
             func_088CB44C(game, first, word(game, self + 0x38u));
-            const u32 second = func_088CA548(game);
+            const u32 second = get_forwarded_static_instance(game);
             func_088C97C4(game, second, word(game, self + 0x38u));
             const Ptr<Object_088C4D5C> subject = word(game, self + 0x38u);
             for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, record + offset, 0u);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08898C10u, Class_08CC20A8_send_entry_to_object, Word, (Game &game,
 // stores them in `output` (a2). Returns that answer, or 0.
 GT_FUNCTION(0x0889947Cu, Class_08CC2220_get_entry_word_and_byte, Word, (Game &game, Ptr<Object_08898FF8> self, u32 second, Ptr<u16> output)) {
     GT_FRAME(0x20u);
-    const u32 object = get_selected_slot_object(game, self->fC, second);
+    const u32 object = get_selected_slot_object(game, self->slot_list, second);
     u32 result = 0u;
     if (object != 0u) {
         result = call_virtual(game, object, 0x78u, {object, frame.at(4u), frame.at(0u)}).v0;

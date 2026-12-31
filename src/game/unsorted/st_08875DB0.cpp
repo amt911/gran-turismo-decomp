@@ -30,7 +30,7 @@ GT_FUNCTION(0x0887AB44u, update_flagged_entries, Void, (Game &game, Ptr<Object_0
     for (s32 index = 0; index < signed_of(word(game, holder + 0xCu)); ++index) {
         bool set = false;
         if (index >= 0 && index < 0x18) {
-            const Ptr<u32> slot = address_of(holder->f28[static_cast<u32>(index) >> 5u]);
+            const Ptr<u32> slot = address_of(holder->bitmap[static_cast<u32>(index) >> 5u]);
             set = ((*slot >> (static_cast<u32>(index) & 31u)) & 1u) != 0u;
         }
         if (set) {
@@ -50,16 +50,16 @@ GT_FUNCTION(0x0887FA54u, Class_08CC11C8_construct, Word, (Game &game, Ptr<Object
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     const Ptr<Object_08BA47E0> created = static_cast<u32>(operator_new(game, 0x60u));
-    created->f0 = pointer_cast<Object_08BA49E4_table>(methods_08CC1218);
-    object->f0 = created;
+    created->method_table = pointer_cast<Object_08BA49E4_table>(methods_08CC1218);
+    object->method_table = created;
     const Ptr<Object_08BA49E4> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;
     control->f8 = 1u;
-    control->fC = created;
-    control->f0 = methods_08CC1258;
-    object->f4 = control;
+    control->child = created;
+    control->method_table = methods_08CC1258;
+    object->control = control;
     ignore_variadic_arguments(game, object + 0x4u, created, created, 1u);
-    const Ptr<Object_08BA47E0> block = object->f0;
+    const Ptr<Object_08BA47E0> block = object->method_table;
     const u64 entry = get_nested_byte_word_pair(game, address_of(owner->f74->f4));
     const u32 low = static_cast<u32>(entry);
     const u32 high = static_cast<u32>(entry >> 32);
@@ -67,8 +67,8 @@ GT_FUNCTION(0x0887FA54u, Class_08CC11C8_construct, Word, (Game &game, Ptr<Object
     local_4 = high;
     local_10 = low;
     local_14 = high;
-    block->f50 = low;
-    block->f54 = high;
+    block->low = low;
+    block->high = high;
     func_08B4E648(game, block + 0x10u);
     return object;
 }

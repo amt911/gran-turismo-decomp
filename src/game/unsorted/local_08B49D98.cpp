@@ -19,7 +19,7 @@ using namespace structured;
 
 namespace {
 
-// Shared by func_08C1C1A8 / func_08BE9D90 (the same unique-key insert of a red-black tree whose keys are counted strings: a string's length is the word at data - 0xC, a node's key pointer is at node + 0x10, left / right children at node + 8 / 0xC, the tree's header at tree + 4, its leftmost node at tree[0xC]).
+// Shared by insert_attribute_string_key / find_or_insert_string_key_3 (the same unique-key insert of a red-black tree whose keys are counted strings: a string's length is the word at data - 0xC, a node's key pointer is at node + 0x10, left / right children at node + 8 / 0xC, the tree's header at tree + 4, its leftmost node at tree[0xC]).
 // The descent compares the key with each node: n = min(lengths), r = gt_libc_memcmp(key, node key, n) (a memcmp), the order is r when non-zero, else the length difference; a negative order goes left. The last node visited is parent; when the key does not belong before parent the predecessor candidate is parent itself,
 // otherwise parent is the leftmost node (insert at once) or its predecessor get_previous_tree_node(parent) is compared again (order of predecessor against key, memcmp(predecessor key, key, n)); an order >= 0 means the key exists (flag 0, result = that node), a negative one inserts with `insert`(tree, 0, parent, key) (flag 1, result = the new node).
 // v0 = the node, v1 = the word at sp + 0xC whose low byte is the flag (the upper bytes are stale stack, not compared).
@@ -118,30 +118,30 @@ GT_FUNCTION(0x08B49D98u, compute_arcsine, Float, (Game &, float x)) {
     return result;
 }
 
-GT_FUNCTION(0x08BAF940u, func_08BAF940, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
+GT_FUNCTION(0x08BAF940u, insert_unique_tree_key, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08BAF828u);
 }
 
-// func_08BE9D90(tree = a0, key = a1): the same for another instance (node constructor insert_string_tree_node).
-GT_FUNCTION(0x08BE9D90u, func_08BE9D90, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
+// find_or_insert_string_key_3(tree = a0, key = a1): the same for another instance (node constructor insert_string_tree_node).
+GT_FUNCTION(0x08BE9D90u, find_or_insert_string_key_3, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08BE9C90u);
 }
 
-GT_FUNCTION(0x08BF754Cu, func_08BF754C, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
+GT_FUNCTION(0x08BF754Cu, find_or_insert_rb_pair, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08BF7448u);
 }
 
-// func_08C1BF48(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor insert_string_keyed_node).
-GT_FUNCTION(0x08C1BF48u, func_08C1BF48, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
+// insert_dom_node_string_key(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor insert_string_keyed_node).
+GT_FUNCTION(0x08C1BF48u, insert_dom_node_string_key, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C1BE44u);
 }
 
-// func_08C1C1A8(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor insert_string_keyed_node_2).
-GT_FUNCTION(0x08C1C1A8u, func_08C1C1A8, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
+// insert_attribute_string_key(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor insert_string_keyed_node_2).
+GT_FUNCTION(0x08C1C1A8u, insert_attribute_string_key, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C1C0A4u);
 }
 
-GT_FUNCTION(0x08C2FD7Cu, func_08C2FD7C, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
+GT_FUNCTION(0x08C2FD7Cu, insert_unique_key_with_pair_lookup, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C2FC7Cu);
 }
 

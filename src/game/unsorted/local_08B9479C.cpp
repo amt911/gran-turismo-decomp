@@ -40,7 +40,7 @@ u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 coun
 } // namespace
 
 // destination = substring of *source from `position`, at most `count` characters.
-GT_FUNCTION(0x08B9479Cu, func_08B9479C, Void, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
+GT_FUNCTION(0x08B9479Cu, copy_source_substring_range, Void, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
     substring_of(game, destination, source, position, count, text_08C9F6F4, with_words<func_08B946E4>, true);
 }
 
@@ -69,14 +69,14 @@ GT_FUNCTION(0x08BDAA80u, partial_sort_by_string, Void, (Game &game, Ptr<Object_0
         u32 cursor = middle;
         do {
             const Ptr<u8> probe = word(game, cursor);
-            const Ptr<u8> head = begin->f0;
+            const Ptr<u8> head = begin->key;
             if (signed_of(gt_libc_strcmp(game, probe, head)) < 0) {
                 const u32 head_high = begin->f4;
                 const u32 probe_high = word(game, cursor + 4u);
                 put(game, cursor, head);
                 put(game, cursor + 4u, head_high);
                 local_0.f4 = probe_high;
-                local_0.f0 = probe;
+                local_0.key = probe;
                 adjust_heap_by_string(game, begin, 0u, static_cast<u32>(count), &local_0, cursor);
             }
             cursor += 8u;
@@ -119,12 +119,12 @@ GT_FUNCTION(0x08C00610u, Class_08CCF080_call_methods_with_float, Word, (Game &ga
 }
 
 // destination = substring of *source from `position`, at most `count` characters.
-GT_FUNCTION(0x08C76860u, func_08C76860, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
+GT_FUNCTION(0x08C76860u, get_substring_2, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
     return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
 }
 
 // destination = substring of *source from `position`, at most `count` characters.
-GT_FUNCTION(0x08C768C8u, func_08C768C8, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
+GT_FUNCTION(0x08C768C8u, get_substring_3, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
     return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
 }
 

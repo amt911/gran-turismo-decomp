@@ -76,7 +76,7 @@ GT_FUNCTION(0x08ADC348u, find_attribute_data, Word, (Game &game, u32 self, u32 s
         if (table == 0u) {
             return 0u;
         }
-        const s32 count = signed_of(local_0.f0);
+        const s32 count = signed_of(local_0.size);
         if (count > 0) {
             u32 cursor = table;
             for (s32 index = 0; index < count; ++index) {
@@ -179,18 +179,18 @@ GT_FUNCTION(0x08ADD674u, release_pending_counts, Void, (Game &game, Ptr<Object_0
 // byte. v0 = v1 = 1 when it did one of those, else 0.
 GT_FUNCTION(0x08ADE52Cu, add_on_flag_rise, Word, (Game &game, Ptr<Object_08ADDF88> self, float addend)) {
     GT_FRAME(0x20u);
-    const u32 answer = get_entry_word_2(game, static_cast<u32>(self->fEA));
-    const bool armed = u8(self->fE8) != 0u;
+    const u32 answer = get_entry_word_2(game, static_cast<u32>(self->entry_kind));
+    const bool armed = u8(self->armed) != 0u;
     const bool bit = (answer & 2u) != 0u;
     u32 result = 0u;
     if (armed) {
         if (bit) {
-            self->fFC += addend;
-            self->fE8 = 0u;
+            self->accumulator += addend;
+            self->armed = 0u;
             result = 1u;
         }
     } else if (!bit) {
-        self->fE8 = 1u;
+        self->armed = 1u;
         result = 1u;
     }
     return result;

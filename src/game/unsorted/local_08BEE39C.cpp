@@ -87,11 +87,11 @@ GT_FUNCTION(0x08C04A84u, func_08C04A84, Void, (Game &game, u32 self, u32 name, u
     pair_call_b_void(game, self, name, second, third, method_08C8D1E0, 0x08C04964u);
 }
 
-GT_FUNCTION(0x08C06BE0u, func_08C06BE0, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08C06BE0u, register_m, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
     pair_call_b_void(game, self, name, second, third, method_08C8D384, 0x08C06AC0u);
 }
 
-GT_FUNCTION(0x08C06D5Cu, func_08C06D5C, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08C06D5Cu, register_m_2, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
     pair_call_b_void(game, self, name, second, third, method_08C8D38C, 0x08C06C3Cu);
 }
 

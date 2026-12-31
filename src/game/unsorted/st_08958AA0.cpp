@@ -33,14 +33,14 @@ GT_FUNCTION(0x08958AA0u, get_feedback_scale, Float, (Game &game, Ptr<Car> object
 GT_FUNCTION(0x08958F20u, update_recorded_pose_entries, Void, (Game &game, Ptr<World> object)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08959C9C_1, local_0, 0u);
-    const s32 count = signed_of(object->f8);
+    const s32 count = signed_of(object->car_slot_count);
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_08BDFFB0> element = func_0894CF40(game, object, static_cast<u32>(index));
-        if (element->f8 == 0u) continue;
+        if (element->present == 0u) continue;
         const Ptr<Car> entry = get_entry_member_2010(game, object, static_cast<u32>(index));
         const Ptr<CarState> data = entry->state;
-        if (data->f3 != 4) continue;
-        const Ptr<Object_088A11F8> handler = object->f1C;
+        if (data->balance_mode != 4) continue;
+        const Ptr<Object_088A11F8> handler = object->handler;
         if (handler != 0u &&
             call_virtual(game, handler, 0xCu, {handler, static_cast<u32>(index), address_of(local_0)}).v0 != 0u) {
             const u32 value = func_08958D40(game, object);
@@ -56,19 +56,19 @@ GT_FUNCTION(0x08958F20u, update_recorded_pose_entries, Void, (Game &game, Ptr<Wo
 GT_FUNCTION(0x089590A4u, send_all_state_records, Void, (Game &game, Ptr<World> object)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_0895A0D8_1, local_0, 0u);
-    const s32 count = signed_of(object->f8);
+    const s32 count = signed_of(object->car_slot_count);
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_08BDFFB0> element = func_0894CF40(game, object, static_cast<u32>(index));
-        if (element->f8 == 0u) continue;
+        if (element->present == 0u) continue;
         const Ptr<Car> entry = get_entry_member_2010(game, object, static_cast<u32>(index));
-        const s32 kind = entry->state->f3;
+        const s32 kind = entry->state->balance_mode;
         if (kind == 4) continue;
         step_entry_damped_values(game, entry);
         const u32 value = func_08958D40(game, object);
         pack_car_state_record(game, entry, &local_0, value);
-        const Ptr<Object_088A11F8> handler = object->f1C;
+        const Ptr<Object_088A11F8> handler = object->handler;
         if (handler != 0u) {
-            const Ptr<Object_089590A4_table> table = handler->f0;
+            const Ptr<Object_089590A4_table> table = handler->method_table;
             low_word_before(game, table);
             call_address(game, table->f8, {handler, static_cast<u32>(index), address_of(local_0)});
         }
@@ -81,21 +81,21 @@ GT_FUNCTION(0x089591A0u, get_entry_averages, Word,
             (Game &game, Ptr<World> self, u32 index, Ptr<u32> first_out, Ptr<u32> second_out, Ptr<u32> third_out, Ptr<u32> fourth_out, Ptr<u32> fifth_out, Ptr<u32> sixth_out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089593B8> block = get_indexed_entry_block(game, self, index);
-    const u32 count = block->fA4;
+    const u32 count = block->count;
     const u32 samples = count * 3u;
     u32 found = 0u;
     if (count != 0u) {
         found = 1u;
-        *first_out = block->fAC / samples;
-        *second_out = static_cast<u32>(signed_of(block->fB0) / 3);
-        *third_out = block->fB8 / samples;
-        *fourth_out = static_cast<u32>(signed_of(block->fBC) / 3);
+        *first_out = block->total_left / samples;
+        *second_out = static_cast<u32>(signed_of(block->max_left) / 3);
+        *third_out = block->total_moved / samples;
+        *fourth_out = static_cast<u32>(signed_of(block->max_moved) / 3);
         if (signed_of(count) < 2) {
             *fifth_out = 0u;
             *sixth_out = 0u;
         } else {
-            *fifth_out = block->fC4 / (samples - 3u);
-            *sixth_out = static_cast<u32>(signed_of(block->fC8) / 3);
+            *fifth_out = block->total_earlier / (samples - 3u);
+            *sixth_out = static_cast<u32>(signed_of(block->max_earlier) / 3);
         }
     }
     return found;
@@ -115,15 +115,15 @@ GT_FUNCTION(0x089599F0u, reduce_by_velocity_projection, Float, (Game &game, Ptr<
     GT_FRAME(0x20u);
     const Ptr<CarState> state = object->state;
     const Ptr<CarRecord> limits = object->record;
-    const float gap = state->position[2u] - state->f48;
-    if (limits->f5C < gap) {
-        const float weight = state->f64.f0[2u];
-        const float sum = psp_mul(state->velocity.f0[0u], state->f64.f0[0u]) +
-                          psp_mul(state->velocity.f0[1u], state->f64.f0[1u]) +
+    const float gap = state->position[2u] - state->ground_height;
+    if (limits->roll_height < gap) {
+        const float weight = state->ground_normal.f0[2u];
+        const float sum = psp_mul(state->velocity.f0[0u], state->ground_normal.f0[0u]) +
+                          psp_mul(state->velocity.f0[1u], state->ground_normal.f0[1u]) +
                           psp_mul(state->velocity.f0[2u], weight);
         if (0.0f < sum) {
             float scaled = psp_mul(weight, sum);
-            const Ptr<Object_089599F0_settings> settings = get_indexed_entry_block(game, object->world, state->f0[0u]);
+            const Ptr<Object_089599F0_settings> settings = get_indexed_entry_block(game, object->world, state->slot_state[0u]);
             const u32 boosted = settings->f77;
             const float rate = g_08CF3540;
             if (boosted != 0u) scaled = psp_mul(scaled, 5.0f);

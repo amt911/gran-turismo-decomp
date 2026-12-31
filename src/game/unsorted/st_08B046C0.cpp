@@ -58,15 +58,15 @@ GT_FUNCTION(0x08B046C0u, visit_chain_nodes, Word, (Game &game, Ptr<Object_08B03C
     }
     GT_FRAME(0x60u);
     Ptr<Object_08B046C0_result> result = static_cast<u32>(first) * 84u;
-    Ptr<Object_08B046C0_result> element = owner->f60 + result;
+    Ptr<Object_08B046C0_result> element = owner->results + result;
     while (element != 0u) {
         if (element->f50 < 3u) {
             call_virtual(game, visitor, 0xCu, {visitor, passed, element + 0xCu, element}, {element->f34, element->f24, element->f2C});
         }
-        const s32 next = element->f52;
+        const s32 next = element->next;
         result = static_cast<u32>(next) * 12u;
         if (next < 0) break;
-        result = owner->f60;
+        result = owner->results;
         element = result + static_cast<u32>(next) * 84u;
     }
     return result;
@@ -76,8 +76,8 @@ GT_FUNCTION(0x08B046C0u, visit_chain_nodes, Word, (Game &game, Ptr<Object_08B03C
 // a1 is the record with the factors; f12 scales the floor, f13 caps the record's limit.
 GT_FUNCTION(0x08B0603Cu, compute_two_product_total, Float, (Game &game, Ptr<Object_08B057F0_1> vectors, Ptr<Object_08B014BC_1> record, Ptr<Object_08AFD524> block, float scale, float cap)) {
     GT_FRAME(0x20u);
-    const float along_first = func_08BBBEC4(game, address_of(vectors->f0), address_of(block->f38));
-    const float along_second = func_08BBBEC4(game, address_of(vectors->fC), address_of(block->f50));
+    const float along_first = func_08BBBEC4(game, address_of(vectors->first_vector), address_of(block->velocity));
+    const float along_second = func_08BBBEC4(game, address_of(vectors->second_vector), address_of(block->f50));
     return floored_total_117(game, record, along_first + along_second, scale, cap);
 }
 

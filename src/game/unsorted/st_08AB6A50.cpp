@@ -82,22 +82,22 @@ GT_FUNCTION(0x08AB6A50u, get_file_status_word_pair, DoubleWord, (Game &game, Ptr
 // Marks the object *element (byte +0x10) and appends the element to the pointer vector at self + 0x14; a full vector
 // goes to 0x08C3BBB8, which grows it.
 GT_FUNCTION(0x08AB70ECu, mark_and_append_element, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<u32> element)) {
-    const Ptr<Object_08B8A03C> vector = address_of(self->f0[1u]);
+    const Ptr<Object_08B8A03C> vector = address_of(self->interface_objects[1u]);
     u32 end;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0897783C_object> object = *element;
         if (object == 0u) gt_core_null_object_check(game);
         object->f10 = 1u;
-        end = vector->f4;
-        const u32 capacity = vector->f8;
+        end = vector->end;
+        const u32 capacity = vector->capacity;
         if (end != capacity) {
             Ptr<Object_08B859C4_1> slot = end;
             if (slot != 0u) {
                 func_08AB6F6C(game, slot, element);
-                slot = vector->f4;
+                slot = vector->end;
             }
-            vector->f4 = slot + 4u;
+            vector->end = slot + 4u;
             return;
         }
     }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08AB8104u, set_entry_by_key, Word, (Game &game, Ptr<Object_08AB810
 
 // For an `object` not yet marked at +0xA8: takes a slot from its member at +0x54, fills it from the record at
 // self + 0x10 and calls 0x08AB9168. Then tail-calls the callback at self + 0x14 (with self + 0x18 and object), if any.
-GT_FUNCTION(0x08AB930Cu, func_08AB930C, Void, (Game &game, Ptr<Object_08AB930C> self, Ptr<Object_08AB930C_1> object)) {
+GT_FUNCTION(0x08AB930Cu, prepare_object_slot_from_record, Void, (Game &game, Ptr<Object_08AB930C> self, Ptr<Object_08AB930C_1> object)) {
     u32 callback;
     {
         GT_FRAME(0x10u);
@@ -182,10 +182,10 @@ GT_FUNCTION(0x08AB9D48u, init_or_destroy_globals_2, Word, (Game &game, u32 initi
                 return 0x08CD0000u;
             }
             if (priority != 0xFFFFu) return 0xFFFFu;
-            g_08CFF988->f0 = methods_08CD5FA8;
-            func_08B1F878(game, &g_08CFF988);
-            g_08CFF9BC->f0 = methods_08CD5FA8;
-            func_08B1F878(game, &g_08CFF9BC);
+            g_08CFF988->method_table = methods_08CD5FA8;
+            destroy_class_base_with_light_mutex(game, &g_08CFF988);
+            g_08CFF9BC->method_table = methods_08CD5FA8;
+            destroy_class_base_with_light_mutex(game, &g_08CFF9BC);
             Class_08CD9340_destroy(game, &g_08CFF9F0);
             low_word_before(game, methods_08CD5F98);
             g_08CFFA10 = methods_08CD5F98;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08ABA264u, register_pending_items, Void, (Game &game)) {
     for (Ptr<Object_08ABA264_pending> pending = g_08D77180; pending != 0u; pending = pending->f0) {
         const Ptr<Object_08ABA264_item> item = pending->f4;
         Ptr<Object_08ABA264_position> position = g_08CFFA24;
-        const u32 key = item->fC.fC[0u];
+        const u32 key = item->fC.key[0u];
         while (position != 0u && key >= position->f0->f18) position = position->f8;
         insert_node_before_2(game, pointer_cast<Object_08B1FC10>(&g_08CFFA20), pointer_cast<Object_0886B5A4>(position), address_of(item->fC));
     }
@@ -218,10 +218,10 @@ GT_FUNCTION(0x08ABA264u, register_pending_items, Void, (Game &game)) {
 GT_FUNCTION(0x08ABD2E4u, Class_08CD6308_construct, Void, (Game &game, Ptr<Object_08ABD208> self)) {
     const Ptr<Object_08B240C0> member = address_of(self->f20);
     const Ptr<Object_08ABD2E4_buffer> buffer = self + 0x64u;
-    const Ptr<Object_08ACD7F4_1> lock = address_of(member->f1C);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(member->lock);
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD6308;
+        self->method_table = methods_08CD6308;
         self->f10 = 0xFFFFFFFFu;
         self->f18 = 1u;
         self->f4 = 0u;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08ABD2E4u, Class_08CD6308_construct, Void, (Game &game, Ptr<Object
         self->f14 = 0u;
         self->f15 = 0u;
         self->f1C = 0u;
-        Class_08CD6360_construct(game, address_of(member->f0));
+        Class_08CD6360_construct(game, address_of(member->method_table));
         for (u32 offset = 0u; offset < 0x20u; offset += 8u) {
             put(game, buffer + offset, 0u);
             put(game, buffer + offset + 4u, 0u);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08ABD2E4u, Class_08CD6308_construct, Void, (Game &game, Ptr<Object
 // entries without a token get -1. Returns the number of tokens read.
 GT_FUNCTION(0x08ABD5ECu, parse_language_list, Word, (Game &game, Ptr<u32> array, s32 count)) {
     GT_FRAME(0xA0u);
-    const Ptr<u8> text = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&g_08CFFAC4));
+    const Ptr<u8> text = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_08CFFAC4));
     libc_strncpy(game, frame.at(0u), text, 0x80u);
     s32 found = 0;
     u32 input = frame.at(0u);
@@ -271,8 +271,8 @@ GT_FUNCTION(0x08ABED84u, release_flagged_nodes, Word, (Game &game, Ptr<Object_08
     Ptr<Object_08ABF7EC_1> node = func_08ABF868(game, list);
     Ptr<Object_08ABF7EC_1> result = node;
     if (node == 0u) return result;
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f1C.f100);
-    const Ptr<Object_08ABEAEC_slot_base> pools = address_of(self->f1C);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->pools.f100);
+    const Ptr<Object_08ABEAEC_slot_base> pools = address_of(self->pools);
     while (node != 0u) {
         const Ptr<Object_08ABF7EC_1> next = func_08ABF6F0(game, list, node);
         const Ptr<Object_08ABF7EC_1> released = bit_field(node->f4, 15u, 1u);
@@ -309,7 +309,7 @@ GT_FUNCTION(0x08ABED84u, release_flagged_nodes, Word, (Game &game, Ptr<Object_08
 
 // Tears down the 16 pools at self + 0x1C (elements destroyed, both blocks freed) under the lock at self + 0x11C.
 GT_FUNCTION(0x08ABF590u, Class_08CD6390_free_all_pools, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->f1C.f100);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->pools.f100);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
@@ -339,19 +339,19 @@ GT_FUNCTION(0x08AC0F08u, submit_request, Word, (Game &game, Ptr<Object_08AC0248_
         GT_FRAME(0x20u);
         request = func_08B0EA48(game, 0u, a1);
         if (request != 0u) {
-            const Ptr<Object_08C3C65C> header = address_of(Ptr<Object_08AC0248_1>(request)->fF8);
+            const Ptr<Object_08C3C65C> header = address_of(Ptr<Object_08AC0248_1>(request)->child_list);
             header->f30 = 0u;
-            const u32 pair_low = pair->f0;
-            const u32 pair_high = pair->f4;
-            header->f14 = flag;
-            header->f28 = pair_low;
-            header->f2C = pair_high;
+            const u32 pair_low = pair->low;
+            const u32 pair_high = pair->high;
+            header->flags = flag;
+            header->pair_low = pair_low;
+            header->pair_high = pair_high;
             put8(game, request + 0x68u, 1u);
             put(game, request + 0x7Cu, 0u);
-            const u32 field_C = block->fC;
-            const u32 field_0 = block->f0;
-            const u32 field_4 = block->f4;
-            const u32 field_8 = block->f8;
+            const u32 field_C = block->upper_second;
+            const u32 field_0 = block->lower_first;
+            const u32 field_4 = block->lower_second;
+            const u32 field_8 = block->upper_first;
             put(game, request + 0x6Cu, field_0);
             put(game, request + 0x70u, field_4);
             put(game, request + 0x74u, field_8);
@@ -362,9 +362,9 @@ GT_FUNCTION(0x08AC0F08u, submit_request, Word, (Game &game, Ptr<Object_08AC0248_
     if (request != 0u) {
         return attach_child(game, self, request);
     }
-    const u32 callback = block->f8;
+    const u32 callback = block->upper_first;
     low_word_before(game, block + 8u);
-    if (callback != 0u) return call_address(game, callback, {block->fC, 0u, 0xF8u}).v0;
+    if (callback != 0u) return call_address(game, callback, {block->upper_second, 0u, 0xF8u}).v0;
     return block + 8u;
 }
 

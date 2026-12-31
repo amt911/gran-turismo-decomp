@@ -31,31 +31,31 @@ u32 boxed_operator(Game &game, u32 self, u32 holder, u32 box_pointer, bool halfw
 } // namespace
 
 // Gives `holder` a new bool object: whether the value is below the unsigned halfword field of the boxed object at `box_pointer`.
-GT_FUNCTION(0x08AB092Cu, func_08AB092C, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
+GT_FUNCTION(0x08AB092Cu, is_unsigned_halfword_above_value, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
     const auto apply = [](u32 field, u32 value) { return value < field ? 1u : 0u; };
     return boxed_operator(game, self, holder, box_pointer, true, 0x48u, apply, adhoc_new_bool_object);
 }
 
 // Gives `holder` a new integer object: unsigned halfword field OR value of the boxed object at `box_pointer`.
-GT_FUNCTION(0x08AB0DE4u, func_08AB0DE4, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
+GT_FUNCTION(0x08AB0DE4u, bitwise_or_unsigned_halfword, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
     const auto apply = [](u32 field, u32 value) { return field | value; };
     return boxed_operator(game, self, holder, box_pointer, true, 0x4Cu, apply, adhoc_new_integer_object);
 }
 
 // Gives `holder` a new integer object: unsigned halfword field XOR value of the boxed object at `box_pointer`.
-GT_FUNCTION(0x08AB0E64u, func_08AB0E64, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
+GT_FUNCTION(0x08AB0E64u, bitwise_xor_unsigned_halfword, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
     const auto apply = [](u32 field, u32 value) { return field ^ value; };
     return boxed_operator(game, self, holder, box_pointer, true, 0x4Cu, apply, adhoc_new_integer_object);
 }
 
 // Gives `holder` a new integer object: unsigned byte field minus value of the boxed object at `box_pointer`.
-GT_FUNCTION(0x08AB1C8Cu, func_08AB1C8C, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
+GT_FUNCTION(0x08AB1C8Cu, subtract_boxed_from_byte_field, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
     const auto apply = [](u32 field, u32 value) { return field - value; };
     return boxed_operator(game, self, holder, box_pointer, false, 0x44u, apply, adhoc_new_integer_object);
 }
 
 // Gives `holder` a new bool object: whether the value is below the unsigned byte field of the boxed object at `box_pointer`.
-GT_FUNCTION(0x08AB20D8u, func_08AB20D8, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
+GT_FUNCTION(0x08AB20D8u, is_byte_field_above_boxed, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
     const auto apply = [](u32 field, u32 value) { return value < field ? 1u : 0u; };
     return boxed_operator(game, self, holder, box_pointer, false, 0x44u, apply, adhoc_new_bool_object);
 }

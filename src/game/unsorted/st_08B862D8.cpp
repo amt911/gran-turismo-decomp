@@ -33,7 +33,7 @@ GT_FUNCTION(0x08B862D8u, hException_destroy, Word, (Game &game, Ptr<hException> 
     GT_FRAME(0x20u);
     const u32 data = object->f14;
     const u32 representation = data - 0xCu;
-    object->f0 = methods_08CB7218;
+    object->method_table = methods_08CB7218;
     if (representation != &g_08D74FD0) {
         const s32 remaining = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
@@ -47,24 +47,24 @@ GT_FUNCTION(0x08B86BE8u, define_member_by_name, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, holder, 0u);
     Symbol_from_text(game, &holder, text);
-    define_member(game, first, &holder.f0, third, fourth, fifth);
-    Symbol_release(game, &holder.f0);
+    define_member(game, first, &holder.symbol, third, fourth, fifth);
+    Symbol_release(game, &holder.symbol);
 }
 
 // Forwards the call to the object at self+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
 GT_FUNCTION(0x08B86D74u, stRecord_byte_count, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A56358_result> object = self->f14;
+    const Ptr<Object_08A56358_result> object = self->object_ref;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f120;
+    const u32 method = object->method_table->f120;
     frame.close();
     return call_pointer(game, method, {object}).v0;
 }
 
 // Tail call of the vtable method at +0xA0 of the object a0.
 GT_FUNCTION(0x08B87544u, hMap_set_item, Word, (Game &game, Ptr<Object_08A80F84> object)) {
-    const u32 method = object->f0->fA0;
-    low_word_before(game, object->f0);
+    const u32 method = object->method_table->fA0;
+    low_word_before(game, object->method_table);
     return call_address(game, method, {object}).v0;
 }
 
@@ -77,15 +77,15 @@ GT_FUNCTION(0x08B8782Cu, register_two_value_member, Word, (Game &game, Ptr<Objec
     GT_LOCAL(Object_08A7C5C8_1, slot, 4u);
     Symbol_from_text(game, &scratch, text);
     const Ptr<Object_08B87684> object = allocate_memory(game, 0x1Cu, 4u);
-    Class_08CD4730_construct(game, address_of(object->f0), address_of(scratch));
-    object->f0 = methods_08CB8CE8;
-    object->f14 = count;
-    object->f18 = extra;
-    Symbol_release(game, &scratch.f0);
+    Class_08CD4730_construct(game, address_of(object->method_table), address_of(scratch));
+    object->method_table = methods_08CB8CE8;
+    object->callback = count;
+    object->handler = extra;
+    Symbol_release(game, &scratch.symbol);
     local_0 = object;
-    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &slot);
-    return gt_core_holder_destroy(game, &slot.f0);
+    return gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 // Destructor of an object (a0 = object): stores vtable 0x08CBAF98, destroys the members at +0x34, +0x30, +0x2C, +0x28, +0x24,
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B8782Cu, register_two_value_member, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08B88374u, mRootTransition_destroy, Word, (Game &game, Ptr<mRootTransition> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CBAF98;
+        object->method_table = methods_08CBAF98;
         for (const u32 offset : {0x34u, 0x30u, 0x2Cu, 0x28u, 0x24u, 0x20u, 0x14u}) {
             gt_core_holder_destroy(game, object + offset);
         }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B88374u, mRootTransition_destroy, Word, (Game &game, Ptr<mRootTr
 // Allocates a 0x14-byte object (0x08B62344) and initializes it with 0x08B88CD4(object, a0+0xC, a0+0x18); returns the object.
 GT_FUNCTION(0x08B88D14u, Class_08CBCD30_create_object_from_two_fields, Word, (Game &game, Ptr<Object_08B88BA0> self)) {
     GT_FRAME(0x10u);
-    const u32 owner = self->fC;
+    const u32 owner = self->owner;
     const u32 object = static_cast<u32>(operator_new(game, 0x14u));
     Class_08CBCD48_construct(game, object, owner, self->f18);
     return object;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B88D14u, Class_08CBCD30_create_object_from_two_fields, Word, (Ga
 // Appends the string a1 to the string a0 (byte strings stored with their length at data-0xC, capacity at data-8, reference
 // count at data-4): nothing for an empty a1; reserves with 0x08B864EC when capacity is short or the string is shared; copies
 // the bytes (in place for one, else 0x08B79A88), clears the count, stores the new length and the terminator. Returns a0.
-GT_FUNCTION(0x08B89054u, func_08B89054, Void, (Game &game, Ptr<Object_08B89054> self, Ptr<Object_08B89054_1> other)) {
+GT_FUNCTION(0x08B89054u, append_byte_string_in_place, Void, (Game &game, Ptr<Object_08B89054> self, Ptr<Object_08B89054_1> other)) {
     GT_FRAME(0x20u);
     const u32 length = word(game, other->f0 - 0xCu);
     if (length != 0u) {
@@ -125,14 +125,14 @@ GT_FUNCTION(0x08B89054u, func_08B89054, Void, (Game &game, Ptr<Object_08B89054> 
         bool reserve = capacity < total;
         if (!reserve && signed_of(word(game, data - 4u)) > 0) reserve = true;
         if (reserve) {
-            func_08B864EC(game, pointer_cast<u32>(self), total);
+            reserve_byte_string_capacity(game, pointer_cast<u32>(self), total);
             source = other->f0;
             data = self->f0;
         }
         const u32 current = word(game, data - 0xCu);
         const Ptr<Object_0880D054_2> end = data + current;
         if (length == 1u) {
-            end->f0[0u] = *source;
+            end->buffer[0u] = *source;
         } else {
             gt_libc_memcpy(game, end, source, length);
         }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B89054u, func_08B89054, Void, (Game &game, Ptr<Object_08B89054> 
 
 // Copies 32-byte elements from [a0, a1) to a2 (each through 0x0896418C, plus the word at +0x10) when a2 is non-null.
 // Returns the advanced destination.
-GT_FUNCTION(0x08B89238u, func_08B89238, Void, (Game &game, Ptr<Object_08B89238> begin, u32 end, Ptr<Object_08B89238_2> destination)) {
+GT_FUNCTION(0x08B89238u, copy_vec4_elements_with_word, Void, (Game &game, Ptr<Object_08B89238> begin, u32 end, Ptr<Object_08B89238_2> destination)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08B89238> source = begin; source != end; ++source, ++destination) {
         if (destination != 0u) {

@@ -223,7 +223,7 @@ GT_FUNCTION(0x08985C60u, MTextSetting_load_REFmode, Word, (Game &game, u32 objec
 // returns 1, else 0.
 GT_FUNCTION(0x089860D4u, Class_08CCE1A8_invoke_if_name_matches, Word, (Game &game, Ptr<Object_08970758_1> object, Ptr<Object_089860D4_1> wanted_holder, u32 extra)) {
     GT_FRAME(0x30u);
-    String_copy(game, frame.at(4u), address_of(object->f30));
+    String_copy(game, frame.at(4u), address_of(object->name));
     const Ptr<Object_08838DA8_1> wanted = wanted_holder->f0;
     const Ptr<Object_08838DA8_1> current = word(game, frame.at(4u));
     const u32 wanted_length = word(game, wanted - 0xCu);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x089860D4u, Class_08CCE1A8_invoke_if_name_matches, Word, (Game &gam
 // to the address held at a0 + 0xC.
 GT_FUNCTION(0x08988BB8u, Class_08CCD9F0_parse_float_if_named, Void, (Game &game, Ptr<Object_08988BB8> object, Ptr<Object_08970758_1> parser)) {
     GT_FRAME(0x40u);
-    String_copy(game, frame.at(8u), address_of(object->f4));
+    String_copy(game, frame.at(8u), address_of(object->text));
     String_from_text(game, frame.at(4u), text_08CA3960, frame.at(3u));
     Ptr<Object_08838DA8_1> name = word(game, frame.at(8u));
     const Ptr<Object_08838DA8_1> keyword = word(game, frame.at(4u));
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08988BB8u, Class_08CCD9F0_parse_float_if_named, Void, (Game &game,
     const u32 kind = read_and_store_token(game, parser, token);
     if (kind == 0x101u) {
         const Ptr<u8> text = word(game, token);
-        const Ptr<float> destination = object->fC;
+        const Ptr<float> destination = object->float_destination;
         const u64 parsed = func_08B77BF4(game, text);
         const float number = double_to_float(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
         *destination = number;

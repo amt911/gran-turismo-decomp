@@ -181,7 +181,7 @@ GT_FUNCTION(0x0885E498u, func_0885E498, Void, (Game &game, Ptr<Object_0885E498> 
 
 // func_0885EC80(a, b): rebuild_entry_car_parameter(data, a, b, 0).
 GT_FUNCTION(0x0885EC80u, func_0885EC80, Void, (Game &game, Ptr<Object_0885E4D0> handle, u32 first, Ptr<Object_0881AFA0_1> second)) {
-    rebuild_entry_car_parameter(game, handle->f0, first, second, 0u);
+    rebuild_entry_car_parameter(game, handle->entry_table, first, second, 0u);
 }
 
 // set_entry_driver_parameter(a, b, c): find the entry's record, then copy_record_data(record + 0x20, c).

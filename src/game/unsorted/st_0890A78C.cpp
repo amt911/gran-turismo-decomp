@@ -90,7 +90,7 @@ GT_FUNCTION(0x0890B0B8u, is_named_bit_set, Word, (Game &game, Ptr<Object_0890B0B
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_0890B0B8_object> object = self->f0;
-    const u32 bit = func_0890B06C(game, value);
+    const u32 bit = find_flag_bit_index(game, value);
     const u32 mask = 1u << (bit & 31u);
     const u32 bits = object->f0;
     return (bits & mask) != 0u ? 1u : 0u;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0890B0F4u, set_named_bit, Void, (Game &game, Ptr<Object_0890B0F4> 
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 flag = enable & 0xFFu;
     const Ptr<Object_0890B0F4_object> object = holder->f0;
-    const u32 bit = func_0890B06C(game, item);
+    const u32 bit = find_flag_bit_index(game, item);
     const u32 mask = 1u << (bit & 31u);
     object->f0 = flag != 0u ? (object->f0 | mask) : (object->f0 & ~mask);
 }

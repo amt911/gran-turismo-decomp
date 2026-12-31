@@ -46,7 +46,7 @@ using namespace st_08C437F8;
 GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08C437F8_1> data, u32 index, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C437F8_4> cursor, u32 mode)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C437F8_base> start = cursor->f0;
-    const Ptr<float> table = context->fC;
+    const Ptr<float> table = context->float_pool;
     const u32 command = start->f0;
     cursor->f0 = start + 1u;
 
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
     const auto table_entry = [&] { return table + stream_half_468(game, start + 1u) * 4u; };
     // Hands an entry of self's array of 48-byte elements to 0x08AF8624.
     const auto draw_element = [&](u32 element) {
-        func_08AF8624(game, self->f38 + element * 48u, data->f0);
+        forward_element_if_enabled(game, self->display_entries + element * 48u, data->f0);
     };
 
     switch (command) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
     case 2: {
         const u32 value = stream_half_468(game, start + 1u);
         cursor->f0 = start + 3u;
-        func_08AFA208(game, self, data->f0, 1u, value, context);
+        run_entry_by_selector(game, self, data->f0, 1u, value, context);
         break;
     }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
         cursor->f0 = start + 4u;
         s32 row = 0;
         if (code < 10000) {
-            const Ptr<Object_08AF6474_2> object = context->f4;
+            const Ptr<Object_08AF6474_2> object = context->bytecode;
             row = signed_of(call_virtual(game, object, 0x10u, {object, static_cast<u32>(code), table, context}).v0);
         } else if (code == 10000) {
             if (g_08D472B0 == 1u) row = 1;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
     case 6: {
         const u32 value = start->f1;
         cursor->f0 = start + 2u;
-        const Ptr<Object_08AF6474_2> object = context->f4;
+        const Ptr<Object_08AF6474_2> object = context->bytecode;
         call_virtual(game, object, 0x10u, {object, value, table, context});
         break;
     }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
     case 7: {
         const s32 value = static_cast<s16>(stream_half_468(game, start + 1u));
         cursor->f0 = start + 3u;
-        const Ptr<Object_08AF6474_2> object = context->f4;
+        const Ptr<Object_08AF6474_2> object = context->bytecode;
         call_virtual(game, object, 0x10u, {object, static_cast<u32>(value), table, context});
         break;
     }
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
         float spacing = 0.0f;
         if (g_08CE0A0D != 0u) {
             u32 block = 0u;
-            const Ptr<Object_08AF6474_2> object = context->f4;
+            const Ptr<Object_08AF6474_2> object = context->bytecode;
             if (object != 0u) block = call_virtual(game, object, 0x14u, {object, index, table, context}).v0;
             if (block == 0u) {
                 put(game, frame.at(0u), unaligned_word(game, start + 1u));
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
         }
         next += 0x10u;
         cursor->f0 = next;
-        const Ptr<Object_08AF6474_2> object = context->f4;
+        const Ptr<Object_08AF6474_2> object = context->bytecode;
         s32 row;
         if (object != 0u) {
             row = signed_of(call_virtual(game, object, 0x18u, {object}, {spacing}).v0);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object
     case 11: {  // a run of 12-byte entries, followed by a jump taken when they are not accepted
         const u32 count = start->f1;
         cursor->f0 = start + 2u + count * 12u;
-        if ((context->f28 & 1u) == 0u && render::any_point_visible(game, count, start + 2u) == 0u) {
+        if ((context->flags & 1u) == 0u && render::any_point_visible(game, count, start + 2u) == 0u) {
             jump_relative_468(game, cursor, cursor->f0);
         } else {
             cursor->f0 = cursor->f0 + 2u;

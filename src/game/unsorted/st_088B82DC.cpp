@@ -16,11 +16,11 @@ using namespace structured;
 // 088C50C4(&frame, 088C5324(&frame, frame.word == s[0x11] ? 0 : s[0x11])).
 GT_FUNCTION(0x088BBDB8u, find_next_unmarked_record, Word, (Game &game, Ptr<Object_088BBC40> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088BBC70_inner> s = self->f24;
+    const Ptr<Object_088BBC70_inner> s = self->inner;
     GT_LOCAL(Object_088C50B8, frame_word, 0u);
     func_088C50B8(game, &frame_word, self->f1C, s->f10);
-    const u32 value = frame_word.f0 == s->f11 ? 0u : u32(s->f11);
-    const u32 result = skip_marked_records_forward(game, &frame_word.f0, value);
+    const u32 value = frame_word.count == s->f11 ? 0u : u32(s->f11);
+    const u32 result = skip_marked_records_forward(game, &frame_word.count, value);
     return func_088C50C4(game, pointer_cast<Object_088C50C4>(&frame_word), result);
 }
 
@@ -45,14 +45,14 @@ GT_FUNCTION(0x088BA418u, func_088BA418, Word, (Game &game)) {
 
 // a + (u16 at self+0x68 / 32768) * (b - a), floats a = f12, b = f13; returns f0.
 GT_FUNCTION(0x088BB5C4u, lerp_by_random_value, Float, (Game &game, Ptr<Object_088BB57C> self, float a, float b)) {
-    const u32 raw = self->f68;
+    const u32 raw = self->random_seed;
     const float factor = static_cast<float>(raw) * float_of(0x38000000u);
     return a + factor * (b - a);
 }
 
 // a + (u16 at self+0x6A / 32768) * (b - a), floats a = f12, b = f13; returns f0.
 GT_FUNCTION(0x088BB63Cu, lerp_by_second_random_value, Float, (Game &game, Ptr<Object_088BB57C> self, float a, float b)) {
-    const u32 raw = self->f6A;
+    const u32 raw = self->second_random_seed;
     const float factor = static_cast<float>(raw) * float_of(0x38000000u);
     return a + factor * (b - a);
 }

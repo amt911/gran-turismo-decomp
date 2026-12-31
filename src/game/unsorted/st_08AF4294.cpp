@@ -18,8 +18,8 @@ using namespace structured;
 // (self, object), or builds a record on the stack (0x08B4E648) and applies it (0x08B4E734). Returns self in v0.
 GT_FUNCTION(0x08AF4294u, Class_08CD7240_get_source_projection_matrix, Word, (Game &game, u32 self, Ptr<Object_08AF3084_1> holder)) {
     GT_FRAME(0x50u);
-    Ptr<Object_08AF3084_object> object = holder->f4;
-    if (object == 0u) object = holder->f8;
+    Ptr<Object_08AF3084_object> object = holder->primary_object;
+    if (object == 0u) object = holder->fallback_object;
     if (object != 0u) {
         call_virtual(game, object, 8u, {self, object});
     } else {
@@ -33,9 +33,9 @@ GT_FUNCTION(0x08AF4294u, Class_08CD7240_get_source_projection_matrix, Word, (Gam
 // source[+0x14] / source[0], +8 = 0x08AF49B4(source), +0xC = 0x08AF49D0(source).
 GT_FUNCTION(0x08AF4504u, get_perspective_parameters, Void, (Game &game, Ptr<Object_08872834_1> result, Ptr<Object_08AF4504_1> source)) {
     GT_FRAME(0x10u);
-    const float inverse = compute_arctangent_2(game, 1.0f / source->f14);
-    result->f4 = inverse * float_of(0x42E52EE0u);
-    result->f10 = source->f14 / source->f0;
+    const float inverse = compute_arctangent_2(game, 1.0f / source->vertical_divisor);
+    result->angle = inverse * float_of(0x42E52EE0u);
+    result->aspect_ratio = source->vertical_divisor / source->horizontal_divisor;
     const float value_b = divide_by_value_minus_one(game, source);
     result->f8 = value_b;
     const float value_c = divide_by_value_plus_one(game, source);
@@ -55,13 +55,13 @@ GT_FUNCTION(0x08AF4580u, build_camera_from_source, Void, (Game &game, Ptr<Object
 }
 
 // index = 0x08AF5668(self); returns 0 when index is negative, else self[+0x9C] + index * 128.
-GT_FUNCTION(0x08AF569Cu, func_08AF569C, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32 second, u32 third)) {
+GT_FUNCTION(0x08AF569Cu, find_128_byte_element_by_key, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32 second, u32 third)) {
     GT_FRAME(0x10u);
-    const u32 index = func_08AF5668(game, self, key, second, third);
+    const u32 index = find_keyed_entry_value(game, self, key, second, third);
     if (signed_of(index) < 0) {
         return 0u;
     }
-    return self->f9C + index * 128u;
+    return self->entries_base + index * 128u;
 }
 
 // Builds the out matrix (a0): translation from the position a1 (0x08B4E9D4) and the matrix of the vector a2
@@ -137,16 +137,16 @@ GT_FUNCTION(0x08AF61A4u, compose_tree_from_optional_vectors, Void,
 
 // Copies the 3-float vector at a2 to the stack, 0x08AF56D8(answer, a3, t0, t1), then 0x08B4BAA8(self, sp),
 // 0x08B4AA34(a1, a1, sp) and 0x08B4B858(self, answer).
-GT_FUNCTION(0x08AF639Cu, func_08AF639C, Void, (Game &game, Ptr<Vector4> self, Ptr<float> other, Ptr<Object_08AF639C_2> vector, Ptr<Vector4> source, Ptr<Vector3> offsets, u32 mode)) {
+GT_FUNCTION(0x08AF639Cu, rotate_vector_and_add_offset, Void, (Game &game, Ptr<Vector4> self, Ptr<float> other, Ptr<Object_08AF639C_2> vector, Ptr<Vector4> source, Ptr<Vector3> offsets, u32 mode)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B4BA68_1, sp, 0u);
     GT_LOCAL(Vector4, answer, 0xCu);
     rotate_vector_by_order(game, &answer, source, offsets, mode);
-    bits(sp.f0.x) = vector->f0;
-    bits(sp.f0.y) = vector->f4;
-    bits(sp.f0.z) = vector->f8;
+    bits(sp.vector.x) = vector->f0;
+    bits(sp.vector.y) = vector->f4;
+    bits(sp.vector.z) = vector->f8;
     func_08B4BAA8(game, self, &sp);
-    add_vector3(game, other, other, &sp.f0.x);
+    add_vector3(game, other, other, &sp.vector.x);
     func_08B4B858(game, self, &answer);
 }
 

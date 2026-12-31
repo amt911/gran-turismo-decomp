@@ -154,7 +154,7 @@ GT_FUNCTION(0x089739ECu, mWidget_load_need_update, Word, (Game &game, Ptr<mWidge
 GT_FUNCTION(0x08974180u, mWatcher_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, name, text_08CA2BF0, frame.at(1u));
     call_address(game, method, {self, name});
     const u32 text = word(game, name);
@@ -172,13 +172,13 @@ GT_FUNCTION(0x08974180u, mWatcher_register_members, Word, (Game &game, Ptr<Objec
 // Advances halfword counter `index` (at +0x156) unless it is 0, going back to the start (+0x174) once it reaches start +
 // span (+0x176). Returns whether the counter was at the start.
 GT_FUNCTION(0x0897756Cu, advance_repeat_counter, Word, (Game &game, Ptr<Object_089771F4> self, u32 index)) {
-    const Ptr<u16> counter = address_of(self->f156[index]);
+    const Ptr<u16> counter = address_of(self->repeat_counters[index]);
     const u32 count = *counter;
     u32 at_start = 0u;
     if (count != 0u) {
         const u32 next = (count + 1u) & 0xFFFFu;
-        const s32 span = s16(self->f176);
-        const s32 start = s16(self->f174);
+        const s32 span = s16(self->repeat_span);
+        const s32 start = s16(self->repeat_start);
         *counter = next;
         at_start = count == static_cast<u32>(start) ? 1u : 0u;
         if (signed_of(next) >= signed_of(static_cast<u32>(start) + static_cast<u32>(span))) {
@@ -274,20 +274,20 @@ GT_FUNCTION(0x08978950u, mUpdateContext_create_and_configure_handle, Word, (Game
         bits->f4 = 0u;
         bits->f0 = fresh;
     }
-    const u32 method = self->f0->f110;
+    const u32 method = self->method_table->f110;
     const u32 first_constant = gt::bits(g_08CDE764);
     const u32 second_constant = gt::bits(g_08CDE760);
     // The address high half of the second constant is still in the second argument register at this call.
     const Ptr<Object_089A94B8> handle = call_pointer(game, method, {self, 0x08CE0000u}).v0;
-    self->f180 = handle;
+    self->handle = handle;
     gt_core_object_retain(game, handle);
-    const Ptr<Object_089A94B8> current = self->f180;
+    const Ptr<Object_089A94B8> current = self->handle;
     local_0.f8 = first_constant;
     local_0.fC = second_constant;
     local_0.f0 = 0u;
     local_0.f4 = 0u;
-    func_089A94B8(game, current, &local_0);
-    const Ptr<Object_089A94B8> object = self->f180;
+    copy_four_words_to_self_block(game, current, &local_0);
+    const Ptr<Object_089A94B8> object = self->handle;
     const u32 result = call_virtual(game, object, 0x18Cu, {object}).v0;
     put8(game, self + 0x1B4u, 0u);
     return result;

@@ -958,15 +958,15 @@ GT_STRUCT(Object_0884F37C_handle, 0x8) {
 
 GT_STRUCT(mCarDriverParameter, 0x1c) {
     GT_STRUCT_BEGIN(mCarDriverParameter, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Object_0884F37C_handle, f14, 0x14);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(Object_0884F37C_handle, handle, 0x14);
 };
 
 GT_STRUCT(mCarThin, 0x28) {
     GT_STRUCT_BEGIN(mCarThin, 0x28)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(u32, f18, 0x18);
     GT_MEMBER(u32, f1C, 0x1c);
     GT_MEMBER(u16, f20, 0x20);
@@ -975,37 +975,37 @@ GT_STRUCT(mCarThin, 0x28) {
 
 GT_STRUCT(mGadgetCondition, 0x1c) {
     GT_STRUCT_BEGIN(mGadgetCondition, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(Object_08845394_handle, f14, 0x14);
 };
 
 GT_STRUCT(mGameCondition, 0x1c) {
     GT_STRUCT_BEGIN(mGameCondition, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Object_08846134_handle, f14, 0x14);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(Object_08846134_handle, member, 0x14);
 };
 
 GT_STRUCT(mRaceBuildParameter, 0x1c) {
     GT_STRUCT_BEGIN(mRaceBuildParameter, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Object_08844238_handle, f14, 0x14);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(Object_08844238_handle, member, 0x14);
 };
 
 GT_STRUCT(mRaceParameter, 0x1c) {
     GT_STRUCT_BEGIN(mRaceParameter, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Object_08848B00_handle, f14, 0x14);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(Object_08848B00_handle, handle, 0x14);
 };
 
 GT_STRUCT(mReplayInfo, 0x1c) {
     GT_STRUCT_BEGIN(mReplayInfo, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Object_08843230_handle, f14, 0x14);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(Object_08843230_handle, handle, 0x14);
 };
 
 }  // namespace gt::game

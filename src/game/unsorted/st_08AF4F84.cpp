@@ -29,12 +29,12 @@ GT_FUNCTION(0x08AF6CE8u, has_3sxt_tag, Word, (Game &game, Ptr<Object_08AF6CE8> s
 // and the word at +0x10 are 0, and the half at +0x14 is 1 when the float at the word +8 is negative (NaN gives 0).
 // Returns that flag in v0 (the high word of the pair is not part of the result).
 GT_FUNCTION(0x08AF6FE0u, reset_record_state_2, Void, (Game &game, Ptr<Object_08AF6FE0> record)) {
-    const Ptr<Object_08AF6FE0_source> source = record->f8;
-    const u32 kind = record->f4;
+    const Ptr<Object_08AF6FE0_source> source = record->source;
+    const u32 kind = record->kind;
     record->fE = kind >= 2u ? 1u : 0u;
     record->f17 = 1u;
-    record->fC = 0u;
-    record->f10 = 0.0f;
+    record->source_index = 0u;
+    record->ratio = 0.0f;
     record->f16 = 1u;
     const bool negative = source->f0 < 0.0f;
     const u32 flag = negative ? 1u : 0u;
@@ -73,14 +73,14 @@ GT_FUNCTION(0x08AF96B4u, func_08AF96B4, Word, (Game &game)) {
 // Calls 0x08B58960 with the floats at +0x20/+0x24 of self, then 0x08B52A08 on self+0x2C; returns 1 when that returns non-zero.
 GT_FUNCTION(0x08AFAC20u, Class_08CD7738_use_picture_as_depth, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
     GT_FRAME(0x10u);
-    render::set_depth_range(game, self->f20, self->f24);
-    const u32 found = render::use_picture_as_depth(game, address_of(self->f2C));
+    render::set_depth_range(game, self->depth_start, self->depth_end);
+    const u32 found = render::use_picture_as_depth(game, address_of(self->picture));
     return found != 0u ? 1u : 0u;
 }
 
 // Initialises the object at a0: vtable 0x08CD7798 at +0, zeros at +4..+0x20, 1.0f at +0x24 (f0 = 1.0f).
 GT_FUNCTION(0x08AFB324u, Class_08CD7798_construct, Word, (Game &game, Ptr<Object_08AFB068> object)) {
-    object->f0 = methods_08CD7798;
+    object->method_table = methods_08CD7798;
     object->f24 = 1.0f;
     for (u32 offset = 4u; offset < 0x24u; offset += 4u) put(game, object + offset, 0u);
     return methods_08CD7798;

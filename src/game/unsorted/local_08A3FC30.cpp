@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A417A4u, mDomNode_elems, Word, (Game &game, u32 holder, u32 sour
     return report_value(game, holder, source, 0x08A40E90u, text_08CADBFC, 0x08A416BCu, Reported::Object, 0u, true);
 }
 
-GT_FUNCTION(0x08A6071Cu, func_08A6071C, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6071C_3> object)) {
+GT_FUNCTION(0x08A6071Cu, bitwise_xor_word_field_with_boxed, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6071C_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A6071C_box> box = object->f0;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A6071Cu, func_08A6071C, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A73B50u, func_08A73B50, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A73B50_3> object)) {
+GT_FUNCTION(0x08A73B50u, is_signed_half_below_boxed, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A73B50_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A73B50_box> box = object->f0;

@@ -53,7 +53,7 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
         GT_FRAME(0x30u);
         if (take_flag_r232(game, self + 0x1B8u) == 1u) {
             gt_libc_page_heap_heap_lock(game, &g_08CF5428);
-            replace_holder_deferring_release(game, target, address_of(self->f138), self + 0x13Cu);
+            replace_holder_deferring_release(game, target, address_of(self->image_holder), self + 0x13Cu);
             gt_libc_page_heap_heap_unlock(game, &g_08CF5428);
         }
         const u32 second = take_flag_r232(game, self + 0x1BCu);
@@ -81,12 +81,12 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
         const u32 buffer = self + bit_field(flags, 7u, 1u) * 12u + 0xE0u;
         const u32 begin = word(game, buffer + 0xCu);
         const s32 count = signed_of(word(game, buffer + 0x10u) - begin) >> 3;
-        const u32 item_a = self->fE8;
+        const u32 item_a = self->digit_count;
         if (static_cast<u32>(count) < 2u) {
             return 1u;
         }
         u32 exact = 0u;
-        if (self->f138 != 0u) {
+        if (self->image_holder != 0u) {
             const Ptr<Object_089DD648_range> range = self + bit_field(flags, 8u, 1u) * 12u + 0x100u;
             const u32 first = range->f4;
             const s32 size = signed_of(range->f8 - first) >> 3;
@@ -98,8 +98,8 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
             mRenderContext_set_opacity(game, target, scale * scale);
             call_virtual(game, target, 0x108u, {target, self + 0x170u});
             if (exact != 0u) {
-                target->f118 = 1u;
-                target->f11C = self->f138;
+                target->drawn = 1u;
+                target->delegate = self->image_holder;
             }
             const float offset_x = self->shadow_dx;
             const float offset_y = self->shadow_dy;
@@ -114,8 +114,8 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
             flags = word(game, self + 0x140u);
         }
         const u32 range = self + bit_field(flags, 9u, 1u) * 12u + 0x110u;
-        const u32 range_end = self->fEC[bit_field(flags, 9u, 1u) + 4u].f0[1u];
-        const u32 range_begin = self->fEC[bit_field(flags, 9u, 1u) + 4u].f0[0u];
+        const u32 range_end = self->vertex_buffers[bit_field(flags, 9u, 1u) + 4u].f0[1u];
+        const u32 range_begin = self->vertex_buffers[bit_field(flags, 9u, 1u) + 4u].f0[0u];
         u32 item_b = 0u;
         if (range_begin == range_end) {
             call_virtual(game, target, 0x108u, {target, self + 0x150u});
@@ -128,10 +128,10 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
             }
         }
         if (exact != 0u) {
-            target->f118 = 1u;
+            target->drawn = 1u;
             target->f150 = bit_field(word(game, self + 0x140u), 5u, 1u);
             target->f151 = bit_field(word(game, self + 0x140u), 6u, 1u);
-            target->f11C = self->f138;
+            target->delegate = self->image_holder;
         }
         call_virtual(game, target, 0x110u, {target, word(game, self + 0x144u)});
         call_virtual(game, target, 0x10Cu, {target, item_a, static_cast<u32>(count), begin, exact, item_b});
@@ -149,8 +149,8 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
 // Stores the float pair (f12, f13) at offset 8 and 12 of entry `index` (a1) in the array at a0 + 0x1E0, then tail-jumps
 // to 0x089E00E4 with v0 pointing at the entry.
 GT_FUNCTION(0x089E0428u, func_089E0428, Void, (Game &game, Ptr<mImageFace> base, u32 index, float low, float high)) {
-    base->f1E8[index].f4 = high;
-    base->f1E8[index].f0 = low;
+    base->texture_rect[index].f4 = high;
+    base->texture_rect[index].f0 = low;
     update_boxes_match_flag(game, base);
 }
 
@@ -168,16 +168,16 @@ GT_FUNCTION(0x089E2EE4u, mImageFace_property_map, Word, (Game &game, Ptr<Object_
 // is set), then hands the entry reached to 0x089E7C4C. Returns 1 when it did, 0 when the walk ran out.
 GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
-    s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
-    const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+    s32 index = signed_of(compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)));
+    const u32 span = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0 && index >= 0) {
         index += 1;
-        if (index == signed_of(self->f154)) index = (self->f150 & 2u) != 0u ? 0 : -1;
+        if (index == signed_of(self->column_count)) index = (self->f150 & 2u) != 0u ? 0 : -1;
         if (index < 0) continue;
         const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
         if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) == 0u && has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) != 0u) {
             remaining -= 1;
-            if (func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
+            if (compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
         }
     }
     if (index < 0) {
@@ -192,7 +192,7 @@ GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> 
 GT_FUNCTION(0x089F6EF0u, mFadeActor_property_map, Word, (Game &game, Ptr<mFadeActor> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089F6EF0_object> object = func_08C0C010(game);
+        const Ptr<Object_089F6EF0_object> object = get_fade_actor_property_map(game);
         if (object->f14 != 0u) return object;
     }
     return mActor_property_map(game, pointer_cast<mNode>(self));
@@ -202,10 +202,10 @@ GT_FUNCTION(0x089F6EF0u, mFadeActor_property_map, Word, (Game &game, Ptr<mFadeAc
 GT_FUNCTION(0x089F89E4u, func_089F89E4, Word, (Game &game, Ptr<Object_089F7908> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089F89E4_object> object = func_08C0C7A0(game);
+        const Ptr<Object_089F89E4_object> object = get_static_map_names_tree(game);
         if (object->f14 != 0u) return object;
     }
-    return func_089D7D14(game, address_of(self->f0));
+    return func_089D7D14(game, address_of(self->method_table));
 }
 
 } // namespace gt::game

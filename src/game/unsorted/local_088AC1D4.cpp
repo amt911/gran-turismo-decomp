@@ -29,7 +29,7 @@ GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Ob
     u32 entry = probe + 0x10u;
     const s32 shift = probe->fC;
     if (shift < 0) entry += static_cast<u32>(shift) << 4;
-    const Ptr<Object_088AB6C4_entry> ring = address_of(body->f64);
+    const Ptr<Object_088AB6C4_entry> ring = address_of(body->outline);
     const Ptr<Object_088AC1D4_total> total = body + 0x1Cu;
     const float point_x = probe->f0;
     // Volatile: the negations stay separate steps, which keeps the sign of a NaN as the original has it.
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Ob
             local_8[1] = out_y;
             local_8[0] = out_x;
             subtract_vector2(game, address_of(total->f0), address_of(total->f0), &local_8[0]);
-            place_wheel_points_at_pose(game, body, address_of(body->f18), 0u);
+            place_wheel_points_at_pose(game, body, address_of(body->wheel_pose), 0u);
         };
         if (along < zero) {
             push_to_edge(from_other_x, from_other_y, fpu_mul(from_other_y, edge_y));
@@ -115,12 +115,12 @@ GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Ob
             local_0[1] = scaled_y;
             local_0[0] = scaled_x;
             add_vector2(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
-            place_wheel_points_at_pose(game, body, address_of(body->f18), 0u);
+            place_wheel_points_at_pose(game, body, address_of(body->wheel_pose), 0u);
             step = next;
             continue;
         }
         add_vector2(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
-        place_wheel_points_at_pose(game, body, address_of(body->f18), 0u);
+        place_wheel_points_at_pose(game, body, address_of(body->wheel_pose), 0u);
         const u32 flags = record->f20;
         const float direction_y = fpu_mul(ray_y, inverse_length);
         const float direction_x = fpu_mul(ray_x, inverse_length);

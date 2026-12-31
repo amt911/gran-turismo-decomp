@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B81378u, multiply_add_big_integer, Word, (Game &game, Ptr<Object
     if (carry != 0u) {
         if (!(static_cast<s32>(count) < static_cast<s32>(record->f8))) {
             const Ptr<Object_08B81378_1> block = allocate_block_of_class(game, owner, record->f4 + 1u);
-            gt_libc_memcpy(game, address_of(block->fC), address_of(record->fC.f0[0u]), record->f10 * 4u + 8u);
+            gt_libc_memcpy(game, address_of(block->fC), address_of(record->fC.buffer[0u]), record->f10 * 4u + 8u);
             free_block_2(game, owner, pointer_cast<Object_08B82318_1>(record));
             record = block;
         }

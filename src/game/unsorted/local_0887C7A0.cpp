@@ -22,17 +22,17 @@ using namespace structured;
 // initialised static.
 GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> self, Ptr<Object_08854CAC> owner)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CBFE88;
+    self->method_table = methods_08CBFE88;
 
     const Ptr<Object_0887C2BC> block = static_cast<u32>(operator_new(game, 0x368u));
-    block->f0 = owner;
+    block->owner = owner;
     u32 entry = block + 4u;
     for (u32 i = 0u; i < 24u; ++i, entry += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot>(entry)->f8), 0u);
     entry = block + 0x124u;
     for (u32 i = 0u; i < 48u; ++i, entry += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot_v2>(entry)->f8), 0u);
-    block->f364 = 0u;
-    block->f366 = 0u;
-    self->f4 = block;
+    block->value_count = 0u;
+    block->object_count = 0u;
+    self->holder = block;
 
     const Ptr<s8> guard = table_08D753F8;
     const Ptr<u32> instance = &g_08D75400;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
         *instance = methods_08CBFED8;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    self->f8 = instance;
+    self->instance = instance;
 }
 
 // object = a0: when word +0x640 is set runs 0x088DBF0C, 0x088DBE80 and 0x088DBC40 on it; then one of the byte flags at
@@ -48,13 +48,13 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
 // 0x088DD144(object, index, value, 0, 0); every path runs 0x088E06E8(object) and tail-calls 0x088DF63C(object).
 GT_FUNCTION(0x088E1310u, update_race_state, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x10u);
-    if (object->f5E8.f28.f2C.f4 != 0u) {
+    if (object->race_session.channel.node.f4 != 0u) {
         update_network_finish_sequence(game, object);
         handle_pending_session_result(game, object);
         process_pending_entries(game, object);
     }
     const auto finish = [&]() {
-        func_088E06E8(game, object);
+        update_race_slot_entries(game, object);
         frame.close();
         return update_slot_trackers(game, object);
     };
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088E1310u, update_race_state, Void, (Game &game, Ptr<Object_08865F
     for (u32 index = 0u;; ++index) {
         const s32 count = static_cast<s32>(func_088D9F80(game, object));
         if (!(static_cast<s32>(index) < count)) break;
-        const u32 value = func_088D636C(game, address_of(object->f4[0u]), index);
+        const u32 value = get_race_entry_kind(game, address_of(object->course_codes[0u]), index);
         set_up_race_entry(game, object, index, value, 0u, 0u);
     }
     finish();

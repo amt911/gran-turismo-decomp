@@ -74,15 +74,15 @@ GT_FUNCTION(0x08B2F690u, notify_event_with_buffer, Void, (Game &game, Ptr<Object
     put(game, descriptor + 8u, 0u);
     put(game, descriptor + 0xCu, 0u);
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 callback = self->f14;
-    if (callback != 0u) call_pointer(game, callback, {descriptor, self->f18});
+    const u32 callback = self->callback;
+    if (callback != 0u) call_pointer(game, callback, {descriptor, self->callback_arg});
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
 // When the byte at self+5 is set, calls 0x08B2F44C(self) and sets the byte at self+6; v0 is 1 on the call path.
 GT_FUNCTION(0x08B2FE7Cu, reset_key_if_active, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x10u);
-    const u32 flag = self->f5;
+    const u32 flag = self->is_enabled;
     u32 result = flag;
     if (flag != 0u) {
         reset_matching_key(game, self);

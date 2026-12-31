@@ -90,22 +90,22 @@ GT_FUNCTION(0x08B032A8u, clip_segment_to_planes, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B058A0u, apply_impulses_and_store_values, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> other, float scale)) {
     GT_FRAME(0x30u);
     Ptr<s16> cursor = word(game, self + 0x24u);
-    const Ptr<s16> cursor_end = address_of(cursor[self->f34]);
-    Ptr<Object_08AFEC54_1> record = self->fC;
+    const Ptr<s16> cursor_end = address_of(cursor[self->item_count]);
+    Ptr<Object_08AFEC54_1> record = self->records;
     while (cursor != cursor_end) {
         const u32 index = static_cast<u32>(*cursor);
-        const Ptr<Object_08AFD524> base = other->f0.f0 + index * 240u;
+        const Ptr<Object_08AFD524> base = other->record_array.begin + index * 240u;
         apply_impulse(game, base, record, record + 0xCu, scale);
         ++cursor;
         ++record;
-        base->fE4 = 0xFFFFu;
+        base->assigned_index = 0xFFFFu;
     }
-    Ptr<Object_08B058A0_row> row = self->f18;
-    const Ptr<Object_08B058A0_row> rows_end = row + self->f38 * 4u;
-    Ptr<Object_08B00E90_base> source = pointer_cast<Object_08B00E90_base>(self->f0);
+    Ptr<Object_08B058A0_row> row = self->rows;
+    const Ptr<Object_08B058A0_row> rows_end = row + self->row_count * 4u;
+    Ptr<Object_08B00E90_base> source = pointer_cast<Object_08B00E90_base>(self->begin);
     while (row != rows_end) {
         const s32 weight = row->f0;
-        Ptr<float> out = address_of(other->f60.f0->f0[weight].f34[0u]);
+        Ptr<float> out = address_of(other->node_array.begin->f0[weight].f34[0u]);
         if (row->f2 > 0) {
             // The count is read again after every store.
             for (s32 k = 0; k < row->f2; ++k) {
@@ -153,13 +153,13 @@ GT_FUNCTION(0x08B063FCu, build_one_body_axis_constraints, Word,
         put(game, frame.at(0x44u), high);
         put(game, frame.at(0x10u - axis * 8u), low);
         put(game, frame.at(0x14u - axis * 8u), high);
-        compute_cross_product(game, address_of(block->fC), low, high);
+        compute_cross_product(game, address_of(block->second_vector), low, high);
         const float sample = source->f0[0u].f34[axis];
         const float weight = float_at(game, frame.at(0x28u + axis * 4u));
         block->f68 = float_of(0xFF7FFFFFu);
-        block->f60 = sample;
+        block->length = sample;
         const float result = compute_dot_sum_minus_clamp(game, block, other, scale, cap, weight);
-        block->f64 = result;
+        block->scale = result;
         put_packed_word_r177(game, block, 0xFFFu, middle);
         prepare_one_body_constraint(game, block, other, extra);
     }
@@ -176,10 +176,10 @@ GT_FUNCTION(0x08B066B8u, build_one_body_constraints, Word,
     const u32 x = word(game, src);
     const u32 y = word(game, src + 4u);
     const u32 z = word(game, src + 8u);
-    bits(self->f0.f0) = x;
-    bits(self->f0.f4) = y;
+    bits(self->first_vector.x) = x;
+    bits(self->first_vector.y) = y;
     put(game, frame.at(0x44u), array);
-    bits(self->f0.f8) = z;
+    bits(self->first_vector.z) = z;
     put(game, frame.at(0x48u), field0);
     put(game, frame.at(0x4Cu), field1);
     // Converts the triple at `triple` into base+0xC; the two words pass through the frame, the second copy at `slot`.
@@ -190,14 +190,14 @@ GT_FUNCTION(0x08B066B8u, build_one_body_constraints, Word,
         put(game, frame.at(0x34u), high);
         put(game, frame.at(slot), low);
         put(game, frame.at(slot + 4u), high);
-        compute_cross_product(game, address_of(base->fC), low, high);
+        compute_cross_product(game, address_of(base->second_vector), low, high);
     };
     convert(self, func_08BAE264(game, src + 0xCu, src), 0x10u);
     const float top = src->f0[0u].f34[0u];
     self->f68 = 0.0f;
-    self->f60 = top;
+    self->length = top;
     const float scored = compute_two_product_total(game, self, src, other, first, second);
-    self->f64 = scored;
+    self->scale = scored;
     put_packed_word_r177(game, self, 0xFFFu, word(game, frame.at(0x48u)));
     prepare_one_body_constraint(game, self, other, word(game, frame.at(0x44u)));
     const float scale = src->f0[0u].f28;
@@ -210,18 +210,18 @@ GT_FUNCTION(0x08B066B8u, build_one_body_constraints, Word,
         const u32 point_x = word(game, frame.at(triple));
         const u32 point_z = word(game, frame.at(triple + 8u));
         const u32 point_y = word(game, frame.at(triple + 4u));
-        bits(base->f0.f0) = point_x;
-        bits(base->f0.f8) = point_z;
-        bits(base->f0.f4) = point_y;
+        bits(base->first_vector.x) = point_x;
+        bits(base->first_vector.z) = point_z;
+        bits(base->first_vector.y) = point_y;
         if (top_offset == 0x38u) put(game, frame.at(0x40u), other + 0x38u);
         convert(base, func_08BAE264(game, src + 0xCu, frame.at(triple)), slot);
         const float height = float_at(game, src + top_offset);
         base->f68 = scale;
-        base->f60 = height;
-        const float one = func_08BBBEC4(game, address_of(base->f0), word(game, frame.at(0x40u)));
-        const float two = func_08BBBEC4(game, address_of(base->fC), address_of(other->f50));
+        base->length = height;
+        const float one = func_08BBBEC4(game, address_of(base->first_vector), word(game, frame.at(0x40u)));
+        const float two = func_08BBBEC4(game, address_of(base->second_vector), address_of(other->f50));
         const u32 low = word(game, frame.at(0x4Cu));
-        base->f64 = one + two;
+        base->scale = one + two;
         put_packed_word_r177(game, base, low, word(game, frame.at(0x48u)));
         prepare_one_body_constraint(game, base, other, word(game, frame.at(0x44u)));
     };

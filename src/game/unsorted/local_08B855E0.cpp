@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B85798u, erase_holder_range, Void, (Game &game, Ptr<Object_089E8
     vector_erase_pointers(game, self, destination, from, 0x08B85754u);
 }
 
-GT_FUNCTION(0x08B957D8u, func_08B957D8, Word, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> source)) {
+GT_FUNCTION(0x08B957D8u, assign_shared_string, Word, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> source)) {
     return string_assign(game, self, source, data_08D75298, 0x08B94288u, 0x08B93554u);
 }
 
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08C012FCu, erase_subtree_2, Void, (Game &game, Ptr<Object_0896BF44
     erase_release(game, owner, node, 0x08C012FCu, 24u, 28u);
 }
 
-GT_FUNCTION(0x08C028F0u, func_08C028F0, Void, (Game &game, Ptr<Object_089E8408_current> self, u32 destination, Ptr<u32> from)) {
+GT_FUNCTION(0x08C028F0u, erase_box_vector_elements, Void, (Game &game, Ptr<Object_089E8408_current> self, u32 destination, Ptr<u32> from)) {
     vector_erase_pointers(game, self, destination, from, 0x08C026B8u);
 }
 

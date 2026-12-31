@@ -81,18 +81,18 @@ GT_FUNCTION(0x088C55FCu, get_extra_row_value, Float, (Game &game, Ptr<Object_088
 
 // Constructor of the object at a0: vtable 0x08CC3348, then a 0x18-byte block from 0x08B62344(0x18) with vtable 0x08CC3420,
 // four zero words and a zero byte at +0x14, stored at word(a0 + 4); v0 = the block.
-GT_FUNCTION(0x088C6454u, func_088C6454, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
+GT_FUNCTION(0x088C6454u, construct_object_with_block, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
+    self->method_table = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
     const Ptr<Object_088C541C> block = static_cast<u32>(operator_new(game, 0x18u));
-    block->f0 = methods_08CC3420;
+    block->method_table = methods_08CC3420;
     block->f4 = 0u;
     block->f8 = 0.0f;
-    block->fC = 0u;
-    block->f10 = 0u;
+    block->count = 0u;
+    block->array = 0u;
     block->f14 = 0u;
-    self->f4 = block;
+    self->array = block;
     return block;
 }
 
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088C7D50u, draw_fading_mesh_strip, Void, (Game &game, Ptr<Object_0
                       {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u},
                        {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
     const u32 sp = frame.at(0u);
-    func_08AF26F0(game, passed);
+    get_active_object_vector(game, passed);
     constexpr float kTwoTo31 = 2147483648.0f;
     const float scaled = psp_mul(ratio, 255.0f);
     u32 alpha = static_cast<u32>(trunc_word(scaled));
@@ -180,12 +180,12 @@ GT_FUNCTION(0x088C896Cu, offset_point_above_course_floor, Void, (Game &game, Ptr
     local_30.f30 = 0u;
     u32 output;
     if (cast_down_to_course_floor(game, object->f4, &local_30, &local_18) != 0u) {
-        vector->y = local_30.f4;
-        vector->z = local_30.f8;
-        vector->x = local_30.f0;
-        direction.x = local_30.f1C;
-        direction.y = local_30.f20;
-        direction.z = local_30.f24;
+        vector->y = local_30.y;
+        vector->z = local_30.z;
+        vector->x = local_30.x;
+        direction.x = local_30.normal_x;
+        direction.y = local_30.normal_y;
+        direction.z = local_30.normal_z;
         output = scaled;
     } else {
         bits(direction.x) = 0u;

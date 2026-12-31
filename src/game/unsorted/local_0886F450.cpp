@@ -42,7 +42,7 @@ void release_shared_string(Game &game, u32 text, u32 frame_base) {
 // 0x088662A8 (a0 = object, a1 = argument, a2 = argument): gt_libc_memset(object, 0, argument), then under the lock
 // 0x08CE2DCC (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock) serialize_record_2(argument, object, func_088666E8()) is built into a value object
 // at sp (create_car_parameter) by func_088A6AB4, and copy_record_out(Class_08CC1FF0_construct(sp+8) after CarDriverParameter_set_type) is called twice on it;
-// the temporaries are destroyed (func_088978B4, release_info_and_object) and v0 is the last call's.
+// the temporaries are destroyed (release_held_object_2, release_info_and_object) and v0 is the last call's.
 // 0x0886F450 (a0 = object): two shared strings (the +0x130 and +0x134 members of the object at +0x70) are released:
 // swap_string_data fills a slot with each rep, then the copy-on-write release runs (rep compared with the empty rep
 // 0x08D75298, exchange_and_add steps the count, free_memory_3 frees).
@@ -65,14 +65,14 @@ GT_FUNCTION(0x0889D984u, create_locked_list, Word, (Game &game, Ptr<Object_0889D
     GT_FRAME(0x10u);
     const Ptr<Object_0889D984_object> object = static_cast<u32>(operator_new(game, 0x34u));
     LightMutex_create(game, address_of(object->f0));
-    object->f0.f28.f4 = count;
-    object->f0.f28.f0 = 0u;
-    object->f0.f28.f8 = 0u;  // the lock call's delay slot: before the lock
+    object->f0.channel.f4 = count;
+    object->f0.channel.waiters = 0u;
+    object->f0.channel.head = 0u;  // the lock call's delay slot: before the lock
     gt_libc_page_heap_heap_lock(game, object);
-    const u32 entries = object->f0.f28.f4;
+    const u32 entries = object->f0.channel.f4;
     if (entries != 0u) {
         const u32 allocated = static_cast<u32>(operator_new_array(game, entries << 3u));
-        object->f0.f28.f0 = allocated;
+        object->f0.channel.waiters = allocated;
     }
     gt_libc_page_heap_heap_unlock(game, object);
     out->f0 = object;

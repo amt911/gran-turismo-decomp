@@ -22,7 +22,7 @@ using namespace structured;
 
 // func_08948170(this) -> whether this->ptrC's byte at +0x270 is 7.
 GT_FUNCTION(0x08948170u, func_08948170, Word, (Game &game, Ptr<Car> self)) {
-    return self->record->f270.f0 == 7u ? 1u : 0u;
+    return self->record->vehicle_state.drivetrain_type == 7u ? 1u : 0u;
 }
 
 // clear_feedback_level_if_allowed(this): when func_08948170(this) holds, clears this->ptr8's byte at +0x77D.
@@ -108,65 +108,65 @@ GT_FUNCTION(0x089491A0u, update_smoothed_gauge, Float, (Game &game, Ptr<Car> sel
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     const Ptr<CarState> state = self->state;
-    const Ptr<Object_0894BFA0> table = address_of(self->record->f170);
+    const Ptr<Object_0894BFA0> table = address_of(self->record->engine);
     const float rate = func_0895549C(game, self);
     float ratio;
     float peak = 0.0f, result = 0.0f;
-    if (table->fFC == 0.0f) {
+    if (table->multiplier_limit == 0.0f) {
         state->f584 = t;
         state->f736 = 0u;
         state->f59C = t;
         ratio = t;
     } else {
-        const u32 at = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->f58E))));
+        const u32 at = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->rpm_limit))));
         peak = get_capped_curve_multiplier(game, table, at, at, &local_0);
-        const u32 scale = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->f58E))));
+        const u32 scale = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->rpm_limit))));
         const float previous = state->f584;
         bits(state->f59C) = bits(state->f584);
         const float goal = hot::psp_mul(static_cast<float>(signed_of(scale)), previous) / peak;
         for (u32 i = 0u; i != 2u; ++i) {
-            if (table->fE4[i] == 0.0f) continue;
-            const u32 position = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[i])));
-            const float gain = table->fEC[i];
+            if (table->base_values[i] == 0.0f) continue;
+            const u32 position = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->rpm_history[i])));
+            const float gain = table->gains[i];
             const float change = hot::psp_mul(rate, hot::psp_mul(goal - static_cast<float>(signed_of(position)), gain));
             const u32 moved = static_cast<u32>(static_cast<s32>(static_cast<s16>((position + truncated_word(change)))));
-            state->f588[i] = moved;
-            if (signed_of(moved) < 0) state->f588[i] = 0u;
+            state->rpm_history[i] = moved;
+            if (signed_of(moved) < 0) state->rpm_history[i] = 0u;
         }
-        const u32 first = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[0u])));
-        const u32 second = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[1u])));
+        const u32 first = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->rpm_history[0u])));
+        const u32 second = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->rpm_history[1u])));
         const float found = get_capped_curve_multiplier(game, table, first, second, &local_0);
-        const u32 scale_now = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->f58E))));
+        const u32 scale_now = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->rpm_limit))));
         result = hot::psp_mul(t, found);
         const float lowest_weight = 0.0625f;
         float weight = hot::psp_mul(hot::psp_mul(static_cast<float>(signed_of(scale_now)), std::bit_cast<float>(0x39800000u)), -0.25f) + 0.5f;
         if (weight < lowest_weight) weight = lowest_weight;
         const float rest = 1.0f - t;
-        const float average = state->f5A4;
-        const u32 mode = state->f57B;
+        const float average = state->curve_average;
+        const u32 mode = state->gauge_mode;
         state->f5A0 = 0.0f;
-        state->f5A4 = hot::psp_mul(result + hot::psp_mul(weight, rest) + average, 0.5f);
+        state->curve_average = hot::psp_mul(result + hot::psp_mul(weight, rest) + average, 0.5f);
         if (mode == 0u) {
             if (t < 0.75f) {
                 float start = state->f584 - 0.8f;
                 if (start < 0.0f) start = 0.0f;
                 state->f5A0 = start;
-                state->f57B = 1u;
+                state->gauge_mode = 1u;
             }
         } else if (mode == 1u) {
-            if (0.9f < t) state->f57B = 0u;
+            if (0.9f < t) state->gauge_mode = 0u;
         }
         state->f584 = result;
         ratio = 1.0f;
         if (!(peak <= result)) ratio = result / peak;
-        const u32 low = state->f588[0u];
-        const u32 high = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[1u])));
-        state->f58C = low;
-        if (signed_of(low) < signed_of(high)) state->f58C = high;
+        const u32 low = state->rpm_history[0u];
+        const u32 high = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->rpm_history[1u])));
+        state->rpm_display = low;
+        if (signed_of(low) < signed_of(high)) state->rpm_display = high;
     }
     result = apply_limiter_with_hysteresis(game, self, ratio);
-    if (!(0.0f < table->fFC)) {
-        state->f5A8 = result;
+    if (!(0.0f < table->multiplier_limit)) {
+        state->drag_factor = result;
         return result;
     }
     const float excess = state->f59C - 0.75f;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x089491A0u, update_smoothed_gauge, Float, (Game &game, Ptr<Car> sel
         if (signed_of(truncated) < 0x80) level = signed_of(truncated) > 0 ? (truncated & 0xFFu) : 1u;
         state->f736 = level;
     }
-    state->f5A8 = result;
+    state->drag_factor = result;
     return result;
 }
 
@@ -202,10 +202,10 @@ GT_FUNCTION(0x089494D4u, build_gear_ratio_table, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
-    if ((clear & 0xFFu) != 0u) self->f156 = 0u;
+    if ((clear & 0xFFu) != 0u) self->gear_flag = 0u;
     classify_drivetrain(game, self, &local_0, &local_1, &local_2, &local_3, &local_10, &local_14);
     compute_entry_dimensions(game, self, local_2, &local_4, &local_8, &local_C);
-    const auto gears = static_cast<s32>(self->f155);
+    const auto gears = static_cast<s32>(self->gear_count);
     const u32 row = gears < 5 ? 0u : (gears < 8 ? static_cast<u32>(gears - 5) : 2u);
     const Ptr<Object_089494D4_ratios> ratios = data_08CDE070 + row * 6u;
     const auto byte_of = [&](Ptr<u8> at) { return static_cast<float>(static_cast<s32>(*at)); };
@@ -215,13 +215,13 @@ GT_FUNCTION(0x089494D4u, build_gear_ratio_table, Void, (Game &game, Ptr<Object_0
     const float thousandth = std::bit_cast<float>(0x3A83126Fu);
     const float meters_per_second = hot::psp_mul(static_cast<float>(static_cast<s32>(speed)), std::bit_cast<float>(0x3E8E38E4u));
     const float blend = static_cast<float>(static_cast<s32>(speed - 0x96u)) / 250.0f;
-    float divisor = hot::psp_mul(half_of(address_of(self->f150)), thousandth);
-    if (self->f154 == 1u) divisor = hot::psp_mul(divisor, hot::psp_mul(half_of(address_of(self->f152)), thousandth));
+    float divisor = hot::psp_mul(half_of(address_of(self->base_half)), thousandth);
+    if (self->mode == 1u) divisor = hot::psp_mul(divisor, hot::psp_mul(half_of(address_of(self->half)), thousandth));
     const float second_start = 200.0f / byte_of(address_of(ratios->f1)), third_start = 200.0f / byte_of(address_of(ratios->f3));
     const float first_start = 200.0f / byte_of(address_of(ratios->f5));
     const float first_end = 200.0f / byte_of(address_of(ratios->f4)), second_end = 200.0f / byte_of(address_of(ratios->f0));
     const float third_end = 200.0f / byte_of(address_of(ratios->f2));
-    const u32 rpm = self->fBD * 100u;
+    const u32 rpm = self->rpm_hundreds * 100u;
     const float radians_per_second = hot::psp_mul(static_cast<float>(static_cast<s32>(rpm)), std::bit_cast<float>(0x3DD67750u));
     const float base = hot::psp_mul(radians_per_second, local_4) / meters_per_second;
     const float first = first_start + hot::psp_mul(blend, first_end - first_start);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08949978u, func_08949978, Float, (Game &game, Ptr<Object_08949978>
 GT_FUNCTION(0x08949984u, reset_boost, Void, (Game &game, Ptr<Car> self, u32 keep_level)) {
     const Ptr<CarState> car = self->state;
     car->f5C1 = 1u;
-    car->f5C4 = 0.0f;
+    car->boost_timer = 0.0f;
     car->f5C2 = 0u;
     car->f5C8 = 0.0f;
     car->f5CC = 0.0f;
@@ -273,8 +273,8 @@ GT_FUNCTION(0x08949984u, reset_boost, Void, (Game &game, Ptr<Car> self, u32 keep
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> setup = self->record;
     const float scaled = hot::psp_mul(state->f5D4, std::bit_cast<float>(0x3F3D70A4u));
-    state->f5D8 = scaled + setup->f68;
-    state->mass = scaled + setup->f6C;
+    state->effective_weight = scaled + setup->mass;
+    state->mass = scaled + setup->sprung_mass;
 }
 
 GT_FUNCTION(0x089499F8u, func_089499F8, Word, (Game &game, Ptr<Object_0893C2C0> self)) {
@@ -283,17 +283,17 @@ GT_FUNCTION(0x089499F8u, func_089499F8, Word, (Game &game, Ptr<Object_0893C2C0> 
 
 // func_08949A08(this) -> whether the byte at +0x281 is 9.
 GT_FUNCTION(0x08949A08u, func_08949A08, Word, (Game &game, Ptr<CarRecord> self)) {
-    return self->f270.f11 == 9u ? 1u : 0u;
+    return self->vehicle_state.gearbox_type == 9u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08949A18u, set_unset_value_to_limit, Void, (Game &game, Ptr<Object_0893C2C0> self)) {
     GT_FRAME(0x10u);
     if (func_089499F8(game, self) != 0u) {
-        const u32 answer = self->f3C;
+        const u32 answer = self->minimum;
         if (answer == 0u) {
             const u32 limit = g_08CDE092;
-            const u32 answer_2 = u32(self->f28) < limit ? 1u : 0u;
-            if (answer_2 != 0u) self->f3C = limit;
+            const u32 answer_2 = u32(self->angle_degrees) < limit ? 1u : 0u;
+            if (answer_2 != 0u) self->minimum = limit;
         }
     }
 }
@@ -336,7 +336,7 @@ GT_FUNCTION(0x08949AECu, func_08949AEC, Void, (Game &game, Ptr<Object_08949AC4> 
 
 // func_08949AF4(args) -> get_entry_member_2000(args->first, *args->ptr8 as a byte).
 GT_FUNCTION(0x08949AF4u, func_08949AF4, Word, (Game &game, Ptr<Car> args)) {
-    return get_entry_member_2000(game, args->world, args->state->f0[0u]);
+    return get_entry_member_2000(game, args->world, args->state->slot_state[0u]);
 }
 
 // Float angle to a sign: x = f12. Writes to sign_out the float +1.0 when x < -pi/2 or 0 <= x < pi/2, else -1.0 (ranges
@@ -374,13 +374,13 @@ GT_FUNCTION(0x08949C24u, find_curve_peak_angle, Float, (Game &game, Ptr<Object_0
     const Ptr<Object_0894161C> curve = address_of(self->f6C);
     constexpr float kRadiansPerDegree = std::bit_cast<float>(0x3C8EFA35u);
     if (self->f251 != 0u) {
-        const s32 count = curve->f0;
+        const s32 count = curve->key_count;
         float best = 0.0f, value = 0.0f;
         const Ptr<float> keys = curve->f8;
         for (s32 i = 0; i < count; ++i) {
             if (const float key = keys[i]; best < key) {
                 best = key;
-                value = curve->f4[i];
+                value = curve->keys[i];
             }
         }
         return value;
@@ -403,8 +403,8 @@ GT_FUNCTION(0x08949C24u, find_curve_peak_angle, Float, (Game &game, Ptr<Object_0
 // reset_smoothed_engine_speed(this): for the object at +0x8, +0x594 = (float) the signed halfword at +0x58E, +0x598 = 0.
 GT_FUNCTION(0x08949DC4u, reset_smoothed_engine_speed, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> object = self->state;
-    const auto value = s32(object->f58E);
-    object->f598 = 0.0f;
+    const auto value = s32(object->rpm_limit);
+    object->engine_speed_rate = 0.0f;
     const float converted_value = static_cast<float>(value);
     object->f594 = converted_value;
 }
@@ -419,7 +419,7 @@ GT_FUNCTION(0x08949E8Cu, get_truncated_value_with_jitter, Word, (Game &game, Ptr
     const float raw = owner->f594;
     float t = static_cast<float>(static_cast<s32>((truncated_word(raw))));
     if (func_08949A08(game, target) != 0u) {
-        const u32 half = target->f170.fCE;
+        const u32 half = target->engine.fCE;
         float difference = t - static_cast<float>(static_cast<s32>(half));
         if (difference < 0.0f) difference = -difference;
         if (difference < float_of(0x42C80000u)) {
@@ -481,7 +481,7 @@ GT_FUNCTION(0x0894A15Cu, update_wheel_slip_ratios, Void, (Game &game, Ptr<Car> s
                     wheel->f51 = 0xFFFFFFFFu;
                 }
             }
-            const float scaled = hot::psp_mul(excess, record->f1348);
+            const float scaled = hot::psp_mul(excess, record->slip_factor);
             const float one = 1.0f;
             wheel->f38 = one;
             if (one < scaled) {
@@ -618,40 +618,40 @@ GT_FUNCTION(0x0894A600u, update_engine_speed, Void, (Game &game, Ptr<Car> car)) 
     float candidate = 0.0f;  // f4
     const bool free_running = code == 0u;  // this path leaves through 0x0894A9E4, past the final clamp
     if (code == 0u) {
-        f20v = static_cast<float>(static_cast<s32>(lanes->f170.fCE)) * float_of(0x3DD67750u);
+        f20v = static_cast<float>(static_cast<s32>(lanes->engine.fCE)) * float_of(0x3DD67750u);
         float factor = 0.0f;  // f2
-        if (lanes->f270.f0 == 7u) {
+        if (lanes->vehicle_state.drivetrain_type == 7u) {
             factor = raise_ratio_toward_target(game, self);
         } else {
-            factor = update_smoothed_gauge(game, self, state->f534);
+            factor = update_smoothed_gauge(game, self, state->throttle_input);
         }
-        const float added = state->f590 + f21v * (factor * lanes->f270.fE4);
+        const float added = state->engine_speed + f21v * (factor * lanes->vehicle_state.rpm_rate);
         candidate = added;
-        state->f590 = added;
+        state->engine_speed = added;
         if (added < f20v) {
             candidate = f20v;
-            state->f590 = f20v;
+            state->engine_speed = f20v;
         }
         code = state->f5F9;
     } else {
         f20v = get_scaled_gear_ratio(game, self);
         code = state->f5F9;
         if (code == 1u) {
-            const u32 answer = func_0895BBC4(game, address_of(lanes->f270));
-            candidate = answer == 0u ? f20v : f20v * state->f5F0;
-            state->f590 = candidate;
+            const u32 answer = func_0895BBC4(game, address_of(lanes->vehicle_state));
+            candidate = answer == 0u ? f20v : f20v * state->drive_factor;
+            state->engine_speed = candidate;
             code = state->f5F9;
         } else if (code == 2u || code == 3u) {
-            const u32 selector = state->fE != 0u ? 0u : u32(state->f4);
+            const u32 selector = state->override_flag != 0u ? 0u : u32(state->transmission_type);
             if ((selector == 3u || selector == 6u) && state->f5EC == 1.0f) {
-                const float base = state->f590;
-                const u32 index = state->f5F8;
-                const u32 answer = func_0895BBB4(game, address_of(lanes->f270));
+                const float base = state->engine_speed;
+                const u32 index = state->gear;
+                const u32 answer = func_0895BBB4(game, address_of(lanes->vehicle_state));
                 const u32 lane = answer != 0u ? (index <= 1u ? index : 1u) : index;
-                float step = base / lanes->f270.f58[lane];
-                state->f5FC[0u] = step;
+                float step = base / lanes->vehicle_state.gear_ratios[lane];
+                state->driven_wheel_speeds[0u] = step;
                 for (u32 i = 0; i < 2u; ++i) {
-                    const float scale = lanes->f270.fA8[i];
+                    const float scale = lanes->vehicle_state.axle_torque_factors[i];
                     const u32 even = i << 1;
                     const u32 odd = even ^ 1u;
                     const Ptr<Object_0894A600_first> first = get_indexed_state_member(game, self, even);
@@ -661,15 +661,15 @@ GT_FUNCTION(0x0894A600u, update_engine_speed, Void, (Game &game, Ptr<Car> car)) 
                         const Ptr<Object_0894A600_second> second = get_indexed_state_member(game, self, odd);
                         second->f34 = step;
                     }
-                    if (i != 1u) state->f5FC[i + 1u] = step;
+                    if (i != 1u) state->driven_wheel_speeds[i + 1u] = step;
                 }
-                candidate = state->f590;
+                candidate = state->engine_speed;
                 code = 1u;
                 state->f5F9 = 1u;
             } else {
-                const float upper = state->f5E4;   // f0
-                const float current = state->f5E8; // f1
-                candidate = state->f590;
+                const float upper = state->engine_speed_upper;   // f0
+                const float current = state->engine_speed_current; // f1
+                candidate = state->engine_speed;
                 bool pulled = false;
                 if (!(current < upper) && f20v <= candidate) {
                     candidate = f20v;
@@ -685,29 +685,29 @@ GT_FUNCTION(0x0894A600u, update_engine_speed, Void, (Game &game, Ptr<Car> car)) 
                     code = 1u;
                     state->f512 = 0x0Cu;
                     state->f5F9 = 1u;
-                    state->f590 = f20v;
+                    state->engine_speed = f20v;
                 }
             }
             // 0x0894A880 / 0x0894A8C8: the code word decides between the lap-length test and the vehicle block
             if (code == 3u) {
-                const float bound = static_cast<float>(static_cast<s32>(lanes->f170.fCE)) * float_of(0x3DD67750u);
-                if (state->f5E8 <= bound) {
+                const float bound = static_cast<float>(static_cast<s32>(lanes->engine.fCE)) * float_of(0x3DD67750u);
+                if (state->engine_speed_current <= bound) {
                     state->f5F9 = 0u;
                     code = 0u;
                 }
             } else if (code == 2u) {
                 const Ptr<CarState> other = self->state;
                 const Ptr<CarRecord> vehicle = self->record;
-                bool reached = other->fD != 0u;
+                bool reached = other->engine_stopped != 0u;
                 if (!reached) {
                     if (float_of(0x3F400000u) < other->brake) {
                         reached = true;
-                    } else if (vehicle->f270.f2 == 1u && float_of(0x3E800000u) < other->f53C) {
+                    } else if (vehicle->vehicle_state.driven_axle == 1u && float_of(0x3E800000u) < other->brake_input) {
                         reached = true;
                     }
                 }
                 if (reached) {
-                    const u32 units = static_cast<u32>(static_cast<s32>(lanes->f170.fCE) + 0x1F4u);
+                    const u32 units = static_cast<u32>(static_cast<s32>(lanes->engine.fCE) + 0x1F4u);
                     const float bound = static_cast<float>(static_cast<s32>(units)) * float_of(0x3DD67750u);
                     if (candidate < bound) {
                         code = 0u;
@@ -722,30 +722,30 @@ GT_FUNCTION(0x0894A600u, update_engine_speed, Void, (Game &game, Ptr<Car> car)) 
                 }
             }
         } else {
-            candidate = state->f590;
+            candidate = state->engine_speed;
         }
     }
     // 0x0894A998: a negative candidate stores zero; one past the distance stores the distance
     if (free_running) {
         // already stored above
     } else if (candidate < 0.0f) {
-        state->f590 = 0.0f;
+        state->engine_speed = 0.0f;
     } else {
-        const float bound = static_cast<float>(static_cast<s32>(lanes->f170.fCC) + 0xAu) * float_of(0x3DD67750u);
-        if (bound <= candidate) state->f590 = bound;
+        const float bound = static_cast<float>(static_cast<s32>(lanes->engine.limit) + 0xAu) * float_of(0x3DD67750u);
+        if (bound <= candidate) state->engine_speed = bound;
     }
-    if ((code & 0xFFu) != 3u) state->f74F = 0u;
+    if ((code & 0xFFu) != 3u) state->gear_change_flag = 0u;
     const Ptr<CarState> counter = self->state;
     const Ptr<CarRecord> vehicle = self->record;
-    const float frames = (counter->f590 * float_of(0x42700000u)) / float_of(0x40C90FDBu);
+    const float frames = (counter->engine_speed * float_of(0x42700000u)) / float_of(0x40C90FDBu);
     // trunc.w.s: toward zero; NaN and too large give 0x7FFFFFFF.
     const s32 rounded = !(frames < 2147483648.0f) ? 0x7FFFFFFF
                         : frames < -2147483648.0f ? static_cast<s32>(0x80000000u)
                                                   : static_cast<s32>(frames);
-    const u32 flag = vehicle->f270.f11 ^ 4u;
-    const s32 lap = static_cast<s32>(vehicle->f170.fCE) - 1;
+    const u32 flag = vehicle->vehicle_state.gearbox_type ^ 4u;
+    const s32 lap = static_cast<s32>(vehicle->engine.fCE) - 1;
     const u32 chosen = flag != 0u ? static_cast<u32>(std::max(rounded, lap)) : static_cast<u32>(rounded);
-    counter->f58E = chosen;
+    counter->rpm_limit = chosen;
 }
 
 // update_tire_forces_and_clutch(car): tyre forces and the clutch for one step (course grip = car->0 + 0xE4, constants = car+8, state
@@ -768,8 +768,8 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     const auto curve = [&](Ptr<Object_0894161C> table, float x) { return evaluate_curve_at(game, table, x); };
     const auto ellipse = [&](Ptr<Object_0894161C> table, float x) { return evaluate_curve_by_bisection(game, table, x); };
     const auto grip_table = [&](Ptr<CarState> settings, Ptr<Object_0893D188_surfaces> course, u32 same_offset, u32 by_kind) {
-        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings->f3))))) == 2 || settings->fE != 0u) return course + same_offset;
-        return course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings->f8))) * 4u + by_kind;
+        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings->balance_mode))))) == 2 || settings->override_flag != 0u) return course + same_offset;
+        return course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings->tire_offset))) * 4u + by_kind;
     };
     GT_LOCAL(float, sign, 0u);
     float slip[4];
@@ -810,13 +810,13 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     car->state->f6B0 = average;
     const Ptr<CarRecord> state = car->record;
     const Ptr<CarState> constants = car->state;
-    constants->f5E8 = 0.0f;
-    constants->f5E4 = 0.0f;
-    if (func_0893EB40(game, address_of(state->f270)) != 0u) {
+    constants->engine_speed_current = 0.0f;
+    constants->engine_speed_upper = 0.0f;
+    if (func_0893EB40(game, address_of(state->vehicle_state)) != 0u) {
         constants->f5F9 = constants->f5EC == 0.0f ? 0u : 1u;
     } else {
         const Ptr<CarState> settings = car->state;
-        const Ptr<Object_0893EB08> drivetrain = address_of(car->record->f270);
+        const Ptr<Object_0893EB08> drivetrain = address_of(car->record->vehicle_state);
         const auto set_clutch = [&](u32 value) {
             settings->f5F9 = value;
             return value;
@@ -827,24 +827,24 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
             if (!(settings->f5EC == 0.0f)) {
                 const float speed = settings->speed;
                 bool engage;
-                if (!(speed <= kTenKmh) && settings->f5F8 != 0u) {
+                if (!(speed <= kTenKmh) && settings->gear != 0u) {
                     engage = true;
                 } else if (-kTenKmh <= speed) {
                     engage = false;
                 } else {
-                    engage = settings->f5F8 == 0u;
+                    engage = settings->gear == 0u;
                 }
                 if (engage) {
                     if (func_0895BBC4(game, drivetrain) == 0u) {
-                        clutch = 0.25f < settings->f534 ? set_clutch(2u) : u32(settings->f5F9);
+                        clutch = 0.25f < settings->throttle_input ? set_clutch(2u) : u32(settings->f5F9);
                     } else if (func_0895BBA4(game, drivetrain) != 0u) {
                         clutch = set_clutch(2u);
                     } else if (func_0895BBB4(game, drivetrain) == 0u) {
                         clutch = settings->f5F9;
                     } else {
-                        clutch = set_clutch(settings->f5F8 < 2u ? 2u : 1u);
+                        clutch = set_clutch(settings->gear < 2u ? 2u : 1u);
                     }
-                } else if (signed_of(drivetrain->f34) < signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(settings->f58E)))))) {
+                } else if (signed_of(drivetrain->f34) < signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(settings->rpm_limit)))))) {
                     clutch = set_clutch(2u);
                 } else {
                     settings->f5EC = 0.0f;
@@ -858,34 +858,34 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
             } else {
                 const float launch = get_scaled_gear_ratio(game, car);
                 clutch = settings->f5F9;
-                settings->f5E8 = launch;
+                settings->engine_speed_current = launch;
             }
         }
         if (((clutch - 2u) & 0xFFu) < 2u) {
             bool cut = true;
-            if (settings->fE == 0u) {
-                const u32 transmission = settings->f4;
+            if (settings->override_flag == 0u) {
+                const u32 transmission = settings->transmission_type;
                 if (transmission == 3u || transmission == 6u) cut = false;
             }
-            settings->f5E4 = settings->f590;
+            settings->engine_speed_upper = settings->engine_speed;
             const float launch = get_scaled_gear_ratio(game, car);
-            settings->f5E8 = launch;
+            settings->engine_speed_current = launch;
             if (cut && settings->f5F9 == 3u) {
-                if (launch < settings->f5E4) {
-                    settings->f534 = 0.0f;
+                if (launch < settings->engine_speed_upper) {
+                    settings->throttle_input = 0.0f;
                 } else {
-                    settings->f534 = 1.0f;
+                    settings->throttle_input = 1.0f;
                 }
             }
         }
     }
-    if (car->record->f270.f11 == 4u) constants->f5F9 = 1u;
+    if (car->record->vehicle_state.gearbox_type == 4u) constants->f5F9 = 1u;
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<Object_0894B310_wheel> wheel = wheel_of(index);
         const Ptr<Object_0894B310_again> again = wheel_of(index);
-        wheel->f90 = hot::psp_mul(again->f84, state->f13A0[index >> 1]);
+        wheel->f90 = hot::psp_mul(again->f84, state->brake[index >> 1]);
     }
-    const float rear_share = hot::psp_mul(constants->f53C, state->f13A8);
+    const float rear_share = hot::psp_mul(constants->brake_input, state->rear_share);
     for (u32 index = 2u; index < 4u; ++index) {
         const Ptr<Object_0894B310_wheel_v3> wheel = wheel_of(index);
         wheel->f90 = rear_share + wheel->f90;
@@ -921,11 +921,11 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     {
         const Ptr<CarState> settings_now = car->state;
         const Ptr<Object_0893D188_surfaces> grip_course = car->world + 0xE4u;
-        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings_now->f3))))) == 2 || settings_now->fE != 0u) {
+        if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings_now->balance_mode))))) == 2 || settings_now->override_flag != 0u) {
             boost_rear = grip_course->f70;
             boost_front = grip_course->f6C;
         } else {
-            const u32 row = grip_course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings_now->f8))) * 4u;
+            const u32 row = grip_course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings_now->tire_offset))) * 4u;
             boost_rear = float_at(game, row + 0x60u);
             boost_front = float_at(game, row + 0x58u);
         }
@@ -1052,12 +1052,12 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
         }
     }
     for (u32 function : {0x0894AC4Cu, 0x0895BFC4u, 0x0895C140u, 0x0895C394u, 0x0895D7CCu}) call_address(game, function, {car});
-    if (func_0893EB40(game, address_of(car->record->f270)) != 0u) {
-        func_08940120(game, car);
+    if (func_0893EB40(game, address_of(car->record->vehicle_state)) != 0u) {
+        truncate_turn_fraction_to_whole_turns(game, car);
         update_drive_direction(game, car);
-    } else if (func_0895BBA4(game, address_of(car->record->f270)) != 0u ||
-               (func_0895BBB4(game, address_of(car->record->f270)) == 0u &&
-                car->record->f52 == 2u)) {
+    } else if (func_0895BBA4(game, address_of(car->record->vehicle_state)) != 0u ||
+               (func_0895BBB4(game, address_of(car->record->vehicle_state)) == 0u &&
+                car->record->layout == 2u)) {
         update_engine_speed(game, car);
         update_drive_direction(game, car);
     } else {
@@ -1093,14 +1093,14 @@ GT_FUNCTION(0x0894BF60u, evaluate_curve_at_input, Float, (Game &game, Ptr<Object
 GT_FUNCTION(0x0894BFA0u, apply_optional_rational_scaling, Float, (Game &game, Ptr<Object_0894BFA0> body, float input_value)) {
     const u32 value = g_08CDE690;
     if (value == 0u) {
-        const float answer = body->fD0;
+        const float answer = body->rate;
         return hot::psp_mul(answer, input_value);
     }
-    const u32 entry = (static_cast<u32>(body->f0.f0) << 2) + body;
+    const u32 entry = (static_cast<u32>(body->f0.key_count) << 2) + body;
     const float answer_2 = std::bit_cast<float>(0x3DE38E3Au);
     float rational_sum = hot::psp_mul(input_value, input_value);
     float entry_squared = float_at(game, entry + 8u);
-    float numerator = body->fD0;
+    float numerator = body->rate;
     entry_squared = hot::psp_mul(entry_squared, entry_squared);
     const float answer_3 = hot::psp_mul(entry_squared, answer_2);
     rational_sum = rational_sum + answer_3;

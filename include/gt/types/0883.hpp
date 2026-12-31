@@ -241,8 +241,8 @@ GT_STRUCT(Object_088344F4_3, 0x4) {
 
 GT_STRUCT(Object_08835168_1, 0xcc) {
     GT_STRUCT_BEGIN(Object_08835168_1, 0xcc)
-    GT_MEMBER(u32, f60, 0x60);
-    GT_MEMBER(u32, f78, 0x78);
+    GT_MEMBER(u32, flags, 0x60);
+    GT_MEMBER(u32, attribute_name, 0x78);
     GT_MEMBER(u8, f80, 0x80);
     GT_MEMBER(u8, f81, 0x81);
     GT_MEMBER(float, f84, 0x84);
@@ -832,18 +832,18 @@ GT_STRUCT(Object_08838990_table, 0x8) {
 
 GT_STRUCT(Object_08838DA8, 0x1c) {
     GT_STRUCT_BEGIN(Object_08838DA8, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(Ptr<Object_08931BB8_block>, f4, 0x4);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(Ptr<Object_08931BB8_block>, block, 0x4);
     GT_MEMBER(u32, f8, 0x8);
     GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u32, f10, 0x10);
-    GT_MEMBER(u32, f14, 0x14);
-    GT_MEMBER(Ptr<Object_08936748_result>, f18, 0x18);
+    GT_MEMBER(u32, second_id, 0x10);
+    GT_MEMBER(u32, third_id, 0x14);
+    GT_MEMBER(Ptr<Object_08936748_result>, entries, 0x18);
 };
 
 GT_STRUCT(Object_08838DC4, 0x18) {
     GT_STRUCT_BEGIN(Object_08838DC4, 0x18)
-    GT_MEMBER(Ptr<Object_0884865C_vtable>, f0, 0x0);
+    GT_MEMBER(Ptr<Object_0884865C_vtable>, method_table, 0x0);
     GT_MEMBER(Ptr<Object_08838DA8>, f14, 0x14);
 };
 
@@ -1204,18 +1204,18 @@ GT_STRUCT(Object_0883FF50_records, 0x8) {
 
 GT_STRUCT(mController, 0x14) {
     GT_STRUCT_BEGIN(mController, 0x14)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
 };
 
 GT_STRUCT(mRaceFadeActor, 0x88) {
     GT_STRUCT_BEGIN(mRaceFadeActor, 0x88)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u32, f38, 0x38);
-    GT_MEMBER(u32, f60, 0x60);
-    GT_MEMBER(Ptr<Object_08808D54>, f78, 0x78);
-    GT_MEMBER(u32, f7C, 0x7c);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(u32, second_method_table, 0x38);
+    GT_MEMBER(u32, flags, 0x60);
+    GT_MEMBER(Ptr<Object_08808D54>, target, 0x78);
+    GT_MEMBER(u32, source, 0x7c);
     GT_MEMBER(u8, continuous, 0x80);
     GT_MEMBER(u8, f81, 0x81);
     GT_MEMBER(float, speed, 0x84);
@@ -1223,8 +1223,8 @@ GT_STRUCT(mRaceFadeActor, 0x88) {
 
 GT_STRUCT(mRaceSound, 0xc0) {
     GT_STRUCT_BEGIN(mRaceSound, 0xc0)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
     GT_MEMBER(Object_0890F878, f18, 0x18);
 };
 

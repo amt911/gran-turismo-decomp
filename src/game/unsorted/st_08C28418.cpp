@@ -21,11 +21,11 @@ using namespace structured;
 
 // Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
 // 0x08C286C4 and returns the count.
-GT_FUNCTION(0x08C2973Cu, func_08C2973C, Void, (Game &game, Ptr<Object_08C28648> self, Ptr<Object_08C287AC_1> key)) {
+GT_FUNCTION(0x08C2973Cu, erase_map_range_by_key, Void, (Game &game, Ptr<Object_08C28648> self, Ptr<Object_08C287AC_1> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> first = func_08C287AC(game, self, key);
+    const Ptr<Object_08B5F174> first = find_string_tree_lower_bound(game, self, key);
     const u32 last = find_lower_bound_by_method(game, self, key);
     u32 count = 0u;
     for (Ptr<Object_08B5F174> node = first; node != last; ++count) node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
@@ -64,10 +64,10 @@ GT_FUNCTION(0x08C29D7Cu, Class_08CD4228_set_value_via_member_chain, Word, (Game 
 
 // Frees a tree of 0x18-byte nodes from the second argument: the child at +0xC (recursively), the members at +0x14 and
 // +0x10 and the node itself, then the next node at +8. The first argument is only passed down.
-GT_FUNCTION(0x08C2AE10u, func_08C2AE10, Void, (Game &game, Ptr<Object_08C2AE10> self, Ptr<Object_08C2AE10_1> node)) {
+GT_FUNCTION(0x08C2AE10u, destroy_class_list_subtree, Void, (Game &game, Ptr<Object_08C2AE10> self, Ptr<Object_08C2AE10_1> node)) {
     GT_FRAME(0x20u);
     while (node != 0u) {
-        func_08C2AE10(game, self, node->fC);
+        destroy_class_list_subtree(game, self, node->fC);
         const Ptr<Object_08C2AE10_1> next = node->f8;
         gt_core_holder_destroy(game, node + 0x14u);
         Symbol_release(game, address_of(node->f10));
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C2AE10u, func_08C2AE10, Void, (Game &game, Ptr<Object_08C2AE10> 
 }
 
 // Frees every 0xC-byte node of the circular list whose sentinel is the argument: the holder at +8, then the node.
-GT_FUNCTION(0x08C2AF5Cu, func_08C2AF5C, Void, (Game &game, Ptr<Object_08C2AF5C> sentinel)) {
+GT_FUNCTION(0x08C2AF5Cu, free_circular_holder_list, Void, (Game &game, Ptr<Object_08C2AF5C> sentinel)) {
     GT_FRAME(0x10u);
     Ptr<Object_08C2AF5C_next> node = sentinel->f0;
     while (node != sentinel) {
@@ -90,12 +90,12 @@ GT_FUNCTION(0x08C2AF5Cu, func_08C2AF5C, Void, (Game &game, Ptr<Object_08C2AF5C> 
 
 // Frees a tree of 0x24-byte nodes from the second argument: the child at +0xC (recursively), the string at +0x1C (unless
 // it is the empty one), the member at +0x10 and the node itself, then the next node at +8.
-GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_08B5F174> node)) {
+GT_FUNCTION(0x08C2BA70u, destroy_string_symbol_subtree, Void, (Game &game, u32 self, Ptr<Object_08B5F174> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        func_08C2BA70(game, self, node->fC.f0);
-        const Ptr<Object_08C4F1B4> characters = node->f10.fC;
-        const Ptr<Object_08B5F174> next = node->f8.f0;
+        destroy_string_symbol_subtree(game, self, node->rightmost.f0);
+        const Ptr<Object_08C4F1B4> characters = node->entry.fC;
+        const Ptr<Object_08B5F174> next = node->leftmost.f0;
         const u32 representation = characters - 0xCu;
         if (representation != &g_08D74FD0) {
             const s32 uses_before = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
@@ -109,11 +109,11 @@ GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_
 
 // Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
 // 0x08C2BD64 and returns the count.
-GT_FUNCTION(0x08C2BE98u, func_08C2BE98, Void, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> key)) {
+GT_FUNCTION(0x08C2BE98u, erase_change_record_range_by_key, Void, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> first = func_08C2B064(game, self, key);
+    const Ptr<Object_08B5F174> first = find_lower_bound_for_range_count(game, self, key);
     const Ptr<Object_08B5F174> last = find_upper_bound_3(game, self, key);
     u32 count = 0u;
     for (Ptr<Object_08B5F174> node = first; node != last; ++count) node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C2BE98u, func_08C2BE98, Void, (Game &game, Ptr<Object_08C2B064> 
 
 // Constructs `count` (second argument) 12-byte records from the first argument on, each a copy of the one record at the
 // third argument.
-GT_FUNCTION(0x08C2C2F0u, func_08C2C2F0, Void, (Game &game, u32 record, u32 count, Ptr<Object_08C2C2F0_2> source)) {
+GT_FUNCTION(0x08C2C2F0u, fill_construct_records, Void, (Game &game, u32 record, u32 count, Ptr<Object_08C2C2F0_2> source)) {
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C2C2F0u, func_08C2C2F0, Void, (Game &game, u32 record, u32 count
 
 // Constructs `count` (second argument) 12-byte records from the first argument on, each a copy of the one record at the
 // third argument.
-GT_FUNCTION(0x08C2C3F0u, func_08C2C3F0, Void, (Game &game, u32 record, u32 count, Ptr<Object_08C2C3F0_2> source)) {
+GT_FUNCTION(0x08C2C3F0u, fill_construct_records_2, Void, (Game &game, u32 record, u32 count, Ptr<Object_08C2C3F0_2> source)) {
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;

@@ -60,16 +60,16 @@ GT_FUNCTION(0x08B8E998u, reserve_eight_byte_elements, Void, (Game &game, u32 vec
 GT_FUNCTION(0x08BA8600u, reserve_elements, Word, (Game &game, Ptr<Object_08BA7D2C> vector, u32 count)) {
     return vector_reserve(
         game, vector, count, text_08CA0708,
-        [](Game &g, u32 first, u32 last, u32 out, u32) { func_08BA7FD4(g, first, last, out); },
-        [](Game &g, u32 first, u32 last, u32 tag) { func_08BA76B8(g, first, last, tag); });
+        [](Game &g, u32 first, u32 last, u32 out, u32) { copy_shared_pointers_for_reserve(g, first, last, out); },
+        [](Game &g, u32 first, u32 last, u32 tag) { release_shared_handle_range(g, first, last, tag); });
 }
 
 // Reserves room for `count` 8-byte elements in the vector.
 GT_FUNCTION(0x08BA9CC4u, reserve_elements_2, Word, (Game &game, u32 vector, u32 count)) {
     return vector_reserve(
         game, vector, count, text_08CA0730,
-        [](Game &g, u32 first, u32 last, u32 out, u32) { func_08BA91A8(g, first, last, out); },
-        [](Game &g, u32 first, u32 last, u32 tag) { func_08BA8D90(g, first, last, tag); });
+        [](Game &g, u32 first, u32 last, u32 out, u32) { copy_shared_pairs_for_vector(g, first, last, out); },
+        [](Game &g, u32 first, u32 last, u32 tag) { release_shared_handle_range_2(g, first, last, tag); });
 }
 
 } // namespace gt::game

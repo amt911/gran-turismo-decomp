@@ -2,7 +2,7 @@
 
 import pytest
 
-from tools.field_names import Said, class_words, field_lines, renames, said, struct_classes, touched
+from tools.field_names import Said, class_words, field_lines, model_lines, renames, said, struct_classes, touched
 from tools.names import Name
 
 
@@ -92,6 +92,32 @@ def test_the_class_of_a_struct_is_the_one_of_all_who_receive_it():
     shared = {(A, 0): "Object_1", (B, 1): "Object_1", (C, 0): "Object_1"}  # most of those who receive it are of nobody knows what: it may be any object
     assert struct_classes(shared, {A: "mWidget"}, PARENTS) == {}
     assert struct_classes({(A, 0): "mBox"}, {A: "mWidget"}, PARENTS) == {"mBox": ("mBox", A)}  # it has the name of its class
+
+
+PLACES = {"Object_1": "08804010.0", "Object_2": "08804020.result"}
+HAS = {"Object_1": {0x10: "f10", 0x14: "f14", 0x18: "count"}, "Object_2": {0x0: "f0"}, "Object_3": {0x0: "f0"}}
+
+
+def test_what_a_model_says_of_a_field_is_a_line_with_its_reason():
+    lines, left = model_lines([("Object_1", "f10", "capacity", "grow_list compares with it"), ("Object_2", "f0", "next", "the loops follow it")], PLACES, HAS)
+    assert lines == ["field\t08804010.0\t0x10\tcapacity\tread by a model: grow_list compares with it", "field\t08804020.result\t0x0\tnext\tread by a model: the loops follow it"]
+    assert not left
+
+
+@pytest.mark.parametrize(("rows", "why"), [
+    ([("Object_1", "f10", "size", ""), ("Object_1", "f14", "size", "")], "two fields with one name"),
+    ([("Object_1", "f10", "count", "")], "it has a field with that name"),
+    ([("Object_1", "f10", "default", "")], "a word of C++"),
+    ([("Object_1", "f10", "value", "")], "says nothing"),
+    ([("Object_1", "f10", "second_word", "")], "says nothing"),
+    ([("Object_1", "f10", "Speed", "")], "no name"),
+    ([("Object_1", "f10", "f14", "")], "no name"),
+    ([("Object_1", "f1C", "speed", "")], "no such field now"),
+    ([("Object_3", "f0", "speed", "")], "no function receives it nor gives it"),
+    ([("Object_9", "f0", "speed", "")], "no such field now")])
+def test_what_gives_no_name(rows, why):
+    lines, left = model_lines(rows, PLACES, HAS)
+    assert not lines and left == {why: len(rows)}
 
 
 def test_where_the_compiler_misses_a_field_its_new_name_goes():

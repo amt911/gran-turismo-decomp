@@ -35,16 +35,16 @@ using namespace st_08C28D70;
 GT_FUNCTION(0x08C29860u, Class_08CD41C8_destroy, Word, (Game &game, Ptr<Object_08C28634> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD41C8;
+        self->method_table = methods_08CD41C8;
         gt_core_holder_destroy(game, self + 8u);
-        self->f0 = methods_08CD1F30;
+        self->method_table = methods_08CD1F30;
     }
-    return gt_core_holder_destroy(game, address_of(self->f4));
+    return gt_core_holder_destroy(game, address_of(self->core_holder));
 }
 
 // Copies the words in [first, last) (a0, a1) to the address at cursor (a2), advancing the cursor; a null cursor skips the
 // stores; returns the advanced cursor.
-GT_FUNCTION(0x08C2AA50u, func_08C2AA50, Word, (Game &game, Ptr<u32> first, u32 last, Ptr<u32> cursor)) {
+GT_FUNCTION(0x08C2AA50u, copy_words_skipping_null_2, Word, (Game &game, Ptr<u32> first, u32 last, Ptr<u32> cursor)) {
     while (first != last) {
         if (cursor != 0u) *cursor = *first;
         ++first;
@@ -58,9 +58,9 @@ GT_FUNCTION(0x08C2AA50u, func_08C2AA50, Word, (Game &game, Ptr<u32> first, u32 l
 GT_FUNCTION(0x08C2DE90u, Class_08CD48A8_destroy_and_free, Void, (Game &game, Ptr<Object_08C2DE50> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD48A8;
-        gt_core_holder_destroy(game, address_of(self->f4));
-        self->f0 = methods_08CBE7C8;
+        self->method_table = methods_08CD48A8;
+        gt_core_holder_destroy(game, address_of(self->core_holder));
+        self->method_table = methods_08CBE7C8;
     }
     operator_delete(game, self);
 }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C2DE90u, Class_08CD48A8_destroy_and_free, Void, (Game &game, Ptr
 // released with 0x08A5BC54(node, 0xC, 4), reading the next node before the call.
 GT_FUNCTION(0x08C2F9A4u, free_list_nodes_3, Void, (Game &game, Ptr<Object_08C2F9A4> head)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08A9CEFC_end> node = head->f0;
+    Ptr<Object_08A9CEFC_end> node = head->head;
     while (node != head) {
         const Ptr<Object_08A9CEFC_end> next = node->f0;
         free_memory(game, node);

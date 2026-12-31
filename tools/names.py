@@ -39,6 +39,9 @@ nullptr operator or or_eq private protected public register requires return shor
 typename union unsigned using virtual void volatile while xor xor_eq""".split())
 
 
+_MADE = re.compile(r"(\w+?)_(?:address|body|direct|direct_registrar|entry|registrar)")  # what GT_DECLARE and GT_FUNCTION make of a name (host/direct_call.hpp)
+
+
 @dataclass(frozen=True)
 class Name:
     address: int
@@ -100,6 +103,7 @@ def problems(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapp
     """`defined`: the name each address has in the sources now; `others`: the names of the other tables."""
     said = []
     theirs = {name: address for address, name in others.items()}
+    all_names = {n.identifier for n in table.values()} | theirs.keys()
     for address, n in sorted(table.items()):
         where = f"{address:08X} {n.identifier}"
         if address not in defined:
@@ -115,6 +119,8 @@ def problems(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapp
             said.append(f"{where}: another table calls it {others[address]}")
         elif n.identifier in theirs:
             said.append(f"{where}: {theirs[n.identifier]:08X} is called {n.identifier} in another table")
+        if (made := _MADE.fullmatch(n.identifier)) and made[1] in all_names:
+            said.append(f"{where}: the declaration of {made[1]} makes that name too")
     said += [f"two functions are called {name}" for name, many in Counter(n.identifier for n in table.values()).items() if many > 1]
     # A name that is new must be nowhere yet: a local, a field or a macro with it would hide the function, or be hidden.
     new = {n.identifier for a, n in table.items() if defined.get(a) != n.identifier} - set(defined.values())

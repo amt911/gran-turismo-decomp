@@ -107,11 +107,11 @@ GT_FUNCTION(0x08B54760u, set_level_size_log2s, Void, (Game &game, u32 entry, u32
 
 // Initialises the object at a0: the float 0x08CB619C at +8 and +0xC, zero words at +0, +0x10 and +0x14, the words i << 24 for
 // i = 0xC0..0xCA at +0x18 onwards, the byte at +0x15 = 0xFF and at +0xD = 1. v0 = -1, v1 = 1, f0 = the float.
-GT_FUNCTION(0x08B547B4u, func_08B547B4, Void, (Game &game, Ptr<Object_08AF6D2C_1> self)) {
-    const Ptr<Object_08B5596C_2> table = address_of(self->f18);
+GT_FUNCTION(0x08B547B4u, construct_render_command_block, Void, (Game &game, Ptr<Object_08AF6D2C_1> self)) {
+    const Ptr<Object_08B5596C_2> table = address_of(self->option_table);
     const float constant = g_08CB619C;
     self->fC = constant;
-    self->f0 = 0u;
+    self->list = 0u;
     self->f8 = constant;
     self->f10 = 0u;
     self->f14 = 0u;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B547B4u, func_08B547B4, Void, (Game &game, Ptr<Object_08AF6D2C_1
 }
 
 GT_FUNCTION(0x08B54808u, func_08B54808, Void, (Game &game, Ptr<Object_08AF6D2C_1> self)) {
-    func_08B547B4(game, self);
+    construct_render_command_block(game, self);
 }
 
 } // namespace gt::game

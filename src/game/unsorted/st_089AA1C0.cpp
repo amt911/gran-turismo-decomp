@@ -48,9 +48,9 @@ GT_FUNCTION(0x089AA1C0u, draw_line_strips, Void, (Game &game, Ptr<Object_08809BB
     put(game, frame.at(0x30u), 0u);  // the block to draw with
     if (resource != 0u) {
         func_089E4BC4(game, resource, frame.at(0x10u), 0u);
-        self->f118 = 1u;
+        self->drawn = 1u;
         put(game, frame.at(0x30u), frame.at(0x10u));
-        self->f11C = pointer_cast<Object_089E02C4_2>(holder->f0);
+        self->delegate = pointer_cast<Object_089E02C4_2>(holder->f0);
     }
     const s32 strips = signed_of(count - 1u);
     call_virtual(game, self, 0x150u, {self});
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A00D00u, mComposite_getChildrenRegion, Word, (Game &game, Ptr<Ve
     bounds->y = 0.0f;
     bounds->z = 0.0f;
     bounds->w = 0.0f;
-    Ptr<Object_08808D54> node = owner->fE8.fC;
+    Ptr<Object_08808D54> node = owner->child_list.fC;
     while (node != 0u) {
         bits(local_0) = 0u;
         bits(local_4) = 0u;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A00D00u, mComposite_getChildrenRegion, Word, (Game &game, Ptr<Ve
 // Fills the request inside the object (a0, at +8) from a kind (a1), a record of names and values (a2), eight settings
 // (a3) and a word (t0), starts it and waits. Returns its status, or for kind 8 the count it stores at +0x608.
 GT_FUNCTION(0x08A1D07Cu, run_request_and_wait, Word, (Game &game, Ptr<Object_08A1CB1C> object, u32 kind, Ptr<Object_08A1D07C_2> record, Ptr<Object_08A1D07C_3> settings, Ptr<Object_08A1CECC_3> field_60)) {
-    const Ptr<Object_08A1CDBC> request = address_of(object->f8);
+    const Ptr<Object_08A1CDBC> request = address_of(object->request);
     Frame frame(game, 0xE0u);
     Saved(game.rt, game.ctx, frame, {{16u, 0xB0u}, {17u, 0xB4u}, {18u, 0xB8u}, {19u, 0xBCu}, {20u, 0xC0u}, {21u, 0xC4u}, {22u, 0xC8u},
                            {23u, 0xCCu}, {30u, 0xD0u}, {31u, 0xD4u}});
@@ -146,16 +146,16 @@ GT_FUNCTION(0x08A1D07Cu, run_request_and_wait, Word, (Game &game, Ptr<Object_08A
 
     request->f30 = word(game, frame.at(0xA0u));
     request->f38 = 0u;
-    libc_strncpy(game, address_of(object->f8.f3C), word(game, frame.at(0x90u)), 0xDu);
-    libc_strncpy(game, address_of(object->f8.f4C), word(game, frame.at(0x94u)), 0x14u);
+    libc_strncpy(game, address_of(object->request.f3C), word(game, frame.at(0x90u)), 0xDu);
+    libc_strncpy(game, address_of(object->request.f4C), word(game, frame.at(0x94u)), 0x14u);
     request->f60 = field_60;
-    libc_strncpy(game, address_of(object->f8.f64), third_name, 0xDu);
+    libc_strncpy(game, address_of(object->request.f64), third_name, 0xDu);
     request->f74 = count;
-    request->f7C = extra;
+    request->answer = extra;
     request->f78 = extra;
-    libc_strncpy(game, address_of(object->f8.f80), title, 0x80u);
-    libc_strncpy(game, address_of(object->f8.f100), path, 0x80u);
-    libc_strncpy(game, address_of(object->f8.f180), word(game, frame.at(0x98u)), 0x400u);
+    libc_strncpy(game, address_of(object->request.f80), title, 0x80u);
+    libc_strncpy(game, address_of(object->request.f100), path, 0x80u);
+    libc_strncpy(game, address_of(object->request.f180), word(game, frame.at(0x98u)), 0x400u);
 
     request->f580 = word(game, frame.at(0x9Cu));
     request->f581 = 6u;

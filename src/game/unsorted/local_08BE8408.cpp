@@ -27,8 +27,8 @@ u32 copy_entry_range(Game &game, u32 source, u32 end, u32 destination) {
                 put(game, destination + 8u, second);
                 for (unsigned i = 0; i < 5u; ++i) put_float(game, destination + 0xCu + 4u * i, values[i]);
                 put(game, destination, methods_08CCFC90);
-                func_089FA280(game, destination + 0x20u, source + 0x20u);
-                func_089FA280(game, destination + 0x30u, source + 0x30u);
+                copy_color_array_storage(game, destination + 0x20u, source + 0x20u);
+                copy_color_array_storage(game, destination + 0x30u, source + 0x30u);
             }
             source += 0x40u;
             destination += 0x40u;

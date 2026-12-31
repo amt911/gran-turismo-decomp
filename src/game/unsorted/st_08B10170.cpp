@@ -36,7 +36,7 @@ using namespace st_08B10170;
 
 // Builds a record at frame+0x10 with 0x08B100D0(record, attribute, &{first, second}, mode & 0xFF), copies its 0x3C
 // bytes to target and returns target.
-GT_FUNCTION(0x08B10170u, func_08B10170, Void, (Game &game, Ptr<Object_08B10170> target, u32 attribute, u32 first, u32 second, u32 mode_word)) {
+GT_FUNCTION(0x08B10170u, build_file_record_with_empty_ranges, Void, (Game &game, Ptr<Object_08B10170> target, u32 attribute, u32 first, u32 second, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     put(game, frame.at(0u), first);

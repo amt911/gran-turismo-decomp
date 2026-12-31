@@ -74,11 +74,11 @@ GT_FUNCTION(0x0880D148u, Class_08CBCD10_find_value_by_path, Word, (Game &game, P
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089A33F0_1, local_4, 4u);
-    const Ptr<Object_0880BEB0_1> target = self->f4;
+    const Ptr<Object_0880BEB0_1> target = self->target;
     const u32 offset = *text == 0x2Fu ? 1u : 0u;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), address_of(text[offset]), frame.at(1u));
     const u32 result = find_value_locally_or_shared(game, target, &local_4);
-    release_cell(game, local_4.f0, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    release_cell(game, local_4.key, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     return result;
 }
 
@@ -87,11 +87,11 @@ GT_FUNCTION(0x0880D1E0u, Class_08CBCD10_has_key_by_path, Word, (Game &game, Ptr<
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089A32C4_1, local_4, 4u);
-    const Ptr<Object_0880BEB0_1> target = self->f4;
+    const Ptr<Object_0880BEB0_1> target = self->target;
     const u32 offset = *text == 0x2Fu ? 1u : 0u;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), address_of(text[offset]), frame.at(1u));
     const u32 result = has_key_locally_or_shared(game, target, &local_4);
-    release_cell(game, local_4.f0, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    release_cell(game, local_4.string_rep, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     return result;
 }
 
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089FD040u, mExternalNode_destroy_and_free, Void, (Game &game, Ptr<
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    self->method_table = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
     put(game, self + 0x38u, methods_08CC79A4);
     gt_core_holder_destroy(game, self + 0x68u);
     release_cell(game, word(game, self + 0x64u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
@@ -116,10 +116,10 @@ GT_FUNCTION(0x08A028F4u, mComposite_destroy, Word, (Game &game, Ptr<mComposite> 
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CB9A00;
-    self->f38 = methods_08CB9C58;
+    self->method_table = methods_08CB9A00;
+    self->secondary_method_table = methods_08CB9C58;
     gt_core_holder_destroy(game, self + 0x10Cu);
-    gt_core_holder_destroy(game, address_of(self->f108));
+    gt_core_holder_destroy(game, address_of(self->lookup_table));
     release_cell(game, self->mask_path, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     Class_08CCEF10_destroy(game, address_of(self->fE8));
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
@@ -127,34 +127,34 @@ GT_FUNCTION(0x08A028F4u, mComposite_destroy, Word, (Game &game, Ptr<mComposite> 
 
 // 0x08A238A8(self): for each of the two objects at self + 0x5C and self + 0x60, when present: set_voice_volume(f12 =
 // self->+0x74 for the first, +0x80 for the second), set_voice_pan(f12, f13 = +0x7C / +0x84, +0x88) and
-// func_08ABB6A4(self->+0x70 truncated to its float bits); the second one's last call is a tail jump.
+// set_voice_loop_count_or_length(self->+0x70 truncated to its float bits); the second one's last call is a tail jump.
 GT_FUNCTION(0x08A238A8u, apply_voice_settings, Void, (Game &game, Ptr<Object_08A23838> self)) {
     {
         GT_FRAME(0x10u);
-        u32 object = self->f5C;
+        u32 object = self->first_voice_handle;
         if (object != 0u) {
             set_voice_volume(game, object, float_at(game, self + 0x74u));
-            object = self->f5C;
+            object = self->first_voice_handle;
             set_voice_pan(game, object, float_at(game, self + 0x78u), float_at(game, self + 0x7Cu));
-            object = self->f5C;
-            func_08ABB6A4(game, object, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
+            object = self->first_voice_handle;
+            set_voice_loop_count_or_length(game, object, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
         }
-        object = self->f60;
+        object = self->second_voice_handle;
         if (object == 0u) {
             return;
         }
         set_voice_volume(game, object, float_at(game, self + 0x80u));
-        object = self->f60;
+        object = self->second_voice_handle;
         set_voice_pan(game, object, float_at(game, self + 0x84u), float_at(game, self + 0x88u));
     }
-    func_08ABB6A4(game, self->f60, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
+    set_voice_loop_count_or_length(game, self->second_voice_handle, static_cast<u32>(trunc_w_s(float_at(game, self + 0x70u))));
 }
 
-GT_FUNCTION(0x08A5E164u, func_08A5E164, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
+GT_FUNCTION(0x08A5E164u, add_holder_value_to_target, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
     return value_add_sub(game, self, target, holder, false);
 }
 
-GT_FUNCTION(0x08A5E1FCu, func_08A5E1FC, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
+GT_FUNCTION(0x08A5E1FCu, subtract_holder_value_from_target, Word, (Game &game, Ptr<Object_08A5E164> self, u32 target, u32, u32 holder)) {
     return value_add_sub(game, self, target, holder, true);
 }
 

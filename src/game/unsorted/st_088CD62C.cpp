@@ -44,22 +44,22 @@ using namespace st_088CD62C;
 // into +0xB50..+0xB58 under the lock and runs 0x088CB9B0 for the indices 0..0x23.
 GT_FUNCTION(0x088CD62Cu, refresh_segment_edges_and_weights, Void, (Game &game, Ptr<Object_088CB9B0> object)) {
     GT_FRAME(0x10u);
-    const s32 state = object->f2C;
+    const s32 state = object->state;
     if (state < 0) return;
-    const u32 pending = object->f635;
+    const u32 pending = object->pending;
     if (pending != 0u) {
         gt_libc_page_heap_heap_lock(game, object);
         compute_all_segment_edge_points(game, object);
-        object->f635 = 0u;
+        object->pending = 0u;
         gt_libc_page_heap_heap_unlock(game, object);
     }
     gt_libc_page_heap_heap_lock(game, object);
     const float first = object->f610;
-    const u32 latched = object->f5DC;
-    object->fB50.f4 = first;
+    const u32 latched = object->latched_value;
+    object->window.f4 = first;
     const float second = object->f614;
-    object->fB50.f0 = latched;
-    object->fB50.f8 = second;
+    object->window.f0 = latched;
+    object->window.f8 = second;
     gt_libc_page_heap_heap_unlock(game, object);
     for (u32 index = 0u; index != 0x24u; ++index) {
         update_ring_record_weights(game, object, index);
@@ -71,44 +71,44 @@ GT_FUNCTION(0x088CD62Cu, refresh_segment_edges_and_weights, Void, (Game &game, P
 GT_FUNCTION(0x088D10E4u, update_current_timing_entry, Void, (Game &game, Ptr<Object_0888C228_1> record, Ptr<u8> source, Ptr<Object_08865F04_2> race, u32 key, s32 limit)) {
     GT_FRAME(0x20u);
     const u32 position = get_time_in_minute_thousandths(game, pointer_cast<Object_088D201C>(source));
-    if (RaceParameter_race_type(game, race + 4u) == 1u && signed_of(record->f14) <= 0) {
-        record->f70 = position;
+    if (RaceParameter_race_type(game, race + 4u) == 1u && signed_of(record->current_lap) <= 0) {
+        record->position = position;
     }
-    const u32 entry = func_088D0974(game, record, position, record->f70);
-    record->f74 = entry;
-    const s32 interval = signed_of(get_big_endian_table_value(game, address_of(race->f4[0u]), 0u));
+    const u32 entry = func_088D0974(game, record, position, record->position);
+    record->accumulated_value = entry;
+    const s32 interval = signed_of(get_big_endian_table_value(game, address_of(race->course_codes[0u]), 0u));
     const u32 mode = record->f24;
     if (mode != 1u) {
         return;
     }
     const s32 field_10 = signed_of(record->f10);
     if (field_10 <= 0 || !(static_cast<float>(interval) < 0.0f)) return;
-    const u32 next = add_ticks_to_time(game, record, source, record->f28);
+    const u32 next = add_ticks_to_time(game, record, source, record->tick_offset);
     if (*source != 0u) {
-        const u32 found = func_088D0974(game, record, next, record->f70);
-        const u32 previous_total = record->f194;
-        record->f78 = found;
-        record->f194 = found + previous_total;
+        const u32 found = func_088D0974(game, record, next, record->position);
+        const u32 previous_total = record->total_time;
+        record->time = found;
+        record->total_time = found + previous_total;
     }
-    if (record->f34 == mode && record->f2C == 0u) {
+    if (record->mode == mode && record->slot_index == 0u) {
         record_sample_and_best_delta(game, record, static_cast<u32>(limit), next);
-        record->f140 = get_time_in_minute_thousandths(game, pointer_cast<Object_088D201C>(source));
+        record->last_row_crossing_time = get_time_in_minute_thousandths(game, pointer_cast<Object_088D201C>(source));
     }
-    record->f70 = next;
+    record->position = next;
     if (is_mask_bit_set(game, pointer_cast<Object_088D1F88>(source), key) == 0u) return;
     if (is_entry_value_below_minus_one(game, race, key) != 0u) return;
-    const u32 count = record->f78;
-    if (!(count < record->f7C)) {
+    const u32 count = record->time;
+    if (!(count < record->lowest_value)) {
         return;
     }
     const u32 blocked = record->f198;
     if (blocked != 0u) return;
-    record->f7C = count;
+    record->lowest_value = count;
     if (limit < 0) return;
     s32 index = 0;
     do {
-        const u32 value = record->fC0[index];
-        record->f80[index] = value;
+        const u32 value = record->sample_values[index];
+        record->previous_samples[index] = value;
         ++index;
     } while (!(limit < index));
 }
@@ -117,8 +117,8 @@ GT_FUNCTION(0x088D10E4u, update_current_timing_entry, Void, (Game &game, Ptr<Obj
 // runs its virtual slots for modes 0 and 2, raises the owner's byte flag when the entry asks, and clears object+0x10.
 GT_FUNCTION(0x088D2E78u, apply_table_entry_to_slot, Void, (Game &game, Ptr<Object_088D2A74> self, u32 id, u32 kind)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088D2E78_object> object = get_slot_selected_object(game, self->f0, id);
-    const Ptr<Object_08861CB0_1> race = address_of(self->f0->f4[0u]);
+    const Ptr<Object_088D2E78_object> object = get_slot_selected_object(game, self->header, id);
+    const Ptr<Object_08861CB0_1> race = address_of(self->header->course_codes[0u]);
     const Ptr<Object_088D2E78_entry> entry = data_08CDD244 + kind * 24u;
     if (object == 0u) return;
     const u32 mode = entry->f8;
@@ -129,8 +129,8 @@ GT_FUNCTION(0x088D2E78u, apply_table_entry_to_slot, Void, (Game &game, Ptr<Objec
         }
     }
     if (entry->f10 == 0u) {
-        const Ptr<Object_08865F04_2> owner = self->f0;
-        put8(game, owner->f5E8.f28.f8, 1u);
+        const Ptr<Object_08865F04_2> owner = self->header;
+        put8(game, owner->race_session.channel.head, 1u);
     }
     object->f10 = 0u;
 }
@@ -141,24 +141,24 @@ GT_FUNCTION(0x088D3424u, construct_floor_snapped_pose, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x60u);
     GT_LOCAL(Object_088D2D10_1, local_0, 0u);
     clear_contact_record(game, pointer_cast<Object_088D2F9C>(self));
-    const Ptr<Object_08865F04_2> head = owner->f0;
+    const Ptr<Object_08865F04_2> head = owner->header;
     const Ptr<Object_088CEF14_4> manager = word(game, head + 0x14u);
-    const Ptr<Object_088C9544_1> listener = pointer_cast<Object_088C9544_1>(head->f5E8.f28.fC);
+    const Ptr<Object_088C9544_1> listener = pointer_cast<Object_088C9544_1>(head->race_session.channel.tail);
     if (flag != 0u) {
-        self->f20 = get_second_table_pose(game, manager, value, pointer_cast<Object_088FE470_2>(self), address_of(self->fC));
+        self->pose_kind = get_second_table_pose(game, manager, value, pointer_cast<Object_088FE470_2>(self), address_of(self->second_table_pose));
     } else {
         const s32 first = signed_of(func_088FE388(game, manager));
-        const s32 limit = signed_of(func_088DA160(game, owner->f0));
+        const s32 limit = signed_of(func_088DA160(game, owner->header));
         if (!(first < limit)) {
-            self->f20 = get_point_pose(game, manager, value, self, address_of(self->fC));
+            self->pose_kind = get_point_pose(game, manager, value, self, address_of(self->second_table_pose));
         }
     }
-    if (self->f20 != 0u) {
-        const float moved = self->f0.y + 3.0f;
+    if (self->pose_kind != 0u) {
+        const float moved = self->position.y + 3.0f;
         local_0.f34 = 0xFFFFFFFFu;
         local_0.f30 = 0u;
-        self->f0.y = moved;
-        cast_down_to_course_floor(game, pointer_cast<Object_088D2D10>(listener), &local_0, address_of(self->f0));
+        self->position.y = moved;
+        cast_down_to_course_floor(game, pointer_cast<Object_088D2D10>(listener), &local_0, address_of(self->position));
     }
 }
 
@@ -167,12 +167,12 @@ GT_FUNCTION(0x088D3424u, construct_floor_snapped_pose, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x088D3D10u, set_pose_from_current_entry, Void, (Game &game, Ptr<Object_088D2F9C> object, Ptr<Object_088D2A74> record)) {
     GT_FRAME(0x10u);
     clear_contact_record(game, object);
-    const Ptr<Object_088FD9AC> item = func_088DA4B0(game, record->f0);
+    const Ptr<Object_088FD9AC> item = func_088DA4B0(game, record->header);
     if (item != 0u) {
         const float value = get_current_entry_third_float(game, item);
-        object->f18 = value;
-        const Ptr<Object_08865F04_2> head = record->f0;
-        compute_view_from_track(game, pointer_cast<Object_088C9544_1>(head->f5E8.f28.fC), object, address_of(object->fC), 6u, value, 0.0f);
+        object->distance = value;
+        const Ptr<Object_08865F04_2> head = record->header;
+        compute_view_from_track(game, pointer_cast<Object_088C9544_1>(head->race_session.channel.tail), object, address_of(object->fC), 6u, value, 0.0f);
         const u32 result = get_current_entry_byte(game, item);
         object->f20 = 1u;
         object->f1C = result;
@@ -185,30 +185,30 @@ GT_FUNCTION(0x088D5ED0u, set_course_code, Void, (Game &game, Ptr<Object_08861CB0
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     if (flag != 0u) {
-        const Ptr<Object_088D5AA8_result> block = object->f0;
-        block->f2C = __builtin_bswap32(low);
-        block->f28 = __builtin_bswap32(high);
+        const Ptr<Object_088D5AA8_result> block = object->inner;
+        block->course_code_low = __builtin_bswap32(low);
+        block->course_code_high = __builtin_bswap32(high);
         return;
     }
-    const Ptr<Object_088D5AA8_result> block = object->f0;
-    const u32 old_high = __builtin_bswap32(block->f28);
-    const u32 old_low = __builtin_bswap32(block->f2C);
+    const Ptr<Object_088D5AA8_result> block = object->inner;
+    const u32 old_high = __builtin_bswap32(block->course_code_high);
+    const u32 old_low = __builtin_bswap32(block->course_code_low);
     if (old_low == low && old_high == high) {
         return;
     }
-    block->f28 = __builtin_bswap32(high);
-    block->f2C = __builtin_bswap32(low);
+    block->course_code_high = __builtin_bswap32(high);
+    block->course_code_low = __builtin_bswap32(low);
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        const Ptr<Object_088D5AA8_result> current = object->f0;
-        current->f1A = 0x0800u;
+        const Ptr<Object_088D5AA8_result> current = object->inner;
+        current->course_code_flag = 0x0800u;
         return;
     }
     const u64 course = get_course_code(game, object);
-    const Ptr<Object_088D5AA8_result> current = object->f0;
+    const Ptr<Object_088D5AA8_result> current = object->inner;
     const u32 entries = SpecDB_get_course_max_entry(game, static_cast<u32>(course), static_cast<u32>(course >> 32)) &
                         0xFFu;
     const u32 swapped = entries << 8;
-    current->f1A = swapped;
+    current->course_code_flag = swapped;
 }
 
 // When the object of argument 0 (from 0x088D9B9C) is idle (+0x1C is 0) and in state 5, moves it to state 3 under the lock
@@ -216,7 +216,7 @@ GT_FUNCTION(0x088D5ED0u, set_course_code, Void, (Game &game, Ptr<Object_08861CB0
 GT_FUNCTION(0x088D75E0u, change_slot_mode_five_to_three, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088E7E94> object = get_slot(game, self, index);
-    if (object->f1C == 0u && get_effective_mode(game, object) == 5u) {
+    if (object->is_player == 0u && get_effective_mode(game, object) == 5u) {
         gt_libc_page_heap_heap_lock(game, self + 0xC8u);
         set_mode(game, object, 3u);
         gt_libc_page_heap_heap_unlock(game, self + 0xC8u);
@@ -236,15 +236,15 @@ GT_FUNCTION(0x088D7794u, schedule_race_start, Word, (Game &game, Ptr<Object_0886
     if (func_088DAAC4(game, self) != 0u) {
         return 1u;
     }
-    const Ptr<Object_088DE24C_2> network = self->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> network = self->race_session.channel.node.f4;
     if (network != 0u && is_match_confirmed_and_ready(game, network) == 0u) {
         return 0u;
     }
-    const Ptr<Object_088D2A74> manager = pointer_cast<Object_088D2A74>(self->f5E8.f28.f10);
-    const Ptr<Object_08861CB0_1> race = address_of(self->f4[0u]);
+    const Ptr<Object_088D2A74> manager = pointer_cast<Object_088D2A74>(self->race_session.channel.first_node);
+    const Ptr<Object_08861CB0_1> race = address_of(self->course_codes[0u]);
     const u32 type = RaceParameter_start_type(game, race);
     const u32 known = is_kind_in_set(game, manager, type);
-    const Ptr<Object_088DE24C_2> online = self->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> online = self->race_session.channel.node.f4;
     if (known != 0u) delay = 0;
     if (online != 0u && !(u16_at(game, word(game, self + 0x130u) + 0xAu) < 2u)) {
         delay = signed_of(static_cast<u32>(delay) + 60000u);
@@ -254,11 +254,11 @@ GT_FUNCTION(0x088D7794u, schedule_race_start, Word, (Game &game, Ptr<Object_0886
     const Ptr<Object_088DC180> timer = word(game, self + 0x130u);
     const u64 now = get_time_milliseconds(game, self);
     const u64 deadline = now + static_cast<u64>(static_cast<s64>(delay));
-    timer->f38 = static_cast<u32>(deadline);
-    timer->f3C = static_cast<u32>(deadline >> 32);
+    timer->start_deadline_low = static_cast<u32>(deadline);
+    timer->start_deadline_high = static_cast<u32>(deadline >> 32);
     const Ptr<Object_088DC180> current = word(game, self + 0x130u);
-    current->f40 = 0u;
-    current->f44 = 0u;
+    current->delayed_deadline_low = 0u;
+    current->delayed_deadline_high = 0u;
     put8(game, self + 0x1Du, 0u);
     set_second_busy_flag(game, self, 0u);
     return 1u;
@@ -282,7 +282,7 @@ GT_FUNCTION(0x088DAEB0u, attach_device, Void, (Game &game, Ptr<Object_08865F04_2
         const Ptr<Object_088F4A38> pending = word(game, self + 0x154u);
         if (pending == 0u) return;
         target = word(game, self + 0x148u);
-        method = target->f0->f88;
+        method = target->method_table->f88;
         value = func_088F4AA0(game, pending);
     }
     call_address(game, method, {target, value});

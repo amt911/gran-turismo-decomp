@@ -40,7 +40,7 @@ u32 build_and_bind(Game &game, u32 self, u32 source, u32 table, u32 offset) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, temporary, 4u);
     set_entries_and_count_2(game, &temporary, table);
-    const u32 found = func_08B20968(game, pointer_cast<Object_08B20968>(&temporary), word(game, source + offset));
+    const u32 found = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&temporary), word(game, source + offset));
     String_from_text(game, self, found, frame.at(0u));
     return self;
 }

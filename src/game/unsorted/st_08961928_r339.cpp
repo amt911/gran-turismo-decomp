@@ -80,8 +80,8 @@ using namespace st_08961928_r339;
 // `holder`, registers a 0x14-byte counted wrapper around it, then releases the temporary holders. a0 = source, a1..a3 = three
 // words, t0 = holder pointer, t1 = a word, t2 = pair of body and control block.
 GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Object_088D8B20_1> source, u32 arg1, u32 arg2, u32 arg3, Ptr<Object_0889C2C0_5> holder, u32 arg5, Ptr<Object_08961928_6> pair)) {
-    const u32 body = pair->f4;
-    const u32 block = pair->f0;
+    const u32 body = pair->body;
+    const u32 block = pair->block;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
@@ -90,24 +90,24 @@ GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Objec
     const Ptr<Object_08BE0828_2> self = static_cast<u32>(operator_new(game, 0x6Cu));
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(self));
     self->f30 = 0x08BE27C4u;
-    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
+    self->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     self->f38 = block;
     self->f20 = 0u;
-    self->f24 = 0u;
+    self->weak_count = 0u;
     self->f28 = 0u;
-    self->f2C = 0u;
+    self->base_block = 0u;
     self->f34 = 0u;
-    self->f3C = body;
+    self->body = body;
     retain_block(game, body);
     self->f40 = source->f0;
-    const Ptr<Object_088D8B20_previous> second_source = source->f4.f0;
+    const Ptr<Object_088D8B20_previous> second_source = source->first_previous.f0;
     self->f44 = second_source;
     retain_block(game, second_source);
-    self->f48 = source->f8;
-    const Ptr<Object_088D8B20_previous> fourth_source = source->fC.f0;
+    self->middle = source->middle;
+    const Ptr<Object_088D8B20_previous> fourth_source = source->second_previous.f0;
     self->f4C = fourth_source;
     retain_block(game, fourth_source);
-    String_construct_characters(game, address_of(self->f50), arg1, frame.at(0u));
+    String_construct_characters(game, address_of(self->text), arg1, frame.at(0u));
     self->f54 = arg2;
     self->f58 = arg3;
     self->f5C = arg5;
@@ -121,15 +121,15 @@ GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Objec
     const Ptr<Object_08BE0668> wrapper = static_cast<u32>(operator_new(game, 0x14u));
     wrapper->f4 = 1u;
     wrapper->f8 = 1u;
-    wrapper->f0 = methods_08CC6910;
-    wrapper->fC = self;
-    wrapper->f10 = control;
+    wrapper->method_table = methods_08CC6910;
+    wrapper->child = self;
+    wrapper->control = control;
     add_control_reference_r339(game.rt, game.ctx, control);
     local_8 = wrapper;
     drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);
     if (local_8 == 0u) call_virtual(game, self, 4u, {self});
     drop_control_reference_r339(game.rt, game.ctx, control, true, self);
-    func_08BE0828(game, address_of(local_8), self + 0x20u, self);
+    assign_counted_node_pointer(game, address_of(local_8), self + 0x20u, self);
     step_load_task(game, word(game, frame.at(4u)));
     release_block(game, local_8);
     drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);

@@ -50,7 +50,7 @@ using namespace st_08A71844;
 
 // (source, holder, -, object): reads the s16 at source + 0x14, multiplies it by the object's virtual +0x38 result and
 // puts the integer product into `holder` through a scratch (0x08A85B1C + holder_reset), then destroys the scratch.
-GT_FUNCTION(0x08A736A8u, func_08A736A8, Word, (Game &game, Ptr<Object_08A736A8> source, u32 holder, u32, Ptr<Object_08A736A8_3> object)) {
+GT_FUNCTION(0x08A736A8u, multiply_signed_half_by_boxed, Word, (Game &game, Ptr<Object_08A736A8> source, u32 holder, u32, Ptr<Object_08A736A8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 list = object->f0;
@@ -97,8 +97,8 @@ GT_FUNCTION(0x08A75738u, Class_08CD3AE8_construct_2, Void, (Game &game, Ptr<Obje
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    Class_08CD4730_construct(game, address_of(self->f0), holder);
-    self->f0 = methods_08CD3AE8;
+    Class_08CD4730_construct(game, address_of(self->method_table), holder);
+    self->method_table = methods_08CD3AE8;
     build_qualified_path(game, &local_4, name, 0u, text_08CB0D94);
     String_copy(game, pointer_cast<Object_08B88F44>(&local_8), &local_4);
     String_append_text(game, pointer_cast<Object_08BEED1C>(&local_8), text_08CB0D94, 2u);

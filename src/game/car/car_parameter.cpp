@@ -145,13 +145,13 @@ GT_FUNCTION(0x088A5EE0u, CarParameter_car_code, DoubleWord, (Game &game, u32 han
 // getTireCategories(handle, &front, &rear).
 GT_FUNCTION(0x088A6414u, CarParameter_tire_categories, Void, (Game &game, u32 handle, Ptr<Object_088A6414_1> front_out, Ptr<Object_088A6414_2> rear_out)) {
     GT_FRAME(0x10u);
-    front_out->f0 = func_08932D40(game, selected_block(data_of(game, handle)).address());
-    rear_out->f0 = func_08932DA0(game, selected_block(data_of(game, handle)).address());
+    front_out->f0 = get_front_tire_category(game, selected_block(data_of(game, handle)).address());
+    rear_out->f0 = get_rear_tire_category(game, selected_block(data_of(game, handle)).address());
 }
 
-// endPartsChange: forwards the data to func_088A5748 (tail call).
+// endPartsChange: forwards the data to release_and_clear_held_object (tail call).
 GT_FUNCTION(0x088A5CD0u, CarParameter_end_parts_change, Void, (Game &game, u32 handle)) {
-    func_088A5748(game, data_of(game, handle).address());
+    release_and_clear_held_object(game, data_of(game, handle).address());
 }
 
 // endInfo: releases the spec (operator_delete) unless unk_4CC is set, and clears the member. Returns the flag on
@@ -168,12 +168,12 @@ GT_FUNCTION(0x088A5A0Cu, CarParameter_end_info, Word, (Game &game, u32 handle)) 
 // deepCopy(handle, other): copy_from_3 on the two data pointers.
 GT_FUNCTION(0x088A6C18u, CarParameter_deep_copy, Void, (Game &game, Ptr<Object_0881AFA0_1> handle, Ptr<Object_0881AFA0_1> other)) {
     GT_FRAME(0x10u);
-    copy_from_3(game, handle->f0[0u].f0, other->f0[0u].f0);
+    copy_from_3(game, handle->car_parameter[0u].f0, other->car_parameter[0u].f0);
 }
 
-// setChangeableParams(a, b): func_088A5580(*a, *b) (tail call).
+// setChangeableParams(a, b): copy_record_returning_word(*a, *b) (tail call).
 GT_FUNCTION(0x088A6C48u, CarParameter_set_changeable_params, Word, (Game &game, Ptr<Object_0881AFA0_1> first, Ptr<Object_0881AFA0_1> second)) {
-    return func_088A5580(game, first->f0[0u].f0, second->f0[0u].f0);
+    return copy_record_returning_word(game, first->car_parameter[0u].f0, second->car_parameter[0u].f0);
 }
 
 // set_changeable_params with another target: copy_game_information(*a, *b) (tail call).

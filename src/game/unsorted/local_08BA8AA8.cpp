@@ -57,8 +57,8 @@ u32 member_call_pair(Game &game, u32 self, u32 out, u32 holder, u32 finish) {
 // word(+0x8) / word(+0xC) / sp to 0x08B8E5D8, frees word(+0x8) through 0x08B35254 and leaves 0x08CBF518 at +0.
 GT_FUNCTION(0x08BA8AA8u, Class_08CC18E0_destroy, Word, (Game &game, Ptr<Object_088870B8> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088877DC_block> control = self->f1C.f0;
-    self->f0 = methods_08CC18E0;
+    const Ptr<Object_088877DC_block> control = self->child_block.f0;
+    self->method_table = methods_08CC18E0;
     if (control != 0u) {
         if (release(game, control + 4u) == 1u) {
             call_pointer(game, control->f0->f8, {control});
@@ -67,10 +67,10 @@ GT_FUNCTION(0x08BA8AA8u, Class_08CC18E0_destroy, Word, (Game &game, Ptr<Object_0
             }
         }
     }
-    release_object_block_range_2(game, pointer_cast<Object_088875CC>(self->f8.f0), self->f8.f4, frame.at(0u));
-    const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->f8.f0);
+    release_object_block_range_2(game, pointer_cast<Object_088875CC>(self->element_list.begin), self->element_list.end, frame.at(0u));
+    const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->element_list.begin);
     if (owned != 0u) gt_libc_free(game, owned);
-    self->f0 = methods_08CBF518;
+    self->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 

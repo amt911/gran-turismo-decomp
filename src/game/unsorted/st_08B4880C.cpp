@@ -34,9 +34,9 @@ GT_FUNCTION(0x08B48840u, func_08B48840, Word, (Game &game, Ptr<u8> text, Ptr<Obj
 }
 
 // (-, object, value): passes (object, value) on to 0x08B48848; returns 0 when there is no object.
-GT_FUNCTION(0x08B4889Cu, func_08B4889C, Word, (Game &game, Ptr<Object_08B487AC>, Ptr<Object_08B48848> object, u32 value)) {
+GT_FUNCTION(0x08B4889Cu, forward_value_lookup, Word, (Game &game, Ptr<Object_08B487AC>, Ptr<Object_08B48848> object, u32 value)) {
     if (object == 0u) return object;
-    return func_08B48848(game, object, value);
+    return lookup_named_table_value(game, object, value);
 }
 
 // (self, -, value): when self's first word is set, 0x08B48814 finds an entry for self and 0x08B4889C gets (self, entry, value).
@@ -45,14 +45,14 @@ GT_FUNCTION(0x08B488BCu, find_value_for_key, Word, (Game &game, Ptr<Object_08B48
     Ptr<Object_08B48848> entry = 0u;
     {
         GT_FRAME(0x10u);
-        if (self->f0 == 0u) return 0u;
-        entry = func_08B48814(game, self, key);
+        if (self->owned_buffer == 0u) return 0u;
+        entry = find_entry_pointer_by_key(game, self, key);
     }
-    return func_08B4889C(game, self, entry, value);
+    return forward_value_lookup(game, self, entry, value);
 }
 
 // (record, delta): relocates the two pointers of an 8-byte record by delta; null pointers stay null.
-GT_FUNCTION(0x08B4891Cu, func_08B4891C, Void, (Game &game, Ptr<Object_08B4891C> record, u32 delta)) {
+GT_FUNCTION(0x08B4891Cu, relocate_record_two_pointers, Void, (Game &game, Ptr<Object_08B4891C> record, u32 delta)) {
     const u32 first = record->f0;
     if (first != 0u) record->f0 = delta + first;
     const u32 second = record->f4;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B48944u, relocate_record_list, Void, (Game &game, Ptr<Object_08B
     }
     s32 index = 0;
     do {
-        func_08B4891C(game, list->f8 + static_cast<u32>(index) * 8u, delta);
+        relocate_record_two_pointers(game, list->f8 + static_cast<u32>(index) * 8u, delta);
         ++index;
     } while (index < list->f4);
 }

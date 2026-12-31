@@ -25,7 +25,7 @@ using namespace st_088CF168;
 
 // (self, other): counts over other's entries the non-zero answers of its virtuals +0x9C/+0x90/+0x94/+0x98 (each one gets the previous answer
 // as a flag) and returns 0, 1 or 2; the last test compares self's floats at +0x28 and +0x140.
-GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> other)) {
+GT_FUNCTION(0x088CF168u, evaluate_entry_flag_counts, Word, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> other)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const s32 count = signed_of(call_virtual(game, other, 0x8Cu, {other, other}).v0);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, Ptr<Object_088CEA34> 
     } else if (all == total_98) {
         // v0 stays what the virtual +0x88 returned.
     } else {
-        return self->f28 <= self->f140 ? 2u : 0u;
+        return self->f28 <= self->progress_measure ? 2u : 0u;
     }
     return result;
 }
@@ -73,22 +73,22 @@ GT_FUNCTION(0x088E5A34u, destroy_members, Void, (Game &game, Ptr<Object_088DE24C
         stop_both_members(game, object);
         shut_down_active_children(game, pointer_cast<u32>(object));
         const Ptr<Object_088EB410> first_owner = object->f0;
-        const Ptr<Object_088E5A34_child> first_child = first_owner->f28[3u].f4;
+        const Ptr<Object_088E5A34_child> first_child = first_owner->children[3u].f4;
         if (first_child != 0u) {
             sleep_microseconds(game, 0x4E20u);
             Ptr<Object_088EB410> holder = object->f0;
-            const Ptr<Object_088E5A34_child> child = holder->f28[3u].f4;
+            const Ptr<Object_088E5A34_child> child = holder->children[3u].f4;
             if (child != 0u) {
                 const Ptr<Object_088E5A34_table> table = child->f0;
                 const u32 method = table->f2C;
                 low_word_before(game, table);
                 call_address(game, method, {child});
-                object->f0->f28[3u].f4 = 0u;
+                object->f0->children[3u].f4 = 0u;
                 holder = object->f0;
             }
-            holder->f28[3u].f4 = 0u;
+            holder->children[3u].f4 = 0u;
         }
-        const Ptr<Object_088E43D0_helper> member = object->f4;
+        const Ptr<Object_088E43D0_helper> member = object->partner;
         if (member != 0u) {
             const Ptr<Object_088E43D0_helper_table> table = member->f0;
             const u32 method = table->f4;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x088E5A34u, destroy_members, Void, (Game &game, Ptr<Object_088DE24C
         if (owner == 0u) {
             return;
         }
-        const Ptr<Object_088E444C_table> owner_table = owner->f0;
+        const Ptr<Object_088E444C_table> owner_table = owner->method_table;
         target = owner_table->f4;
     }
     call_address(game, target, {owner});

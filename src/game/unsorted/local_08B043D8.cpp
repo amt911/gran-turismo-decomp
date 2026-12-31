@@ -24,37 +24,37 @@ GT_FUNCTION(0x08B043D8u, clear_all_lists, Void, (Game &game, Ptr<Object_0887ACD0
     Ptr<Object_08AFD994_1> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = self->f0;
+        object = self->body_simulation;
         clear_mark(game, object, 0x98u);
         put16(game, object + 0x98u, 0xFFFFu);
         put16(game, object + 0x1Cu, 0xFFFFu);
         clear_mark(game, object, 0x1Cu);
-        Ptr<Object_08C46E38_1> extra = object->f0.f30;
-        erase_halfword_range_2(game, object + 0x2Cu, object->f0.f2C, pointer_cast<u8>(extra));
+        Ptr<Object_08C46E38_1> extra = object->record_array.max_count;
+        erase_halfword_range_2(game, object + 0x2Cu, object->record_array.f2C, pointer_cast<u8>(extra));
 
-        extra = object->f0.f3C;
-        func_08C49DC0(game, object + 0x38u, object->f0.f38, pointer_cast<u8>(extra));
+        extra = object->record_array.constraint_count;
+        erase_byte_range_by_memmove(game, object + 0x38u, object->record_array.row_count, pointer_cast<u8>(extra));
 
         clear_mark(game, object, 0x0Cu);
-        const Ptr<Object_08AFD524> first = pointer_cast<Object_08AFD524>(object->f0.f0);
-        extra = pointer_cast<Object_08C46E38_1>(object->f0.f4);
+        const Ptr<Object_08AFD524> first = pointer_cast<Object_08AFD524>(object->record_array.begin);
+        extra = pointer_cast<Object_08C46E38_1>(object->record_array.end);
         put16(game, object + 0x0Cu, 0xFFFFu);
-        func_08C49A28(game, object, first, extra);
+        copy_240_byte_records_and_shrink(game, object, first, extra);
 
         clear_mark(game, object, 0x50u);
         put16(game, object + 0x50u, 0xFFFFu);
         extra = word(game, object + 0x48u);
-        erase_eight_byte_range(game, object + 0x44u, bits(object->f0.f44), extra);
+        erase_eight_byte_range(game, object + 0x44u, bits(object->record_array.rest_limit), extra);
 
         clear_mark(game, object, 0x6Cu);
         put16(game, object + 0x6Cu, 0xFFFFu);
-        extra = pointer_cast<Object_08C46E38_1>(object->f60.f4);
-        erase_large_record_range(game, address_of(object->f60), pointer_cast<Object_08C49C28_1>(object->f60.f0), extra);
+        extra = pointer_cast<Object_08C46E38_1>(object->node_array.end);
+        erase_large_record_range(game, address_of(object->node_array), pointer_cast<Object_08C49C28_1>(object->node_array.begin), extra);
 
         clear_mark(game, object, 0x88u);
         put16(game, object + 0x88u, 0xFFFFu);
     }
-    const Ptr<Object_08C470A4> first = object->f60.f1C;
+    const Ptr<Object_08C470A4> first = object->node_array.f1C;
     const u32 extra = word(game, object + 0x80u);
     erase_six_byte_range(game, object + 0x7Cu, first, extra);
 }

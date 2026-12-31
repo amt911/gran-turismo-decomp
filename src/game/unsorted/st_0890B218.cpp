@@ -88,14 +88,14 @@ GT_FUNCTION(0x0890E7D0u, func_0890E7D0, Word, (Game &game)) {
 
 // If object (a0) holds something at +8, passes it to 0x08ABC584, clears the shared pointer at +0/+4 and releases it;
 // the final destroy (virtual +0xC) is a tail call.
-GT_FUNCTION(0x0890EFC0u, func_0890EFC0, Void, (Game &game, Ptr<Object_0890EFC0> object)) {
+GT_FUNCTION(0x0890EFC0u, release_held_shared_block, Void, (Game &game, Ptr<Object_0890EFC0> object)) {
     Ptr<Object_0890EFC0_block> block = 0u;
     {
         GT_FRAME(0x10u);
         const u32 held = object->f8;
         if (held == 0u) return;
         object->f8 = 0u;
-        func_08ABC584(game, held);
+        release_held_sound(game, held);
         block = object->f4;
         object->f0 = 0u;
         object->f4 = 0u;
@@ -120,21 +120,21 @@ GT_FUNCTION(0x08910DF4u, clear_and_release_slots_2, Void, (Game &game, Ptr<Objec
 // Smoother step on a0: {value, last, output, previous output, factor, step count}. The first two steps copy the value;
 // later ones blend from the last value by the factor. The step count saturates at 2.
 GT_FUNCTION(0x08911044u, update_smoothed_value, Void, (Game &game, Ptr<Object_08911044> smoother)) {
-    const u32 steps = smoother->f14;
+    const u32 steps = smoother->steps;
     const u32 value = bits(smoother->f0);
     if (steps < 2u) {
-        bits(smoother->f8) = value;
+        bits(smoother->level) = value;
         smoother->fC = value;
     } else {
-        const float last = smoother->f4;
-        const float factor = smoother->f10;
-        const u32 output = bits(smoother->f8);
+        const float last = smoother->last_value;
+        const float factor = smoother->factor;
+        const u32 output = bits(smoother->level);
         smoother->fC = output;
-        smoother->f8 = last + psp_mul(float_of(value) - last, factor);
+        smoother->level = last + psp_mul(float_of(value) - last, factor);
     }
-    bits(smoother->f4) = value;
+    bits(smoother->last_value) = value;
     const u32 next = steps + 1u;
-    smoother->f14 = next < 3u ? next : 2u;
+    smoother->steps = next < 3u ? next : 2u;
 }
 
 // Forwards to 0x089112C8 with (0, 0xFFFF).

@@ -31,8 +31,8 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u},
                                   {31u, 0x2Cu}, {16u, 0x10u}});
-    out->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
-    out->f4 = 0u;
+    out->method_table = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
+    out->member = 0u;
     auto initialize_pool = [&]() {
         if (s8_at(game, kOnce) != 0) return;
         if (static_cast<u32>(cxa_guard_acquire(game, kOnce)) == 0u) return;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
                 put(game, kState + 0x18u, chunk_size + (chunk_size >> 1));
                 const Ptr<Object_088B3834_begin> begin = word(game, kState + 0x04u);
                 if (begin == word(game, kState + 0x08u)) {
-                    func_08BB13D4(game, kState, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
+                    insert_word_with_malloc_growth(game, kState, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
                 } else {
                     if (begin != 0u) begin->f0 = chunk;
                     put(game, kState + 0x04u, begin + 4u);
@@ -175,8 +175,8 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
         put(game, kState + 0x14u, insert_prev);
     }
     const Ptr<Object_088B16E0> object = static_cast<u32>(operator_new(game, 0x338u));
-    func_088B301C(game, object, argument1, argument2);
-    out->f4 = object;
+    construct_embedded_pool_object(game, object, argument1, argument2);
+    out->member = object;
 }
 
 // If all required member pointers of self (+4..+0x30) are set, tail-calls the handler's virtual +0x24(handler, self + 4);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088B51ACu, Class_08CC31B8_get_member_value_if_complete, Float, (Ga
             return 0.0f;
         }
     }
-    const Ptr<Object_088B43A8_member> handler = self->f38;
+    const Ptr<Object_088B43A8_member> handler = self->member;
     const Ptr<Object_088B43A8_table> vtable = handler->f0;
     return call_pointer(game, vtable->f24, {handler, self + 4u}).f0;
 }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x088B52DCu, Class_08CC31B8_call_handler_if_loaded, Float, (Game &ga
             return 0.0f;
         }
     }
-    const Ptr<Object_088B43A8_member> handler = self->f38;
+    const Ptr<Object_088B43A8_member> handler = self->member;
     const Ptr<Object_088B43A8_table> vtable = handler->f0;
     return call_pointer(game, vtable->f2C, {handler, self + 4u, argument1}).f0;
 }

@@ -70,7 +70,7 @@ GT_FUNCTION(0x08C50034u, unshuffle_elements, Void, (Game &game, u32 object, u32 
     put(game, frame.at(4u), table);
     put(game, frame.at(8u), table);
     put16(game, frame.at(2u), 0u);
-    func_08C4FD44(game, table, size, frame.at(2u));
+    call_fill_halves(game, table, size, frame.at(2u));
     const u32 start = word(game, frame.at(4u));
     put(game, frame.at(8u), bytes + start);
     if (size != 0u) {

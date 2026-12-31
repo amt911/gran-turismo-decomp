@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AAACF4u, dispatch_to_type_handler, Void, (Game &game, Ptr<Object
         const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         const Ptr<Object_0897783C_object> first = *ref;
         const u32 value = call_virtual(game, first, 0xECu, {first}).v0;
-        handler = func_08AA9AC8(game, self, value);
+        handler = find_named_entry_value(game, self, value);
         const Ptr<Object_0897783C_object> second = *ref;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 again = call_virtual(game, second, 0xECu, {second}).v0;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08ADDD88u, get_active_slot, Word, (Game &game, u32 index, u32 repo
     const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     if (signed_of(index) >= 0 && signed_of(word(game, kPool + 0x28u) - 1u) >= signed_of(index)) {
         const Ptr<Object_08ADDF88> slot = word(game, kPool + 0x24u) + index * 0x100u;
-        if ((slot->fC & 1u) != 0u && (slot->f8A[0u].f1 & 2u) == 0u) {
+        if ((slot->flags & 1u) != 0u && (slot->node_flags[0u].f1 & 2u) == 0u) {
             return slot;
         }
     }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08AE4634u, send_value_message, Void, (Game &game, Ptr<Object_08AE3
     if (direct != 0u) {
         send_to_same_id_voices(game, object, block);
     } else {
-        dispatch_record_message(game, static_cast<u32>(object->f1A), block);
+        dispatch_record_message(game, static_cast<u32>(object->message_id), block);
     }
 }
 

@@ -105,15 +105,15 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
         const Ptr<Object_08830554_array> array = result;
         if (array == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> items = address_of(array->f14);
-        Ptr<Object_08B859C4_1> end = items->f4;
-        if (end == items->f8) {
+        Ptr<Object_08B859C4_1> end = items->end;
+        if (end == items->capacity) {
             insert_into_holder_vector(game, items, end, &pair_value);
         } else {
             if (end != 0u) {
                 Holder_copy_3(game, end, &pair_value);
-                end = items->f4;
+                end = items->end;
             }
-            items->f4 = end + 4u;
+            items->end = end + 4u;
         }
         gt_core_holder_destroy(game, &pair_value);
     }
@@ -512,7 +512,7 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
 
     const Ptr<u8> block = static_cast<u32>(operator_new(game, kRecordSize));
     gt_libc_memset(game, block, 0u, kRecordSize);
-    const u32 record = func_088936F8(game, table, number);
+    const u32 record = get_race_display_record(game, table, number);
     for (u32 offset = 0u; offset < kRecordSize; offset += 4u) put(game, block + offset, word(game, record + offset));
 
     create_race_display_state(game, address_of(loaded));

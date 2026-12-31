@@ -40,9 +40,9 @@ GT_FUNCTION(0x08A3A0E4u, mPipe_fill_class, Word, (Game &game)) {
 
 // Detaches the handle at +0x18 of the object (a0), if any, and passes it to 0x08ABCC48.
 GT_FUNCTION(0x08A3A480u, stop_playback_with_fade, Void, (Game &game, Ptr<mMusic> object, float fade_time)) {
-    const Ptr<Object_08ABCC1C> handle = object->f18;
+    const Ptr<Object_08ABCC1C> handle = object->playback_handle;
     if (handle == 0u) return;
-    object->f18 = 0u;
+    object->playback_handle = 0u;
     forward_fade_time(game, handle, fade_time);
 }
 
@@ -54,10 +54,10 @@ GT_FUNCTION(0x08A3A4CCu, stop_playback_2, Void, (Game &game, Ptr<mMusic> object,
         return;
     }
     GT_FRAME(0x10u);
-    const Ptr<Object_08ABCC1C> handle = object->f18;
+    const Ptr<Object_08ABCC1C> handle = object->playback_handle;
     if (handle != 0u) {
-        object->f18 = 0u;
-        func_08ABCC1C(game, handle);
+        object->playback_handle = 0u;
+        stop_handle_immediately(game, handle);
     }
     object->f2C = 0u;
 }
@@ -67,34 +67,34 @@ GT_FUNCTION(0x08A3A4CCu, stop_playback_2, Void, (Game &game, Ptr<mMusic> object,
 GT_FUNCTION(0x08A3A520u, restart_playback, Void, (Game &game, Ptr<mMusic> object, u32 mode, u32 flag_word, float scale)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
-    const Ptr<Object_08ABC92C> source = object->f14;
+    const Ptr<Object_08ABC92C> source = object->source;
     if (source == 0u) return;
-    stop_playback_2(game, object, object->f28);
-    const float time = object->f28;
+    stop_playback_2(game, object, object->fade_time);
+    const float time = object->fade_time;
     u32 handle;
     if (0.0f < time) {
-        handle = forward_value_and_flag_2(game, object->f14, mode, flag, time, scale);
+        handle = forward_value_and_flag_2(game, object->source, mode, flag, time, scale);
     } else {
-        handle = forward_value_and_flag(game, object->f14, mode, flag, scale);
+        handle = forward_value_and_flag(game, object->source, mode, flag, scale);
     }
-    object->f18 = handle;
+    object->playback_handle = handle;
 }
 
 // Releases the source at +0x14 of the object (a0): stops its handle at once, passes the source to 0x08ABC92C and clears it.
 GT_FUNCTION(0x08A3A6FCu, unload_source, Void, (Game &game, Ptr<mMusic> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ABC92C> source = object->f14;
+    const Ptr<Object_08ABC92C> source = object->source;
     if (source == 0u) return;
     stop_playback_2(game, object, 0.0f);
-    func_08ABC92C(game, object->f14);
-    object->f14 = 0u;
+    release_music_source(game, object->source);
+    object->source = 0u;
 }
 
 // Replaces the source at +0x14 of the object (a0) with the one 0x08ABC844 makes from a1 and a2.
 GT_FUNCTION(0x08A3A73Cu, replace_source, Void, (Game &game, Ptr<mMusic> object, u32 data, u32 value)) {
     GT_FRAME(0x10u);
     unload_source(game, object);
-    object->f14 = find_first_object_answer(game, data, value);
+    object->source = find_first_object_answer(game, data, value);
 }
 
 // Passes the handle at +0x18 of the object (record), if any, to 0x08ABCCA0.
@@ -114,13 +114,13 @@ GT_FUNCTION(0x08A3AAB8u, mMusic_construct, Void, (Game &game, Ptr<mMusic> object
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-        object->f0 = methods_08CBB9A0;
+        object->method_table = methods_08CBB9A0;
         object->f1C = 0xFFFFFFFFu;
         object->f20 = 1.0f;
         object->f24 = 1u;
-        object->f14 = 0u;
-        object->f18 = 0u;
-        object->f28 = 0.0f;
+        object->source = 0u;
+        object->playback_handle = 0u;
+        object->fade_time = 0.0f;
         object->f2C = 0u;
         Holder_make_empty(game, object + 0x30u);
     }

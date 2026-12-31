@@ -143,7 +143,7 @@ GT_FUNCTION(0x089DFAD4u, mImageFace_enlist_class, Word, (Game &game, u32 mode, u
     func_08B2095C(game, &g_08CF55F4, data_08C8D42C, 2u);
     func_08B2095C(game, &g_08CF55EC, data_08C8D41C, 2u);
     func_0897D534(game, &g_08CF5450, text_08CA7610, 0x089E2F68u, 0x089E2F24u);
-    return register_scripts(game, frame, with_words<func_08C0800C>, 0xB0u, kScriptEntries2, 23u);
+    return register_scripts(game, frame, with_words<init_and_push_m>, 0xB0u, kScriptEntries2, 23u);
 }
 
 } // namespace gt::game

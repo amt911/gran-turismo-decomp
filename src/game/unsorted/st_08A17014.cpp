@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A18270u, apply_optional_rect, Void, (Game &game, Ptr<Object_08A1
     const u32 width = width_cell;
     const u32 height = height_cell;
     GT_FRAME(0x30u);
-    const Ptr<Object_08A17D24_answer> answer = object->f0;
+    const Ptr<Object_08A17D24_answer> answer = object->answer;
     const bool swapped = answer->f0 != 0u;
     apply_cell_579(game.rt, game.ctx, 0x08966FB0u, target, swapped ? y : x, 0u, frame.at(0u));
     apply_cell_579(game.rt, game.ctx, 0x08966FECu, target, swapped ? x : y, 1u, frame.at(0u));
@@ -168,9 +168,9 @@ GT_FUNCTION(0x08A19728u, join_path_parts, Word, (Game &game, Ptr<Object_08A19728
     length += gt_libc_strlen(game, suffix);
     if (length >= limit) return 0u;
     *out = 0u;
-    func_08B7B9AC(game, out, prefix);
-    func_08B7B9AC(game, out, middle);
-    func_08B7B9AC(game, out, suffix);
+    append_c_string_at_end(game, out, prefix);
+    append_c_string_at_end(game, out, middle);
+    append_c_string_at_end(game, out, suffix);
     return 1u;
 }
 
@@ -179,10 +179,10 @@ GT_FUNCTION(0x08A1A8C0u, Class_08CD0698_construct, Word, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         Class_08CD6B88_construct_2(game, pointer_cast<Object_08ACFF80>(object));
-        object->f0 = methods_08CD0698;
+        object->method_table = methods_08CD0698;
         object->f64 = 0u;
-        LightMutex_create(game, address_of(object->f68));
-        object->f68.f28.f0 = 0u;
+        LightMutex_create(game, address_of(object->mutex));
+        object->mutex.channel.waiters = 0u;
         func_08ABFF0C(game, address_of(object->f44), 1u);
     }
     return func_08ABFF0C(game, address_of(object->f30), 1u);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A1CB1Cu, get_status_code, Word, (Game &game, Ptr<Object_08A1CB1C
     GT_FRAME(0x10u);
     func_08ACB4F8(game, object);
     u32 status;
-    switch (object->f8.f1C) {
+    switch (object->request.f1C) {
     case 0u: status = 0u; break;
     case 1u: status = 1u; break;
     case 2u: status = 2u; break;

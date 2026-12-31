@@ -91,9 +91,9 @@ static u32 construct_holder_150(Game &game, u32 holder, u32 text, u32 first_pair
     put(game, object + 0x24u, third_low);
     Symbol_release(game, name);
     object_slot = object;
-    func_08A5D414(game, &handle.f0, address_of(object_slot));
+    func_08A5D414(game, &handle.value_holder, address_of(object_slot));
     call_method_with_resolved_value(game, word(game, holder_slot), &handle);
-    return gt_core_holder_destroy(game, &handle.f0);
+    return gt_core_holder_destroy(game, &handle.value_holder);
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.
@@ -105,14 +105,14 @@ GT_FUNCTION(0x08BEE158u, Class_08CCE0B0_call_member_chain, Word, (Game &game, Pt
 GT_FUNCTION(0x08BF0CD0u, erase_elements, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     // (end - source) / 0x24 by the inverse of 9
-    const s32 count = signed_of(static_cast<u32>(signed_of(vector->f4 - source) >> 2) * 0x38E38E39u);
+    const s32 count = signed_of(static_cast<u32>(signed_of(vector->end - source) >> 2) * 0x38E38E39u);
     u32 to = destination;
     if (count > 0) {
         u32 from = source;
         for (s32 i = 0; i != count; ++i, from += 0x24u, to += 0x24u) copy_element_150(game, to, from);
     }
-    func_08BF0C8C(game, to, vector->f4);
-    vector->f4 -= ((source - destination) & ~3u);
+    func_08BF0C8C(game, to, vector->end);
+    vector->end -= ((source - destination) & ~3u);
 }
 
 // Fills the 0x24-byte elements of [a0, a1) with copies of the element at a2.

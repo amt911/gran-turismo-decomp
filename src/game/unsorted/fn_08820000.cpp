@@ -118,11 +118,11 @@ GT_FUNCTION(0x08820BD4u, adhoc_init_01CC98_clearEventCallback, Word, (Game &game
 GT_FUNCTION(0x08820C98u, register_two_methods, Word, (Game &game, Ptr<Object_088175B8> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08808D54> object = self->f0;
+        const Ptr<Object_08808D54> object = self->owner;
         if (object == 0u) (void)gt_core_null_object_check(game);
         (void)register_named_method(game, object, text_08C99394, 0x08820C0Cu);
     }
-    const Ptr<Object_08808D54> object = self->f0;
+    const Ptr<Object_08808D54> object = self->owner;
     if (object == 0u) {
         GT_FRAME(0x10u);
         (void)gt_core_null_object_check(game);
@@ -288,8 +288,8 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         gt_libc_memset(game, address_of(text->f1), 0u, 0x7Fu);
         copy_car_short_name(game, key_low, key_high, address_of(text->f0), 0x80u);
         const Ptr<Object_088219F8> parsed = at(0x3Cu);
-        parsed->f0 = 0u;
-        parsed->f4 = 0u;
+        parsed->begin = 0u;
+        parsed->end = 0u;
         parsed->f8 = 0u;
         assign_from_utf8(game, parsed, pointer_cast<s8>(text));
         const Ptr<Object_08B8B33C_1> entry = i * 24u + table->f0;
@@ -297,9 +297,9 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         put(game, at(0x60u), key_low);
         put(game, at(0x64u), key_high);
         copy_vector(at(0x68u), at(0x24u), 1u, 0x08B8A654u, at(6u));
-        entry->f4 = word(game, at(0x64u));
-        entry->f0 = word(game, at(0x60u));
-        assign_halfword_vector(game, address_of(entry->f8), at(0x68u));
+        entry->high_value = word(game, at(0x64u));
+        entry->low_value = word(game, at(0x60u));
+        assign_halfword_vector(game, address_of(entry->name), at(0x68u));
         drop(at(0x68u), 0x08B8A644u, at(5u), 1u);
         drop(at(0x24u), 0x08B8A644u, at(4u), 1u);
         drop(pointer_cast<Object_08821C4C_slot_drop>(parsed), 0x08B8A644u, at(3u), 1u);
@@ -422,7 +422,7 @@ GT_FUNCTION(0x08823BBCu, define_structure_with_attributes, Void, (Game &game, Pt
             Symbol_from_text(game, sp(attribute.inner_slot), attribute.type);
             stType_construct_5(game, object, sp(attribute.inner_slot));
             Symbol_release(game, sp(attribute.inner_slot));
-            object->f0 = attribute.vtable;
+            object->method_table = attribute.vtable;
             put(game, sp(attribute.object_slot), object);
             Holder_copy_6(game, sp(attribute.value_slot), sp(attribute.object_slot));
             break;

@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A0B264u, Class_08CCE190_read_colour_attribute, Void, (Game &game
             const float level = value < 0 ? 0.0f : (value < 0x100 ? static_cast<float>(value) : 255.0f);
             channel[index] = level / 255.0f;
         }
-        set_colour(game, self->fC, channel);
+        set_colour(game, self->colour, channel);
         release_characters(game, token);
         return;
     }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A0B264u, Class_08CCE190_read_colour_attribute, Void, (Game &game
         });
         float channel[4];
         for (u32 index = 0u; index < 4u; ++index) channel[index] = float_at(game, values + index * 4u);
-        set_colour(game, self->fC, channel);
+        set_colour(game, self->colour, channel);
         release_characters(game, token);
         return;
     }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A0B264u, Class_08CCE190_read_colour_attribute, Void, (Game &game
         token = kEmptyText;
         read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token));
         if (read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x102u) {
-            const Ptr<Object_08A0B264_colour> colour = self->fC;
+            const Ptr<Object_08A0B264_colour> colour = self->colour;
             GT_LOCAL(Object_08A0B050, parsed, 0x80u);
             construct_from_key(game, &parsed, address_of(token));
             copy_colour(game, colour, address_of(parsed));
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A0B264u, Class_08CCE190_read_colour_attribute, Void, (Game &game
         token = kEmptyText;
         read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token));
         if (read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x101u) {
-            const Ptr<Object_08A0B264_colour> colour = self->fC;
+            const Ptr<Object_08A0B264_colour> colour = self->colour;
             const u32 index = func_08B77BFC(game, token);
             GT_LOCAL(u32, name, 0x24u);
             construct_name_from_key(game, &name, index);

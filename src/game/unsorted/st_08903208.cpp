@@ -23,15 +23,15 @@ GT_FUNCTION(0x08903208u, intersect_line, Word, (Game &game, Ptr<Object_08900DE8>
     GT_FRAME(0x50u);
     GT_LOCAL(float, local_18, 0x18u);
     GT_LOCAL(u8, local_24, 0x24u);
-    if (object->f8C != 0u) {
-        const Ptr<Object_0890171C_grid> field_90 = object->f90;
+    if (object->first_list != 0u) {
+        const Ptr<Object_0890171C_grid> field_90 = object->grid;
         if (field_90 != 0u) {
-            const Ptr<float> inner = address_of(object->f20);
+            const Ptr<float> inner = address_of(object->bounds);
             GT_LOCAL(Object_088FB728_1, near_point, 0u);
             GT_LOCAL(Vector3, far_point, 0xCu);
             if ((result = clip_line_to_box(game, inner, &near_point, &far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->f0))) != 0u) {
-                const u32 top_level = object->f94 - 1u;
-                return intersect_segment_with_tree_2(game, object, destination, inner, &near_point.f0.x, &far_point.x, 0u, top_level, 0u);
+                const u32 top_level = object->level_count - 1u;
+                return intersect_segment_with_tree_2(game, object, destination, inner, &near_point.point.x, &far_point.x, 0u, top_level, 0u);
             }
             return result;
         }
@@ -50,8 +50,8 @@ GT_FUNCTION(0x08904970u, intersect_segment_2, Word, (Game &game, Ptr<Object_0890
     GT_LOCAL(Object_088FB8F8_2, far_point, 0xCu);
     u32 result = 0u;
     if (copy_and_clip_segment(game, inner, &near_point, &far_point, third, fourth) != 0u) {
-        const u32 top_level = self->f4C - 1u;
-        result = intersect_segment_with_tree_3(game, self, query, inner, &near_point.f0, &far_point.f0, 0u, top_level, 0u);
+        const u32 top_level = self->level_count - 1u;
+        result = intersect_segment_with_tree_3(game, self, query, inner, &near_point.f0, &far_point.point, 0u, top_level, 0u);
     }
     return result;
 }
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08905A18u, release_members_3, Void, (Game &game, Ptr<Object_08905A
         func_08BD2C50(game, object->f54);
         component = object->f84;
     }
-    if (component != 0u) func_08AF75A0(game, component);
+    if (component != 0u) reset_entries_if_held(game, component);
 }
 
 // With a component (word +0x84 of the block at +0x48) the work goes to 0x08AF7CB8. Otherwise 0x08AF7C8C runs for up to four slots
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08905AE4u, set_up_sprites, Void, (Game &game, Ptr<Object_08905AE4>
 }
 
 // Relocates an object that was moved: word +0 holds its old address; every member is told the distance moved.
-GT_FUNCTION(0x08905BE0u, func_08905BE0, Void, (Game &game, Ptr<Object_08905BE0> self)) {
+GT_FUNCTION(0x08905BE0u, relocate_moved_object_members, Void, (Game &game, Ptr<Object_08905BE0> self)) {
     u32 distance = 0u;
     {
         GT_FRAME(0x10u);
@@ -142,11 +142,11 @@ GT_FUNCTION(0x08905EB4u, advance_child_entries, Void, (Game &game, Ptr<Object_08
         for (u32 offset = 4u; offset <= 0x10u; offset += 4u) advance_inner_entries(game, word(game, self + offset), flag, value);
     }
     // The original jumps here with its frame closed.
-    advance_inner_entries(game, self->f14, flag, value);
+    advance_inner_entries(game, self->child_records, flag, value);
 }
 
 // Applies 100.0 and then minus `value` to the object's children, each step bracketed by 0x08905FD8 / 0x08905F54.
-GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
+GT_FUNCTION(0x08906038u, adjust_children_by_playback_value, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
     {
         GT_FRAME(0x20u);
         reset_child_records(game, self, 1u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08906038u, func_08906038, Void, (Game &game, Ptr<Object_08905EB4> 
 GT_FUNCTION(0x089061D8u, run_record_handlers, Void, (Game &game, Ptr<Object_089061D8> object)) {
     if (object == 0u) return;
     const Ptr<Object_08AF7FF8_1> record = object->f68;
-    run_entry_handlers_and_scripts(game, record->f0, record, 0u);
+    run_entry_handlers_and_scripts(game, record->header, record, 0u);
 }
 
 // Index, relative to the start 0x08907D64 gives, of the last 48-byte entry (table at +0x30, float key at +0x10) whose key is not
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089061D8u, run_record_handlers, Void, (Game &game, Ptr<Object_0890
 GT_FUNCTION(0x08907D6Cu, find_entry_index_by_key, Word, (Game &game, Ptr<Object_08907D5C> self, u32 context, float key)) {
     GT_FRAME(0x30u);
     const u32 start = func_08907D64(game);
-    const Ptr<Object_08907D6C_table> table = self->f30;
+    const Ptr<Object_08907D6C_table> table = self->table;
     if (key < table[start].f10) {
         return 0xFFFFFFFFu;
     }
@@ -205,7 +205,7 @@ GT_FUNCTION(0x0890815Cu, relocate_resource, Void, (Game &game, Ptr<Object_089081
         u32 index = 0u;
         do {
             const Ptr<Object_0890815C_entries> entries = object->f24;
-            func_08908098(game, entries + offset, delta);
+            relocate_rep4_resource_entry(game, entries + offset, delta);
             count = object->f20;
             ++index;
             offset += 0x7Cu;

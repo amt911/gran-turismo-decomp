@@ -28,20 +28,20 @@ using namespace structured;
 GT_FUNCTION(0x08A9A5F8u, hArray_construct_7, Word, (Game &game, Ptr<hArray> self, Ptr<Object_08A5D7F0_1> source)) {
     GT_FRAME(0x30u);
     hObject_construct_2(game, pointer_cast<Object_0881C378>(self), source);
-    self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
-    const u32 size = (source->f18 - source->f14) & ~3u;
-    self->f14.f0[0u] = 0u;
-    self->f14.f0[1u] = 0u;
-    self->f14.f8[0u] = 0u;
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    const u32 size = (source->f18 - source->begin) & ~3u;
+    self->elements.f0[0u] = 0u;
+    self->elements.f0[1u] = 0u;
+    self->elements.capacity[0u] = 0u;
     const Ptr<u32> buffer = allocate_memory(game, size, 4u);
     const u32 end = buffer + size;
-    self->f14.f0[0u] = buffer;
-    self->f14.f0[1u] = buffer;
-    const Ptr<u8> begin = source->f14;
+    self->elements.f0[0u] = buffer;
+    self->elements.f0[1u] = buffer;
+    const Ptr<u8> begin = source->begin;
     const Ptr<u32> finish = source->f18;
-    self->f14.f8[0u] = end;
-    const Ptr<u32> result = func_08C2DC4C(game, begin, finish, buffer);
-    self->f14.f0[1u] = result;
+    self->elements.capacity[0u] = end;
+    const Ptr<u32> result = copy_holder_range_into_h(game, begin, finish, buffer);
+    self->elements.f0[1u] = result;
     self->f20 = 0u;
     return result;
 }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AD9958u, drain_queue, Word, (Game &game, u32 index)) {
 // the item's index among the 240-byte items, or -1 when none was added.
 GT_FUNCTION(0x08B03BD0u, add_item_and_get_index, Word, (Game &game, Ptr<Object_088A386C_1> pool, Ptr<Object_088A82F8_2> rec, Ptr<Vector3> pair, Ptr<Vector4> quad, Ptr<Vector3> trip, Ptr<Vector3> trip_b, u32 six, u32 seven)) {
     Frame frame(game, 0x110u);
-    const Ptr<Object_08AFD994_1> list = pool->f0;
+    const Ptr<Object_08AFD994_1> list = pool->list;
     const u32 extra0 = u8_at(game, frame.at(0x110u));
     const u32 extra1 = word(game, frame.at(0x114u));
     const u32 extra2 = u8_at(game, frame.at(0x118u));
@@ -90,13 +90,13 @@ GT_FUNCTION(0x08B03BD0u, add_item_and_get_index, Word, (Game &game, Ptr<Object_0
     initialize_state(game, frame.at(0x10u), rec, pair, quad, trip, trip_b, six & 0xFFu, seven & 0xFFu);
     const Ptr<Object_08AFD67C> item = add_record(game, list, frame.at(0x10u));
     if (item == 0u) return 0xFFFFFFFFu;
-    Ptr<Object_08AFD994_1> owner = pool->f0;
-    const Ptr<Object_08B03BD0_first> first = owner->f0.f38;
-    if (first != owner->f0.f3C) {
+    Ptr<Object_08AFD994_1> owner = pool->list;
+    const Ptr<Object_08B03BD0_first> first = owner->record_array.row_count;
+    if (first != owner->record_array.constraint_count) {
         update_downward_query(game, item, first->f0);
-        owner = pool->f0;
+        owner = pool->list;
     }
-    const Ptr<Object_08AFD524> base = pointer_cast<Object_08AFD524>(owner->f0.f0);
+    const Ptr<Object_08AFD524> base = pointer_cast<Object_08AFD524>(owner->record_array.begin);
     return static_cast<u32>(signed_of(item - base) >> 4) * 0xEEEEEEEFu;
 }
 

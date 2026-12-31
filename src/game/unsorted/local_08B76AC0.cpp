@@ -39,15 +39,15 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
         Ptr<Object_08B7634C_1> found = 0u;
         if (flags & 1u) {
             if (flags & 4u) {
-                const Ptr<Object_08B7634C_1> table = object->fC;
-                const u32 high_start = table->f0[1u];
+                const Ptr<Object_08B7634C_1> table = object->table;
+                const u32 high_start = table->offsets[1u];
                 if (high_start != 0u) {
                     u32 low = 0u;
                     u32 high = high_start;
                     do {
                         const u32 mid = (low + high) >> 1;
-                        const Ptr<Object_08B7634C_1> entry = table->f8[mid];
-                        const u32 packed = get_augmentation_encoding(game, entry + 4u - entry->f0[1u]);
+                        const Ptr<Object_08B7634C_1> entry = table->entries[mid];
+                        const u32 packed = get_augmentation_encoding(game, entry + 4u - entry->offsets[1u]);
                         const u32 kind = packed & 0xFFu;
                         const u32 info = func_08B75EDC(game, kind, object);
                         const Ptr<u8> start_at = read_encoded_value_3(game, kind, info, entry + 8u, address_of(local_4));
@@ -63,16 +63,16 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
                     } while (low < high);
                 }
             } else if ((flags & 0x7F8u) != 0u) {
-                const Ptr<Object_08B7634C_1> table = object->fC;
+                const Ptr<Object_08B7634C_1> table = object->table;
                 const u32 kind = (flags >> 3u) & 0xFFu;
                 const u32 info = func_08B75EDC(game, kind, object);
-                const u32 total = table->f0[1u];
+                const u32 total = table->offsets[1u];
                 if (total != 0u) {
                     u32 low = 0u;
                     u32 high = total;
                     do {
                         const u32 mid = (low + high) >> 1;
-                        const Ptr<Object_08B7634C_1> entry = table->f8[mid];
+                        const Ptr<Object_08B7634C_1> entry = table->entries[mid];
                         const Ptr<u8> start_at = read_encoded_value_3(game, kind, info, entry + 8u, address_of(local_0));
                         read_encoded_value_3(game, kind & 0xFu, 0u, start_at, address_of(local_4));
                         const u32 start = local_0;
@@ -86,46 +86,46 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
                     } while (low < high);
                 }
             } else {
-                const Ptr<Object_08B7634C_1> table = object->fC;
-                u32 high = table->f0[1u];
+                const Ptr<Object_08B7634C_1> table = object->table;
+                u32 high = table->offsets[1u];
                 if (high != 0u) {
                     u32 low = 0u;
                     do {
                         const u32 mid = (low + high) >> 1;
-                        const Ptr<Object_08B7634C_1> entry = table->f8[mid];
-                        const u32 start = entry->f8[0u];
+                        const Ptr<Object_08B7634C_1> entry = table->entries[mid];
+                        const u32 start = entry->entries[0u];
                         const u32 key_now = word(game, frame.at(0x30u));
                         if (key_now < start) {
                             high = mid;
                         } else {
-                            if (key_now < start + entry->f8[1u]) { found = entry; break; }
+                            if (key_now < start + entry->entries[1u]) { found = entry; break; }
                             low = mid + 1u;
                         }
                     } while (low < high);
                 }
             }
         } else if (flags & 2u) {
-            for (u32 list = object->fC; word(game, list) != 0u; list += 4u) {
+            for (u32 list = object->table; word(game, list) != 0u; list += 4u) {
                 found = find_covering_node(game, object, word(game, list), word(game, frame.at(0x30u)));
                 if (found != 0u) break;
             }
         } else {
-            found = find_covering_node(game, object, object->fC, word(game, frame.at(0x30u)));
+            found = find_covering_node(game, object, object->table, word(game, frame.at(0x30u)));
         }
         return found;
     };
     const auto final_lookup = [&]() -> u32 {
-        if (word(game, frame.at(0x30u)) < object->f0) return 0u;
-        return lookup(object->f10);
+        if (word(game, frame.at(0x30u)) < object->key) return 0u;
+        return lookup(object->flags);
     };
-    const u32 entry_flags = object->f10;
+    const u32 entry_flags = object->flags;
     put(game, frame.at(0x30u), key);
     if (entry_flags & 1u) return lookup(entry_flags);
     const u32 initial_count = entry_flags >> 11;
     put(game, frame.at(0x2Cu), initial_count);
     if (initial_count == 0u) {
         if (entry_flags & 2u) {
-            u32 list = object->fC;
+            u32 list = object->table;
             if (word(game, list) != 0u) {
                 for (;;) {
                     const u32 counted = count_values_in_nodes_2(game, object, word(game, list));
@@ -137,16 +137,16 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
                 }
             }
             const u32 total = word(game, frame.at(0x2Cu));
-            object->f10 = (object->f10 & 0x7FFu) | (total << 11);
-            const u32 stored = object->f10;
-            if (total != (stored >> 11)) object->f10 = stored & 0x7FFu;
+            object->flags = (object->flags & 0x7FFu) | (total << 11);
+            const u32 stored = object->flags;
+            if (total != (stored >> 11)) object->flags = stored & 0x7FFu;
             if (total == 0u) return final_lookup();
         } else {
-            const u32 total = count_values_in_nodes_2(game, object, object->fC);
+            const u32 total = count_values_in_nodes_2(game, object, object->table);
             put(game, frame.at(0x2Cu), total);
-            object->f10 = (object->f10 & 0x7FFu) | (total << 11);
-            const u32 stored = object->f10;
-            if (total != (stored >> 11)) object->f10 = stored & 0x7FFu;
+            object->flags = (object->flags & 0x7FFu) | (total << 11);
+            const u32 stored = object->flags;
+            if (total != (stored >> 11)) object->flags = stored & 0x7FFu;
             if (total == 0u) return final_lookup();
         }
     }
@@ -159,12 +159,12 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
         const Ptr<Object_08B76AC0_second> second = gt_libc_malloc(game, bytes);
         put(game, frame.at(0xCu), second);
         if (second != 0u) second->f4 = 0u;
-        const u32 list_flags = object->f10;
+        const u32 list_flags = object->flags;
         const bool list_mode = (list_flags & 2u) != 0u;
         u32 list_end = 0u;
         Ptr<Object_08B7634C_1> list_start = 0u;
         if (list_mode) {
-            list_start = object->fC;
+            list_start = object->table;
             u32 list = list_start;
             while (word(game, list) != 0u) {
                 collect_frame_records(game, object, frame.at(8u), word(game, list));
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
             }
             list_end = list;
         } else {
-            collect_frame_records(game, object, frame.at(8u), object->fC);
+            collect_frame_records(game, object, frame.at(8u), object->table);
         }
         const Ptr<Object_08B76AC0_chain> chain = word(game, frame.at(8u));
         put(game, frame.at(0x28u), chain);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
             call_address(game, 0x08B77B04u, {word(game, frame.at(0x2Cu)), 0u, 0u});
             return call_address(game, 0x08B7721Cu, {}).v0;
         }
-        const u32 flags = object->f10;
+        const u32 flags = object->flags;
         const u32 comparator = (flags & 4u) ? 0x08B773C0u : ((flags & 0x7F8u) != 0u ? 0x08B760A8u : 0x08B76080u);
         put(game, frame.at(0x1Cu), comparator);
         const Ptr<Object_08B76AC0_merged_initial> merged_initial = word(game, frame.at(0xCu));
@@ -391,9 +391,9 @@ GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Obj
             }
         }
         const Ptr<Object_08B7634C_1> table = word(game, frame.at(8u));
-        table->f0[0u] = object->fC;
-        object->fC = table;
-        object->f10 |= 1u;
+        table->offsets[0u] = object->table;
+        object->table = table;
+        object->flags |= 1u;
     }
     return final_lookup();
 }

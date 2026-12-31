@@ -28,30 +28,30 @@ GT_FUNCTION(0x088AD4C4u, compute_single_body_impulse, Void, (Game &game, Ptr<Obj
     GT_LOCAL(Object_088AB868, turned, 0x10u);
     GT_LOCAL(Object_088AB868, pushed, 0x18u);
     GT_LOCAL(Vector4, quad, 0x20u);
-    const float negated = -object->f3E0.f4;
+    const float negated = -object->contact_result.y;
     const float vector_z = vector->z;
     const float vector_y = vector->y;
     const float vector_w = vector->w;
-    const float lateral = object->f3E0.f0;
+    const float lateral = object->contact_result.x;
     const float vector_x = vector->x;
     quad.z = vector_z;
     quad.y = vector_y;
     quad.w = vector_w;
-    pair.f4 = lateral;
+    pair.y = lateral;
     quad.x = vector_x;
-    pair.f0 = negated;
+    pair.x = negated;
     const float constant = g_08CDD108;
       // left in v0 for a callee that does not write it
     func_08B4D0C8(game, pointer_cast<Object_08B4D0C8>(&quad));
     multiply_matrix2_by_vector_copy(game, &turned, &quad, pointer_cast<Object_088AB868_2>(&pair));
-    u32 index = bits(object->f3E0.f8);
+    u32 index = bits(object->contact_result.f8);
     const float projected = cross_vector2(game, object + 0x284u + index * 40u, pointer_cast<Object_088AB868_2>(&turned));
-    const float divisor = object->f430;
-    index = bits(object->f3E0.f8);
+    const float divisor = object->inertia;
+    index = bits(object->contact_result.f8);
     const float scaled = -1.0f / divisor;
     multiply_matrix2_by_perpendicular(game, &pushed, vector, object + 0x284u + index * 40u);
     const float product = psp_mul(projected, scaled);
-    const float inverse = 1.0f / object->f42C;
+    const float inverse = 1.0f / object->mass;
     const float along = dot_vector2(game, pointer_cast<Object_08B4ABCC>(&pushed), &pair);
     const float denominator = inverse + psp_mul(product, along);
     float factor = 0.0f;
@@ -59,8 +59,8 @@ GT_FUNCTION(0x088AD4C4u, compute_single_body_impulse, Void, (Game &game, Ptr<Obj
         const float cross = dot_vector2(game, record, &pair);
         factor = psp_mul(-(constant + 1.0f), cross) / denominator;
     }
-    const float x = pair.f0;
-    const float y = pair.f4;
+    const float x = pair.x;
+    const float y = pair.y;
     copy[0] = x;
     copy[1] = y;
     scale_vector2(game, &copy[0], factor);
@@ -77,8 +77,8 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    const Ptr<Object_088BB57C> info = self->f24;
-    const u32 mode = info->fF;
+    const Ptr<Object_088BB57C> info = self->state;
+    const u32 mode = info->mode;
     const float small = float_of(0x3E8E38E4u);
     const float small_neg = float_of(0xBE8E38E4u);
     const float third = float_of(0x3F860A92u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
     if (mode == 1u) {
         u32 result = 1u;  // the mode value is also the default answer (v0 = s4)
         if (angle < angle2) {
-            if (float_of(0x3F555556u) < self->f4.f4->f6C4) {
+            if (float_of(0x3F555556u) < self->f4.scale_object->f6C4) {
                 result = 0u;
             } else {
                 result = 2u;
@@ -97,23 +97,23 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
         return result;
     }
     if (mode == 2u) {
-        if (!(float_of(0x3F32B8C2u) <= angle) && !(self->f4.f4->f6C4 <= float_of(0x41055556u))) {
+        if (!(float_of(0x3F32B8C2u) <= angle) && !(self->f4.scale_object->f6C4 <= float_of(0x41055556u))) {
             return 0u;
         }
         if (flag_b == 0u) {
             return 2u;
         }
         const Ptr<Object_088BBED4> owner = self->f1C;
-        const u32 answer = call_virtual(game, owner, 0x18u, {owner, info->f10}).v0;
+        const u32 answer = call_virtual(game, owner, 0x18u, {owner, info->phase}).v0;
         if (answer != 0u) {
-            const Ptr<Object_08865F04_2> first = self->f4.f8;
-            const u32 second = self->f4.fC;
+            const Ptr<Object_08865F04_2> first = self->f4.data_table;
+            const u32 second = self->f4.index;
             const Ptr<Object_088BBED4> holder = self->f1C;
-            const u32 byte0 = info->f10;
-            const u32 byte1 = info->f11;
+            const u32 byte0 = info->phase;
+            const u32 byte1 = info->index;
             const Ptr<float> values = get_entry_data(game, first, second);
             const float measured_angle = get_curve_point_and_heading(game, holder, byte0, byte1, 0u, *values);
-            const Ptr<Object_088BC000_result> model = pointer_cast<Object_088BC000_result>(self->f4.f4);
+            const Ptr<Object_088BC000_result> model = pointer_cast<Object_088BC000_result>(self->f4.scale_object);
             local_4 = measured_angle;
             local_0 = model->f704;
             const float measured = get_angle_difference(game, &local_4, &local_0);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
                 return 1u;
             }
         }
-        const float limit = self->f4.f4->f6C4;
+        const float limit = self->f4.scale_object->f6C4;
         if (!(small <= limit) && !(limit <= small_neg)) {
             return 1u;
         }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
         return 1u;
     }
     if (flag_b != 0u) {
-        const float limit = self->f4.f4->f6C4;
+        const float limit = self->f4.scale_object->f6C4;
         if (!(small <= limit) && !(limit <= small_neg)) {
             return 1u;
         }

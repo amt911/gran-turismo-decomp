@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A18494u, place_item_in_line, Void, (Game &game, Ptr<Object_08A17
 
     const float margin_width = static_cast<float>(signed_of(local_14 + local_18));
     const float margin_height = static_cast<float>(signed_of(local_1C + local_20));
-    const Ptr<Object_08A17D24_answer> child = self->f0;
+    const Ptr<Object_08A17D24_answer> child = self->answer;
     const bool fixed_width = child->f4 != 0u;
     const float total_height = margin_height + height_slot;
     float total_width = margin_width + width_slot;
@@ -53,34 +53,34 @@ GT_FUNCTION(0x08A18494u, place_item_in_line, Void, (Game &game, Ptr<Object_08A17
         total_width = child->f10;
         width_slot = total_width - margin_width;
     }
-    if (local_0 != 0u) total_width = add_in_order(self->f4, total_width);
+    if (local_0 != 0u) total_width = add_in_order(self->width, total_width);
 
     const u32 kind = map_flag_bits_to_code(game, self, object);
     const float left = static_cast<float>(s32_at(game, address_of(local_14)));
     if (kind == 2u) {
-        const float far_edge = self->fC;
-        const Ptr<Object_08A17D24_answer> layout = self->f0;
+        const float far_edge = self->far_edge;
+        const Ptr<Object_08A17D24_answer> layout = self->answer;
         x_slot = (far_edge - total_width) + left;
-        self->fC = far_edge - (total_width + static_cast<float>(layout->f8));
+        self->far_edge = far_edge - (total_width + static_cast<float>(layout->f8));
     } else {
-        const float near_edge = self->f8;
-        const Ptr<Object_08A17D24_answer> layout = self->f0;
+        const float near_edge = self->near_edge;
+        const Ptr<Object_08A17D24_answer> layout = self->answer;
         x_slot = near_edge + left;
-        self->f8 = add_in_order(total_width + static_cast<float>(layout->f8), near_edge);
+        self->near_edge = add_in_order(total_width + static_cast<float>(layout->f8), near_edge);
     }
 
     if (local_0 != 0u) {
         if (local_2 != 0u) {
-            width_slot = add_in_order(self->f4, width_slot);
+            width_slot = add_in_order(self->width, width_slot);
         } else {
-            const float scale = self->f4;
+            const float scale = self->width;
             x_slot = add_in_order(psp_mul(scale, local_24), x_slot);
         }
     }
 
     if (local_1 != 0u) {
-        const float top = self->f10;
-        const float spare = (self->f14 - top) - total_height;
+        const float top = self->top;
+        const float spare = (self->bottom - top) - total_height;
         const bool stretch = local_3 != 0u;
         const float margin_top = static_cast<float>(s32_at(game, address_of(local_1C)));
         if (stretch) {
@@ -90,8 +90,8 @@ GT_FUNCTION(0x08A18494u, place_item_in_line, Void, (Game &game, Ptr<Object_08A17
             y_slot = add_in_order(top + margin_top, psp_mul(spare, float_at(game, frame.at(0x28u))));
         }
     } else {
-        const float bottom = self->f14;
-        const float top = self->f10;
+        const float bottom = self->bottom;
+        const float top = self->top;
         if (0.0f < (bottom - top) - total_height) {
             const float lowest = top + static_cast<float>(s32_at(game, address_of(local_1C)));
             if (y_slot < lowest) {

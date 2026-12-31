@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A38418u, mRandom_mt_seed, Word, (Game &game, u32 self, u32 holde
 GT_FUNCTION(0x08A388ACu, mRandom_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->f0->f108;
+    const u32 set_name = object->method_table->f108;
     String_from_text(game, name, text_08CAD29C, frame.at(1u));
     call_pointer(game, set_name, {object, name});
 
@@ -162,13 +162,13 @@ GT_FUNCTION(0x08A38CCCu, mProgress_enlist_class, Word, (Game &game, u32 phase, u
 GT_FUNCTION(0x08A38D28u, update_progress_time_estimate, Void, (Game &game, Ptr<Object_08A38BE0> object, float limit)) {
     const Ptr<Object_08A38BE0> self = object;  // s0
     GT_FRAME(0x20u);
-    const float bound = self->f14;  // f1
+    const float bound = self->base;  // f1
     const float larger = (limit < bound) ? bound : limit;
-    float value = self->f18;  // f20
+    float value = self->span;  // f20
     if (!(value <= larger)) value = larger;
-    self->f20 = value;
-    if (value < self->f24.f8) self->f24.f8 = value;
-    if (value == self->f14 || self->f30 == 0.0f) {
+    self->top = value;
+    if (value < self->displayed_progress.z_position) self->displayed_progress.z_position = value;
+    if (value == self->base || self->f30 == 0.0f) {
         self->f30 = value;
         GuestResult first = call_address(game, 0x08B2E05Cu, {});
         self->f38 = first.v0;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A38D28u, update_progress_time_estimate, Void, (Game &game, Ptr<O
     const float average = sum / static_cast<float>(static_cast<s32>(positives));  // f3
     if (!(0.0f < average)) return;
     if (static_cast<s32>(positives) < 5) return;
-    const float span = self->f18 - self->f20;
+    const float span = self->span - self->top;
     const float current = self->f40;  // f4
     const float adjusted = span / average;             // f0
     if (current <= 0.0f || adjusted < current) self->f40 = adjusted;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A38FD4u, mProgress_construct_2, Word, (Game &game, Ptr<mProgress
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f18 = 1.0f;
-    self->f0 = methods_08CCB088;
+    self->method_table = methods_08CCB088;
     self->f14 = 0u;
     self->f1C = 0u;
     self->f20 = 0u;
@@ -384,7 +384,7 @@ GT_FUNCTION(0x08A398F4u, mPipe_construct, Void, (Game &game, Ptr<Object_08A398F4
         GT_FRAME(0x10u);
         {
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-            self->f0 = methods_08CCC730;
+            self->method_table = methods_08CCC730;
         }
     }
     Class_08CD1E60_construct(game, address_of(self->f14));
@@ -394,7 +394,7 @@ GT_FUNCTION(0x08A398F4u, mPipe_construct, Void, (Game &game, Ptr<Object_08A398F4
 GT_FUNCTION(0x08A39928u, mPipe_construct_2, Word, (Game &game, Ptr<Object_08A398F4> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CCC730;
+    self->method_table = methods_08CCC730;
     frame.close();
     return Class_08CD1E60_construct(game, address_of(self->f14));
 }
@@ -515,14 +515,14 @@ GT_FUNCTION(0x08A39D6Cu, mPipe_new_into, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x08A39DACu, mPipe_destroy_2, Word, (Game &game, Ptr<Object_08A398F4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCC730;
+        self->method_table = methods_08CCC730;
         Class_08CD1E60_destroy(game, address_of(self->f14));
     }
     return SlotObject_destroy(game, self + 0x0u);
 }
 
 GT_FUNCTION(0x08A39DE4u, mPipe_destroy, Word, (Game &game, Ptr<Object_08A398F4> self)) {
-    self->f0 = methods_08CCC730;
+    self->method_table = methods_08CCC730;
     {
         GT_FRAME(0x10u);
         Class_08CD1E60_destroy(game, address_of(self->f14));
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08A39E1Cu, mPipe_destroy_and_free, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         {
-            self->f0 = methods_08CCC730;
+            self->method_table = methods_08CCC730;
             Class_08CD1E60_destroy(game, address_of(self->f14));
             SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         }
@@ -706,13 +706,13 @@ GT_FUNCTION(0x08A3AA10u, mMusic_holder_from_2, Word, (Game &game, Ptr<u32> self,
 GT_FUNCTION(0x08A3AA50u, mMusic_construct_2, Word, (Game &game, Ptr<mMusic> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBB9A0;
+    self->method_table = methods_08CBB9A0;
     self->f1C = 0xFFFFFFFFu;
     self->f20 = 1.0f;
     self->f24 = 1u;
-    self->f14 = 0u;
-    self->f18 = 0u;
-    self->f28 = 0.0f;
+    self->source = 0u;
+    self->playback_handle = 0u;
+    self->fade_time = 0.0f;
     self->f2C = 0u;
     Holder_make_empty(game, self + 0x30u);
     frame.close();
@@ -753,10 +753,10 @@ GT_FUNCTION(0x08A3AE10u, mMusic_new_object_2, Word, (Game &game, Ptr<u32> contai
 // base destructor at +0, then the release of the whole object in a tail call.
 GT_FUNCTION(0x08A3AEE8u, mMusic_destroy_and_free, Void, (Game &game, Ptr<mMusic> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBB9A0;
+    self->method_table = methods_08CBB9A0;
     unload_source(game, self);
     gt_core_holder_destroy(game, self + 0x34u);
-    gt_core_holder_destroy(game, address_of(self->f30));
+    gt_core_holder_destroy(game, address_of(self->core_holder));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     frame.close();
     free_memory(game, self);
@@ -817,7 +817,7 @@ GT_FUNCTION(0x08A3B5CCu, mMusic_register_members, Word, (Game &game, Ptr<Object_
         {text_08CAD65C, 0x08A3B160u, 0x08A3AB70u},
     };
     GT_FRAME(0x20u);
-    const u32 handler = self->f0->f108;
+    const u32 handler = self->method_table->f108;
     String_from_text(game, frame.at(4), text_08CAD544, frame.at(1));
     call_pointer(game, handler, {self, frame.at(4)});
     const u32 text = word(game, frame.at(4));

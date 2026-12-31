@@ -52,9 +52,9 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
 GT_FUNCTION(0x0882C234u, mOrganizer_destroy_and_free, Void, (Game &game, Ptr<mOrganizer> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBBBC0;
+        self->method_table = methods_08CBBBC0;
         self->f14 = 0u;
-        const Ptr<Object_0882C234_holder_slot> holder_slot = address_of(self->f18);
+        const Ptr<Object_0882C234_holder_slot> holder_slot = address_of(self->holder_slot);
         const Ptr<Object_0882C234_holder> holder = holder_slot->f4;
         if (holder != 0u) {
             const Ptr<u32> vtable = holder->f0;

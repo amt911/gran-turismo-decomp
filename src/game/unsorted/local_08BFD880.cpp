@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C05158u, func_08C05158, Void, (Game &game, u32 object, u32 name,
     pair_call_b(game, object, name, second, third, method_08C8D200, 0x08C05038u);
 }
 
-GT_FUNCTION(0x08C06ED8u, func_08C06ED8, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA7440, u32 second, u32 third)) {
+GT_FUNCTION(0x08C06ED8u, register_m_3, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA7440, u32 second, u32 third)) {
     pair_call_b(game, object, text_08CA7440, second, third, method_08C8D394, 0x08C06DB8u);
 }
 
@@ -72,11 +72,11 @@ GT_FUNCTION(0x08C0B7DCu, func_08C0B7DC, Void, (Game &game, u32 object, u32 name,
     pair_call_b(game, object, name, second, third, method_08C8D9EC, 0x08C0B6BCu);
 }
 
-GT_FUNCTION(0x08C0F43Cu, func_08C0F43C, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA89CC, u32 second, u32 third)) {
+GT_FUNCTION(0x08C0F43Cu, register_composite_actor_bound_member, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA89CC, u32 second, u32 third)) {
     pair_call_b(game, object, text_08CA89CC, second, third, method_08C8DB8C, 0x08C0F31Cu);
 }
 
-GT_FUNCTION(0x08C0FA48u, func_08C0FA48, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA8AA0, u32 second, u32 third)) {
+GT_FUNCTION(0x08C0FA48u, register_composite_bound_member, Void, (Game &game, Ptr<Object_08808D54> object, u32 text_08CA8AA0, u32 second, u32 third)) {
     pair_call_b(game, object, text_08CA8AA0, second, third, method_08C8DC10, 0x08C0F928u);
 }
 

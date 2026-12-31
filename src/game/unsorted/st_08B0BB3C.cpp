@@ -32,7 +32,7 @@ GT_FUNCTION(0x08B0BB3Cu, load_table_from_file, Word, (Game &game, Ptr<Object_08B
     GT_LOCAL(Object_08AC04B4_4, local_18, 0x18u);
     GT_LOCAL(u32[4], local_24, 0x24u);
     if (self->f8 != 0u) {
-        const u32 length = self->f10;
+        const u32 length = self->length;
         const u32 data = self->fC;
         local_18.f0 = 1u;
         local_18.f4 = data;
@@ -66,20 +66,20 @@ GT_FUNCTION(0x08B0BB3Cu, load_table_from_file, Word, (Game &game, Ptr<Object_08B
     const u32 word5 = word(game, frame.at(0x38u));
     const u32 word6 = word(game, frame.at(0x3Cu));
     const u32 word7 = word(game, frame.at(0x40u));
-    record->f0[1u] = word1;
-    record->f0[2u] = word2;
-    record->f0[3u] = word3;
-    record->f0[4u] = word4;
-    record->f0[5u] = word5;
-    record->f0[6u] = word6;
-    record->f0[7u] = word7;
-    record->f0[0u] = word0;
+    record->header[1u] = word1;
+    record->header[2u] = word2;
+    record->header[3u] = word3;
+    record->header[4u] = word4;
+    record->header[5u] = word5;
+    record->header[6u] = word6;
+    record->header[7u] = word7;
+    record->header[0u] = word0;
     const u32 payload = __builtin_bswap32(word(game, frame.at(0x3Cu))) - 0x20u;
     local_0[0] = record + 0x20u;
     local_0[1] = payload;
     forward_value_with_flag(game, object, address_of(local_0[0]));
     relocate_swapped_table(game, record, record);
-    self->f4 = record;
+    self->table = record;
     self->f0 = 0u;
     return 1u;
 }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B0C174u, probe_table_file, Void, (Game &game, Ptr<Object_08B0B29
 
 // (phase, priority): answers 0xFFFF; for phase 1 (or 0) with priority 0xFFFF tail-calls 0x08B34DA8 (or 0x08B34DA0)
 // with 0x08D47454.
-GT_FUNCTION(0x08B0C380u, func_08B0C380, Void, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08B0C380u, run_static_object_phase, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) func_08B34DA8(game, &g_08D47454);
         return;
@@ -134,11 +134,11 @@ GT_FUNCTION(0x08B0DF18u, invoke_second_callback, Void, (Game &game, Ptr<Object_0
 // defaults up to +0xF4.
 GT_FUNCTION(0x08B0E0CCu, Class_08CD7C38_construct_2, Word, (Game &game, Ptr<Object_08B0DC34> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD7C38;
-    RecursiveLock_reset(game, address_of(self->f4));
-    self->f4.f2C.f0 = 0u;
-    self->f4.f2C.f4 = 0u;
-    self->f4.f2C.f8.f0 = 0u;
+    self->method_table = methods_08CD7C38;
+    RecursiveLock_reset(game, address_of(self->recursive_lock));
+    self->recursive_lock.node.f0 = 0u;
+    self->recursive_lock.node.f4 = 0u;
+    self->recursive_lock.node.f8.f0 = 0u;
     func_08C4C7E0(game, self + 0x3Cu, self);
     put(game, self + 0x48u, 0u);
     put(game, self + 0x4Cu, 0u);
@@ -180,13 +180,13 @@ GT_FUNCTION(0x08B0E498u, invoke_first_callback, Void, (Game &game, Ptr<Object_08
 // the byte was set tail-calls 0x08B0DEB0(self).
 GT_FUNCTION(0x08B0E5B8u, detach_child, Void, (Game &game, Ptr<Object_08AC0248_1> self, Ptr<Object_08AC0248_1> other)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ACD404_1> sub = address_of(self->f4);
-    const Ptr<Object_08C3C65C> list = address_of(self->fF8);
+    const Ptr<Object_08ACD404_1> sub = address_of(self->lock);
+    const Ptr<Object_08C3C65C> list = address_of(self->child_list);
     const Ptr<Object_0886B5A4> flag_address = other + 0x5Cu;
     RecursiveLock_acquire(game, sub);
     u32 value = 0u;
     if (self == word(game, other + 0x58u)) {
-        self->fF8.f10 += 1u;
+        self->child_list.f10 += 1u;
         if (is_node_in_list(game, pointer_cast<Object_08B1FBAC>(list), flag_address) != 0u) {
             const u32 extra = word(game, other + 0xECu);
             if (extra != 0u) put(game, self + 0xECu, extra);
@@ -207,10 +207,10 @@ GT_FUNCTION(0x08B0E5B8u, detach_child, Void, (Game &game, Ptr<Object_08AC0248_1>
 GT_FUNCTION(0x08B0E964u, Class_08CD7C68_destroy_and_free, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD7C68;
-        self->fF8.f0 = methods_08CD7C98;
+        self->method_table = methods_08CD7C68;
+        self->fF8.method_table = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
-        func_08B0DDDC(game, address_of(self->f0));
+        func_08B0DDDC(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }

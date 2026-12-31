@@ -39,8 +39,8 @@ GT_FUNCTION(0x08A155B8u, measure_distance_and_angle, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     *out_angle = 0.0f;
     *out_distance = 10000.0f;
-    const float low = object->f14;
-    const float high = object->f1C;
+    const float low = object->low_limit;
+    const float high = object->high_limit;
     if (!(psp_mul(low + high, 0.5f) < psp_mul(point->f0 + point->f8, 0.5f))) {
         return 0u;
     }
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A155B8u, measure_distance_and_angle, Word, (Game &game, Ptr<Obje
         dz = (other_z - high) + 1.0f;
     }
     const float along = other->w;
-    const float limit = object->f18;
+    const float limit = object->limit;
     const float other_along = other->y;
     float candidate;
     float distance;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A155B8u, measure_distance_and_angle, Word, (Game &game, Ptr<Obje
         // c.le along, limit; bc1fl skips this path when false or unordered
         candidate = std::fabs(dx) < std::fabs(dz) ? dx : dz;
         distance = limit - along;
-    } else if (!(object->f20 <= other_along)) {
+    } else if (!(object->upper_limit <= other_along)) {
         if (0.0f <= dx) {
             if (0.0f <= dz && !(dx < dz)) dx = dz;
             *out_distance = dx;
@@ -77,12 +77,12 @@ GT_FUNCTION(0x08A155B8u, measure_distance_and_angle, Word, (Game &game, Ptr<Obje
         return 0u;
     } else {
         candidate = std::fabs(dx) < std::fabs(dz) ? dx : dz;
-        distance = other_along - object->f20;
+        distance = other_along - object->upper_limit;
     }
     const float angle = psp_mul(compute_arctangent2_checked(game, distance, candidate) / float_of(0x40490FDBu), 180.0f);
     *out_distance = std::sqrt(psp_mul(candidate, candidate) + psp_mul(distance, distance));
     *out_angle = angle;
-    return angle < object->fC ? 1u : 0u;
+    return angle < object->angle_limit ? 1u : 0u;
 }
 
 // (object, ...): tail-calls 0x08A0D048 with the arguments shifted up one register; the word behind the object's word
@@ -100,15 +100,15 @@ GT_FUNCTION(0x08A17EBCu, get_rectangle_in_order, Void, (Game &game, Ptr<Object_0
 // body 0x08D74FD0, then calls 0x0897D548 and 0x08B64654 on self.
 GT_FUNCTION(0x08A19E50u, Class_08CD0658_destroy_and_free, Void, (Game &game, Ptr<Object_08A19688> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD0658;
-    gt_core_holder_destroy(game, address_of(self->f24));
-    const u32 buffer = self->f4;
+    self->method_table = methods_08CD0658;
+    gt_core_holder_destroy(game, address_of(self->core_holder));
+    const u32 buffer = self->string;
     const u32 body = buffer - 0xCu;
     if (body != &g_08D74FD0) {
         const s32 uses_left = signed_of(exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu));
         if (uses_left <= 0) String_free_block(game, body);
     }
-    func_0897D548(game, address_of(self->f0));
+    func_0897D548(game, address_of(self->method_table));
     operator_delete(game, self);
 }
 
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A1B34Cu, initialize_static_pair_and_slot_2, Void, (Game &game, P
 GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(0x4u);
-    const u32 handler = self->f0->f108;
+    const u32 handler = self->method_table->f108;
     String_from_text(game, name, text_08CAA224, frame.at(0x1u));
     call_address(game, handler, {self, name});
     const u32 text = word(game, name);
@@ -181,13 +181,13 @@ GT_FUNCTION(0x08A1CDBCu, fill_info_block, Void, (Game &game, Ptr<Object_08A1CDBC
         default: break;
         }
     }
-    object->f4 = kind;
+    object->kind = kind;
     func_08B2ED74(game, 9u, object + 8u);
     object->f0 = 0x600u;
-    object->fC = get_ranged_priority(game, 5u, 0xFFFFFFFFu);
-    object->f10 = get_ranged_priority(game, 3u, 2u);
-    object->f14 = get_ranged_priority(game, 3u, 0u);
-    object->f18 = get_ranged_priority(game, 6u, 0xFFFFFFFFu);
+    object->first_priority = get_ranged_priority(game, 5u, 0xFFFFFFFFu);
+    object->second_priority = get_ranged_priority(game, 3u, 2u);
+    object->third_priority = get_ranged_priority(game, 3u, 0u);
+    object->fourth_priority = get_ranged_priority(game, 6u, 0xFFFFFFFFu);
 }
 
 // (out holder, count, args): a script native; does nothing for count <= 0. Takes the object at args[0], calls its
@@ -232,15 +232,15 @@ GT_FUNCTION(0x08A1F328u, MAX_LAPTIME1000_LoadTextureSetFromMemory, Void, (Game &
     GT_LOCAL(u32, cell, 0x1Cu);
     func_08A6BA44(game, &cell);
     u32 slot = get_or_insert_value_by_text(game, &cell, text_08CAA624);
-    if (slot != address_of(name_one)) gt_core_holder_reset(game, slot, name_one.f0);
+    if (slot != address_of(name_one)) gt_core_holder_reset(game, slot, name_one.core);
     slot = get_or_insert_value_by_text(game, &cell, text_08CAA62C);
-    if (slot != address_of(name_two)) gt_core_holder_reset(game, slot, name_two.f0);
+    if (slot != address_of(name_two)) gt_core_holder_reset(game, slot, name_two.core);
     Holder_copy_3(game, address_of(local_0), &cell);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     gt_core_holder_destroy(game, &local_0);
     gt_core_holder_destroy(game, &cell);
-    gt_core_holder_destroy(game, &name_two.f0);
-    gt_core_holder_destroy(game, &name_one.f0);
+    gt_core_holder_destroy(game, &name_two.core);
+    gt_core_holder_destroy(game, &name_one.core);
 }
 
 } // namespace gt::game

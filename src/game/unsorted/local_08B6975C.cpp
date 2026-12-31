@@ -166,7 +166,7 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
         u32 pointer = frame.at(0x10u);
         u32 terms = 3u;
         for (;;) {
-            const u32 zero_test = func_08B71980(game, word(game, pointer), word(game, pointer + 4u), 0u, 0u);
+            const u32 zero_test = compare_doubles_for_power(game, word(game, pointer), word(game, pointer + 4u), 0u, 0u);
             pointer -= 8u;
             if (zero_test != 0u) break;
             terms -= 1u;

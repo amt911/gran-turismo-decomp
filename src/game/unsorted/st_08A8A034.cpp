@@ -73,25 +73,25 @@ GT_FUNCTION(0x08A907CCu, append_entry_get_index, Word, (Game &game, Ptr<hCode> s
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     put(game, slot, value);
-    const Ptr<Object_08A907CC_object> probe = self->f30;
+    const Ptr<Object_08A907CC_object> probe = self->holder;
     if (probe == 0u) gt_core_null_object_check(game);
     const u32 begin = probe->f1C.f0;
-    const u32 range_end = probe->f1C.f4;
+    const u32 range_end = probe->f1C.end;
     const u32 count = static_cast<u32>(static_cast<s32>(range_end - begin) >> 2);
-    const Ptr<Object_08A907CC_object> object = self->f30;
+    const Ptr<Object_08A907CC_object> object = self->holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08C2ABE4> vec = address_of(object->f1C);
-    const Ptr<Object_08C2C09C_1> storage_end = vec->f4;
-    const u32 capacity = vec->f8;
+    const Ptr<Object_08C2C09C_1> storage_end = vec->end;
+    const u32 capacity = vec->capacity;
     if (storage_end == capacity) {
-        func_08C2C09C(game, vec, storage_end, slot);
+        insert_word_with_word_copy_helpers(game, vec, storage_end, slot);
     } else {
         Ptr<Object_08C2C09C_1> next_end = storage_end;
         if (next_end != 0u) {
-            next_end->f0 = word(game, slot);
-            next_end = vec->f4;
+            next_end->record = word(game, slot);
+            next_end = vec->end;
         }
-        vec->f4 = next_end + 4u;
+        vec->end = next_end + 4u;
     }
     return count;
 }

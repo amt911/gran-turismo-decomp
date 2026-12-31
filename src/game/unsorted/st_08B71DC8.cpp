@@ -54,8 +54,8 @@ using namespace st_08B71DC8;
 GT_FUNCTION(0x08B71DC8u, convert_double_to_int, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
-    local_0.f0 = low;
-    local_0.f4 = high;
+    local_0.low_word = low;
+    local_0.high_word = high;
     unpack_double(game, &local_0, frame.at(8u));
     const u32 kind = word(game, frame.at(8u));
     if (kind == 2u || kind < 2u) {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B760A8u, compare_entry_keys_2, Word, (Game &game, Ptr<Object_08B
 }
 
 // Allocates 0x18 bytes and hands them, with `object`, to 0x08B76904.
-GT_FUNCTION(0x08B76910u, func_08B76910, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08B76910u, allocate_and_register_interrupt_record, Void, (Game &game, u32 object)) {
     u32 block;
     {
         GT_FRAME(0x10u);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B76910u, func_08B76910, Void, (Game &game, u32 object)) {
 
 // Converts the codes `code` and `mode` through their selectors and passes them with the sign-extended 64-bit `value`
 // to platform::lseek; a negative converted code answers -9.
-GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, u32 mode)) {
+GT_FUNCTION(0x08B77524u, seek_file_translate_codes, Word, (Game &game, u32 code, u32 value, u32 mode)) {
     GT_FRAME(0x10u);
     // What a1 holds during all the calls.
     const u32 second = code == 1u ? value : 2u;
@@ -216,14 +216,14 @@ GT_FUNCTION(0x08B77F84u, open_stream_on_descriptor, Word, (Game &game, Ptr<u32> 
         return 0u;
     }
     const u32 type = static_cast<u32>(static_cast<s32>(static_cast<s16>(index)));
-    record->fC = type;
-    if ((local_0 & 8u) != 0u) record->fC = type | 0x100u;
-    record->f20 = 0x08B7B6F0u;
-    record->f24 = 0x08B7B780u;
-    record->fE = id;
-    record->f28 = 0x08B7B804u;
+    record->flags = type;
+    if ((local_0 & 8u) != 0u) record->flags = type | 0x100u;
+    record->hook = 0x08B7B6F0u;
+    record->writer = 0x08B7B780u;
+    record->descriptor = id;
+    record->seek = 0x08B7B804u;
     record->f2C = 0x08B7B898u;
-    record->f1C = record;
+    record->handle = record;
     return record;
 }
 
@@ -242,16 +242,16 @@ GT_FUNCTION(0x08B7865Cu, open_file_stream, Word, (Game &game, Ptr<Object_08B7865
     }
     const u32 handle = open_file_storing_errno(game, object, path, local_0, 0x1B6u);
     if (signed_of(handle) < 0) {
-        entry->fC = 0u;
+        entry->flags = 0u;
         return 0u;
     }
-    entry->fE = handle;
-    entry->f20 = 0x08B7B6F0u;
-    entry->f24 = 0x08B7B780u;
-    entry->f28 = 0x08B7B804u;
+    entry->descriptor = handle;
+    entry->hook = 0x08B7B6F0u;
+    entry->writer = 0x08B7B780u;
+    entry->seek = 0x08B7B804u;
     entry->f2C = 0x08B7B898u;
-    entry->fC = flags;
-    entry->f1C = entry;
+    entry->flags = flags;
+    entry->handle = entry;
     if ((flags & 0x100u) != 0u) seek_stream_reentrant(game, address_of(object->f0), entry, 0u, 2u);
     return entry;
 }

@@ -100,19 +100,19 @@ static void insert_word_157(Game &game, u32 word_vector, u32 insert_position, u3
 
 // Lower bound in a string-keyed tree (this, key): returns the first node whose key is not less than `key`, or the end
 // node (this + 4). Nodes hold left at +8, right at +0xC and the key at +0x10; this[0] is the comparator.
-GT_FUNCTION(0x08C287ACu, func_08C287AC, Word, (Game &game, Ptr<Object_08C28648> value, Ptr<Object_08C287AC_1> search_key)) {
+GT_FUNCTION(0x08C287ACu, find_string_tree_lower_bound, Word, (Game &game, Ptr<Object_08C28648> value, Ptr<Object_08C287AC_1> search_key)) {
     const Ptr<Object_08C28648> tree = value;
     const Ptr<Object_08C287AC_1> key = search_key;
     Frame frame(game, 0x50u);
     const u32 candidate = frame.at(0x10u);
-    Ptr<Object_08C28648_1> node = tree->f4.f4;
+    Ptr<Object_08C28648_1> node = tree->header.f4;
     put(game, candidate, tree + 4u);
     while (node != 0u) {
-        const Ptr<Object_08A80F84> comparator = tree->f0;
+        const Ptr<Object_08A80F84> comparator = tree->comparator;
         if (string_less_157(game.rt, game.ctx, frame, comparator, node + 0x10u, key) != 0u) {
-            node = node->fC;
+            node = node->next;
         } else {
-            const Ptr<Object_08C28648_1> next = node->f8;
+            const Ptr<Object_08C28648_1> next = node->left;
             put(game, candidate, node);
             node = next;
         }
@@ -128,10 +128,10 @@ GT_FUNCTION(0x08C28918u, insert_string_pair_node, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08B5F2B8_1> parent = parent_node;
     const Ptr<Object_08C28918_3> value = string_pair;
     Frame frame(game, 0x40u);
-    const Ptr<Object_08B5F174> header = address_of(map->f4);
+    const Ptr<Object_08B5F174> header = address_of(map->tree_header);
     u32 left = 1u;
     if (force_left == 0u && parent != header) {
-        const Ptr<Object_08C28918_comparator> comparator = map->f0;
+        const Ptr<Object_08C28918_comparator> comparator = map->comparator;
         left = string_less_157(game.rt, game.ctx, frame, comparator, value, parent + 0x10u) != 0u ? 1u : 0u;
     }
     const Ptr<Object_08B5F2B8_1> node = allocate_memory(game, 0x18u, 4u);
@@ -140,12 +140,12 @@ GT_FUNCTION(0x08C28918u, insert_string_pair_node, Word, (Game &game, Ptr<Object_
         Holder_copy_3(game, node + 0x14u, address_of(value->f4));
     }
     tree_insert_and_rebalance(game, left, node, parent, header);
-    map->f4.f10.f0 += 1u;
+    map->tree_header.entry.f0 += 1u;
     return node;
 }
 
 // Vector-of-words insert (vector, position, value pointer), with the helpers 0x08C2AA90 (copy) and 0x08C2AA80 (destroy).
-GT_FUNCTION(0x08C2ABE4u, func_08C2ABE4, Void, (Game &game, Ptr<Object_08C2ABE4> vector, u32 position, u32 value)) {
+GT_FUNCTION(0x08C2ABE4u, insert_into_word_vector, Void, (Game &game, Ptr<Object_08C2ABE4> vector, u32 position, u32 value)) {
     insert_word_157(game, vector, position, value, text_08CB1CA0, 0x08C2AA90u, 0x08C2AA80u);
 }
 
@@ -177,12 +177,12 @@ GT_FUNCTION(0x08C2B500u, destroy_elements_3, Void, (Game &game, Ptr<u32> value, 
 }
 
 // Vector-of-words insert (vector, position, value pointer), with the helpers 0x08C2BF70 (copy) and 0x08C2BF60 (destroy).
-GT_FUNCTION(0x08C2C09Cu, func_08C2C09C, Void, (Game &game, Ptr<Object_08C2ABE4> vector, Ptr<Object_08C2C09C_1> position, u32 value)) {
+GT_FUNCTION(0x08C2C09Cu, insert_word_with_word_copy_helpers, Void, (Game &game, Ptr<Object_08C2ABE4> vector, Ptr<Object_08C2C09C_1> position, u32 value)) {
     insert_word_157(game, vector, position, value, text_08CB1E6C, 0x08C2BF70u, 0x08C2BF60u);
 }
 
 // Copy-constructs the 12-byte records of [first, last) into `destination` and returns the end of the copies.
-GT_FUNCTION(0x08C2C36Cu, func_08C2C36C, Void, (Game &game, Ptr<u32> position, Ptr<u32> end, u32 destination)) {
+GT_FUNCTION(0x08C2C36Cu, copy_construct_value_word_holder_records, Void, (Game &game, Ptr<u32> position, Ptr<u32> end, u32 destination)) {
     const Ptr<u32> first = position;
     const Ptr<u32> last = end;
     GT_FRAME(0x20u);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08C2C36Cu, func_08C2C36C, Void, (Game &game, Ptr<u32> position, Pt
 
 // Makes a 0x24-byte object (vtable 0x08CD44A8) from the name `text` and the two word pairs, wraps it in a
 // smart pointer and hands that to 0x08A7C5C8 on `self`.
-GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C2D27C_2> first_pair, Ptr<Object_08C2D27C_3> second_pair)) {
+GT_FUNCTION(0x08C2D27Cu, construct_byte_data_property_object, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C2D27C_2> first_pair, Ptr<Object_08C2D27C_3> second_pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, object_slot, 0u);
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
@@ -209,17 +209,17 @@ GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 second_pair_4 = second_pair->f4;
     Symbol_from_text(game, &name, text);
     const Ptr<Object_08C2C8EC> object = allocate_memory(game, 0x24u, 4u);
-    Class_08CD4120_construct(game, address_of(object->f0), address_of(name));
-    object->f0 = methods_08CD44A8;
-    object->f18 = first_pair_4;
-    object->f14 = first_pair_0;
-    object->f20 = second_pair_4;
-    object->f1C = second_pair_0;
-    Symbol_release(game, &name.f0);
+    Class_08CD4120_construct(game, address_of(object->method_table), address_of(name));
+    object->method_table = methods_08CD44A8;
+    object->first_step = first_pair_4;
+    object->first_adjust = first_pair_0;
+    object->second_step = second_pair_4;
+    object->second_adjust = second_pair_0;
+    Symbol_release(game, &name.symbol);
     object_slot = object;
-    func_08A5D414(game, &holder.f0, address_of(object_slot));
+    func_08A5D414(game, &holder.value_holder, address_of(object_slot));
     call_method_with_resolved_value(game, self, &holder);
-    gt_core_holder_destroy(game, &holder.f0);
+    gt_core_holder_destroy(game, &holder.value_holder);
 }
 
 // Swaps the smart pointers of [first, last) with those starting at `other`; returns the end of the second range.

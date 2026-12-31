@@ -66,7 +66,7 @@ u32 insert_pair(Game &game, u32 self, u32 child, u32 parent, u32 member, u32 sec
 } // namespace
 
 // inserts a new tree node holding a copy of `value` below `parent`
-GT_FUNCTION(0x08BF7448u, func_08BF7448, Word, (Game &game, Ptr<Object_08BF7448> self, u32 child, Ptr<Object_08B5F174> parent, u32 value)) {
+GT_FUNCTION(0x08BF7448u, insert_holder_tree_node, Word, (Game &game, Ptr<Object_08BF7448> self, u32 child, Ptr<Object_08B5F174> parent, u32 value)) {
     return insert_pair(game, self, child, parent, value, 0x089FE2F0u);
 }
 

@@ -27,8 +27,8 @@ GT_FUNCTION(0x088A66A4u, apply_suitable_tires, Void, (Game &game, u32 self, u32,
         Ptr<Object_0892C9F0> record = records;
         u32 walked = 0u;
         for (;;) {
-            const u32 front = func_08932D40(game, record);
-            const u32 rear = func_08932DA0(game, record);
+            const u32 front = get_front_tire_category(game, record);
+            const u32 rear = get_rear_tire_category(game, record);
             if (condition == 0u) {
                 if (front == first_wanted || front == second_wanted || rear == first_wanted || rear == second_wanted) {
                     const Ptr<Object_0892C9F0> selected = CarParameter_selected_block_address(game, local_0);
@@ -80,10 +80,10 @@ GT_FUNCTION(0x088A66A4u, apply_suitable_tires, Void, (Game &game, u32 self, u32,
 GT_FUNCTION(0x088AC10Cu, export_positions_and_angle, Void, (Game &game, Ptr<Object_088AC10C> object, Ptr<Object_088ABCA8_1> out)) {
     const float two_pi = float_of(0x40C90FDBu);
     GT_FRAME(0x10u);
-    bits(out->f0[0u]) = object->f1C;
+    bits(out->positions[0u]) = object->f1C;
     out->f4 = object->f20;
     out->f8 = object->f24;
-    bits(out->fC[0u]) = object->f3C;
+    bits(out->rates[0u]) = object->f3C;
     out->f10 = object->f40;
     out->f14 = object->f44;
     float angle = object->f28;
@@ -92,9 +92,9 @@ GT_FUNCTION(0x088AC10Cu, export_positions_and_angle, Void, (Game &game, Ptr<Obje
         const float step = angle < 0.0f ? two_pi : -two_pi;
         angle = angle + step * static_cast<float>(turns);
     }
-    out->f20 = angle;
+    out->angle = angle;
     const float value = object->f48;
-    out->f2C = clamp_magnitude(game, value);
+    out->angular_rate = clamp_magnitude(game, value);
 }
 
 // Runs 0x08B4AC0C with the two floats (f12, f13) on the vector at object+8 and on the eight 0x44-byte entries from +0x74.
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088AC66Cu, translate_body_and_corners, Void, (Game &game, Ptr<Obje
     GT_LOCAL(float[2], local_0, 0u);
     local_0[0] = x;
     local_0[1] = y;
-    add_vector2(game, address_of(object->f4.f4), address_of(object->f4.f4), &local_0[0]);
+    add_vector2(game, address_of(object->pose.f4), address_of(object->pose.f4), &local_0[0]);
     Ptr<Object_088AC66C_entry> entry = object + 0x74u;
     for (u32 index = 0u; index != 8u; ++index, ++entry) {
         add_vector2(game, address_of(entry->f0), address_of(entry->f0), &local_0[0]);

@@ -53,7 +53,7 @@ static u32 destroy_members_715(Game &game, u32 self) {
 
     Class_08CBFDA8_destroy(game, part);
     func_08B28BE0(game);
-    func_08B9355C(game, self + 0x30u, word(game, self + 0x38u));
+    erase_tree_releasing_shared_holders(game, self + 0x30u, word(game, self + 0x38u));
 
     const u32 block = word(game, self + 0x2Cu);
     if (block != 0u && count_down(game, block + 8u)) call_virtual(game, block, 0xCu, {block});
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088676B0u, wrap_difference_by_period, Float, (Game &, float value,
 }
 
 // Destructor body of the object in a0: releases its members and its weak reference.
-GT_FUNCTION(0x088697E8u, func_088697E8, Void, (Game &game, Ptr<Object_088697E8> self)) {
+GT_FUNCTION(0x088697E8u, destroy_members_and_weak_reference, Void, (Game &game, Ptr<Object_088697E8> self)) {
     destroy_members_715(game, self);
 }
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, Ptr<Object_08869D04> 
 GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBF680;
+    self->method_table = methods_08CBF680;
     const Ptr<Object_0886A5C8> handle = static_cast<u32>(operator_new(game, 0x4244u));
     Class_08CBF6C0_construct_2(game, handle);
     self->f4 = handle;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, Ptr<Object_08869C6C> 
 // Entry `index` (a1) of the eight words at +0x24 of the object in a0, or 0 when the index is out of range.
 GT_FUNCTION(0x0886A9C0u, get_child_checked, Word, (Game &game, Ptr<Object_0886A9C0> object, u32 index)) {
     u32 entry = 0u;
-    if (index < 8u) entry = object->f24[index];
+    if (index < 8u) entry = object->children[index];
     return entry;
 }
 
@@ -139,19 +139,19 @@ GT_FUNCTION(0x0886A9C0u, get_child_checked, Word, (Game &game, Ptr<Object_0886A9
 // a null a3 is replaced by the address table+0x60.
 GT_FUNCTION(0x0886AFC8u, set_entry_data_unless_locked, Void, (Game &game, Ptr<Object_0886AF24> self, u32 index, u32 block_data, u32 second)) {
     const u32 offset = index * 4u;
-    Ptr<Object_0886AF24_inner> table = self->f4;
+    Ptr<Object_0886AF24_inner> table = self->inner;
     if (table->f68 != 0u) {
         return;
     }
     put(game, table + offset + 0x50u, block_data);
-    table = self->f4;
+    table = self->inner;
     if (second == 0u) second = table + 0x60u;
     put(game, table + offset + 0x58u, second);
 }
 
 // Forwards to 0x08B7C830 on the member at +0x20C of the object held at self+4, with 0xFE as third argument.
 GT_FUNCTION(0x0886B30Cu, func_0886B30C, Void, (Game &game, Ptr<Object_0886AF24> self, Ptr<u8> src)) {
-    const Ptr<u8> member = address_of(self->f4->f20C);
+    const Ptr<u8> member = address_of(self->inner->f20C);
     libc_strncpy(game, member, src, 0xFEu);
 }
 

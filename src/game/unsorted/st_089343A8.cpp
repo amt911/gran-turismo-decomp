@@ -45,7 +45,7 @@ GT_FUNCTION(0x0893B160u, get_wheel_curve_outputs, Void, (Game &game, Ptr<Car> se
         *out_scale = 0.0f;
         return;
     }
-    const float input = inputs->f270.fB8[key >> 1];
+    const float input = inputs->vehicle_state.fB8[key >> 1];
     const float low_edge = float_of(0x3E0A3D71u);
     float axis;
     if (input < low_edge) {

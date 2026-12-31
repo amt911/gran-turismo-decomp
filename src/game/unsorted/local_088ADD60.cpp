@@ -82,18 +82,18 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
     GT_LOCAL(Object_088AB868_2, local_A0, 0xA0u);
     const auto f = [&](u32 offset) { return float_at(game, frame.at(offset)); };
     const auto fs = [&](u32 offset, float value) { put_float(game, frame.at(offset), value); };
-    if (4.0f < std::fabs(fpu_sub(receiver->f4.fC, other->f4.fC))) {
+    if (4.0f < std::fabs(fpu_sub(receiver->pose.fC, other->pose.fC))) {
         return 0u;
     }
-    const float gap_x = fpu_sub(other->f3C.f18, receiver->f3C.f10);
+    const float gap_x = fpu_sub(other->motion.f18, receiver->motion.f10);
     if (gap_x < 0.0f) {
         return 0u;
     }
-    const float gap_y = fpu_sub(other->f3C.f1C, receiver->f3C.f14);
+    const float gap_y = fpu_sub(other->motion.f1C, receiver->motion.f14);
     if (gap_y < 0.0f) {
         return 0u;
     }
-    if (fpu_add(other->f3C.f20, receiver->f3C.f20) < gap_x) {
+    if (fpu_add(other->motion.offer, receiver->motion.offer) < gap_x) {
         return 0u;
     }
     if (fpu_add(float_at(game, other + 0x60u), float_at(game, receiver + 0x60u)) < gap_y) {
@@ -104,9 +104,9 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
     fs(0x54u, other->f2C.f4);
     subtract_vector2(game, &local_50, &local_50, address_of(receiver->f2C.f0));
     const float span = func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_50));
-    fs(0x58u, other->f4.f4);
-    fs(0x5Cu, other->f4.f8);
-    subtract_vector2(game, &local_58, &local_58, address_of(receiver->f4.f4));
+    fs(0x58u, other->pose.f4);
+    fs(0x5Cu, other->pose.f8);
+    subtract_vector2(game, &local_58, &local_58, address_of(receiver->pose.f4));
     const float direction_x = f(0x58u);
     const float direction_y = f(0x5Cu);
     fs(0x60u, direction_x);
@@ -127,18 +127,18 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
         }
     }
     const float distance = std::sqrt(func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_60)));
-    if (fpu_add(receiver->f3C4, other->f3C4) < distance) {
+    if (fpu_add(receiver->radius, other->radius) < distance) {
         return 0u;
     }
     // The +0x1C/+0x20 gap rotated by the two angle pairs of both objects.
-    fs(0x68u, other->f18.f4);
-    fs(0x6Cu, other->f18.f8);
-    subtract_vector2(game, &local_68, &local_68, address_of(receiver->f18.f4));
-    const float turn_x = fpu_sub(other->f4.f10, receiver->f4.f10);
-    const float turn_y = fpu_sub(other->f18.f10, receiver->f18.f10);
-    compute_sine_and_cosine(game, frame.at(0x00u), &local_4, -receiver->f4.f10);
+    fs(0x68u, other->wheel_pose.f4);
+    fs(0x6Cu, other->wheel_pose.f8);
+    subtract_vector2(game, &local_68, &local_68, address_of(receiver->wheel_pose.f4));
+    const float turn_x = fpu_sub(other->pose.f10, receiver->pose.f10);
+    const float turn_y = fpu_sub(other->wheel_pose.f10, receiver->wheel_pose.f10);
+    compute_sine_and_cosine(game, frame.at(0x00u), &local_4, -receiver->pose.f10);
     bits(local_A0.f10) = 0xFFFFFFFFu;
-    compute_sine_and_cosine(game, &local_8, &local_C, -receiver->f18.f10);
+    compute_sine_and_cosine(game, &local_8, &local_C, -receiver->wheel_pose.f10);
     {
         const float dir_x = f(0x58u), dir_y = f(0x5Cu);
         const float d_x = f(0x68u), d_y = f(0x6Cu);
@@ -169,8 +169,8 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
         if (word(game, other + 0x84u + i * 0x44u) != 0u) continue;
         const Ptr<Object_088ADD60_element> record = other + 0x280u + i * 0x28u;
         {
-            const float x = record->f4.f0;
-            const float y = record->f4.f4;
+            const float x = record->f4.x;
+            const float y = record->f4.y;
             const float sin1 = f(0x14u), cos1 = f(0x10u), sin2 = f(0x1Cu), cos2 = f(0x18u);
             const float y_sin1 = fpu_mul(y, sin1);
             const float x_cos1 = fpu_mul_right(x, cos1);
@@ -207,8 +207,8 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
             if (0.0f < upper) continue;
             if (lower < 0.0f) continue;
             // The element's +4/+8 and +0xC/+0x10 corners and the sweep point, all relative to sp+0x80.
-            fs(0x40u, element->f4.f0);
-            fs(0x44u, element->f4.f4);
+            fs(0x40u, element->f4.x);
+            fs(0x44u, element->f4.y);
             subtract_vector2(game, &local_40, &local_40, &local_80);
             fs(0x90u, f(0x40u));
             fs(0x94u, f(0x44u));
@@ -229,8 +229,8 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
             const float width = fpu_sub(lower, upper);
             float step = 1.0f;
             if (width != 0.0f) step = lower / width;
-            const float base = receiver->f4.f0;
-            const float top = receiver->f18.f0;
+            const float base = receiver->pose.f0;
+            const float top = receiver->wheel_pose.f0;
             const float top_gap = fpu_sub(top, base);
             const float scaled = fpu_mul_right(step, top_gap);
             const float parameter = fpu_add(base, scaled);
@@ -254,19 +254,19 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
         return 0u;
     }
     const u32 best_inner = bits(local_A0.f10);
-    if (receiver->f439 != 0u && receiver->f3C8 < best) {
+    if (receiver->f439 != 0u && receiver->hit_distance < best) {
         return 0u;
     }
-    receiver->f3C8 = best;
-    receiver->f3CC = best_inner;
-    receiver->f3D0 = static_cast<u32>(best_outer);
-    receiver->f3E0.f10 = best_x;
-    receiver->f3E0.f14 = best_y;
+    receiver->hit_distance = best;
+    receiver->inner_index = best_inner;
+    receiver->outer_index = static_cast<u32>(best_outer);
+    receiver->contact_result.f10 = best_x;
+    receiver->contact_result.f14 = best_y;
     receiver->f439 = 1u;
-    receiver->f3D4 = other;
+    receiver->other_body = other;
     if (static_cast<s32>(best_inner) < 3) receiver->f43C = 1u;
     else if (best_inner - 4u < 3u) receiver->f43D = 1u;
-    if (receiver->f3D0 < 4u) other->f43C = 1u;
+    if (receiver->outer_index < 4u) other->f43C = 1u;
     else other->f43D = 1u;
     return 1u;
 }

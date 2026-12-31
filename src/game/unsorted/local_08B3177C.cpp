@@ -113,39 +113,39 @@ void rotation_start(Game &game, u32 matrix, float angle, u32 coefficients, bool 
 // time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
 GT_FUNCTION(0x08B3177Cu, update_matching_session, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x10u);
-    const u32 state = self->fC;
+    const u32 state = self->matching_id;
     if (static_cast<s32>(state) < 0) return;
-    const u32 pending = self->f8;
+    const u32 pending = self->pending;
     const u32 lock = self + 0x8FCu;
     if (pending != 0u) {
-        self->f8 = 0u;
+        self->pending = 0u;
         frame.close();
         func_08B3027C(game, self);
         return;
     }
     gt_libc_page_heap_heap_lock(game, lock);
     bool expired = false;
-    if (self->f5 == 0u && signed_of(self->f9D0[14u].f88) < 0) {
+    if (self->is_enabled == 0u && signed_of(self->member_slots[14u].f88) < 0) {
         const u64 time = func_08B2E05C(game);
         const u32 low = static_cast<u32>(time);
         const s32 high = static_cast<s32>(time >> 32);
-        const s32 limit_high = static_cast<s32>(self->f9D0[14u].f94);
+        const s32 limit_high = static_cast<s32>(self->member_slots[14u].f94);
         if (limit_high < high) {
             expired = true;
         } else if (limit_high == high) {
-            expired = self->f9D0[14u].f90 < low;
+            expired = self->member_slots[14u].f90 < low;
         }
     }
     bool restart = expired;
     gt_libc_page_heap_heap_unlock(game, lock);
     if (!expired) {
-        const u32 timed = self->f9648;
+        const u32 timed = self->is_timed;
         if (timed != 0u) {
             const u64 now = func_08B2E05C(game);
             const u32 now_low = static_cast<u32>(now);
             const u32 now_high = static_cast<u32>(now >> 32);
-            const u32 start_low = self->f9640;
-            const u32 start_high = self->f9644;
+            const u32 start_low = self->start_low;
+            const u32 start_high = self->start_high;
             u32 low = now_low - start_low;
             const u32 borrow = now_low < low ? 1u : 0u;
             u32 high = now_high - start_high - borrow;

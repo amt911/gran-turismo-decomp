@@ -66,9 +66,9 @@ GT_FUNCTION(0x088FA60Cu, Class_08CC4160_find_crossed_wall_segment, Word, (Game &
     put(game, frame.at(0x14u), answer);
     get_entry_index_range_2(game, &local_80, segments, frame.at(0x10u));
 
-    const Ptr<Object_088FA60C_points> points = local_80.f0;
-    Ptr<s16> cursor = local_80.f4;
-    const u32 end = local_80.f8;
+    const Ptr<Object_088FA60C_points> points = local_80.begin;
+    Ptr<s16> cursor = local_80.cursor;
+    const u32 end = local_80.end;
     local_18[2] = points;
     local_18[3] = cursor;
     local_18[4] = end;

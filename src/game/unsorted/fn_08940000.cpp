@@ -17,13 +17,13 @@ using namespace structured;
 
 GT_FUNCTION(0x089401FCu, func_089401FC, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> answer = self->state;
-    const float source_value = answer->f714;
-    bits(answer->f718) = bits_of(source_value);
+    const float source_value = answer->speed_limit;
+    bits(answer->spring_current) = bits_of(source_value);
 }
 
 GT_FUNCTION(0x0894020Cu, func_0894020C, Void, (Game &game, Ptr<Car> self, float value)) {
     const Ptr<CarState> answer = self->state;
-    bits(answer->f714) = bits_of(value);
+    bits(answer->speed_limit) = bits_of(value);
     func_089401FC(game, self);
 }
 
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08940BA8u, reset_wheel_records, Void, (Game &game, Ptr<Car> self))
 // (bytes 0x60C+ i from bytes 0x284+ i: 1 when (b - 3) < 2; byte 0x5FA from byte 0x270: 1 for x-4 < 3 or x in {9, 0xA, 0xB}; and the
 // word 0x5FC+4i cleared), the scales at self+0x528 / 0x52C take -/+ the float at other+0x78, and the object's own fields from
 // 0x500 to 0x760 are zeroed with 1.0 at the unit scales. v0 ends at word(self+0x14) + 0xB0 (the last loop's pointer).
-GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x30u);
     const Ptr<CarState> main = self->state;      // s0
     const Ptr<CarRecord> other = self->record;   // s3
@@ -59,80 +59,80 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
         record->f38 = 1.0f;
     }
     for (u32 i = 0; i < 2u; ++i) {
-        const u32 flag = static_cast<u8>(other->f270.f14[i] - 3u) < 2u ? 1u : 0u;
+        const u32 flag = static_cast<u8>(other->vehicle_state.axle_types[i] - 3u) < 2u ? 1u : 0u;
         main->f60C[i] = flag;
-        main->f5FC[i] = 0.0f;
+        main->driven_wheel_speeds[i] = 0.0f;
     }
     main->f5FA = 0u;
-    const u32 kind = other->f270.f0;
+    const u32 kind = other->vehicle_state.drivetrain_type;
     const bool special = static_cast<u8>(kind - 4u) < 3u || kind == 9u || kind == 0xAu || kind == 0xBu;
     main->f5FA = special ? 1u : 0u;
-    main->f4F0 = 1.0f;
-    main->f5F4 = 0.0f;
-    main->f6F8 = 0.0f;
-    main->f6F0 = 0.0f;
+    main->rate_factor = 1.0f;
+    main->drive_torque = 0.0f;
+    main->body_yaw_rate = 0.0f;
+    main->body_pitch_rate = 0.0f;
     main->roll_rate = 0.0f;
-    main->f6E4 = 0.0f;
-    main->f6E8 = 0.0f;
-    main->f6EC = 0u;
-    main->f51C = 0.0f;
-    main->f520 = 0.0f;
-    const float turn = other->f78;
-    main->f528 = -turn;
-    main->f524 = 0.0f;
-    main->f52C = turn;
+    main->pitch_rate = 0.0f;
+    main->euler_roll_rate = 0.0f;
+    main->yaw_rate = 0u;
+    main->steering_range = 0.0f;
+    main->steering_angle = 0.0f;
+    const float turn = other->max_steering_angle;
+    main->lower_steering_limit = -turn;
+    main->shift = 0.0f;
+    main->upper_steering_limit = turn;
     enable_feedback_for_kind_six(game, self);
     clear_feedback_record(game, self);
     main->f732 = 0xFFu;
     main->f760 = 0.0f;
-    main->f75C = 0.0f;
-    main->f758 = 0.0f;
-    main->f750 = 0.0f;
-    main->f754 = 0.0f;
-    main->f74F = 0u;
+    main->damped_y = 0.0f;
+    main->damped_x = 0.0f;
+    main->smoothed_first_pedal = 0.0f;
+    main->smoothed_brake = 0.0f;
+    main->gear_change_flag = 0u;
     main->f733 = 0u;
     main->f6B0 = 0.0f;
-    main->f67C = 0.0f;
-    main->f680 = 0.0f;
+    main->first_curve_damping = 0.0f;
+    main->second_curve_damping = 0.0f;
     main->velocity.f0[0u] = 0.0f;
     main->velocity.f0[1u] = 0.0f;
     main->velocity.f0[2u] = 0.0f;
-    main->f518 = 0.0f;
-    main->f508 = 0u;
+    main->scaled_input = 0.0f;
+    main->input_value = 0u;
     main->throttle = 0.0f;
-    main->f534 = 0.0f;
-    main->f5E0 = 0u;
+    main->throttle_input = 0.0f;
+    main->throttle_snapshot = 0u;
     main->brake = 0.0f;
-    main->f53C = 0.0f;
+    main->brake_input = 0.0f;
     for (u32 lane = 0; lane < 4u; ++lane) {
         const Ptr<Object_08940BF8_record> record = get_indexed_state_member(game, self, lane);
         record->f84 = 0u;
     }
     main->f50A = 0u;
-    main->f5A4 = 0.0f;
+    main->curve_average = 0.0f;
     main->f59C = 0.0f;
     main->f584 = 0.0f;
     main->f5A0 = 0.0f;
-    main->f57C = 0.0f;
-    main->f580 = 0.0f;
-    main->f5A8 = 0.0f;
-    main->f5AC = 0.0f;
-    main->f5B0 = 0.0f;
-    main->f588[1u] = 0u;
-    main->f588[0u] = 0u;
-    main->f58C = 0u;
-    main->f57B = 0u;
-    main->f579 = 0u;
+    main->engine_torque = 0.0f;
+    main->extra_torque = 0.0f;
+    main->drag_factor = 0.0f;
+    main->offset_position = 0.0f;
+    main->offset_velocity = 0.0f;
+    main->rpm_history[1u] = 0u;
+    main->rpm_history[0u] = 0u;
+    main->rpm_display = 0u;
+    main->gauge_mode = 0u;
+    main->limiter_flag = 0u;
     func_0894020C(game, self, 0.0f);
     func_0895DCAC(game, self, 1u);
-    main->f58E = 0u;
-    main->f730 = 0u;
-    main->f731 = 0u;
+    main->rpm_limit = 0u;
+    main->assist_mode = 0u;
+    main->traction_active = 0u;
     main->f744 = 0.0f;
-    main->f740 = 0.0f;
-    main->f748 = 0u;
+    main->stored_level = 0.0f;
+    main->stored_mode = 0u;
     main->f749 = 0u;
-    main->f74A = 0u;
+    main->countdown = 0u;
     main->f738 = 0.0f;
     main->f73C = 0.0f;
     const Ptr<Object_08949AC4> holder = func_08949AF4(game, self);
@@ -172,25 +172,25 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     main->f6D8 = main->euler[2u];
     main->f512 = 0x0Cu;
     main->speed = 0.0f;
-    main->f6C8 = 0.0f;
+    main->lateral_speed = 0.0f;
     main->f5F9 = 0u;
     main->f5EC = 0.0f;
-    main->f590 = 0.0f;
-    main->f50E = 0u;
-    main->f50F = 0u;
-    main->f6DC = 0.0f;
-    main->f69C = 0u;
-    main->f50B = 0u;
-    main->f50C = 0u;
+    main->engine_speed = 0.0f;
+    main->previous_bits = 0u;
+    main->new_bits = 0u;
+    main->planar_speed = 0.0f;
+    main->wheels_below_limit = 0u;
+    main->brake_active = 0u;
+    main->gear_state = 0u;
     main->f50D = 0u;
-    main->f684 = 0.0f;
-    main->f688[0u] = 0.0f;
-    main->f688[1u] = 0.0f;
+    main->slope_force = 0.0f;
+    main->suspension_offsets[0u] = 0.0f;
+    main->suspension_offsets[1u] = 0.0f;
     main->f6B4 = 0.0f;
-    main->f6B8 = 0.0f;
-    main->f6BC = 0.0f;
-    main->f6C0 = 0.0f;
-    main->f6E0 = 0.0f;
+    main->lateral_acceleration = 0.0f;
+    main->vertical_offset = 0.0f;
+    main->wheel_sum_ratio = 0.0f;
+    main->yaw_torque = 0.0f;
     main->f6A4 = 0.0f;
     main->f6AC = 0.0f;
     for (u32 lane = 0; lane < 4u; ++lane) {
@@ -199,18 +199,18 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
     }
     main->f564 = 1.0f;
     main->f74C = 0u;
-    main->f550 = 0.0f;
-    main->f558 = 0.0f;
-    main->f554 = 0.0f;
-    main->f55C = 0.0f;
-    main->f560 = 0.0f;
+    main->brake_slip_position = 0.0f;
+    main->drive_slip_position = 0.0f;
+    main->brake_slip_velocity = 0.0f;
+    main->drive_slip_velocity = 0.0f;
+    main->sensitivity = 0.0f;
     main->f74E = 0u;
-    main->f74B = 0u;
-    main->f698 = 0.0f;
+    main->flags = 0u;
+    main->wheel_load = 0.0f;
     reset_position_history(game, self);
-    const Ptr<Object_0894CFD8_result> block = self->f14;
+    const Ptr<Object_0894CFD8_result> block = self->telemetry;
     for (u32 i = 0; i < 2u; ++i) block->f0[i] = 0u;
-    for (u32 i = 0; i < 3u; ++i) block->f14.f0[i] = 0u;
+    for (u32 i = 0; i < 3u; ++i) block->velocity.f0[i] = 0u;
     block->f8 = 1.0f;
     block->fC = 0u;
     block->f10 = 0u;
@@ -303,10 +303,10 @@ GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<O
     const s32 first_angle = record->f12;
     if ((mode == 1 || mode == 3) && first_angle > 0) {
         compute_angle_and_ratio(game, &local_28, &local_2C, scale_in, factor, static_cast<float>(first_angle) / 100.0f);
-        output->f10[1u] = local_2C;
+        output->spring_rates[1u] = local_2C;
     } else {
         const float other = static_cast<float>(record->f10);
-        output->f10[1u] = psp_mul(factor, psp_mul(factor, other * 980.0f));
+        output->spring_rates[1u] = psp_mul(factor, psp_mul(factor, other * 980.0f));
     }
     const float scale = get_inverse_percentage(game, percentage);
     const bool spline = mode == 1 || mode == 2;
@@ -316,7 +316,7 @@ GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<O
         if (high > 0) {
             const s32 second_angle = record->f16;
             if (second_angle > 0) {
-                compute_root_scaled_coefficients(game, &local_10, &local_14, &local_18, &local_1C, &local_20, &local_24, scale_in, output->f10[1u], factor, static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
+                compute_root_scaled_coefficients(game, &local_10, &local_14, &local_18, &local_1C, &local_20, &local_24, scale_in, output->spring_rates[1u], factor, static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
                 local_0 = local_20;
                 local_4 = local_24;
                 local_8 = local_10;
@@ -331,11 +331,11 @@ GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<O
     scale_two_float_pairs(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
     if (g_08CDE655 != 0u) {
         output->f18 = local_0;
-        output->f1C = local_8;
+        output->negative_knee_output = local_8;
         output->f20 = local_4;
         output->f24 = local_C;
     } else {
-        solve_curve_coefficients(game, address_of(output->f18), address_of(output->f1C), address_of(output->f20), local_0, local_8, local_4, local_C);
+        solve_curve_coefficients(game, address_of(output->f18), address_of(output->negative_knee_output), address_of(output->f20), local_0, local_8, local_4, local_C);
     }
     if (vectors_from_floats) {
         local_0 = local_20;
@@ -348,19 +348,19 @@ GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<O
     scale_two_float_pairs(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
     if (g_08CDE655 != 0u) {
         output->f28 = local_0;
-        output->f2C = local_8;
+        output->positive_knee_output = local_8;
         output->f30 = local_4;
         output->f34 = local_C;
     } else {
-        solve_curve_coefficients(game, address_of(output->f28), address_of(output->f2C), address_of(output->f30), local_0, local_8, local_4, local_C);
+        solve_curve_coefficients(game, address_of(output->f28), address_of(output->positive_knee_output), address_of(output->f30), local_0, local_8, local_4, local_C);
     }
-    output->f38 = 0.0f;
-    output->f50 = 0.0f;
+    output->difference_scale = 0.0f;
+    output->gain = 0.0f;
     output->f5C = 0u;
-    output->f38 = psp_mul(psp_mul(static_cast<float>(record->f1), 10.0f), 9.8f);
+    output->difference_scale = psp_mul(psp_mul(static_cast<float>(record->f1), 10.0f), 9.8f);
     const u32 second_byte = record->f2;
-    output->f3C[0u] = psp_mul(psp_mul(static_cast<float>(second_byte), 10000.0f), 9.8f);
-    output->f48 = psp_mul(psp_mul(static_cast<float>(record->fD), 10.0f), 9.8f);
+    output->accel_divisor[0u] = psp_mul(psp_mul(static_cast<float>(second_byte), 10000.0f), 9.8f);
+    output->damper_coefficient = psp_mul(psp_mul(static_cast<float>(record->fD), 10.0f), 9.8f);
 }
 
 // get_slot_by_row_and_column(this, row, column) -> &this->slots[table[row / 2][column]] (slots of 0x268 bytes at

@@ -19,7 +19,7 @@ using namespace structured;
 // self, index, key, limit, wanted: fetches the limits entry 0x0889410C(self->0xC), tests the limit by its kind (1: unsigned word; 2:
 // 0x088DA1C8(self->4, key)+1 signed; 4: 0x088CEF68 of self->4->0x628 signed) and calls the virtual +0x70 (t1 = 0) or +0x6C (t1 = wanted) of
 // self with (index, &key, 1, 0, t1).
-GT_FUNCTION(0x0888D088u, func_0888D088, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index, u32 key, u32 limit, u32 wanted_word)) {
+GT_FUNCTION(0x0888D088u, check_limit_then_call_virtual, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index, u32 key, u32 limit, u32 wanted_word)) {
     const u32 wanted = wanted_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_0888D088_entry> entry = func_0889410C(game, self->fC);
@@ -32,13 +32,13 @@ GT_FUNCTION(0x0888D088u, func_0888D088, Word, (Game &game, Ptr<Object_0888B1F8> 
         if (bound == 0u) bound = entry->f4;
         use_seventieth = bound != 0u && bound < limit;
     } else if (kind == 2u) {
-        const u32 count = find_position_of_id(game, self->f4, key) + 1u;
+        const u32 count = find_position_of_id(game, self->entry_list, key) + 1u;
         u32 bound = entry->fC;
         if (bound == 0u) bound = entry->f8;
         if (bound == 0u) bound = entry->f4;
         use_seventieth = static_cast<s32>(bound) > 0 && static_cast<s32>(bound) < static_cast<s32>(count);
     } else if (kind == 4u) {
-        const Ptr<Object_088CEA34> inner = pointer_cast<Object_088CEA34>(self->f4->f5E8.f28.f18);
+        const Ptr<Object_088CEA34> inner = pointer_cast<Object_088CEA34>(self->entry_list->race_session.channel.owner_thread);
         u32 count = 0u;
         if (inner != 0u) count = func_088CEF68(game, inner);
         u32 bound = entry->fC;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x0888D088u, func_0888D088, Word, (Game &game, Ptr<Object_0888B1F8> 
         if (bound == 0u) bound = entry->f4;
         use_seventieth = static_cast<s32>(bound) > 0 && static_cast<s32>(count) < static_cast<s32>(bound);
     }
-    const Ptr<Object_0888D088_table> table = self->f0;
+    const Ptr<Object_0888D088_table> table = self->method_table;
     const u32 method = word(game, table + (use_seventieth ? 0x70u : 0x6Cu));
     const u32 last = use_seventieth ? 0u : wanted;
     low_word_before(game, table);

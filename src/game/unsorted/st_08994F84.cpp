@@ -33,15 +33,15 @@ GT_FUNCTION(0x089952B0u, mScrollRange_enlist_at_start, Word, (Game &game)) {
 
 // Writes the two vtables 0x08CC9D40 (+0x38) and 0x08CC9AE8 (+0) into the object and tail-calls 0x08994D78(object).
 GT_FUNCTION(0x08995714u, mScrollRange_destroy_2, Word, (Game &game, Ptr<mScrollRange> object)) {
-    object->f38 = methods_08CC9D40;
-    object->f0 = methods_08CC9AE8;
+    object->method_table_2 = methods_08CC9D40;
+    object->method_table = methods_08CC9AE8;
     return mScrollable_destroy_2(game, pointer_cast<mScrollable>(object));
 }
 
 // Same as 0x08995714: writes the vtables 0x08CC9D40 (+0x38) and 0x08CC9AE8 (+0) and tail-calls 0x08994D78(object).
 GT_FUNCTION(0x08995730u, mScrollRange_destroy, Word, (Game &game, Ptr<mScrollRange> object)) {
-    object->f38 = methods_08CC9D40;
-    object->f0 = methods_08CC9AE8;
+    object->method_table_2 = methods_08CC9D40;
+    object->method_table = methods_08CC9AE8;
     return mScrollable_destroy_2(game, pointer_cast<mScrollable>(object));
 }
 
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08995894u, mScrollRange_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089959D4u, mScrollRange_property_map, Word, (Game &game, Ptr<mScrollRange> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089959D4_answer> answer = func_08BF0A98(game);
+        const Ptr<Object_089959D4_answer> answer = get_empty_scroll_range_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mComposite_property_map(game, object);
@@ -83,14 +83,14 @@ GT_FUNCTION(0x089969BCu, mScrollClip_warp, Void, (Game &game, Ptr<Object_089699D
     compute_target_scroll_position(game, object, flag, &x, &y);
     bits(local_C) = bits(x);
     bits(local_8) = bits(y);
-    set_bounds_2(game, pointer_cast<Object_08808D54>(object->f130), &local_C, &local_8, 0u, 0u);
+    set_bounds_2(game, pointer_cast<Object_08808D54>(object->scrollbar), &local_C, &local_8, 0u, 0u);
 }
 
 // Calls 0x08BF19D4(); if the word at result+0x14 is null, tail-calls 0x08A027C8(object).
 GT_FUNCTION(0x089978C8u, mScrollClip_property_map, Word, (Game &game, Ptr<Object_089699D8> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089978C8_answer> answer = func_08BF19D4(game);
+        const Ptr<Object_089978C8_answer> answer = get_empty_scroll_clip_property_map(game);
         if (answer->f14 != 0u) return answer;
     }
     return mComposite_property_map(game, object);
@@ -101,10 +101,10 @@ GT_FUNCTION(0x089978C8u, mScrollClip_property_map, Word, (Game &game, Ptr<Object
 // continues in 0x08994D78(object).
 GT_FUNCTION(0x0899796Cu, mScrollClip_destroy_2, Word, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x20u);
-    self->f0 = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
-    self->f38 = methods_08CCC078;
+    self->method_table = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
+    self->secondary_method_table = methods_08CCC078;
     gt_core_holder_destroy(game, self + 0x184u);
-    gt_core_holder_destroy(game, address_of(self->f180));
+    gt_core_holder_destroy(game, address_of(self->current_array_element));
     if (self + 0x158u != 0u && self + 0x158u != self + 0x170u) {
         for (u32 record = self + 0x164u; record >= self + 0x158u; record -= 0xCu) {
             func_08BF0F4C(game, Ptr<Object_0899796C_record>(record)->f0, Ptr<Object_0899796C_record>(record)->f4);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0899796Cu, mScrollClip_destroy_2, Word, (Game &game, Ptr<Object_08
             if (current != 0u) free_memory(game, current);
         }
     }
-    const Ptr<Object_08808D54> member = self->f150.f4;
+    const Ptr<Object_08808D54> member = self->source.f4;
     if (member != 0u) gt_core_object_release_weak(game, member);
     return mScrollable_destroy_2(game, pointer_cast<mScrollable>(self));
 }

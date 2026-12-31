@@ -331,7 +331,7 @@ GT_FUNCTION(0x08B5A018u, allocate_blocks_2, Word, (Game &game, Ptr<render::Video
     return static_cast<u32>(free_index);
 }
 
-GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<render::VideoMemory> entries, u32 a1, u32 entry_value)) {
+GT_FUNCTION(0x08B5A204u, get_indexed_video_memory_entry, Word, (Game &game, Ptr<render::VideoMemory> entries, u32 a1, u32 entry_value)) {
     return indexed_entry(game, entries, a1, entry_value, 0x08B5A018u);
 }
 

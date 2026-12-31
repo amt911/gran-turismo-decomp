@@ -25,7 +25,7 @@ using namespace st_08B62884;
 
 // Compares the words at +4 of a0 and a1: when they differ returns 0; when equal writes 6 at a3+4, 8 at a3+0xC and a2 at a3, and returns 1.
 GT_FUNCTION(0x08B62884u, ClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<Object_08B6259C> first, Ptr<Object_08B62884_1> second, u32 base, Ptr<Object_08B62884_3> out)) {
-    if (first->f4 != second->f4) {
+    if (first->key != second->f4) {
         return 0u;
     }
     out->f4 = 6u;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B62884u, ClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08B64C80u, get_entry_for_locale_id, Word, (Game &game, Ptr<Object_08B64C80> object)) {
     GT_FRAME(0x10u);
     const u32 index = LocaleId_index_of(game, &g_08D721D4);
-    const Ptr<Object_08B64C80_descriptor> descriptor = object->f0;
+    const Ptr<Object_08B64C80_descriptor> descriptor = object->descriptor;
     const Ptr<u32> table = descriptor->f4;
     return table[index];
 }
@@ -50,13 +50,13 @@ GT_FUNCTION(0x08B64C80u, get_entry_for_locale_id, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B64F08u, Ctype_destroy_and_free, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CDC170;
+        object->method_table = methods_08CDC170;
         func_08B61BC8(game, address_of(object->f8));
         if (object->fC != 0u) {
-            const u32 pointer = object->f18;
+            const u32 pointer = object->buffer;
             if (pointer != 0u) operator_delete_array(game, pointer);
         }
-        func_08B5C280(game, address_of(object->f0));
+        func_08B5C280(game, address_of(object->method_table));
     }
     operator_delete(game, object);
 }

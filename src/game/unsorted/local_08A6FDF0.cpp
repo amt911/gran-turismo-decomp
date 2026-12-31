@@ -37,7 +37,7 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
         } else if (static_cast<u32>(ch) - 0x20u < 0x5Fu) {
             const u32 data = word(game, out);
             const u32 grown = word(game, data - 0xCu) + 1u;
-            if (word(game, data - 8u) < grown || static_cast<s32>(word(game, data - 4u)) > 0) func_08B864EC(game, out, grown);
+            if (word(game, data - 8u) < grown || static_cast<s32>(word(game, data - 4u)) > 0) reserve_byte_string_capacity(game, out, grown);
             const u32 current = word(game, out);
             put8(game, current + word(game, current - 0xCu), static_cast<u32>(ch));
             const u32 base = word(game, out);

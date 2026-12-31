@@ -48,7 +48,7 @@ void push_character(Game &game, u32 text_slot, s32 c) {
     const u32 capacity = word(game, base + 4u);
     const u32 new_length = length + 1u;
     if (capacity < new_length || signed_of(word(game, base + 8u)) > 0) {
-        func_08B864EC(game, text_slot, new_length);
+        reserve_byte_string_capacity(game, text_slot, new_length);
         pointer = word(game, text_slot);
     }
     const u32 length_now = word(game, pointer - 0xCu);

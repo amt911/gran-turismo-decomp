@@ -68,7 +68,7 @@ GT_FUNCTION(0x0898AB30u, mTextFace_localized_text_page, Word, (Game &game, u32 d
         return gt_core_holder_destroy(game, work);
     }
     if (mode != 1u) return 1u;
-    pass_text(game, frame, script, holder, with_words<func_0898949C>);
+    pass_text(game, frame, script, holder, with_words<set_localized_text_from_holder>);
     return gt_core_holder_destroy(game, work);
 }
 

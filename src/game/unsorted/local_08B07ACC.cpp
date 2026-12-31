@@ -51,23 +51,23 @@ GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Obj
     GT_LOCAL(u32, local_58, 0x58u);
     GT_LOCAL(u32, local_5C, 0x5Cu);
     const float scale = psp_div(1.0f, scale_divisor);
-    const float step = hot::psp_mul(scale, self->f4C);
-    const s32 limit = signed_of(((static_cast<u32>(signed_of((self->f4 - self->f0)) >> 4)) * 0xB6DB6DB7u) - 6u);
+    const float step = hot::psp_mul(scale, self->step_scale);
+    const s32 limit = signed_of(((static_cast<u32>(signed_of((self->end - self->begin)) >> 4)) * 0xB6DB6DB7u) - 6u);
     // The prologue's float spills are ordinary stores (the memory check at a call compares them): f21 and f20 are
     // saved before the body renames them.
     put_float(game, frame.at(0xE4u), saved_float_high);
     put_float(game, frame.at(0xE0u), saved_float_low);
-    self->f34 = 0u;
-    self->f38 = 0u;
-    self->f3C = 0u;
+    self->item_count = 0u;
+    self->row_count = 0u;
+    self->constraint_count = 0u;
     // A byte stored into the frame and read back as a word: the call's first argument word carries the stack's stale
     // upper bytes, as the original's does. put8 truncates 0xB6DB6DB7 to its low byte 0xB7, as the asm's `sb` does.
     put8(game, frame.at(0x40u), 0xB6DB6DB7u);
     const u32 leader = word(game, frame.at(0x40u));
-    Ptr<Object_08AFEC54_1> element_base = self->fC;
-    u32 accumulator = self->f0;
-    Ptr<Object_08B058A0_row> exported = self->f18;
-    Ptr<Object_08AFD524> entry = record->f0.f0 + static_cast<u32>(*list) * 0xF0u;
+    Ptr<Object_08AFEC54_1> element_base = self->records;
+    u32 accumulator = self->begin;
+    Ptr<Object_08B058A0_row> exported = self->rows;
+    Ptr<Object_08AFD524> entry = record->record_array.begin + static_cast<u32>(*list) * 0xF0u;
     // The original's frame copies (the cursors it keeps of the tables it walks), in its order.
     put(game, frame.at(0x9Cu), static_cast<u32>(limit));
     put(game, frame.at(0x90u), element_base);
@@ -86,12 +86,12 @@ GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Obj
     put(game, frame.at(0x64u), record);
     put(game, frame.at(0x6Cu), 0u);
     while (entry != 0u) {
-        const s32 first_child = entry->fEC;
+        const s32 first_child = entry->chain_head;
         if (first_child >= 0) {
-            entry->fE2 &= ~4u;
-            const u32 magic = ((static_cast<u32>(signed_of((entry - record->f0.f0)) >> 4)) * 0xEEEEEEEFu);
+            entry->flags &= ~4u;
+            const u32 magic = ((static_cast<u32>(signed_of((entry - record->record_array.begin)) >> 4)) * 0xEEEEEEEFu);
             u32 writer = get_or_assign_index(game, self, entry, magic);
-            Ptr<Object_08C49B00_1> node = bits(record->f0.f44) + (static_cast<u32>(first_child) << 3);
+            Ptr<Object_08C49B00_1> node = bits(record->record_array.rest_limit) + (static_cast<u32>(first_child) << 3);
             {
                 const u32 stale = local_20;  // read before anything of this function writes it
                 local_2C = 0u;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Obj
                 put(game, frame.at(0x7Cu), 0u);
             }
             while (node != 0u) {
-                Ptr<Object_08B014BC_1> element = record->f60.f0 + static_cast<u32>(node->f4) * 84u;
+                Ptr<Object_08B014BC_1> element = record->node_array.begin + static_cast<u32>(node->f4) * 84u;
                 {
                     const u32 stale = local_0;
                     put(game, frame.at(0x80u), stale);
@@ -127,48 +127,48 @@ GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Obj
                     const u32 kind = u8_at(game, element + 0x50u);
                     u32 result;
                     if (target >= 0) {
-                        const Ptr<Object_08AFD524> item = record->f0.f0 + static_cast<u32>(target) * 0xF0u;
+                        const Ptr<Object_08AFD524> item = record->record_array.begin + static_cast<u32>(target) * 0xF0u;
                         const u32 previous = get_or_assign_index(game, self, item, static_cast<u32>(target));
                         if (kind == 4u) {
                             result = build_two_body_axis_constraints(game, accumulator, element_base, element, entry, item, writer, previous, step, self->f54);
                         } else if (kind == 5u) {
                             result = append_shape_constraint_records(game, accumulator, element_base, element, entry, item, writer, previous, step, self->f54);
                         } else {
-                            result = build_two_body_constraints(game, accumulator, element_base, element, entry, item, writer, previous, self->f3C, step, self->f50);
+                            result = build_two_body_constraints(game, accumulator, element_base, element, entry, item, writer, previous, self->constraint_count, step, self->f50);
                         }
                     } else if (kind == 4u) {
                         result = build_one_body_axis_constraints(game, accumulator, element_base, element, entry, writer, step, self->f54);
                     } else {
-                        result = build_one_body_constraints(game, accumulator, element_base, element, entry, writer, self->f3C, step, self->f50);
+                        result = build_one_body_constraints(game, accumulator, element_base, element, entry, writer, self->constraint_count, step, self->f50);
                     }
                     exported->f2 = result;
-                    exported->f0 = ((static_cast<u32>(signed_of((element - record->f60.f0)) >> 2)) * 0x3CF3CF3Du);
+                    exported->f0 = ((static_cast<u32>(signed_of((element - record->node_array.begin)) >> 2)) * 0x3CF3CF3Du);
                     accumulator += result * 112u;
                     ++exported;
-                    const s32 accumulated = signed_of(result + self->f3C);
-                    self->f38 += 1u;
-                    self->f3C = static_cast<u32>(accumulated);
+                    const s32 accumulated = signed_of(result + self->constraint_count);
+                    self->row_count += 1u;
+                    self->constraint_count = static_cast<u32>(accumulated);
                     if (!(accumulated < limit) ||
-                        !(signed_of(self->f34) < signed_of(self->f30))) {
+                        !(signed_of(self->item_count) < signed_of(self->max_count))) {
                         solve_and_apply_constraints(game, self, record, scale);
-                        element_base = self->fC;
-                        exported = self->f18;
-                        self->f34 = 0u;
-                        self->f38 = 0u;
-                        self->f3C = 0u;
-                        accumulator = self->f0;
+                        element_base = self->records;
+                        exported = self->rows;
+                        self->item_count = 0u;
+                        self->row_count = 0u;
+                        self->constraint_count = 0u;
+                        accumulator = self->begin;
                         writer = get_or_assign_index(game, self, entry, magic);
                     }
                     const s32 next_element = s16_at(game, element + 0x52u);
-                    element = next_element < 0 ? 0u : record->f60.f0 + static_cast<u32>(next_element) * 84u;
+                    element = next_element < 0 ? 0u : record->node_array.begin + static_cast<u32>(next_element) * 84u;
                 }
                 const s32 next_node = node->f6;
-                node = next_node < 0 ? 0u : bits(record->f0.f44) + (static_cast<u32>(next_node) << 3);
+                node = next_node < 0 ? 0u : bits(record->record_array.rest_limit) + (static_cast<u32>(next_node) << 3);
             }
         }
         put(game, frame.at(0x6Cu), entry);  // the delay slot's store, before the call
         const u32 next = static_cast<u32>(static_cast<s32>(static_cast<s16>(forward_variadic_call(game, entry, frame.at(0x60u), self))));
-        entry = signed_of(next) < 0 ? 0u : record->f0.f0 + next * 0xF0u;
+        entry = signed_of(next) < 0 ? 0u : record->record_array.begin + next * 0xF0u;
     }
     solve_and_apply_constraints(game, self, record, scale);
 }

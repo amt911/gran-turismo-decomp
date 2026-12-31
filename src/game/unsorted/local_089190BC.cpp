@@ -21,7 +21,7 @@ GT_FUNCTION(0x089190BCu, find_entry_at_wrapped_position, Word, (Game &game, Ptr<
     const Ptr<Object_089190BC_found> found = get_entry_data(game, first, second);
     const float value = get_wrapped_step_position(game, object, found->f18, found->f0);
     *out = value;
-    const Ptr<Object_08907AA0> member = object->f1F8;
+    const Ptr<Object_08907AA0> member = object->first_table;
     frame.close();
     return find_entry_containing_position(game, object, member, value);
 }
@@ -30,21 +30,21 @@ GT_FUNCTION(0x089190BCu, find_entry_at_wrapped_position, Word, (Game &game, Ptr<
 GT_FUNCTION(0x0893A9CCu, compute_suspension_terms, Word, (Game &game, Ptr<Object_0893A854> object, Ptr<Object_0893A854_1> setup)) {
     const float hundredth = float_of(0x3C23D70Au);
     const float fifty = float_of(0x42480001u);
-    object->f78 = psp_mul(static_cast<float>(setup->f20), hundredth);
-    const u32 second = setup->f21;
+    object->suspension_term_a = psp_mul(static_cast<float>(setup->suspension_a), hundredth);
+    const u32 second = setup->suspension_b;
     const float b = psp_mul(static_cast<float>(second), float_of(0x3E8E38E4u));
-    object->f7C = b / fifty;
+    object->suspension_term_b = b / fifty;
     const float rest = float_of(0x41DE38E4u) - b;
-    object->f80 = psp_mul(psp_mul(static_cast<float>(setup->f22), hundredth), fifty) / rest;
+    object->suspension_term_c = psp_mul(psp_mul(static_cast<float>(setup->suspension_c), hundredth), fifty) / rest;
     return second;
 }
 
 // Reshapes `input` by the curve of the object (flag byte +0xDB, limit +0xDC, ratio +0xE0) and the scale `range`; never raises it.
 GT_FUNCTION(0x0894BFF4u, apply_soft_limit_curve, Float, (Game &game, Ptr<Object_0894BFA0> object, float input, float range)) {
-    if (object->fDB == 0u) return input;
+    if (object->soft_limit_enabled == 0u) return input;
     const float scaled = psp_mul(input, range);
-    const float ratio = object->fE0;
-    const float limit = object->fDC;
+    const float ratio = object->soft_limit_ratio;
+    const float limit = object->soft_limit;
     const float knee = psp_mul(limit, 1.0f - ratio);
     if (scaled <= knee) return input;
     float shaped = psp_mul(limit, psp_mul(ratio, -0.5f) + 1.0f);

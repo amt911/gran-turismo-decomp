@@ -126,7 +126,7 @@ u32 static_object_record_u32(Game &game, u32 guard, u32 object, u32 pointer, u32
 // a reference-counted string whose length is at key[-12]. Descends from the root to the lower bound (the last node not less than the key, going
 // left from it), then returns it unless the key is less than it (then the end node this + 4). Strings compare by their common prefix first
 // (memcmp), the lengths decide a tie. v0 = the node.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets, in func_08C00DB4): in the descent a key shorter than the node's
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets, in find_by_key): in the descent a key shorter than the node's
 // string (the slt picks the key's length at sp + 0 as the count), in the final check a bound shorter than the key (the count is the bound's length), a nonzero
 // memcmp there (it replaces the length difference) and a key less than the bound (the end node stays the result; otherwise the bound replaces it).
 u32 map_find(Game &game, u32 self, u32 key) {
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08BF23A8u, Class_08CCE450_copy_value_via_accessors, Word, (Game &g
 }
 
 // func_XXXXXXXX (map find): see map_find.
-GT_FUNCTION(0x08C00DB4u, func_08C00DB4, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
+GT_FUNCTION(0x08C00DB4u, find_by_key, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return map_find(game, self, key);
 }
 
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C0A70Cu, Class_08CCF910_call_getter_then_setter, Word, (Game &ga
     return getter_then_setter_value(game, self, target_holder, third, 40u, 0x08BE9068u);
 }
 
-GT_FUNCTION(0x08C1B954u, func_08C1B954, Word, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x08C1B954u, find_attribute_map_entry, Word, (Game &game, u32 self, u32 key)) {
     return map_find(game, self, key);
 }
 

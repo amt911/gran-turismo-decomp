@@ -33,7 +33,7 @@ GT_FUNCTION(0x08ACC44Cu, func_08ACC44C, Word, (Game &game)) {
 
 // Tail call of 0x08ACC8F0 with the word self points to.
 GT_FUNCTION(0x08ACC93Cu, func_08ACC93C, Word, (Game &game, Ptr<Object_08ACC6B4> self)) {
-    return get_second_locked_word(game, self->f0);
+    return get_second_locked_word(game, self->dialog);
 }
 
 // Record a0 + index (a1) * 236; if its byte +0x41D is clear, sets it, stores value (a2) at +0x3E0 and tail-calls
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08ACE9DCu, start_record_worker_once, Void, (Game &game, Ptr<Object
     }
     put8(game, record + 0x41Du, 1u);
     put(game, record + 0x3E0u, value);
-    func_08ACE96C(game, base, record + 0x334u);
+    start_record_tagged_worker(game, base, record + 0x334u);
 }
 
 // Tail call of 0x08ACF190 with (1, 0xFFFF).

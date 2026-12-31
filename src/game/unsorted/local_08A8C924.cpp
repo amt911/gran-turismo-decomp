@@ -42,7 +42,7 @@ u32 append_node(Game &game, u32 self, u32 extra, u32 list_offset) {
         const u32 from = word(game, begin);
         const u32 to = word(game, end);
         put(game, vector + 8u, storage + bytes);
-        const u32 copied = func_08C2AA50(game, from, to, storage);
+        const u32 copied = copy_words_skipping_null_2(game, from, to, storage);
         put(game, vector + 4u, copied);
     }
     ListNode_hook(game, node, list);

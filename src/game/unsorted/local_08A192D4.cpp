@@ -43,21 +43,21 @@ void release_string(Game &game, u32 data, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> self, Ptr<Object_08A192D4_1> out)) {
+GT_FUNCTION(0x08A192D4u, Class_08CD0618_collect_class_member_entries, Void, (Game &game, Ptr<Object_08A18E28> self, Ptr<Object_08A192D4_1> out)) {
     constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, name, 0xCu);
     GT_LOCAL(Object_089E8408_current, name_vector, 0x34u);
-    Ptr<Object_08808D54> klass = self->f14;
+    Ptr<Object_08808D54> klass = self->core_holder;
     if (klass == 0u) gt_core_null_object_check(game);
     build_qualified_path(game, &name, klass, 0u, text_08CA9CCC);
     func_08A76724(game, &name_vector, address_of(name));
     func_08A8DB8C(game, out, address_of(name_vector));
-    func_08A75A88(game, &name_vector.f0[0]);
+    destroy_symbol_vector(game, &name_vector.f0[0]);
 
     const u32 tree = frame.at(0x40u);
     const u32 header = frame.at(0x44u);
-    klass = self->f14;
+    klass = self->core_holder;
     put(game, frame.at(0x54u), 0u);
     put(game, header, 0u);
     put(game, frame.at(0x48u), 0u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
     while (node != header) {
         Ptr<Object_08A192D4_member> member = member_of(game, node);
         const u32 first_owner = owner_of(game, member);
-        const Ptr<Object_08808D54> own_class = self->f14;
+        const Ptr<Object_08808D54> own_class = self->core_holder;
         member = node->f14;
         if (first_owner == own_class) {
             member = member_of(game, node);
@@ -96,12 +96,12 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
                 build_qualified_path(game, &text, owner, 0u, text_08CA9CCC);
                 func_08A76724(game, &lookup_name, address_of(text));
                 resolve_symbol_path(game, pointer_cast<Object_08A8CE2C>(&found), out, pointer_cast<Object_08A8CE2C_2>(&lookup_name));
-                func_08A75A88(game, &lookup_name.f0[0]);
+                destroy_symbol_vector(game, &lookup_name.f0[0]);
                 if (found == 0u) {
                     const Ptr<Object_08808D54> registered = owner_ref;
                     if (registered == 0u) gt_core_null_object_check(game);
                     const u32 owner_name = func_08A7BCC0(game, registered);
-                    func_08A7B544(game, address_of(wrapper), owner_name, address_of(owner_ref));
+                    build_named_value_wrapper(game, address_of(wrapper), owner_name, address_of(owner_ref));
                     const Ptr<Object_08A192D4_object> object = wrapper;
                     if (object == 0u) gt_core_null_object_check(game);
                     const Ptr<Object_08A192D4_table_v2> table = object->f0;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
                 member = member_of(game, node);
                 const u32 member_name = func_08A5D444(game, member);
                 func_08A9032C(game, out, address_of(entry_name), member_name, node + 0x10u);
-                func_08A75A88(game, &entry_name.f0[0]);
+                destroy_symbol_vector(game, &entry_name.f0[0]);
                 gt_core_holder_destroy(game, &found);
                 const u32 data = text;
                 const u32 rep = data - 0xCu;

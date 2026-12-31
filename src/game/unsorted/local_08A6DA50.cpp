@@ -51,12 +51,12 @@ void compare_member_string(Game &game, u32 object, u32 result, u32 passed_on, u3
 } // namespace
 
 // Stores in result the bool "object's string compares greater than the member's string".
-GT_FUNCTION(0x08A6DA50u, func_08A6DA50, Void, (Game &game, Ptr<Object_08A6DA50> object, u32 result, u32 passed_on, u32 member_pointer)) {
+GT_FUNCTION(0x08A6DA50u, compare_string_greater_than_member, Void, (Game &game, Ptr<Object_08A6DA50> object, u32 result, u32 passed_on, u32 member_pointer)) {
     compare_member_string(game, object, result, passed_on, member_pointer, true);
 }
 
 // Stores in result the bool "object's string compares less than or equal to the member's string".
-GT_FUNCTION(0x08A6DD60u, func_08A6DD60, Void, (Game &game, Ptr<Object_08A6DA50> object, u32 result, u32 passed_on, u32 member_pointer)) {
+GT_FUNCTION(0x08A6DD60u, compare_string_less_equal_member, Void, (Game &game, Ptr<Object_08A6DA50> object, u32 result, u32 passed_on, u32 member_pointer)) {
     compare_member_string(game, object, result, passed_on, member_pointer, false);
 }
 

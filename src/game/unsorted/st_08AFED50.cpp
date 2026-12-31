@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(float, local_1A0, 0x1A0u);
     GT_LOCAL(float, local_1B0, 0x1B0u);
     GT_LOCAL(float, local_1C0, 0x1C0u);
-    const Ptr<Object_08B00484_1> member = self->fD8;
+    const Ptr<Object_08B00484_1> member = self->pool;
     put(game, frame.at(0x210u), out_quaternion);
     const float probe = member->f60;
     if (probe == 0.0f) return;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     local_D0[1] = static_cast<u32>(base >> 32);
     put(game, frame.at(0x200u), static_cast<u32>(base));
     put(game, frame.at(0x204u), static_cast<u32>(base >> 32));
-    const u64 rel = func_08C45FCC(game, address_of(self->f20), address_of(local_D0[0]));
+    const u64 rel = func_08C45FCC(game, address_of(self->position), address_of(local_D0[0]));
     const u32 rel_low = static_cast<u32>(rel);
     const Ptr<Object_08AFED50_rel_high> rel_high = static_cast<u32>(rel >> 32);
     local_D0[2] = rel_low;
@@ -127,9 +127,9 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     scale_vector3_2(game, &local_170.x, address_of(rel_high->f0), rel_high->f4);
     add_vector3_2(game, out_position, local_D0[2], &local_170.x);
 
-    const float dx = self->f50;
-    const float dy = self->f54;
-    const float dz = self->f58;
+    const float dx = self->delta_x;
+    const float dy = self->delta_y;
+    const float dz = self->delta_z;
     put_float(game, frame.at(0xE0u), dx);
     put_float(game, frame.at(0xE4u), dy);
     put_float(game, frame.at(0xE8u), dz);

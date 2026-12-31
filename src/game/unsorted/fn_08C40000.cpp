@@ -12,7 +12,7 @@ using namespace structured;
 // 0x08C40088 (a0 = output, a1 = begin, a2 = end, a3 = a {table, size, kind} range): for every 0x20-byte element of
 // [begin, end) the entry at table + size/2 runs (a word from a table of tables when size is odd) with the kind byte;
 // the range header is copied to the output. v0 = a0.
-GT_FUNCTION(0x08C40088u, func_08C40088, Word, (Game &game, Ptr<Object_08C40088> out, u32 begin, u32 end, Ptr<Object_08C40088_3> range)) {
+GT_FUNCTION(0x08C40088u, visit_entries_copy_range_header, Word, (Game &game, Ptr<Object_08C40088> out, u32 begin, u32 end, Ptr<Object_08C40088_3> range)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 flag = range->f8;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C40088u, func_08C40088, Word, (Game &game, Ptr<Object_08C40088> 
 // func_XXXXXXXX (relocation loop): see relocation_loop (relocate, element, stride).
 GT_FUNCTION(0x08C403CCu, rebase_counter_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C40364_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF7460u` routines are empty (0x08AFCE4C) and hand it back as it came.
-    func_08C40364(game, delta, slot);
+    clamp_slot_for_advance_counter(game, delta, slot);
     const u32 first = slot->f0;
     if (first != 0u && count != 0u) {
         u32 offset = 0u;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C403CCu, rebase_counter_record_array, Void, (Game &game, Ptr<Obj
 
 GT_FUNCTION(0x08C404C4u, rebase_flag_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4022C_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF7618u` routines are empty (0x08AFCE4C) and hand it back as it came.
-    func_08C4022C(game, delta, slot);
+    clamp_slot_for_clear_flag(game, delta, slot);
     const u32 first = slot->f0;
     if (first != 0u && count != 0u) {
         u32 offset = 0u;
@@ -119,16 +119,16 @@ GT_FUNCTION(0x08C40938u, find_by_halfword_id, Word, (Game &game, Ptr<u32> first,
     return last;
 }
 
-// clamp_array_and_words(a0, array, count): func_08C40E54(a0) runs; with *array zero v0 = 0. Otherwise func_08C40DEC(a0, *array + 4 * i) is called for i = 0 .. count - 1 (the pointer is read again
+// clamp_array_and_words(a0, array, count): clamp_array_holder_relocation(a0) runs; with *array zero v0 = 0. Otherwise clamp_array_word_relocation(a0, *array + 4 * i) is called for i = 0 .. count - 1 (the pointer is read again
 // after each call). v0 as the last call leaves it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has *array == 0 (v0 = 0, the `bnez` not taken). The loop func_08C40DEC(a0, *array + 4 * i) is read from the asm only (an empty count returns the array pointer; the pointer is reloaded by the `bnel` delay slot only when the loop goes on, so the last iteration's v0 is the call's answer).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has *array == 0 (v0 = 0, the `bnez` not taken). The loop clamp_array_word_relocation(a0, *array + 4 * i) is read from the asm only (an empty count returns the array pointer; the pointer is reloaded by the `bnel` delay slot only when the loop goes on, so the last iteration's v0 is the call's answer).
 GT_FUNCTION(0x08C40EBCu, clamp_array_and_words, Void, (Game &game, Ptr<Object_08AF7460_1> first, Ptr<Object_08C40E54_1> array, u32 count)) {
     GT_FRAME(0x20u);
-    func_08C40E54(game, first, array);
+    clamp_array_holder_relocation(game, first, array);
     u32 base = array->f0;
     if (base == 0u || count == 0u) return;
     for (u32 i = 0;;) {
-        func_08C40DEC(game, first, base + 4u * i);
+        clamp_array_word_relocation(game, first, base + 4u * i);
         ++i;
         if (i == count) break;
         base = array->f0;  // the delay slot of the `bnel` reloads it only when the loop goes on
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08C416DCu, advance_array_and_walk_entries, Void, (Game &game, Ptr<
 
 GT_FUNCTION(0x08C418A4u, rebase_clamped_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> delta, Ptr<Object_08C4160C_1> slot, u32 count)) {
     // v0 goes through every call: some `0x08AF9744u` routines are empty (0x08AFCE4C) and hand it back as it came.
-    func_08C4160C(game, delta, slot);
+    advance_two_step_array_base(game, delta, slot);
     const u32 first = slot->f0;
     if (first != 0u && count != 0u) {
         u32 offset = 0u;

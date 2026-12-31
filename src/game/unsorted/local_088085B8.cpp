@@ -42,7 +42,7 @@ u32 send_value_636(Game &game, u32 handle, u32 value) {
 GT_FUNCTION(0x088085B8u, make_long_object_2, Word, (Game &game, u32 self, Ptr<Object_088085B8_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u64 value = func_08931014(game, source->f0);
+    const u64 value = get_specdb_slot_34_value(game, source->f0);
     adhoc_new_long_object(game, &local_0, source, static_cast<u32>(value), static_cast<u32>(value >> 32));
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0884BA94u, MRaceParameter_getHashCode, Word, (Game &game, u32 dest
 // after 0x089CE170: word(word(entry) + (result << 2)).
 GT_FUNCTION(0x089CE1F4u, get_active_array_element, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
     GT_FRAME(0x10u);
-    const u32 count = self->fF0.f88;
+    const u32 count = self->style.f88;
     const Ptr<Object_089CE1F4_entry> entry = self + ((count << 4) - (count << 2) + 0x160u);
     low_word_before(game, count << 2);
     const u32 result = normalize_entry_index(game, self, static_cast<s32>(index));
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089CE1F4u, get_active_array_element, Word, (Game &game, Ptr<Object
 // Same as 089CE1F4 (a second registration of the same body).
 GT_FUNCTION(0x089CEFE8u, get_active_array_element_copy, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
     GT_FRAME(0x10u);
-    const u32 count = self->fF0.f88;
+    const u32 count = self->style.f88;
     const Ptr<Object_089CEFE8_entry> entry = self + ((count << 4) - (count << 2) + 0x160u);
     low_word_before(game, count << 2);
     const u32 result = normalize_entry_index(game, self, static_cast<s32>(index));
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089CEFE8u, get_active_array_element_copy, Word, (Game &game, Ptr<O
 // Clears the object's byte at +0xAC and its words +4..+0x28, resets it through 0x08B08450, and returns 1.
 GT_FUNCTION(0x08B084A8u, reset_and_clear_handlers, Word, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x10u);
-    self->fAC = 0u;
+    self->record_type = 0u;
     for (u32 offset = 4u; offset < 0x2Cu; offset += 4u) put(game, self + offset, 0u);
     clear_all_handlers(game, self);
     return 1u;

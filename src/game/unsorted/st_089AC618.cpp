@@ -32,8 +32,8 @@ GT_FUNCTION(0x089ACCA0u, draw_gradient_quad_grid, Void,
     GT_FRAME(0x60u);
     const u32 record = frame.at(0u);
     put(game, frame.at(0x18u), rows);
-    const s32 column_count = signed_of(columns->f4 - columns->f0) >> 2;
-    const s32 row_count = signed_of(rows->f4 - rows->f0) >> 2;
+    const s32 column_count = signed_of(columns->end - columns->begin) >> 2;
+    const s32 row_count = signed_of(rows->end - rows->begin) >> 2;
     put(game, frame.at(0x14u), static_cast<u32>(row_count));
     put(game, record, 0u);
     put(game, frame.at(0x10u), static_cast<u32>(column_count + 1));
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089ACCA0u, draw_gradient_quad_grid, Void,
         u32 column = 0u;
         if (column_count > 0) {
             for (; column != static_cast<u32>(column_count); ++column) {
-                const Ptr<Object_08984824_answer> values = columns->f0;
+                const Ptr<Object_08984824_answer> values = columns->begin;
                 const u32 base = vertices->f0;
                 put_float(game, record + 8u, psp_mul(x, values->f0[column]));
                 draw_gradient_quad(game, emitter, record, base + (first_vertex + column) * 16u, descriptor, x, y);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     GT_LOCAL(Object_08A69B3C, n2, 4u);
     const u32 field_b8 = self + 0xB8u;
 
-    func_089C9C34(game, address_of(a));
+    get_shared_manager_singleton(game, address_of(a));
     const Ptr<Object_089C5D04_1> handle = a;
     if (handle == 0u) gt_core_null_object_check(game);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&t), text_08CA51DC, frame.at(1u));
@@ -102,31 +102,31 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     }
 
     mRootWindow_new_object(game, address_of(b));
-    const u32 owner = self->fB8;
+    const u32 owner = self->owner;
     if (owner == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n1, text_08CA51EC);
-    func_08A7BFD0(game, owner, address_of(b), address_of(n1));
-    Symbol_release(game, &n1.f0);
+    lookup_named_value_by_key(game, owner, address_of(b), address_of(n1));
+    Symbol_release(game, &n1.symbol);
 
     self->fBC = b;
     mImageFace_new_object(game, address_of(c));
     const u32 target = b;
     if (target == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &n2, text_08CA51F8);
-    func_08A7BFD0(game, target, address_of(c), address_of(n2));
-    Symbol_release(game, &n2.f0);
+    lookup_named_value_by_key(game, target, address_of(c), address_of(n2));
+    Symbol_release(game, &n2.symbol);
 
     const Ptr<Object_08808D54> holder = c;
     if (holder != 0u) {
-        self->fC0 = holder;
+        self->cursor = holder;
     } else {
         const Ptr<Object_089AF6A0_source> source = b;
         if (source == 0u) gt_core_null_object_check(game);
-        self->fC0 = source->fF4;
+        self->cursor = source->fF4;
     }
 
     mRenderContext_set_cursor_visible(game, self, 1u);
-    func_08BFA998(game, address_of(self->f12C), 0xAu);
+    reserve_root_window_widget_list(game, address_of(self->widget_list), 0xAu);
     gt_core_holder_destroy(game, &c);
     gt_core_holder_destroy(game, &b);
     return gt_core_holder_destroy(game, &a);

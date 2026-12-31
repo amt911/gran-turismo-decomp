@@ -156,7 +156,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
         const u32 slot = frame.at(0x10u);
         node = object->f0;
         if (node == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0884865C_vtable> vtable = node->f0;
+        const Ptr<Object_0884865C_vtable> vtable = node->method_table;
         call_pointer(game, vtable->fC, {slot, node});
         Ptr<Object_08838DC4> block_source = holder;
         if (block_source == 0u) gt_core_null_object_check(game);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
     if (block == 0u) gt_core_null_object_check(game);
     node = object->f0;
     if (node == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0884865C_vtable> vtable = node->f0;
+    const Ptr<Object_0884865C_vtable> vtable = node->method_table;
     const GuestResult both = call_pointer(game, vtable->f50, {node});
     const u32 result = both.v0;
     forward_to_member_object(game, block, 0u, result, both.v1);
@@ -189,21 +189,21 @@ GT_FUNCTION(0x08848A48u, mRaceParameter_construct_3, Word, (Game &game, Ptr<mRac
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD568;
+    self->method_table = methods_08CBD568;
     const Ptr<Object_08861CB0_1> sub = static_cast<u32>(operator_new(game, 8u));
-    func_088D671C(game, sub, source);
-    self->f14.f0 = sub;
+    copy_race_parameter_block(game, sub, source);
+    self->handle.f0 = sub;
     const u32 flag = static_cast<u32>(g_08D751C0);
     const Ptr<Object_08B8DDF4> slot = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
     u32 result = kHi0x08D7;
     if (flag == 0u) {
         const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_08D751C0)); result = registered;
         if (registered != 0u) {
-            slot->f0 = methods_08CBED98;
+            slot->method_table = methods_08CBED98;
             result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751C0)));
         }
     }
-    self->f14.f4 = slot;
+    self->handle.f4 = slot;
     return result;
 }
 
@@ -215,18 +215,18 @@ GT_FUNCTION(0x08848B00u, mRaceParameter_construct, Void, (Game &game, Ptr<mRaceP
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD568;
+    self->method_table = methods_08CBD568;
     const Ptr<Object_08861CB0_1> member = static_cast<u32>(operator_new(game, 0x8u));
     Class_08CC36F8_construct(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08848B00_handle> handle = address_of(self->f14);
+    self->handle.f0 = member;
+    const Ptr<Object_08848B00_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = &g_08D751C0;
     const Ptr<Object_08B8DDF4> object = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (acquired != 0u) {
-            object->f0 = methods_08CBED98;
+            object->method_table = methods_08CBED98;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
@@ -328,7 +328,7 @@ GT_FUNCTION(0x0884B9D0u, MRaceParameter_pack, Word, (Game &game, u32 factory, u3
     gt_core_holder_destroy(game, &slot);
     const u32 size = func_088D47EC(game);
     const Ptr<Object_0880D054_2> block = allocate_aligned_with_retry(game, 0x10u, size);
-    pack_to_buffer(game, first, address_of(block->f0[0u]));
+    pack_to_buffer(game, first, address_of(block->buffer[0u]));
     create_blob_holder_2(game, &local_0, block, size, 1u);
     if (factory != address_of(local_0)) gt_core_holder_reset(game, factory, local_0);
     return gt_core_holder_destroy(game, &local_0);

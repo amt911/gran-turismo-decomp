@@ -64,15 +64,15 @@ using namespace st_088C41AC_zr445;
 // t_exit) raises result->+0x44 (and sets +0x51 = index unless -1) to 2, 1.5 / t_enter or 0. v0: 3 behind, -1 after.
 GT_FUNCTION(0x088C41ACu, predict_box_collision_urgency, Void, (Game &game, Ptr<Object_088B7F74_1> box_a, Ptr<Object_088B7F74_1> box_b, u32 index, u32 qualifies, Ptr<Object_088C38AC_2> result)) {
     const u32 flag = qualifies & 0xFFu;
-    const Ptr<Object_088B75D8_1> position_a = address_of(box_a->f28);
-    const Ptr<Object_088B75D8_1> position_b = address_of(box_b->f28);
+    const Ptr<Object_088B75D8_1> position_a = address_of(box_a->position);
+    const Ptr<Object_088B75D8_1> position_b = address_of(box_b->position);
     const float dy = position_b->f4 - position_a->f4;
     if (5.0f < std::fabs(dy)) return;
     if (flag == 0u) {
         const float dx = position_b->f0 - position_a->f0;
         const float dz = position_b->f8 - position_a->f8;
-        const float dot = psp_mul(dx, box_a->f28.fC.fC) + psp_mul(dy, box_a->f28.fC.f10) +
-                          psp_mul(dz, box_a->f28.fC.f14);
+        const float dot = psp_mul(dx, box_a->position.fC.y1) + psp_mul(dy, box_a->position.fC.x2) +
+                          psp_mul(dz, box_a->position.fC.y2);
         if (dot <= 0.0f) {
             return;
         }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x088C41ACu, predict_box_collision_urgency, Void, (Game &game, Ptr<O
         if (!(t_enter < 1.5f)) weight = 1.5f / t_enter;
     }
     if (!(result->f44 < weight)) return;
-    if (index != 0xFFFFFFFFu) result->f51 = index;
+    if (index != 0xFFFFFFFFu) result->tag = index;
     result->f44 = weight;
 }
 

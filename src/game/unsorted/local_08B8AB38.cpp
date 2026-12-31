@@ -121,21 +121,21 @@ GT_FUNCTION(0x08B8AB38u, insert_halfword_copies, Void, (Game &game, Ptr<Object_0
 
 // Vector fill-insert for float elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08BEF324u, fill_insert_floats, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> position, u32 count, Ptr<u32> value)) {
-    static constexpr FillInsertRow row{with_words<func_08BEF114>, with_words<fill_float_range>, with_words<func_08BEF0EC>, with_words<func_08BEF0BC>, with_words<func_08BEF178>, with_words<fill_floats_2>, func_08BEEA84,
+    static constexpr FillInsertRow row{with_words<copy_float_range_2>, with_words<fill_float_range>, with_words<fill_zero_word_blocks>, with_words<copy_float_range>, with_words<copy_float_range_for_push_back>, with_words<fill_floats_2>, func_08BEEA84,
                                        text_08CA3870, 2u, false};
     fill_insert_scalar(game, row, vector, position, count, value);
 }
 
 // Vector fill-insert for word elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08BFB68Cu, fill_insert_words, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> position, u32 count, Ptr<u32> value)) {
-    static constexpr FillInsertRow row{func_08BF8DBC, with_words<fill_word_range_2>, with_words<fill_n_words>, with_words<func_08BF8E3C>, func_08BF91E8, with_words<fill_n_words_2>, func_08BF8B48,
+    static constexpr FillInsertRow row{uninitialized_copy_word_elements, with_words<fill_word_range_2>, with_words<fill_n_words>, with_words<copy_words_skipping_null_destination>, copy_words_for_fill_insert, with_words<fill_n_words_2>, func_08BF8B48,
                                        text_08CA5158, 1u, false};
     fill_insert_scalar(game, row, vector, position, count, value);
 }
 
 // Vector fill-insert for byte elements: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08C01FB8u, fill_insert_bytes, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> position, u32 count, Ptr<u8> value)) {
-    static constexpr FillInsertRow row{with_words<func_08C01F20>, with_words<fill_byte_range_2>, with_words<fill_n_bytes_2>, with_words<func_08C01F80>, with_words<func_08C01EA4>, with_words<fill_n_bytes>, walk_empty_loop,
+    static constexpr FillInsertRow row{with_words<copy_byte_range>, with_words<fill_byte_range_2>, with_words<fill_n_bytes_2>, with_words<copy_byte_range_skipping_null_destination>, with_words<copy_byte_range_via_copy_bytes>, with_words<fill_n_bytes>, walk_empty_loop,
                                        text_08CA6734, 3u, false};
     fill_insert_scalar(game, row, vector, position, count, value);
 }

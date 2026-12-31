@@ -27,7 +27,7 @@ void resize_words(Game &game, u32 vector, u32 wanted, u32 zero) {
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     put(game, zero, 0u);
     if (wanted < size) {
-        func_08BF9B6C(game, vector, begin + (wanted << 2), end);
+        erase_render_page_word_range(game, vector, begin + (wanted << 2), end);
     } else {
         fill_insert_words(game, vector, end, wanted - size, zero);
     }

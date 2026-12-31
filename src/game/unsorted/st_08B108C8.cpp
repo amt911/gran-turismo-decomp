@@ -31,12 +31,12 @@ GT_FUNCTION(0x08B108C8u, run_attached_callback, Word, (Game &game, u32, Ptr<Obje
 
 // Calls 0x08B1171C with (0, 0xFFFF).
 GT_FUNCTION(0x08B1179Cu, func_08B1179C, Void, (Game &game)) {
-    func_08B1171C(game, 0u, 0xFFFFu);
+    init_or_destroy_recursive_lock_group(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08B1171C with (1, 0xFFFF).
 GT_FUNCTION(0x08B117A8u, func_08B117A8, Void, (Game &game)) {
-    func_08B1171C(game, 1u, 0xFFFFu);
+    init_or_destroy_recursive_lock_group(game, 1u, 0xFFFFu);
 }
 
 // Turns an error code (a0) into a result number: 3 for 0x80A00032, 0 for no error, 2 for anything else.
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B129F4u, reopen_stream_file, Void, (Game &game, Ptr<Object_08B0C
     {
         GT_FRAME(0x20u);
         if (signed_of(count) > 0) {
-            const Ptr<Object_08B1297C_state> record = source->f10;
+            const Ptr<Object_08B1297C_state> record = source->state;
             const u32 block = record->f0;
             if (signed_of(block) >= 0) close_handle_with_retry(game, block);
             const s32 flags = signed_of(record->f10);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B129F4u, reopen_stream_file, Void, (Game &game, Ptr<Object_08B0C
             }
             const u32 extra = record->f8;
             record->f10 = count;
-            const u32 result = open_file_at_offset(game, self, address_of(self->f12C), length + extra);
+            const u32 result = open_file_at_offset(game, self, address_of(self->path_buffer), length + extra);
             record->f0 = result;
             if (signed_of(result) >= 0) return;
         } else if (count == 0u) {
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B13278u, Class_08CD7D60_enqueue_path_request, Word, (Game &game,
     } else {
         func_08B17A20(game, object);
     }
-    object->f4.f2C.f8.f0 = self;
+    object->request.node.f8.f0 = self;
     const u32 size = gt_libc_strlen(game, name) + 2u;
     const u32 buffer = func_08B17A88(game, size);
     func_08B17AE4(game, object, buffer);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B13278u, Class_08CD7D60_enqueue_path_request, Word, (Game &game,
     put(game, frame.at(4u), size);
     put(game, frame.at(8u), 0u);
     *text = 0u;
-    const Ptr<u8> found = skip_common_path_components(game, self->f1AC, name);
+    const Ptr<u8> found = skip_common_path_components(game, self->base_path, name);
     copy_normalized_path(game, frame.at(0u), found);
     func_08B17AA8(game, buffer);
     enqueue_request(game, self, object);

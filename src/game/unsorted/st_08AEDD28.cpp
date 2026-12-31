@@ -159,11 +159,11 @@ GT_FUNCTION(0x08AEDD28u, mix_active_voices, Word, (Game &game, Ptr<Object_08AEC2
             frames = static_cast<u32>(position >> 12);
         }
         if (word(game, kBlock + 0x490u) != 0u) {
-            if ((get_entry_word_2(game, channel->f8) & 1u) != 0u)
-                call_pointer(game, word(game, kBlock + 0x490u), {channel->f8, source, local_4});
+            if ((get_entry_word_2(game, channel->entry_id) & 1u) != 0u)
+                call_pointer(game, word(game, kBlock + 0x490u), {channel->entry_id, source, local_4});
         }
-        const s32 left = channel->f40;
-        const s32 right = channel->f42;
+        const s32 left = channel->left;
+        const s32 right = channel->right;
         Ptr<s16> out_at = local_0;
         s32 remaining = signed_of(local_4);
         if (local_8 == 0u) {
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B01D1Cu, set_keyed_element_vectors, Word,
     const u32 position = word(game, frame.at(0x4Cu));
     put(game, frame.at(0u), key);
     if (entry == 0u) {
-        entry = func_08B01804(game, container, group, kind);
+        entry = find_tagged_list_node_by_key(game, container, group, kind);
         out->f0 = entry;
         if (entry != 0u) {
             if ((entry->f0 & 1u) == 0u) {
@@ -241,10 +241,10 @@ GT_FUNCTION(0x08B01D1Cu, set_keyed_element_vectors, Word,
             if (entry == 0u) {
                 return 0u;
             }
-            const Ptr<Object_08AFD524> base = container->f0.f0 + group * 240u;
-            entry->f6 = u16(base->fEC);
-            const s32 entry_index = signed_of(out->f0 - bits(container->f0.f44)) >> 3;
-            base->fEC = static_cast<u32>(entry_index);
+            const Ptr<Object_08AFD524> base = container->record_array.begin + group * 240u;
+            entry->f6 = u16(base->chain_head);
+            const s32 entry_index = signed_of(out->f0 - bits(container->record_array.rest_limit)) >> 3;
+            base->chain_head = static_cast<u32>(entry_index);
             entry = out->f0;
         }
     }
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08B01D1Cu, set_keyed_element_vectors, Word,
         // The new element goes at the head of the entry's chain.
         const Ptr<Object_08B011F0> head_entry = out->f0;
         element->f52 = head_entry->f4;
-        const Ptr<Object_08C49C28_1> pool = pointer_cast<Object_08C49C28_1>(container->f60.f0);
+        const Ptr<Object_08C49C28_1> pool = pointer_cast<Object_08C49C28_1>(container->node_array.begin);
         const Ptr<Object_08B011F0> linked = out->f0;
         // Exact division of the byte offset by the element size 84 (the inverse of 21 modulo 2^32).
         const u32 number = static_cast<u32>(signed_of(element - pool) >> 2) * 0x3CF3CF3Du;

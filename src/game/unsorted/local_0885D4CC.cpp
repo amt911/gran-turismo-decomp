@@ -31,27 +31,27 @@ using namespace structured;
 
 // Returns CarParameter_target(self + 0x50) when the byte at +0x16 is set and the one at +0x17 is clear, else 0.
 GT_FUNCTION(0x0885D4CCu, get_target_parameter, Word, (Game &game, Ptr<Object_0885D4CC> self)) {
-    if (self->f16 == 0u) return 0u;
+    if (self->is_enabled == 0u) return 0u;
     if (self->f17 != 0u) return 0u;
     GT_FRAME(0x10u);
-    return CarParameter_target(game, address_of(self->f50));
+    return CarParameter_target(game, address_of(self->target_parameter));
 }
 
 // Initializes self: vtable 0x08CC1B78 at +0, the six arguments at +4..+0x18, and zeros at +0x34 and +0x1C..+0x2C.
 GT_FUNCTION(0x0888E7BCu, Class_08CC1B78_construct_2, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> first, Ptr<Object_0888E77C_2> second, u32 third, Ptr<Object_0888E77C_4> fourth, Ptr<Object_08865F04_2> fifth, Ptr<Object_08865F04_4> sixth)) {
-    self->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
-    self->f4 = first;
-    self->f8 = second;
+    self->method_table = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
+    self->entry_list = first;
+    self->race_manager = second;
     self->fC = third;
     self->f10 = fourth;
     self->f14 = fifth;
-    self->f18 = sixth;
-    self->f34 = 0u;
-    self->f1C = 0u;
-    self->f20 = 0u;
-    self->f24 = 0u;
-    self->f28 = 0u;
-    self->f2C = 0u;
+    self->callback_target = sixth;
+    self->record_table = 0u;
+    self->state = 0u;
+    self->notify_callback = 0u;
+    self->close_callback = 0u;
+    self->message_handler = 0u;
+    self->hook_callback = 0u;
     return methods_08CC1B78;
 }
 
@@ -86,13 +86,13 @@ GT_FUNCTION(0x089326F4u, get_record_kind_byte, Word, (Game &game, Ptr<Object_089
 // Writes to out[2] the two floats at self +0x13D0 divided by 19.6.
 GT_FUNCTION(0x0895EDA0u, divide_value_pair, Void, (Game &game, Ptr<CarRecord> self, Ptr<float> out)) {
     const float divisor = float_of(0x419CCCCDu);
-    for (u32 index = 0u; index < 2u; ++index) out[index] = self->f13D0[index] / divisor;
+    for (u32 index = 0u; index < 2u; ++index) out[index] = self->axle_track[index] / divisor;
 }
 
 // Feeds the 64-bit answer of 08B77BF4 (for the word at holder +4, holder being object +0x14) to 08B71EC8; v0 is what that leaves.
 GT_FUNCTION(0x08A697F0u, hSymbol_to_float, Word, (Game &game, Ptr<hSymbol> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A695FC_field> holder = object->f14;
+    const Ptr<Object_08A695FC_field> holder = object->symbol_value;
     const u64 answer = func_08B77BF4(game, pointer_cast<u8>(holder->f4));
     return call_address(game, 0x08B71EC8u, {static_cast<u32>(answer), static_cast<u32>(answer >> 32)}).v0;
 }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AC858Cu, Class_08CD67A0_construct_4, Word, (Game &game, Ptr<Obje
         Class_08CD5F48_construct_2(game, pointer_cast<Object_08AB94E4>(self));
     }
     self->f18 = value;
-    self->f0 = methods_08CD67A0;
+    self->method_table = methods_08CD67A0;
     return methods_08CD67A0;
 }
 

@@ -203,11 +203,11 @@ GT_FUNCTION(0x08ADE4ACu, collect_matching_nodes_2, Word, (Game &game, Ptr<u32> o
     return collect_matching(game, out, wanted, use_half, 0x20u);
 }
 
-GT_FUNCTION(0x08BBE850u, func_08BBE850, Void, (Game &game, Ptr<Object_088B0AA0> dest, u32 count, Ptr<Object_08BBE850_2> source)) {
+GT_FUNCTION(0x08BBE850u, construct_string_record_copies, Void, (Game &game, Ptr<Object_088B0AA0> dest, u32 count, Ptr<Object_08BBE850_2> source)) {
     construct_records(game, dest, count, source);
 }
 
-GT_FUNCTION(0x08BBEFC8u, func_08BBEFC8, Void, (Game &game, Ptr<Object_088B0AA0> dest, u32 count, Ptr<Object_08BBE850_2> source)) {
+GT_FUNCTION(0x08BBEFC8u, construct_count_record_copies, Void, (Game &game, Ptr<Object_088B0AA0> dest, u32 count, Ptr<Object_08BBE850_2> source)) {
     construct_records(game, dest, count, source);
 }
 

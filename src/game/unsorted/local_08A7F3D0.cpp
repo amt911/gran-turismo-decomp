@@ -44,8 +44,8 @@ GT_FUNCTION(0x08A7F3D0u, hModule_dispatch_head_node_insert, Void, (Game &game, P
     String_copy(game, pointer_cast<Object_08B88F44>(&name), address_of(list->f0->f0.f8));
     func_08A5D438(game, &object);
     set_interned_name(game, &copied, address_of(name));
-    find_value_through_cache(game, self, address_of(object), &copied.f0);
-    Symbol_release(game, &copied.f0);
+    find_value_through_cache(game, self, address_of(object), &copied.name);
+    Symbol_release(game, &copied.name);
     if (object != 0u) {
         Holder_make_empty(game, address_of(temporary));
         const u32 handle = object;

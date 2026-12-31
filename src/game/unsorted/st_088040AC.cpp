@@ -42,11 +42,11 @@ GT_FUNCTION(0x088040ACu, register_exception_frames, Word, (Game &game)) {
 }
 
 // Teardown chain: runs the cleanup functions in order with the object and the extra argument, then tail-calls 0x08AC4398.
-GT_FUNCTION(0x088056F8u, func_088056F8, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
+GT_FUNCTION(0x088056F8u, run_teardown_chain, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         apply_items_and_start_thread(game);
-        func_08805B1C(game, self, value);
+        create_teardown_thread_record(game, self, value);
         apply_language_settings(game);
         func_08805B88(game);
         wait_until_ready_or_passing(game);
@@ -54,14 +54,14 @@ GT_FUNCTION(0x088056F8u, func_088056F8, Void, (Game &game, Ptr<Object_088056F8> 
         func_088057A8(game);
         append_strings_to_global_instance(game);
         register_six_named_handlers(game);
-        func_08ABCE2C(game);
+        initialize_handlers_and_notify_objects(game);
     }
     ensure_singleton_thread_started(game);
 }
 
 // Sends the object and an argument to 0x08B2E434 and the object's word to 0x08B36264, then runs 0x08805C70 and passes a
 // state with two cleared words to 0x08B19F10. Returns that last call's result.
-GT_FUNCTION(0x08805B1Cu, func_08805B1C, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
+GT_FUNCTION(0x08805B1Cu, create_teardown_thread_record, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
     GT_FRAME(0x20u);
     register_thread_stack_range(game);
     func_08B36264(game, self->f0, value);
@@ -179,10 +179,10 @@ GT_FUNCTION(0x088089D4u, define_module_with_methods, Void, (Game &game, Ptr<Obje
     GT_LOCAL(Object_08A69B3C, text, 0u);
     Symbol_from_text(game, &text, text_08C9802C);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 0x4u);
-    hModule_construct(game, block, &text.f0);
+    hModule_construct(game, block, &text.symbol);
     local_4 = block;
     Holder_copy(game, &handle_slot, address_of(local_4));
-    Symbol_release(game, &text.f0);
+    Symbol_release(game, &text.symbol);
     Ptr<Object_08808D54> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 created = hMapArray_the_class(game);

@@ -17,9 +17,9 @@ GT_FUNCTION(0x088F6AE4u, compute_normalized_direction, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u},
                                         {23u, 0x1Cu}, {24u, 0x20u}, {25u, 0x24u}});
-    const float x = vec->f0;
-    const float y = vec->f4;
-    const float z = vec->f8;
+    const float x = vec->x;
+    const float y = vec->y;
+    const float z = vec->z;
     const float planar = std::sqrt(x * x + z * z);
     const float sum = planar * planar + y * y;
     const float length = std::sqrt(sum);
@@ -45,9 +45,9 @@ GT_FUNCTION(0x088F6AE4u, compute_normalized_direction, Void, (Game &game, Ptr<Ob
             out_18 = second_part * e;
         }
     }
-    vec->f18 = out_18;
-    vec->f10 = out_10;
-    vec->f14 = out_14;
+    vec->direction_z = out_18;
+    vec->direction_x = out_10;
+    vec->direction_y = out_14;
 }
 
 } // namespace gt::game

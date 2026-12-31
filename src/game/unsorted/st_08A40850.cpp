@@ -104,14 +104,14 @@ GT_FUNCTION(0x08A44614u, mBlob_copy_bytes, Word, (Game &game, Ptr<mBlob> buffer,
     {
         GT_FRAME(0x20u);
         const u32 needed = offset + length;
-        const bool grow = buffer->f18 < needed;
+        const bool grow = buffer->size < needed;
         if (grow) {
             const Ptr<Object_0880D054_2> new_data = allocate_with_retry(game, needed);
-            gt_libc_memcpy(game, new_data, address_of(buffer->f14->f0[0u]), buffer->f18);
+            gt_libc_memcpy(game, new_data, address_of(buffer->buffer->buffer[0u]), buffer->size);
             replace_buffer(game, buffer, new_data, length, 1u);
         }
     }
-    return gt_libc_memcpy(game, buffer->f14 + offset, source, length);
+    return gt_libc_memcpy(game, buffer->buffer + offset, source, length);
 }
 
 // Calls 0x08A446B4 with the fixed arguments (1, 0xFFFF).

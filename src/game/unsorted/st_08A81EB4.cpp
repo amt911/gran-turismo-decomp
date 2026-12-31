@@ -25,16 +25,16 @@ using namespace structured;
 // Clears the list at self + 0x14 (0x08C28648 first, then its pointers become the empty body at self + 0x18), fills a
 // frame holder with 0x08A76AA0, resets the receiver at self + 0x30 with it unless it is the frame holder, and drops it.
 GT_FUNCTION(0x08A81EB4u, clear_entries_3, Word, (Game &game, Ptr<Object_08A80F84> self)) {
-    const Ptr<Object_08C28648> list = address_of(self->f14);
+    const Ptr<Object_08C28648> list = address_of(self->root);
     const Ptr<u32> receiver = self + 0x30u;
-    const Ptr<Object_08C28648_1> empty = address_of(self->f14.f4);
+    const Ptr<Object_08C28648_1> empty = address_of(self->root.header);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08C28648(game, list, list->f4.f4);
-    list->f4.fC = empty;
-    list->f4.f10 = 0u;
-    list->f4.f8 = empty;
-    list->f4.f4 = 0u;
+    destroy_map_tree_nodes(game, list, list->header.f4);
+    list->header.next = empty;
+    list->header.holder = 0u;
+    list->header.left = empty;
+    list->header.f4 = 0u;
     Holder_make_empty(game, address_of(local_0));
     if (receiver != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(receiver), local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -48,16 +48,16 @@ GT_FUNCTION(0x08A81F80u, erase_entry_by_key, Void, (Game &game, Ptr<Object_08A80
     GT_LOCAL(u32, scratch, 0u);
     GT_LOCAL(Object_08C287AC_1, slot, 4u);
     assign_converted_value(game, address_of(slot), self, original);
-    if (slot.f0 != 0u) {
-        func_08C2973C(game, address_of(self->f14), &slot);
-        if (self->f14.f4.f10 == 0u) {
+    if (slot.holder != 0u) {
+        erase_map_range_by_key(game, address_of(self->root), &slot);
+        if (self->root.header.holder == 0u) {
             Holder_make_empty(game, address_of(scratch));
             const Ptr<u32> tail = self + 0x30u;
             if (tail != address_of(scratch)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(tail), scratch);
             gt_core_holder_destroy(game, &scratch);
         }
     }
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.holder);
 }
 
 // Bumps the 64-bit counter at self + 0x18 / +0x1C, passes (carry, old low, old high) to 0x08A83160 over the frame
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A84B28u, hLocalVariable_register_members, Word, (Game &game, Ptr
 GT_FUNCTION(0x08A84DF0u, hIterator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB17F0, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 record = word(game, text);

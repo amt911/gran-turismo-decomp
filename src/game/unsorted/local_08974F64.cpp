@@ -41,7 +41,7 @@ void register_names(Game &game, u32 self, u32 base, u32 first_function) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
         String_copy(game, frame.at(0x10u), &local_4);
         put(game, frame.at(0x14u), node);  // the pair's second word, the delay slot of the insert
-        func_08BE9D90(game, self, frame.at(0x10u));
+        find_or_insert_string_key_3(game, self, frame.at(0x10u));
         release_cell(game, word(game, frame.at(0x10u)), frame.at(1u));
           // `lw v0, 4(sp)` at the head of the second cleanup
         release_cell(game, local_4, frame.at(0u));

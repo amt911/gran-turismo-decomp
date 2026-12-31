@@ -42,7 +42,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // from elements 0..3 of the same source: slot 0x84 into frame+0x10, the element's slot 0x3C gives a value, 0 below zero
 // becomes 0.0, 0x100 and above 255.0, and that over 255.0 is the float; then construct_from_single_record(self, frame + 0x60).
 // Otherwise an 0x80-byte area from gt_libc_memalign(0x10, 0x80) (frame+0x60 begin, +0x64 end, +0x68 capacity) is set up by
-// func_08BE6028(area, 4, frame+0x20 {1.0, 1.0, 1.0, 1.0, -1}, frame+2) and four 0x20-byte records are filled from
+// fill_32byte_vec4_records(area, 4, frame+0x20 {1.0, 1.0, 1.0, 1.0, -1}, frame+2) and four 0x20-byte records are filled from
 // elements 0..3 of the source (slot 0x84, then the element's slot 0x7C decides): 1 copies the element's slot 0xC string
 // (a value object built by construct_from_key(frame+0x40, string), assigned by Vector4_assign(record, value), record+0x10 = the
 // value's word +0x10, the string released like a copy-on-write string, the element's temporary destroyed); 4 fills the
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089FA424u, construct_from_color_values, Void, (Game &game, Ptr<Obj
     put_float(game, frame.at(0x2Cu), 1.0f);
     put_float(game, frame.at(0x28u), 1.0f);
     put_float(game, frame.at(0x24u), 1.0f);
-    func_08BE6028(game, area, 4u, frame.at(0x20u));
+    fill_32byte_vec4_records(game, area, 4u, frame.at(0x20u));
     put(game, frame.at(0x64u), word(game, frame.at(0x60u)) + 0x80u);
     for (u32 record_index = 0; record_index != 4u; ++record_index) {
         const u32 offset = record_index * 0x20u;

@@ -117,7 +117,7 @@ GT_FUNCTION(0x089A81C4u, finish_and_reset, Void, (Game &game, Ptr<mRootTransitio
         gt_core_holder_reset(game, self + 0x34u, word(game, temp));
         gt_core_holder_destroy(game, temp);
     }
-    self->f38 = 3u;
+    self->current_state = 3u;
     gt_libc_page_heap_heap_unlock(game, kMutex);
 
     const Ptr<Object_089A81C4_vptr> vptr = target->f0;

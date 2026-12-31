@@ -10,15 +10,15 @@
 //    compute_sine_and_cosine (compute_sine_2 / compute_cosine_2 of an angle), compute_arccosine (pi/2 minus compute_arcsine), rotate_vector3, Class_08CD72C0_build_look_at_from_fields and its caller
 //    Class_08CBFA00_build_view_matrix;
 //  - double_to_float and float_to_double (unpack a value through a helper and hand the words, with sticky bits folded into a3 / t0 / t1, to the next one);
-//  - pulse_first_waiter (moves a node between two lists between the interrupt-suspend and -resume stubs), concatenate_strings, make_string_locked, func_08A7BFD0
+//  - pulse_first_waiter (moves a node between two lists between the interrupt-suspend and -resume stubs), concatenate_strings, make_string_locked, lookup_named_value_by_key
 //    (virtual calls through a temporary) and get_balance_and_limits (table lookups).
 //
 // Families (one member read in full by hand, the others compared with it word by word: `tools.family_members` prints no `!!` line; each member's
 // constants were decoded from its own relocated words and `--check` re-reads every row of this file against them):
-//  - "init handle with an index" (18 instructions, the 16-instruction family of batches 66 / 73 plus a3): 10 functions, all with the initialiser func_08B9DE60;
+//  - "init handle with an index" (18 instructions, the 16-instruction family of batches 66 / 73 plus a3): 10 functions, all with the initialiser construct_holding_thread_handle;
 //  - "pair call D" (19 instructions): the static pair, a2's pair, a worker call; 9 functions;
 //  - "relocation loop" (36 instructions): three of its members are called by hot_leaves' relocate_track_block; 9 functions;
-//  - "handle wrapper" (21 instructions): a variadic maker returns the payload stored in a handle; 6 functions (func_08B9DE60 is the maker the init handles use);
+//  - "handle wrapper" (21 instructions): a variadic maker returns the payload stored in a handle; 6 functions (construct_holding_thread_handle is the maker the init handles use);
 //  - "guarded static object, constructor without a size" (35 instructions; batch 70's shape): 8 functions.
 //
 // Written but not registered (the gate could not compare them: the original reaches an import the harness does not replay, or blocks): update_submodules_2,

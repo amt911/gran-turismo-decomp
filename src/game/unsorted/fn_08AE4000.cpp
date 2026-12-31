@@ -25,7 +25,7 @@ GT_FUNCTION(0x08AE4778u, send_two_value_message, Void, (Game &game, Ptr<Object_0
         send_to_same_id_voices(game, object, frame.at(0x0u));
         return;
     }
-    dispatch_record_message(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(object->f1A)))), frame.at(0x0u));
+    dispatch_record_message(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(object->message_id)))), frame.at(0x0u));
 }
 
 GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>, Ptr<Object_08AE3678> object, u32 low_bits)) {
@@ -39,8 +39,8 @@ GT_FUNCTION(0x08AE55D0u, run_task_steps, Word, (Game &game, Ptr<Object_08AE3158>
     GT_FRAME(0x20u);
     s32 steps = 0;
     for (;;) {
-        if (task->f55 != 0u) break;
-        if (static_cast<s32>(task->f4C) > 0) break;
+        if (task->stop_flag != 0u) break;
+        if (static_cast<s32>(task->clock) > 0) break;
         if (static_cast<s32>(call_pointer(game, task->f38, {task, task, ticks, argument_3, argument_4, argument_5, argument_6, argument_7}).v0) <= 0) break;
         if (!(steps < 0x4000)) break;
         ++steps;
@@ -48,14 +48,14 @@ GT_FUNCTION(0x08AE55D0u, run_task_steps, Word, (Game &game, Ptr<Object_08AE3158>
     }
     if (steps < 0x4000) {
         if (static_cast<s32>(call_pointer(game, task->f38, {task}).v0) > 0) {
-            const u32 remaining = task->f4C - ticks;
-            task->f4C = remaining;
+            const u32 remaining = task->clock - ticks;
+            task->clock = remaining;
             return remaining;
         }
     } else if ((g_08CDFB3C->f0 & 1u) != 0u) {
         log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x818u, text_08C916D8);
     }
-    task->f55 = 1u;
+    task->stop_flag = 1u;
     return 1u;
 }
 
@@ -63,24 +63,24 @@ GT_FUNCTION(0x08AE56D8u, run_buffered_commands, Void, (Game &game, Ptr<Object_08
     // Steps the object in a1 until its done flag or delay stops the loop.
     GT_FRAME(0x10u);
     for (;;) {
-        if (s8(object->f55) != 0 || static_cast<s32>(object->f4C) > 0) break;
-        const u32 available = get_filled_size(game, static_cast<u32>(object->f1C));
+        if (s8(object->stop_flag) != 0 || static_cast<s32>(object->clock) > 0) break;
+        const u32 available = get_filled_size(game, static_cast<u32>(object->buffer_id));
         if (static_cast<s32>(available) <= 0) break;
         if (execute_sequence_command(game, owner, object, 0u) == 0u) return;
     }
-    const u32 remaining = is_flagged_entry_empty(game, static_cast<u32>(object->f1C));
+    const u32 remaining = is_flagged_entry_empty(game, static_cast<u32>(object->buffer_id));
     if (remaining != 0u) {
-        object->f55 = 1u;
+        object->stop_flag = 1u;
     } else {
-        const u32 delay = object->f4C;
-        if (static_cast<s32>(delay) > 0) object->f4C = delay - elapsed;
+        const u32 delay = object->clock;
+        if (static_cast<s32>(delay) > 0) object->clock = delay - elapsed;
     }
 }
 
 GT_FUNCTION(0x08AE5BDCu, call_handler, Void, (Game &game, Ptr<Object_08AE3678> self, u32 operand)) {
     GT_FRAME(0x10u);
-    low_word_before(game, self->f34);
-    const u32 answer = self->f34;
+    low_word_before(game, self->handler);
+    const u32 answer = self->handler;
     {
         u32 target = answer;
         call_address(game, target, {self, operand});
@@ -92,17 +92,17 @@ GT_FUNCTION(0x08AE61C4u, step_stream_until_delay, Void, (Game &game, u32 owner, 
     // Steps the object in a1 until its done flag or delay stops the loop.
     GT_FRAME(0x10u);
     for (;;) {
-        if (s8(object->f55) != 0 || static_cast<s32>(object->f4C) > 0) break;
-        const u32 available = get_filled_size(game, static_cast<u32>(object->f1C));
+        if (s8(object->stop_flag) != 0 || static_cast<s32>(object->clock) > 0) break;
+        const u32 available = get_filled_size(game, static_cast<u32>(object->buffer_id));
         if (static_cast<s32>(available) <= 0) break;
         if (process_next_stream_event(game, owner, object, 0u) == 0u) return;
     }
-    const u32 remaining = is_flagged_entry_empty(game, static_cast<u32>(object->f1C));
+    const u32 remaining = is_flagged_entry_empty(game, static_cast<u32>(object->buffer_id));
     if (remaining != 0u) {
-        object->f55 = 1u;
+        object->stop_flag = 1u;
     } else {
-        const u32 delay = object->f4C;
-        if (static_cast<s32>(delay) > 0) object->f4C = delay - elapsed;
+        const u32 delay = object->clock;
+        if (static_cast<s32>(delay) > 0) object->clock = delay - elapsed;
     }
 }
 
@@ -124,10 +124,10 @@ GT_FUNCTION(0x08AE6268u, update_voice_list, Void, (Game &game, Ptr<Object_08AE62
     Ptr<Object_08AE6268_live> live = state;  // a2: the state the next float is loaded from
     while (node != 0u) {
         const float scaled = hot::psp_mul(live->fFC, g_08CB6130);
-        const u32 old_count = node->f4C;
-        const Ptr<Object_08AE34A8> candidate = node->f4;
+        const u32 old_count = node->count;
+        const Ptr<Object_08AE34A8> candidate = node->link;
         const Ptr<Object_08AE34A8> next = static_cast<s32>(candidate->f8) < 0 ? nullptr : candidate;  // s4
-        node->f4C = old_count - truncated_word(scaled);
+        node->count = old_count - truncated_word(scaled);
         node->f84 = state->fE4 & 0xF0u;
         node->f85 = state->fE5 & 0xF0u;
         node->f86 = state->fE4 & 0x0Fu;
@@ -135,11 +135,11 @@ GT_FUNCTION(0x08AE6268u, update_voice_list, Void, (Game &game, Ptr<Object_08AE62
         node->f88 = state->fE6;
         node->f89 = state->fE7;
         g_08D40974 = 1u;
-        call_pointer(game, node->f28, {self, node, argument_value});
+        call_pointer(game, node->callback, {self, node, argument_value});
         g_08D40974 = 0u;
-        const u32 flags = get_active_record_word(game, static_cast<u32>(node->f1A));
+        const u32 flags = get_active_record_word(game, static_cast<u32>(node->record_id));
         if ((flags & 0x40u) != 0u) self->fC |= 0x40u;
-        const s32 busy = static_cast<s32>(static_cast<s8>(node->f55));  // lb
+        const s32 busy = static_cast<s32>(static_cast<s8>(node->busy_flag));  // lb
         if (busy != 0 && (flags & 2u) == 0u) free_voice(game, node);
         node = next;
         if (node == 0u) break;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08AE6620u, initialize_pool_table, Word, (Game &game, Ptr<s8> confi
     get_string_or_default_3(game, config, text_08C91940, address_of(table->f40), 0x40u);
     get_string_or_default_3(game, config, text_08C91950, address_of(table->f58), 0x40u);
     get_string_or_default_3(game, config, text_08C91960, address_of(table->fBC), 0u);
-    if (table->fBC.f0 != 0u && (g_08CDFB3C->f0 & 4u) != 0u) print_formatted_message(game, text_08C91970);
+    if (table->fBC.count != 0u && (g_08CDFB3C->f0 & 4u) != 0u) print_formatted_message(game, text_08C91970);
     Ptr<Object_08AE65FC> record = &g_08D409D4;
     for (s32 left = 0xF; left >= 0; --left, ++record) init_default_bytes(game, record);
 
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08AE6620u, initialize_pool_table, Word, (Game &game, Ptr<s8> confi
     };
     const u32 minus_one = 0xFFFFFFFFu;
 
-    u32 count = table->f28.f0;
+    u32 count = table->f28.count;
     u32 pool = allocate_aligned_block_2(game, ((count << 2) + count) << 5, 1u);
     table->f24 = pool;
     if (pool == 0u) return fail();
@@ -214,33 +214,33 @@ GT_FUNCTION(0x08AE6620u, initialize_pool_table, Word, (Game &game, Ptr<s8> confi
     first_head->fC = 0u;
     first_head->f4 = first_head;
     first_head->f8 = minus_one;
-    table->f14.f0 = second_head;
-    second_head->f4 = second_head;
+    table->f14.head = second_head;
+    second_head->tail = second_head;
     second_head->f8 = minus_one;
     second_head->fC = 0u;
-    append_nodes_to_list(game, second_head, pool, table->f28.f0, 0xA0u);
+    append_nodes_to_list(game, second_head, pool, table->f28.count, 0xA0u);
 
-    count = table->f40.f0;
+    count = table->f40.count;
     pool = allocate_aligned_block_2(game, count * 0xB8u, 1u);
     table->f3C = pool;
     if (pool == 0u) return fail();
     const Ptr<Object_08AD8C18> third_head = address_of(table->f2C);
-    table->f2C.f0 = third_head;
-    third_head->f4 = third_head;
+    table->f2C.head = third_head;
+    third_head->tail = third_head;
     third_head->f8 = minus_one;
     third_head->fC = 0u;
-    append_nodes_to_list(game, third_head, pool, table->f40.f0, 0xB8u);
+    append_nodes_to_list(game, third_head, pool, table->f40.count, 0xB8u);
 
-    count = table->f58.f0;
+    count = table->f58.count;
     pool = allocate_aligned_block_2(game, ((count << 2) + count) << 3, 1u);
     table->f54 = pool;
     if (pool == 0u) return fail();
     const Ptr<Object_08AD8C18> fourth_head = address_of(table->f44);
-    table->f44.f0 = fourth_head;
+    table->f44.head = fourth_head;
     fourth_head->f8 = minus_one;
-    fourth_head->f4 = fourth_head;
+    fourth_head->tail = fourth_head;
     fourth_head->fC = 0u;
-    append_nodes_to_list(game, fourth_head, pool, table->f58.f0, 0x28u);
+    append_nodes_to_list(game, fourth_head, pool, table->f58.count, 0x28u);
     table->f0 = 1u;
     return 1u;
 }
@@ -333,11 +333,11 @@ GT_FUNCTION(0x08AE6E94u, release_fade_node_by_key, Void, (Game &game, Ptr<Object
     u32 linkTest = node->f8;
     if (static_cast<s32>(linkTest) < 0) node = 0u;
     while (node != 0u) {
-        if (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(node->f14)))) == key) {
+        if (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(node->key)))) == key) {
             release_fade_node(game, node);
             return;
         }
-        node = node->f4;
+        node = node->next;
         linkTest = static_cast<s32>(node->f8) < 0 ? 1u : 0u;
         if (linkTest != 0u) node = 0u;
     }
@@ -413,11 +413,11 @@ GT_FUNCTION(0x08AE6F58u, release_group_channels, Word, (Game &game, u32 kept, Pt
 GT_FUNCTION(0x08AE75C0u, release_chain_voice_groups, Void, (Game &game, u32, Ptr<Object_08AE740C> argument_value)) {
     GT_FRAME(0x10u);
     if (argument_value != 0u) {
-        const Ptr<Object_08AE740C> group = argument_value->f4;
+        const Ptr<Object_08AE740C> group = argument_value->previous;
         const bool negative = static_cast<s32>(group->f8) < 0;
         Ptr<Object_08AE740C> node = negative ? nullptr : group;
         while (node != 0u) {
-            Ptr<Object_08AE740C> next = node->f4;
+            Ptr<Object_08AE740C> next = node->previous;
             const bool next_negative = static_cast<s32>(next->f8) < 0;
             if (next_negative) next = 0u;
             release_voice_group(game, node);

@@ -62,7 +62,7 @@ GT_FUNCTION(0x089F84C4u, mFaceColorInterpolator_end_value, Void, (Game &game, u3
         GT_LOCAL(Object_089F9B34, built, 0xCu);
         const Ptr<Object_089F7D30> target = resolve(&handle);
         const Ptr<Object_089F9B34> source = mFaceColorInterpolator_getEndValue(game, target, 0u);
-        func_089FA280(game, &built, source);
+        copy_color_array_storage(game, &built, source);
         build_color_array_from_copy(game, address_of(holder), &built);
         const u32 held = holder;
         if (list != address_of(holder)) gt_core_holder_reset(game, list, held);
@@ -90,27 +90,27 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
     const u32 first = frame.at(0x24u);
     const u32 second = frame.at(0x34u);
     mInterpolator_construct_2(game, pointer_cast<mInterpolator>(object));
-    object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
+    object->method_table = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     object->f38 = methods_08CC7E24;
-    object->fA8.f0 = 0u;
-    object->fA8.f4 = 0u;
-    object->fA8.f8 = 0u;
+    object->records.begin = 0u;
+    object->records.end = 0u;
+    object->records.capacity = 0u;
     const Ptr<Object_08BE834C> block = allocate_memory(game, 0u, 4u);
-    object->fA8.f0 = pointer_cast<Object_089A0774>(block);
-    object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(block);
-    object->fA8.f8 = pointer_cast<Object_0897434C>(block);
+    object->records.begin = pointer_cast<Object_089A0774>(block);
+    object->records.end = pointer_cast<Object_08BECEAC_2>(block);
+    object->records.capacity = pointer_cast<Object_0897434C>(block);
     Class_08CCF440_construct_2(game, pointer_cast<Object_089D76A8>(&source));
     source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
     construct_with_default_record_2(game, first);
     construct_with_default_record_2(game, second);
-    func_08BE834C(game, block, 0u, pointer_cast<Object_08BE834C_2>(&source));
+    construct_record_copies_2(game, block, 0u, pointer_cast<Object_08BE834C_2>(&source));
     source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
     destroy_range_and_free(game, second);
     destroy_range_and_free(game, first);
     func_089D6684(game, &source);
-    const Ptr<Object_08BE834C> begin = pointer_cast<Object_08BE834C>(object->fA8.f0);
-    object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(begin);
-    object->fB4 = 0u;
+    const Ptr<Object_08BE834C> begin = pointer_cast<Object_08BE834C>(object->records.begin);
+    object->records.end = pointer_cast<Object_08BECEAC_2>(begin);
+    object->answer = 0u;
 }
 
 // (object, key): sets the object's vtable, then walks the registry's tree until the node whose key (+0x14) is `key`,
@@ -118,10 +118,10 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
 GT_FUNCTION(0x089F9ED4u, construct_name_from_key, Void, (Game &game, Ptr<u32> object, u32 key)) {
     GT_FRAME(0x20u);
     *object = pointer_cast<u32>(&g_08D74FDC);
-    Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(get_static_tree(game))->f4.f8.f0;
-    const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(get_static_tree(game))->f4);
+    Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(get_static_tree(game))->string_tree.leftmost.f0;
+    const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(get_static_tree(game))->string_tree);
     while (node != end) {
-        if (key == node->f10.f4) {
+        if (key == node->entry.f4) {
             String_assign(game, object, node + 0x10u);
             break;
         }
@@ -133,20 +133,20 @@ GT_FUNCTION(0x089F9ED4u, construct_name_from_key, Void, (Game &game, Ptr<u32> ob
 // results, applies the value to it and resets it to -1 (returns -1, else 1). A negative value resizes to one white entry.
 GT_FUNCTION(0x089FB25Cu, set_entry_index, Void, (Game &game, Ptr<Object_089FB25C> vector, u32 value)) {
     GT_FRAME(0x30u);
-    vector->fC = value;
+    vector->entry_index = value;
     if (signed_of(value) >= 0) {
-        const u32 found = func_089F9CA8(game, value);
+        const u32 found = get_twelve_byte_entry_address(game, value);
         if (vector != found) assign_element_vector(game, pointer_cast<Object_08C0DCF0>(vector), found);
-        const Ptr<Object_08A0B050> begin = vector->f0;
-        const Ptr<Object_08BE6028> end = vector->f4;
+        const Ptr<Object_08A0B050> begin = vector->begin;
+        const Ptr<Object_08BE6028> end = vector->end;
         if (signed_of(end - begin) >> 5 != 1) {
             return;
         }
-        set_index_and_load_entry(game, begin, vector->fC);
-        vector->fC = 0xFFFFFFFFu;
+        set_index_and_load_entry(game, begin, vector->entry_index);
+        vector->entry_index = 0xFFFFFFFFu;
     } else {
-        const Ptr<Object_08BE6028> end = vector->f4;
-        const Ptr<Object_08A0B050> begin = vector->f0;
+        const Ptr<Object_08BE6028> end = vector->end;
+        const Ptr<Object_08A0B050> begin = vector->begin;
         const u32 filler = frame.at(0u);
         const u32 count = static_cast<u32>(signed_of(end - begin) >> 5);
         put_float(game, filler, 1.0f);
@@ -155,11 +155,11 @@ GT_FUNCTION(0x089FB25Cu, set_entry_index, Void, (Game &game, Ptr<Object_089FB25C
         put_float(game, filler + 8u, 1.0f);
         put_float(game, filler + 4u, 1.0f);
         if (count >= 2u) {
-            func_08C0DBBC(game, pointer_cast<Object_08C0DBBC>(vector), address_of(begin->f20), end);
+            erase_vector4_element_range_2(game, pointer_cast<Object_08C0DBBC>(vector), address_of(begin->f20), end);
         } else {
             fill_insert_elements_2(game, pointer_cast<Object_089E8408_current>(vector), end, 1u - count, filler);
         }
-        set_index_and_load_entry(game, vector->f0, vector->fC);
+        set_index_and_load_entry(game, vector->begin, vector->entry_index);
     }
 }
 

@@ -95,19 +95,19 @@ GT_FUNCTION(0x088B3DE8u, refresh_every_third_call, Void, (Game &game, Ptr<Object
         return;
     }
 
-    const u32 size = owner->f4;
-    local_0.f0 = 0xFFFFFFFFu;
+    const u32 size = owner->size;
+    local_0.fill_value = 0xFFFFFFFFu;
     fill_bytes_2(game, pointer_cast<u8>(owner->f0), owner->f0 + size, &local_0);
-    const u32 bytes = ((owner->f8.f4 + 0x1Fu) >> 5) * 4u;
-    gt_libc_memset(game, owner->f8.f0, 0u, bytes);
-    owner->f10 = 0u;
+    const u32 bytes = ((owner->bits.f4 + 0x1Fu) >> 5) * 4u;
+    gt_libc_memset(game, owner->bits.f0, 0u, bytes);
+    owner->length = 0u;
 
-    const Ptr<Object_088B3DE8_table> table = sink->f0;
+    const Ptr<Object_088B3DE8_table> table = sink->method_table;
     const u32 method = table->f8;
     low_word_before(game, table);  // an empty method hands the table back
     call_address(game, method, {sink, owner});
 
-    u32 end = owner->f4;
+    u32 end = owner->size;
     if (end == 0u) return;
 
     Ptr<s8> base = owner->f0;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088B3DE8u, refresh_every_third_call, Void, (Game &game, Ptr<Object
     u32 set_count = 0u;
     u32 zero_runs = 0u;
     for (u32 i = 0u; i < end; ++i) {
-        const Ptr<Object_0880D054_2> bitmap = owner->f8.f0;
+        const Ptr<Object_0880D054_2> bitmap = owner->bits.f0;
         u32 word_at;
         u32 bit;
         if (static_cast<s32>(i) >= 0) {
@@ -134,18 +134,18 @@ GT_FUNCTION(0x088B3DE8u, refresh_every_third_call, Void, (Game &game, Ptr<Object
             } else {
                 base[i] = 1u;
                 base = owner->f0;
-                end = owner->f4;
+                end = owner->size;
             }
         } else if (zero_runs < 2u && base[i] == 0) {
             ++zero_runs;
             if (zero_runs == 1u) first_zero = i;
         }
-        if (base[i] >= 0) owner->f10 = i + 1u;
+        if (base[i] >= 0) owner->length = i + 1u;
     }
 
     if (zero_runs == 1u) {
         put8(game, base + first_zero, 0xFFu);
-        if (first_zero + 1u == owner->f10) owner->f10 = first_zero;
+        if (first_zero + 1u == owner->length) owner->length = first_zero;
     }
     if (set_count < 2u) {
         return;
@@ -160,17 +160,17 @@ GT_FUNCTION(0x088B3DE8u, refresh_every_third_call, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088BD0C4u, update_record_fade_levels, Void, (Game &game, Ptr<Object_088BBA00_1> object, float value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088BC9A8> inner = address_of(object->f4);
-    const Ptr<Object_088BB57C> state = object->f24;
+    const Ptr<Object_088BB57C> state = object->state;
     if (state->fA5 != 6u) {
         reset_record_state(game, object);
         approach_target_value(game, object, value);
-        state->f28 = 0.0f;
+        state->level = 0.0f;
     }
     const u32 hit = are_vector_magnitudes_small(game, inner);
     if (hit != 0u && state->f6F == 0u) {
-        const u32 bits = state->f2 | 0x8u;
+        const u32 bits = state->state_flags | 0x8u;
         state->f2C = 0.0f;
-        state->f2 = bits;
+        state->state_flags = bits;
         return;
     }
     if (state->fA5 != 6u) {
@@ -180,21 +180,21 @@ GT_FUNCTION(0x088BD0C4u, update_record_fade_levels, Void, (Game &game, Ptr<Objec
     }
     float lower = 0.0f;
     float rise = float_of(0x3F4CCCCDu);
-    if (state->f52 == 0u) {
+    if (state->countdown == 0u) {
           // the countdown just read
     } else {
-        const float fade_source = inner->f4->f6C4 - float_of(0x3E8E38E4u);
+        const float fade_source = inner->scale_object->f6C4 - float_of(0x3E8E38E4u);
         lower = compute_distance_fade(game, inner, 0u, fade_source);
-        const u32 remaining = state->f52;
+        const u32 remaining = state->countdown;
         rise = 0.0f;
         if (remaining < 0x1Eu) {
             const float fade = psp_mul(static_cast<float>(static_cast<s32>(remaining)), float_of(0x3D08AB7Cu));
             rise = psp_mul(1.0f - fade, float_of(0x3F4CCCCDu));
             lower = psp_mul(lower, fade);
         }
-        state->f52 = remaining - 1u;
+        state->countdown = remaining - 1u;
     }
-    if (lower < state->f28) state->f28 = lower;
+    if (lower < state->level) state->level = lower;
     if (state->f2C < rise) state->f2C = rise;
 }
 

@@ -52,7 +52,7 @@ static void rescale_vector_036(Game &game, u32 source, u32 out, float scale) {
 // a2 = a pointer, f12 = angle, f13 = position, f14 = rate; returns the position unchanged when out of range or no node.
 GT_FUNCTION(0x088C66E4u, advance_position_by_angle_error, Float, (Game &game, Ptr<Object_088C66E4> object, Ptr<Object_088C64AC> record, Ptr<Object_088C64AC> pointer, float angle, float position, float rate)) {
     GT_FRAME(0x50u);
-    const float height = record->f18;
+    const float height = record->radius;
     if (500.0f < height || height < -500.0f) {
         return position;
     }
@@ -225,7 +225,7 @@ GT_FUNCTION(0x088C8130u, draw_end_faded_strip, Void, (Game &game, Ptr<Object_088
     const u32 total_slot = frame.at(0x30u);
     const u32 pair_slot = frame.at(0x34u);
     const u32 block_slot = frame.at(0x38u);
-    const Ptr<Vector3> point = func_08AF26F0(game, key);
+    const Ptr<Vector3> point = get_active_object_vector(game, key);
     const float x = point->x;
     const float y = point->y;
     const float z = point->z;
@@ -290,11 +290,11 @@ GT_FUNCTION(0x088CB668u, compute_placement_position, Void, (Game &game, Ptr<Obje
     const u32 field_5F0 = self->f5F0;
     const u32 field_5F4 = self->f5F4;
     const u32 lookup = holder_table->f1C;
-    const u32 object = call_pointer(game, lookup, {holder, self->f2C}).v0;
+    const u32 object = call_pointer(game, lookup, {holder, self->id}).v0;
     if (object == 0u) return;
     call_virtual(game, object, 0x10u, {object, frame.at(0x0u)});
-    const u32 kind = self->f30;
-    const Ptr<Object_088CB668_state> state = self->f63C;
+    const u32 kind = self->mode;
+    const Ptr<Object_088CB668_state> state = self->state;
     const u32 variant = kind == 4u ? 2u : 0u;
     put(game, request + 0x4u, variant);
     put(game, request + 0x8u, kind);
@@ -305,11 +305,11 @@ GT_FUNCTION(0x088CB668u, compute_placement_position, Void, (Game &game, Ptr<Obje
     const u32 state_method = state->f0->f1C;
     const float lift = float_at(game, frame.at(0x4u));
     const u32 inner = call_pointer(game, state_method, {state, variant, kind, state}).v0;
-    call_virtual(game, inner, 0x8u, {inner, self->f63C, request});
+    call_virtual(game, inner, 0x8u, {inner, self->state, request});
     const float depth = float_at(game, request + 0x2Cu);
     const float across = float_at(game, request + 0x28u);
     const float height = float_at(game, request + 0x30u);
-    func_089545BC(game, matrix);
+    reset_surface_query_record(game, matrix);
     const float mirrored = -depth;
     const float raised = lift + 1.0f;
     put8(game, frame.at(0x3Cu), 1u);

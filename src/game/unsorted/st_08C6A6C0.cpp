@@ -57,15 +57,15 @@ GT_FUNCTION(0x08C6D18Cu, NumGet_do_get_pointer, DoubleWord, (Game &game, Ptr<Obj
 // (value, direction from `mode`) fails, the offset 0x08B79048 reports. Returns the object.
 GT_FUNCTION(0x08C6F6B4u, StdioSyncFilebuf_seekoff, Word, (Game &game, Ptr<Object_08C6F458> self, Ptr<Object_08C6F6B4_1> owner, u32 value, u32, u32 mode)) {
     GT_FRAME(0x30u);
-    self->f0[0u] = 0xFFFFFFFFu;
-    self->f0[1u] = 0xFFFFFFFFu;
+    self->method_table[0u] = 0xFFFFFFFFu;
+    self->method_table[1u] = 0xFFFFFFFFu;
     for (u32 offset = 8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
     u32 direction = 0u;
     if (mode != 0u) direction = mode == 1u ? 1u : 2u;
     if (seek_stream_3(game, owner->f20, value, direction) == 0u) {
         const u32 position = get_current_stream_position(game, owner->f20);
-        self->f0[0u] = position;
-        self->f0[1u] = static_cast<u32>(signed_of(position) >> 31);
+        self->method_table[0u] = position;
+        self->method_table[1u] = static_cast<u32>(signed_of(position) >> 31);
         for (u32 offset = 8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
     }
     return self;
@@ -77,8 +77,8 @@ GT_FUNCTION(0x08C6F7E8u, StdioSyncFilebuf_underflow, Word, (Game &game, Ptr<Obje
     u32 stream;
     {
         GT_FRAME(0x10u);
-        result = get_stream_char(game, self->f20);
-        stream = self->f20;
+        result = get_stream_char(game, self->stream);
+        stream = self->stream;
     }
     return push_back_character_3(game, result, stream);
 }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C6FE68u, func_08C6FE68, Word, (Game &game, u32 a0, u32 method)) 
 }
 
 // Applies the manipulator `method` to the virtual base of `self` (offset at vtable[-3]) and returns `self`.
-GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> value, u32 manipulator)) {
+GT_FUNCTION(0x08C6FEA8u, apply_manipulator_3, Word, (Game &game, Ptr<u32> value, u32 manipulator)) {
     const Ptr<u32> self = value;
     const u32 method = manipulator;
     GT_FRAME(0x10u);
@@ -101,16 +101,16 @@ GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> value, u32 m
 
 // Constructs the object: its part at +4 by 0x08B65660, then the two vtables and the cleared fields of that part.
 GT_FUNCTION(0x08C6FF80u, func_08C6FF80, Word, (Game &game, Ptr<Object_08C6FF80> object)) {
-    const Ptr<Object_08B6534C> part = address_of(object->f4);
+    const Ptr<Object_08B6534C> part = address_of(object->subobject);
     GT_FRAME(0x10u);
     IosBase_construct(game, part);
-    object->f4.f0 = methods_08CDBDA8;
+    object->subobject.method_table = methods_08CDBDA8;
     part->f74 = 0u;
     part->f84 = 0u;
-    object->f0 = methods_08CDBD94;
+    object->method_table = methods_08CDBD94;
     part->f70 = 0u;
     part->f75 = 0u;
-    part->f78 = 0u;
+    part->child = 0u;
     part->f7C = 0u;
     part->f80 = 0u;
     return methods_08CDBD94;

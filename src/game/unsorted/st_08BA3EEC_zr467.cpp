@@ -21,14 +21,14 @@ GT_FUNCTION(0x08BA6614u, create_owner_record, Word, (Game &game, Ptr<Object_08BA
     const Ptr<Object_08BA61DC> block = func_08AF1060(game, 0x1Cu);
     if (block != 0u) {
         const Ptr<Object_088737EC> source = owner->f0;
-        block->f0 = methods_08CC1710;
-        block->f4 = source;
-        block->f8.f0 = source;
-        block->f8.f4.f0 = source;
-        block->f8.f4.f4 = source->f38.f8[0u];
-        const Ptr<Object_08AF7FF8_1> field_44 = bits(source->f38.fC);
-        block->f8.f4.fC = 1u;
-        block->f8.f4.f8 = field_44;
+        block->method_table = methods_08CC1710;
+        block->source = source;
+        block->slot.f0 = source;
+        block->slot.f4.f0 = source;
+        block->slot.f4.f4 = source->container.f8[0u];
+        const Ptr<Object_08AF7FF8_1> field_44 = bits(source->container.fC);
+        block->slot.f4.fC = 1u;
+        block->slot.f4.f8 = field_44;
     }
     return block;
 }

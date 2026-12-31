@@ -39,7 +39,7 @@ using namespace st_08AE4994;
 GT_FUNCTION(0x08AE4994u, has_voice_with_key, Word, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
     GT_FRAME(0x20u);
     const u32 head = g_08D40938;
-    const s32 type = object->f10->f10->f12;
+    const s32 type = object->current_entry->f10->f12;
     for (Ptr<Object_08AE4994_node> node = node_or_end_112(game, head); node != 0u; node = node_or_end_112(game, node->f4)) {
         if (node->f10->f12 != type) continue;
         for (Ptr<Object_08AE4994_child> child = node_or_end_112(game, node->f18); child != 0u;
@@ -68,17 +68,17 @@ GT_FUNCTION(0x08AE4AFCu, send_value_to_owner_voices, Void, (Game &game, Ptr<Obje
 // A channel set in the mask at +0x58 with no payload sends nothing; one set in +0x56 sends a 0xA marker first.
 GT_FUNCTION(0x08AE577Cu, send_channel_note_command, Void, (Game &game, u32, Ptr<Object_08AE3678> object, u32 channel, u32 payload)) {
     GT_FRAME(0x60u);
-    const u32 first = call_pointer(game, object->f34, {object, object, channel, payload}).v0;
-    const u32 second = call_pointer(game, object->f34, {object}).v0;
-    const u32 held = object->f58;
+    const u32 first = call_pointer(game, object->handler, {object, object, channel, payload}).v0;
+    const u32 second = call_pointer(game, object->handler, {object}).v0;
+    const u32 held = object->held_mask;
     if (second == 0u) payload = 0u;
     if (((held >> (channel & 31u)) & 1u) != 0u && payload == 0u) {
         return;
     }
-    if (((u32(object->f56) >> (channel & 31u)) & 1u) != 0u) {
+    if (((u32(object->channel_mask) >> (channel & 31u)) & 1u) != 0u) {
         put(game, frame.at(0u), 0xAu);
         put(game, frame.at(4u), channel);
-        dispatch_record_message(game, static_cast<u32>(object->f1A), frame.at(0u));
+        dispatch_record_message(game, static_cast<u32>(object->message_id), frame.at(0u));
     }
     const u32 packed = (channel << 24) | first;
     const u32 opcode = payload != 0u ? 5u : 6u;
@@ -90,15 +90,15 @@ GT_FUNCTION(0x08AE577Cu, send_channel_note_command, Void, (Game &game, u32, Ptr<
         put(game, frame.at(8u), 0u);
     }
     put(game, frame.at(4u), packed);
-    dispatch_record_message(game, static_cast<u32>(object->f1A), frame.at(0u));
+    dispatch_record_message(game, static_cast<u32>(object->message_id), frame.at(0u));
 }
 
 // Queries the object (a0) twice through its method at +0x34 and sends it the command {0xD, a1, 5, second answer}.
 GT_FUNCTION(0x08AE5BFCu, send_command_13_mode_5, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
     GT_FRAME(0x50u);
-    call_pointer(game, object->f34, {object, value});
-    const u32 answer = call_pointer(game, object->f34, {object}).v0;
-    const u32 id = static_cast<u32>(object->f1A);
+    call_pointer(game, object->handler, {object, value});
+    const u32 answer = call_pointer(game, object->handler, {object}).v0;
+    const u32 id = static_cast<u32>(object->message_id);
     put(game, frame.at(0u), 0xDu);
     put(game, frame.at(4u), value);
     put(game, frame.at(8u), 5u);
@@ -111,26 +111,26 @@ GT_FUNCTION(0x08AE5BFCu, send_command_13_mode_5, Void, (Game &game, Ptr<Object_0
 // returns the tempo; other tags return the first data byte.
 GT_FUNCTION(0x08AE5C60u, read_stream_event, Void, (Game &game, Ptr<Object_08AE3678> stream, u32 operand)) {
     GT_FRAME(0x120u);
-    const u32 tag = call_pointer(game, stream->f34, {stream, operand}).v0;
+    const u32 tag = call_pointer(game, stream->handler, {stream, operand}).v0;
     u32 length = 0u;
     u32 byte;
     do {
-        byte = call_pointer(game, stream->f34, {stream}).v0;
+        byte = call_pointer(game, stream->handler, {stream}).v0;
         length = (length << 7) | (byte & 0x7Fu);
     } while ((byte & 0x80u) != 0u);
     const u32 count = length < 0x101u ? length : 0x100u;
     for (u32 i = 0u; i < count; ++i) {
-        put8(game, frame.at(i), call_pointer(game, stream->f34, {stream}).v0);
+        put8(game, frame.at(i), call_pointer(game, stream->handler, {stream}).v0);
     }
     if (tag == 0x2Fu) {
-        stream->f55 = 1u;
+        stream->stop_flag = 1u;
         return;
     }
     u32 result = u8_at(game, frame.at(0u));
     if (tag == 0x51u) {
         result = (result << 16) | (u8_at(game, frame.at(1u)) << 8) | u8_at(game, frame.at(2u));
-        const s32 division = stream->f3E;
-        stream->f50 = static_cast<float>(signed_of(result)) / static_cast<float>(division);
+        const s32 division = stream->divisor;
+        stream->time_scale = static_cast<float>(signed_of(result)) / static_cast<float>(division);
     }
 }
 
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08AEC6F8u, acquire_atrac_id, Word, (Game &game, Ptr<Object_08AEC6F
     const Ptr<Object_08AEC6F8_pool> pool = pointer_cast<Object_08AEC6F8_pool>(&g_08D41AD0);
     GT_FRAME(0x10u);
     release_atrac_id_2(game, self);
-    const s32 code = self->f30;
+    const s32 code = self->atrac_code;
     bool available = false;
     if (code == 0x1000) {
         available = signed_of(pool->f48C) < pool->f484;
@@ -266,9 +266,9 @@ GT_FUNCTION(0x08AEC6F8u, acquire_atrac_id, Word, (Game &game, Ptr<Object_08AEC6F
     if (slot < 0) {
         return 0u;
     }
-    self->f34 = slot;
+    self->slot = slot;
     platform::wait_semaphore(game, pool->f474, 1, 0u);
-    const s32 counted = self->f30;
+    const s32 counted = self->atrac_code;
     if (counted == 0x1000) {
         pool->f48C += 1u;
     } else if (counted == 0x1001) {
@@ -283,22 +283,22 @@ GT_FUNCTION(0x08AEC6F8u, acquire_atrac_id, Word, (Game &game, Ptr<Object_08AEC6F
 GT_FUNCTION(0x08AED010u, consume_ring_words, Void, (Game &game, Ptr<Object_08AECF9C> self, u32 amount)) {
     GT_FRAME(0x10u);
     const u32 bytes = amount * 4u;
-    const u32 position = self->f2094 + bytes;
-    const u32 size = self->f2098;
-    u64 total = static_cast<u64>(self->f60AC) << 32 | self->f60A8;
+    const u32 position = self->read_position + bytes;
+    const u32 size = self->ring_size;
+    u64 total = static_cast<u64>(self->total_high) << 32 | self->total_low;
     total += static_cast<u64>(static_cast<s64>(signed_of(amount)));
-    self->f60A8 = static_cast<u32>(total);
-    self->f60AC = static_cast<u32>(total >> 32);
+    self->total_low = static_cast<u32>(total);
+    self->total_high = static_cast<u32>(total >> 32);
     if (size == 0u) {
         game.rt.unsupported(0x08AED068u, 0x000001CDu, "special? not lowered yet");
         return;
     }
-    const u32 semaphore = self->f1C;
-    self->f2094 = static_cast<u32>(remainder(signed_of(position), signed_of(size)));
+    const u32 semaphore = self->semaphore;
+    self->read_position = static_cast<u32>(remainder(signed_of(position), signed_of(size)));
     platform::wait_semaphore(game, semaphore, 1, 0u);
-    const u32 filled = self->f209C;
-    const u32 lock = self->f1C;
-    self->f209C = filled - bytes;
+    const u32 filled = self->filled_count;
+    const u32 lock = self->semaphore;
+    self->filled_count = filled - bytes;
     platform::signal_semaphore(game, lock, 1);
 }
 

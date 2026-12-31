@@ -66,10 +66,10 @@ GT_FUNCTION(0x08AA5944u, build_module_with_members, Void, (Game &game, Ptr<u32> 
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
     Symbol_from_text(game, &local_0, text_08CB2E2C);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, block, &local_0.f0);
+    hModule_construct(game, block, &local_0.symbol);
     local_4 = block;
     Holder_copy(game, self, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     const auto object_of_self = [&]() {
         const Ptr<Object_08A8220C> object = *self;
         if (object == 0u) gt_core_null_object_check(game);
@@ -108,20 +108,20 @@ GT_FUNCTION(0x08AA5944u, build_module_with_members, Void, (Game &game, Ptr<u32> 
     getter(0x08AB5E50u);
     getter(0x08AB5454u);
     const Ptr<Object_08808D54> object = pointer_cast<Object_08808D54>(object_of_self());
-    func_08BE6098(game, object, text_08CB2E68, 0x08AA593Cu, 0x08AA593Cu);
+    register_named_method_object(game, object, text_08CB2E68, 0x08AA593Cu, 0x08AA593Cu);
 }
 
 // holder, argument1 = byte value: calls 0x08AA5D2C(holder, &byte, 1) and returns its result.
 GT_FUNCTION(0x08AA5D90u, func_08AA5D90, Void, (Game &game, Ptr<Object_08AA5D2C> holder, u32 argument1)) {
     GT_FRAME(0x20u);
     put8(game, frame.at(0u), argument1);
-    func_08AA5D2C(game, holder, frame.at(0u), 1u);
+    write_bytes_via_held_object(game, holder, frame.at(0u), 1u);
 }
 
 // self = a0, half = a1: calls 0x08AA5DB4(self, half & 0xFFFF) and returns self.
-GT_FUNCTION(0x08AA602Cu, func_08AA602C, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 a1)) {
+GT_FUNCTION(0x08AA602Cu, write_uint16_2, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 a1)) {
     GT_FRAME(0x10u);
-    func_08AA5DB4(game, self, a1 & 0xFFFFu);
+    write_uint16(game, self, a1 & 0xFFFFu);
     return self;
 }
 

@@ -43,9 +43,9 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
     const u32 answer = call_virtual(game, source, 0x38u, {source}).v0;
     put8(game, self + 0x2Bu, static_cast<u8>(answer));
     call_virtual(game, source, 0x110u, {source, frame.at(0x24u)});
-    self->f198 = float_at(game, frame.at(0x28u));
+    self->rate_factor = float_at(game, frame.at(0x28u));
     self->f19C = float_at(game, frame.at(0x2Cu));
-    self->f1A0 = static_cast<float>(u16_at(game, frame.at(0x30u)));
+    self->depth = static_cast<float>(u16_at(game, frame.at(0x30u)));
     self->f1A4 = static_cast<float>(u16_at(game, frame.at(0x32u)));
     self->f1A8 = 1.0f;
 
@@ -60,9 +60,9 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
     self->f7B4 = 0u;
     self->f7B8 = 0.5f;
     self->f7BC = first;
-    self->f7C0 = table->x;
-    self->f7C4 = table->y;
-    self->f7C8 = table->z;
+    self->x = table->x;
+    self->y = table->y;
+    self->z = table->z;
     put8(game, self + 0x30u, 1u);
     self->f7CC = 0.0f;
     self->f7D0 = 0.25f;
@@ -120,16 +120,16 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
             low_factor = high_factor;
         }
         put_float(game, self + 0x11Cu, low_factor);
-        self->f120.f0 = high_factor;
+        self->high_smoother.f0 = high_factor;
     }
-    self->f180.f10 = 0.7f;
-    self->f120.f10 = 0.7f;
-    self->f138.f10 = 0.7f;
-    self->f150.f10 = 0.7f;
-    self->f168.f10 = 0.7f;
+    self->wave_b.factor = 0.7f;
+    self->high_smoother.factor = 0.7f;
+    self->f138.factor = 0.7f;
+    self->f150.factor = 0.7f;
+    self->wave_a.factor = 0.7f;
     fill_pointer_and_call_slot_three(game, context, self + 0xD4u, self + 0x44u);
     tune(game, self + 0xD4u, 0.5f, 180.0f, 270.0f);
-    if (self->f0.f28.fAC != 0u) call_virtual(game, self->f0.f28.fAC, 0x2Cu, {self->f0.f28.fAC}, {2.0f});
+    if (self->mutex.channel.list != 0u) call_virtual(game, self->mutex.channel.list, 0x2Cu, {self->mutex.channel.list}, {2.0f});
 
     // 0x08912370: per-level sub-objects at self + 0xD0 + 8i, tuned with 0.31/135/225 and 2.0.
     const s32 levels = s8_at(game, self + 0x30u);
@@ -153,8 +153,8 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
     put_float(game, self + 0x114u, scale_entry->f0);
     put_float(game, self + 0x118u, scale_entry->f4);
     fill_pointer_and_call_slot_three(game, context, self + 0xE4u, self + 0x8Cu);
-    if (self->f0.f28.fBC != 0u)
-        call_virtual(game, self->f0.f28.fBC, 0x2Cu, {self->f0.f28.fBC}, {0.5f});
+    if (self->mutex.channel.fBC != 0u)
+        call_virtual(game, self->mutex.channel.fBC, 0x2Cu, {self->mutex.channel.fBC}, {0.5f});
 
     // 0x08912480: a curve factor from the source's 0xF0 answer.
     const float curve_source = call_virtual(game, source, 0xF0u, {source}).f0;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
     const float curve = compute_log2(game, scaled);
     const float squared = scaled * scaled;  // the jal's delay slot
     const float shaped = compute_exponential(game, (curve * 0.3f) * 2.3025851f);
-    self->f7B0 = shaped / hot::psp_mul(squared, float_at(game, frame.at(0x34u)));  // mul.s: inf * 0 is the PSP's 0x7FC00000
+    self->blend_factor = shaped / hot::psp_mul(squared, float_at(game, frame.at(0x34u)));  // mul.s: inf * 0 is the PSP's 0x7FC00000
 
     // 0x089124F0 / 0x08912550 / 0x089125C0 / 0x08912630: four sub-objects and their slot tuning.
     {
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
     }
 
     put8(game, self + 0x28u, 1u);
-    self->f1AC = 0u;
+    self->sample_count = 0u;
     gt_libc_page_heap_heap_unlock(game, self);
 }
 

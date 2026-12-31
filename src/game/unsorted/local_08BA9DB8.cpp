@@ -43,11 +43,11 @@ GT_FUNCTION(0x08BA9DB8u, insert_n_shared_pairs_2, Void, (Game &game, Ptr<Object_
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;
 
-    const Ptr<Object_08BA8D90_1> end = vector->f4;
-    const u32 room = static_cast<u32>(static_cast<s32>(vector->f8 - end) >> 3);
+    const Ptr<Object_08BA8D90_1> end = vector->end;
+    const u32 room = static_cast<u32>(static_cast<s32>(vector->capacity - end) >> 3);
     if (room < count) {
         // No room: size + max(size, count) elements in a fresh block.
-        const Ptr<Object_08BA8D90> begin = vector->f0;
+        const Ptr<Object_08BA8D90> begin = vector->begin;
         const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
         put(game, frame.at(8u), size);
         if (0x1FFFFFFFu - size < count) {
@@ -65,17 +65,17 @@ GT_FUNCTION(0x08BA9DB8u, insert_n_shared_pairs_2, Void, (Game &game, Ptr<Object_
             bytes = total << 3;
             if (total != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
-        const Ptr<Object_08BA8D90> front = func_08BA9158(game, vector->f0, position, block);
+        const Ptr<Object_08BA8D90> front = func_08BA9158(game, vector->begin, position, block);
         // The fill's own result is not used (it leaves v0 alone): the copy behind it starts after `count` elements
         // from `front`, which the original keeps in s0 across the call.
         func_08BA9108(game, front, word(game, frame.at(0x20u)), value);
-        const Ptr<Object_08BA8D90_1> new_end = func_08BA9158(game, position, vector->f4, front + (word(game, frame.at(0x20u)) << 3));
-        func_08BA8D90(game, vector->f0, vector->f4, frame.at(0u));
-        const Ptr<Object_08BA8D90> old_begin = vector->f0;
+        const Ptr<Object_08BA8D90_1> new_end = func_08BA9158(game, position, vector->end, front + (word(game, frame.at(0x20u)) << 3));
+        release_shared_handle_range_2(game, vector->begin, vector->end, frame.at(0u));
+        const Ptr<Object_08BA8D90> old_begin = vector->begin;
         if (old_begin != 0u) (void)gt_libc_free(game, old_begin);
-        vector->f8 = block + bytes;
-        vector->f4 = new_end;
-        vector->f0 = block;
+        vector->capacity = block + bytes;
+        vector->end = new_end;
+        vector->begin = block;
         return;
     }
 
@@ -92,9 +92,9 @@ GT_FUNCTION(0x08BA9DB8u, insert_n_shared_pairs_2, Void, (Game &game, Ptr<Object_
     if (count < after) {
         // Fewer new elements than follow the position: the last `count` go up past the end, the rest are assigned
         // backwards (shared-pointer assignment), the new value fills the gap.
-        func_08BA91A8(game, end - (count << 3), end, end);
+        copy_shared_pairs_for_vector(game, end - (count << 3), end, end);
         const u32 moved = word(game, frame.at(0x20u));
-        vector->f4 = vector->f4 + (moved << 3);
+        vector->end = vector->end + (moved << 3);
         u32 source = end - (moved << 3);
         u32 target = end;
         // what the fill below finds in v0 when nothing is assigned
@@ -116,17 +116,17 @@ GT_FUNCTION(0x08BA9DB8u, insert_n_shared_pairs_2, Void, (Game &game, Ptr<Object_
             Ptr<Object_08BA8D90_1>(target)->f4.f0 = new_block;
         }
         const u32 filled = word(game, frame.at(0x20u));
-        func_08BA9600(game, position, position + (filled << 3), element);
+        copy_shared_pair_list(game, position, position + (filled << 3), element);
     } else {
         // At least as many new elements as follow: the surplus is constructed at the end, the followers move up behind
         // it, the value overwrites the old range.
         func_08BA9068(game, end, count - after, element);
-        const Ptr<Object_08BA8D90_1> grown = vector->f4 + ((word(game, frame.at(0x20u)) - after) << 3);
-        vector->f4 = grown;
-        func_08BA90B8(game, position, end, grown);
-        vector->f4 = vector->f4 + (after << 3);
+        const Ptr<Object_08BA8D90_1> grown = vector->end + ((word(game, frame.at(0x20u)) - after) << 3);
+        vector->end = grown;
+        copy_shared_pointers_uninitialized(game, position, end, grown);
+        vector->end = vector->end + (after << 3);
         // the fill leaves v0 alone for an empty range
-        func_08BA9600(game, position, end, element);
+        copy_shared_pair_list(game, position, end, element);
     }
 
     // Release the frame element's block (`lw s0, 0x10($sp)`: the word stored above).

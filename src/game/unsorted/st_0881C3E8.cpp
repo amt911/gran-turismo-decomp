@@ -92,17 +92,17 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
 
     GT_LOCAL(Object_0881BF5C_3, id, 0x10u);
     GT_LOCAL(Object_0881BF5C_4, extra, 0xCu);
-    parse_car_argument(game, address_of(owner->f0), count, source, &id, &extra);
-    const u32 low = id.f0;
-    const u32 high = id.f4;
+    parse_car_argument(game, address_of(owner->row_count), count, source, &id, &extra);
+    const u32 low = id.code_low;
+    const u32 high = id.code_high;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
         hand_over_holder_004(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 found = add_owned_car(game, owner, 0u, low, high, extra.f0);
-    insert_added_car_entry(game, owner, 0u, id.f0, id.f4, extra.f0);
+    const u32 found = add_owned_car(game, owner, 0u, low, high, extra.index);
+    insert_added_car_entry(game, owner, 0u, id.code_low, id.code_high, extra.index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
     hand_over_holder_004(game.rt, game.ctx, out, holder);
@@ -122,16 +122,16 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
 
     GT_LOCAL(Object_0881BF5C_3, id, 0x10u);
     GT_LOCAL(Object_0881BF5C_4, extra, 0xCu);
-    parse_car_argument(game, address_of(owner->f0), count, source, &id, &extra);
-    const u32 low = id.f0;
-    const Ptr<Object_0881A880> high = id.f4;
+    parse_car_argument(game, address_of(owner->row_count), count, source, &id, &extra);
+    const u32 low = id.code_low;
+    const Ptr<Object_0881A880> high = id.code_high;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
         hand_over_holder_004(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 found = remove_owned_car(game, owner, 0u, low, high, extra.f0);
+    const u32 found = remove_owned_car(game, owner, 0u, low, high, extra.index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
     hand_over_holder_004(game.rt, game.ctx, out, holder);
@@ -152,26 +152,26 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
     GT_LOCAL(Object_0881BF5C_3, id, 0x18u);
     GT_LOCAL(Object_0881BF5C_4, extra, 0x10u);
     parse_car_argument(game, pointer_cast<s32>(owner), count, source, &id, &extra);
-    const u32 low = id.f0;
-    const u32 high = id.f4;
+    const u32 low = id.code_low;
+    const u32 high = id.code_high;
     u32 holder;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        owner->f10 = 0xFFFFFFFFu;
-        owner->f14 = 0xFFFFFFFFu;
+        owner->id_low = 0xFFFFFFFFu;
+        owner->id_high = 0xFFFFFFFFu;
         holder = frame.at(8u);
-        const u32 value = extra.f0;
-        owner->f0[0u].fC = value;
+        const u32 value = extra.index;
+        owner->entry_header[0u].fC = value;
         adhoc_new_bool_object(game, holder, 0u);
     } else {
-        const u32 verdict = get_color_owned_count(game, owner, 0u, low, high, extra.f0);
-        const u32 new_low = id.f0;
+        const u32 verdict = get_color_owned_count(game, owner, 0u, low, high, extra.index);
+        const u32 new_low = id.code_low;
         if (signed_of(verdict) > 0) {
-            const u32 new_high = id.f4;
-            owner->f10 = new_low;
-            owner->f14 = new_high;
-            const u32 value = extra.f0;
-            owner->f0[0u].fC = value;
-            insert_ridden_car_entry(game, owner, value, id.f0, id.f4, extra.f0);
+            const u32 new_high = id.code_high;
+            owner->id_low = new_low;
+            owner->id_high = new_high;
+            const u32 value = extra.index;
+            owner->entry_header[0u].fC = value;
+            insert_ridden_car_entry(game, owner, value, id.code_low, id.code_high, extra.index);
             holder = frame.at(0u);
             adhoc_new_bool_object(game, holder, 1u);
         } else {

@@ -75,20 +75,20 @@ void apply_band(Sides &sides, float half, float blend, Band which) {
 GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x60u);
     const Ptr<CarState> state = object->state;
-    const Ptr<Object_0893EB08> unit = address_of(object->record->f270);
+    const Ptr<Object_0893EB08> unit = address_of(object->record->vehicle_state);
 
     const float scale = func_0895549C(game, object);
     const u32 mode = static_cast<u8>(static_cast<u8>(state->f5F9));
-    state->f5F4 = 0.0f;
-    const float target = mode == 3u ? float(state->throttle) : float(state->f534);
+    state->drive_torque = 0.0f;
+    const float target = mode == 3u ? float(state->throttle) : float(state->throttle_input);
     const float rate = apply_limiter_with_hysteresis(game, object, target);
-    const float facing = static_cast<float>(static_cast<s16>(static_cast<u16>(u16(state->f58E))));
+    const float facing = static_cast<float>(static_cast<s16>(static_cast<u16>(u16(state->rpm_limit))));
     float blend = g_08CF2EF4;
     float side = hot::psp_mul(rate, facing);
     side = hot::psp_mul(side, std::bit_cast<float>(0x38DBC304u));
 
     constexpr float kOne = 1.0f;
-    const float turn = func_08947E60(game, object);
+    const float turn = get_scaled_ratio_minus_one(game, object);
     const float decay = kOne - blend;
     const float curve = g_08CF2EA4;
     const float divisor = g_08CF2EA8;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
         add_to_level_capped(game, object, hot::psp_mul(scaled, scale));
     }
 
-    const float spin = hot::psp_mul(unit->fA8[0u], std::bit_cast<float>(0x40C90FDBu));
+    const float spin = hot::psp_mul(unit->axle_torque_factors[0u], std::bit_cast<float>(0x40C90FDBu));
     const float spun = hot::psp_mul(hot::psp_mul(spin, std::bit_cast<float>(0x411CCCCDu)), std::bit_cast<float>(0x44330CCDu));
     const float distance = spun / std::bit_cast<float>(0x4230851Eu);
 
@@ -174,8 +174,8 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
             sides.sum[1] = hot::psp_mul(shrink, sides.sum[1]);
         }
         const float sum = (0.0f < sides.sum[0] ? sides.sum[0] : 0.0f) + (0.0f < sides.sum[1] ? sides.sum[1] : 0.0f);
-        state->f5F4 = sum / g_08CF2EA8;
-        if (static_cast<u8>(static_cast<u8>(state->f5F8)) == 0u) {
+        state->drive_torque = sum / g_08CF2EA8;
+        if (static_cast<u8>(static_cast<u8>(state->gear)) == 0u) {
             sides.value[0] = -sides.value[0];
             sides.value[1] = -sides.value[1];
         }
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
                 value = scaled;
             }
         }
-        if (static_cast<u8>(static_cast<u8>(state->f5F8)) == 0u) value = -value;
+        if (static_cast<u8>(static_cast<u8>(state->gear)) == 0u) value = -value;
         const Ptr<Object_08948324_side_state_v4> side_state = get_indexed_state_member(game, object, i);
         side_state->f9C = value + side_state->f9C;
     }

@@ -36,7 +36,7 @@ GT_FUNCTION(0x08857FC4u, reset_car_parameter, Void, (Game &game, Ptr<Object_0885
     const Ptr<Object_08B859C4_1> static_helper = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
     const s32 initialised = *guard;
     if (initialised == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        static_helper->f0 = methods_08CBF2D8;
+        static_helper->method_table = methods_08CBF2D8;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f18 = static_helper;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x0885CA48u, store_account_driver_parameters, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     const Ptr<Object_0885CA48_table> table = self->f0;
     const Ptr<Object_0885D4CC> record = table->f0 + record_index * 392u;
-    const u32 id = record->f1C;
+    const u32 id = record->id;
     if (id == 0xFFFFFFFFu) {
         return;
     }

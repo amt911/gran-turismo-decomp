@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AF7C8Cu, set_sprite_entry, Word, (Game &game, u32 index, u32 fie
 
 // The pixel of the picture held at +0x2C of the object.
 GT_FUNCTION(0x08AFA57Cu, func_08AFA57C, Word, (Game &game, Ptr<Object_08AFA3F0> object, u32 first, u32 second)) {
-    return render::picture_pixel(game, address_of(object->f2C), first, second);
+    return render::picture_pixel(game, address_of(object->picture), first, second);
 }
 
 // Passes `byte` and `name` on to the object at +0x4C, when there is one.
@@ -99,10 +99,10 @@ GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
         put(game, along_slot + 4u, static_cast<u32>(along >> 32));
         put(game, frame.at(0x90u), static_cast<u32>(along));
         put(game, along_slot, static_cast<u32>(along));
-        compute_cross_product(game, address_of(block->fC), static_cast<u32>(along), static_cast<u32>(along >> 32));
+        compute_cross_product(game, address_of(block->second_vector), static_cast<u32>(along), static_cast<u32>(along >> 32));
         const Ptr<float> value = func_08C46D64(game, block);
         put(game, frame.at(0x14u - axis * 8u), value);
-        negate_vector3(game, address_of(block->f18[0u].f0), value);
+        negate_vector3(game, address_of(block->vector_array[0u].x), value);
 
         const u64 across = func_08BAE264(game, word(game, frame.at(0xA0u)), block);
         const u32 across_slot = frame.at(0x38u - axis * 0x10u);
@@ -113,18 +113,18 @@ GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
         const Ptr<Object_08B06C10_scaled> scaled = func_08C4ACC8(game, across_slot);
         put(game, frame.at(0x10u - axis * 8u), scaled);
         compute_cross_product(game, frame.at(0x78u), scaled->f0, scaled->f4);
-        negate_vector3(game, address_of(block->f18[1u].f0), frame.at(0x78u));
+        negate_vector3(game, address_of(block->vector_array[1u].x), frame.at(0x78u));
 
         const float sample = source->f0[0u].f34[axis];
         const float weight = float_at(game, frame.at(0x60u + axis * 4u));
         block->f68 = float_of(0xFF7FFFFFu);
-        block->f60 = sample;
+        block->length = sample;
         const float result = sum_products_minus_offset(game, block, left, right, scale, cap, weight);
-        const u32 packed = block->f6C;
-        block->f64 = result;
+        const u32 packed = block->index;
+        block->scale = result;
         const u32 low_field = with_bit_field(packed, 0xFFFu, 0u, 12u);
         const u32 middle_field = with_bit_field(low_field, word(game, frame.at(0xA8u)), 12u, 10u);
-        block->f6C = with_bit_field(middle_field, word(game, frame.at(0xACu)), 22u, 10u);
+        block->index = with_bit_field(middle_field, word(game, frame.at(0xACu)), 22u, 10u);
         prepare_two_body_constraint(game, block, left, right, word(game, frame.at(0xA4u)));
     }
     return 3u;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
 
 // Atomically clears the flag at (*arg0)+0x1A8 when it is 2; any other value is left alone. Returns v0 = 1 either way.
 GT_FUNCTION(0x08B08D54u, clear_state_if_two, Void, (Game &game, Ptr<Object_08B089DC> self)) {
-    const Ptr<Object_08B08D54_flag> flag = address_of(self->f0->f1A8);
+    const Ptr<Object_08B08D54_flag> flag = address_of(self->inner->f1A8);
     if (flag->f0 == 2u) flag->f0 = 0u;
 }
 

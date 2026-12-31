@@ -44,7 +44,7 @@ using namespace st_088F9E38;
 
 // Looks for the halfword key (a1) in the 4-byte entries of the list that word(a0) holds (first at +4, end at +8).
 // On a match it calls 0x08B03A04, 0x08BBBC8C on the entry and then 0x08BBB790; on a miss it gives the last key seen.
-GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> list, u32 key)) {
+GT_FUNCTION(0x088F9E38u, erase_list_entry_by_key, Void, (Game &game, Ptr<Object_088F9E38> list, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BBB790_2, local_0, 0u);
     const Ptr<Object_088F9E38_holder> holder = list->f0;
@@ -74,21 +74,21 @@ GT_FUNCTION(0x088FA158u, make_object_with_static, Void, (Game &game, Ptr<Object_
     constexpr Ptr<Object_08BBB6C8> shared = pointer_cast<Object_08BBB6C8>(&g_08D76158);
     GT_FRAME(0x20u);
     const Ptr<Object_08BBB988> object = static_cast<u32>(operator_new(game, 0x20u));
-    object->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
-    object->f4.f8 = 0u;
-    object->f4.f4 = 0u;
+    object->head = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
+    object->first_list.f8 = 0u;
+    object->first_list.f4 = 0u;
     put(game, object + 4u, 0u);
     put(game, object + 0x10u, 0u);
-    object->f10.f8 = 0u;
-    object->f10.f4 = 0u;
+    object->second_list.f8 = 0u;
+    object->second_list.f4 = 0u;
     object->f1C = value;
     out->f0 = pointer_cast<Object_08893280>(object);
     const s32 built = *guard;
     if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        shared->f0 = methods_08CC40E0;
+        shared->method_table = methods_08CC40E0;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    out->f4 = shared;
+    out->deleter = shared;
 }
 
 // Asks 0x088FAC2C about word(a0 + 4); if it answers, fills the block a1 through 0x08BBBE68, sets its +0x10/+0x14 to 0.5
@@ -116,10 +116,10 @@ GT_FUNCTION(0x088FAEFCu, get_point_fourth_float, Float, (Game &game, Ptr<Object_
     const u32 offset = entry_index * 16u;
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
-        return float_at(game, offset + second->f50 + 0xCu);
+        return float_at(game, offset + second->point_address + 0xCu);
     }
     const Ptr<Object_08903350> first = self->f0;
-    if (first != 0u) return float_at(game, offset + first->f5C + 0xCu);
+    if (first != 0u) return float_at(game, offset + first->point_data + 0xCu);
     return 0.0f;
 }
 
@@ -219,10 +219,10 @@ GT_FUNCTION(0x088FEA94u, Class_08CC5370_construct, Void, (Game &game, Ptr<Object
 // count when none is.
 GT_FUNCTION(0x08900E70u, find_first_row_above, Word, (Game &game, Ptr<Object_08900DE8> self, float threshold)) {
     GT_FRAME(0x20u);
-    const s32 count = signed_of(func_08900DE8(game, self, 0u));
+    const s32 count = signed_of(get_second_pair_row_word(game, self, 0u));
     s32 index = 0;
     for (; index < count; ++index) {
-        if (threshold < func_08900E14(game, self, static_cast<u32>(index), 0u)) break;
+        if (threshold < get_second_pair_row_value(game, self, static_cast<u32>(index), 0u)) break;
     }
     return static_cast<u32>(index);
 }
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08901DB8u, intersect_segment_with_tree_2, Word,
     if (level < 0) {
         return intersect_segment_with_cell(game, tree, context, pointer_cast<Vector3>(start), pointer_cast<Vector3>(finish), lane);
     }
-    const u32 split_byte = u8_at(game, tree->f98 + index);
+    const u32 split_byte = u8_at(game, tree->far_nodes + index);
     const u32 axis = split_byte >> 6;
     const float weight = (static_cast<float>(split_byte & 0x3Fu) + 0.5f) * 0.015625f;
     const float low_value = box[axis];

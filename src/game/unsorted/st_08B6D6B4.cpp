@@ -30,13 +30,13 @@ GT_FUNCTION(0x08B712B0u, subtract_doubles, DoubleWord, (Game &game, u32 first_lo
     GT_LOCAL(Object_08B70F70, local_10, 0x10u);
     GT_LOCAL(Object_08B70F70, local_28, 0x28u);
     GT_LOCAL(Object_08B70F70, local_40, 0x40u);
-    local_0.f0 = first_low;
-    local_0.f4 = first_high;
-    local_8.f0 = second_low;
-    local_8.f4 = second_high;
+    local_0.low_word = first_low;
+    local_0.high_word = first_high;
+    local_8.low_word = second_low;
+    local_8.high_word = second_high;
     unpack_double(game, &local_0, pointer_cast<Object_08B72314_1>(&local_10));
     unpack_double(game, &local_8, pointer_cast<Object_08B72314_1>(&local_28));
-    local_28.f4 = local_28.f4 ^ 1u;
+    local_28.sign = local_28.sign ^ 1u;
     const Ptr<Object_08B70F70> difference = add_unpacked_doubles(game, &local_10, &local_28, &local_40);
     return pack_double(game, difference);
 }
@@ -46,10 +46,10 @@ GT_FUNCTION(0x08B71E98u, pack_double_from_fields, DoubleWord, (Game &game, u32 w
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B70F70, record, 0u);
     record.f0 = word_0;
-    record.f4 = word_4;
-    record.f8 = word_8;
-    record.f10 = word_10;
-    record.f14 = word_14;
+    record.sign = word_4;
+    record.exponent = word_8;
+    record.low = word_10;
+    record.high = word_14;
     return pack_double(game, &record);
 }
 
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B73CB8u, get_frame_info_for_address, Word, (Game &game, u32 reco
     GT_FRAME(0xEC0u);
     GT_LOCAL(Object_08B63574_1, local_0, 0u);
     gt_libc_memset(game, pointer_cast<u8>(&local_0), 0u, 0x4E8u);
-    local_0.f4D0 = record + 1u;
+    local_0.index = record + 1u;
     const u32 failed = build_frame_state(game, &local_0, frame.at(0x4E8u));
     const u32 kind = word(game, frame.at(0xE90u));
     if (failed != 0u || kind == 2u) {

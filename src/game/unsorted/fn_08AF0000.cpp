@@ -132,35 +132,35 @@ GT_FUNCTION(0x08AF07C8u, stop_and_free_channel, Word, (Game &game, u32 index, u3
     const Ptr<Object_08AEFCF0> channel = get_active_record_3(game, index, 0u);
     if (channel == 0u) return channel;
     call_enter_hook(game);
-    channel->f38 = 1u;
+    channel->stop_flag = 1u;
     call_leave_hook(game);
-    while (signed_of(channel->f3C) > 0) platform::delay_thread(game, 10000u);
-    if (wait != 0u && signed_of(channel->f24) > 0) {
+    while (signed_of(channel->use_count) > 0) platform::delay_thread(game, 10000u);
+    if (wait != 0u && signed_of(channel->used_size) > 0) {
         do {
-            platform::wait_event_flag(game, g_08D4200C, 1u << (channel->f8 & 31u), 0x20u, 0u, 0u);
-        } while (signed_of(channel->f24) > 0);
+            platform::wait_event_flag(game, g_08D4200C, 1u << (channel->event_flag_index & 31u), 0x20u, 0u, 0u);
+        } while (signed_of(channel->used_size) > 0);
     }
     platform::wait_semaphore(game, g_08D42008, 1, 0u);
-    call_hook_if_non_null(game, channel->f18);
-    const Ptr<Object_08AEFCF0> next = channel->f0;
+    call_hook_if_non_null(game, channel->hook);
+    const Ptr<Object_08AEFCF0> next = channel->next;
     channel->f10 = 0u;
-    channel->f14 = 0u;
-    channel->f16 = 0u;
+    channel->volume_high = 0u;
+    channel->volume_low = 0u;
     for (u32 offset = 0x18u; offset <= 0x2Cu; offset += 4u) put(game, channel + offset, 0u);
     channel->fC = 0u;
     if (next != channel) {
-        next->f4 = channel->f4;
-        const Ptr<Object_08AEFCF0> prev = channel->f4;
-        channel->f4 = channel;
-        prev->f0 = next;
-        channel->f0 = channel;
+        next->prev = channel->prev;
+        const Ptr<Object_08AEFCF0> prev = channel->prev;
+        channel->prev = channel;
+        prev->next = next;
+        channel->next = channel;
     }
     const Ptr<Object_08AEFCF0> head = word(game, kFree);
-    channel->f4 = kFree;
-    head->f4 = channel;
-    const Ptr<Object_08AEFCF0> back = channel->f4;
-    channel->f0 = head;
-    back->f0 = channel;
+    channel->prev = kFree;
+    head->prev = channel;
+    const Ptr<Object_08AEFCF0> back = channel->prev;
+    channel->next = head;
+    back->next = channel;
     return platform::signal_semaphore(game, g_08D42008, 1);
 }
 
@@ -183,8 +183,8 @@ GT_FUNCTION(0x08AF09E0u, set_channel_volumes, Word, (Game &game, u32 self, s32 w
     if (height < 0) {
         lo = 0;
     }
-    obj->f14 = static_cast<u32>(hi) << 5;
-    obj->f16 = static_cast<u32>(lo) << 5;
+    obj->volume_high = static_cast<u32>(hi) << 5;
+    obj->volume_low = static_cast<u32>(lo) << 5;
     return release_use(game, obj);
 }
 
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08AF0B78u, write_to_channel_ring, Void, (Game &game, u32 channel, 
     const Ptr<Object_08AEFCF0> record = get_active_record_3(game, static_cast<s32>(channel), text_08C926C4);
     if (record == 0u) return;
     if (try_add_use(game, record) == 0u) return;
-    if (record->f11 != 0) {
+    if (record->start_flag != 0) {
         release_use(game, record);
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
             log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x1178u, text_08C926EC, channel);
@@ -204,39 +204,39 @@ GT_FUNCTION(0x08AF0B78u, write_to_channel_ring, Void, (Game &game, u32 channel, 
         return;
     }
     if (check != 0u) {
-        const u32 size = record->f20;
+        const u32 size = record->buffer_size;
         if (signed_of(size) < signed_of(wanted)) {
             release_use(game, record);
             if ((g_08CDFB3C->f0 & 1u) != 0u) {
                 const u32 log = g_08CDFB40->f0;
-                log_formatted_message(game, log, text_08C91F50, 0x1183u, text_08C926CC, u32(record->f20), wanted);
+                log_formatted_message(game, log, text_08C91F50, 0x1183u, text_08C926CC, u32(record->buffer_size), wanted);
             }
             return;
         }
-        if (signed_of(size - record->f24) < signed_of(wanted)) {
+        if (signed_of(size - record->used_size) < signed_of(wanted)) {
             do {
-                const u32 flag = 1u << (record->f8 & 31u);
+                const u32 flag = 1u << (record->event_flag_index & 31u);
                 platform::wait_event_flag(game, globals->f53C, flag, 0x20u, 0u, 0u);
-            } while (signed_of(record->f20 - record->f24) < signed_of(wanted));
+            } while (signed_of(record->buffer_size - record->used_size) < signed_of(wanted));
         }
     }
     u32 count = wanted;
-    if (signed_of(wanted) >= signed_of(func_08AF0978(game, channel))) count = func_08AF0978(game, channel);
+    if (signed_of(wanted) >= signed_of(get_channel_ring_free_space(game, channel))) count = get_channel_ring_free_space(game, channel);
     u32 done = 0u;
     if (signed_of(count) > 0) {
         do {
-            const u32 head = record->f28;
-            const u32 room = record->f20 - head;
+            const u32 head = record->head;
+            const u32 room = record->buffer_size - head;
             const u32 left = count - done;
             const u32 chunk = signed_of(room) < signed_of(left) ? room : left;
             const Ptr<u8> source = buffer + done;
             done += chunk;
-            if (buffer != 0u) gt_libc_memcpy(game, record->f1C + head, source, chunk);
+            if (buffer != 0u) gt_libc_memcpy(game, record->buffer + head, source, chunk);
             platform::wait_semaphore(game, globals->f538, 1, 0u);
-            const u32 sum = record->f28 + chunk;
-            const u32 size = record->f20;
-            record->f24 += chunk;
-            record->f28 = static_cast<u32>(remainder(signed_of(sum), signed_of(size)));
+            const u32 sum = record->head + chunk;
+            const u32 size = record->buffer_size;
+            record->used_size += chunk;
+            record->head = static_cast<u32>(remainder(signed_of(sum), signed_of(size)));
             platform::signal_semaphore(game, globals->f538, 1);
         } while (signed_of(done) < signed_of(count));
     }
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08AF0DC8u, set_channel_start_flag, Word, (Game &game, u32 index, u
     const Ptr<Object_08AEFCF0> object = get_active_record_3(game, index, text_08C92710);
     if (object == 0u) return object;
     if ((result = try_add_use(game, object)) == 0u) return result;
-    object->f11 = 1u;
+    object->start_flag = 1u;
     return release_use(game, object);
 }
 
@@ -364,8 +364,8 @@ GT_FUNCTION(0x08AF1068u, call_entries_by_mode, Word, (Game &game, Ptr<Object_08A
 GT_FUNCTION(0x08AF10C4u, append_value_weight_pair, Word, (Game &game, Ptr<Object_08AF10C4> self, u32 value, float weight)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C3EBD8_2, local_0, 0u);
-    Ptr<Object_08C3EB40_1> cursor = pointer_cast<Object_08C3EB40_1>(self->f4);
-    const u32 end = self->f8;
+    Ptr<Object_08C3EB40_1> cursor = pointer_cast<Object_08C3EB40_1>(self->end);
+    const u32 end = self->capacity;
     local_0.f4 = bits_of(weight);
     local_0.f0 = value;
     if (cursor == end) {
@@ -375,16 +375,16 @@ GT_FUNCTION(0x08AF10C4u, append_value_weight_pair, Word, (Game &game, Ptr<Object
     if (cursor != 0u) {
         cursor->f0 = value;
         cursor->f4 = amount;
-        cursor = pointer_cast<Object_08C3EB40_1>(self->f4);
+        cursor = pointer_cast<Object_08C3EB40_1>(self->end);
     }
     ++cursor;
-    self->f4 = pointer_cast<Object_08C3E840_1>(cursor);
+    self->end = pointer_cast<Object_08C3E840_1>(cursor);
     return amount;
 }
 
 GT_FUNCTION(0x08AF11A0u, func_08AF11A0, Void, (Game &game, Ptr<Object_08AF11A0> self, u32 value)) {
-    const Ptr<Object_08AF12D0_result> inner = self->f4;
-    inner->f320 = value;
+    const Ptr<Object_08AF12D0_result> inner = self->draw_data;
+    inner->text = value;
 }
 
 // Clears five words of the object at +4.
@@ -399,7 +399,7 @@ GT_FUNCTION(0x08AF11ACu, clear_five_words, Word, (Game &game, Ptr<Object_08AF11A
 }
 
 // Looks a key up in a table of 20-byte entries and returns the entry's value, or 0.
-GT_FUNCTION(0x08AF11C8u, func_08AF11C8, Word, (Game &game, Ptr<Object_08AF11C8> self, u32 key)) {
+GT_FUNCTION(0x08AF11C8u, lookup_packed_entry_value_by_key, Word, (Game &game, Ptr<Object_08AF11C8> self, u32 key)) {
     const Ptr<Object_08AF11C8_first> first = self->f4;
     const s32 count = static_cast<s32>(first->f298);
     u32 result = 0u;
@@ -420,14 +420,14 @@ GT_FUNCTION(0x08AF11C8u, func_08AF11C8, Word, (Game &game, Ptr<Object_08AF11C8> 
 }
 
 GT_FUNCTION(0x08AF1248u, func_08AF1248, Word, (Game &game, Ptr<Object_08AF11A0> self)) {
-    const Ptr<Object_08AF12D0_result> inner = self->f4;
+    const Ptr<Object_08AF12D0_result> inner = self->draw_data;
     return word(game, inner + 688u);
 }
 
 // func_08AF1254(this, value): this->ptr4's +0x2B0 = value and its byte +0x310 cleared.
 GT_FUNCTION(0x08AF1254u, func_08AF1254, Void, (Game &game, Ptr<Object_08AF11A0> self, u32 value)) {
-    self->f4->f2B0 = value;
-    self->f4->f310 = 0u;
+    self->draw_data->f2B0 = value;
+    self->draw_data->f310 = 0u;
 }
 
 // Field 0x2B4u of the object at +0x4.
@@ -437,8 +437,8 @@ GT_FUNCTION(0x08AF1268u, func_08AF1268, Word, (Game &game, Ptr<Object_08AF1268> 
 }
 
 GT_FUNCTION(0x08AF1274u, func_08AF1274, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF1274_1> shared)) {
-    const Ptr<Object_08AF12D0_result> object = self->f4;
-    object->f2B4 = shared;
+    const Ptr<Object_08AF12D0_result> object = self->draw_data;
+    object->shared_object = shared;
 }
 
 // 0x08AF1280 (found = object): v0 = the word at +0x2B8 of the object the word at +4 points to.
@@ -467,21 +467,21 @@ GT_FUNCTION(0x08AF12A4u, func_08AF12A4, Void, (Game &game, Ptr<Object_08885F78_1
 // fill_three_bytes(this, v) -> the bytes +0x311, +0x312, +0x313 of the object +0x4 = the byte v.
 GT_FUNCTION(0x08AF12B0u, fill_three_bytes, Void, (Game &game, Ptr<Object_08AF11A0> self, u32 fill_byte)) {
     const u32 value = fill_byte & 255u;
-    for (const u32 offset : {785u, 786u, 787u}) self->f4->f0[offset] = value;
+    for (const u32 offset : {785u, 786u, 787u}) self->draw_data->f0[offset] = value;
 }
 
 // set_three_floats_2(self, x, y, z): the floats +0x314..+0x31C of the object at +4 (read again for each store).
 GT_FUNCTION(0x08AF12ECu, set_three_floats_2, Void, (Game &game, Ptr<Object_08AF11A0> self, float x, float y, float z)) {
-    self->f4->f314[0u] = x;
-    self->f4->f314[1u] = y;
-    self->f4->f314[2u] = z;
+    self->draw_data->colour[0u] = x;
+    self->draw_data->colour[1u] = y;
+    self->draw_data->colour[2u] = z;
 }
 
 // get_three_floats_2(this, float out[3]): the three floats at +0x314 of the object at +0x4.
 GT_FUNCTION(0x08AF1308u, get_three_floats_2, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<u32> destination)) {
     for (u32 i = 0; i < 3u; ++i) {
-        const Ptr<Object_08AF12D0_result> object = self->f4;
-        const float component = object->f314[i];
+        const Ptr<Object_08AF12D0_result> object = self->draw_data;
+        const float component = object->colour[i];
         destination[i] = std::bit_cast<u32>(component);
     }
 }
@@ -582,15 +582,15 @@ GT_FUNCTION(0x08AF1524u, Class_08CD7000_draw_layers, Word, (Game &game, Ptr<Obje
     u32 clears_colour = 0u;
     u32 clears_depth = 0u;
     u32 clears_extra = 0u;
-    if (func_08AF2834(game, pointer_cast<Object_08AF2834>(view)) != 0u) clears_colour = self->f4->f311 != 0u ? 1u : 0u;
-    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) clears_depth = self->f4->f312 != 0u ? 1u : 0u;
-    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) clears_extra = self->f4->f313 != 0u ? 1u : 0u;
-    const Ptr<Object_08AF12D0_result> settings = self->f4;
+    if (func_08AF2834(game, pointer_cast<Object_08AF2834>(view)) != 0u) clears_colour = self->draw_data->f311 != 0u ? 1u : 0u;
+    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) clears_depth = self->draw_data->f312 != 0u ? 1u : 0u;
+    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) clears_extra = self->draw_data->f313 != 0u ? 1u : 0u;
+    const Ptr<Object_08AF12D0_result> settings = self->draw_data;
     if (settings->f311 != 0u || settings->f312 != 0u || settings->f313 != 0u) {
         if (clears_colour != 0u) {
             render::set_colour_written(game, 1u, 1u, 1u, 1u);
-            const Ptr<Object_08AF12D0_result> colour = self->f4;
-            render::set_clear_colour(game, colour->f314[0u], colour->f314[1u], colour->f314[2u], 0.0f);
+            const Ptr<Object_08AF12D0_result> colour = self->draw_data;
+            render::set_clear_colour(game, colour->colour[0u], colour->colour[1u], colour->colour[2u], 0.0f);
         }
         if (clears_depth != 0u) {
             render::set_depth_written(game, 1u);
@@ -606,16 +606,16 @@ GT_FUNCTION(0x08AF1524u, Class_08CD7000_draw_layers, Word, (Game &game, Ptr<Obje
     render::push_matrix(game);
     const Ptr<Object_08AF1248_result> camera = func_08AF1248(game, self);
     if (camera != 0u) (void)render::get_matrix(game, 6u, frame.at(0x80u), 0u, 0u);
-    const Ptr<Object_08AF12D0_result> reset_data = self->f4;
+    const Ptr<Object_08AF12D0_result> reset_data = self->draw_data;
     reset_data->f310 = 0u;
     func_08AF2828(game, view, self);
-    const Ptr<Object_08AF12D0_result> first_data = self->f4;
-    const u32 layer_count = first_data->f298;
+    const Ptr<Object_08AF12D0_result> first_data = self->draw_data;
+    const u32 layer_count = first_data->layer_count;
     if (signed_of(layer_count) > 0) {
         Ptr<Object_08AF12D0_result> data = first_data;
         for (u32 i = 0u; i != layer_count;) {
-            const Ptr<Object_08AF1524_r> layer = address_of(data->f18[i]);
-            const u32 shared = data->f2AC & layer->f8;
+            const Ptr<Object_08AF1524_r> layer = address_of(data->layers[i]);
+            const u32 shared = data->shared_mask & layer->f8;
             const u32 mask_word = layer->f8;
             ++i;
             if (shared != 0u) {
@@ -634,13 +634,13 @@ GT_FUNCTION(0x08AF1524u, Class_08CD7000_draw_layers, Word, (Game &game, Ptr<Obje
                     render::load_matrix(game, converted);
                 }
                 call_both_sources(game, pointer_cast<Object_08AF2864>(view));
-                const Ptr<Object_08AF1274_1> overlay = self->f4->f2B4;
+                const Ptr<Object_08AF1274_1> overlay = self->draw_data->shared_object;
                 if (overlay != 0u && layer->f10 != 0u) (void)call_address(game, overlay->f0->f8, {overlay, view});
                 const Ptr<Object_08AF1524_object> object = layer->f0;
                 call_pointer(game, object->f0->f8, {object, view});
                 func_08B5380C(game);
             }
-            data = self->f4;
+            data = self->draw_data;
         }
     }
     render::select_matrices(game, 1u);
@@ -700,39 +700,39 @@ GT_FUNCTION(0x08AF1DF0u, reset_and_free_nodes, Void, (Game &game, Ptr<Object_08A
 // initialized (the `lui 0x4D` value is overwritten by that call).
 GT_FUNCTION(0x08AF1E98u, func_08AF1E98, Word, (Game &game, Ptr<Object_08AF11A0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD7000;
+    self->method_table = methods_08CD7000;
     const Ptr<Object_08AF12D0_result> block = static_cast<u32>(operator_new(game, 0x330u));
     block->f4 = 0u;
     block->f8 = 0u;
     block->fC = 0u;
     block->f10 = 0u;
     block->f14 = 0u;
-    Ptr<Object_08AF1524_r> record = address_of(block->f18[0u]);
+    Ptr<Object_08AF1524_r> record = address_of(block->layers[0u]);
     for (u32 i = 0x20u; i != 0u; i -= 1u) {
         record->f0 = 0u;
         record->f4.f0 = 0u;
         record->f8 = 0u;
         ++record;
     }
-    block->f2AC = 0xFFFFFFFFu;
+    block->shared_mask = 0xFFFFFFFFu;
     block->f313 = 1u;
-    block->f320 = text_08CB4AA8;
-    block->f298 = 0u;
+    block->text = text_08CB4AA8;
+    block->layer_count = 0u;
     block->f29C = 0u;
     block->f2A0 = 0u;
     block->f2A4 = 0u;
     block->f2A8 = 0u;
     block->f2B0 = 0u;
-    block->f2B4 = 0u;
+    block->shared_object = 0u;
     block->f2B8 = 0u;
     block->f2BC = 0u;
     block->f310 = 0u;
     block->f311 = 1u;
     block->f312 = 1u;
-    block->f314[2u] = 0.0f;
-    block->f314[1u] = 0.0f;
-    block->f314[0u] = 0.0f;
-    self->f4 = block;
+    block->colour[2u] = 0.0f;
+    block->colour[1u] = 0.0f;
+    block->colour[0u] = 0.0f;
+    self->draw_data = block;
     u32 answer = ((0x08D77278u + 0x8000u) & 0xFFFF0000u);
     if (g_08D77270 == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, &g_08D77270)) != 0u) {
@@ -740,7 +740,7 @@ GT_FUNCTION(0x08AF1E98u, func_08AF1E98, Word, (Game &game, Ptr<Object_08AF11A0> 
             answer = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77270)));
         }
     }
-    self->f8 = &g_08D77278;
+    self->owner = &g_08D77278;
     return answer;
 }
 
@@ -785,29 +785,29 @@ GT_FUNCTION(0x08AF213Cu, append_dot_weighted_value, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08AF2194u, func_08AF2194, Void, (Game &)) {
 }
 
-// Class_08CD7098_draw_with_depth_range(this, x): func_08AF24B0(this, x) at the offset +0x18/+0x1C — directly when it is (0, 1),
+// Class_08CD7098_draw_with_depth_range(this, x): Class_08CD70E0_apply_record_with_render_state(this, x) at the offset +0x18/+0x1C — directly when it is (0, 1),
 // else with the offset applied around it: to the camera func_08AF2840(x) gives (func_08AFA404, restored
 // after), or to the GU offset (render::set_depth_range, the previous one from render::get_depth_range restored after).
 GT_FUNCTION(0x08AF22A4u, Class_08CD7098_draw_with_depth_range, Void, (Game &game, Ptr<Object_08AF22A4> self, Ptr<Object_08AF1068_1> x)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    if (self->f18 == 0.0f && self->f1C == 1.0f) {
-        func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
+    if (self->depth_min == 0.0f && self->depth_max == 1.0f) {
+        Class_08CD70E0_apply_record_with_render_state(game, pointer_cast<Object_08AF23FC>(self), x);
         return;
     }
     const Ptr<Object_08AFA404> camera = func_08AF2840(game, pointer_cast<Object_08AF2840>(x));
     if (camera == 0u) {
         (void)render::get_depth_range(game, &local_0, &local_4);
-        (void)render::set_depth_range(game, self->f18, self->f1C);
-        (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
+        (void)render::set_depth_range(game, self->depth_min, self->depth_max);
+        (void)Class_08CD70E0_apply_record_with_render_state(game, pointer_cast<Object_08AF23FC>(self), x);
         render::set_depth_range(game, float_of(local_0), float_of(local_4));
         return;
     }
     const float saved_x = camera->f20, saved_y = camera->f24;
-    (void)func_08AFA404(game, camera, self->f18, self->f1C);
-    (void)render::set_depth_range(game, self->f18, self->f1C);
-    (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
+    (void)func_08AFA404(game, camera, self->depth_min, self->depth_max);
+    (void)render::set_depth_range(game, self->depth_min, self->depth_max);
+    (void)Class_08CD70E0_apply_record_with_render_state(game, pointer_cast<Object_08AF23FC>(self), x);
     func_08AFA404(game, camera, saved_x, saved_y);
 }
 
@@ -828,26 +828,26 @@ GT_FUNCTION(0x08AF23C0u, Class_08CD70B0_call_first_method_on_list, Word, (Game &
     return call_first_method_on_nodes(game, frame.at(0x8u), frame.at(0x0u), arg);
 }
 
-// func_08AF24B0(this, x): set_up_render_state(this) when func_08AF2A98(x) is non-zero, func_08AF23FC(this, x), then reset_current_pending_object (tail call).
-GT_FUNCTION(0x08AF24B0u, func_08AF24B0, Void, (Game &game, Ptr<Object_08AF23FC> self, Ptr<Object_08AF1068_1> x)) {
+// Class_08CD70E0_apply_record_with_render_state(this, x): set_up_render_state(this) when func_08AF2A98(x) is non-zero, Class_08CD70B0_apply_keyed_record_to_target(this, x), then reset_current_pending_object (tail call).
+GT_FUNCTION(0x08AF24B0u, Class_08CD70E0_apply_record_with_render_state, Void, (Game &game, Ptr<Object_08AF23FC> self, Ptr<Object_08AF1068_1> x)) {
     {
         GT_FRAME(0x10u);
         if (func_08AF2A98(game, x) != 0u) (void)set_up_render_state(game);
-        (void)func_08AF23FC(game, self, x);
+        (void)Class_08CD70B0_apply_keyed_record_to_target(game, self, x);
     }
     reset_current_pending_object(game);
 }
 
-// func_08AF2640(this) -> func_08C3F598(this + 4, the words at +0x4 and +0x8).
+// func_08AF2640(this) -> erase_word_range_3(this + 4, the words at +0x4 and +0x8).
 GT_FUNCTION(0x08AF2640u, func_08AF2640, Void, (Game &game, Ptr<Object_08AF2640> self)) {
-    func_08C3F598(game, address_of(self->f4), self->f4.f0, self->f4.f4);
+    erase_word_range_3(game, address_of(self->f4), self->f4.f0, self->f4.f4);
 }
 
 GT_FUNCTION(0x08AF26A8u, func_08AF26A8, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08AF26C0u, func_08AF26C0, Void, (Game &game, Ptr<Object_08AF1068_1> self, float f0)) {
-    const Ptr<Object_08AF26C0_object> object = pointer_cast<Object_08AF26C0_object>(self->f0);
+    const Ptr<Object_08AF26C0_object> object = pointer_cast<Object_08AF26C0_object>(self->state);
     object->f50 = f0;
 }
 
@@ -866,8 +866,8 @@ GT_FUNCTION(0x08AF26E4u, func_08AF26E4, Word, (Game &game, Ptr<Object_08AF26E4> 
     return self->f0->f10;
 }
 
-// func_08AF26F0() -> func_08AF1430(the active object), or 0 when there is none.
-GT_FUNCTION(0x08AF26F0u, func_08AF26F0, Word, (Game &game, u32 self)) {
+// get_active_object_vector() -> func_08AF1430(the active object), or 0 when there is none.
+GT_FUNCTION(0x08AF26F0u, get_active_object_vector, Word, (Game &game, u32 self)) {
     u32 active;
     {
         GT_FRAME(0x10u);
@@ -911,7 +911,7 @@ GT_FUNCTION(0x08AF27F4u, get_found_object_value, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08AF2828u, func_08AF2828, Void, (Game &game, Ptr<Object_08AF1524_1> self, u32 value)) {
-    const Ptr<Object_08AF1524_result> inner = self->f0;
+    const Ptr<Object_08AF1524_result> inner = self->inner;
     inner->f10 = value;
 }
 
@@ -967,7 +967,7 @@ GT_FUNCTION(0x08AF293Cu, func_08AF293C, Word, (Game &game, Ptr<Object_08AF293C> 
 }
 
 GT_FUNCTION(0x08AF2948u, func_08AF2948, Void, (Game &game, Ptr<Object_08AF1524_1> self, u32 value)) {
-    const Ptr<Object_08AF1524_result> inner = self->f0;
+    const Ptr<Object_08AF1524_result> inner = self->inner;
     inner->f38 = value;
 }
 
@@ -976,13 +976,13 @@ GT_FUNCTION(0x08AF2954u, func_08AF2954, Word, (Game &game, Ptr<Object_08AF2954> 
 }
 
 GT_FUNCTION(0x08AF2960u, func_08AF2960, Word, (Game &game, Ptr<Object_08AF1524_1> self, u32 value)) {
-    const Ptr<Object_08AF1524_result> inner = self->f0;
+    const Ptr<Object_08AF1524_result> inner = self->inner;
     inner->f3C = value;
-    return self->f0;
+    return self->inner;
 }
 
 GT_FUNCTION(0x08AF296Cu, func_08AF296C, Word, (Game &game, Ptr<Object_08AF1068_1> self)) {
-    return self->f0 + 64u;
+    return self->state + 64u;
 }
 
 // ---- 0x08AF2978: 0x08AF296C(*(self)), then tail-call 0x08AF10C4(that, a1) with the original $f12. ----
@@ -997,12 +997,12 @@ GT_FUNCTION(0x08AF2978u, append_weighted_value, Word, (Game &game, Ptr<Object_08
 }
 
 GT_FUNCTION(0x08AF29B8u, func_08AF29B8, Void, (Game &game, Ptr<Object_08AF1068_1> self, u32 value)) {
-    const Ptr<Object_08AF29B8_answer> answer = self->f0;
+    const Ptr<Object_08AF29B8_answer> answer = self->state;
     answer->f4C = static_cast<u8>(value);
 }
 
 GT_FUNCTION(0x08AF29C4u, func_08AF29C4, Word, (Game &game, Ptr<Object_08AF1068_1> self)) {
-    const Ptr<Object_08AF29B8_answer> inner = self->f0;
+    const Ptr<Object_08AF29B8_answer> inner = self->state;
     return u8_at(game, inner + 76u);
 }
 
@@ -1081,7 +1081,7 @@ GT_FUNCTION(0x08AF2A8Cu, func_08AF2A8C, Word, (Game &game, Ptr<Object_08AF2A8C> 
 }
 
 GT_FUNCTION(0x08AF2A98u, func_08AF2A98, Word, (Game &game, Ptr<Object_08AF1068_1> self)) {
-    const Ptr<Object_08AF29B8_answer> inner = self->f0;
+    const Ptr<Object_08AF29B8_answer> inner = self->state;
     return u8_at(game, inner + 85u);
 }
 
@@ -1121,7 +1121,7 @@ GT_FUNCTION(0x08AF2B64u, func_08AF2B64, Float, (Game &game, Ptr<Object_0889BAB0_
 }
 
 // Resets the state block behind the object.
-GT_FUNCTION(0x08AF2B9Cu, func_08AF2B9C, Word, (Game &game, Ptr<Object_08AF2B9C> self, u32 first, u32 second)) {
+GT_FUNCTION(0x08AF2B9Cu, reset_state_block_defaults, Word, (Game &game, Ptr<Object_08AF2B9C> self, u32 first, u32 second)) {
     const Ptr<Object_08AF2B9C_result> state = self->f0;
     state->f18 = 0.5f;
     state->f0 = first;
@@ -1148,7 +1148,7 @@ GT_FUNCTION(0x08AF2B9Cu, func_08AF2B9C, Word, (Game &game, Ptr<Object_08AF2B9C> 
 // reset_track_state(this, source, b): resets the +0x0 track state — gain 0.5, scale 1, length 2000, flags +0x4C /
 // +0x55 set, the rest cleared — taking +0x0 / +0x4 from source's +0x8 / +0xC; then +0x8 = source, +0xC = b.
 GT_FUNCTION(0x08AF2C0Cu, reset_track_state, Void, (Game &game, Ptr<Object_08AF1068_1> self, Ptr<Object_0890B92C_1> source, u32 value)) {
-    const Ptr<Object_08AF29B8_answer> state = self->f0;
+    const Ptr<Object_08AF29B8_answer> state = self->state;
     const u32 one = std::bit_cast<u32>(1.0f);
     const u32 first = source != 0u ? u32(source->f8) : 0u;
     const u32 second = source != 0u ? u32(source->fC) : 0u;
@@ -1174,7 +1174,7 @@ GT_FUNCTION(0x08AF2CF4u, bind_target_and_clear_elements, Word, (Game &game, Ptr<
     const u32 first = result->f0;
     const u32 second = result->f4;
     frame.close();
-    return func_08BD3210(game, pointer_cast<Object_08BD3210>(result), first, second);
+    return erase_8byte_element_range(game, pointer_cast<Object_08BD3210>(result), first, second);
 }
 
 // Class_08CD7138_construct(out = a0, first = a1, second = a2): a 0xA8-byte block (0x08B62344) taking (first, second) at +0/+4,
@@ -1229,20 +1229,20 @@ GT_FUNCTION(0x08AF2D98u, Class_08CD7138_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08AF3084u, Class_08CD7168_get_adjusted_projection_matrix, Word, (Game &game, Ptr<u32> out, Ptr<Object_08AF3084_1> record)) {
     constexpr float kHalfDegreesToRadians = std::bit_cast<float>(0x3C0EFA35u);
     GT_FRAME(0x60u);
-    Ptr<Object_08AF3084_object> object = record->f4;
-    if (object == 0u) object = record->f8;
+    Ptr<Object_08AF3084_object> object = record->primary_object;
+    if (object == 0u) object = record->fallback_object;
     if (object == 0u) {
         (void)Class_08CD7240_get_source_projection_matrix(game, out, record);
         return out;
     }
     call_pointer(game, object->f0->f8, {frame.at(0u), object});
-    const float angle = record->f14;
-    float scale = record->f10;
+    const float angle = record->angle;
+    float scale = record->y;
     if (!(angle == 0.0f)) {
         const float root = compute_tangent_2(game, hot::psp_mul(angle, kHalfDegreesToRadians));
         scale = hot::psp_mul(scale, hot::psp_mul(root, float_at(game, frame.at(0x14u))));
     }
-    const float negated = std::bit_cast<float>(bits(record->fC) ^ 0x80000000u);
+    const float negated = std::bit_cast<float>(bits(record->x) ^ 0x80000000u);
     const float shift = hot::psp_mul(negated / scale, float_at(game, frame.at(0u)));
     const float second = record->f18;
     put_float(game, frame.at(0x24u), float_at(game, frame.at(0x24u)) + (second + second));
@@ -1256,15 +1256,15 @@ GT_FUNCTION(0x08AF3084u, Class_08CD7168_get_adjusted_projection_matrix, Word, (G
 // Class_08CD7240_get_source_projection_matrix(out, source) without an object.
 GT_FUNCTION(0x08AF3170u, Class_08CD71A8_build_offset_projection_matrix, Word, (Game &game, Ptr<u32> out, Ptr<Object_08AF3084_1> source)) {
     GT_FRAME(0x50u);
-    Ptr<Object_08AF3084_object> object = source->f4;
-    if (object == 0u) object = source->f8;
+    Ptr<Object_08AF3084_object> object = source->primary_object;
+    if (object == 0u) object = source->fallback_object;
     if (object == 0u) {
         (void)Class_08CD7240_get_source_projection_matrix(game, out, source);
         return out;
     }
     call_pointer(game, object->f0->f8, {frame.at(0u), object});
-    const float x = source->fC + hot::psp_mul(source->f14, float_at(game, frame.at(0u)));
-    const float y = source->f10 + hot::psp_mul(source->f18, float_at(game, frame.at(20u)));
+    const float x = source->x + hot::psp_mul(source->angle, float_at(game, frame.at(0u)));
+    const float y = source->y + hot::psp_mul(source->f18, float_at(game, frame.at(20u)));
     put(game, frame.at(32u), std::bit_cast<u32>(float_at(game, frame.at(32u)) + (x + x)));
     put(game, frame.at(36u), std::bit_cast<u32>(float_at(game, frame.at(36u)) + (y + y)));
     (void)copy_matrix4_vfpu(game, out, frame.at(0u));
@@ -1286,23 +1286,23 @@ GT_FUNCTION(0x08AF32D4u, Class_08CD71E8_get_projection_matrix, Word, (Game &game
 // Fills the output matrix from a source (copy through its virtual, or scale a measured one) and returns it.
 GT_FUNCTION(0x08AF3E48u, Class_08CD7200_build_scaled_projection_matrix, Word, (Game &game, Ptr<u32> out, Ptr<Object_08AF3084_1> source)) {
     GT_FRAME(0x90u);
-    Ptr<Object_08AF3084_object> object = source->f4;
-    if (object == 0u && source->f8 == 0u) {
+    Ptr<Object_08AF3084_object> object = source->primary_object;
+    if (object == 0u && source->fallback_object == 0u) {
         Class_08CD7240_get_source_projection_matrix(game, out, source);
         return out;
     }
-    if (source->fC == 0.0f && source->f10 == 1.0f) {
-        if (object == 0u) object = source->f8;
+    if (source->x == 0.0f && source->y == 1.0f) {
+        if (object == 0u) object = source->fallback_object;
         call_pointer(game, object->f0->f8, {out, object, object});
         return out;
     }
-    if (object == 0u) object = source->f8;
+    if (object == 0u) object = source->fallback_object;
     call_pointer(game, object->f0->f8, {frame.at(0x0u), object, object});
-    const float wanted = source->fC;
+    const float wanted = source->x;
     const float height = float_at(game, frame.at(0x14u));
     const float width = float_at(game, frame.at(0x0u));
     const float aspect = height / width;
-    const float scale_y = source->f10;
+    const float scale_y = source->y;
     float scale_x = 1.0f;
     if (!(wanted == 0.0f)) scale_x = aspect / wanted;
     scale_x = hot::psp_mul(scale_x, scale_y);

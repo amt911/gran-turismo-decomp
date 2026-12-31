@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A35088u, stop_music_immediately, Void, (Game &game, Ptr<mSound> 
     Ptr<mMusic> member = 0u;
     {
         GT_FRAME(0x10u);
-        member = self->f1C;
+        member = self->music;
         if (member == 0u) gt_core_null_object_check(game);
     }
     stop_playback_2(game, member, 0.0f);

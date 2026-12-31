@@ -82,33 +82,33 @@ GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<
     Saved saved(game.rt, game.ctx, frame, {{19u, 0x1Cu}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
                                  {17u, 0x14u}, {16u, 0x10u}, {31u, 0x30u}, {18u, 0x18u}});
 
-    const u32 body = pair->f4;
+    const u32 body = pair->body;
     const u32 pair_block = pair->f0;
     retain_block(game, body);
 
     const Ptr<Object_08BD668C_2> object = static_cast<u32>(operator_new(game, 0x14Cu));
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(object));
     object->f30 = 0x08BD7974u;
-    object->f0 = pointer_cast<Object_08BD5ED8_table>(methods_08CC5608);
-    object->f38 = pair_block;
+    object->method_table = pointer_cast<Object_08BD5ED8_table>(methods_08CC5608);
+    object->pair_block = pair_block;
     object->f20 = 0u;
     object->f24 = 0u;
     object->f28 = 0u;
     object->f2C = 0u;
     object->f34 = 0u;
-    object->f3C = body;
+    object->body = body;
     retain_block(game, body);
     object->f40 = at_40;
     const Ptr<Object_0890A78C_fields> fields = address_of(object->f44);
     fields->f0 = source->f0;
-    const Ptr<Object_08873ADC_node> first_counted = source->f4;
+    const Ptr<Object_08873ADC_node> first_counted = source->first_counted;
     fields->f4 = first_counted;
     retain_block(game, first_counted);
     fields->f8 = source->f8;
-    const Ptr<Object_08873ADC_node> second_counted = source->fC;
+    const Ptr<Object_08873ADC_node> second_counted = source->second_counted;
     fields->fC = second_counted;
     retain_block(game, second_counted);
-    String_construct_characters(game, address_of(object->f54), built_from, frame.at(0u));
+    String_construct_characters(game, address_of(object->built_string), built_from, frame.at(0u));
     object->f64 = 0u;
     object->f68.f0 = 0u;
     object->f13C = 0u;
@@ -116,30 +116,30 @@ GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<
     object->f144 = 0u;
     object->f148 = 0u;
     if (flag != 0u) {
-        const Ptr<Object_0890AD68> built = open_entry_by_key(game, address_of(object->f58), address_of(object->f68), object->f54.f0);
+        const Ptr<Object_0890AD68> built = open_entry_by_key(game, address_of(object->entry), address_of(object->f68), object->built_string.string_data);
         object->f64 = built;
     }
 
     // The block is taken from the holder slot; each temporary is held in the frame slots 0 and 4.
     const Ptr<Object_0890A188_user> block = holder_slot->f0;
     RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.f2C.f0 += 1u;
+    block->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(block->f0));
     put(game, frame.at(4u), object);
     RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.f2C.f0 += 1u;
+    block->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(block->f0));
     RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.f2C.f0 += 1u;
+    block->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(block->f0));
     const Ptr<Object_08BD5ED8> holder = static_cast<u32>(operator_new(game, 0x14u));
     holder->f4 = 1u;
     holder->f8 = 1u;
-    holder->f0 = methods_08CC5648;
-    holder->fC = object;
-    holder->f10 = block;
+    holder->method_table = methods_08CC5648;
+    holder->child = object;
+    holder->state = block;
     RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.f2C.f0 += 1u;
+    block->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(block->f0));
     local_8 = holder;
     RecursiveLock_acquire(game, address_of(block->f0));

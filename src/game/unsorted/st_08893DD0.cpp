@@ -53,18 +53,18 @@ GT_FUNCTION(0x08894264u, read_block_from_buffer, Void, (Game &game, Ptr<Object_0
 // the sub-objects at +0x1C and +0x3C via 0x0892B440, and clears +0x40 of the +0x1C one, +0x18 and +0x24.
 GT_FUNCTION(0x08894E24u, reset_read_state, Void, (Game &game, Ptr<Object_08894B70> object)) {
     GT_FRAME(0x10u);
-    object->fC = 0x20u;
-    object->f8 = 0u;
-    const Ptr<Object_08894E24_first> first = func_08894B60(game, object->f0);
+    object->buffer_offset = 0x20u;
+    object->record_count = 0u;
+    const Ptr<Object_08894E24_first> first = func_08894B60(game, object->header);
     const u32 raw = first->f14;
     const u32 swapped = (raw >> 24) | ((raw >> 8) & 0xFF00u) | ((raw << 8) & 0xFF0000u) | (raw << 24);
-    object->f14 = swapped;
+    object->mode = swapped;
     const Ptr<Object_08894E24_sub> sub = object->f1C;
     clear_input_state(game, pointer_cast<Object_0892B440>(sub));
     clear_input_state(game, address_of(sub->f20));
     sub->f40 = 0u;
-    object->f18 = 0u;
-    object->f24 = 0u;
+    object->is_done = 0u;
+    object->repeat_count = 0u;
 }
 
 // Reads the next 32-byte record of the object's stream into dst; returns 1 on success, 0 when the stream is ended (+0x18)
@@ -72,21 +72,21 @@ GT_FUNCTION(0x08894E24u, reset_read_state, Void, (Game &game, Ptr<Object_08894B7
 GT_FUNCTION(0x088950E0u, read_next_record, Word, (Game &game, Ptr<Object_08894B70> object, Ptr<u8> dst)) {
     GT_FRAME(0x10u);
     u32 copied = 0u;
-    if (object->f18 == 0u) {
-        const Ptr<Object_08894B60> owner = object->f0;
+    if (object->is_done == 0u) {
+        const Ptr<Object_08894B60> owner = object->header;
         const Ptr<Object_088950E0_answer> answer = func_08894B60(game, owner);
         const u32 raw = answer->fC;
         const u32 limit = (raw >> 24) | ((raw >> 8) & 0xFF00u) | ((raw << 8) & 0xFF0000u) | (raw << 24);
-        const s32 count = signed_of(object->f8);
+        const s32 count = signed_of(object->record_count);
         if (count < signed_of(limit)) {
-            const Ptr<u8> src = object->fC + owner;
+            const Ptr<u8> src = object->buffer_offset + owner;
             u8 bytes[32];
             for (u32 i = 0u; i < 32u; ++i) bytes[i] = static_cast<u8>(src[i]);
             for (u32 i = 0u; i < 32u; ++i) dst[i] = bytes[i];
-            const u32 offset = object->fC;
-            const u32 next_count = object->f8;
-            object->f8 = next_count + 1u;
-            object->fC = offset + 0x20u;
+            const u32 offset = object->buffer_offset;
+            const u32 next_count = object->record_count;
+            object->record_count = next_count + 1u;
+            object->buffer_offset = offset + 0x20u;
             copied = 1u;
         } else {
             func_08894E10(game, object);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088950E0u, read_next_record, Word, (Game &game, Ptr<Object_08894B7
 
 // Returns 1 when the object has a 0x6C field, its virtual +0x24 returns non-zero, and the 32 bytes of 0x0892BB10(field)
 // pass 0x0892B538 and 0x0892B4B0 on object+0x100 with both signed halfwords +8 and +0xA of the buffer <= 0; else 0.
-GT_FUNCTION(0x08896228u, func_08896228, Word, (Game &game, Ptr<Object_08895E74> self)) {
+GT_FUNCTION(0x08896228u, update_input_state_check_halfwords, Word, (Game &game, Ptr<Object_08895E74> self)) {
     GT_FRAME(0x30u);
     u32 result = 0u;
     if (self->f6C != 0u) {
@@ -145,8 +145,8 @@ GT_FUNCTION(0x08896228u, func_08896228, Word, (Game &game, Ptr<Object_08895E74> 
 // Clears the object's +0xF0 byte; if +0xEC is set, tail-calls 0x08894E10(object+0xB4), else calls 0x08894EC4(object+0xB4)
 // and tail-calls 0x08894E8C(object+0xB4, word(object+0xF4)).
 GT_FUNCTION(0x088963F0u, finish_stream, Void, (Game &game, Ptr<Object_0889605C> object)) {
-    const Ptr<Object_08894B70> sub = address_of(object->fB4);
-    if (object->fEC != 0u) {
+    const Ptr<Object_08894B70> sub = address_of(object->source_buffer);
+    if (object->state != 0u) {
         {
             GT_FRAME(0x10u);
             object->fF0 = 0u;
@@ -169,7 +169,7 @@ GT_FUNCTION(0x088963F0u, finish_stream, Void, (Game &game, Ptr<Object_0889605C> 
 GT_FUNCTION(0x08896454u, Class_08CC1F60_deliver_pending_events, Void, (Game &game, Ptr<Object_08895E74> self, u32 a, u32 b, u32 notify, u32 user)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    if (self->fA9 != 0u) {
+    if (self->is_suspended != 0u) {
         self->fAC += 1u;
     } else {
         const u32 value = self->fB0;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08896454u, Class_08CC1F60_deliver_pending_events, Void, (Game &gam
             self->fB0 = 0u;
         }
     }
-    if (self->fEC == 1u && self->fF1 == 1u) {
+    if (self->state == 1u && self->fF1 == 1u) {
         put(game, frame.at(4u), 0u);
         call_address(game, notify, {user, 1u, self, a, b, frame.at(4u)});
         self->fF1 = 0u;
@@ -191,23 +191,23 @@ GT_FUNCTION(0x08896454u, Class_08CC1F60_deliver_pending_events, Void, (Game &gam
 GT_FUNCTION(0x08896970u, Class_08CC1F60_construct, Word, (Game &game, Ptr<Object_08895E74> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     func_08898EE8(game, pointer_cast<Object_08898E64>(self));
-    self->f0 = pointer_cast<Object_08895E74_0>(methods_08CC1F60);
-    self->f68 = 0xFFFFFFFFu;
+    self->method_table = pointer_cast<Object_08895E74_0>(methods_08CC1F60);
+    self->word_id = 0xFFFFFFFFu;
     self->f58 = first;
     self->f5C = second;
     self->f60 = 0u;
     self->f6C = 0u;
-    Class_08CC1F30_construct_2(game, address_of(self->f70));
-    self->fA8 = 0u;
-    self->fA9 = 0u;
+    Class_08CC1F30_construct_2(game, address_of(self->record_stream));
+    self->is_flagged = 0u;
+    self->is_suspended = 0u;
     self->fAC = 0u;
     self->fB0 = 0u;
-    Class_08CC1F30_construct_2(game, address_of(self->fB4));
-    self->fF8 = 1u;
+    Class_08CC1F30_construct_2(game, address_of(self->dispatch_stream));
+    self->is_ready = 1u;
     self->fFC = 0u;
-    self->fEC = 0u;
+    self->state = 0u;
     self->fF0 = 0u;
-    self->fF4 = 0u;
+    self->counter = 0u;
     return 1u;
 }
 
@@ -239,7 +239,7 @@ GT_FUNCTION(0x0889868Cu, Class_08CC20A8_forward_entry_type_and_value, Word, (Gam
         GT_FRAME(0x30u);
         first = classify_entry_type(game, word(game, self + 0x34u), second);
         object = word(game, self + 0x40u);
-        function = object->f0->f34;
+        function = object->method_table->f34;
         last = get_entry_member_0c(game, word(game, self + 0x34u), second);
     }
     return call_address(game, function, {object, first, last}, {value}).v0;

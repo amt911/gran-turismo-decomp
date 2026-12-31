@@ -51,12 +51,12 @@ GT_FUNCTION(0x08878AC0u, run_sequence_with_one, Void, (Game &game, Ptr<Object_08
 // Calls a member through a possibly adjusted this pointer, then releases the block at +0x2C.
 GT_FUNCTION(0x08BAF064u, invoke_callback_and_clear_child, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BAF064_block> block = self->f2C;
+    const Ptr<Object_08BAF064_block> block = self->block;
     if (block != 0u) retain_block(game, block);
-    const u32 adjustment = self->f34;
-    const u32 base = self->f28;
+    const u32 adjustment = self->selector;
+    const u32 base = self->base;
     const Ptr<Object_08BAF064_this_pointer> this_pointer = base + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
-    u32 function = self->f30;
+    u32 function = self->method_offset;
     if ((adjustment & 1u) != 0u) {
         function = word(game, this_pointer->f0 + function);
         low_word_before(game, this_pointer);
@@ -64,10 +64,10 @@ GT_FUNCTION(0x08BAF064u, invoke_callback_and_clear_child, Word, (Game &game, Ptr
         low_word_before(game, 0u);
     }
     call_address(game, function, {this_pointer});
-    u32 result = self->fE;
+    u32 result = self->voice_active;
     if (result == 0u) {
         result = clear_child_four_words(game, self);
-        self->f8 = 0u;
+        self->child = 0u;
     }
     if (block != 0u) {
         if (!count_down(game, block + 4u)) return 1u;

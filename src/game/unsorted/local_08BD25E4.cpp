@@ -55,7 +55,7 @@ void lock_drop_use(Game &game, u32 owner) {
 // create_shared_object_2(result, a, b, c, shared_ptr): builds a 0xA4-byte object (operator_new + Class_08CC3000_construct_2; vtable 0x08CC53A0, words
 // set to 0 / a / 0x08BD0C84, two libc_strcpy calls with b and c) and its 0x14-byte control block (vtable 0x08CC53E0, counts 1,
 // object, the owner s3 = *shared_ptr), stores {object, control} to result[0..1] under the owner's lock (RecursiveLock_acquire /
-// RecursiveLock_release, use count +0x2C counted up for each of the four holders) and finishes with func_08BCF958(result + 4, object +
+// RecursiveLock_release, use count +0x2C counted up for each of the four holders) and finishes with assign_shared_pointer_with_owner_refcount(result + 4, object +
 // 0x20, object). Each lock section drops one use: when the count reaches 0 the owner's weak state (+0x34 / +0x38) is
 // released (virtual slots 8 and 0), pulse_first_waiter if byte +0x30 is set. Returns result.
 GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, u32 second, u32 third, Ptr<Object_08BD25E4_4> owner_at)) {
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08BCF958> pair = address_of(result->f4);
     const Ptr<Object_08BCF958_2> object = static_cast<u32>(operator_new(game, 0xA4u));
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(object));
-    const Ptr<Object_08BCF958_1> inner = address_of(object->f20);
-    object->f20.f0 = 0u;
+    const Ptr<Object_08BCF958_1> inner = address_of(object->inner_object);
+    object->inner_object.f0 = 0u;
     inner->f4.f0 = 0u;
-    object->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
+    object->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
     object->f30 = 0x08BD0C84u;
     object->f38 = first;
     for (const u32 offset : {0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u, 0x88u, 0x8Cu, 0x94u, 0x98u, 0x9Cu, 0xA0u}) put(game, object + offset, 0u);
@@ -75,26 +75,26 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08BD25E4_owner> owner = owner_at->f0;
     {
         RecursiveLock_acquire(game, address_of(owner->f0));
-        owner->f0.f2C.f0 += 1u;
+        owner->f0.node.f0 += 1u;
         RecursiveLock_release(game, address_of(owner->f0));
     }
     result->f0 = object;
     RecursiveLock_acquire(game, address_of(owner->f0));
-    owner->f0.f2C.f0 += 1u;
+    owner->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(owner->f0));
     {
         RecursiveLock_acquire(game, address_of(owner->f0));
-        owner->f0.f2C.f0 += 1u;
+        owner->f0.node.f0 += 1u;
         RecursiveLock_release(game, address_of(owner->f0));
     }
     const Ptr<Object_08BCF828> control = static_cast<u32>(operator_new(game, 0x14u));
     control->f4 = 1u;
-    control->f8 = 1u;
-    control->f0 = pointer_cast<Object_08BCF958_vtable>(methods_08CC53E0);
+    control->reference_count = 1u;
+    control->method_table = pointer_cast<Object_08BCF958_vtable>(methods_08CC53E0);
     control->fC = object;
-    control->f10 = owner;
+    control->owner = owner;
     RecursiveLock_acquire(game, address_of(owner->f0));
-    owner->f0.f2C.f0 += 1u;
+    owner->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(owner->f0));
     pair->f0 = control;
     RecursiveLock_acquire(game, address_of(owner->f0));
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     if (pair->f0 == 0u) call_virtual(game, object, 4u, {object});
     RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
-    func_08BCF958(game, pair, inner, object);
+    assign_shared_pointer_with_owner_refcount(game, pair, inner, object);
     RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
 }

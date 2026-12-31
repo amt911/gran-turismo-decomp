@@ -41,27 +41,27 @@ GT_FUNCTION(0x08BE27C4u, step_load_task, Word, (Game &game, Ptr<Object_08AC032C>
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 shared = frame.at(8u);
-    func_08BE13DC(game, shared, self);
+    lock_weak_pointer(game, shared, self);
     call_virtual(game, self, 0xCu, {self, 0u});
-    const u32 state = self->f4;
+    const u32 state = self->state;
     Ptr<Object_08B159BC> left = 0x5Cu;
     if (state == 0x4Au) {
-        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
-        if (owner->fA8 != 0u) {
+        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->request);
+        if (owner->busy_flag != 0u) {
             left = owner + 0xA8u;
         } else {
-            self->f54.fC = owner->fB8;
+            self->f54.fC = owner->request;
             const Ptr<Object_08BE27C4_found> found = func_089624EC(game, self + 0x40u);
             const Ptr<Object_08BBD3B4> object = found->f0;
             u32 value = self->f54.fC;
-            const u32 extra = self->f54.f8;
+            const u32 extra = self->f54.capacity;
             if (object == 0u) {
                 local_0 = 0u;
                 local_4 = 0u;
             } else {
-                const Ptr<Object_08ACD404_1> lock = address_of(object->f6C);
+                const Ptr<Object_08ACD404_1> lock = address_of(object->lock);
                 RecursiveLock_acquire(game, lock);
-                value = allocate_aligned_block_3(game, address_of(object->f8), value, extra);
+                value = allocate_aligned_block_3(game, address_of(object->allocator), value, extra);
                 RecursiveLock_release(game, lock);
                 const Ptr<Object_088AFBA4_owner_v2> counter = found->f4;
                 const Ptr<Object_08BBD3B4> object_now = found->f0;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08BE27C4u, step_load_task, Word, (Game &game, Ptr<Object_08AC032C>
                 }
                 const Ptr<Object_08BAEEBC> block = static_cast<u32>(operator_new(game, 0x18u));
                 block->f4 = 1u;
-                block->f0 = methods_08CC2F90;
+                block->method_table = methods_08CC2F90;
                 block->f8 = 1u;
                 block->fC = value;
                 block->f10 = object_now;
@@ -82,12 +82,12 @@ GT_FUNCTION(0x08BE27C4u, step_load_task, Word, (Game &game, Ptr<Object_08AC032C>
                 local_4 = block;
                 release_block(game, counter);
                 if (local_4 == 0u) {
-                    const Ptr<Object_08ACD404_1> sync = address_of(object_now->f6C);
-                    const Ptr<Object_08B2C2E0> inner = address_of(object_now->f8);
+                    const Ptr<Object_08ACD404_1> sync = address_of(object_now->lock);
+                    const Ptr<Object_08B2C2E0> inner = address_of(object_now->allocator);
                     RecursiveLock_acquire(game, sync);
                     free_block_3(game, inner, value);
                     const u32 measured = get_largest_free_block_size(game, inner);
-                    if (measured == object_now->f68) move_pending_nodes_to_list(game, sync);
+                    if (measured == object_now->capacity) move_pending_nodes_to_list(game, sync);
                     RecursiveLock_release(game, sync);
                 }
                 release_block(game, counter);
@@ -104,22 +104,22 @@ GT_FUNCTION(0x08BE27C4u, step_load_task, Word, (Game &game, Ptr<Object_08AC032C>
                 block_now = local_4;
             }
             release_block(game, block_now);
-            self->f4 = 0x5Cu;
+            self->state = 0x5Cu;
             left = start_request_2(game, self, self->f54.f10, self->f54.fC, shared);
         }
     } else if (state == 0x5Cu) {
-        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
+        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->request);
         left = owner;
-        if (owner->fA8 == 0u) {
-            const u32 value = self->f54.f4;
+        if (owner->busy_flag == 0u) {
+            const u32 value = self->f54.end;
             left = call_pointer(game, self->f54.f0, {self + 0x64u, value}).v0;
         }
     } else if (state == 0u) {
-        start_keyed_request(game, self, 0u, self->f50, 1u, 0u);
-        const Ptr<Object_08AC0448_vtable> table = self->f0;
-        self->f4 = 0x4Au;
+        start_keyed_request(game, self, 0u, self->key, 1u, 0u);
+        const Ptr<Object_08AC0448_vtable> table = self->method_table;
+        self->state = 0x4Au;
         call_pointer(game, table->fC, {self, shared});
-        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
+        const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->request);
         left = call_virtual(game, owner, 8u, {owner}).v0;
     }
     return release_leaving(game, word(game, frame.at(0xCu)), left);

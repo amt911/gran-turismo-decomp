@@ -58,7 +58,7 @@ GT_FUNCTION(0x0892E424u, convert_section_floats, Void, (Game &game, Ptr<Object_0
 }
 
 // Calls method 0x14 of every object of the list at 0x08CFFA28 (next pointer at +4).
-GT_FUNCTION(0x08AB9FC0u, func_08AB9FC0, Word, (Game &game)) {
+GT_FUNCTION(0x08AB9FC0u, call_linked_list_object_method, Word, (Game &game)) {
     return for_each_by_link(game, &g_08CFFA28, 0x08D00000u, 4u, 0x14u);
 }
 

@@ -22,12 +22,12 @@ GT_FUNCTION(0x0894A5BCu, store_ratio_over_wheel_sum, Void, (Game &game, Ptr<Car>
     GT_FRAME(0x10u);
     const Ptr<CarState> owner = self->state;
     const float divisor = sum_wheel_value_products(game, self);
-    const float scale = owner->f6DC;
-    const float factor = owner->f6F8;
+    const float scale = owner->planar_speed;
+    const float factor = owner->body_yaw_rate;
     float result = psp_mul(scale, factor);
     result = psp_mul(result, 4.0f);
     result = result / divisor;
-    owner->f6C0 = result;
+    owner->wheel_sum_ratio = result;
 }
 
 // world = object, target = second object. Takes a value from 0x0894D048(object, -1, 1) (or -1 for a null object) into
@@ -63,14 +63,14 @@ GT_FUNCTION(0x0894D114u, initialize_parameters_and_tables, Void, (Game &game, Pt
 // setup from `source`, completes it (0x08957478) and builds it (0x089408D0) with the tint.
 GT_FUNCTION(0x0894D2E0u, load_car_into_world, Void, (Game &game, Ptr<World> world, u32 i, u32 type_source, u32 build_option, Ptr<Object_088A6068_1> source, Ptr<u8> tint, Ptr<Object_0894D2E0_6> colour)) {
     GT_FRAME(0x6D0u);
-    if (!(signed_of(i) < signed_of(world->f8))) {
+    if (!(signed_of(i) < signed_of(world->car_slot_count))) {
         return;
     }
     const Ptr<Object_08BDFFB0> slot = func_0894CF40(game, world, i);
     if (slot->f4 == 0u) {
         return;
     }
-    slot->f8 = 0u;
+    slot->present = 0u;
     const u32 colour_index = colour != 0u ? u32(colour->f1) : 255u;
     const u32 type = keep_two_or_four(game, type_source);
     const Ptr<Car> car = get_entry_member_2010(game, world, i);
@@ -93,37 +93,37 @@ GT_FUNCTION(0x0894FCA8u, apply_throttle_limits, Void, (Game &game, Ptr<Car> obje
     GT_FRAME(0x20u);
     const Ptr<World> base = object->world;
     const Ptr<CarState> record = object->state;
-    const Ptr<Object_08898FF8> manager = base->f10;
+    const Ptr<Object_08898FF8> manager = base->manager;
     if (manager != 0u) {
-        const u32 count = call_virtual(game, manager, 0x20u, {manager, record->f0[0u]}).v0;
+        const u32 count = call_virtual(game, manager, 0x20u, {manager, record->slot_state[0u]}).v0;
         if (signed_of(count) > 0) {
             const float drive_limit = compute_load_ratio(game, object, psp_mul(static_cast<float>(signed_of(count)), float_of(0x3E8E38E4u)));
-            if (drive_limit < record->f534) {
-                const bool flag_a = record->f510 == 0;
-                const bool flag_b = u32(record->f5F8) == 0;
-                if (flag_a != flag_b) record->f534 = drive_limit;
+            if (drive_limit < record->throttle_input) {
+                const bool flag_a = record->drive_direction == 0;
+                const bool flag_b = u32(record->gear) == 0;
+                if (flag_a != flag_b) record->throttle_input = drive_limit;
             }
         }
     }
-    if ((record->f7 & 2u) == 0u) {
+    if ((record->option_flags & 2u) == 0u) {
         return;
     }
-    const s32 signed_3 = record->f3;
+    const s32 signed_3 = record->balance_mode;
     if (signed_3 != 0) {
         return;
     }
-    const u32 byte_e = record->fE;
+    const u32 byte_e = record->override_flag;
     if (byte_e != 0u) {
         return;
     }
     const float speed_limit = compute_load_ratio(game, object, record->speed);
     const Ptr<World> owner = object->world;
-    const float level = record->f6C0;
+    const float level = record->wheel_sum_ratio;
     const float share = record->brake;
-    float linear = owner->f3B0;
+    float linear = owner->linear;
     const float level_sq = psp_mul(level, level);
     linear = psp_mul(linear, share);
-    const float quadratic = owner->f3AC;
+    const float quadratic = owner->quadratic;
     float value = owner->f3A8;
     const float curved = psp_mul(quadratic, level_sq);
     value = value - linear;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0894FCA8u, apply_throttle_limits, Void, (Game &game, Ptr<Car> obje
         value = 0.0f;
     }
     const float result = psp_mul(value, speed_limit);
-    if (record->throttle < result) record->f534 = result;
+    if (record->throttle < result) record->throttle_input = result;
 }
 
 } // namespace gt::game

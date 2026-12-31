@@ -163,13 +163,13 @@ GT_FUNCTION(0x088EFC74u, Class_08CC3A50_remove_list_entry, Void, (Game &game, Pt
     GT_LOCAL(Object_08BB8A38_3, index_slot, 0u);
     index_slot.f0 = index;
     if (signed_of(index) < 0) return;
-    if (signed_of(index) >= signed_of(object->fE0)) {
+    if (signed_of(index) >= signed_of(object->count)) {
         return;
     }
-    const Ptr<u16> last = remove_halfwords_equal_to(game, object->fDC, object->fE4, &index_slot);
-    object->fE4 = last;
-    const u32 length = object->fE0;
-    const Ptr<u16> end = address_of(object->fDC[length]);
+    const Ptr<u16> last = remove_halfwords_equal_to(game, object->begin, object->end, &index_slot);
+    object->end = last;
+    const u32 length = object->count;
+    const Ptr<u16> end = address_of(object->begin[length]);
     if (last != end) *last = 0xFFFFFFFFu;
     const Ptr<u8> flag = word(game, object + 0xD4u) + index_slot.f0;
     *flag = 0u;
@@ -202,16 +202,16 @@ GT_FUNCTION(0x088F1110u, get_child_float_value, Float, (Game &game, u32, Ptr<Obj
 // cleared state at +0x9B8. Returns -1.
 GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> object)) {
     GT_FRAME(0x10u);
-    object->f0 = methods_08CC3B30;
-    LightMutex_create(game, address_of(object->f4));
-    object->f4.f28.f0 = 0u;
+    object->method_table = methods_08CC3B30;
+    LightMutex_create(game, address_of(object->mutex));
+    object->mutex.channel.waiters = 0u;
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_08BB8EAC> slot = object + 0x30u + i * 0x408u;
-        slot->f0 = methods_08CC3BA8;
-        slot->f404 = 0u;
+        slot->method_table = methods_08CC3BA8;
+        slot->entry_count = 0u;
     }
     object->f840 = 0x12345678u;
-    Class_08CC3E50_construct(game, address_of(object->f844));
+    Class_08CC3E50_construct(game, address_of(object->part_array));
     object->f9C8 = 0xFFFFFFFFu;
     object->f9CC = 0u;
     object->f9B8 = 0u;
@@ -223,10 +223,10 @@ GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> 
 GT_FUNCTION(0x088F2BA8u, Class_08CC3C58_destroy, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088F2BA8_buffer> buffer = object->f4;
-        object->f0 = methods_08CC3C58;
+        const Ptr<Object_088F2BA8_buffer> buffer = object->buffer;
+        object->method_table = methods_08CC3C58;
         gt_libc_free(game, buffer);
-        func_08AF20E8(game, address_of(object->f0));
+        func_08AF20E8(game, address_of(object->method_table));
     }
     operator_delete(game, object);
 }
@@ -236,18 +236,18 @@ GT_FUNCTION(0x088F2BA8u, Class_08CC3C58_destroy, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x088F2C60u, Class_08CC3C58_construct, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CC3C58;
+        object->method_table = methods_08CC3C58;
         object->f196 = 1u;
-        object->f198 = 0x12345678u;
-        object->f194 = 0u;
+        object->magic = 0x12345678u;
+        object->done = 0u;
         object->f195 = 0u;
         object->f197 = 0u;
         gt_libc_memset(game, object + 0x2Cu, 0u, 0x164u);
         const Ptr<Object_088F2BA8_buffer> block = allocate_aligned_with_retry(game, 0x40u, 0x4000u);
-        object->f4 = block;
-        object->f19C = 4.0f;
-        object->f1A0 = 1.0f;
-        object->f24 = 0u;
+        object->buffer = block;
+        object->global = 4.0f;
+        object->blend_scale = 1.0f;
+        object->head = 0u;
     }
     reset_particle_pool(game, object);
 }
@@ -282,7 +282,7 @@ GT_FUNCTION(0x088F2F90u, draw_colored_vertices, Void, (Game &game, Ptr<Object_08
 // Colour of the particle described by a1 in the system a0: the record's RGB word with an alpha computed from its size,
 // its type's factor, the depth at a1+8 and the system's fade settings, saturated to 0xFF.
 GT_FUNCTION(0x088F3084u, compute_particle_colour, Word, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Object_088F3084_1> particle)) {
-    const Ptr<Object_088F2D38_row> record = address_of(system->f4->f0[particle->fC]);
+    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->f0[particle->fC]);
     const float depth = particle->f8;
     const u32 kind = u8_at(game, record + 3u);
     const float height = record->f10;
@@ -290,20 +290,20 @@ GT_FUNCTION(0x088F3084u, compute_particle_colour, Word, (Game &game, Ptr<Object_
     const u32 entry = system + kind * 56u;
     const float area = psp_mul(width, height);
     const float factor = float_at(game, entry + 0x4Cu);
-    const float range = system->f1BC;
-    const bool fading = system->f38 != 0u;
+    const float range = system->range;
+    const bool fading = system->fading != 0u;
     float ratio = range / -depth;
     const float strength = psp_mul(area, factor);
     float alpha;
     if (fading) {
         if (!(ratio < 1.0f)) ratio = 1.0f;
-        const float scale = system->f1B8;
-        const float bias = system->f1B4;
+        const float scale = system->colour_scale;
+        const float bias = system->bias;
         alpha = psp_mul(strength, psp_mul(ratio, scale) + bias);
     } else {
         alpha = psp_mul(strength, 255.0f);
     }
-    const float global = system->f19C;
+    const float global = system->global;
     const u32 colour = record->f4;
     const s32 level = gt::trunc_word(psp_mul(alpha, global));
     const u32 top = level < 0x100 ? static_cast<u32>(level) << 24 : 0xFF000000u;

@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A2DFA8u, MPDINetwork_resetAdHocMatchingKey, Word, (Game &game)) 
 
 // `time` times the object's factor times `weight`, as a truncated integer
 GT_FUNCTION(0x08AE4120u, scale_time_by_factor, Word, (Game &game, Ptr<Object_08AE3678> self, u32 time, float weight)) {
-    const float factor = self->f50;
+    const float factor = self->time_scale;
     const float scaled = hot::psp_mul(hot::psp_mul(static_cast<float>(static_cast<s32>(time)), factor), weight);
     return static_cast<u32>(trunc_w_s(scaled));
 }

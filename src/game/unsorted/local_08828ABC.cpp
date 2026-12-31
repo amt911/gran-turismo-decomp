@@ -44,28 +44,28 @@ GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u
 // copies the temporary into the owner's block at +0x3698 and destroys its entries, last first.
 GT_FUNCTION(0x0889E534u, Class_08CC2460_apply_blended_slot_values, Word, (Game &game, Ptr<Object_0889DD7C> owner, Ptr<Object_0889E534_1> source)) {
     GT_FRAME(0x100u);
-    const Ptr<Object_08B1BE30> selector = address_of(owner->f4C);
+    const Ptr<Object_08B1BE30> selector = address_of(owner->requested_slot_list);
     cache_value_for_key(game, selector, source->f10);
-    const s32 first_index = signed_of(selector->f8);
-    const s32 second_index = signed_of(selector->fC);
-    const Ptr<Object_0888233C_1> first_slot = first_index < 0 ? nullptr : address_of(owner->f60[first_index]);
-    const Ptr<Object_0888233C_1> second_slot = second_index < 0 ? nullptr : address_of(owner->f60[second_index]);
-    const Ptr<Object_0886FA90> block = address_of(owner->f3698);
+    const s32 first_index = signed_of(selector->first_index);
+    const s32 second_index = signed_of(selector->second_index);
+    const Ptr<Object_0888233C_1> first_slot = first_index < 0 ? nullptr : address_of(owner->slots[first_index]);
+    const Ptr<Object_0888233C_1> second_slot = second_index < 0 ? nullptr : address_of(owner->slots[second_index]);
+    const Ptr<Object_0886FA90> block = address_of(owner->block);
     const float weight = source->f20;
     const u32 blended = frame.at(0u);
-    func_088A0BD8(game, blended, first_slot, second_slot, weight);
+    reset_blend_from_source(game, blended, first_slot, second_slot, weight);
 
     const Ptr<Object_0886AF24> field_8 = word(game, blended + 8u);
     const Ptr<Object_08870FBC_second_obj> field_10 = word(game, blended + 0x10u);
     const u32 field_14 = word(game, blended + 0x14u);
-    block->f8 = field_8;
-    block->fC = word(game, blended + 0xCu);
-    block->f10 = field_10;
+    block->content = field_8;
+    block->record_holder = word(game, blended + 0xCu);
+    block->second_obj = field_10;
     block->f14 = field_14;
 
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0889E534_from> from = blended + 0x18u + i * 0x1Cu;
-        const Ptr<Object_088845A0_second_array> to = address_of(block->f18[i]);
+        const Ptr<Object_088845A0_second_array> to = address_of(block->second_array[i]);
         const u32 value_18 = from->f18;
         const u32 value_4 = from->f4;
         const u32 value_8 = from->f8;

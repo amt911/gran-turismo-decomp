@@ -150,7 +150,7 @@ GT_FUNCTION(0x08BC415Cu, func_08BC415C, Word, (Game &game)) {
     return static_object_record_u32(game, data_08D76168, data_08D764D0, data_08C8A47C, methods_08CC5118);
 }
 
-GT_FUNCTION(0x08BC42D4u, func_08BC42D4, Word, (Game &game)) {
+GT_FUNCTION(0x08BC42D4u, get_signed_int_type, Word, (Game &game)) {
     return static_object_record_u32(game, data_08D76170, data_08D76504, data_08C8A47C, methods_08CC50D0);
 }
 
@@ -158,11 +158,11 @@ GT_FUNCTION(0x08BC444Cu, func_08BC444C, Word, (Game &game)) {
     return static_object_record_u32(game, data_08D76178, data_08D76538, data_08C8A47C, methods_08CC5088);
 }
 
-GT_FUNCTION(0x08BC45C4u, func_08BC45C4, Word, (Game &game)) {
+GT_FUNCTION(0x08BC45C4u, get_signed_short_type, Word, (Game &game)) {
     return static_object_record_u32(game, data_08D76180, data_08D7656C, data_08C8A47C, methods_08CC5040);
 }
 
-GT_FUNCTION(0x08BC473Cu, func_08BC473C, Word, (Game &game)) {
+GT_FUNCTION(0x08BC473Cu, get_signed_char_type, Word, (Game &game)) {
     return static_object_record_u32(game, data_08D76188, data_08D765A0, data_08C8A47C, methods_08CC4FF8);
 }
 
@@ -200,11 +200,11 @@ GT_FUNCTION(0x08BF3D60u, Class_08CCE4F8_copy_value_via_accessors, Word, (Game &g
     return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BF3BF8u);
 }
 
-GT_FUNCTION(0x08BF6204u, func_08BF6204, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
+GT_FUNCTION(0x08BF6204u, find_weak_ref_entry, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08BF63A8u, func_08BF63A8, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
+GT_FUNCTION(0x08BF63A8u, find_holder_map_entry, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
     return map_find(game, self, key);
 }
 
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08C041DCu, Class_08CCF2D8_call_getter_then_setter_2, Word, (Game &
     return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BE9068u);
 }
 
-GT_FUNCTION(0x08C0DA48u, func_08C0DA48, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
+GT_FUNCTION(0x08C0DA48u, find_by_key_2, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return map_find(game, self, key);
 }
 
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08C150ECu, Class_08CD0398_copy_word_property, Word, (Game &game, P
     return getter_then_setter_value_u32(game, self, target_holder, third, 32u, 0x08B8C590u);
 }
 
-GT_FUNCTION(0x08C1BB98u, func_08C1BB98, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
+GT_FUNCTION(0x08C1BB98u, find_mdom_node_map_entry, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return map_find(game, self, key);
 }
 
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08C2D98Cu, Class_08CD46E8_call_getter_then_setter, Word, (Game &ga
     return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C315C4u, func_08C315C4, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
+GT_FUNCTION(0x08C315C4u, find_key_stamp_map_entry, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
     return map_find(game, self, key);
 }
 
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08C37144u, Class_08CD5690_transfer_value_via_accessors, Word, (Gam
     return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BF3BF8u);
 }
 
-GT_FUNCTION(0x08C4D18Cu, func_08C4D18C, Word, (Game &game)) {
+GT_FUNCTION(0x08C4D18Cu, get_64_bit_value_type_tag, Word, (Game &game)) {
     return static_object_record_u32(game, data_08D77370, data_08D773A4, data_08C93168, methods_08CD9298);
 }
 

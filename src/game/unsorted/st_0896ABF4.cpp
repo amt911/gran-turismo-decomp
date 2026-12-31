@@ -26,7 +26,7 @@ GT_FUNCTION(0x0896ABF4u, mWidget_scale_bounds_and_padding, Word, (Game &game, Pt
     GT_LOCAL(float, local_24, 0x24u);
     GT_LOCAL(float, local_28, 0x28u);
     GT_LOCAL(float, local_2C, 0x2Cu);
-    func_0896A178(game, object, 0u);
+    refresh_tree_kind_two(game, object, 0u);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), &local_0, &local_4, &local_8, &local_C);
     const float x = psp_mul(local_0, scale_x);
     const float y = psp_mul(local_4, scale_y);

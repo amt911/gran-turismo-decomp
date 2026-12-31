@@ -66,13 +66,13 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
             const Ptr<stLong> object = allocate_memory(game, 0x38u, 4u);
             Symbol_from_text(game, &local_8, text_08C9D7EC);
             stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_8));
-            Symbol_release(game, &local_8.f0);
-            object->f0 = methods_08CB7CA8;
+            Symbol_release(game, &local_8.symbol);
+            object->method_table = methods_08CB7CA8;
             local_C = object;
             Holder_copy_6(game, address_of(local_18), address_of(local_C));
-            define_member(game, owner, &local_1C.f0, &local_18, 0xFFFFFFFFu, field8);
+            define_member(game, owner, &local_1C.symbol, &local_18, 0xFFFFFFFFu, field8);
             gt_core_holder_destroy(game, &local_18);
-            Symbol_release(game, &local_1C.f0);
+            Symbol_release(game, &local_1C.symbol);
         } else if (type == 0u) {
             const Ptr<Object_0881B068> owner = self->f0;
             if (owner == 0u) gt_core_null_object_check(game);
@@ -80,13 +80,13 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
             const Ptr<stInt> object = allocate_memory(game, 0x38u, 4u);
             Symbol_from_text(game, &local_0, text_08C9D7F4);
             stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
-            Symbol_release(game, &local_0.f0);
-            object->f0 = methods_08CB79B8;
+            Symbol_release(game, &local_0.symbol);
+            object->method_table = methods_08CB79B8;
             local_4 = object;
             Holder_copy_6(game, address_of(local_10), address_of(local_4));
-            define_member(game, owner, &local_14.f0, &local_10, 0xFFFFFFFFu, field8);
+            define_member(game, owner, &local_14.symbol, &local_10, 0xFFFFFFFFu, field8);
             gt_core_holder_destroy(game, &local_10);
-            Symbol_release(game, &local_14.f0);
+            Symbol_release(game, &local_14.symbol);
         }
         // The next type is read after this entry's calls.
         ++entry;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08854670u, mCarParameter_holder_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08854678u, func_08854678, Word, (Game &game, Ptr<Object_0881B068> self)) {
-    return self->f0[1u].f0;
+    return self->interface_objects[1u].begin;
 }
 
 GT_FUNCTION(0x08854680u, func_08854680, Word, (Game &game)) {
@@ -291,10 +291,10 @@ GT_FUNCTION(0x08854C74u, mCarParameter_construct, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0[0u].f0 = methods_08CBD238;
+        self->interface_objects[0u].begin = methods_08CBD238;
     }
-    self->f0[1u].f4 = 0u;
-    self->f0[1u].f0 = 0u;
+    self->interface_objects[1u].end = 0u;
+    self->interface_objects[1u].begin = 0u;
 }
 
 GT_FUNCTION(0x08854CE4u, mCarParameter_new_object, Word, (Game &game, Ptr<u32> self)) {
@@ -316,13 +316,13 @@ GT_FUNCTION(0x08854D34u, mCarParameter_new_object_2, Void, (Game &game, Ptr<u32>
 // mCarParameter_destroy_and_free(this): deleting destructor — vtable 0x08CBD238, the owned pair at +0x14 deleted (as
 // release_owned_object), base SlotObject_destroy, 28 bytes.
 GT_FUNCTION(0x08854E44u, mCarParameter_destroy_and_free, Void, (Game &game, Ptr<Object_0881B068> self)) {
-    self->f0[0u].f0 = methods_08CBD238;
+    self->interface_objects[0u].begin = methods_08CBD238;
     {
         GT_FRAME(0x10u);
-        if (const Ptr<Object_08B859C4_1> owner = self->f0[1u].f4; owner != 0u) {
-            call_pointer(game, *owner->f0, {owner, self->f0[1u].f0});
-            self->f0[1u].f4 = 0u;
-            self->f0[1u].f0 = 0u;
+        if (const Ptr<Object_08B859C4_1> owner = self->interface_objects[1u].end; owner != 0u) {
+            call_pointer(game, *owner->method_table, {owner, self->interface_objects[1u].begin});
+            self->interface_objects[1u].end = 0u;
+            self->interface_objects[1u].begin = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -351,7 +351,7 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088554D8_table> table = Ptr<Object_088554D8_object>(object)->f0;
         call_pointer(game, table->fC, {frame.at(0x8u), object});
-        low = static_cast<u32>(both_2 = func_08931014(game, word(game, frame.at(0x8u))));
+        low = static_cast<u32>(both_2 = get_specdb_slot_34_value(game, word(game, frame.at(0x8u))));
         high = static_cast<u32>(both_2 >> 32);
         const u32 data = word(game, frame.at(0x8u));
         const u32 header = data - 0xCu;
@@ -597,18 +597,18 @@ GT_FUNCTION(0x088579E8u, MCarParameter_getGTPerformanceIndex, Word, (Game &game,
     return gt_core_holder_destroy(game, &temporary);
 }
 
-// func_08857D64(this = a0, flag = flag_word as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
+// construct_car_parameter_from_flag(this = a0, flag = flag_word as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
 // built by 0x088A79AC(block, flag), and the static 0x08D751E8 (vtable 0x08CBF2D8) behind the guard 0x08D751E0.
-GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> self, u32 flag_word)) {
+GT_FUNCTION(0x08857D64u, construct_car_parameter_from_flag, Word, (Game &game, Ptr<Object_0881B068> self, u32 flag_word)) {
     constexpr u32 kGuard = &g_08D751E0;
     constexpr u32 kStatic = &g_08D751E8;
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0[0u].f0 = methods_08CBD238;
+    self->interface_objects[0u].begin = methods_08CBD238;
     const Ptr<Object_0881AFA0_1> block = static_cast<u32>(operator_new(game, 8u));
     create_car_parameter(game, block, flag);
-    self->f0[1u].f0 = pointer_cast<u32>(block);
+    self->interface_objects[1u].begin = pointer_cast<u32>(block);
     u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         // flag_word is the guard byte the lb loaded (0 here) at the first call, and the lui high half at the second.
@@ -618,7 +618,7 @@ GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> 
             result = static_cast<u32>(cxa_guard_release(game, kGuard));
         }
     }
-    self->f0[1u].f4 = kStatic;
+    self->interface_objects[1u].end = kStatic;
     return result;
 }
 

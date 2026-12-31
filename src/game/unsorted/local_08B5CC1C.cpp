@@ -86,7 +86,7 @@ u32 release_buffers(Game &game, u32 object) {
 } // namespace
 
 // Releases the buffers of the object at a0; when its function table survives, passes it to operator_delete_array.
-GT_FUNCTION(0x08B5CC1Cu, func_08B5CC1C, Void, (Game &game, Ptr<Object_08B5CC1C> object)) {
+GT_FUNCTION(0x08B5CC1Cu, release_buffers_and_table, Void, (Game &game, Ptr<Object_08B5CC1C> object)) {
     const u32 table = release_buffers(game, object);
     if (table != 0u) return operator_delete_array(game, table);
 }

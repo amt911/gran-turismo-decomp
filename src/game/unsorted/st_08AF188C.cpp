@@ -25,11 +25,11 @@ GT_FUNCTION(0x08AF188Cu, append_pool_record, Void, (Game &game, Ptr<Object_08AF1
     const u32 flag_b = second_flag & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, value_on_stack, 0u);
-    const Ptr<Object_08AF12D0_result> pool = self->f4;
-    const u32 index = pool->f298;
+    const Ptr<Object_08AF12D0_result> pool = self->draw_data;
+    const u32 index = pool->layer_count;
     value_on_stack = value;
-    pool->f298 = index + 1u;
-    const Ptr<Object_08AF1524_r> record = address_of(pool->f18[index]);
+    pool->layer_count = index + 1u;
+    const Ptr<Object_08AF1524_r> record = address_of(pool->layers[index]);
     const Ptr<Object_08AF1524_object> object = holder->f0;
     const u32 shared = holder->f4;
     retain_block(game, shared);
@@ -49,24 +49,24 @@ GT_FUNCTION(0x08AF188Cu, append_pool_record, Void, (Game &game, Ptr<Object_08AF1
         release_block(game, shared);
         release_block(game, shared);
     }
-    const Ptr<Object_08AF12D0_result> pool_now = self->f4;
+    const Ptr<Object_08AF12D0_result> pool_now = self->draw_data;
     pool_now->f29C = mask | pool_now->f29C;
     const Ptr<Object_08AF1524_object> first_target = holder->f0;
     const s32 first_answer = signed_of(call_virtual(game, first_target, 0xCu, {first_target}).v0);
     if (first_answer <= 0) {
-        const Ptr<Object_08AF12D0_result> table = self->f4;
+        const Ptr<Object_08AF12D0_result> table = self->draw_data;
         table->f2A0 = mask | table->f2A0;
     }
     const Ptr<Object_08AF1524_object> second_target = holder->f0;
     const s32 second_answer = signed_of(call_virtual(game, second_target, 0xCu, {second_target}).v0);
     if (second_answer < 2) {
-        const Ptr<Object_08AF12D0_result> table = self->f4;
+        const Ptr<Object_08AF12D0_result> table = self->draw_data;
         table->f2A4 = mask | table->f2A4;
     }
     const Ptr<Object_08AF1524_object> third_target = holder->f0;
     const s32 third_answer = signed_of(call_virtual(game, third_target, 0xCu, {third_target}).v0);
     if (third_answer < 3) {
-        const Ptr<Object_08AF12D0_result> table = self->f4;
+        const Ptr<Object_08AF12D0_result> table = self->draw_data;
         const u32 updated = mask | table->f2A8;
         table->f2A8 = updated;
     }
@@ -135,11 +135,11 @@ GT_FUNCTION(0x08AF92E8u, resolve_named_entries, Void, (Game &game, Ptr<Object_08
             count = static_cast<u32>(signed_of(cursor - second) >> 3);
         }
     }
-    for (u32 index = 0u; index < u32(object->f1E); ++index) {
-        const u32 entry = object->f58[index].f0;
+    for (u32 index = 0u; index < u32(object->named_entry_count); ++index) {
+        const u32 entry = object->handler_entries[index].f0;
         const Ptr<Object_08C40B9C_result> node = look_up_by_name(game, second, count, entry);
         if (node != 0u) {
-            const Ptr<Object_08AF92E8_table> table = argument1->f14;
+            const Ptr<Object_08AF92E8_table> table = argument1->handler_table;
             table->f0[index] = node->f4;
         }
     }
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08AF9FB0u, run_entries_matching_name, Void, (Game &game, Ptr<Objec
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     u32 any = 0u;
-    if (self->f34 != 0u) {
+    if (self->name_entries != 0u) {
         const u64 range = find_string_range(game, self, value, 0u, second);
         const Ptr<Object_08AF9FB0_begin> begin = static_cast<u32>(range);
         const u32 end = static_cast<u32>(range >> 32);
@@ -176,15 +176,15 @@ GT_FUNCTION(0x08AFD67Cu, get_orientation_and_origin, Void, (Game &game, Ptr<Obje
     GT_LOCAL(u32[4], local_0, 0u);
     GT_LOCAL(u32[3], position, 0x10u);
     const u32 result = frame.at(0x1Cu);
-    const u32 field_4 = self->f4;
-    const u32 field_8 = self->f8;
-    const u32 field_0 = self->f0;
-    const u32 field_c = self->fC;
+    const u32 field_4 = self->rotation_y;
+    const u32 field_8 = self->rotation_z;
+    const u32 field_0 = self->rotation_x;
+    const u32 field_c = self->rotation_w;
     copy->f4 = field_4;
     copy->f8 = field_8;
     copy->f0 = field_0;
     copy->fC = field_c;
-    const Ptr<Object_08AFD67C_vector> vector = address_of(self->fD8->f24);
+    const Ptr<Object_08AFD67C_vector> vector = address_of(self->pool->f24);
     position[0] = vector->f0;
     position[1] = vector->f4;
     position[2] = vector->f8;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08AFD67Cu, get_orientation_and_origin, Void, (Game &game, Ptr<Obje
     local_0[1] = static_cast<u32>(pair >> 32);
     put(game, frame.at(0x30u), static_cast<u32>(pair));
     put(game, frame.at(0x34u), static_cast<u32>(pair >> 32));
-    const u64 found = func_08C45F80(game, address_of(self->f20), address_of(local_0[0]));
+    const u64 found = func_08C45F80(game, address_of(self->position), address_of(local_0[0]));
     const Ptr<Object_08AFD67C_entry> entry = static_cast<u32>(found >> 32);
     local_0[2] = static_cast<u32>(found);
     put(game, frame.at(0x30u), static_cast<u32>(found));

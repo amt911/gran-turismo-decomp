@@ -17,9 +17,9 @@ using namespace structured;
 GT_FUNCTION(0x088E5300u, is_match_confirmed_and_ready, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088EB410> object = self->f0;
-    const u32 field = object->f548;
+    const u32 field = object->line_id;
     u32 result = 0u;
-    if (field != 0xFFFFFFFFu && field == object->f54C) {
+    if (field != 0xFFFFFFFFu && field == object->current_line) {
         if (call_virtual(game, object, 0x38u, {object, field, 0u}).v0 != 0u) {
             const Ptr<Object_088EB410> owner = self->f0;
             if (call_virtual(game, owner, 0x34u, {owner, 0u, 0u}).v0 != 0u) result = 1u;
@@ -94,13 +94,13 @@ GT_FUNCTION(0x088E6B84u, unmark_current_record, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088EB410> object = self->f0;
-        if (object->f52D == 1) {
+        if (object->record_mark == 1) {
             gt_libc_page_heap_heap_lock(game, object + 0xECu);
             const Ptr<Object_088EB410> current = self->f0;
             const Ptr<Object_088E6B84_record> record = call_virtual(game, current, 0x50u, {current, 0xFFFFFFFFu}).v0;
             if (record != 0u) {
                 record->f6 = 0u;
-                self->f0->f52D = 0u;
+                self->f0->record_mark = 0u;
             }
             tail = true;
         }
@@ -123,9 +123,9 @@ GT_FUNCTION(0x088E6F94u, get_record_halfword, Word, (Game &game, Ptr<Object_088D
 
 // Stores the four pointers in `self`, in order.
 GT_FUNCTION(0x088E7790u, func_088E7790, Void, (Game &game, Ptr<Object_088E7790> self, Ptr<Object_08865F04_2> first, Ptr<Object_08861CB0_1> second, Ptr<Object_0888B208> third, Ptr<Object_088CEF14_4> fourth)) {
-    self->f0 = first;
+    self->owner = first;
     self->f4 = second;
-    self->f8 = third;
+    self->next = third;
     self->fC = fourth;
 }
 

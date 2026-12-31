@@ -27,7 +27,7 @@ using namespace structured;
 // the value back (releasing the temporary), registers it at +0x38 (08A5BA08/08A5B930) and sets the object's three callbacks.
 GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->f0->f108;
+    const u32 method = self->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CA6DB0, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 cell = word(game, frame.at(4u));
@@ -53,7 +53,7 @@ GT_FUNCTION(0x089D86E8u, mInterpolator_set_operation_type_name, Word, (Game &gam
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_08C8D174);
     const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
-    self->f7C = parsed;
+    self->operation_type_name = parsed;
     return parsed;
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
         set_entries_and_count_2(game, &local_1C, data_08CDEAB8);
         const Ptr<Object_089DC10C_object> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
+        const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
         if (value != 0u) {
             String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), value, frame.at(2u));
             StringObject_make(game, &local_8, &local_4);

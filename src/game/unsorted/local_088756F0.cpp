@@ -35,35 +35,35 @@ GT_FUNCTION(0x088756F0u, find_by_name_and_qualifier, Word, (Game &game, Ptr<Obje
     u32 found;
     if (qualifier == 0u || *qualifier == 0u) {
         if (qualifier != 0u) qualifier = 0u;
-        found = func_0886B2F4(game, pointer_cast<Object_0886B2F4>(owner->f0));
+        found = func_0886B2F4(game, pointer_cast<Object_0886B2F4>(owner->owner));
     } else {
         found = 0u;
     }
     if (name != 0u) {
         if (found == 0u) {
             frame.close();
-            return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->f0), name, qualifier);
+            return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->owner), name, qualifier);
         }
-        if (func_0886A950(game, found, name) == 0u) {
+        if (compare_object_tag_string(game, found, name) == 0u) {
             frame.close();
-            return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->f0), name, qualifier);
+            return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->owner), name, qualifier);
         }
     }
     if (found != 0u) return found;
     frame.close();
-    return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->f0), name, qualifier);
+    return func_0886B9A4(game, pointer_cast<Object_0886B920>(owner->owner), name, qualifier);
 }
 
 // Destructor of this: sets its vtable, frees the block at +0xC, calls vtable slot 4 of the object at +8, destroys the array
 // at +4 from its last 0x7C-byte element to its first and frees its header, then tail-calls 0x08B64654(this).
 GT_FUNCTION(0x088A11F8u, Class_08CC27E8_destroy_and_free, Void, (Game &game, Ptr<Object_088A11F8> self)) {
     GT_FRAME(0x10u);
-    self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
-    const Ptr<s8> block = self->fC;
+    self->method_table = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
+    const Ptr<s8> block = self->links;
     if (block != 0u) operator_delete_array(game, block);
-    const Ptr<Object_088A10B4> object = self->f8;
+    const Ptr<Object_088A10B4> object = self->table;
     if (object != 0u) call_virtual(game, object, 4u, {object});
-    const Ptr<Object_088A0EB4> array = self->f4;
+    const Ptr<Object_088A0EB4> array = self->records;
     if (array != 0u) {
         const u32 count = word(game, array - 4u);
         const Ptr<Object_088A0EB4> end = array + count * 0x7Cu;
@@ -72,12 +72,12 @@ GT_FUNCTION(0x088A11F8u, Class_08CC27E8_destroy_and_free, Void, (Game &game, Ptr
             for (u32 cursor = end - 0x7Cu; ; cursor -= 0x7Cu) {
                 element = cursor;
                 call_virtual(game, element, 0u, {element});
-                if (self->f4 == element) break;
+                if (self->records == element) break;
             }
         }
         operator_delete_array(game, element - 4u);
     }
-    self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC2990);
+    self->method_table = pointer_cast<Object_089590A4_table>(methods_08CC2990);
     frame.close();
     operator_delete(game, self);
 }
@@ -86,24 +86,24 @@ GT_FUNCTION(0x088A11F8u, Class_08CC27E8_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A9DB10u, Class_08CD48C0_construct, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x10u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
-    self->f0 = methods_08CD48C0;
-    self->fC.f10 = self + 0x10u;
-    self->fC.f14 = 0u;
-    self->fC.f4 = 0u;
-    self->fC.f8 = 0u;
-    self->fC.fC = self + 0x10u;
-    self->f24.f4 = address_of(self->f24);
-    self->f24.f0 = self + 0x24u;
-    self->f24.f8 = self + 0x2Cu;
+    self->method_table = methods_08CD48C0;
+    self->string_tree.f10 = self + 0x10u;
+    self->string_tree.f14 = 0u;
+    self->string_tree.f4 = 0u;
+    self->string_tree.f8 = 0u;
+    self->string_tree.fC = self + 0x10u;
+    self->list_head.f4 = address_of(self->list_head);
+    self->list_head.head = self + 0x24u;
+    self->list_head.f8 = self + 0x2Cu;
     put(game, self + 0x30u, self + 0x2Cu);
-    Holder_copy(game, address_of(self->f34), &g_08CF6ED8);
+    Holder_copy(game, address_of(self->core_holder), &g_08CF6ED8);
     Holder_copy(game, self + 0x38u, &g_08CF6ED8);
     Holder_copy(game, self + 0x3Cu, &g_08CF6ED8);
     Holder_copy(game, self + 0x40u, &g_08CF6ED8);
     const u32 marker = &g_08D74FDC;
     put(game, self + 0x48u, marker);
     put(game, self + 0x44u, marker);
-    LightMutex_create(game, address_of(self->f4C));
+    LightMutex_create(game, address_of(self->mutex));
     hArray_new_object(game, self + 0x74u);
     const u32 result = hArray_new_object(game, self + 0x78u);
     put8(game, self + 0x7Cu, 0u);

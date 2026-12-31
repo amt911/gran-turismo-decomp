@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A105B8u, mActor_release_references, Word, (Game &game, Ptr<Objec
 }
 
 // out = holder of a new 32-byte stRecord_construct(first, second, third).
-GT_FUNCTION(0x08A57B54u, func_08A57B54, Void, (Game &game, u32 out, Ptr<u32> first, Ptr<u32> second, u32 third)) {
+GT_FUNCTION(0x08A57B54u, construct_st_record, Void, (Game &game, u32 out, Ptr<u32> first, Ptr<u32> second, u32 third)) {
     holder_new(game, out, 32u, 0x30u, [&](u32 object) { stRecord_construct(game, object, first, second, third); });
 }
 

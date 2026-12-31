@@ -33,7 +33,7 @@ GT_FUNCTION(0x089CE03Cu, is_item_index_valid, Word, (Game &game, Ptr<Object_0896
     const s32 count = signed_of(count_current_vector_elements(game, object));
     u32 result = 0u;
     if (count > 0) {
-        if ((object->fF0.f5C & 4u) != 0u) result = 1u;
+        if ((object->style.f5C & 4u) != 0u) result = 1u;
         else if (index >= 0 && index < count) result = 1u;
     }
     return result;

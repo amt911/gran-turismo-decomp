@@ -21,14 +21,14 @@ GT_FUNCTION(0x08AF464Cu, Class_08CD72C0_construct, Void, (Game &game, Ptr<Object
     self->f8 = float_of(0x3DCCCCCDu);
     self->fC = 5000.0f;
     self->f10 = float_of(0x3FE38E39u);
-    self->f0 = pointer_cast<Object_08872548_table>(methods_08CD72C0);  // stored in the delay slot of the first jal
+    self->method_table = pointer_cast<Object_08872548_table>(methods_08CD72C0);  // stored in the delay slot of the first jal
           // the three callees hand v0 back untouched
     func_08AF42FC(game, self, 0.0f, one, 0.0f);
     func_08AF430C(game, self, 0.0f, 0.0f, 0.0f);
     func_08AF431C(game, self, 30.0f, 10.0f, 0.0f);
     self->f4C = 5500.0f;
-    self->f38 = 10.0f;
-    self->f3C = 8.0f;
+    self->distance = 10.0f;
+    self->depth = 8.0f;
     self->f40 = float_of(0x3A83126Fu);
     self->f44 = float_of(0x3D0F5C29u);
     self->f48 = 1.0f;
@@ -43,14 +43,14 @@ GT_FUNCTION(0x08AF474Cu, Class_08CD72C0_construct_2, Void, (Game &game, Ptr<Obje
     self->f8 = float_of(0x3DCCCCCDu);
     self->fC = 5000.0f;
     self->f10 = float_of(0x3FE38E39u);
-    self->f0 = pointer_cast<Object_08872548_table>(methods_08CD72C0);  // stored in the delay slot of the first jal
+    self->method_table = pointer_cast<Object_08872548_table>(methods_08CD72C0);  // stored in the delay slot of the first jal
           // the three callees hand v0 back untouched
     func_08AF42FC(game, self, 0.0f, one, 0.0f);
     func_08AF430C(game, self, 0.0f, 0.0f, 0.0f);
     func_08AF431C(game, self, 30.0f, 10.0f, 0.0f);
     self->f4C = 5500.0f;
-    self->f38 = 10.0f;
-    self->f3C = 8.0f;
+    self->distance = 10.0f;
+    self->depth = 8.0f;
     self->f40 = float_of(0x3A83126Fu);
     self->f44 = float_of(0x3D0F5C29u);
     self->f48 = 1.0f;

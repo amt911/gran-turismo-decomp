@@ -17,20 +17,20 @@ using namespace structured;
 GT_FUNCTION(0x088A2BF8u, Class_08CC27E8_construct_2, Void, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
-    object->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
+    object->method_table = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<Object_088A2BF8_block> block = static_cast<u32>(operator_new_array(game, count * 0x7Cu + 4u));
     block->f0 = count;
     const Ptr<Object_088A0EB4> items = address_of(block->f4);
     for (u32 i = 0u; i != count; ++i) construct_without_result(game, items + i * 0x7Cu);
-    object->f4 = items;
+    object->records = items;
     const Ptr<Object_088A10B4> table = static_cast<u32>(operator_new(game, 0x40u));
-    Class_08CC27D0_construct(game, table, count, object->f4);
-    object->f8 = table;
+    Class_08CC27D0_construct(game, table, count, object->records);
+    object->table = table;
     const Ptr<s8> bytes = static_cast<u32>(operator_new_array(game, count));
-    object->fC = bytes;
+    object->links = bytes;
     if (signed_of(count) <= 0) return;
     for (u32 i = 0u; i != count; ++i) {
-        Ptr<u8> last = object->fC + i;
+        Ptr<u8> last = object->links + i;
         *last = 0xFFu;
     }
 }

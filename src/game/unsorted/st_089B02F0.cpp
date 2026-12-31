@@ -28,35 +28,35 @@ using namespace structured;
 GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08809BB0_1> self, float value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    self->f110 = value;
+    self->delta_time = value;
     if (try_lock_mutex(game, data_08CF4A7C) != 0u) {
-        if (self->f18.f24 != 0u) {
-            self->f18.f24 = 0u;
+        if (self->navigation_state.f24 != 0u) {
+            self->navigation_state.f24 = 0u;
             const Ptr<Object_08968668> before = mRenderContext_getRootWindow(game, self);
             gt_libc_page_heap_heap_lock(game, data_08CF4A54);
-            assign_word_vector(game, self + 0x24u, address_of(self->f18));
+            assign_word_vector(game, self + 0x24u, address_of(self->navigation_state));
             gt_libc_page_heap_heap_unlock(game, data_08CF4A54);
             const Ptr<Object_08968668> after = mRenderContext_getRootWindow(game, self);
             if (before != after) {
-                const Ptr<Object_089771F4> owner = self->f14;
+                const Ptr<Object_089771F4> owner = self->event_listener;
                 const u32 shared = mKeyEvent_the_class(game);
                 destroy_nodes_of_class_locked(game, owner, shared);
-                owner->f1B0 = 0u;
-                const u32 bits = self->f70;
+                owner->input_counter = 0u;
+                const u32 bits = self->flags;
                 if ((bits & 1u) != 0u) func_08977390(game, owner, 0u);
                 if ((bits & 2u) != 0u) func_08977390(game, owner, 1u);
                 if (after != 0u) {
                     const u32 inverted = bit_field(word(game, after + 0x138u), 7u, 1u) ^ 1u;
-                    self->fF8 = inverted;
-                    self->fF9 = inverted;
-                    const u32 mode = after->f120;
+                    self->first_locked = inverted;
+                    self->second_locked = inverted;
+                    const u32 mode = after->mode;
                     if (mode == 1u) {
                         mRenderContext_set_cursor_visible(game, self, 0u);
                     } else if (mode == 2u) {
                         mRenderContext_set_cursor_visible(game, self, 1u);
                     }
                 }
-                func_089AFF3C(game, self, 0u);
+                set_widget_focus_locked(game, self, 0u);
                 set_grabbed_widget(game, self, 0u);
                 update_focus_and_notify(game, self);
             }
@@ -64,8 +64,8 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
         gt_libc_page_heap_heap_unlock(game, data_08CF4A7C);
     }
     if (u8_at(game, self + 0x6Du) == 0u) {
-        Ptr<u32> cursor = pointer_cast<u32>(self->f18.fC);
-        const u32 end = self->f18.f10;
+        Ptr<u32> cursor = pointer_cast<u32>(self->navigation_state.records);
+        const u32 end = self->navigation_state.f10;
         for (; cursor != end; ++cursor) {
             func_089A8978(game, self, *cursor);
         }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
         const u32 expected = resolve_cached_live_target(game, found);
         const Ptr<Object_08968668> current = mRenderContext_getRootWindow(game, self);
         if (expected != current) {
-            const Ptr<Object_089771F4> owner = self->f14;
+            const Ptr<Object_089771F4> owner = self->event_listener;
             send_new_event(game, address_of(local_0), self, found);
             push_event(game, owner, &local_0);
             gt_core_holder_destroy(game, &local_0);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089B367Cu, mProject_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x089B3A18u, mProject_property_map, Word, (Game &game, Ptr<Object_089B3448> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089B3A18_state> state = func_08BFD278(game);
+        const Ptr<Object_089B3A18_state> state = get_project_property_map(game);
         if (state->f14 != 0u) return state;
     }
     return mComposite_property_map(game, self);
@@ -148,11 +148,11 @@ GT_FUNCTION(0x089B5134u, mParallelActor_enlist_at_start, Word, (Game &game)) {
 // For each node of the list at a0+0x84 (link +0x54): virtual +0x19C, then +0x1B4 if bit 19 of a0+0x60 is set, else +0x1B0.
 GT_FUNCTION(0x089B527Cu, dispatch_children_by_flag, Void, (Game &game, Ptr<Object_089B5008> self)) {
     GT_FRAME(0x10u);
-    Ptr<Object_089B5098_child> node = self->f84;
+    Ptr<Object_089B5098_child> node = self->first_child;
     if (node == 0u) return;
     do {
         call_virtual(game, node, 0x19Cu, {node});
-        const bool alternate = (self->f60 & 0x00080000u) != 0u;
+        const bool alternate = (self->flags & 0x00080000u) != 0u;
         call_virtual(game, node, alternate ? 0x1B4u : 0x1B0u, {node});
         node = node->f54;
     } while (node != 0u);

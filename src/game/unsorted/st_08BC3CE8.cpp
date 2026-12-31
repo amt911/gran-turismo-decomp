@@ -17,10 +17,10 @@ GT_FUNCTION(0x08BD2EB4u, create_word_holder, Word, (Game &game, Ptr<Object_08BD2
     GT_FRAME(0x10u);
     const Ptr<Object_08BD2F48> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
-        const u32 value = source->f0;
-        block->f0 = methods_08CC54C8;
+        const u32 value = source->index;
+        block->method_table = methods_08CC54C8;
         block->f8 = value;
-        block->f4 = owner;
+        block->owner = owner;
     }
     return block;
 }
@@ -32,9 +32,9 @@ GT_FUNCTION(0x08BD32A8u, create_halfword_holder, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08BD2F04> block = func_08AF1060(game, 0xCu);
     if (block != 0u) {
         const u32 value = *source;
-        block->f0 = methods_08CC5500;
-        block->f8 = value;
-        block->f4 = owner;
+        block->method_table = methods_08CC5500;
+        block->kind = value;
+        block->owner = owner;
     }
     return block;
 }

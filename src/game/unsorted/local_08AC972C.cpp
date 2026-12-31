@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AC972Cu, Class_08CD6890_copy_indexed_type_fourteen_entry, Word, 
 }
 
 // Asks each record of the list copy_chain_to_array writes (a stack table sized from word(0x08D40630)) for `key`; the first that answers
-// gives its word at +8 to *out (when out is not null) and the result is 1, else 0. extra_a..c go on to func_08ADC4E0.
+// gives its word at +8 to *out (when out is not null) and the result is 1, else 0. extra_a..c go on to lookup_sorted_table_entry.
 GT_FUNCTION(0x08ADC764u, find_name_in_all_banks, Word, (Game &game, Ptr<u8> key, u32 out, Ptr<u32> extra_a, u32 extra_b, u32 extra_c)) {
     GT_FRAME(0x50u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08ADC764u, find_name_in_all_banks, Word, (Game &game, Ptr<u8> key,
         visible.set(0u, slot);
         visible.set(1u, record);
         visible.set(2u, static_cast<u32>(index) + 1u);
-        if (func_08ADC4E0(game, record->f8, key, extra_a, extra_b, extra_c) == 0u) continue;
+        if (lookup_sorted_table_entry(game, record->f8, key, extra_a, extra_b, extra_c) == 0u) continue;
         if (word(game, out_slot) != 0u) {
             const Ptr<Object_08ADC764_target> target = word(game, out_slot);
             target->f0 = record->f8;
@@ -118,13 +118,13 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
     visible.set(4u, lock);
     visible.set(2u, 0u);
     visible.set(1u, self);
-    const u32 count = self->f10;
+    const u32 count = self->send_count;
     const u32 entry_size = count * 0x10u + 4u;
     VariableFrame block(game, 0u);
     const Ptr<Object_08B3120C_list> list = block.alloca_bytes(count * 0x10u, 0x20u, 4u);
     visible.set(5u, entry_size);
     gt_libc_memset(game, pointer_cast<u8>(list), 0u, entry_size);
-    const u32 header = self->f10;
+    const u32 header = self->send_count;
     visible.set(3u, list);
     list->f0 = header;
     Ptr<Object_08B3120C_cursor> cursor = address_of(list->f4);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
         const u32 first = record->f0;
         const u32 second = record->f4;
         if ((first | second) == 0u) continue;
-        const u32 limit = self->f10;
+        const u32 limit = self->send_count;
         const u32 third = record->f8;
         ++collected;
         cursor->f0 = first;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
     visible.set(2u, collected);
     const u32 left = gt_libc_page_heap_heap_unlock(game, lock);
     if (collected == 0u) return left;
-    const u32 size = entry_size - (self->f10 - collected) * 0x10u;
+    const u32 size = entry_size - (self->send_count - collected) * 0x10u;
     list->f0 = collected;
     return send_data_to_entries(game, self, pointer_cast<u8>(list), size, 4u, 1u, 1u);
 }

@@ -126,12 +126,12 @@ GT_FUNCTION(0x08B1DD20u, func_08B1DD20, Void, (Game &game)) {
 
 // Tail call to 0x08B1E00C with the argument 1 (a0 = 1, a1 = 0xFFFF).
 GT_FUNCTION(0x08B1E030u, func_08B1E030, Word, (Game &game)) {
-    return func_08B1E00C(game, 1u, 0xFFFFu);
+    return initialize_global_empty_container(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08B1E00C with the argument 0 (a0 = 0, a1 = 0xFFFF).
 GT_FUNCTION(0x08B1E03Cu, func_08B1E03C, Word, (Game &game)) {
-    return func_08B1E00C(game, 0u, 0xFFFFu);
+    return initialize_global_empty_container(game, 0u, 0xFFFFu);
 }
 
 // Walks the list at [0x08D773E4] (next at +0, object at +4); for each object whose inner pointer (+0xC) is set it calls

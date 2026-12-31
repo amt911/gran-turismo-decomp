@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B807FCu, seek_file_storing_errno, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     {
         g_08D774A8 = 0u;
-        const u32 result = func_08B77524(game, descriptor, value, mode);
+        const u32 result = seek_file_translate_codes(game, descriptor, value, mode);
         if (result == 0xFFFFFFFFu) {
             const u32 error = g_08D774A8;
             if (error != 0u) reent->f0 = error;
@@ -308,8 +308,8 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     Ptr<Object_08B81630_1> big = left;
     Ptr<Object_08B81630_1> small = right;
-    u32 big_size = left->f10;
-    u32 small_size = right->f10;
+    u32 big_size = left->count;
+    u32 small_size = right->count;
     if (static_cast<s32>(big_size) < static_cast<s32>(small_size)) {
         big = right;
         small = left;
@@ -318,8 +318,8 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
         small_size = swap;
     }
     const u32 total = big_size + small_size;
-    const u32 grow = static_cast<s32>(big->f8) < static_cast<s32>(total) ? 1u : 0u;
-    const Ptr<Object_08B81630_1> block = allocate_block_of_class(game, owner, big->f4 + grow);
+    const u32 grow = static_cast<s32>(big->capacity) < static_cast<s32>(total) ? 1u : 0u;
+    const Ptr<Object_08B81630_1> block = allocate_block_of_class(game, owner, big->size_class + grow);
     const Ptr<Object_08B81630_at_> out_base = block + 0x14u;
     const Ptr<Object_08B81630_out_end> out_end = address_of(out_base->f0[total]);
     for (u32 at = out_base; at < out_end; at += 4u) put(game, at, 0u);
@@ -388,7 +388,7 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
             }
         }
     }
-    block->f10 = size;
+    block->count = size;
     return block;
 }
 
@@ -396,8 +396,8 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
 // entries from +0x14 on, from the last back to the first (4 bytes each): v0 = 0 when all are equal, else 1 or -1 at the
 // first difference (-1 when a's entry is the smaller).
 GT_FUNCTION(0x08B81B0Cu, compare_big_integers, Word, (Game &game, Ptr<Object_08B81630_1> left, Ptr<Object_08B81630_1> right)) {
-    const u32 left_count = left->f10;
-    const u32 right_count = right->f10;
+    const u32 left_count = left->count;
+    const u32 right_count = right->count;
     u32 result = left_count - right_count;
     if (result == 0u) {
         const Ptr<Object_08B81630_at_> left_base = left + 0x14u;
@@ -424,7 +424,7 @@ GT_FUNCTION(0x08B81B0Cu, compare_big_integers, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08B81D9Cu, convert_big_integer_to_double, DoubleWord, (Game &game, Ptr<Object_08B81630_1> big, Ptr<u32> bits_out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B81630_at_> first = big + 0x14u;
-    const u32 end = first + (big->f10 << 2);
+    const u32 end = first + (big->count << 2);
     Ptr<Object_08B81D9C_at_> at = end - 0x4u;
     const u32 top = at->f0;
     const u32 zeros = func_08B815DC(game, top);
@@ -463,10 +463,10 @@ GT_FUNCTION(0x08B82260u, allocate_block_of_class, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     Ptr<Object_08B82318_1> node = 0u;
     bool ok = true;
-    Ptr<Object_08B7AE14_table> table = self->f4C;
+    Ptr<Object_08B7AE14_table> table = self->block_table;
     if (table == 0u) {
         table = func_08B35E30(game, self, 4u, 0x10u);
-        self->f4C = table;
+        self->block_table = table;
         ok = table != 0u;
     }
     if (ok) {

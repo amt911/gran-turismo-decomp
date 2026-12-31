@@ -82,7 +82,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     if (first == 0u) gt_core_null_object_check(game);
     call_virtual(game, first, 0xCu, {address_of(local_24), first});
     get_xml_file_text(game, address_of(local_28), &local_24);
-    const u32 text = local_24.f0;
+    const u32 text = local_24.text;
     if (text - 0xCu != &g_08D74FD0) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, text - 0xCu);
@@ -92,55 +92,55 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     const u32 owner = local_28;
     if (owner == 0u) gt_core_null_object_check(game);
     call_virtual(game, owner, 0x70u, {address_of(local_20), owner, address_of(local_2C)});
-    mDomNodeList_holder_from(game, &local_30.f0, address_of(local_20));
+    mDomNodeList_holder_from(game, &local_30.core, address_of(local_20));
     gt_core_holder_destroy(game, &local_20);
-    if (local_30.f0 == 0u) {
+    if (local_30.core == 0u) {
         const u32 name_owner = local_2C;
         if (name_owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, name_owner, 0xCu, {address_of(local_48), name_owner});
         Holder_copy_2(game, local_4C[1], &g_08CF6ED8);
         release_string_501(game.rt, game.ctx, local_48, frame.at(2u));
-        gt_core_holder_destroy(game, &local_30.f0);
+        gt_core_holder_destroy(game, &local_30.core);
         gt_core_holder_destroy(game, &local_2C);
         gt_core_holder_destroy(game, &local_28);
         return;
     }
-    get_item_or_default(game, address_of(local_34), local_30.f0, 0u);
+    get_item_or_default(game, address_of(local_34), local_30.core, 0u);
     Holder_copy_3(game, address_of(local_38), array + 8u);
-    const u32 selector = local_34.f0;
+    const u32 selector = local_34.core;
     if (selector == 0u) gt_core_null_object_check(game);
     call_virtual(game, selector, 0x70u, {address_of(local_18), selector, address_of(local_38)});
     mDomNodeList_holder_from(game, &local_1C, address_of(local_18));
     gt_core_holder_reset(game, &local_30, local_1C);
     gt_core_holder_destroy(game, &local_1C);
     gt_core_holder_destroy(game, &local_18);
-    if (local_30.f0 == 0u) {
+    if (local_30.core == 0u) {
         const u32 name_owner = local_38;
         if (name_owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, name_owner, 0xCu, {address_of(local_48), name_owner});
         Holder_copy_2(game, local_4C[1], &g_08CF6ED8);
         release_string_501(game.rt, game.ctx, local_48, frame.at(1u));
         gt_core_holder_destroy(game, &local_38);
-        gt_core_holder_destroy(game, &local_34.f0);
-        gt_core_holder_destroy(game, &local_30.f0);
+        gt_core_holder_destroy(game, &local_34.core);
+        gt_core_holder_destroy(game, &local_30.core);
         gt_core_holder_destroy(game, &local_2C);
         gt_core_holder_destroy(game, &local_28);
         return;
     }
     GT_LOCAL(u32, list_node, 0x3Cu);
-    const u32 total = func_08A40BF8(game, local_30.f0);
+    const u32 total = func_08A40BF8(game, local_30.core);
     Holder_copy_3(game, address_of(list_node), array + 0xCu);
     hMap_new_object(game, &local_40);
     ArrayObject_make(game, &local_44, total);
     u32 attached = 0u;
     if (signed_of(total) > 0) {
         for (u32 index = 0u; index != total; ++index) {
-            const Ptr<Object_08A40BF8> source = local_30.f0;
+            const Ptr<Object_08A40BF8> source = local_30.core;
             if (source == 0u) gt_core_null_object_check(game);
             get_item_or_default(game, address_of(local_14), source, index);
             gt_core_holder_reset(game, &local_34, local_14);
             gt_core_holder_destroy(game, &local_14);
-            const Ptr<mDomNode> entry = local_34.f0;
+            const Ptr<mDomNode> entry = local_34.core;
             if (entry == 0u) gt_core_null_object_check(game);
             build_attribute_map(game, pointer_cast<Object_08A419E0>(&local_48), entry);
             const u32 child_source = local_48;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     if (attached < size) {
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), begin + attached * 4u, sink->f14.f4);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), sink->f14.f4, attached - size, &local_4);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(vector), sink->f14.f4, attached - size, &local_4);
     }
     gt_core_holder_destroy(game, &local_4);
     if (local_4C[2] != 0u) {
@@ -195,8 +195,8 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     gt_core_holder_destroy(game, &local_40);
     gt_core_holder_destroy(game, &list_node);
     gt_core_holder_destroy(game, &local_38);
-    gt_core_holder_destroy(game, &local_34.f0);
-    gt_core_holder_destroy(game, &local_30.f0);
+    gt_core_holder_destroy(game, &local_34.core);
+    gt_core_holder_destroy(game, &local_30.core);
     gt_core_holder_destroy(game, &local_2C);
     gt_core_holder_destroy(game, &local_28);
 }
@@ -245,13 +245,13 @@ GT_FUNCTION(0x0880AD24u, mSpectatorDisplayFace_holder_from_2, Void, (Game &game,
 GT_FUNCTION(0x0880AEC4u, mSpectatorDisplayFace_destroy, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBA3A0;
-        self->f38 = methods_08CBA5D8;
-        const Ptr<u32> helper = self->fE8.f4;
+        self->method_table = methods_08CBA3A0;
+        self->second_method_table = methods_08CBA5D8;
+        const Ptr<u32> helper = self->inner_object.f4;
         if (helper != 0u) {
-            call_virtual(game, helper, 0u, {helper, self->fE8.f0});
-            self->fE8.f4 = 0u;
-            self->fE8.f0 = 0u;
+            call_virtual(game, helper, 0u, {helper, self->inner_object.f0});
+            self->inner_object.f4 = 0u;
+            self->inner_object.f0 = 0u;
         }
     }
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
@@ -263,13 +263,13 @@ GT_FUNCTION(0x0880AEC4u, mSpectatorDisplayFace_destroy, Word, (Game &game, Ptr<m
 GT_FUNCTION(0x0880AF30u, mSpectatorDisplayFace_destroy_and_free, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBA3A0;
-        self->f38 = methods_08CBA5D8;
-        const Ptr<u32> helper = self->fE8.f4;
+        self->method_table = methods_08CBA3A0;
+        self->second_method_table = methods_08CBA5D8;
+        const Ptr<u32> helper = self->inner_object.f4;
         if (helper != 0u) {
-            call_virtual(game, helper, 0u, {helper, self->fE8.f0});
-            self->fE8.f4 = 0u;
-            self->fE8.f0 = 0u;
+            call_virtual(game, helper, 0u, {helper, self->inner_object.f0});
+            self->inner_object.f4 = 0u;
+            self->inner_object.f0 = 0u;
         }
         mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     }

@@ -93,7 +93,7 @@ GT_FUNCTION(0x089EB244u, commit_selection_and_notify, Void, (Game &game, Ptr<mIc
 
 // Vector insert of one 0x28-byte element: `container` holds begin, end and capacity end; the element at `source` goes in at `position`.
 // With room the later elements slide up one place; without it the elements move to a larger buffer.
-GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
+GT_FUNCTION(0x08BF5120u, insert_vector_element_with_reallocation, Void, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
     constexpr u32 kElement = 0x28u;
     constexpr u32 kVtable = methods_08CCE6E0;
     GT_FRAME(0x50u);
@@ -104,9 +104,9 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
         for (u32 field = 0u; field < 7u; ++field) fields[field] = from->f4[field];
         for (u32 field = 0u; field < 7u; ++field) to->f4[field] = fields[field];
     };
-    Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->f4);
-    if (end == container->f8) {
-        u32 count = static_cast<u32>(static_cast<s32>(end - container->f0) >> 3) * 0xCCCCCCCDu;
+    Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->end);
+    if (end == container->capacity) {
+        u32 count = static_cast<u32>(static_cast<s32>(end - container->begin) >> 3) * 0xCCCCCCCDu;
         // The test below reads what the length error leaves, should it return.
         if (count == 0x06666666u) count = static_cast<u32>(throw_length_error(game, text_08CA4B44));
         u32 capacity = 0xFFFFFFF0u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
             if (doubled >= count) capacity = (doubled << 3) + (doubled << 5);
         }
         const Ptr<Object_089A0774> buffer = allocate_memory(game, capacity, 4u);
-        const Ptr<Object_08BF5120_created> created = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(container->f0), position, pointer_cast<Object_08BE6BD4_2>(buffer));
+        const Ptr<Object_08BF5120_created> created = copy_40_byte_range_returning_end(game, pointer_cast<Object_08BE5DC0_2>(container->begin), position, pointer_cast<Object_08BE6BD4_2>(buffer));
         if (created != 0u) {
             copy_head(pointer_cast<Object_08BF5120_to_copy_head>(created), pointer_cast<Object_08BF5120_from_copy_head>(source));
             const u32 last_field = bits(source->f24);
@@ -126,13 +126,13 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
             created->f20 = other_field;
             created->f24 = last_field;
         }
-        const Ptr<Object_089A0774> tail = func_08BE6BD4(game, pointer_cast<Object_08BE5DC0_2>(position), container->f4, address_of(created->f28));
-        func_08BE593C(game, container->f0, container->f4, base);
-        const Ptr<Object_089A0774> old_begin = container->f0;
+        const Ptr<Object_089A0774> tail = copy_40_byte_range_returning_end(game, pointer_cast<Object_08BE5DC0_2>(position), container->end, address_of(created->f28));
+        destroy_40_byte_elements(game, container->begin, container->end, base);
+        const Ptr<Object_089A0774> old_begin = container->begin;
         if (old_begin != 0u) free_memory(game, old_begin);
-        container->f8 = buffer + capacity;
-        container->f4 = pointer_cast<Object_08BECEAC_2>(tail);
-        container->f0 = buffer;
+        container->capacity = buffer + capacity;
+        container->end = pointer_cast<Object_08BECEAC_2>(tail);
+        container->begin = buffer;
         return;
     }
     Ptr<Object_08BF5120_last> last = end - kElement;
@@ -140,14 +140,14 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
         copy_head(pointer_cast<Object_08BF5120_to_copy_head>(end), pointer_cast<Object_08BF5120_from_copy_head>(last));
         const u32 last_field = last->f24;
         const u32 other_field = last->f20;
-        end->f0 = kVtable;
+        end->method_table = kVtable;
         bits(end->f24) = last_field;
         bits(end->f20) = other_field;
-        end = pointer_cast<Object_089A0774>(container->f4);
+        end = pointer_cast<Object_089A0774>(container->end);
         last = end - kElement;
     }
     const u32 count = static_cast<u32>(static_cast<s32>(last - position) >> 3) * 0xCCCCCCCDu;
-    container->f4 = end + kElement;
+    container->end = end + kElement;
     // A copy of the source element on the frame, from +4 on.
     u32 fields[9];
     for (u32 field = 0u; field < 9u; ++field) fields[field] = source->f4[field];

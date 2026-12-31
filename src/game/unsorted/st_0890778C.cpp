@@ -24,23 +24,23 @@ using namespace structured;
 // little-endian: relocates +4, +0x14, +0x1C by header - size, then fixes the tables at +0x14 and +0x1C through 08907634.
 GT_FUNCTION(0x0890778Cu, relocate_and_swap_header, Void, (Game &game, Ptr<Object_08907694> header)) {
     auto swap = [](u32 value) { return __builtin_bswap32(value); };
-    if (swap(header->f0) != 0x4743616Du) return;
+    if (swap(header->magic) != 0x4743616Du) return;
     GT_FRAME(0x10u);
-    const u32 base = header - swap(header->f4);
-    header->f4 = swap(header);
-    header->f14 = swap(swap(header->f14) + base);
+    const u32 base = header - swap(header->header_offset);
+    header->header_offset = swap(header);
+    header->first_list_pointer = swap(swap(header->first_list_pointer) + base);
     u32 index = 0u;
-    while (index < swap(header->f10)) {
+    while (index < swap(header->first_list_count)) {
         const u32 entry = index * 0x20u;
         ++index;
-        add_offset_and_relocate(game, swap(header->f14) + entry, base);
+        add_offset_and_relocate(game, swap(header->first_list_pointer) + entry, base);
     }
-    header->f1C = swap(swap(header->f1C) + base);
+    header->second_list_pointer = swap(swap(header->second_list_pointer) + base);
     index = 0u;
-    while (index < swap(header->f18)) {
+    while (index < swap(header->second_list_count)) {
         const u32 entry = index * 0x20u;
         ++index;
-        add_offset_and_relocate(game, swap(header->f1C) + entry, base);
+        add_offset_and_relocate(game, swap(header->second_list_pointer) + entry, base);
     }
       // the failed `index < count` test
 }
@@ -95,27 +95,27 @@ GT_FUNCTION(0x08909184u, get_min_plane_distance, Float, (Game &game, Ptr<u16> po
 // v0 = 0 when the floats matched, the cached word after an update, untouched when the child is null.
 GT_FUNCTION(0x08909A5Cu, update_cached_nearest_node, Void, (Game &game, Ptr<Object_089099A0> self, float x, float y, float z)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08909B60> child = self->f0;
+    const Ptr<Object_08909B60> child = self->child;
     if (child == 0u) return;
-    if (x == self->f4 && y == self->f8 && z == self->fC) return;
-    self->f4 = x;
-    self->f8 = y;
-    self->fC = z;
+    if (x == self->x && y == self->y && z == self->z) return;
+    self->x = x;
+    self->y = y;
+    self->z = z;
     const Ptr<Object_08909B60_result> list = find_nearest_grid_node(game, child, x, y, z);
     const Ptr<u16> value = list->f0;
-    self->f10 = value;
+    self->table = value;
 }
 
 // Appends (a1, f12, low byte of flag_word) as a 12-byte entry from +0x44 while the count at +0x5C is below 2; v0 = (count < 2).
 GT_FUNCTION(0x0890B3E0u, append_entry_if_room, Void, (Game &game, Ptr<Object_08869D04_1> self, u32 value, u32 flag_word, float number)) {
     const u32 flag = flag_word & 0xFFu;
-    const u32 count = self->f5C;
+    const u32 count = self->entry_count;
     const bool room = static_cast<s32>(count) < 2;
     if (!room) return;
-    self->f5C = count + 1u;
-    self->f44[count].f0 = value;
-    self->f44[count].f8 = flag;
-    self->f44[count].f4 = number;
+    self->entry_count = count + 1u;
+    self->entries[count].f0 = value;
+    self->entries[count].f8 = flag;
+    self->entries[count].f4 = number;
 }
 
 // Picks the largest positive weight of the value floats at a0 + 4, switches to that entry of table t0 when it changed, then
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089128E8u, switch_to_strongest_entry, Void, (Game &game, Ptr<Objec
                 }
             }
         }
-        object = holder->f0;
+        object = holder->answer;
         if (object == 0u) return;
         call_virtual(game, object, 0x48u, {object}, {largest});
         const float scaled = psp_mul(self->f18[best], scale);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> 
         *out_a = 0.0f;
         *out_b = 1.0f;
         const Ptr<Object_08915970_entry> entry = data_08CDD93C + kind * 4u;
-        const u32 type = object->fE9;
+        const u32 type = object->kind;
         const u32 allowed = entry->f0;
         const u32 bit = 1u << (type & 31u);
         if ((bit & allowed) == 0u) return;

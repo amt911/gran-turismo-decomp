@@ -22,12 +22,12 @@ GT_FUNCTION(0x08926D84u, Class_08CC6150_step_random_eased_value, Float, (Game &g
     GT_FRAME(0x20u);
     const float level = convert_bits_to_unit_float(game, step_random_state(game, &g_08CF28A8));
     if (g_08CF28AC != 0u) return psp_mul(self->f4, float_of(0x3B800000u));
-    const u32 counter = self->f2C;
+    const u32 counter = self->counter;
     const bool loud = float_of(0x3F55F92Du) < level;
     if (signed_of(counter) < 2) {
-        self->f2C = counter + 1u;
+        self->counter = counter + 1u;
     } else {
-        self->f2C = 0u;
+        self->counter = 0u;
         if (loud) {
             const float fresh = convert_bits_to_unit_float(game, step_random_state(game, &g_08CF28A8));
             self->f8 = psp_mul(fresh, float_of(0x43800000u));
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08926D84u, Class_08CC6150_step_random_eased_value, Float, (Game &g
     const float top = self->f8;
     const float base = self->f4;
     integrate_value_in_substeps(game, pointer_cast<Object_08926564>(self), top - base);
-    const float increment = psp_mul(self->fC, g_08CDDD68);
+    const float increment = psp_mul(self->rate, g_08CDDD68);
     const float total = self->f4 + increment;
     self->f4 = total;
     return psp_mul(total, float_of(0x3B800000u));
@@ -47,10 +47,10 @@ GT_FUNCTION(0x08926D84u, Class_08CC6150_step_random_eased_value, Float, (Game &g
 // Does nothing when the index is out of range or the system (0x0894CF40) is not ready.
 GT_FUNCTION(0x0894D484u, place_entry_at_pose, Void, (Game &game, Ptr<World> list, u32 index, Ptr<Vector3> position, Ptr<Object_088A1D84_3> rotation, u32 steps)) {
     GT_FRAME(0x20u);
-    if (signed_of(index) >= signed_of(list->f8)) return;
+    if (signed_of(index) >= signed_of(list->car_slot_count)) return;
     const Ptr<Object_08BDFFB0> system = static_cast<u32>(func_0894CF40(game, list, index));
     if (system->f4 == 0u) return;
-    system->f8 = 0u;
+    system->present = 0u;
     // a1 is not set for the placing call: it is passed on as this call leaves it.
     const GuestResult found = call_address(game, 0x0894CFF8u, {list, index});
     const Ptr<Car> object = found.v0;

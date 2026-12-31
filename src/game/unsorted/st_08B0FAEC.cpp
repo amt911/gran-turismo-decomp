@@ -18,10 +18,10 @@ GT_FUNCTION(0x08B0FBC8u, create_record_with_second_pair, Word, (Game &game, u32 
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B0F840_3, local_0, 0u);
-    local_0.f0 = 0u;
-    local_0.f4 = 0u;
-    local_0.f8 = record->f0;
-    local_0.fC = record->f4;
+    local_0.first_low = 0u;
+    local_0.first_high = 0u;
+    local_0.second_low = record->f0;
+    local_0.second_high = record->f4;
     return create_and_setup_record(game, value0, value1, value2, &local_0, mode);
 }
 
@@ -30,10 +30,10 @@ GT_FUNCTION(0x08B0FE24u, create_record_with_first_pair, Word, (Game &game, u32 v
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B0F840_3, local_0, 0u);
-    local_0.f0 = record->f0;
-    local_0.f4 = record->f4;
-    local_0.f8 = 0u;
-    local_0.fC = 0u;
+    local_0.first_low = record->f0;
+    local_0.first_high = record->f4;
+    local_0.second_low = 0u;
+    local_0.second_high = 0u;
     return create_and_setup_record(game, value0, value1, value2, &local_0, mode);
 }
 

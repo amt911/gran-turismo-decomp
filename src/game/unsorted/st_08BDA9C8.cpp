@@ -121,7 +121,7 @@ GT_FUNCTION(0x08BDA9C8u, sort_heap_by_string, Void, (Game &game, Ptr<Object_08BD
     GT_LOCAL(Object_08BDA87C_3, local_0, 0u);
     s32 bytes = signed_of(last - first);
     while (bytes >= 16) {
-        const Ptr<u8> top_low = first->f0;
+        const Ptr<u8> top_low = first->key;
         const u32 top_high = first->f4;
         last -= 8u;
         const u32 low = word(game, last);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08BDA9C8u, sort_heap_by_string, Void, (Game &game, Ptr<Object_08BD
         put(game, last + 4u, top_high);
         bytes -= 8;
         local_0.f4 = high;
-        local_0.f0 = low;
+        local_0.key = low;
         adjust_heap_by_string(game, first, 0u, static_cast<u32>(bytes >> 3), &local_0, last + 4u);
     }
 }
@@ -178,9 +178,9 @@ GT_FUNCTION(0x08BDBA80u, partial_sort_int64, Void, (Game &game, Ptr<Object_08BDB
             const s32 count = signed_of(middle - first) >> 3;
             for (Ptr<Object_08BDB740_1> current = middle; current < last; ++current) {
                 const u32 high = current->f4;
-                const u32 top_high = first->f4;
+                const u32 top_high = first->high;
                 const u32 low = current->f0;
-                const u32 top_low = first->f0;
+                const u32 top_low = first->low;
                 if (signed_of(high) < signed_of(top_high) || (high == top_high && low < top_low)) {
                     current->f0 = top_low;
                     current->f4 = top_high;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08BDEC3Cu, assign_pair_vector_2, Void, (Game &game, Ptr<Object_08B
 }
 
 // Fills the 0x1C-byte records of [a0, a1) with the one at a2: a word and two vectors at +4 and +0x10.
-GT_FUNCTION(0x08BDEDECu, func_08BDEDEC, Void, (Game &game, Ptr<Object_08BDE44C> first, u32 last, Ptr<Object_08BDEDEC_2> source)) {
+GT_FUNCTION(0x08BDEDECu, assign_28byte_record_range, Void, (Game &game, Ptr<Object_08BDE44C> first, u32 last, Ptr<Object_08BDEDEC_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDE44C> record = first; record != last; ++record) {
         record->f0 = source->f0;
@@ -240,22 +240,22 @@ GT_FUNCTION(0x08BDEDECu, func_08BDEDEC, Void, (Game &game, Ptr<Object_08BDE44C> 
 }
 
 // Copy-constructs the 16-byte records (halfword key, vector of words) of [a0, a1) at a2; returns the destination end.
-GT_FUNCTION(0x08BDEF64u, func_08BDEF64, Void, (Game &game, Ptr<Object_08BDD878_1> source, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
+GT_FUNCTION(0x08BDEF64u, copy_records_for_tail_shift, Void, (Game &game, Ptr<Object_08BDD878_1> source, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
     construct_records_147(game, source, last, destination);
 }
 
 // Same as 0x08BDEF64 for another record type: copy-constructs [a0, a1) at a2; returns the destination end.
-GT_FUNCTION(0x08BDF054u, func_08BDF054, Word, (Game &game, Ptr<Object_08BDD878_1> source, u32 last, Ptr<Object_0892A58C> destination)) {
+GT_FUNCTION(0x08BDF054u, copy_records_for_reallocation, Word, (Game &game, Ptr<Object_08BDD878_1> source, u32 last, Ptr<Object_0892A58C> destination)) {
     return construct_records_147(game, source, last, destination);
 }
 
 // Fills the 16-byte records of [a0, a1) with the one at a2: a halfword key and the member at +4 (assigned by 0x08BDF848).
-GT_FUNCTION(0x08BDFB18u, func_08BDFB18, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDFB18_2> source)) {
+GT_FUNCTION(0x08BDFB18u, assign_16byte_record_range, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDFB18_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDD878_1> record = first; record != last; ++record) {
         const u32 key = source->f0;
         record->f0 = key;
-        func_08BDF848(game, address_of(record->f4), address_of(source->f4));
+        assign_28byte_record_vector(game, address_of(record->f4), address_of(source->f4));
     }
 }
 

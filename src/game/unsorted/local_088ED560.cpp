@@ -56,7 +56,7 @@ u32 reset_state(Game &game, u32 self) {
     put8(game, self + 0x514u, 0u);
     put8(game, self + 0x52Fu, 0xFFu);
     put(game, self + 0x4E8u, 0u);
-    func_088ED494(game, self + 0x4C0u);
+    zero_embedded_object_state(game, self + 0x4C0u);
     for (u32 slot = 0; slot < 4u; ++slot) {
         const u32 pair_value = self + 8u * slot;
         put(game, pair_value + 0x468u, 0u);
@@ -78,7 +78,7 @@ u32 reset_state(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x088ED560u, func_088ED560, Void, (Game &game, Ptr<Object_088EB410> self)) {
+GT_FUNCTION(0x088ED560u, reset_and_configure_object, Void, (Game &game, Ptr<Object_088EB410> self)) {
     const Ptr<Object_088E49C8_1> result = reset_state(game, self);
     func_088ECB0C(game, self, result);
 }

@@ -40,33 +40,33 @@ GT_FUNCTION(0x08C79E44u, func_08C79E44, Word, (Game &game, Ptr<Object_08C79E44> 
 GT_FUNCTION(0x08C79ED8u, Ofstream_destroy, Void, (Game &game, Ptr<Object_08C79A90> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CDC374;
-        object->fA8.f0 = methods_08CDC388;
-        Filebuf_destroy(game, address_of(object->f4));
+        object->method_table = methods_08CDC374;
+        object->fA8.method_table = methods_08CDC388;
+        Filebuf_destroy(game, address_of(object->filebuf));
 
         const u32 table = g_08CDC35C;
         const u32 base = g_08CDC360;
         const u32 offset = word(game, table - 0xCu);
-        object->f0 = table;
+        object->method_table = table;
         put(game, object + offset, base);
-        object->fA8.f0 = methods_08CDB088;
+        object->fA8.method_table = methods_08CDB088;
     }
-    func_08B6543C(game, address_of(object->fA8));
+    destroy_callback_list_and_reference(game, address_of(object->fA8));
 }
 
 // Fills the object at a0 from the source at a1: its table and the words at source+0x20 / +0x24, the member at +0xC, and then
 // 0x08C553B0 with the words from source+4.
-GT_FUNCTION(0x08C7A688u, func_08C7A688, Word, (Game &game, Ptr<Object_08C553B0> object, Ptr<Object_08C7A688_1> source)) {
+GT_FUNCTION(0x08C7A688u, assign_file_stream_from_source, Word, (Game &game, Ptr<Object_08C553B0> object, Ptr<Object_08C7A688_1> source)) {
     GT_FRAME(0x10u);
 
     const u32 table = source->f0;
     const u32 field_24 = source->f24;
     const u32 base = source->f20;
     const u32 offset = word(game, table - 0xCu);
-    object->f0 = table;
+    object->method_table = table;
     put(game, object + offset, base);
-    object->f8 = field_24;
-    Filebuf_destroy(game, address_of(object->fC));
+    object->secondary_method_table = field_24;
+    Filebuf_destroy(game, address_of(object->file_buffer));
     return install_vtable_pointers(game, object, address_of(source->f4));
 }
 
@@ -75,14 +75,14 @@ GT_FUNCTION(0x08C7A688u, func_08C7A688, Word, (Game &game, Ptr<Object_08C553B0> 
 GT_FUNCTION(0x08C7A730u, Fstream_destroy, Void, (Game &game, Ptr<Object_08C553B0> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = methods_08CDC454;
-        object->fB0.f0 = methods_08CDC47C;
-        object->f8 = methods_08CDC468;
-        Filebuf_destroy(game, address_of(object->fC));
+        object->method_table = methods_08CDC454;
+        object->stream_block.method_table = methods_08CDC47C;
+        object->secondary_method_table = methods_08CDC468;
+        Filebuf_destroy(game, address_of(object->file_buffer));
         install_vtable_pointers(game, object, &g_08CDC424);
-        object->fB0.f0 = methods_08CDB088;
+        object->stream_block.method_table = methods_08CDB088;
     }
-    func_08B6543C(game, object + 0xB0u);
+    destroy_callback_list_and_reference(game, object + 0xB0u);
 }
 
 } // namespace gt::game

@@ -55,8 +55,8 @@ GT_FUNCTION(0x08AA0528u, read_int_global_by_name, Void, (Game &game, Ptr<Object_
         const u32 entry = entry_slot->f0;
         if (entry == 0u) gt_core_null_object_check(game);
         Symbol_from_text(game, &local_4, text_arg);
-        func_08A7BFD0(game, entry, address_of(local_10), address_of(local_4));
-        Symbol_release(game, &local_4.f0);
+        lookup_named_value_by_key(game, entry, address_of(local_10), address_of(local_4));
+        Symbol_release(game, &local_4.symbol);
         const Ptr<Object_0881B068> pending = local_10;
         if (pending != 0u) {
             const u32 stored = func_08A855E8(game, pending);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AA4330u, construct_with_fixed_string_2, Void, (Game &game, Ptr<O
     const u32 empty_rep = &g_08D74FD0;
     self->f4 = empty_rep + 0xCu;
     self->f0 = 0u;
-    func_08B864EC(game, address_of(self->f4), 0x80u);
+    reserve_byte_string_capacity(game, address_of(self->f4), 0x80u);
     construct_fixed_string(game, address_of(local_4));
     String_assign(game, address_of(self->f4), &local_4);
     const u32 data = local_4;
@@ -165,10 +165,10 @@ GT_FUNCTION(0x08AA4468u, create_module_with_six_methods, Void, (Game &game, Ptr<
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CB2CDC);
     const Ptr<hModule> record = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, record, &local_0.f0);
+    hModule_construct(game, record, &local_0.symbol);
     put(game, frame.at(4u), record);
     Holder_copy(game, out, frame.at(4u));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     const auto register_callback = [&game, out](u32 name, u32 function) {
         const Ptr<Object_08A8220C> object = *out;
         if (object == 0u) gt_core_null_object_check(game);

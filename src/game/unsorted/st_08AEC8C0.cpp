@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AEE490u, shut_down_sound_session, Void, (Game &game)) {
 GT_FUNCTION(0x08AEE6E0u, wait_for_nonzero_word, Void, (Game &game, Ptr<Object_08AEE6E0> pointer)) {
     GT_FRAME(0x10u);
     for (u32 tries = 0u;;) {
-        const u32 value = pointer->f0;
+        const u32 value = pointer->stop_flag;
         ++tries;
         if (value != 0u) {
             return;

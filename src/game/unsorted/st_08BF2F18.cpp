@@ -127,7 +127,7 @@ GT_FUNCTION(0x08BF8780u, Class_08CCE8C8_get_converted_member_value, Word, (Game 
         next_target = binding->f1C;
     }
     call_pointer(game, next_target, {address_of(local_0), next_self});
-    func_08BF7CA0(game, address_of(local_4), address_of(local_0));
+    convert_and_assign_holder(game, address_of(local_4), address_of(local_0));
     if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_0);

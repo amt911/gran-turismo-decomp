@@ -41,17 +41,17 @@ GT_FUNCTION(0x08A55420u, stString_load_string_value, Word, (Game &game, Ptr<stSt
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x144 with (handler, self, arg1, arg2).
 GT_FUNCTION(0x08A565C0u, set_member, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
-    const Ptr<Object_08A56358_result> object = self->f14;
+    const Ptr<Object_08A56358_result> object = self->object_ref;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A5623C_table> vtable = object->f0;
+    const Ptr<Object_08A5623C_table> vtable = object->method_table;
     call_address(game, vtable->f144, {object, self, arg1, arg2});
 }
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x134 with (handler, self, arg1, arg2).
 GT_FUNCTION(0x08A5670Cu, set_element_2, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
-    const Ptr<Object_08A56358_result> object = self->f14;
+    const Ptr<Object_08A56358_result> object = self->object_ref;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A5623C_table> vtable = object->f0;
+    const Ptr<Object_08A5623C_table> vtable = object->method_table;
     return call_table(game, vtable, 0x134u, {object, self, arg1, arg2}).v0;
 }
 
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A5670Cu, set_element_2, Word, (Game &game, Ptr<Object_08A54104_1
 GT_FUNCTION(0x08A56DDCu, stRecord_has_key, Word, (Game &game, Ptr<Object_08A54104_1> object, Ptr<Object_08A56DDC_1> slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A56358_result> handler = object->f14;
+    const Ptr<Object_08A56358_result> handler = object->object_ref;
     if (handler == 0u) gt_core_null_object_check(game);
     const u32 probe = call_virtual(game, handler, 0x164u, {handler}).v0;
     if (probe == 0u) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A57264u, stRecord_to_int64, DoubleWord, (Game &game, Ptr<Object_
         GT_LOCAL(u32, local_0, 0u);
         const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
         if (found != 0u) {
-            func_08A56884(game, pointer_cast<stArray>(&local_0), self);
+            build_held_value_from_object(game, pointer_cast<stArray>(&local_0), self);
             const u32 wrapped = local_0;
             if (wrapped == 0u) gt_core_null_object_check(game);
             const GuestResult both = call_virtual(game, wrapped, 0x40u, {wrapped});
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A574A8u, stRecord_to_uint64, DoubleWord, (Game &game, Ptr<Object
         GT_LOCAL(u32, local_0, 0u);
         const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
         if (found != 0u) {
-            func_08A56884(game, pointer_cast<stArray>(&local_0), self);
+            build_held_value_from_object(game, pointer_cast<stArray>(&local_0), self);
             const u32 wrapped = local_0;
             if (wrapped == 0u) gt_core_null_object_check(game);
             const GuestResult both = call_virtual(game, wrapped, 0x50u, {wrapped});
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A57548u, stRecord_to_float, Float, (Game &game, Ptr<Object_08A54
     if (found == 0u) {
         result = hObject_to_float(game);
     } else {
-        func_08A56884(game, pointer_cast<stArray>(&local_0), self);
+        build_held_value_from_object(game, pointer_cast<stArray>(&local_0), self);
         const Ptr<Object_08A57548_record> record = local_0;
         if (record == 0u) gt_core_null_object_check(game);
         result = call_pointer(game, record->f0->f54, {record}).f0;
@@ -149,8 +149,8 @@ GT_FUNCTION(0x08A57548u, stRecord_to_float, Float, (Game &game, Ptr<Object_08A54
 GT_FUNCTION(0x08A57714u, stRecord_construct, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
-    func_08A52A98(game, address_of(self->f14), first);
+    self->method_table = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
+    func_08A52A98(game, address_of(self->object_ref), first);
     func_08A56010(game, self + 0x18u, second);
     self->f1C = third;
 }

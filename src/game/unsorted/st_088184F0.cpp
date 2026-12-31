@@ -82,25 +82,25 @@ GT_FUNCTION(0x0881A7ACu, initialize_entry_table, Word, (Game &game, Ptr<Object_0
     Ptr<Object_0880D054_2> entries = 0u;
     {
         GT_FRAME(0x10u);
-        object->f14 = 0xFFFFFFFFu;
-        object->f0[0u].f0 = count;
-        object->f10 = 0xFFFFFFFFu;
-        object->f0[0u].f4 = 0u;
-        object->f0[0u].f8 = 0u;
-        object->f0[0u].fC = 0u;
+        object->id_high = 0xFFFFFFFFu;
+        object->entry_header[0u].f0 = count;
+        object->id_low = 0xFFFFFFFFu;
+        object->entry_header[0u].f4 = 0u;
+        object->entry_header[0u].f8 = 0u;
+        object->entry_header[0u].fC = 0u;
         gt_libc_memset(game, object + 0x34u, 0u, 0x190u);
         gt_libc_memset(game, address_of(object->f1C4), 0u, 0x190u);
         entries = allocate_aligned_with_retry(game, 0x10u, bytes);
-        object->f30 = entries;
+        object->entries = entries;
     }
-    return gt_libc_memset(game, address_of(entries->f0[0u]), 0u, bytes);
+    return gt_libc_memset(game, address_of(entries->buffer[0u]), 0u, bytes);
 }
 
 // Address of the 34-byte entry of the table at a0+0x30 whose index 0x089301C4(key, tag) gives.
 GT_FUNCTION(0x0881A880u, get_entry_by_code, Word, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, u32 tag)) {
     GT_FRAME(0x10u);
     const u32 index = find_name_index_in_first_table(game, key, tag);
-    return object->f30 + index * 34u;
+    return object->entry_base + index * 34u;
 }
 
 // Bit t1 of the high nibble of byte 2 + t0 of the entry that 0x0881A840 finds with the same arguments.
@@ -203,8 +203,8 @@ GT_FUNCTION(0x08820D1Cu, post_event_to_callbacks, Void, (Game &game, u32 owner, 
 GT_FUNCTION(0x088219F8u, assign_wide_string, Void, (Game &game, Ptr<Object_088219F8> range, Ptr<Object_088219F8_1> source)) {
     GT_FRAME(0x20u);
     const u32 position = get_wide_string_length(game, address_of(source->f0));
-    const Ptr<Object_088219F8_begin> begin = range->f0;
-    const Ptr<u8> end = range->f4;
+    const Ptr<Object_088219F8_begin> begin = range->begin;
+    const Ptr<u8> end = range->end;
     const u32 half = static_cast<u32>(signed_of(end - begin) >> 1);
     const u32 tag = frame.at(0u);
     put16(game, tag, 0u);
@@ -213,8 +213,8 @@ GT_FUNCTION(0x088219F8u, assign_wide_string, Void, (Game &game, Ptr<Object_08821
     } else {
         insert_halfword_copies(game, range, end, position - half, tag);
     }
-    const Ptr<Object_088219F8_begin> first = range->f0;
-    const u32 bytes = (range->f4 - first) & ~1u;
+    const Ptr<Object_088219F8_begin> first = range->begin;
+    const u32 bytes = (range->end - first) & ~1u;
     gt_libc_memmove(game, pointer_cast<u8>(first), pointer_cast<u8>(source), bytes);
 }
 

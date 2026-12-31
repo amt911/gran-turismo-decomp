@@ -19,12 +19,12 @@ using namespace structured;
 GT_FUNCTION(0x08AB9120u, copy_pair_and_reversed, Void, (Game &game, Ptr<Object_08A237A8> dst, Ptr<Object_08AB9120_1> src)) {
     const u32 low = src->f0;
     const u32 high = src->f4;
-    dst->f0 = low;
-    dst->f4 = high;
+    dst->low = low;
+    dst->high = high;
     const u32 second_low = src->f4;
     const u32 second_high = src->f0;
-    dst->fC = second_low;
-    dst->f8 = second_high;
+    dst->second_low = second_low;
+    dst->second_high = second_high;
 }
 
 // Builds the pair (value, size) in two stack slots and passes it to 0x08AB9120 with dst = a0.

@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C037D0u, Class_08CCF3F8_get_bound_string, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C111CCu, erase_vector_element, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08C111CC_1> position)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->f4);
+    Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->end);
     Ptr<Object_08C111CC_source> source = position + 0x60u;
     const bool is_last = source == end;
     local_0 = position;
@@ -119,11 +119,11 @@ GT_FUNCTION(0x08C111CCu, erase_vector_element, Word, (Game &game, Ptr<Object_08B
                 ++source;
                 destination += 0x60u;
             }
-            end = pointer_cast<Object_08C10EE8_2>(vector->f4);
+            end = pointer_cast<Object_08C10EE8_2>(vector->end);
         }
     }
     const Ptr<Object_08C10EE8_2> last = end - 0x60u;
-    vector->f4 = pointer_cast<Object_08BE7730_1>(last);
+    vector->end = pointer_cast<Object_08BE7730_1>(last);
     call_virtual(game, last, 0u, {last});
     return local_0;
 }
@@ -166,25 +166,25 @@ GT_FUNCTION(0x08C2EB94u, adjust_holder_heap, Void, (Game &game, Ptr<u32> array, 
 // Returns the node found or created, and in v1 the stack word holding the "inserted" flag byte.
 GT_FUNCTION(0x08C34ABCu, insert_unique_by_key_and_text, DoubleWord, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08C34990_3> key)) {
     GT_FRAME(0x40u);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
-    Ptr<Object_08B5F174> parent = address_of(tree->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->header.parent.root);
+    Ptr<Object_08B5F174> parent = address_of(tree->header);
     bool less = true;
     if (node != 0u) {
-        const u32 order = key->f4;
+        const u32 order = key->key;
         while (true) {
-            const Ptr<Object_08A5D460> node_order = node->f10.f4;
+            const Ptr<Object_08A5D460> node_order = node->entry.f4;
             if (order < node_order) {
                 less = true;
             } else if (node_order < order) {
                 less = false;
             } else {
-                const Ptr<Object_08838DA8_1> key_string = key->f0;
+                const Ptr<Object_08838DA8_1> key_string = key->text;
                 const u32 key_length = word(game, key_string - 0xCu);
                 put(game, frame.at(4u), key_length);
-                const u32 node_length = word(game, node->f10.f0 - 0xCu);
+                const u32 node_length = word(game, node->entry.f0 - 0xCu);
                 put(game, frame.at(0u), node_length);
                 const u32 shorter = word(game, frame.at(node_length < key_length ? 0u : 4u));
-                s32 difference = signed_of(gt_libc_memcmp(game, key_string, node->f10.f0, shorter));
+                s32 difference = signed_of(gt_libc_memcmp(game, key_string, node->entry.f0, shorter));
                 if (difference == 0) difference = signed_of(key_length - node_length);
                 less = difference < 0;
             }
@@ -195,22 +195,22 @@ GT_FUNCTION(0x08C34ABCu, insert_unique_by_key_and_text, DoubleWord, (Game &game,
         parent = node;
     }
     // A key that went left may equal the predecessor, unless the parent is the leftmost node.
-    bool insert = less && parent == tree->f4.f8.f0;
+    bool insert = less && parent == tree->header.leftmost.f0;
     if (!insert) {
         if (less) node = get_previous_tree_node(game, parent);
-        const Ptr<Object_08A5D460> node_order = node->f10.f4;
-        const u32 key_order = key->f4;
+        const Ptr<Object_08A5D460> node_order = node->entry.f4;
+        const u32 key_order = key->key;
         if (node_order < key_order) {
             insert = true;
         } else if (!(key_order < node_order)) {
-            const Ptr<Object_08838DA8_1> node_string = node->f10.f0;
-            const Ptr<Object_08838DA8_1> key_string = key->f0;
+            const Ptr<Object_08838DA8_1> node_string = node->entry.f0;
+            const Ptr<Object_08838DA8_1> key_string = key->text;
             const u32 node_length = word(game, node_string - 0xCu);
             put(game, frame.at(0u), node_length);
             const u32 key_length = word(game, key_string - 0xCu);
             put(game, frame.at(4u), key_length);
             const u32 shorter = word(game, frame.at(key_length < node_length ? 4u : 0u));
-            s32 difference = signed_of(gt_libc_memcmp(game, node->f10.f0, key_string, shorter));
+            s32 difference = signed_of(gt_libc_memcmp(game, node->entry.f0, key_string, shorter));
             if (difference == 0) difference = signed_of(node_length - key_length);
             insert = difference < 0;
         }

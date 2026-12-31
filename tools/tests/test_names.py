@@ -50,6 +50,15 @@ def test_what_is_wrong_is_said(text, what):
     assert any(what in line for line in said(text)), said(text)
 
 
+@pytest.mark.parametrize("ending", ["address", "body", "direct", "entry"])
+def test_a_name_that_the_declaration_of_another_function_makes_is_refused(ending):
+    text = f"08B64654\tget_entry_{ending}\t-\tours\te\n08C00000\tget_entry\t-\tours\te\n"
+    assert any(f"08B64654 get_entry_{ending}: the declaration of get_entry makes that name too" in s for s in said(text)), said(text)
+    alone = f"08B64654\tget_entry_{ending}\t-\tours\te\n"
+    assert not any("makes that name" in s for s in said(alone))
+    assert any("makes that name" in s for s in said(alone, others={0x08900000: "get_entry"}))
+
+
 def test_another_table_has_the_address_or_the_name():
     assert any("another table calls it Old_name" in s for s in said(others={0x08B64654: "Old_name"}))
     assert any("08900000 is called copy_words" in s for s in said(others={0x08900000: "copy_words"}))

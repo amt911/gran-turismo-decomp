@@ -42,19 +42,19 @@ GT_FUNCTION(0x0885F938u, create_slot_drivers, Void, (Game &game, Ptr<Object_0885
             if (CarDriverParameter_type(game, record) != 0xFFFFFFFFu) {
                 func_0889715C(game, record, first_flag);
                 func_088975B4(game, record, negative);
-                if (RaceParameter_with_ghost(game, self->f5AC + 4u) == 1u) {
+                if (RaceParameter_with_ghost(game, self->race_parameters + 4u) == 1u) {
                     if (index == 2u) func_088975B4(game, record, 1u);
                 }
                 const s32 selection = s8_at(game, entry + 4u);
                 u32 flag = second_flag;
-                if (selection != -1) flag = self->f4120[selection].f18;
+                if (selection != -1) flag = self->entries[selection].f18;
                 create_slot_driver(game, self, index, local_4, record, i, flag);
             }
             ++entry;
             ++record;
         }
         final_count = local_0;
-        target = self->f5B4;
+        target = self->slot_objects;
     }
     frame.close();
     func_088F8A84(game, target, index, final_count);
@@ -67,28 +67,28 @@ GT_FUNCTION(0x08A23ABCu, restart_voices, Void, (Game &game, Ptr<Object_08A23838>
     const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     {
         VisibleRegisters visible(game);
-        const Ptr<Object_08A23ABC_first> first = address_of(self->f10);
-        const Ptr<Object_08A23ABC_second> second = address_of(self->f34);
+        const Ptr<Object_08A23ABC_first> first = address_of(self->first_voice);
+        const Ptr<Object_08A23ABC_second> second = address_of(self->second_voice);
         visible.set(2u, second);
         visible.set(1u, first);
-        const Ptr<Object_08ABBB60> holder = self->f58;
+        const Ptr<Object_08ABBB60> holder = self->holder;
         visible.set(0u, self);
         if (holder == 0u) return;
         delete_held_objects(game, self);
         func_08AC0B5C(game);
         if (first->fD != 0u) {
-            const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->f58));
-            self->f5C = handle;
-            func_08ABB61C(game, handle, first->f4);
-            func_08ABB7B8(game, self->f5C, 0u, 3u);
-            func_08ABB64C(game, self->f5C);
+            const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->holder));
+            self->first_voice_handle = handle;
+            set_voice_buffer_size(game, handle, first->f4);
+            func_08ABB7B8(game, self->first_voice_handle, 0u, 3u);
+            start_held_voice(game, self->first_voice_handle);
         }
         if (second->fD != 0u) {
-            const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->f58));
-            self->f60 = handle;
-            func_08ABB61C(game, handle, second->f4);
-            func_08ABB7B8(game, self->f60, 0u, 3u);
-            func_08ABB64C(game, self->f60);
+            const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->holder));
+            self->second_voice_handle = handle;
+            set_voice_buffer_size(game, handle, second->f4);
+            func_08ABB7B8(game, self->second_voice_handle, 0u, 3u);
+            start_held_voice(game, self->second_voice_handle);
         }
     }
     frame.close();

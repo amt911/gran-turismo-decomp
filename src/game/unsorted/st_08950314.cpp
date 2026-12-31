@@ -66,8 +66,8 @@ using namespace st_08950314;
 GT_FUNCTION(0x08950314u, step_damped_value, Void, (Game &game, Ptr<Car> owner)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> sub = owner->state;
-    const u32 mode = sub->f50C;
-    const float scale = sub->f520;
+    const u32 mode = sub->gear_state;
+    const float scale = sub->steering_angle;
     float blend = 0.0f;
     if (mode == 3u) {
         const Ptr<CarRecord> part = owner->record;
@@ -79,15 +79,15 @@ GT_FUNCTION(0x08950314u, step_damped_value, Void, (Game &game, Ptr<Car> owner)) 
         blend = blend / get_feedback_scale(game, owner);
     }
     const float step = float_of(0x3C88AB7Cu);  // the frame time, about 1 / 59.94
-    const float old_x = sub->f758;
-    const float old_y = sub->f75C;
+    const float old_x = sub->damped_x;
+    const float old_y = sub->damped_y;
     const float error = blend - old_x;
     const float velocity = ordered_add_r524(ordered_mul_r524(error, 200.0f), ordered_mul_r524(old_y, -20.0f));
     const float y = ordered_add_r524(old_y, ordered_mul_r524(velocity, step));
     const float x = ordered_add_r524(old_x, ordered_mul_r524(y, step));
     sub->f760 = velocity;
-    sub->f75C = y;
-    sub->f758 = x;
+    sub->damped_y = y;
+    sub->damped_x = x;
 }
 
 // For the four wheels of `object`, writes a float pair into the block from 0x08955300: the size pair (+0x28/+0x2C of the data at
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0895469Cu, compute_wheel_offsets_xy, Void, (Game &game, Ptr<Car> o
     const Ptr<CarRecord> table = object->record;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
         const Ptr<Object_0895469C_point> point = get_indexed_state_member(game, object, wheel);
-        const float width = table->f28[wheel >> 1];
+        const float width = table->half_track_widths[wheel >> 1];
         float x = ordered_mul_r524(data->right.x, width);
         float y = ordered_mul_r524(width, data->right.y);
         if ((wheel & 1u) == 0u) {
@@ -127,29 +127,29 @@ GT_FUNCTION(0x0895469Cu, compute_wheel_offsets_xy, Void, (Game &game, Ptr<Car> o
 // three times the sum divided by the number of samples, plus 25 per sample, minus 25.
 GT_FUNCTION(0x08958C18u, update_rolling_average, Word, (Game &game, Ptr<World> object, u32 sample)) {
     GT_FRAME(0x10u);
-    const s32 position = signed_of(object->f5C);
+    const s32 position = signed_of(object->position);
     u32 sum = 0u;
     s32 samples;
     u32 base;
     if (position < 0) {
         samples = position + 12;
-        object->f2C[samples] = sample;
-        for (s32 i = 0; i < samples; ++i) sum += object->f2C[i + 1u];
+        object->sample_buffer[samples] = sample;
+        for (s32 i = 0; i < samples; ++i) sum += object->sample_buffer[i + 1u];
         base = static_cast<u32>(samples) * 25u;
-        object->f5C = static_cast<u32>(position) + 1u;
+        object->position = static_cast<u32>(position) + 1u;
     } else {
-        object->f2C[position] = sample;
-        for (u32 i = 0u; i != 12u; ++i) sum += object->f2C[i];
+        object->sample_buffer[position] = sample;
+        for (u32 i = 0u; i != 12u; ++i) sum += object->sample_buffer[i];
         const u32 next = static_cast<u32>(position) + 1u;  // wraps, as `addiu` does
-        object->f5C = next;
-        if (signed_of(next) >= 12) object->f5C = 0u;
+        object->position = next;
+        if (signed_of(next) >= 12) object->position = 0u;
         samples = 12;
         base = 300u;
     }
     const u64 tripled = static_cast<u64>(sum) * 3u;
     const u32 average = static_cast<u32>(divide_unsigned_int64(game, static_cast<u32>(tripled), static_cast<u32>(tripled >> 32), static_cast<u32>(samples), static_cast<u32>(samples >> 31)));
     const u32 result = base + average - 25u;
-    object->f24 = result;
+    object->rolling_average = result;
     return result;
 }
 
@@ -162,18 +162,18 @@ GT_FUNCTION(0x08959C9Cu, record_entry_event, Void, (Game &game, Ptr<Car> owner, 
     if (packet->f0 + 1u < 2u) {
         return;
     }
-    const Ptr<Object_089593B8> record = get_indexed_entry_block(game, owner->world, owner->state->f0[0u]);
-    const u32 previous_id = record->f4.f0;
+    const Ptr<Object_089593B8> record = get_indexed_entry_block(game, owner->world, owner->state->slot_state[0u]);
+    const u32 previous_id = record->first_sample.f0;
     const u32 packet_id = packet->f0;
     if (previous_id == packet_id) {
         return;
     }
-    record->f70 = record->f38;
+    record->start_time = record->second_timestamp;
     copy_words_r524(game, record + 0x3Cu, record + 4u, 13u);
-    record->f38 = id;
+    record->second_timestamp = id;
     copy_words_r524(game, record + 4u, packet, 13u);
-    if (record->f0 == 0xFFFFFFFFu) record->f0 = id;
-    const u32 state = record->fA0;
+    if (record->start_id == 0xFFFFFFFFu) record->start_id = id;
+    const u32 state = record->state;
     if (state == 0u) {
         return;
     }
@@ -181,35 +181,35 @@ GT_FUNCTION(0x08959C9Cu, record_entry_event, Void, (Game &game, Ptr<Car> owner, 
         return;
     }
     if (state == 1u) {
-        record->fA0 = 2u;
+        record->state = 2u;
         return;
     }
-    const s32 first = signed_of(record->f4.f0);
-    const s32 limit = signed_of(record->f3C.f0);
-    const s32 available = signed_of(record->f38);
-    const s32 previous = signed_of(record->f70);
+    const s32 first = signed_of(record->first_sample.f0);
+    const s32 limit = signed_of(record->second_sample.f0);
+    const s32 available = signed_of(record->second_timestamp);
+    const s32 previous = signed_of(record->start_time);
     if (first < limit && available > 0 && previous > 0 && first > 0 && limit > 0)
-        record->fA8 += 1u;
+        record->record_count += 1u;
     s32 left = signed_of(static_cast<u32>(available) - static_cast<u32>(previous));
     if (left < 0) left = 0;
-    record->fAC += static_cast<u32>(left);
-    if (signed_of(record->fB0) < left) record->fB0 = static_cast<u32>(left);
-    if (left >= 0x258) record->fB4 += 1u;
+    record->total_left += static_cast<u32>(left);
+    if (signed_of(record->max_left) < left) record->max_left = static_cast<u32>(left);
+    if (left >= 0x258) record->large_left_count += 1u;
     s32 moved = signed_of(id - static_cast<u32>(first));
     if (moved < 0) moved = 0;
-    record->fB8 += static_cast<u32>(moved);
-    if (signed_of(record->fBC) < moved) record->fBC = static_cast<u32>(moved);
-    if (moved >= 0x5DC) record->fC0 += 1u;
-    const u32 count = record->fA4;
+    record->total_moved += static_cast<u32>(moved);
+    if (signed_of(record->max_moved) < moved) record->max_moved = static_cast<u32>(moved);
+    if (moved >= 0x5DC) record->large_moved_count += 1u;
+    const u32 count = record->count;
     const u32 next = count + 1u;
     if (count != 0u) {
-        const s32 earlier = signed_of(record->fCC);
-        record->fC4 += static_cast<u32>(earlier);
-        if (signed_of(record->fC8) < earlier) record->fC8 = static_cast<u32>(earlier);
-        if (earlier >= 0x708) record->fD0 += 1u;
+        const s32 earlier = signed_of(record->since_first);
+        record->total_earlier += static_cast<u32>(earlier);
+        if (signed_of(record->max_earlier) < earlier) record->max_earlier = static_cast<u32>(earlier);
+        if (earlier >= 0x708) record->large_earlier_count += 1u;
     }
-    record->fA4 = next;
-    record->fCC = static_cast<u32>(moved);
+    record->count = next;
+    record->since_first = static_cast<u32>(moved);
 }
 
 } // namespace gt::game

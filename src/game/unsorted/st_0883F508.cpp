@@ -83,13 +83,13 @@ GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 
 GT_FUNCTION(0x08843B60u, mRaceBuildParameter_destroy_and_free, Void, (Game &game, Ptr<mRaceBuildParameter> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBD898;
-        const u32 member = self->f14.f4;
+        self->method_table = methods_08CBD898;
+        const u32 member = self->member.f4;
         if (member != 0u) {
-            const Ptr<Object_088D43A8> other = self->f14.f0;
+            const Ptr<Object_088D43A8> other = self->member.f0;
             call_virtual(game, member, 0u, {member, other});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+            self->member.f4 = 0u;
+            self->member.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08843B60u, mRaceBuildParameter_destroy_and_free, Void, (Game &game
 GT_FUNCTION(0x08845F08u, mGameCondition_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 virtual_call = object->f0->f108;
+    const u32 virtual_call = object->method_table->f108;
     String_from_text(game, text, text_08C9CA90, frame.at(1u));
     call_address(game, virtual_call, {object, text});
     const u32 data = word(game, text);
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
 GT_FUNCTION(0x0884C590u, mCarThin_construct_2, Void, (Game &game, Ptr<mCarThin> self, u32, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD348;
+    self->method_table = methods_08CBD348;
     self->f18 = arg2;
     self->f1C = arg3;
     self->f20 = arg4;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x0884C664u, mCarThin_construct_3, Void, (Game &game, Ptr<mCarThin> 
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = arg5;
-    self->f0 = methods_08CBD348;
+    self->method_table = methods_08CBD348;
     self->f18 = arg2;
     self->f1C = arg3;
     self->f20 = arg4;

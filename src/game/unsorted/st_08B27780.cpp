@@ -20,27 +20,27 @@ using namespace structured;
 GT_FUNCTION(0x08B27780u, build_dynamic_huffman_trees, Void, (Game &game, Ptr<Object_08B272A0> self)) {
     GT_FRAME(0x10u);
 
-    s32 first = signed_of(build_huffman_codes(game, self->f40, 0x11Eu, 0xFu) + 1u);
+    s32 first = signed_of(build_huffman_codes(game, self->literal_tree, 0x11Eu, 0xFu) + 1u);
     if (first < 0x101) first = 0x101;
-    const Ptr<Object_08B26C84> first_object = self->f40;
-    self->f44 = static_cast<u32>(first);
+    const Ptr<Object_08B26C84> first_object = self->literal_tree;
+    self->literal_code_count = static_cast<u32>(first);
     encode_code_length_runs(game, self, first_object, static_cast<u32>(first));
 
-    s32 second = signed_of(build_huffman_codes(game, self->f48, 0x1Eu, 0xFu) + 1u);
+    s32 second = signed_of(build_huffman_codes(game, self->distance_tree, 0x1Eu, 0xFu) + 1u);
     if (second <= 0) second = 1;
-    const Ptr<Object_08B26C84> second_object = self->f48;
-    self->f4C = static_cast<u32>(second);
+    const Ptr<Object_08B26C84> second_object = self->distance_tree;
+    self->distance_code_count = static_cast<u32>(second);
     encode_code_length_runs(game, self, second_object, static_cast<u32>(second));
 
     func_08B276B4(game, self);
-    build_huffman_codes(game, self->f50, 0x13u, 7u);
+    build_huffman_codes(game, self->code_length_tree, 0x13u, 7u);
 
-    const Ptr<Object_08B26C84> records = self->f50;
+    const Ptr<Object_08B26C84> records = self->code_length_tree;
     s32 index = 0x12;
-    while (index >= 0 && records[u8_at(game, data_08CE0C64 + static_cast<u32>(index))].f0 == 0u) --index;
+    while (index >= 0 && records[u8_at(game, data_08CE0C64 + static_cast<u32>(index))].key == 0u) --index;
     const s32 count = index + 1;
     const bool raised = count < 4;
-    self->f54 = raised ? 4u : static_cast<u32>(count);
+    self->code_length_count = raised ? 4u : static_cast<u32>(count);
 }
 
 // Validates the settings, the table entries and the byte stream [self+0x34, self+0x38) of self with 0x08B278A0(self, value, limit).
@@ -48,35 +48,35 @@ GT_FUNCTION(0x08B27780u, build_dynamic_huffman_trees, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B27C28u, write_dynamic_block, Word, (Game &game, Ptr<Object_08B272A0> self)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    set_output_window(game, self, self->f64 + 6u);
+    set_output_window(game, self, self->input_remaining + 6u);
 
-    if ((result = write_bits_2(game, self, self->f58, 1u)) == 0u) return result;
+    if ((result = write_bits_2(game, self, self->final_block_flag, 1u)) == 0u) return result;
     if ((result = write_bits_2(game, self, 2u, 2u)) == 0u) return result;
-    if ((result = write_bits_2(game, self, self->f44 - 0x101u, 5u)) == 0u) return result;
-    if ((result = write_bits_2(game, self, self->f4C - 1u, 5u)) == 0u) return result;
-    if ((result = write_bits_2(game, self, self->f54 - 4u, 4u)) == 0u) return result;
+    if ((result = write_bits_2(game, self, self->literal_code_count - 0x101u, 5u)) == 0u) return result;
+    if ((result = write_bits_2(game, self, self->distance_code_count - 1u, 5u)) == 0u) return result;
+    if ((result = write_bits_2(game, self, self->code_length_count - 4u, 4u)) == 0u) return result;
 
-    if (self->f54 != 0u) {
+    if (self->code_length_count != 0u) {
         s32 index = 0;
         do {
-            const Ptr<Object_08B26C84> record = u8_at(game, data_08CE0C64 + static_cast<u32>(index)) * 16u + self->f50;
-            const u32 value = record->fE;
+            const Ptr<Object_08B26C84> record = u8_at(game, data_08CE0C64 + static_cast<u32>(index)) * 16u + self->code_length_tree;
+            const u32 value = record->code_length;
             const u32 passed = write_bits_2(game, self, value, 3u);
             ++index;
             if (passed == 0u) return passed;
-        } while (index < signed_of(self->f54));
+        } while (index < signed_of(self->code_length_count));
     }
       // the failed loop test
 
-    Ptr<Object_08B27460_answer> cursor = self->f34;
-    const Ptr<Object_08B27460_answer> end = self->f38;
+    Ptr<Object_08B27460_answer> cursor = self->dynamic_cursor;
+    const Ptr<Object_08B27460_answer> end = self->dynamic_end;
     if (cursor != end) {
         do {
             const u32 opcode = cursor->f0;
-            const Ptr<Object_08B26C84> record = self->f50 + opcode * 16u;
+            const Ptr<Object_08B26C84> record = self->code_length_tree + opcode * 16u;
             const u32 limit = static_cast<u32>(s8_at(game, record + 0xEu));
             Ptr<Object_08B27460_answer> next = cursor + 1u;
-            if ((result = write_bits_2(game, self, record->fC, limit)) == 0u) return result;
+            if ((result = write_bits_2(game, self, record->code, limit)) == 0u) return result;
 
             u32 operand_limit = 0u;
             if (opcode == 0x11u) operand_limit = 3u;
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08B27C28u, write_dynamic_block, Word, (Game &game, Ptr<Object_08B2
 GT_FUNCTION(0x08B27F74u, Class_08CD9678_construct, Word, (Game &game, Ptr<Object_08B272A0> self)) {
     GT_FRAME(0x10u);
     func_08B27250(game, pointer_cast<Object_08B27198>(self));
-    self->f0 = methods_08CD9678;
-    self->fA4 = 0u;
+    self->method_table = methods_08CD9678;
+    self->work_block = 0u;
     return methods_08CD9678;
 }
 
@@ -112,10 +112,10 @@ GT_FUNCTION(0x08B285C8u, get_block_size_bound, Word, (Game &game, Ptr<Object_08B
 // Keeps the four arguments after self (+0x68, +0x6C, +0x88, +0x8C) and passes them all on to 0x08B28768.
 GT_FUNCTION(0x08B28AA4u, set_buffers_and_compress, Word, (Game &game, Ptr<Object_08B272A0> self, Ptr<u8> first, u32 second, Ptr<u8> third, u32 fourth)) {
     GT_FRAME(0x10u);
-    self->f8C = fourth;
-    self->f68 = first;
-    self->f6C = second;
-    self->f88 = third;
+    self->buffer_length = fourth;
+    self->input_start = first;
+    self->input_length = second;
+    self->buffer_start = third;
     return compress_next_chunk(game, self);
 }
 
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B296C8u, xor_salsa20_in_place, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x60u);
     const u32 end = start + length;
     func_08B2933C(game, self, key_high << 26, (key_high << 26) | (key_offset >> 6), key_high >> 6);
-    compute_salsa20_block(game, address_of(self->f0), frame.at(0u));
+    compute_salsa20_block(game, address_of(self->salsa20_state), frame.at(0u));
     u32 index = key_offset & 0x3Fu;
     if (!(start < end)) {
         return 0u;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B296C8u, xor_salsa20_in_place, Word, (Game &game, Ptr<Object_08B
         ++cursor;
         if (index >= 0x40u) {
             increment_64bit_counter(game, self);
-            compute_salsa20_block(game, address_of(self->f0), frame.at(0u));
+            compute_salsa20_block(game, address_of(self->salsa20_state), frame.at(0u));
             index = 0u;
         }
     } while (end != cursor);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B29CBCu, copy_salsa20_xor_at_offset, Word, (Game &game, Ptr<Obje
     const u32 end = in + length;
     u32 index = key_offset & 0x3Fu;
     func_08B2933C(game, state, out, (key_high << 26) | (key_offset >> 6), key_high >> 6);
-    compute_salsa20_block(game, address_of(state->f0), frame.at(0u));
+    compute_salsa20_block(game, address_of(state->salsa20_state), frame.at(0u));
     if (!(in < end)) {
         return 0u;
     }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B29CBCu, copy_salsa20_xor_at_offset, Word, (Game &game, Ptr<Obje
         if (index >= 0x40u) {
             index = 0u;
             increment_64bit_counter(game, state);
-            compute_salsa20_block(game, address_of(state->f0), frame.at(0u));
+            compute_salsa20_block(game, address_of(state->salsa20_state), frame.at(0u));
         }
     } while (source != end);
     return frame.at(0u) + index;

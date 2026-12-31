@@ -62,7 +62,7 @@ GT_FUNCTION(0x088BBD58u, Class_08CC3288_copy_float_field, Float, (Game &game, Pt
 // 0x08B3EA88 (a0 = object, a1 = a value): index = trunc(100 * a1 / word(a0 + 0x644)) clamped to [.., count - 1], 1 when not
 // positive; v0 / v1 = the pair at a0 + 0x320 + index * 8 (the arithmetic is the FPU's: divide, multiply, truncate toward zero).
 GT_FUNCTION(0x08B3EA88u, get_entry_at_percent, DoubleWord, (Game &game, Ptr<Object_08B3E908> self, s32 value)) {
-    const s32 count = static_cast<s32>(self->f644);
+    const s32 count = static_cast<s32>(self->entry_count);
     float percent_scale = static_cast<float>(value);
     float percent_index = static_cast<float>(value);
     const float count_divisor = static_cast<float>(count);
@@ -76,10 +76,10 @@ GT_FUNCTION(0x08B3EA88u, get_entry_at_percent, DoubleWord, (Game &game, Ptr<Obje
     } else {
         index = 1;
     }
-    return pair(self->f320[index].f0, self->f320[index].f4);
+    return pair(self->value_pairs[index].f0, self->value_pairs[index].f4);
 }
 
-GT_FUNCTION(0x08C4B800u, func_08C4B800, Void, (Game &game, Ptr<Object_089E8408_current> self)) {
+GT_FUNCTION(0x08C4B800u, step_four_byte_work_vector, Void, (Game &game, Ptr<Object_089E8408_current> self)) {
     container_step(game, self, 0x08C498D4u);
 }
 

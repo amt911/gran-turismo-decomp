@@ -41,9 +41,9 @@ u32 new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first_
     put(game, object + 0x20u, second_high);
     put(game, object + 0x1Cu, second_low);
     local_0 = object;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, holder, &local_4);
-    return gt_core_holder_destroy(game, &local_4.f0);
+    return gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 // --- a freshly allocated 0x24-byte object (allocator 0x08A5BC20, constructor 0x08A80214(object, a1)), with the vtable `vtable`
@@ -65,9 +65,9 @@ void new_registered_object_void(Game &game, u32 holder, u32 argument_value, u32 
     put(game, object + 0x20u, second_high);
     put(game, object + 0x1Cu, second_low);
     local_0 = object;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, holder, &local_4);
-    gt_core_holder_destroy(game, &local_4.f0);
+    gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 // --- the member-call pair: a0 = this, a1 = a result slot, a2 = pointer to a base pointer. The member pointer at this+0x14/+0x18

@@ -27,15 +27,15 @@ GT_FUNCTION(0x08B1EDE8u, regenerate_twister_state, Void, (Game &game, Ptr<Object
     local_0 = seed0;
     local_4 = seed1;
     for (u32 k = 0; k < 0xE3u; ++k) {
-        state->f0[k] = mt_twist(state->f0[k], state->f0[k + 1u], state->f0[k + 397u], seed0, seed1);
+        state->state[k] = mt_twist(state->state[k], state->state[k + 1u], state->state[k + 397u], seed0, seed1);
     }
     for (u32 k = 0; k < 0x18Cu; ++k) {
-        state->f0[k + 227u] = mt_twist(state->f0[k + 227u], state->f0[k + 228u], state->f0[k], seed0, seed1);
+        state->state[k + 227u] = mt_twist(state->state[k + 227u], state->state[k + 228u], state->state[k], seed0, seed1);
     }
-    const u32 upper = state->f0[623u];
-    const u32 lower = state->f0[0u];
-    state->f0[623u] = mt_twist(upper, lower, state->f0[396u], seed0, seed1);
-    state->f9C0 = 0u;
+    const u32 upper = state->state[623u];
+    const u32 lower = state->state[0u];
+    state->state[623u] = mt_twist(upper, lower, state->state[396u], seed0, seed1);
+    state->index = 0u;
 }
 
 } // namespace gt::game

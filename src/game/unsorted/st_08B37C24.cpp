@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B37C24u, mark_reachable_nodes, Void, (Game &game, Ptr<Object_08B
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {31u, 0x14u}, {18u, 8u}, {17u, 4u}, {16u, 0u}});
     const Ptr<u8> mark = visited->f0 + static_cast<u32>(index / 8);
     *mark = (1u << (static_cast<u32>(index % 8) & 31u)) | *mark;
-    const Ptr<Object_08B37C24_table> table = graph->f4;
+    const Ptr<Object_08B37C24_table> table = graph->entries;
     Ptr<Object_08B37C24_edge> edge = pointer_cast<Object_08B37C24_edge>(table[index].f0);
     for (; edge != 0u; edge = edge->fC) {
         const u32 type = edge->f4;
@@ -119,33 +119,33 @@ GT_FUNCTION(0x08BCFFF8u, fire_callback_and_release_child, Void, (Game &game, Ptr
     u32 block;
     {
         GT_FRAME(0x10u);
-        block = self->f2C;
+        block = self->block;
         retain_block(game, block);
-        const u32 selector = self->f34;
-        self->fC = 1u;
-        self->fE = 0u;
-        const u32 base = self->f28;
+        const u32 selector = self->selector;
+        self->shutdown_flag = 1u;
+        self->voice_active = 0u;
+        const u32 base = self->base;
         const Ptr<Object_08BCFFF8_target> target = base + static_cast<u32>(signed_of(selector) >> 1);
         u32 function;
         if ((selector & 1u) != 0u) {
-            function = word(game, target->f0 + self->f30);
+            function = word(game, target->f0 + self->method_offset);
         } else {
-            function = self->f30;
+            function = self->method_offset;
         }
         call_pointer(game, function, {target, selector, base});
 
         u32 keep;
         if (state->fA8 != 0u) {
-            keep = self->fE;
+            keep = self->voice_active;
         } else {
             keep = self->fD;
-            if (keep == 0u) keep = self->fE;
+            if (keep == 0u) keep = self->voice_active;
         }
         if (keep == 0u) {
-            const Ptr<Object_08AC0248_1> object = self->f8;
+            const Ptr<Object_08AC0248_1> object = self->child;
             call_virtual(game, object, 0xCu, {object, 0u});
             clear_child_four_words(game, self);
-            self->f8 = 0u;
+            self->child = 0u;
         }
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});

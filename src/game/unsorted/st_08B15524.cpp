@@ -79,14 +79,14 @@ GT_FUNCTION(0x08B171D8u, Class_08CD91A0_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        object->f0 = methods_08CD91A0;
+        object->method_table = methods_08CD91A0;
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
         func_08B28BE0(game);
-        func_08B17FD8(game, pointer_cast<Object_08B17F30>(object));
+        destroy_08cd9270_subobject(game, pointer_cast<Object_08B17F30>(object));
     }
     operator_delete(game, object);
 }

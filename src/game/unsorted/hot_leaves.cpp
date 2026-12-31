@@ -474,7 +474,7 @@ namespace {
 
 } // namespace gt::game
 
-// func_089FB918 is reached only from inside its generated unit (the harness saw no call), so the gate
+// construct_scroll_box_base is reached only from inside its generated unit (the harness saw no call), so the gate
 // can't check it.
 // mProject_init_and_load_localized_file reaches kernel imports the isolated run can't replay (not comparable in all 12 cases), so
 // the gate can't check it.
@@ -739,12 +739,12 @@ namespace {
 } // namespace gt::game
 
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
-// func_08B0C71C reaches kernel imports the isolated run can't replay (not comparable in all 30 cases),
+// close_open_file_through_device reaches kernel imports the isolated run can't replay (not comparable in all 30 cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08B0C71Cu, gt::game::func_08B0C71C, gt::ReturnKind::Word);
-// func_08B10170 reaches kernel imports the isolated run can't replay (not comparable in all 13 cases),
+// GT_DECOMP(0x08B0C71Cu, gt::game::close_open_file_through_device, gt::ReturnKind::Word);
+// build_file_record_with_empty_ranges reaches kernel imports the isolated run can't replay (not comparable in all 13 cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08B10170u, gt::game::func_08B10170, gt::ReturnKind::Word);
+// GT_DECOMP(0x08B10170u, gt::game::build_file_record_with_empty_ranges, gt::ReturnKind::Word);
 // run_callback_on_open_file reaches kernel imports the isolated run can't replay (not comparable in all 11 cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08AC0290u, gt::game::run_callback_on_open_file, gt::ReturnKind::Word);
@@ -884,9 +884,9 @@ namespace {
 // GT_DECOMP(0x088D09E8u, gt::game::has_matching_valid_time, gt::ReturnKind::Word);
 // transfer_and_reset_record is never called on the pad routes (compared 0, calls 0), so the gate can\'t check it.
 // GT_DECOMP(0x088D0674u, gt::game::transfer_and_reset_record, gt::ReturnKind::Void);
-// func_08B2ECAC reaches calls the isolated run can\'t replay (not comparable in all its cases),
+// create_callback_on_owner_thread reaches calls the isolated run can\'t replay (not comparable in all its cases),
 // so the gate can\'t check it.
-// GT_DECOMP(0x08B2ECACu, gt::game::func_08B2ECAC, gt::ReturnKind::Word);
+// GT_DECOMP(0x08B2ECACu, gt::game::create_callback_on_owner_thread, gt::ReturnKind::Word);
 // start_record_worker_once reaches calls the isolated run can\'t replay (not comparable in all its cases),
 // so the gate can\'t check it.
 // GT_DECOMP(0x08ACE9DCu, gt::game::start_record_worker_once, gt::ReturnKind::Void);
@@ -950,9 +950,9 @@ void MMenuGameObjectManager_initialize(psprecomp::Runtime &rt, psprecomp::Allegr
 // func_08AC0388 reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08AC0388u, gt::game::func_08AC0388, gt::ReturnKind::Void);
-// func_08ABCC1C reaches calls the isolated run can't replay (not comparable in all its cases),
+// stop_handle_immediately reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08ABCC1Cu, gt::game::func_08ABCC1C, gt::ReturnKind::Void);
+// GT_DECOMP(0x08ABCC1Cu, gt::game::stop_handle_immediately, gt::ReturnKind::Void);
 // render_glyphs reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08A5176Cu, gt::game::render_glyphs, gt::ReturnKind::Void);
@@ -1028,18 +1028,18 @@ namespace {
 // set_up_race_locked reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x0885D010u, gt::game::set_up_race_locked, gt::ReturnKind::Word);
-// func_0892EE54 reaches calls the isolated run can't replay (not comparable in all its cases),
+// init_display_text_and_clear_registers reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x0892EE54u, gt::game::func_0892EE54, gt::ReturnKind::Void);
+// GT_DECOMP(0x0892EE54u, gt::game::init_display_text_and_clear_registers, gt::ReturnKind::Void);
 // mSaveDataUtilPSP_destroy_and_free reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08A1D6B8u, gt::game::mSaveDataUtilPSP_destroy_and_free, gt::ReturnKind::Void);
 // mMovieFace_set_owner_and_fill_holder reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x089BFB70u, gt::game::mMovieFace_set_owner_and_fill_holder, gt::ReturnKind::Void);
-// func_089C5680 reaches calls the isolated run can't replay (not comparable in all its cases),
+// build_and_report_held_value reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x089C5680u, gt::game::func_089C5680, gt::ReturnKind::Word);
+// GT_DECOMP(0x089C5680u, gt::game::build_and_report_held_value, gt::ReturnKind::Word);
 // Object_generator reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08A79420u, gt::game::Object_generator, gt::ReturnKind::Void);
@@ -1163,7 +1163,7 @@ namespace gt::game {
 // Batch 160: more members of the 0x08A64624 family (tools.family_rows), verified by synthetic cases.
 namespace gt::game {
 } // namespace gt::game
-// GT_DECOMP(0x08A66C60u, gt::game::func_08A66C60, gt::ReturnKind::Word);  // no comparable synthetic case yet
+// GT_DECOMP(0x08A66C60u, gt::game::construct_class_08cd2e08, gt::ReturnKind::Word);  // no comparable synthetic case yet
 
 // Batch 160: more members of the 0x089D80D8 family (tools.family_rows), verified by synthetic cases.
 namespace gt::game {

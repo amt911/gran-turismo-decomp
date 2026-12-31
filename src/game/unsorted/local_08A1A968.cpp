@@ -25,9 +25,9 @@ namespace gt::game {
 using namespace structured;
 
 // Destructor: sets the vtable, destroys the member at +0x68, then the base.
-GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> self)) {
+GT_FUNCTION(0x08A1A968u, destroy_light_mutex_and_base, Void, (Game &game, Ptr<Object_08A1A8C0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD0698;
+    self->method_table = methods_08CD0698;
     LightMutex_delete_mutex(game, self + 0x68u);
     frame.close();
     func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
@@ -36,35 +36,35 @@ GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> 
 // Destructor: sets the vtable, destroys the holders at +0x1C and +0x18, then the base.
 GT_FUNCTION(0x08A8A650u, hElementVariable_destroy_2, Word, (Game &game, Ptr<hElementVariable> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD3438;
+    self->method_table = methods_08CD3438;
     gt_core_holder_destroy(game, self + 0x1Cu);
-    gt_core_holder_destroy(game, address_of(self->f18));
+    gt_core_holder_destroy(game, address_of(self->element_value));
     frame.close();
     return hVariable_destroy_2(game, pointer_cast<hVariable>(self));
 }
 
 // Destructor: sets the vtable, destroys the member at +4, then releases through func_08C4C3E0 with the part at +0x2C.
-GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, Ptr<Object_088A10B4> self)) {
+GT_FUNCTION(0x08B083A8u, destroy_member_and_release_part, Void, (Game &game, Ptr<Object_088A10B4> self)) {
     GT_FRAME(0x10u);
-    self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
-    LightMutex_create(game, address_of(self->f4));
+    self->method_table = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
+    LightMutex_create(game, address_of(self->mutex));
     frame.close();
     func_08C4C3E0(game, self + 0x2Cu, self);
 }
 
 // Destructor: sets the vtable, destroys the members, then the base.
-GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, Ptr<Object_08B240C0> self)) {
+GT_FUNCTION(0x08B24158u, destroy_with_two_member_cleanups, Word, (Game &game, Ptr<Object_08B240C0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CD9600;
+    self->method_table = methods_08CD9600;
     func_08B28BE0(game);
     func_08B28BE0(game);
     LightMutex_delete_mutex(game, self + 0x1Cu);
     frame.close();
-    return func_08B24A0C(game, address_of(self->f0));
+    return func_08B24A0C(game, address_of(self->method_table));
 }
 
 // Copies the 0x60-byte elements [first, last) to `destination`, with vtable 0x08CCFF88 and the two sub-blocks copied through copy_vec4_over_default_2.
-GT_FUNCTION(0x08C10EE8u, func_08C10EE8, Void, (Game &game, Ptr<Object_08C10EE8> first, Ptr<Object_089F7908> last, Ptr<Object_08C10EE8_2> destination)) {
+GT_FUNCTION(0x08C10EE8u, copy_96_byte_element_range, Void, (Game &game, Ptr<Object_08C10EE8> first, Ptr<Object_089F7908> last, Ptr<Object_08C10EE8_2> destination)) {
     GT_FRAME(0x30u);
     for (u32 element = first; element != last; element += 0x60u, ++destination) {
         if (destination == 0u) continue;

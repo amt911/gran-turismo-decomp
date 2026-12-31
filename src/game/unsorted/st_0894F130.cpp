@@ -62,35 +62,35 @@ GT_FUNCTION(0x0894F1C8u, unpack_byte_record, Void, (Game &game, Ptr<Object_08945
     const u32 first_raw = source[8u];
     const u32 bits = source[5u];
     const float first = static_cast<float>(signed_of(first_raw)) * hundredth;
-    record->f0 = first;
-    record->f4 = number(9u) * hundredth;
+    record->drive_slip_gain = first;
+    record->drive_slip_threshold = number(9u) * hundredth;
     const float third = number(0xAu) * hundredth;
-    for (u32 i = 0u; i < 4u; ++i) record->fC[i] = bit_field(bits, i, 1u);
+    for (u32 i = 0u; i < 4u; ++i) record->drive_slip_flags[i] = bit_field(bits, i, 1u);
     // The flag word is read before the float at +8 is stored; the two do not overlap.
-    record->f8 = third;
+    record->drive_keep_factor = third;
     put_active_pair_759(game, record, 0xCu, 8u, 0x30u, first);
 
     const float second = number(0xCu) * hundredth;
-    record->f10 = second;
-    record->f14 = number(0xDu) * hundredth;
+    record->brake_slip_gain = second;
+    record->brake_slip_threshold = number(0xDu) * hundredth;
     const float last = number(0xEu) * hundredth;
-    for (u32 i = 0u; i < 4u; ++i) record->f1C[i] = bit_field(bits, 4u + i, 1u);
-    record->f18 = last;
+    for (u32 i = 0u; i < 4u; ++i) record->brake_slip_flags[i] = bit_field(bits, 4u + i, 1u);
+    record->brake_keep_factor = last;
     put_active_pair_759(game, record, 0x1Cu, 0x18u, 0x32u, second);
 
-    record->f24 = number(0u) * tenth;
-    record->f28 = number(1u) * hundredth;
-    record->f20 = number(2u) * tenth;
-    record->f2C = number(3u) * hundredth;
+    record->slip_scale_factor = number(0u) * tenth;
+    record->slip_threshold = number(1u) * hundredth;
+    record->traction_gain = number(2u) * tenth;
+    record->tyre_factor = number(3u) * hundredth;
 
     if (func_08945628(game) == 0u || keep != 0u) return;
     const u32 divisor = *source;
     if (divisor != 0u) {
-        record->f24 = invert_scaled_divisor(game, divisor);
+        record->slip_scale_factor = invert_scaled_divisor(game, divisor);
     } else {
-        record->f24 = 0.0f;
+        record->slip_scale_factor = 0.0f;
     }
-    record->f28 = number(1u) * float_of(0x3E8E38E4u);
+    record->slip_threshold = number(1u) * float_of(0x3E8E38E4u);
 }
 
 // Classifies the floats x, y, z (f12, f13, f14) into 0-4; the low byte of flag_word is a flag that enables classes 4 and 2.
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08952400u, classify_three_floats, Word, (Game &, u32 flag_word, fl
 GT_FUNCTION(0x089525A0u, save_and_clear_state, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> object = car->state;
     const u32 previous = object->f500;
-    object->f50F = 0u;
+    object->new_bits = 0u;
     object->f500 = 0u;
     object->f502 = previous;
-    object->f50E = 0u;
+    object->previous_bits = 0u;
     object->f50A = 0u;
 }
 
@@ -175,9 +175,9 @@ GT_FUNCTION(0x08955324u, func_08955324, DoubleWord, (Game &game, Ptr<Object_0895
 // to +-1, else the signed halfword +0x508 / 8192. A non-null a1 receives the owner's byte +0x50C.
 GT_FUNCTION(0x089558C8u, get_input_value, Float, (Game &game, Ptr<Car> self, Ptr<u8> gear)) {
     const Ptr<CarState> owner = self->state;
-    if (gear != 0u) *gear = owner->f50C;
-    if (owner->f3 == 2 || owner->fE != 0u) {
-        float value = owner->f758 * float_of(0x3F12AD5Du);
+    if (gear != 0u) *gear = owner->gear_state;
+    if (owner->balance_mode == 2 || owner->override_flag != 0u) {
+        float value = owner->damped_x * float_of(0x3F12AD5Du);
         if (1.0f < value) {
             value = 1.0f;
         } else if (value < -1.0f) {
@@ -185,7 +185,7 @@ GT_FUNCTION(0x089558C8u, get_input_value, Float, (Game &game, Ptr<Car> self, Ptr
         }
         return value;
     }
-    return static_cast<float>(owner->f508) * float_of(0x39000000u);
+    return static_cast<float>(owner->input_value) * float_of(0x39000000u);
 }
 
 // Forwards its integer arguments to 0x0895601C with the float argument 1.0.
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08956088u, func_08956088, Float, (Game &game, Ptr<Car> self)) {
 GT_FUNCTION(0x08956740u, func_08956740, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
     const Ptr<CarRecord> table = self->record;
     const u32 index = static_cast<u32>(signed_of(half_index) >> 1);
-    return table->f270.fC0[index];
+    return table->vehicle_state.fC0[index];
 }
 
 } // namespace gt::game

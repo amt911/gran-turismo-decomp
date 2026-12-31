@@ -64,16 +64,16 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
 // halfword. At the limit it answers 0.
 GT_FUNCTION(0x0887C2F8u, push_object_entry, Word, (Game &game, Ptr<Object_0887C2BC> object, Ptr<Object_0887C2F8_1> argument1, Ptr<u32> argument2)) {
     GT_FRAME(0x20u);
-    const u32 index = sext(object->f366, 16);
+    const u32 index = sext(object->object_count, 16);
     if (static_cast<s32>(index) >= 0x30) {
         return 0u;
     }
     const u32 answer = call_pointer(game, argument1->f0->f10, {argument1}).v0;
-    object->f124[index].f0 = answer;
-    object->f124[sext(object->f366, 16)].f4 = argument1;
-    object->f124[sext(object->f366, 16)].f8 = *argument2;
-    const u32 count = object->f366 + 1u;
-    object->f366 = count;
+    object->entries[index].f0 = answer;
+    object->entries[sext(object->object_count, 16)].f4 = argument1;
+    object->entries[sext(object->object_count, 16)].f8 = *argument2;
+    const u32 count = object->object_count + 1u;
+    object->object_count = count;
     return count;
 }
 
@@ -137,7 +137,7 @@ GT_FUNCTION(0x089DF7D4u, mImageShape_load_blend_func, Word, (Game &game, Ptr<Obj
 
 GT_FUNCTION(0x089E44A4u, mImageFace_load_blur_x, Void, (Game &game, Ptr<mImageFace> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
-    self->f1E0 = value;
+    self->tex_blur_x = value;
 }
 
 GT_FUNCTION(0x089F0650u, mGraphFace_load_head_ratio, Void, (Game &game, Ptr<Object_089F0650> self, u32 stream)) {

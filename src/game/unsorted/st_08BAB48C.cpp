@@ -55,7 +55,7 @@ using namespace st_08BAB48C;
 // through its virtual function 0 (with the word at +8) and leaves the base vtable.
 GT_FUNCTION(0x08BAB48Cu, Class_08CC1A10_destroy, Word, (Game &game, Ptr<Object_088CE240> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CC1A10;
+    self->method_table = methods_08CC1A10;
     if (self + 0x10u != 0u) {
         u32 record = self + 0x100u;
         for (u32 remaining = 3u; remaining != 0u; --remaining) {
@@ -65,13 +65,13 @@ GT_FUNCTION(0x08BAB48Cu, Class_08CC1A10_destroy, Word, (Game &game, Ptr<Object_0
             if (buffer != 0u) gt_libc_free(game, buffer);
         }
     }
-    const u32 member = self->f8.f4;
+    const u32 member = self->f8.deleter;
     if (member != 0u) {
         call_virtual(game, member, 0u, {member, self->f8.f0});
-        self->f8.f4 = 0u;
+        self->f8.deleter = 0u;
         self->f8.f0 = 0u;
     }
-    self->f0 = methods_08CBF368;
+    self->method_table = methods_08CBF368;
     return methods_08CBF368;
 }
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> 
 
 // Finds the string key at *a1 in the tree map in self (root at +8, end node at +4): the node whose key is equal, else the end
 // node. Each string keeps its length 0xC bytes before its characters; node: +8 / +0xC children, +0x10 key.
-GT_FUNCTION(0x08BAED18u, func_08BAED18, Word, (Game &game, Ptr<Object_08BAED18> self, Ptr<Object_08BAED18_1> key_ref)) {
+GT_FUNCTION(0x08BAED18u, find_equal_string_key, Word, (Game &game, Ptr<Object_08BAED18> self, Ptr<Object_08BAED18_1> key_ref)) {
     const Ptr<Object_08BAED18_result> end = address_of(self->f4);
     GT_FRAME(0x30u);
     Ptr<Object_08BAED18_result> found = end;
@@ -136,18 +136,18 @@ GT_FUNCTION(0x08BAEEBCu, Class_08CC2F90_free_block_locked, Word, (Game &game, Pt
         const Ptr<Object_08BBD3B4> owner = object->f10;
         const u32 key = object->fC;
         lock = owner + 0x6Cu;
-        const Ptr<Object_08B2C2E0> table = address_of(owner->f8);
+        const Ptr<Object_08B2C2E0> table = address_of(owner->allocator);
         RecursiveLock_acquire(game, lock);
         free_block_3(game, table, key);
         const u32 count = get_largest_free_block_size(game, table);
-        if (count == owner->f68) move_pending_nodes_to_list(game, lock);
+        if (count == owner->capacity) move_pending_nodes_to_list(game, lock);
     }
     return static_cast<u32>(RecursiveLock_release(game, lock));
 }
 
 // Shared-pointer assignment: a0 = the pointer, object = the source. Retains the new block, releases the old one, stores the new
 // one and returns a0.
-GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> self, Ptr<Object_08BAEF98> object)) {
+GT_FUNCTION(0x08BAEF98u, assign_shared_pointer_retain_release, Void, (Game &game, Ptr<Object_08BAEF98> self, Ptr<Object_08BAEF98> object)) {
     GT_FRAME(0x10u);
     const u32 incoming = object->f0;
     if (incoming != self->f0) {
@@ -161,21 +161,21 @@ GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> 
 // the weak pointer at +0x24, stepping down through its three vtables.
 GT_FUNCTION(0x08BB0608u, Class_08CC2FC0_destroy, Word, (Game &game, Ptr<Object_088B0418> self)) {
     GT_FRAME(0x20u);
-    const u32 text = self->f58;
-    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
+    const u32 text = self->text;
+    self->method_table = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
     if (text - 0xCu != data_08D75298) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) free_memory_3(game, text - 0xCu);
     }
-    release_block(game, self->f54);
-    release_block(game, self->f4C);
-    release_block(game, self->f3C);
-    const u32 block = self->f2C;
-    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FE0);
+    release_block(game, self->additional_block);
+    release_block(game, self->second_block);
+    release_block(game, self->first_block);
+    const u32 block = self->block;
+    self->method_table = pointer_cast<Object_08B97770_answer>(methods_08CC2FE0);
     release_block(game, block);
-    const u32 weak = self->f24;
+    const u32 weak = self->weak_count;
     if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
-    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC3000);
+    self->method_table = pointer_cast<Object_08B97770_answer>(methods_08CC3000);
     return methods_08CC3000;
 }
 
@@ -188,15 +188,15 @@ GT_FUNCTION(0x08BB1544u, get_heap_state, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         block->f18 = 0x1001u;
-        block->fC = name;
+        block->name = name;
         block->f10 = 0u;
-        block->f4 = 0u;
-        block->f8 = 0u;
+        block->end = 0u;
+        block->capacity = 0u;
         block->f14 = name;
         block->f1C = 0u;
         block->f20 = 0u;
         block->f24 = 0u;
-        block->f0 = 0u;
+        block->begin = 0u;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         libc_atexit(game, 0x088B276Cu);
     }
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08BB1544u, get_heap_state, Word, (Game &game)) {
 
 // Fills the bytes of [a0, a1) with the byte at object.
 GT_FUNCTION(0x08BB16ECu, fill_bytes_2, Void, (Game &game, Ptr<u8> a0, u32 end, Ptr<Object_08BB16EC_2> object)) {
-    const u32 value = object->f0;
+    const u32 value = object->fill_value;
     for (u32 cursor = a0; cursor != end; ++cursor) *Ptr<u8>{cursor} = value;
 }
 
@@ -232,14 +232,14 @@ GT_FUNCTION(0x08BB8C5Cu, Class_08CC3B00_destroy, Void, (Game &game, Ptr<u32>, Pt
 GT_FUNCTION(0x08BB922Cu, Class_08CC3BF8_destroy_and_free, Void, (Game &game, Ptr<Object_088F27F0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC3BF8;
+        self->method_table = methods_08CC3BF8;
         const u32 member = self->fC;
         if (member != 0u) {
-            call_virtual(game, member, 0u, {member, self->f8.f0});
+            call_virtual(game, member, 0u, {member, self->renderer.f0});
             self->fC = 0u;
-            self->f8.f0 = 0u;
+            self->renderer.f0 = 0u;
         }
-        self->f0 = methods_08CBF518;
+        self->method_table = methods_08CBF518;
     }
     operator_delete(game, self);
 }

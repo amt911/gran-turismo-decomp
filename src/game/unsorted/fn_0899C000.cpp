@@ -130,11 +130,11 @@ GT_FUNCTION(0x0899C4B4u, mScriptEvent_holder_from_2, Void, (Game &game, u32 out,
 // members +0x134 / +0x130 / +0x12C, mSBox_destroy_2, 384 bytes); script values Class_08CD29A8_destroy_and_free /
 // Class_08CD2A48_destroy_and_free (28 bytes).
 GT_FUNCTION(0x0899C4F4u, mScriptEvent_destroy_and_free, Void, (Game &game, Ptr<mScriptEvent> self)) {
-    self->f0 = methods_08CBCAB0;
+    self->method_table = methods_08CBCAB0;
     {
         GT_FRAME(0x10u);
         (void)gt_core_holder_destroy(game, self + 0x28u);
-        (void)gt_core_holder_destroy(game, address_of(self->f24));
+        (void)gt_core_holder_destroy(game, address_of(self->holder));
         if (const Ptr<Object_08B88858_result> object = self->f20; object != 0u) (void)gt_core_object_release_weak(game, object);
         func_089BA380(game, pointer_cast<mNodeEvent>(self));
     }
@@ -162,9 +162,9 @@ GT_FUNCTION(0x0899C97Cu, add_new_script_event_2, Void, (Game &game, u32 self, u3
 GT_FUNCTION(0x0899CAF0u, mScriptEvent_destroy, Word, (Game &game, Ptr<mScriptEvent> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBCAB0;
+        self->method_table = methods_08CBCAB0;
         gt_core_holder_destroy(game, self + 0x28u);
-        gt_core_holder_destroy(game, address_of(self->f24));
+        gt_core_holder_destroy(game, address_of(self->holder));
         const Ptr<Object_08B88858_result> member = self->f20;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
@@ -192,13 +192,13 @@ GT_FUNCTION(0x0899D038u, mScaleBar_forget_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0899D044u, func_0899D044, Word, (Game &game, Ptr<mScaleBar> self)) {
-    return (self->f13C >> 1) & 1u;
+    return (self->flags >> 1) & 1u;
 }
 
 GT_FUNCTION(0x0899D050u, func_0899D050, Word, (Game &game, Ptr<mScaleBar> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f13C & ~(1u << 1)) | (bit << 1);
-    self->f13C = value;
+    const u32 value = (self->flags & ~(1u << 1)) | (bit << 1);
+    self->flags = value;
     return value;
 }
 
@@ -208,13 +208,13 @@ GT_FUNCTION(0x0899D064u, func_0899D064, Float, (Game &game, Ptr<Object_0899D064>
 
 // 0x0899D06C: f1 = max(self->[0x124], f12); requested_value = min(self->[0x128], f1) stored at +0x120; the flag word +0x13C gets bits 0x60.
 GT_FUNCTION(0x0899D06Cu, set_clamped_value, Void, (Game &game, Ptr<Object_0899D06C> self, float requested_value)) {
-    float high = self->f124;
+    float high = self->high;
     if (!(requested_value < high)) high = requested_value;
     float value = self->f128;
     if (!(value < high)) value = high;
-    self->f120 = value;
-    const u32 flags = self->f13C | 0x60u;
-    self->f13C = flags;
+    self->position = value;
+    const u32 flags = self->flags | 0x60u;
+    self->flags = flags;
 }
 
 GT_FUNCTION(0x0899D0A8u, func_0899D0A8, Float, (Game &game, Ptr<Object_0899D0A8> self)) {
@@ -234,11 +234,11 @@ GT_FUNCTION(0x0899D0C8u, func_0899D0C8, Float, (Game &game, Ptr<Object_0899D0C8>
 }
 
 GT_FUNCTION(0x0899D0D0u, set_clamped_position, Void, (Game &game, Ptr<Object_0899D06C> self, float position)) {
-    float floored_position = self->f124;
+    float floored_position = self->high;
     if (!(position < floored_position)) floored_position = position;
     float clamped_position = self->f128;
     if (!(clamped_position < floored_position)) clamped_position = floored_position;
-    self->f148 = bits_of(clamped_position);
+    self->position_bits = bits_of(clamped_position);
 }
 
 GT_FUNCTION(0x0899D100u, func_0899D100, Float, (Game &game, Ptr<mScaleBar> self)) {
@@ -246,14 +246,14 @@ GT_FUNCTION(0x0899D100u, func_0899D100, Float, (Game &game, Ptr<mScaleBar> self)
 }
 
 // 0x0899D108: the same clamp as 0x0899D06C, the result stored at self + 0x14C; the flag word +0x13C gets bit 0x40.
-GT_FUNCTION(0x0899D108u, func_0899D108, Void, (Game &game, Ptr<Object_0899D06C> self, float requested_value)) {
-    float high = self->f124;
+GT_FUNCTION(0x0899D108u, clamp_scalebar_value_set_flag, Void, (Game &game, Ptr<Object_0899D06C> self, float requested_value)) {
+    float high = self->high;
     if (!(requested_value < high)) high = requested_value;
     float value = self->f128;
     if (!(value < high)) value = high;
     self->f14C = value;
-    const u32 flags = self->f13C | 0x40u;
-    self->f13C = flags;
+    const u32 flags = self->flags | 0x40u;
+    self->flags = flags;
 }
 
 GT_FUNCTION(0x0899D144u, func_0899D144, Float, (Game &game, Ptr<Object_0899D0A8> self)) {
@@ -276,7 +276,7 @@ GT_FUNCTION(0x0899D16Cu, func_0899D16C, Void, (Game &game, Ptr<Object_0899D16C> 
     self->f134 = std::bit_cast<u32>(number);
 }
 
-// mScaleBar_bind_named_members(this): after mNode_set_low_flags_to_one, four named slots (+0x160..+0x16C) bound (func_08A7BFD0) to the
+// mScaleBar_bind_named_members(this): after mNode_set_low_flags_to_one, four named slots (+0x160..+0x16C) bound (lookup_named_value_by_key) to the
 // symbols of 0x08CA4864, 0x08CA4870, 0x08CA4880 and 0x08CA4890.
 GT_FUNCTION(0x0899D2B4u, mScaleBar_bind_named_members, Void, (Game &game, Ptr<mScaleBar> self)) {
     GT_FRAME(0x20u);
@@ -285,13 +285,13 @@ GT_FUNCTION(0x0899D2B4u, mScaleBar_bind_named_members, Void, (Game &game, Ptr<mS
     for (u32 i = 0; i < 4u; ++i) {
         const u32 symbol = frame.at(12u - 4u * i);
         (void)Symbol_from_text(game, symbol, names[i]);
-        (void)func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), self + 352u + 4u * i, symbol);
+        (void)lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), self + 352u + 4u * i, symbol);
         Symbol_release(game, symbol);
     }
 }
 
 GT_FUNCTION(0x0899D3CCu, mScaleBar_get_horizontal, Word, (Game &game, Ptr<mScaleBar> self)) {
-    return self->f13C & 1u;
+    return self->flags & 1u;
 }
 
 // 0x0899D3D8: a1 is classified by the answer of 0x0899D3CC (self passed on). Non-zero answer: 1 for a1 = 0xFEE6, 0xFF51 or
@@ -323,8 +323,8 @@ GT_FUNCTION(0x0899D3D8u, is_left_or_up_key, Word, (Game &game, Ptr<mScaleBar> se
 
 GT_FUNCTION(0x0899D5C0u, mScaleBar_set_horizontal, Word, (Game &game, Ptr<mScaleBar> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f13C & ~(1u << 0)) | (bit << 0);
-    self->f13C = value;
+    const u32 value = (self->flags & ~(1u << 0)) | (bit << 0);
+    self->flags = value;
     return value;
 }
 
@@ -350,34 +350,34 @@ GT_FUNCTION(0x0899D610u, mScaleBar_copy_from, Void, (Game &game, Ptr<mScaleBar> 
     GT_FRAME(0x10);
     mBox_copy_from(game, self, pointer_cast<Object_0896E9F4_1>(source));
     if (source == 0) return;
-    const Ptr<Object_08BF5ADC> source_flags = source->f13C.f0;
-    u32 flags = self->f13C;
+    const Ptr<Object_08BF5ADC> source_flags = source->focus_list.next;
+    u32 flags = self->flags;
     flags = (flags & ~1u) | (source_flags & 1u);
-    self->f13C = flags;
-    const u32 second_bit = (source->f13C.f0 >> 1) & 1u;
+    self->flags = flags;
+    const u32 second_bit = (source->focus_list.next >> 1) & 1u;
     flags = (flags & ~2u) | (second_bit << 1);
-    self->f13C = flags;
+    self->flags = flags;
     const u32 value_138 = word(game, source + 0x138);
-    const u32 value_120 = source->f120;
-    const u32 value_124 = source->f124;
-    const u32 value_128 = source->f128;
+    const u32 value_120 = source->mode;
+    const u32 value_124 = source->focus_flags;
+    const u32 value_128 = source->string_handle;
     const u32 value_134 = word(game, source + 0x134);
-    bits(self->f138) = value_138;
-    bits(self->f120) = value_120;
+    bits(self->step_scale) = value_138;
+    bits(self->position) = value_120;
     bits(self->f124) = value_124;
     bits(self->f128) = value_128;
-    bits(self->f134) = value_134;
+    bits(self->base_step) = value_134;
 }
 
 // Resets the state words, stops the current item and restarts through 0x089AB114 with the a1 object.
 GT_FUNCTION(0x0899D8C4u, mScaleBar_reset_state_and_selection, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> next)) {
     {
         GT_FRAME(0x10u);
-        const u32 flags = self->f13C;
-        self->f15C = 0u;
-        self->f13C = flags & ~0x8u;
-        self->f158 = 0u;
-        self->f154 = 0u;
+        const u32 flags = self->flags;
+        self->last_bar = 0u;
+        self->flags = flags & ~0x8u;
+        self->track_bar = 0u;
+        self->main_bar = 0u;
         mComposite_reset_tree_and_values(game, pointer_cast<Object_08A02244>(self), next);
     }
     set_selected_object(game, next, 0u);
@@ -407,42 +407,42 @@ GT_FUNCTION(0x0899DA34u, mScaleBar_reload_and_bind_bar_widgets, Void, (Game &gam
     GT_LOCAL(Object_08A69B3C, main_name, 8u);
     GT_LOCAL(Object_08A69B3C, root_name, 0xCu);
     mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(self), a1);
-    self->f158 = self;
+    self->track_bar = self;
     func_08969160(game, &owner);
     Symbol_from_text(game, &root_name, text_08CA4950);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(owner), address_of(root_name));
-    Symbol_release(game, &root_name.f0);
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(owner), address_of(root_name));
+    Symbol_release(game, &root_name.symbol);
     const Ptr<mScaleBar> main = owner;
     if (main != 0u) {
-        self->f154 = main;
+        self->main_bar = main;
         GT_LOCAL(Object_08A69B3C, extra_name, 4u);
-        main->fE0 &= ~0x4000u;
-        const Ptr<mScaleBar> parent = self->f154;
-        self->f158 = parent;
+        main->style_flags &= ~0x4000u;
+        const Ptr<mScaleBar> parent = self->main_bar;
+        self->track_bar = parent;
         Symbol_from_text(game, &main_name, text_08CA4958);
-        func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(parent), address_of(owner), address_of(main_name));
-        Symbol_release(game, &main_name.f0);
+        lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(parent), address_of(owner), address_of(main_name));
+        Symbol_release(game, &main_name.symbol);
         const Ptr<mScaleBar> inner = owner;
         if (inner != 0u) {
-            self->f158 = inner;
+            self->track_bar = inner;
             Symbol_from_text(game, &extra_name, text_08CA4960);
-            func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(inner), address_of(owner), address_of(extra_name));
-            Symbol_release(game, &extra_name.f0);
+            lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(inner), address_of(owner), address_of(extra_name));
+            Symbol_release(game, &extra_name.symbol);
             const Ptr<mScaleBar> leaf = owner;
-            if (leaf != 0u) self->f158 = leaf;
+            if (leaf != 0u) self->track_bar = leaf;
         }
     }
-    const Ptr<mScaleBar> holder = self->f158;
+    const Ptr<mScaleBar> holder = self->track_bar;
     Symbol_from_text(game, &local_0, text_08CA4964);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(holder), address_of(owner), address_of(local_0));
-    Symbol_release(game, &local_0.f0);
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(holder), address_of(owner), address_of(local_0));
+    Symbol_release(game, &local_0.symbol);
     const Ptr<mScaleBar> last = owner;
-    if (last != 0u) self->f15C = last;
-    const u32 flags = self->f13C;
-    const float position = self->f120;
-    self->f13C = flags & ~0x8u;
+    if (last != 0u) self->last_bar = last;
+    const u32 flags = self->flags;
+    const float position = self->position;
+    self->flags = flags & ~0x8u;
     set_clamped_position(game, pointer_cast<Object_0899D06C>(self), position);
-    func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
+    clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->position);
     gt_core_holder_destroy(game, &owner);
 }
 
@@ -522,12 +522,12 @@ GT_FUNCTION(0x0899E198u, func_0899E198, Void, (Game &game)) {
 
 GT_FUNCTION(0x0899E1E8u, func_0899E1E8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> list = func_08BF4318(game);
-    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
-    list->f4.fC.f0 = address_of(list->f4);
-    list->f4.f10.f0 = 0u;
-    list->f4.f8.f0 = address_of(list->f4);
-    list->f4.f4.f0 = 0u;
+    const Ptr<Object_0896BF44> list = get_scale_bar_property_map(game);
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
+    list->string_tree.rightmost.f0 = address_of(list->string_tree);
+    list->string_tree.entry.f0 = 0u;
+    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.parent.root = 0u;
     return list + 4u;
 }
 
@@ -535,7 +535,7 @@ GT_FUNCTION(0x0899E22Cu, func_0899E22C, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = func_08BF4318(game);
+        object = get_scale_bar_property_map(game);
     }
     func_0899E074(game, object);
 }
@@ -544,12 +544,12 @@ GT_FUNCTION(0x0899E22Cu, func_0899E22C, Void, (Game &game)) {
 GT_FUNCTION(0x0899E24Cu, mScaleBar_destroy_2, Word, (Game &game, Ptr<mScaleBar> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCB5F8;
-        self->f38 = methods_08CCB850;
+        self->method_table = methods_08CCB5F8;
+        self->secondary_method_table = methods_08CCB850;
         gt_core_holder_destroy(game, self + 0x16Cu);
         gt_core_holder_destroy(game, self + 0x168u);
         gt_core_holder_destroy(game, self + 0x164u);
-        gt_core_holder_destroy(game, address_of(self->f160));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     return mSBox_destroy_2(game, pointer_cast<mSBox>(self));
 }
@@ -559,12 +559,12 @@ GT_FUNCTION(0x0899E24Cu, mScaleBar_destroy_2, Word, (Game &game, Ptr<mScaleBar> 
 GT_FUNCTION(0x0899E2A8u, mScaleBar_destroy, Word, (Game &game, Ptr<mScaleBar> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCB5F8;
-        self->f38 = methods_08CCB850;
+        self->method_table = methods_08CCB5F8;
+        self->secondary_method_table = methods_08CCB850;
         gt_core_holder_destroy(game, self + 0x16Cu);
         gt_core_holder_destroy(game, self + 0x168u);
         gt_core_holder_destroy(game, self + 0x164u);
-        gt_core_holder_destroy(game, address_of(self->f160));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     return mSBox_destroy_2(game, pointer_cast<mSBox>(self));
 }
@@ -572,8 +572,8 @@ GT_FUNCTION(0x0899E2A8u, mScaleBar_destroy, Word, (Game &game, Ptr<mScaleBar> se
 // mScaleBar_destroy_and_free(this): deleting destructor — vtables 0x08CCB5F8 / 0x08CCB850, values +0x16C..+0x160, base
 // mSBox_destroy_2, 368 bytes.
 GT_FUNCTION(0x0899E304u, mScaleBar_destroy_and_free, Void, (Game &game, Ptr<mScaleBar> self)) {
-    self->f0 = methods_08CCB5F8;
-    self->f38 = methods_08CCB850;
+    self->method_table = methods_08CCB5F8;
+    self->secondary_method_table = methods_08CCB850;
     {
         GT_FRAME(0x10u);
         for (const u32 at : {364u, 360u, 356u, 352u}) (void)gt_core_holder_destroy(game, self + at);
@@ -588,7 +588,7 @@ GT_FUNCTION(0x0899E370u, mScaleBar_register_members, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(4u);
-    const u32 set_name = object->f0->f108;
+    const u32 set_name = object->method_table->f108;
     String_from_text(game, text, text_08CA496C, frame.at(1u));
     call_address(game, set_name, {object, text});
     const u32 data = word(game, text);
@@ -620,7 +620,7 @@ GT_FUNCTION(0x0899E370u, mScaleBar_register_members, Word, (Game &game, Ptr<Obje
     put(game, frame.at(0x14u), g_08C8C4E0);
     local_8[0] = method_08C8C4D4[0u];
     local_8[1] = g_08C8C4D8;
-    func_08BF44D0(game, object, text_08CA48AC, frame.at(0x10u), address_of(local_8[0]));
+    register_scale_bar_member(game, object, text_08CA48AC, frame.at(0x10u), address_of(local_8[0]));
     register_native_method(game, object, text_08CA49C8, 0x0899DE64u);
     register_native_method(game, object, text_08CA49D4, 0x0899DDA0u);
     return register_native_method(game, object, text_08CA49E0, 0x0899FCE8u);
@@ -694,13 +694,13 @@ GT_FUNCTION(0x0899EFFCu, mScaleBar_range, Word, (Game &game, u32 result, u32 sou
     };
     const auto append = [&](Ptr<u32> temporary) {
         const Ptr<Object_08B8A03C> vector = address_of(holder->f14);
-        const Ptr<Object_08B859C4_1> end = vector->f4;
-        if (end == vector->f8) {
+        const Ptr<Object_08B859C4_1> end = vector->end;
+        if (end == vector->capacity) {
             insert_into_holder_vector(game, vector, end, temporary);
             return;
         }
         if (end != 0u) Holder_copy_3(game, end, temporary);
-        vector->f4 = vector->f4 + 4u;
+        vector->end = vector->end + 4u;
     };
     load();
     GT_LOCAL(u32, temporary, 4u);
@@ -738,23 +738,23 @@ GT_FUNCTION(0x0899F658u, mScaleBar_destroy_tree_and_reset_holders, Void, (Game &
     }
 }
 
-// mScaleBar_update_thumb_position(this, x): func_08A00FA4(this, x) and the pending steps (flags +0x13C bits 5 / 6:
+// mScaleBar_update_thumb_position(this, x): mComposite_update_flag_and_invoke_locked_virtual(this, x) and the pending steps (flags +0x13C bits 5 / 6:
 // run_first_component_handler / run_second_component_handler); then, with a track (+0x158) and a thumb (+0x15C), the scroll position
 // eases (blend_value_toward_target of +0x140 towards +0x120 at 0.3) and the thumb is placed at its share of the free
 // length along the axis mScaleBar_get_horizontal picks (sizes get_rectangle_by_mode, position set_bounds_2).
 GT_FUNCTION(0x0899F8F4u, mScaleBar_update_thumb_position, Void, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> x)) {
     GT_FRAME(0x30u);
-    (void)func_08A00FA4(game, pointer_cast<Object_089660A0>(self), x);
-    if ((self->f13C & 32u) != 0u) {
-        self->f13C &= ~32u;
+    (void)mComposite_update_flag_and_invoke_locked_virtual(game, pointer_cast<Object_089660A0>(self), x);
+    if ((self->flags & 32u) != 0u) {
+        self->flags &= ~32u;
         (void)run_first_component_handler(game, self, x);
     }
-    if ((self->f13C & 64u) != 0u) {
-        self->f13C &= ~64u;
+    if ((self->flags & 64u) != 0u) {
+        self->flags &= ~64u;
         (void)run_second_component_handler(game, self, x);
     }
-    const Ptr<mScaleBar> track = self->f158;
-    if (track == 0u || self->f15C == 0u) return;
+    const Ptr<mScaleBar> track = self->track_bar;
+    if (track == 0u || self->last_bar == 0u) return;
     const auto length = [&](bool horizontal, Ptr<mScaleBar> widget) {
         (void)get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(widget), 0u, 0u, horizontal ? frame.at(0u) : 0u, horizontal ? 0u : frame.at(0u));
         return float_at(game, frame.at(0u));
@@ -762,21 +762,21 @@ GT_FUNCTION(0x0899F8F4u, mScaleBar_update_thumb_position, Void, (Game &game, Ptr
     const bool track_horizontal = mScaleBar_get_horizontal(game, self) != 0u;
     const float track_length = length(track_horizontal, track);
     const bool thumb_horizontal = mScaleBar_get_horizontal(game, self) != 0u;
-    const float thumb_length = length(thumb_horizontal, self->f15C);
-    (void)blend_value_toward_target(game, address_of(self->f140), self->f120, std::bit_cast<float>(0x3E99999Au));
-    const float low = self->f12C;
-    const float range = self->f130 - low;
+    const float thumb_length = length(thumb_horizontal, self->last_bar);
+    (void)blend_value_toward_target(game, address_of(self->motion), self->position, std::bit_cast<float>(0x3E99999Au));
+    const float low = self->low_value;
+    const float range = self->high_value - low;
     if (!(0.0f < range)) return;
-    const float offset = hot::psp_mul((self->f140.f8 - low) / range, track_length - thumb_length);
+    const float offset = hot::psp_mul((self->motion.z_position - low) / range, track_length - thumb_length);
     const bool horizontal = mScaleBar_get_horizontal(game, self) != 0u;
     put_float(game, frame.at(0u), offset);
-    (void)set_bounds_2(game, pointer_cast<Object_08808D54>(self->f15C), horizontal ? frame.at(0u) : 0u, horizontal ? 0u : frame.at(0u), 0u, 0u);
+    (void)set_bounds_2(game, pointer_cast<Object_08808D54>(self->last_bar), horizontal ? frame.at(0u) : 0u, horizontal ? 0u : frame.at(0u), 0u, 0u);
 }
 
 GT_FUNCTION(0x0899FCC8u, forward_unless_flag_set, Void, (Game &game, Ptr<mScaleBar> owner, Ptr<Object_08809BB0_1> a1)) {
-    const u32 answer = owner->f13C & 8u;
+    const u32 answer = owner->flags & 8u;
     if (answer != 0u) return;
-    func_0899FAB0(game, owner, a1);
+    begin_scalebar_edit(game, owner, a1);
 }
 
 } // namespace gt::game

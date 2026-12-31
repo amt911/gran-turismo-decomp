@@ -100,7 +100,7 @@ GT_FUNCTION(0x0899B224u, mScrollArea_register_members, Word, (Game &game, Ptr<Ob
         put(game, first_slot + 4u, first_high);
         put(game, second_slot, second_low);
         put(game, second_slot + 4u, second_high);
-        result = func_08BF3968(game, object, entry.name, first_slot, second_slot);
+        result = register_scroll_area_member(game, object, entry.name, first_slot, second_slot);
     }
     return result;
 }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0899B224u, mScrollArea_register_members, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x0899C0C4u, mScriptWatcher_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 method = table->f108;
     String_from_text(game, &text, text_08CA4750, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0899D540u, mScaleBar_handle_arrow_key_event, Word, (Game &game, Pt
         GT_FRAME(0x20u);
         const u32 item = event->f28;
         if (is_left_or_up_key(game, self, item) != 0u || is_right_or_down_key(game, self, item) != 0u) {
-            func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
+            clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->position);
         }
     }
     return mWidget_dispatch_top_bit_event(game, pointer_cast<mWidget>(self), arg1, event);
@@ -207,7 +207,7 @@ GT_FUNCTION(0x0899F5CCu, mScaleBar_cancel, Void, (Game &game, u32 out, u32 sourc
 
 // Notifies an object, refreshes three values when bit 4 of self + 0x13C is set, clears bit 3 and hands bit 2 to `other`;
 // with a listener at +0x164, calls its virtual +0xCC with a one-element list holding `other`.
-GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> self, Ptr<Object_08809BB0_1> other)) {
+GT_FUNCTION(0x0899FD68u, finish_scalebar_edit, Void, (Game &game, Ptr<Object_0899D06C> self, Ptr<Object_08809BB0_1> other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, found, 8u);
     get_shared_instance(game, address_of(found));
@@ -215,18 +215,18 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
     if (object == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, object, text_08CA4A14);
     gt_core_holder_destroy(game, &found);
-    u32 flags = self->f13C;
+    u32 flags = self->flags;
     if ((flags & 0x10u) != 0u) {
-        set_clamped_value(game, self, self->f150);
-        set_clamped_position(game, self, self->f120);
-        func_0899D108(game, self, self->f120);
-        flags = self->f13C;
+        set_clamped_value(game, self, self->target_value);
+        set_clamped_position(game, self, self->position);
+        clamp_scalebar_value_set_flag(game, self, self->position);
+        flags = self->flags;
     }
     const u32 cleared = with_bit_field(flags, 0u, 3, 1);
-    self->f13C = cleared;
+    self->flags = cleared;
     mRenderContext_set_cursor_visible(game, other, bit_field(cleared, 2, 1));
     set_selected_object(game, other, 0u);
-    const Ptr<Object_0899FD68_has_listener> has_listener = self->f164;
+    const Ptr<Object_0899FD68_has_listener> has_listener = self->listener;
     if (has_listener == 0u) return;
 
     GT_LOCAL(u32, name, 0xCu);
@@ -239,13 +239,13 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
     Holder_copy_2(game, address_of(element), address_of(element_source));
     if (address_of(list) != address_of(element)) gt_core_holder_reset(game, &list, element);
     gt_core_holder_destroy(game, &element);
-    const Ptr<Object_0899FD68_has_listener> listener = self->f164;
+    const Ptr<Object_0899FD68_has_listener> listener = self->listener;
     if (listener == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0899FD68_table> table = listener->f0;
     const u32 method = table->fCC;
     low_word_before(game, table);
     call_address(game, method, {listener, address_of(name), 1u, address_of(list)});
-    gt_core_holder_destroy(game, &list.f0);
+    gt_core_holder_destroy(game, &list.core);
     gt_core_holder_destroy(game, &name);
 }
 

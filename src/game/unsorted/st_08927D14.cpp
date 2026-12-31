@@ -39,23 +39,23 @@ GT_FUNCTION(0x08927D14u, step_cursor_on_input, Void, (Game &game, Ptr<Object_089
     const u32 state = self->f1FB0;
     if (signed_of(state) < 0) return;
     const u32 answer = query(0x40u);
-    const u32 counter = cursor->f8;
+    const u32 counter = cursor->current_index;
     u32 moved = answer != 0u ? counter - 1u : counter + 1u;
-    cursor->f8 = moved;
-    const u32 limit = cursor->f4;
+    cursor->current_index = moved;
+    const u32 limit = cursor->count;
     if (signed_of(moved) >= signed_of(limit)) {
-        cursor->f8 = 0u;
+        cursor->current_index = 0u;
     } else if (signed_of(moved) < 0) {
-        cursor->f8 = limit - 1u;
+        cursor->current_index = limit - 1u;
     }
     const u32 passed = query(0x40u);
     const u32 advanced = skip_to_usable_entry(game, self, cursor, 0u, passed);
     if (advanced != 0u) select_entry_from_record(game, self, cursor);
     self->f1FCD = 0u;
-    self->f1FC8 = 0u;
-    self->f1FCC = 0u;
-    const u32 value = cursor->f8;
-    cursor->fC = value;
+    self->counter = 0u;
+    self->selector = 0u;
+    const u32 value = cursor->current_index;
+    cursor->next_index = value;
 }
 
 // (a0 = this, a1 = argument): 0x0892A604(this + 4), then tail-calls 0x0892A58C(this, argument).
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0892A614u, func_0892A614, Word, (Game &game, Ptr<Object_0892A58C> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        func_0892A604(game, address_of(self->f4));
+        func_0892A604(game, address_of(self->records));
     }
     return func_0892A58C(game, self, value);
 }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0892A650u, func_0892A650, Word, (Game &game, Ptr<Object_0892A58C> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        func_0892A604(game, address_of(self->f4));
+        func_0892A604(game, address_of(self->records));
     }
     return func_0892A58C(game, self, value);
 }
@@ -121,17 +121,17 @@ GT_FUNCTION(0x0892AE14u, apply_parameter_command, Void, (Game &game, u32 flags_w
         return;
     case 9u:
         if (!passes()) return;
-        parameters->f2 += 1u;
+        parameters->count += 1u;
         return;
     case 10u:
         if (!passes()) return;
-        parameters->f2 -= 1u;
+        parameters->count -= 1u;
         return;
     case 11u:
         if ((flags_word & 4u) == 0u) return;
         func_0892AB4C(game, parameters, amount);
         if ((flags_word & 8u) != 0u) return;
-        parameters->f14 |= 4u;
+        parameters->parameter_flags |= 4u;
         return;
     case 12u:
         if ((flags_word & 4u) == 0u) return;
@@ -153,21 +153,21 @@ GT_FUNCTION(0x0892AE14u, apply_parameter_command, Void, (Game &game, u32 flags_w
         return;
     case 16u: {
         const float step = static_cast<float>(signed_of(amount - 0x4000u)) * float_of(0x38800000u);
-        if (std::fabs(float(parameters->f2C.f0)) < std::fabs(step)) parameters->f2C.f0 = step;
+        if (std::fabs(float(parameters->extra.f0)) < std::fabs(step)) parameters->extra.f0 = step;
         return;
     }
     case 17u: {
         const float step = static_cast<float>(signed_of(0u - amount)) / float_of(0x46FFFE00u);
-        if (std::fabs(float(parameters->f2C.f0)) < std::fabs(step)) parameters->f2C.f0 = step;
+        if (std::fabs(float(parameters->extra.f0)) < std::fabs(step)) parameters->extra.f0 = step;
         return;
     }
     case 18u: {
         const float step = static_cast<float>(signed_of(amount)) / float_of(0x46FFFE00u);
-        if (std::fabs(float(parameters->f2C.f0)) < std::fabs(step)) parameters->f2C.f0 = step;
+        if (std::fabs(float(parameters->extra.f0)) < std::fabs(step)) parameters->extra.f0 = step;
         return;
     }
     case 19u:
-        parameters->f34 = amount;
+        parameters->amount = amount;
         return;
     default:
         break;
@@ -177,11 +177,11 @@ GT_FUNCTION(0x0892AE14u, apply_parameter_command, Void, (Game &game, u32 flags_w
 // (a0 = this): stores the vtable 0x08CC6740, releases the object held at this + 0x264 through the first virtual of its
 // vtable with the word at this + 0x260 (clearing both), runs 0x08B22550(this) and tail-calls 0x08B64654(this).
 GT_FUNCTION(0x0892B974u, Class_08CC6740_destroy_and_free, Void, (Game &game, Ptr<Object_0892B974> self)) {
-    const Ptr<Object_0892B974_member> member = address_of(self->f260);
+    const Ptr<Object_0892B974_member> member = address_of(self->member);
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        self->f0 = methods_08CC6740;
+        self->method_table = methods_08CC6740;
         const u32 held = member->f4;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, member->f0});
@@ -195,12 +195,12 @@ GT_FUNCTION(0x0892B974u, Class_08CC6740_destroy_and_free, Void, (Game &game, Ptr
 
 // (a0 = this): stores the vtable 0x08CC6740, releases the object held at this + 0x264 through the first virtual of its
 // vtable with the word at this + 0x260 (clearing both) and tail-calls 0x08B22550(this).
-GT_FUNCTION(0x0892BC00u, func_0892BC00, Word, (Game &game, Ptr<Object_0892B974> self)) {
-    const Ptr<Object_0892B974_member> member = address_of(self->f260);
+GT_FUNCTION(0x0892BC00u, destroy_object_with_held_child, Word, (Game &game, Ptr<Object_0892B974> self)) {
+    const Ptr<Object_0892B974_member> member = address_of(self->member);
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        self->f0 = methods_08CC6740;
+        self->method_table = methods_08CC6740;
         const u32 held = member->f4;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, member->f0});
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0892C8DCu, find_name_index, Word, (Game &game, Ptr<u8> self)) {
 
 // (a0 = self): 0x08936DBC(self), then 0x089378D4(0x089363FC(), word(0x08D69524), self); clears the two register arrays
 // at 0x08CF296C and 0x08CF297C and returns the end address 0x08CF2984.
-GT_FUNCTION(0x0892EE54u, func_0892EE54, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x0892EE54u, init_display_text_and_clear_registers, Void, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     create_instance_2(game);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x089304D0u, fill_random_entry_picks, Word, (Game &game, Ptr<Object_
         const u32 second = static_cast<u32>(made >> 32);
         pair->f0 = first;
         pair->f4 = second;
-        const u32 divisor = func_08930458(game, first, second);
+        const u32 divisor = get_car_entry_count(game, first, second);
         u32 result = 0u;
         if (signed_of(divisor) > 0) {
             const u32 value = flag != 0u ? step_random_state(game, &scratch)
@@ -292,8 +292,8 @@ GT_FUNCTION(0x08930A28u, get_record_three_words, Word, (Game &game, u32 self, u3
     const u32 first = word(game, frame.at(0u));
     const u32 second = word(game, frame.at(4u));
     const u32 third = word(game, frame.at(8u));
-    out->f8 = third;
-    out->f0 = first;
+    out->short_name_index = third;
+    out->name_index = first;
     out->f4 = second;
     return 1u;
 }
@@ -321,7 +321,7 @@ GT_FUNCTION(0x0893156Cu, pick_random_table_entries, Word, (Game &game, Ptr<Objec
         const u32 high = entry->f4;
         first_out->f0 = low;
         first_out->f4 = high;
-        const u32 bound = func_08930458(game, low, high);
+        const u32 bound = get_car_entry_count(game, low, high);
         u32 value = 0u;
         if (signed_of(bound) > 0) value = next_random() % bound;
         *second_out = value;
@@ -335,8 +335,8 @@ GT_FUNCTION(0x08931B74u, Class_08CC67A8_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = methods_08CC67A8;
-        self->f4 = func_08937AF4(game, 0xA0u);
+        self->method_table = methods_08CC67A8;
+        self->block = func_08937AF4(game, 0xA0u);
         func_0893168C(game, self);
     }
     reset_ids_and_release(game, self);

@@ -91,8 +91,8 @@ GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr
     }
     u32 buffer = local_0[0];  // s3
     // The unaligned word the header covers: it must be zero.
-    const u32 header = (u32(Ptr<Object_0880D054_2>(buffer)->f0[0u]) | Ptr<Object_0880D054_2>(buffer)->f0[1u] << 8u |
-           u32(Ptr<Object_0880D054_2>(buffer)->f0[2u]) << 16u | static_cast<u32>(Ptr<Object_0880D054_2>(buffer)->f0[3u]) << 24u);
+    const u32 header = (u32(Ptr<Object_0880D054_2>(buffer)->buffer[0u]) | Ptr<Object_0880D054_2>(buffer)->buffer[1u] << 8u |
+           u32(Ptr<Object_0880D054_2>(buffer)->buffer[2u]) << 16u | static_cast<u32>(Ptr<Object_0880D054_2>(buffer)->buffer[3u]) << 24u);
     local_0[1] = header;
     if (header != 0u) {
         put(game, kState, 7u);  // the delay slot of the close

@@ -84,7 +84,7 @@ GT_FUNCTION(0x08969F64u, set_absolute_layout_mode, Void, (Game &game, Ptr<Object
 
 // Unless the object's kind is already 1: takes its four floats, sets kind 1 and puts them back. With the flag (recursive_flag low byte)
 // and virtual +0x19C true, does the same for every node from self+0xF4 on.
-GT_FUNCTION(0x0896A09Cu, func_0896A09C, Void, (Game &game, Ptr<Object_08808D54> self, u32 recursive_flag)) {
+GT_FUNCTION(0x0896A09Cu, refresh_tree_kind_one, Void, (Game &game, Ptr<Object_08808D54> self, u32 recursive_flag)) {
     refresh_tree_054(game, self, recursive_flag, 1u, 0x0896A09Cu);
 }
 
@@ -92,24 +92,24 @@ GT_FUNCTION(0x0896A09Cu, func_0896A09C, Void, (Game &game, Ptr<Object_08808D54> 
 // fields, skipping the parts that are identity. a0 = the object.
 GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object_08808D54> self)) {
     constexpr u32 matrix_name = text_08CA28B4;
-    const Ptr<Object_0896AD58_slot> slot = address_of(self->fA0);
+    const Ptr<Object_0896AD58_slot> slot = address_of(self->matrix);
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    const u32 flags = self->fE0;
+    const u32 flags = self->state_flags;
     const Ptr<Object_0897D738> current = slot->f0;
-    self->fE0 = with_bit_field(flags, 0u, 20u, 1u);
+    self->state_flags = with_bit_field(flags, 0u, 20u, 1u);
     if (current != 0u) set_identity(game, current);
 
     const float epsilon = float_of(0x34000000u);
-    const float x = self->fBC;
-    const float y = self->fC0;
-    const float scale_x = self->fB4;
-    const float scale_y = self->fB8;
-    const float shear_first = self->fAC;
-    const float shear_second = self->fB0;
-    const float angle = self->fC4;
+    const float x = self->position_x;
+    const float y = self->position_y;
+    const float scale_x = self->scale_x;
+    const float scale_y = self->scale_y;
+    const float shear_first = self->shear_first;
+    const float shear_second = self->shear_second;
+    const float angle = self->angle;
     const bool translated = epsilon <= std::fabs(x) || epsilon <= std::fabs(y);
     const bool rotated = epsilon <= std::fabs(angle);
     const bool scaled = epsilon <= std::fabs(scale_x - 1.0f) || epsilon <= std::fabs(scale_y - 1.0f);
@@ -129,8 +129,8 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
     if (!around_pivot) return;
 
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_4, &local_8);
-    const float pivot_x = psp_mul(self->fA4, local_4);
-    const float pivot_y = psp_mul(self->fA8, local_8);
+    const float pivot_x = psp_mul(self->pivot_x, local_4);
+    const float pivot_y = psp_mul(self->pivot_y, local_8);
     u32 matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
     func_0897D7F4(game, matrix, pivot_x, pivot_y);
     if (rotated) {
@@ -157,13 +157,13 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
 // and object+0x24 and hands it to the object at a1+0x14.
 GT_FUNCTION(0x0896D72Cu, tick_timer_and_post_event, Void, (Game &game, Ptr<Object_08965B24> object, Ptr<Object_08809BB0_1> context, Ptr<Object_08808D54> value)) {
     GT_FRAME(0x40u);
-    const float timer = object->f20;
+    const float timer = object->timer;
     if (!(0.0f < timer)) return;
     const float remaining = timer - func_089A8E8C(game, context);
-    object->f20 = remaining;
+    object->timer = remaining;
     if (0.0f < remaining) return;
 
-    const u32 handler = object->f24;
+    const u32 handler = object->handler;
     if (handler == 0u) return;
     GT_LOCAL(u32, argument_slot, 0u);
     const u32 boxed = frame.at(4u);
@@ -174,8 +174,8 @@ GT_FUNCTION(0x0896D72Cu, tick_timer_and_post_event, Void, (Game &game, Ptr<Objec
     argument_slot = value;
     Holder_copy_2(game, boxed, address_of(argument_slot));
     move_into_054(game.rt, game.ctx, element, boxed);
-    add_new_script_event_2(game, address_of(event), context, value, address_of(object->f24), address_of(array));
-    push_event(game, context->f14, &event);
+    add_new_script_event_2(game, address_of(event), context, value, address_of(object->handler), address_of(array));
+    push_event(game, context->event_listener, &event);
     gt_core_holder_destroy(game, &event);
     gt_core_holder_destroy(game, &array);
 }
@@ -203,7 +203,7 @@ GT_FUNCTION(0x0896DFCCu, mWidget_actor, Word, (Game &game, u32 out, Ptr<Object_0
     mWidget_holder_from(game, address_of(current), handed);
     Ptr<Object_0896DFCC_object_v2> object = checked_054(game.rt, game.ctx, current, object_name);
     func_089B8BA0(game, address_of(object->f84));
-    const u32 armed = source->f0;
+    const u32 armed = source->holder;
     if (armed != 0u) {
         mActor_holder_from_2(game, address_of(made), source);
         object = checked_054(game.rt, game.ctx, current, object_name);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x0896FC0Cu, mWidget_call_named_method_with_self, Word, (Game &game,
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_10, 0x10u);
-    if ((self->f60 & 0x4u) == 0u) {
+    if ((self->event_flags & 0x4u) == 0u) {
         return 0u;
     }
     GT_LOCAL(u32, method, 0x1Cu);
@@ -273,8 +273,8 @@ GT_FUNCTION(0x0896FC0Cu, mWidget_call_named_method_with_self, Word, (Game &game,
     const u32 arguments = frame.at(0x24u);
     Holder_make_empty(game, address_of(method));
     Symbol_from_text(game, &name, text_08CA2B3C);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(method), address_of(name));
-    Symbol_release(game, &name.f0);
+    lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(self), address_of(method), address_of(name));
+    Symbol_release(game, &name.symbol);
     if (method == 0u) {
         gt_core_holder_destroy(game, &method);
         return 0u;

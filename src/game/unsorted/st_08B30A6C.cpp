@@ -32,15 +32,15 @@ GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_
     const u32 message = frame.at(0x20u);
     const u32 request = frame.at(0x38u);
     gt_libc_page_heap_heap_lock(game, lock);
-    u32 callback = self->f14;
+    u32 callback = self->callback;
     if (callback == 0u) {
         return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
     }
     for (u32 at = 0u; at <= 0x14u; at += 4u) put(game, message + at, 0u);
     if (first != 0u) {
         put(game, message + 8u, unaligned_word(game, first));
-        put8(game, message + 0xCu, first->f4);
-        put8(game, message + 0xDu, first->f5);
+        put8(game, message + 0xCu, first->key_byte);
+        put8(game, message + 0xDu, first->last_key_byte);
     }
     const u32 id = sanitize_selector(game, self, selector);
     put(game, message, id);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_
         local_10 = type;
         put(game, message + 4u, type);
         put(game, message + 0x10u, size);
-        if ((low | high) != 0u && self->f5 != 0u) {
+        if ((low | high) != 0u && self->is_enabled != 0u) {
             if (word(game, self + 0xA0u) != low || word(game, self + 0xA4u) != high) {
                 if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
                     send_data_to_entries(game, self, data, size, type, 1u, 1u);
@@ -90,12 +90,12 @@ GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_
             store_received_entry_table(game, self, word(game, message + 0x14u), word(game, message + 0x10u));
             break;
         case 2u:
-            if (self->f5 == 0u) {
+            if (self->is_enabled == 0u) {
                 const Ptr<Object_08B30A6C_pair> pair = word(game, message + 0x14u);
                 const u32 pair_low = pair->f0;
                 const u32 pair_high = pair->f4;
-                self->f9638 = pair_low;
-                self->f963C = pair_high;
+                self->time_low = pair_low;
+                self->time_high = pair_high;
             }
             break;
         case 9u:
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_
             const u32 key_low = word(game, message + 8u);
             const u32 key_high = word(game, message + 0xCu);
             for (u32 index = 0u; index != 16u; ++index) {
-                const Ptr<Object_08B30660_slot> entry = address_of(self->f95B8[index]);
+                const Ptr<Object_08B30660_slot> entry = address_of(self->slots[index]);
                 if (entry->f0 == key_low && entry->f4 == key_high) {
                     entry->f0 = 0u;
                     entry->f4 = 0u;
@@ -115,9 +115,9 @@ GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_
         default:
             break;
         }
-        callback = self->f14;
+        callback = self->callback;
     }
-    call_address(game, callback, {message, self->f18});
+    call_address(game, callback, {message, self->callback_arg});
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
 }
 
@@ -125,17 +125,17 @@ GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_
 // owner (+4, virtual +4 at zero) and is freed; then the bucket array is freed and +4/+8/+0xC are zeroed.
 GT_FUNCTION(0x08B379E0u, clear_hash_table, Void, (Game &game, Ptr<Object_08B376F4> table)) {
     GT_FRAME(0x20u);
-    s32 count = signed_of(table->f8);
-    Ptr<Object_08B379E0_buckets> buckets = table->f4;
+    s32 count = signed_of(table->count);
+    Ptr<Object_08B379E0_buckets> buckets = table->buckets;
     if (count > 0) {
         s32 index = 0;
         do {
             Ptr<Object_08C5068C> node = buckets[index].f0;
             if (node != 0u) {
                 do {
-                    const Ptr<Object_08B379E0_owner> owner = node->f4;
-                    node->f0 = methods_08CDA8F8;
-                    const Ptr<Object_08C5068C> next = node->fC;
+                    const Ptr<Object_08B379E0_owner> owner = node->owner;
+                    node->method_table = methods_08CDA8F8;
+                    const Ptr<Object_08C5068C> next = node->next;
                     if (owner != 0u) {
                         const u32 uses = owner->f4 - 1u;
                         owner->f4 = uses;
@@ -144,33 +144,33 @@ GT_FUNCTION(0x08B379E0u, clear_hash_table, Void, (Game &game, Ptr<Object_08B376F
                     operator_delete(game, node);
                     node = next;
                 } while (node != 0u);
-                count = signed_of(table->f8);
-                buckets = table->f4;
+                count = signed_of(table->count);
+                buckets = table->buckets;
             }
             ++index;
         } while (index < count);
     }
     if (buckets != 0u) operator_delete_array(game, buckets);
     table->fC = 0u;
-    table->f4 = 0u;
-    table->f8 = 0u;
+    table->buckets = 0u;
+    table->count = 0u;
 }
 
 // Empties the entry array (a0: array at +4, count at +0x10): every chained node gets the tag 0x08CDA8F8, drops its
 // owner (+4, virtual +4 at zero) and is freed; then the array is freed and +0x10/+4 are zeroed.
 GT_FUNCTION(0x08B3846Cu, clear_entries_2, Void, (Game &game, Ptr<Object_08B37B34> self)) {
     GT_FRAME(0x20u);
-    s32 count = signed_of(self->f10);
-    Ptr<Object_08B37C24_table> entries = self->f4;
+    s32 count = signed_of(self->count);
+    Ptr<Object_08B37C24_table> entries = self->entries;
     if (count > 0) {
         s32 index = 0;
         do {
             Ptr<Object_08C5068C> node = pointer_cast<Object_08C5068C>(entries[index].f0);
             if (node != 0u) {
                 do {
-                    const Ptr<Object_08B379E0_owner> owner = node->f4;
-                    node->f0 = methods_08CDA8F8;
-                    const Ptr<Object_08C5068C> next = node->fC;
+                    const Ptr<Object_08B379E0_owner> owner = node->owner;
+                    node->method_table = methods_08CDA8F8;
+                    const Ptr<Object_08C5068C> next = node->next;
                     if (owner != 0u) {
                         const u32 uses = owner->f4 - 1u;
                         owner->f4 = uses;
@@ -179,15 +179,15 @@ GT_FUNCTION(0x08B3846Cu, clear_entries_2, Void, (Game &game, Ptr<Object_08B37B34
                     operator_delete(game, node);
                     node = next;
                 } while (node != 0u);
-                count = signed_of(self->f10);
-                entries = self->f4;
+                count = signed_of(self->count);
+                entries = self->entries;
             }
             ++index;
         } while (index < count);
     }
     if (entries != 0u) operator_delete_array(game, entries);
-    self->f10 = 0u;
-    self->f4 = 0u;
+    self->count = 0u;
+    self->entries = 0u;
 }
 
 } // namespace gt::game

@@ -103,7 +103,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_088676F0_4, local_0, 0u);
     GT_LOCAL(Object_088676F0_3, local_4, 4u);
-    const Ptr<Object_08889BB4> session = address_of(self->f600);
+    const Ptr<Object_08889BB4> session = address_of(self->session);
     // The frame slots where the original keeps its arguments and locals; callees see them.
     put(game, frame.at(0x64u), self);
     put(game, frame.at(0x68u), event);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
         call_virtual(game, event, 0x6Cu, {event}).v0 == 0u) {
         s32 i = 0;
         for (; i < signed_of(func_08893674(game, pointer_cast<Object_08893674>(session))); ++i) {
-            const Ptr<Object_08867DE8_record> record = func_088937A8(game, session, static_cast<u32>(i));
+            const Ptr<Object_08867DE8_record> record = get_race_session_record(game, session, static_cast<u32>(i));
             record->f3 = 0u;
             record->f143 = 0u;
         }
@@ -132,13 +132,13 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     const u32 count = call_virtual(game, event, 8u, {event, event}).v0;
     put(game, frame.at(0x58u), count);
     const u32 entry_count = call_virtual(game, event, 0x14u, {event}).v0;
-    const Ptr<Object_08892BE0> table = func_08893788(game, session);
+    const Ptr<Object_08892BE0> table = get_voice_table_record(game, session);
     put(game, frame.at(0x34u), table);
-    const Ptr<Object_0888A9B8> area = address_of(self->f608[self->f3E78]);
+    const Ptr<Object_0888A9B8> area = address_of(self->areas[self->area_index]);
     const u32 setting_count = call_virtual(game, event, 0x3Cu, {event, self, *event}).v0;
     put(game, frame.at(0x54u), setting_count);
 
-    table->f4 = entry_count;
+    table->entry_count = entry_count;
     table->f6 = static_cast<u32>(area->f1C28);
     table->fA = call_virtual(game, event, 0x54u, {event, event}).v0;
 
@@ -160,33 +160,33 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     }
 
     // The per-layout data of the area.
-    if (area->f1C32 > 0) {
+    if (area->entry_count > 0) {
         s32 layout = 0;
         put(game, frame.at(0x38u), area);
         put(game, frame.at(0x50u), 0u);
         do {
-            const u32 index = static_cast<u32>(area->f1C2A[layout]);
+            const u32 index = static_cast<u32>(area->layout_indices[layout]);
             const u32 holder = call_virtual(game, event, 0x18u, {event, index}).v0;
-            const Ptr<Object_0888A878> first_node = address_of(area->fD78[index]);
-            const Ptr<Object_0888A878> second_node = address_of(area->fD78[index + 4u]);
-            const Ptr<Object_0888A878> third_node = address_of(area->fD78[index + 8u]);
-            const Ptr<Object_08867DE8_extra> extra = address_of(area->f1560[index]);
+            const Ptr<Object_0888A878> first_node = address_of(area->nodes[index]);
+            const Ptr<Object_0888A878> second_node = address_of(area->nodes[index + 4u]);
+            const Ptr<Object_0888A878> third_node = address_of(area->nodes[index + 8u]);
+            const Ptr<Object_08867DE8_extra> extra = address_of(area->extras[index]);
             put(game, frame.at(0x74u), index << 6);
             put(game, frame.at(0x70u), index << 5);
             put(game, frame.at(0x30u), third_node);
             put(game, table + index * 4u + 0x18u, call_virtual(game, holder, 0x24u, {holder}).v0);
-            table->f4F8[index] = static_cast<u32>(first_node->f14);
-            table->f48[index] = first_node->f20;
-            table->f510[index] = first_node->f13;
-            table->f518[index].f0 = first_node->f18;
-            table->f518[index].f4 = first_node->f1C;
-            table->f500[index] = static_cast<u32>(second_node->f14);
-            table->f538[index].f0 = second_node->f18;
-            table->f538[index].f4 = second_node->f1C;
-            table->f28[index] = second_node->f20;
+            table->f4F8[index] = static_cast<u32>(first_node->position);
+            table->f48[index] = first_node->key_low;
+            table->f510[index] = first_node->level;
+            table->f518[index].f0 = first_node->link;
+            table->f518[index].f4 = first_node->link2;
+            table->f500[index] = static_cast<u32>(second_node->position);
+            table->f538[index].f0 = second_node->link;
+            table->f538[index].f4 = second_node->link2;
+            table->f28[index] = second_node->key_low;
             u32 marker = 0x481907FFu;
-            if (third_node->f12 != 0u) marker = third_node->f20;
-            table->f38[index] = marker;
+            if (third_node->flagged != 0u) marker = third_node->key_low;
+            table->markers[index] = marker;
             table->f4F0[index] = static_cast<u32>(extra->f4);
             table->f4E8[index] = static_cast<u32>(extra->f0);
             func_08892BF8(game, table, index, address_of(extra->f18));
@@ -199,18 +199,18 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                 u32 i = 0u;
                 do {
                     halves[i] = static_cast<u32>(s16_at(game, first_node + i * 4u + 0x68u));
-                    words[i + 64u] = first_node->f28[i];
+                    words[i + 64u] = first_node->time_gaps[i];
                     halves[i + 64u] = static_cast<u32>(s16_at(game, second_node + i * 4u + 0x68u));
-                    words[i] = second_node->f28[i];
+                    words[i] = second_node->time_gaps[i];
                     halves[i + 128u] = static_cast<u32>(s16_at(game, third_node + i * 4u + 0x68u));
-                    words[i + 128u] = third_node->f28[i];
+                    words[i + 128u] = third_node->time_gaps[i];
                     ++i;
                 } while (i != setting_count);
             }
             ++layout;
             put(game, frame.at(0x50u), static_cast<u32>(layout));
             put(game, frame.at(0x38u), area + static_cast<u32>(layout) * 2u);
-        } while (layout < area->f1C32);
+        } while (layout < area->entry_count);
     }
 
     // Per entry: its position, its class byte and its bit in the mask at +0x14.
@@ -232,9 +232,9 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                     func_08892BE0(game, table, i, name);
                     const u32 bit = 1u << (i & 31u);
                     if (call_virtual(game, item, 0x58u, {item}).v0 != 0u) {
-                        table->f14 |= bit;
+                        table->flags |= bit;
                     } else {
-                        table->f14 &= ~bit;
+                        table->flags &= ~bit;
                     }
                 }
             } else {
@@ -249,24 +249,24 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     const GuestResult both_2 = call_virtual(game, event, 0x38u, {event, admin});
     const u32 pair_low = both_2.v0;
     const u32 pair_high = both_2.v1;
-    const Ptr<Object_08861CB0_1> rules = address_of(admin->f4[0u]);
-    table->f22AC = pair_high;
-    table->f22A8 = pair_low;
-    table->fC = RaceParameter_race_type(game, rules);
-    table->fD = RaceParameter_start_type(game, rules);
-    table->fF = RaceParameter_online_on(game, rules);
+    const Ptr<Object_08861CB0_1> rules = address_of(admin->course_codes[0u]);
+    table->pair_high = pair_high;
+    table->pair_low = pair_low;
+    table->race_type = RaceParameter_race_type(game, rules);
+    table->start_type = RaceParameter_start_type(game, rules);
+    table->online_on = RaceParameter_online_on(game, rules);
     table->fE = call_virtual(game, event, 0x44u, {event}).v0;
     u32 enabled = 0u;
     if (call_virtual(game, event, 0x48u, {event}).v0 == 1u && call_virtual(game, event, 0x4Cu, {event}).v0 != 0u) {
         enabled = 1u;
     }
-    table->f10 = enabled;
-    table->f11 = RaceParameter_race_type(game, rules) == 2u ? 1u : 0u;
-    table->f12 = RaceParameter_lucky_slot_id(game, rules);
+    table->enabled = enabled;
+    table->is_type_two = RaceParameter_race_type(game, rules) == 2u ? 1u : 0u;
+    table->lucky_slot_id = RaceParameter_lucky_slot_id(game, rules);
 
     // Optionally, the gaps of the other entries to the player's one, split into those behind and ahead.
     const u32 measured = u8_at(game, self->f5AC + 0x624u);
-    table->f22B0 = measured;
+    table->measured = measured;
     if (measured != 0u) {
         const u32 group = call_virtual(game, source, 0xCu, {source, 0u, 0u}).v0;
         const u32 member = call_virtual(game, group, 0xCu, {group, 0u}).v0;
@@ -275,8 +275,8 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
             const u32 player_entry = call_virtual(game, event, 0x18u, {event, player}).v0;
             const float player_value = float_method_r2004(game.rt, game.ctx, player_entry, 0x50u);
             const float scale = get_course_length(game, self->f5AC);
-            const Ptr<Object_088676F0_2> behind = address_of(self->f4270);
-            const Ptr<Object_088676F0_2> ahead = address_of(self->f427C);
+            const Ptr<Object_088676F0_2> behind = address_of(self->behind);
+            const Ptr<Object_088676F0_2> ahead = address_of(self->ahead);
             u32 behind_count = 0u;
             u32 ahead_count = 0u;
             if (signed_of(count) > 0) {
@@ -289,12 +289,12 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                         const u32 other = call_virtual(game, event, 0x18u, {event, i}).v0;
                         if (call_virtual(game, other, 0x54u, {other}).v0 == 0u) {
                             if (gap < 0.0f) {
-                                behind->f0[behind_count].f0 = gap;
-                                behind->f0[behind_count].f4 = i;
+                                behind->begin[behind_count].f0 = gap;
+                                behind->begin[behind_count].f4 = i;
                                 ++behind_count;
                             } else {
-                                ahead->f0[ahead_count].f0 = -gap;
-                                ahead->f0[ahead_count].f4 = i;
+                                ahead->begin[ahead_count].f0 = -gap;
+                                ahead->begin[ahead_count].f4 = i;
                                 ++ahead_count;
                             }
                         }
@@ -318,25 +318,25 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
     }
 
     // The camera block of the table.
-    func_088CBFD4(game);
+    get_driving_line_disp_flags(game);
     table->f26A4 = 1u;
     const u32 position = get_first_record_first_block(game);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, table + 0x26A8u + offset, word(game, position + offset));
-    const Ptr<Object_08890448_1> section = address_of(self->f3F88);
+    const Ptr<Object_08890448_1> section = address_of(self->section);
     put(game, frame.at(0x60u), section);
     const u32 direction = get_first_record_second_block(game);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, table + 0x26B4u + offset, word(game, direction + offset));
     table->f26C4 = get_first_record_float(game);
     const bool valid = *Ptr<u32>{func_0889414C(game, pointer_cast<Object_0889414C>(section))} == 1u ||
                        *Ptr<u32>{func_0889414C(game, pointer_cast<Object_0889414C>(section))} == 2u;
-    table->f26C8 = valid ? 1u : 0u;
+    table->is_valid = valid ? 1u : 0u;
 
     // One record per entry of the session block.
     put(game, frame.at(0x4Cu), 0u);
     s32 slot = 0;
     for (; slot < signed_of(func_08893674(game, pointer_cast<Object_08893674>(session))); ++slot, put(game, frame.at(0x4Cu), static_cast<u32>(slot))) {
         const u32 number = static_cast<u32>(slot);
-        const Ptr<Object_08867DE8_record_v2> record = func_088937A8(game, session, number);
+        const Ptr<Object_08867DE8_record_v2> record = get_race_session_record(game, session, number);
         const u32 group = call_virtual(game, source, 0xCu, {source, number, 0u}).v0;
         const u32 member = call_virtual(game, group, 0xCu, {group, 0u}).v0;
         put(game, frame.at(0x48u), member);
@@ -386,10 +386,10 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                         signed_of(is_action_allowed_2(game, detail, 0xFFFFFFFFu)) >= signed_of(total)) {
                         const u32 picked = get_balance_and_limits_2(game, detail, total, &local_0.f0, &local_4.f0);
                         const u32 picked_index = is_action_allowed_2(game, detail, total);
-                        const u32 flag_14 = marked->f14;
-                        const u32 flag_15 = marked->f15;
-                        const u32 flag_16 = marked->f16;
-                        const u32 flag_17 = marked->f17;
+                        const u32 flag_14 = marked->toggle_flag;
+                        const u32 flag_15 = marked->pressed_bit5;
+                        const u32 flag_16 = marked->pressed_bit6;
+                        const u32 flag_17 = marked->moved;
                         put(game, frame.at(0x5Cu), flag_17);
                         const u32 kind = func_0892B768(game, marked) & 0xFFu;
                         u32 bits = record->f38;
@@ -485,7 +485,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
 
         if (RaceParameter_race_type(game, self->f5AC + 4u) == 2u) {
             record->f146 = 1u;
-            const Ptr<Object_088CEA34> setup = pointer_cast<Object_088CEA34>(self->f5AC->f5E8.f28.f18);
+            const Ptr<Object_088CEA34> setup = pointer_cast<Object_088CEA34>(self->f5AC->race_session.channel.owner_thread);
             if (setup != 0u) copy_setup_r2004(game.rt, game.ctx, record, setup);
         } else {
             record->f146 = 0u;

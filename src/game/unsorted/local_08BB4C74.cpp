@@ -136,7 +136,7 @@ u32 allocate_blocks(Game &game, u32 want, u32 spare) {
         const u32 end_slot = word(game, kPool + 0x04u);
         const u32 storage_end = word(game, kPool + 0x08u);
         if (end_slot == storage_end) {
-            func_08BB13D4(game, kPool, end_slot, spare);
+            insert_word_with_malloc_growth(game, kPool, end_slot, spare);
         } else if (end_slot != 0u) {
             put(game, end_slot, chunk);
             put(game, kPool + 0x04u, word(game, kPool + 0x04u) + 4u);
@@ -244,7 +244,7 @@ void insert_at(Game &game, u32 self, u32 at, u32 value_at, u32 copy_words, u32 w
 
 // 0x08BB4C74: the same body for the other instantiation (its helpers are 0x08BB1B5C / 0x08BB1B4C, its once slot
 // 0x08CB6064).
-GT_FUNCTION(0x08BB4C74u, func_08BB4C74, Void, (Game &game, Ptr<Object_08BB4C74> self, Ptr<Object_08BB4C74_1> at, Ptr<Object_08BB4C74_2> value_at)) {
+GT_FUNCTION(0x08BB4C74u, insert_pooled_element_into_key_vector, Void, (Game &game, Ptr<Object_08BB4C74> self, Ptr<Object_08BB4C74_1> at, Ptr<Object_08BB4C74_2> value_at)) {
     insert_at(game, self, at, value_at, 0x08BB1B5Cu, 0x08BB1B4Cu, table_08CB6064);
 }
 

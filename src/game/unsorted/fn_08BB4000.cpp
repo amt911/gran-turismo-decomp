@@ -20,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object_08BB404C> self, u32 flag, Ptr<Object_08B5F174> node, Ptr<Object_08BB404C_3> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
-    const Ptr<Object_08B5F174> end = address_of(self->f4);
+    const Ptr<Object_08B5F174> end = address_of(self->header);
     u32 insert_left;
     if (flag != 0u) {
         insert_left = 1u;
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
         insert_left = 1u;
     } else {
         const float key_at = key->f0->f8;
-        const float node_at = float_at(game, node->f10.f0 + 8u);
+        const float node_at = float_at(game, node->entry.f0 + 8u);
         insert_left = key_at < node_at ? 1u : 0u;
     }
 
@@ -36,15 +36,15 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
     if (g_08D75F50->f0 == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F50))) != 0u) {
             list->f18 = 0x1001u;
-            list->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            list->name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             list->f10 = 0u;
-            list->f4 = 0u;
-            list->f8 = 0u;
+            list->end = 0u;
+            list->capacity = 0u;
             list->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             list->f1C = 0u;
             list->f20 = 0u;
             list->f24 = 0u;
-            list->f0 = 0u;
+            list->begin = 0u;
             cxa_guard_release(game, &g_08D75F50);
             libc_atexit(game, 0x088B8234u);
         }
@@ -78,15 +78,15 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
             }
             local_0.f0 = block;
             const u32 slot = list->f18;
-            const Ptr<Object_08BB1314_1> begin = list->f4;
-            const u32 capacity_end = list->f8;
+            const Ptr<Object_08BB1314_1> begin = list->end;
+            const u32 capacity_end = list->capacity;
             list->f18 = slot + (slot >> 1);
             if (begin == capacity_end) {
-                func_08BB13D4(game, list, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
+                insert_word_with_malloc_growth(game, list, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
             } else {
                 if (begin != 0u) begin->f0 = block;
-                const Ptr<Object_08BB1314_1> next_begin = (begin != 0u ? u32(list->f4) : begin.address) + 4u;
-                list->f4 = next_begin;
+                const Ptr<Object_08BB1314_1> next_begin = (begin != 0u ? u32(list->end) : begin.address) + 4u;
+                list->end = next_begin;
             }
             list->f1C = count + list->f1C;
             const Ptr<Object_08BB1544_name> allocated = local_0.f0;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
         if (key_value != 0u) key_value->f10 += 1u;
     }
     tree_insert_and_rebalance(game, insert_left, tail, pointer_cast<Object_08B5F2B8_1>(node), end);
-    self->f4.f10.f0 += 1u;
+    self->header.entry.f0 += 1u;
 }
 
 // insert_by_float_key(tree, key): finds where the key (a pointer to an object whose float at +8 orders the nodes) belongs in the tree {.., left +8,
@@ -181,13 +181,13 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
 // insert_node_by_float_key(tree, 0, that node, key).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-empty tree: the descent was compared with the asm by hand (bc1fl: on !(key < node) the likely delay slot loads node[3], on key < node the fall-through loads node[2]; beqzl: a zero child ends with the node as parent (delay slot move r6, r3 runs only then), otherwise j with `move r3, r2`; NaN keys compare false and go right in both).
 GT_FUNCTION(0x08BB4368u, insert_by_float_key, Void, (Game &game, Ptr<Object_08BB404C> tree, Ptr<Object_08BB404C_3> key)) {
-    Ptr<Object_08B5F174> parent = address_of(tree->f4);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
+    Ptr<Object_08B5F174> parent = address_of(tree->header);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->header.parent.root);
     if (node != 0u) {
         const float key_value = key->f0->f8;
         for (;;) {
-            const float node_value = float_at(game, node->f10.f0 + 8u);
-            const Ptr<Object_08B5F174> next = key_value < node_value ? Ptr<Object_08B5F174>(node->f8.f0) : Ptr<Object_08B5F174>(node->fC.f0);
+            const float node_value = float_at(game, node->entry.f0 + 8u);
+            const Ptr<Object_08B5F174> next = key_value < node_value ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
             if (next == 0u) {
                 parent = node;
                 break;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08BB4368u, insert_by_float_key, Void, (Game &game, Ptr<Object_08BB
 // is set up on first use behind the guard byte 0x08D75F50 (cxa_guard_acquire / cxa_guard_release / libc_atexit). need =
 // (request + 7) / 8 + 1 units; the first block big enough is split (the tail returned) or unlinked, the use counters
 // updated and the block + 8 returned. Walking the whole ring without a fit grows the pool: a block of
-// max(need, growth) units from allocate_aligned_with_retry(0x10, bytes) (0 when that fails) is recorded in the vector (func_08BB13D4 when
+// max(need, growth) units from allocate_aligned_with_retry(0x10, bytes) (0 when that fails) is recorded in the vector (insert_word_with_malloc_growth when
 // full), growth *= 1.5, and the block is put into the address-ordered ring, merged with the neighbours that touch it.
 GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
     GT_FRAME(0x30u);
@@ -214,15 +214,15 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
             state->f18 = 0x1001u;
-            state->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            state->name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f10 = 0u;
-            state->f4 = 0u;
-            state->f8 = 0u;
+            state->end = 0u;
+            state->capacity = 0u;
             state->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f1C = 0u;
             state->f20 = 0u;
             state->f24 = 0u;
-            state->f0 = 0u;
+            state->begin = 0u;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             libc_atexit(game, 0x088B8234u);
         }
@@ -263,17 +263,17 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
             return 0u;
         }
         const u32 growth = state->f18;
-        Ptr<Object_08BB1314_1> vector_end = state->f4;
-        const u32 vector_capacity = state->f8;
+        Ptr<Object_08BB1314_1> vector_end = state->end;
+        const u32 vector_capacity = state->capacity;
         state->f18 = growth + (growth >> 1);
         if (vector_end == vector_capacity) {
-            func_08BB13D4(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_0);
+            insert_word_with_malloc_growth(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_0);
         } else {
             if (vector_end != 0u) {
                 vector_end->f0 = memory;
-                vector_end = state->f4;
+                vector_end = state->end;
             }
-            state->f4 = vector_end + 4u;
+            state->end = vector_end + 4u;
         }
         const Ptr<Object_08BB1544_name> fresh = local_0.f0;
         state->f1C = units + state->f1C;

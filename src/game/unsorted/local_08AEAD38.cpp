@@ -22,7 +22,7 @@ u32 teardown_block(Game &game) {
     put(game, kBlock + 0x90u, 0u);
     stop_thread(game, kBlock + 0x64u);
     stop_thread(game, kBlock + 0x3Cu);
-    func_08AE94DC(game);
+    release_sound_system_global(game);
     destroy_record_table(game);
     if (word(game, kBlock + 0x498u) != 0u) (void)shut_down_sas(game);
     shut_down_channels(game);
@@ -54,12 +54,12 @@ GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> han
     GT_LOCAL(Object_08AD8960_2, two_lists, 0x20u);
     GT_LOCAL(Object_08AD8960_2, second_rate, 0x24u);
 
-    stream_count.f0 = 0x100u;
-    list_size.f0 = 0x10u;
-    second_rate.f0 = 0x3E8u;
-    list_count.f0 = 0u;
-    extra_count.f0 = 0u;
-    two_lists.f0 = 1u;
+    stream_count.count = 0x100u;
+    list_size.count = 0x10u;
+    second_rate.count = 0x3E8u;
+    list_count.count = 0u;
+    extra_count.count = 0u;
+    two_lists.count = 1u;
     gt_libc_memset(game, kBlock, 0u, 0x568u);
     put(game, kBlock + 0x4BCu, 1u);
     put(game, kBlock + 0xCu, 0xFFFFFFFFu);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> han
     setting(text_08C91E24, &stream_count, 0x100u);
     setting(text_08C91E38, &voices_a, 2u);
     setting(text_08C91E4C, &voices_b, 2u);
-    setting(text_08C91E60, &extra_count, voices_a.f0 + voices_b.f0);
+    setting(text_08C91E60, &extra_count, voices_a.count + voices_b.count);
     setting(text_08C91E74, kBlock + 0x46Cu, 0x10u);
     setting(text_08C91E84, kBlock + 0x468u, 1u);
     setting(text_08C91E94, kBlock + 0x470u, 0xC000u);
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> han
     setting(text_08C91F10, kBlock + 0x94u, 0x4000u);
     setting(text_08C91F24, kBlock + 0x30u, 1u);
 
-    const s32 wanted = static_cast<s32>(list_count.f0);
-    list_count.f0 = wanted < 0 ? 0u : static_cast<u32>(wanted < 0x20 ? wanted : 0x20);
+    const s32 wanted = static_cast<s32>(list_count.count);
+    list_count.count = wanted < 0 ? 0u : static_cast<u32>(wanted < 0x20 ? wanted : 0x20);
 
     const s32 mode = static_cast<s32>(word(game, kBlock + 0x30u));
     if (mode == 0) {
@@ -121,41 +121,41 @@ GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> han
     }
         return teardown_block(game);
     }
-    if (func_08AEE144(game, handle, extra_count.f0) == 0u ||
+    if (initialize_file_request_worker(game, handle, extra_count.count) == 0u ||
         initialize_channels(game, handle) == 0u) {
         return teardown_block(game);
     }
     if (word(game, kBlock + 0x498u) != 0u &&
-        initialize_sas_system(game, list_count.f0, stream_count.f0) == 0u) {
+        initialize_sas_system(game, list_count.count, stream_count.count) == 0u) {
         return teardown_block(game);
     }
     if (word(game, kBlock + 0x468u) != 0u &&
-        open_voices(game, extra_count.f0, voices_a.f0, voices_b.f0) == 0u) {
+        open_voices(game, extra_count.count, voices_a.count, voices_b.count) == 0u) {
         return teardown_block(game);
     }
-    if (allocate_numbered_entry_table(game, list_count.f0 + extra_count.f0) == 0u) {
+    if (allocate_numbered_entry_table(game, list_count.count + extra_count.count) == 0u) {
         return teardown_block(game);
     }
 
     const u32 first_end = set_range_entries(game, 0u, 0u, 0u);
-    const u32 second_end = first_end + set_range_entries(game, 1u, first_end, list_count.f0);
-    set_range_entries(game, 2u, second_end, extra_count.f0);
+    const u32 second_end = first_end + set_range_entries(game, 1u, first_end, list_count.count);
+    set_range_entries(game, 2u, second_end, extra_count.count);
     put(game, kBlock + 0x9Cu, func_08AE9528(game));
     put(game, kBlock + 0xA0u, func_08AE9534(game));
-    for (s32 index = 0; index < static_cast<s32>(list_count.f0); ++index) {
+    for (s32 index = 0; index < static_cast<s32>(list_count.count); ++index) {
         const Ptr<Object_08AEAD38_entry> entry = static_cast<u32>(index) * 0x38u + word(game, kBlock + 0x9Cu);
         entry->f1C = static_cast<u32>(index);
     }
     put(game, kBlock + 0x90u, 1u);
 
-    if (two_lists.f0 != 0u) {
-        if (start_task_thread(game, kBlock + 0x3Cu, 1u, list_size.f0, first_size.f0, stream_count.f0, 0u, 0u) == 0u ||
-            start_task_thread(game, kBlock + 0x64u, 2u, list_size.f0, second_size.f0, 0x400u, 1u, second_rate.f0) == 0u) {
+    if (two_lists.count != 0u) {
+        if (start_task_thread(game, kBlock + 0x3Cu, 1u, list_size.count, first_size.count, stream_count.count, 0u, 0u) == 0u ||
+            start_task_thread(game, kBlock + 0x64u, 2u, list_size.count, second_size.count, 0x400u, 1u, second_rate.count) == 0u) {
             return teardown_block(game);
         }
         put(game, kBlock + 0x8Cu, 2u);
     } else {
-        if (start_task_thread(game, kBlock + 0x3Cu, 0u, list_size.f0, first_size.f0, stream_count.f0, 0u, 0u) == 0u) {
+        if (start_task_thread(game, kBlock + 0x3Cu, 0u, list_size.count, first_size.count, stream_count.count, 0u, 0u) == 0u) {
             return teardown_block(game);
         }
         put(game, kBlock + 0x8Cu, 1u);

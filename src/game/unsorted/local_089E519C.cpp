@@ -74,7 +74,7 @@ GT_FUNCTION(0x089E519Cu, mIconBox_enlist_class, Word, (Game &game, u32 mode, u32
         for (const Registration &registration : kRegistrations) {
             put(game, frame.at(registration.offset), word(game, registration.source));
             put(game, frame.at(registration.offset + 4u), word(game, registration.source + 4u));
-            result = func_08C09694(game, registration.name, registration.label, frame.at(registration.offset));
+            result = init_and_push_m_2(game, registration.name, registration.label, frame.at(registration.offset));
         }
         return result;
     }

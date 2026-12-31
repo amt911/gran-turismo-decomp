@@ -5079,3 +5079,10 @@ were another thread's. With a C++ stack for each thread the answer comes back to
 did. The answers by number (`go_back` in `host/platform/by_number.cpp`) set `pc` themselves now. With the original functions the clock may be some counts of calls away from the old scheduler's (the
 first time 64 µs, at the 15th turn): the recompiled code leaves its calls one by one after a changed turn. With `--decomp on` 46,783 turns are the same.
 **Rule:** a change of the scheduler or of the system calls is tried in the three modes before its verdict.
+
+### `0898A5F8`: a made-up text that ends in a cut letter reads what is left on the stack (2026-12-31)
+
+`0898A5F8` differs in 1 of 16 synthetic cases of `garage` once the threads are C++ functions: the objects alive at the start of the cases are others (1,492 for 1,428), so the made-up text is another
+one. It ends in the first two bytes of a three-byte letter; `read_utf8_code_point` (`08B1AC1C`) has no check, takes the final zero as the third byte and goes on into the bytes that earlier calls left
+on the stack: a saved register, `08CF0000` in the original and `08D69100` in ours. Traced read by read; the same letters are read until there. Nothing to fix in the C; a text of the game is never cut.
+**How to repeat one case in a minute:** in `run_synthetic_cases` let only the function in question spawn (all of them stay installed, or the state changes) and print every word that differs.

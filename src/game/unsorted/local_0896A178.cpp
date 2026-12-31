@@ -38,7 +38,7 @@ void run_pair(Game &game, u32 node, u32 flag_word, Frame &frame, u32 self_target
 
 // The same walk as 0x0896A09C (see run_pair), with 2 as the status that skips the block and mode 2 for 0x08966040; the chain
 // recurses into this function.
-GT_FUNCTION(0x0896A178u, func_0896A178, Void, (Game &game, Ptr<Object_08808D54> node, u32 flag_word)) {
+GT_FUNCTION(0x0896A178u, refresh_tree_kind_two, Void, (Game &game, Ptr<Object_08808D54> node, u32 flag_word)) {
     Frame frame(game, 0x30u);
     run_pair(game, node, flag_word, frame, 0x0896A178u, 2u, 2u);
 }

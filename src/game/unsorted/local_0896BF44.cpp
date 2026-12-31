@@ -34,7 +34,7 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty_cell = &g_08D74FD0, 
     if (signed_of(references) <= 0) (void)call_address(game, dispose, {data - 0xCu, flag});
 }
 
-// The tail of the "register every name of a list" constructors (a base constructor, then each node of a singly linked list that `first_function(0)` starts, next pointer at +0xC): the node's name word is copied into a string (String_from_text), copied again into the first member of a (name, node) pair at sp + 0x10 (String_copy) whose second member is the node, the pair is inserted into this object's map (func_08BE9D90), and both strings are released (the first with the flag sp + 1, the second with sp). `base` runs first with this. v0 is whatever the last operation left (the answer of the first function, 0, when the list is empty).
+// The tail of the "register every name of a list" constructors (a base constructor, then each node of a singly linked list that `first_function(0)` starts, next pointer at +0xC): the node's name word is copied into a string (String_from_text), copied again into the first member of a (name, node) pair at sp + 0x10 (String_copy) whose second member is the node, the pair is inserted into this object's map (find_or_insert_string_key_3), and both strings are released (the first with the flag sp + 1, the second with sp). `base` runs first with this. v0 is whatever the last operation left (the answer of the first function, 0, when the list is empty).
 // Branches the routes do not take (checked against the asm by hand): an empty list (the answer of the first function is 0: only the base constructor ran).
 void register_names(Game &game, u32 self, u32 base, u32 first_function) {
     GT_FRAME(0x50u);
@@ -46,7 +46,7 @@ void register_names(Game &game, u32 self, u32 base, u32 first_function) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
         String_copy(game, frame.at(0x10u), &local_4);
         put(game, frame.at(0x14u), node);
-        func_08BE9D90(game, self, frame.at(0x10u));
+        find_or_insert_string_key_3(game, self, frame.at(0x10u));
         release_cell(game, word(game, frame.at(0x10u)), frame.at(1u));
         release_cell(game, local_4, frame.at(0u));
         node = word(game, node + 0xCu);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08984358u, func_08984358, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x0897D578u, 0x08BEF030u);
 }
 
-GT_FUNCTION(0x0898A958u, func_0898A958, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x0898A958u, register_map_names_on_self, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x0896BF44u, 0x08BEFCDCu);
 }
 
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089940BCu, func_089940BC, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x08A0DF1Cu, 0x08BF0960u);
 }
 
-GT_FUNCTION(0x089958A0u, func_089958A0, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089958A0u, register_container_name_table, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A02C2Cu, 0x08BF0A48u);
 }
 
@@ -145,11 +145,11 @@ GT_FUNCTION(0x0899E074u, func_0899E074, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x08A0DF1Cu, 0x08BF409Cu);
 }
 
-GT_FUNCTION(0x089A131Cu, func_089A131C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089A131Cu, register_map_names_3_table, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089D8F3Cu, 0x08BF4688u);
 }
 
-GT_FUNCTION(0x089A1440u, func_089A1440, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089A1440u, register_map_names_2_table, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x089D7BE0u, 0x08BF46C8u);
 }
 
@@ -157,7 +157,7 @@ GT_FUNCTION(0x089B4258u, func_089B4258, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x08A02C2Cu, 0x08BFD1E4u);
 }
 
-GT_FUNCTION(0x089D8F3Cu, func_089D8F3C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089D8F3Cu, register_named_node_names, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A10020u, 0x08C0457Cu);
 }
 
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089DBFC8u, func_089DBFC8, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x0896BF44u, 0x08C06438u);
 }
 
-GT_FUNCTION(0x089E2DB0u, func_089E2DB0, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089E2DB0u, register_global_list_node_names, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x08A093ECu, 0x08C07FE8u);
 }
 
@@ -197,20 +197,20 @@ GT_FUNCTION(0x08A05AB0u, func_08A05AB0, Void, (Game &game, Ptr<Object_0896BF44> 
     register_names(game, self, 0x089D7BE0u, 0x08C109B4u);
 }
 
-GT_FUNCTION(0x08A19F68u, func_08A19F68, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x08A19F68u, register_static_map_entry_names, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     register_names(game, self, 0x0897D578u, 0x08C18E94u);
 }
 
-GT_FUNCTION(0x08B940D8u, func_08B940D8, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
+GT_FUNCTION(0x08B940D8u, insert_u32_with_hint, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
     return tree_insert_hint_n_u32(game, tree, hint, value, 0x08B94000u, 0x08B93F38u, true);
 }
 
-// func_08BFEBAC: unsigned keys. func_08C1EEEC / func_08B940D8: signed keys.
-GT_FUNCTION(0x08BFEBACu, func_08BFEBAC, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
+// insert_unsigned_key_with_hint: unsigned keys. insert_thread_object_entry / insert_u32_with_hint: signed keys.
+GT_FUNCTION(0x08BFEBACu, insert_unsigned_key_with_hint, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
     return tree_insert_hint_n_u32(game, tree, hint, value, 0x08BFEAD4u, 0x08BFE808u, false);
 }
 
-GT_FUNCTION(0x08C1EEECu, func_08C1EEEC, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
+GT_FUNCTION(0x08C1EEECu, insert_thread_object_entry, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, u32 value)) {
     return tree_insert_hint_n_u32(game, tree, hint, value, 0x08C1EE14u, 0x08C1ED4Cu, true);
 }
 

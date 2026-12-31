@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B166F8u, enqueue_joined_path_request, Word, (Game &game, Ptr<Obj
     } else {
         func_08B17A20(game, node);
     }
-    node->f4.f2C.f8.f0 = self;
+    node->request.node.f8.f0 = self;
     const u32 prefix_length = gt_libc_strlen(game, word(game, self + 0xA0u));
     const u32 text_length = gt_libc_strlen(game, text);
     const u32 length = prefix_length + 2u + text_length;
@@ -169,9 +169,9 @@ GT_FUNCTION(0x08B195ECu, assign_record_or_clear, Void, (Game &game, Ptr<Object_0
         GT_LOCAL(Object_08B18A58, temporary, 0u);
         fill_record_or_clear(game, pointer_cast<Object_08B194E0>(&temporary), pointer, source->f4, extra, option);
         copy_handle_and_notify(game, destination, &temporary);
-        func_08B18A98(game, &temporary);
+        release_active_handle(game, &temporary);
     } else {
-        destination->f0 = 0u;
+        destination->target_object = 0u;
         destination->f4 = 0u;
         destination->f8 = 0u;
     }
@@ -200,8 +200,8 @@ GT_FUNCTION(0x08B1AC90u, write_utf8_character, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08B1B000u, get_elapsed_time, DoubleWord, (Game &game, Ptr<Object_08B1B000> self)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
-    const u32 start_low = self->f28;
-    const u32 start_high = self->f2C;
+    const u32 start_low = self->start_low;
+    const u32 start_high = self->start_high;
     gt_libc_page_heap_heap_unlock(game, self);
     u64 elapsed = 0u;
     if ((start_low | start_high) != 0u) {
@@ -216,8 +216,8 @@ GT_FUNCTION(0x08B1B0F4u, get_elapsed_fraction, Float, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     const u64 elapsed = get_elapsed_time(game, self);
     gt_libc_page_heap_heap_lock(game, self);
-    const u32 total_high = self->f34;
-    const u32 total_low = self->f30;
+    const u32 total_high = self->total_high;
+    const u32 total_low = self->total_low;
     gt_libc_page_heap_heap_unlock(game, self);
     if (signed_of(total_high) <= 0 && (total_high != 0u || total_low == 0u)) {
         return 0.0f;

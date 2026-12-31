@@ -45,11 +45,11 @@ GT_FUNCTION(0x08BB2660u, assign_counted_handle, Void, (Game &game, Ptr<Object_08
         if (uses == 0u) {
             const Ptr<Object_08BB2660_head> link = old->fC;
             const Ptr<Object_08BB3B64> pool = get_size_class_pools(game);
-            local_0.f0 = 4u;
-            Ptr<Object_08BB2660_entry> node = pool->f34;
+            local_0.key = 4u;
+            Ptr<Object_08BB2660_entry> node = pool->entry;
             if (node == 0u || node->f10 != 4u) {
-                node = Ptr<Object_08BB2660_given_v2>(find_upper_bound(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, &local_0, 0x08BB1B40u))->f0;
-                pool->f34 = node;
+                node = Ptr<Object_08BB2660_given_v2>(find_upper_bound(game, pointer_cast<u32>(pool->map.f0), pool->map.f4, &local_0, 0x08BB1B40u))->f0;
+                pool->entry = node;
             }
             if (link != 0u) {
                 const u32 count = node->f1C - 1u;
@@ -61,11 +61,11 @@ GT_FUNCTION(0x08BB2660u, assign_counted_handle, Void, (Game &game, Ptr<Object_08
             old->fC = 0u;
             release_node_chain(game, pointer_cast<Object_08BB1FF0>(old));
             const Ptr<Object_08BB3B64> handles = get_size_class_pools(game);
-            local_0.f0 = 0x14u;
-            Ptr<Object_08BB2660_entry> entry = handles->f34;
+            local_0.key = 0x14u;
+            Ptr<Object_08BB2660_entry> entry = handles->entry;
             if (entry == 0u || entry->f10 != 0x14u) {
-                entry = Ptr<Object_08BB2660_given>(find_upper_bound(game, pointer_cast<u32>(handles->f24.f0), handles->f24.f4, &local_0, 0x08BB1B40u))->f0;
-                handles->f34 = entry;
+                entry = Ptr<Object_08BB2660_given>(find_upper_bound(game, pointer_cast<u32>(handles->map.f0), handles->map.f4, &local_0, 0x08BB1B40u))->f0;
+                handles->entry = entry;
             }
             const u32 count = entry->f1C - 1u;
             const Ptr<Object_08BB2660_head> head = entry->fC;

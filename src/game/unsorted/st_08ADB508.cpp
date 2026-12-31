@@ -67,14 +67,14 @@ GT_FUNCTION(0x08ADF670u, stop_with_optional_fade, Word, (Game &game, Ptr<Object_
     if (0.0f < value) {
         return set_level_over_time(game, self, 0u, 1u, value);
     }
-    const s32 field = self->f22;
+    const s32 field = self->named_entry_id;
     if (field >= 0) set_threshold_callback(game, static_cast<u32>(field), 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
     bool marks = func_08AD97CC(game) != 0u;
     if (!marks) {
         const u32 first = get_current_thread_id(game);
         const u32 second = func_08AD9798(game);
         if (first != second) marks = true;
-        else if (self->f22 >= 0) marks = true;
+        else if (self->named_entry_id >= 0) marks = true;
         else {
             return destroy_node_2(game, self, flag);
               // v0 = the halfword the test left
@@ -83,13 +83,13 @@ GT_FUNCTION(0x08ADF670u, stop_with_optional_fade, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08ADF670_bits> bits = self + 0x8Au;
     if (flag != 0u && (bits->f1 & 0x10u) == 0u) {
         call_enter_hook(game);
-        self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 0x10u;
+        self->node_flags[0u].f0 = u8(self->node_flags[0u].f0) | 0x10u;
         bits->f1 |= 0x10u;
         call_leave_hook(game);
     }
     if ((bits->f1 & 2u) == 0u) {
         call_enter_hook(game);
-        self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 2u;
+        self->node_flags[0u].f0 = u8(self->node_flags[0u].f0) | 2u;
         bits->f1 |= 2u;
         return call_leave_hook(game);
     } else {

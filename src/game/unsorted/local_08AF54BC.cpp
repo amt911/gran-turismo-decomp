@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AF54BCu, fill_entries_with_overrides, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08C58450u, read_short_from_stream, Word, (Game &game, Ptr<Object_08C58450> stream, Ptr<u16> destination)) {
     Frame frame(game, 0x50u);
     const Saved callers(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {31u, 0x48u}});
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 0u);
+    forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 0u);
     if (u8_at(game, frame.at(0u)) == 0u) return stream;
     const u32 stream_table = stream->f0;
     put(game, frame.at(4u), 0u);

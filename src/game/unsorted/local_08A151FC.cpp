@@ -39,8 +39,8 @@ GT_FUNCTION(0x08A151FCu, create_menu_object_manager_2, Word, (Game &game, u32 ar
     const u32 sp = frame.at(0u);
     const Ptr<mMenuGameObjectManager> obj = allocate_memory(game, 0x1B0u, 4u);
     mGameObjectManager_construct_2(game, pointer_cast<mGameObjectManager>(obj));
-    obj->f0 = methods_08CD04B0;
-    const Ptr<Object_08A1A8C0> embedded_object = address_of(obj->f18);
+    obj->method_table = methods_08CD04B0;
+    const Ptr<Object_08A1A8C0> embedded_object = address_of(obj->embedded_object);
     Class_08CD0698_construct_2(game, embedded_object);
     RecursiveLock_reset(game, obj + 0xACu);
     RecursiveLock_reset(game, obj + 0xD8u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A151FCu, create_menu_object_manager_2, Word, (Game &game, u32 ar
     gt_libc_memset(game, text_buffer, 0u, 0x80u);
     gt_libc_memset(game, obj + 0x18Du, 0u, 0x20u);
     libc_strncpy(game, text_buffer, text_08CA9A84, 0x80u);
-    obj->f14 = embedded_object;
+    obj->embedded_object_pointer = embedded_object;
 
     put(game, sp, obj);  // delay slot of the call below
     return func_08A2A218(game, arg0, sp);

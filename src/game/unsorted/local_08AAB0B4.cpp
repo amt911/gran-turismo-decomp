@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32, local_24, 0x24u);
     local_24 = out;
     const auto stream = [&] {
-        const Ptr<Object_08A71B00> object = self->f4;
+        const Ptr<Object_08A71B00> object = self->stream;
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
             register_all_named_entries(game, self);
             count = number();
         }
-        const Ptr<Object_0896BF44> map = address_of(self->f8);
+        const Ptr<Object_0896BF44> map = address_of(self->map);
         const Ptr<Object_08AA97D4_node> end = self + 0xCu;
         GT_LOCAL(u32[3], key, 0xCu);
         if (count != 0u) put(game, frame.at(0x28u), end);
@@ -73,13 +73,13 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
                 put(game, frame.at(0x20u), node);
                 node->f8 = value;
                 node->f4 = 0u;
-                node->f0 = methods_08CD5368;
-                const Ptr<Object_08B5F174> position = func_08C31D6C(game, map, &key[0]);
+                node->method_table = methods_08CD5368;
+                const Ptr<Object_08B5F174> position = write_name_index_lower_bound(game, map, &key[0]);
                 Ptr<Object_08B5F174> entry = position;
                 bool insert = position == found;
                 if (!insert) {
                     const Ptr<Object_08838DA8_1> mine = key[0];
-                    const Ptr<Object_08838DA8_1> theirs = position->f10.f0;
+                    const Ptr<Object_08838DA8_1> theirs = position->entry.f0;
                     const u32 my_length = word(game, mine - 0xCu);
                     const u32 their_length = word(game, theirs - 0xCu);
                     key[1] = my_length;
@@ -92,10 +92,10 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
                 if (insert) {
                     String_copy(game, frame.at(0x18u), &key[0]);
                     put(game, frame.at(0x1Cu), 0u);
-                    entry = func_08C335FC(game, map, position, frame.at(0x18u));
+                    entry = write_name_index_hinted_insert(game, map, position, frame.at(0x18u));
                     release_string(game, frame.at(0x18u));
                 }
-                entry->f10.f4 = word(game, frame.at(0x20u));
+                entry->entry.f4 = word(game, frame.at(0x20u));
             }
             release_string(game, address_of(key[0]));
         }
@@ -110,17 +110,17 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
         object = stream();
         virtual_call(object, 0x114u, {object, target});
         const u32 count = number();
-        const Ptr<Object_08C30F28> vector = address_of(self->f38);
-        const Ptr<Object_08AA6178_1> begin = vector->f0;
-        const u32 size = (vector->f4 - begin) >> 2u;
+        const Ptr<Object_08C30F28> vector = address_of(self->vector);
+        const Ptr<Object_08AA6178_1> begin = vector->begin;
+        const u32 size = (vector->end - begin) >> 2u;
         local_4 = &g_08D74FDC;
         if (count < size)
-            erase_string_range(game, vector, begin + count * 4u, self->f38.f4);
+            erase_string_range(game, vector, begin + count * 4u, self->vector.end);
         else
-            fill_insert_strings(game, vector, self->f38.f4, count - size, &local_4);
+            fill_insert_strings(game, vector, self->vector.end, count - size, &local_4);
         release_string(game, address_of(local_4));
         for (u32 i = 0; i < count; ++i) {
-            const u32 slot = self->f38.f0 + i * 4u;
+            const u32 slot = self->vector.begin + i * 4u;
             const Ptr<Object_08A71B00> source = stream();
             construct_from_stream(game, &local_8, source);
             String_assign(game, slot, &local_8);

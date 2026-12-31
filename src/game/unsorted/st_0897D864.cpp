@@ -69,7 +69,7 @@ GT_FUNCTION(0x0897FC48u, mToolTipFace_property_map, Word, (Game &game, Ptr<mTool
     u32 field_14;
     {
         GT_FRAME(0x10u);
-        field_14 = word(game, (result = func_08BEEFA0(game)) + 0x14u);
+        field_14 = word(game, (result = get_empty_tooltip_face_property_map(game)) + 0x14u);
     }
     if (field_14 == 0u) return mWidget_property_map(game, pointer_cast<mNode>(self));
     return result;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x089842D4u, func_089842D4, Word, (Game &game, Ptr<Object_0897D5D0> 
     u32 field_14;
     {
         GT_FRAME(0x10u);
-        field_14 = word(game, (result = func_08BEF7E8(game)) + 0x14u);
+        field_14 = word(game, (result = get_empty_string_tree_list(game)) + 0x14u);
     }
     if (field_14 == 0u) return func_0897D66C(game);
     return result;

@@ -16,7 +16,7 @@ using namespace structured;
 
 // Calls the virtual slot +0x2C of the object with (object, argument, low byte of the flag, 0) and the two floats followed by 0.0.
 GT_FUNCTION(0x08AC6C48u, func_08AC6C48, Word, (Game &game, Ptr<Object_08AC6A10> object, u32 argument, u32 flag_argument, float first, float second)) {
-    const Ptr<Object_08AC6C48_table> table = object->f0;
+    const Ptr<Object_08AC6C48_table> table = object->method_table;
     const u32 target = table->f2C;
     low_word_before(game, table);
     return call_address(game, target, {object, argument, flag_argument & 0xFFu, 0u}, {first, second, 0.0f}).v0;
@@ -27,7 +27,7 @@ GT_FUNCTION(0x08AE6E4Cu, release_all_fade_nodes, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     for (;;) {
-        const Ptr<Object_08AE6DCC> node = self->f4;
+        const Ptr<Object_08AE6DCC> node = self->next;
         if (static_cast<s32>(node->f8) < 0) break;
         release_fade_node(game, node);
     }

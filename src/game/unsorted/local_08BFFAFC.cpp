@@ -29,7 +29,7 @@ void bound_member_with_query(Game &game, u32 source, u32 count, u32 argument, u3
     const u32 self = outer + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
     if ((adjustment & 1u) != 0u) member = word(game, word(game, self) + pointer);
     GT_LOCAL(u32, slot, 0u);
-    if (use == QueryUse::kFloat) construct_and_assign_entry(game, &slot, argument);
+    if (use == QueryUse::kFloat) construct_entry_and_assign(game, &slot, argument);
     else convert_to_integer_2(game, &slot, argument);
     const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);

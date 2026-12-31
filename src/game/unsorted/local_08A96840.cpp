@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A96840u, is_at_least_argument, Word, (Game &game, u32 self, u32 
     return compare_field(game, self, out, arguments, 0x34u, FieldKind::Byte, CompareOp::FieldAtLeast, text_08CB21E8, 0x08A97A6Cu);
 }
 
-GT_FUNCTION(0x08AB2158u, func_08AB2158, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08AB2158u, unsigned_byte_field_at_least, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return compare_field(game, self, out, arguments, 0x44u, FieldKind::UnsignedByte, CompareOp::FieldAtLeast, text_08CB3AF0, 0x08A97A6Cu);
 }
 

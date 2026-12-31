@@ -13,19 +13,19 @@ namespace gt::game {
 
 using namespace structured;
 
-// Updates the counter block of this+0x182C: when func_08B1A844() is non-zero the counter this[0x1858] is cleared and
+// Updates the counter block of this+0x182C: when query_exit_game_flag() is non-zero the counter this[0x1858] is cleared and
 // move_pending_nodes_to_list runs; otherwise a non-zero counter is decremented and pulse_first_waiter runs. Then tail-calls RecursiveLock_release(block).
 GT_FUNCTION(0x08B18088u, update_counter_and_wake_waiters, Word, (Game &game, Ptr<Object_08B18088> self)) {
     const Ptr<Object_08ACD404_1> block = address_of(self->f182C);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, block);
-    if (func_08B1A844(game) != 0u) {
-        self->f182C.f2C.f0 = 0u;
+    if (query_exit_game_flag(game) != 0u) {
+        self->f182C.node.f0 = 0u;
         move_pending_nodes_to_list(game, block);
     } else {
-        const u32 count = self->f182C.f2C.f0;
+        const u32 count = self->f182C.node.f0;
         if (count != 0u) {
-            self->f182C.f2C.f0 = count - 1u;
+            self->f182C.node.f0 = count - 1u;
             pulse_first_waiter(game, block);
         }
     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B18B98u, parse_decimal_digits, Word, (Game &game, Ptr<s8> start,
 
 // Appends node to the list at list+0xC (head +0, tail +4, count +8, node next at +4), clearing node's next.
 // v0 is node+4 (0 when node is null) and v1 the new count.
-GT_FUNCTION(0x08B18DC4u, func_08B18DC4, Void, (Game &game, Ptr<Object_08B18DC4> list, Ptr<Object_08B18DC4_1> node)) {
+GT_FUNCTION(0x08B18DC4u, append_node_to_external_list, Void, (Game &game, Ptr<Object_08B18DC4> list, Ptr<Object_08B18DC4_1> node)) {
     const Ptr<Object_08B18DC4_1> tail = list->f10;
     list->f10 = node;
     if (tail != 0u) tail->f4 = node;

@@ -40,9 +40,9 @@ GT_FUNCTION(0x0894499Cu, add_to_channel_level, Void, (Game &game, Ptr<Car> table
     const s32 sum = signed_of(level + rate * weight);
     s32 limit, floor;
     if (index == 1u) {
-        const Ptr<Object_0893EB08> record = address_of(table->record->f270);
+        const Ptr<Object_0893EB08> record = address_of(table->record->vehicle_state);
         limit = signed_of(record->f17);
-        floor = signed_of(record->f16);
+        floor = signed_of(record->channel_floor);
     } else {
         limit = table_08CF2AE8[index];
         floor = table_08CF2AF0[index];
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08947918u, compute_first_pair_slip_factor, Float, (Game &game, Ptr
         total = total + value;
     }
     *out = total * 0.5f * float_of(0x3C449BA5u) + float_of(0x3ECCCCCDu);
-    return car->f5F4 * 0.25f;
+    return car->drive_torque * 0.25f;
 }
 
 // Adds `amount`, scaled by the global factor at 0x08CF2EC0, to the signed byte at +0x77D of the car's state, clamped to
@@ -133,17 +133,17 @@ GT_FUNCTION(0x08949F44u, apply_requested_gear, Void, (Game &game, Ptr<Car> objec
         if (wanted == 0xFFFFFFFFu) return;
         const u32 state = car->f5F9;
         if (state != 0u) {
-            if (wanted == 0u || car->f5F8 == 0u) {
+            if (wanted == 0u || car->gear == 0u) {
                 car->f5F9 = 2u;
             } else {
-                const u32 answer = func_0895BBB4(game, address_of(object->record->f270));
+                const u32 answer = func_0895BBB4(game, address_of(object->record->vehicle_state));
                 if (answer == 0u) car->f5F9 = 3u;
-                const s32 current = signed_of(car->f5F8);
+                const s32 current = signed_of(car->gear);
                 if (current < signed_of(wanted)) {
-                    car->f74F = 1u;
+                    car->gear_change_flag = 1u;
                 } else {
                     const bool lower = signed_of(wanted) < current;
-                    if (lower) car->f74F = 0xFFu;
+                    if (lower) car->gear_change_flag = 0xFFu;
                 }
             }
         }
@@ -161,20 +161,20 @@ GT_FUNCTION(0x0894CD28u, create_element_array, Void, (Game &game, Ptr<World> con
     if (count != 0u) {
         for (u32 index = 0u; index != count; ++index) {
             const Ptr<Object_08BDFFB0> element = elements + index * 0x2100u;
-            element->f0 = methods_08CC6828;
-            element->f8 = 0u;
+            element->method_table = methods_08CC6828;
+            element->present = 0u;
             func_08958324(game, element + 0x19B0u);
-            for (u32 part = 0u; part != 4u; ++part) func_089545BC(game, address_of(element->f1E70[part]));
+            for (u32 part = 0u; part != 4u; ++part) reset_surface_query_record(game, address_of(element->f1E70[part]));
             func_08949AEC(game, address_of(element->f2000));
         }
     }
-    container->f4 = elements;
-    container->f8 = count;
+    container->elements = elements;
+    container->car_slot_count = count;
     if (signed_of(count) <= 0) return;
     for (u32 index = 0u; index != count; ++index) {
         const u32 offset = index * 0x2100u;
-        put(game, container->f4 + offset + 4u, 0u);
-        const Ptr<Object_0894CD28_element> element = container->f4 + offset;
+        put(game, container->elements + offset + 4u, 0u);
+        const Ptr<Object_0894CD28_element> element = container->elements + offset;
         element->f8 = 0u;
     }
 }
@@ -183,7 +183,7 @@ GT_FUNCTION(0x0894CD28u, create_element_array, Void, (Game &game, Ptr<World> con
 // the list when type 4 is left or entered; with `extra` != 0 also calls 0x089405AC. Returns 1, or 0 when it cannot.
 GT_FUNCTION(0x0894D9D0u, set_entry_type, Word, (Game &game, Ptr<World> list, u32 index, u32 type_source, Ptr<Object_08940218_1> extra, Ptr<Object_088A6068_1> extra_option)) {
     GT_FRAME(0x20u);
-    if (signed_of(index) >= signed_of(list->f8)) {
+    if (signed_of(index) >= signed_of(list->car_slot_count)) {
         return 0u;
     }
     const Ptr<Object_08BDFFB0> slot = func_0894CF40(game, list, index);
@@ -193,17 +193,17 @@ GT_FUNCTION(0x0894D9D0u, set_entry_type, Word, (Game &game, Ptr<World> list, u32
     const Ptr<Car> entry = get_entry_member_2010(game, list, index);
     const Ptr<CarState> state = entry->state;
     const u32 type = keep_two_or_four(game, type_source);
-    const s32 old_type = state->f3;
+    const s32 old_type = state->balance_mode;
     if (type != static_cast<u32>(old_type)) {
         if (old_type == 4) {
             send_entry_state_record(game, list, index);
         } else if (type == 4u) {
             reset_entry_state_record(game, list, index);
         }
-        state->f3 = type;
+        state->balance_mode = type;
     }
     if (extra != 0u) {
-        func_089405AC(game, entry, extra, extra_option);
+        apply_car_mode_balance_feedback(game, entry, extra, extra_option);
         return 1u;
     }
     return 1u;

@@ -18,7 +18,7 @@ using namespace structured;
 
 // Destructor body: releases the three objects at +0x40 (virtual +0x2C), destroys the two member arrays of the part at +0x54
 // (in reverse, virtual +0) and drops the shared block at +0x50 (the last destroy is a tail call).
-GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> self)) {
+GT_FUNCTION(0x088845A0u, destroy_part_arrays_and_shared_block, Word, (Game &game, Ptr<Object_088845A0> self)) {
     Ptr<Object_088845A0_block> block = 0u;
     Ptr<Object_088845A0_table> table = 0u;
     u32 destroy = 0u;
@@ -38,23 +38,23 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
         }
         const Ptr<Object_0886FA90> member = address_of(self->f54);
         const u32 first_array = self + 0xDCu;
-        self->f54.f0 = methods_08CC2590;
-        member->f4 = methods_08CC26B4;
+        self->f54.method_table = methods_08CC2590;
+        member->secondary_method_table = methods_08CC26B4;
         if (first_array != 0u) {
             for (u32 element = self + 0x12Cu; element != first_array;) {
                 element -= 0x14u;
                 call_virtual(game, element, 0u, {element});
             }
         }
-        const Ptr<Object_088845A0_second_array> second_array = address_of(member->f18[0u]);
+        const Ptr<Object_088845A0_second_array> second_array = address_of(member->second_array[0u]);
         if (second_array != 0u) {
             for (u32 element = member + 0x88u; element != second_array;) {
                 element -= 0x1Cu;
                 call_virtual(game, element, 0u, {element});
             }
         }
-        member->f0 = methods_08CBF428;
-        member->f4 = methods_08CC16A0;
+        member->method_table = methods_08CBF428;
+        member->secondary_method_table = methods_08CC16A0;
         block = self->f50;
         if (block == 0u) return methods_08CBF428;
         if (!count_down(game, block + 4u)) return 1u;
@@ -70,23 +70,23 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
 // Advances the object's point at +0x3E0 along the direction of the entry at self + 0x70 + word(self + 0x3E8) * 68: builds vectors A
 // and B, scales B by the ratio of its lengths against +0x3E0, adds the moved result to self + 8 and calls place_wheel_points_at_pose(self, self + 4, 1)
 // when the direction has positive length.
-GT_FUNCTION(0x088AD340u, func_088AD340, Void, (Game &game, Ptr<Object_088AB42C> self)) {
+GT_FUNCTION(0x088AD340u, advance_point_along_direction, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     GT_FRAME(0x60u);
     GT_LOCAL(float[2], local_20, 0x20u);
     GT_LOCAL(float[2], vector_a, 0x18u);
     GT_LOCAL(Object_08B4ABCC, vector_b, 0x28u);
-    const Ptr<Object_088AB868_2> position = address_of(self->f3E0);
-    const Ptr<Object_088AD340_point> point = bits(self->f3E0.fC);
-    const u32 index = bits(self->f3E0.f8);
+    const Ptr<Object_088AB868_2> position = address_of(self->contact_result);
+    const Ptr<Object_088AD340_point> point = bits(self->contact_result.fC);
+    const u32 index = bits(self->contact_result.f8);
     const Ptr<Object_088ABCA8_entry> entry = self + index * 68u + 0x70u;
     vector_a[0] = point->f0;
     vector_a[1] = -point->f8;
     local_20[0] = entry->f4.f0;
-    vector_b.f0 = entry->f4.f0;
-    vector_b.f4 = entry->f4.f4;
+    vector_b.x = entry->f4.f0;
+    vector_b.y = entry->f4.f4;
     local_20[1] = entry->f4.f4;
     low_word_before(game, entry);  // still in v0 if the callees leave it alone
-    subtract_vector2(game, &vector_b.f0, &vector_b.f0, &vector_a[0]);
+    subtract_vector2(game, &vector_b.x, &vector_b.x, &vector_a[0]);
     const float length = cross_vector2(game, pointer_cast<Object_088AB868_2>(&vector_b), position);
     if (!(0.0f < length)) return;
     const float own = func_08B4A708(game, position);
@@ -99,16 +99,16 @@ GT_FUNCTION(0x088AD340u, func_088AD340, Void, (Game &game, Ptr<Object_088AB42C> 
     copy[0] = vector_a[0];
     copy[1] = vector_a[1];
     subtract_vector2(game, &copy[0], &copy[0], &local_20[0]);
-    direction[1] = position->f4;
-    direction[0] = position->f0;
+    direction[1] = position->y;
+    direction[0] = position->x;
     scale_vector2(game, &direction[0], scale);
     moved[0] = copy[0];
     moved[1] = copy[1];
     add_vector2(game, &moved[0], &moved[0], &direction[0]);
     target[0] = moved[0];
     target[1] = moved[1];
-    add_vector2(game, address_of(self->f4.f4), address_of(self->f4.f4), &target[0]);
-    place_wheel_points_at_pose(game, self, address_of(self->f4), 1u);
+    add_vector2(game, address_of(self->pose.f4), address_of(self->pose.f4), &target[0]);
+    place_wheel_points_at_pose(game, self, address_of(self->pose), 1u);
 }
 
 } // namespace gt::game

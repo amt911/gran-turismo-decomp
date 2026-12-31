@@ -20,8 +20,8 @@ GT_FUNCTION(0x08AD07B8u, reset_members, Void, (Game &game, Ptr<Object_08AD07B8> 
     {
         GT_FRAME(0x10u);
         Class_08CD7B80_construct(game, address_of(self->f248));
-        self->f248.f20.fF8.f0 = 0u;
-        self->f248.f20.fF8.f4 = 0u;
+        self->f248.archive_data.file_request.method_table = 0u;
+        self->f248.archive_data.file_request.f4 = 0u;
     }
     func_08B1A5B4(game, self + 0x368u);
 }
@@ -41,19 +41,19 @@ GT_FUNCTION(0x08AD39E4u, get_table_word_by_index, Word, (Game &game, Ptr<Object_
     if (signed_of(index) < 0) {
         return 0u;
     }
-    if (index >= self->f18) {
+    if (index >= self->table_count) {
         return 0u;
     }
-    const Ptr<u32> table = self->f1C;
+    const Ptr<u32> table = self->table;
     return table[index];
 }
 
 // Finds the first entry in self's list (count +0x18, entries +0x1C) whose string equals a1 per guest::strcmp; its index or -1.
 GT_FUNCTION(0x08AD3A14u, find_entry_by_string, Word, (Game &game, Ptr<Object_08AD393C> self, Ptr<u8> text)) {
     GT_FRAME(0x20u);
-    const u32 count = self->f18;
+    const u32 count = self->table_count;
     if (count != 0u) {
-        Ptr<u32> cursor = self->f1C;
+        Ptr<u32> cursor = self->table;
         u32 index = 0u;
         for (;;) {
             const Ptr<Object_08AD3A14_entry> entry = *cursor;

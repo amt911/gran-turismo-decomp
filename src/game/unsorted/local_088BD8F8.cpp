@@ -96,7 +96,7 @@ float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address
     if (answer == 0u) {
         return ceiling;
     }
-    const float answer_2 = func_088BD6BC(game, record, source, table_address, scene, 0u);
+    const float answer_2 = blend_directional_curve_value(game, record, source, table_address, scene, 0u);
     const float weight_input = answer_2;
     const float answer_3 = iterate_square_root_estimate(game, record, source, weight_input);
     const float weight = answer_3;
@@ -239,7 +239,7 @@ u32 apply_slot_table(Game &game, u32 self, u32 source, u32 mode_word, u32 table)
     if (answer == 0u) {
         return 0u;
     }
-    func_088D671C(game, &local_0, self + 4u);
+    copy_race_parameter_block(game, &local_0, self + 4u);
     if (mode != 0u) copy_selected_fields(game, &local_0, self + 0xCu);
     else copy_selected_fields(game, &local_0, source);
     const u32 slots = frame.at(8u);

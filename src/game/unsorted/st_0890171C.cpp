@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Object_08900DE8> mesh, Ptr<Object_088D2D10_1> hit, Ptr<Vector3> from, Ptr<Vector3> to, u32 cell)) {
     GT_FRAME(0x60u);
 
-    const Ptr<Object_0890171C_grid> grid = mesh->f90 + cell * 12u;
+    const Ptr<Object_0890171C_grid> grid = mesh->grid + cell * 12u;
     const float from_x = from->x, from_y = from->y, from_z = from->z;
     const float to_x = to->x, to_y = to->y, to_z = to->z;
     const float dx = to_x - from_x, dy = to_y - from_y, dz = to_z - from_z;
@@ -25,8 +25,8 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
         return 0u;
     }
 
-    const Ptr<Object_089012D4_node> triangles = mesh->f88;
-    const Ptr<Object_0890171C_a> vertices = mesh->f80;
+    const Ptr<Object_089012D4_node> triangles = mesh->triangles;
+    const Ptr<Object_0890171C_a> vertices = mesh->vertices;
     Ptr<u32> list = grid->f4;
     u32 best = 0xFFFFFFFFu;
     float best_t = float_of(0x7F7FFFFFu);
@@ -90,14 +90,14 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
     }
 
     // Hit point, cell and triangle.
-    hit->f0 = from_x + dx * best_t;
-    hit->f4 = from->y + best_t * (to->y - from->y);
+    hit->x = from_x + dx * best_t;
+    hit->y = from->y + best_t * (to->y - from->y);
     hit->f34 = cell;
     hit->f30 = best;
-    hit->f8 = from->z + best_t * (to->z - from->z);
+    hit->z = from->z + best_t * (to->z - from->z);
 
-    const Ptr<Object_089012D4_node> triangle = mesh->f88 + best * 20u;
-    const Ptr<Object_0890171C_a> vertex_base = mesh->f80;
+    const Ptr<Object_089012D4_node> triangle = mesh->triangles + best * 20u;
+    const Ptr<Object_0890171C_a> vertex_base = mesh->vertices;
     const Ptr<Object_0890171C_a> a = vertex_base + triangle->f0 * 16u;
     const Ptr<Object_0890171C_a> c = vertex_base + triangle->f8 * 16u;
     const Ptr<Object_0890171C_a> b = vertex_base + triangle->f4 * 16u;
@@ -148,13 +148,13 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
     const float inverse = 1.0f / length;
     const float unit_x = psp_mul(best_normal_x, inverse), unit_y = psp_mul(best_normal_y, inverse);
     const float unit_z = psp_mul(best_normal_z, inverse);
-    hit->f24 = unit_z;
-    hit->f1C = unit_x;
-    hit->f20 = unit_y;
+    hit->normal_z = unit_z;
+    hit->normal_x = unit_x;
+    hit->normal_y = unit_y;
     const float dot = psp_mul(unit_x, a->f0) + psp_mul(unit_y, a->f4) +
                       psp_mul(unit_z, a->f8);
-    hit->f2C = best_t;
-    hit->f28 = -dot;
+    hit->hit_t = best_t;
+    hit->plane_offset = -dot;
     return 1u;
 }
 

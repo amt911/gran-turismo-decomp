@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
     }
     self->f7C = 1u;
 
-    const Ptr<Object_08A9C340_list> list = func_08A920E0(game, 0u);
+    const Ptr<Object_08A9C340_list> list = push_class_record_global_list(game, 0u);
     if (list != 0u) {
         for (Ptr<Object_08A9C340_list> node = list; node != 0u; node = node->f10) call_pointer(game, node->f4, {});
         for (Ptr<Object_08A9C340_list> node = list; node != 0u; node = node->f10) call_pointer(game, node->f8, {});
@@ -94,9 +94,9 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
     const u32 child = required_102(game.rt, game.ctx, self->f38, text_08CB2570);
     set_attached_object(game, child, self->f34);
     const u32 first = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
-    func_08A7BFD0(game, first, self + 0x3Cu, table_08CF6F38);
+    lookup_named_value_by_key(game, first, self + 0x3Cu, table_08CF6F38);
     const u32 second = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
-    return func_08A7BFD0(game, second, self + 0x40u, table_08CF6FEC);
+    return lookup_named_value_by_key(game, second, self + 0x40u, table_08CF6FEC);
 }
 
 // Builds a string in `out` from `source` and the string at `slot`; with an empty one, `out` gets the string at 0x08C8FA68.
@@ -133,12 +133,12 @@ GT_FUNCTION(0x08A9CEFCu, Class_08CD48C0_shut_down, Void, (Game &game, Ptr<Object
     func_08A5B8B8(game);
     reset_cache_locked(game);
     const u32 ready = u8_at(game, object + 0x7Cu);
-    const Ptr<Object_08C2F9A4> head = address_of(object->f24);
+    const Ptr<Object_08C2F9A4> head = address_of(object->list_head);
     if (ready == 0u) {
         return;
     }
 
-    const Ptr<Object_08A9CEFC_end> end = head->f0;
+    const Ptr<Object_08A9CEFC_end> end = head->head;
     put8(game, object + 0x7Cu, 0u);
     if (head != end) {
         Ptr<Object_08C2F9A4> node = head;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A9CEFCu, Class_08CD48C0_shut_down, Void, (Game &game, Ptr<Object
     list->f4 = list;
     list->f0 = list;
 
-    const Ptr<Object_08C301B0> tree = address_of(object->fC);
+    const Ptr<Object_08C301B0> tree = address_of(object->string_tree);
     const u32 sentinel = object + 0x10u;
     for (u32 node = tree->fC; node != sentinel;) node = tree_increment(game, node);
     destroy_string_subtree(game, tree, tree->f8);
@@ -186,8 +186,8 @@ GT_FUNCTION(0x08A9FA9Cu, get_global_value_by_name, Void, (Game &game, Ptr<u32> o
     const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &name, input);
-    func_08A7BFD0(game, object, address_of(result), address_of(name));
-    Symbol_release(game, &name.f0);
+    lookup_named_value_by_key(game, object, address_of(result), address_of(name));
+    Symbol_release(game, &name.symbol);
     Holder_copy_3(game, out, &result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &owner);
@@ -214,8 +214,8 @@ GT_FUNCTION(0x08AA027Cu, get_float_global_by_name, Void, (Game &game, Ptr<float>
     const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &key, source);
-    func_08A7BFD0(game, object, address_of(number), address_of(key));
-    Symbol_release(game, &key.f0);
+    lookup_named_value_by_key(game, object, address_of(number), address_of(key));
+    Symbol_release(game, &key.symbol);
 
     const Ptr<Object_08A87824> result = number;
     if (result != 0u) {

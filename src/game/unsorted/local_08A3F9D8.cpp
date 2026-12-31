@@ -151,7 +151,7 @@ GT_FUNCTION(0x08A992ACu, Array_pop, Word, (Game &game, u32 holder, u32 source)) 
     return report_value(game, holder, source, 0x08A98674u, text_08CB23CC, 0x08A983F0u, Reported::Object, 0u, false);
 }
 
-GT_FUNCTION(0x08AB0488u, func_08AB0488, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0488_3> object)) {
+GT_FUNCTION(0x08AB0488u, add_unsigned_halfword_field, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0488_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AB0488_box> box = object->f0;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08AB0488u, func_08AB0488, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08AB0508u, func_08AB0508, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0508_3> object)) {
+GT_FUNCTION(0x08AB0508u, subtract_unsigned_halfword_field, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0508_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AB0508_box> box = object->f0;

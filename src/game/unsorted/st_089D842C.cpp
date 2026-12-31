@@ -57,18 +57,18 @@ using namespace st_089D842C;
 
 // Stores the float in +0x88 when the byte at +0x8C is set, else in +0x84, then tail-calls the object's virtual +0x198.
 GT_FUNCTION(0x089D842Cu, mInterpolator_set_start_delay, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
-    const u32 offset = object->f8C == 0u ? 0x84u : 0x88u;
+    const u32 offset = object->delay_flag == 0u ? 0x84u : 0x88u;
     put_float(game, object + offset, value);
-    const Ptr<Object_089D842C_table> table = object->f0;
+    const Ptr<Object_089D842C_table> table = object->method_table;
     low_word_before(game, table);
     return call_address(game, table->f198, {object}).v0;
 }
 
 // Stores the float in +0x84 when the byte at +0x8C is set, else in +0x88, then tail-calls the object's virtual +0x198.
 GT_FUNCTION(0x089D844Cu, mInterpolator_set_end_delay, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
-    const u32 offset = object->f8C == 0u ? 0x88u : 0x84u;
+    const u32 offset = object->delay_flag == 0u ? 0x88u : 0x84u;
     put_float(game, object + offset, value);
-    const Ptr<Object_089D842C_table> table = object->f0;
+    const Ptr<Object_089D842C_table> table = object->method_table;
     low_word_before(game, table);
     return call_address(game, table->f198, {object}).v0;
 }
@@ -77,8 +77,8 @@ GT_FUNCTION(0x089D844Cu, mInterpolator_set_end_delay, Word, (Game &game, Ptr<Obj
 // and its float at +0xC is returned; otherwise virtual +0x1D0 gives the record and its float at +0x10 is returned.
 GT_FUNCTION(0x089DA4E0u, mInterpolator_getEndDuration, Float, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> value)) {
     GT_FRAME(0x10u);
-    if (object->f8C != 0u) {
-        const Ptr<Object_089D842C_table> table = object->f0;
+    if (object->delay_flag != 0u) {
+        const Ptr<Object_089D842C_table> table = object->method_table;
         const u32 lookup = table->f1D0;
         const u32 position = call_virtual(game, object, 0x1C8u, {object}).v0 - value;
         low_word_before(game, position);
@@ -142,13 +142,13 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
 GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageShape> object)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(object));
-    object->f0 = methods_08CBC738;
+    object->method_table = methods_08CBC738;
     object->f38 = methods_08CBC970;
-    object->fE8 = g_08C8CC04;
+    object->digit_count = g_08C8CC04;
     for (Ptr<Object_089E8408_current> entry = object + 0xECu; entry != object + 0x134u; ++entry) {
         entry->f0[0u] = 0u;
         entry->f0[1u] = 0u;
-        entry->f8[0u] = 0u;
+        entry->capacity[0u] = 0u;
     }
     constexpr u32 kEmptyString = &g_08D74FDC;
     object->image_path = kEmptyString;
@@ -159,14 +159,14 @@ GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageSha
     const u32 flags = with_bit_field(word(game, object + 0x140u) | 3u, 0u, 2u, 11u);
     put(game, object + 0x140u, flags);
     put(game, object + 0x144u, 0u);
-    const Ptr<Object_08A0B050> first = address_of(object->f150);
+    const Ptr<Object_08A0B050> first = address_of(object->color);
     const Ptr<Object_089DE7D4_second> second = object + 0x170u;
     const Ptr<Object_089DE7D4_third> third = address_of(object->f190);
-    first->f0 = 1.0f;
-    first->f10 = 0xFFFFFFFFu;
-    first->f4 = 1.0f;
-    first->f8 = 1.0f;
-    first->fC = 1.0f;
+    first->red = 1.0f;
+    first->color_index = 0xFFFFFFFFu;
+    first->green = 1.0f;
+    first->blue = 1.0f;
+    first->alpha = 1.0f;
     second->f0 = 0u;
     second->f10 = 0xFFFFFFFFu;
     second->f4 = 0u;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageSha
     third->fC = 1.0f;
     third->f4 = 0u;
     third->f8 = 0u;
-    object->f1B8 = 0u;
+    object->reload_flag = 0u;
     object->shadow_dx = 0.0f;
     object->f1BC = 0u;
     object->shadow_dy = 0.0f;
@@ -186,26 +186,26 @@ GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageSha
 // Texture-cell rectangle of a sprite sheet: clamps the column (+0x20A, count +0x208) and row (+0x20B, count +0x209), writes
 // the four corner coordinates from +0x1E8 and tail-calls 0x089E00E4.
 GT_FUNCTION(0x089E0188u, update_cell_texture_coords, Word, (Game &game, Ptr<mImageFace> object)) {
-    const u32 columns = object->f208;
-    u32 column = object->f20A;
+    const u32 columns = object->column_count;
+    u32 column = object->current_column;
     const s32 last_column = signed_of(columns) - 1;
     if (last_column < signed_of(column)) {
-        object->f20A = static_cast<u32>(last_column);
+        object->current_column = static_cast<u32>(last_column);
         column = static_cast<u32>(last_column);
     }
     column &= 0xFFu;
-    const u32 rows = object->f209;
+    const u32 rows = object->row_count;
     const float cell_width = 1.0f / static_cast<float>(columns);
-    u32 row = object->f20B;
+    u32 row = object->current_row;
     const float left_column = static_cast<float>(column);
     const s32 last_row = signed_of(rows) - 1;
     if (last_row < signed_of(row)) {
-        object->f20B = static_cast<u32>(last_row);
+        object->current_row = static_cast<u32>(last_row);
         row = static_cast<u32>(last_row);
     }
     const float cell_height = 1.0f / static_cast<float>(rows);
-    const u32 stored_column = object->f20A;
-    const u32 stored_row = object->f20B;
+    const u32 stored_column = object->current_column;
+    const u32 stored_row = object->current_row;
     row &= 0xFFu;
 
     const float left = cell_width * left_column;
@@ -214,14 +214,14 @@ GT_FUNCTION(0x089E0188u, update_cell_texture_coords, Word, (Game &game, Ptr<mIma
     const float bottom = cell_height * static_cast<float>(stored_row + 1u);
     const float top = cell_height * static_cast<float>(row);
     const float top_again = cell_height * static_cast<float>(stored_row);
-    object->f1E8[0u].f0 = left;
-    object->f1F0 = right;
+    object->texture_rect[0u].f0 = left;
+    object->texture_right_1 = right;
     object->f1F8 = right;
-    object->f200 = left_again;
-    object->f204 = bottom;
-    object->f1E8[0u].f4 = top;
-    object->f1F4 = top_again;
-    object->f1FC = bottom;
+    object->texture_left_2 = left_again;
+    object->texture_bottom_2 = bottom;
+    object->texture_rect[0u].f4 = top;
+    object->texture_top_1 = top_again;
+    object->texture_bottom_1 = bottom;
 
     return update_boxes_match_flag(game, object);
 }
@@ -230,8 +230,8 @@ GT_FUNCTION(0x089E0188u, update_cell_texture_coords, Word, (Game &game, Ptr<mIma
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
 GT_FUNCTION(0x089E2548u, mImageFace_destroy, Word, (Game &game, Ptr<mImageFace> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
-    object->f38 = methods_08CBC71C;
+    object->method_table = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    object->secondary_method_table = methods_08CBC71C;
     for (u32 offset = 0x220u; offset >= 0x20Cu; offset -= 4u) gt_core_holder_destroy(game, object + offset);
     release_string_574(game.rt, game.ctx, object + 0x1ACu, frame.at(2u));
     release_string_574(game.rt, game.ctx, object + 0x1A8u, frame.at(1u));
@@ -245,7 +245,7 @@ GT_FUNCTION(0x089E4B34u, Class_08CCF8B0_construct_2, Word, (Game &game, Ptr<Obje
     Class_08CCFD98_construct(game, object, a1);
     constexpr u32 kVtable = methods_08CCF8B0;
     object->f1C = 1.0f;
-    object->f0 = kVtable;
+    object->method_table = kVtable;
     object->f12 = 0u;
     object->f14 = 0u;
     object->f18 = 1.0f;

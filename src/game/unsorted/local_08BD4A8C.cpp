@@ -51,26 +51,26 @@ GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08A
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 reference = frame.at(8u);
-    func_08BD3C3C(game, reference, object);
+    lock_task_shared_pointer(game, reference, object);
     call_virtual(game, object, 0xCu, {object, 0u});
 
-    const u32 state = object->f4;
+    const u32 state = object->state;
     u32 result;
     if (state == 0xFAu) {
-        const Ptr<Object_08B159BC> worker = pointer_cast<Object_08B159BC>(object->f8);
-        const u32 busy = worker->fA8;
+        const Ptr<Object_08B159BC> worker = pointer_cast<Object_08B159BC>(object->request);
+        const u32 busy = worker->busy_flag;
         result = worker + 0xA8u;
         if (busy == 0u) {
-            const u32 request = worker->fB8;
-            const Ptr<Object_08BD4A8C_manager> manager = object->f38;
+            const u32 request = worker->request;
+            const Ptr<Object_08BD4A8C_manager> manager = object->manager;
             put(game, object + 0x7Cu, request);
             const Ptr<Object_08BD4A8C_found> found = func_089624EC(game, manager + 4u);
             const Ptr<Object_08BBD3B4> record = found->f0;
             u32 data = word(game, object + 0x7Cu);
             if (record != 0u) {
-                const Ptr<Object_08ACD404_1> lock = address_of(record->f6C);
+                const Ptr<Object_08ACD404_1> lock = address_of(record->lock);
                 RecursiveLock_acquire(game, lock);
-                data = allocate_aligned_block_3(game, address_of(record->f8), data, 0x80u);
+                data = allocate_aligned_block_3(game, address_of(record->allocator), data, 0x80u);
                 RecursiveLock_release(game, lock);
 
                 const Ptr<Object_088AFBA4_owner_v2> member = found->f4;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08A
 
                 const Ptr<Object_08BAEEBC> created = static_cast<u32>(operator_new(game, 0x18u));
                 created->f4 = 1u;
-                created->f0 = methods_08CC2F90;
+                created->method_table = methods_08CC2F90;
                 created->f8 = 1u;
                 created->fC = data;
                 created->f10 = source;
@@ -93,12 +93,12 @@ GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08A
 
                 const u32 allocated = local_4;
                 if (allocated == 0u) {
-                    const Ptr<Object_08ACD404_1> source_lock = address_of(source->f6C);
-                    const Ptr<Object_08B2C2E0> queue = address_of(source->f8);
+                    const Ptr<Object_08ACD404_1> source_lock = address_of(source->lock);
+                    const Ptr<Object_08B2C2E0> queue = address_of(source->allocator);
                     RecursiveLock_acquire(game, source_lock);
                     free_block_3(game, queue, data);
                     const u32 amount = get_largest_free_block_size(game, queue);
-                    if (amount == source->f68) move_pending_nodes_to_list(game, source_lock);
+                    if (amount == source->capacity) move_pending_nodes_to_list(game, source_lock);
                     RecursiveLock_release(game, source_lock);
                 }
                 release_block(game, member);
@@ -116,25 +116,25 @@ GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08A
             assign_block_881(game, object + 0x84u, holder, 0u);
             release_block(game, holder);
             release_block(game, local_4);
-            object->f4 = 0x107u;
+            object->state = 0x107u;
             result = start_request_2(game, object, object->f80, word(game, object + 0x7Cu), reference);
         }
     } else if (state == 0x107u) {
-        const Ptr<Object_08B159BC> worker = pointer_cast<Object_08B159BC>(object->f8);
-        const u32 busy = worker->fA8;
+        const Ptr<Object_08B159BC> worker = pointer_cast<Object_08B159BC>(object->request);
+        const u32 busy = worker->busy_flag;
         result = worker;
         if (busy == 0u) {
             relocate_track_block(game, object->f80, 0u);
             place_all_textures(game, object->f80, 0xFFFFFFFFu);
-            const Ptr<Object_08BD4A8C_manager> owner = object->f38;
+            const Ptr<Object_08BD4A8C_manager> owner = object->manager;
             owner->f13C = object->f80;
             result = assign_block_881(game, owner + 0x140u, object->f84.f0, owner);
         }
     } else if (state == 0u) {
         start_keyed_request(game, object, 0u, object + 0x3Cu, 1u, 0u);
-        object->f4 = 0xFAu;
+        object->state = 0xFAu;
         call_virtual(game, object, 0xCu, {object, reference});
-        const Ptr<Object_08B159BC> worker = pointer_cast<Object_08B159BC>(object->f8);
+        const Ptr<Object_08B159BC> worker = pointer_cast<Object_08B159BC>(object->request);
         result = call_virtual(game, worker, 8u, {worker}).v0;
     } else {
         result = 0x107u;

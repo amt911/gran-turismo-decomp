@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A772E4u, resolve_member_and_invoke, Word, (Game &game, u32 self,
 }
 
 // Like 0x08A772E4 but the output is a1 and the object's virtual slot 0x1C is called with (a1, sp+8).
-GT_FUNCTION(0x08A776F8u, func_08A776F8, Word, (Game &game, u32 self, u32 output, Ptr<u32> input)) {
+GT_FUNCTION(0x08A776F8u, resolve_member_chain_to_output, Word, (Game &game, u32 self, u32 output, Ptr<u32> input)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, first, 4u);

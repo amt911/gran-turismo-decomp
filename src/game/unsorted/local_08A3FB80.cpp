@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A3FB80u, mGameInputData_button, Word, (Game &game, u32 out, u32 
     return frame_pair_assign(game, out, source, 0x08A3F684u, text_08CADA84);
 }
 
-GT_FUNCTION(0x08A83960u, func_08A83960, Word, (Game &game, Ptr<Object_08A83960> pair_value, u32 out, u32, Ptr<Object_08A83960_3> holder_ref)) {
+GT_FUNCTION(0x08A83960u, emit_pair_signed_less, Word, (Game &game, Ptr<Object_08A83960> pair_value, u32 out, u32, Ptr<Object_08A83960_3> holder_ref)) {
     return pair_compare_emit(game, pair_value, out, holder_ref, text_08CB168C, 0x40u, PairOrder::SignedLess);
 }
 

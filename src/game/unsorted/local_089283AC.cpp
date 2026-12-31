@@ -15,7 +15,7 @@ namespace {
 // Sets the four animation-state pairs through the global state table.
 void set_state_pairs(Game &game, const u32 (&pairs)[4][2]) {
     for (const auto &pair : pairs) {
-        const u32 table = func_08916474(game);
+        const u32 table = get_static_zero_flag_instance(game);
         func_089161A0(game, table, 0u, pair[0], pair[1]);
     }
 }
@@ -29,8 +29,8 @@ GT_FUNCTION(0x089283ACu, update_state_machine, Void, (Game &game, Ptr<Object_089
     Game &entry_game = game;
     Saved saved(entry_game.rt, entry_game.ctx, frame,
                 {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
-    if (self->f1FB8 == 0xAu) {
-        const u32 state = self->f1B20.f1FC;
+    if (self->mode == 0xAu) {
+        const u32 state = self->state_machine.kind;
         if (state == 1u || state == 2u) {
             set_state_pairs(game, {{1u, 1u}, {0u, 0u}, {2u, 0u}, {3u, 0u}});
         } else if (state == 3u) {
@@ -43,7 +43,7 @@ GT_FUNCTION(0x089283ACu, update_state_machine, Void, (Game &game, Ptr<Object_089
     } else {
         set_state_pairs(game, {{0u, 0u}, {1u, 0u}, {2u, 0u}, {3u, 0u}});
     }
-    const Ptr<Object_08927148_1> phase = self->f1FB8;
+    const Ptr<Object_08927148_1> phase = self->mode;
     if (phase == 0xBu) {
         if (is_neither_flag_set(game, self) != 0u) return;
         const u32 object = func_089273D8(game, self);
@@ -54,9 +54,9 @@ GT_FUNCTION(0x089283ACu, update_state_machine, Void, (Game &game, Ptr<Object_089
     }
     if (phase != 0u && phase != 3u) return;
     if (is_neither_flag_set(game, self) != 0u) {
-        if (phase == 0u && self->f1FC == 0x22u) return;
+        if (phase == 0u && self->state == 0x22u) return;
         frame.close();
-        step_cursor_on_input(game, self, address_of(self->f2184[0u]));
+        step_cursor_on_input(game, self, address_of(self->modes[0u]));
         return;
     }
     const u32 previous = cycle_selected_entry(game, self, other);
@@ -65,19 +65,19 @@ GT_FUNCTION(0x089283ACu, update_state_machine, Void, (Game &game, Ptr<Object_089
     u32 answer = 0u;
     if (step != 1u) {
         answer = cycle_counter_on_query(game, self);
-        mode = self->f2050;
+        mode = self->mode_counter;
     }
     const bool same = previous == 1u;
-    if (same || answer == 1u || u32(self->f2054) != step) {
+    if (same || answer == 1u || u32(self->step) != step) {
         if (mode == 0u) set_mode_and_apply(game, self, 3u);
-        else select_entry_from_record(game, self, address_of(self->f2184[1u]));
+        else select_entry_from_record(game, self, address_of(self->modes[1u]));
     }
-    self->f2054 = step;
+    self->step = step;
     if (mode != 1u) return;
-    const Ptr<Object_08927148_1> slot = address_of(self->f2184[1u]);
+    const Ptr<Object_08927148_1> slot = address_of(self->modes[1u]);
     step_cursor_on_input(game, self, slot);
     if (same) {
-        slot->f8 = slot->fC;
+        slot->current_index = slot->next_index;
         select_entry_from_record(game, self, slot);
         set_target_vehicle(game, self, other, self->f1FB0);
     }

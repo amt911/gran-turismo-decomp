@@ -92,7 +92,7 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
     if (used < size) {
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), first + (used << 2), Ptr<Object_088414AC_object_v2>(object)->f14.f4);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.f4, used - size, &spare);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.f4, used - size, &spare);
     }
     gt_core_holder_destroy(game, &spare);
     if (out != address_of(list)) (void)gt_core_holder_reset(game, out, list);

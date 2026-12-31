@@ -71,20 +71,20 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
     // ---- 0x1DC: a flagged window is rebuilt cell by cell, then an empty one is reset.
     if (self->f1DC != 0u) {
         self->f1DC = 0u;
-        u32 row = self->f1C0;
-        u32 row_end = self->f1C4;
+        u32 row = self->row_start;
+        u32 row_end = self->row_end;
         if (!less(row_end, row)) {
-            u32 column_end = self->f1BC;
-            u32 column = self->f1B8;
+            u32 column_end = self->column_end;
+            u32 column = self->column_start;
             for (;;) {
                 if (!less(column_end, column)) {
                     for (;;) {
                         const u32 cell = get_cell_index(game, pointer_cast<mIconBox>(self), column, row);
                         set_item_visible(game, self, cell, 0u);
-                        column_end = self->f1BC;
+                        column_end = self->column_end;
                         ++column;
                         if (less(column_end, column)) {
-                            row_end = self->f1C4;
+                            row_end = self->row_end;
                             ++row;
                             break;
                         }
@@ -93,43 +93,43 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
                     ++row;
                 }
                 if (less(row_end, row)) break;
-                column = self->f1B8;
+                column = self->column_start;
             }
         }
         if (less(row_end, row)) {
-            self->f1BC = 0xFFFFFFFFu;
-            self->f1C4 = 0xFFFFFFFFu;
-            self->f1B8 = 0u;
-            self->f1C0 = 0u;
+            self->column_end = 0xFFFFFFFFu;
+            self->row_end = 0xFFFFFFFFu;
+            self->column_start = 0u;
+            self->row_start = 0u;
         }
     }
 
     // ---- 0x1A8: the two shapes that follow the selected cell keep its column size at +0x18 / +0x1C.
-    const u32 state_word = self->f1A8;
+    const u32 state_word = self->state_word;
     const s32 state = static_cast<s32>(state_word);
     if (state >= 0 || state == -1) {
         if (state >= 0) mIconBox_set_focus_index(game, self, state_word);
         put_float(game, self + 0x194u, get_horizontal_scroll_offset(game, self));
         const float second = get_vertical_scroll_offset(game, self);
-        const u32 index = self->f19C;
+        const u32 index = self->focus_index;
         put_float(game, self + 0x198u, second);
         if (!less(index, 0u)) {
             const u32 first_slot = get_current_array_element(game, self, index);
-            put_float(game, first_slot + 0x18u, psp_mul(self->f150.f8[0u].f8, self->f138));
+            put_float(game, first_slot + 0x18u, psp_mul(self->source.f8[0u].f8, self->horizontal_scroll));
             const Ptr<Object_089EA1C0_second_slot> second_slot = get_current_array_element(game, self, index);
-            second_slot->f1C = psp_mul(self->f150.f14, self->f13C);
+            second_slot->f1C = psp_mul(self->source.f14, self->vertical_scroll);
         }
-        self->f1A8 = 0xFFFFFFFEu;
+        self->state_word = 0xFFFFFFFEu;
     }
 
     // ---- 0x38C: the frame's time scale, then the early out when no cell is selected.
-    const float scale = self->f134;
+    const float scale = self->scale;
     const float slice = psp_mul(scale, func_089A8E94(game, owner));
-    const u32 selected = self->f19C;
+    const u32 selected = self->focus_index;
     if (!less(selected, 0u)) {
         // 0x3A0: the step of one cell plus its half extent, and the four window edges get_four_halfwords fills.
-        const float x_step = self->f150.f8[0u].f8 + as_float(s16_at(game, self + 0x128u));
-        const float y_step = self->f150.f14 + as_float(s16_at(game, self + 0x12Au));
+        const float x_step = self->source.f8[0u].f8 + as_float(s16_at(game, self + 0x128u));
+        const float y_step = self->source.f14 + as_float(s16_at(game, self + 0x12Au));
         get_four_halfwords(game, self, address_of(local_20), address_of(local_24), address_of(local_28), address_of(local_2C));
 
         // 0x3E0: one-frame steps for both axes (f20 / f21) and the current X.
@@ -144,42 +144,42 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             } else if (delta < -x_max) {
                 put_float(game, self + 0x194u, x_now - x_max);
             } else {
-                put_float(game, self + 0x194u, step_value_toward_target_2(game, self, x_now, x_old, self->f150.f8[0u].f8, slice));
+                put_float(game, self + 0x194u, step_value_toward_target_2(game, self, x_now, x_old, self->source.f8[0u].f8, slice));
             }
         }
-        const Ptr<Object_08A0E918> x_target = func_08994810(game, self);
+        const Ptr<Object_08A0E918> x_target = get_horizontal_scrollbar(game, self);
         if (x_target != 0u) {
-            set_fade_window(game, x_target, -float_at(game, self + 0x194u), x_max, x_turned, self->f150.f8[0u].f8);
+            set_fade_window(game, x_target, -float_at(game, self + 0x194u), x_max, x_turned, self->source.f8[0u].f8);
         }
 
         // 0x488: the previous column range, then the new one from the geometry (or the whole grid on a wrap).
-        self->f1C8 = self->f1B8;
-        self->f1CC = self->f1BC;
+        self->f1C8 = self->column_start;
+        self->f1CC = self->column_end;
         if (x_turned < x_max) {
-            self->f1B8 = 0u;
-            self->f1BC = self->f150.f4 - 1u;
+            self->column_start = 0u;
+            self->column_end = self->source.f4 - 1u;
         } else {
-            const u32 count = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
+            const u32 count = compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self));
             const float x_position = float_at(game, self + 0x194u);
             const float first_edge = -x_position - as_float(static_cast<s32>(local_20));
             const float second_edge =
                 (x_max - x_position) + as_float(static_cast<s32>(local_24));
-            const float span = psp_mul(x_step, as_float(static_cast<s32>(count))) + self->f150.f8[0u].f8;
+            const float span = psp_mul(x_step, as_float(static_cast<s32>(count))) + self->source.f8[0u].f8;
             if (span < first_edge) {
-                self->f1B8 = count + truncated_word((first_edge - span) / x_step) + 1u;
+                self->column_start = count + truncated_word((first_edge - span) / x_step) + 1u;
             } else {
-                self->f1B8 = truncated_word(first_edge / x_step);
+                self->column_start = truncated_word(first_edge / x_step);
             }
             if (span < second_edge) {
                 const u32 truncated = truncated_word((second_edge - span) / x_step);
-                const u32 again = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
-                self->f1BC = truncated + again + 1u;
+                const u32 again = compute_horizontal_cursor_position(game, pointer_cast<Object_089E4EA0>(self));
+                self->column_end = truncated + again + 1u;
             } else {
-                self->f1BC = truncated_word(second_edge / x_step);
+                self->column_end = truncated_word(second_edge / x_step);
             }
-            if (static_cast<s32>(self->f1B8) < 0) self->f1B8 = 0u;
-            if (!less(self->f1BC, self->f150.f4)) {
-                self->f1BC = self->f150.f4 - 1u;
+            if (static_cast<s32>(self->column_start) < 0) self->column_start = 0u;
+            if (!less(self->column_end, self->source.f4)) {
+                self->column_end = self->source.f4 - 1u;
             }
         }
 
@@ -195,55 +195,55 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             } else if (delta < -y_max) {
                 put_float(game, self + 0x198u, y_now - y_max);
             } else {
-                put_float(game, self + 0x198u, step_value_toward_target_2(game, self, y_now, y_old, self->f150.f14, slice));
+                put_float(game, self + 0x198u, step_value_toward_target_2(game, self, y_now, y_old, self->source.f14, slice));
             }
         }
-        const Ptr<Object_08A0E918> y_target = func_089948A8(game, self);
+        const Ptr<Object_08A0E918> y_target = get_vertical_scrollbar(game, self);
         if (y_target != 0u) {
-            set_fade_window(game, y_target, -float_at(game, self + 0x198u), y_max, y_turned, self->f150.f14);
+            set_fade_window(game, y_target, -float_at(game, self + 0x198u), y_max, y_turned, self->source.f14);
         }
 
         // 0x638: the previous row range, then the new one (or the whole grid on a wrap).
-        self->f1D0 = self->f1C0;
-        self->f1D4 = self->f1C4;
+        self->f1D0 = self->row_start;
+        self->f1D4 = self->row_end;
         if (y_turned < y_max) {
-            self->f1C0 = 0u;
-            self->f1C4 = bits(self->f150.f8[0u].f0) - 1u;
+            self->row_start = 0u;
+            self->row_end = bits(self->source.f8[0u].f0) - 1u;
         } else {
-            const u32 count = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
+            const u32 count = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
             const float y_position = float_at(game, self + 0x198u);
             const float first_edge = -y_position - as_float(static_cast<s32>(local_28));
             const float second_edge =
                 (y_max - y_position) + as_float(static_cast<s32>(local_2C));
-            const float span = psp_mul(y_step, as_float(static_cast<s32>(count))) + self->f150.f14;
+            const float span = psp_mul(y_step, as_float(static_cast<s32>(count))) + self->source.f14;
             if (span < first_edge) {
-                self->f1C0 = count + truncated_word((first_edge - span) / y_step) + 1u;
+                self->row_start = count + truncated_word((first_edge - span) / y_step) + 1u;
             } else {
-                self->f1C0 = truncated_word(first_edge / y_step);
+                self->row_start = truncated_word(first_edge / y_step);
             }
             if (span < second_edge) {
                 const u32 truncated = truncated_word((second_edge - span) / y_step);
-                const u32 again = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
-                self->f1C4 = truncated + again + 1u;
+                const u32 again = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
+                self->row_end = truncated + again + 1u;
             } else {
-                self->f1C4 = truncated_word(second_edge / y_step);
+                self->row_end = truncated_word(second_edge / y_step);
             }
-            if (static_cast<s32>(self->f1C0) < 0) self->f1C0 = 0u;
-            if (!less(self->f1C4, bits(self->f150.f8[0u].f0))) {
-                self->f1C4 = bits(self->f150.f8[0u].f0) - 1u;
+            if (static_cast<s32>(self->row_start) < 0) self->row_start = 0u;
+            if (!less(self->row_end, bits(self->source.f8[0u].f0))) {
+                self->row_end = bits(self->source.f8[0u].f0) - 1u;
             }
         }
 
         // 0x724: the row range clamped, then the walk over the new window (0x778).
-        u32 row_first = self->f1C0;
+        u32 row_first = self->row_start;
         if (static_cast<s32>(row_first) < 0) {
             row_first = 0u;
-            self->f1C0 = 0u;
+            self->row_start = 0u;
         }
-        u32 row_last = self->f1C4;
-        if (!less(row_last, bits(self->f150.f8[0u].f0))) {
-            row_last = bits(self->f150.f8[0u].f0) - 1u;
-            self->f1C4 = row_last;
+        u32 row_last = self->row_end;
+        if (!less(row_last, bits(self->source.f8[0u].f0))) {
+            row_last = bits(self->source.f8[0u].f0) - 1u;
+            self->row_end = row_last;
         }
         if (!less(row_last, row_first)) {
             const float half = -0.5f;
@@ -252,24 +252,24 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             float cell_x = 0.0f;                                  // f26: the current cell's x
             float cell_y = y_origin + psp_mul(y_step, as_float(static_cast<s32>(row_first))) +
                            as_float(static_cast<s32>(local_28));  // f27
-            u32 column_end = self->f1BC;
-            float y_base = self->f150.f14;
+            u32 column_end = self->column_end;
+            float y_base = self->source.f14;
             for (;;) {
-                u32 column = self->f1B8;
+                u32 column = self->column_start;
                 cell_x = float_at(game, self + 0x194u) + psp_mul(x_step, as_float(static_cast<s32>(column))) +
                          as_float(static_cast<s32>(local_20));
                 if (!less(column_end, column)) {
                     for (;;) {
-                        if (less(column, self->f150.f4) && less(row, bits(self->f150.f8[0u].f0))) {
+                        if (less(column, self->source.f4) && less(row, bits(self->source.f8[0u].f0))) {
                             // 0x7D4: a cell of the window: its own extent when it is the selected one, then the
                             // neighbour gaps get_cell_gap_x / get_cell_gap_y answer; a non-positive gap is the base size.
                             const u32 cell = get_cell_index(game, pointer_cast<mIconBox>(self), column, row);
-                            const float width = self->f150.f8[0u].f8;
+                            const float width = self->source.f8[0u].f8;
                             float own_x = width;
                             float own_y = y_base;
-                            if (cell == self->f19C) {
-                                own_x = psp_mul(width, self->f138);
-                                own_y = psp_mul(y_base, self->f13C);
+                            if (cell == self->focus_index) {
+                                own_x = psp_mul(width, self->horizontal_scroll);
+                                own_y = psp_mul(y_base, self->vertical_scroll);
                             }
                             float gap_x = get_cell_gap_x(game, self, column, row);
                             float gap_y = get_cell_gap_y(game, self, column, row);
@@ -278,32 +278,32 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
                             float placed_x = cell_x;
                             if (own_x != gap_x) {
                                 gap_x = step_value_toward_target_2(game, self, own_x, gap_x, own_x - width, slice);
-                                placed_x = cell_x + psp_mul(gap_x - self->f150.f8[0u].f8, half);
+                                placed_x = cell_x + psp_mul(gap_x - self->source.f8[0u].f8, half);
                             }
                             float placed_y = cell_y;
                             if (own_y != gap_y) {
-                                gap_y = step_value_toward_target_2(game, self, own_y, gap_y, own_y - self->f150.f14, slice);
-                                placed_y = cell_y + psp_mul(gap_y - self->f150.f14, half);
+                                gap_y = step_value_toward_target_2(game, self, own_y, gap_y, own_y - self->source.f14, slice);
+                                placed_y = cell_y + psp_mul(gap_y - self->source.f14, half);
                             }
-                            if (cell == self->f19C) {
-                                placed_x = cell_x + psp_mul(gap_x - self->f150.f8[0u].f8, half);
-                                placed_y = cell_y + psp_mul(gap_y - self->f150.f14, half);
+                            if (cell == self->focus_index) {
+                                placed_x = cell_x + psp_mul(gap_x - self->source.f8[0u].f8, half);
+                                placed_y = cell_y + psp_mul(gap_y - self->source.f14, half);
                             }
                             set_cell_position(game, self, column, row, placed_x, placed_y);
                             set_cell_gap(game, self, column, row, gap_x, gap_y);
-                            cell_x = cell_x + (self->f150.f8[0u].f8 + as_float(s16_at(game, self + 0x128u)));
+                            cell_x = cell_x + (self->source.f8[0u].f8 + as_float(s16_at(game, self + 0x128u)));
                             if (static_cast<s32>(self->f1A4) < 0) {
                                 set_item_flag_bit19(game, self, cell, 0u);
                             }
-                            column_end = self->f1BC;
-                            y_base = self->f150.f14;
+                            column_end = self->column_end;
+                            y_base = self->source.f14;
                         }
                         ++column;
                         if (!less(column_end, column)) continue;
                         break;
                     }
                 }
-                const u32 row_limit = self->f1C4;
+                const u32 row_limit = self->row_end;
                 ++row;
                 cell_y = cell_y + (y_base + as_float(s16_at(game, self + 0x12Au)));
                 if (less(row_limit, row)) break;
@@ -312,7 +312,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
 
         // ---- 0x9A4: one last selected-cell note, then the two holders the delegates fill.
         if (static_cast<s32>(self->f1A4) < 0) {
-            set_item_flag_bit19(game, self, self->f19C, self->f150.f0 & 1u);
+            set_item_flag_bit19(game, self, self->focus_index, self->source.f0 & 1u);
         }
         GT_LOCAL(u32, low_holder, 0x30u);   // s7
         GT_LOCAL(u32, high_holder, 0x34u);  // fp
@@ -321,16 +321,16 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
 
         // ---- 0x9E8: the cells of the new window that were already visible count down (get_item_short_value, set_item_short_value);
         // the ones outside the previous window are marked and placed.
-        u32 row_now = self->f1C0;
-        u32 row_last_seen = self->f1C4;
+        u32 row_now = self->row_start;
+        u32 row_last_seen = self->row_end;
         if (!less(row_last_seen, row_now)) {
-            u32 column_end = self->f1BC;
-            u32 column = self->f1B8;
+            u32 column_end = self->column_end;
+            u32 column = self->column_start;
             for (;;) {
                 if (less(column_end, column)) {
                     // an empty column range still costs this row
                 } else {
-                    if (less(column, self->f150.f4) && less(row_now, bits(self->f150.f8[0u].f0))) {
+                    if (less(column, self->source.f4) && less(row_now, bits(self->source.f8[0u].f0))) {
                         const u32 cell = get_cell_index(game, pointer_cast<mIconBox>(self), column, row_now);
                         const bool was_visible = !less(column, self->f1C8) &&
                                                  !less(self->f1CC, column) &&
@@ -353,15 +353,15 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
                                 hold_cell(game, address_of(low_holder), address_of(local_14), frame.at(0x10u), cell);
                             }
                         }
-                        column_end = self->f1BC;
+                        column_end = self->column_end;
                     }
                     ++column;
                     if (!less(column_end, column)) continue;
-                    row_last_seen = self->f1C4;
+                    row_last_seen = self->row_end;
                 }
                 ++row_now;
                 if (less(row_last_seen, row_now)) break;
-                column = self->f1B8;
+                column = self->column_start;
             }
         }
 
@@ -375,12 +375,12 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
                 if (less(old_column_end, old_column)) {
                     // an empty column range still costs this row
                 } else {
-                    if (less(old_column, self->f150.f4) && less(old_row, bits(self->f150.f8[0u].f0))) {
+                    if (less(old_column, self->source.f4) && less(old_row, bits(self->source.f8[0u].f0))) {
                         const u32 cell = get_cell_index(game, pointer_cast<mIconBox>(self), old_column, old_row);
-                        const bool still_visible = !less(old_column, self->f1B8) &&
-                                                   !less(self->f1BC, old_column) &&
-                                                   !less(old_row, self->f1C0) &&
-                                                   !less(self->f1C4, old_row);
+                        const bool still_visible = !less(old_column, self->column_start) &&
+                                                   !less(self->column_end, old_column) &&
+                                                   !less(old_row, self->row_start) &&
+                                                   !less(self->row_end, old_row);
                         if (!still_visible && is_item_visible(game, self, cell) != 0u) {
                             set_item_visible(game, self, cell, 0u);
                             set_item_short_value(game, self, cell, 0u);
@@ -413,11 +413,11 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             const Ptr<Object_089EA1C0_value> value = local_3C;
             if (value == 0u) gt_core_null_object_check(game);
             value->f18 = 0x0Au;
-            push_event(game, owner->f14, &local_3C);
+            push_event(game, owner->event_listener, &local_3C);
             (void)gt_core_holder_destroy(game, &local_3C);
             (void)gt_core_holder_destroy(game, &box);
         }
-        if (self->f184 != 0u && high_holder != 0u) {
+        if (self->animation != 0u && high_holder != 0u) {
             GT_LOCAL(u32, box, 0x3Cu);  // s3
             ArrayObject_make(game, &box, 1u);
             const u32 inner = word(game, box + 0x14u);
@@ -428,7 +428,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             const Ptr<Object_089EA1C0_value_v2> value = local_38;
             if (value == 0u) gt_core_null_object_check(game);
             value->f18 = 0x14u;
-            push_event(game, owner->f14, &local_38);
+            push_event(game, owner->event_listener, &local_38);
             (void)gt_core_holder_destroy(game, &local_38);
             (void)gt_core_holder_destroy(game, &box);
         }
@@ -438,9 +438,9 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
 
     // ---- 0xAF38: the selected-cell delegate (self[0x18C]) when the selection changed.
     if (word(game, self + 0x18Cu) != 0u) {
-        const u32 current = self->f19C;
+        const u32 current = self->focus_index;
         if (!less(current, 0u)) {
-            const u32 previous = self->f1A0;
+            const u32 previous = self->previous_index;
             if (current != previous) {
                 GT_LOCAL(u32, box, 0x38u);
                 ArrayObject_make(game, &box, 2u);
@@ -457,9 +457,9 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
                     (void)gt_core_holder_reset(game, second_slot, local_0);
                 }
                 (void)gt_core_holder_destroy(game, &local_0);
-                self->f1A0 = current;
+                self->previous_index = current;
                 add_new_script_event_2(game, address_of(local_3C), owner, self, self + 0x18Cu, address_of(box));
-                push_event(game, owner->f14, &local_3C);
+                push_event(game, owner->event_listener, &local_3C);
                 (void)gt_core_holder_destroy(game, &local_3C);
                 (void)gt_core_holder_destroy(game, &box);
             }

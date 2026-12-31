@@ -107,10 +107,10 @@ GT_FUNCTION(0x08858298u, mCarParameter_serialize_to_map, Word, (Game &game, Ptr<
     u32 block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(Ptr<Object_08858298_block>(block)));
     Ptr<Object_08858298_block>(block)->f0 = kBlockVtable;
-    Symbol_copy(game, address_of(Ptr<Object_08858298_block>(block)->f14), &local_8.f0);
+    Symbol_copy(game, address_of(Ptr<Object_08858298_block>(block)->f14), &local_8.symbol);
     local_C = block;  // the delay slot of the jal
     Holder_copy(game, &local_18, address_of(local_C));
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     const u32 found = func_088A747C(game, scene);
     adhoc_new_integer_object(game, address_of(local_14), found);
     call_address(game, callback, {target, address_of(local_18), address_of(local_14)});
@@ -126,10 +126,10 @@ GT_FUNCTION(0x08858298u, mCarParameter_serialize_to_map, Word, (Game &game, Ptr<
     block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(Ptr<Object_08858298_block_v2>(block)));
     Ptr<Object_08858298_block_v2>(block)->f0 = kBlockVtable;
-    Symbol_copy(game, address_of(Ptr<Object_08858298_block_v2>(block)->f14), &local_0.f0);
+    Symbol_copy(game, address_of(Ptr<Object_08858298_block_v2>(block)->f14), &local_0.symbol);
     local_4 = block;  // the delay slot of the jal
     Holder_copy(game, &local_10, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     call_address(game, callback, {target, address_of(local_10), address_of(local_20)});
     gt_core_holder_destroy(game, &local_10);
     Holder_copy_3(game, out, &holder);
@@ -158,8 +158,8 @@ GT_FUNCTION(0x088584A0u, mCarParameter_read_from_object_attributes, Word, (Game 
         Symbol_from_text(game, tmp, text_08C9E55C);
         const Ptr<hSymbol> node = allocate_memory(game, 0x18u, 4u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
-        node->f0 = pointer_cast<u8>(methods_08CB6B88);
-        Symbol_copy(game, address_of(node->f14), tmp);
+        node->method_table = pointer_cast<u8>(methods_08CB6B88);
+        Symbol_copy(game, address_of(node->symbol_value), tmp);
         put(game, holder, node);
         Holder_copy(game, key, holder);
         Symbol_release(game, tmp);
@@ -181,8 +181,8 @@ GT_FUNCTION(0x088584A0u, mCarParameter_read_from_object_attributes, Word, (Game 
             Symbol_from_text(game, tmp, text_08C9E564);
             const Ptr<hSymbol> node = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
-            node->f0 = pointer_cast<u8>(methods_08CB6B88);
-            Symbol_copy(game, address_of(node->f14), tmp);
+            node->method_table = pointer_cast<u8>(methods_08CB6B88);
+            Symbol_copy(game, address_of(node->symbol_value), tmp);
             put(game, holder, node);
             Holder_copy(game, key, holder);
             Symbol_release(game, tmp);
@@ -310,15 +310,15 @@ GT_FUNCTION(0x08858958u, MCarObject_initialize, Word, (Game &game, u32, u32 sour
 GT_FUNCTION(0x08858BE0u, mCarObject_construct_2, Void, (Game &game, Ptr<mCarObject> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD128;
+    self->method_table = methods_08CBD128;
     const Ptr<Object_088A3654> member = static_cast<u32>(operator_new(game, 0x430u));
-    func_088A4D18(game, member);
-    self->f14.f0 = member;
+    construct_mcar_object_member(game, member);
+    self->member.f0 = member;
     if (g_08D751F0->f0 == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D751F0))) != 0) {
         g_08D751F8 = methods_08CBF308;
         cxa_guard_release(game, &g_08D751F0);
     }
-    self->f14.f4 = &g_08D751F8;
+    self->member.f4 = &g_08D751F8;
 }
 
 // Constructor: vtable 0x08CBD128u at +0; a member of 0x430u bytes from 0x08B62344, built by 0x088A4D18u, at +0x14u.
@@ -329,11 +329,11 @@ GT_FUNCTION(0x08858C90u, mCarObject_construct, Void, (Game &game, Ptr<mCarObject
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD128;
+    self->method_table = methods_08CBD128;
     const Ptr<Object_088A3654> member = static_cast<u32>(operator_new(game, 0x430u));
-    func_088A4D18(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08858C90_handle> handle = address_of(self->f14);
+    construct_mcar_object_member(game, member);
+    self->member.f0 = member;
+    const Ptr<Object_08858C90_handle> handle = address_of(self->member);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D751F0);
     const Ptr<u32> object = &g_08D751F8;
     const u32 flag = static_cast<u32>(*guard);

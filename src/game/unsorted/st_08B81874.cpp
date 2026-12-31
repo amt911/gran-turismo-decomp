@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B81874u, multiply_by_power_of_five, Word, (Game &game, Ptr<Objec
         if (node == 0u) {
             node = create_big_integer(game, context, 0x271u);
             context->f48 = node;
-            node->f0 = 0u;
+            node->next = 0u;
         }
         for (;;) {
             const bool bit = (rest & 1) != 0;
@@ -72,11 +72,11 @@ GT_FUNCTION(0x08B81874u, multiply_by_power_of_five, Word, (Game &game, Ptr<Objec
                 value = combined;
             }
             if (rest == 0) break;
-            Ptr<Object_08B81630_1> next = node->f0;
+            Ptr<Object_08B81630_1> next = node->next;
             if (next == 0u) {
                 next = multiply_big_integers(game, context, node, node);
-                node->f0 = next;
-                next->f0 = 0u;
+                node->next = next;
+                next->next = 0u;
             }
             node = next;
         }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B820E0u, divide_big_integers_as_double, DoubleWord, (Game &game,
     u32 first_high = static_cast<u32>(first_pair >> 32);
     const u32 second_low = static_cast<u32>(second_pair);
     u32 second_high = static_cast<u32>(second_pair >> 32);
-    const u32 span = (first->f10 - second->f10) << 5;
+    const u32 span = (first->count - second->count) << 5;
     const u32 difference = local_0 - local_4 + span;
     const u32 adjustment = difference << 20;
     if (signed_of(difference) > 0) {
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B820E0u, divide_big_integers_as_double, DoubleWord, (Game &game,
 
 // Builds a holder with 0x08A9B748 from the data at 0x08CF6ED8 and stores what it holds in the holder at object + 0x14.
 GT_FUNCTION(0x08B85394u, hAny_reset_member_to_default, Word, (Game &game, Ptr<hAny> self)) {
-    const Ptr<u32> member = address_of(self->f14);
+    const Ptr<u32> member = address_of(self->held_object);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
     func_08A9B748(game, address_of(local), &g_08CF6ED8);
@@ -132,14 +132,14 @@ GT_FUNCTION(0x08B85E00u, create_chars_from_range, Word, (Game &game, Ptr<u8> beg
         const Ptr<Object_08B85E00_block> block = func_08B8543C(game, length, 0u);
         chars = address_of(block->fC);
         if (length == 1u) {
-            chars->f0[0u] = *begin;
+            chars->buffer[0u] = *begin;
         } else {
             gt_libc_memcpy(game, chars, begin, length);
         }
         const u32 terminator = g_08CB7430;
         block->f0 = length;
         block->f8 = 0u;
-        chars->f0[length] = terminator;
+        chars->buffer[length] = terminator;
     }
     return chars;
 }

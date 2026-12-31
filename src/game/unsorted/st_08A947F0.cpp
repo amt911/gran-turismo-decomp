@@ -29,26 +29,26 @@ GT_FUNCTION(0x08A947F0u, resize_buffer, Word, (Game &game, Ptr<hByteData> self, 
     GT_FRAME(0x10u);
     u32 end;
     if (value == 0u) {
-        const Ptr<Object_0880D054_2> old = self->f14;
+        const Ptr<Object_0880D054_2> old = self->buffer;
         if (old != 0u) gt_libc_free(game, old);
-        self->f14 = 0u;
-        self->f18 = 0u;
+        self->buffer = 0u;
+        self->capacity = 0u;
         end = 0u;
     } else {
-        end = self->f18;
+        end = self->capacity;
         if (value != end) {
             const u32 limit = self->align;
-            const Ptr<Object_0880D054_2> old = self->f14;
-            self->f18 = value;
+            const Ptr<Object_0880D054_2> old = self->buffer;
+            self->capacity = value;
             const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_memalign(game, limit, value));
-            self->f14 = buffer;
+            self->buffer = buffer;
             if (old != 0u) {
                 const u32 cap = self->size;
-                const u32 count = self->f18;
-                gt_libc_memcpy(game, buffer, address_of(old->f0[0u]), count < cap ? count : cap);
+                const u32 count = self->capacity;
+                gt_libc_memcpy(game, buffer, address_of(old->buffer[0u]), count < cap ? count : cap);
                 gt_libc_free(game, old);
             }
-            end = self->f18;
+            end = self->capacity;
         }
     }
     const u32 smaller = end < self->size ? 1u : 0u;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A99680u, func_08A99680, Void, (Game &game, Ptr<Object_08A99680> 
 // self = an object: 0x08AA97D4(self) initialises it; registers eleven (global string, vtable) entries in the map at
 // self+8 through 0x08C338D4, each with a freshly allocated 8-byte node, and releases each temporary string.
 GT_FUNCTION(0x08AA9D84u, register_named_entries, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
-    const Ptr<Object_0896BF44> map_object = address_of(self->f8);
+    const Ptr<Object_0896BF44> map_object = address_of(self->map);
     GT_FRAME(0x60u);
     clear_all_containers(game, self);
     struct Registration {

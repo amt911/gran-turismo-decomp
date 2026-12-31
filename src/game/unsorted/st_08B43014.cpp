@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B44948u, service_next_pending_entry, Void, (Game &game, Ptr<Obje
         send_throttled_timestamp(game, object, 0u);
         return;
     }
-    for (Ptr<Object_08B44948_link> link = func_08B3F3C8(game, address_of(object->f8DC)); link != 0u; link = link->f8) {
+    for (Ptr<Object_08B44948_link> link = func_08B3F3C8(game, address_of(object->slot_map)); link != 0u; link = link->f8) {
         const Ptr<Object_08B40A40_1> entry = link->f0;
         const u32 skipped = entry->f4;
         if (skipped != 0u) continue;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B44948u, service_next_pending_entry, Void, (Game &game, Ptr<Obje
                 return;
             }
         }
-        const Ptr<Object_08B46270> holder = object->fB0;
+        const Ptr<Object_08B46270> holder = object->owner;
         call_virtual(game, holder, 0x50u, {holder, entry + 0x12u});
         reset_both_records(game, &local_8);
         gt_libc_memset(game, &local_0, 0u, 0x58u);

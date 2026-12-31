@@ -84,39 +84,39 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
         gt_libc_page_heap_heap_lock(game, lock);
         update_visible_cells(game, pointer_cast<Object_089699D8>(self), target);
 
-        s32 row = signed_of(self->f1C0);
-        s32 last_row = signed_of(self->f1C4);
+        s32 row = signed_of(self->first_row);
+        s32 last_row = signed_of(self->last_row);
         if (!(last_row < row)) {
             s32 last_column = s32_at(game, self + 0x1BCu);
             do {
                 s32 column = s32_at(game, self + 0x1B8u);
                 if (!(last_column < column)) {
                     do {
-                        if (column < signed_of(self->f154) && row < signed_of(self->f158)) {
+                        if (column < signed_of(self->column_count) && row < signed_of(self->row_count)) {
                             const u32 cell = get_cell_index(game, self, static_cast<u32>(column), static_cast<u32>(row));
                             const Ptr<Object_08808D54> object = place_item_widget(game, pointer_cast<Object_089699D8>(self), cell);
                             if (object != 0u) {
-                                const u32 known = self->f15C;
+                                const u32 known = self->holder;
                                 if (known == 0u || object != known) update_child_and_inherit_flags(game, pointer_cast<Object_08A009CC>(self), target, object);
                             }
                             const bool active = mWidget_get_focus(game, pointer_cast<mWidget>(self)) != 0u;
                             if (active && cell == word(game, self + 0x19Cu)) {
-                                if (self->f1D8 != 0u && (self->fE0 & 0x01000000u) == 0u) {
-                                    const Ptr<Object_08808D54> preferred = self->f190;
+                                if (self->state != 0u && (self->fE0 & 0x01000000u) == 0u) {
+                                    const Ptr<Object_08808D54> preferred = self->preferred_object;
                                     const Ptr<Object_08808D54> subject = preferred != 0u ? preferred : object;
                                     if (subject != 0u && mWidget_get_can_focus(game, subject) != 0u) {
-                                        func_089AFF3C(game, target, subject);
+                                        set_widget_focus_locked(game, target, subject);
                                     }
                                 }
                                 last_column = s32_at(game, self + 0x1BCu);
-                                self->f1D8 = 0u;
+                                self->state = 0u;
                             } else {
                                 last_column = s32_at(game, self + 0x1BCu);
                             }
                         }
                         ++column;
                     } while (!(last_column < column));
-                    last_row = signed_of(self->f1C4);
+                    last_row = signed_of(self->last_row);
                 }
                 ++row;
             } while (!(last_row < row));
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, 
 }
 
 // Reads a flag byte from the stream (a1) and stores (byte != 0) as bit 4 of the word at +0x150 of the object (a0).
-GT_FUNCTION(0x089EBE18u, func_089EBE18, Word, (Game &game, Ptr<Object_089EBE18> self, u32 stream)) {
+GT_FUNCTION(0x089EBE18u, read_flag_from_stream, Word, (Game &game, Ptr<Object_089EBE18> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 value = frame.at(1u);
     read_through_078(game.rt, game.ctx, stream, frame.at(4u), methods_08CCD9C0, value, frame.at(0u));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x089EC7BCu, write_byte_and_count, Word, (Game &game, Ptr<Object_089
     GT_FRAME(0x10u);
     const Ptr<Object_08A71AB8> stream = self->f10;
     require_object_078(game.rt, game.ctx, stream, text_08CA7CD0);
-    func_08A71AB8(game, stream, value);
+    write_stream_byte_check_status(game, stream, value);
     const u32 written = self->f28 + 1u;
     self->f28 = written;
     return written;
@@ -239,13 +239,13 @@ GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace
     if (source == 0u) return;
 
     const u32 field_234 = word(game, source + 0x234u);
-    const u32 field_230 = source->f22C.f4;
+    const u32 field_230 = source->movie_data.f4;
     const u32 field_22C = word(game, source + 0x22Cu);
     bits(self->f234) = field_234;
     self->f230 = field_230;
     self->graph_type = field_22C;
     String_assign(game, self + 0x238u, source + 0x238u);
-    String_assign(game, address_of(self->f23C), source + 0x23Cu);
+    String_assign(game, address_of(self->string), source + 0x23Cu);
     const u32 field_248 = word(game, source + 0x248u);
     const u32 field_24C = word(game, source + 0x24Cu);
     const u32 field_250 = word(game, source + 0x250u);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace
     put(game, self + 0x24Cu, field_24C);
     put(game, self + 0x250u, field_250);
     put(game, self + 0x254u, field_254);
-    set_point_data(game, self, address_of(source->f264));
+    set_point_data(game, self, address_of(source->point_data));
 }
 
 // Reads a text from the stream (a1), builds a value from it with 0x089ECF44 and stores it in the object (a0) with 0x089F0054.
@@ -294,20 +294,20 @@ GT_FUNCTION(0x089F12C4u, mFunctionEvent_construct, Void, (Game &game, Ptr<mFunct
     const Ptr<Object_089F1120_range> vector = self + 0x20u;
     const u32 bytes = count * 4u;
     mEvent_construct(game, pointer_cast<Object_089FD978>(self));
-    self->f0 = methods_08CBA5F8;
+    self->method_table = methods_08CBA5F8;
     Holder_copy_3(game, self + 0x1Cu, parent);
-    self->f20 = 0u;
+    self->begin = 0u;
     vector->f4 = 0u;
     vector->f8 = 0u;
     const u32 block = allocate_memory(game, bytes, 4u);
     vector->f8 = block + bytes;
-    self->f20 = block;
+    self->begin = block;
     vector->f4 = block;
     GT_LOCAL(u32, holder, 4u);
     Holder_make_empty(game, address_of(holder));
     fill_with_holder_copies(game, block, count, &holder);
     gt_core_holder_destroy(game, &holder);
-    u32 begin = self->f20;
+    u32 begin = self->begin;
     vector->f4 = bytes + begin;
     if (signed_of(count) > 0) {
         for (u32 index = 0u;;) {
@@ -316,7 +316,7 @@ GT_FUNCTION(0x089F12C4u, mFunctionEvent_construct, Void, (Game &game, Ptr<mFunct
             if (source != slot) gt_core_holder_reset(game, slot, *source);
             ++source;
             if (count == index) break;
-            begin = self->f20;
+            begin = self->begin;
         }
     }
 }

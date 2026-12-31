@@ -139,7 +139,7 @@ GT_FUNCTION(0x08877FB0u, set_target_direction, Void, (Game &game, Ptr<Object_088
 
 // Script command (a0 = the object, text = the script arguments): turns the first argument into an index (0x08A517A4) and passes it
 // to 0x0886F8AC on part 5 of the named item of the object.
-GT_FUNCTION(0x088780E8u, func_088780E8, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
+GT_FUNCTION(0x088780E8u, set_named_item_part_five, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
     GT_FRAME(0x30u);
     const u32 values = frame.at(4u);
     Tokenizer_start(game, values, text);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x088783D4u, set_value_on_all_children_command, Void, (Game &game, P
         const s32 count = signed_of(func_0886B2E0(game, object->f0));
         for (s32 i = 0; i < count; ++i) {
             const u32 child = get_node_value_at_index_2(game, object->f0, static_cast<u32>(i));
-            if (child != 0u && func_0886A950(game, child, text_08CA0088) != 0u) {
+            if (child != 0u && compare_object_tag_string(game, child, text_08CA0088) != 0u) {
                 const Ptr<Object_0887E1B0> part = get_child(game, child, 2u);
                 func_08881D04(game, part, value);
             }
@@ -222,7 +222,7 @@ GT_FUNCTION(0x088785C8u, set_override_values_command, Void, (Game &game, Ptr<Obj
 
 // Script command (a0 = the object, text = the script arguments): reads a float, clamped to zero when negative or missing, and
 // passes it to 0x0886F89C on part 5 of every child of the object's target.
-GT_FUNCTION(0x08878B68u, func_08878B68, Void, (Game &game, Ptr<Object_08878B68> self, u32 text)) {
+GT_FUNCTION(0x08878B68u, apply_float_to_all_child_parts, Void, (Game &game, Ptr<Object_08878B68> self, u32 text)) {
     GT_FRAME(0x40u);
     const u32 values = frame.at(4u);
     Tokenizer_start(game, values, text);

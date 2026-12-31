@@ -58,7 +58,7 @@ static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
     const u32 result = func_08A61624(game, host);
     const u32 owner = holder;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08A90BF4(game, owner, result);
+    set_weak_smart_pointer(game, owner, result);
     finish(game, result, self + 8u, address_of(holder));
     return gt_core_holder_destroy(game, &holder);
 }

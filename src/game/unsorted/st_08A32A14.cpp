@@ -59,24 +59,24 @@ using namespace structured;
 using namespace st_08A32A14;
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
-GT_FUNCTION(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value)) {
+GT_FUNCTION(0x08A32A14u, construct_mxml_member, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value)) {
     const Ptr<Object_08C1ABE0> member = address_of(object->f408);
-    member->f0 = 0u;
+    member->begin = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
-    member->f4 = 0u;
-    member->f8 = 0u;
+    member->end = 0u;
+    member->capacity = 0u;
     return insert_holder_into_vector(game, member, 0u, value);
 }
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
 GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> object, Ptr<u32> value)) {
     const Ptr<Object_08C1ABE0> member = address_of(object->f408);
-    member->f0 = 0u;
+    member->begin = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
-    member->f4 = 0u;
-    member->f8 = 0u;
+    member->end = 0u;
+    member->capacity = 0u;
     return insert_holder_into_vector(game, member, 0u, value);
 }
 
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A34788u, create_new_thread, Word, (Game &game, u32 holder)) {
 GT_FUNCTION(0x08A34BACu, mThread_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 set_text = table->f108;
     String_from_text(game, &text, text_08CACE80, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A35594u, mSound_construct, Void, (Game &game, Ptr<mSound> object
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<u32> first_member = address_of(object->f14);
-    object->f0 = methods_08CCE588;
+    object->method_table = methods_08CCE588;
     mMusic_new_object(game, first_member);
     mMusic_new_object(game, object + 0x18u);
     func_08A3A91C(game, object + 0x1Cu, first_member);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> 
 GT_FUNCTION(0x08A37258u, mRText_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
-    const Ptr<Object_0880FA20_table> table = object->f0;
+    const Ptr<Object_0880FA20_table> table = object->method_table;
     const u32 set_text = table->f108;
     String_from_text(game, &text, text_08CAD0CC, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});

@@ -43,7 +43,7 @@ GT_FUNCTION(0x08812720u, draw_three_digit_number, Void, (Game &game, Ptr<Object_
     if (window == 0u) return;
     const Ptr<u32> list = address_of(self->f210);
     if (get_vertex_count(game, window) != 0xCu) {
-        window->fE8 = 6u;
+        window->digit_count = 6u;
         resize_vertices(game, window, 0xCu);
         resize_texture_coords(game, window, 0xCu);
         resize_vector4_list(game, window, 0xCu);

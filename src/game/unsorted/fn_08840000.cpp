@@ -136,7 +136,7 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
         erase_holder_range(game, pointer_cast<Object_089E8408_current>(member), first + (found << 2), holder->f14.f4);
     } else {
         const Ptr<u32> limit = holder->f14.f4;
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(member), limit, found - static_cast<u32>(size), &empty);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(member), limit, found - static_cast<u32>(size), &empty);
     }
     gt_core_holder_destroy(game, &empty);
     const u32 destination = word(game, frame.at(0x60u));
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08841774u, mReplayInfo_holder_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0884177Cu, func_0884177C, Word, (Game &game, Ptr<Object_0881B068> self)) {
-    return self->f0[1u].f0;
+    return self->interface_objects[1u].begin;
 }
 
 GT_FUNCTION(0x08841784u, mReplayInfo_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -240,12 +240,12 @@ GT_FUNCTION(0x088418F4u, mReplayInfo_holder_from_2, Word, (Game &game, Ptr<u32> 
 // runs with self->+0x14 and both words are cleared; SlotObject_destroy(self); tail jump to free_memory(self, 0x1C, 4).
 GT_FUNCTION(0x08841A60u, mReplayInfo_destroy_and_free, Void, (Game &game, Ptr<mReplayInfo> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CBD9A8;
-    const u32 object = self->f14.f4;
+    self->method_table = methods_08CBD9A8;
+    const u32 object = self->handle.f4;
     if (object != 0u) {
-        call_virtual(game, object, 0u, {object, self->f14.f0});
-        self->f14.f4 = 0u;
-        self->f14.f0 = 0u;
+        call_virtual(game, object, 0u, {object, self->handle.f0});
+        self->handle.f4 = 0u;
+        self->handle.f0 = 0u;
     }
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     frame.close();
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08841A60u, mReplayInfo_destroy_and_free, Void, (Game &game, Ptr<mR
 
 // MReplayInfo_initialize(target, replay_info, count, holder): nothing when count <= 0. Otherwise r = func_0884177C(w) for the word w of the
 // value object mReplayInfo_holder_from fills (gt_core_null_object_check(0x08C9C584) when 0), which is destroyed; with o = holder->+0
-// (gt_core_null_object_check(0x08C9C520) when 0), adhoc_new_integer_object(temp, func_0888F374(r, o's slot 0xDC (o, 0), o's slot 0xD8)) builds
+// (gt_core_null_object_check(0x08C9C520) when 0), adhoc_new_integer_object(temp, load_replay_data_through_holder(r, o's slot 0xDC (o, 0), o's slot 0xD8)) builds
 // a value object that goes to target.
 GT_FUNCTION(0x08841AD0u, MReplayInfo_initialize, Void, (Game &game, u32 target, u32 replay_info, u32 count, Ptr<Object_08841AD0_3> holder)) {
     if (signed_of(count) <= 0) return;
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08841AD0u, MReplayInfo_initialize, Void, (Game &game, u32 target, 
     object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, object, 0xD8u, {object}).v0;
-    const u32 result = func_0888F374(game, found, first, second);
+    const u32 result = load_replay_data_through_holder(game, found, first, second);
     adhoc_new_integer_object(game, address_of(temporary), result);
     {
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
@@ -547,11 +547,11 @@ GT_FUNCTION(0x08843230u, mReplayInfo_construct, Void, (Game &game, Ptr<mReplayIn
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD9A8;
+    self->method_table = methods_08CBD9A8;
     const Ptr<Object_0888EC10> member = static_cast<u32>(operator_new(game, 0x8u));
     create_object_and_get_singleton(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08843230_handle> handle = address_of(self->f14);
+    self->handle.f0 = member;
+    const Ptr<Object_08843230_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = table_08D75180;
     const Ptr<u32> object = table_08D75188;
     const u32 flag = static_cast<u32>(*guard);
@@ -684,7 +684,7 @@ GT_FUNCTION(0x088438D0u, MRaceBuildParameter_flushClientCandidates, Word, (Game 
     const Ptr<Object_08843404> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088D43A8> inner = func_08843404(game, object);
-    func_088D43A8(game, inner);
+    clear_record_storage(game, inner);
     return gt_core_holder_destroy(game, &sp);
 }
 

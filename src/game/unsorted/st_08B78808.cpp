@@ -50,9 +50,9 @@ GT_FUNCTION(0x08B789A4u, seek_stream_reentrant, Word, (Game &game, Ptr<u32> reen
         const Ptr<Object_08B35E30> current = libc_reent(game);
         initialize_standard_streams(game, current);
     }
-    const u32 mode = file->fC;
+    const u32 mode = file->flags;
     if ((mode & 0x100u) != 0u && (mode & 8u) != 0u) flush_stream_2(game, file);
-    const u32 seek = file->f28;
+    const u32 seek = file->seek;
     if (seek == 0u) {
         *reent = 0x1Du;
         return 0xFFFFFFFFu;
@@ -62,24 +62,24 @@ GT_FUNCTION(0x08B789A4u, seek_stream_reentrant, Word, (Game &game, Ptr<u32> reen
     const auto release_ungetc = [&](Ptr<Object_08B789A4_base_release_ungetc> base) -> bool {
         if (base == 0u) return false;
         if (base == file + 0x40u) {
-            file->f30 = 0u;
+            file->ungetc_pointer = 0u;
             return false;
         }
         const u32 current = libc_reent(game);
-        func_08B354A4(game, current, file->f30);
-        file->f30 = 0u;
+        func_08B354A4(game, current, file->ungetc_pointer);
+        file->ungetc_pointer = 0u;
         return true;
     };
     // Flushes, seeks with the caller's offset and whence, and empties the read buffer.
     const auto flush_and_seek = [&]() -> u32 {
         if (flush_stream_2(game, file) != 0u) return 0xFFFFFFFFu;
-        if (call_address(game, seek, {file->f1C, offset, whence}).v0 == 0xFFFFFFFFu) return 0xFFFFFFFFu;
-        release_ungetc(file->f30);
-        const u32 flags = file->fC;
-        const Ptr<Object_08B7B3C0_1> base = file->f10;
-        file->fC = flags & ~0x20u;
-        file->f0 = base;
-        file->f4 = 0u;
+        if (call_address(game, seek, {file->handle, offset, whence}).v0 == 0xFFFFFFFFu) return 0xFFFFFFFFu;
+        release_ungetc(file->ungetc_pointer);
+        const u32 flags = file->flags;
+        const Ptr<Object_08B7B3C0_1> base = file->buffer_start;
+        file->flags = flags & ~0x20u;
+        file->cursor = base;
+        file->unread_count = 0u;
         return 0u;
     };
 
@@ -87,22 +87,22 @@ GT_FUNCTION(0x08B789A4u, seek_stream_reentrant, Word, (Game &game, Ptr<u32> reen
     bool have_position = false;
     if (whence == 1u) {
         flush_stream_2(game, file);
-        u32 flags = file->fC;
+        u32 flags = file->flags;
         if ((flags & 0x1000u) != 0u) {
-            position = file->f40.f10;
+            position = file->ungetc_buffer.f10;
         } else {
             low_word_before(game, 0u);  // the flag test that leads here leaves 0
-            position = call_address(game, seek, {file->f1C, 0u, 1u}).v0;
+            position = call_address(game, seek, {file->handle, 0u, 1u}).v0;
             if (position == 0xFFFFFFFFu) {
                 return 0xFFFFFFFFu;
             }
-            flags = file->fC;
+            flags = file->flags;
         }
         if ((flags & 4u) != 0u) {
-            position -= file->f4;
-            if (file->f30 != 0u) position -= file->f3C;
-        } else if ((flags & 8u) != 0u && file->f0 != 0u) {
-            position += file->f0 - file->f10;
+            position -= file->unread_count;
+            if (file->ungetc_pointer != 0u) position -= file->saved_count;
+        } else if ((flags & 8u) != 0u && file->cursor != 0u) {
+            position += file->cursor - file->buffer_start;
         }
         offset += position;
         whence = 0u;
@@ -112,8 +112,8 @@ GT_FUNCTION(0x08B789A4u, seek_stream_reentrant, Word, (Game &game, Ptr<u32> reen
         return 0xFFFFFFFFu;
     }
 
-    if (file->f10 == 0u) allocate_stream_buffer(game, file);
-    u32 flags = file->fC;
+    if (file->buffer_start == 0u) allocate_stream_buffer(game, file);
+    u32 flags = file->flags;
     if ((flags & 0x81Au) != 0u) {
         return flush_and_seek();
     }
@@ -121,63 +121,63 @@ GT_FUNCTION(0x08B789A4u, seek_stream_reentrant, Word, (Game &game, Ptr<u32> reen
         // Only a regular file behind the default seek function can be optimized.
         bool regular = false;
         if (seek == 0x08B7B804u) {
-            const s32 handle = file->fE;
+            const s32 handle = file->descriptor;
             if (handle >= 0) {
                 const u32 failed = call_and_store_error(game, pointer_cast<Object_08B78EC8>(reent), static_cast<u32>(handle), frame.at(0u));
-                flags = file->fC;
+                flags = file->flags;
                 regular = failed == 0u && (word(game, frame.at(4u)) & 0xF000u) == 0x8000u;
             }
         }
         if (!regular) {
-            file->fC = flags | 0x800u;
+            file->flags = flags | 0x800u;
             return flush_and_seek();
         }
-        file->f40.fC = 0x400u;
+        file->ungetc_buffer.fC = 0x400u;
         flags |= 0x400u;
-        file->fC = flags;
+        file->flags = flags;
     }
 
     u32 target = offset;
     if (whence != 0u) {
-        const s32 handle = file->fE;
+        const s32 handle = file->descriptor;
         if (call_and_store_error(game, pointer_cast<Object_08B78EC8>(reent), static_cast<u32>(handle), frame.at(0u)) != 0u) {
             return flush_and_seek();
         }
         const u32 size = word(game, frame.at(0x10u));
-        flags = file->fC;
+        flags = file->flags;
         target = offset + size;
     }
 
     if (!have_position) {
         if ((flags & 0x1000u) != 0u) {
-            position = file->f40.f10;
+            position = file->ungetc_buffer.f10;
         } else {
             low_word_before(game, 0u);  // the flag test that leads here leaves 0
-            position = call_address(game, seek, {file->f1C, 0u, 1u}).v0;
+            position = call_address(game, seek, {file->handle, 0u, 1u}).v0;
             if (position == 0xFFFFFFFFu) {
                 return flush_and_seek();
             }
-            flags = file->fC;
+            flags = file->flags;
         }
     }
     // The window of file positions the buffer covers: [window_start, window_start + window_size).
-    const u32 unread = file->f4;
-    const Ptr<Object_08B789A4_base_release_ungetc> ungetc = file->f30;
+    const u32 unread = file->unread_count;
+    const Ptr<Object_08B789A4_base_release_ungetc> ungetc = file->ungetc_pointer;
     if (!have_position) position -= unread;
     u32 window_start = 0u;
     u32 window_size = 0u;
     Ptr<Object_08B7B3C0_1> base = 0u;
     if (ungetc != 0u) {
-        const u32 saved_unread = file->f3C;
+        const u32 saved_unread = file->saved_count;
         if (!have_position) position -= saved_unread;
-        const Ptr<Object_08B7B3C0_1> saved_end = file->f38;
-        base = file->f10;
+        const Ptr<Object_08B7B3C0_1> saved_end = file->saved_position;
+        base = file->buffer_start;
         const u32 span = saved_end - base;
         window_size = span + saved_unread;
         window_start = unread + position - span;
     } else {
-        const Ptr<Object_08B7B3C0_1> next = file->f0;
-        base = file->f10;
+        const Ptr<Object_08B7B3C0_1> next = file->cursor;
+        base = file->buffer_start;
         const u32 consumed = next - base;
         window_size = consumed + unread;
         window_start = position - consumed;
@@ -185,53 +185,53 @@ GT_FUNCTION(0x08B789A4u, seek_stream_reentrant, Word, (Game &game, Ptr<u32> reen
 
     if ((flags & 0x2000u) == 0u && signed_of(target) >= signed_of(window_start) && target < window_size + window_start) {
         const u32 skip = target - window_start;
-        file->f0 = base + skip;
-        file->f4 = window_size - skip;
-        if (release_ungetc(ungetc)) flags = file->fC;
-        file->fC = flags & ~0x20u;
+        file->cursor = base + skip;
+        file->unread_count = window_size - skip;
+        if (release_ungetc(ungetc)) flags = file->flags;
+        file->flags = flags & ~0x20u;
         return 0u;
     }
 
-    const u32 mask = 0u - file->f40.fC;
+    const u32 mask = 0u - file->ungetc_buffer.fC;
     const u32 aligned = target & mask;
     low_word_before(game, mask);
-    if (call_address(game, seek, {file->f1C, aligned, 0u}).v0 == 0xFFFFFFFFu) {
+    if (call_address(game, seek, {file->handle, aligned, 0u}).v0 == 0xFFFFFFFFu) {
         return flush_and_seek();
     }
-    const Ptr<Object_08B7B3C0_1> start = file->f10;
-    const Ptr<Object_08B789A4_base_release_ungetc> pushed = file->f30;
-    file->f4 = 0u;
-    file->f0 = start;
+    const Ptr<Object_08B7B3C0_1> start = file->buffer_start;
+    const Ptr<Object_08B789A4_base_release_ungetc> pushed = file->ungetc_pointer;
+    file->unread_count = 0u;
+    file->cursor = start;
     release_ungetc(pushed);
-    const u32 status = file->fC;
+    const u32 status = file->flags;
     const u32 remaining = target - aligned;
-    file->fC = status & ~0x20u;
+    file->flags = status & ~0x20u;
     if (remaining == 0u) {
         return 0u;
     }
     if (refill_read_buffer(game, file) != 0u) {
         return flush_and_seek();
     }
-    const u32 filled = file->f4;
+    const u32 filled = file->unread_count;
     if (filled < remaining) {
         return flush_and_seek();
     }
-    const Ptr<Object_08B7B3C0_1> next = file->f0;
-    file->f4 = filled - remaining;
-    file->f0 = next + remaining;
+    const Ptr<Object_08B7B3C0_1> next = file->cursor;
+    file->unread_count = filled - remaining;
+    file->cursor = next + remaining;
     return 0u;
 }
 
 // getc on a {next byte, count left} stream: returns the next byte, or goes to 0x08B7B298 when the count runs out.
 GT_FUNCTION(0x08B79698u, get_stream_char, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
-    const u32 left = stream->f4 - 1u;
-    stream->f4 = left;
+    const u32 left = stream->unread_count - 1u;
+    stream->unread_count = left;
     if (signed_of(left) < 0) {
         return read_stream_byte(game, stream);
     }
-    const Ptr<Object_08B7B3C0_1> next = stream->f0;
+    const Ptr<Object_08B7B3C0_1> next = stream->cursor;
     const u32 value = next->f0[0u];
-    stream->f0 = next + 1u;
+    stream->cursor = next + 1u;
     return value;
 }
 
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08B79998u, find_byte_in_memory, Word, (Game &game, Ptr<u8> start, 
 // unlock by their shape). Returns the key, or -1 when no table holds it.
 GT_FUNCTION(0x08B7A0A8u, remove_thread_record, Word, (Game &game, Ptr<Object_08B35E30> object)) {
     GT_FRAME(0x10u);
-    u32 key = object->f37C;
+    u32 key = object->key;
     const u32 owner = platform::cpu_suspend_intr(game);
     const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
     Ptr<Object_08B7A0A8_table> table = pointer_cast<Object_08B7A0A8_table>(&g_08D72D1C);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08B7A0A8u, remove_thread_record, Word, (Game &game, Ptr<Object_08B
 
 // Goes on to 0x08B7807C (flush) when both bits 0 and 3 of the halfword at stream+0xC are set; otherwise returns 0.
 GT_FUNCTION(0x08B7B0A8u, flush_if_line_buffered, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
-    const u32 bits = stream->fC & 9u;
+    const u32 bits = stream->flags & 9u;
     if (bits == 9u) return flush_stream_2(game, stream);
     return 0u;
 }
@@ -341,7 +341,7 @@ GT_FUNCTION(0x08B807D4u, is_space_2, Word, (Game &game, u32 character)) {
 GT_FUNCTION(0x08B82318u, free_block_2, Void, (Game &game, Ptr<Object_08B35E30> arena, Ptr<Object_08B82318_1> block)) {
     if (block == 0u) return;
     const u32 size_class = block->f4;
-    const Ptr<Object_08B7AE14_table> slot = arena->f4C + size_class * 4u;
+    const Ptr<Object_08B7AE14_table> slot = arena->block_table + size_class * 4u;
     block->f0 = slot->f0;
     slot->f0 = block;
 }

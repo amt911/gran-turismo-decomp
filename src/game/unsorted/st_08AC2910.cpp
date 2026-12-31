@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AC2CB8u, reset_header_and_clear_body_alt, Void, (Game &game, Ptr
     object->f0 = 0xFFFFFFFFu;
     object->f4 = 0xFFFFFFFFu;
     object->f8 = 0u;
-    gt_libc_memset(game, address_of(object->fC), 0u, 0x180u);
+    gt_libc_memset(game, address_of(object->body), 0u, 0x180u);
 }
 
 // Takes the s32 handle at *holder: a negative one is returned unchanged; otherwise it is cleared to -1 and
@@ -138,12 +138,12 @@ GT_FUNCTION(0x08AC3490u, copy_block_if_fits, Word, (Game &game, Ptr<Object_08AC3
 
 // Tail-calls 0x08AC46B8(1, 0xFFFF).
 GT_FUNCTION(0x08AC476Cu, func_08AC476C, Word, (Game &game)) {
-    return func_08AC46B8(game, 1u, 0xFFFFu);
+    return manage_three_script_objects(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AC46B8(0, 0xFFFF).
 GT_FUNCTION(0x08AC4778u, func_08AC4778, Word, (Game &game)) {
-    return func_08AC46B8(game, 0u, 0xFFFFu);
+    return manage_three_script_objects(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

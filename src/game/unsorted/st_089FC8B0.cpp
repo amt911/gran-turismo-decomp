@@ -35,7 +35,7 @@ GT_FUNCTION(0x089FD2B4u, mExternalNode_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x089FD3F4u, mExternalNode_property_map, Word, (Game &game, Ptr<Object_08808D54> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_089FD3F4_object> object = func_08C0ECFC(game);
+        const Ptr<Object_089FD3F4_object> object = get_external_node_property_map(game);
         if (object->f14 != 0u) return object;
     }
     return mNode_property_map(game, pointer_cast<mNode>(self));
@@ -68,15 +68,15 @@ GT_FUNCTION(0x089FE710u, mDBox_enlist_at_start, Word, (Game &game)) {
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
 GT_FUNCTION(0x089FE990u, mDBox_destroy_2, Word, (Game &game, Ptr<mDBox> self)) {
-    self->f38 = methods_08CC8738;
-    self->f0 = methods_08CC84E0;
+    self->secondary_method_table = methods_08CC8738;
+    self->method_table = methods_08CC84E0;
     return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
 GT_FUNCTION(0x089FE9ACu, mDBox_destroy, Word, (Game &game, Ptr<mDBox> self)) {
-    self->f38 = methods_08CC8738;
-    self->f0 = methods_08CC84E0;
+    self->secondary_method_table = methods_08CC8738;
+    self->method_table = methods_08CC84E0;
     return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 

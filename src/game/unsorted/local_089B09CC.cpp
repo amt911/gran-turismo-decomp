@@ -52,29 +52,29 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(Object_089DFAC0_1, local_8, 8u);
-    const Ptr<Object_089AD0E0_entry> record = self->fB0;
-    self->f110 = argument_value;
-    self->fB4 = 0u;
+    const Ptr<Object_089AD0E0_entry> record = self->history_entries;
+    self->delta_time = argument_value;
+    self->history_count = 0u;
     record->f0 = 0u;
     record->f4 = 0u;
     record->f8 = gt::bits(g_08CDE764);
-    record->f10.f0 = float_of(0x3F800000u);
+    record->f10.m00 = float_of(0x3F800000u);
     record->fC = gt::bits(g_08CDE760);
     const Ptr<Object_08B4EB70> tail = address_of(record->f10);
-    tail->f20 = float_of(0x3F800000u);
-    tail->fC = 0.0f;
-    tail->f18 = 0.0f;
-    tail->f4 = 0.0f;
-    tail->f10 = float_of(0x3F800000u);
-    tail->f1C = 0.0f;
-    tail->f8 = 0.0f;
-    tail->f14 = 0.0f;
+    tail->m22 = float_of(0x3F800000u);
+    tail->m10 = 0.0f;
+    tail->m20 = 0.0f;
+    tail->m01 = 0.0f;
+    tail->m11 = float_of(0x3F800000u);
+    tail->m21 = 0.0f;
+    tail->m02 = 0.0f;
+    tail->m12 = 0.0f;
     record->f34 = float_of(0x3F800000u);
-    if (self->fFC != 0u && self->fF8 == 0u &&
-        self->fF9 == 0u) {
-        const Ptr<Object_08808D54> pending = self->f18.f34;
+    if (self->cursor_visible != 0u && self->first_locked == 0u &&
+        self->second_locked == 0u) {
+        const Ptr<Object_08808D54> pending = self->navigation_state.item_count;
         if (pending != 0u) gt_core_object_release_weak(game, pending);
-        self->f18.f34 = 0u;
+        self->navigation_state.item_count = 0u;
     }
     get_root_transition(game, address_of(local_0), self);
     const Ptr<mRootTransition> handle = local_0;
@@ -82,13 +82,13 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     const Ptr<Object_089B09CC_reference> reference = mRootTransition_root_window(game, handle);
     gt_core_holder_destroy(game, &local_0);
 
-    Ptr<u32> item = pointer_cast<u32>(self->f18.fC);
-    const u32 end = self->f18.f10;
+    Ptr<u32> item = pointer_cast<u32>(self->navigation_state.records);
+    const u32 end = self->navigation_state.f10;
     bool stopped = false;
     while (item != end) {
         const Ptr<Object_08808D54> entry = *item;
         if (reference != 0u &&
-            static_cast<s32>(reference->f134) < static_cast<s32>(entry->f134)) {
+            static_cast<s32>(reference->f134) < static_cast<s32>(entry->render_order)) {
             stopped = true;
             break;
         }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     }
     bool placed = false;
     if (reference != 0u && stopped) {
-        func_089AC200(game, self);
+        draw_and_relink_held_object(game, self);
         placed = true;
     }
     while (item != end) {
@@ -110,53 +110,53 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     if (current != 0u) {
         const u32 wanted = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(current));
         if (wanted == mRenderContext_getRootWindow(game, self)) {
-            current->fE0 |= 0x4000u;
+            current->state_flags |= 0x4000u;
             set_absolute_layout_mode(game, current, 0u);
             const Ptr<Vector4> value = func_089A8A68(game, self);
             push_clip_box(game, self, value);
             relink_to_owner(game, self, current);
             pop_stacked_item(game, self);
             apply_layout_mode(game, current, 0u);
-            current->fE0 &= ~0x4000u;
+            current->state_flags &= ~0x4000u;
         }
     }
 
-    if (func_089AA4E8(game, self) != 0u) {
-        const Ptr<Object_08808D54> value = func_089AA4E8(game, self);
+    if (get_locked_weak_reference(game, self) != 0u) {
+        const Ptr<Object_08808D54> value = get_locked_weak_reference(game, self);
         follow_focused_element_box(game, self, value);
         if (self->fFD == 0u) {
             const u32 first = get_first_live_link(game, pointer_cast<Object_089AA48C>(self));
             if (first == get_focused_widget_locked(game, self)) {
                 gt_libc_page_heap_heap_lock(game, data_08CF4A2C);
-                const Ptr<Object_089B09CC_first_vector> first_vector = address_of(self->f74);
+                const Ptr<Object_089B09CC_first_vector> first_vector = address_of(self->first_vector);
                 first_vector->f4 = 0u;
-                const Ptr<Object_089B09CC_second_vector> second_vector = address_of(self->f80);
-                const Ptr<Object_089B09CC_third_vector> third_vector = address_of(self->f8C);
-                first_vector->f8 = self->fE4;
-                const u32 second = self->fE8;
+                const Ptr<Object_089B09CC_second_vector> second_vector = address_of(self->second_vector);
+                const Ptr<Object_089B09CC_third_vector> third_vector = address_of(self->third_vector);
+                first_vector->f8 = self->locked_first;
+                const u32 second = self->locked_second;
                 second_vector->f4 = 0u;
                 second_vector->f8 = second;
-                const u32 third = self->fEC;
-                self->f74.f0 = 0u;
+                const u32 third = self->locked_third;
+                self->first_vector.f0 = 0u;
                 gt::bits(third_vector->f8) = third;
                 third_vector->f4 = 0u;
-                self->f80.f0 = 0u;
+                self->second_vector.f0 = 0u;
                 self->fFD = 1u;
-                self->f8C.f0 = 0u;
+                self->third_vector.f0 = 0u;
                 gt_libc_page_heap_heap_unlock(game, data_08CF4A2C);
             }
         }
-    } else if (self->fF8 == 0u && self->fF9 == 0u) {
+    } else if (self->first_locked == 0u && self->second_locked == 0u) {
         self->fFD = 1u;
     }
 
-    if (self->fC0 != 0u && self->fFC != 0u && self->fFD != 0u &&
+    if (self->cursor != 0u && self->cursor_visible != 0u && self->fFD != 0u &&
         mRenderContext_getRootWindow(game, self) != 0u) {
         if (u8_at(game, self + 0x6Du) == 0u && self->fFB != 0u) {
-            func_089DFAC0(game, self->fC0, &local_8, pointer_cast<u32>(&local_4));
-            const u32 target_x = self->fF0;
+            func_089DFAC0(game, self->cursor, &local_8, pointer_cast<u32>(&local_4));
+            const u32 target_x = self->target_x;
             u32 x = local_8.f0;
-            const u32 target_y = self->fF4;
+            const u32 target_y = self->target_y;
             u32 y = bits(local_4);
             const s32 dx = static_cast<s32>(target_x - x);
             const s32 dy = static_cast<s32>(target_y - y);
@@ -167,46 +167,46 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
                 else if (dx > 0) local_8.f0 = ++x;
                 if (dy < 0) bits(local_4) = --y;
                 else if (dy > 0) bits(local_4) = ++y;
-                func_089E0270(game, self->fC0, x, y);
+                func_089E0270(game, self->cursor, x, y);
             }
         }
-        const Ptr<Object_089B09CC_source> source = func_089AA5A0(game, self);
-        const Ptr<Object_08808D54> target = self->fC0;
+        const Ptr<Object_089B09CC_source> source = get_prelight_widget_locked(game, self);
+        const Ptr<Object_08808D54> target = self->cursor;
         if (source != 0u) {
             const u32 bits = source->fE0;
-            target->fE0 = (target->fE0 & ~0xFu) | (bits & 0xFu);
+            target->state_flags = (target->state_flags & ~0xFu) | (bits & 0xFu);
         } else {
-            target->fE0 &= ~0xFu;
+            target->state_flags &= ~0xFu;
         }
-        own_call_float(game, 0x0896855Cu, {self->fC0}, 0.0f);
-        own_call_float(game, 0x08967510u, {self->fC0}, self->f8C.f8);
-        own_call_float(game, 0x0896B9CCu, {self->fC0}, -0.5f);
+        own_call_float(game, 0x0896855Cu, {self->cursor}, 0.0f);
+        own_call_float(game, 0x08967510u, {self->cursor}, self->third_vector.f8);
+        own_call_float(game, 0x0896B9CCu, {self->cursor}, -0.5f);
         gt_libc_page_heap_heap_lock(game, data_08CF4A2C);
-        const u32 high = self->f80.f8;
-        const u32 low = self->f74.f8;
-        const Ptr<Object_08808D54> object = self->fC0;
+        const u32 high = self->second_vector.f8;
+        const u32 low = self->first_vector.f8;
+        const Ptr<Object_08808D54> object = self->cursor;
         local_8.f0 = low;
         bits(local_4) = high;
         set_rectangle_from_screen_coords(game, object, pointer_cast<float>(&local_8), &local_4, 0u, 0u);
         gt_libc_page_heap_heap_unlock(game, data_08CF4A2C);
-        func_089A8978(game, self, self->fC0);
-        relink_to_owner(game, self, self->fC0);
+        func_089A8978(game, self, self->cursor);
+        relink_to_owner(game, self, self->cursor);
     }
 
-    call_pointer(game, self->f0->f180, {self});
-    if (!placed) func_089AC200(game, self);
-    u32 flag = self->fFC;
+    call_pointer(game, self->method_table->f180, {self});
+    if (!placed) draw_and_relink_held_object(game, self);
+    u32 flag = self->cursor_visible;
     if (flag == 0u) {
         return 0u;
     }
-    flag = self->fF8;
-    if (flag == 0u) flag = self->fF9;
+    flag = self->first_locked;
+    if (flag == 0u) flag = self->second_locked;
     if (flag != 0u) {
         return flag;
     }
-    const Ptr<Object_08808D54> pending = self->f18.f34;
+    const Ptr<Object_08808D54> pending = self->navigation_state.item_count;
     Ptr<Object_08808D54> argument_object = 0u;
-    if (pending != 0u && pending->f4 != 0u) argument_object = self->f18.f34;
+    if (pending != 0u && pending->f4 != 0u) argument_object = self->navigation_state.item_count;
     return set_locked_weak_reference(game, self, argument_object);
 }
 
@@ -303,13 +303,13 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
             float number = in->f0;
             own_call_float(game, 0x08A87EECu, {address_of(local_4)}, number);
             ++object;
-            Ptr<Object_08B859C4_1> cursor = object->f4;
-            if (cursor != object->f8) {
+            Ptr<Object_08B859C4_1> cursor = object->end;
+            if (cursor != object->capacity) {
                 if (cursor != 0u) {
                     Holder_copy_3(game, cursor, &local_4);
-                    cursor = object->f4;
+                    cursor = object->end;
                 }
-                object->f4 = cursor + 4u;
+                object->end = cursor + 4u;
             } else {
                 insert_into_holder_vector(game, object, cursor, &local_4);
             }
@@ -320,13 +320,13 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
             number = in->f4;
             own_call_float(game, 0x08A87EECu, {address_of(local_0)}, number);
             ++object;
-            cursor = object->f4;
-            if (cursor != object->f8) {
+            cursor = object->end;
+            if (cursor != object->capacity) {
                 if (cursor != 0u) {
                     Holder_copy_3(game, cursor, &local_0);
-                    cursor = object->f4;
+                    cursor = object->end;
                 }
-                object->f4 = cursor + 4u;
+                object->end = cursor + 4u;
             } else {
                 insert_into_holder_vector(game, object, cursor, &local_0);
             }
@@ -335,13 +335,13 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
             object = local_1C;
             if (object == 0u) gt_core_null_object_check(game);
             ++object;
-            cursor = object->f4;
-            if (cursor != object->f8) {
+            cursor = object->end;
+            if (cursor != object->capacity) {
                 if (cursor != 0u) {
                     Holder_copy_3(game, cursor, &local_20);
-                    cursor = object->f4;
+                    cursor = object->end;
                 }
-                object->f4 = cursor + 4u;
+                object->end = cursor + 4u;
             } else {
                 insert_into_holder_vector(game, object, cursor, &local_20);
             }
@@ -475,10 +475,10 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
         const u32 next = copy_token_or_default(game, rest, text, 0x100u, table_08C91D1C);
         take(next, &p1, 0u);
         if (static_cast<s32>(p1.f0) > 0) {
-            const u32 object = func_08ADBD84(game, text);
+            const u32 object = lookup_entry_value_by_name(game, text);
             own_call_float(game, 0x08ADF930u, {object}, scaled(p1.f0));
         } else {
-            const u32 object = func_08ADBD84(game, text);
+            const u32 object = lookup_entry_value_by_name(game, text);
             stop_matching_entries_immediately(game, object, 0u);
         }
         break;

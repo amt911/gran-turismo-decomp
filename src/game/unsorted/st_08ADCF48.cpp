@@ -17,9 +17,9 @@ using namespace structured;
 // 0..ceiling, 0x20 the full range): clamps to the ceiling, or wraps by the signed byte at +0xA via 0x08B6FBA4 or by steps.
 GT_FUNCTION(0x08ADCF48u, clamp_or_wrap_value, Word, (Game &game, Ptr<Object_08ADCF48> record, u32, u32 value_lo, u32 value_hi, u32 flags)) {
     GT_FRAME(0x10u);
-    const u32 ceiling = record->f20;
-    u32 base = record->f24;
-    u32 limit = record->f28;
+    const u32 ceiling = record->ceiling;
+    u32 base = record->base;
+    u32 limit = record->limit;
     if ((flags & 0x10u) != 0u) {
         base = 0u;
         limit = ceiling;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08ADCF48u, clamp_or_wrap_value, Word, (Game &game, Ptr<Object_08AD
     if (value_high < limit_high || (value_high == limit_high && value_lo < limit)) {
         return value_lo;
     }
-    const s32 steps = record->fA;
+    const s32 steps = record->steps;
     const auto rebased = [&]() -> u32 {
         const u32 difference_lo = value_lo - base;
         const u32 borrow = value_lo < base ? 1u : 0u;
@@ -77,11 +77,11 @@ GT_FUNCTION(0x08ADCF48u, clamp_or_wrap_value, Word, (Game &game, Ptr<Object_08AD
 // Returns 1, or 0 when 0x08AE3708 reports no change.
 GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08AE3678> object, u32 index)) {
     GT_FRAME(0x60u);
-    const u32 handler = object->f34;
+    const u32 handler = object->handler;
     const u32 first = call_pointer(game, handler, {object}).v0;
-    const u32 second = call_pointer(game, object->f34, {object}).v0;
-    if (signed_of(first) >= object->f88 && !(object->f89 < signed_of(first))) {
-        const Ptr<Object_08AE3708_current_entry> holder = object->f10;
+    const u32 second = call_pointer(game, object->handler, {object}).v0;
+    if (signed_of(first) >= object->first_min && !(object->first_max < signed_of(first))) {
+        const Ptr<Object_08AE3708_current_entry> holder = object->current_entry;
         const Ptr<Object_08AE3708_slots> node = holder->f10;
         const u32 packed = ((index | 0xB0u) << 16) | (first << 8) | second;
         push_entry_queue_item(game, node->f8, packed);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
     if (!(first < 0x80u)) {
         return 1u;
     }
-    const u32 id = static_cast<u32>(object->f1A);
+    const u32 id = static_cast<u32>(object->message_id);
     const Ptr<u8> input = object + index + 0x5Cu;
     const u32 bit = 1u << (index & 31u);
     bool changed = true;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
         *input = second;
         break;
     case 64: {
-        const u32 flags = object->f58;
+        const u32 flags = object->held_mask;
         if (signed_of(second) < 0x40) {
             if (bit_field(flags, index & 31u, 1u) != 0u) {
                 put(game, frame.at(0u), 7u);
@@ -118,9 +118,9 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
                 put(game, frame.at(0x8u), 0u);
                 dispatch_record_message(game, id, frame.at(0u));
             }
-            object->f58 &= ~bit;
+            object->held_mask &= ~bit;
         } else {
-            object->f58 = flags | bit;
+            object->held_mask = flags | bit;
         }
         break;
     }
@@ -132,13 +132,13 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
         break;
     case 99:
         if (second == 0x16u) {
-            const Ptr<Object_08AE3708_current_entry> holder = object->f10;
+            const Ptr<Object_08AE3708_current_entry> holder = object->current_entry;
             const Ptr<Object_08AE3708_slots> node = holder->f10;
             push_entry_queue_item(game, node->f8, *input);
         } else if (signed_of(second) < 0x17) {
             if (second == 0x14u) push_loop_point(game, object, *input);
         } else if (second == 0x1Eu) {
-            changed = func_08AE3708(game, object) != 0u;
+            changed = advance_control_change_slot(game, object) != 0u;
         }
         break;
     case 120:
@@ -152,10 +152,10 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
         break;
     }
     case 126:
-        object->f56 |= bit;
+        object->channel_mask |= bit;
         break;
     case 127:
-        object->f56 &= ~bit;
+        object->channel_mask &= ~bit;
         break;
     default:
         break;

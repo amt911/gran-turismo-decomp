@@ -34,7 +34,7 @@ GT_FUNCTION(0x0880B184u, initialize_from_option, Void, (Game &game, Ptr<Object_0
     auto build = [&](Ptr<u32> literal, u32 string_address, u32 object, u32 member) {
         Symbol_from_text(game, pointer_cast<Object_08A69B3C>(literal), string_address);
         func_08969160(game, &text);
-        func_08A7BFD0(game, object, address_of(text), literal);
+        lookup_named_value_by_key(game, object, address_of(text), literal);
         const u32 value = text;
         gt_core_holder_destroy(game, &text);
         put(game, self + member, value);

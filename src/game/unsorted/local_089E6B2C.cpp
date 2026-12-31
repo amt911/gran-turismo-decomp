@@ -190,11 +190,11 @@ GT_FUNCTION(0x08A97108u, hByte_to_symbol, Word, (Game &game, Ptr<hByte> self, Pt
     return self;
 }
 
-GT_FUNCTION(0x08A97DC8u, func_08A97DC8, Word, (Game &game, Ptr<Object_08A97DC8> self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08A97DC8u, store_true_flag_string, Word, (Game &game, Ptr<Object_08A97DC8> self, u32 destination, u32, u32 list)) {
     return store_flag_string(game, self, destination, list, true, 0u);
 }
 
-GT_FUNCTION(0x08A97E4Cu, func_08A97E4C, Word, (Game &game, Ptr<Object_08A97DC8> self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08A97E4Cu, store_false_flag_string, Word, (Game &game, Ptr<Object_08A97DC8> self, u32 destination, u32, u32 list)) {
     return store_flag_string(game, self, destination, list, false, 1u);
 }
 

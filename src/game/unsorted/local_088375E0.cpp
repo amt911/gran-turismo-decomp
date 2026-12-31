@@ -61,15 +61,15 @@ GT_FUNCTION(0x08837738u, MController_setFFBassist, Void, (Game &game, u32, u32 c
     tail_after_two_virtuals(game, count, holder, func_0892B954, true);
 }
 
-// Walks the list of names that starts at func_08BF3334(0) and looks each one up in the tree of `self`.
+// Walks the list of names that starts at push_name_list_node(0) and looks each one up in the tree of `self`.
 GT_FUNCTION(0x0899A660u, register_listed_names_2, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     GT_FRAME(0x50u);
-    func_08A0DF1C(game, self);
-    for (Ptr<Object_0899A660_node> node = func_08BF3334(game, 0u); node != 0u; node = node->fC) {
+    register_singleton_instance_names(game, self);
+    for (Ptr<Object_0899A660_node> node = push_name_list_node(game, 0u); node != 0u; node = node->fC) {
         String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
-        const u64 named = func_08BE9D90(game, self, frame.at(0x10u));
+        const u64 named = find_or_insert_string_key_3(game, self, frame.at(0x10u));
         const u32 low = static_cast<u32>(named);
         const u32 high = static_cast<u32>(named >> 32);
         put(game, frame.at(0x24u), high);

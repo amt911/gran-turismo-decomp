@@ -72,12 +72,12 @@ GT_FUNCTION(0x08BA3678u, func_08BA3678, Void, (Game &game)) {
     init_static_object(game, data_08D75488, data_08D75DAC, text_08CA02D8, 0u, 0x08B9FF6Cu, methods_08CC07A0);
 }
 
-// func_08BB1D9C(first = a0, last = a1, key = a2): a find over the pointer array [first, last): returns the address of
+// find_path_node_by_key(first = a0, last = a1, key = a2): a find over the pointer array [first, last): returns the address of
 // the first element p for which func_088B5D6C(*(*p + 0xC), key) answers non-zero, or `last`. Unrolled by four (blocks of
 // 16 bytes), then the 1-3 elements left over (a remainder count of 0 or above 3 after the blocks returns `last`).
 // Branches the routes do not take (checked against the asm by hand): every range with one or more elements (the compared
 // ranges were empty): the four-element blocks and the 1-3 leftover tests.
-GT_FUNCTION(0x08BB1D9Cu, func_08BB1D9C, Word, (Game &game, u32 first, u32 last, Ptr<u16> key)) {
+GT_FUNCTION(0x08BB1D9Cu, find_path_node_by_key, Word, (Game &game, u32 first, u32 last, Ptr<u16> key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

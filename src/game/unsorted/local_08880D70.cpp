@@ -88,31 +88,31 @@ GT_FUNCTION(0x08880D70u, advance_task_start_state, Word, (Game &game, Ptr<Object
     if (state != 2) {
         return 0u;
     }
-    local_8.f0 = 0x00800000u;
-    local_8.f4 = 0x000F0000u;
+    local_8.first_id = 0x00800000u;
+    local_8.second_id = 0x000F0000u;
     construct_shared_object_pair(game, frame.at(0x10u), &local_8);
     const Ptr<Object_088D8B20_1> pair_value = address_of(self->fC);
     const u32 first_block = word(game, frame.at(0x14u));
     pair_value->f0 = word(game, frame.at(0x10u));
     assign_block(game, pair_value, first_block);
     const u32 second_block = word(game, frame.at(0x1Cu));
-    pair_value->f8 = word(game, frame.at(0x18u));
+    pair_value->middle = word(game, frame.at(0x18u));
     assign_block(game, pair_value + 8u, second_block);
     // The two temporaries' own references go away.
     release_shared(game, word(game, frame.at(0x1Cu)));
     release_shared(game, word(game, frame.at(0x14u)));
     const Ptr<Object_088FBC1C> object = static_cast<u32>(operator_new(game, 0x18u));
-    object->f0 = pointer_cast<Object_08BA4DC8_table>(methods_08CC4200);
+    object->method_table = pointer_cast<Object_08BA4DC8_table>(methods_08CC4200);
     object->fC = methods_08CC4264;
     object->f8 = methods_08CC4250;
-    object->f4 = 0u;
+    object->control = 0u;
     object->f10 = 0u;
-    object->f14 = 0u;
+    object->counted_block = 0u;
     local_0 = object;
     const Ptr<Object_08BA4DC8> control = static_cast<u32>(operator_new(game, 0x10u));
-    control->f0 = methods_08CC13A8;
+    control->method_table = methods_08CC13A8;
     control->f4 = 1u;
-    control->fC = object;
+    control->child = object;
     control->f8 = 1u;
     local_4 = control;
     ignore_variadic_arguments(game, address_of(local_4), object, object, 1u);

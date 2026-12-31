@@ -70,28 +70,28 @@ GT_FUNCTION(0x08B0DEB0u, fire_and_clear_callbacks, Word, (Game &game, Ptr<Object
         } else {
             result = callback;
         }
-        target = self->f4.f2C.f0;
-        self->f4.f2C.f0 = 0u;
+        target = self->lock.node.f0;
+        self->lock.node.f0 = 0u;
     }
     low_word_before(game, result);
-    if (target != 0u) return call_address(game, target, {self->f4.f2C.f4, self}).v0;
+    if (target != 0u) return call_address(game, target, {self->lock.node.f4, self}).v0;
     return result;
 }
 
 // (out, key, config, pair, t0 = a 2-word value, t1 = mode byte): stores the pair at t0 in a 2-word option block on the frame,
 // calls 0x08B0F264 with (frame + 0x10, key, config, pair, option block, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out`
 // and returns `out`.
-GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, Ptr<Object_08B0F3A4_4> source, u32 mode_word)) {
+GT_FUNCTION(0x08B0F3A4u, request_file_with_pair_option, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, Ptr<Object_08B0F3A4_4> source, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = source->f4;
     const u32 low = source->f0;
-    local_0.fC = high;
-    local_0.f8 = low;
-    local_0.f0 = 0u;
-    local_0.f4 = 0u;
+    local_0.second_end = high;
+    local_0.second_start = low;
+    local_0.first_start = 0u;
+    local_0.first_end = 0u;
     run_configured_file_request(game, frame.at(0x10u), key, config, pair, &local_0, mode);
     copy_fifteen_words_r354(game, out, frame.at(0x10u));
     return out;

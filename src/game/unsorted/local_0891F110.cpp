@@ -56,12 +56,12 @@ GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word,
     GT_LOCAL(float, local_1C, 0x1Cu);
     const float blend = source->f0;
     const float radians = std::bit_cast<float>(0x3C8EFA35u);  // degrees to radians
-    const Ptr<Vector3> row_a = address_of(self->f1F8);
-    const Ptr<Vector3> row_b = address_of(self->f204);
-    const Ptr<Vector3> row_c = address_of(self->f210);
+    const Ptr<Vector3> row_a = address_of(self->row_a);
+    const Ptr<Vector3> row_b = address_of(self->row_b);
+    const Ptr<Vector3> row_c = address_of(self->row_c);
 
     const s32 steps = static_cast<s32>(source->fC);
-    self->f238 += static_cast<float>(steps);
+    self->step_accumulator += static_cast<float>(steps);
     add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_a), -10.0f, 2.0f);
     add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_b), 180.0f, 2.0f);
     add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_c), 4.0f, 1.0f);
@@ -74,12 +74,12 @@ GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word,
     float factor = 0.0f;
     u32 previous = 0u;
     u32 current = 1u;
-    const u32 phase = self->f23C;
+    const u32 phase = self->phase;
     if (phase == 0u) {
-        const float height = self->f238;
+        const float height = self->step_accumulator;
         factor = height / 180.0f;
         if (180.0f <= height) {
-            self->f23C = 1u;
+            self->phase = 1u;
             self->f240 = 0u;
         }
         if (1.0f < factor) factor = 1.0f;
@@ -88,8 +88,8 @@ GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word,
             self->f240 = 1u;
             self->fC0 = 1u;
         }
-        if (240.0f <= self->f238) {
-            self->f23C = 2u;
+        if (240.0f <= self->step_accumulator) {
+            self->phase = 2u;
             self->f240 = 0u;
         }
         previous = 1u;
@@ -99,8 +99,8 @@ GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word,
             self->f240 = 1u;
             self->fC0 = 1u;
         }
-        if (300.0f <= self->f238) {
-            self->f23C = 3u;
+        if (300.0f <= self->step_accumulator) {
+            self->phase = 3u;
             self->f240 = 0u;
         }
         previous = 2u;
@@ -110,14 +110,14 @@ GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word,
             self->f240 = 1u;
             self->fC0 = 1u;
         }
-        const Ptr<Object_0891FC34_3> node = self->f1E0;
-        if (node->f1FBC == 0u && node->f1FBD == 0u) {
+        const Ptr<Object_0891FC34_3> node = self->node;
+        if (node->flag_a == 0u && node->flag_b == 0u) {
             set_mode_and_apply(game, node, 0u);
-            self->f23C += 1u;
+            self->phase += 1u;
             self->f240 = 0u;
-        } else if (420.0f <= self->f238) {
+        } else if (420.0f <= self->step_accumulator) {
             set_mode_and_apply(game, node, 3u);
-            self->f23C += 1u;
+            self->phase += 1u;
             self->f240 = 0u;
             previous = 3u;
             current = 3u;

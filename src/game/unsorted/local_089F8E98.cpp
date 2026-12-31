@@ -17,13 +17,13 @@ GT_FUNCTION(0x089F8E98u, mFaceColorInterpolator_setEndValue, Word, (Game &game, 
     {
         GT_FRAME(0x20u);
         const u32 offset = index * 64u;
-        func_089FB570(game, self->fA8 + offset + 0x30u, value);
+        assign_element_vector_and_word(game, self->fA8 + offset + 0x30u, value);
         const Ptr<Object_089F8E98_base> table = self->fA8;
         if (word(game, table + offset + 8u) == 1u) {
             const s32 previous = signed_of(index - 1u);
             if (previous >= 0) {
                 const Ptr<Object_089F8E98_base> record = table + static_cast<u32>(previous) * 64u;
-                if (record->f8 == 0u) func_089FB570(game, address_of(record->f30), value);
+                if (record->f8 == 0u) assign_element_vector_and_word(game, address_of(record->f30), value);
             }
         }
         const Ptr<Object_089F8E98_base> base = self->fA8;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x089F8E98u, mFaceColorInterpolator_setEndValue, Word, (Game &game, 
         next_record = base + static_cast<u32>(next) * 64u;
         if (next_record->f8 != 1u) return 1u;
     }
-    return func_089FB570(game, address_of(next_record->f30), value);
+    return assign_element_vector_and_word(game, address_of(next_record->f30), value);
 }
 
 } // namespace gt::game

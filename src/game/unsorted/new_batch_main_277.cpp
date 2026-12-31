@@ -494,8 +494,8 @@ u32 call_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
 }
 
 // 0x088DF4F8 (a0 = record): record[0] picks one of the 0x2F8-byte entries hanging off record[1] + 0xC0 (index * 760).
-// While that entry's byte +0x11 is set the function waits, and every poll is func_08B1A844() followed by a
-// sleep_microseconds(0x1F4) sleep; a non-zero func_08B1A844 answer ends the function with that answer. Then the queue object
+// While that entry's byte +0x11 is set the function waits, and every poll is query_exit_game_flag() followed by a
+// sleep_microseconds(0x1F4) sleep; a non-zero query_exit_game_flag answer ends the function with that answer. Then the queue object
 // record[1] + 0xF0 is polled with try_lock_mutex (sleeping the same way while it answers 0); once it answers, the
 // object's virtual slot 0x2C runs with (object, index), gt_libc_page_heap_heap_lock rolls the state at record[1] + 0xC8 over, the
 // entry is marked 3 at +0x2C8, func_088D9C24(record[1], index, +0x90, +0x94) fills the pair at +0x2D0 / +0x2D4, the byte
@@ -512,7 +512,7 @@ u32 call_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
 // 0x08B3E45C (a0 = object, then eleven more arguments, four of them on the caller's stack): builds the record at a0.
 // Stack argument at +0 is a u16 half (tenth), +4 a byte (eleventh), +8 a signed half (twelfth) and +0xC a word
 // (thirteenth); a1 is stored sign-extended as a half at +0, t2 / t3 are cut to bytes at +0x14 / +0x15, t0 goes to +0xC,
-// t1 to +0x10 and the stack word to +0x5C. func_08B3E280(object) runs first, then two allocate_aligned_block_3(stack_word, t0, 0x10)
+// t1 to +0x10 and the stack word to +0x5C. init_object_with_1000(object) runs first, then two allocate_aligned_block_3(stack_word, t0, 0x10)
 // blocks whose answers gt_libc_memset zeroes; a non-null a3 is copied in with gt_libc_memcpy instead. The stack half goes
 // to +0x16, the signed stack half to +0x28 and a non-null a2 is copied in with libc_strncpy(object + 0x34, a2, 0x20).
 // v0 is libc_strncpy's answer when a2 is non-null, the gt_libc_memset answer otherwise.
@@ -640,7 +640,7 @@ namespace {
 //
 // Skipped, unsure of a faithful structured shape (drafts left to a later batch): send_create_voice_request (a variadic formatter: it
 // lowers $sp by a runtime-sized amount with `subu $sp,$sp,v0`, which GuestFrame cannot express), insert_unique_by_key_and_text (the red-black
-// tree insert with rotations inline), terminate_output (a token reader whose loop enters from five places), func_08AD45F4 (VFPU:
+// tree insert with rotations inline), terminate_output (a token reader whose loop enters from five places), prepare_animation_transform_and_dispatch (VFPU:
 // it builds two matrices and leaves C000/C010/C400 for the next call).
 //
 // The delay slot of a `jal` / `jalr` runs BEFORE the call and a `beql` / `bnel` delay slot only when the branch is taken.

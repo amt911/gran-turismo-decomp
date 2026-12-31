@@ -27,7 +27,7 @@ using namespace st_08937918;
 // Address of string `index` in the table at this+4 (count at +4, offsets from +0x10, each string after a 2-byte header), or 0 when
 // the index is out of range.
 GT_FUNCTION(0x08937D90u, get_string_by_index, Word, (Game &game, Ptr<Object_08937B28> self, u32 index)) {
-    const Ptr<Object_08937B60_member> table = self->f4;
+    const Ptr<Object_08937B60_member> table = self->string_table;
     const u32 count = table->f4;
     const u32 strings = table + 0x10u + count * 4u;
     u32 result = 0u;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08937D90u, get_string_by_index, Word, (Game &game, Ptr<Object_0893
 // Looks `key` up in the table at this+4 (count at +4, 8-byte entries {offset, key} from +0x10) and gives the address of its string
 // (after the entries, past a 2-byte header), or 0 when the key is not there.
 GT_FUNCTION(0x08938018u, find_string_by_key, Word, (Game &game, Ptr<Object_08937DE8> self, u32 key)) {
-    const Ptr<Object_08937E20_member> table = self->f4;
+    const Ptr<Object_08937E20_member> table = self->name_table;
     const s32 count = signed_of(table->f4);
     for (s32 index = 0; index < count; ++index) {
         if (table->f10[index].f4 == key) {
@@ -58,21 +58,21 @@ GT_FUNCTION(0x08938CB4u, load_resource_by_key, Word, (Game &game, Ptr<Object_089
     u32 size = 0u;
     gt_libc_page_heap_heap_lock(game, lock);
     if (update_entry_by_key(game, cache, key, destination) != 0u) {
-        size = cache->f4;
+        size = cache->entry_size;
     } else {
         const u32 index = find_index_by_key(game, self, key);
         const Ptr<Object_08938AA4_1> table = self->f4;
-        if (index < table->f8) {
-            const u32 offset = table->f10[index].f4;
-            const u32 flags = table->f4;
-            const Ptr<u8> source = self->f24 + offset;
-            size = table->fC;
+        if (index < table->entry_count) {
+            const u32 offset = table->entries[index].f4;
+            const u32 flags = table->flags;
+            const Ptr<u8> source = self->resource_base + offset;
+            size = table->data_size;
             if ((flags & 1u) != 0u) {
                 read_and_decode_row(game, self, source, destination);
             } else {
                 gt_libc_memcpy(game, destination, source, size);
             }
-            replace_least_used_entry(game, cache, key, index, address_of(destination->f0[0u]));
+            replace_least_used_entry(game, cache, key, index, address_of(destination->buffer[0u]));
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -116,26 +116,26 @@ GT_FUNCTION(0x08939D50u, load_gtst_if_empty, Void, (Game &game, Ptr<Object_08938
 GT_FUNCTION(0x08939DB8u, load_entry_by_index, Word, (Game &game, Ptr<Object_089382B0> self, u32 index, Ptr<Object_0880D054_2> destination)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08938AA4_1> header = self->f4;
-    if (!(index < header->f10[0u].f4)) {
+    if (!(index < header->entries[0u].f4)) {
         return 0u;
     }
     const u32 offset = get_entry_second_word(game, self, index);
-    const u32 kind = header->fC & 0xFu;
-    const Ptr<u8> source = self->f1C + offset;
+    const u32 kind = header->data_size & 0xFu;
+    const Ptr<u8> source = self->chain + offset;
     u32 size = word(game, header + 0x18u);
     if (kind == 1u) {
         const u32 key = get_entry_first_word(game, pointer_cast<Object_08938E50>(self), index);
-        const bool cached = header->f8 == 1u &&
+        const bool cached = header->entry_count == 1u &&
                             copy_entry_by_two_keys(game, self + 0xA0u, key, index, destination) != 0u;
         if (!cached) {
             read_and_decode_record(game, self, source, destination);
             const Ptr<Object_08938AA4_1> current = self->f4;
-            if (current->f8 == 1u && (current->fC & 0xFu) == 1u) {
-                replace_least_used_entry(game, self + 0xA0u, key, index, address_of(destination->f0[0u]));
+            if (current->entry_count == 1u && (current->data_size & 0xFu) == 1u) {
+                replace_least_used_entry(game, self + 0xA0u, key, index, address_of(destination->buffer[0u]));
             }
         }
     } else {
-        if (header->f8 == 2u) size = Ptr<Object_08939DB8_given>(func_08938EF0(game, pointer_cast<Object_08938E50>(self), index))->f8;
+        if (header->entry_count == 2u) size = Ptr<Object_08939DB8_given>(func_08938EF0(game, pointer_cast<Object_08938E50>(self), index))->f8;
         gt_libc_memcpy(game, destination, source, size);
     }
     return size;
@@ -147,13 +147,13 @@ GT_FUNCTION(0x0893A2ACu, reset_entry_values, Void, (Game &game, Ptr<Object_08939
     {
         GT_FRAME(0x10u);
         func_08939F4C(game, self);
-        const s32 count = signed_of(self->f8);
+        const s32 count = signed_of(self->entry_count);
         if (count > 0) {
             do {
                 const Ptr<u32> entry = get_element_at_offset_four(game, self, index);
                 *entry = 0xFFFFFFFFu;
                 ++index;
-            } while (signed_of(index) < signed_of(self->f8));
+            } while (signed_of(index) < signed_of(self->entry_count));
         }
     }
     if (index == 0u) {
@@ -197,7 +197,7 @@ GT_FUNCTION(0x0893C870u, flag_wheels_below_limit, Word, (Game &game, Ptr<Car> se
     const Ptr<CarRecord> table = self->record;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0893C870_part> part = get_indexed_state_member(game, self, index);
-        if (part->fC8 < table->f360[index / 2u].f0[1u]) mask |= 1u << index;
+        if (part->fC8 < table->axles[index / 2u].position_thresholds[1u]) mask |= 1u << index;
     }
     return mask;
 }

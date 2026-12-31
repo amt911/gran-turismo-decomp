@@ -93,13 +93,13 @@ GT_FUNCTION(0x0880DBCCu, show_indexed_widget_pair, Void, (Game &game, Ptr<Object
             return;
         }
         const u32 triple = signed_of(index) < 0 ? 0u : index * 3u;
-        const Ptr<Object_0880DBCC_first_slot> first_slot = address_of(self->f180[triple + 5u]);
+        const Ptr<Object_0880DBCC_first_slot> first_slot = address_of(self->slots[triple + 5u]);
         const Ptr<Object_089D83F4> widget = first_slot->f0;
         if (call_virtual(game, widget, 0x1A4u, {widget, index}).v0 != 0u) return;
         const Ptr<Object_089D83F4> shown = first_slot->f0;
         call_virtual(game, shown, 0x1A8u, {shown, 1u});
         mActor_restart(game, first_slot->f0);
-        const Ptr<Object_0880DBCC_first_slot> second_slot = address_of(self->f180[triple + 6u]);
+        const Ptr<Object_0880DBCC_first_slot> second_slot = address_of(self->slots[triple + 6u]);
         const Ptr<Object_089D83F4> second = second_slot->f0;
         call_virtual(game, second, 0x1A8u, {second, 1u});
         last_widget = second_slot->f0;

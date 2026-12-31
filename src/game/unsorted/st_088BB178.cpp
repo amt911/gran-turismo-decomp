@@ -38,10 +38,10 @@ GT_FUNCTION(0x088BB178u, build_adjusted_parameters, Void, (Game &game, Ptr<Objec
     const Ptr<Object_088BB178_pair> pair = base + offset;
     u32 first = pair->f0;
     u32 second = pair->f4;
-    const u32 gate = block->fF;
+    const u32 gate = block->gate;
     if (first == 0u) first = 100u;
     if (second == 0u) second = 100u;
-    const s32 word_c = signed_of(record3->fC);
+    const s32 word_c = signed_of(record3->lookup_index);
     u32 extra = 0u;
     if (gate == 0u) {
         first -= static_cast<u32>(7 * (word_c % 3));
@@ -62,12 +62,12 @@ GT_FUNCTION(0x088BB178u, build_adjusted_parameters, Void, (Game &game, Ptr<Objec
     const float letter_b = psp_mul(static_cast<float>(static_cast<s32>(letter)), scale);
     out->f14 = psp_mul(letter_a, letter_b);
     const u32 percent = base->f9;
-    out->f97 = percent;
+    out->percent = percent;
     if (percent != 0u) {
         const float share = static_cast<float>(static_cast<s32>((percent - 1u) & 0xFFu)) / 100.0f;
-        const float scaled_first = evaluate_curve_by_bisection(game, address_of(block->f228), share);
+        const float scaled_first = evaluate_curve_by_bisection(game, address_of(block->first_curve), share);
         first = static_cast<u32>(gt::trunc_word(static_cast<float>(static_cast<s32>(first)) * scaled_first));
-        const float scaled_second = evaluate_curve_by_bisection(game, address_of(block->f234), share);
+        const float scaled_second = evaluate_curve_by_bisection(game, address_of(block->second_curve), share);
         second = static_cast<u32>(gt::trunc_word(static_cast<float>(static_cast<s32>(second)) * scaled_second));
     }
     if (first != 100u) out->f4 = psp_mul(static_cast<float>(static_cast<s32>(first)), scale);
@@ -75,16 +75,16 @@ GT_FUNCTION(0x088BB178u, build_adjusted_parameters, Void, (Game &game, Ptr<Objec
     const s32 level = static_cast<s32>(record2->f2) - 100;
     const float level_scale = float_of(0x3E8E38E4u);
     const float height = psp_mul(static_cast<float>(level), level_scale);
-    out->f10 = height;
+    out->height = height;
     if (extra != 0u) {
-        out->f10 = height + psp_mul(static_cast<float>(static_cast<s32>(extra)), level_scale);
+        out->height = height + psp_mul(static_cast<float>(static_cast<s32>(extra)), level_scale);
     }
     const u32 kind = base->f8;
-    out->f96 = kind < 6u ? kind : 0u;
+    out->kind = kind < 6u ? kind : 0u;
     const u32 low = base->fA;
-    out->f98 = low;
+    out->low = low;
     const u32 high = base->fB;
-    out->f99 = high;
+    out->high = high;
 }
 
 // Runs 0x088BAE08(self, record, aux, mode) and 0x088BB3F8(self, list), then, when 0x08949A08(list->+0) is nonzero, scales the
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088BB44Cu, decode_and_adjust_parameters, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x10u);
     decode_record_parameters(game, pointer_cast<Object_088BAE08>(self), record, aux, mode);
     compute_car_record_ratios(game, self, list);
-    if (func_08949A08(game, list->f0) != 0u) {
+    if (func_08949A08(game, list->car_record) != 0u) {
         self->f8 = psp_mul(self->f8, float_of(0x3F733333u));
     }
 }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x088BBCF8u, Class_08CC3288_get_threshold_and_record_value, Float, (
         const Ptr<Object_088BBCF8_entry> entry = skip_records_repeatedly(game, object, 1u);
         *out = entry->f14;
     }
-    const Ptr<Object_088BBC70_inner> holder = object->f24;
+    const Ptr<Object_088BBC70_inner> holder = object->inner;
     return holder->f1C;
 }
 

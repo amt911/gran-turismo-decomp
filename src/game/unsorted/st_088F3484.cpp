@@ -79,15 +79,15 @@ GT_FUNCTION(0x088F3484u, build_polygon_outline, Word,
         corner = (corner + 1u) & 3u;
         ++count;
         row_out += 0xCu;
-        pair_out->f0 = word(game, owner->f1A4 + pair_offset);
-        pair_out->f4 = word(game, owner->f1A4 + pair_offset + 4u);
+        pair_out->f0 = word(game, owner->scale + pair_offset);
+        pair_out->f4 = word(game, owner->scale + pair_offset + 4u);
         ++pair_out;
     }
     return count;
 }
 
 // Destructor: sets the vtable, frees the buffer at +4 of the object and tail-calls the base destructor 0x08AF20E8.
-GT_FUNCTION(0x088F4094u, func_088F4094, Word, (Game &game, Ptr<Object_088F2BA8> object)) {
+GT_FUNCTION(0x088F4094u, destroy_buffer_owner_subclass, Word, (Game &game, Ptr<Object_088F2BA8> object)) {
     return destroy_buffer_owner_328(game, object);
 }
 
@@ -104,15 +104,15 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BB8EAC> object = static_cast<u32>(operator_new(game, 0x828u));
-        object->f404 = 0u;
+        object->entry_count = 0u;
         object->f80C = 0u;
-        object->f810 = methods_08CC3DF0;
-        object->f408 = methods_08CC3BA8;
-        object->f0 = methods_08CC3BA8;
-        object->f81C = 0x12345678u;
-        object->f814 = object + 0x408u;
+        object->secondary_method_table = methods_08CC3DF0;
+        object->subobject_method_table = methods_08CC3BA8;
+        object->method_table = methods_08CC3BA8;
+        object->magic = 0x12345678u;
+        object->subobject = object + 0x408u;
         object->f820 = 0u;
-        object->f818 = object;
+        object->self = object;
         object->f824 = 1u;
         out->f0 = object;
         const s32 built = *guard;
@@ -289,45 +289,45 @@ GT_FUNCTION(0x088F95A8u, Class_08CC3F08_request_buffer_and_fill, Void, (Game &ga
     Ptr<Object_08885F78_1> data = 0u;
     {
         GT_FRAME(0x10u);
-        destination = owner->f8;
+        destination = owner->part;
         data = source->f4;
         if ((answer = call_virtual(game, provider, 0x28u, {provider}).v0) == 0u) return;
-        destination->fC = answer;
+        destination->request_result = answer;
     }
     func_08AF1DC8(game, data, destination, 144u);
 }
 
 // Constructor: sets the vtable, allocates the 0x18-byte part (stored at +8), builds the function-local static on first
 // use, stores it at +0xC and writes `value` to the part's +0x10. Returns the part.
-GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> self, Ptr<Object_088F9888_1> value)) {
+GT_FUNCTION(0x088F9970u, construct_value_part, Void, (Game &game, Ptr<Object_088F95A8> self, Ptr<Object_088F9888_1> value)) {
     constexpr Ptr<s8> guard = &g_08D76140;
     constexpr Ptr<u32> instance = &g_08D7614C;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CC3F08;
+    self->method_table = methods_08CC3F08;
     self->f4 = 0u;
     const Ptr<Object_08BBB630> part = static_cast<u32>(operator_new(game, 0x18u));
-    part->f0 = methods_08CC3FD8;
-    part->f4 = methods_08CC4004;
+    part->method_table = methods_08CC3FD8;
+    part->secondary_method_table = methods_08CC4004;
     part->f8 = 0u;
-    part->fC = 0u;
-    part->f10 = 0u;
+    part->request_result = 0u;
+    part->source = 0u;
     part->f14 = 0u;
-    self->f8 = part;
+    self->part = part;
     const s32 built = *guard;
     if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *instance = methods_08CC4090;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    const Ptr<Object_08BBB630> current = self->f8;
+    const Ptr<Object_08BBB630> current = self->part;
     self->fC = instance;
-    current->f10 = value;
+    current->source = value;
 }
 
 // Creates an entry through 0x08B03BD0 (name defaults to the string at 0x08C8A444), sets it up according to which options
 // are zero, appends its packed key / id word to the owner's vector and returns the id (0 on failure).
 GT_FUNCTION(0x088F9CE4u, add_item_and_record_id, Word, (Game &game, Ptr<Object_088DAF78_1> self, Ptr<Object_088A82F8_2> record, u32 key, Ptr<Vector3> pair, u32 name, Ptr<Vector3> first_option, Ptr<Vector3> second_option, u32 mode)) {
     Frame frame(game, 0x40u);
-    const Ptr<Object_088A386C_1> pool = self->f0->f1C;
+    const Ptr<Object_088A386C_1> pool = self->container->f1C;
     put(game, frame.at(4u), 0x1000u);
     put(game, frame.at(8u), 1u);
     put(game, frame.at(0u), 0u);
@@ -335,24 +335,24 @@ GT_FUNCTION(0x088F9CE4u, add_item_and_record_id, Word, (Game &game, Ptr<Object_0
     if (signed_of(id) < 0) {
         return 0u;
     }
-    const Ptr<Object_08AFD524> entry = get_element_3(game, pointer_cast<Object_08B03BB4>(self->f0->f1C), id);
+    const Ptr<Object_08AFD524> entry = get_element_3(game, pointer_cast<Object_08B03BB4>(self->container->f1C), id);
     const u32 options = name | first_option | second_option;
     if (options == 0u) align_to_plane(game, entry);
-    if ((first_option | second_option) == 0u) entry->fE2 |= 4u;
+    if ((first_option | second_option) == 0u) entry->flags |= 4u;
     const u32 packed = with_bit_field(id & 0xFFFFu, key, 16u, 15u) | 0x80000000u;
-    const Ptr<Object_088CE7F0_result> owner = self->f0;
+    const Ptr<Object_088CE7F0_result> owner = self->container;
     put(game, frame.at(0x10u), packed);
-    const Ptr<Object_08BBB6F8> vector = address_of(owner->f4);
-    const Ptr<Object_08BBB6E8> end = vector->f4;
-    if (end == vector->f8) {
+    const Ptr<Object_08BBB6F8> vector = address_of(owner->item_list);
+    const Ptr<Object_08BBB6E8> end = vector->end;
+    if (end == vector->capacity) {
         insert_halfword_pair(game, vector, end, frame.at(0x10u));
     } else {
         Ptr<Object_08BBB6E8> next = 4u;
         if (end != 0u) {
             put_unaligned(game, end, packed);
-            next = vector->f4 + 4u;
+            next = vector->end + 4u;
         }
-        vector->f4 = next;
+        vector->end = next;
     }
     return id;
 }

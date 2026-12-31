@@ -58,14 +58,14 @@ GT_FUNCTION(0x08864B60u, carve_request_buffers, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(u32[2], local_8C, 0x8Cu);
     GT_LOCAL(u32[2], local_94, 0x94u);
     GT_LOCAL(u32[2], local_9C, 0x9Cu);
-    const Ptr<Object_08864B60_state> state = address_of(self->f44CC);
+    const Ptr<Object_08864B60_state> state = address_of(self->state);
 
     // 0x089624FC(&state): the pair is already built (either pointer word set) -> nothing to do.
     if (has_first_or_third_word(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
 
     // 0x08864BA8: the element {a2, a3} built into the local at sp+0x74 and copied into the pair at +0x44CC.
-    local_2C.f4 = second_word;
-    local_2C.f0 = first_word;
+    local_2C.second_id = second_word;
+    local_2C.first_id = first_word;
     construct_shared_object_pair(game, frame.at(0x74u), &local_2C);
     assign_pair(game, state, word(game, frame.at(0x74u)), word(game, frame.at(0x78u)));
     assign_pair(game, state + 8u, word(game, frame.at(0x7Cu)), word(game, frame.at(0x80u)));
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08864B60u, carve_request_buffers, Void, (Game &game, Ptr<Object_08
 
     // 0x08864D00: the two value pairs the constructors below read, and the four temporary smart pointers
     // (+0x84, +0x8C, +0x94, +0x9C) plus the element vector (+0xA4), all empty.
-    local_34.f4 = 0x00113000u;
-    local_3C.f4 = 0x00142800u;
+    local_34.name = 0x00113000u;
+    local_3C.name = 0x00142800u;
     for (const u32 offset : {0x84u, 0x88u, 0x8Cu, 0x90u, 0x94u, 0x98u, 0x9Cu, 0xA0u, 0xA4u, 0xA8u, 0xACu})
         put(game, frame.at(offset), 0u);
 
@@ -101,12 +101,12 @@ GT_FUNCTION(0x08864B60u, carve_request_buffers, Void, (Game &game, Ptr<Object_08
         assign_pair(game, address_of(local_8C[0]), state->f8, state->fC);
     } else {
         // 0x08865940: the element built from {0x69000, 0x113000} fills the two temporaries.
-        local_34.f0 = 0x00069000u;
+        local_34.size = 0x00069000u;
         create_request_buffer_and_text(game, &local_64, state, &local_34);
-        assign_pair(game, address_of(local_84[0]), local_64.f0, local_64.f4);
-        assign_pair(game, address_of(local_8C[0]), local_64.f8, local_64.fC);
-        release_block(game, local_64.fC);
-        release_block(game, local_64.f4);
+        assign_pair(game, address_of(local_84[0]), local_64.f0, local_64.first_block);
+        assign_pair(game, address_of(local_8C[0]), local_64.f8, local_64.second_block);
+        release_block(game, local_64.second_block);
+        release_block(game, local_64.first_block);
 
         // 0x088650E4: room for `count` elements, then one wait per element; a wait that no longer passes
         // abandons the vector where it is (the element loop's `break`), a full run reads the closing element.
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08864B60u, carve_request_buffers, Void, (Game &game, Ptr<Object_08
 
                 // 0x08865974: the element built from {0x2BC00, 0x142800}, appended to the vector: at
                 // _M_finish while there is room, else 0x08B8F81C (the reallocating insert) does it.
-                local_3C.f0 = 0x0002BC00u;
+                local_3C.size = 0x0002BC00u;
                 create_request_buffer_and_text(game, &local_54, state, &local_3C);
                 const Ptr<Object_08B8F81C_1> finish = word(game, frame.at(0xA8u));
                 if (finish != word(game, frame.at(0xACu))) {
@@ -139,8 +139,8 @@ GT_FUNCTION(0x08864B60u, carve_request_buffers, Void, (Game &game, Ptr<Object_08
                 } else {
                     insert_shared_record(game, frame.at(0xA4u), finish, pointer_cast<Object_08B8F81C_2>(&local_54));
                 }
-                release_block(game, local_54.fC);
-                release_block(game, local_54.f4);
+                release_block(game, local_54.second_block);
+                release_block(game, local_54.first_block);
                 if (++index == count) {
                     completed = true;
                     break;
@@ -156,21 +156,21 @@ GT_FUNCTION(0x08864B60u, carve_request_buffers, Void, (Game &game, Ptr<Object_08
             put(game, frame.at(0x08u), static_cast<u32>(value >> 32));
             put(game, frame.at(0xB4u), static_cast<u32>(value >> 32));
             create_request_buffer_and_text(game, &local_44, state, frame.at(0x04u));
-            assign_pair(game, address_of(local_94[0]), local_44.f0, local_44.f4);
-            assign_pair(game, address_of(local_9C[0]), local_44.f8, local_44.fC);
-            release_block(game, local_44.fC);
-            release_block(game, local_44.f4);
+            assign_pair(game, address_of(local_94[0]), local_44.f0, local_44.first_block);
+            assign_pair(game, address_of(local_9C[0]), local_44.f8, local_44.second_block);
+            release_block(game, local_44.second_block);
+            release_block(game, local_44.first_block);
         }
     }
 
     // 0x088654D8: the four members of the sub-object at self+0x44DC take the temporaries in order, the
     // vector is copied into the member at +0x20, the local vector's elements are destroyed and its buffer freed.
-    const Ptr<Object_088D8CA8_1> members = address_of(self->f44DC);
+    const Ptr<Object_088D8CA8_1> members = address_of(self->shared_members);
     assign_pair(game, members, local_84[0], local_84[1]);
     assign_pair(game, members + 8u, local_8C[0], local_8C[1]);
     assign_pair(game, members + 0x10u, local_94[0], local_94[1]);
     assign_pair(game, members + 0x18u, local_9C[0], local_9C[1]);
-    assign_shared_entry_vector(game, address_of(members->f20), frame.at(0xA4u));
+    assign_shared_entry_vector(game, address_of(members->entry_vector), frame.at(0xA4u));
     destroy_shared_entry_range_2(game, word(game, frame.at(0xA4u)), word(game, frame.at(0xA8u)), frame.at(0u));
     if (word(game, frame.at(0xA4u)) != 0u) gt_libc_free(game, word(game, frame.at(0xA4u)));
 

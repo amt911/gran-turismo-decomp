@@ -86,12 +86,12 @@ GT_FUNCTION(0x08B07048u, append_shape_constraint_records, Word, (Game &game, Ptr
     const Ptr<Object_08B07048_behind> behind = boxed_low->f0;
     add_vector3_2(game, &spare, behind->f0, behind->f4);
     subtract_vectors(game, &local_D0, &spare, boxed_low->f4);
-    subtract_vectors(game, &direction.f0, &local_D0, static_cast<u32>(boxed >> 32));
+    subtract_vectors(game, &direction.x, &local_D0, static_cast<u32>(boxed >> 32));
 
     write_record_geometry_625(game, appended, address_of(start_point), address_of(near_side), address_of(far_side), frame.at(0x44u), address_of(spare));
     float colour = shape->f0[0u].f34[count];
     table->f0[count].f68 = lowest;
-    table->f0[count].f60 = colour;
+    table->f0[count].length = colour;
     float offset = func_08BBBEC4(game, &direction, &start_point);
     finish_record_625(game, appended, first_other, second_other, value, field_low, field_high, scale, bound, offset);
 
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B07048u, append_shape_constraint_records, Word, (Game &game, Ptr
     write_record_geometry_625(game, second, address_of(end_point), address_of(near_side), address_of(far_side), frame.at(0x34u), address_of(spare));
     colour = shape->f0[0u].f34[count + 1u];
     second->f68 = lowest;
-    second->f60 = colour;
+    second->length = colour;
     offset = func_08BBBEC4(game, &direction, &end_point);
     finish_record_625(game, second, first_other, second_other, value, field_low, field_high, scale, bound, offset);
 
@@ -117,17 +117,17 @@ GT_FUNCTION(0x08B07048u, append_shape_constraint_records, Word, (Game &game, Ptr
         reach = -reach;
         negate_vector3(game, third_point, mirrored);
     } else {
-        const u32 x = bits(start_point.f0);
-        const u32 z = bits(start_point.f8);
+        const u32 x = bits(start_point.x);
+        const u32 z = bits(start_point.z);
         put(game, third_point, x);
-        const u32 y = bits(start_point.f4);
+        const u32 y = bits(start_point.y);
         put(game, third_point + 8u, z);
         put(game, third_point + 4u, y);
     }
     const Ptr<Object_08B057F0_1> third = address_of(table->f0[count + 2u]);
     write_record_geometry_625(game, third, third_point, address_of(side), address_of(side), frame.at(0x1Cu), address_of(spare));
     colour = shape->f0[0u].f34[count + 2u];
-    third->f60 = colour;
+    third->length = colour;
     third->f68 = 0.0f;
     finish_record_625(game, third, first_other, second_other, value, field_low, field_high, scale, bound, reach);
     return count + 3u;

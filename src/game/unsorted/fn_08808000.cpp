@@ -184,7 +184,7 @@ GT_FUNCTION(0x08808E60u, adhoc_init_0049D4_load, Void, (Game &game, u32 destinat
     get_xml_file_text(game, address_of(local_8), &local_4);
     if (destination != address_of(local_8)) gt_core_holder_reset(game, destination, local_8);
     gt_core_holder_destroy(game, &local_8);
-    const u32 text = local_4.f0;
+    const u32 text = local_4.text;
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
         const u32 references = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08809740u, push_function_event, Word, (Game &game, u32 object)) {
     record = cell12;
     if (record == 0u) gt_core_null_object_check(game);
     set_data_and_holders(game, record, 0u, 0u, &cell18, pointer_cast<Object_08A3B330_4>(&cell18));
-    func_089C9C34(game, address_of(cell4));
+    get_shared_manager_singleton(game, address_of(cell4));
     const Ptr<Object_089C4FD4> rec4 = cell4;
     if (rec4 == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089771F4> v = func_089C4FD4(game, rec4);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08809740u, push_function_event, Word, (Game &game, u32 object)) {
     push_event(game, v, &cell0);
     gt_core_holder_destroy(game, &cell0);
     gt_core_holder_destroy(game, &cell4);
-    gt_core_holder_destroy(game, &cell18.f0);
+    gt_core_holder_destroy(game, &cell18.holder);
     gt_core_holder_destroy(game, &cell14);
     gt_core_holder_destroy(game, &cell10);
     return gt_core_holder_destroy(game, &cell12);
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08809980u, register_named_native_member, Word, (Game &game)) {
     String_from_text(game, cell4, text_08C9819C, cell1);
     func_08A76724(game, &cell20, cell4);
     evaluate_path_into_output(game, second, address_of(cell16), address_of(cell20));
-    func_08A75A88(game, &cell20.f0[0]);
+    destroy_symbol_vector(game, &cell20.f0[0]);
     const u32 text = word(game, cell4);
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
@@ -347,7 +347,7 @@ GT_FUNCTION(0x08809B8Cu, set_four_float_values, Void, (Game &game, Ptr<Object_08
 // mRenderControl_append_with_screen_box(this, x): get_screen_box(this, the record +0x118's fields +0x8..+0x14) when its +0x0 is
 // set, then append_pending_word(x, this).
 GT_FUNCTION(0x08809BB0u, mRenderControl_append_with_screen_box, Word, (Game &game, Ptr<mRenderControl> self, Ptr<Object_08809BB0_1> x)) {
-    const Ptr<Object_08809BB0_record> record = self->f118;
+    const Ptr<Object_08809BB0_record> record = self->record;
     if (record->f0 != 0u) {
         GT_FRAME(0x10u);
         get_screen_box(game, pointer_cast<Object_08965BE0>(self), address_of(record->f8), address_of(record->fC), address_of(record->f10), address_of(record->f14));
@@ -355,10 +355,10 @@ GT_FUNCTION(0x08809BB0u, mRenderControl_append_with_screen_box, Word, (Game &gam
     return append_pending_word(game, x, self);
 }
 
-// func_08809C08(this, x): func_0885E314(the +0x118 record's object, its rectangle scaled by the factors at
+// mRenderControl_remove_control_from_slot_vector(this, x): func_0885E314(the +0x118 record's object, its rectangle scaled by the factors at
 // 0x08CDE764 / 0x08CDE760, its +0x18) when set, then remove_from_slot_vector(x, this).
-GT_FUNCTION(0x08809C08u, func_08809C08, Void, (Game &game, Ptr<mRenderControl> self, Ptr<Object_08809C08_1> x)) {
-    const Ptr<Object_08809BB0_record> record = self->f118;
+GT_FUNCTION(0x08809C08u, mRenderControl_remove_control_from_slot_vector, Void, (Game &game, Ptr<mRenderControl> self, Ptr<Object_08809C08_1> x)) {
+    const Ptr<Object_08809BB0_record> record = self->record;
     if (const u32 object = record->f0; object != 0u) {
         const float kx = g_08CDE764, ky = g_08CDE760;
         GT_FRAME(0x10u);
@@ -498,8 +498,8 @@ GT_FUNCTION(0x0880A538u, mRenderControlFace_construct_2, Word, (Game &game, Ptr<
     {
         const Ptr<mRenderControlFace> self = value;
         mWidget_construct_2(game, pointer_cast<mWidget>(self));
-        self->f38 = methods_08CBA128;
-        self->f0 = methods_08CB9EF0;
+        self->second_method_table = methods_08CBA128;
+        self->method_table = methods_08CB9EF0;
         return methods_08CBA128;
     }
 }
@@ -509,8 +509,8 @@ GT_FUNCTION(0x0880A574u, mRenderControlFace_construct, Void, (Game &game, Ptr<mR
     {
         const Ptr<mRenderControlFace> self = value;
         mWidget_construct_2(game, pointer_cast<mWidget>(self));
-        self->f38 = methods_08CBA128;
-        self->f0 = methods_08CB9EF0;
+        self->second_method_table = methods_08CBA128;
+        self->method_table = methods_08CB9EF0;
     }
 }
 
@@ -587,15 +587,15 @@ GT_FUNCTION(0x0880A864u, mRenderControlFace_new_into, Word, (Game &game, u32 out
 
 // Constructor step: installs both vtables, then jumps to the base step.
 GT_FUNCTION(0x0880A8A4u, mRenderControlFace_destroy_2, Word, (Game &game, Ptr<mRenderControlFace> self)) {
-    self->f38 = methods_08CBA128;
-    self->f0 = methods_08CB9EF0;
+    self->second_method_table = methods_08CBA128;
+    self->method_table = methods_08CB9EF0;
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 // mRenderControlFace_destroy_2 with other constants:
 GT_FUNCTION(0x0880A8C0u, mRenderControlFace_destroy, Word, (Game &game, Ptr<mRenderControlFace> self)) {
-    self->f38 = methods_08CBA128;
-    self->f0 = methods_08CB9EF0;
+    self->second_method_table = methods_08CBA128;
+    self->method_table = methods_08CB9EF0;
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
@@ -603,8 +603,8 @@ GT_FUNCTION(0x0880A8C0u, mRenderControlFace_destroy, Word, (Game &game, Ptr<mRen
 GT_FUNCTION(0x0880A8DCu, mRenderControlFace_destroy_and_free, Void, (Game &game, Ptr<mRenderControlFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CB9EF0;
-        self->f38 = methods_08CBA128;
+        self->method_table = methods_08CB9EF0;
+        self->second_method_table = methods_08CBA128;
         mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     }
     free_memory(game, self);
@@ -784,14 +784,14 @@ GT_FUNCTION(0x0880B2D8u, MSpectatorDisplayFace_begin, Void, (Game &game, u32, u3
 GT_FUNCTION(0x0880B34Cu, mSpectatorDisplayFace_construct_2, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CBA3A0;
-    self->f38 = methods_08CBA5D8;
+    self->method_table = methods_08CBA3A0;
+    self->second_method_table = methods_08CBA5D8;
     const Ptr<Object_0880B34C_allocated> allocated = static_cast<u32>(operator_new(game, 0x1Cu));
     allocated->f0 = 0u;
     allocated->f4 = 0u;
     allocated->f8 = 0u;
     for (u32 i = 0u; i < 4u; ++i) allocated->fC[i] = 0u;
-    const Ptr<Object_0880B34C_inner> inner = address_of(self->fE8);
+    const Ptr<Object_0880B34C_inner> inner = address_of(self->inner_object);
     inner->f0 = allocated;
     u32 result = 0x08D70000u;
     if (g_08D74FF8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FF8))) != 0u) {
@@ -831,7 +831,7 @@ GT_FUNCTION(0x0880B5CCu, mSceneFace_the_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0880B5D8u, func_0880B5D8, Void, (Game &game, Ptr<Object_0880B5D8> self)) {
-    self->f0 = methods_08CBCDC0;
+    self->method_table = methods_08CBCDC0;
     operator_delete(game, self);
 }
 
@@ -936,7 +936,7 @@ GT_FUNCTION(0x0880B8F8u, mSceneFace_holder_from_2, Void, (Game &game, u32 out, u
 }
 
 GT_FUNCTION(0x0880B9D0u, func_0880B9D0, Word, (Game &game, Ptr<mSceneFace> self)) {
-    return update_menu_locked(game, pointer_cast<Object_0880B5E8>(self->fE8.f0));
+    return update_menu_locked(game, pointer_cast<Object_0880B5E8>(self->current_object.f0));
 }
 
 GT_FUNCTION(0x0880B9D8u, render_menu_locked, Word, (Game &game, Ptr<Object_0880B5E8> self)) {
@@ -965,7 +965,7 @@ GT_FUNCTION(0x0880B9D8u, render_menu_locked, Word, (Game &game, Ptr<Object_0880B
 }
 
 GT_FUNCTION(0x0880BA90u, func_0880BA90, Word, (Game &game, Ptr<mSceneFace> self)) {
-    return render_menu_locked(game, pointer_cast<Object_0880B5E8>(self->fE8.f0));
+    return render_menu_locked(game, pointer_cast<Object_0880B5E8>(self->current_object.f0));
 }
 
 // find_object_value_locked(o, p, q) -> r: under the lock o (libc::page_heap::heap_lock / heap_unlock), r = find_object_and_get_value(o + 48, *p, *q).
@@ -980,10 +980,10 @@ GT_FUNCTION(0x0880BB38u, find_object_value_locked, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x0880BC34u, mSceneFace_construct, Void, (Game &game, Ptr<mSceneFace> self)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->f0 = methods_08CBA148;
-    self->f38 = methods_08CBA380;
-    self->fE8.f4 = 0u;
-    self->fE8.f0 = 0u;
+    self->method_table = methods_08CBA148;
+    self->secondary_method_table = methods_08CBA380;
+    self->current_object.f4 = 0u;
+    self->current_object.f0 = 0u;
 }
 
 GT_FUNCTION(0x0880BC78u, mSceneFace_new_object, Void, (Game &game, u32 out)) {
@@ -1005,15 +1005,15 @@ GT_FUNCTION(0x0880BCC8u, mSceneFace_new_object_2, Word, (Game &game, u32 self)) 
 // mSceneFace_destroy_and_free(this): deleting destructor — vtables 0x08CBA148 / 0x08CBA380 (+0x38), the attached object
 // +0xEC released (its owner's first virtual with +0xE8), base mWidget_destroy_2, 240 bytes.
 GT_FUNCTION(0x0880BE34u, mSceneFace_destroy_and_free, Void, (Game &game, Ptr<mSceneFace> self)) {
-    self->f0 = methods_08CBA148;
-    self->f38 = methods_08CBA380;
+    self->method_table = methods_08CBA148;
+    self->secondary_method_table = methods_08CBA380;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0880BE34_owner> owner = pointer_cast<Object_0880BE34_owner>(self->fE8.f4);
+        const Ptr<Object_0880BE34_owner> owner = pointer_cast<Object_0880BE34_owner>(self->current_object.f4);
         if (owner != 0u) {
-            call_pointer(game, *owner->f0, {owner, self->fE8.f0});
-            self->fE8.f4 = 0u;
-            self->fE8.f0 = 0u;
+            call_pointer(game, *owner->f0, {owner, self->current_object.f0});
+            self->current_object.f4 = 0u;
+            self->current_object.f0 = 0u;
         }
         (void)mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     }
@@ -1022,14 +1022,14 @@ GT_FUNCTION(0x0880BE34u, mSceneFace_destroy_and_free, Void, (Game &game, Ptr<mSc
 
 // func_0880BEC4 with other constants:
 GT_FUNCTION(0x0880BEB0u, func_0880BEB0, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<Object_0880BEB0_1> value)) {
-    self->f4 = value;
-    self->f0 = methods_08CBCD10;
+    self->target = value;
+    self->method_table = methods_08CBCD10;
     return methods_08CBCD10;
 }
 
 GT_FUNCTION(0x0880BEC4u, func_0880BEC4, Void, (Game &game, Ptr<Object_0880B5D8> self, Ptr<Object_0880BEB0_1> value)) {
-    self->f4 = value;
-    self->f0 = methods_08CBCD10;
+    self->target = value;
+    self->method_table = methods_08CBCD10;
 }
 
 // func_0880BEE8 with other constants:
@@ -1040,7 +1040,7 @@ GT_FUNCTION(0x0880BED8u, func_0880BED8, Word, (Game &game, Ptr<u32> self)) {
 
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 GT_FUNCTION(0x0880BEE8u, func_0880BEE8, Word, (Game &game, Ptr<Object_0880B5D8> self)) {
-    self->f0 = methods_08CBCDC0;
+    self->method_table = methods_08CBCDC0;
     return methods_08CBCDC0;
 }
 
@@ -1049,7 +1049,7 @@ GT_FUNCTION(0x0880BEE8u, func_0880BEE8, Word, (Game &game, Ptr<Object_0880B5D8> 
 GT_FUNCTION(0x0880BEF8u, func_0880BEF8, Void, (Game &game, Ptr<Object_0880BEF8> self)) {
     GT_FRAME(0x10u);
     gt_core_holder_destroy(game, address_of(self->f208));
-    func_088697E8(game, address_of(self->f30));
+    destroy_members_and_weak_reference(game, address_of(self->f30));
     func_0880BEE8(game, address_of(self->f28));
     frame.close();
     LightMutex_delete_mutex(game, self);
@@ -1060,7 +1060,7 @@ GT_FUNCTION(0x0880BF34u, func_0880BF34, Word, (Game &game, Ptr<Object_0880BF34> 
     {
         GT_FRAME(0x10u);
         gt_core_holder_destroy(game, address_of(object->f208));
-        func_088697E8(game, address_of(object->f30));
+        destroy_members_and_weak_reference(game, address_of(object->f30));
         func_0880BEE8(game, address_of(object->f28));
     }
     return LightMutex_delete_mutex(game, object);

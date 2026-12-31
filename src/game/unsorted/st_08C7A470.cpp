@@ -18,8 +18,8 @@ using namespace structured;
 
 // Constructor of a file stream with a virtual base at +0xB0: a0 = the stream, a1 = the file name, a2 = the open mode.
 // Sets the vtables, builds the file buffer at +0xC and opens the file; on failure bit 2 (failbit) is added to the state.
-GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> stream, u32 name, u32 mode)) {
-    const Ptr<Object_08C78724> ios = address_of(stream->fB0);
+GT_FUNCTION(0x08C7A470u, construct_virtual_base_file_stream, Word, (Game &game, Ptr<Object_08C553B0> stream, u32 name, u32 mode)) {
+    const Ptr<Object_08C78724> ios = address_of(stream->stream_block);
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     IosBase_construct(game, pointer_cast<Object_08B6534C>(ios));
@@ -38,17 +38,17 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     const u32 second_virtual = vtables->fC;
     const u32 third_virtual = vtables->f14;
     const u32 first_virtual = vtables->f18;
-    stream->fB0.f0 = methods_08CDB088;
+    stream->stream_block.method_table = methods_08CDB088;
     second_base->f0 = second_virtual;
     third_base->f0 = third_virtual;
-    stream->f0 = first;
+    stream->method_table = first;
     first_base->f0 = first_virtual;
 
-    const u32 vtable_now = stream->f0;
+    const u32 vtable_now = stream->method_table;
     const u32 output_vtable = vtables->f1C;
     ios->f70 = 0u;
     const u32 base_offset = word(game, vtable_now - 0xCu);
-    stream->f8 = output_vtable;
+    stream->secondary_method_table = output_vtable;
     ios->f75 = 0u;
     ios->f78 = 0u;
     ios->f7C = 0u;
@@ -56,15 +56,15 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     ios->f84 = 0u;
     Ios_init(game, stream + base_offset, 0u);
 
-    stream->f0 = methods_08CDC454;
-    stream->fB0.f0 = methods_08CDC47C;
-    stream->f8 = methods_08CDC468;
-    const Ptr<Object_08C7863C> buffer = address_of(stream->fC);
+    stream->method_table = methods_08CDC454;
+    stream->stream_block.method_table = methods_08CDC47C;
+    stream->secondary_method_table = methods_08CDC468;
+    const Ptr<Object_08C7863C> buffer = address_of(stream->file_buffer);
     construct_with_lookup_3(game, pointer_cast<Object_08C53F94>(buffer));
     Ios_init(game, pointer_cast<Object_08B658FC>(ios), buffer);
     const Ptr<Object_08C53F94> opened = open_file_buffer(game, pointer_cast<Object_08C53F94>(buffer), name, mode);
 
-    const u32 vtable = stream->f0;
+    const u32 vtable = stream->method_table;
     const Ptr<Object_08C7A470_state_base> state_base = stream + word(game, vtable - 0xCu);
     const u32 state = opened != 0u ? 0u : state_base->f14 | 0x4u;
     return Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state);

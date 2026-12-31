@@ -22,8 +22,8 @@ GT_FUNCTION(0x088824B8u, clear_count_and_set_float, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_10, 0x10u);
     local_10 = bits_of(value);
-    clear_count_when_ready(game, pointer_cast<Object_0888244C>(self->f0.fC), self->f0.f8);
-    const Ptr<Object_0888244C> object = pointer_cast<Object_0888244C>(self->f0.fC);
+    clear_count_when_ready(game, pointer_cast<Object_0888244C>(self->f0.target), self->f0.source);
+    const Ptr<Object_0888244C> object = pointer_cast<Object_0888244C>(self->f0.target);
     object->f16F8 = float_of(local_10);
 }
 
@@ -66,11 +66,11 @@ GT_FUNCTION(0x08889D4Cu, append_list_node, Word, (Game &game, Ptr<Object_08889BB
         tail->f4 = node;
     } else {
         put(game, list + 4u, node);
-        list->f0 = node;
+        list->head = node;
     }
     const Ptr<u32> link = node == 0u ? 0u : node + 4u;
     *link = 0u;
-    list->f4.f4 += 1u;
+    list->first_list.f4 += 1u;
     return link;
 }
 
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0888B29Cu, Class_08CC1B78_post_message_twenty_seven, Word, (Game &
     put(game, frame.at(0xCu), 0u);
     put(game, frame.at(0x10u), 0u);
     put8(game, frame.at(0x14u), 0u);
-    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+    return invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0u));
 }
 
 } // namespace gt::game

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08ADF54Cu, post_request_by_name, Word, (Game &game, u32 index, Ptr
     if (static_cast<s32>(index) < 0)
         status = find_name_in_all_banks(game, key, address_of(local_0), &local_4, address_of(local_8), frame.at(0xCu));
     else
-        status = func_08ADC4E0(game, index, key, &local_4, address_of(local_8), frame.at(0xCu));
+        status = lookup_sorted_table_entry(game, index, key, &local_4, address_of(local_8), frame.at(0xCu));
     if (status != 0u) {
         const u32 kind = local_4;
         const u32 id = local_0;

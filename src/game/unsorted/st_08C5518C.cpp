@@ -46,7 +46,7 @@ using namespace st_08C5518C;
 
 // Constructor with virtual bases: copies the pointers of the source record (argument 1) into the object (argument 0) through the
 // offsets at -0xC of its tables, then finishes with 0x08C54A7C on a base, passing argument 2.
-GT_FUNCTION(0x08C5518Cu, func_08C5518C, Word, (Game &game, Ptr<Object_08C5518C> self, Ptr<Object_08C5518C_1> source, u32 option)) {
+GT_FUNCTION(0x08C5518Cu, construct_from_source_record, Word, (Game &game, Ptr<Object_08C5518C> self, Ptr<Object_08C5518C_1> source, u32 option)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     // Every source word is read before the first store through an offset (the objects may overlap).
@@ -88,13 +88,13 @@ GT_FUNCTION(0x08C55490u, destroy_and_delete, Void, (Game &game, Ptr<Object_08C55
         const u32 member_value = layout->f10;
         const Ptr<Object_08C55490_member_base> member_base = self + member_offset;
         const Ptr<Object_08C55490_main_base> main_base = self + main_offset;
-        self->f8 = member_table;
+        self->member_method_table = member_table;
         member_base->f8 = member_value;
         self->f4 = 0u;
-        self->f0 = main_table;
+        self->main_method_table = main_table;
         main_base->f0 = main_value;
-        self->fC.f0 = methods_08CDB088;
-        func_08B6543C(game, address_of(self->fC));
+        self->part.method_table = methods_08CDB088;
+        destroy_callback_list_and_reference(game, address_of(self->part));
     }
     operator_delete(game, self);
 }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C565F4u, flush_stream_buffer, Word, (Game &game, Ptr<u32> object
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08C575B8u, write_stream_buffer, Word, (Game &game, Ptr<u32> object
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 0u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 0u);
     bool failed = source == 0u;
     if (local_0 != 0u && source != 0u) {
         const Ptr<Object_08C575B8_base> base = object + word(game, *object - 0xCu);

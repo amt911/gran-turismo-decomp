@@ -63,23 +63,23 @@ GT_FUNCTION(0x088AC5ACu, move_to_time, Void, (Game &game, Ptr<Object_088AB42C> s
         const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         const SavedFloats caller_float(game, frame, 0x10u, 1u);
         const Ptr<Object_088AC5AC_member> member = address_of(self->f2C);
-        const float start = self->f4.f0;
-        const float span = self->f18.f0 - start;
+        const float start = self->pose.f0;
+        const float span = self->wheel_pose.f0 - start;
         float fraction = 0.0f;
         if (span != 0.0f) fraction = (value - start) / span;
-        self->f4.f0 = value;
+        self->pose.f0 = value;
         scale_vector2(game, address_of(member->f0), fraction);
-        const float x = multiply_component(fraction, self->f34);
-        const float y = multiply_component(fraction, self->f38);
-        self->f34 = x;
-        self->f38 = y;
-        add_vector2(game, address_of(self->f4.f4), address_of(self->f4.f4), address_of(member->f0));
-        const float moved_x = add_component(self->f4.fC, self->f34);
-        const float moved_y = add_component(self->f38, self->f4.f10);
-        self->f4.fC = moved_x;
-        self->f4.f10 = moved_y;
+        const float x = multiply_component(fraction, self->extent_x);
+        const float y = multiply_component(fraction, self->extent_y);
+        self->extent_x = x;
+        self->extent_y = y;
+        add_vector2(game, address_of(self->pose.f4), address_of(self->pose.f4), address_of(member->f0));
+        const float moved_x = add_component(self->pose.fC, self->extent_x);
+        const float moved_y = add_component(self->extent_y, self->pose.f10);
+        self->pose.fC = moved_x;
+        self->pose.f10 = moved_y;
     }
-    return place_wheel_points_at_pose(game, self, address_of(self->f4), 1u);
+    return place_wheel_points_at_pose(game, self, address_of(self->pose), 1u);
 }
 
 // Sets or clears bit 4 of the flags at self + 0x8A (and the bit of `flag` in +0x8B that matches it) around
@@ -92,16 +92,16 @@ GT_FUNCTION(0x08ADFCECu, set_node_flag, Word, (Game &game, Ptr<Object_08ADDF88> 
     const u32 current = static_cast<u32>(s8(flags->f1)) & 4u;
     if (current != wanted) {
         call_enter_hook(game);
-        self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 4u;
+        self->node_flags[0u].f0 = u8(self->node_flags[0u].f0) | 4u;
         const u32 changed = (flags->f1 & ~4u) | wanted;
         flags->f1 = changed;
         call_leave_hook(game);
     }
     call_enter_hook(game);
-    const u32 state = self->fC;
+    const u32 state = self->flags;
     const u32 next = flag != 0u ? (state | 4u) : (state & ~4u);
     low_word_before(game, next);
-    self->fC = next;
+    self->flags = next;
     call_leave_hook(game);
     return low_word_left(game);
 }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B7564Cu, run_unwind_cleanup_phase, Word, (Game &game, Ptr<Object
     u32 mode;
     for (;;) {
         const u32 failed = build_frame_state(game, target, frame.at(0u));
-        mode = target->f4D0 != source->f10 ? 0u : 4u;
+        mode = target->index != source->f10 ? 0u : 4u;
         registers.set(0u, mode);
         if (failed != 0u) {
             kept.restore();

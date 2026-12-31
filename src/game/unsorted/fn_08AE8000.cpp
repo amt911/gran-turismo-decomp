@@ -289,9 +289,9 @@ GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE
     if (node == 0u) return;
     const float time_unit = std::bit_cast<float>(word(game, kTimeScale));
     for (;;) {
-        const Ptr<Object_08AE8EAC> next_raw = node->f4;
+        const Ptr<Object_08AE8EAC> next_raw = node->next;
         const Ptr<Object_08AE8EAC> next = static_cast<s32>(next_raw->f8) < 0 ? nullptr : next_raw;
-        const Ptr<Object_08AE87C4> record = address_of(node->f5C);
+        const Ptr<Object_08AE87C4> record = address_of(node->record);
         const u32 flags = update_voices_and_collect_flags(game, node);
         if ((flags & 0x11u) != 1u) {
             release_voice_group(game, pointer_cast<Object_08AE740C>(node));
@@ -303,7 +303,7 @@ GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE
                 time = scale * (steps * time_unit);
             }
             const Ptr<float> extra = address_of(node->fA8);
-            advance_fade_nodes(game, address_of(node->f14), time);
+            advance_fade_nodes(game, address_of(node->fade_node), time);
             accumulate_fractional_steps(game, record, extra, time);
             const s32 slot = s8_at(game, node + 0xBu);
             const u32 bit = static_cast<u32>(slot) & 31u;
@@ -319,7 +319,7 @@ GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE
                 combine_sound_parameters(game, frame.at(0u), pointer_cast<u16>(record));
                 apply_curve_modulations(game, frame.at(0u), record, extra);
                 const u32 changed = u16_at(game, frame.at(0u));
-                if ((changed & 0x10FCu) != 0u || in_a) func_08AE8A1C(game, pointer_cast<Object_08AE8A1C>(node), frame.at(0u));
+                if ((changed & 0x10FCu) != 0u || in_a) dispatch_scaled_voice_channel_events(game, pointer_cast<Object_08AE8A1C>(node), frame.at(0u));
                 if ((changed & 0xB00u) != 0u || ((word(game, frame.at(0x20u)) >> bit) & 1u) != 0u)
                     apply_event_to_slots_2(game, pointer_cast<Object_08AE8D50>(node), frame.at(0u));
                 put16(game, record, 0u);

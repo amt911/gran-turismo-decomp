@@ -50,7 +50,7 @@ GT_FUNCTION(0x08C546DCu, Ios_construct, Word, (Game &game, Ptr<Object_08C54674> 
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     IosBase_construct(game, pointer_cast<Object_08B6534C>(object));
-    object->f0 = methods_08CDB088;
+    object->method_table = methods_08CDB088;
     object->f84 = 0u;
     object->f70 = 0u;
     object->f74 = 0u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C54728u, Ios_construct_2, Word, (Game &game, Ptr<Object_08C54674
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     IosBase_construct(game, pointer_cast<Object_08B6534C>(object));
-    object->f0 = methods_08CDB088;
+    object->method_table = methods_08CDB088;
     object->f84 = 0u;
     object->f70 = 0u;
     object->f74 = 0u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C56804u, putback_character, Word, (Game &game, Ptr<Object_08C568
     GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     object->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
         return object;
     }
@@ -130,11 +130,11 @@ GT_FUNCTION(0x08C56CB4u, ignore_character, Word, (Game &game, Ptr<Object_08B5FE6
     GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     object->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
         return object;
     }
-    const Ptr<Object_08C56CB4_stream> stream = word(game, object + word(game, object->f0 - 0xCu) + 0x78u);
+    const Ptr<Object_08C56CB4_stream> stream = word(game, object + word(game, object->base_pointer - 0xCu) + 0x78u);
     const Ptr<Object_08C56CB4_current> current = stream->f8;
     const u32 end = stream->fC;
     u32 byte;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08C56CB4u, ignore_character, Word, (Game &game, Ptr<Object_08B5FE6
         byte = call_pointer(game, stream->f0->f28, {stream}).v0;
     }
     if (byte == 0xFFFFFFFFu) {
-        const Ptr<Object_08C56CB4_base> base = object + word(game, object->f0 - 0xCu);
+        const Ptr<Object_08C56CB4_base> base = object + word(game, object->base_pointer - 0xCu);
         Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
     } else {
         object->f4 = 1u;

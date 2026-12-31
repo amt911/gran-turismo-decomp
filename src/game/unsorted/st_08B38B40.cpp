@@ -15,19 +15,19 @@ using namespace structured;
 // (retained when non-null), then vtable 0x08CDA8E8. Returns 0x08CDA8E8.
 GT_FUNCTION(0x08B39424u, func_08B39424, Word, (Game &game, Ptr<Object_08B38C00> self, Ptr<Object_08B39424_1> source)) {
     const u32 table = methods_08CDA908;
-    self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
-    self->f4 = 0u;
+    self->method_table = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
+    self->reference_count = 0u;
     self->f8 = 0u;
     const Ptr<Object_08C4F1B4> member = source->f4;
-    self->fC = methods_08CDA8F8;
-    self->f10 = member;
+    self->method = methods_08CDA8F8;
+    self->buffer = member;
     if (member != 0u) retain_block(game, member);
     const u32 vtable = methods_08CDA8E8;
-    self->f1C.f0 = table;
-    self->fC = vtable;
-    self->f14.f4 = 0u;
-    self->f14.f0 = table;
-    self->f1C.f4 = 0u;
+    self->f1C.method_table = table;
+    self->method = vtable;
+    self->f14.owner = 0u;
+    self->f14.method_table = table;
+    self->f1C.owner = 0u;
     return vtable;
 }
 
@@ -35,19 +35,19 @@ GT_FUNCTION(0x08B39424u, func_08B39424, Word, (Game &game, Ptr<Object_08B38C00> 
 // fields; +0x10 takes the word at a1+4 (retained when non-null). Returns 0x08CDA8E8.
 GT_FUNCTION(0x08B39484u, func_08B39484, Void, (Game &game, Ptr<Object_08B38C00> self, Ptr<Object_08B39484_1> source)) {
     const u32 table = methods_08CDA908;
-    self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
-    self->f4 = 0u;
+    self->method_table = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
+    self->reference_count = 0u;
     self->f8 = 0u;
     const Ptr<Object_08C4F1B4> member = source->f4;
-    self->fC = methods_08CDA8F8;
-    self->f10 = member;
+    self->method = methods_08CDA8F8;
+    self->buffer = member;
     if (member != 0u) retain_block(game, member);
     const u32 vtable = methods_08CDA8E8;
-    self->f1C.f0 = table;
-    self->fC = vtable;
-    self->f14.f4 = 0u;
-    self->f14.f0 = table;
-    self->f1C.f4 = 0u;
+    self->f1C.method_table = table;
+    self->method = vtable;
+    self->f14.owner = 0u;
+    self->f14.method_table = table;
+    self->f1C.owner = 0u;
 }
 
 } // namespace gt::game

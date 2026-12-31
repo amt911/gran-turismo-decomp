@@ -32,20 +32,20 @@ GT_FUNCTION(0x08A95150u, make_holder_of_size, Word, (Game &game, Ptr<u32> out, u
 GT_FUNCTION(0x08AD5B80u, Class_08CD6EA0_construct, Word, (Game &game, Ptr<Object_08AD5834> self)) {
     GT_FRAME(0x10u);
     Class_08CD6FC8_construct(game, pointer_cast<Object_08AD7CC0>(self));
-    self->f0[0u].f0 = methods_08CD6EA0;
-    func_08C3E0BC(game, address_of(self->f48), self);
-    self->f10C = 0u;
+    self->entries[0u].f0 = methods_08CD6EA0;
+    func_08C3E0BC(game, address_of(self->registry_node), self);
+    self->is_registered = 0u;
     for (u32 k = 0u; k < 2u; ++k) {
-        self->f48.fC[k * 2u] = 0xFFFFFFFFu;
-        self->f48.fC[k * 2u + 1u] = 0xFFFFFFFFu;
-        self->f0[k].f4 = self + 84u + 8u * k;
+        self->registry_node.key[k * 2u] = 0xFFFFFFFFu;
+        self->registry_node.key[k * 2u + 1u] = 0xFFFFFFFFu;
+        self->entries[k].f4 = self + 84u + 8u * k;
     }
     for (u32 j = 0u; j < 32u; ++j) {
-        self->f64[j] = 0u;
-        self->f84[j] = 0xFFFFFFFFu;
+        self->table_indices[j] = 0u;
+        self->table_values[j] = 0xFFFFFFFFu;
     }
-    self->f104 = 1.0f;
-    self->f108 = 0.0f;
+    self->parameter_scale = 1.0f;
+    self->gain_scale = 0.0f;
     return self + 0x80u;
 }
 
@@ -58,8 +58,8 @@ GT_FUNCTION(0x08BF9F3Cu, merge_sorted_runs_2, Word, (Game &game, Ptr<Object_08BF
         return call_address(game, 0x08BF9ED4u, {first, first_end, second, second_end, out}).v0;
     }
     for (s32 count = static_cast<s32>(first_end - first) >> 3; count > 0; --count) {
-        const u32 low = first->f0[0u].f0;
-        const u32 high = first->f0[0u].f4;
+        const u32 low = first->elements[0u].f0;
+        const u32 high = first->elements[0u].f4;
         out->f0 = low;
         out->f4 = high;
         ++first;
@@ -83,9 +83,9 @@ GT_FUNCTION(0x08C6F660u, StdioSyncFilebuf_overflow, Word, (Game &game, Ptr<Objec
     if (value != 0xFFFFFFFFu) {
         frame.close();
         low_word_before(game, 0xFFFFFFFFu);
-        return put_byte_to_stream_2(game, value, object->f20);
+        return put_byte_to_stream_2(game, value, object->stream);
     }
-    const u32 result = flush_stream_2(game, object->f20);
+    const u32 result = flush_stream_2(game, object->stream);
     return result == 0u ? 0u : value;
 }
 

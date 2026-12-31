@@ -34,9 +34,9 @@ using namespace st_088BC21C;
 // state[0x6E] < 60, an odd word at object raises the count up to 180 while the squared distance between object and
 // self[8] reaches 10000, otherwise lowers it; reaching zero (or an early exit) zeroes it and tail-calls 088BB5A0(state).
 GT_FUNCTION(0x088BC21Cu, update_distance_countdown, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    const Ptr<Object_088BB57C> state = self->f24;
+    const Ptr<Object_088BB57C> state = self->state;
     const Ptr<Object_088B8F38_1> object = self->f2C;
-    if (state->fF != 0u) {
+    if (state->mode != 0u) {
         state->fA3 = 0u;
         advance_second_random_seed(game, state);
         return;
@@ -46,15 +46,15 @@ GT_FUNCTION(0x088BC21Cu, update_distance_countdown, Void, (Game &game, Ptr<Objec
         advance_second_random_seed(game, state);
         return;
     }
-    if (state->f6E >= 0x3Cu) {
+    if (state->distance_count >= 0x3Cu) {
         state->fA3 = 0u;
         advance_second_random_seed(game, state);
         return;
     }
-    if ((object->f0 & 1u) != 0u) {
-        const Ptr<Object_088BC000_result> other = pointer_cast<Object_088BC000_result>(self->f4.f4);
-        const float across = object->f14 - other->f10;
-        const float along = object->f1C + other->f14;
+    if ((object->flags & 1u) != 0u) {
+        const Ptr<Object_088BC000_result> other = pointer_cast<Object_088BC000_result>(self->f4.scale_object);
+        const float across = object->start_x - other->x;
+        const float along = object->start_z + other->y;
         const float distance2 = across * across + along * along;
         if (10000.0f <= distance2) {
             const u32 count = state->fA3;

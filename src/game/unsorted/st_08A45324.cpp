@@ -142,9 +142,9 @@ GT_FUNCTION(0x08A4D414u, func_08A4D414, Word, (Game &game)) {
 // for key a1: low = 0, high = count - 1, halving while low < high. Returns the record whose key equals a1, else 0,
 // with v1 = record key ^ key and a0 = table.
 GT_FUNCTION(0x08A4DC8Cu, find_record_by_key, Word, (Game &game, Ptr<Object_08A4DC8C> self, u32 key)) {
-    const Ptr<Object_08A4DC8C_record> table = self->fC;
+    const Ptr<Object_08A4DC8C_record> table = self->record_table;
     s32 low = 0;
-    s32 high = self->f7 - 1;
+    s32 high = self->record_count - 1;
     while (low < high) {
         const s32 middle = (low + high) >> 1;
         if (table[middle].f0 < static_cast<s32>(key)) {
@@ -160,14 +160,14 @@ GT_FUNCTION(0x08A4DC8Cu, find_record_by_key, Word, (Game &game, Ptr<Object_08A4D
 
 // Tail-calls 0x08AF6CE0 with (the +0x18 word of the object at self+8, 0).
 GT_FUNCTION(0x08A4DD3Cu, func_08A4DD3C, Void, (Game &game, Ptr<Object_08A4DC8C> texture)) {
-    const Ptr<Object_08A4DD0C_answer> inner = texture->f8;
+    const Ptr<Object_08A4DD0C_answer> inner = texture->answer;
     func_08AF6CE0(game, inner->f18);
 }
 
 // Takes the pointer at self+0xA4, clears the field, and frees it with 0x08B35254 when it is not zero; returns it.
 GT_FUNCTION(0x08A4DD4Cu, free_record_table, Void, (Game &game, Ptr<Object_08A4CD1C> self)) {
-    const Ptr<Object_08A4DD6C> pointer = self->fA4;
-    self->fA4 = 0u;
+    const Ptr<Object_08A4DD6C> pointer = self->record_table;
+    self->record_table = 0u;
     if (pointer == 0u) return;
     gt_libc_free(game, pointer);
 }

@@ -110,10 +110,10 @@ GT_FUNCTION(0x08C21548u, Class_08CD3598_jump_if_false_push_false, Word, (Game &g
     const u32 object = Ptr<Object_08C21548_given>(func_08A6158C(game, handle))->f0;
     if (object == 0u) gt_core_null_object_check(game);
     if ((result = call_virtual(game, object, 0x30u, {object}).v0) != 0u) return result;
-    set_cursor_to_index(game, handle, self->f8.f0);
+    set_cursor_to_index(game, handle, self->target_index.f0);
     adhoc_new_bool_object(game, address_of(local_0), 0u);
     func_08A61584(game, handle, &local_0);
-    return gt_core_holder_destroy(game, &local_0.f0);
+    return gt_core_holder_destroy(game, &local_0.holder);
 }
 
 // Calls 0x08AA2920(input), then the getter at self+0x14 on the member of *slot, and tail calls the setter at self+0x1C on the
@@ -153,18 +153,18 @@ GT_FUNCTION(0x08C25A3Cu, Class_08CD3D68_set_uint_through_getter, Word, (Game &ga
 
 // Lower-bound search of key (search_key) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
 // ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
-GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> value, u32 search_key)) {
+GT_FUNCTION(0x08C29370u, find_predicate_map_node, Word, (Game &game, Ptr<Object_08C28648> value, u32 search_key)) {
     const Ptr<Object_08C28648> self = value;
     const u32 key = search_key;
     GT_FRAME(0x50u);
-    const Ptr<Object_08C28648_1> end = address_of(self->f4);
+    const Ptr<Object_08C28648_1> end = address_of(self->header);
     Ptr<Object_08C28648_1> best = end;
-    for (Ptr<Object_08C28648_1> node = self->f4.f4; node != 0u;) {
+    for (Ptr<Object_08C28648_1> node = self->header.f4; node != 0u;) {
         if (ask_predicate_r518(game.rt, game.ctx, self, frame.at(0u), node + 0x10u, key) != 0u) {
-            node = node->fC;
+            node = node->next;
         } else {
             best = node;
-            node = node->f8;
+            node = node->left;
         }
     }
     Ptr<Object_08C28648_1> found = end;

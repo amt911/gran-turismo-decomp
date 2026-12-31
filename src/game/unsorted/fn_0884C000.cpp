@@ -61,11 +61,11 @@ GT_FUNCTION(0x0884C03Cu, mRaceParameter_serialize_to_map, Word, (Game &game, Ptr
     Symbol_from_text(game, &local_8, text_08C9D04C);
     const Ptr<hSymbol> made = allocate_memory(game, 0x18u, 0x4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(made));
-    made->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(made->f14), &local_8.f0);
+    made->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(made->symbol_value), &local_8.symbol);
     local_C = made;
     Holder_copy(game, &local_18, address_of(local_C));
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     const u32 prepared = func_088D5018(game, first);
     adhoc_new_integer_object(game, address_of(local_14), prepared);
     call_address(game, virtual_call, {target, address_of(local_18), address_of(local_14)});
@@ -80,11 +80,11 @@ GT_FUNCTION(0x0884C03Cu, mRaceParameter_serialize_to_map, Word, (Game &game, Ptr
     Symbol_from_text(game, &local_0, text_08C9D054);
     const Ptr<hSymbol> second_made = allocate_memory(game, 0x18u, 0x4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(second_made));
-    second_made->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(second_made->f14), &local_0.f0);
+    second_made->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(second_made->symbol_value), &local_0.symbol);
     local_4 = second_made;
     Holder_copy(game, &local_10, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     call_address(game, second_virtual, {second_target, address_of(local_10), address_of(local_20)});
     gt_core_holder_destroy(game, &local_10);
     Holder_copy_3(game, object, &local_1C);
@@ -476,13 +476,13 @@ GT_FUNCTION(0x0884DBA4u, mCarDriverParameter_holder_from_2, Word, (Game &game, P
 
 // mCarDriverParameter_destroy_and_free(this): delete_pair_owner with vtable 0x08CBD018.
 GT_FUNCTION(0x0884DCA4u, mCarDriverParameter_destroy_and_free, Void, (Game &game, Ptr<mCarDriverParameter> self)) {
-    self->f0 = methods_08CBD018;
+    self->method_table = methods_08CBD018;
     {
         GT_FRAME(0x10u);
-        if (const Ptr<Object_0884DCA4_owner> owner = pointer_cast<Object_0884DCA4_owner>(self->f14.f4); owner != 0u) {
-            call_pointer(game, *owner->f0, {owner, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+        if (const Ptr<Object_0884DCA4_owner> owner = pointer_cast<Object_0884DCA4_owner>(self->handle.f4); owner != 0u) {
+            call_pointer(game, *owner->f0, {owner, self->handle.f0});
+            self->handle.f4 = 0u;
+            self->handle.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -498,10 +498,10 @@ GT_FUNCTION(0x0884F2C4u, mCarDriverParameter_construct_3, Word, (Game &game, Ptr
     constexpr u32 kStatic = &g_08D751D8;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD018;
+    self->method_table = methods_08CBD018;
     const Ptr<Object_08866510_4> block = static_cast<u32>(operator_new(game, 0x30u));
-    func_08897D9C(game, block, argument_value);
-    self->f14.f0 = block;
+    copy_mcar_driver_parameter(game, block, argument_value);
+    self->handle.f0 = block;
     u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         const u32 granted = static_cast<u32>(cxa_guard_acquire(game, kGuard)); result = granted;
@@ -510,7 +510,7 @@ GT_FUNCTION(0x0884F2C4u, mCarDriverParameter_construct_3, Word, (Game &game, Ptr
             result = static_cast<u32>(cxa_guard_release(game, kGuard));
         }
     }
-    self->f14.f4 = kStatic;
+    self->handle.f4 = kStatic;
     return result;
 }
 
@@ -522,11 +522,11 @@ GT_FUNCTION(0x0884F37Cu, mCarDriverParameter_construct, Void, (Game &game, Ptr<m
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBD018;
+    self->method_table = methods_08CBD018;
     const Ptr<Object_08866510_4> member = static_cast<u32>(operator_new(game, 0x30u));
     Class_08CC1FF0_construct(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_0884F37C_handle> handle = address_of(self->f14);
+    self->handle.f0 = member;
+    const Ptr<Object_0884F37C_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = &g_08D751D0;
     const Ptr<u32> object = &g_08D751D8;
     const u32 flag = static_cast<u32>(*guard);

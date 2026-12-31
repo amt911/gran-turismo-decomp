@@ -34,7 +34,7 @@ u32 stream_extract(Game &game, u32 stream, u32 value, u32 slot) {
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u32[3], local_4, 4u);
     GT_LOCAL(u32[2], local_10, 0x10u);
-    func_08C55FDC(game, &local_0, stream, 0u);
+    forward_locale_digit_step(game, &local_0, stream, 0u);
     if (local_0 == 0u) {
         return stream;
     }
@@ -152,10 +152,10 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 source, u32 co
 // 0x08B9355C (a0 = the owner, a1 = a tree node): like 0x08B95120 but each node also releases a shared holder (+0x18): the weak count
 // (+8) goes down and at the last one its virtual slot 0xC runs; then the string at +0x10 (empty rep 0x08D75298, freed by 0x08B93554) and
 // the node (0x08B35254); the left child (+8) goes on, the right child (+0xC) by recursion first.
-GT_FUNCTION(0x08B9355Cu, func_08B9355C, Void, (Game &game, Ptr<Object_08B9355C> owner, Ptr<Object_08B9355C_1> node)) {
+GT_FUNCTION(0x08B9355Cu, erase_tree_releasing_shared_holders, Void, (Game &game, Ptr<Object_08B9355C> owner, Ptr<Object_08B9355C_1> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        func_08B9355C(game, owner, node->fC);
+        erase_tree_releasing_shared_holders(game, owner, node->fC);
         const u32 shared = node->f18;
         const Ptr<Object_08B9355C_1> left = node->f8;
         if (shared != 0u && own_count_down(game, shared + 8u)) call_virtual(game, shared, 0xCu, {shared});
@@ -166,11 +166,11 @@ GT_FUNCTION(0x08B9355Cu, func_08B9355C, Void, (Game &game, Ptr<Object_08B9355C> 
 }
 
 // The two tree-to-vector walks, the two scope-flag lookups, the two tree inserts, the two member pairs, the two readers, the three float attributes.
-GT_FUNCTION(0x08BFE808u, func_08BFE808, Word, (Game &game, Ptr<Object_08BFE808> tree, u32 force, Ptr<Object_08BFE808_2> parent, u32 key)) {
+GT_FUNCTION(0x08BFE808u, insert_node_for_find_or_insert, Word, (Game &game, Ptr<Object_08BFE808> tree, u32 force, Ptr<Object_08BFE808_2> parent, u32 key)) {
     return tree_insert(game, tree, force, parent, key, 0x08A5D424u);
 }
 
-GT_FUNCTION(0x08C25B2Cu, func_08C25B2C, Word, (Game &game, Ptr<Object_08BFE808> tree, u32 force, Ptr<Object_08BFE808_2> parent, u32 key)) {
+GT_FUNCTION(0x08C25B2Cu, insert_tree_node, Word, (Game &game, Ptr<Object_08BFE808> tree, u32 force, Ptr<Object_08BFE808_2> parent, u32 key)) {
     return tree_insert(game, tree, force, parent, key, 0x08A76ABCu);
 }
 

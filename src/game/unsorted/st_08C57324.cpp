@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C57324u, read_character_2, Word, (Game &game, Ptr<Object_08C5732
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     stream->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
     u32 state = 0u;
     if (local_0 != 0u) {
         const Ptr<Object_08C57324_buffer> buffer = word(game, stream + word(game, stream->f0 - 0xCu) + 0x78u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C58700u, skip_whitespace, Word, (Game &game, Ptr<u32> stream)) {
 }
 
 // Calls virtual +8 of the object with copies of the two 8-byte values a1 and a2 point at, and the low byte of flag_word.
-GT_FUNCTION(0x08C5921Cu, func_08C5921C, Word, (Game &game, Ptr<Object_08C5921C> object, Ptr<Object_08C5921C_1> left, Ptr<Object_08C5921C_2> right, u32 flag_word)) {
+GT_FUNCTION(0x08C5921Cu, call_virtual_with_pairs_and_flag, Word, (Game &game, Ptr<Object_08C5921C> object, Ptr<Object_08C5921C_1> left, Ptr<Object_08C5921C_2> right, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
@@ -136,15 +136,15 @@ GT_FUNCTION(0x08C5921Cu, func_08C5921C, Word, (Game &game, Ptr<Object_08C5921C> 
 GT_FUNCTION(0x08C596A4u, NumpunctCache_destroy_and_free, Void, (Game &game, Ptr<Object_08C595BC> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 owns_buffers = object->f64;
-        object->f0 = methods_08CDBAD8;
+        const u32 owns_buffers = object->owns_buffers;
+        object->method_table = methods_08CDBAD8;
         if (owns_buffers != 0u) {
             for (const u32 offset : {0x8u, 0x14u, 0x1Cu}) {
                 const u32 buffer = word(game, object + offset);
                 if (buffer != 0u) operator_delete_array(game, buffer);
             }
         }
-        func_08B5C280(game, address_of(object->f0));
+        func_08B5C280(game, address_of(object->method_table));
     }
     operator_delete(game, object);
 }

@@ -77,7 +77,7 @@ void write_samples(Game &game, u32 curve, const Frame &frame, u32 difference, u3
 GT_FUNCTION(0x088CAC4Cu, fill_spline_mesh_points, Void, (Game &game, Ptr<Object_088C969C> curve, u32 row, u32 column, float start)) {
     Frame frame(game, 0x110u);
     const auto supports = [&](u32 mode) {
-        const u32 provider = curve->fC;
+        const u32 provider = curve->world;
         return call_virtual(game, provider, 0x18u, {provider, mode}).v0 != 0u;
     };
     put(game, frame.at(0xC4u), 9u);

@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B615E0u, open_stream_into_slot, Word, (Game &game, Ptr<Object_08
 
 // Closes the slot (a0): if its flag at +4 is set, repeats 0x08B77E28 on the handle while it fails with error 4. Clears the
 // handle and returns the slot on success, 0 otherwise.
-GT_FUNCTION(0x08B61674u, func_08B61674, Word, (Game &game, Ptr<Object_08B61674> slot)) {
+GT_FUNCTION(0x08B61674u, close_stream_slot, Word, (Game &game, Ptr<Object_08B61674> slot)) {
     GT_FRAME(0x10u);
     if (func_08B61534(game, pointer_cast<u32>(slot)) == 0u) {
         return 0u;

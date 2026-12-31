@@ -58,19 +58,19 @@ GT_FUNCTION(0x08BC207Cu, Class_08CC5258_destroy_held_object, Void, (Game &game, 
     const Ptr<Object_089059D4> holder = self->fC;
     const u32 flag = holder->fC8[4u].f8;
     if (flag != 0u) release_members_and_buffers(game, holder, 0u);
-    release_handle_range(game, holder->f118, holder->f11C, frame.at(0u));
-    const u32 buffer = holder->f118;
+    release_handle_range(game, holder->handle_start, holder->handle_end, frame.at(0u));
+    const u32 buffer = holder->handle_start;
     if (buffer != 0u) gt_libc_free(game, buffer);
     release_block(game, holder->fC8[4u].fC);
-    const Ptr<Object_08BBD3B4> record = self->f10;
-    const Ptr<Object_08ACD404_1> lock = address_of(record->f6C);
-    const Ptr<Object_08B2C2E0> list = address_of(record->f8);
+    const Ptr<Object_08BBD3B4> record = self->target_record;
+    const Ptr<Object_08ACD404_1> lock = address_of(record->lock);
+    const Ptr<Object_08B2C2E0> list = address_of(record->allocator);
     RecursiveLock_acquire(game, lock);
     free_block_3(game, list, holder);
     const u32 probe = get_largest_free_block_size(game, list);
-    if (probe == record->f68) move_pending_nodes_to_list(game, lock);
+    if (probe == record->capacity) move_pending_nodes_to_list(game, lock);
     RecursiveLock_release(game, lock);
-    prune_unused_entries(game, self->f10 + 0x98u);
+    prune_unused_entries(game, self->target_record + 0x98u);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D763D0, else 0.
@@ -114,12 +114,12 @@ GT_FUNCTION(0x08BCAF98u, func_08BCAF98, Word, (Game &game, u32 handle)) {
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D76430, else 0.
-GT_FUNCTION(0x08BCB0F8u, func_08BCB0F8, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08BCB0F8u, cast_handle_to_class_08cc4560, Word, (Game &game, u32 handle)) {
     return cast_handle_144(game, handle, &g_08D762B0, &g_08D76430);
 }
 
 // Checked cast of the handle in a0: the object + 4 when it is of the class with type record 0x08D7643C, else 0.
-GT_FUNCTION(0x08BCB258u, func_08BCB258, Word, (Game &game, u32 handle)) {
+GT_FUNCTION(0x08BCB258u, cast_handle_to_class_08cc4428, Word, (Game &game, u32 handle)) {
     return cast_handle_144(game, handle, &g_08D762C0, &g_08D7643C);
 }
 

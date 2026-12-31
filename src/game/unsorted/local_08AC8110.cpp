@@ -181,7 +181,7 @@ GT_FUNCTION(0x08AC8110u, run_atrac_stream_loop, Word, (Game &game, Ptr<Object_08
             if (length == 0u) continue;
             const u32 offset = local_8.f0;
             if (position != offset) {
-                const u64 seek = func_08B0C5C0(game, file, 0u, offset, 0u);
+                const u64 seek = seek_file(game, file, 0u, offset, 0u);
                 if (static_cast<s32>(static_cast<u32>(seek >> 32)) < 0) self->f566 = 0u;
                 if (self->f566 == 0u) break;
                 length = local_4.f0;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08AC8110u, run_atrac_stream_loop, Word, (Game &game, Ptr<Object_08
 
 GT_FUNCTION(0x08B3EE94u, insert_item, Void, (Game &game, Ptr<Object_08B3EBF4> table, Ptr<u16> item)) {
     GT_FRAME(0x10u);
-    const u32 pool = table->f2C;
+    const u32 pool = table->pool;
     const u32 key = *item;
     const Ptr<Object_08B3EE94_node> node = new_node(game, pool, item);
     (void)(insert_node(game, table, 4u, key, node).v0);
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08BE476Cu, make_shared_pool_object, Void, (Game &game, Ptr<Object_
     }
     copy_and_add_ref(game, frame.at(0u), frame.at(8u));
     const Ptr<Object_08BE45C4> object = static_cast<u32>(operator_new(game, 0xA0u));
-    func_08BE45C4(game, object, frame.at(0u), size);
+    construct_shared_pool_owner(game, object, frame.at(0u), size);
     out->f0 = object;
     const Ptr<Object_08BE476C_holder> holder = static_cast<u32>(operator_new(game, 0x10u));
     holder->f4 = 1u;

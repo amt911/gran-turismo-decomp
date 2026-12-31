@@ -20,7 +20,7 @@ using namespace structured;
 // Drops the manager's last table entry (manager at a0): clears a flag, releases a slot's reference and either rebuilds the table
 // (0x0886BB1C) or re-adds the entry through 0x088758C0; then tail-calls 0x08875DB0 for the remaining last entry.
 GT_FUNCTION(0x08875F1Cu, pop_last_table_entry, Void, (Game &game, Ptr<Object_08875974> self, float)) {
-    const Ptr<Object_08875F1C_entries> entries = address_of(self->f82C);
+    const Ptr<Object_08875F1C_entries> entries = address_of(self->entries);
     u32 remaining;
     {
         GT_FRAME(0x20u);
@@ -32,22 +32,22 @@ GT_FUNCTION(0x08875F1Cu, pop_last_table_entry, Void, (Game &game, Ptr<Object_088
               // each failed test below leaves 0
             if ((u16_at(game, object + 0x26u) & 1u) != 0u) {
                 const u32 other_index = 1u - u8_at(game, object + 0x25u);
-                const Ptr<Object_08875F1C_other> other = pointer_cast<Object_08875F1C_other>(object->f10[other_index].f4);
+                const Ptr<Object_08875F1C_other> other = pointer_cast<Object_08875F1C_other>(object->slots[other_index].f4);
                 if (other != 0u && (other->f18 & 1u) != 0u) {
                     const Ptr<Object_088758C0> first = slot->f0;
-                    first->f24 = with_bit_field(first->f24, 0u, 16u, 1u);
+                    first->flags = with_bit_field(first->flags, 0u, 16u, 1u);
                     const Ptr<Object_088758C0> current_object = slot->f0;
                     const u32 current = u8_at(game, current_object + 0x25u);
-                    const Ptr<Object_08875F1C_link> link = pointer_cast<Object_08875F1C_link>(current_object->f10[1u - current].f4);
+                    const Ptr<Object_08875F1C_link> link = pointer_cast<Object_08875F1C_link>(current_object->slots[1u - current].f4);
                     if (link != 0u && (bit_field(link->f18, 1u, 1u) != 0u)) {
                         const u32 acquired = current_object->f18[1u - current].f0;
-                        current_object->f10[1u - current].f4 = 0u;
+                        current_object->slots[1u - current].f4 = 0u;
                         current_object->f18[1u - current].f0 = 0u;
                         release_block(game, acquired);
                         decrement_second_count(game, self->f0);
                     } else {
                         const u32 acquired = current_object->f18[current].f0;
-                        current_object->f10[current].f4 = 0u;
+                        current_object->slots[current].f4 = 0u;
                         current_object->f18[current].f0 = 0u;
                         release_block(game, acquired);
                         const Ptr<Object_088758C0> live = slot->f0;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08875F1Cu, pop_last_table_entry, Void, (Game &game, Ptr<Object_088
 // Destructor of the object at a0: destroys the three sub-objects at +0x40..+0x48 (virtual slot 0x2C, then cleared), sets the
 // vtable pair at +0x54/+0x58 to 0x08CC2590/0x08CC26B4, destroys the four sub-objects at +0x118..+0xDC and four at +0xC0..+0x6C
 // (virtual slot 0), resets the vtable pair, then drops the shared block at +0x50 (virtual slot 8, then slot 0xC tail-called).
-GT_FUNCTION(0x088829A0u, func_088829A0, Void, (Game &game, Ptr<Object_088829A0> self)) {
+GT_FUNCTION(0x088829A0u, destroy_subobjects_and_shared_block, Void, (Game &game, Ptr<Object_088829A0> self)) {
     u32 block;
     {
         GT_FRAME(0x20u);

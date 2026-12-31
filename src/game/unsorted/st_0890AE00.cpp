@@ -97,19 +97,19 @@ GT_FUNCTION(0x0890FAD0u, update_target_from_source, Void, (Game &game, Ptr<Objec
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Vector4, local_C, 0xCu);
     const u32 value = call_virtual(game, source, 0x24u, {source}, {scale}).v0;
-    const s32 state = object->f28;
-    const u32 previous = object->f80;
-    object->f80 = value;
+    const s32 state = object->state;
+    const u32 previous = object->previous;
+    object->previous = value;
     if (state < 0 || value != previous) {
-        object->f28 = 0u;
+        object->state = 0u;
         object->f29 = 0xFFu;
         const u32 kind = call_virtual(game, source, 0x60u, {source}).v0;
         if (kind != 4u) {
-            object->f8.w = 5.0f;
-            object->f8.x = float_of(0x3DCCCCCDu);
-            object->f8.z = 5.0f;
+            object->target.w = 5.0f;
+            object->target.x = float_of(0x3DCCCCCDu);
+            object->target.z = 5.0f;
         }
-        object->f8.y = 1.0f;
+        object->target.y = 1.0f;
         func_08AB8720(game, target);
     }
     call_virtual(game, source, 0x10u, {source, address_of(local_0)});
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0890FAD0u, update_target_from_source, Void, (Game &game, Ptr<Objec
     func_08AB8930(game, target, 0u, &local_C);
     call_virtual(game, source, 0x18u, {source, address_of(local_0)});
     set_first_vector3(game, target, 0u, &local_0);
-    func_08AB897C(game, target, 0u, 0u, object->f8.x);
+    func_08AB897C(game, target, 0u, 0u, object->target.x);
 }
 
 // Fetches the current node of the source in a3 (its first child if it has children), updates the state a0 / target a1
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0890FC28u, update_target_by_node_kind, Void, (Game &game, Ptr<Obje
 // writes to the vector a0 the average: sums the entries from the top down while shifting them up one. Returns a0.
 GT_FUNCTION(0x08911594u, average_sample_history, Void, (Game &game, Ptr<Object_08911594> sum, Ptr<Object_08911594_1> history)) {
     GT_FRAME(0x20u);
-    s32 top = static_cast<s32>(history->f1AC);
+    s32 top = static_cast<s32>(history->sample_count);
     s32 count = top + 1;
     u32 stored = static_cast<u32>(count) & 0xFFu;
     if (count >= 0x81) {
@@ -167,19 +167,19 @@ GT_FUNCTION(0x08911594u, average_sample_history, Void, (Game &game, Ptr<Object_0
         stored = 0x80u;
         top = 0x7F;
     }
-    history->f1AC = stored;
+    history->sample_count = stored;
     sum->f0 = 0.0f;
     sum->f4 = 0u;
     sum->f8 = 0u;
     for (s32 index = top; index >= 0; --index) {
-        add_vector3(game, address_of(sum->f0), address_of(sum->f0), address_of(history->f1B0[index].f0));
+        add_vector3(game, address_of(sum->f0), address_of(sum->f0), address_of(history->sample_vector[index].f0));
         if (index < 0x7F) {
-            const u32 x = bits(history->f1B0[index].f0);
-            const u32 y = history->f1B0[index].f4;
-            const u32 z = history->f1B0[index].f8;
-            history->f1BC[index].f0 = x;
-            history->f1BC[index].f4 = y;
-            history->f1BC[index].f8 = z;
+            const u32 x = bits(history->sample_vector[index].f0);
+            const u32 y = history->sample_vector[index].f4;
+            const u32 z = history->sample_vector[index].f8;
+            history->sample_history[index].f0 = x;
+            history->sample_history[index].f4 = y;
+            history->sample_history[index].f8 = z;
         }
     }
     scale_vector3(game, address_of(sum->f0), 1.0f / static_cast<float>(count));
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08911F48u, fill_pointer_and_call_slot_two, Void, (Game &game, Ptr<
         GT_FRAME(0x10u);
         fill_empty_shared_pointer(game, self, holder);
     }
-    const Ptr<Object_08911D88_answer> object = holder->f0;
+    const Ptr<Object_08911D88_answer> object = holder->answer;
     if (object == 0u) return;
     const u32 method = object->f0->f8;
     call_address(game, method, {object, 0u, extra});
@@ -203,41 +203,41 @@ GT_FUNCTION(0x089167E8u, smooth_value_toward_target, Word, (Game &game, Ptr<Obje
     const u32 lock = object + 0x38u;
     {
         GT_FRAME(0x30u);
-        if (object->f4 == 0u) {
+        if (object->floor_node == 0u) {
             return 0u;
         }
         if (object->f8 == 0u) {
             return 0u;
         }
         gt_libc_page_heap_heap_lock(game, lock);
-        const float current = object->f10;
-        const float target = wrap_by_selected_period(game, object->f4, current);
-        const float previous = object->f18;
-        const Ptr<Object_088C9544_1> source = object->f4;
-        object->f10 = target;
+        const float current = object->current_value;
+        const float target = wrap_by_selected_period(game, object->floor_node, current);
+        const float previous = object->previous_value;
+        const Ptr<Object_088C9544_1> source = object->floor_node;
+        object->current_value = target;
         const float gap = std::fabs(target - previous);
         const float half_step = func_088D2C28(game, source) * 0.5f;
         if (half_step < gap) {
-            const Ptr<Object_088C9544_1> again = object->f4;
-            const float goal = object->f10;
+            const Ptr<Object_088C9544_1> again = object->floor_node;
+            const float goal = object->current_value;
             const float limit = func_088D2C28(game, again) * 0.5f;
             const bool below = goal < limit;
-            const Ptr<Object_088C9544_1> third = object->f4;
-            const float base = object->f18;
+            const Ptr<Object_088C9544_1> third = object->floor_node;
+            const float base = object->previous_value;
             const float step = func_088D2C28(game, third);
-            object->f18 = below ? base - step : base + step;
+            object->previous_value = below ? base - step : base + step;
         }
-        const float value = object->f18;
+        const float value = object->previous_value;
         const u64 wide_value = float_to_double(game, value);
         const u32 value_low = static_cast<u32>(wide_value);
         const u32 value_high = static_cast<u32>(wide_value >> 32);
-        const float difference = object->f10 - value;
+        const float difference = object->current_value - value;
         const u64 wide_difference = float_to_double(game, difference);
         // 0x3FB47AE147AE147B is the double 0.08
         const u64 scaled = multiply_doubles(game, static_cast<u32>(wide_difference), static_cast<u32>(wide_difference >> 32), 0x47AE147Bu, 0x3FB47AE1u);
         const u64 sum = double_add(game, value_low, value_high, static_cast<u32>(scaled), static_cast<u32>(scaled >> 32));
         const float result = double_to_float(game, static_cast<u32>(sum), static_cast<u32>(sum >> 32));
-        object->f18 = result;
+        object->previous_value = result;
         rebuild_oriented_quads(game, object);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));

@@ -28,10 +28,10 @@ GT_FUNCTION(0x08AC12ACu, forward_with_pair_in_low_half, Word, (Game &game, Ptr<O
     GT_LOCAL(Object_08AC0880_2, block, 0u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    block.f4 = high;
-    block.f0 = low;
-    block.f8 = 0u;
-    block.fC = 0u;
+    block.lower_second = high;
+    block.lower_first = low;
+    block.upper_first = 0u;
+    block.upper_second = 0u;
     return func_08AC1060(game, self, first, second, &block, flags);
 }
 
@@ -43,12 +43,12 @@ GT_FUNCTION(0x08AC12E4u, submit_unpaired_with_leading_pair, Word, (Game &game, P
     GT_LOCAL(Object_08AC0880_2, block, 8u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    block.f0 = low;
-    block.f4 = high;
-    zero_pair.f0 = 0u;
-    zero_pair.f4 = 0u;
-    block.f8 = 0u;
-    block.fC = 0u;
+    block.lower_first = low;
+    block.lower_second = high;
+    zero_pair.low = 0u;
+    zero_pair.high = 0u;
+    block.upper_first = 0u;
+    block.upper_second = 0u;
     return submit_request(game, self, first, value, &zero_pair, &block, flags);
 }
 
@@ -61,8 +61,8 @@ GT_FUNCTION(0x08AC2168u, create_shared_object, Word, (Game &game, Ptr<Object_08A
     out->f0 = object;
     const Ptr<Object_08C3C874> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
-    block->fC = object;
-    block->f0 = methods_08CD65D8;
+    block->child = object;
+    block->method_table = methods_08CD65D8;
     block->f8 = 1u;
     out->f4 = block;
     ignore_variadic_arguments(game, out + 4u, object, object, 1u);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AC2BD8u, run_static_teardown, Void, (Game &game)) {
 }
 
 // When the holder (a0) has a second word, marks it (byte +8) and tail calls virtual +0x30 of its object with that word and 1.
-GT_FUNCTION(0x08AC2F5Cu, func_08AC2F5C, Void, (Game &game, Ptr<Object_08AC2F5C> holder)) {
+GT_FUNCTION(0x08AC2F5Cu, mark_holder_and_call_object, Void, (Game &game, Ptr<Object_08AC2F5C> holder)) {
     const u32 field_4 = holder->f4;
     if (field_4 == 0u) return;
     const Ptr<Object_08AC2F5C_object> object = holder->f0;
@@ -119,22 +119,22 @@ GT_FUNCTION(0x08AC35F0u, read_directory_entry_at, Word, (Game &game, Ptr<Object_
     record->f8 = 0u;
     record->fC = 0u;
     record->f58 = 0u;
-    if (signed_of(source->f0) < 0 && open_directory(game, source) == 0u) {
+    if (signed_of(source->stream) < 0 && open_directory(game, source) == 0u) {
         return 0u;
     }
-    s32 position = signed_of(source->f8);
+    s32 position = signed_of(source->cursor);
     if (wanted < position) {
         if (open_directory(game, source) == 0u) {
             return 0u;
         }
-        position = signed_of(source->f8);
+        position = signed_of(source->cursor);
     }
     if (position < wanted &&
         skip_directory_entries(game, source, static_cast<u32>(wanted) - static_cast<u32>(position)) == 0u) {
         close_directory_handle(game, pointer_cast<Object_08AC2CDC>(source));
         return 0u;
     }
-    const s32 status = platform::dread(game, source->f0, record);
+    const s32 status = platform::dread(game, source->stream, record);
     if (status < 0) {
         close_directory_handle(game, pointer_cast<Object_08AC2CDC>(source));
         return 0u;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AC35F0u, read_directory_entry_at, Word, (Game &game, Ptr<Object_
     if (status == 0) {
         return 0u;
     }
-    source->f8 += 1u;
+    source->cursor += 1u;
     return 1u;
 }
 
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08AC38ACu, get_open_directory_entry_count, Word, (Game &game, Ptr<
     GT_FRAME(0x10u);
     u32 result = 0xFFFFFFFFu;
     gt_libc_page_heap_heap_lock(game, mutex);
-    if (object->f1B4 != 0u) {
+    if (object->is_open != 0u) {
         refresh_open_directory(game, object);
         result = get_directory_entry_count(game, object);
     }
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08AC4398u, ensure_singleton_thread_started, Void, (Game &game)) {
 GT_FUNCTION(0x08AC45F4u, Class_08CD66B8_initialize_mp3_resources, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        const u32 count = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD10));
+        const u32 count = get_dynres_blob_second_value(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD10));
         const u32 size = count * 0x9A00u;
         const u32 buffer = allocate_aligned_with_retry(game, 0x80u, size);
         initialize_pool_2(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4), buffer, size, 0x9A00u);

@@ -39,7 +39,7 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
         u32 vector = vectors_end;
         do {
             vector -= 0xCu;
-            func_08C02614(game, word(game, vector), word(game, vector + 4u), frame.at(1u));
+            destroy_listbox_vector_holders(game, word(game, vector), word(game, vector + 4u), frame.at(1u));
             const u32 storage = word(game, vector);
             if (storage != 0u) free_memory(game, storage);
         } while (vector != first_vector);
@@ -77,17 +77,17 @@ static u32 construct_with_target_573(Game &game, u32 self, u32 owner, u32 target
 GT_FUNCTION(0x089CD910u, get_inner_main_axis_size, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const bool flag_clear = object->fF0.f30 == 0u;
+    const bool flag_clear = object->style.f30 == 0u;
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag_clear ? out : 0u, flag_clear ? 0u : out);
-    const float offset = object->fF0.f34;
+    const float offset = object->style.f34;
     return float_at(game, out) + offset * -2.0f;
 }
 
 // Returns the float that 0x0896A35C writes for the object, through a3 when +0x120 is set and through t0 otherwise.
-GT_FUNCTION(0x089CD978u, func_089CD978, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+GT_FUNCTION(0x089CD978u, get_rectangle_float_by_mode, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const u32 flag = object->fF0.f30;
+    const u32 flag = object->style.f30;
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag != 0u ? out : 0u, flag != 0u ? 0u : out);
     return float_at(game, out);
 }
@@ -97,8 +97,8 @@ GT_FUNCTION(0x089CD978u, func_089CD978, Float, (Game &game, Ptr<Object_0896E9F4_
 GT_FUNCTION(0x089CD9C0u, get_main_axis_size, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const u32 flag = self->fF0.f30;
-    const Ptr<Object_08808D54> object = self->fF0.f98;
+    const u32 flag = self->style.f30;
+    const Ptr<Object_08808D54> object = self->style.f98;
     if (object == 0u) gt_core_null_object_check(game);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag == 0u ? out : 0u, flag == 0u ? 0u : out);
     return float_at(game, out);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089CDC0Cu, set_attached_object_from_key_2, Void, (Game &game, Ptr<
         copy_member_under_lock(game, address_of(local_4), self);
         const u32 made = local_4;
         if (made == 0u) gt_core_null_object_check(game);
-        get_rectangle_by_mode(game, made, 0u, 0u, address_of(self->fF0.f68), address_of(self->fF0.f6C));
+        get_rectangle_by_mode(game, made, 0u, 0u, address_of(self->style.f68), address_of(self->style.f6C));
         gt_core_holder_destroy(game, &local_4);
         gt_core_holder_destroy(game, &local_C);
     } else {
@@ -143,9 +143,9 @@ GT_FUNCTION(0x089CFD28u, enter_drag_mode_2, Void, (Game &game, Ptr<Object_0896E9
     func_08969188(game, &holder, address_of(local_0));
     replace_selected_object(game, self, value, &holder);
     gt_core_holder_destroy(game, &holder);
-    const u32 state = normalize_entry_index_locked(game, self, self->fF0.fA8);
-    self->fF0.fCC.f4 = 2u;
-    self->fF0.fB0 = state;
+    const u32 state = normalize_entry_index_locked(game, self, self->style.fA8);
+    self->style.fCC.f4 = 2u;
+    self->style.fB0 = state;
 }
 
 // Destructor of the object in a0 (same code as 089D05FC).
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089D503Cu, mKeyReleaseEvent_dispatch_to_target, Word, (Game &game,
     {
         GT_FRAME(0x10u);
         if (object != 0u && mWidget_get_insensitive(game, object) == 0u) {
-            method = object->f0->f1D8;
+            method = object->method_table->f1D8;
             forward = true;
         }
     }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x089D549Cu, mKeyPressEvent_dispatch_to_target, Word, (Game &game, P
     {
         GT_FRAME(0x10u);
         if (object != 0u && mWidget_get_insensitive(game, object) == 0u) {
-            method = object->f0->f1D4;
+            method = object->method_table->f1D4;
             forward = true;
         }
     }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x089D57ACu, mKeyPressEvent_holder_from, Void, (Game &game, u32 out,
 }
 
 // Constructor: (self, _, target, a3, t0, t1, f12, f13); same code as 089D6418.
-GT_FUNCTION(0x089D6378u, func_089D6378, Void, (Game &game, Ptr<mKeyEvent> self, Ptr<Object_08809BB0_1> owner, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
+GT_FUNCTION(0x089D6378u, construct_key_event, Void, (Game &game, Ptr<mKeyEvent> self, Ptr<Object_08809BB0_1> owner, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
     construct_with_target_573(game, self, owner, target, field_28, field_2c, field_30, field_34, field_38);
 }
 

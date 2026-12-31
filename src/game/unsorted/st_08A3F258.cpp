@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A3F76Cu, mGamePort_holder_from_2, Void, (Game &game, Ptr<u32> ou
 // sentinel (list + 0x30) it reports 0x08CF6ED8 with 0x08A40C14, otherwise the element at end + 0x14 with 0x08A40C24. Returns owner.
 GT_FUNCTION(0x08A40FB0u, get_attribute, Void, (Game &game, u32 owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C00DB4_result> end = func_08C1B954(game, list + 0x2Cu, value);
+    const Ptr<Object_08C00DB4_result> end = find_attribute_map_entry(game, list + 0x2Cu, value);
     if (end == list + 0x30u) {
         func_08A40C14(game, owner, &g_08CF6ED8);
     } else {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A40FB0u, get_attribute, Void, (Game &game, u32 owner, Ptr<Object
 // sentinel (list + 0x18) it reports 0x08CF6ED8 with 0x08A40C34, otherwise the element at end + 0x14 with 0x08A40C44. Returns owner.
 GT_FUNCTION(0x08A4101Cu, get_entry_or_empty, Void, (Game &game, Ptr<u32> owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A4101C_end> end = func_08C1BB98(game, address_of(list->f14), value);
+    const Ptr<Object_08A4101C_end> end = find_mdom_node_map_entry(game, address_of(list->map), value);
     if (end == list + 0x18u) {
         func_08A40C34(game, owner, &g_08CF6ED8);
     } else {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A4101Cu, get_entry_or_empty, Void, (Game &game, Ptr<u32> owner, 
 // (object, source): fills the holder on the frame with 0x08A4101C(object, source) (the list element is at object + 0x18) and
 // reports it to 0x08A40C14 (empty, 0x08CF6ED8) or 0x08A41258 (the object at frame.at(0)) with a zero third argument; destroys
 // the holder and returns object.
-GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 value)) {
+GT_FUNCTION(0x08A41348u, get_list_element_or_default, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     get_entry_or_empty(game, &holder, source, value);
@@ -84,18 +84,18 @@ GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Objec
 // and self + 0x2C (each with its sentinel at +4 and its end at +0x10, pointing at self + 0x18 / self + 0x30) plus the shared
 // sentinel 0x08D74FDC at self + 0x44. Leaves 0x08D74FDC in v0.
 GT_FUNCTION(0x08A43180u, mDomNode_construct, Void, (Game &game, Ptr<mDomNode> self)) {
-    const Ptr<Object_0896BF44> first_list = address_of(self->f14);
-    const Ptr<Object_08B5F174> first_sentinel = address_of(self->f14.f4);
+    const Ptr<Object_0896BF44> first_list = address_of(self->item_map);
+    const Ptr<Object_08B5F174> first_sentinel = address_of(self->item_map.string_tree);
     const Ptr<Object_08B87B60> second_list = self + 0x2Cu;
     const u32 second_sentinel = self + 0x30u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CB88A8;
-    first_list->f4.f10.f0 = 0u;
-    first_list->f4.fC.f0 = first_sentinel;
-    first_list->f4.f0 = 0u;
-    first_list->f4.f4.f0 = 0u;
-    first_list->f4.f8.f0 = first_sentinel;
+    self->method_table = methods_08CB88A8;
+    first_list->string_tree.entry.f0 = 0u;
+    first_list->string_tree.rightmost.f0 = first_sentinel;
+    first_list->string_tree.node_colour = 0u;
+    first_list->string_tree.parent.root = 0u;
+    first_list->string_tree.leftmost.f0 = first_sentinel;
     second_list->f10 = second_sentinel;
     second_list->f4 = 0u;
     second_list->f14 = 0u;
@@ -155,13 +155,13 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
 // pointer, the flag and the word at self + 0x18. v0 is the flag byte as read.
 GT_FUNCTION(0x08A4455Cu, free_owned_buffer, Void, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
-    const u32 flag = self->f1C;
+    const u32 flag = self->ownership_flag;
     if (flag != 0u) {
-        const Ptr<Object_0880D054_2> member = self->f14;
-        self->f14 = 0u;
+        const Ptr<Object_0880D054_2> member = self->buffer;
+        self->buffer = 0u;
         gt_libc_free(game, member);
-        self->f1C = 0u;
-        self->f18 = 0u;
+        self->ownership_flag = 0u;
+        self->size = 0u;
     }
 }
 

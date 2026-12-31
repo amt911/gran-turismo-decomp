@@ -105,18 +105,18 @@ GT_FUNCTION(0x088F7364u, initialize_record_2, Void, (Game &game, Ptr<Object_088F
     const float ext2 = ext->f8;
     const float ext3 = ext->fC;
     const float ext4 = ext->f10;
-    dst->f2C = ext4;
-    dst->f24 = ext2;
-    dst->f20 = ext1;
-    dst->f28 = ext3;
-    dst->f1C = ext0;
-    dst->f10 = pair->x;
-    dst->f14 = pair->y;
-    dst->f18 = pair->z;
-    const u32 old_flags = dst->f100;
+    dst->ext4 = ext4;
+    dst->ext2 = ext2;
+    dst->ext1 = ext1;
+    dst->ext3 = ext3;
+    dst->ext0 = ext0;
+    dst->x = pair->x;
+    dst->y = pair->y;
+    dst->z = pair->z;
+    const u32 old_flags = dst->flags;
     dst->f30 = 0u;
     const u32 flags = with_bit_field(old_flags | 0x100u, 0u, 9u, 1u);
-    dst->f100 = flags;
+    dst->flags = flags;
     dst->fFC = 0u;
     dst->fFD = 0u;
 }
@@ -127,14 +127,14 @@ GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x40u);
     GT_LOCAL(Object_0892A424, prototype, 4u);
     const u32 wanted = record->f0;  // read before the call (its delay slot)
-    func_0892A424(game, &prototype);
-    const u32 end = vector->f4;
-    const Ptr<Object_08BDE18C_2> begin = vector->f0;
+    construct_record_prototype(game, &prototype);
+    const u32 end = vector->end;
+    const Ptr<Object_08BDE18C_2> begin = vector->begin;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * 0xB6DB6DB7u;  // / 28, exact
     if (wanted < size) {
         erase_records(game, vector, begin + wanted * 28u, end);
     } else {
-        func_08BDF434(game, vector, pointer_cast<Object_08BDE44C>(Ptr<Object_08BDE44C_1>(end)), wanted - size, pointer_cast<Object_08BDF434_3>(&prototype));
+        insert_28byte_record_copies(game, vector, pointer_cast<Object_08BDE44C>(Ptr<Object_08BDE44C_1>(end)), wanted - size, pointer_cast<Object_08BDF434_3>(&prototype));
     }
     func_08BDD7C8(game, prototype.f10.f0, prototype.f10.f4);
     const u32 second_buffer = prototype.f10.f0;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Obje
     u32 offset = 0u;
     do {
         const Ptr<Object_0892A37C_1> value = record->f4[index];
-        func_0892A37C(game, vector->f0 + offset, value);
+        assign_record_fields(game, vector->begin + offset, value);
         ++index;
         offset += 28u;
     } while (index < record->f0);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08AB4EE8u, hNumeric_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = self->f0->f108;  // read before the first call
+    const u32 method = self->method_table->f108;  // read before the first call
     String_from_text(game, text, text_08CB3E70, frame.at(1u));
     call_pointer(game, method, {self, text});
     const u32 data = word(game, frame.at(4u));

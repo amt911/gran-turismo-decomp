@@ -47,10 +47,10 @@ GT_FUNCTION(0x0893B6ECu, raise_stored_level, Void, (Game &game, Ptr<Car> owner, 
         else if (level < float_of(0x3E4CCCCDu)) level = 0.0f;
         if (mode == 0u && get_mode_code(game, owner->world) != 0u) level = psp_mul(level, 0.5f);
     }
-    if (state->f740 < level) {
+    if (state->stored_level < level) {
         state->f749 = stored_byte;
-        state->f740 = level;
-        state->f748 = mode;
+        state->stored_level = level;
+        state->stored_mode = mode;
     }
 }
 
@@ -95,10 +95,10 @@ GT_FUNCTION(0x08A4646Cu, define_constant_table, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, local_C, 0xCu);
     Symbol_from_text(game, &local_0, text_08CAE358);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.symbol);
     local_4 = object;
     Holder_copy(game, &local_C, address_of(local_4));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     for (Ptr<Object_08A4646C_entry> entry = &g_08CDEF40; entry != data_08CDEFA0; ++entry) {
         const Ptr<Object_08808D54> list = local_C;
         if (list == 0u) gt_core_null_object_check(game);

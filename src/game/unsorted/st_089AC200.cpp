@@ -47,12 +47,12 @@ using namespace st_089AC200;
 
 // Under the heap lock: if byte +0x6C of `self` is set, calls its virtual +0x108 with a frame record and then 0x089AC0A0;
 // then runs 0x089A73B8 on the member at +0x68 when there is one.
-GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089AC200u, draw_and_relink_held_object, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
     if (u8_at(game, self + 0x6Cu) != 0u) {
         const u32 record = frame.at(0u);
-        const Ptr<Object_08988F44_answer> table = self->f0;
+        const Ptr<Object_08988F44_answer> table = self->method_table;
         const u32 method = table->f108;
         put_float(game, record + 0xCu, 1.0f);
         put(game, record, 0u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1
         const float fourth = g_08CDE760;
         draw_textured_quad(game, self, 0.0f, 0.0f, third, fourth);
     }
-    const Ptr<mRootTransition> member = bits(self->f18.f50);
+    const Ptr<mRootTransition> member = bits(self->navigation_state.f50);
     if (member != 0u) relink_held_object_to_owner(game, member, self);
     gt_libc_page_heap_heap_unlock(game, data_08CF4ACC);
 }
@@ -77,10 +77,10 @@ GT_FUNCTION(0x089AF5E8u, mRenderContext_set_cursor_visible, Word, (Game &game, P
     const u32 name = frame.at(4u);
     gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
     if (flag != 0u) {
-        const u32 previous = self->fFC;
+        const u32 previous = self->cursor_visible;
         if (previous == 0u) self->fFD = 0u;
     }
-    self->fFC = flag;
+    self->cursor_visible = flag;
     mRenderContext_get_cursor(game, name, self);
     mRenderContext_set_cursor(game, self, name);
     release_string_347(game.rt, game.ctx, word(game, name), frame.at(0u));

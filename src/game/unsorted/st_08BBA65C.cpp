@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BBA67Cu, Class_08CC4090_call_virtual_with_self, Void, (Game &gam
 }
 
 // Calls 0x08BBD2DC with `length` and the signed byte in `value`, and stores its answer at `out`.
-GT_FUNCTION(0x08BBD380u, func_08BBD380, Void, (Game &game, Ptr<Object_08BBD380> out, u32 length, u32 value, u32)) {
+GT_FUNCTION(0x08BBD380u, construct_signed_filled_string, Void, (Game &game, Ptr<Object_08BBD380> out, u32 length, u32 value, u32)) {
     GT_FRAME(0x10u);
     const u32 signed_byte = static_cast<u32>(static_cast<s8>(value));
     out->f0 = create_filled_string(game, length, signed_byte);
@@ -47,32 +47,32 @@ GT_FUNCTION(0x08BC0190u, invoke_callback_then_release, Void, (Game &game, Ptr<Ob
     u32 vtable;
     {
         GT_FRAME(0x10u);
-        block = self->f2C;
+        block = self->block;
         retain_block(game, block);
-        const u32 selector = self->f34;
-        self->fC = 1u;
-        self->fE = 0u;
-        const u32 base = self->f28;
+        const u32 selector = self->selector;
+        self->shutdown_flag = 1u;
+        self->voice_active = 0u;
+        const u32 base = self->base;
         const Ptr<Object_08BC0190_adjusted> adjusted = base + static_cast<u32>(signed_of(selector) >> 1);
         u32 method;
         if ((selector & 1u) != 0u) {
-            method = word(game, adjusted->f0 + self->f30);
+            method = word(game, adjusted->f0 + self->method_offset);
         } else {
-            method = self->f30;
+            method = self->method_offset;
         }
         call_address(game, method, {adjusted, selector, base});
         u32 flag;
         if (state->fA8 != 0u) {
-            flag = self->fE;
+            flag = self->voice_active;
         } else {
             flag = self->fD;
-            if (flag == 0u) flag = self->fE;
+            if (flag == 0u) flag = self->voice_active;
         }
         if (flag == 0u) {
-            const Ptr<Object_08AC0248_1> held = self->f8;
+            const Ptr<Object_08AC0248_1> held = self->child;
             call_virtual(game, held, 0xCu, {held, 0u});
             clear_child_four_words(game, self);
-            self->f8 = 0u;
+            self->child = 0u;
         }
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08BC12ACu, Class_08CC5200_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08BC31A0u, Class_08CC4970_clone, Word, (Game &game, Ptr<Object_08BBDDBC> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDDBC> copy = static_cast<u32>(operator_new(game, 0x18u));
-    copy->f0 = pointer_cast<Object_08BC3D94_vtable>(methods_08CC4970);
+    copy->method_table = pointer_cast<Object_08BC3D94_vtable>(methods_08CC4970);
     const u32 field_14 = source->f14;
     const u32 field_4 = source->f4;
     const u32 field_8 = source->f8;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08BC31A0u, Class_08CC4970_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC31FCu, Class_08CC4458_clone, Word, (Game &game, Ptr<Object_08BBE628> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE628> copy = static_cast<u32>(operator_new(game, 0x14u));
-    copy->f0 = pointer_cast<Object_08BC3F18_vtable>(methods_08CC4458);
+    copy->method_table = pointer_cast<Object_08BC3F18_vtable>(methods_08CC4458);
     const u32 field_10 = source->f10;
     const u32 field_4 = source->f4;
     const u32 field_8 = source->f8;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08BC31FCu, Class_08CC4458_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC32D4u, Class_08CC4D00_clone, Word, (Game &game, Ptr<Object_08BBE560> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE560> copy = static_cast<u32>(operator_new(game, 0x14u));
-    copy->f0 = pointer_cast<Object_08BC3CE8_vtable>(methods_08CC4D00);
+    copy->method_table = pointer_cast<Object_08BC3CE8_vtable>(methods_08CC4D00);
     const u32 field_8 = source->f8;
     const u32 field_4 = source->f4;
     const u32 field_C = source->fC;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08BC32D4u, Class_08CC4D00_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC3428u, Class_08CC5070_clone, Word, (Game &game, Ptr<Object_08BBDF4C> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDF4C> copy = static_cast<u32>(operator_new(game, 8u));
-    copy->f0 = methods_08CC5070;
+    copy->method_table = methods_08CC5070;
     copy->f4 = source->f4;
     return copy;
 }
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08BC3428u, Class_08CC5070_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC3464u, Class_08CC5028_clone, Word, (Game &game, Ptr<Object_08BBDA9C> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDA9C> copy = static_cast<u32>(operator_new(game, 8u));
-    copy->f0 = pointer_cast<Object_08BC382C_table>(methods_08CC5028);
+    copy->method_table = pointer_cast<Object_08BC382C_table>(methods_08CC5028);
     copy->f4 = source->f4;
     return copy;
 }
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08BC3464u, Class_08CC5028_clone, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BC34A0u, Class_08CC50B8_clone, Word, (Game &game, Ptr<Object_08BBE014> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE014> copy = static_cast<u32>(operator_new(game, 8u));
-    copy->f0 = methods_08CC50B8;
+    copy->method_table = methods_08CC50B8;
     copy->f4 = source->f4;
     return copy;
 }

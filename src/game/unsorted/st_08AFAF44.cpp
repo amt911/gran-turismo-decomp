@@ -46,11 +46,11 @@ GT_FUNCTION(0x08AFAF44u, prepare_textured_picture, Word, (Game &game, Ptr<Object
     self->f28 = static_cast<s32>(arg5) < 2 ? 0u : arg5;
     self->fC = arg4;
     put(game, frame.at(0u), arg6);
-    const u32 result = render::make_textured_picture(game, address_of(self->f2C), first, second, third, arg4, arg5, 0u, 0u);
+    const u32 result = render::make_textured_picture(game, address_of(self->part), first, second, third, arg4, arg5, 0u, 0u);
     const u32 prepared = result != 0u ? 1u : 0u;
     if (prepared != 0u) {
-        self->f4 = first;
-        self->f8 = second;
+        self->width = first;
+        self->height = second;
         call_virtual(game, self, 0x34u, {self, 0u, 0u, first, second});
     }
     return prepared;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AFB4E8u, Class_08CD77F0_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         Class_08CD7798_construct_2(game, pointer_cast<Object_08AFB068>(self));
-        self->f0[0u].f0 = methods_08CD77F0;
+        self->picture[0u].f0 = methods_08CD77F0;
     }
     render::reset_textured_picture(game, self + 0x2Cu);
 }
@@ -70,18 +70,18 @@ GT_FUNCTION(0x08AFB4E8u, Class_08CD77F0_construct_2, Void, (Game &game, Ptr<Obje
 // calling 0x08B016F4(list, link) for each link, then sets self + 0xEC to -1.
 GT_FUNCTION(0x08AFD994u, clear_element_chain, Void, (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_08AFD994_1> list)) {
     GT_FRAME(0x50u);
-    const s32 index = self->fEC;
+    const s32 index = self->chain_head;
     if (index < 0) return;
     const Ptr<Object_089AFA10_2> table_slot = list + 0x44u;
-    Ptr<Object_08B01070> link = table_slot->f0 + (static_cast<u32>(index) << 3);
+    Ptr<Object_08B01070> link = table_slot->begin + (static_cast<u32>(index) << 3);
     while (link != 0u) {
-        const s32 halfword = link->f6;
+        const s32 halfword = link->next;
         Ptr<Object_08B01070> next = 0u;
-        if (halfword >= 0) next = table_slot->f0 + (static_cast<u32>(halfword) << 3);
+        if (halfword >= 0) next = table_slot->begin + (static_cast<u32>(halfword) << 3);
         register_target_index(game, list, link);
         link = next;
     }
-    self->fEC = 0xFFFFu;
+    self->chain_head = 0xFFFFu;
 }
 
 // Builds count 16-byte entries at list from the table at self + 0xD8 (slice a3); returns the stack word at 0xE8.
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AFDA58u, add_point_plane_contacts, Word,
     put(game, sp + 0x90u, arg1);
     put(game, sp + 0x94u, arg2);
     put(game, sp + 0x9Cu, kind);
-    const Ptr<Object_08B03170> base = self->fD8 + slice * 0x200u + 0x80u;
+    const Ptr<Object_08B03170> base = self->collision_shape + slice * 0x200u + 0x80u;
     if (count > 0) {
         for (u32 i = 0u;; ++i) {
             const u32 slot = find_closest_facing_plane(game, base, word(game, sp + 0x9Cu), list, sp + 0x18u);
@@ -139,15 +139,15 @@ GT_FUNCTION(0x08AFDA58u, add_point_plane_contacts, Word,
                 const Ptr<Object_08B011F0_result> made = set_element_vectors_in_group_order(game, word(game, sp + 0x90u), sp + 0xE8u, 1u, word(game, sp + 0x94u), word(game, sp + 0x98u), slot, sp + 0x48u, word(game, sp + 0xE0u));
                 if (made == 0u) break;
                 made->f30 = float_at(game, sp + 0x18u);
-                const Ptr<Object_088A82F8_2> first = self->fD8;
-                const Ptr<Object_088A82F8_2> second = other->fD8;
-                const float sum_y = first->f68 + second->f68;
-                const float sum_x = first->f64 + second->f64;
+                const Ptr<Object_088A82F8_2> first = self->collision_shape;
+                const Ptr<Object_088A82F8_2> second = other->collision_shape;
+                const float sum_y = first->y_coordinate + second->y_coordinate;
+                const float sum_x = first->x_coordinate + second->x_coordinate;
                 made->f24 = sum_y * 0.5f;
                 made->f28 = sum_x * 0.5f;
-                const Ptr<Object_088A82F8_2> first2 = self->fD8;
-                const Ptr<Object_088A82F8_2> second2 = other->fD8;
-                made->f2C = first2->f6C * second2->f6C;
+                const Ptr<Object_088A82F8_2> first2 = self->collision_shape;
+                const Ptr<Object_088A82F8_2> second2 = other->collision_shape;
+                made->f2C = first2->z_coordinate * second2->z_coordinate;
                 const Ptr<u32> flags = word(game, sp + 0xECu);
                 *flags |= (1u << (i & 31u));
             }
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B0066Cu, transform_block_vertices, Word, (Game &game, Ptr<Object
     put(game, frame.at(0xCu), static_cast<u32>(key));
     put(game, frame.at(0x10u), static_cast<u32>(key >> 32));
     build_transform_matrix(game, frame.at(0x14u), static_cast<u32>(key), static_cast<u32>(key >> 32));
-    const Ptr<Object_08B03170> record = self->fD8 + index * 0x200u + 0x80u;
+    const Ptr<Object_08B03170> record = self->collision_shape + index * 0x200u + 0x80u;
     const u32 end = record + bit_field(record->f1FC, 8, 4) * 16u;
     put(game, frame.at(0u), record);
     if (end != record) {
@@ -195,16 +195,16 @@ GT_FUNCTION(0x08B016F4u, register_target_index, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     release_node_chain_2(game, target, self);
     const Ptr<Object_08C46CB0_1> slot = self + 0x50u;
-    target->f6 = static_cast<u32>(slot->f0);
+    target->next = static_cast<u32>(slot->next);
     u32 index = 0xFFFFFFFFu;
     if (target != 0u) {
         const u32 difference = target - word(game, word(game, self + 0x58u));
         index = static_cast<u32>(static_cast<s16>(static_cast<s32>(difference) >> 3));
     }
-    if (slot->f0 == -1) slot->f2 = index;
-    slot->f0 = index;
-    const u32 count = slot->f4 + 1u;
-    slot->f4 = count;
+    if (slot->next == -1) slot->index = index;
+    slot->next = index;
+    const u32 count = slot->count + 1u;
+    slot->count = count;
 }
 
 // Sets bit 0x80 of the entry's halfword at +0xE2 (entries of 0xF0 bytes from word(self)); when the bit was clear it
@@ -213,15 +213,15 @@ GT_FUNCTION(0x08B01778u, set_entry_flag_and_unlist, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = index;
-    const Ptr<Object_08AFD524> entry = self->f0.f0 + index * 0xF0u;
-    u32 result = entry->fE2 & 0x80u;
+    const Ptr<Object_08AFD524> entry = self->record_array.begin + index * 0xF0u;
+    u32 result = entry->flags & 0x80u;
     if (result == 0u) {
-        const Ptr<Object_08C46DDC_1> value = find_halfword_3(game, self->f0.f2C, self->f0.f30, address_of(local_0));
-        if (value != self->f0.f30) {
+        const Ptr<Object_08C46DDC_1> value = find_halfword_3(game, self->record_array.f2C, self->record_array.max_count, address_of(local_0));
+        if (value != self->record_array.max_count) {
             erase_halfword_at(game, self + 0x2Cu, value);
         }
-        result = entry->fE2 | 0x80u;
-        entry->fE2 = result;
+        result = entry->flags | 0x80u;
+        entry->flags = result;
     }
     return result;
 }

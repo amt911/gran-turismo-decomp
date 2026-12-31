@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A97ACCu, hBool_converted, Word, (Game &game, Ptr<hBool> value, u
 GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x90u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB2310, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);
@@ -180,16 +180,16 @@ GT_FUNCTION(0x08A9ACC8u, hArray_fill_from_source, Word, (Game &game, Ptr<hArray>
     u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
-    const Ptr<Object_089E8408_current> elements = address_of(self->f14);
+    const Ptr<Object_089E8408_current> elements = address_of(self->elements);
     GT_LOCAL(u32, blank, 0u);
     Holder_make_empty(game, address_of(blank));
     const Ptr<Object_08BF0C9C_1> begin = elements->f0[0u];
     const Ptr<Object_08BF0C9C_1> end = elements->f0[1u];
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     if (count < size) {
-        erase_holder_range(game, elements, begin + count * 4u, address_of(end->f0[0u].f0));
+        erase_holder_range(game, elements, begin + count * 4u, address_of(end->elements[0u].f0));
     } else {
-        func_08B85F30(game, elements, end, count - size, &blank);
+        fill_insert_holder_copies(game, elements, end, count - size, &blank);
     }
     u32 result = gt_core_holder_destroy(game, &blank);
 
@@ -226,11 +226,11 @@ GT_FUNCTION(0x08A9C1C0u, run_function_with_receiver, Void, (Game &game, u32 dest
     if (get_live_attached_object(game, object) == 0u) {
         object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        set_attached_object(game, object, owner->f34);
+        set_attached_object(game, object, owner->attached_object);
     }
     receiver = *target;
     if (receiver == 0u) gt_core_null_object_check(game);
-    func_08A90BF4(game, receiver, source->f0);
+    set_weak_smart_pointer(game, receiver, source->f0);
 
     GT_LOCAL(u32, context, 4u);
     hThread_new_object(game, &context);

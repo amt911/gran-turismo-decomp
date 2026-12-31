@@ -114,22 +114,22 @@ GT_FUNCTION(0x08A4484Cu, mBlob_refresh_cached_data, Word, (Game &game, Ptr<mBlob
         u32 owner = owner_slot->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, owner, 0xD8u, {owner}).v0;
-        if (key != object->f18) {
-            if (object->f1C != 0u && object->f14 != 0u) {
-                gt_libc_free(game, object->f14);
+        if (key != object->size) {
+            if (object->ownership_flag != 0u && object->buffer != 0u) {
+                gt_libc_free(game, object->buffer);
             }
-            object->f14 = 0u;
+            object->buffer = 0u;
             if (key != 0u) {
-                object->f14 = allocate_with_retry(game, key);
-                object->f1C = 1u;
+                object->buffer = allocate_with_retry(game, key);
+                object->ownership_flag = 1u;
             }
-            object->f18 = key;
+            object->size = key;
         }
         owner = owner_slot->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         data = (result = call_virtual(game, owner, 0xDCu, {owner, 0u}).v0);
     }
-    if (data != 0u && key != 0u) return gt_libc_memcpy(game, object->f14, data, key);
+    if (data != 0u && key != 0u) return gt_libc_memcpy(game, object->buffer, data, key);
     return result;
 }
 
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFF4, descriptor + 0x18u, frame.at(0xCu));
 
     const u32 name_entry = get_or_insert_value_by_text(game, &table, text_08CAF014);
-    if (name_entry != address_of(name)) gt_core_holder_reset(game, name_entry, name.f0);
+    if (name_entry != address_of(name)) gt_core_holder_reset(game, name_entry, name.core);
 
     const u32 zero_entry = get_or_insert_value_by_text(game, &table, text_08CAF00C);
     const u32 zero_holder = frame.at(8u);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     if (output != address_of(holder)) gt_core_holder_reset(game, output, holder);
     gt_core_holder_destroy(game, &holder);
     gt_core_holder_destroy(game, &table);
-    gt_core_holder_destroy(game, &name.f0);
+    gt_core_holder_destroy(game, &name.core);
     const u32 data = path;
     release_string_091(game.rt, game.ctx, data, frame.at(0u));
 }

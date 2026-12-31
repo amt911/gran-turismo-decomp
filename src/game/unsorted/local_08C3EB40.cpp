@@ -97,12 +97,12 @@ GT_FUNCTION(0x08C3EB40u, copy_eight_byte_elements, Word, (Game &game, Ptr<Object
 
 // 0x08C4B040: copies the 4-byte elements of [a0, a1) to a2, each as its two halves (second first); null skips the
 // stores, and the answer is the destination's end.
-GT_FUNCTION(0x08C4B040u, func_08C4B040, Void, (Game &game, Ptr<Object_08C4B040> source, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4B040> dest)) {
+GT_FUNCTION(0x08C4B040u, copy_tail_four_byte_elements, Void, (Game &game, Ptr<Object_08C4B040> source, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4B040> dest)) {
     copy_half_elements_void(game, source, end, dest);
 }
 
 // 0x08C4B23C: the same 4-byte copy as 0x08C4B040 (only the loop's equality test is spelled the other way round).
-GT_FUNCTION(0x08C4B23Cu, func_08C4B23C, Word, (Game &game, Ptr<Object_08C4B23C> source, u32 end, Ptr<Object_08C4B23C> dest)) {
+GT_FUNCTION(0x08C4B23Cu, copy_halfword_pairs, Word, (Game &game, Ptr<Object_08C4B23C> source, u32 end, Ptr<Object_08C4B23C> dest)) {
     return copy_half_elements(game, source, end, dest);
 }
 

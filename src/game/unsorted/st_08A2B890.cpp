@@ -61,10 +61,10 @@ GT_FUNCTION(0x08A2D068u, register_script_method_2, Void, (Game &game, Ptr<u32> s
     GT_LOCAL(Object_08A69B3C, name, 0u);
     Symbol_from_text(game, &name, text_08CAC248);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, block, &name.f0);
+    hModule_construct(game, block, &name.symbol);
     put(game, frame.at(4u), block);
     Holder_copy(game, self, frame.at(4u));
-    Symbol_release(game, &name.f0);
+    Symbol_release(game, &name.symbol);
     // The pointer read here is passed on even when it is null, as the original does.
     const Ptr<Object_08A8220C> object = *self;
     if (object == 0u) gt_core_null_object_check(game);
@@ -75,12 +75,12 @@ GT_FUNCTION(0x08A2D068u, register_script_method_2, Void, (Game &game, Ptr<u32> s
 GT_FUNCTION(0x08A2D5A0u, mPDINetworkUserId_destroy_and_free, Void, (Game &game, Ptr<mPDINetworkUserId> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBE6A0;
-        const u32 owner = self->f14.f4;
+        self->method_table = methods_08CBE6A0;
+        const u32 owner = self->member.f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+            call_virtual(game, owner, 0u, {owner, self->member.f0});
+            self->member.f4 = 0u;
+            self->member.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A2D5A0u, mPDINetworkUserId_destroy_and_free, Void, (Game &game, 
 GT_FUNCTION(0x08A2D610u, mPDINetworkUserId_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CAC2A8, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);

@@ -23,7 +23,7 @@ GT_FUNCTION(0x08B11988u, Class_08CD7CA8_destroy, Void, (Game &game, Ptr<Object_0
     constexpr u32 kMemberVtable = methods_08CD7C98;
     {
         GT_FRAME(0x10u);
-        self->f0 = kVtable;
+        self->method_table = kVtable;
         remove_from_global_list(game, pointer_cast<Object_08B10F7C>(self));
         func_08B28BE0(game);
         for (const u32 offset : {0x58u, 0x4Cu, 0x40u}) {
@@ -48,14 +48,14 @@ GT_FUNCTION(0x08B154D4u, init_or_delete_mutex, Word, (Game &game, u32 phase, u32
 // Walks the chain of nodes from the first word of a0 (next link at +0x30), storing the running sum of each node's word at
 // +0x14 into a0+4. A zero sum clears a0+8; else a0+8 takes the last node and a0+0xC..+0x18 the two words of its +0xC block.
 GT_FUNCTION(0x08B18D64u, total_sizes_and_set_cursor, Word, (Game &game, Ptr<Object_08B18D64> self)) {
-    Ptr<Object_08B1913C_1> node = self->f0;
-    self->f4 = 0u;
+    Ptr<Object_08B1913C_1> node = self->head;
+    self->count = 0u;
     u32 total = 0u;
     Ptr<Object_08B18D64_block> block = 0u;
     for (;;) {
         block = address_of(node->fC);
         total = total + block->f8;
-        self->f4 = total;
+        self->count = total;
         const Ptr<Object_08B1913C_1> next = node->f30;
         if (next == 0u) break;
         node = next;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B20D10u, Class_08CD94F8_construct, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     Class_08CD95C0_construct(game, pointer_cast<Object_08B22C04>(self));
     self->f8 = data_08C9376C;
-    self->f0 = methods_08CD94F8;
+    self->method_table = methods_08CD94F8;
     self->fC = arg;
     return data_08C9376C;
 }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B213ACu, Class_08CD94F8_construct_2, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     Class_08CD95C0_construct(game, pointer_cast<Object_08B22C04>(self));
     self->f8 = data_08C9376C;
-    self->f0 = methods_08CD94F8;
+    self->method_table = methods_08CD94F8;
     self->fC = arg;
     return data_08C9376C;
 }

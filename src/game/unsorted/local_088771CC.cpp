@@ -93,9 +93,9 @@ u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u
     put(game, node + 0x20u, second_extra);
     put(game, node + 0x1Cu, second_value);
     local_0 = node;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &local_4);
-    return gt_core_holder_destroy(game, &local_4.f0);
+    return gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 // 0x08C1C790 and six copies: allocates a 0x24-byte node (0x08A5BC20, 4-aligned), initialises it from a1 (0x08A80214), sets its
@@ -117,9 +117,9 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
     put(game, node + 0x20u, second_extra);
     put(game, node + 0x1Cu, second_value);
     local_0 = node;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, owner, &local_4);
-    gt_core_holder_destroy(game, &local_4.f0);
+    gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 } // namespace
@@ -127,7 +127,7 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
 // 0x088771CC: reads a value pair into a frame slot (0x08AB85F0, 0x08AB856C, 0x08B77BF4, 0x08B71EC8) and, when the pair's
 // second word is positive, hands the float it came with to the object 0x088757B0 finds for 0x08CA0074 (0x08AF4470); the string
 // it read is dropped.
-GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
+GT_FUNCTION(0x088771CCu, apply_float_from_value_pair, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     constexpr u32 kEmptyNotifierText = data_08D75298;
     {
         Frame frame(game, 0x40u);
@@ -148,16 +148,16 @@ GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> 
 
 GT_FUNCTION(0x088F6F04u, append_ring_record, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 flags_word, float tick)) {
     const u32 flags = flags_word & 0xFFu;
-    const u32 kind = object->fFD;
+    const u32 kind = object->count;
     const float scaled = tick * 4096.0f;
     if (kind >= 6u) {
         return;
     }
     // Index = (kind + the byte at +0xFC) mod 6 by the multiply-high trick of the original (`mult` by 0x2AAAAAAB, then x - 6 * hi).
-    const u32 base_index = kind + object->fFC;
+    const u32 base_index = kind + object->ring_index;
     const s32 quotient = static_cast<s32>((static_cast<s64>(static_cast<s32>(base_index)) * 0x2AAAAAABLL) >> 32);
     const u32 index = base_index - 6u * static_cast<u32>(quotient);
-    const Ptr<Object_088F6F04_record> record = address_of(object->f74[index]);
+    const Ptr<Object_088F6F04_record> record = address_of(object->ring_records[index]);
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
         const u32 last_word = word(game, source + offset);
         put(game, record + offset, last_word);
@@ -168,8 +168,8 @@ GT_FUNCTION(0x088F6F04u, append_ring_record, Void, (Game &game, Ptr<Object_088F6
         : static_cast<u32>(trunc_w_s(scaled));
     record->f12 = flags;
     record->f10 = truncated;
-    const u32 count = object->fFD + 1u;
-    object->fFD = count;
+    const u32 count = object->count + 1u;
+    object->count = count;
 }
 
 GT_FUNCTION(0x089714C0u, mWidget_load_y_fill, Word, (Game &game, u32 self, u32 stream)) {

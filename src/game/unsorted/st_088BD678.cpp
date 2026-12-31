@@ -40,23 +40,23 @@ GT_FUNCTION(0x088C49E4u, func_088C49E4, Word, (Game &game)) {
 // Tail-calls 088C4BA4(self, 50) when the byte at +3 of the object at self->+8 is 2 and the byte at +0x96 of self->+0x18
 // is set, else 088C4BA4(self, 0).
 GT_FUNCTION(0x088C4D28u, pass_fifty_or_zero, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    const s32 kind = self->f4.f4->f3;
+    const s32 kind = self->f4.scale_object->f3;
     u32 amount = 0u;
     if (kind == 2) {
-        if (self->f18->f96 != 0u) amount = 50u;
+        if (self->point->table_index != 0u) amount = 50u;
     }
     func_088C4BA4(game, self, amount);
 }
 
 // Returns the word at the object stored at *(self+0x10)+4*index, i.e. *(*(self+0x10)+4*index).
 GT_FUNCTION(0x088C547Cu, func_088C547C, Word, (Game &game, Ptr<Object_088C541C> self, u32 index)) {
-    const Ptr<Object_088C547C_entry> entry = self->f10[index];
+    const Ptr<Object_088C547C_entry> entry = self->array[index];
     return entry->f0;
 }
 
 // Returns the word at *(self+0x10)+4*index plus 0x40.
 GT_FUNCTION(0x088C5494u, func_088C5494, Word, (Game &game, Ptr<Object_088C541C> self, u32 index)) {
-    return self->f10[index] + 0x40u;
+    return self->array[index] + 0x40u;
 }
 
 // Calls 088C541C(self, 4); returns 0 when it returns null, else the word it points to minus 6 when that word is 7 or more.
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088C7D44u, func_088C7D44, Word, (Game &game)) {
 
 // Tail-calls 088C97DC(0, 0xFFFF).
 GT_FUNCTION(0x088C98D8u, func_088C98D8, Word, (Game &game)) {
-    return func_088C97DC(game, 0u, 0xFFFFu);
+    return init_or_destroy_global_mutex(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

@@ -24,11 +24,11 @@ GT_FUNCTION(0x08AF802Cu, get_descriptor_size, Word, (Game &game, Ptr<Object_0888
     if (stored > 0) {
         return static_cast<u32>(stored);
     }
-    const u32 count = record->f1E;
-    const u32 base = (record->f20 + count) * 4u + 0x30u;
+    const u32 count = record->named_entry_count;
+    const u32 base = (record->word_count + count) * 4u + 0x30u;
     s32 largest = 0;
     if (count != 0u) {
-        const Ptr<Object_08AF802C_entries> entries = record->f58;
+        const Ptr<Object_08AF802C_entries> entries = record->handler_entries;
         for (u32 index = 0u; index < count; ++index) {
             const Ptr<Object_08AF802C_entries> entry = entries + index * 8u;
             const s32 sum = signed_of(entry->f6 + entry->f4);
@@ -50,29 +50,29 @@ GT_FUNCTION(0x08AF8500u, func_08AF8500, Void, (Game &game, Ptr<Object_088853F0_1
     if (bounds->f4 < index) {
         return;
     }
-    const Ptr<Object_08AF8624> entry = object->f38 + static_cast<u32>(index) * 48u;
+    const Ptr<Object_08AF8624> entry = object->display_entries + static_cast<u32>(index) * 48u;
     if (mode == 0u) {
     } else {
-        const u32 flag = bit_field(entry->f0, 9u, 1u);
+        const u32 flag = bit_field(entry->flags, 9u, 1u);
         if (mode == 1u) {
             if (flag != 0u) return;
         } else {
             if (mode == 2u && flag == 0u) return;
         }
     }
-    func_08AF84B0(game, pointer_cast<Object_08AF84B0>(entry), 0u, object->f94, 0u, amount);
+    func_08AF84B0(game, pointer_cast<Object_08AF84B0>(entry), 0u, object->mesh, 0u, amount);
 }
 
 // When the byte at object +7 is not 0, tail calls 0x08AFCC0C(second, object +0x28, that byte, object byte +6 if bit 7 of the
 // first word is set (else -1), bit 8 of the first word). Otherwise returns 0.
-GT_FUNCTION(0x08AF8624u, func_08AF8624, Void, (Game &game, Ptr<Object_08AF8624> object, u32 second)) {
-    const u32 count = object->f7;
+GT_FUNCTION(0x08AF8624u, forward_element_if_enabled, Void, (Game &game, Ptr<Object_08AF8624> object, u32 second)) {
+    const u32 count = object->count;
     if (count == 0u) {
         return;
     }
-    const u32 flags = object->f0 & 0xFFFu;
+    const u32 flags = object->flags & 0xFFFu;
     u32 extra = 0xFFFFFFFFu;
-    if ((flags & 0x80u) != 0u) extra = object->f6;
+    if ((flags & 0x80u) != 0u) extra = object->extra;
     func_08AFCC0C(game);
 }
 
@@ -108,14 +108,14 @@ GT_FUNCTION(0x08AF8750u, is_object_visible, Word, (Game &game, Ptr<Object_08AF87
 GT_FUNCTION(0x08AF8A50u, release_record_resources, Void, (Game &game, Ptr<Object_08AF8624> record)) {
     GT_FRAME(0x10u);
     func_08B537BC(game);
-    u32 flags = record->f0;
+    u32 flags = record->flags;
     if ((flags & 0x20u) != 0u) {
-        render::free_video_copy(game, record->f10);
-        render::free_video_copy(game, record->f1C);
-        flags = record->f0;
+        render::free_video_copy(game, record->first_video_copy);
+        render::free_video_copy(game, record->second_video_copy);
+        flags = record->flags;
     }
     const u32 cleared = with_bit_field(flags, flags & 0xFDFu, 0u, 12u);
-    record->f0 = cleared;
+    record->flags = cleared;
 }
 
 // Unloads an object if 0x08AF7FEC agrees: releases the members at +0x48 and +0x4C, the records at +0x38 (0x30 bytes) and the
@@ -123,17 +123,17 @@ GT_FUNCTION(0x08AF8A50u, release_record_resources, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08AF8AB0u, release_loaded_resources, Void, (Game &game, Ptr<Object_088853F0_1> object)) {
     GT_FRAME(0x10u);
     if (func_08AF7FEC(game, object) == 0u) return;
-    const Ptr<Object_0890153C> first = object->f48;
-    if (first != 0u) func_08AF75A0(game, first);
+    const Ptr<Object_0890153C> first = object->textures;
+    if (first != 0u) reset_entries_if_held(game, first);
     const Ptr<u32> second = object->f4C;
     if (second != 0u) func_08AFCA04(game, second);
-    if (object->f38 != 0u) {
-        for (s32 index = 0; index < signed_of(object->f14); ++index) {
-            release_record_resources(game, object->f38 + static_cast<u32>(index) * 0x30u);
+    if (object->display_entries != 0u) {
+        for (s32 index = 0; index < signed_of(object->part_count); ++index) {
+            release_record_resources(game, object->display_entries + static_cast<u32>(index) * 0x30u);
         }
     }
-    if (object->fA8 != 0u) {
-        for (s32 index = 0; index < signed_of(object->f14); ++index) {
+    if (object->draw_entries != 0u) {
+        for (s32 index = 0; index < signed_of(object->part_count); ++index) {
             func_08B537BC(game);
         }
     }
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08AFA410u, Class_08CD7738_set_picture_area, Void, (Game &game, Ptr
         GT_FRAME(0x20u);
         func_08AFA3F0(game, object, first, second, third, fourth);
     }
-    render::set_picture_area(game, address_of(object->f2C), first, second, third, fourth);
+    render::set_picture_area(game, address_of(object->picture), first, second, third, fourth);
 }
 
 // Stores the four values with 0x08AFA3F0, then passes them on to 0x08B52CE4 for the member at +0x2C.
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08AFA60Cu, set_textured_picture_area_2, Void, (Game &game, Ptr<Obj
         GT_FRAME(0x20u);
         func_08AFA3F0(game, object, first, second, third, fourth);
     }
-    render::set_textured_picture_area(game, address_of(object->f2C), first, second, third, fourth);
+    render::set_textured_picture_area(game, address_of(object->picture), first, second, third, fourth);
 }
 
 // Clears the words +4 and +8 of the object and tail calls its virtual function +0x34 with four zeros.

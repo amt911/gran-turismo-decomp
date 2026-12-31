@@ -184,10 +184,10 @@ GT_FUNCTION(0x08B646D0u, Codecvt_do_max_length, Word, (Game &)) {
 GT_FUNCTION(0x08B646D8u, Codecvt_destroy_and_free, Void, (Game &game, Ptr<Object_08B646D8> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC110;
-        func_08B61BC8(game, address_of(self->f8));
-        self->f0 = methods_08CDB768;
-        func_08B5C280(game, address_of(self->f0));
+        self->method_table = methods_08CDC110;
+        func_08B61BC8(game, address_of(self->global_word));
+        self->method_table = methods_08CDB768;
+        func_08B5C280(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -205,8 +205,8 @@ GT_FUNCTION(0x08B6475Cu, Codecvt_construct_3, Word, (Game &game, Ptr<Object_08B6
     const u32 flag = name != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDC110;
-    self->f8 = (result = get_or_init_global_word(game));
+    self->method_table = methods_08CDC110;
+    self->global_word = (result = get_or_init_global_word(game));
     return result;
 }
 
@@ -215,9 +215,9 @@ GT_FUNCTION(0x08B647C0u, Codecvt_construct_4, Word, (Game &game, Ptr<Object_08B6
     const u32 flag = flagged != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
-    self->f0 = methods_08CDC110;
+    self->method_table = methods_08CDC110;
     const u32 result = get_or_init_global_word(game);
-    self->f8 = result;
+    self->global_word = result;
     return result;
 }
 
@@ -227,9 +227,9 @@ GT_FUNCTION(0x08B64824u, Codecvt_construct, Word, (Game &game, Ptr<Object_08B646
     {
         const u32 argument_slot = frame.at(0x0u);
         self->f4 = flag != 0u ? 1u : 0u;
-        self->f0 = methods_08CDC110;
+        self->method_table = methods_08CDC110;
         put(game, argument_slot, argument);
-        self->f8 = (result = func_08B61BD0(game));
+        self->global_word = (result = func_08B61BD0(game));
     }
     return result;
 }
@@ -240,21 +240,21 @@ GT_FUNCTION(0x08B64890u, Codecvt_construct_2, Word, (Game &game, Ptr<Object_08B6
     {
         const u32 argument_slot = frame.at(0x0u);
         self->f4 = flag != 0u ? 1u : 0u;
-        self->f0 = methods_08CDC110;
+        self->method_table = methods_08CDC110;
         put(game, argument_slot, argument);
-        self->f8 = (result = func_08B61BD0(game));
+        self->global_word = (result = func_08B61BD0(game));
     }
     return result;
 }
 
-GT_FUNCTION(0x08B648FCu, func_08B648FC, Word, (Game &game, Ptr<Object_08B648FC> self)) {
+GT_FUNCTION(0x08B648FCu, destroy_codecvt_byname_base, Word, (Game &game, Ptr<Object_08B648FC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC110;
+        self->method_table = methods_08CDC110;
         func_08B61BC8(game, address_of(self->f8));
-        self->f0 = methods_08CDB768;
+        self->method_table = methods_08CDB768;
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 // 0x08B64968 (a0 = an object): writes the vtable 0x08CDC110, builds the member at +8 through 0x08B61BC8, swaps the vtable for
@@ -262,11 +262,11 @@ GT_FUNCTION(0x08B648FCu, func_08B648FC, Word, (Game &game, Ptr<Object_08B648FC> 
 GT_FUNCTION(0x08B64968u, Codecvt_destroy, Word, (Game &game, Ptr<Object_08B646D8> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC110;
-        func_08B61BC8(game, address_of(self->f8));
-        self->f0 = methods_08CDB768;
+        self->method_table = methods_08CDC110;
+        func_08B61BC8(game, address_of(self->global_word));
+        self->method_table = methods_08CDB768;
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE68> stream, s32 count)) {
@@ -277,11 +277,11 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
         return ignore_character(game, stream);
     }
     stream->f4 = 0u;
-    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
     if (local_0 == 0u || count <= 0) {
         return stream;
     }
-    const Ptr<Object_08B649D4_base> base = stream + word(game, stream->f0 - 0xCu);
+    const Ptr<Object_08B649D4_base> base = stream + word(game, stream->base_pointer - 0xCu);
     const Ptr<Object_08B649D4_buffer> buffer = base->f78;
 
     // The byte at the get pointer, or the answer of slot 0x24 (underflow) when the window is empty.
@@ -373,44 +373,44 @@ GT_FUNCTION(0x08B64F94u, Ctype_do_toupper_one, Word, (Game &game, Ptr<Object_08B
 // when the node is the head), and the node becomes that child's +8 child.
 // Mirror of rotate_tree_left on the +8 / +0xC links: node a0 is spliced out of the tree whose head slot is a1, its +8 child
 // taking its place under its parent (+4, or the head slot when the node is the head); the node becomes that child's +0xC child.
-GT_FUNCTION(0x08B64FC4u, func_08B64FC4, Word, (Game &game, Ptr<Object_08B64CD0> self)) {
+GT_FUNCTION(0x08B64FC4u, destroy_ctype_byname_base, Word, (Game &game, Ptr<Object_08B64CD0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC170;
+        self->method_table = methods_08CDC170;
         func_08B61BC8(game, address_of(self->f8));
         const u32 flag = self->fC;
         if (flag != 0u) {
-            const u32 member = self->f18;
+            const u32 member = self->buffer;
             if (member != 0u) operator_delete_array(game, member);
         }
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08B65038u, Ctype_destroy, Word, (Game &game, Ptr<Object_08B64CD0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC170;
+        self->method_table = methods_08CDC170;
         func_08B61BC8(game, address_of(self->f8));
         const u32 flag = self->fC;
         if (flag != 0u) {
-            const u32 member = self->f18;
+            const u32 member = self->buffer;
             if (member != 0u) operator_delete_array(game, member);
         }
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 // A copy of 0x08B6518C whose arguments are all one register lower: the object, a pointer, a flag byte and a boolean.
 GT_FUNCTION(0x08B6526Cu, Ctype_construct_4, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 pointer, u32 flag_byte, u32 boolean)) {
     const bool word_at_four = boolean != 0u;
     const bool flagged = (flag_byte & 0xFFu) != 0u;
-    self->f0 = methods_08CDC170;
-    self->f4 = word_at_four ? 1u : 0u;
+    self->method_table = methods_08CDC170;
+    self->enabled = word_at_four ? 1u : 0u;
     self->fC = (pointer != 0u && flagged) ? 1u : 0u;
     self->f10 = 0u;
     self->f14 = 0u;
-    self->f18 = pointer != 0u ? pointer : func_08B64CC0(game);
+    self->buffer = pointer != 0u ? pointer : func_08B64CC0(game);
     gt_libc_memset(game, address_of(self->f1D), 0u, 0x100u);
     self->f1C = 0u;
     const u32 result = gt_libc_memset(game, address_of(self->f11D), 0u, 0x100u);
@@ -418,59 +418,59 @@ GT_FUNCTION(0x08B6526Cu, Ctype_construct_4, Word, (Game &game, Ptr<Object_08B64C
     return result;
 }
 
-GT_FUNCTION(0x08B6543Cu, func_08B6543C, Void, (Game &game, Ptr<Object_08B6534C> self)) {
+GT_FUNCTION(0x08B6543Cu, destroy_callback_list_and_reference, Void, (Game &game, Ptr<Object_08B6534C> self)) {
     {
         GT_FRAME(0x10u);
         {
-            self->f0 = methods_08CDC1B8;
+            self->method_table = methods_08CDC1B8;
             invoke_event_callbacks(game, self, 0u);
             release_callback_list(game, self);
-            const Ptr<Object_08B6543C_member> member = self->f68;
+            const Ptr<Object_08B6543C_member> member = self->records;
             if (member != self + 0x24u) {
                 if (member != 0u) operator_delete_array(game, member);
-                self->f68 = 0u;
+                self->records = 0u;
             }
         }
     }
-    release_reference_3(game, address_of(self->f6C));
+    release_reference_3(game, address_of(self->locale));
 }
 
 GT_FUNCTION(0x08B654BCu, IosBase_destroy, Void, (Game &game, Ptr<Object_08B6534C> self)) {
     {
         GT_FRAME(0x10u);
         {
-            self->f0 = methods_08CDC1B8;
+            self->method_table = methods_08CDC1B8;
             invoke_event_callbacks(game, self, 0u);
             release_callback_list(game, self);
-            const Ptr<Object_08B6543C_member> member = self->f68;
+            const Ptr<Object_08B6543C_member> member = self->records;
             if (member != self + 0x24u) {
                 if (member != 0u) operator_delete_array(game, member);
-                self->f68 = 0u;
+                self->records = 0u;
             }
         }
     }
-    release_reference_3(game, address_of(self->f6C));
+    release_reference_3(game, address_of(self->locale));
 }
 
 // IosBase_construct(this): vtable 0x08CDC1B8, the words 1..8 cleared, the eight pairs at +36 cleared, this[25] = 8, this[26] = this + 36; then
-// func_08B5E0EC(this + 108) (tail call; v0 = 8 meanwhile).
+// retain_global_object_reference(this + 108) (tail call; v0 = 8 meanwhile).
 GT_FUNCTION(0x08B65660u, IosBase_construct, Void, (Game &game, Ptr<Object_08B6534C> self)) {
-    self->f0 = methods_08CDC1B8;
+    self->method_table = methods_08CDC1B8;
     for (u32 offset = 4u; offset <= 32u; offset += 4u) put(game, self + offset, 0u);
     for (u32 offset = 36u; offset != 100u; offset += 4u) put(game, self + offset, 0u);
-    self->f64 = 8u;
-    self->f68 = address_of(self->f24);
-    func_08B5E0EC(game, address_of(self->f6C));
+    self->capacity = 8u;
+    self->records = address_of(self->inline_records);
+    retain_global_object_reference(game, address_of(self->locale));
 }
 
 // IosBase_construct with other constants:
 GT_FUNCTION(0x08B656C4u, IosBase_construct_2, Void, (Game &game, Ptr<Object_08B6534C> self)) {
-    self->f0 = methods_08CDC1B8;
+    self->method_table = methods_08CDC1B8;
     for (u32 offset = 4u; offset <= 32u; offset += 4u) put(game, self + offset, 0u);
     for (u32 offset = 36u; offset != 100u; offset += 4u) put(game, self + offset, 0u);
-    self->f64 = 8u;
-    self->f68 = address_of(self->f24);
-    func_08B5E0EC(game, address_of(self->f6C));
+    self->capacity = 8u;
+    self->records = address_of(self->inline_records);
+    retain_global_object_reference(game, address_of(self->locale));
 }
 
 // 0x08B659B4: writes a printf conversion spec at a1 from the flags word at a0 + 0xC (no calls): '%', then '+' for 0x800, '#' for
@@ -479,7 +479,7 @@ GT_FUNCTION(0x08B656C4u, IosBase_construct_2, Void, (Game &game, Ptr<Object_08B6
 // v0 is the flags & 0x4000 (0x66 on the 'f' path) and v1 is the conversion (4 on the 'f' path), as the asm leaves them.
 GT_FUNCTION(0x08B659B4u, build_float_format_spec, Void, (Game &game, Ptr<Object_08B659B4> spec, Ptr<Object_08B659B4_1> buffer, u32 modifier_byte)) {
     const s32 precision = static_cast<s8>(modifier_byte);
-    const u32 flags = spec->fC;
+    const u32 flags = spec->flags;
     buffer->f0 = '%';
     Ptr<u8> p = address_of(buffer->f1);
     if ((flags & 0x800u) != 0u) {
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08B662C4u, compute_cosine_2, Float, (Game &game, float x)) {
         return x - x;
     }
     const u32 quadrant = reduce_angle_by_half_pi(game, &local_0, x) & 3u;
-    const float y0 = local_0.f0, y1 = local_0.f4;
+    const float y0 = local_0.x, y1 = local_0.y;
     if ((quadrant & 1u) != 0u) {
         float result = compute_sine_kernel(game, 1u, y0, y1);
         if (quadrant == 1u) result = -result;
@@ -611,7 +611,7 @@ GT_FUNCTION(0x08B66524u, compute_sine_2, Float, (Game &game, float x)) {
         return x - x;
     }
     const u32 quadrant = reduce_angle_by_half_pi(game, &local_0, x) & 3u;
-    const float y0 = local_0.f0, y1 = local_0.f4;
+    const float y0 = local_0.x, y1 = local_0.y;
     if ((quadrant & 1u) == 0u) {
         float result = compute_sine_kernel(game, 1u, y0, y1);
         if (quadrant == 2u) result = -result;
@@ -639,8 +639,8 @@ GT_FUNCTION(0x08B66604u, compute_tangent_2, Float, (Game &game, float x)) {
             return x - x;
         }
         const u32 quadrant = reduce_angle_by_half_pi(game, &local_0, x);
-        y0 = local_0.f0;
-        y1 = local_0.f4;
+        y0 = local_0.x;
+        y1 = local_0.y;
         sign = 1u - ((quadrant & 1u) << 1);
     }
     return compute_tangent_kernel(game, sign, y0, y1);
@@ -734,7 +734,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
     };
     // The 4-selector record (an undefined shape): when the zero test passes, a mode of 2 raises EINVAL.
     const auto record_four = [&]() {
-        if (func_08B71980(game, low, high, 0u, 0u) != 0u) return;
+        if (compare_doubles_for_power(game, low, high, 0u, 0u) != 0u) return;
         if (func_08B6E27C(game, first_low, first_high) == 0u) return;
         if (func_08B6E27C(game, second_low, second_high) == 0u) return;
         build_record(4u);
@@ -752,12 +752,12 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
             local_18 = g_08CB65E8;
             local_1C = g_08CB65EC;
             const u64 inner = multiply_doubles(game, second_low, second_high, factor_low, factor_high);
-            if (static_cast<s32>(func_08B71BD0(game, first_low, first_high, 0u, 0u)) >= 0) {
+            if (static_cast<s32>(compare_double_sign_or_threshold(game, first_low, first_high, 0u, 0u)) >= 0) {
                 finish_with_check();
                 return;
             }
             const u64 probe = round_double_half_even(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
-            if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+            if (compare_double_zero_for_bool(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
                 finish_with_check();
                 return;
             }
@@ -772,13 +772,13 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
         local_18 = local_30;
         local_1C = local_34;
         const u64 inner = multiply_doubles(game, second_low, second_high, g_08CB65F0, g_08CB65F4);
-        if (static_cast<s32>(func_08B71BD0(game, first_low, first_high, 0u, 0u)) >= 0) {
+        if (static_cast<s32>(compare_double_sign_or_threshold(game, first_low, first_high, 0u, 0u)) >= 0) {
             if (mode == 2u) finish_with_einval();
             else finish_with_check();
             return;
         }
         const u64 probe = round_double_half_even(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
-        if (func_08B71A08(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
+        if (compare_double_zero_for_bool(game, static_cast<u32>(inner), static_cast<u32>(inner >> 32), static_cast<u32>(probe), static_cast<u32>(probe >> 32)) == 0u) {
             if (mode == 2u) finish_with_einval();
             else finish_with_check();
             return;
@@ -790,7 +790,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
     };
     // The 1-selector record used when the operands are ordered: a zero mode copies the first operand, mode 2 the seed.
     const auto record_one_ordered = [&]() {
-        if (func_08B71980(game, second_low, second_high, 0u, 0u) != 0u) return;
+        if (compare_doubles_for_power(game, second_low, second_high, 0u, 0u) != 0u) return;
         build_record(1u);
         local_18 = first_low;
         local_1C = first_high;
@@ -804,7 +804,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
             record_one_ordered();
             return;
         }
-        if (func_08B71980(game, first_low, first_high, 0u, 0u) != 0u) {
+        if (compare_doubles_for_power(game, first_low, first_high, 0u, 0u) != 0u) {
             // The rounded pair came out non-zero: either a zero test on it, or the 1/3-selector records.
             if (func_08B6E27C(game, low, high) != 0u) {
                 record_four();
@@ -834,10 +834,10 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
             record_three();
             return;
         }
-        if (func_08B71980(game, second_low, second_high, 0u, 0u) != 0u) {
+        if (compare_doubles_for_power(game, second_low, second_high, 0u, 0u) != 0u) {
             // The second operand is not a plain zero: test its zero-ness and sign before the 1-selector record.
             if (func_08B6E27C(game, second_low, second_high) == 0u) return;
-            if (static_cast<s32>(func_08B71BD0(game, second_low, second_high, 0u, 0u)) >= 0) return;
+            if (static_cast<s32>(compare_double_sign_or_threshold(game, second_low, second_high, 0u, 0u)) >= 0) return;
             build_record(1u);  // record six
             if (mode == 0u) {
                 zero_then_edom();
@@ -1093,7 +1093,7 @@ GT_FUNCTION(0x08B67720u, raise_to_power_checked, Float, (Game &game, float x, fl
             const u64 rounded = round_double_half_even(game, low, high);
             const u32 rounded_low = static_cast<u32>(rounded);
             const u32 rounded_high = static_cast<u32>(rounded >> 32);
-            if (func_08B71A08(game, low, high, rounded_low, rounded_high) != 0u) {
+            if (compare_double_zero_for_bool(game, low, high, rounded_low, rounded_high) != 0u) {
                 if (mode == 0u) retval(g_08CB6628, g_08CB662C);
                 else retval(huge_low, huge_high ^ 0x80000000u);
             }

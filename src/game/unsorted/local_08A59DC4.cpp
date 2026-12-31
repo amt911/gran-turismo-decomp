@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AD8294u, Class_08CD6FC8_reset_both_records, Word, (Game &game, P
     u32 left = 0u;
     for (u32 index = 0u; index != 2u; ++index) {
         left = call_virtual(game, object, 0x28u, {object, index}).v0;
-        object->f4[index].f4 = 0xFFu;
+        object->records[index].f4 = 0xFFu;
     }
     return left;
 }

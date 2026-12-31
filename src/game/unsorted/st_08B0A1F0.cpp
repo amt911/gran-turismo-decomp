@@ -39,7 +39,7 @@ using namespace st_08B0A1F0;
 // bitmap at *bits and calls 0x08B37C24(object, bits, index) when it is set. Leaves (index < count) in v0 at the end.
 GT_FUNCTION(0x08B37D8Cu, mark_reachable_from_set_bits, Void, (Game &game, Ptr<Object_08B37B34> object, Ptr<Object_08B37C24_1> bits)) {
     GT_FRAME(0x10u);
-    s32 count = static_cast<s32>(object->f10);
+    s32 count = static_cast<s32>(object->count);
     if (count <= 0) return;
     s32 index = 0;
     while (true) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B37D8Cu, mark_reachable_from_set_bits, Void, (Game &game, Ptr<Ob
         ++index;
         if (set) {
             mark_reachable_nodes(game, object, bits, static_cast<u32>(index - 1));
-            count = static_cast<s32>(object->f10);
+            count = static_cast<s32>(object->count);
         }
         if (!(index < count)) {
             return;

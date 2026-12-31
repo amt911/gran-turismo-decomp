@@ -28,33 +28,33 @@ GT_FUNCTION(0x08BA5470u, insert_n_words, Void, (Game &game, Ptr<Object_08BA51C0>
     GT_FRAME(0x40u);
     put(game, frame.at(0x10u), count);
     if (count == 0u) return;
-    const u32 capacity_end = vector->f8;
-    const Ptr<Object_08BA5240_1> end = vector->f4;
+    const u32 capacity_end = vector->capacity;
+    const Ptr<Object_08BA5240_1> end = vector->end;
     if (static_cast<u32>(signed_of(capacity_end - end) >> 2) >= count) {
         const u32 item = value->f0;
         const u32 after = end - position;
         const u32 tail = static_cast<u32>(signed_of(after) >> 2);
         put(game, frame.at(8u), item);
         if (count < tail) {
-            func_08BA5264(game, end - count * 4u, end, address_of(end->f0));
+            copy_tail_words_to_new_end(game, end - count * 4u, end, address_of(end->f0));
             const u32 bytes = word(game, frame.at(0x10u)) * 4u;
-            const Ptr<Object_08BA5240_1> old_end = vector->f4;
+            const Ptr<Object_08BA5240_1> old_end = vector->end;
             const u32 moved = (end - bytes - position) & ~3u;
-            vector->f4 = old_end + bytes;
+            vector->end = old_end + bytes;
             gt_libc_memmove(game, end - moved, pointer_cast<u8>(position), moved);
             fill_word_range(game, address_of(position->f0), position + word(game, frame.at(0x10u)) * 4u, frame.at(8u));
         } else {
             fill_float_slots_2(game, address_of(end->f0), count - tail, frame.at(8u));
             const u32 extra = (word(game, frame.at(0x10u)) - tail) * 4u;
-            const Ptr<Object_08BA5240_1> gap_end = vector->f4 + extra;
-            vector->f4 = gap_end;
-            func_08BA52B8(game, address_of(position->f0), end, address_of(gap_end->f0));
-            vector->f4 = vector->f4 + tail * 4u;
+            const Ptr<Object_08BA5240_1> gap_end = vector->end + extra;
+            vector->end = gap_end;
+            copy_tail_words_to_gap(game, address_of(position->f0), end, address_of(gap_end->f0));
+            vector->end = vector->end + tail * 4u;
             fill_word_range(game, address_of(position->f0), end, frame.at(8u));
         }
         return;
     }
-    Ptr<u32> begin = vector->f0;
+    Ptr<u32> begin = vector->begin;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     put(game, frame.at(8u), size);
     // A length error: the callee throws.
@@ -66,40 +66,40 @@ GT_FUNCTION(0x08BA5470u, insert_n_words, Void, (Game &game, Ptr<Object_08BA51C0>
     Ptr<u32> buffer = 0u;
     if (overflow || capacity != 0u) {
         buffer = static_cast<u32>(gt_libc_malloc(game, new_bytes));
-        begin = vector->f0;
+        begin = vector->begin;
     }
-    const Ptr<u32> gap = func_08B9A594(game, begin, position, buffer);
+    const Ptr<u32> gap = copy_words_skipping_null(game, begin, position, buffer);
     fill_float_slots(game, gap, word(game, frame.at(0x10u)), address_of(value->f0));
-    const Ptr<Object_08BA5240_1> new_end = func_08B9A594(game, address_of(position->f0), vector->f4, address_of(gap[word(game, frame.at(0x10u))]));
-    const Ptr<u32> first = vector->f0;
-    func_08B9A574(game, first, vector->f4);
-    const Ptr<u32> old_buffer = vector->f0;
+    const Ptr<Object_08BA5240_1> new_end = copy_words_skipping_null(game, address_of(position->f0), vector->end, address_of(gap[word(game, frame.at(0x10u))]));
+    const Ptr<u32> first = vector->begin;
+    func_08B9A574(game, first, vector->end);
+    const Ptr<u32> old_buffer = vector->begin;
     const u32 new_capacity_end = buffer + new_bytes;
     if (old_buffer != 0u) gt_libc_free(game, old_buffer);
-    vector->f8 = new_capacity_end;
-    vector->f4 = new_end;
-    vector->f0 = buffer;
+    vector->capacity = new_capacity_end;
+    vector->end = new_end;
+    vector->begin = buffer;
 }
 
 // vector<char>::insert of one byte: vector {begin, end, capacity end}, position, pointer to the byte. With spare room the
 // tail moves up in place; otherwise the size is doubled into a new buffer and the old one is freed.
 GT_FUNCTION(0x08C24AECu, insert_byte, Word, (Game &game, Ptr<Object_08C24AEC> vector, Ptr<u8> position, Ptr<u8> source)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A70D40_begin> end = vector->f4;
-    if (end != vector->f8) {
+    const Ptr<Object_08A70D40_begin> end = vector->end;
+    if (end != vector->capacity) {
         Ptr<Object_08A70D40_begin> old_end = end;
         if (old_end != 0u) {
             old_end->f0 = u8_at(game, old_end - 1u);
-            old_end = vector->f4;
+            old_end = vector->end;
         }
-        vector->f4 = old_end + 1u;
+        vector->end = old_end + 1u;
         const u32 count = old_end - 1u - position;
         const u32 byte = *source;
         const u32 moved_to = gt_libc_memmove(game, old_end - count, position, count);
         *position = byte;
         return moved_to;
     }
-    const u32 size = end - vector->f0;
+    const u32 size = end - vector->begin;
     u32 bytes = 1u;
     if (size == 0xFFFFFFFFu) {
         // A length error: the callee throws. Should it return, the new size comes from the a0 it was given.
@@ -111,17 +111,17 @@ GT_FUNCTION(0x08C24AECu, insert_byte, Word, (Game &game, Ptr<Object_08C24AEC> ve
         bytes = doubled < size ? 0xFFFFFFFFu : doubled;
     }
     const Ptr<u8> buffer = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C24AEC_gap> gap = func_08C24A38(game, vector->f0, position, buffer);
+    const Ptr<Object_08C24AEC_gap> gap = copy_bytes_skipping_null(game, vector->begin, position, buffer);
     if (gap != 0u) gap->f0 = *source;
-    const Ptr<Object_08A70D40_begin> new_end = func_08C24A38(game, position, vector->f4, address_of(gap->f1));
-    const Ptr<u8> first = vector->f0;
-    destroy_byte_range_2(game, first, address_of(vector->f4->f0));
-    const Ptr<u8> old_buffer = vector->f0;
+    const Ptr<Object_08A70D40_begin> new_end = copy_bytes_skipping_null(game, position, vector->end, address_of(gap->f1));
+    const Ptr<u8> first = vector->begin;
+    destroy_byte_range_2(game, first, address_of(vector->end->f0));
+    const Ptr<u8> old_buffer = vector->begin;
     if (old_buffer != 0u) free_memory(game, old_buffer);
     const u32 capacity_end = buffer + bytes;
-    vector->f8 = capacity_end;
-    vector->f4 = new_end;
-    vector->f0 = buffer;
+    vector->capacity = capacity_end;
+    vector->end = new_end;
+    vector->begin = buffer;
     return capacity_end;
 }
 

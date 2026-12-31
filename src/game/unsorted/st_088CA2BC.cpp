@@ -64,12 +64,12 @@ using namespace st_088CA2BC;
 // and, multiplied by the scaled rate, into +0xD4.
 GT_FUNCTION(0x088CF2E0u, accumulate_weighted_increment, Void, (Game &game, Ptr<Object_088CEA34> self, float scaled)) {
     scaled = scaled / float_of(0x447A0000u);
-    const float increment = self->f154;
-    const float first = self->fCC;
-    const float second = self->fD4;
-    self->fCC = first + increment;
+    const float increment = self->increment;
+    const float first = self->weighted_total;
+    const float second = self->increment_value;
+    self->weighted_total = first + increment;
     scaled = scaled / float_of(0x3C88AB7Cu);
-    self->fD4 = second + increment * scaled;
+    self->increment_value = second + increment * scaled;
 }
 
 // (self, destination): size = 0x088D4800(self); when size > 0x82 memset(destination, 0, size); copies 0x60 bytes, then

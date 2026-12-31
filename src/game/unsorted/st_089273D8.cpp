@@ -14,7 +14,7 @@ using namespace structured;
 
 // Address of one of two members of the object (argument 0): +0x2010 when the byte at +0x204C is set, else +0x1FD4.
 GT_FUNCTION(0x089273D8u, func_089273D8, Word, (Game &game, Ptr<Object_0891FC34_3> object)) {
-    return object->f204C != 0u ? object + 0x2010u : object + 0x1FD4u;
+    return object->record_selector != 0u ? object + 0x2010u : object + 0x1FD4u;
 }
 
 // Calls virtual +0xC with 0x20 on the member 0x089273D8 picks for the owner (argument 0). When it answers nonzero, the
@@ -25,9 +25,9 @@ GT_FUNCTION(0x08927E4Cu, cycle_counter_on_query, Word, (Game &game, Ptr<Object_0
     if (call_virtual(game, member, 0xCu, {member, 0x20u}).v0 == 0u) {
         return 0u;
     }
-    const u32 count = owner->f2050 + 1u;
-    owner->f2050 = count;
-    if (signed_of(count) >= 2) owner->f2050 = 0u;
+    const u32 count = owner->mode_counter + 1u;
+    owner->mode_counter = count;
+    if (signed_of(count) >= 2) owner->mode_counter = 0u;
     return 1u;
 }
 
@@ -81,11 +81,11 @@ GT_FUNCTION(0x08929980u, clear_input_record, Void, (Game &game, Ptr<Object_08929
     GT_FRAME(0x10u);
     clear_input_state(game, pointer_cast<Object_0892B440>(object));
     object->f20 = 0u;
-    object->f24 = 0u;
+    object->held = 0u;
     object->f28 = 0u;
     func_089298A8(game, address_of(object->f2C));
-    object->f38 = 0u;
-    object->f34 = 0u;
+    object->tail_second = 0u;
+    object->count = 0u;
 }
 
 // 0x08929ADC with 0 and 0xFFFF.
@@ -100,12 +100,12 @@ GT_FUNCTION(0x08929C44u, func_08929C44, Void, (Game &game)) {
 
 // 0x08929F14 with 1 and 0xFFFF.
 GT_FUNCTION(0x08929FC0u, func_08929FC0, Void, (Game &game)) {
-    func_08929F14(game, 1u, 0xFFFFu);
+    init_or_destroy_static_globals(game, 1u, 0xFFFFu);
 }
 
 // 0x08929F14 with 0 and 0xFFFF.
 GT_FUNCTION(0x08929FCCu, func_08929FCC, Void, (Game &game)) {
-    func_08929F14(game, 0u, 0xFFFFu);
+    init_or_destroy_static_globals(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

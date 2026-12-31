@@ -57,19 +57,19 @@ GT_FUNCTION(0x08B1E618u, set_or_erase_string_value, Word, (Game &game, u32 key, 
     GT_LOCAL(u32, lookup, 0x10u);
     construct_string_from_c_string_2(game, value_string, value, frame.at(9u));
     construct_string_from_c_string_2(game, &lookup, key, frame.at(8u));
-    const Ptr<Object_08B5F174> hint = func_08C4EF88(game, kTable, pointer_cast<Object_08C4EF88_1>(&lookup));
+    const Ptr<Object_08B5F174> hint = lower_bound_string_tree(game, kTable, pointer_cast<Object_08C4EF88_1>(&lookup));
     Ptr<Object_08B5F174> node = 0u;
     bool present = false;
     if (hint != kEnd) {
         node = hint;
         const Ptr<Object_08838DA8_1> key_data = lookup;
         const u32 key_length = word(game, key_data - 0xCu);
-        const u32 node_length = word(game, hint->f10.f0 - 0xCu);
+        const u32 node_length = word(game, hint->entry.f0 - 0xCu);
         put(game, frame.at(0x1Cu), key_length);
         put(game, frame.at(0x20u), node_length);
         const u32 shortest = node_length < key_length ? node_length : key_length;
         s32 order = static_cast<s32>(key_length - node_length);
-        const u32 compared = gt_libc_memcmp(game, key_data, hint->f10.f0, shortest);
+        const u32 compared = gt_libc_memcmp(game, key_data, hint->entry.f0, shortest);
         if (compared != 0u) order = static_cast<s32>(compared);
         present = order >= 0;
     }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B1E618u, set_or_erase_string_value, Word, (Game &game, u32 key, 
         empty = kEmptyRep + 0xCu;
         share_counted_buffer_3(game, address_of(pair_value), address_of(lookup));
         share_counted_buffer_3(game, address_of(local_28), address_of(empty));
-        node = func_08C4ECB0(game, kTable, hint, address_of(pair_value));
+        node = insert_string_key_with_hint_2(game, kTable, hint, address_of(pair_value));
         release(game, address_of(local_28), frame.at(7u));
         release(game, address_of(pair_value), frame.at(6u));
         release(game, address_of(empty), frame.at(5u));

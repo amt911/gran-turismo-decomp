@@ -37,7 +37,7 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
     GT_LOCAL(Object_0888B24C_3, local_C, 0xCu);
     GT_LOCAL(Object_0888B24C_3, local_14, 0x14u);
     const s32 count = static_cast<s32>(count_argument);
-    const Ptr<Object_088D1858_2> scene = pointer_cast<Object_088D1858_2>(self->f4->f5E8.f28.f8);
+    const Ptr<Object_088D1858_2> scene = pointer_cast<Object_088D1858_2>(self->entry_list->race_session.channel.head);
     put(game, frame.at(0x290u), scene);
     put(game, frame.at(0x294u), ids);
     const u32 record_copy = frame.at(0xB8u);
@@ -45,8 +45,8 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
     const auto copy_word = [&](u32 record_offset) { return word(game, record_copy + record_offset); };
     if (count <= 0) return scene;
 
-    const auto world = [&] { return u32(self->f4); };
-    const auto manager = [&] { return u32(self->f8); };
+    const auto world = [&] { return u32(self->entry_list); };
+    const auto manager = [&] { return u32(self->race_manager); };
 
     Ptr<u16> cursor = ids;
     for (s32 done = 0; done != count; ++done, ++cursor) {
@@ -60,38 +60,38 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
         if (!early) {
             local_0.f4 = copy_word(0x70u);
             local_0.f8 = copy_word(0x14u);
-            local_0.f0 = id;
+            local_0.key = id;
             const u32 lookup = get_extra_input_step(game, word(game, frame.at(0x290u)), &local_0);
             put(game, frame.at(0xF0u), lookup);   // the delay slot of the state test: always stored
-            if (self->f1C == 1u)
+            if (self->state == 1u)
                 store_entry_with_sector_values(game, word(game, frame.at(0x290u)), world(), pointer_cast<Object_088D2808_2>(&local_0), copy_word(0x7Cu));
 
-            if (self->f34 != 0u && static_cast<s32>(copy_word(0x14u)) >= 2) {
+            if (self->record_table != 0u && static_cast<s32>(copy_word(0x14u)) >= 2) {
                 const u32 driver = get_entry_vehicle(game, world(), id);
                 const float scale = call_virtual(game, driver, 0x1Cu, {driver}).f0;
-                const Ptr<Object_08861538_1> base = self->f34;
-                const Ptr<Object_0888A878> slot = address_of(base->fD78[id]);
-                element = address_of(base->fD78[id + 4u]);
-                slot->f12 = 1u;
+                const Ptr<Object_08861538_1> base = self->record_table;
+                const Ptr<Object_0888A878> slot = address_of(base->rows[id]);
+                element = address_of(base->rows[id + 4u]);
+                slot->flagged = 1u;
                 slot->f11 = 1u;
-                slot->f13 = 0u;
-                slot->f14 = copy_word(0x10u);
-                slot->f24 = 0u;
-                slot->f20 = copy_word(0x78u);
+                slot->level = 0u;
+                slot->position = copy_word(0x10u);
+                slot->key_high = 0u;
+                slot->key_low = copy_word(0x78u);
                 const u32 position = copy_word(0x30u);
                 const u32 sample = get_entry_difference(game, record_copy, position);
                 const float scaled = psp_mul(scale, float_of(0x40666666u));
                 const u32 quantised = static_cast<u32>(static_cast<s32>(static_cast<s16>(truncated_word(scaled))));
                 const u32 flag = element->f11;
-                slot->f28[position] = sample;
-                slot->f68[position] = quantised;
+                slot->time_gaps[position] = sample;
+                slot->scaled_time_gaps[position] = quantised;
                 bool write_back = true;   // the flag byte clear goes straight to the call
                 if (flag != 0u) {
-                    const u32 low = slot->f20;
-                    const u32 high = slot->f24;
-                    const u32 other_low = element->f20;
-                    const u32 other_high = element->f24;
-                    const u32 stored = self->f34->f1C35;
+                    const u32 low = slot->key_low;
+                    const u32 high = slot->key_high;
+                    const u32 other_low = element->key_low;
+                    const u32 other_high = element->key_high;
+                    const u32 stored = self->record_table->descending;
                     if (low == other_low && high == other_high) {
                         write_back = false;
                     } else {
@@ -100,14 +100,14 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
                     }
                 }
                 if (write_back) copy_record_2(game, element, slot);
-                insert_into_ranked_list(game, self->f34, slot);
-                merge_record_into_slot(game, self->f34, id, slot);
+                insert_into_ranked_list(game, self->record_table, slot);
+                merge_record_into_slot(game, self->record_table, id, slot);
 
-                const Ptr<Object_0888B88C_uses> third = address_of(self->f34->f1560[id]);
+                const Ptr<Object_0888B88C_uses> third = address_of(self->record_table->counters[id]);
                 const s32 value = static_cast<s16>(copy_word(0x14u) + u32(third->f2) - 1u);
                 third->f4 = static_cast<u32>(value);
                 const s32 remainder = (value - 1) % 100;
-                third->f1C[remainder] = slot->f20;
+                third->f1C[remainder] = slot->key_low;
 
                 const Ptr<Object_088D0590> target = get_slot_tail_subobject(game, world(), id);
                 func_088D0580(game, pointer_cast<u32>(target), copy_word(0x30u), scale);
@@ -120,10 +120,10 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
         const u32 answer = get_entry_object_value(game, world(), id);
         if (answer != func_088D4FC0(game, course)) continue;
         if (get_entry_control_type(game, world(), id) != 0u) continue;
-        local_C.f0 = 0u;
-        local_C.f4 = 0u;
-        local_14.f0 = 0u;
-        local_14.f4 = 0u;
+        local_C.x = 0u;
+        local_C.y = 0u;
+        local_14.x = 0u;
+        local_14.y = 0u;
         const u32 enabled = RaceParameter_race_type(game, course);
         bool checked = false;
         u32 armed = 0u;
@@ -148,29 +148,29 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
                 if (get_best_lap_time(game, world(), id, 0u) != 0x481907FFu) {
                     const u32 first = get_entry_data_word(game, world(), id);
                     const u32 difference = first - get_best_lap_time(game, world(), id, 0u);
-                    local_C.f0 = difference;
+                    local_C.x = difference;
                     if (difference == 0u) {
                         const Ptr<Object_0888DD84_current_scene_v2> current_scene = word(game, frame.at(0x290u));
                         if (id == current_scene->f22C && static_cast<s32>(current_scene->f300) >= 0) {
                             const u32 again = get_entry_data_word(game, world(), id);
-                            local_C.f0 = again - word(game, word(game, frame.at(0x290u)) + 0x2FCu);
+                            local_C.x = again - word(game, word(game, frame.at(0x290u)) + 0x2FCu);
                         }
                     }
                 }
             } else {
                 if (word(game, frame.at(0xF0u)) != 0u) {
                     const u64 result = get_entry_differences(game, self, id, 1u, 0u);
-                    local_C.f0 = static_cast<u32>(result);
-                    local_C.f4 = static_cast<u32>(result >> 32);
+                    local_C.x = static_cast<u32>(result);
+                    local_C.y = static_cast<u32>(result >> 32);
                 }
                 if (find_position_of_id(game, world(), id) == 1u) {
                     const u64 result = get_entry_differences(game, self, id, 1u, 1u);
-                    local_14.f0 = static_cast<u32>(result);
-                    local_14.f4 = static_cast<u32>(result >> 32);
+                    local_14.x = static_cast<u32>(result);
+                    local_14.y = static_cast<u32>(result >> 32);
                 }
             }
         }
-        if (self->f1C == 2u) continue;
+        if (self->state == 2u) continue;
         if (func_08917898(game, manager()) == 1u) continue;
         for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(func_08917840(game, manager())); ++index) {
             if (is_value_matching(game, manager(), id, static_cast<s32>(index)) != 0u)
@@ -194,7 +194,7 @@ GT_FUNCTION(0x0888DD84u, Class_08CC1B78_update_race_states, Word, (Game &game, P
         ++cursor;
         const Ptr<Object_0888DD84_third> third = get_slot_subobject(game, world(), id);
         put8(game, frame.at(0x34u), third->f199 != 0u ? 1u : 0u);
-        last = invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0x20u));
+        last = invoke_object_callback(game, pointer_cast<Object_088936A4>(self->callback_target), frame.at(0x20u));
     }
     return last;
 }

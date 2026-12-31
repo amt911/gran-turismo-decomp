@@ -63,7 +63,7 @@ using namespace st_089B4E2C;
 // and handlers and two pairs of constant ranges are registered on it.
 GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, frame.at(4u), text_08CA57CC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     const u32 data = word(game, frame.at(4u));
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, found);
-    func_08BFD550(game, object, &g_08CF6F14, 0x089B4D10u);
+    register_callback_function_member(game, object, &g_08CF6F14, 0x089B4D10u);
 
     copy_pair_068(game, frame.at(0x20u), method_08C8C968);
     copy_pair_068(game, frame.at(0x18u), method_08C8C960);
@@ -100,10 +100,10 @@ GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initia
     func_0897D534(game, &g_08CF4BDC, text_08CA58BC, 0x089B86A4u, 0x089B7334u);
 
     copy_pair_068(game, address_of(local_8), method_08C8C988);
-    func_08BFDF00(game, &g_08CF4C18, text_08CA58C8, &local_8);
+    init_moptionmenu_global_node(game, &g_08CF4C18, text_08CA58C8, &local_8);
 
     copy_pair_068(game, address_of(local_0), method_08C8C980);
-    return func_08BFDF00(game, &g_08CF4C08, text_08CA58D0, &local_0);
+    return init_moptionmenu_global_node(game, &g_08CF4C08, text_08CA58D0, &local_0);
 }
 
 // Runs 0x089687D8(child, 0) on every child of the object at +0x124 whose flag 0x1000 is clear, then
@@ -111,10 +111,10 @@ GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initia
 GT_FUNCTION(0x089B5C4Cu, set_children_low_flags, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08808D54> extra)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08808D54> owner = object->f124;
+        const Ptr<Object_08808D54> owner = object->child_list;
         if (owner != 0u) {
-            for (Ptr<Object_08808D54> child = owner->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
-                const u32 excluded = child->fE0 & 0x1000u;
+            for (Ptr<Object_08808D54> child = owner->child_list.fC; child != 0u; child = func_08968A38(game, child)) {
+                const u32 excluded = child->state_flags & 0x1000u;
                 if (excluded == 0u) mWidget_set_active(game, child, 0u);
             }
         }
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089B6344u, reset_flagged_sizes_recursive, Void, (Game &game, Ptr<O
         set_second_float_pair(game, pointer_cast<Object_08965BE0>(object), -1.0f, 0.0f);
     }
     if (call_virtual(game, object, 0x19Cu, {object}).v0 == 0u) return;
-    for (Ptr<Object_08808D54> child = object->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
+    for (Ptr<Object_08808D54> child = object->child_list.fC; child != 0u; child = func_08968A38(game, child)) {
         reset_flagged_sizes_recursive(game, child);
     }
 }
@@ -214,14 +214,14 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(float, position, 0x10u);
-    get_rectangle(game, self->f124, 0u, 0u, frame.at(8u), frame.at(0xCu));
+    get_rectangle(game, self->child_list, 0u, 0u, frame.at(8u), frame.at(0xCu));
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &position, 0u);
-    const Ptr<Object_08808D54> owner = self->f124;
+    const Ptr<Object_08808D54> owner = self->child_list;
     const float start = position;
     float total = static_cast<float>(s32_at(game, frame.at(8u)));
     s32 placed = 0;
-    for (Ptr<Object_08808D54> child = owner->fE8.fC; child != 0u; child = func_08968A38(game, child)) {
-        const u32 excluded = child->fE0 & 0x1000u;
+    for (Ptr<Object_08808D54> child = owner->child_list.fC; child != 0u; child = func_08968A38(game, child)) {
+        const u32 excluded = child->state_flags & 0x1000u;
         if (excluded != 0u) continue;
         mWidget_set_packing(game, child, 1u);
         mWidget_set_pack_fill_x(game, child, 1u);
@@ -230,10 +230,10 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
         position = start;
         set_size_2(game, child, &position, 0u);
 
-        if ((self->fE0 & 0x800000u) != 0u) {
-            const u32 flags = child->fE0;
+        if ((self->style_flags & 0x800000u) != 0u) {
+            const u32 flags = child->state_flags;
             if ((flags & 0x800000u) == 0u) {
-                child->fE0 = flags | 0x800000u;
+                child->state_flags = flags | 0x800000u;
                 String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_08C8C974, frame.at(1u));
                 mWidget_set_tooltip_key(game, child, &local_4);
                 const u32 data = local_4;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
             }
         }
 
-        if (placed > 0) total += static_cast<float>(self->f124->f128);
+        if (placed > 0) total += static_cast<float>(self->child_list->f128);
         position = total;
         set_bounds_2(game, child, 0u, &position, 0u, 0u);
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(child), 0u, 0u, 0u, &position);

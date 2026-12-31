@@ -125,7 +125,7 @@ GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipF
         break;
     case 4: {
         const float before = float_at(game, self + 0x214u);
-        float speed = self->f234 * self->f238;
+        float speed = self->scroll_rate * self->duration;
         speed *= func_089A8E8C(game, context);
         const float limit = -(float_at(game, self + 0x208u) - float_at(game, self + 0x20Cu));
         const float moved = before - speed;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipF
         if (moved < limit) {
             next_state(game, self);
             const float width = float_at(game, self + 0x20Cu);
-            own_set(game, self, 0x23Cu, width * 0.75f / self->f234 / self->f238);
+            own_set(game, self, 0x23Cu, width * 0.75f / self->scroll_rate / self->duration);
         }
         break;
     }
@@ -154,10 +154,10 @@ GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipF
             own_set(game, self, 0x214u, leg);
             own_set(game, self, 0x21Cu + 8u, leg);
             own_set(game, self, 0x21Cu + 4u, 0.0f);
-            self->f21C.f0 = 0u;
+            self->first_pair.f0 = 0u;
             own_set(game, self, 0x228u + 8u, float_at(game, self + 0x218u));
             own_set(game, self, 0x228u + 4u, 0.0f);
-            self->f228.f0 = 0u;
+            self->second_pair.f0 = 0u;
             own_set(game, self, 0x23Cu, reset);
             put8(game, self + 0x206u, 1u);
         }
@@ -166,7 +166,7 @@ GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipF
     case 10:
     case 11: {
         const float before = float_at(game, self + 0x214u);
-        float speed = self->f234 * self->f238;
+        float speed = self->scroll_rate * self->duration;
         speed *= func_089A8E8C(game, context);
         float limit = float_at(game, self + 0x208u);
         if (state == 10) limit -= float_at(game, self + 0x20Cu);
@@ -246,8 +246,8 @@ GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipF
     default:
         break;
     }
-    blend_value_toward_target(game, address_of(self->f21C), float_at(game, self + 0x214u), 0.1f);
-    return blend_value_toward_target(game, address_of(self->f228), float_at(game, self + 0x218u), 0.3f);
+    blend_value_toward_target(game, address_of(self->first_pair), float_at(game, self + 0x214u), 0.1f);
+    return blend_value_toward_target(game, address_of(self->second_pair), float_at(game, self + 0x218u), 0.3f);
 }
 
 } // namespace gt::game

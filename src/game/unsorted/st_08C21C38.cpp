@@ -72,12 +72,12 @@ GT_FUNCTION(0x08C21C38u, Class_08CD2C50_hold_top_value, Word, (Game &game, u32, 
         GT_FRAME(0x10u);
         value = func_08A6158C(game, object);
     }
-    return func_08A61E3C(game, object, value);
+    return assign_member_holder_from_argument(game, object, value);
 }
 
 // Builds a temporary string through 0x08A7C3A4 from what 0x08A6158C says about the object (second argument), passes it to
 // 0x08A62C54 for the object and destroys it.
-GT_FUNCTION(0x08C23038u, func_08C23038, Word, (Game &game, u32, Ptr<Object_08A61584> object)) {
+GT_FUNCTION(0x08C23038u, Class_08CD3610_push_object_scope_with_string, Word, (Game &game, u32, Ptr<Object_08A61584> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 value = func_08A6158C(game, object);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C24530u, find_first_not_of_2, Word, (Game &game, Ptr<Object_08C2
 }
 
 // Stores at `out` what 0x08C19348 answers for (length, `character` as a signed byte, and the fourth argument).
-GT_FUNCTION(0x08C24838u, func_08C24838, Void, (Game &game, Ptr<Object_08C24838> out, u32 length, u32 character, u32)) {
+GT_FUNCTION(0x08C24838u, construct_string_from_signed_byte, Void, (Game &game, Ptr<Object_08C24838> out, u32 length, u32 character, u32)) {
     GT_FRAME(0x10u);
     const u32 signed_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
     out->f0 = make_filled_string(game, length, signed_byte);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08C27DC8u, insert_node_range, Void, (Game &game, Ptr<Object_089BA6
     GT_FRAME(0x20u);
     if (last == node) return;
     do {
-        func_08BFEBAC(game, owner, owner + 4u, node + 0x10u);
+        insert_unsigned_key_with_hint(game, owner, owner + 4u, node + 0x10u);
         node = func_08B5F16C(game, node);
     } while (last != node);
 }
@@ -169,11 +169,11 @@ GT_FUNCTION(0x08C27DC8u, insert_node_range, Void, (Game &game, Ptr<Object_089BA6
 GT_FUNCTION(0x08C281ACu, Class_08CD4108_destroy_and_free, Void, (Game &game, Ptr<Object_08C27D08> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CD4108;
+        self->method_table = methods_08CD4108;
         erase_subtree(game, self + 0xCu, word(game, self + 0x14u));
         gt_core_holder_destroy(game, self + 8u);
-        self->f0 = methods_08CD1F30;
-        gt_core_holder_destroy(game, address_of(self->f4));
+        self->method_table = methods_08CD1F30;
+        gt_core_holder_destroy(game, address_of(self->child_holder));
     }
     operator_delete(game, self);
 }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C283A8u, Class_08CD4168_take_pending_result_into_member, Word, (
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
-    const Ptr<Object_08A61584> object = self->f8;
+    const Ptr<Object_08A61584> object = self->member;
     if (object == 0u) gt_core_null_object_check(game);
     take_pending_result(game, object, address_of(local_0));
     if (self + 4u != address_of(local_0)) gt_core_holder_reset(game, self + 4u, local_0);

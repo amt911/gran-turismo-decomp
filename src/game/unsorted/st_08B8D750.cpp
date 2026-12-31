@@ -86,18 +86,18 @@ GT_FUNCTION(0x08B8ED98u, release_shared_blocks_2, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B8F2B4u, Class_08CBF440_create_shared_held_object, Word, (Game &game, Ptr<Object_08B8EBC4> out, u32, u32 source, Ptr<Object_0889C2C0_2> second, Ptr<Object_0889C2C0_2> third)) {
     GT_FRAME(0x30u);
     if (cast_to_static_type(game, source) == 0u) {
-        out->f0 = 0u;
+        out->method_table = 0u;
         out->f4 = 0u;
         return out;
     }
     const Ptr<Object_0889DB2C> object = static_cast<u32>(operator_new(game, 0x48u));
-    func_0889F1DC(game, object, source, second, third, 0u, 0u);
+    construct_shared_item_holder(game, object, source, second, third, 0u, 0u);
     put(game, frame.at(8u), object);
     const Ptr<Object_08B8EB80> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
-    block->f0 = methods_08CBF458;
+    block->method_table = methods_08CBF458;
     block->f8 = 1u;
-    block->fC = object;
+    block->child = object;
     put(game, frame.at(0xCu), block);
     ignore_variadic_arguments(game, frame.at(0xCu), object, object, 1u);
 
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B8F2B4u, Class_08CBF440_create_shared_held_object, Word, (Game &
     const u32 result_block = word(game, frame.at(0xCu));
     const u32 result_object = word(game, frame.at(8u));
     out->f4 = result_block;
-    out->f0 = result_object;
+    out->method_table = result_object;
     if (result_block != 0u) {
         count_up(game, result_block + 4u);
         release_block(game, word(game, frame.at(0xCu)));
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B93734u, cast_to_static_type_2, Word, (Game &game, u32 self)) {
 // Finds the byte `value` in the string held at `holder` from `position` on (0x08B79998); returns its offset, or -1.
 GT_FUNCTION(0x08B93BCCu, find_byte_in_string, Word, (Game &game, Ptr<Object_08B93BCC> holder, u32 value, u32 position)) {
     GT_FRAME(0x10u);
-    const u32 data = holder->f0;
+    const u32 data = holder->string_data;
     const u32 length = word(game, data - 0xCu);
     u32 offset = 0xFFFFFFFFu;
     if (position < length) {
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B93BCCu, find_byte_in_string, Word, (Game &game, Ptr<Object_08B9
 
 // Inserts a new 0x18-byte tree node with the key {word, byte} under `parent`, rebalances (0x08B5F2B8) and counts it; returns the
 // node. It goes to the left when forced, when the parent is the header, or when its key is smaller (signed).
-GT_FUNCTION(0x08B93F38u, func_08B93F38, Word, (Game &game, Ptr<Object_08B93F38> self, u32 force_left, Ptr<Object_08B93F38_2> parent, Ptr<Object_08B93F38_3> key)) {
+GT_FUNCTION(0x08B93F38u, insert_word_tag_tree_node, Word, (Game &game, Ptr<Object_08B93F38> self, u32 force_left, Ptr<Object_08B93F38_2> parent, Ptr<Object_08B93F38_3> key)) {
     GT_FRAME(0x20u);
     const u32 header = self + 4u;
     const bool left = force_left != 0u || parent == header || signed_of(key->f0) < parent->f10;

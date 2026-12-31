@@ -37,15 +37,15 @@ GT_FUNCTION(0x08BBA564u, func_08BBA564, Void, (Game &game, Ptr<Object_08BBA564> 
 GT_FUNCTION(0x08BBB0DCu, Class_08CC3F38_destroy, Word, (Game &game, Ptr<Object_088F957C> object)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    object->f0 = methods_08CC3F38;
-    const Ptr<Object_08BBA65C> owner = object->fC;
+    object->method_table = methods_08CC3F38;
+    const Ptr<Object_08BBA65C> owner = object->owner;
     if (owner != 0u) {
-        const Ptr<u32> vtable = owner->f0;
-        call_pointer(game, *vtable, {owner, object->f8});
-        object->f8 = 0u;
-        object->fC = 0u;
+        const Ptr<u32> vtable = owner->method_table;
+        call_pointer(game, *vtable, {owner, object->state});
+        object->state = 0u;
+        object->owner = 0u;
     }
-    object->f0 = methods_08CBF518;
+    object->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 

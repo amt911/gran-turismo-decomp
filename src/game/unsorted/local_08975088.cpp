@@ -36,12 +36,12 @@ void release_text(Game &game, u32 data) {
 // Walks the list of names (nodes: text at +0, next at +0xC) and inserts each into the tree `tree`.
 GT_FUNCTION(0x08975088u, insert_listed_names_into_tree, Void, (Game &game, Ptr<Object_0896BF44> tree)) {
     GT_FRAME(0x50u);
-    func_089D7BE0(game, tree);
-    for (Ptr<Object_08975088_node> node = func_08BEC8E8(game, 0u); node != 0u; node = node->fC) {
+    register_listed_names_3(game, tree);
+    for (Ptr<Object_08975088_node> node = push_listed_name_node(game, 0u); node != 0u; node = node->fC) {
         String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
-        const u64 inserted = func_08BE9D90(game, tree, frame.at(0x10u));
+        const u64 inserted = find_or_insert_string_key_3(game, tree, frame.at(0x10u));
         const u32 found = static_cast<u32>(inserted);
         const u32 added = static_cast<u32>(inserted >> 32);
         put(game, frame.at(0x24u), added);
@@ -57,31 +57,31 @@ GT_FUNCTION(0x08975088u, insert_listed_names_into_tree, Void, (Game &game, Ptr<O
 // the pair at +0x34 / +0x38. Ends with the base vtable 0x08CBF488 in `self`, which is also the result.
 GT_FUNCTION(0x08BE2D10u, Class_08CC6910_destroy, Word, (Game &game, Ptr<Object_08BE0668> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CC6910;
-    const Ptr<Object_0890A188_user> object = self->f10;
+    self->method_table = methods_08CC6910;
+    const Ptr<Object_0890A188_user> object = self->control;
     RecursiveLock_acquire(game, address_of(object->f0));
-    if (object->f0.f2C.f0 == 0u) {
+    if (object->f0.node.f0 == 0u) {
         const Ptr<Object_08BD64D4_object> slot = object + 0x34u;
         RecursiveLock_release(game, address_of(object->f0));
         const u32 owner = slot->f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, object->f0.f2C.f8.f0});
+            call_virtual(game, owner, 0u, {owner, object->f0.node.f8.f0});
             slot->f4 = 0u;
-            object->f0.f2C.f8.f0 = 0u;
+            object->f0.node.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, object);
     } else {
         Ptr<Object_08BD64D4_object> pending = 0u;
         u32 pending_owner = 0u;
-        object->f0.f2C.f0 -= 1u;
-        if (object->f0.f2C.f0 == 0u) {
-            const Ptr<Object_08BD64D4_object> first = object->f0.f2C.f8.f0;
+        object->f0.node.f0 -= 1u;
+        if (object->f0.node.f0 == 0u) {
+            const Ptr<Object_08BD64D4_object> first = object->f0.node.f8.f0;
             if (first != 0u) {
-                pending_owner = object->f0.f2C.f8.f4;
+                pending_owner = object->f0.node.f8.f4;
                 pending = first;
-                object->f0.f2C.f8.f0 = 0u;
-                object->f0.f2C.f8.f4 = 0u;
+                object->f0.node.f8.f0 = 0u;
+                object->f0.node.f8.f4 = 0u;
             }
             if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, address_of(object->f0));
         }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08BE2D10u, Class_08CC6910_destroy, Word, (Game &game, Ptr<Object_0
         if (pending != 0u) call_virtual(game, pending, 8u, {pending});
         if (pending_owner != 0u) call_virtual(game, pending_owner, 0u, {pending_owner, pending});
     }
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 

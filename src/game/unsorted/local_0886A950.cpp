@@ -52,11 +52,11 @@ u32 make_listener(Game &game, u32 initialize, u32 priority, u32 factory, u32 vta
 
 } // namespace
 
-GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 self, Ptr<u8> text)) {
+GT_FUNCTION(0x0886A950u, compare_object_tag_string, Word, (Game &game, u32 self, Ptr<u8> text)) {
     return compare_with_virtual(game, self, text, 0u);
 }
 
-GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, Ptr<Object_08854CAC> self, Ptr<u8> filter)) {
+GT_FUNCTION(0x0886AE8Cu, filter_by_virtual_comparison, Word, (Game &game, Ptr<Object_08854CAC> self, Ptr<u8> filter)) {
     return compare_with_virtual(game, self, filter, 1u);
 }
 

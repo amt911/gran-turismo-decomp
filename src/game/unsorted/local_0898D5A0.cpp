@@ -39,19 +39,19 @@ GT_FUNCTION(0x0898D5A0u, mTextFace_destroy_2, Word, (Game &game, Ptr<Object_0896
     GT_FRAME(0x30u);
     const u32 sentinel = &g_08D74FD0;
     const u32 scratch = frame.at(0u) + 0x3u;
-    const u32 link = self->f1F4;
-    self->f0 = methods_08CBC030;
-    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
+    const u32 link = self->text;
+    self->method_table = methods_08CBC030;
+    self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     release_list_node(game, link, sentinel, scratch);
-    gt_core_holder_destroy(game, address_of(self->f1E0));
+    gt_core_holder_destroy(game, address_of(self->name_string));
     self->f38.fB8 = float_of(methods_08CCE158);
-    const Ptr<Object_0898D5A0_vec_a> vec_a = address_of(self->f1D4);
+    const Ptr<Object_0898D5A0_vec_a> vec_a = address_of(self->vec_a);
     func_08BEEA84(game, vec_a->f0, vec_a->f4);
     release_vector(game, vec_a);
-    const Ptr<Object_0898D5A0_vec_b> vec_b = address_of(self->f1BC);
+    const Ptr<Object_0898D5A0_vec_b> vec_b = address_of(self->vec_b);
     func_08BEEA84(game, vec_b->f0, vec_b->f4);
     release_vector(game, vec_b);
-    release_list_node(game, self->f38.fE4.f4, sentinel, frame.at(0u));
+    release_list_node(game, self->f38.right_vector.end, sentinel, frame.at(0u));
     func_0897D548(game, self + 0xF0u);
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }

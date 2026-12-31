@@ -71,10 +71,10 @@ GT_FUNCTION(0x08B0F920u, request_file_with_empty_ranges, Void, (Game &game, u32 
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, zeroed, 0u);
     const u32 result = frame.at(0x10u);
-    zeroed.f0 = 0u;
-    zeroed.f4 = 0u;
-    zeroed.f8 = 0u;
-    zeroed.fC = 0u;
+    zeroed.first_start = 0u;
+    zeroed.first_end = 0u;
+    zeroed.second_start = 0u;
+    zeroed.second_end = 0u;
     run_configured_file_request(game, result, key, config, pair, &zeroed, mode);
     copy_struct_120(game, destination, result, 60u);
 }
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B11148u, get_greatest_or_selected_value, DoubleWord, (Game &game
 
 // Binary search of a name table (a1) for the string a2 of length a3, table bytes folded through 0x08C92BC0. Answers the
 // entry, or on a miss 0, or (bit 0 of the table header) the entry before the insertion point.
-GT_FUNCTION(0x08B130D4u, func_08B130D4, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1257C> table, Ptr<u8> text, u32 length)) {
+GT_FUNCTION(0x08B130D4u, binary_search_folded_name_table, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1257C> table, Ptr<u8> text, u32 length)) {
     GT_FRAME(0x40u);
     const u32 fold = table_08C92BC0;
     const u32 header_high = u8_at(game, fold + table->f1);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08B147E0u, open_indexed_slot_file, Word, (Game &game, Ptr<Object_0
         const u32 found = refresh_verified_slot(game, self);
         u32 result = found;
         slot->f0 = found;
-        if (signed_of(found) > 0 && signed_of((result = open_file_at_offset(game, self, address_of(self->f12C), offset))) >= 0) return result;
+        if (signed_of(found) > 0 && signed_of((result = open_file_at_offset(game, self, address_of(self->path_buffer), offset))) >= 0) return result;
     }
     return open_file_at_offset(game, self, self + 0xACu, word(game, self + 0x254u) + offset);
 }
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B14864u, Class_08CD7D60_queue_file_read_request, Word, (Game &ga
     cell->fC = field_C0;
     cell->f8 = 0u;
     cell->f10 = slot.f0;
-    request->f10 = cell;
+    request->cell = cell;
     return result;
 }
 
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B15408u, seek_stream_2, DoubleWord, (Game &game, u32, Ptr<Object
     if (stream->fC != 0u) {
         stream->f4 = 2u;
     } else {
-        low = static_cast<u32>(both = func_08B33B30(game, stream->f10, stream, offset_low, offset_high, origin));
+        low = static_cast<u32>(both = seek_file_with_retry(game, stream->f10, stream, offset_low, offset_high, origin));
         high = static_cast<u32>(both >> 32);
         if (signed_of(high) < 0) {
             const u32 error = classify_status_code(game, low);

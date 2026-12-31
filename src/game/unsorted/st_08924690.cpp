@@ -42,7 +42,7 @@ using namespace st_08924690;
 
 // Returns the value paired with the key in argument 1 in the table of (key, value) pairs at 0x08CDDDAC (key -1 ends it);
 // when the key is not there, the first pair's value.
-GT_FUNCTION(0x0893641Cu, func_0893641C, Word, (Game &game, u32, u32 key)) {
+GT_FUNCTION(0x0893641Cu, find_table_value_with_fallback, Word, (Game &game, u32, u32 key)) {
     const Ptr<Object_0893641C_table> table = &g_08CDDDAC;
     const u32 first_key = table->f0;
     const u32 fallback = table->f4;

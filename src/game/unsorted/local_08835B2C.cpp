@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B854DCu, assign_substring, Word, (Game &game, Ptr<Object_08B854D
     return string_assign(game, self, value, offset, 0x08B8543Cu, &g_08CB7430);
 }
 
-GT_FUNCTION(0x08B94288u, func_08B94288, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
+GT_FUNCTION(0x08B94288u, assign_string_at_offset, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {
     return string_assign(game, self, value, offset, 0x08B93B20u, &g_08CBF760);
 }
 

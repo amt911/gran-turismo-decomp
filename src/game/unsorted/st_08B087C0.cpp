@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B087C0u, add_handler, Void, (Game &game, Ptr<Object_08B08544> se
         GT_FRAME(0x10u);
         call_virtual(game, self, 0xD4u, {self, first, second});
         for (u32 index = 0u; index < 16u; ++index) {
-            examined = address_of(self->f2C[index]);
+            examined = address_of(self->handlers[index]);
             if (examined->f0 == 0u) {
                 examined->f0 = first;
                 examined->f4 = second;
@@ -56,15 +56,15 @@ GT_FUNCTION(0x08B087C0u, add_handler, Void, (Game &game, Ptr<Object_08B08544> se
             }
         }
     }
-    const Ptr<Object_08B08544_vtable> table = self->f0;
+    const Ptr<Object_08B08544_vtable> table = self->method_table;
     call_address(game, table->fD8, {self, examined, 16u});
 }
 
 // Sets the byte at +0x39 of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
 GT_FUNCTION(0x08B08DECu, set_byte_if_unlocked, Void, (Game &game, Ptr<Object_08B089DC> handle, u32 value)) {
-    if (!try_lock_118(game, handle->f0 + 0x1A8u)) return;
-    handle->f0->f39 = value;
-    unlock_118(game, handle->f0 + 0x1A8u);
+    if (!try_lock_118(game, handle->inner + 0x1A8u)) return;
+    handle->inner->f39 = value;
+    unlock_118(game, handle->inner + 0x1A8u);
 }
 
 // Sets the byte at +0x3A of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
@@ -77,9 +77,9 @@ GT_FUNCTION(0x08B08E50u, set_next_byte_if_unlocked, Word, (Game &game, Ptr<Objec
 
 // Sets the word at +4 of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
 GT_FUNCTION(0x08B08F1Cu, set_second_word_if_unlocked, Void, (Game &game, Ptr<Object_08B089DC> handle, u32 value)) {
-    if (!try_lock_118(game, handle->f0 + 0x1A8u)) return;
-    handle->f0->f4 = value;
-    unlock_118(game, handle->f0 + 0x1A8u);
+    if (!try_lock_118(game, handle->inner + 0x1A8u)) return;
+    handle->inner->f4 = value;
+    unlock_118(game, handle->inner + 0x1A8u);
 }
 
 // Sets the word at +0 of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
@@ -178,16 +178,16 @@ GT_FUNCTION(0x08B0B448u, replace_entry_data, Word, (Game &game, Ptr<Object_08B0B
 // puts at +4 a new block from 0x08B2B4D8(16, size at +8 rounded up to 16).
 GT_FUNCTION(0x08B0B508u, allocate_entry_buffers, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B0B1D8> entry = address_of(self->f20);
-    u32 stored_count = self->f0[3u];
+    Ptr<Object_08B0B1D8> entry = address_of(self->entry);
+    u32 stored_count = self->header[3u];
     for (s32 index = 0; index < signed_of(__builtin_bswap32(stored_count)); ++index, ++entry) {
-        if (entry->fC != 0u) continue;
-        const u32 data = entry->f4;
-        const u32 size = (__builtin_bswap32(entry->f8) + 0xFu) & ~0xFu;
-        entry->fC = data;
+        if (entry->is_allocated != 0u) continue;
+        const u32 data = entry->key;
+        const u32 size = (__builtin_bswap32(entry->size) + 0xFu) & ~0xFu;
+        entry->is_allocated = data;
         const u32 block = allocate_aligned_with_retry(game, 0x10u, size);
-        entry->f4 = __builtin_bswap32(block);
-        stored_count = self->f0[3u];
+        entry->key = __builtin_bswap32(block);
+        stored_count = self->header[3u];
     }
 }
 
@@ -195,15 +195,15 @@ GT_FUNCTION(0x08B0B508u, allocate_entry_buffers, Void, (Game &game, Ptr<Object_0
 // to +4 and clears +0xC.
 GT_FUNCTION(0x08B0B59Cu, restore_entry_blocks, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08B0B1D8> entry = address_of(self->f20);
-    u32 stored_count = self->f0[3u];
+    Ptr<Object_08B0B1D8> entry = address_of(self->entry);
+    u32 stored_count = self->header[3u];
     for (s32 index = 0; index < signed_of(__builtin_bswap32(stored_count)); ++index, ++entry) {
-        if (entry->fC == 0u) continue;
-        gt_libc_free(game, __builtin_bswap32(entry->f4));
-        const u32 data = entry->fC;
-        entry->fC = 0u;
-        entry->f4 = data;
-        stored_count = self->f0[3u];
+        if (entry->is_allocated == 0u) continue;
+        gt_libc_free(game, __builtin_bswap32(entry->key));
+        const u32 data = entry->is_allocated;
+        entry->is_allocated = 0u;
+        entry->key = data;
+        stored_count = self->header[3u];
     }
 }
 

@@ -32,22 +32,22 @@ GT_FUNCTION(0x0893197Cu, func_0893197C, Word, (Game &game, u32, u32 index)) {
 // Returns byte `index` (argument 1) of the array at +0x78 of the data at object+4, or 0 for an index of 16 or more.
 GT_FUNCTION(0x08931ADCu, get_byte_array_entry, Word, (Game &game, Ptr<Object_089316D0> object, u32 index)) {
     u32 value = 0u;
-    if (signed_of(index) < 16) value = object->f4->f78[index];
+    if (signed_of(index) < 16) value = object->inner->f78[index];
     return value;
 }
 
 // Returns halfword `index` (argument 1, signed) of the array at +0x38 of the data at object+4, or 0 for an index of 16 or more.
 GT_FUNCTION(0x08931AFCu, get_halfword_array_entry, Word, (Game &game, Ptr<Object_089316D0> object, u32 index)) {
     s32 value = 0;
-    if (signed_of(index) < 16) value = object->f4->f38[index];
+    if (signed_of(index) < 16) value = object->inner->f38[index];
     return static_cast<u32>(value);
 }
 
 // Sets the two 64-bit fields at +8 and +0x10 of the object to all ones and goes on in 0x08931B20.
 GT_FUNCTION(0x08931B58u, reset_ids_and_release, Void, (Game &game, Ptr<Object_08838DA8> object)) {
     const u32 all_ones = 0xFFFFFFFFu;
-    object->f10 = all_ones;
-    object->f14 = all_ones;
+    object->second_id = all_ones;
+    object->third_id = all_ones;
     object->f8 = all_ones;
     object->fC = all_ones;
     release_held_member(game, object);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08931B58u, reset_ids_and_release, Void, (Game &game, Ptr<Object_08
 
 // Returns 1 unless the 64-bit field at object+8 is all ones.
 GT_FUNCTION(0x089324B4u, has_primary_id, Word, (Game &game, Ptr<Object_0892C9F0> object)) {
-    const bool all_ones = object->f0[0u].f8[0u] == 0xFFFFFFFFu && object->f0[0u].f8[1u] == 0xFFFFFFFFu;
+    const bool all_ones = object->primary_record[0u].f8[0u] == 0xFFFFFFFFu && object->primary_record[0u].f8[1u] == 0xFFFFFFFFu;
     return all_ones ? 0u : 1u;
 }
 

@@ -98,8 +98,8 @@ GT_FUNCTION(0x088AA774u, func_088AA774, Void,
     base->f1B4 = data->f28C - position->y;
     base->f1BC = 1.0f;
     base->f1B8 = data->f290 - position->z;
-    func_08BAE824(game, address_of(block->f0), base + 0x1A0u);
-    func_08BAE824(game, address_of(object->f6C), base + 0x1B0u);
+    copy_four_word_array(game, address_of(block->f0), base + 0x1A0u);
+    copy_four_word_array(game, address_of(object->f6C), base + 0x1B0u);
     object->f7C = base->f1F8;
     local_8 = 0u;
     local_4 = 0u;

@@ -38,7 +38,7 @@ GT_FUNCTION(0x088CB474u, set_value_on_all_records, Word, (Game &game, u32, u32 v
 
 // Sums weights[i] * (first[i]^2 + second[i]^2) over the byte count at object+0x149D, and returns (bias - sum) * scale + sum.
 GT_FUNCTION(0x089424ECu, compute_blended_moment_of_inertia, Float, (Game &game, Ptr<CarRecord> object, u32 first, u32 second, u32 weights, float scale, float bias)) {
-    const u32 count = object->f149D;
+    const u32 count = object->count;
     float total = 0.0f;
     if (count != 0u) {
         u32 index = 0u;

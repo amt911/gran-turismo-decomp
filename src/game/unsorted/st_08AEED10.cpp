@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AEF1D0u, apply_panned_volumes, Void, (Game &game, Ptr<Object_08A
     const s32 lookup2 = static_cast<s32>(interpolate_sine_table(game, static_cast<u32>(base + 0x200)));
     const s32 product_b = static_cast<s32>(source->f8) * lookup2;
     const s32 scale_b = product_b >> 12;
-    const Ptr<Object_08AEF1D0_entry> entry = data_08CE09D0 + 8u * (2u * source->f24 + source->f1C);
+    const Ptr<Object_08AEF1D0_entry> entry = data_08CE09D0 + 8u * (2u * source->member + source->f1C);
     const s32 raw_a = static_cast<s32>(entry->f4) * scale_b;
     const s32 raw_b = static_cast<s32>(entry->f0) * scale_a;
     s32 value_b = raw_b >> 12;
@@ -60,8 +60,8 @@ GT_FUNCTION(0x08AEF1D0u, apply_panned_volumes, Void, (Game &game, Ptr<Object_08A
         value_b = (value_b + value_a) >> 1;
         value_a = value_b;
     }
-    const s32 selector = static_cast<s32>(self->f18);
-    const u32 index = self->f1C;
+    const s32 selector = static_cast<s32>(self->selector);
+    const u32 index = self->handle;
     if (selector == 1) {
         const Ptr<Object_08AEF1D0_row> row = kState + 8u * index;
         const s32 field14 = static_cast<s32>(source->f14);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08AEF1D0u, apply_panned_volumes, Void, (Game &game, Ptr<Object_08A
 // other states just return (v0 = state, or 2 / 1 from the tests).
 GT_FUNCTION(0x08AEF874u, dispatch_channel_event, Void, (Game &game, u32 index, u32 event, Ptr<Object_08AEDBF8_1> scope, u32 second)) {
     const Ptr<Object_08AEF1D0> entry = g_08D41B6C + 56u * index;
-    const u32 state = entry->f18;
+    const u32 state = entry->selector;
     GT_FRAME(0x10u);
     if (state == 1u) {
         set_channel_parameter(game, entry, event, scope, second);

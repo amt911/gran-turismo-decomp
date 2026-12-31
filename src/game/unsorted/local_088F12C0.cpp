@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C39AF8u, read_int8, DoubleWord, (Game &game, u32 stream)) {
 }
 
 // Reads one unsigned byte from a stream object (virtual +0x108: buffer, length); 0 unless exactly one byte came.
-GT_FUNCTION(0x08C39CD8u, func_08C39CD8, DoubleWord, (Game &game, u32 stream)) {
+GT_FUNCTION(0x08C39CD8u, read_unsigned_byte_from_stream, DoubleWord, (Game &game, u32 stream)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     const GuestResult read = call_virtual(game, stream, 0x108u, {stream, buffer, 1u});

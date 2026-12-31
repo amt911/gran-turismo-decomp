@@ -97,7 +97,7 @@ GT_FUNCTION(0x08C064C8u, Class_08CCF658_call_member_chain_with_argument, Word, (
 // a0+0x18; returns the new object.
 GT_FUNCTION(0x08C1A760u, Class_08CD1DD0_clone, Word, (Game &game, Ptr<Object_08C1A39C> self)) {
     GT_FRAME(0x10u);
-    const u32 owner = self->fC;
+    const u32 owner = self->owner;
     const Ptr<Object_08C1A5EC> object = static_cast<u32>(operator_new(game, 0x14u));
     const float value = self->f18;
     Class_08CD1D58_construct(game, object, owner, value);

@@ -16,16 +16,16 @@ using namespace structured;
 // Map lookup by string: `map` has its head node at +4 and the root at +8, nodes hold the key text at +0x10. Walks the
 // tree comparing *key_ref with each node key and returns the lower bound of the key, or the head if the key orders before it.
 GT_FUNCTION(0x08C316C8u, find_by_string_key_3, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<Object_08C316C8_1> key_ref)) {
-    const Ptr<Object_08B5F174> head = address_of(map->f4);
+    const Ptr<Object_08B5F174> head = address_of(map->string_tree);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     Ptr<Object_08B5F174> found = head;
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.f4.f0);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->string_tree.parent.root);
     if (node != 0u) {
         const Ptr<Object_08838DA8_1> key = key_ref->f0;
         do {
-            const Ptr<Object_08838DA8_1> text = node->f10.f0;
+            const Ptr<Object_08838DA8_1> text = node->entry.f0;
             const u32 node_length = word(game, text - 0xCu);
             const u32 key_length = word(game, key - 0xCu);
             local_4 = node_length;
@@ -34,10 +34,10 @@ GT_FUNCTION(0x08C316C8u, find_by_string_key_3, Word, (Game &game, Ptr<Object_089
             const u32 compared = gt_libc_memcmp(game, text, key, shorter);
             const s32 order = signed_of(compared != 0u ? compared : node_length - key_length);
             if (order < 0) {
-                node = node->fC.f0;
+                node = node->rightmost.f0;
             } else {
                 found = node;
-                node = node->f8.f0;
+                node = node->leftmost.f0;
             }
         } while (node != 0u);
     }
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C316C8u, find_by_string_key_3, Word, (Game &game, Ptr<Object_089
     const Ptr<Object_08838DA8_1> key = key_ref->f0;
     const u32 key_length = word(game, key - 0xCu);
     local_0 = key_length;
-    const Ptr<Object_08838DA8_1> text = found->f10.f0;
+    const Ptr<Object_08838DA8_1> text = found->entry.f0;
     const u32 node_length = word(game, text - 0xCu);
     local_4 = node_length;
     const u32 shorter = node_length < key_length ? node_length : key_length;
@@ -62,17 +62,17 @@ GT_FUNCTION(0x08C3483Cu, find_upper_bound_by_key, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    Ptr<Object_08B5F174> parent = address_of(tree->f4);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
+    Ptr<Object_08B5F174> parent = address_of(tree->header);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->header.parent.root);
     if (node != 0u) {
         const u32 number = key->f4;
         do {
-            const Ptr<Object_08A5D460> node_number = node->f10.f4;
+            const Ptr<Object_08A5D460> node_number = node->entry.f4;
             bool before = number < node_number;
             if (!before && !(node_number < number)) {
                 const Ptr<Object_08838DA8_1> key_text = key->f0;
                 const u32 key_length = word(game, key_text - 0xCu);
-                const Ptr<Object_08838DA8_1> node_text = node->f10.f0;
+                const Ptr<Object_08838DA8_1> node_text = node->entry.f0;
                 const u32 node_length = word(game, node_text - 0xCu);
                 local_0 = key_length;
                 local_4 = node_length;
@@ -82,9 +82,9 @@ GT_FUNCTION(0x08C3483Cu, find_upper_bound_by_key, Word, (Game &game, Ptr<Object_
             }
             if (before) {
                 parent = node;
-                node = node->f8.f0;
+                node = node->leftmost.f0;
             } else {
-                node = node->fC.f0;
+                node = node->rightmost.f0;
             }
         } while (node != 0u);
     }

@@ -282,7 +282,7 @@ GT_FUNCTION(0x08A7EF54u, hModule_register_members, Word, (Game &game, Ptr<Object
     return register_script_object(game, self, 0x20u, text_08CB13D8, steps, std::size(steps));
 }
 
-GT_FUNCTION(0x08B78180u, func_08B78180, Void, (Game &game, Ptr<u8> buffer, u32 size, Ptr<Object_08B6197C_1> reader)) {
+GT_FUNCTION(0x08B78180u, read_line_for_script, Void, (Game &game, Ptr<u8> buffer, u32 size, Ptr<Object_08B6197C_1> reader)) {
     read_line(game, buffer, size, reader);
 }
 

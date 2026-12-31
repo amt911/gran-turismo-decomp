@@ -72,15 +72,15 @@ GT_FUNCTION(0x088BEB4Cu, apply_random_variation, Float, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const Ptr<Object_088BB4B8_1> inner = self->f14;
+    const Ptr<Object_088BB4B8_1> inner = self->settings;
     const u32 flag = get_lap_based_factor(game, self, &local_0);
     if (flag == 0u) {
-        const float first = evaluate_curve_by_bisection(game, address_of(inner->fE4), scale);
-        const float second = evaluate_curve_by_bisection(game, address_of(inner->fF0), scale);
-        const float sum = lerp_by_random_value(game, self->f24, first, second);
+        const float first = evaluate_curve_by_bisection(game, address_of(inner->first_curve), scale);
+        const float second = evaluate_curve_by_bisection(game, address_of(inner->second_curve), scale);
+        const float sum = lerp_by_random_value(game, self->state, first, second);
         return scale + sum;
     }
-    const float value = get_scaled_random_offset(game, self->f24, local_0);
+    const float value = get_scaled_random_offset(game, self->state, local_0);
     float clamped = value;
     if (clamped < -1.0f) clamped = -1.0f;
     else if (1.0f < clamped) clamped = 1.0f;
@@ -94,8 +94,8 @@ GT_FUNCTION(0x088C4A40u, get_first_table_fraction, Float, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<u8> base = func_088C49F0(game);
-    const Ptr<Object_088BB664_1> record = self->f18;
-    const u32 value = u8_at(game, base + record->f96 * 4u);
+    const Ptr<Object_088BB664_1> record = self->point;
+    const u32 value = u8_at(game, base + record->table_index * 4u);
     return static_cast<float>(static_cast<s32>(value)) * 0.01f;
 }
 
@@ -104,8 +104,8 @@ GT_FUNCTION(0x088C4A90u, get_second_table_fraction, Float, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088C4A90_base> base = func_088C49F0(game);
-    const Ptr<Object_088BB664_1> record = self->f18;
-    const u32 value = base[record->f96].f1;
+    const Ptr<Object_088BB664_1> record = self->point;
+    const u32 value = base[record->table_index].f1;
     return static_cast<float>(static_cast<s32>(value)) * 0.01f;
 }
 
@@ -114,8 +114,8 @@ GT_FUNCTION(0x088C4AE0u, get_third_table_fraction, Float, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088C4AE0_base> base = func_088C49F0(game);
-    const Ptr<Object_088BB664_1> record = self->f18;
-    const u32 value = base[record->f96].f2;
+    const Ptr<Object_088BB664_1> record = self->point;
+    const u32 value = base[record->table_index].f2;
     return static_cast<float>(static_cast<s32>(value)) * 0.01f;
 }
 

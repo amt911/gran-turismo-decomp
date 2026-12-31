@@ -45,17 +45,17 @@ using namespace st_08A89448;
 GT_FUNCTION(0x08A89448u, hFileStream_construct, Void, (Game &game, Ptr<Object_08A88C48> self, Ptr<u8> buffer)) {
     GT_FRAME(0x10u);
     hStream_construct(game, pointer_cast<Object_08A719F0>(self));
-    self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
-    self->f1C = &g_08D74FDC;
-    Class_08CD7B80_construct(game, address_of(self->f20));
-    self->f20.f20.fF8.f0 = buffer;
-    self->f20.f20.fF8.f4 = 0u;
+    self->method_table = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
+    self->text = &g_08D74FDC;
+    Class_08CD7B80_construct(game, address_of(self->buffer));
+    self->buffer.archive_data.file_request.method_table = buffer;
+    self->buffer.archive_data.file_request.f4 = 0u;
     put(game, self + 0x140u, 0u);
     put8(game, self + 0x144u, 0u);
     if (buffer == 0u) {
         const Ptr<u8> answer = static_cast<u32>(operator_new_array(game, 0x1000u));
         put8(game, self + 0x144u, 1u);
-        self->f20.f20.fF8.f0 = answer;
+        self->buffer.archive_data.file_request.method_table = answer;
     }
 }
 

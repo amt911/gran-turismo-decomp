@@ -65,22 +65,22 @@ GT_FUNCTION(0x088BD288u, compute_braking_distance, Float,
         return 0.0f;
     }
     const s32 index = holder->f12;
-    const Ptr<Object_088BD288_table> table = get_slot_by_row_and_column(game, params->f0, 0u, static_cast<u32>(index));
-    const Ptr<CarRecord> object = params->f0;
-    const float scaled = psp_mul(object->f13CC, 0.5f) / object->f270.fB8[0u];
+    const Ptr<Object_088BD288_table> table = get_slot_by_row_and_column(game, params->car_record, 0u, static_cast<u32>(index));
+    const Ptr<CarRecord> object = params->car_record;
+    const float scaled = psp_mul(object->weight, 0.5f) / object->vehicle_state.fB8[0u];
     float total = table->f8[index];
     const Ptr<Object_088BD288_owner> owner = get_slot_by_row_and_column(game, object, 0u, static_cast<u32>(index));
     const float factor0 = evaluate_curve_by_bisection(game, address_of(owner->f224), scaled);
     total = psp_mul(total, factor0);
-    const Ptr<Object_088BD288_entry> entry = get_slot_by_row_and_column(game, params->f0, 0u, static_cast<u32>(index));
+    const Ptr<Object_088BD288_entry> entry = get_slot_by_row_and_column(game, params->car_record, 0u, static_cast<u32>(index));
     total = psp_mul(total, entry->f16C);
-    const Ptr<CarRecord> table_owner = params->f0;
-    total = psp_mul(total, table_owner->f137C[0u]);
+    const Ptr<CarRecord> table_owner = params->car_record;
+    total = psp_mul(total, table_owner->grip[0u]);
     total = psp_mul(total, table_owner->f1350[0u]);
-    const Ptr<Object_088BD288_object2> object2 = get_entry_data(game, params->f8, params->fC);
+    const Ptr<Object_088BD288_object2> object2 = get_entry_data(game, params->data_table, params->index);
     float factor = total;
     if (object2->f54 == 0u) {
-        const Ptr<Object_088BC31C_scale_object> elements = params->f4;
+        const Ptr<Object_088BC31C_scale_object> elements = params->scale_object;
         float sum = 0.0f;
         u32 counted = 0u;
         for (u32 attempt = 0u; attempt < 4u; ++attempt) {
@@ -91,12 +91,12 @@ GT_FUNCTION(0x088BD288u, compute_braking_distance, Float,
         }
         if (counted != 0u) factor = psp_mul(total, sum) / static_cast<float>(counted);
     }
-    const Ptr<CarRecord> spec = params->f0;  // read again after 0x088DF13C
+    const Ptr<CarRecord> spec = params->car_record;  // read again after 0x088DF13C
     const float density = density_record->f4;
     const float over = density_record->f1A8;
     if (!(density <= 0.0f)) {
-        const float threshold = spec->f1360;
-        if (!(threshold < float_of(0x425E38E4u)) && spec->f13E0 < 0x1F4) {
+        const float threshold = spec->target_speed;
+        if (!(threshold < float_of(0x425E38E4u)) && spec->limit_value < 0x1F4) {
             factor = psp_mul(factor, density);
         }
     }
@@ -107,8 +107,8 @@ GT_FUNCTION(0x088BD288u, compute_braking_distance, Float,
         if (combined < float_of(0x3DCCCCCDu)) combined = float_of(0x3DCCCCCDu);
         factor = psp_mul(factor, combined);
     }
-    float geometry_offset = geometry->f48;
-    const float g1 = geometry->f44;
+    float geometry_offset = geometry->sqrt_offset;
+    const float g1 = geometry->quadratic_coefficient;
     const float g0 = psp_mul(b, g1);
     const float g2 = psp_mul(a, g1);
     const float h0 = psp_mul(b, g0);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x088BD288u, compute_braking_distance, Float,
     const float sum1 = geometry_offset + i0;
     const float sum2 = geometry_offset + i1;
     float speed = psp_mul(factor, float_of(0x411CCCCDu));
-    float ceiling = spec->f13AC;
+    float ceiling = spec->control_gain;
     speed = psp_mul(speed, sum2 + sum1);
     speed = psp_mul(speed, 0.5f);
     speed = speed + speed;
@@ -133,10 +133,10 @@ GT_FUNCTION(0x088BD288u, compute_braking_distance, Float,
 // 0x088CF8B0(a0), truncated toward zero.
 GT_FUNCTION(0x088CF978u, compute_amount_above_threshold, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x20u);
-    if (signed_of(self->fC0) < signed_of(self->f64)) {
+    if (signed_of(self->current_index) < signed_of(self->index_threshold)) {
         return 0u;
     }
-    const float scale = static_cast<float>(signed_of(self->fB8));
+    const float scale = static_cast<float>(signed_of(self->scale_value));
     const float value = interpolate_value_by_index(game, self);
     return static_cast<u32>(gt::trunc_word(scale * value));
 }

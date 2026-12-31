@@ -75,7 +75,7 @@ u32 chunk_reserve(Game &game, u32 need, u32 slot) {
         const u32 capacity = word(game, kChunkState + 0x08u);
         put(game, kChunkState + 0x18u, growth + (growth >> 1));
         if (end == capacity) {
-            func_08BB13D4(game, kChunkState, end, slot);
+            insert_word_with_malloc_growth(game, kChunkState, end, slot);
         } else {
             if (end != 0u) {
                 put(game, end, memory);
@@ -144,7 +144,7 @@ bool refill(Game &game, u32 record, u32 reserve_slot, u32 slot) {
     put(game, slot, pointer);
     u32 end = word(game, record + 0x04u);
     if (end == word(game, record + 0x08u)) {
-        func_08BB3B64(game, record, end, slot);
+        insert_word_into_pool_vector(game, record, end, slot);
     } else {
         if (end != 0u) {
             put(game, end, pointer);
@@ -205,7 +205,7 @@ u32 make_record(Game &game, u32 pool, u32 found, const Frame &frame) {
     put(game, record + kRecordTotal, 0u);
     put(game, record + kRecordCount, 0u);
     put(game, slot, record);
-    const u32 at = func_08BB3AE4(game, pool + 0x24u, found, slot);
+    const u32 at = insert_word_returning_slot(game, pool + 0x24u, found, slot);
     put(game, pool + 0x34u, word(game, word(game, pool + 0x24u)));
     const u32 inserted = word(game, at);
     put(game, pool + 0x30u, inserted);
@@ -216,27 +216,27 @@ u32 make_record(Game &game, u32 pool, u32 found, const Frame &frame) {
 
 // 0x08BB5D50 (out, key): pushes a copy of the 4-byte key {byte, byte, u16} onto the vector `out`, the copy taken from the
 // allocator's size class 4. The class-4 record comes from the pool's +0x30 cache, else from the record array (a class-4
-// record found by find_upper_bound is cached, one of another class — or none — means func_08BB3AE4 inserts a new class-4
+// record found by find_upper_bound is cached, one of another class — or none — means insert_word_returning_slot inserts a new class-4
 // record carved from the pool, and that one is cached too). With an empty free chain the record's chunk is refilled by
 // the chunk allocator first, then its chain head becomes the new block. The key is copied in (half at +2, then the two
-// bytes), the block goes on `out` (func_08BB4C74 when the vector is full) and v0 = out.
+// bytes), the block goes on `out` (insert_pooled_element_into_key_vector when the vector is full) and v0 = out.
 GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08BB4C74> out, Ptr<Object_08BB5D50_1> key)) {
     constexpr u32 kRecordClass = 0x10u;
     constexpr u32 kRecordFree = 0x0Cu;
     Frame frame(game, 0x60u);
     const Ptr<Object_08BB3B64> pool = get_size_class_pools(game);  // no arguments read: a0/a1 stay as the caller's
     put(game, frame.at(4u), 4u);
-    Ptr<Object_08BB3B64> record = pool->f30;
+    Ptr<Object_08BB3B64> record = pool->pool;
     const bool cached = record != 0u && record->f10 == 4u;
     if (!cached) {
-        const Ptr<Object_08BB5D50_found> found = find_upper_bound(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, frame.at(4u), 0x08BB1B40u);
+        const Ptr<Object_08BB5D50_found> found = find_upper_bound(game, pointer_cast<u32>(pool->map.f0), pool->map.f4, frame.at(4u), 0x08BB1B40u);
         record = 0u;
-        if (pool->f24.f4 != found) {  // a record of that class is already in the array
+        if (pool->map.f4 != found) {  // a record of that class is already in the array
             record = found->f0;
             if (record->f10 != 4u) record = 0u;
         }
         if (record != 0u) {
-            pool->f30 = record;
+            pool->pool = record;
         } else {
             record = make_record(game, pool, found, frame);
         }
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08B
     Ptr<Object_08BB5D50_block> block = 0u;
     if (record != 0u) {
         // The original has one copy of the refill per path, each with its own two frame slots.
-        if (record->fC == 0u) {
+        if (record->record_copy == 0u) {
             if (cached)
                 refill(game, record, frame.at(0x08u), frame.at(0x10u));
             else
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08B
     const Ptr<Object_08BB4C74_1> end = out->f4;
     if (end == out->f8) {
         put(game, frame.at(0u), block);
-        func_08BB4C74(game, out, end, frame.at(0u));
+        insert_pooled_element_into_key_vector(game, out, end, frame.at(0u));
     } else {
         if (end != 0u) end->f0 = block;
         out->f4 = end + 4u;

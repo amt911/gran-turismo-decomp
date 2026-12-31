@@ -67,7 +67,7 @@ GT_FUNCTION(0x088A6C80u, deserialize_car_parameter, Word, (Game &game, Ptr<Objec
 // Reads a serialised object whose 0x180-byte block is stored three times, and returns the source advanced past it.
 GT_FUNCTION(0x088A71A4u, read_serialized_data, Word, (Game &game, Ptr<Object_088A5450> self, u32 source)) {
     GT_FRAME(0x10u);
-    func_088A70CC(game, self);
+    reset_car_parameter_record(game, self);
     u32 to = self + 0x4u;
     u32 from = source;
     const u32 block = source + 0x30u;

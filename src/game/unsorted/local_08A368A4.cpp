@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B12D50u, verify_block_checksum, Word, (Game &game, Ptr<Object_08
                 gt_libc_page_heap_heap_unlock(game, state + 0x1B8u);
             }
             const Ptr<Object_08B12D50_record> record = word(game, state + 0x23Cu) + (shifted & 0x7FFu);
-            const u32 handle = open_file_at_offset(game, state, address_of(state->f12C), index << 16);
+            const u32 handle = open_file_at_offset(game, state, address_of(state->path_buffer), index << 16);
             const u32 buffer = word(game, state + 0x270u);
             bool matched = true;
             if (static_cast<s32>(handle) < 0) {

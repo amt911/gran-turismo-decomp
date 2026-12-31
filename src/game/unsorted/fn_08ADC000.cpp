@@ -56,7 +56,7 @@ GT_FUNCTION(0x08ADC230u, release_record_reference, Word, (Game &game, u32 x)) {
 // Looks the name `key` up in the sorted table of `owner` (8-byte entries, binary search); returns 1 when it was found and known.
 // Types 3-6 store 0 / 0x10 / 0x11 / 0x12 in out_type and the halfword +0 in out_index; types 1-2 store the type in out_type,
 // the low 12 bits of the halfword +2 in out_index and the halfword +0 in out_value. A null or empty key returns 0 at once.
-GT_FUNCTION(0x08ADC4E0u, func_08ADC4E0, Word, (Game &game, u32 owner, Ptr<u8> key, Ptr<u32> out_type, u32 out_index, u32 out_value)) {
+GT_FUNCTION(0x08ADC4E0u, lookup_sorted_table_entry, Word, (Game &game, u32 owner, Ptr<u8> key, Ptr<u32> out_type, u32 out_index, u32 out_value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08ADC988u, collect_type_fourteen_entries, Word, (Game &game, u32 s
     return collect_entries_by_type(game, self, output, 14u, text_08C90F1C);
 }
 
-GT_FUNCTION(0x08ADCA00u, func_08ADCA00, Word, (Game &game, u32 self, s32 index, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADCA00u, query_record_entry_flag, Word, (Game &game, u32 self, s32 index, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADCA00_r> r = get_live_record(game, self, text_08C90F44);
     u32 ret = 0u;
@@ -336,9 +336,9 @@ GT_FUNCTION(0x08ADD2ACu, func_08ADD2AC, Void, (Game &game, Ptr<Object_08ADD2AC> 
 GT_FUNCTION(0x08ADD41Cu, find_matches_in_all_entries, Void, (Game &game, Ptr<Object_08ADD2C4_1> self)) {
     GT_FRAME(0x30u);
     constexpr u32 kTable = &g_08D40628;
-    const Ptr<Object_08ADD2AC> lock = address_of(self->f78);
+    const Ptr<Object_08ADD2AC> lock = address_of(self->lock);
     func_08ADD2AC(game, lock);
-    const Ptr<u8> name = self->f18;
+    const Ptr<u8> name = self->name;
     if (name == 0u) return;
     const u32 answer = static_cast<u32>(static_cast<s8>(*name));
     if (answer == 0u) return;
@@ -348,9 +348,9 @@ GT_FUNCTION(0x08ADD41Cu, find_matches_in_all_entries, Void, (Game &game, Ptr<Obj
     u32 cursor = list.at(0x0u);
     for (u32 left = count; left != 0u; --left, cursor += 4u) {
         const Ptr<Object_08ADD2C4_1> entry = word(game, cursor);
-        const Ptr<Object_08ADD41C_answer_2> answer_2 = entry->f70;
+        const Ptr<Object_08ADD41C_answer_2> answer_2 = entry->answer;
         if (answer_2 != 0u) {
-            const u32 added = find_entries_by_name_2(game, lock, entry, self->f18);
+            const u32 added = find_entries_by_name_2(game, lock, entry, self->name);
             put(game, kTable + 0x40u, word(game, kTable + 0x40u) + added);
         }
     }
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08ADD504u, find_matches_for_all_entries, Void, (Game &game)) {
     for (u32 left = count; left != 0u; --left, cursor += 4u) {
         const Ptr<Object_08ADD2C4_1> entry = word(game, cursor);
         find_matches_in_all_entries(game, entry);
-        const Ptr<Object_08ADD41C_answer_2> answer = entry->f70;
+        const Ptr<Object_08ADD41C_answer_2> answer = entry->answer;
         if (answer != 0u) {
             const u32 added = find_entries_by_name_2(game, kLock, entry, table_08C90E14);
             put(game, kTable + 0x44u, word(game, kTable + 0x44u) + added);
@@ -386,7 +386,7 @@ GT_FUNCTION(0x08ADD504u, find_matches_for_all_entries, Void, (Game &game)) {
 GT_FUNCTION(0x08ADD5E0u, process_pending_matches, Void, (Game &game, Ptr<Object_08ADD2C4_1> self)) {
     constexpr u32 kState = &g_08D40628;
     GT_FRAME(0x10u);
-    if (self->f70 != 0u) {
+    if (self->answer != 0u) {
         (void)find_matches_for_all_entries(game);
         put(game, kState + 72u, word(game, kState + 72u) + 1u);
     }
@@ -774,7 +774,7 @@ GT_FUNCTION(0x08ADFC64u, set_record_flag_bits, Word, (Game &game, u32 index, u32
         call_leave_hook(game);
     }
     call_enter_hook(game);
-    record->fC |= 8u;
+    record->flags |= 8u;
     return call_leave_hook(game);
 }
 

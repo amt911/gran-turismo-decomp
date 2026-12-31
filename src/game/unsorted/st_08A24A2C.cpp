@@ -55,12 +55,12 @@ GT_FUNCTION(0x08A29BECu, MSystemConfiguration_GetOSDUserName, Void, (Game &game,
 // When the object's flag 0x200 at +0x58 is set, clears +0x28 and passes f12 = (+0x68 + 14) * +0x24 to 0x08A4CF24;
 // otherwise returns with v0 = 0.
 GT_FUNCTION(0x08A4D764u, start_new_line, Void, (Game &game, Ptr<Object_08A4CDD8> object)) {
-    if ((object->f58 & 0x200u) == 0u) {
+    if ((object->flags & 0x200u) == 0u) {
         return;
     }
-    const float spacing = object->f68 + 14.0f;
+    const float spacing = object->line_height + 14.0f;
     object->f28 = 0.0f;
-    const float scale = psp_mul(spacing, object->f24);
+    const float scale = psp_mul(spacing, object->y_scale);
     advance_y_position(game, object, scale);
 }
 

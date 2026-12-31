@@ -29,8 +29,8 @@ GT_FUNCTION(0x088DA088u, call_member_virtual, Void, (Game &game, Ptr<Object_088D
 // answers 1, anything else (or a zero pair) answers 0.
 GT_FUNCTION(0x088DA288u, is_deadline_passed, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    const u32 low = self->fA8;
-    const u32 high = self->fAC;
+    const u32 low = self->deadline_low;
+    const u32 high = self->deadline_high;
     if ((low | high) == 0u) {
         return 0u;
     }
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088DA288u, is_deadline_passed, Word, (Game &game, Ptr<Object_08865
 // do_network_entries_match(self): when self->+0x640 is set, answers 0x088E672C(inner, 0); otherwise 1.
 GT_FUNCTION(0x088DA3ECu, do_network_entries_match, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088DE24C_2> inner = self->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> inner = self->race_session.channel.node.f4;
     if (inner == 0u) {
         return 1u;
     }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x088DB958u, mark_present_slots_2, Word, (Game &game, Ptr<Object_088
 
 // clear_slot_present_flags_2(self): when self->+0x640 is set, tail-calls 0x088E4380(inner); otherwise answers the field (0).
 GT_FUNCTION(0x088DB974u, clear_slot_present_flags_2, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    const Ptr<Object_088DE24C_2> inner = self->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> inner = self->race_session.channel.node.f4;
     if (inner == 0u) return;
     clear_slot_present_flags(game, inner);
 }
@@ -99,42 +99,42 @@ GT_FUNCTION(0x088DC32Cu, wait_for_peers_and_send_course, Word, (Game &game, Ptr<
     if (flag == 0u) {
         return 1u;
     }
-    if (self->f5E8.f28.f2C.f4 == 0u) {
+    if (self->race_session.channel.node.f4 == 0u) {
         return 1u;
     }
-    while (is_query_true_and_both_flagged(game, self->f5E8.f28.f2C.f4) == 0u) {
-        if (func_088E4A20(game, self->f5E8.f28.f2C.f4) == 0u) {
+    while (is_query_true_and_both_flagged(game, self->race_session.channel.node.f4) == 0u) {
+        if (func_088E4A20(game, self->race_session.channel.node.f4) == 0u) {
             const Ptr<Object_08891080_2> object = word(game, self + 0x148u);
-            const Ptr<Object_088DE24C_2> queue = self->f5E8.f28.f2C.f4;
-            const u32 blocker = call_pointer(game, object->f0->f70, {object}).v0;
+            const Ptr<Object_088DE24C_2> queue = self->race_session.channel.node.f4;
+            const u32 blocker = call_pointer(game, object->method_table->f70, {object}).v0;
             func_088E49D0(game, queue, blocker);
-            self->f5BC = 0u;
+            self->online_link_ready = 0u;
             return 0u;
         }
-        if (func_08B1A844(game) != 0u) {
+        if (query_exit_game_flag(game) != 0u) {
             return 0u;
         }
         sleep_microseconds(game, 0x3E8u);
     }
     const Ptr<Object_088DC180> target = word(game, self + 0x130u);
     const u64 done = get_time_milliseconds(game, self);
-    target->f48 = static_cast<u32>(done);
-    target->f4C = static_cast<u32>(done >> 32);
+    target->done_time_low = static_cast<u32>(done);
+    target->done_time_high = static_cast<u32>(done >> 32);
     if (!force) {
         while (u8_at(game, word(game, self + 0x130u)) == 0xFFu) {
-            if (func_088E4A20(game, self->f5E8.f28.f2C.f4) == 0u) {
+            if (func_088E4A20(game, self->race_session.channel.node.f4) == 0u) {
                 return 0u;
             }
-            if (func_08B1A844(game) != 0u) {
+            if (query_exit_game_flag(game) != 0u) {
                 return 0u;
             }
             sleep_microseconds(game, 0x3E8u);
         }
     }
-    const Ptr<Object_088DE24C_2> queue = self->f5E8.f28.f2C.f4;
-    const u64 view = get_course_code(game, address_of(self->f4[0u]));
+    const Ptr<Object_088DE24C_2> queue = self->race_session.channel.node.f4;
+    const u64 view = get_course_code(game, address_of(self->course_codes[0u]));
     set_current_record_words(game, queue, 0u, static_cast<u32>(view), static_cast<u32>(view >> 32));
-    self->f5B5 = 1u;
+    self->ready_flag = 1u;
     return 1u;
 }
 

@@ -120,16 +120,16 @@ GT_FUNCTION(0x08B767D0u, register_object_record, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         if (object == 0u) return;
-        if (object->f0 == 0u) {
+        if (object->node_colour == 0u) {
             return;
         }
-        record->fC.f0 = object;
-        record->f10.f0 = 0x7F8u;
-        record->f0 = 0xFFFFFFFFu;
-        record->f4.f0 = pointer_cast<Object_08B5F2B8_1>(field_4);
-        record->f8.f0 = field_8;
+        record->rightmost.f0 = object;
+        record->entry.f0 = 0x7F8u;
+        record->node_colour = 0xFFFFFFFFu;
+        record->parent.root = pointer_cast<Object_08B5F2B8_1>(field_4);
+        record->leftmost.f0 = field_8;
         handle = platform::cpu_suspend_intr(game);
-        record->f10.f4 = g_08D72CF8;
+        record->entry.f4 = g_08D72CF8;
         g_08D72CF8 = record;
         g_08D72CEC->f0 = handle;
     }
@@ -163,10 +163,10 @@ GT_FUNCTION(0x08B783B8u, allocate_record_block, Word, (Game &game, Ptr<u32> reen
     const u32 size = count * 92u;
     const Ptr<Object_08B783B8_result> block = gt_libc_malloc_r(game, reent, size + 0xCu);
     if (block != 0u) {
-        const Ptr<Object_08B784B0_result> data = address_of(block->fC);
-        block->f4 = count;
-        block->f0 = 0u;
-        block->f8 = data;
+        const Ptr<Object_08B784B0_result> data = address_of(block->record_data);
+        block->count = count;
+        block->next = 0u;
+        block->records = data;
         gt_libc_memset(game, pointer_cast<u8>(data), 0u, size);
     }
     return block;

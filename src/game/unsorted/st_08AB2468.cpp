@@ -99,11 +99,11 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
 GT_FUNCTION(0x08AB3560u, Class_08CD5768_construct_2, Void, (Game &game, Ptr<Object_08AB34FC> object, u32 arg1, u32 arg2, Ptr<u32> arg3)) {
     GT_FRAME(0x20u);
     func_08A9E820(game, pointer_cast<Object_08A9E820>(object));
-    object->f0 = methods_08CD5768;
-    object->f20 = arg1;
-    object->f24 = arg2;
-    object->f28 = arg3;
-    object->f2C = 0u;
+    object->method_table = methods_08CD5768;
+    object->target_string = arg1;
+    object->item_count = arg2;
+    object->items = arg3;
+    object->index = 0u;
 }
 
 // Callback (owner = a0, -, flag = a2): with a non-zero flag it does nothing. Otherwise it reads a handle through
@@ -147,9 +147,9 @@ GT_FUNCTION(0x08AB45B4u, apply_source_text_to_regexp, Word, (Game &game, u32, u3
 // then runs 0x08B1E9F0 on +0x14, 0x08A780B0 on the object and 0x08A5BC54(self, 0x28, 4); v0 is the last call's result.
 GT_FUNCTION(0x08AB4698u, hRegexp_destroy_and_free, Void, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CD4A58;
-    release_string_385(game.rt, game.ctx, self->f24, frame.at(0u));
-    func_08B1E9F0(game, address_of(self->f14));
+    self->method_table = methods_08CD4A58;
+    release_string_385(game.rt, game.ctx, self->string_data, frame.at(0u));
+    destroy_hregexp_member(game, address_of(self->f14));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);
 }
@@ -169,17 +169,17 @@ GT_FUNCTION(0x08AB4864u, create_regexp_object, Void, (Game &game, Ptr<u32> self)
 
 // Destructor for the object at `self`: sets the vtable 0x08CD5798, releases the two reference-counted strings at +0x2C and
 // +0x28, then clears the vector at +0x1C and frees its storage before 0x08A5BB5C(self).
-GT_FUNCTION(0x08AB5174u, func_08AB5174, Word, (Game &game, Ptr<Object_08AB500C> self)) {
+GT_FUNCTION(0x08AB5174u, destroy_string_vector_object, Word, (Game &game, Ptr<Object_08AB500C> self)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08C37A54> vector = address_of(self->f1C);
-    self->f0 = methods_08CD5798;
-    release_string_385(game.rt, game.ctx, self->f2C, frame.at(2u));
-    release_string_385(game.rt, game.ctx, self->f28, frame.at(1u));
-    func_08C2BF24(game, self->f1C.f0, vector->f4);
-    const Ptr<u32> begin = pointer_cast<u32>(self->f1C.f0);
+    const Ptr<Object_08C37A54> vector = address_of(self->elements);
+    self->method_table = methods_08CD5798;
+    release_string_385(game.rt, game.ctx, self->second_text, frame.at(2u));
+    release_string_385(game.rt, game.ctx, self->first_text, frame.at(1u));
+    func_08C2BF24(game, self->elements.begin, vector->end);
+    const Ptr<u32> begin = pointer_cast<u32>(self->elements.begin);
     if (begin != 0u) free_memory(game, begin);
     // else: the asm still leaves a1 = bytes and a2 = 4 for the callee below (it reads a1)
-    return func_08A5BB5C(game, address_of(self->f0));
+    return func_08A5BB5C(game, address_of(self->method_table));
 }
 
 } // namespace gt::game

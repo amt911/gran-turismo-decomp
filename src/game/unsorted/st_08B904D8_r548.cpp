@@ -39,7 +39,7 @@ using namespace st_08B904D8_r548;
 GT_FUNCTION(0x08B9ED9Cu, Class_08CC0308_clone_object, Word, (Game &game, Ptr<Object_08B9C2C0> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C2C0> copy = static_cast<u32>(operator_new(game, 0x20u));
-    copy->f0 = pointer_cast<Object_08B9F370_table>(methods_08CC0308);
+    copy->method_table = pointer_cast<Object_08B9F370_table>(methods_08CC0308);
     // All fields are read before the first is written: the two objects may overlap.
     const u32 field_1C = source->f1C;
     const u32 field_4 = source->f4;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BB9B04u, Class_08CC3D58_set_boxed_four_words, Word, (Game &game,
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BB9A54> object = static_cast<u32>(operator_new(game, 0x14u));
-        object->f0 = pointer_cast<Object_08BB9B04_table>(methods_08CC3D88);
+        object->method_table = pointer_cast<Object_08BB9B04_table>(methods_08CC3D88);
         // All words are read before the first is written: the two may overlap.
         const u32 first = source->f0;
         const u32 second = source->f4;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BB9B04u, Class_08CC3D58_set_boxed_four_words, Word, (Game &game,
         slot->f0 = object;
         if (old == 0u) return object;
     }
-    const Ptr<Object_08BB9B04_table> table = Ptr<Object_08BB9A54>(old)->f0;
+    const Ptr<Object_08BB9B04_table> table = Ptr<Object_08BB9A54>(old)->method_table;
     low_word_before(game, table);
     return call_address(game, table->f4, {old}).v0;
 }

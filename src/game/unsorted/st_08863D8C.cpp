@@ -77,7 +77,7 @@ GT_FUNCTION(0x088661B8u, build_driver_parameters_from_record, Void, (Game &game,
         value = copy_record_out(game, i < count ? outputs.address : frame.at(0u), value);
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
-    func_088978B4(game, frame.at(0u));
+    release_held_object_2(game, frame.at(0u));
 }
 
 // Writes five floats of the table at 0x08CE2DF4 through the five pointers.

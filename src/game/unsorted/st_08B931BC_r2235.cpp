@@ -76,19 +76,19 @@ GT_FUNCTION(0x08BF3EA4u, register_three_method_property, Word, (Game &game, u32 
     const u32 third_high = third->f4;
     Symbol_from_text(game, record, text);
     const Ptr<Object_08BF3AF8> object = allocate_memory(game, 0x2Cu, 4u);
-    Class_08CD4730_construct(game, address_of(object->f0), record);
-    object->f0 = methods_08CCE4F8;
-    object->f18 = first_high;
+    Class_08CD4730_construct(game, address_of(object->method_table), record);
+    object->method_table = methods_08CCE4F8;
+    object->adjust = first_high;
     object->f14 = first_low;
-    object->f20 = second_high;
+    object->second_adjust = second_high;
     object->f1C = second_low;
     object->f28 = third_high;
     object->f24 = third_low;
     Symbol_release(game, record);
     local_0 = object;
-    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A5D414(game, &local_4.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &local_4);
-    return gt_core_holder_destroy(game, &local_4.f0);
+    return gt_core_holder_destroy(game, &local_4.value_holder);
 }
 
 } // namespace gt::game

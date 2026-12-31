@@ -17,21 +17,21 @@ using namespace structured;
 GT_FUNCTION(0x088E7ABCu, reset_and_configure_entries, Void, (Game &game, Ptr<Object_088E7790> self)) {
     const u32 fill = 0x481907FFu;
     GT_FRAME(0x10u);
-    self->f14 = 0u;
+    self->countdown = 0u;
     self->f18 = 0u;
-    self->f1C = 0u;
+    self->slot_index = 0u;
     self->f20 = fill;
-    self->f24 = 0u;
-    self->f28 = fill;
+    self->previous_mark = 0u;
+    self->delta = fill;
     self->f2C = fill;
-    for (u32 k = 0u; k < 20u; ++k) self->f30[k] = fill;
+    for (u32 k = 0u; k < 20u; ++k) self->slot_deltas[k] = fill;
     u32 index = 0u;
     for (;;) {
-        const u32 count = func_088D9F80(game, self->f0);
+        const u32 count = func_088D9F80(game, self->owner);
         if (!(static_cast<s32>(index) < static_cast<s32>(count))) {
             return;
         }
-        const u32 node = get_entry_vehicle(game, self->f0, index);
+        const u32 node = get_entry_vehicle(game, self->owner, index);
         if (node != 0u) {
             if (static_cast<s32>(index) < 2) {
                 call_virtual(game, node, 0x50u, {node, 0u});

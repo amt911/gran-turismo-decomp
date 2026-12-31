@@ -32,24 +32,24 @@ static u32 build_blend_726(Game &game, u32 self, u32 first, u32 second, float we
 
 // Passes the question to the object at +0x18 of self, or answers 0.0 without one.
 GT_FUNCTION(0x088A3F70u, Class_08CC29A8_query_car_float_or_zero, Float, (Game &game, Ptr<Object_088A3654> self)) {
-    const Ptr<Car> object = self->f18;
+    const Ptr<Car> object = self->car;
     if (object != 0u) return func_0893BE10(game, object);
     return 0.0f;
 }
 
 // Appends value to the list of up to four words at +0x300 of a0 (count at +0x310). Returns whether there was room.
 GT_FUNCTION(0x088A3F98u, append_to_four_slot_list, Void, (Game &game, Ptr<Object_088A3654> list, u32 value)) {
-    const s32 count = signed_of(bits(list->f20.f190.f0.fC8[38u]));
+    const s32 count = signed_of(bits(list->sub_object.f190.f0.fC8[38u]));
     const bool has_room = count < 4;
     if (!has_room) return;
-    bits(list->f20.f190.f0.fC8[count + 34u]) = value;
-    bits(list->f20.f190.f0.fC8[38u]) = static_cast<u32>(count) + 1u;
+    bits(list->sub_object.f190.f0.fC8[count + 34u]) = value;
+    bits(list->sub_object.f190.f0.fC8[38u]) = static_cast<u32>(count) + 1u;
 }
 
 // Runs 0x088A5F60 on the member at +8 of a0 and, when that is not 0, 0x088A3FF0 on a0. Returns the first result.
 GT_FUNCTION(0x088A4068u, apply_settings_if_same_car, Void, (Game &game, Ptr<Object_088A3654> self, Ptr<Object_088A4068_1> source)) {
     GT_FRAME(0x10u);
-    const u32 result = copy_settings_if_same_car(game, address_of(self->f8), source);
+    const u32 result = copy_settings_if_same_car(game, address_of(self->car_parameter), source);
     if (result != 0u) cache_car_color_and_name(game, self);
 }
 
@@ -70,9 +70,9 @@ GT_FUNCTION(0x088A65E8u, get_selected_parameter_block, Word, (Game &game, Ptr<Ob
 }
 
 // Resets the record at a0: the big-endian 0x65 at +4, its flags, its three 0x180-byte entries and the block at +0xC.
-GT_FUNCTION(0x088A70CCu, func_088A70CC, Word, (Game &game, Ptr<Object_088A5450> self)) {
+GT_FUNCTION(0x088A70CCu, reset_car_parameter_record, Word, (Game &game, Ptr<Object_088A5450> self)) {
     GT_FRAME(0x20u);
-    self->f4.f0 = __builtin_bswap32(0x65u);
+    self->level_records.f0 = __builtin_bswap32(0x65u);
     for (u32 offset = 8u; offset <= 0xBu; ++offset) put8(game, self + offset, 0u);
     u32 entry = self + 0x30u;
     for (u32 index = 0u; index < 3u; ++index, entry += 0x180u) {
@@ -94,11 +94,11 @@ GT_FUNCTION(0x088A70CCu, func_088A70CC, Word, (Game &game, Ptr<Object_088A5450> 
 }
 
 // Compares (0x088A76F8) the records that self and object point to.
-GT_FUNCTION(0x088A78B4u, func_088A78B4, Word, (Game &game, Ptr<Object_088A78B4> self, Ptr<Object_088A78B4_1> object)) {
+GT_FUNCTION(0x088A78B4u, compare_settings_records, Word, (Game &game, Ptr<Object_088A78B4> self, Ptr<Object_088A78B4_1> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088A76F8> left = self->f0;
     const Ptr<Object_088A76F8_1> right = object->f0;
-    return func_088A76F8(game, left, right);
+    return are_car_parameter_records_equal(game, left, right);
 }
 
 // Builds at a0 a blend of the sources a1 and a2 (each stands in for the other when null) with the weight f12.
@@ -113,14 +113,14 @@ GT_FUNCTION(0x088A8B14u, construct_blend_2, Void, (Game &game, Ptr<Object_088A85
 
 // Passes the call to the object at +0xC of self, when there is one.
 GT_FUNCTION(0x088A8BC8u, Class_08CC2CB8_get_car_velocity, Word, (Game &game, Ptr<Object_08899D84> self, Ptr<Object_088A444C> out)) {
-    const Ptr<Car> object = self->fC;
+    const Ptr<Car> object = self->car;
     if (object != 0u) return get_velocity(game, object, out);
     return object;
 }
 
 // The 64-bit car code of the object at +0x10 of self, or -1 without one.
 GT_FUNCTION(0x088A8EC0u, Class_08CC2CB8_get_car_code, DoubleWord, (Game &game, Ptr<Object_08899D84> self)) {
-    const Ptr<Object_088A5928> object = self->f10;
+    const Ptr<Object_088A5928> object = self->car_parameters;
     const u64 result = pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (object != 0u) return CarParameter_car_code(game, object);
     return result;

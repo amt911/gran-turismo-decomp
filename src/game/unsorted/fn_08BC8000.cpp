@@ -13,22 +13,22 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08BC9ED8u, func_08BC9ED8, Word, (Game &game, Ptr<Object_08BBD564> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BC9EE8u, func_08BC9EE8, Void, (Game &game, Ptr<Object_08BBD564> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BC9EF8u, func_08BC9EF8, Word, (Game &game, Ptr<Object_08BBD51C> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
 GT_FUNCTION(0x08BC9F08u, func_08BC9F08, Void, (Game &game, Ptr<Object_08BBD51C> self)) {
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     operator_delete(game, self);
 }
 
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BCA2D8u, Class_08CC50D0_make_handle_from_holder, Word, (Game &ga
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08BC4384(game, out, found, 0u);
+    if (found != 0u) wrap_signed_int_type(game, out, found, 0u);
     return out;
 }
 
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08BCA438u, Class_08CC5088_make_handle_from_holder, Word, (Game &ga
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08BC44FC(game, out, found, 0u);
+    if (found != 0u) wrap_unsigned_short_type(game, out, found, 0u);
     return out;
 }
 
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BCA598u, Class_08CC5040_make_handle_from_holder, Word, (Game &ga
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08BC4674(game, out, found, 0u);
+    if (found != 0u) wrap_signed_short_type(game, out, found, 0u);
     return out;
 }
 
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08BCA6F8u, Class_08CC4FF8_make_handle_from_handle, Word, (Game &ga
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08BC47EC(game, out, found, 0u);
+    if (found != 0u) wrap_signed_char_type(game, out, found, 0u);
     return out;
 }
 
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08BCA858u, Class_08CC4FB0_make_handle_from_handle, Word, (Game &ga
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08BC4964(game, out, found, 0u);
+    if (found != 0u) wrap_unsigned_char_type(game, out, found, 0u);
     return out;
 }
 
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08BCAB18u, Class_08CC4F20_make_handle_from_handle, Word, (Game &ga
 GT_FUNCTION(0x08BCAC78u, Class_08CC4ED8_construct_from_handle, Word, (Game &game, Ptr<Object_08BC4DDC> out, u32, u32 handle)) {
     GT_FRAME(0x10u);
     const u32 found = func_08BCAB78(game, handle);
-    out->f0 = 0u;
+    out->answer = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
     if (found != 0u) construct_with_static_record(game, out, found, 0u);
@@ -158,13 +158,13 @@ GT_FUNCTION(0x08BCB098u, Class_08CC4940_make_handle_from_handle, Word, (Game &ga
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
-    if (found != 0u) func_08BC5A08(game, out, found, 0u);
+    if (found != 0u) wrap_handle_with_static_pair(game, out, found, 0u);
     return out;
 }
 
 GT_FUNCTION(0x08BCB1F8u, Class_08CC4560_make_handle_from_handle, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 handle)) {
     GT_FRAME(0x10u);
-    const u32 found = func_08BCB0F8(game, handle);
+    const u32 found = cast_handle_to_class_08cc4560(game, handle);
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08BCB1F8u, Class_08CC4560_make_handle_from_handle, Word, (Game &ga
 
 GT_FUNCTION(0x08BCB358u, Class_08CC4428_construct_from_handle, Word, (Game &game, Ptr<Object_08BCB358> out, u32, u32 handle)) {
     GT_FRAME(0x10u);
-    const u32 found = func_08BCB258(game, handle);
+    const u32 found = cast_handle_to_class_08cc4428(game, handle);
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;

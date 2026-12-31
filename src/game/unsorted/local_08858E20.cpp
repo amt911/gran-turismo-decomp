@@ -35,10 +35,10 @@ inline void register_table_a(Game &game, u32 self, u32 text, u32 begin, u32 end,
     GT_LOCAL(u32, registrar, 0xCu);
     Symbol_from_text(game, &holder, text);
     const u32 block = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, block, &holder.f0);
+    hModule_construct(game, block, &holder.symbol);
     block_slot = block;
     Holder_copy(game, &registrar, address_of(block_slot));
-    Symbol_release(game, &holder.f0);
+    Symbol_release(game, &holder.symbol);
     u32 cursor = begin;
     u32 object = registrar;
     do {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0885B274u, func_0885B274, Void, (Game &game, Ptr<Object_08858E20> 
 }
 
 // Registers the class table on self for this range.
-GT_FUNCTION(0x08A2A824u, func_08A2A824, Void, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A2A824u, register_class_table_for_range, Void, (Game &game, Ptr<Object_08858E20> self)) {
     register_table_a(game, self, text_08CABD3C, data_08CDEC4C, data_08CDEC5C, text_08CABCEC);
 }
 

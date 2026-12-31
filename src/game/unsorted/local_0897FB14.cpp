@@ -32,7 +32,7 @@ void walk_list(Game &game, u32 self, u32 first_call, u32 list_call) {
         String_from_text(game, text, word(game, node), flag);
         String_copy(game, name, text);
         put(game, frame.at(0x14u), node);  // the delay slot of the jal stores s1 before the call runs
-        const u64 named = func_08BE9D90(game, self, name);
+        const u64 named = find_or_insert_string_key_3(game, self, name);
         put(game, frame.at(0x24u), static_cast<u32>(named >> 32));
         put(game, frame.at(0x8u), static_cast<u32>(named));
         put8(game, frame.at(0xCu), static_cast<u32>(named >> 32));
@@ -56,7 +56,7 @@ void walk_list(Game &game, u32 self, u32 first_call, u32 list_call) {
 
 } // namespace
 
-GT_FUNCTION(0x0897FB14u, func_0897FB14, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x0897FB14u, walk_list_registering_names, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     walk_list(game, self, 0x0896BF44u, 0x08BEEA3Cu);
 }
 

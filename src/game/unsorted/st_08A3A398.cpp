@@ -133,14 +133,14 @@ GT_FUNCTION(0x08A3D8B0u, mGpb_holder_from, Void, (Game &game, Ptr<u32> object, u
 GT_FUNCTION(0x08A3DB74u, mGpb_destroy, Word, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A3D710> member = self->f14.f0;
-        self->f0 = methods_08CD13B0;
+        const Ptr<Object_08A3D710> member = self->inner.f0;
+        self->method_table = methods_08CD13B0;
         func_08A3D718(game, member);
-        const u32 helper = self->f14.f4;
+        const u32 helper = self->inner.f4;
         if (helper != 0u) {
-            call_virtual(game, helper, 0u, {helper, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+            call_virtual(game, helper, 0u, {helper, self->inner.f0});
+            self->inner.f4 = 0u;
+            self->inner.f0 = 0u;
         }
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -150,14 +150,14 @@ GT_FUNCTION(0x08A3DB74u, mGpb_destroy, Word, (Game &game, Ptr<mGpb> self)) {
 GT_FUNCTION(0x08A3DBDCu, mGpb_destroy_and_free, Void, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A3D710> member = self->f14.f0;
-        self->f0 = methods_08CD13B0;
+        const Ptr<Object_08A3D710> member = self->inner.f0;
+        self->method_table = methods_08CD13B0;
         func_08A3D718(game, member);
-        const u32 helper = self->f14.f4;
+        const u32 helper = self->inner.f4;
         if (helper != 0u) {
-            call_virtual(game, helper, 0u, {helper, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+            call_virtual(game, helper, 0u, {helper, self->inner.f0});
+            self->inner.f4 = 0u;
+            self->inner.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A3EB50u, mGameInputData_construct_2, Word, (Game &game, Ptr<mGam
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = methods_08CD1190;
+        self->method_table = methods_08CD1190;
     }
     return build_packet(game, self + 0x18u, 0u, 0u, 0u, 0u);
 }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08A3EB94u, mGameInputData_construct, Word, (Game &game, Ptr<mGameI
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->f0 = methods_08CD1190;
+        self->method_table = methods_08CD1190;
     }
     return build_packet(game, self + 0x18u, 0u, 0u, 0u, 0u);
 }

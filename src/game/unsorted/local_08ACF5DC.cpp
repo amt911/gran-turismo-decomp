@@ -69,7 +69,7 @@ GT_FUNCTION(0x08ACF5DCu, Class_08CD6B38_destroy_and_free, Void, (Game &game, Ptr
     constexpr u32 kRecordSize = 0x18u;
     GT_FRAME(0x20u);
 
-    self->f0 = kVtable;
+    self->method_table = kVtable;
     delete_both_mutexes_2(game, self + 0x5F8u);
     delete_both_mutexes_2(game, self + 0x528u);
     Class_08CD77F0_destroy(game, self + 0x44Cu);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08ACF5DCu, Class_08CD6B38_destroy_and_free, Void, (Game &game, Ptr
         } while (element != first_array);
     }
     const Ptr<Object_08AF4E9C> second_array = self + 0xFCu;
-    const Ptr<Object_08AFA5C0> second_end = address_of(second_array->f0[2u]);
+    const Ptr<Object_08AFA5C0> second_end = address_of(second_array->pictures[2u]);
     if (second_array != 0u && second_end != second_array) {
         u32 element = second_end;
         do {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08ACF5DCu, Class_08CD6B38_destroy_and_free, Void, (Game &game, Ptr
         } while (element != second_array);
     }
 
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->fB8);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->lock);
     const u32 records_end = self + 0x88u;
     LightMutex_delete_mutex(game, lock);
     if (records_end != 0u && records_end != lock) {

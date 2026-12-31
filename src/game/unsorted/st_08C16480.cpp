@@ -101,13 +101,13 @@ GT_FUNCTION(0x08C174D4u, sift_heap_entry, Void, (Game &game, Ptr<Object_08A15800
 
     // The comparator's vector of 16-byte entries (at +0x3C) is copied into new storage.
     const Ptr<Object_08C174D4_vector_copy> vector_copy = comparator_copy + 0x3Cu;
-    const u32 bytes = (comparator->f3C.f4 - comparator->f3C.f0) & ~15u;
+    const u32 bytes = (comparator->entry_list.end - comparator->entry_list.begin) & ~15u;
     vector_copy->f0 = 0u;
     vector_copy->f4 = 0u;
     vector_copy->f8 = 0u;
     const u32 storage = allocate_memory(game, bytes, 4u);
-    const u32 source_end = comparator->f3C.f4;
-    const Ptr<Object_08C15F9C> source_begin = comparator->f3C.f0;
+    const u32 source_end = comparator->entry_list.end;
+    const Ptr<Object_08C15F9C> source_begin = comparator->entry_list.begin;
     vector_copy->f8 = storage + bytes;
     vector_copy->f0 = storage;
     vector_copy->f4 = storage;
@@ -128,8 +128,8 @@ GT_FUNCTION(0x08C194B8u, call_method_with_looked_up_float, Void, (Game &game, u3
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, outer, 4u);
-    const u32 function = holder->f0;
-    const u32 adjustment = holder->f4;
+    const u32 function = holder->function;
+    const u32 adjustment = holder->adjustment;
     if (count <= 0) return;
     mEngineSound_holder_from(game, &outer, source);
     const u32 base = outer;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08C194B8u, call_method_with_looked_up_float, Void, (Game &game, u3
         const Ptr<Object_08C194B8_entry> entry = self->f0 + function;
         target = entry->f0;
     }
-    construct_and_assign_entry(game, &local_0, key);
+    construct_entry_and_assign(game, &local_0, key);
     const Ptr<Object_08A87824> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const float amount = func_08A87824(game, object);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C1A13Cu, get_float_value, Float, (Game &game, Ptr<Object_08C1A13
 }
 
 // Forwards to virtual +8 of the object at +0x14; 0 without an object.
-GT_FUNCTION(0x08C1A18Cu, func_08C1A18C, Word, (Game &game, Ptr<Object_08C1A18C> self)) {
+GT_FUNCTION(0x08C1A18Cu, get_dynres_blob_first_value, Word, (Game &game, Ptr<Object_08C1A18C> self)) {
     const Ptr<Object_08C1A18C_object> object = self->f14;
     if (object == 0u) return 0u;
     const u32 method = object->f0->f8;
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08C1A1E4u, Class_08CD1D40_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         Class_08CD9370_construct_2(game, pointer_cast<Object_08B1E11C>(self), value);
-        self->f0 = methods_08CD1D40;
+        self->method_table = methods_08CD1D40;
         self->f14 = 0u;
     }
     apply_item_if_enabled(game, self);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08C1A254u, Class_08CD1DA0_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         Class_08CD9370_construct_2(game, pointer_cast<Object_08B1E11C>(self), value);
-        self->f0 = methods_08CD1DA0;
+        self->method_table = methods_08CD1DA0;
         self->f14 = 0u;
     }
     apply_item_if_enabled(game, self);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08C1A28Cu, Class_08CD1DB8_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         Class_08CD9370_construct_2(game, pointer_cast<Object_08B1E11C>(self), value);
-        self->f0 = methods_08CD1DB8;
+        self->method_table = methods_08CD1DB8;
         self->f14 = 0u;
     }
     apply_item_if_enabled(game, self);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08C1A47Cu, Class_08CD1D40_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         Class_08CD9370_construct_4(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
-        self->f0 = methods_08CD1D40;
+        self->method_table = methods_08CD1D40;
         self->f14 = 0u;
     }
     apply_item_if_enabled(game, self);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08C1A4FCu, Class_08CD0E18_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         Class_08CD9370_construct_4(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
-        self->f0 = methods_08CD0E18;
+        self->method_table = methods_08CD0E18;
         self->f14 = 0u;
     }
     apply_item_if_enabled(game, self);

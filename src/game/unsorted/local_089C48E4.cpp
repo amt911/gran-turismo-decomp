@@ -28,7 +28,7 @@ GT_FUNCTION(0x089C48E4u, mRenderContextPSP_set_scissor_to_rect, Void, (Game &gam
     put(game, rect + 4u, 0u);
     put(game, rect + 8u, 0u);
     put(game, rect + 0xCu, 0u);
-    call_pointer(game, self->f0->f148, {self, rect, argument_value});
+    call_pointer(game, self->method_table->f148, {self, rect, argument_value});
     const u32 x = static_cast<u32>(trunc_w_s(float_at(game, rect) + 0.5f));
     const u32 y = static_cast<u32>(trunc_w_s(float_at(game, rect + 4u) + 0.5f));
     const u32 width = static_cast<u32>(trunc_w_s(float_at(game, rect + 8u)));

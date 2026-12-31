@@ -39,15 +39,15 @@ GT_FUNCTION(0x08B4BB74u, set_from_rotation_vector, Void, (Game &game, Ptr<Vector
 // block (0x08B62344) kept at self+0xC20 and filled by 0x08B52238(block, a1, a2, first); zeros self+4/+8/+0xC.
 GT_FUNCTION(0x08B515FCu, Class_08CDAC58_construct_2, Void, (Game &game, Ptr<Object_08B51508> self, Ptr<u16> second, u32 third)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CDAC58;
+    self->method_table = methods_08CDAC58;
     const u32 first = detect_text_encoding(game, self, second);
-    self->f14 = first;
+    self->mode = first;
     const Ptr<Object_08B51EE8> block = static_cast<u32>(operator_new(game, 0x28u));
-    func_08B52238(game, block, pointer_cast<Object_08B52208_1>(second), third, first);
-    self->fC20 = block;
-    self->fC = 0u;
-    self->f4 = 0u;
-    self->f8 = 0u;
+    construct_text_encoding_node(game, block, pointer_cast<Object_08B52208_1>(second), third, first);
+    self->node = block;
+    self->third_callback = 0u;
+    self->first_callback = 0u;
+    self->second_callback = 0u;
 }
 
 // phase (a0) and priority (a1): if priority is 0xFFFF, phase 1 tail-calls 0x08B5BB0C and phase 0 tail-calls 0x08B5B714
@@ -65,9 +65,9 @@ GT_FUNCTION(0x08B51898u, init_or_flush_static_streams, Word, (Game &game, u32 ph
 // Calls 0x08B51EE8 on a0: a nonzero result returns a0 + 4; a zero one sets byte +0x24 to 1 and returns 0.
 GT_FUNCTION(0x08B51F38u, read_next_or_mark_end, Word, (Game &game, Ptr<Object_08B51EE8> object)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08B51EE8(game, object);
+    const u32 result = read_next_byte_invert_bit7(game, object);
     if (result == 0u) {
-        object->f24 = 1u;
+        object->at_end = 1u;
         return 0u;
     }
     return object + 4u;

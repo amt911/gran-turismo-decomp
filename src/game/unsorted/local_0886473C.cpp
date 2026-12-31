@@ -49,24 +49,24 @@ GT_FUNCTION(0x0886473Cu, reset_entry_members, Void, (Game &game, Ptr<Object_0885
     const u32 temporary = frame.at(0x10u);
     for (u32 i = 0u; i < 7u; ++i) put(game, temporary + i * 4u, 0u);
     if (self + 0x44A0u != temporary) {
-        const Ptr<Object_088E884C_1> first = self->f44A0.f0;
-        const u32 second = self->f44A0.f4;
-        const u32 third = self->f44A0.f8;
-        self->f44A0.f0 = 0u;
-        self->f44A0.f4 = 0u;
-        self->f44A0.f8 = 0u;
+        const Ptr<Object_088E884C_1> first = self->holder.f0;
+        const u32 second = self->holder.f4;
+        const u32 third = self->holder.f8;
+        self->holder.f0 = 0u;
+        self->holder.f4 = 0u;
+        self->holder.f8 = 0u;
         put(game, frame.at(0x0Cu), third);
         put(game, frame.at(0x04u), first);
         put(game, frame.at(0x08u), second);
         destroy_shared_entry_range_2(game, first, second, frame.at(0x01u));
         const u32 begin = word(game, frame.at(0x04u));
         if (begin != 0u) gt_libc_free(game, begin);
-        assign_shared_entry_vector(game, address_of(self->f44A0), temporary);
+        assign_shared_entry_vector(game, address_of(self->holder), temporary);
         const u32 answer = word(game, frame.at(0x1Cu));
-        self->f44A0.fC = answer;
+        self->holder.fC = answer;
         assign_holder(game, self + 0x44B0u, word(game, frame.at(0x20u)));
         const u32 answer_2 = word(game, frame.at(0x24u));
-        self->f44A0.f14 = answer_2;
+        self->holder.f14 = answer_2;
         assign_holder(game, self + 0x44B8u, word(game, frame.at(0x28u)));
     }
     release_holder(game, word(game, frame.at(0x28u)));
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0886473Cu, reset_entry_members, Void, (Game &game, Ptr<Object_0885
     destroy_shared_entry_range_2(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), frame.at(0x00u));
     const u32 begin = word(game, frame.at(0x10u));
     if (begin != 0u) gt_libc_free(game, begin);
-    func_0896275C(game, address_of(self->f4490));
+    destroy_two_shared_pointer_members(game, address_of(self->f4490));
 }
 
 } // namespace gt::game

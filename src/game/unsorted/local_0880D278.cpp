@@ -48,8 +48,8 @@ u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text
     GT_LOCAL(u32, found, 0x14u);
     Holder_make_empty(game, address_of(found));
     Symbol_from_text(game, &local_10, text);
-    func_08A7BFD0(game, self, address_of(found), address_of(local_10));
-    Symbol_release(game, &local_10.f0);
+    lookup_named_value_by_key(game, self, address_of(found), address_of(local_10));
+    Symbol_release(game, &local_10.symbol);
     if (found == 0u) {
         gt_core_holder_destroy(game, &found);
         return 0u;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
 }
 
 // 0x0896F1BC: the query with the text 0x08CA2B00.
-GT_FUNCTION(0x0896F1BCu, func_0896F1BC, Word, (Game &game, Ptr<Object_08968668> self, u32 first_word, Ptr<Object_0896F1BC_2> second_word)) {
+GT_FUNCTION(0x0896F1BCu, mWidget_query_root_window_event, Word, (Game &game, Ptr<Object_08968668> self, u32 first_word, Ptr<Object_0896F1BC_2> second_word)) {
     return query_object(game, self, first_word, second_word, text_08CA2B00);
 }
 

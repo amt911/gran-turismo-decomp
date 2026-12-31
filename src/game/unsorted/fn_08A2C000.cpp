@@ -36,10 +36,10 @@ GT_FUNCTION(0x08A2C594u, register_dynamic_resource_methods, Void, (Game &game, P
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CAC160);
     const Ptr<hModule> holder = allocate_memory(game, 0x38u, 0x4u);
-    hModule_construct(game, holder, &local_0.f0);
+    hModule_construct(game, holder, &local_0.symbol);
     put(game, frame.at(0x4u), holder);
     Holder_copy(game, object, frame.at(0x4u));
-    Symbol_release(game, &local_0.f0);
+    Symbol_release(game, &local_0.symbol);
     const std::pair<u32, u32> entries[7] = {
         {text_08CAC170, 0x08A2CF30u}, {text_08CAC180, 0x08A2CDFCu}, {text_08CAC18C, 0x08A2CCC8u},
         {text_08CAC198, 0x08A2CB48u}, {text_08CAC1A4, 0x08A2C9A4u}, {text_08CAC1B0, 0x08A2C87Cu},
@@ -146,11 +146,11 @@ GT_FUNCTION(0x08A2D9E8u, mPDINetworkUserId_construct, Void, (Game &game, Ptr<mPD
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_08CBE6A0;
+    self->method_table = methods_08CBE6A0;
     const Ptr<Object_088D4768_1> member = static_cast<u32>(operator_new(game, 0x28u));
     func_08B09F98(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08A2D9E8_handle> handle = address_of(self->f14);
+    self->member.f0 = member;
+    const Ptr<Object_08A2D9E8_handle> handle = address_of(self->member);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D77148);
     const Ptr<u32> object = table_08D77150;
     const u32 flag = static_cast<u32>(*guard);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A2DE58u, func_08A2DE58, Word, (Game &game)) {
 GT_FUNCTION(0x08A2DED0u, mPDINetwork_construct, Void, (Game &game, Ptr<mPDINetwork> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBE590;
+    self->method_table = methods_08CBE590;
     const u32 shared = g_08CF6648;
     if (shared == 0u) {
         const Ptr<Object_08B0ACDC> created = static_cast<u32>(operator_new(game, 0x8u));
@@ -386,7 +386,7 @@ GT_FUNCTION(0x08A2EEDCu, MPDINetwork_initializeCommunicator, Void,
     lookup(text_08CAC780, 0x30u, [&](u32 value) { put8(game, frame.at(0x5Eu), value); });
     lookup(text_08CAC788, 0x3Cu, [&](u32 value) { put(game, frame.at(0x80u), value); });
     lookup(text_08CAC794, 0x3Cu, [&](u32 value) { put(game, frame.at(0x78u), value); });
-    const u32 answer = func_08B0A52C(game, g_08CF6648, pointer_cast<Object_08B0A52C_1>(&local_8), 0u);
+    const u32 answer = check_keyed_object_record(game, g_08CF6648, pointer_cast<Object_08B0A52C_1>(&local_8), 0u);
     adhoc_new_bool_object(game, address_of(local_0), answer);
     const u32 target = word(game, frame.at(0xB0u));
     if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);

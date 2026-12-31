@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> 
 // Registers the 28 methods of the script module `self` (a0): builds a name string at frame+0 and a 0x38-byte
 // descriptor at frame+4, passes them to 0x08A76AB4(self, frame+4), releases the string, then registers each
 // (name, handler) pair through 0x08B86FB0(self->vtable, name, handler); returns self.
-GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A25498u, register_28_script_module_methods, Void, (Game &game, Ptr<u32> self)) {
     Frame frame(game, 0x20u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     Symbol_from_text(game, frame.at(0u), text_08CAAFCC);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A2811Cu, MProductInformation_GetProductVersion, Word, (Game &gam
 
 // Tail call to 0x08A29688 with a0 = 1, a1 = 0xFFFF; takes no arguments.
 GT_FUNCTION(0x08A29718u, func_08A29718, Word, (Game &game)) {
-    return func_08A29688(game, 1u, 0xFFFFu);
+    return dispatch_script_static_objects(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

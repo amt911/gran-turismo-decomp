@@ -217,15 +217,15 @@ GT_FUNCTION(0x0898CC60u, mTextFace_line_height, Word, (Game &game, u32 destinati
 // and +0x1BC, then destroys the part at +0xF0 and the base.
 GT_FUNCTION(0x0898D6D8u, mTextFace_destroy, Word, (Game &game, Ptr<Object_08969B48> object)) {
     GT_FRAME(0x30u);
-    const u32 title = object->f1F4;
-    object->f0 = methods_08CBC030;
-    object->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
+    const u32 title = object->text;
+    object->method_table = methods_08CBC030;
+    object->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     release_string_060(game.rt, game.ctx, title, frame.at(3u));
-    gt_core_holder_destroy(game, address_of(object->f1E0));
+    gt_core_holder_destroy(game, address_of(object->name_string));
     object->f38.fB8 = float_of(methods_08CCE158);
     destroy_word_vector_060(game.rt, game.ctx, object + 0x1D4u, frame.at(2u));
     destroy_word_vector_060(game.rt, game.ctx, object + 0x1BCu, frame.at(1u));
-    release_string_060(game.rt, game.ctx, object->f38.fE4.f4, frame.at(0u));
+    release_string_060(game.rt, game.ctx, object->f38.right_vector.end, frame.at(0u));
     func_0897D548(game, object + 0xF0u);
     return mWidget_destroy_2(game, pointer_cast<mWidget>(object));
 }
@@ -236,25 +236,25 @@ GT_FUNCTION(0x0898DDB8u, draw_log_lines, Void, (Game &game, Ptr<mTextBoxFace> lo
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0898D9E8_1, cursor, 0u);
     update_fade_window(game, pointer_cast<Object_0898D9C0>(log));
-    const s32 room = signed_of(log->f4A8);
-    const s32 content = signed_of(log->f4AC);
+    const s32 room = signed_of(log->total_count);
+    const s32 content = signed_of(log->content_count);
     if (content >= room) {
-        u32 index = log->f220.f0;
-        u32 end = log->f224.f0;
-        cursor.f0 = index;
+        u32 index = log->begin_index.ring_index;
+        u32 end = log->end_index.ring_index;
+        cursor.ring_index = index;
         while (index != end) {
             update_entry_line_count(game, log, index);
             advance_ring_index(game, log, &cursor, 0x80u, 1u);
-            index = cursor.f0;
-            end = log->f224.f0;
+            index = cursor.ring_index;
+            end = log->end_index.ring_index;
         }
         return;
     }
-    const u32 end = log->f224.f0;
-    cursor.f0 = end - 1u;
-    if (signed_of(end - 1u) < 0) cursor.f0 = end + 0x7Fu;
-    const u32 begin = log->f220.f0;
-    u32 index = cursor.f0;
+    const u32 end = log->end_index.ring_index;
+    cursor.ring_index = end - 1u;
+    if (signed_of(end - 1u) < 0) cursor.ring_index = end + 0x7Fu;
+    const u32 begin = log->begin_index.ring_index;
+    u32 index = cursor.ring_index;
     const u32 stop = signed_of(begin - 1u) < 0 ? begin + 0x7Fu : begin - 1u;
     if (stop == index) {
         return;
@@ -263,28 +263,28 @@ GT_FUNCTION(0x0898DDB8u, draw_log_lines, Void, (Game &game, Ptr<mTextBoxFace> lo
     if (height < content) {
         do {
             advance_ring_index(game, log, &cursor, 0x80u, 0xFFFFFFFFu);
-            index = cursor.f0;
+            index = cursor.ring_index;
             if (stop == index) {
                 index = 0u;
                 break;
             }
             height += s8_at(game, index + log + 0x428u);
-        } while (height < signed_of(log->f4AC));
+        } while (height < signed_of(log->content_count));
     }
     if (height <= 0) return;
     const Ptr<Object_08A4CDD8> renderer = g_08CF68E8;
-    const s32 space = signed_of(log->f4AC - static_cast<u32>(height));
-    const float line = renderer->f68 + 14.0f;
-    const float y = psp_mul(psp_mul(line, renderer->f24), static_cast<float>(space)) + log->f4B0;
-    func_08A4D738(game, renderer, 0.0f, y);
-    cursor.f0 = index;
-    u32 line_index = cursor.f0;
+    const s32 space = signed_of(log->content_count - static_cast<u32>(height));
+    const float line = renderer->line_height + 14.0f;
+    const float y = psp_mul(psp_mul(line, renderer->y_scale), static_cast<float>(space)) + log->y_position;
+    set_position_2(game, renderer, 0.0f, y);
+    cursor.ring_index = index;
+    u32 line_index = cursor.ring_index;
     s32 drawn = 0;
     do {
         ++drawn;
         update_entry_line_count(game, log, line_index);
         advance_ring_index(game, log, &cursor, 0x80u, 1u);
-        line_index = cursor.f0;
+        line_index = cursor.ring_index;
     } while (drawn != height);
 }
 
@@ -295,28 +295,28 @@ GT_FUNCTION(0x0898DF5Cu, mTextBoxFace_copy_from, Void, (Game &game, Ptr<mTextBox
     mScrollRange_copy_from(game, pointer_cast<mScrollRange>(log), other);
     if (other == 0u) return;
     assign_style(game, log + 0x130u, other + 0x130u);
-    const u32 begin = other->f220;
-    const u32 end = other->f224;
-    log->f220.f0 = begin;
-    log->f224.f0 = end;
+    const u32 begin = other->begin;
+    const u32 end = other->end;
+    log->begin_index.ring_index = begin;
+    log->end_index.ring_index = end;
     for (u32 i = 0u; i != 0x80u; ++i) {
         String_assign(game, log + 0x228u + i * 4u, other + 0x228u + i * 4u);
-        log->f428[i] = other->f264.f1C4[i];
+        log->line_counts[i] = other->point_data.f1C4[i];
     }
-    const u32 flag = other->f264.f25C;
-    const u32 room = other->f264.f244;
-    const u32 content = other->f264.f248;
-    const u32 position = other->f264.f24C;
-    const u32 field_4B4 = other->f264.f250;
-    const u32 field_4B8 = other->f264.f254;
-    const u32 field_4BC = other->f264.f258;
-    log->f4C0 = flag;
-    log->f4A8 = room;
-    log->f4AC = content;
-    bits(log->f4B0) = position;
-    log->f4B4 = field_4B4;
-    bits(log->f4B8) = field_4B8;
-    log->f4BC = field_4BC;
+    const u32 flag = other->point_data.f25C;
+    const u32 room = other->point_data.f244;
+    const u32 content = other->point_data.f248;
+    const u32 position = other->point_data.f24C;
+    const u32 field_4B4 = other->point_data.f250;
+    const u32 field_4B8 = other->point_data.f254;
+    const u32 field_4BC = other->point_data.f258;
+    log->advance_flag = flag;
+    log->total_count = room;
+    log->content_count = content;
+    bits(log->y_position) = position;
+    log->mode = field_4B4;
+    bits(log->scroll_position) = field_4B8;
+    log->cursor_offset = field_4BC;
 }
 
 } // namespace gt::game

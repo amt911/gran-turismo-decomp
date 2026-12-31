@@ -28,19 +28,19 @@ using namespace st_08A566A8;
 // (0x08A5BB7C with 0x08CAF798) when null. Arguments: a0 = self, a1 = value.
 GT_FUNCTION(0x08A566A8u, has_key, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A56358_result> object = self->f14;
+    const Ptr<Object_08A56358_result> object = self->object_ref;
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x13Cu, {object, self, value}).v0;
 }
 
 // Calls the virtual at +0x12C of the object held at self+0x14 with (object, self, second); the object is created
 // (0x08A5BB7C with 0x08CAF798) when null. Arguments: a0 = self, a1 = second.
-GT_FUNCTION(0x08A56824u, func_08A56824, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
+GT_FUNCTION(0x08A56824u, set_record_value_2, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A56358_result> object = self->f14;
+        const Ptr<Object_08A56358_result> object = self->object_ref;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A5623C_table> table = object->f0;
+        const Ptr<Object_08A5623C_table> table = object->method_table;
         const u32 target = table->f12C;
         frame.close();
         call_address(game, target, {object, self, second});
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A56824u, func_08A56824, Void, (Game &game, Ptr<Object_08A54104_1
 
 // Calls the virtual at +0x154 of the object held at self+0x14 with (object, self); the object is created
 // (0x08A5BB7C with 0x08CAF798) when null. Argument: a0 = self.
-GT_FUNCTION(0x08A56974u, func_08A56974, Void, (Game &game, Ptr<Object_08A56974> self)) {
+GT_FUNCTION(0x08A56974u, call_held_object_virtual_with_self, Void, (Game &game, Ptr<Object_08A56974> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A56974_object> object = self->f14;
@@ -63,12 +63,12 @@ GT_FUNCTION(0x08A56974u, func_08A56974, Void, (Game &game, Ptr<Object_08A56974> 
 
 // Calls the virtual at +0x150 of the object held at self+0x14 with (object, self, second); the object is created
 // (0x08A5BB7C with 0x08CAF798) when null. Arguments: a0 = self, a1 = second.
-GT_FUNCTION(0x08A569C4u, func_08A569C4, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
+GT_FUNCTION(0x08A569C4u, stRecord_forward_second_to_held_object, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 second)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A56358_result> object = self->f14;
+        const Ptr<Object_08A56358_result> object = self->object_ref;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A5623C_table> table = object->f0;
+        const Ptr<Object_08A5623C_table> table = object->method_table;
         const u32 target = table->f150;
         frame.close();
         low_word_before(game, table);
@@ -93,13 +93,13 @@ GT_FUNCTION(0x08A56F08u, stRecord_set_member_by_value_key, Void, (Game &game, Pt
 GT_FUNCTION(0x08A57F78u, Class_08CD2100_destroy_and_free, Void, (Game &game, Ptr<Object_08A56018> self)) {
     {
         GT_FRAME(0x10u);
-        const u32 release = self->f14;
-        self->f0 = methods_08CD2100;
+        const u32 release = self->handler;
+        self->method_table = methods_08CD2100;
         if (release != 0u) {
             const Ptr<u8> pointer = self->fC;
             if (pointer != 0u) call_pointer(game, release, {pointer});
         }
-        func_08A5BB5C(game, address_of(self->f0));
+        func_08A5BB5C(game, address_of(self->method_table));
         frame.close();
         free_memory(game, self);
     }
@@ -110,9 +110,9 @@ GT_FUNCTION(0x08A57F78u, Class_08CD2100_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A58054u, stRecord_destroy_and_free, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
+        self->method_table = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
         gt_core_holder_destroy(game, self + 0x18u);
-        gt_core_holder_destroy(game, address_of(self->f14));
+        gt_core_holder_destroy(game, address_of(self->object_ref));
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         frame.close();
         free_memory(game, self);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A580A4u, stRecord_byte_address, Word, (Game &game, Ptr<Object_08
             if (slot != 0u) {
                 result = slot + count;
             } else {
-                const Ptr<Object_08A54104_owner> object = self->f18;
+                const Ptr<Object_08A54104_owner> object = self->data_buffer;
                 if (object == 0u) gt_core_null_object_check(game);
                 result = object->fC + count;
             }

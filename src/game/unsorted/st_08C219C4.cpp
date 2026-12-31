@@ -49,14 +49,14 @@ GT_FUNCTION(0x08C29CA4u, Class_08CD4228_get_value_via_member_chain, Word, (Game 
 // otherwise 0x08B8A03C grows. Returns the address of the element at index (position - begin) / 4.
 GT_FUNCTION(0x08C2F2E4u, insert_holder, Void, (Game &game, Ptr<Object_08B8A03C> self, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B859C4_1> end = self->f4;
-    const u32 capacity_end = self->f8;
+    Ptr<Object_08B859C4_1> end = self->end;
+    const u32 capacity_end = self->capacity;
     if (end != capacity_end && end == position) {
         if (end != 0u) {
             Holder_copy_3(game, end, value);
-            end = self->f4;
+            end = self->end;
         }
-        self->f4 = end + 4u;
+        self->end = end + 4u;
     } else {
         insert_into_holder_vector(game, self, position, value);
     }
@@ -64,11 +64,11 @@ GT_FUNCTION(0x08C2F2E4u, insert_holder, Void, (Game &game, Ptr<Object_08B8A03C> 
 
 // Finds the node for the key held by holder (a1) in the tree (a0), inserting one with 0x08C339E8 when the key is new;
 // returns the node in v0 and in v1 the frame word whose low byte says whether it was inserted.
-GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C339E8> tree, Ptr<Object_08C339E8_3> holder)) {
+GT_FUNCTION(0x08C33AE8u, find_or_insert_unique_string_key, DoubleWord, (Game &game, Ptr<Object_08C339E8> tree, Ptr<Object_08C339E8_3> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.parent.root);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool below = true;
     if (node != 0u) {
@@ -76,14 +76,14 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
         while (true) {
             const u32 key_size = word(game, key - 0xCu);
             local_4 = key_size;
-            const Ptr<Object_08838DA8_1> node_key = node->f10.f0;
+            const Ptr<Object_08838DA8_1> node_key = node->entry.f0;
             const u32 node_size = word(game, node_key - 0xCu);
             local_0 = node_size;
             const u32 shorter = node_size < key_size ? node_size : key_size;
             const u32 answer = gt_libc_memcmp(game, key, node_key, shorter);
             const s32 order = signed_of(answer != 0u ? answer : key_size - node_size);
             below = order < 0;
-            const Ptr<Object_08B5F174> next = below ? Ptr<Object_08B5F174>(node->f8.f0) : Ptr<Object_08B5F174>(node->fC.f0);
+            const Ptr<Object_08B5F174> next = below ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
             if (next == 0u) break;
             node = next;
         }
@@ -91,13 +91,13 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
     }
     Ptr<Object_08B5F174> result = node;
     u32 inserted = 0u;
-    if (below && parent == tree->f4.f8.f0) {
-        result = func_08C339E8(game, tree, 0u, parent, holder);
+    if (below && parent == tree->f4.leftmost.f0) {
+        result = insert_text_node_3(game, tree, 0u, parent, holder);
         inserted = 1u;
     } else {
         if (below) result = get_previous_tree_node(game, parent);
         const Ptr<Object_08838DA8_1> key = holder->f0;
-        const Ptr<Object_08838DA8_1> node_key = result->f10.f0;
+        const Ptr<Object_08838DA8_1> node_key = result->entry.f0;
         const u32 node_size = word(game, node_key - 0xCu);
         local_0 = node_size;
         const u32 key_size = word(game, key - 0xCu);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
         const u32 answer = gt_libc_memcmp(game, node_key, key, shorter);
         const s32 order = signed_of(answer != 0u ? answer : node_size - key_size);
         if (order < 0) {
-            result = func_08C339E8(game, tree, 0u, parent, holder);
+            result = insert_text_node_3(game, tree, 0u, parent, holder);
             inserted = 1u;
         }
     }

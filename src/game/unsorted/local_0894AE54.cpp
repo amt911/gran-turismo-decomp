@@ -52,7 +52,7 @@ GT_FUNCTION(0x0894AE54u, accumulate_wheel_forces, Void, (Game &game, Ptr<Car> se
     const Ptr<CarRecord> shared = self->record;
     const float step_time = func_0895549C(game, self);
     if (reset) {
-        state->f6B8 = 0.0f;
+        state->lateral_acceleration = 0.0f;
         for (u32 wheel = 0u; wheel != 4u; ++wheel) Ptr<Object_0894AE54_given>(get_indexed_state_member(game, self, wheel))->f80 = 0u;
         return;
     }
@@ -110,44 +110,44 @@ GT_FUNCTION(0x0894AE54u, accumulate_wheel_forces, Void, (Game &game, Ptr<Car> se
         const float torque = fsub(fmul(force_y, contact->f14), fmul(force_x, contact->f18));
         sum_y = fadd(sum_y, torque);
     }
-    const u32 flags = state->f0[1u];
+    const u32 flags = state->slot_state[1u];
     if (flags >= 0x7Du) {
-        const float load = state->f698;
+        const float load = state->wheel_load;
         if (0.0f < load) {
-            float lateral_gain = fmul(state->f6C8, float_of(0x3E3851EBu));
+            float lateral_gain = fmul(state->lateral_speed, float_of(0x3E3851EBu));
             if (1.0f < lateral_gain) lateral_gain = 1.0f;
             else if (lateral_gain < -1.0f) lateral_gain = -1.0f;
-            float steer_gain = fmul(state->f6F8, float_of(0x3E22F983u));
+            float steer_gain = fmul(state->body_yaw_rate, float_of(0x3E22F983u));
             sum_x = fadd(sum_x, fmul(fmul(lateral_gain, load), float_of(0xC6992000u)));
             if (1.0f < steer_gain) steer_gain = 1.0f;
             else if (steer_gain < -1.0f) steer_gain = -1.0f;
             sum_y = fadd(sum_y, fmul(fmul(steer_gain, load), float_of(0xC765B000u)));
         }
     }
-    const float scale = shared->f14C;
-    float steer = state->f6F8;
-    const float previous = state->f568;
+    const float scale = shared->inverse_first_inertia;
+    float steer = state->body_yaw_rate;
+    const float previous = state->travel_factor;
     float second_state = state->f56C;
     const float torque_now = fmul(sum_y, scale);
     const float damping = fmul(second_state, float_of(0xC1A00000u));
     const float advance = fmul(step_time, torque_now);
     float rate = fmul(fsub(torque_now, previous), float_of(0x43FA0000u));
-    state->f6E0 = torque_now;
+    state->yaw_torque = torque_now;
     steer = fadd(steer, advance);
     rate = fadd(rate, damping);
-    state->f6F8 = steer;
+    state->body_yaw_rate = steer;
     rate = fmul(rate, float_of(0x3C88AB7Cu));
     second_state = fadd(second_state, rate);
     const float second_step = fmul(second_state, float_of(0x3C88AB7Cu));
     state->f56C = second_state;
-    state->f568 = fadd(previous, second_step);
+    state->travel_factor = fadd(previous, second_step);
     if (float_of(0x40C90FDBu) < steer) {
-        state->f6F8 = float_of(0x40C90FDBu);
+        state->body_yaw_rate = float_of(0x40C90FDBu);
     } else if (steer < float_of(0xC0C90FDBu)) {
-        state->f6F8 = float_of(0xC0C90FDBu);
+        state->body_yaw_rate = float_of(0xC0C90FDBu);
     }
-    const float result = fdiv(sum_x, state->f5D8);
-    state->f6B8 = result;
+    const float result = fdiv(sum_x, state->effective_weight);
+    state->lateral_acceleration = result;
     float_before(game, result);
 }
 

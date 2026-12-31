@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A905B4u, find_nonzero_key_backward, Word, (Game &game, Ptr<Objec
     u32 count = 0u;
     u32 value = 0u;
     do {
-        const Ptr<Object_08A61DD4_object> owner = self->f30;
+        const Ptr<Object_08A61DD4_object> owner = self->code_object;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A905B4_node> node = word(game, owner->f1C + offset);
         offset -= 4u;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A907C0u, hCode_fill_class, Word, (Game &game)) {
 
 // Assigns the pointer held at self+0x14 to the holder `destination`, unless that is the same holder.
 GT_FUNCTION(0x08A91914u, Class_08CD43D8_copy_held_pointer_to, Word, (Game &game, Ptr<Object_08A91914> self, u32 destination)) {
-    const Ptr<u32> source = address_of(self->f14);
+    const Ptr<u32> source = address_of(self->held_class);
     if (source != destination) return gt_core_holder_reset(game, destination, *source);
     return source;
 }
@@ -94,14 +94,14 @@ GT_FUNCTION(0x08A94448u, hByteStream_fill_class, Word, (Game &game)) {
 
 // Copy assignment: self takes a fresh aligned copy of other's buffer (data +0x14, size +0x18/+0x1C, alignment +0x20).
 // Returns self; nothing is done when both are the same object.
-GT_FUNCTION(0x08A94758u, func_08A94758, Word, (Game &game, Ptr<Object_08A94758> self, Ptr<Object_08A5D888_1> other)) {
+GT_FUNCTION(0x08A94758u, assign_aligned_buffer_copy, Word, (Game &game, Ptr<Object_08A94758> self, Ptr<Object_08A5D888_1> other)) {
     GT_FRAME(0x10u);
     if (self != other) {
         assign_tree(game, pointer_cast<Object_08A5B8B0>(self), other);
         const Ptr<Object_0880D054_2> old_data = self->f14;
         if (old_data != 0u) gt_libc_free(game, old_data);
         const u32 size = word(game, other + 0x1Cu);
-        const u32 alignment = other->f20;
+        const u32 alignment = other->alignment;
         self->f14 = 0u;
         self->f18 = size;
         self->f1C = size;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A94758u, func_08A94758, Word, (Game &game, Ptr<Object_08A94758> 
         if (size != 0u) {
             const Ptr<Object_0880D054_2> data = static_cast<u32>(gt_libc_memalign(game, alignment, size));
             self->f14 = data;
-            const Ptr<u8> source = pointer_cast<u8>(other->f14.f0);
+            const Ptr<u8> source = pointer_cast<u8>(other->string_vector.f0);
             if (source != 0u) gt_libc_memcpy(game, data, source, word(game, other + 0x1Cu));
         }
     }
@@ -125,8 +125,8 @@ GT_FUNCTION(0x08A94B18u, hByteData_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x08A95680u, hByteData_destroy, Word, (Game &game, Ptr<hByteData> self)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0880D054_2> data = self->f14;
-        self->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
+        const Ptr<Object_0880D054_2> data = self->buffer;
+        self->method_table = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
         if (data != 0u) gt_libc_free(game, data);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));

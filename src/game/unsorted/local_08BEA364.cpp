@@ -36,8 +36,8 @@ void pair_call_b(Game &game, u32 self, u32 name, u32 second, u32 third, u32 pair
 
 // clamp_step: the two-bound step shared with batches 63 and 65. `limits` holds the bounds (+8 lower, +12 upper) and the words +0 / +4 added to
 // the value; the result replaces *p, and is v0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets; the members have the same words as func_08C3FEB8 /
-// func_08C4045C, whose paths were read in batch 63): the word +4 nonzero while +12 is 0 (the bne loads the lower bound +8 in its delay slot, as when +12 is
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets; the members have the same words as clamp_rect_relocation_step /
+// clamp_element_flag_relocation, whose paths were read in batch 63): the word +4 nonzero while +12 is 0 (the bne loads the lower bound +8 in its delay slot, as when +12 is
 // set), a value at or above the upper bound with a lower bound below it (word +4 is added), and a lower bound at or above the upper one (r2 = value < lower
 // in the delay slot, then word +4 when it holds, else word +0). The routes only take upper != 0 or +4 == 0 with a value below the upper bound.
 void clamp_step_void(Game &game, u32 limits, u32 p) {
@@ -92,15 +92,15 @@ GT_FUNCTION(0x08C04C00u, func_08C04C00, Void, (Game &game, u32 object, u32 name,
     pair_call_b(game, object, name, second, third, method_08C8D1E8, 0x08C04AE0u);
 }
 
-GT_FUNCTION(0x08C4176Cu, func_08C4176C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
+GT_FUNCTION(0x08C4176Cu, clamp_second_two_step_value, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C4183Cu, func_08C4183C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
+GT_FUNCTION(0x08C4183Cu, clamp_first_two_step_value, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {
     clamp_step_void(game, limits, p);
 }
 
-GT_FUNCTION(0x08C45D0Cu, func_08C45D0C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08AFD45C> p)) {
+GT_FUNCTION(0x08C45D0Cu, clamp_step_for_cell_material_lists, Void, (Game &game, Ptr<Object_08AF7460_1> limits, Ptr<Object_08AFD45C> p)) {
     clamp_step_void(game, limits, p);
 }
 

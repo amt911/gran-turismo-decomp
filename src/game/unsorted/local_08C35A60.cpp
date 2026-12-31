@@ -37,11 +37,11 @@ GT_FUNCTION(0x08C35A60u, insertion_sort_by_rank_and_text, Void, (Game &game, Ptr
         put8(game, copy_byte, u8_at(game, element + 8u));
         u32 rank = static_cast<u32>(Ptr<Object_08C35A60_given_v2>(object_of(game, copy))->f14);
         Ptr<Object_08C356C8_1> head = object_of(game, first + 4u);
-        bool to_front = static_cast<s32>(rank) < static_cast<s32>(head->f14);
+        bool to_front = static_cast<s32>(rank) < static_cast<s32>(head->rank);
         if (!to_front) {
             rank = Ptr<Object_08C35A60_given_v3>(object_of(game, copy))->f14;
             head = object_of(game, first + 4u);
-            if (!(static_cast<s32>(head->f14) < static_cast<s32>(rank))) {
+            if (!(static_cast<s32>(head->rank) < static_cast<s32>(rank))) {
                 to_front = static_cast<s32>(gt_libc_strcmp(game, key, first->f0)) < 0;
             }
         }

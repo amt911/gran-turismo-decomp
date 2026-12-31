@@ -17,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x088E6B0Cu, mark_current_record, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088EB410> object = self->f0;
-    const s32 marked = object->f52D;
+    const s32 marked = object->record_mark;
     if (marked != 0) {
         return;
     }
@@ -26,7 +26,7 @@ GT_FUNCTION(0x088E6B0Cu, mark_current_record, Void, (Game &game, Ptr<Object_088D
     const Ptr<Object_088E6B0C_answer> answer = call_virtual(game, owner, 0x50u, {owner, 0xFFFFFFFFu}).v0;
     if (answer != 0u) {
         answer->f6 = 1u;
-        self->f0->f52D = 1u;
+        self->f0->record_mark = 1u;
     }
     frame.close();
     gt_libc_page_heap_heap_unlock(game, self->f0 + 0xECu);

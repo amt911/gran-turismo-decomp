@@ -88,13 +88,13 @@ GT_FUNCTION(0x08C068C0u, construct_vector4_copies_2, Void, (Game &game, u32 dest
     construct_copies(game, dest, count, source, 0x0896418Cu, 0x10u);
 }
 
-// builds `count` elements of 16 bytes at `dest`, each one from `source`, with func_089FA280
+// builds `count` elements of 16 bytes at `dest`, each one from `source`, with copy_color_array_storage
 GT_FUNCTION(0x08C123F0u, construct_element_copies, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x089FA280u, 0x10u);
 }
 
-// builds `count` elements of 16 bytes at `dest`, each one from `source`, with func_089FA280
+// builds `count` elements of 16 bytes at `dest`, each one from `source`, with copy_color_array_storage
 GT_FUNCTION(0x08C1251Cu, construct_element_copies_2, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x089FA280u, 0x10u);

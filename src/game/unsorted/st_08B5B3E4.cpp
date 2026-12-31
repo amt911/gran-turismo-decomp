@@ -55,13 +55,13 @@ using namespace st_08B5B3E4;
 GT_FUNCTION(0x08B5B3E4u, IosFailure_destroy_and_free, Void, (Game &game, Ptr<Object_08B5B3DC> self)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 link = self->f4;
+    const u32 link = self->message;
     const u32 node = link - 0xCu;
-    self->f0 = methods_08CDAE40;
+    self->method_table = methods_08CDAE40;
     if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
-    func_08B640F4(game, address_of(self->f0));
+    func_08B640F4(game, address_of(self->method_table));
     operator_delete(game, self);
 }
 

@@ -51,12 +51,12 @@ GT_FUNCTION(0x0880DC94u, hide_indexed_widget_group, Void, (Game &game, Ptr<Objec
             first_of_group = static_cast<u32>(index) * 3u;
             entry = static_cast<u32>(index) + 0x2Eu;
         }
-        const Ptr<Object_0880DC94_flagged> flagged = table->f24[entry];
-        const Ptr<Object_0880DBCC_first_slot> group = address_of(table->f180[first_of_group + 5u]);
+        const Ptr<Object_0880DC94_flagged> flagged = table->widget_groups[entry];
+        const Ptr<Object_0880DBCC_first_slot> group = address_of(table->slots[first_of_group + 5u]);
         const u32 flags = flagged->fE0 | 0x4000u;
         flagged->fE0 = flags;
         const Ptr<Object_089D83F4> leader = group->f0;
-        if (!(leader->f90 <= 0.0f) && call_virtual(game, leader, 0x1A4u, {leader}).v0 == 0u) return;
+        if (!(leader->current_time <= 0.0f) && call_virtual(game, leader, 0x1A4u, {leader}).v0 == 0u) return;
         for (u32 member = 0u;; ++member) {
             const Ptr<Object_0880DBCC_first_slot> slot = group + member * 4u;
             const Ptr<Object_089D83F4> object = slot->f0;
@@ -114,8 +114,8 @@ GT_FUNCTION(0x08818168u, append_record_to_ring, Void, (Game &game, Ptr<Object_08
     u32 final_word;
     {
         GT_FRAME(0x10u);
-        if (container->fC == 0x64u) consume_ring_entries(game, container, 1u);
-        const u32 count = container->f4;
+        if (container->entry_count == 0x64u) consume_ring_entries(game, container, 1u);
+        const u32 count = container->write_position;
         const Ptr<Object_08818168_record> record = container + count * 0x94u + 0x10u;
         for (u32 offset = 0u; offset != 0x90u; offset += 0x10u) {
             const u32 word0 = word(game, source + offset);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08818C2Cu, mCalendar_fill_class, Word, (Game &game)) {
 // Calls 0x0881AB64 with the object and its member at +0x1C4.
 GT_FUNCTION(0x0881AC30u, remove_added_car_entry, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    remove_keyed_entry(game, object, address_of(object->f1C4), key, tag, extra);
+    remove_keyed_entry(game, object, address_of(object->added_car_map), key, tag, extra);
 }
 
 } // namespace gt::game

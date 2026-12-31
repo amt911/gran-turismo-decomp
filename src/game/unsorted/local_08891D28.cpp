@@ -31,7 +31,7 @@ using namespace structured;
 GT_FUNCTION(0x08891D28u, dispatch_on_mode_flag, Void, (Game &game, Ptr<Object_08891014> self, u32 mode)) {
     GT_FRAME(0x10u);
     if ((mode & 0xFFu) != 1u) swap_slots_at_limit(game, self);
-    else func_08891C5C(game, self);
+    else register_handle_with_slot_swap(game, self);
 }
 
 // Sets bits 0..count of the byte at self->0x130 + 0xE, one at a time (only the low five bits of the index shift).
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08ADBE50u, find_value_by_formatted_name, Word, (Game &game, u32 fo
         offset += 4u;
     }
     gt_libc_vsprintf(game, frame.at(0u), format, frame.at(0x114u));
-    return func_08ADBD84(game, frame.at(0u));
+    return lookup_entry_value_by_name(game, frame.at(0u));
 }
 
 // Calls 0x08AE740C on the entry at self+0x1C, reloaded each time, until it is null or its word +8 is negative.
@@ -111,8 +111,8 @@ GT_FUNCTION(0x08B23EF4u, set_value_locked_2, Word, (Game &game, Ptr<Object_08B23
 GT_FUNCTION(0x08B46270u, Class_08CDAAB8_get_elapsed_milliseconds, DoubleWord, (Game &game, Ptr<Object_08B46270> object)) {
     GT_FRAME(0x10u);
     const u64 now = func_08B2E05C(game);
-    const u32 low = object->f4890;
-    const u32 high = object->f4894;
+    const u32 low = object->base_time_low;
+    const u32 high = object->base_time_high;
     const u64 difference = now - pair(low, high);
     return divide_signed_int64(game, static_cast<u32>(difference), static_cast<u32>(difference >> 32), 1000u, 0u);
 }

@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B34B0u, set_flag_on_list_nodes, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, name, text_08CA567C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
@@ -89,13 +89,13 @@ GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089B4098u, mProject_construct, Void, (Game &game, Ptr<Object_089B3448> object)) {
     GT_FRAME(0x10u);
     mComposite_construct_2(game, pointer_cast<mComposite>(object));
-    object->f0 = pointer_cast<Object_089B3448_0>(methods_08CBB320);
-    object->f38 = methods_08CBB578;
-    object->f118 = &g_08D74FDC;
+    object->method_table = pointer_cast<Object_089B3448_0>(methods_08CBB320);
+    object->second_method_table = methods_08CBB578;
+    object->string = &g_08D74FDC;
     func_08A03794(game, object + 0x11Cu, &g_08CF6ED8);
     func_08B487AC(game, object + 0x120u);
-    const u32 flags = object->f60 | 8u;
-    object->f60 = flags;
+    const u32 flags = object->flags | 8u;
+    object->flags = flags;
 }
 
 // (owner, record): the record's virtual +8 reads through a four-word reader on the stack into a holder, which goes to the
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089B439Cu, load_and_set_held_object, Word, (Game &game, Ptr<Object
     const Ptr<Object_089B439C_vtable> vtable = first->f0;
     low_word_before(game, vtable);
     call_address(game, vtable->f12C, {first});
-    func_089C9C34(game, address_of(second_holder));
+    get_shared_manager_singleton(game, address_of(second_holder));
     const Ptr<mManager> second = second_holder;
     if (second == 0u) gt_core_null_object_check(game);
     register_children_by_path(game, second, address_of(holder));
@@ -152,7 +152,7 @@ GT_FUNCTION(0x089B4614u, build_joined_path, Void, (Game &game, u32 output, Ptr<O
 // 0x089B5E10(object) through 0x089A301C. Returns the latter, or 0.
 GT_FUNCTION(0x089B601Cu, focus_current_item, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08809BB0_1> source)) {
     GT_FRAME(0x10u);
-    if (object->f124 != 0u) {
+    if (object->child_list != 0u) {
         const Ptr<Object_08968668> first = mRenderContext_getRootWindow(game, source);
         const Ptr<Object_08808D54> result = func_089B5E10(game, object);
         if (result != 0u) set_focused_widget(game, first, result);
@@ -165,43 +165,43 @@ GT_FUNCTION(0x089B6698u, mOptionMenu_construct, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_089A2528(game, pointer_cast<mBox>(object));
-    object->f0 = methods_08CCAC10;
-    object->f38 = methods_08CCAE6C;
+    construct_box_base(game, pointer_cast<mBox>(object));
+    object->method_table = methods_08CCAC10;
+    object->secondary_method_table = methods_08CCAE6C;
     const Ptr<Object_08B2068C> state = object + 0x138u;
-    object->f120 = 0u;
-    object->f124 = 0u;
+    object->fader = 0u;
+    object->child_list = 0u;
     object->f128 = 0u;
     Holder_make_empty(game, object + 0x12Cu);
     Holder_make_empty(game, object + 0x130u);
     Holder_make_empty(game, object + 0x134u);
-    state->f8 = 1u;
-    state->fC = 1u;
-    state->f4 = 0u;
-    state->fD = 0u;
+    state->end = 1u;
+    state->flag_a = 1u;
+    state->position = 0u;
+    state->out_of_range = 0u;
     put(game, object + 0x138u, 0u);
     put(game, object + 0x148u, 0u);
     put(game, object + 0x150u, 0u);
     put(game, object + 0x14Cu, 0u);
-    object->f168.f0 = 0u;
+    object->motion.f0 = 0u;
     put8(game, object + 0x15Au, 1u);
     put(game, object + 0x154u, 0u);
     put8(game, object + 0x158u, 0u);
     put8(game, object + 0x159u, 0u);
     put(game, object + 0x15Cu, 0u);
     put(game, object + 0x160u, 0u);
-    object->f164 = 0.0f;
-    object->f168.f8 = 0.0f;
-    object->f168.f4 = 0u;
-    object->f174 = 0.0f;
+    object->upper_bound = 0.0f;
+    object->motion.z_position = 0.0f;
+    object->motion.f4 = 0u;
+    object->target_level = 0.0f;
     local_4 = 128.0f;
     local_0 = 24.0f;
     set_bounds_2(game, pointer_cast<Object_08808D54>(object), 0u, 0u, &local_4, &local_0);
-    const u32 style = object->fE0 | 0x20000u;
-    const u32 flags = object->f110 & ~1u;
-    object->f110 = flags;
-    object->fE0 = style;
-    state->fC = 0u;
+    const u32 style = object->style_flags | 0x20000u;
+    const u32 flags = object->mode_flags & ~1u;
+    object->mode_flags = flags;
+    object->style_flags = style;
+    state->flag_a = 0u;
 }
 
 // (object, request, key): adds the value 0x089B5BD8 finds for `key`, unless negative, to the member at +0x138. With a
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089B7C80u, set_index_and_notify, Void, (Game &game, Ptr<Object_089
         const u32 value = find_unflagged_index_from(game, object, key);
         if (signed_of(value) >= 0) func_08B207A4(game, object + 0x138u, value);
         if (request == 0u) return;
-        func_089B7A08(game, object, request);
+        build_labelled_option_item(game, object, request);
     }
     call_handler_with_value_and_index(game, object, request);
 }
@@ -230,7 +230,7 @@ GT_FUNCTION(0x089B88A4u, init_or_destroy_static_lock, Word, (Game &game, u32 pha
 GT_FUNCTION(0x089B99E4u, mNodeGroup_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, name, text_08CA5B6C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
@@ -251,14 +251,14 @@ GT_FUNCTION(0x089B99E4u, mNodeGroup_register_members, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x089BA9E4u, set_weak_references_recursive, Void, (Game &game, Ptr<Object_089BA708> node, Ptr<Object_089BA9E4_1> other)) {
     GT_FRAME(0x20u);
     set_weak_reference(game, node, other);
-    Ptr<Object_089BA9E4_list> list = node->f44;
+    Ptr<Object_089BA9E4_list> list = node->list;
     Ptr<Object_089BA9E4_other_list> other_list = other->f44;
     while (list != 0u) {
         Ptr<Object_089BA708> child = list->fC;
         Ptr<Object_089BA9E4_1> other_child = other_list->fC;
         while (child != 0u) {
             set_weak_references_recursive(game, child, other_child);
-            child = child->f54;
+            child = child->next_child;
             other_child = other_child->f54;
         }
         list = list->f18;

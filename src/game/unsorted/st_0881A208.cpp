@@ -135,8 +135,8 @@ GT_FUNCTION(0x0881B758u, add_owned_car, Word, (Game &game, Ptr<Object_0881A880> 
     const u32 amount = slot->f2;
     *entry = key;
     slot->f2 = amount + 1u;
-    if (duplicates == 0u) self->f4 += 1u;
-    self->f8 += 1u;
+    if (duplicates == 0u) self->unique_owned_count += 1u;
+    self->owned_count += 1u;
     return 1u;
 }
 
@@ -152,8 +152,8 @@ GT_FUNCTION(0x0881B9B4u, remove_owned_car, Word, (Game &game, Ptr<Object_0881A88
     }
     const Ptr<Object_0881B9B4_slot> slot = get_entry_by_code(game, self, a1, key, tag) + extra;
     slot->f2 -= 1u;
-    if (second == 1u) self->f4 -= 1u;
-    self->f8 -= 1u;
+    if (second == 1u) self->unique_owned_count -= 1u;
+    self->owned_count -= 1u;
     if (count == 1) {
         CarCollection_remove_favorite(game, self, 1u, key, tag, extra);
         remove_ridden_car_entry(game, self, 1u, key, tag, extra);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
     put(game, saved_color, color);
     u32 index = 0x1Du;
     s32 used = 0;
-    Ptr<Object_0881AFA0_1> record = address_of(self->f354[0u]);
+    Ptr<Object_0881AFA0_1> record = address_of(self->favorite_entries[0u]);
     for (;;) {
         const u64 code = CarParameter_car_code(game, record);
         const u32 record_color = CarParameter_color(game, record);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
     create_car_parameter(game, car, 0u);
     set_car_code(game, car, 0u, code_low, code_high);
     CarParameter_set_color(game, car, word(game, saved_color));
-    CarParameter_deep_copy(game, address_of(self->f354[index]), car);
+    CarParameter_deep_copy(game, address_of(self->favorite_entries[index]), car);
     release_info_and_object(game, car);
     return 1u;
 }

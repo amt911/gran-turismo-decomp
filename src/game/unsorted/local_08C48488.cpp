@@ -25,11 +25,11 @@ GT_FUNCTION(0x08C48488u, insert_240_byte_element, Void, (Game &game, Ptr<Object_
     constexpr u32 kElementBytes = 0xF0u;
     GT_FRAME(0x140u);
     put(game, frame.at(0x100u), position);
-    const Ptr<Object_08C46E38_1> end = pointer_cast<Object_08C46E38_1>(container->f0.f4);
+    const Ptr<Object_08C46E38_1> end = pointer_cast<Object_08C46E38_1>(container->record_array.end);
 
-    if (end != container->f0.f8) {  // room left: in-place insert
+    if (end != container->record_array.capacity) {  // room left: in-place insert
         if (end != 0u) copy_element(game, end, end - kElementBytes);
-        container->f0.f4 = container->f0.f4 + kElementBytes;
+        container->record_array.end = container->record_array.end + kElementBytes;
         copy_element(game, frame.at(4u), source);
         const u32 last = end - kElementBytes;
         const u32 moved = static_cast<u32>(static_cast<u64>((static_cast<u32>(static_cast<s32>(last - position) >> 4))) * static_cast<u64>(0xEEEEEEEFu));
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C48488u, insert_240_byte_element, Void, (Game &game, Ptr<Object_
     }
 
     // end == capacity: grow to twice the element count, copy both halves around the new element.
-    const Ptr<Object_08AFD524> begin = pointer_cast<Object_08AFD524>(container->f0.f0);
+    const Ptr<Object_08AFD524> begin = pointer_cast<Object_08AFD524>(container->record_array.begin);
     const u32 count = static_cast<u32>(static_cast<u64>((static_cast<u32>(static_cast<s32>(end - begin) >> 4))) * static_cast<u64>(0xEEEEEEEFu));
     u32 scaled = count;
     if (count == 0x11111111u) scaled = static_cast<u32>(throw_length_error(game, text_08CB4AD4));
@@ -89,17 +89,17 @@ GT_FUNCTION(0x08C48488u, insert_240_byte_element, Void, (Game &game, Ptr<Object_
         }
     }
 
-    const Ptr<Object_08C48488_inserted> inserted = func_08C481C8(game, container->f0.f0, position, buffer);
+    const Ptr<Object_08C48488_inserted> inserted = copy_240_byte_record_range(game, container->record_array.begin, position, buffer);
     if (inserted != 0u) copy_element(game, inserted, source);
     const u32 new_end =
-        func_08C481C8(game, position, pointer_cast<Object_08C46E38_1>(container->f0.f4), address_of(inserted->fF0));
-    func_08C47014(game, pointer_cast<Object_08AFD524>(container->f0.f0), pointer_cast<Object_08C46E38_1>(container->f0.f4));
-    if (container->f0.f0 != 0u) (void)gt_libc_free(game, container->f0.f0);
+        copy_240_byte_record_range(game, position, pointer_cast<Object_08C46E38_1>(container->record_array.end), address_of(inserted->fF0));
+    func_08C47014(game, pointer_cast<Object_08AFD524>(container->record_array.begin), pointer_cast<Object_08C46E38_1>(container->record_array.end));
+    if (container->record_array.begin != 0u) (void)gt_libc_free(game, container->record_array.begin);
 
     const u32 capacity_end = buffer + (extent_256 - extent_16);
-    container->f0.f4 = new_end;
-    container->f0.f8 = capacity_end;
-    container->f0.f0 = pointer_cast<Object_08B014BC_1>(Ptr<Object_08AFD524>(buffer));
+    container->record_array.end = new_end;
+    container->record_array.capacity = capacity_end;
+    container->record_array.begin = pointer_cast<Object_08B014BC_1>(Ptr<Object_08AFD524>(buffer));
 }
 
 } // namespace gt::game

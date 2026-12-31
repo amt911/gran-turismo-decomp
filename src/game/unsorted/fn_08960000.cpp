@@ -127,7 +127,7 @@ GT_FUNCTION(0x08960FC8u, func_08960FC8, Word, (Game &)) {
 
 // The float of the row chosen by `pair` / 2, minus `value`
 GT_FUNCTION(0x08960FD4u, get_row_value_minus, Float, (Game &game, Ptr<CarRecord> record, u32 pair, float, float value)) {
-    return record->f360[static_cast<s32>(pair) >> 1].fC - value;
+    return record->axles[static_cast<s32>(pair) >> 1].fC - value;
 }
 
 // Initialises the two-word head and clears the other two.
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089612E4u, pop_last_word, Word, (Game &game, Ptr<Object_089612E4> 
 // {key, flag & 0xFF} and ListNode_hook(node, list) links it.
 GT_FUNCTION(0x089613A8u, add_or_merge_keyed_flag, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_088FC214_1> key, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
-    for (Ptr<Object_089613A8_node> node = pointer_cast<Object_089613A8_node>(list->f0); node != list; node = node->f0) {
+    for (Ptr<Object_089613A8_node> node = pointer_cast<Object_089613A8_node>(list->next); node != list; node = node->f0) {
         if (word(game, node + 8u) != key) continue;
         const Ptr<Object_089613A8_entry> entry = address_of(node->f8);
         const u32 merged = (entry->f4 | flag) != 0u ? 1u : 0u;
@@ -246,7 +246,7 @@ GT_FUNCTION(0x089624F4u, func_089624F4, Word, (Game &, u32 object)) {
 
 // has_first_or_third_word(pair) -> whether its first or third word is set.
 GT_FUNCTION(0x089624FCu, has_first_or_third_word, Word, (Game &game, Ptr<Object_088D8B20_1> self)) {
-    return (self->f0 != 0u || self->f8 != 0u) ? 1u : 0u;
+    return (self->f0 != 0u || self->middle != 0u) ? 1u : 0u;
 }
 
 // 0x08962520 (192 B): two optional blocks, each with calls on its member at +0x6C / +0x40 and a compare; the second block ends in a
@@ -294,7 +294,7 @@ GT_FUNCTION(0x089628B0u, func_089628B0, Word, (Game &game, Ptr<Object_089628B0> 
     copy_and_add_ref(game, pointer_cast<Object_08BE43B0>(self), argument_value);
     const Ptr<Object_08BE3F0C> member = address_of(self->f8);
     initialize_block_lists(game, member, self->f0, value);
-    self->f8.fC.f28.f0 = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
+    self->f8.lock.channel.waiters = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
     return RecursiveLock_reset(game, self + 0x40u);
 }
 
@@ -330,12 +330,12 @@ GT_FUNCTION(0x0896301Cu, load_shared_object_pair, Void, (Game &game, Ptr<Object_
         const u32 allocated = allocate_aligned_with_retry(game, 0x80u, first);
         construct_shared_pointer(game, frame.at(0u), allocated, 0x08B35254u);
         const Ptr<Object_08BE45C4> object = static_cast<u32>(operator_new(game, 0xA0u));
-        func_08BE45C4(game, object, frame.at(0u), first);
+        construct_shared_pool_owner(game, object, frame.at(0u), first);
         put(game, frame.at(0x18u), object);
         const Ptr<Object_08BE41B0> counter = static_cast<u32>(operator_new(game, 0x10u));
         counter->f4 = 1u;
-        counter->fC = object;
-        counter->f0 = methods_08CC6928;
+        counter->owned_record = object;
+        counter->method_table = methods_08CC6928;
         counter->f8 = 1u;
         put(game, frame.at(0x1Cu), counter);
         ignore_variadic_arguments(game, frame.at(0x1Cu), object, object, 1u);

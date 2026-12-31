@@ -83,26 +83,26 @@ GT_FUNCTION(0x089BDD18u, mNode_find_value_by_key, Word, (Game &game, Ptr<Object_
         const Ptr<Object_089B3448> built = get_linked_or_self(game, self);
         local_0 = built;
         func_08A7C0E0(game, &local_4, address_of(local_0));
-        func_08A7B544(game, address_of(local_8), key, address_of(local_4));
+        build_named_value_wrapper(game, address_of(local_8), key, address_of(local_4));
         const u32 copied = local_8;
         if (out != address_of(local_8)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), copied);
         gt_core_holder_destroy(game, &local_8);
         return gt_core_holder_destroy(game, &local_4);
     }
-    const u32 hook = self->f5C;
+    const u32 hook = self->hook;
     if (hook != 0u) {
         load_external_node(game, pointer_cast<Object_08968668>(self), out, key);
-        const u32 found = out->f0;
+        const u32 found = out->found;
         result = found;
         if (found != 0u) return result;
         func_08A7D708(game, self, out, key);
     } else {
         func_08A7D708(game, self, out, key);
     }
-    const u32 found = out->f0;
+    const u32 found = out->found;
     result = found;
     if (found != 0u) return result;
-    const Ptr<Object_089B3448> member = self->f3C;
+    const Ptr<Object_089B3448> member = self->link;
     if (member == 0u) return result;
     const u32 field_4 = member->f4;
     if (field_4 == 0u) return field_4;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 sou
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_089BD8EC_1, local_8, 8u);
     if (mode != 1u) return 1u;
-    func_08A5D438(game, &local_8.f0);
+    func_08A5D438(game, &local_8.found);
     mNode_holder_from(game, address_of(local_4), source);
     const Ptr<Object_08968668> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 sou
     load_external_node(game, object, &local_8, &local_0);
     Symbol_release(game, &local_0);
     gt_core_holder_destroy(game, &local_4);
-    return gt_core_holder_destroy(game, &local_8.f0);
+    return gt_core_holder_destroy(game, &local_8.found);
 }
 
 // Fits the object's picture (scale at +0x234 and +0x22C) into the screen: writes the x, y, width and height floats to a1, a2,
@@ -145,8 +145,8 @@ GT_FUNCTION(0x089BEA78u, fit_picture_to_screen, Void, (Game &game, Ptr<Object_08
     if (display == 0u) gt_core_null_object_check(game);
     call_virtual(game, display, 0x74u, {display, address_of(local_0), address_of(local_4)});
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_8, &local_C);
-    const float x_scale = static_cast<float>(signed_of(object->f22C.f8));
-    const float y_scale = static_cast<float>(signed_of(func_08A197F0(game, address_of(object->f22C))));
+    const float x_scale = static_cast<float>(signed_of(object->movie_data.f8));
+    const float y_scale = static_cast<float>(signed_of(func_08A197F0(game, address_of(object->movie_data))));
     const u32 width = local_0;
     if (width == 0x780u) {
         const bool low_screen = s32_at(game, address_of(local_4)) < 0x438;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089BFCA8u, MMovieFace_refOther, Void, (Game &game, u32, u32 first_
     const Ptr<Object_089BF170> second = local_4;
     if (second == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089BFC50_1> value = get_held_object_slot(game, second);
-    func_089BFC50(game, first, value);
+    set_movie_face_held_object(game, first, value);
     gt_core_holder_destroy(game, &local_4);
     gt_core_holder_destroy(game, &local_0);
 }

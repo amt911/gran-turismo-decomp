@@ -72,10 +72,10 @@ static u32 copy_construct_pairs_140(Game &game, u32 value, u32 end, u32 destinat
 GT_FUNCTION(0x08BA51C0u, erase_range, Void, (Game &game, Ptr<Object_08BA51C0> buffer, Ptr<u8> begin, Ptr<u8> end)) {
     GT_FRAME(0x30u);
     const u32 removed = (end - begin) & ~3u;
-    const u32 tail_size = buffer->f4 - end;
+    const u32 tail_size = buffer->end - end;
     gt_libc_memmove(game, begin, end, tail_size);
-    func_08B9A584(game, tail_size + begin, buffer->f4);
-    buffer->f4 = buffer->f4 - removed;
+    func_08B9A584(game, tail_size + begin, buffer->end);
+    buffer->end = buffer->end - removed;
 }
 
 // a0 = object, a1 = out (three floats). Builds a position (x, y, z, 1) from the member at +8 (through 0x088854DC) or from the
@@ -84,31 +84,31 @@ GT_FUNCTION(0x08BA61DCu, Class_08CC1710_get_transformed_position, Void, (Game &g
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088854DC_1, local_0, 0u);
     const u32 one = bits_of(1.0f);
-    const Ptr<Object_088737EC> object = self->f8.f0;
+    const Ptr<Object_088737EC> object = self->slot.f0;
     const s32 count = s16_at(game, object + 0x7Au);
     if (count > 0) {
-        local_0.fC = one;
-        local_0.f0 = 0u;
-        local_0.f4 = 0u;
-        local_0.f8 = 0u;
+        local_0.w = one;
+        local_0.x = 0u;
+        local_0.y = 0u;
+        local_0.z = 0u;
         copy_listed_entry_words(game, object, &local_0, 0u);
-        transform_vector4_by_matrix(game, address_of(local_0), self->f8.f0, address_of(local_0));
+        transform_vector4_by_matrix(game, address_of(local_0), self->slot.f0, address_of(local_0));
     } else {
-        const Ptr<Object_088853F0_1> source = self->f8.f4.f4;
-        const Ptr<Object_088737EC> transform = self->f8.f4.f0;
-        const Ptr<Object_08BA61DC_block> block = source->f30;
+        const Ptr<Object_088853F0_1> source = self->slot.f4.f4;
+        const Ptr<Object_088737EC> transform = self->slot.f4.f0;
+        const Ptr<Object_08BA61DC_block> block = source->entries;
         const u32 z = word(game, block + 0xCu);
         const u32 x = word(game, block + 4u);
         const u32 y = word(game, block + 8u);
-        local_0.f8 = z;
-        local_0.f0 = x;
-        local_0.f4 = y;
-        local_0.fC = one;
+        local_0.z = z;
+        local_0.x = x;
+        local_0.y = y;
+        local_0.w = one;
         transform_vector4_by_matrix(game, address_of(local_0), transform, address_of(local_0));
     }
-    const u32 y = local_0.f4;
-    const u32 z = local_0.f8;
-    const u32 x = local_0.f0;
+    const u32 y = local_0.y;
+    const u32 z = local_0.z;
+    const u32 x = local_0.x;
     out->f4 = y;
     out->f0 = x;
     out->f8 = z;
@@ -120,37 +120,37 @@ GT_FUNCTION(0x08BA6544u, Class_08CC1748_apply_tracks_to_entry, Word, (Game &game
     u32 result = 0u;
     {
         GT_FRAME(0x20u);
-        if ((result = is_flag_set(game, self->f8, self->f1C)) == 0u) return result;
+        if ((result = is_flag_set(game, self->flags, self->index)) == 0u) return result;
         render::push_matrix(game);
-        render::multiply_matrix(game, self->f8);
-        const Ptr<Object_088737EC> table = self->f8;
+        render::multiply_matrix(game, self->flags);
+        const Ptr<Object_088737EC> table = self->flags;
         const s32 count = s16_at(game, table + 0x9Au);
         const u32 entries = table + 0x9Cu;
         bool accepted = true;
         if (count > 0) accepted = render::any_point_visible(game, static_cast<u32>(count), entries) != 0u;
         if (accepted) {
             const u32 created = count > 0 ? get_valid_state_code(game, extra) : get_valid_state_code(game, extra);
-            self->f18 = created;
-            const u32 reference = self->f1C;
-            update_held_object_value(game, self->fC, reference);
-            run_one_or_all_track_entries(game, self->f10, reference, self->f14, self->f18);
+            self->created = created;
+            const u32 reference = self->index;
+            update_held_object_value(game, self->transform, reference);
+            run_one_or_all_track_entries(game, self->table, reference, self->f14, self->created);
         }
     }
     return render::pop_matrix(game);
 }
 
 // Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
-GT_FUNCTION(0x08BA7770u, func_08BA7770, Void, (Game &game, u32 first, u32 last, u32 source)) {
+GT_FUNCTION(0x08BA7770u, fill_shared_pairs, Void, (Game &game, u32 first, u32 last, u32 source)) {
     fill_pairs_140(game, first, last, source);
 }
 
 // Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.
-GT_FUNCTION(0x08BA7880u, func_08BA7880, Void, (Game &game, Ptr<Object_08BA76B8_1> first, Ptr<Object_08BA76B8_1> last, u32 source)) {
+GT_FUNCTION(0x08BA7880u, fill_inserted_shared_pairs, Void, (Game &game, Ptr<Object_08BA76B8_1> first, Ptr<Object_08BA76B8_1> last, u32 source)) {
     fill_pairs_140(game, first, last, source);
 }
 
 // Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA7F84u, func_08BA7F84, Word, (Game &game, u32 value, u32 end, Ptr<Object_08BA76B8> destination)) {
+GT_FUNCTION(0x08BA7F84u, copy_construct_shared_pair_range, Word, (Game &game, u32 value, u32 end, Ptr<Object_08BA76B8> destination)) {
     return copy_construct_pairs_140(game, value, end, destination);
 }
 
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08BA9158u, func_08BA9158, Word, (Game &game, u32 value, u32 end, P
 }
 
 // Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA91A8u, func_08BA91A8, Void, (Game &game, u32 value, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA8D90_1> destination)) {
+GT_FUNCTION(0x08BA91A8u, copy_shared_pairs_for_vector, Void, (Game &game, u32 value, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA8D90_1> destination)) {
     copy_construct_pairs_140(game, value, end, destination);
 }
 

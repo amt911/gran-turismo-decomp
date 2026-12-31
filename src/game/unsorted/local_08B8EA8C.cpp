@@ -416,11 +416,11 @@ GT_FUNCTION(0x08BF7B00u, Class_08CCE8C8_call_member_with_argument, Word, (Game &
 }
 
 // func_XXXXXXXX (vector_reserve): see vector_reserve.
-GT_FUNCTION(0x08BFA998u, func_08BFA998, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
+GT_FUNCTION(0x08BFA998u, reserve_root_window_widget_list, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
     vector_reserve_void(game, self, n, text_08CA5130, 0x08BF91ACu, 0x08BF919Cu);
 }
 
-GT_FUNCTION(0x08BFB8DCu, func_08BFB8DC, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
+GT_FUNCTION(0x08BFB8DCu, reserve_pointer_vector, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
     vector_reserve_void(game, self, n, text_08CA5130, 0x08BF8DBCu, 0x08BF8B48u);
 }
 
@@ -442,7 +442,7 @@ GT_FUNCTION(0x08BFE724u, Class_08CCEF20_call_member_with_argument, Word, (Game &
 }
 
 // func_XXXXXXXX (tree_find): see tree_find.
-GT_FUNCTION(0x08C00B08u, func_08C00B08, Word, (Game &game, u32 tree, u32 key_slot)) {
+GT_FUNCTION(0x08C00B08u, find_container_tree_node, Word, (Game &game, u32 tree, u32 key_slot)) {
     return tree_find(game, tree, key_slot);
 }
 
@@ -528,11 +528,11 @@ GT_FUNCTION(0x08C15A84u, Class_08CD02C0_call_member_pointer_with_word, Word, (Ga
     return ptmf_tail_arg_u32(game, self, object, extra);
 }
 
-GT_FUNCTION(0x08C1BD3Cu, func_08C1BD3C, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_slot)) {
+GT_FUNCTION(0x08C1BD3Cu, find_mdom_node_item_by_text, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_slot)) {
     return tree_find(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C22DDCu, func_08C22DDC, Word, (Game &game, Ptr<Object_08C22DDC> self, u32 n)) {
+GT_FUNCTION(0x08C22DDCu, reserve_thread_scope_vector, Word, (Game &game, Ptr<Object_08C22DDC> self, u32 n)) {
     return vector_reserve(game, self, n, text_08CB02C0, 0x08C1FBD4u, 0x08C1FBC4u);
 }
 
@@ -540,7 +540,7 @@ GT_FUNCTION(0x08C29B8Cu, Class_08CD4228_call_member_pointer, Word, (Game &game, 
     return ptmf_tail_arg_u32(game, self, object, extra);
 }
 
-GT_FUNCTION(0x08C2BFA0u, func_08C2BFA0, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
+GT_FUNCTION(0x08C2BFA0u, reserve_code_instruction_vector, Void, (Game &game, Ptr<Object_08BFA998> self, u32 n)) {
     vector_reserve_void(game, self, n, text_08CB1E10, 0x08C2BF34u, 0x08C2BF24u);
 }
 
@@ -552,11 +552,11 @@ GT_FUNCTION(0x08C2FA50u, find_tree_entry, Word, (Game &game, u32 tree, Ptr<u32> 
     return tree_find(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C31E0Cu, func_08C31E0C, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_slot)) {
+GT_FUNCTION(0x08C31E0Cu, find_entry_in_string_tree, Word, (Game &game, Ptr<Object_0896BF44> tree, u32 key_slot)) {
     return tree_find(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C3295Cu, func_08C3295C, Void, (Game &game, Ptr<Object_0896BF44> owner, u32 node)) {
+GT_FUNCTION(0x08C3295Cu, destroy_string_tree_via_erase_str, Void, (Game &game, Ptr<Object_0896BF44> owner, u32 node)) {
     erase_str(game, owner, node, 0x08C3295Cu, 0x00000010u);
 }
 

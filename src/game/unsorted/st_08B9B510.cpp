@@ -55,10 +55,10 @@ GT_FUNCTION(0x08B9B6ACu, Class_08CBFFE0_release_reference, Void, (Game &game, u3
 GT_FUNCTION(0x08B9D834u, Class_08CC0B80_construct, Word, (Game &game, Ptr<Object_08B9B1D4> self, Ptr<Object_08B9D834_1> object, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const u32 element = base + object->fC + index * 0x74u;
-    self->f0 = 0u;
+    self->method_table = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
-    func_08B9D7E0(game, pointer_cast<Object_08B9BD70>(self), element, 0u);
+    construct_indexed_record_handle(game, pointer_cast<Object_08B9BD70>(self), element, 0u);
     return self;
 }
 
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B9D834u, Class_08CC0B80_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B9EAA8u, Class_08CBFF58_clone_object, Word, (Game &game, Ptr<Object_08B9C770> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C770> object = static_cast<u32>(operator_new(game, 0x400u));
-    object->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
+    object->method_table = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
     u32 from = source + 4u;
     u32 to = object + 4u;
     const u32 end = source + 0x3F4u;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B9EAA8u, Class_08CBFF58_clone_object, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B9EB88u, Class_08CC0200_clone_object, Word, (Game &game, Ptr<Object_08B9CA00> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9CA00> object = static_cast<u32>(operator_new(game, 0x3F0u));
-    object->f0 = methods_08CC0200;
+    object->method_table = methods_08CC0200;
     Ptr<Object_08B9EB88_from> from = address_of(source->f4);
     Ptr<Object_08B9EB88_from> to = address_of(object->f4);
     const u32 end = source + 0x3E4u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B9EB88u, Class_08CC0200_clone_object, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08B9ECB4u, Class_08CC07F8_clone_object, Word, (Game &game, Ptr<Object_08B9C450> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C450> block = static_cast<u32>(operator_new(game, 0x78u));
-    block->f0 = pointer_cast<Object_08B9F1E4_table>(methods_08CC07F8);
+    block->method_table = pointer_cast<Object_08B9F1E4_table>(methods_08CC07F8);
     Ptr<Object_08B9ECB4_from> from = address_of(source->f4);
     Ptr<Object_08B9ECB4_from> to = address_of(block->f4);
     const u32 end = source + 0x74u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08BA458Cu, Class_08CC1100_delete_object, Void, (Game &game, Ptr<Ob
 }
 
 // Finds node in self's tree: if node == wanted returns vtable[3](self, node, wanted, extra) + extra; else recurses into the children at node+4.
-GT_FUNCTION(0x08BA4830u, func_08BA4830, Word, (Game &game, u32 self, Ptr<Object_08BA4830_1> node, u32 wanted, u32 extra)) {
+GT_FUNCTION(0x08BA4830u, find_tree_node_recursively, Word, (Game &game, u32 self, Ptr<Object_08BA4830_1> node, u32 wanted, u32 extra)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
     if (node == wanted) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08BA4830u, func_08BA4830, Word, (Game &game, u32 self, Ptr<Object_
         return 0u;
     }
     for (;;) {
-        const u32 result = func_08BA4830(game, self, child, wanted, *extras + extra);
+        const u32 result = find_tree_node_recursively(game, self, child, wanted, *extras + extra);
         if (result != 0u) {
             return result;
         }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08BA50F0u, Class_08CC1378_destroy_and_delete_object, Void, (Game &
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08880BAC(game, object);
+        destroy_object_before_free(game, object);
     }
     operator_delete(game, object);
 }

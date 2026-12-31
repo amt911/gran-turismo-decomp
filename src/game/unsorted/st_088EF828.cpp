@@ -68,15 +68,15 @@ GT_FUNCTION(0x088F1CC0u, Class_08CC3B48_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        self->f0 = methods_08CC3B48;
+        self->method_table = methods_08CC3B48;
         release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
-        const u32 held = self->fC;
+        const u32 held = self->handler;
         if (held != 0u) {
-            call_virtual(game, held, 0u, {held, self->f8.f0});
-            self->fC = 0u;
-            self->f8.f0 = 0u;
+            call_virtual(game, held, 0u, {held, self->renderer.f0});
+            self->handler = 0u;
+            self->renderer.f0 = 0u;
         }
-        self->f0 = methods_08CBF518;
+        self->method_table = methods_08CBF518;
     }
     operator_delete(game, self);
 }
@@ -86,15 +86,15 @@ GT_FUNCTION(0x088F1CC0u, Class_08CC3B48_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    self->f0 = methods_08CC3B48;
+    self->method_table = methods_08CC3B48;
     release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
-    const u32 held = self->fC;
+    const u32 held = self->third_method_table;
     if (held != 0u) {
-        call_virtual(game, held, 0u, {held, self->f8});
-        self->f8 = 0u;
-        self->fC = 0u;
+        call_virtual(game, held, 0u, {held, self->second_method_table});
+        self->second_method_table = 0u;
+        self->third_method_table = 0u;
     }
-    self->f0 = methods_08CBF518;
+    self->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088F553Cu, Class_08CC3DF0_fill_table_entries_and_continue, Void, (
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         fill_table_entries_2(game, self, first);
     }
-    func_088F4C70(game, self, first, second, fourth);
+    write_list_entry_commands(game, self, first, second, fourth);
 }
 
 // a0 = out (two words): allocates a 0x828-byte object with 0x08B62344, initialises its vtable and self-pointers, stores
@@ -136,15 +136,15 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         const Ptr<Object_08BB8EAC> p = static_cast<u32>(operator_new(game, 0x828u));
-        p->f404 = 0u;
+        p->entry_count = 0u;
         p->f80C = 0u;
-        p->f810 = methods_08CC3DF0;
-        p->f408 = methods_08CC3BA8;
-        p->f0 = methods_08CC3BA8;
-        p->f81C = 0x12345678u;
-        p->f814 = p + 0x408u;
+        p->secondary_method_table = methods_08CC3DF0;
+        p->subobject_method_table = methods_08CC3BA8;
+        p->method_table = methods_08CC3BA8;
+        p->magic = 0x12345678u;
+        p->subobject = p + 0x408u;
         p->f820 = 0u;
-        p->f818 = p;
+        p->self = p;
         p->f824 = 1u;
         out->f0 = p;
         if (*guard == 0u) {

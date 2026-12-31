@@ -21,7 +21,7 @@ u32 entry_index(Runtime &rt, u32 self, u32 value) {
 // 0x08C48EC4 (a0 = self, a1 = a 16-byte record, a2 = a member record): copies the record onto the frame; a null word at
 // +0xC of the member record goes to 0x08C48CDC, an equal word at +8 returns as-is, and otherwise the member's words at
 // +0xC and +8 are removed from the table at word(self+4) through 0x08C46DAC (the second one as a tail call).
-GT_FUNCTION(0x08C48EC4u, func_08C48EC4, Void, (Game &game, Ptr<Object_08C48CDC> self, Ptr<Object_08C48EC4_1> record, Ptr<Object_08C48CDC_2> member)) {
+GT_FUNCTION(0x08C48EC4u, remove_member_from_node_table, Void, (Game &game, Ptr<Object_08C48CDC> self, Ptr<Object_08C48EC4_1> record, Ptr<Object_08C48CDC_2> member)) {
     Ptr<Object_08C46DA4> slot = 0u;
     u32 index = 0xFFFFFFFFu;
     {

@@ -53,7 +53,7 @@ using namespace structured;
 using namespace st_08BEF114;
 
 // Copies the floats of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BEF114u, func_08BEF114, Void, (Game &game, Ptr<float> value, u32 last, Ptr<float> destination)) {
+GT_FUNCTION(0x08BEF114u, copy_float_range_2, Void, (Game &game, Ptr<float> value, u32 last, Ptr<float> destination)) {
     for (Ptr<float> source = value; source != last; ++source) {
         if (destination != 0u) *destination = *source;
         ++destination;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BEF114u, func_08BEF114, Void, (Game &game, Ptr<float> value, u32
 }
 
 // Copies the floats of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, Ptr<float> value, u32 last, Ptr<Object_08BEF140> destination)) {
+GT_FUNCTION(0x08BEF178u, copy_float_range_for_push_back, Word, (Game &game, Ptr<float> value, u32 last, Ptr<Object_08BEF140> destination)) {
     for (Ptr<float> source = value; source != last; ++source) {
         if (destination != 0u) destination->f0 = *source;
         ++destination;
@@ -73,12 +73,12 @@ GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, Ptr<float> value, u32
 // releases the string at +0x30, then runs the base destructors 0x0897D548 and 0x08B64654.
 GT_FUNCTION(0x08BEF228u, Class_08CCE158_destroy_and_free, Void, (Game &game, Ptr<Object_0897D5D0> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
-    func_08BEEA84(game, object->fE4.f0, object->fE4.f4);
+    object->method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
+    func_08BEEA84(game, object->right_vector.begin, object->right_vector.end);
     free_storage_886(game.rt, game.ctx, object + 0xE4u);
-    func_08BEEA84(game, object->fCC.f0, object->fCC.f4);
+    func_08BEEA84(game, object->left_vector.begin, object->left_vector.end);
     free_storage_886(game.rt, game.ctx, object + 0xCCu);
-    const u32 text = object->f30;
+    const u32 text = object->style;
     release_string_886(game.rt, game.ctx, text, frame.at(0u));
     func_0897D548(game, pointer_cast<u32>(object));
     operator_delete(game, object);
@@ -90,17 +90,17 @@ GT_FUNCTION(0x08BEFE64u, make_color_object, Void, (Game &game, u32 object, Ptr<O
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A03BB8_1, local_0, 0u);
     copy_vec4_over_default_2(game, address_of(local_0), holder);
-    const u32 field_10 = holder->f10;
+    const u32 field_10 = holder->color;
     local_0.f10 = field_10;
     create_color_object(game, object, &local_0);
 }
 
 // Frees a binary tree of 0x18-byte nodes (tree, node): recurses into the child at +0xC, drops the weak holder at +0x14 and
 // the string at +0x10, frees the node and goes on with the child at +8.
-GT_FUNCTION(0x08BF738Cu, func_08BF738C, Void, (Game &game, Ptr<Object_08BF738C> tree, Ptr<Object_08BF738C_1> node)) {
+GT_FUNCTION(0x08BF738Cu, destroy_weak_ref_tree, Void, (Game &game, Ptr<Object_08BF738C> tree, Ptr<Object_08BF738C_1> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        func_08BF738C(game, tree, node->fC);
+        destroy_weak_ref_tree(game, tree, node->fC);
         const u32 holder = node->f14;
         const Ptr<Object_08BF738C_1> next = node->f8;
         if (holder != 0u) gt_core_object_release_weak(game, holder);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08BF8D94u, fill_n_words, Void, (Game &game, Ptr<u32> destination, 
 }
 
 // Copies the words of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BF8DE8u, func_08BF8DE8, Void, (Game &game, Ptr<u32> value, u32 last, Ptr<u32> destination)) {
+GT_FUNCTION(0x08BF8DE8u, copy_word_range_for_assignment, Void, (Game &game, Ptr<u32> value, u32 last, Ptr<u32> destination)) {
     for (Ptr<u32> source = value; source != last; ++source) {
         if (destination != 0u) *destination = *source;
         ++destination;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08BF8E18u, fill_word_range_2, Void, (Game &game, Ptr<u32> first, u
 }
 
 // Copies the words of [first, last) to the range at destination (a null destination slot is skipped); returns its end.
-GT_FUNCTION(0x08BF8E3Cu, func_08BF8E3C, Void, (Game &game, Ptr<u32> value, u32 last, Ptr<u32> destination)) {
+GT_FUNCTION(0x08BF8E3Cu, copy_words_skipping_null_destination, Void, (Game &game, Ptr<u32> value, u32 last, Ptr<u32> destination)) {
     for (Ptr<u32> source = value; source != last; ++source) {
         if (destination != 0u) *destination = *source;
         ++destination;

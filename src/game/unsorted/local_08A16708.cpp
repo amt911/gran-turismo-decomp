@@ -56,7 +56,7 @@ void copy_entry(Runtime &rt, u32 to, u32 from) {
 // move_focus(state, entries, view): moves the focus of `view` along its focusable entries (a vector of 0x2C-byte
 // records, the first word an id). state+0xC = view+0x124, state+0x10 / +0x11 = bits 3 / 4 of view+0x138, state+0x34 =
 // find_outermost_focused_match(view) (the focused id), state+0x38 = the first of get_focused_widget(view), func_08965CE0(...)... with bit
-// 0x02000000 in +0xE0 (unchanged when there is none). func_08C15E8C(entries, begin, end) and
+// 0x02000000 in +0xE0 (unchanged when there is none). erase_44_byte_record_range(entries, begin, end) and
 // get_screen_box(view, &x, &y, 0, 0) / collect_focus_entries(state, entries, view, 0, x, y) prepare them; empty -> 0. The
 // entries are sorted with the state as comparator, copied by value three times (copy_order_state):
 // introsort_focus_entries(begin, end, 2 * floor(log2(count)), &copy) then final_insertion_sort_entries(begin, end, &copy) (an introsort). The
@@ -69,22 +69,22 @@ GT_FUNCTION(0x08A16708u, move_focus, Word, (Game &game, Ptr<Object_08A15534> sta
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(Object_08A15534, local_10, 0x10u);
     GT_LOCAL(Object_08A15534, local_5C, 0x5Cu);
-    bits(state->fC) = view->f124;
+    bits(state->angle_limit) = view->focus_flags;
     state->f10 = (word(game, view + 0x138u) >> 3) & 1u;
     state->f11 = (word(game, view + 0x138u) >> 4) & 1u;
     const Ptr<Object_08808D54> focused = find_outermost_focused_match(game, view);
-    state->f34 = focused;
+    state->focused_node = focused;
     for (Ptr<Object_08808D54> node = get_focused_widget(game, view); node != 0u; node = func_08965CE0(game, node)) {
-        if ((node->fE0 & 0x02000000u) != 0u) {
-            state->f38 = node;
+        if ((node->state_flags & 0x02000000u) != 0u) {
+            state->node = node;
             break;
         }
     }
-    func_08C15E8C(game, entries, pointer_cast<Object_08C15E8C_1>(entries->f0), pointer_cast<Object_08C15E8C_2>(entries->f4));
+    erase_44_byte_record_range(game, entries, pointer_cast<Object_08C15E8C_1>(entries->begin), pointer_cast<Object_08C15E8C_2>(entries->end));
     get_screen_box(game, pointer_cast<Object_08965BE0>(view), &local_8, &local_C, 0u, 0u);
     collect_focus_entries(game, state, entries, pointer_cast<Object_08808D54>(view), 0u, local_8, local_C);
-    const Ptr<Object_08A15800_1> begin = entries->f0;
-    const Ptr<Object_08A15800_1> end = entries->f4;
+    const Ptr<Object_08A15800_1> begin = entries->begin;
+    const Ptr<Object_08A15800_1> end = entries->end;
     if (begin == end) {
         return 0u;
     }
@@ -107,17 +107,17 @@ GT_FUNCTION(0x08A16708u, move_focus, Word, (Game &game, Ptr<Object_08A15534> sta
     final_insertion_sort_entries(game, pointer_cast<Object_08C16B9C>(begin), end, &local_10);
     destroy_order_state(game, address_of(local_10), frame.at(1u));
     destroy_order_state(game, comparator, frame.at(0u));
-    const u32 mode = bits(state->f0.x);
-    const Ptr<Object_08808D54> key = state->f34;
-    const Ptr<Object_08A15800_1> first = entries->f0;
-    const Ptr<Object_08A15800_1> last = entries->f4;
+    const u32 mode = bits(state->rotation.x);
+    const Ptr<Object_08808D54> key = state->focused_node;
+    const Ptr<Object_08A15800_1> first = entries->begin;
+    const Ptr<Object_08A15800_1> last = entries->end;
     Ptr<Object_08808D54> chosen = 0u;
     if (mode == 0u) {
-        chosen = first->f0;
+        chosen = first->owner;
     } else if (mode == 1u) {
         Ptr<Object_08A15800_1> next = last;
         for (Ptr<Object_08A15800_1> entry = first; entry != last; ++entry) {
-            if (entry->f0 == key) {
+            if (entry->owner == key) {
                 next = entry + 0x2Cu;
                 break;
             }
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A16708u, move_focus, Word, (Game &game, Ptr<Object_08A15534> sta
         Ptr<Object_08A15800_1> found = first;
         for (Ptr<Object_08A15800_1> entry = last; entry != first;) {
             --entry;
-            if (entry->f0 == key) {
+            if (entry->owner == key) {
                 found = entry == first ? last : entry;
                 break;
             }

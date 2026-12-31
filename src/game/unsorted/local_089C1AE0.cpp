@@ -21,13 +21,13 @@ GT_FUNCTION(0x089C1AE0u, reset_geometry, Void, (Game &game, Ptr<mMoveActor> self
     GT_LOCAL(Vector4, local_10, 0x10u);
     GT_LOCAL(float, first, 0u);
     GT_LOCAL(float, second, 4u);
-    const u32 object = self->f78;
+    const u32 object = self->target_object;
     if (object == 0u) return;
     get_rectangle_by_mode(game, object, 0u, 0u, &first, &second);
-    set_object_and_get_rectangle(game, self, self->f78);
-    const float offset_y = self->f90.f4;
-    const float offset_x = self->f90.f0;
-    const float factor = self->fA0;
+    set_object_and_get_rectangle(game, self, self->target_object);
+    const float offset_y = self->scaled_box.y;
+    const float offset_x = self->scaled_box.x;
+    const float factor = self->factor;
     local_10.y = offset_y;
     local_10.x = offset_x;
     local_10.w = second;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AAE678u, insert_key_value, Void, (Game &game, u32 self, Ptr<u32>
     const u32 second = frame.at(0xCu);
     Symbol_copy(game, &first, context);
     func_08AAE214(game, second, text);
-    const u64 found = func_08C35350(game, self + 0x24u, address_of(first));
+    const u64 found = find_or_insert_appended_key(game, self + 0x24u, address_of(first));
     const u32 low = static_cast<u32>(found);
     put(game, frame.at(0x14u), static_cast<u32>(found >> 32));
     local_0 = low;

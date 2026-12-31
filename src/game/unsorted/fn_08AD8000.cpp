@@ -168,10 +168,10 @@ GT_FUNCTION(0x08AD8960u, get_string_or_default_3, Void, (Game &game, Ptr<s8> cur
     GT_FRAME(0x20u);
     GT_LOCAL(s8, local_0, 0u);
     if (find_name_in_list(game, cursor, name, address_of(local_0)) == 0u) {
-        out->f0 = fallback;
+        out->count = fallback;
     } else {
         const u32 copy = func_08B77BFC(game, &local_0);
-        out->f0 = copy;
+        out->count = copy;
         if (const u32 verbose = g_08CDFB3C->f0 & 4u; verbose != 0u)
             (void)print_formatted_message(game, text_08C908B4, name, copy, verbose);
     }
@@ -232,10 +232,10 @@ GT_FUNCTION(0x08AD8C18u, append_nodes_to_list, Void, (Game &game, Ptr<Object_08A
     const auto n = static_cast<s32>(value);
     for (s32 i = 0; i < n; ++i, node += stride) {
         put(game, node + 4u, node);
-        const Ptr<Object_08AD8C18> tail = list->f4;
+        const Ptr<Object_08AD8C18> tail = list->tail;
         put(game, node + 8u, static_cast<u32>(i));
         put(game, node + 4u, tail);
-        list->f4 = node;
+        list->tail = node;
         const Ptr<Object_08AD8C18_previous> previous = word(game, node + 4u);
         put(game, node, list);
         put(game, node + 12u, 0u);
@@ -482,7 +482,7 @@ GT_FUNCTION(0x08AD986Cu, compute_fixed_point_sine, Word, (Game &game, u32 value)
 }
 
 // 08AD9D5C: a byte-6 object with a non-negative a1 goes to 08AD9C18; the result is clamped against a cap chosen by the sub-kind.
-GT_FUNCTION(0x08AD9D5Cu, func_08AD9D5C, Word, (Game &game, Ptr<Object_08AD9D5C> self, u32 mode)) {
+GT_FUNCTION(0x08AD9D5Cu, get_clamped_pixel_count, Word, (Game &game, Ptr<Object_08AD9D5C> self, u32 mode)) {
     s32 result = -1;
     {
         GT_FRAME(0x10u);
@@ -587,13 +587,13 @@ GT_FUNCTION(0x08ADA86Cu, commit_read_bytes, Void, (Game &game, u32 self, s32 cou
     }
     if (count > 0) {
         call_enter_hook(game);
-        u32 position = target->f3C;
-        const u32 size = target->f2C;
+        u32 position = target->position;
+        const u32 size = target->size;
         position += static_cast<u32>(count);
         while (static_cast<s32>(position) >= static_cast<s32>(size)) position -= size;
-        const u32 remaining = target->f40 - static_cast<u32>(count);
-        target->f3C = position;
-        target->f40 = remaining;
+        const u32 remaining = target->limit - static_cast<u32>(count);
+        target->position = position;
+        target->limit = remaining;
         call_leave_hook(game);
     }
     run_callback_when_reached(game, target);
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08ADB278u, get_live_record, Word, (Game &game, u32 value, u32 comp
 // 0x08ADB33C: searches the table at a0 for key a1: entries start at +0x10, each an 8-byte header (word 0 = key, word 4 = size) followed by
 // its data, and the walk ends at word(a0 + 8). A match stores the size word at *a2 (when a2 is set) and returns the address after the header;
 // no match stores 0 at *a2 and returns 0.
-GT_FUNCTION(0x08ADB33Cu, func_08ADB33C, Word, (Game &game, Ptr<Object_08ADB33C> table, u32 key, Ptr<Object_08ADB33C_2> out)) {
+GT_FUNCTION(0x08ADB33Cu, lookup_sized_entry_by_key, Word, (Game &game, Ptr<Object_08ADB33C> table, u32 key, Ptr<Object_08ADB33C_2> out)) {
     const u32 end = table->f8;
     u32 offset = 0x10u;
     Ptr<Object_08ADB33C_entry> entry = table + offset;
@@ -730,7 +730,7 @@ GT_FUNCTION(0x08ADB33Cu, func_08ADB33C, Word, (Game &game, Ptr<Object_08ADB33C> 
 
 // 0x08ADB938: 0x08ADB278(value, 0x08C90DD0) answers an object: +0x8C becomes 1, +0x94 a1 and +0x90 0, then platform::dcache_writeback_invalidate_all runs;
 // v0 is 1 (0 when nothing was found).
-GT_FUNCTION(0x08ADB938u, func_08ADB938, Void, (Game &game, u32 value, Ptr<u8> argument_value)) {
+GT_FUNCTION(0x08ADB938u, mark_sgxd_record_active, Void, (Game &game, u32 value, Ptr<u8> argument_value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADB938_object> object = get_live_record(game, value, text_08C90DD0);
     if (object != 0u) {
@@ -741,7 +741,7 @@ GT_FUNCTION(0x08ADB938u, func_08ADB938, Void, (Game &game, u32 value, Ptr<u8> ar
     }
 }
 
-GT_FUNCTION(0x08ADB988u, func_08ADB988, Word, (Game &game, u32 id, Ptr<u8> source, u32 value, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADB988u, set_record_string_buffer, Word, (Game &game, u32 id, Ptr<u8> source, u32 value, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ADB938_object> record = get_live_record(game, id, text_08C90DDC);
     if (record == 0u) {
@@ -757,7 +757,7 @@ GT_FUNCTION(0x08ADB988u, func_08ADB988, Word, (Game &game, u32 id, Ptr<u8> sourc
 
 // Looks the name up through get_live_record; the answer's word at +0x94 is the result. When the out pointer is set, it
 // gets 1 if the object's word at +0x8C is 2, else 0.
-GT_FUNCTION(0x08ADBB4Cu, func_08ADBB4C, Word, (Game &game, u32 self, Ptr<u32> out, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADBB4Cu, get_record_value_and_string_flag, Word, (Game &game, u32 self, Ptr<u32> out, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADBB4C_found> found = get_live_record(game, self, text_08C90E00);
     u32 result = 0u;
@@ -769,7 +769,7 @@ GT_FUNCTION(0x08ADBB4Cu, func_08ADBB4C, Word, (Game &game, u32 self, Ptr<u32> ou
 }
 
 // 0x08ADBBA0: v1 = 0x08ADB278(value, 0x08C90E08); v0 = the word at +0x18 of it, or the table 0x08C90E14 when null.
-GT_FUNCTION(0x08ADBBA0u, func_08ADBBA0, Word, (Game &game, u32 value, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADBBA0u, get_record_table_or_default, Word, (Game &game, u32 value, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADBBA0_found> found = get_live_record(game, value, text_08C90E08);
     return found != 0u ? u32(found->f18) : table_08C90E14.address;
@@ -844,7 +844,7 @@ GT_FUNCTION(0x08ADBF4Cu, get_slot_data, Word, (Game &game, u32 value, u32 reques
     const Ptr<Object_08ADBF4C_table> table = Ptr<Object_08ADBF4C_record>(record)->f1C;
     if (table == 0u || slot < 0 || static_cast<s32>(Ptr<Object_08ADBF4C_record>(record)->f20) - 1 < slot) return 0u;
     const u32 bytes = table->f8[slot].f0;
-    size->f0 = bytes;
+    size->size = bytes;
     if (static_cast<s32>(bytes) <= 0) return 0u;
     const u32 offset = table->f8[slot].f4;
     if (static_cast<s32>(offset) <= 0) return 0u;

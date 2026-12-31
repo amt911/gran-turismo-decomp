@@ -34,9 +34,9 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
         put(game, inner + 0x1Cu + 4u * slot, 0u);
     }
     const u32 part = inner + 0xF8u;
-    func_08B95120(game, inner + 0x1F4u, word(game, inner + 0x1F4u + 8u));
-    func_08B93D3C(game, inner + 0x1DCu, word(game, inner + 0x1DCu + 8u));
-    func_08B95080(game, inner + 0x1C4u, word(game, inner + 0x1C4u + 8u));
+    release_string_tree(game, inner + 0x1F4u, word(game, inner + 0x1F4u + 8u));
+    free_tree_nodes_recursively(game, inner + 0x1DCu, word(game, inner + 0x1DCu + 8u));
+    release_holder_tree(game, inner + 0x1C4u, word(game, inner + 0x1C4u + 8u));
     const u32 first_block = word(game, inner + 0x13Cu);
     put(game, inner + 0xF8u, methods_08CC6850);
     if (first_block != 0u) release_block(game, first_block);
@@ -49,7 +49,7 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
     const u32 fourth_block = word(game, inner + 0xF4u);
     if (fourth_block != 0u) release_block(game, fourth_block);
     func_0887D4EC(game, inner + 0x88u);
-    func_0890AFC0(game, inner + 0x60u);
+    release_holder_via_vtable(game, inner + 0x60u);
     put(game, inner + 0x38u, methods_08CBFF08);
     func_0887C8E8(game, inner + 0x3Cu);
     put(game, inner + 0x38u, methods_08CD7118);

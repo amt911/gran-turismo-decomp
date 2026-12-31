@@ -29,14 +29,14 @@ u32 insert_bits(u32 target, u32 source, unsigned pos, unsigned size) {
 GT_FUNCTION(0x08998560u, mScrollClip_construct_2, Void, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x10u);
     mScrollable_construct_2(game, pointer_cast<mScrollable>(self));
-    self->f0 = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
+    self->method_table = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
     // ins a0, zero, 0, 3 then ins a0, v1(=2), 3, 2
     const u32 flags = insert_bits(insert_bits(self->f12C, 0u, 0u, 3u), 2u, 3u, 2u);
-    self->f38 = methods_08CCC078;
-    self->f124 = float_of(0x3E99999Au);
-    self->f128 = float_of(0x41200000u);
+    self->secondary_method_table = methods_08CCC078;
+    self->ease_factor = float_of(0x3E99999Au);
+    self->speed = float_of(0x41200000u);
     self->f12C = flags;
-    self->f120 = 0u;
+    self->mode = 0u;
     for (u32 offset = 0x130u; offset <= 0x154u; offset += 4u) {
         put(game, self + offset, 0u);
     }
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08998560u, mScrollClip_construct_2, Void, (Game &game, Ptr<Object_
     const u32 first = global->f0;
     self->f174 = second;
     put(game, self + 0x170u, first);
-    self->f178 = 1.0f;
+    self->follow_path_position = 1.0f;
     self->f17C = 0u;
     Holder_make_empty(game, self + 0x180u);
     func_089D8A54(game, self + 0x184u);

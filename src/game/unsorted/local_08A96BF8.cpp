@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A96BF8u, bitwise_and_argument, Word, (Game &game, u32 self, u32 
 }
 
 // Stores (signed byte of `self` or the number of the listed object) into `destination`.
-GT_FUNCTION(0x08A96C78u, func_08A96C78, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08A96C78u, bitwise_or_signed_byte_with_list, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
     return store_combined(game, self, destination, list, combine_or);
 }
 
@@ -90,68 +90,68 @@ GT_FUNCTION(0x08B1D9C8u, get_int64_value_or_default, DoubleWord, (Game &game, u3
     }
 }
 
-// Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08BE8DE8.
-GT_FUNCTION(0x08BE8E0Cu, func_08BE8E0C, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+// Initialises `node` with `value` and the two words of `pair_address`, then continues in push_free_node.
+GT_FUNCTION(0x08BE8E0Cu, initialize_widget_enlist_node, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
-    return func_08BE8DE8(game, node);
+    return push_free_node(game, node);
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08BEF030.
-GT_FUNCTION(0x08BEF04Cu, func_08BEF04C, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+GT_FUNCTION(0x08BEF04Cu, init_static_member_node, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
     return func_08BEF030(game, node);
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08BF5A9C.
-GT_FUNCTION(0x08BF5AC0u, func_08BF5AC0, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+GT_FUNCTION(0x08BF5AC0u, init_root_window_member_node, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
     return func_08BF5A9C(game, node);
 }
 
-// Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C02400.
+// Initialises `node` with `value` and the two words of `pair_address`, then continues in push_free_node_3.
 GT_FUNCTION(0x08C02424u, init_and_push_free_node_2, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
-    return func_08C02400(game, node);
+    return push_free_node_3(game, node);
 }
 
-// Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C06438.
+// Initialises `node` with `value` and the two words of `pair_address`, then continues in push_free_node_three.
 GT_FUNCTION(0x08C0645Cu, init_and_push_free_node_3, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
-    return func_08C06438(game, node);
+    return push_free_node_three(game, node);
 }
 
-// Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C07FE8.
-GT_FUNCTION(0x08C0800Cu, func_08C0800C, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+// Initialises `node` with `value` and the two words of `pair_address`, then continues in push_m.
+GT_FUNCTION(0x08C0800Cu, init_and_push_m, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
-    return func_08C07FE8(game, node);
+    return push_m(game, node);
 }
 
-// Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C09670.
-GT_FUNCTION(0x08C09694u, func_08C09694, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+// Initialises `node` with `value` and the two words of `pair_address`, then continues in push_m_2.
+GT_FUNCTION(0x08C09694u, init_and_push_m_2, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
-    return func_08C09670(game, node);
+    return push_m_2(game, node);
 }
 
-// Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C0B428.
-GT_FUNCTION(0x08C0B44Cu, func_08C0B44C, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+// Initialises `node` with `value` and the two words of `pair_address`, then continues in push_node_to_list_2.
+GT_FUNCTION(0x08C0B44Cu, register_frame_image_face_property, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
-    return func_08C0B428(game, node);
+    return push_node_to_list_2(game, node);
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in push_node_on_list_3.
-GT_FUNCTION(0x08C12044u, func_08C12044, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+GT_FUNCTION(0x08C12044u, init_and_push_list3_node, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
     return push_node_on_list_3(game, node);
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C14714.
-GT_FUNCTION(0x08C14738u, func_08C14738, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+GT_FUNCTION(0x08C14738u, init_and_push_box_node, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
     return func_08C14714(game, node);
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C18E94.
-GT_FUNCTION(0x08C18EB0u, func_08C18EB0, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+GT_FUNCTION(0x08C18EB0u, init_and_push_named_entry_node, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
     return func_08C18E94(game, node);
 }

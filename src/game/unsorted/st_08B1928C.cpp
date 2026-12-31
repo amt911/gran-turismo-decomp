@@ -22,7 +22,7 @@ using namespace structured;
 
 // Looks up the name (a1) in the scope's list at scope+0xC using strcmp; on a miss, with recurse_word (low byte) set, retries in the
 // parent scope at scope+0x30. Returns the matching list node, or 0.
-GT_FUNCTION(0x08B1928Cu, func_08B1928C, Word, (Game &game, Ptr<Object_08B1928C> scope, Ptr<u8> name, u32 recurse_word)) {
+GT_FUNCTION(0x08B1928Cu, find_scope_entry_by_name, Word, (Game &game, Ptr<Object_08B1928C> scope, Ptr<u8> name, u32 recurse_word)) {
     u32 recurse = recurse_word & 0xFFu;
     for (;;) {
         GT_FRAME(0x20u);
@@ -80,11 +80,11 @@ GT_FUNCTION(0x08B1A2ACu, Class_08CD9310_construct, Void, (Game &game, Ptr<Object
         put8(game, object + 0x2Du, 0u);
         self->f0 = object;
         const Ptr<Object_08C4E810> block = static_cast<u32>(operator_new(game, 0x10u));
-        block->f0 = pointer_cast<Object_08B1A17C_table>(methods_08CD9310);
-        block->f4 = 1u;
-        block->f8 = 1u;
-        block->fC = object;
-        self->f4 = block;
+        block->method_table = pointer_cast<Object_08B1A17C_table>(methods_08CD9310);
+        block->use_count = 1u;
+        block->weak_count = 1u;
+        block->owned_object = object;
+        self->shared = block;
     }
     ignore_variadic_arguments(game, self + 4u, object, object, 1u);
 }

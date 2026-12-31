@@ -27,7 +27,7 @@ u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_
     GT_LOCAL(u32, holder_slot, 0xCu);
     GT_LOCAL(u32, first_text, 8u);
     GT_LOCAL(u32, second_text, 4u);
-    func_089C9C34(game, address_of(holder_slot));
+    get_shared_manager_singleton(game, address_of(holder_slot));
     const u32 holder = holder_slot;
     if (holder == 0u) gt_core_null_object_check(game);
     u32 object = word(game, pair_value);

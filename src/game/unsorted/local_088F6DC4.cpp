@@ -50,13 +50,13 @@ GT_FUNCTION(0x089E0440u, set_texture_rect, Word, (Game &game, Ptr<mImageFace> se
     const float left = psp_add(x, 0.0f);
     const float top = psp_add(y, 0.0f);
     self->f1F8 = right;
-    self->f204 = bottom;
-    self->f1F4 = top;
-    self->f200 = left;
-    self->f1E8[0u].f0 = left;
-    self->f1E8[0u].f4 = top;
-    self->f1F0 = right;
-    self->f1FC = bottom;
+    self->texture_bottom_2 = bottom;
+    self->texture_top_1 = top;
+    self->texture_left_2 = left;
+    self->texture_rect[0u].f0 = left;
+    self->texture_rect[0u].f4 = top;
+    self->texture_right_1 = right;
+    self->texture_bottom_1 = bottom;
     return update_boxes_match_flag(game, self);
 }
 

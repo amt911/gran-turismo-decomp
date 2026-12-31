@@ -100,7 +100,7 @@ GT_FUNCTION(0x08BF1E38u, func_08BF1E38, Void, (Game &game, Ptr<Object_08808D54> 
     pair_call_b_void(game, self, name, second, third, method_08C8C240, 0x08BF1D18u);
 }
 
-GT_FUNCTION(0x08BF3968u, func_08BF3968, Word, (Game &game, Ptr<Object_0899B224> self, u32 name, Ptr<Object_08BF3968_2> second, Ptr<Object_08BF3968_3> third)) {
+GT_FUNCTION(0x08BF3968u, register_scroll_area_member, Word, (Game &game, Ptr<Object_0899B224> self, u32 name, Ptr<Object_08BF3968_2> second, Ptr<Object_08BF3968_3> third)) {
     return pair_call_b(game, self, name, second, third, method_08C8C3B8, 0x08BF3848u);
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C09A84u, func_08C09A84, Void, (Game &game, u32 self, u32 name, u
     pair_call_b_void(game, self, name, second, third, method_08C8D6A0, 0x08C09964u);
 }
 
-GT_FUNCTION(0x08C103C8u, func_08C103C8, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08C103C8u, register_color_object_bound_member, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
     pair_call_b_void(game, self, name, second, third, method_08C8DC90, 0x08C102A8u);
 }
 

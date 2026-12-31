@@ -66,10 +66,10 @@ void destroy_container(Game &game, u32 address) {
 
 } // namespace
 
-GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
+GT_FUNCTION(0x08ACFAF0u, destroy_08acefd4_members_and_elements, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = methods_08CD6B38;
+        self->method_table = methods_08CD6B38;
         delete_both_mutexes_2(game, self + 0x5F8u);
         delete_both_mutexes_2(game, self + 0x528u);
         Class_08CD77F0_destroy(game, self + 0x44Cu);

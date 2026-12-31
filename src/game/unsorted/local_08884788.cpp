@@ -13,7 +13,7 @@ using namespace structured;
 namespace {
 
 u32 read_field(Game &game, u32 slot, u32 chunk, u32 index) {
-    func_08AC2730(game, slot, chunk, index);
+    lookup_variable_stride_entry(game, slot, chunk, index);
     const u32 value = has_nonzero_target_word(game, slot);
     func_08AC26DC(game);
     return value;
@@ -26,7 +26,7 @@ GT_FUNCTION(0x08884788u, read_tagged_chunk, Word, (Game &game, Ptr<Object_0886AA
     GT_LOCAL(Object_08AC2900, local_0, 0u);
     const u32 tag = func_08AC2690(game, chunk);
     if (tag == 0x4C505242u) {
-        func_08AC2730(game, address_of(local_0), chunk, 0u);
+        lookup_variable_stride_entry(game, address_of(local_0), chunk, 0u);
         const u32 value = func_08AC2900(game, &local_0);
         func_08AC26DC(game);
         update_halfword_from_lookup(game, pointer_cast<Object_08884758>(self));
@@ -43,35 +43,35 @@ GT_FUNCTION(0x08884788u, read_tagged_chunk, Word, (Game &game, Ptr<Object_0886AA
         const u32 field6 = read_field(game, frame.at(0xCu), chunk, 6u);
         const u32 field7 = read_field(game, frame.at(8u), chunk, 7u);
         const u32 field8 = read_field(game, frame.at(4u), chunk, 8u);
-        u32 flags = self->f10;
+        u32 flags = self->flags;
         flags = (flags & ~1u) | (word(game, frame.at(0x38u)) & 1u);
         flags = (flags & ~2u) | ((field1 & 1u) << 1);
         flags = (flags & ~4u) | ((field6 & 1u) << 2);
-        self->f10 = flags;
+        self->flags = flags;
         const u32 f3 = word(game, frame.at(0x30u));
         const u32 f2 = word(game, frame.at(0x34u));
         u32 bits;
         if (field5 != 0u) {
             bits = (f3 != 0u) ? 0u : 0x20u;
             if (field4 == 0u) bits |= 4u;
-            self->fC = pointer_cast<Object_08880D70>(Ptr<Object_088737EC>(bits));
+            self->target = pointer_cast<Object_08880D70>(Ptr<Object_088737EC>(bits));
         } else if (field8 != 0u) {
             bits = (f2 != 0u) ? 0u : 0x80u;
             if (f3 == 0u) bits |= 0x10u;
             if (field4 == 0u) bits |= 2u;
-            self->fC = pointer_cast<Object_08880D70>(Ptr<Object_088737EC>(bits));
+            self->target = pointer_cast<Object_08880D70>(Ptr<Object_088737EC>(bits));
         } else if (field7 != 0u) {
-            self->fC = (f2 != 0u) ? 0x10000u : 0x10080u;
+            self->target = (f2 != 0u) ? 0x10000u : 0x10080u;
         } else {
             bits = (f2 != 0u) ? 0u : 0x80u;
             if (f3 == 0u) bits |= 8u;
             if (field4 == 0u) bits |= 1u;
-            self->fC = pointer_cast<Object_08880D70>(Ptr<Object_088737EC>(bits));
+            self->target = pointer_cast<Object_08880D70>(Ptr<Object_088737EC>(bits));
         }
     } else if (tag == 0x44495350u) {
         const u32 value = read_field(game, frame.at(0x28u), chunk, 0u);
-        const u32 flags = self->f10;
-        self->f10 = (flags & ~8u) | ((value & 1u) << 3);
+        const u32 flags = self->flags;
+        self->flags = (flags & ~8u) | ((value & 1u) << 3);
     }
     return 0u;
 }

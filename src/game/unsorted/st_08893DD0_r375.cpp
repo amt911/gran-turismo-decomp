@@ -64,8 +64,8 @@ GT_FUNCTION(0x08893DD0u, write_array_to_buffer, Word, (Game &game, Ptr<Object_08
 // before it is written) and returns a1 + 0xC0.
 GT_FUNCTION(0x088972BCu, load_from_buffer, Word, (Game &game, Ptr<Object_08866510_4> object, u32 source)) {
     GT_FRAME(0x10u);
-    set_default_codes(game, address_of(object->f8));
-    const Ptr<Object_088972BC_block> block = object->f0;
+    set_default_codes(game, address_of(object->codes));
+    const Ptr<Object_088972BC_block> block = object->block;
     u32 offset = 0u;
     for (; offset < 0x80u; offset += 0x10u) {
         u32 chunk[4];
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088972BCu, load_from_buffer, Word, (Game &game, Ptr<Object_0886651
 
 // Whether the records at a0 and a1 agree: the word at +4, the bytes +8..+0xB, the three entries from +0x38 (0x08932494),
 // the block at +0xC (0x0895832C), the bytes +0x2C..+0x2F, the word at +0x30, the halfwords +0x4B8..+0x4BE and the word +0x4D0.
-GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> left, Ptr<Object_088A76F8_1> right)) {
+GT_FUNCTION(0x088A76F8u, are_car_parameter_records_equal, Word, (Game &game, Ptr<Object_088A76F8> left, Ptr<Object_088A76F8_1> right)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const u32 left_id = left->f4;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> 
 
 // Asks the object at +0xC of self (0x089559D0, zero float argument, a1 passed on), or answers 0.0 without one.
 GT_FUNCTION(0x088A8F08u, Class_08CC2CB8_get_fourth_progress_value, Float, (Game &game, Ptr<Object_08899D84> self)) {
-    const Ptr<Car> object = self->fC;
+    const Ptr<Car> object = self->car;
     if (object != 0u) return blend_fourth_progress_value(game, object, 0.0f);
     return 0.0f;
 }

@@ -100,7 +100,7 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(Object_08BAEC80, local_20, 0x20u);
     GT_LOCAL(Object_08B10170, local_200, 0x200u);
     gt_libc_page_heap_heap_lock(game, lock);
-    if (self->fB == 0u || self->fA != 0u) {
+    if (self->shared_sources_ready == 0u || self->fA != 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
         return;
     }
@@ -146,28 +146,28 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
         const u32 size = word(game, frame.at(0x190u));
         put(game, frame.at(0x2C0u), size);
         fetch_shared(game, self, size, address_of(shared[0]));
-        func_08B10170(game, &local_200, first_path, shared[0], word(game, frame.at(0x2C0u)), 1u);
+        build_file_record_with_empty_ranges(game, &local_200, first_path, shared[0], word(game, frame.at(0x2C0u)), 1u);
         copy_result(game, first_result, address_of(local_200));
         if (word(game, first_result) == 0u) {
             {
                 u32 temp = frame.at(0x2Cu);
-                const Ptr<Object_088FF228_target> target = address_of(self->f0->f28);
+                const Ptr<Object_088FF228_target> target = address_of(self->f0->resource_table);
                 const u32 count = shared[1];
                 const u32 pointer = shared[0];
                 put(game, temp + 4u, count);
                 put(game, temp, pointer);
                 if (count != 0u) (void)add_word(game, count + 4u, 1u);
                 target->f0 = word(game, temp);
-                func_08BAEF98(game, address_of(target->f4), temp + 4u);
+                assign_shared_pointer_retain_release(game, address_of(target->f4), temp + 4u);
                 release(game, word(game, temp + 4u));
             }
-            relocate_and_swap_header(game, self->f0->f28.f0);
+            relocate_and_swap_header(game, self->f0->resource_table.f0);
         } else {
             {
                 Ptr<Object_08898918_1> data = self->f0;
-                const u32 count = data->f28.f4.f0;
-                data->f28.f0 = 0u;
-                data->f28.f4.f0 = 0u;
+                const u32 count = data->resource_table.f4.f0;
+                data->resource_table.f0 = 0u;
+                data->resource_table.f4.f0 = 0u;
                 release(game, count);
             }
         }
@@ -179,28 +179,28 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     const u32 second_size = word(game, frame.at(0x150u));
     if (word(game, first_result) == 0u) {
         fetch_shared(game, self, second_size, address_of(shared[0]));
-        func_08B10170(game, frame.at(0x280u), second_path, shared[0], second_size, 1u);
+        build_file_record_with_empty_ranges(game, frame.at(0x280u), second_path, shared[0], second_size, 1u);
         copy_result(game, second_result, frame.at(0x280u));
         if (word(game, second_result) == 0u) {
             {
                 u32 temp = frame.at(0x24u);
-                const Ptr<Object_088FF228_target_v2> target = address_of(self->f0->f34);
+                const Ptr<Object_088FF228_target_v2> target = address_of(self->f0->second_resource_table);
                 const u32 count = shared[1];
                 const u32 pointer = shared[0];
                 put(game, temp + 4u, count);
                 put(game, temp, pointer);
                 if (count != 0u) (void)add_word(game, count + 4u, 1u);
                 target->f0 = word(game, temp);
-                func_08BAEF98(game, address_of(target->f4), temp + 4u);
+                assign_shared_pointer_retain_release(game, address_of(target->f4), temp + 4u);
                 release(game, word(game, temp + 4u));
             }
-            rebase_big_endian_object_2(game, self->f0->f34.f0);
+            rebase_big_endian_object_2(game, self->f0->second_resource_table.f0);
         } else {
             {
                 Ptr<Object_08898918_1> data = self->f0;
-                const u32 count = data->f34.f4.f0;
-                data->f34.f0 = 0u;
-                data->f34.f4.f0 = 0u;
+                const u32 count = data->second_resource_table.f4.f0;
+                data->second_resource_table.f0 = 0u;
+                data->second_resource_table.f4.f0 = 0u;
                 release(game, count);
             }
         }
@@ -209,10 +209,10 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
 
     const Ptr<Object_088FF228_request> request = static_cast<u32>(operator_new(game, 0x3Cu));
     RecursiveLock_reset(game, address_of(request->f0));
-    request->f0.f2C.f0 = 0u;
+    request->f0.node.f0 = 0u;
     put8(game, request + 0x30u, 0u);
-    request->f0.f2C.f8.f0 = 0u;
-    request->f0.f2C.f8.f4 = 0u;
+    request->f0.node.f8.f0 = 0u;
+    request->f0.node.f8.f4 = 0u;
     put(game, request_slot, request);
     create_shared_object_2(game, frame.at(0x1Cu), self->f0, address_of(name_path), third_path, request_slot);
     advance_state_machine(game, word(game, frame.at(0x1Cu)));
@@ -226,7 +226,7 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
 
     const Ptr<Object_088FF228_submitted> submitted = word(game, request_slot);
     RecursiveLock_acquire(game, address_of(submitted->f0));
-    if (submitted->f0.f2C.f0 != 0u && u8_at(game, submitted + 0x30u) == 0u) {
+    if (submitted->f0.node.f0 != 0u && u8_at(game, submitted + 0x30u) == 0u) {
         put8(game, submitted + 0x30u, 1u);
         wait_releasing_lock(game, address_of(submitted->f0));
         put8(game, submitted + 0x30u, 0u);
@@ -234,24 +234,24 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     RecursiveLock_release(game, address_of(submitted->f0));
     if (self->f0->f3C != 0u) (void)relocate_entry_table(game, self->f0->f3C);
 
-    if (self->f0->f20 == 0u || self->f9 == 0u) {
+    if (self->f0->owner == 0u || self->f9 == 0u) {
         self->f9 = 1u;
     } else {
         libc_strncpy(game, address_of(self->f0->f44), &name_path, 0x20u);
         const Ptr<Object_08898918_1> block = self->f0;
-        if (block->f28.f0 != 0u) {
-            const Ptr<Object_088FE3A4_owner> model = block->f20;
+        if (block->resource_table.f0 != 0u) {
+            const Ptr<Object_088FE3A4_owner> model = block->owner;
             const Ptr<Object_088FE3A4_inner> parts = model != 0u ? Ptr<Object_088FE3A4_inner>(model->f48) : nullptr;
-            const u32 first_part = find_first_list_value_by_key(game, block->f28.f0, 1u);
-            const Ptr<Object_088FE3A4_owner> first_model = self->f0->f20;
+            const u32 first_part = find_first_list_value_by_key(game, block->resource_table.f0, 1u);
+            const Ptr<Object_088FE3A4_owner> first_model = self->f0->owner;
             const Ptr<Object_088FE3A4_inner> first_source = first_model != 0u ? Ptr<Object_088FE3A4_inner>(first_model->f48) : nullptr;
             const u32 first = func_08BCF6F4(game, first_part, first_source->f64);
             parts->f64 = first;
             const Ptr<Object_08898918_1> again = self->f0;
-            const Ptr<Object_088FE3A4_owner> second_model = again->f20;
+            const Ptr<Object_088FE3A4_owner> second_model = again->owner;
             const Ptr<Object_088FE3A4_inner> second_parts = second_model != 0u ? Ptr<Object_088FE3A4_inner>(second_model->f48) : nullptr;
-            const u32 second_part = find_first_list_value_by_key(game, again->f28.f0, 4u);
-            const Ptr<Object_088FE3A4_owner> third_model = self->f0->f20;
+            const u32 second_part = find_first_list_value_by_key(game, again->resource_table.f0, 4u);
+            const Ptr<Object_088FE3A4_owner> third_model = self->f0->owner;
             const Ptr<Object_088FE3A4_inner> second_source = third_model != 0u ? Ptr<Object_088FE3A4_inner>(third_model->f48) : nullptr;
             const u32 second = func_08BCF6F4(game, second_part, second_source->f68);
             second_parts->f68 = second;
@@ -261,28 +261,28 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
 
     const Ptr<Object_088FF228_pending> pending = word(game, request_slot);
     RecursiveLock_acquire(game, address_of(pending->f0));
-    if (pending->f0.f2C.f0 == 0u) {
+    if (pending->f0.node.f0 == 0u) {
         RecursiveLock_release(game, address_of(pending->f0));
         const Ptr<Object_088FF228_callback_pair> callback_pair = pending + 0x34u;
         const Ptr<Object_088FF228_callback> callback = callback_pair->f4;
         if (callback != 0u) {
-            call_pointer(game, *callback->f0, {callback, pending->f0.f2C.f8.f0});
+            call_pointer(game, *callback->f0, {callback, pending->f0.node.f8.f0});
             callback_pair->f4 = 0u;
-            pending->f0.f2C.f8.f0 = 0u;
+            pending->f0.node.f8.f0 = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, pending);
     } else {
         Ptr<Object_088FF228_object> object = 0u;
         Ptr<Object_088FF228_owner> owner = 0u;
-        pending->f0.f2C.f0 -= 1u;
-        if (pending->f0.f2C.f0 == 0u) {
-            const Ptr<Object_088FF228_object> queued = pending->f0.f2C.f8.f0;
+        pending->f0.node.f0 -= 1u;
+        if (pending->f0.node.f0 == 0u) {
+            const Ptr<Object_088FF228_object> queued = pending->f0.node.f8.f0;
             if (queued != 0u) {
-                owner = pending->f0.f2C.f8.f4;
+                owner = pending->f0.node.f8.f4;
                 object = queued;
-                pending->f0.f2C.f8.f0 = 0u;
-                pending->f0.f2C.f8.f4 = 0u;
+                pending->f0.node.f8.f0 = 0u;
+                pending->f0.node.f8.f4 = 0u;
             }
             if (u8_at(game, pending + 0x30u) != 0u) (void)pulse_first_waiter(game, address_of(pending->f0));
         }

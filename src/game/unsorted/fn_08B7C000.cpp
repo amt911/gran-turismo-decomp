@@ -210,7 +210,7 @@ GT_FUNCTION(0x08B7E884u, func_08B7E884, Word, (Game &game, u32 handle, u32 objec
 }
 
 GT_FUNCTION(0x08B7E88Cu, func_08B7E88C, Word, (Game &game, u32 code, u32 value, u32 mode)) {
-    return func_08B77524(game, code, value, mode);
+    return seek_file_translate_codes(game, code, value, mode);
 }
 
 GT_FUNCTION(0x08B7E894u, func_08B7E894, Word, (Game &game, u32 handle, u32 buffer, u32 size)) {
@@ -238,17 +238,17 @@ GT_FUNCTION(0x08B7E8D0u, func_08B7E8D0, Void, (Game &)) {
 // are copied to its 0x3FD..0x3FF, last first. Answers 0, or -1 when the allocation fails.
 GT_FUNCTION(0x08B7EE5Cu, grow_pushback_buffer, Word, (Game &game, Ptr<Object_08B6197C_1> self)) {
     GT_FRAME(0x20u);
-    if (self->f30 != self + 0x40u) {
-        const u32 count = self->f34;
+    if (self->ungetc_pointer != self + 0x40u) {
+        const u32 count = self->pushback_capacity;
         const u32 first = libc_reent(game);
-        const Ptr<Object_08B789A4_base_release_ungetc> buffer = func_08B35EB8(game, first, address_of(self->f30->f0[0u]), count * 2u);
+        const Ptr<Object_08B789A4_base_release_ungetc> buffer = func_08B35EB8(game, first, address_of(self->ungetc_pointer->f0[0u]), count * 2u);
         if (buffer == 0u) {
             return 0xFFFFFFFFu;
         }
         gt_libc_memcpy(game, buffer + count, address_of(buffer->f0[0u]), count);
-        self->f34 = count * 2u;
-        self->f0 = buffer + count;
-        self->f30 = buffer;
+        self->pushback_capacity = count * 2u;
+        self->cursor = buffer + count;
+        self->ungetc_pointer = buffer;
         return 0u;
     }
     const u32 first = libc_reent(game);
@@ -256,10 +256,10 @@ GT_FUNCTION(0x08B7EE5Cu, grow_pushback_buffer, Word, (Game &game, Ptr<Object_08B
     if (buffer == 0u) {
         return 0xFFFFFFFFu;
     }
-    self->f34 = 0x400u;
-    self->f30 = buffer;
-    for (s32 k = 2; k != -1; --k) buffer->f3FD.f0[k] = self->f40.f0[k];
-    self->f0 = address_of(buffer->f3FD);
+    self->pushback_capacity = 0x400u;
+    self->ungetc_pointer = buffer;
+    for (s32 k = 2; k != -1; --k) buffer->f3FD.f0[k] = self->ungetc_buffer.f0[k];
+    self->cursor = address_of(buffer->f3FD);
     return 0u;
 }
 

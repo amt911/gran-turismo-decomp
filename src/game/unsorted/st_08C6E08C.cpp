@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     put(game, frame.at(0x3Cu), locale);
     if (cache == 0u) {
         const Ptr<Object_08C595BC> created = operator_new(game, 0x68u);
-        created->f0 = methods_08CDBAD8;
+        created->method_table = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;
         created->fC = 0u;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
         created->f20 = 0u;
         created->f24 = 0u;
         created->f25 = 0u;
-        created->f64 = 0u;
+        created->owns_buffers = 0u;
         func_08C661C4(game, created, word(game, frame.at(0x3Cu)));
         install_slot_entry(game, word(game, word(game, frame.at(0x3Cu))), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = cache_entry->f0;

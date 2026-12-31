@@ -38,11 +38,11 @@ void build_record_object(Game &game, u32 self, u32 text, u32 from, u32 to, u32 v
     put(game, block + 0x14u, from0);
     put(game, block + 0x20u, to1);
     put(game, block + 0x1Cu, to0);
-    Symbol_release(game, &local.f0);
+    Symbol_release(game, &local.symbol);
     local_0 = block;
-    func_08A5D414(game, &pointer.f0, address_of(local_0));
+    func_08A5D414(game, &pointer.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, self, &pointer);
-    gt_core_holder_destroy(game, &pointer.f0);
+    gt_core_holder_destroy(game, &pointer.value_holder);
 }
 
 } // namespace

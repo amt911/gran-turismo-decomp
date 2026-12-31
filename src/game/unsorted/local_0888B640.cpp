@@ -110,14 +110,14 @@ GT_FUNCTION(0x08A9661Cu, raise_byte_to_power, Word, (Game &game, Ptr<Object_08A9
 // An item already marked goes to merge_chains_of_two_objects instead.
 GT_FUNCTION(0x08B02FD4u, add_item_to_chain, Word, (Game &game, Ptr<Object_08AFD994_1> list, Ptr<Object_08B02F64_4> link, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> item)) {
     if (link == 0u) return link;
-    const u32 flags = item->fE2;
+    const u32 flags = item->flags;
     if ((flags & 0x4000u) != 0u) return merge_chains_of_two_objects(game, list, other, item, item, link, flags | 0x4000u, other, list);
-    const u32 inherited = other->fEA;
-    item->fE2 = flags | 0x4000u;
-    item->fEA = inherited;
-    item->fEE = link->f0;
+    const u32 inherited = other->slot_index;
+    item->flags = flags | 0x4000u;
+    item->slot_index = inherited;
+    item->link_index = link->f0;
     // Items are 0xF0 bytes: / 16, then exactly / 15 by the inverse.
-    const u32 units = static_cast<u32>(signed_of(item - list->f0.f0) >> 4);
+    const u32 units = static_cast<u32>(signed_of(item - list->record_array.begin) >> 4);
     const u32 count = link->f2;
     const u32 bumped = static_cast<u32>(signed_of(count << 18) >> 18) + 1u;
     link->f0 = units * 0xEEEEEEEFu;

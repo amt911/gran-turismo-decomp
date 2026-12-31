@@ -18,7 +18,7 @@ using namespace structured;
 
 // Inserts the text holder into the list of `owner` as a new 0x18-byte node (sorted by 0x08B36170 when `force_left` is clear and
 // `node` is not the list head); returns the new node.
-GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> owner, u32 force_left, Ptr<Object_08C333A0_2> node, Ptr<Object_08C333A0_3> holder)) {
+GT_FUNCTION(0x08C333A0u, insert_text_node_2, Word, (Game &game, Ptr<Object_08C333A0> owner, u32 force_left, Ptr<Object_08C333A0_2> node, Ptr<Object_08C333A0_3> holder)) {
     GT_FRAME(0x30u);
     const u32 head = owner + 4u;
     bool left = true;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C351DCu, destroy_holders_3, Void, (Game &game, Ptr<u32> value, u
 
 // Copies the 0xC-byte records in [source, end) to destination (the word at +0, the string through 0x08AAE214 at +4 and the
 // byte at +8); returns the destination after the last record.
-GT_FUNCTION(0x08C3564Cu, func_08C3564C, Word, (Game &game, Ptr<Object_08C35198> value, u32 source_end, u32 destination)) {
+GT_FUNCTION(0x08C3564Cu, copy_construct_word_string_byte_records, Word, (Game &game, Ptr<Object_08C35198> value, u32 source_end, u32 destination)) {
     const Ptr<Object_08C35198> source = value;
     const u32 end = source_end;
     GT_FRAME(0x20u);

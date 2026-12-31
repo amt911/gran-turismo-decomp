@@ -52,18 +52,18 @@ GT_FUNCTION(0x08C728CCu, insert_c_string, Word, (Game &game, Ptr<u32> stream, Pt
     bool wrote = false;
     if (u8_at(game, sentry) != 0u && text != 0u) {
         const Ptr<Object_08B659B4> ios = ios_of(game, stream);
-        const u32 width = ios->f8;
+        const u32 width = ios->width;
         u32 count = gt_libc_strlen(game, text);
         if (static_cast<s32>(count) < static_cast<s32>(width)) {
             // A narrower text is padded to the width in a frame buffer.
             padding.emplace(game, (width + 0x1Eu) & ~0xFu);
             const u32 buffer = padding.at(0u);
-            if (ios->f75 == 0u) {
+            if (ios->has_fill == 0u) {
                 const u32 fill = func_08C5477C(game, ios, 0x20u);
-                ios->f74 = fill;
-                ios->f75 = 1u;
+                ios->fill_char = fill;
+                ios->has_fill = 1u;
             }
-            const u32 fill_byte = static_cast<u32>(ios->f74);
+            const u32 fill_byte = static_cast<u32>(ios->fill_char);
             (void)write_padded_number(game, ios, fill_byte, buffer, text, width, count, 0u);
             text = buffer;
             count = width;

@@ -134,13 +134,13 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     if (tested(((flags ^ 0x10u) & 0x10u) == 0u, fieldE) >= 0x400u) state_bits |= 2u;
     if (tested(((flags ^ 2u) & 2u) == 0u, field8) >= 0x400u) state_bits |= 4u;
     state_bits &= 0xFFu;
-    const u32 previous_bits = constants->f50E;
-    constants->f50E = state_bits;
-    constants->f50F = state_bits & ~previous_bits & 0xFFu;
+    const u32 previous_bits = constants->previous_bits;
+    constants->previous_bits = state_bits;
+    constants->new_bits = state_bits & ~previous_bits & 0xFFu;
 
     // The byte at constants+4 as an unsigned value (its +6 case is compared again at 0x08953FA8, and the last call
     // receives the 0/1 answer as a3).
-    const u32 type = constants->f4;
+    const u32 type = constants->transmission_type;
     const bool type6 = type == 6u && (field2 != 0 || fieldC != 0);
     put(game, frame.at(0x74u), type);
     put(game, frame.at(0x64u), type6 ? 1u : 0u);
@@ -148,13 +148,13 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     // 0x08952D1C..0x08952D68: the signed half at +4 as the transmission target at constants+0x508; mode 0 keeps only
     // its sign (+-0x2000) and zero stays zero.
     if (mode != 0u) {
-        constants->f508 = static_cast<u32>(field4);
+        constants->input_value = static_cast<u32>(field4);
     } else if (field4 == 0) {
-        constants->f508 = 0u;
+        constants->input_value = 0u;
     } else if (field4 > 0) {
-        constants->f508 = 0x2000u;
+        constants->input_value = 0x2000u;
     } else {
-        constants->f508 = static_cast<u32>(-0x2000);
+        constants->input_value = static_cast<u32>(-0x2000);
     }
 
     // 0x08952D68..0x08952D94: constants+0x50A is cleared unless the +6 half is the "held" value (0 when bit 1 of the
@@ -177,22 +177,22 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     // 0x08952DF8..0x08952EA0: the transmission state (constants+0x50C = gear, +0x50D = a sub-state) from the record's
     // mode byte; +4 == 0 keeps the previous gear (only 3 and 0 fall back to 1).
     if (mode == 4u) {
-        constants->f50C = 0u;
+        constants->gear_state = 0u;
         constants->f50D = 0u;
     } else if (mode == 6u) {
-        constants->f50C = 3u;
+        constants->gear_state = 3u;
         constants->f50D = 0u;
     } else if (mode == 7u) {
-        constants->f50C = 3u;
+        constants->gear_state = 3u;
         constants->f50D = 1u;
     } else if (mode == 8u) {
-        constants->f50C = 3u;
+        constants->gear_state = 3u;
         constants->f50D = 2u;
     } else if (field4 == 0) {
-        const u32 gear = constants->f50C;
-        if (gear == 3u || gear == 0u) constants->f50C = 1u;
+        const u32 gear = constants->gear_state;
+        if (gear == 3u || gear == 0u) constants->gear_state = 1u;
     } else {
-        constants->f50C = mode == 2u ? 2u : 1u;
+        constants->gear_state = mode == 2u ? 2u : 1u;
         constants->f50D = 0u;
     }
 
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     const Ptr<CarState> first_constants = constants;  // the original's copy (loaded in the delay slot of the 0x0893ECA4 call), used from 0x08953F84 on
     constants = car->state;
     chassis = car->record;  // 0x08952EB4: reloaded after the calls above
-    const Single old_position = Single(constants->f51C);
+    const Single old_position = Single(constants->steering_range);
     put(game, frame.at(0x5Cu), mode == 0u ? 1u : 0u);
     put_single(game, frame.at(0x58u), old_position);
 
@@ -229,10 +229,10 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
         Single position = speed_word;
         if (position < 0.0f) position = 0.0f;
         if ((kind - 2u) < 2u) {
-            gain = Single(evaluate_curve_at(game, address_of(chassis->fFC), position.v));
+            gain = Single(evaluate_curve_at(game, address_of(chassis->third_curve), position.v));
             params = kParamsB;
         } else {
-            gain = Single(evaluate_curve_at(game, address_of(chassis->f84), position.v));
+            gain = Single(evaluate_curve_at(game, address_of(chassis->first_curve), position.v));
         }
     }
     if (func_08949A08(game, chassis) != 0u) params = kParamsC;
@@ -246,21 +246,21 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     Single speed = Single(constants->speed);
     if (u8_at(game, kState + 0x1CEu) != 0u) {
         const u32 variant = u8_at(game, kState + 0x1CEu);
-        if ((constants->fC & 1u) == 0u && kTwoPointSevenValue < speed) {
-            const Single x = ps(Single(constants->f764), Single(constants->position[0u]));
-            const Single y = ps(Single(constants->f768), Single(constants->position[1u]));
+        if ((constants->state_flags & 1u) == 0u && kTwoPointSevenValue < speed) {
+            const Single x = ps(Single(constants->x), Single(constants->position[0u]));
+            const Single y = ps(Single(constants->y), Single(constants->position[1u]));
             Single angle = 0.0f;
             if (variant == 1u) {
-                const Single radius = Single(constants->f6DC);
+                const Single radius = Single(constants->planar_speed);
                 const Single dx = pd(Single(constants->velocity.f0[1u]), radius);
                 const Single dy = pd(Single(constants->velocity.f0[0u]), radius);
                 const Single distance = pa(pm(x, x), pm(y, y));
                 const Single numerator = pm(pm(radius, kNegativeTwo), ps(pm(x, dx), pm(y, dy)));
-                const Single arm = ps(Single(constants->f6C8),
+                const Single arm = ps(Single(constants->lateral_speed),
                                      pm(pd(numerator, distance), Single(chassis->f10[0u])));
                 angle = arc_tangent(game, -arm, speed);
             } else if (variant == 2u) {
-                const Single z = ps(Single(constants->f76C), Single(constants->position[2u]));
+                const Single z = ps(Single(constants->z), Single(constants->position[2u]));
                 const Single first = ps(pa(pa(pm(x, Single(constants->right.x)), pm(y, Single(constants->right.y))),
                                           pm(z, Single(constants->right.z))),
                                        Single(chassis->f10[0u]));
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     if (driving) {
         // 0x08953164..0x08953194: the block's first entry scales the travel by the gear's factor.
         if (params->f0 != 0u) {
-            travel *= Single(params->f4[u32(constants->f7) >> 4 & 1u]);
+            travel *= Single(params->f4[u32(constants->option_flags) >> 4 & 1u]);
         }
         // 0x0895319C..0x08953218: the second entry pulls the travel toward zero by the angle it reports.
         if (params->fC != 0u && kTwoPointSevenValue < speed) {
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
         speed = Single(constants->speed);
         // 0x0895321C..0x08953348: the third entry (constants+0x60 is the strength) scales the travel and both sides
         // of the mean, its factors clamped at 0.5.
-        const Single strength = Single(constants->f58.z);
+        const Single strength = Single(constants->side_axis.z);
         if (params->f18 == 0u) {
             upper = gain;
             lower = negative_gain;
@@ -338,32 +338,32 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     // The block's +0x28 / +0x34 words are read again at each use (a callee in between may have changed them).
     const auto select_word = [&]() { return static_cast<s32>(params->f28); };
     const auto transmission_word = [&]() { return static_cast<s32>(params->f34); };
-    const Single travel_factor = Single(constants->f568);
-    const Single velocity_factor = Single(constants->f720);
+    const Single travel_factor = Single(constants->travel_factor);
+    const Single velocity_factor = Single(constants->velocity_factor);
     Single reflected = travel;
     Single replacement_upper = upper;
     Single replacement_lower = lower;
     if (select_word() != 0) {
-        if (driving && kTwoPointSevenValue < speed && 0.0f < travel_factor * Single(constants->f6F8)) {
-            const Single arm = Single(constants->f6C8) +
+        if (driving && kTwoPointSevenValue < speed && 0.0f < travel_factor * Single(constants->body_yaw_rate)) {
+            const Single arm = Single(constants->lateral_speed) +
                               velocity_factor * Single(params->f30) -
-                              (Single(constants->f6F8) + travel_factor * Single(params->f2C)) *
+                              (Single(constants->body_yaw_rate) + travel_factor * Single(params->f2C)) *
                                   Single(chassis->f10[0u]);
             const Single delta = arc_tangent(game, -arm, speed) - travel;
             speed = Single(constants->speed);  // f6 is reloaded after the call on every path
-            if (Single(constants->f6F8) > 0.0f) {
+            if (Single(constants->body_yaw_rate) > 0.0f) {
                 replacement_upper = upper - delta;
                 if (select_word() < 2 && replacement_upper < 0.0f) replacement_upper = 0.0f;
-            } else if (Single(constants->f6F8) < 0.0f) {
+            } else if (Single(constants->body_yaw_rate) < 0.0f) {
                 replacement_lower = lower - delta;
                 if (select_word() < 2 && 0.0f < replacement_lower) replacement_lower = 0.0f;
             }
         }
     }
     if (transmission_word() != 0 && driving) {
-        const Single arm = Single(constants->f6C8) +
+        const Single arm = Single(constants->lateral_speed) +
                           velocity_factor * Single(params->f3C) -
-                          (Single(constants->f6F8) + travel_factor * Single(params->f38)) *
+                          (Single(constants->body_yaw_rate) + travel_factor * Single(params->f38)) *
                               Single(chassis->f10[0u]);
         const Single angle = arc_tangent(game, -arm, speed);
         reflected = travel - (angle - travel);
@@ -384,7 +384,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             if (travel > 0.0f) {
                 const s32 transmission_now = transmission_word();
                 if (transmission_now == 0 || !(travel_factor > 0.0f) ||
-                    !(Single(constants->f6F8) < 0.0f)) {
+                    !(Single(constants->body_yaw_rate) < 0.0f)) {
                     upper_v = travel;
                 } else if (transmission_now == 2) {
                     upper_v = reflected < 0.0f ? 0.0f : reflected;
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
                 if (select_b) upper_v = replacement_upper;
                 const s32 transmission_now = transmission_word();
                 if (transmission_now == 0 || !(travel_factor < 0.0f) ||
-                    !(Single(constants->f6F8) > 0.0f)) {
+                    !(Single(constants->body_yaw_rate) > 0.0f)) {
                     lower_v = travel;
                 } else if (transmission_now == 2) {
                     lower_v = reflected > 0.0f ? 0.0f : reflected;
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
                 }
             }
         }
-        const Single limit = Single(chassis->f78);
+        const Single limit = Single(chassis->max_steering_angle);
         if (limit < upper_v) upper_v = limit;
         const Single negative_limit = -limit;
         if (lower_v < negative_limit) lower_v = negative_limit;
@@ -416,7 +416,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     // threshold, and forced -1 / -3 when func_0895B59C answers non-zero.
     s32 gear = -1;
     if (single_at(game, kTwoPointSeven) < speed) {
-        const u32 selector = constants->f7;
+        const u32 selector = constants->option_flags;
         if ((selector & 0x10u) != 0u && driving) {
             gear = (static_cast<s32>(u8_at(game, kState + 0x1C0u)) << 1);
         } else if ((selector & 8u) != 0u && !driving) {
@@ -430,8 +430,8 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     put(game, frame.at(0x34u), static_cast<u32>(state34));
 
     if (driving) {
-        constants->f52C = float(upper);
-        constants->f528 = float(lower_clamped);
+        constants->upper_steering_limit = float(upper);
+        constants->lower_steering_limit = float(lower_clamped);
         // 0x089536C8..0x0895372C: the record's +4 half as the steer sign, or a 1/8192 scale of it when a mode byte is
         // present.
         Single sign_factor;
@@ -452,14 +452,14 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
                 }
             }
         }
-        const u32 selected = (constants->f50C ^ 2u) < 1u ? 1u : 0u;
+        const u32 selected = (constants->gear_state ^ 2u) < 1u ? 1u : 0u;
 
         if (params->fA8 != 0u) {
             // 0x08953740..0x08953960: the state block's own rate: func_0895549C's rate scales the travel, and the
             // steering value at constants+0x51C steps by the gear table's row (chosen by classify_three_floats).
             const Ptr<CarState> stable = car->state;
             const Single rate = Single(func_0895549C(game, car));
-            const Single position = Single(constants->f51C);
+            const Single position = Single(constants->steering_range);
             const s32 step_kind = static_cast<s32>(classify_three_floats(game, 1u, position.v, signed_upper.v, travel.v));
             const Ptr<Object_08952B68_row> row = params + (selected != 0u ? 4u : 0u);
             Single step = Single(row->fAC);
@@ -484,12 +484,12 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             default:
                 break;
             }
-            Single shift = Single(stable->f524);
+            Single shift = Single(stable->shift);
             Single ratio;
             if (position < signed_upper) {
-                ratio = Single(stable->f52C) / step;
+                ratio = Single(stable->upper_steering_limit) / step;
             } else if (signed_upper < position) {
-                ratio = Single(stable->f528) / step;
+                ratio = Single(stable->lower_steering_limit) / step;
             } else {
                 ratio = 0.0f;
             }
@@ -522,15 +522,15 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             {
                 Single value = pa(pm(ratio, rate), position);  // clang swapped the original addss operands
                 if ((signed_upper - position) * (signed_upper - value) < 0.0f) value = signed_upper;
-                constants->f51C = float(value);
-                stable->f524 = float(ratio);
+                constants->steering_range = float(value);
+                stable->shift = float(ratio);
             }
         } else {
             // 0x08953964..0x08953CC4: the pedal travel toward rates from the block's +0x50..+0x6C entries, then the
             // steering step from the row's steering limits and the wheel's response curve.
             const Ptr<CarState> stable = car->state;
             put(game, frame.at(0x54u), constants + 0x51Cu);  // 0x0895396C, before the call
-            const Single saved_524 = Single(stable->f524);
+            const Single saved_524 = Single(stable->shift);
             const Single rate = Single(func_0895549C(game, car));
             const Single force_scale = Single(params->f44);
             const Single steer_scale = Single(params->f48);
@@ -557,8 +557,8 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             const s32 code = static_cast<s32>(params->fA0);
             const Single position = single_at(game, word(game, frame.at(0x54u)));
             Single force = pm(force_scale, signed_upper - position) - decay;
-            const s32 guard = (code != 0 && (Single(stable->f52C) < position ||
-                                             position < Single(stable->f528)))
+            const s32 guard = (code != 0 && (Single(stable->upper_steering_limit) < position ||
+                                             position < Single(stable->lower_steering_limit)))
                                   ? static_cast<s32>(word(game, frame.at(0x30u)))
                                   : 0;
             Single chosen;
@@ -653,17 +653,17 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             if (!decided && !(position < signed_upper) && reach <= signed_upper) store_upper = true;
             if (store_upper) {
                 put_single(game, word(game, frame.at(0x54u)), signed_upper);
-                stable->f524 = float(0.0f);
+                stable->shift = float(0.0f);
             } else {
                 Single next = reach;
                 if (word(game, frame.at(0x30u)) == 2u) {
-                    const Single wheel_low = Single(stable->f528);
+                    const Single wheel_low = Single(stable->lower_steering_limit);
                     const Single push = pm(rate, Single(params->fA4));
                     if (next < wheel_low) {
                         next += push;
                         if (wheel_low < next) next = wheel_low;
                     } else {
-                        const Single wheel_high = Single(stable->f52C);
+                        const Single wheel_high = Single(stable->upper_steering_limit);
                         if (wheel_high < next) {
                             next -= push;
                             if (next < wheel_high) next = wheel_high;
@@ -671,25 +671,25 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
                     }
                 }
                 put_single(game, word(game, frame.at(0x54u)), next);
-                stable->f524 = float(below);
+                stable->shift = float(below);
             }
         }
         // 0x08953CC8: the stepped position becomes the previous one.
-        const Single position_now = Single(constants->f51C);
-        constants->f520 = float(position_now);
+        const Single position_now = Single(constants->steering_range);
+        constants->steering_angle = float(position_now);
     }
 
     // 0x08953CD0..0x08953D04: the position delta drives the physics helper, whose four outputs go to the frame.
-    const Single position_now = Single(constants->f51C);
-    const Single delta = pm(ps(position_now, single_at(game, frame.at(0x58u))), Single(constants->f4F8));
+    const Single position_now = Single(constants->steering_range);
+    const Single delta = pm(ps(position_now, single_at(game, frame.at(0x58u))), Single(constants->suspension_factor));
     compute_yaw_ratio_and_gain(game, car, &local_4, &local_0, frame.at(8u), frame.at(0xCu), delta.v);
-    constants->f560 = float(single_at(game, address_of(local_4)));
+    constants->sensitivity = float(single_at(game, address_of(local_4)));
 
     // 0x08953CF8..0x08953DB4: the gear sub-state below 2 takes the pitch target from the helper's output.
     if (word(game, frame.at(0x38u)) < 2u) {
-        const Single arm = Single(constants->f6C8) -
-                          (Single(constants->f6F8) +
-                           Single(constants->f568) * single_at(game, kLimitB)) *
+        const Single arm = Single(constants->lateral_speed) -
+                          (Single(constants->body_yaw_rate) +
+                           Single(constants->travel_factor) * single_at(game, kLimitB)) *
                               Single(chassis->f10[0u]);
         const Single angle = arc_tangent(game, -arm, Single(constants->speed));
         Single pitch = angle - travel;
@@ -699,12 +699,12 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
         } else {
             pitch = Single(1.0f) * pitch;  // 0x08953D64: mul.s f1, f0 (= 1.0), f1
         }
-        constants->f520 = float(Single(constants->f520) - pitch);
-        const Single limit = Single(chassis->f78);
-        if (limit < Single(constants->f520)) {
-            constants->f520 = float(limit);
-        } else if (Single(constants->f520) < -limit) {
-            constants->f520 = float(-limit);
+        constants->steering_angle = float(Single(constants->steering_angle) - pitch);
+        const Single limit = Single(chassis->max_steering_angle);
+        if (limit < Single(constants->steering_angle)) {
+            constants->steering_angle = float(limit);
+        } else if (Single(constants->steering_angle) < -limit) {
+            constants->steering_angle = float(-limit);
         }
     }
 
@@ -713,18 +713,18 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     if (word(game, frame.at(0x34u)) < 2u) {
         bool clamp = true;
         if (local_0 != 0u && u8_at(game, kState + 0x1C5u) != 0u && state38 == 3) {
-            constants->f520 = float(single_at(game, frame.at(0xCu)));
+            constants->steering_angle = float(single_at(game, frame.at(0xCu)));
         } else {
             const Single dead = single_at(game, kK3);
             const Single filtered = single_at(game, address_of(local_4));
             const Single first = filtered > dead ? filtered - dead : (filtered < -dead ? filtered + dead : 0.0f);
-            const Single second = Single(constants->f6F8);
+            const Single second = Single(constants->body_yaw_rate);
             const Single other = second > dead ? second - dead : (second < -dead ? second + dead : 0.0f);
             const Single difference = (first - other) * single_at(game, kK5);
             const Single product = other * difference;
             if (0.0f < product) {
                 clamp = false;
-            } else if ((constants->f7 & 0x40u) != 0u && lower_clamped < travel && travel < upper) {
+            } else if ((constants->option_flags & 0x40u) != 0u && lower_clamped < travel && travel < upper) {
                 clamp = false;
             } else {
                 const Single clamp_value = single_at(game, kK4);
@@ -734,22 +734,22 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
                 } else if (correction < -clamp_value) {
                     correction = -clamp_value;
                 }
-                constants->f520 = float(Single(constants->f520) + correction);
+                constants->steering_angle = float(Single(constants->steering_angle) + correction);
             }
         }
         if (clamp) {
-            const Single limit = Single(chassis->f78);
-            if (limit < Single(constants->f520)) {
-                constants->f520 = float(limit);
-            } else if (Single(constants->f520) < -limit) {
-                constants->f520 = float(-limit);
+            const Single limit = Single(chassis->max_steering_angle);
+            if (limit < Single(constants->steering_angle)) {
+                constants->steering_angle = float(limit);
+            } else if (Single(constants->steering_angle) < -limit) {
+                constants->steering_angle = float(-limit);
             }
         }
     }
 
     // 0x08953F24..0x08953F44: gears 1 and 2 turn the position into a sent value through scale_and_clamp_unit.
-    if ((constants->f50C - 1u) <= 1u) {
-        constants->f518 = scale_and_clamp_unit(game, constants->f520);
+    if ((constants->gear_state - 1u) <= 1u) {
+        constants->scaled_input = scale_and_clamp_unit(game, constants->steering_angle);
     }
 
     // 0x08953F48..0x08953FDC: the two axis amounts (zero-extended 16-bit, or the low nibble shifted) and the byte at
@@ -780,7 +780,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     } else if (word(game, frame.at(0x74u)) == 5u) {
         brake_amount = 0u;
     }
-    first_constants->f510 = brake_amount > 0u ? 1u : 0u;
+    first_constants->drive_direction = brake_amount > 0u ? 1u : 0u;
 
     Single pedal;
     if (axis_mode != 0u && steer_amount != 0u) {
@@ -806,15 +806,15 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
         } else {
             pedal = current;
         }
-        first_constants->f50B = brake_amount != 0u ? 1u : 0u;
+        first_constants->brake_active = brake_amount != 0u ? 1u : 0u;
     } else if (axis_mode == 0u && steer_amount != 0u) {
         // 0x08953FE4..0x08954024: no engaged axis but a steering amount keeps the pedal climbing to 1.
         pedal = single_at(game, word(game, frame.at(0x60u))) + Single(first_constants->throttle);
         if (1.0f < pedal) pedal = 1.0f;
-        first_constants->f50B = brake_amount != 0u ? 3u : 2u;
+        first_constants->brake_active = brake_amount != 0u ? 3u : 2u;
     } else if (axis_mode != 0u) {
         // 0x08954178..: engaged axis but no amount; below gear byte 2 the pedal drops to 0 without touching 0x510.
-        const u32 gear_byte = first_constants->f50B;
+        const u32 gear_byte = first_constants->brake_active;
         pedal = 0.0f;
         if (gear_byte >= 2u) {
             pedal = Single(first_constants->throttle) - single_at(game, word(game, frame.at(0x60u)) + 4u);
@@ -822,31 +822,31 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             if (pedal <= 0.0f) {
                 pedal = 0.0f;
                 if (gear_byte == 2u) {
-                    first_constants->f50B = 0u;
+                    first_constants->brake_active = 0u;
                     state = 0u;
                 } else if (gear_byte == 3u) {
-                    first_constants->f50B = 1u;
+                    first_constants->brake_active = 1u;
                     state = 1u;
                 }
             }
-            if (state == 3u || state == 1u) first_constants->f510 = 1u;
+            if (state == 3u || state == 1u) first_constants->drive_direction = 1u;
         }
     } else {
         // 0x0895402C..0x089541F4: neither, so the pedal falls and the gear byte leaves 2 / 1.
         pedal = Single(first_constants->throttle) - single_at(game, word(game, frame.at(0x60u)) + 4u);
-        const u32 gear_byte = first_constants->f50B;
+        const u32 gear_byte = first_constants->brake_active;
         if (pedal < 0.0f) {
             pedal = 0.0f;
             if (gear_byte == 2u) {
-                first_constants->f50B = 0u;
+                first_constants->brake_active = 0u;
             } else if (gear_byte == 3u) {
-                first_constants->f50B = 1u;
-                first_constants->f510 = 1u;
+                first_constants->brake_active = 1u;
+                first_constants->drive_direction = 1u;
             } else if (gear_byte == 1u) {
-                first_constants->f510 = 1u;
+                first_constants->drive_direction = 1u;
             }
         } else if (gear_byte == 3u || gear_byte == 1u) {
-            first_constants->f510 = 1u;
+            first_constants->drive_direction = 1u;
         }
     }
     first_constants->throttle = float(pedal);
@@ -879,15 +879,15 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     }
 
     // 0x08954320..0x0895438C: bit 1 of first_constants+0xC follows the state bits, the gear byte and the axis amount.
-    first_constants->f511 = static_cast<u32>(static_cast<s32>(word(game, frame.at(0x4Cu))));
+    first_constants->rearm_flag = static_cast<u32>(static_cast<s32>(word(game, frame.at(0x4Cu))));
     {
-        const u32 current = first_constants->fC;
+        const u32 current = first_constants->state_flags;
         if ((current & 2u) == 0u) {
-            if ((first_constants->f50F & 2u) != 0u) first_constants->fC = current | 2u;
-        } else if ((first_constants->f50F & 2u) != 0u ||
-                   ((first_constants->f50E & 2u) == 0u &&
-                    (first_constants->fF == 0u || steer_amount >= 0x401u))) {
-            first_constants->fC = current & ~2u;
+            if ((first_constants->new_bits & 2u) != 0u) first_constants->state_flags = current | 2u;
+        } else if ((first_constants->new_bits & 2u) != 0u ||
+                   ((first_constants->previous_bits & 2u) == 0u &&
+                    (first_constants->angle_reset_flag == 0u || steer_amount >= 0x401u))) {
+            first_constants->state_flags = current & ~2u;
         }
     }
 
@@ -895,38 +895,38 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     // the digital path holds it while bit 1 of first_constants+0xC is set).
     if (word(game, frame.at(0x6Cu)) != 0u) {
         if (static_cast<s32>(word(game, frame.at(0x44u))) != 0) {
-            const Single value = single_at(game, word(game, frame.at(0x60u)) + 0x10u) + Single(first_constants->f53C);
-            first_constants->f53C = float(value);
-            if (1.0f < value) first_constants->f53C = float(1.0f);
-        } else if ((first_constants->fC & 2u) == 0u) {
-            const Single value = Single(first_constants->f53C) - single_at(game, word(game, frame.at(0x60u)) + 0x14u);
-            first_constants->f53C = float(value);
-            if (value < 0.0f) first_constants->f53C = float(0.0f);
+            const Single value = single_at(game, word(game, frame.at(0x60u)) + 0x10u) + Single(first_constants->brake_input);
+            first_constants->brake_input = float(value);
+            if (1.0f < value) first_constants->brake_input = float(1.0f);
+        } else if ((first_constants->state_flags & 2u) == 0u) {
+            const Single value = Single(first_constants->brake_input) - single_at(game, word(game, frame.at(0x60u)) + 0x14u);
+            first_constants->brake_input = float(value);
+            if (value < 0.0f) first_constants->brake_input = float(0.0f);
         }
     } else {
         Single target = static_cast<float>(static_cast<s32>(word(game, frame.at(0x44u)))) * kTwelfthThousandth;
         if (target != 0.0f) target += (1.0f - target) * single_at(game, kBlend);
-        const Single current = Single(first_constants->f53C);
+        const Single current = Single(first_constants->brake_input);
         if (current < target) {
             const Single step = current + single_at(game, word(game, frame.at(0x60u)) + 0x10u);
-            first_constants->f53C = float(target < step ? target : step);
+            first_constants->brake_input = float(target < step ? target : step);
         } else if (target < current) {
-            if ((first_constants->fC & 2u) != 0u) {
-                first_constants->f53C = float(current);
+            if ((first_constants->state_flags & 2u) != 0u) {
+                first_constants->brake_input = float(current);
             } else {
                 const Single step = current - single_at(game, word(game, frame.at(0x60u)) + 0x14u);
-                first_constants->f53C = float(step < target ? target : step);
+                first_constants->brake_input = float(step < target ? target : step);
             }
         } else {
-            first_constants->f53C = float(current);
+            first_constants->brake_input = float(current);
         }
     }
 
     // 0x089544C4..0x089544FC: the axes' zero test (a2), the block and the two changes, then first_constants+0x534 keeps the
     // pedal and 0x08956758 the wheel position.
     const u32 both_zero = static_cast<s32>(word(game, frame.at(0x48u))) == 0 && static_cast<s32>(word(game, frame.at(0x3Cu))) == 0 ? 1u : 0u;
-    func_089525EC(game, car, word(game, frame.at(0x74u)), both_zero, word(game, frame.at(0x64u)));
-    first_constants->f534 = first_constants->throttle;
+    update_release_factor_and_flags(game, car, word(game, frame.at(0x74u)), both_zero, word(game, frame.at(0x64u)));
+    first_constants->throttle_input = first_constants->throttle;
     set_all_wheels_value(game, car, first_constants->brake);
 }
 

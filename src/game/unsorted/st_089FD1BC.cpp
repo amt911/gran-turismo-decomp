@@ -140,13 +140,13 @@ GT_FUNCTION(0x08A00E2Cu, mComposite_adjustSize, Void, (Game &game, Ptr<Object_08
     const u32 width_slot = frame.at(4u);
     float left = 0.0f, top = 0.0f, width = 0.0f, height = 0.0f;
     for (Ptr<Object_08808D54> child = object->fF4; child != 0u; child = func_08968A38(game, child)) {
-        const u32 flags = child->fE0 & 0x1000u;
+        const u32 flags = child->state_flags & 0x1000u;
         if (flags == 0u) continue;
         put(game, frame.at(0x10u), 0u);
         put(game, frame.at(0x14u), 0u);
         bits(local_18) = 0u;
         put(game, frame.at(0x1Cu), 0u);
-        const Ptr<Object_0880FA20_table> vtable = child->f0;
+        const Ptr<Object_0880FA20_table> vtable = child->method_table;
         low_word_before(game, vtable);
         call_address(game, vtable->f1A8, {child, address_of(local_18), frame.at(0x1Cu)});
         bits(height_slot) = 0u;
@@ -227,11 +227,11 @@ GT_FUNCTION(0x08A03354u, mComposite_load_mask_path, Void, (Game &game, Ptr<Objec
 }
 
 // Reads two floats of `object` (a1) and passes them, as the last half of a {0, 0, first, second} record, to its virtual +0x10C.
-GT_FUNCTION(0x08A073E0u, func_08A073E0, Void, (Game &game, Ptr<Object_089E1F4C>, Ptr<Object_08809BB0_1> object)) {
+GT_FUNCTION(0x08A073E0u, pass_two_floats_to_virtual, Void, (Game &game, Ptr<Object_089E1F4C>, Ptr<Object_08809BB0_1> object)) {
     GT_FRAME(0x30u);
     const float first = func_089A8B68(game, object);
     const float second = func_089A8B80(game, object);
-    const Ptr<Object_08988F44_answer> vtable = object->f0;
+    const Ptr<Object_08988F44_answer> vtable = object->method_table;
     put_float(game, frame.at(8u), first);
     put_float(game, frame.at(0xCu), second);
     put(game, frame.at(0u), 0u);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08A08384u, get_blend_func_name, Void, (Game &game, u32 result, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, names, 4u);
     set_entries_and_count_2(game, &names, data_08C8DDAC);
-    const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
+    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
     String_from_text(game, result, name, frame.at(0u));
 }
 

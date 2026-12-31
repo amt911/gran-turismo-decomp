@@ -62,7 +62,7 @@ GT_FUNCTION(0x0883E6B0u, MSpecDB_getCourseCodeList, Word, (Game &game, u32 targe
     ArrayObject_make(game, &list, static_cast<u32>(count));
     for (s32 index = 0; index < count; ++index) {
         if (signed_of(func_089311B4(game, static_cast<u32>(index), address_of(name), 0x40u)) < 0) continue;
-        const u64 value = func_08931014(game, &name);
+        const u64 value = get_specdb_slot_34_value(game, &name);
         const Ptr<Object_0883E6B0_entries> entries = list;
         if (entries == 0u) gt_core_null_object_check(game);
         adhoc_new_long_object(game, &holder, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));

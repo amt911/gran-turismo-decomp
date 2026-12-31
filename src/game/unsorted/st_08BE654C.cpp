@@ -27,7 +27,7 @@ using namespace structured;
 // Copies `count` (a1) records of 0x30 bytes from the source (a2) to the cursor (a0), one after the other; a null cursor skips its
 // copy. Each copy takes every word and float of the source except the first word, which becomes the vtable 0x08CCDE00.
 // Returns 0x08CD0000, or the source word at +4 once a copy was made.
-GT_FUNCTION(0x08BE654Cu, func_08BE654C, Void, (Game &game, u32 record, u32 count, Ptr<Object_08BE654C_2> source)) {
+GT_FUNCTION(0x08BE654Cu, construct_copies_n, Void, (Game &game, u32 record, u32 count, Ptr<Object_08BE654C_2> source)) {
     const u32 vtable = methods_08CCDE00;
     if (count == 0u) return;
     for (u32 index = 0u; index < count; ++index) {
@@ -95,11 +95,11 @@ GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> 
 // when begin is not null, and 0x08974124(self) ends the function.
 GT_FUNCTION(0x08BE75C4u, mScriptWatcher_destroy, Word, (Game &game, Ptr<mScriptWatcher> self)) {
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCBA90;
+    self->method_table = methods_08CCBA90;
     gt_core_holder_destroy(game, self + 0x3Cu);
-    gt_core_holder_destroy(game, address_of(self->f38));
-    const Ptr<Object_089E8408_current> range = address_of(self->f2C);
-    func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
+    gt_core_holder_destroy(game, address_of(self->holder));
+    const Ptr<Object_089E8408_current> range = address_of(self->watched_state);
+    destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<Object_08BF0C9C_1> begin = range->f0[0u];
     if (begin != 0u) free_memory(game, begin);
     return func_08974124(game, pointer_cast<mWatcher>(self));
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BE75C4u, mScriptWatcher_destroy, Word, (Game &game, Ptr<mScriptW
 // inserted (0x08BE5CB8 below the count (end - begin) / 64, else 0x08BE8700), the halves are destroyed with 0x089F9B74 and
 // 0x089D6684 destroys the scratch object; its result is returned.
 GT_FUNCTION(0x08BE8A4Cu, mFaceColorInterpolator_resize_elements, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
-    const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
+    const Ptr<Object_08BE5A78> vector = address_of(self->records);
     const u32 vtable = methods_08CCFC90;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, temporary, 0u);
@@ -118,13 +118,13 @@ GT_FUNCTION(0x08BE8A4Cu, mFaceColorInterpolator_resize_elements, Word, (Game &ga
     temporary = vtable;
     construct_with_default_record_2(game, frame.at(0x20u));
     construct_with_default_record_2(game, frame.at(0x30u));
-    const Ptr<Object_08C0CE08_2> begin = pointer_cast<Object_08C0CE08_2>(vector->f0);
-    const Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
+    const Ptr<Object_08C0CE08_2> begin = pointer_cast<Object_08C0CE08_2>(vector->begin);
+    const Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->end);
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 6);
     if (index < count) {
-        func_08BE5CB8(game, vector, begin + index * 64u, pointer_cast<Object_08BE5CB8_2>(end));
+        erase_64byte_record_range(game, vector, begin + index * 64u, pointer_cast<Object_08BE5CB8_2>(end));
     } else {
-        func_08BE8700(game, vector, pointer_cast<Object_08BE7828>(end), index - count, pointer_cast<Object_08BE84CC_2>(&temporary));
+        insert_40byte_element_copies(game, vector, pointer_cast<Object_08BE7828>(end), index - count, pointer_cast<Object_08BE84CC_2>(&temporary));
     }
     temporary = vtable;
     destroy_range_and_free(game, frame.at(0x30u));

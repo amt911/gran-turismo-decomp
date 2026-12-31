@@ -35,17 +35,17 @@ GT_FUNCTION(0x0891EE68u, advance_three_phase_ramp, Void, (Game &game, Ptr<float>
     const u32 flag = listed & 0xFFu;
     Frame frame(game, 0x80u);
     float progress = 0.0f;
-    const u32 mode = state->f21C;
+    const u32 mode = state->phase_index;
     if (mode == 1u) {
         if (state->f220 == 0u) {
             state->fC0 = 1u;
             state->f220 = 1u;
         }
-        const float elapsed = state->f218;
+        const float elapsed = state->elapsed_time;
         progress = (elapsed - 180.0f) / 120.0f;
-        state->f224 = mode;
+        state->mode_index = mode;
         if (300.0f <= elapsed) {
-            state->f21C = 2u;
+            state->phase_index = 2u;
             state->f220 = 0u;
         }
     } else if (mode == 2u) {
@@ -53,40 +53,40 @@ GT_FUNCTION(0x0891EE68u, advance_three_phase_ramp, Void, (Game &game, Ptr<float>
             state->f220 = 1u;
             state->fC0 = 1u;
         }
-        const float elapsed = state->f218;
+        const float elapsed = state->elapsed_time;
         progress = (elapsed - 300.0f) / 180.0f;
-        state->f224 = mode;
+        state->mode_index = mode;
         if (480.0f <= elapsed) {
-            set_mode_and_apply(game, state->f1E0, 3u);
+            set_mode_and_apply(game, state->target, 3u);
             state->f220 = 0u;
-            state->f21C += 1u;
+            state->phase_index += 1u;
         }
     } else if (mode != 0u) {
         progress = 0.0f;
     } else {
-        const float elapsed = state->f218;
-        const s32 pending = signed_of(state->f224);
+        const float elapsed = state->elapsed_time;
+        const s32 pending = signed_of(state->mode_index);
         progress = elapsed / 180.0f;
         if (pending < 0) {
-            state->f224 = 0u;
+            state->mode_index = 0u;
             const u32 seed = step_random_state(game, &g_08CF28A8);
             float drawn = convert_bits_to_unit_float(game, seed);
             drawn = drawn + drawn;
             const u32 truncated = trunc_word(drawn);
-            state->f228 = truncated;
+            state->scaled_value = truncated;
             if (flag != 0u) {
-                state->f228 = 1u;
+                state->scaled_value = 1u;
             }
         }
-        state->f224 = 0u;
+        state->mode_index = 0u;
         if (180.0f <= elapsed) {
             state->f220 = 0u;
-            state->f21C += 1u;
+            state->phase_index += 1u;
         }
     }
     if (1.0f < progress) progress = 1.0f;
-    const u32 table = state->f228 == 1u ? (&g_08CF22A4).address : (&g_08CF237C).address;
-    const u32 entry = table + state->f224 * 0x48u;
+    const u32 table = state->scaled_value == 1u ? (&g_08CF22A4).address : (&g_08CF237C).address;
+    const u32 entry = table + state->mode_index * 0x48u;
     const u32 buffer = frame.at(0u);
     for (u32 offset = 0u; offset != 0x48u; offset += 4u) put(game, buffer + offset, word(game, entry + offset));
     interpolate_row_by_kind(game, output, state, buffer, progress);

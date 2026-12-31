@@ -74,17 +74,17 @@ GT_FUNCTION(0x08BCCA54u, Class_08CC43B8_construct, Word, (Game &game, u32 holder
     object->f3F4 = 1.0f;
     object->f3F8 = 0.5f;
     put(game, frame.at(0u), object + 0x458u);
-    func_08BCC9C8(game);
+    init_1004_byte_static_object(game);
     init_static_plain_once_2(game);
-    func_08BCBCDC(game);
-    func_08BCBBEC(game);
-    func_08BCBAFC(game);
-    func_08BCBA0C(game);
-    func_08BCB91C(game);
-    func_08BCB82C(game);
-    func_08BCB73C(game);
-    func_08BCB64C(game);
-    func_08BCB55C(game);
+    init_4_byte_static_object(game);
+    init_8_byte_static_object(game);
+    init_12_byte_static_object(game);
+    init_16_byte_static_object(game);
+    init_20byte_static_object(game);
+    init_24byte_static_object(game);
+    init_28byte_static_object(game);
+    init_32byte_static_object(game);
+    init_36byte_static_object(game);
     object->f420 = 0.1f;
     object->f408 = 0.1f;
     object->f410 = 0.1f;
@@ -95,45 +95,45 @@ GT_FUNCTION(0x08BCCA54u, Class_08CC43B8_construct, Word, (Game &game, u32 holder
     object->f404 = 0.5f;
     object->f40C = 0.5f;
     object->f414 = 0.5f;
-    func_08BCC93C(game);
+    init_1020_byte_static_object(game);
     init_static_sized_once(game);
-    func_08BC5C54(game);
+    init_static_object_once_2(game);
     object->f424 = 0u;
     object->f430 = 1.0f;
     object->f428 = 0u;
     object->f42C = 0u;
     object->f434 = 1.0f;
-    func_08BCC84C(game);
-    func_08BBA094(game);
-    func_08BCC75C(game);
-    func_08BBA094(game);
-    func_08BCC66C(game);
-    func_08BBA094(game);
-    func_08BCC57C(game);
-    func_08BBA094(game);
-    func_08BCC48C(game);
-    func_08BBA094(game);
-    func_08BCC39C(game);
-    func_08BBA094(game);
-    func_08BCC2AC(game);
+    init_1060_byte_static_object(game);
+    init_default_color_values(game);
+    init_1080_byte_static_object(game);
+    init_default_color_values(game);
+    init_1096_byte_static_object(game);
+    init_default_color_values(game);
+    init_1112_byte_static_object(game);
+    init_default_color_values(game);
+    init_1128_byte_static_object(game);
+    init_default_color_values(game);
+    init_1144_byte_static_object(game);
+    init_default_color_values(game);
+    init_1160_byte_static_object(game);
     func_08BBA1DC(game);
-    func_08BCC1BC(game);
+    init_1176_byte_static_object(game);
     init_static_plain_once(game);
     object->f49C = 100.0f;
-    func_08BC53B0(game);
+    init_static_object_four(game);
     object->f4A0 = 1000.0f;
-    func_08BC5480(game);
+    init_static_object_eight(game);
     object->f4A4 = 0u;
-    func_08BC5550(game);
+    init_static_object_once(game);
     object->f4A8 = 0u;
-    func_08BCC0CC(game);
+    init_1180_byte_static_object(game);
     object->f4AC = 0u;
     const Ptr<Object_08B9BD70> target = word(game, frame.at(4u));
     target->f0 = 0u;
     const Ptr<Object_08BCCA54_fields> fields = word(game, frame.at(4u));
     fields->f4 = 0u;
     fields->f8 = 0u;
-    func_08BBD0E4(game, target, object, 0u);
+    wrap_static_object_record_handle(game, target, object, 0u);
     put8(game, word(game, frame.at(4u)) + 8u, 1u);
     return word(game, frame.at(4u));
 }
@@ -142,13 +142,13 @@ GT_FUNCTION(0x08BCCA54u, Class_08CC43B8_construct, Word, (Game &game, u32 holder
 // Below the record count (the exact division by 40) it goes to 0x08BE5DC0, otherwise index minus the count goes to 0x08BE6DB8. The scratch object
 // gets the vtable 0x08CCE6E0 and 0x089D6684 destroys it; that call's result is returned.
 GT_FUNCTION(0x08BE7134u, mScalarInterpolator_resize_records, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
-    const Ptr<Object_08BE5A78> container = address_of(self->fA8);
+    const Ptr<Object_08BE5A78> container = address_of(self->records);
     const u32 vtable = methods_08CCE6E0;
     GT_FRAME(0x40u);
     const u32 temporary = frame.at(0u);
     Class_08CCF440_construct_2(game, temporary);
-    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->fA8.f0);
-    const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->f4);
+    const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->records.begin);
+    const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->end);
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
     const u32 limit = count * 0xCCCCCCCDu;  // the low word: exact division by 5
     const Ptr<Object_08BE58C0_result> element = begin + index * 40u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08BE7134u, mScalarInterpolator_resize_records, Word, (Game &game, 
     put(game, frame.at(0x20u), 0u);
     put(game, frame.at(0x24u), 0u);
     if (index < limit) {
-        func_08BE5DC0(game, container, pointer_cast<Object_089A0774>(element), pointer_cast<Object_08BE5DC0_2>(end));
+        erase_40byte_record_range(game, container, pointer_cast<Object_089A0774>(element), pointer_cast<Object_08BE5DC0_2>(end));
     } else {
         fill_insert_elements(game, container, pointer_cast<Object_08BE5DC0_2>(end), index - limit, temporary);
     }

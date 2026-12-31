@@ -53,9 +53,9 @@ GT_FUNCTION(0x08920064u, get_vehicle_if_type_one, Word, (Game &game, Ptr<Object_
 
 // Arguments: a0 = the owner, a1 = a kind. Without an object at owner+0x244 returns 0. Kinds 0x1A-0x1D, 0x1F and 0x20 ask that
 // object (virtual +0xC0) and return whether the answer is nonzero; every other kind returns 1.
-GT_FUNCTION(0x089200F4u, func_089200F4, Word, (Game &game, Ptr<Object_0891FC34_3> owner, u32 kind)) {
+GT_FUNCTION(0x089200F4u, is_slot_kind_allowed_by_object, Word, (Game &game, Ptr<Object_0891FC34_3> owner, u32 kind)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08920064_result> object = owner->f244;
+    const Ptr<Object_08920064_result> object = owner->target_vehicle;
     if (object == 0u) {
         return 0u;
     }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF
     const bool known_kind = signed_of(kind) < 30;
     if (state == 1u) {
         if (known_kind) {
-            const Ptr<Object_08920064_result> object = owner->f244;
+            const Ptr<Object_08920064_result> object = owner->target_vehicle;
             const u32 shape = frame.at(0u);
             call_virtual(game, object, 0xC8u, {shape, object, kind});
             const u32 scale = word(game, shape + 0x18u);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF
             if (record->f18 <= 0.0f) bits(record->f18) = bits(owner->f1F8);
         }
     } else if (known_kind) {
-        if (func_089200F4(game, owner, kind) == 1u) {
+        if (is_slot_kind_allowed_by_object(game, owner, kind) == 1u) {
             record->f4 = 1.0f;
             record->f1C = (default_flags & ~1u) | 0x14u;
             record->f0 = 0u;
@@ -151,8 +151,8 @@ GT_FUNCTION(0x08925BCCu, clear_flag_bits, Void, (Game &game, Ptr<Object_08925BCC
 // Calls 0x08B2213C(element, key, index) for the current element (0x268 bytes each, array at a0+4, index at a0+0xC).
 GT_FUNCTION(0x08925CA0u, Class_08CC6078_is_current_bit_in_second_only, Word, (Game &game, Ptr<Object_08925A90> self, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08865F04_1> base = self->f4;
-    const u32 index = self->fC;
+    const Ptr<Object_08865F04_1> base = self->record_table;
+    const u32 index = self->record_index;
     return is_bit_in_second_only(game, base + index * 0x268u, key);
 }
 
@@ -160,9 +160,9 @@ GT_FUNCTION(0x08925CA0u, Class_08CC6078_is_current_bit_in_second_only, Word, (Ga
 // each, array at a0+4, index at a0+0xC).
 GT_FUNCTION(0x08925CD4u, Class_08CC6078_is_current_part_bit_set, Word, (Game &game, Ptr<Object_08925A90> self, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08865F04_1> base = self->f4;
-    const u32 index = self->fC;
-    const Ptr<Object_08925CD4_part> part = pointer_cast<Object_08925CD4_part>(base[index].f60);
+    const Ptr<Object_08865F04_1> base = self->record_table;
+    const u32 index = self->record_index;
+    const Ptr<Object_08925CD4_part> part = pointer_cast<Object_08925CD4_part>(base[index].record);
     const u32 result = is_bit_set_2(game, part->fF4, value);
     return result & 0xFFu;
 }

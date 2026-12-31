@@ -69,11 +69,11 @@ u64 rb_find_insert(Game &game, u32 tree, u32 key, u32 insert) {
 
 } // namespace
 
-GT_FUNCTION(0x08BF6F58u, func_08BF6F58, DoubleWord, (Game &game, Ptr<Object_08BF6F58> tree, u32 key)) {
+GT_FUNCTION(0x08BF6F58u, find_or_insert_rb_key, DoubleWord, (Game &game, Ptr<Object_08BF6F58> tree, u32 key)) {
     return rb_find_insert(game, tree, key, 0x08BF6E48u);
 }
 
-GT_FUNCTION(0x08C334A0u, func_08C334A0, DoubleWord, (Game &game, Ptr<Object_08BF6F58> tree, u32 key)) {
+GT_FUNCTION(0x08C334A0u, insert_unique_key_with_rb_lookup, DoubleWord, (Game &game, Ptr<Object_08BF6F58> tree, u32 key)) {
     return rb_find_insert(game, tree, key, 0x08C333A0u);
 }
 

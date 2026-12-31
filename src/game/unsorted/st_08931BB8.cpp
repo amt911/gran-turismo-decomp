@@ -27,9 +27,9 @@ using namespace st_08931BB8;
 GT_FUNCTION(0x08931BB8u, Class_08CC67A8_construct_2, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC67A8;
+        self->method_table = methods_08CC67A8;
         const Ptr<Object_08931BB8_block> block = func_08937AF4(game, 0xA0u);
-        self->f4 = block;
+        self->block = block;
         func_0893168C(game, self);
     }
     reset_ids_and_release(game, self);
@@ -43,9 +43,9 @@ GT_FUNCTION(0x08931CA0u, set_ids_if_key_exists, Word, (Game &game, Ptr<Object_08
     const u32 ok = has_key_for_ids(game, handle, first, second, third);
     u32 answer = 0u;
     if (ok != 0u) {
-        self->f10 = second;
+        self->second_id = second;
         answer = 1u;
-        self->f14 = third;
+        self->third_id = third;
     }
     return answer;
 }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08931FF0u, load_and_hold_file_data, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08936748_result> found = load_file_data_by_key(game, handle, entry_a1, value2, value3, &local_0);
     u32 answer = 0u;
     if (found != 0u) {
-        self->f18 = found;
+        self->entries = found;
         answer = 1u;
     }
     return answer;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089320A4u, get_entry_second_pair, DoubleWord, (Game &game, Ptr<Obj
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
     if (signed_of(index) < signed_of(count)) {
-        const u32 entry = self->f18 + index * 16u;
+        const u32 entry = self->entries + index * 16u;
         low = word(game, entry + 0x10u);
         high = word(game, entry + 0x14u);
     }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08932100u, get_entry_first_pair, DoubleWord, (Game &game, Ptr<Obje
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
     if (signed_of(index) < signed_of(count)) {
-        const Ptr<Object_08932100_entry> entry = address_of(self->f18->f0[index]);
+        const Ptr<Object_08932100_entry> entry = address_of(self->entries->f0[index]);
         low = entry->f8;
         high = entry->fC;
     }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08932C5Cu, get_record_kind_level, Word, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x30u);
         const Ptr<Object_089364AC> handle = SpecDB_instance(game);
-        const u32 ok = load_record_by_key(game, handle, 0u, self->f0[0u].f0, word(game, self + 4u), frame.at(0u));
+        const u32 ok = load_record_by_key(game, handle, 0u, self->primary_record[0u].f0, word(game, self + 4u), frame.at(0u));
         if (ok != 0u) {
             const u32 kind = u8_at(game, frame.at(0x15u));
             if (kind == 1u) {

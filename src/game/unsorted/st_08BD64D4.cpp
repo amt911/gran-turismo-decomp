@@ -125,32 +125,32 @@ using namespace st_08BD64D4;
 GT_FUNCTION(0x08BD64D4u, Class_08CC5648_destroy, Word, (Game &game, Ptr<Object_08BD5ED8> self)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_0890A188_user> state = self->f10;
-        self->f0 = methods_08CC5648;
+        const Ptr<Object_0890A188_user> state = self->state;
+        self->method_table = methods_08CC5648;
         RecursiveLock_acquire(game, address_of(state->f0));
-        const u32 uses = state->f0.f2C.f0;
+        const u32 uses = state->f0.node.f0;
         if (uses == 0u) {
             RecursiveLock_release(game, address_of(state->f0));
-            const u32 held = state->f0.f2C.f8.f4;
+            const u32 held = state->f0.node.f8.f4;
             if (held != 0u) {
-                call_virtual(game, held, 0u, {held, state->f0.f2C.f8.f0});
-                state->f0.f2C.f8.f4 = 0u;
-                state->f0.f2C.f8.f0 = 0u;
+                call_virtual(game, held, 0u, {held, state->f0.node.f8.f0});
+                state->f0.node.f8.f4 = 0u;
+                state->f0.node.f8.f0 = 0u;
             }
             func_08B28BE0(game);
             operator_delete(game, state);
         } else {
             Ptr<Object_08BD64D4_object> object = 0u;
             u32 owner = 0u;
-            const u32 left = state->f0.f2C.f0 - 1u;
-            state->f0.f2C.f0 = left;
-            if (state->f0.f2C.f0 == 0u) {
-                const Ptr<Object_08BD64D4_object> pointer = state->f0.f2C.f8.f0;
+            const u32 left = state->f0.node.f0 - 1u;
+            state->f0.node.f0 = left;
+            if (state->f0.node.f0 == 0u) {
+                const Ptr<Object_08BD64D4_object> pointer = state->f0.node.f8.f0;
                 if (pointer != 0u) {
-                    owner = state->f0.f2C.f8.f4;
+                    owner = state->f0.node.f8.f4;
                     object = pointer;
-                    state->f0.f2C.f8.f0 = 0u;
-                    state->f0.f2C.f8.f4 = 0u;
+                    state->f0.node.f8.f0 = 0u;
+                    state->f0.node.f8.f4 = 0u;
                 }
                 const u32 flag = u8_at(game, state + 0x30u);
                 if (flag != 0u) pulse_first_waiter(game, address_of(state->f0));
@@ -185,10 +185,10 @@ GT_FUNCTION(0x08BD75B4u, make_shared_from_source, Void, (Game &game, Ptr<Object_
     }
     const Ptr<Object_08BAED0C> wrapper = static_cast<u32>(operator_new(game, 0x18u));
     wrapper->f4 = 1u;
-    wrapper->f0 = methods_08CC2FA8;
+    wrapper->method_table = methods_08CC2FA8;
     wrapper->f8 = 1u;
-    wrapper->fC = created;
-    wrapper->f10 = held;
+    wrapper->text = created;
+    wrapper->base_object = held;
     wrapper->f14 = shared;
     retain_block(game, shared);
     slot->f0 = wrapper;
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08BDA784u, push_heap_by_string, Void, (Game &game, Ptr<Object_08BD
     if (top < hole) {
         for (;;) {
             slot = base + static_cast<u32>(parent) * 8u;
-            const Ptr<u8> parent_key = slot->f0;
+            const Ptr<u8> parent_key = slot->key;
             const s32 order = signed_of(gt_libc_strcmp(game, parent_key, key));
             const Ptr<Object_08BDA784> target = base + static_cast<u32>(hole) * 8u;
             if (order >= 0) {
@@ -283,11 +283,11 @@ GT_FUNCTION(0x08BDA784u, push_heap_by_string, Void, (Game &game, Ptr<Object_08BD
             hole = parent;
             target->f4 = parent_value;
             parent = above;
-            target->f0 = parent_key;
+            target->key = parent_key;
             if (!climb) break;
         }
     }
-    slot->f0 = key;
+    slot->key = key;
     slot->f4 = value;
 }
 

@@ -35,12 +35,12 @@ GT_FUNCTION(0x089164E8u, build_oriented_quads, Void, (Game &game, Ptr<Object_089
     const Ptr<Object_089164E8_second_quad> second_quad = address_of(out->f10);
     const Ptr<Object_089164E8_third_quad> third_quad = address_of(out->f20);
     const Ptr<Object_089164E8_fourth_quad> fourth_quad = address_of(out->f30);
-    get_node_floor_position(game, sp + 0xCu, holder->f4, 6u, parameter);
+    get_node_floor_position(game, sp + 0xCu, holder->floor_node, 6u, parameter);
     put(game, sp + 0x28u, word(game, sp + 0xCu));
     put(game, sp + 0x2Cu, word(game, sp + 0x10u));
     put(game, sp + 0x30u, word(game, sp + 0x14u));
     put(game, sp + 0x34u, one);
-    get_node_floor_position(game, sp, holder->f4, 6u, parameter + 1.0f);
+    get_node_floor_position(game, sp, holder->floor_node, 6u, parameter + 1.0f);
     const u32 first_x = word(game, sp + 0x28u);
     const u32 first_y = word(game, sp + 0x2Cu);
     const u32 first_z = word(game, sp + 0x30u);
@@ -187,14 +187,14 @@ GT_FUNCTION(0x08918CDCu, interpolate_values_by_key, Void, (Game &game, Ptr<float
 GT_FUNCTION(0x0891A8F0u, set_view_from_track_position, Void, (Game &game, Ptr<Object_0891A698> record, Ptr<Object_0886CBE8_1> block, Ptr<Object_08865F04_2> owner)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Vector3, local_C, 0xCu);
-    compute_view_from_track(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), frame.at(0u), &local_C, 6u, record->fC, 0.0f);
-    block->f40.x = float_at(game, frame.at(0u));
-    block->f40.y = float_at(game, frame.at(4u));
-    block->f40.z = float_at(game, frame.at(8u));
-    block->f50 = local_C.x;
-    block->f54 = local_C.y;
-    block->f58 = local_C.z;
-    const float value = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), record->fC);
+    compute_view_from_track(game, pointer_cast<Object_088C9544_1>(owner->race_session.channel.tail), frame.at(0u), &local_C, 6u, record->fC, 0.0f);
+    block->position.x = float_at(game, frame.at(0u));
+    block->position.y = float_at(game, frame.at(4u));
+    block->position.z = float_at(game, frame.at(8u));
+    block->rotation_x = local_C.x;
+    block->rotation_y = local_C.y;
+    block->rotation_z = local_C.z;
+    const float value = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(owner->race_session.channel.tail), record->fC);
     record->fC = value;
 }
 
@@ -203,12 +203,12 @@ GT_FUNCTION(0x0891A8F0u, set_view_from_track_position, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x0891FDE8u, Class_08CC5DC8_destroy, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);
+        self->method_table = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);
         for (u32 i = 0u; i < 13u; ++i) {
-            const u32 object = self->f250[i].f0;
+            const u32 object = self->slots[i].f0;
             if (object != 0u) {
                 call_virtual(game, object, 4u, {object});
-                self->f250[i].f0 = 0u;
+                self->slots[i].f0 = 0u;
             }
         }
     }
@@ -221,9 +221,9 @@ GT_FUNCTION(0x08922CF8u, Class_08CC5EC0_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x20u);
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), value);
-        self->f0 = methods_08CC5EC0;
-        for (u32 i = 0u; i < 5u; ++i) Class_08CC6130_construct(game, address_of(self->f1C[i]));
-        self->f8 = extra;
+        self->method_table = methods_08CC5EC0;
+        for (u32 i = 0u; i < 5u; ++i) Class_08CC6130_construct(game, address_of(self->tilt_filters[i]));
+        self->owner = extra;
         set_values_and_notify(game, self + 0x1Cu, &g_08CDDD08, 1u);
         set_values_and_notify(game, self + 0x48u, &g_08CDDCD8, 1u);
         set_values_and_notify(game, self + 0x74u, &g_08CDDCF0, 1u);

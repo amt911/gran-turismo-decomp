@@ -43,9 +43,9 @@ GT_FUNCTION(0x089AC618u, draw_thick_polyline, Void,
     put(game, frame.at(0xA4u), 0u);
     if (style->f0 != 0u) {
         func_089E4BC4(game, style->f0, binding, 0u);
-        drawer->f118 = 1u;
+        drawer->drawn = 1u;
         put(game, frame.at(0xA4u), binding);
-        drawer->f11C = pointer_cast<Object_089E02C4_2>(style->f0);
+        drawer->delegate = pointer_cast<Object_089E02C4_2>(style->f0);
     }
     if (count == 0.0f) {
         return;
@@ -148,11 +148,11 @@ GT_FUNCTION(0x089AC618u, draw_thick_polyline, Void,
     }
     for (const auto &[texture_offset, cap] : {std::pair{8u, 0x58u}, std::pair{4u, 0x38u}}) {
         if (word(game, style + texture_offset) == 0u) continue;
-        drawer->f118 = 1u;
+        drawer->drawn = 1u;
         const Ptr<Object_089E4BC4> texture = word(game, style + texture_offset);
         if (texture == 0u) gt_core_null_object_check(game);
         func_089E4BC4(game, texture, binding, 0u);
-        drawer->f11C = word(game, style + texture_offset);
+        drawer->delegate = word(game, style + texture_offset);
         draw(frame.at(cap), binding);
     }
     clear_state_fields(game, drawer);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
     GT_FRAME(0x100u);
     GT_LOCAL(Object_08AFA5C0, local_0, 0u);
     if (signed_of(count) < 0) return;
-    if (flags == 0u || self->f118 == 0u) {
+    if (flags == 0u || self->drawn == 0u) {
         render::disable(game, 2u);
         render::send_pending(game);
         const u32 state = func_089A8B20(game, self);
@@ -176,10 +176,10 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
     }
     if (self->f152 == 1) {
         const Ptr<Object_089C5FE0_record> record = &g_08C8CC54;
-        local_0.f0[0].fC = record->fC;
-        local_0.f0[0].f8 = record->f8;
-        local_0.f0[0].f4 = record->f4;
-        local_0.f0[0].f0 = record->f0;
+        local_0.picture[0].fC = record->fC;
+        local_0.picture[0].f8 = record->f8;
+        local_0.picture[0].f4 = record->f4;
+        local_0.picture[0].f0 = record->f0;
         const float value = mRenderContext_get_opacity(game, self);
         const u32 handle = pack_color_scaled_alpha(game, self + 0x160u, value);
         render::enable(game, 0x64u);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
     }
     render::enable(game, 2u);
     forward_value_to_delegate(game, self, 0u);
-    if (0.0f < self->f170 || 0.0f < self->f174) {
+    if (0.0f < self->tex_blur_x || 0.0f < self->tex_blur_y) {
         const u32 sink = func_08AFAA04(game);
         Class_08CD77F0_construct(game, &local_0);
         create_textured_picture(game, &local_0, 0x40u, 1u, 2u, 0u, 0u);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x089C5FE0u, mRenderContextPSP_draw_textured_points, Void, (Game &ga
         render::flush_texture(game);
         call_virtual(game, sink, 0x18u, {sink});
         render::set_colour(game, 0xFFFFFFFFu);
-        set_blend_mode(game, self, self->f178.fC);
+        set_blend_mode(game, self, self->colour_state.fC);
         render::set_texture_option(game, 2u, 0x8000u);
         subdivide_pairs_2(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
         Class_08CD77F0_destroy(game, &local_0);

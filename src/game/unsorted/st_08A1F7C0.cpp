@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
         release_string_r07(game.rt, game.ctx, text_holder, frame.at(1u));
         return;
     }
-    const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF64CC), index);
+    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF64CC), index);
     assign_string_r07(game.rt, game.ctx, out, frame.at(0u), name, 2u);
 }
 

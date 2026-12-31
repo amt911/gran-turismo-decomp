@@ -50,7 +50,7 @@ GT_FUNCTION(0x08902120u, intersect_ray_with_tree, Word, (Game &game, Ptr<Object_
     }
     put_float(game, stack, span[0]);
     put_float(game, stack + 4u, span[1]);
-    put(game, stack + 0x10u, tree->f94 - 1u);
+    put(game, stack + 0x10u, tree->level_count - 1u);
     for (u32 i = 0u; i < 6u; ++i) put(game, stack + 0x14u + i * 4u, bits(box[i]));
     put(game, stack + 8u, 0u);
     put(game, stack + 0xCu, 0u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08902120u, intersect_ray_with_tree, Word, (Game &game, Ptr<Object_
         for (u32 i = 0u; i < 6u; ++i) put(game, lower_bounds + i * 4u, record->f14[i]);
 
         while (level >= 0) {
-            const u32 packed = u8_at(game, tree->f98 + node);
+            const u32 packed = u8_at(game, tree->far_nodes + node);
             const u32 axis = (packed >> 6) * 4u;
             const float upper = float_at(game, upper_bounds + axis);
             const float fraction = (static_cast<float>(packed & 0x3Fu) + 0.5f) * 0.015625f;
@@ -151,14 +151,14 @@ GT_FUNCTION(0x08902120u, intersect_ray_with_tree, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08902554u, cast_down_from_position, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> query, Ptr<Vector3> position)) {
     GT_FRAME(0x40u);
     float height = position->y;
-    const float floor = object->f24;
+    const float floor = object->floor;
     if (height < floor) {
         return 0u;
     }
-    const u32 first_list = object->f8C;
-    const Ptr<Object_0890171C_grid> second_list = first_list != 0u ? Ptr<Object_0890171C_grid>(object->f90) : nullptr;
+    const u32 first_list = object->first_list;
+    const Ptr<Object_0890171C_grid> second_list = first_list != 0u ? Ptr<Object_0890171C_grid>(object->grid) : nullptr;
     if (second_list == 0u) {
-        const float ceiling = object->f30;
+        const float ceiling = object->ceiling;
         if (!(height < ceiling)) height = ceiling;
         const float x = position->x;
         const float z = position->z;
@@ -171,20 +171,20 @@ GT_FUNCTION(0x08902554u, cast_down_from_position, Word, (Game &game, Ptr<Object_
         put_float(game, probe + 8u, z);
         return intersect_ray_with_tree_2(game, query, object, probe);
     } else {
-        const float ceiling = object->f30;
+        const float ceiling = object->ceiling;
         const float x = position->x;
         GT_LOCAL(float[3], low_end, 0u);
         GT_LOCAL(float[3], high_end, 0xCu);
         low_end[0] = x;
         if (!(height < ceiling)) height = ceiling;
-        const u32 last = object->f94 - 1u;
+        const u32 last = object->level_count - 1u;
         const float z = position->z;
         low_end[1] = height;
         high_end[0] = x;
         high_end[1] = floor;
         high_end[2] = z;
         low_end[2] = z;
-        return intersect_segment_with_tree_2(game, object, query, address_of(object->f20), &low_end[0], &high_end[0], 0u, last, 0u);
+        return intersect_segment_with_tree_2(game, object, query, address_of(object->bounds), &low_end[0], &high_end[0], 0u, last, 0u);
     }
 }
 
@@ -196,14 +196,14 @@ GT_FUNCTION(0x089030ECu, intersect_segment, Word, (Game &game, Ptr<Object_08900D
     GT_LOCAL(float[3], delta, 0u);
     const u32 segment = frame.at(0x18u);
 
-    if (object->f8C != 0u) {
-        const Ptr<Object_0890171C_grid> second_list = object->f90;
+    if (object->first_list != 0u) {
+        const Ptr<Object_0890171C_grid> second_list = object->grid;
         if (second_list != 0u) {
-            const Ptr<float> bounds = address_of(object->f20);
+            const Ptr<float> bounds = address_of(object->bounds);
             GT_LOCAL(Object_088FB8F8_2, clipped, 0xCu);
             if ((result = copy_and_clip_segment(game, bounds, pointer_cast<Object_088FB8F8_1>(&delta[0]), &clipped, address_of(from->f0), address_of(to->f0))) != 0u) {
-                const u32 last = object->f94 - 1u;
-                return intersect_segment_with_tree_2(game, object, query, bounds, &delta[0], &clipped.f0, 0u, last, 0u);
+                const u32 last = object->level_count - 1u;
+                return intersect_segment_with_tree_2(game, object, query, bounds, &delta[0], &clipped.point, 0u, last, 0u);
             }
             return result;
         }
@@ -227,11 +227,11 @@ GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object
 
     const float position = wrap_by_period_2(game, track, input->f4);
     const u32 index = find_key_index_before_2(game, track, position);
-    const Ptr<Object_08905000_3> records = track->f60;  // 0x28 bytes each
-    const u32 count = track->f3C;
+    const Ptr<Object_08905000_3> records = track->points;  // 0x28 bytes each
+    const u32 count = track->record_count;
     const Ptr<Object_08905000_3> current = records + index * 0x28u;
     const Ptr<Object_08904A8C_following> following = records + (index + 1u != count ? (index + 1u) * 0x28u : 0u);
-    const float length = current->f24;
+    const float length = current->track_position;
     const float travelled = get_wrapped_difference(game, track, 0u, position, length);
     const float span = get_wrapped_difference(game, track, 0u, following->f24, length);
     const float ratio = travelled / span;
@@ -301,20 +301,20 @@ GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object
     GT_LOCAL(Object_088D2D10_1, hit, 0x90u);
     hit.f34 = 0xFFFFFFFFu;
     hit.f30 = 0u;
-    if (cast_segment_down_to_floor(game, track, &hit, address_of(out->f0)) != 0u) bits(out->f0.y) = bits(hit.f4);
+    if (cast_segment_down_to_floor(game, track, &hit, address_of(out->f0)) != 0u) bits(out->f0.y) = bits(hit.y);
 }
 
 // Releases what the resource at self+0x48 holds (0x08AF98F0 / 0x08AF771C); then, if the block at self+0xA8 is tagged
 // "D...DXT1", retags it 'd' and swaps the two words of each of its width * height / 16 pairs from +0x80.
 GT_FUNCTION(0x08905D18u, relocate_resource_and_swap_dxt1, Void, (Game &game, Ptr<Object_0890153C> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08905D18_holder> holder = address_of(self->f48);
-    func_08905BE0(game, holder->f0);
+    const Ptr<Object_08905D18_holder> holder = address_of(self->resource_holder);
+    relocate_moved_object_members(game, holder->f0);
     Ptr<Object_08905BE0> resource = holder->f0;
     for (u32 i = 0u; i < 5u; ++i) {
         const Ptr<Object_088853F0_1> part = resource->f4[i].f0;
         if (part != 0u) {
-            relocate_to_new_base(game, part, self->f58[i].f0);
+            relocate_to_new_base(game, part, self->parts[i].f0);
             resource = holder->f0;
         }
     }
@@ -327,7 +327,7 @@ GT_FUNCTION(0x08905D18u, relocate_resource_and_swap_dxt1, Void, (Game &game, Ptr
     if (remaining != 0u) {
         return;
     }
-    const Ptr<Object_08905D18_image> image = self->fA8;
+    const Ptr<Object_08905D18_image> image = self->image;
     if (image == 0u) return;
     const s32 tag = image->f0;
     if (tag != 0x44) return;

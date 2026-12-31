@@ -144,15 +144,15 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
         String_from_text(game, pointer_cast<Object_08B85EB8>(&name), pointer_cast<u8>(&label), allocator);
         const Ptr<Object_08B8A03C> vector = address_of(entries->f14);
         StringObject_make(game, &item, &name);
-        Ptr<Object_08B859C4_1> end = vector->f4;
-        if (end == vector->f8) {
-            insert_into_holder_vector(game, vector, entries->f14.f4, &item);
+        Ptr<Object_08B859C4_1> end = vector->end;
+        if (end == vector->capacity) {
+            insert_into_holder_vector(game, vector, entries->f14.end, &item);
         } else {
             if (end != 0u) {
                 Holder_copy_3(game, end, &item);
-                end = vector->f4;
+                end = vector->end;
             }
-            vector->f4 = end + 4u;
+            vector->end = end + 4u;
         }
         gt_core_holder_destroy(game, &item);
         const u32 characters = name;

@@ -19,21 +19,21 @@ using namespace structured;
 GT_FUNCTION(0x088710DCu, func_088710DC, Void, (Game &game, Ptr<Object_08870210> self)) {
     GT_FRAME(0x10u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
-    self->f0 = methods_08CBF948;
+    self->method_table = methods_08CBF948;
 
     const Ptr<Object_0886CBE8_1> member = static_cast<u32>(operator_new(game, 0xC0u));
     const u32 empty_string = table_08D752A4;
-    member->f80 = 0u;
+    member->child = 0u;
     member->f84 = 0u;
-    member->f88 = empty_string;
+    member->text = empty_string;
     member->f8C = 0u;
-    member->f90 = 0.0f;
-    member->f94 = 0.0f;
-    for (u32 i = 0u; i < 3u; ++i) member->f98[i].f8 = empty_string;
+    member->angle = 0.0f;
+    member->rate = 0.0f;
+    for (u32 i = 0u; i < 3u; ++i) member->pending_items[i].f8 = empty_string;
     func_08B4E648(game, member);
     func_08B4E648(game, member + 0x40u);
-    for (u32 i = 0u; i < 3u; ++i) member->f98[i].f0 = 0u;
-    self->fC = member;
+    for (u32 i = 0u; i < 3u; ++i) member->pending_items[i].f0 = 0u;
+    self->owner = member;
 
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D75360);
     const Ptr<u32> instance = &g_08D75368;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08ABCA10u, forward_value_and_flag_2, Word, (Game &game, u32 holder
 }
 
 // Forwards to virtual +0x20 of the object *a0 as (object, a0, a1, a2).
-GT_FUNCTION(0x08ABCBB4u, func_08ABCBB4, Void, (Game &game, u32 holder, u32 value, u32 last)) {
+GT_FUNCTION(0x08ABCBB4u, pass_count_and_data_to_link, Void, (Game &game, u32 holder, u32 value, u32 last)) {
     forward_to_object_605(game, holder, value, 0x20u, last);
 }
 
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08BF9DBCu, merge_sorted_ranges, Void, (Game &game, Ptr<Object_08BF
     if (left != last1 && right != last2) {
         for (;;) {
             const Ptr<Object_08BF9DBC_right_value> right_value = word(game, right);
-            const Ptr<Object_08BF9DBC_left_value> left_value = left->f0[0u].f0;
+            const Ptr<Object_08BF9DBC_left_value> left_value = left->elements[0u].f0;
             const u32 right_key = right_value->f134;
             const u32 left_key = left_value->f134;
             bool take_right;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BF9DBCu, merge_sorted_ranges, Void, (Game &game, Ptr<Object_08BF
             } else if (static_cast<s32>(left_key) < static_cast<s32>(right_key)) {
                 take_right = false;
             } else {
-                take_right = static_cast<s32>(word(game, right + 4u)) < static_cast<s32>(left->f0[0u].f4);
+                take_right = static_cast<s32>(word(game, right + 4u)) < static_cast<s32>(left->elements[0u].f4);
             }
             if (take_right) {
                 put(game, write, right_value);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08BF9DBCu, merge_sorted_ranges, Void, (Game &game, Ptr<Object_08BF
                 right += 8u;
             } else {
                 put(game, write, left_value);
-                put(game, write + 4u, left->f0[0u].f4);
+                put(game, write + 4u, left->elements[0u].f4);
                 ++left;
             }
             write += 8u;
@@ -140,8 +140,8 @@ GT_FUNCTION(0x08BF9DBCu, merge_sorted_ranges, Void, (Game &game, Ptr<Object_08BF
     }
     s32 count = static_cast<s32>(last1 - left) >> 3;
     while (count > 0) {
-        const u32 value = left->f0[0u].f0;
-        const u32 second = left->f0[0u].f4;
+        const u32 value = left->elements[0u].f0;
+        const u32 second = left->elements[0u].f4;
         put(game, write, value);
         put(game, write + 4u, second);
         ++left;

@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x089264E8u, Class_08CC6150_set_values_and_clear_field, Word, (Game &game, Ptr<Object_089264E8> object, Ptr<Object_08926488_1> src)) {
     GT_FRAME(0x10u);
     const u32 result = set_values_and_notify(game, pointer_cast<Object_08926488>(object), src, 1u);
-    object->f2C = 0u;
+    object->counter = 0u;
     return result;
 }
 
@@ -31,13 +31,13 @@ GT_FUNCTION(0x089264E8u, Class_08CC6150_set_values_and_clear_field, Word, (Game 
 // objects of 0x08927120 get their +0x14 method and, for index 0, their +0x18 method run. Returns 1 when it did so.
 GT_FUNCTION(0x08927148u, set_current_entry, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> index)) {
     GT_FRAME(0x10u);
-    if (self->f1FCF != 0u) {
+    if (self->locked_flag != 0u) {
         return self + index * 4u;
     }
-    const Ptr<Object_0891FC34_3> previous = self->f1FA4;
-    const Ptr<Object_0891FC34_3> next = self->f1F70[index];
-    self->f1FB4 = previous;
-    self->f1FA4 = next;
+    const Ptr<Object_0891FC34_3> previous = self->current_entry;
+    const Ptr<Object_0891FC34_3> next = self->entries[index];
+    self->previous_entry = previous;
+    self->current_entry = next;
     const u32 object = func_08927120(game, self);
     call_virtual(game, object, 0x14u, {object});
     self->f1FAC = 0u;
@@ -46,9 +46,9 @@ GT_FUNCTION(0x08927148u, set_current_entry, Word, (Game &game, Ptr<Object_0891FC
         const u32 second = func_08927120(game, self);
         call_virtual(game, second, 0x18u, {second, 0u});
     }
-    self->f1FB8 = index;
-    self->f1FC8 = 0u;
-    self->f1FC5 = 1u;
+    self->mode = index;
+    self->counter = 0u;
+    self->pending_flag = 1u;
     return 1u;
 }
 
@@ -95,7 +95,7 @@ GT_FUNCTION(0x089277E8u, revalidate_selection, Void, (Game &game, Ptr<Object_089
                 const u32 count = func_088DA168(game, source);
                 self->f1FB0 = count - 1u;
             }
-            const Ptr<Object_08927148_1> mode = self->f1FB8;
+            const Ptr<Object_08927148_1> mode = self->mode;
             if (mode == 4u) {
                 return;
             }
@@ -111,14 +111,14 @@ GT_FUNCTION(0x089277E8u, revalidate_selection, Void, (Game &game, Ptr<Object_089
 }
 
 // When 0x089277BC answers 5 for the object, goes on to 0x08920018; otherwise to the +0x30 method of the object from 0x089277B4.
-GT_FUNCTION(0x08927904u, func_08927904, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x08927904u, query_forwarded_object_value, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     u32 next_function = 0x08920018u;
     Ptr<Object_0891FC34_3> receiver = self;
     {
         GT_FRAME(0x10u);
         if (forward_to_object_method(game, self) != 5u) {
             receiver = func_089277B4(game, self);
-            next_function = receiver->f0->f30;
+            next_function = receiver->method_table->f30;
             low_word_before(game, next_function);
         }
     }
@@ -155,13 +155,13 @@ GT_FUNCTION(0x08927F9Cu, update_toggle_and_counter, Void, (Game &game, Ptr<Objec
         }
         const bool start_agrees =
             RaceParameter_start_type(game, list + 4u) == 7u && is_neither_flag_set(game, self) != 0u;
-        if (start_agrees || found) self->f1FCE = self->f1FCE ^ 1u;
+        if (start_agrees || found) self->enabled = self->enabled ^ 1u;
     }
     const u32 object = func_089273D8(game, self);
     if (call_virtual(game, object, 0xCu, {object, 0x80u}).v0 == 0u) return;
-    const u32 counter = self->f1FC0 + 1u;
-    self->f1FC0 = counter;
-    if (signed_of(counter) >= 3) self->f1FC0 = 0u;
+    const u32 counter = self->mask_index + 1u;
+    self->mask_index = counter;
+    if (signed_of(counter) >= 3) self->mask_index = 0u;
 }
 
 // Sets the mode (+0x1FB8) to argument 1 and applies it. Modes 0 and 3 depend on 0x089273B4; other modes go to 0x08927148,
@@ -171,10 +171,10 @@ GT_FUNCTION(0x089281E4u, set_mode_and_apply, Word, (Game &game, Ptr<Object_0891F
     Ptr<Object_08927148_1> next_argument = mode;
     {
         GT_FRAME(0x10u);
-        self->f1FB8 = mode;
+        self->mode = mode;
         if (mode == 0u || mode == 3u) {
             if (is_neither_flag_set(game, self) != 0u) {
-                const Ptr<Object_08927148_1> pair = address_of(self->f2184[0u]);
+                const Ptr<Object_08927148_1> pair = address_of(self->modes[0u]);
                 select_entry_from_record(game, self, pair);
                 next_function = 0x08927BE4u;
                 next_argument = pair;
@@ -182,13 +182,13 @@ GT_FUNCTION(0x089281E4u, set_mode_and_apply, Word, (Game &game, Ptr<Object_0891F
                 next_argument = 3u;
             } else {
                 next_function = 0x089274C8u;
-                next_argument = address_of(self->f2184[1u]);
+                next_argument = address_of(self->modes[1u]);
             }
         } else {
             const u32 answer = is_neither_flag_set(game, self);
             if (answer == 0u && mode == 5u) {
                 const u32 result = set_current_entry(game, self, 3u);
-                self->f1FB8 = 3u;
+                self->mode = 3u;
                 return result;
             }
         }
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08929D98u, get_value_if_name_matches, Word, (Game &game, Ptr<Objec
 
 // Static set-up / tear-down of the globals at 0x08CF2900..0x08CF2910: argument 1 must be 0xFFFF; argument 0 is 1 to construct,
 // 0 to destroy (which also frees the block held at 0x08CF2900).
-GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priority)) {
+GT_FUNCTION(0x08929F14u, init_or_destroy_static_globals, Void, (Game &game, u32 mode, u32 priority)) {
     GT_FRAME(0x20u);
     if (mode != 1u && mode != 0u) {
         return;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priorit
 
 // Looks the name (argument 0, or the default at 0x08CA1AB4) up in the list at 0x08D76A14 (next +0, entry +4). Without a match, a
 // list of exactly one node answers its entry's value; otherwise 0.
-GT_FUNCTION(0x08929FD8u, func_08929FD8, Word, (Game &game, Ptr<u8> name)) {
+GT_FUNCTION(0x08929FD8u, find_value_by_name_or_single, Word, (Game &game, Ptr<u8> name)) {
     GT_FRAME(0x20u);
     if (name == 0u) name = text_08CA1AB4;
     Ptr<Object_08929FD8_first> first = 0u;

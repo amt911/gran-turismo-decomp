@@ -26,9 +26,9 @@ GT_FUNCTION(0x08C36114u, sift_down_heap_record, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08C35F34> right = heap + child * 12u;
         const u32 left_index = child - 1u;
         const Ptr<Object_08C35F34> left = heap + left_index * 12u;
-        Ptr<Object_08C36114_left_again> right_string = right->f4;
+        Ptr<Object_08C36114_left_again> right_string = right->string_holder;
         if (right_string == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08C36114_left_again> left_string = left->f4;
+        const Ptr<Object_08C36114_left_again> left_string = left->string_holder;
         if (left_string == 0u) gt_core_null_object_check(game);
         const s32 right_length = signed_of(right_string->f14);
         const s32 left_length = signed_of(left_string->f14);
@@ -38,9 +38,9 @@ GT_FUNCTION(0x08C36114u, sift_down_heap_record, Void, (Game &game, Ptr<Object_08
         if (right_length < left_length) {
             value = left->f0;
         } else {
-            const Ptr<Object_08C36114_left_again> right_again = right->f4;
+            const Ptr<Object_08C36114_left_again> right_again = right->string_holder;
             if (right_again == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_08C36114_left_again> left_again = left->f4;
+            const Ptr<Object_08C36114_left_again> left_again = left->string_holder;
             if (left_again == 0u) gt_core_null_object_check(game);
             const s32 right_again_length = signed_of(right_again->f14);
             const s32 left_again_length = signed_of(left_again->f14);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C36114u, sift_down_heap_record, Void, (Game &game, Ptr<Object_08
         }
         const Ptr<Object_08C35F34> target = heap + hole * 12u;
         target->f0 = value;
-        if (target + 4u != chosen + 4u) gt_core_holder_reset(game, target + 4u, chosen->f4);
+        if (target + 4u != chosen + 4u) gt_core_holder_reset(game, target + 4u, chosen->string_holder);
         put8(game, target + 8u, u8_at(game, chosen + 8u));
         hole = chosen_index;
         child = chosen_index * 2u + 2u;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C36114u, sift_down_heap_record, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08C35F34> last = heap + last_index * 12u;
         const Ptr<Object_08C35F34> target = heap + hole * 12u;
         target->f0 = last->f0;
-        if (target + 4u != last + 4u) gt_core_holder_reset(game, target + 4u, last->f4);
+        if (target + 4u != last + 4u) gt_core_holder_reset(game, target + 4u, last->string_holder);
         put8(game, target + 8u, u8_at(game, last + 8u));
         hole = last_index;
     }

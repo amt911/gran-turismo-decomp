@@ -141,6 +141,13 @@ A function that the game registers as the one that loads, reads or writes an att
 `field` lines in `config/types_by_hand.tsv`, with the functions that say it, for the structs of the class and of its children (`tools.classes --join` joins the structs of a class first). A flag inside a
 word, a field of a part, and a value that is looked up on the way (`operation_type_name` keeps a number) give no name. `--write` also changes the sources, where the compiler misses the old name.
 
+### The fields that a model named (2026-12-30)
+
+About 6,000 `field` lines of `config/types_by_hand.tsv` say `read by a model` or give what the model saw. DeepSeek V4.1 Flash got each field of the structs that three functions or more use, with the lines of the functions that read and write
+it. In a second pass the same model chose among several names without knowing which one was the first: the same one 96 times of 100. When all the names on offer were wrong it said so 75 times of 100,
+so a doubt is worth reading. The fields of `CarState` were read by hand. `tools.field_names --from FILE --write` takes such a list (struct, field, name, why) and leaves out the names that
+say nothing, two fields with one name, and structs that no function receives.
+
 ### Giving a function a name (`config/names.tsv`)
 
 One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`

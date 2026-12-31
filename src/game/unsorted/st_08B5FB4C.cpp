@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                                   {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     self->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);
+    forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);
     Ptr<u8> buffer = buffer_first;
     u32 flags = 0u;
     if (u8_at(game, frame.at(0u)) != 0u) {
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08B62038u, initialize_library_once, Word, (Game &game)) {
 // Records in the t3 result where the key of self (a1 in t0, a3 node, t1 limit, t2 end, t3 out) matches: the t1 end
 // when t0 == t2, else the a3 node; answers 0.
 GT_FUNCTION(0x08B6283Cu, ClassTypeInfo_do_dyncast, Word, (Game &game, Ptr<Object_08B6259C> self, u32, u32 value, Ptr<Object_08B6283C_3> node, u32 position, Ptr<Object_08B6283C_5> limit, u32 end, Ptr<Object_08B6283C_7> out)) {
-    const u32 key = self->f4;
+    const u32 key = self->key;
     if (position == end) {
         if (key == limit->f4) {
             out->f8 = value;
@@ -250,14 +250,14 @@ GT_FUNCTION(0x08B64CD0u, Ctype_construct, Void, (Game &game, Ptr<Object_08B64CD0
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     const u32 enabled = (handle_in != 0u && flag != 0u) ? 1u : 0u;
-    self->f4 = option_flag != 0u ? 1u : 0u;
-    self->f0 = methods_08CDC170;
+    self->enabled = option_flag != 0u ? 1u : 0u;
+    self->method_table = methods_08CDC170;
     self->fC = enabled;
     self->f10 = 0u;
     self->f14 = 0u;
     u32 handle = handle_in;
     if (handle == 0u) handle = func_08B64CC0(game);
-    self->f18 = handle;
+    self->buffer = handle;
     gt_libc_memset(game, address_of(self->f1D), 0u, 0x100u);
     self->f1C = 0u;
     gt_libc_memset(game, address_of(self->f11D), 0u, 0x100u);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B64CD0u, Ctype_construct, Void, (Game &game, Ptr<Object_08B64CD0
 GT_FUNCTION(0x08B6534Cu, invoke_event_callbacks, Void, (Game &game, Ptr<Object_08B6534C> self, u32 value)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    for (Ptr<Object_08B6534C_node> node = self->f18; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B6534C_node> node = self->callback_list; node != 0u; node = node->f0) {
         call_pointer(game, node->f4, {value, self, node->f8});
     }
 }

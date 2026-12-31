@@ -82,7 +82,7 @@ GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &ga
 
 // 0x08A83824 (a0 = comparison, a1 = result, holder = holder): 64-bit equality of a0+0x18/+0x1c with the
 // holder object's vtable method at +0x40.
-GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, Ptr<Object_08A83824> self, u32 destination, u32, Ptr<Object_08A83824_3> holder)) {
+GT_FUNCTION(0x08A83824u, equal_pair_holder, Word, (Game &game, Ptr<Object_08A83824> self, u32 destination, u32, Ptr<Object_08A83824_3> holder)) {
     GT_FRAME(0x30u);
     const u32 object = holder->f0;
     const u32 low = self->f18;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, Ptr<Object_08A83824> 
 }
 
 // 0x08A838C0: the same pair, inequality.
-GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, Ptr<Object_08A838C0> self, u32 destination, u32, Ptr<Object_08A838C0_3> holder)) {
+GT_FUNCTION(0x08A838C0u, not_equal_pair_holder, Word, (Game &game, Ptr<Object_08A838C0> self, u32 destination, u32, Ptr<Object_08A838C0_3> holder)) {
     GT_FRAME(0x30u);
     const u32 object = holder->f0;
     const u32 low = self->f18;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, Ptr<Object_08A838C0> 
 
 // 0x08A8B224..0x08A8B5D4: the pair through a comparison that returns a 64-bit value built by
 // 0x08A8B098.
-GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, Ptr<Object_08A8B224> self, u32 destination, u32, Ptr<Object_08A8B224_3> holder)) {
+GT_FUNCTION(0x08A8B224u, add_virtual_double_to_self, Word, (Game &game, Ptr<Object_08A8B224> self, u32 destination, u32, Ptr<Object_08A8B224_3> holder)) {
     GT_FRAME(0x30u);
     const u32 object = holder->f0;
     const u32 low = self->f18;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, Ptr<Object_08A8B224> 
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = own_call_virtual(game, object, 0x58u, {object});
     const u64 compared = double_add(game, low, high, method.v0, method.v1);
-    func_08A8B098(game, frame.at(0), 0u, static_cast<u32>(compared), static_cast<u32>(compared >> 32));
+    construct_double_holder_in_place(game, frame.at(0), 0u, static_cast<u32>(compared), static_cast<u32>(compared >> 32));
     {
         u32 temporary = frame.at(0);
         if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, Ptr<Object_08A8B224> 
 // 0x08A8B858: v0 >= 0.
 // 0x08A8B8FC: v0 < 0.
 // 0x08A8B99C: v0 < 1 (signed).
-GT_FUNCTION(0x08A8B99Cu, func_08A8B99C, Word, (Game &game, Ptr<Object_08A8B99C> self, u32 destination, u32, Ptr<Object_08A8B99C_3> arguments)) {
+GT_FUNCTION(0x08A8B99Cu, pair_predicate_less_than_one_signed, Word, (Game &game, Ptr<Object_08A8B99C> self, u32 destination, u32, Ptr<Object_08A8B99C_3> arguments)) {
     return predicate_pair_compare(game, self, destination, arguments, text_08CB1BE8, 0x08B71C58u, PairOrder::LessThanOneSigned);
 }
 

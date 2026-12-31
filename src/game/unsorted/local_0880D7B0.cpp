@@ -158,7 +158,7 @@ GT_FUNCTION(0x0887E5D0u, func_0887E5D0, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CC0FE8, 0x70u, 0x0886A858u);
 }
 
-GT_FUNCTION(0x0887E820u, func_0887E820, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0887E820u, release_member_then_tail_2, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CC1090, 0x70u, 0x0886A858u);
 }
 

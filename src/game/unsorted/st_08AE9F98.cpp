@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AEAA00u, execute_script_entry, Word, (Game &game, u32 id, Ptr<u8
     local_0 = id;
     u32 found;
     if (static_cast<s32>(id) >= 0) {
-        found = func_08ADC4E0(game, id, name, &local_4, address_of(local_8), frame.at(0xCu));
+        found = lookup_sorted_table_entry(game, id, name, &local_4, address_of(local_8), frame.at(0xCu));
     } else {
         found = find_name_in_all_banks(game, name, address_of(local_0), &local_4, address_of(local_8), frame.at(0xCu));
     }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AEB850u, create_semaphore_block, Word, (Game &game, u32 handle))
             return block;
         }
     }
-    func_08AEB8C8(game, pointer_cast<Object_08AEB8C8>(block));
+    release_semaphore_block(game, pointer_cast<Object_08AEB8C8>(block));
     return 0u;
 }
 

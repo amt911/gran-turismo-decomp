@@ -256,11 +256,11 @@ GT_FUNCTION(0x08B53210u, add_selected_offset, Word, (Game &game, u32 x, u32 firs
 GT_FUNCTION(0x08B53258u, patch_command_list, Void, (Game &game, Ptr<Object_08B53258> self, Ptr<Object_08B531B4> list, Ptr<Object_08B52730> scale, u32 factor,
             Ptr<Object_08AF6D2C_1> index_base, u32 stride)) {
     GT_FRAME(0x40u);
-    if (self->fC == 0u) return;
+    if (self->entry_count == 0u) return;
     bool referenced = false;
-    for (u32 index = 0u; index < u32(self->fC); ++index) {
+    for (u32 index = 0u; index < u32(self->entry_count); ++index) {
         const Ptr<Object_08B53258_entry> entry = self->f4.f0 + index * 8u;
-        const u32 base = self->f0;
+        const u32 base = self->command_block;
         const u32 target = base + (entry->f0 >> 8);
         const u32 kind = u8_at(game, entry);
         if (kind == 0u) {
@@ -302,8 +302,8 @@ GT_FUNCTION(0x08B53258u, patch_command_list, Void, (Game &game, Ptr<Object_08B53
 // the entries with no sources (0x08B53258) and clears self+0x10.
 GT_FUNCTION(0x08B53528u, relocate_command_list, Void, (Game &game, Ptr<Object_08B53258> self, u32 source, u32 other_distance, u32 limit, u32 cap)) {
     GT_FRAME(0x10u);
-    const u32 block = add_selected_offset(game, self->f0, source, other_distance, limit, cap);
-    self->f0 = block;
+    const u32 block = add_selected_offset(game, self->command_block, source, other_distance, limit, cap);
+    self->command_block = block;
     func_08C53CDC(game, source, address_of(self->f4));
     patch_command_list(game, self, 0u, 0u, 0u, 0u, 0u);
     self->f10 = 0u;

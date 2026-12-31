@@ -73,7 +73,7 @@ GT_FUNCTION(0x089B17B8u, clear_widget_references, Void, (Game &game, Ptr<Object_
         set_topmost_focused_widget(game, self, 0u);
         replace_flagged_weak_object(game, self, 0u);
         set_locked_weak_reference(game, self, 0u);
-        func_089AFF3C(game, self, 0u);
+        set_widget_focus_locked(game, self, 0u);
     }
     set_grabbed_widget(game, self, 0u);
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089B48E0u, mProgressFace_update_progress_geometry, Word, (Game &ga
     GT_LOCAL(Object_08968F20_1, local_0, 0u);
     GT_LOCAL(Object_089E0550_2, local_8, 8u);
     GT_LOCAL(Object_089E0550_2, local_10, 0x10u);
-    const u32 handle = object->f22C;
+    const u32 handle = object->core_handle;
     if (handle == 0u) {
         object->f234 = 0.0f;
     } else {
@@ -98,10 +98,10 @@ GT_FUNCTION(0x089B48E0u, mProgressFace_update_progress_geometry, Word, (Game &ga
     local_0.f4 = bits_of(1.0f);
     mWidget_set_scale(game, object, &local_0);
     const float value = object->f234;
-    local_10.f0 = value;
-    local_8.f0 = value;
-    local_10.f4 = 1.0f;
-    bits(local_8.f4) = 0u;
+    local_10.first_coordinate = value;
+    local_8.first_coordinate = value;
+    local_10.second_coordinate = 1.0f;
+    bits(local_8.second_coordinate) = 0u;
     set_corner_coords(game, pointer_cast<mImageFace>(object), 1u, &local_8);
     set_corner_coords(game, pointer_cast<mImageFace>(object), 2u, &local_10);
     return mImageFace_update_pending_textures(game, object, option);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089B49ACu, mProgressFace_set_progress, Word, (Game &game, u32 self
 
 // Forwards to the virtual function at slot +0x19C of the object.
 GT_FUNCTION(0x089B5088u, func_089B5088, Word, (Game &game, Ptr<Object_089B5008> object)) {
-    const Ptr<Object_089B5088_vtable> vtable = object->f0;
+    const Ptr<Object_089B5088_vtable> vtable = object->method_table;
     low_word_before(game, vtable);
     return call_address(game, vtable->f19C, {object}).v0;
 }
@@ -131,12 +131,12 @@ GT_FUNCTION(0x089B5088u, func_089B5088, Word, (Game &game, Ptr<Object_089B5008> 
 // Returns the first number that reaches `limit` (a1), or -1 when the chain ends first.
 GT_FUNCTION(0x089B5BD8u, find_unflagged_index_from, Word, (Game &game, Ptr<Object_0896F9DC> self, s32 limit)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08808D54> head = self->f124;
+    const Ptr<Object_08808D54> head = self->child_list;
     if (head != 0u) {
-        Ptr<Object_08808D54> object = head->fE8.fC;
+        Ptr<Object_08808D54> object = head->child_list.fC;
         s32 index = 0;
         while (object != 0u) {
-            const u32 flag = object->fE0 & 0x1000u;
+            const u32 flag = object->state_flags & 0x1000u;
             if (flag == 0u) {
                 if (index >= limit) {
                     return static_cast<u32>(index);
@@ -154,11 +154,11 @@ GT_FUNCTION(0x089B5BD8u, find_unflagged_index_from, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089B5CD4u, get_unflagged_child_index, Word, (Game &game, Ptr<Object_0896F9DC> self, u32 target)) {
     GT_FRAME(0x10u);
     s32 index = -1;
-    const Ptr<Object_08808D54> head = self->f124;
+    const Ptr<Object_08808D54> head = self->child_list;
     if (head != 0u) {
-        Ptr<Object_08808D54> object = head->fE8.fC;
+        Ptr<Object_08808D54> object = head->child_list.fC;
         while (object != 0u) {
-            const u32 flag = object->fE0 & 0x1000u;
+            const u32 flag = object->state_flags & 0x1000u;
             if (flag == 0u) {
                 ++index;
                 if (object == target) break;
@@ -187,11 +187,11 @@ GT_FUNCTION(0x089B5DB4u, get_child_holder_at, Void, (Game &game, Ptr<u32> object
 GT_FUNCTION(0x089B7124u, mOptionMenu_destroy_2, Word, (Game &game, Ptr<Object_0896F9DC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCAC10;
-        self->f38 = methods_08CCAE6C;
+        self->method_table = methods_08CCAC10;
+        self->secondary_method_table = methods_08CCAE6C;
         gt_core_holder_destroy(game, self + 0x134u);
         gt_core_holder_destroy(game, self + 0x130u);
-        gt_core_holder_destroy(game, address_of(self->f12C));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     return mSBox_destroy_2(game, pointer_cast<mSBox>(self));
 }
@@ -201,10 +201,10 @@ GT_FUNCTION(0x089B92E8u, mNodeGroup_construct_2, Word, (Game &game, Ptr<mNodeGro
     {
         GT_FRAME(0x10u);
         mNode_construct(game, pointer_cast<mNode>(self));
-        self->f0 = methods_08CCA7C8;
-        self->f38 = methods_08CCA978;
+        self->method_table = methods_08CCA7C8;
+        self->secondary_method_table = methods_08CCA978;
     }
-    return Class_08CCEF10_construct_2(game, address_of(self->f64), pointer_cast<Object_08808D54>(self));
+    return Class_08CCEF10_construct_2(game, address_of(self->child_list), pointer_cast<Object_08808D54>(self));
 }
 
 // Constructor (same code as 0x089B92E8): the base 0x089BB804, the vtables at +0 and +0x38, then 0x089B883C(self + 0x64, self).
@@ -212,10 +212,10 @@ GT_FUNCTION(0x089B932Cu, mNodeGroup_construct, Void, (Game &game, Ptr<mNodeGroup
     {
         GT_FRAME(0x10u);
         mNode_construct(game, pointer_cast<mNode>(self));
-        self->f0 = methods_08CCA7C8;
-        self->f38 = methods_08CCA978;
+        self->method_table = methods_08CCA7C8;
+        self->secondary_method_table = methods_08CCA978;
     }
-    Class_08CCEF10_construct_2(game, address_of(self->f64), pointer_cast<Object_08808D54>(self));
+    Class_08CCEF10_construct_2(game, address_of(self->child_list), pointer_cast<Object_08808D54>(self));
 }
 
 } // namespace gt::game

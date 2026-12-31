@@ -29,7 +29,7 @@ GT_FUNCTION(0x08C37B00u, write_int16, Word, (Game &game, Ptr<Object_08AB5510> ob
 }
 
 // Writes the unsigned 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
-GT_FUNCTION(0x08C37C64u, func_08C37C64, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
+GT_FUNCTION(0x08C37C64u, write_ushort_in_byte_order, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
     return write_halfword(game, object, static_cast<s32>(value & 0xFFFFu));
 }
 

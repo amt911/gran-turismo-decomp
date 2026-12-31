@@ -81,13 +81,13 @@ GT_FUNCTION(0x0894AC4Cu, integrate_drive_speed, Void, (Game &game, Ptr<Car> self
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
         const Ptr<Object_0894AC4C_record> record = get_indexed_state_member(game, self, wheel);
         if (record->f53 == 0u) {
-            weight = weight + table->f270.fE8[wheel >> 1];
+            weight = weight + table->vehicle_state.fE8[wheel >> 1];
         }
     }
 
-    const float ratio = 1.0f / (weight + target->f5D8);
+    const float ratio = 1.0f / (weight + target->effective_weight);
     const float resistance = target->f6B4 +
-                             hot::psp_mul(ratio, target->f6A4 + target->f684);
+                             hot::psp_mul(ratio, target->f6A4 + target->slope_force);
     target->f6B4 = resistance;
     float drive = target->speed + hot::psp_mul(step, resistance);
     target->speed = drive;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0894AC4Cu, integrate_drive_speed, Void, (Game &game, Ptr<Car> self
         target->f6B4 = scaled + target->f6B4;
     } else {
         // The step would reverse the drive: take the loss off the resistance instead and stop the drive.
-        target->f6B4 -= hot::psp_mul(current, target->f4F8);
+        target->f6B4 -= hot::psp_mul(current, target->suspension_factor);
         next = 0.0f;
     }
     target->speed = next;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x089F3F30u, mFrameImageFace_destroy, Word, (Game &game, Ptr<Object_
 // through the global at 0x08CE0A18 and clamped to [0, 1]. Answers in $f0; v0 is never written.
 GT_FUNCTION(0x08AF8CACu, compute_band_position, Float, (Game &game, Ptr<Object_08AF8CAC> self)) {
     GT_FRAME(0x50u);
-    s32 count = static_cast<s32>(self->f12);
+    s32 count = static_cast<s32>(self->count);
     const s32 limit = static_cast<s32>(g_08CE0A04);
     if (limit >= 0) {
         // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08AF8CACu, compute_band_position, Float, (Game &game, Ptr<Object_0
         return 0.0f;
     }
     const float scaled = own_call_float(game, 0x08B5420Cu, {self + 4u, g_08CE0A08});
-    const float value = hot::psp_mul(hot::psp_mul(scaled, self->f0), g_08CE0A1C);
+    const float value = hot::psp_mul(hot::psp_mul(scaled, self->scale), g_08CE0A1C);
     float band = 0.0f < value ? value : 0.0f;
     if (!(band < 1.0f)) band = 1.0f;
     const float ratio = g_08D4726C;
@@ -175,12 +175,12 @@ GT_FUNCTION(0x08AF8CACu, compute_band_position, Float, (Game &game, Ptr<Object_0
 // to 08B057F0 for the element and, unless the top index is 0x3FF, its +0x18 sub-object. v0 is never written.
 GT_FUNCTION(0x08B05B1Cu, solve_constraint_impulses, Void, (Game &game, Ptr<Object_089AFA10_2> self)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08B00E90_base> base = pointer_cast<Object_08B00E90_base>(self->f0);
-    const u32 count = self->f3C;
+    const Ptr<Object_08B00E90_base> base = pointer_cast<Object_08B00E90_base>(self->begin);
+    const u32 count = self->constraint_count;
     const u32 end = base + ((count << 7) - (count << 4));  // 0x70 bytes each
     for (Ptr<Object_08B00E90_base> element = base; element != end; ++element) {
         const u32 flags = element->f0[0u].f6C;
-        const Ptr<Object_08AFEC54_1> table = self->fC;
+        const Ptr<Object_08AFEC54_1> table = self->records;
         const u32 index = ((flags >> 12) & ((1u << 10) - 1u));  // `ext`: bits 12..21
         const Ptr<Object_08AFEC54_1> entry = table + ((index << 5) - (index << 3));
         const u32 flags_address = element + 0x6Cu;  // the asm reads the element's fields off this word

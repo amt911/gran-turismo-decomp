@@ -19,7 +19,7 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // 0x08ABBE60(out, first, second, third): walks the list at 0x08D7718C (next at +0, object at +4) and asks each object's
 // virtual slot 0x38 with (object, out, first, second, third); the first non-zero answer ends the walk and is 1. A walk
 // that finds nothing stores a 0 byte at out and answers 0.
-GT_FUNCTION(0x08ABBE60u, func_08ABBE60, Word, (Game &game, Ptr<u8> out, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08ABBE60u, find_effect_code_listener_entry, Word, (Game &game, Ptr<u8> out, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
     Ptr<Object_08ABBE60_node> node = g_08D7718C;
     u32 result = 0u;

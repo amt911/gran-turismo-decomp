@@ -72,12 +72,12 @@ GT_FUNCTION(0x088418B4u, mReplayInfo_holder_from, Void, (Game &game, Ptr<u32> ou
 GT_FUNCTION(0x08845A78u, mGameCondition_destroy_2, Word, (Game &game, Ptr<mGameCondition> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CBD678;
-        const Ptr<Object_08845A78_owned> owned = pointer_cast<Object_08845A78_owned>(self->f14.f4);
+        self->method_table = methods_08CBD678;
+        const Ptr<Object_08845A78_owned> owned = pointer_cast<Object_08845A78_owned>(self->member.f4);
         if (owned != 0u) {
-            call_pointer(game, *owned->f0, {owned, self->f14.f0});
-            self->f14.f4 = 0u;
-            self->f14.f0 = 0u;
+            call_pointer(game, *owned->f0, {owned, self->member.f0});
+            self->member.f4 = 0u;
+            self->member.f0 = 0u;
         }
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -102,11 +102,11 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
     Symbol_from_text(game, &local_8, text_08C9D04C);
     const Ptr<hSymbol> created = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created));
-    created->f0 = pointer_cast<u8>(methods_08CB6B88);
-    Symbol_copy(game, address_of(created->f14), &local_8.f0);
+    created->method_table = pointer_cast<u8>(methods_08CB6B88);
+    Symbol_copy(game, address_of(created->symbol_value), &local_8.symbol);
     local_C = created;
     Holder_copy(game, &local_14, address_of(local_C));
-    Symbol_release(game, &local_8.f0);
+    Symbol_release(game, &local_8.symbol);
     call_pointer(game, fill, {address_of(local_18), object, address_of(local_14)});
     gt_core_holder_destroy(game, &local_14);
     const u32 type_holder = local_18;
@@ -120,11 +120,11 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
         Symbol_from_text(game, &local_0, text_08C9D054);
         const Ptr<hSymbol> created2 = allocate_memory(game, 0x18u, 4u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created2));
-        created2->f0 = pointer_cast<u8>(methods_08CB6B88);
-        Symbol_copy(game, address_of(created2->f14), &local_0.f0);
+        created2->method_table = pointer_cast<u8>(methods_08CB6B88);
+        Symbol_copy(game, address_of(created2->symbol_value), &local_0.symbol);
         local_4 = created2;
         Holder_copy(game, &local_10, address_of(local_4));
-        Symbol_release(game, &local_0.f0);
+        Symbol_release(game, &local_0.symbol);
         call_pointer(game, fill2, {address_of(local_1C), second, address_of(local_10)});
         gt_core_holder_destroy(game, &local_10);
         const Ptr<Object_088D5588> destination = func_08846E50(game, pointer_cast<Object_08846E50>(self));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
 GT_FUNCTION(0x0884C52Cu, mCarThin_construct_5, Word, (Game &game, Ptr<mCarThin> self, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBD348;
+    self->method_table = methods_08CBD348;
     self->f18 = second;
     self->f1C = third;
     self->f20 = fourth;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0884C5F4u, mCarThin_construct_6, Word, (Game &game, Ptr<mCarThin> 
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = fifth;
-    self->f0 = methods_08CBD348;
+    self->method_table = methods_08CBD348;
     self->f18 = second;
     self->f1C = third;
     self->f20 = fourth;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0884C5F4u, mCarThin_construct_6, Word, (Game &game, Ptr<mCarThin> 
 
 // Allocates a 0x28-byte record, fills it with 0x0884C590(record, a1, a2, a3, t0), stores it in the stack word and hands
 // that word to 0x08A76AB4(object, &word).
-GT_FUNCTION(0x0884CB98u, func_0884CB98, Word, (Game &game, Ptr<u32> object, u32, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x0884CB98u, assign_new_car_thin, Word, (Game &game, Ptr<u32> object, u32, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
     const Ptr<mCarThin> record = allocate_memory(game, 0x28u, 4u);
     mCarThin_construct_2(game, record, 4u, second, third, fourth);

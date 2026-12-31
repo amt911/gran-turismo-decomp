@@ -46,9 +46,9 @@ void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 th
                  // addu a1, s2, zero
     Symbol_release(game, temporary);
     local_0 = object;  // the jal's delay slot
-    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A5D414(game, &slot.value_holder, address_of(local_0));
     call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &slot);  // lw a0, 0x10(sp)
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.value_holder);
 }
 
 } // namespace
