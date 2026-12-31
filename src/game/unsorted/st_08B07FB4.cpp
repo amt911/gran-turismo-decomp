@@ -23,7 +23,7 @@ GT_FUNCTION(0x08B08544u, set_first_callback, Void, (Game &game, Ptr<Object_08B08
     object->first_callback_id = first;
     object->first_callback = second;
     frame.close();
-    call_address(game, vtable->fD8, {object});
+    call_address(game, vtable->callback, {object});
 }
 
 // Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0xC and `second` (a2) at object+0x10,
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B0859Cu, set_second_callback, Void, (Game &game, Ptr<Object_08B0
     object->second_callback_id = first;
     object->second_callback = second;
     frame.close();
-    call_address(game, vtable->fD8, {object});
+    call_address(game, vtable->callback, {object});
 }
 
 // Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0x14 and `second` (a2) at object+0x18,
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B085F4u, set_third_callback, Void, (Game &game, Ptr<Object_08B08
     object->third_callback_id = first;
     object->third_callback = second;
     frame.close();
-    call_address(game, vtable->fD8, {object});
+    call_address(game, vtable->callback, {object});
 }
 
 // Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0x1C and `second` (a2) at object+0x20,
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B086A4u, set_fifth_callback, Void, (Game &game, Ptr<Object_08B08
     object->fifth_callback_id = first;
     object->fifth_callback = second;
     frame.close();
-    call_address(game, vtable->fD8, {object});
+    call_address(game, vtable->callback, {object});
 }
 
 // Allocates 0x1AC bytes with 0x08B62344, constructs the result's +0x10 part with 0x08B09F98, stores the result in the

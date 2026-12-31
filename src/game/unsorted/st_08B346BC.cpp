@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B34748u, acquire_recursive_lock_with_flag, Void, (Game &game, Pt
                 put(game, waiter + 8u, 0xFFFFFFFFu);
                 put(game, waiter + 0xCu, 0u);
                 put(game, waiter + 0x10u, 0xFFFFFFFFu);
-                if (answer != 0u) Ptr<Object_08B34748_answer>(answer)->f0 = waiter;
+                if (answer != 0u) Ptr<Object_08B34748_answer>(answer)->next = waiter;
                 else lock->waiters = waiter;
                 lock->f4 = waiter;
                 queued = true;
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08B34B2Cu, wait_releasing_lock, Void, (Game &game, Ptr<Object_08AC
             put(game, waiter + 0xCu, depth);
             put(game, waiter + 0x10u, field_24);
             put(game, waiter, 0u);
-            if (tail != 0u) tail->f0 = waiter;
+            if (tail != 0u) tail->next = waiter;
             else object->head = waiter;
             object->depth = 1u;
             object->tail = waiter;
@@ -173,14 +173,14 @@ GT_FUNCTION(0x08B34B2Cu, wait_releasing_lock, Void, (Game &game, Ptr<Object_08AC
 // opened again (recursively) and the first one is closed with platform::free_memory_block. Returns the handle.
 GT_FUNCTION(0x08B35598u, alloc_block_outside_region, Word, (Game &game, Ptr<Object_08B35598> object)) {
     GT_FRAME(0x20u);
-    const u32 size_argument = object->f8;
-    const u32 last_argument = object->fC;
-    const u32 second_argument = object->f4;
-    u32 handle = platform::alloc_memory_block(game, object->f0, second_argument, size_argument, last_argument);
+    const u32 size_argument = object->size;
+    const u32 last_argument = object->address;
+    const u32 second_argument = object->type;
+    u32 handle = platform::alloc_memory_block(game, object->name, second_argument, size_argument, last_argument);
     if (signed_of(handle) > 0) {
         put(game, frame.at(0u), 0u);
         platform::get_memory_block_address(game, handle, frame.at(0u));
-        const u32 size = object->f8;
+        const u32 size = object->size;
         const u32 region_size = g_reserved_region_size;
         const u32 address = word(game, frame.at(0u));
         const u32 region = g_reserved_region_base;
@@ -199,20 +199,20 @@ GT_FUNCTION(0x08B35598u, alloc_block_outside_region, Word, (Game &game, Ptr<Obje
 // output (+0xC) as two offsets from its base (+0), or -1/-1. Returns whether there was a match.
 GT_FUNCTION(0x08B37954u, find_match_offsets, Word, (Game &game, Ptr<Object_08B3772C> table, Ptr<Object_08B3772C_2> reader)) {
     GT_FRAME(0x10u);
-    const u32 count = table->fC;
-    const Ptr<Object_08B3772C_1> entries = table->f4;
-    const u32 position = reader->f10;
+    const u32 count = table->count;
+    const Ptr<Object_08B3772C_1> entries = table->entries;
+    const u32 position = reader->position;
     const u32 match = evaluate_tree_node_distances(game, table, entries + count * 8u, reader);
-    reader->fC->f0 = 0xFFFFFFFFu;
-    reader->fC->f4 = 0xFFFFFFFFu;
+    reader->output->f0 = 0xFFFFFFFFu;
+    reader->output->f4 = 0xFFFFFFFFu;
     u32 found = 0u;
     if (match != 0u) {
-        const u32 base = reader->f0;
-        const Ptr<Object_08B37954_output> output = reader->fC;
+        const u32 base = reader->base;
+        const Ptr<Object_08B37954_output> output = reader->output;
         found = 1u;
         output->f0 = position - base;
-        const u32 base_again = reader->f0;
-        const Ptr<Object_08B37954_output> output_again = reader->fC;
+        const u32 base_again = reader->base;
+        const Ptr<Object_08B37954_output> output_again = reader->output;
         output_again->f4 = match - base_again;
     }
     return found;
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08B380C4u, push_bucket_node, Void, (Game &game, Ptr<Object_08B37B3
     const Ptr<Object_08C5060C> head = slot->f0;
     node->method_table = methods_08CDA8F8;
     node->f4 = object;
-    if (object != 0u) object->f4 += 1u;
+    if (object != 0u) object->reference_count += 1u;
     node->method_table = methods_08CDA8E8;
     node->bit_set.f0 = value;
     node->bit_set.length = head;

@@ -27,14 +27,14 @@ using namespace st_08AE6920;
 // object's flags (+0xC, mask 0x160) and its halfword +0x5C takes the object's +0x10 halfword +0x70.
 GT_FUNCTION(0x08AE91CCu, merge_voice_group_flags, Void, (Game &game, Ptr<Object_08AE8FAC> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE8EAC> link = object->f1C;
+    const Ptr<Object_08AE8EAC> link = object->head;
     u32 flag = signed_of(link->f8) < 0 ? 1u : 0u;
     Ptr<Object_08AE8EAC> node = flag == 0u ? link : nullptr;
     Ptr<Object_08AE8EAC> cursor = node;
     while (node != 0u) {
         const u32 bits = update_voices_and_collect_flags(game, node);
-        object->fC |= (bits & 0x160u);
-        const Ptr<Object_08AE91CC_source> source = object->f10;
+        object->flags |= (bits & 0x160u);
+        const Ptr<Object_08AE91CC_source> source = object->source;
         const s32 merged = s16_at(game, source + 0x70u) | s16_at(game, node + 0x5Cu);
         cursor = node->next;
         put16(game, node + 0x5Cu, static_cast<u32>(merged));

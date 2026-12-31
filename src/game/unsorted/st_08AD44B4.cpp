@@ -54,14 +54,14 @@ using namespace st_08AD44B4;
 // nothing is written when the cached floats at +0xDC / +0xE0 and the bytes at +0xE4 / +0xE5 already match it.
 GT_FUNCTION(0x08AD44B4u, refresh_cached_record_state, Word, (Game &game, Ptr<Object_08AD44B4> self)) {
     const Ptr<Object_08AD45C4_pair_value> record = self + self->f85 * 16u + 0x9Cu;
-    const float wanted = static_cast<float>(signed_of(record->f4));
-    const bool floats_match = self->fDC == wanted && self->fE0 == record->fC;
+    const float wanted = static_cast<float>(signed_of(record->level));
+    const bool floats_match = self->fDC == wanted && self->fE0 == record->scale;
     const u32 flag = self->f84;
     if (floats_match && u32(self->fE4) == record->f0 && u32(self->fE5) == flag) {
         return flag;
     }
     self->fDC = wanted;
-    self->fE0 = record->fC;
+    self->fE0 = record->scale;
     const u32 state = record->f0;
     self->f80 = 0x08AD479Cu;
     self->fE4 = state;

@@ -82,7 +82,7 @@ GT_FUNCTION(0x08838E4Cu, forward_three_arguments, Word, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x08838E68u, forward_to_member_object, Word, (Game &game, Ptr<Object_08838E68> self, u32 first, u32 second, u32 third)) {
-    const Ptr<Object_08838DA8> object = self->f14;
+    const Ptr<Object_08838DA8> object = self->member_object;
     GT_FRAME(0x10u);
     return forward_three_arguments(game, object, first, second, third);
 }
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 k
     } else {
         object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        call_pointer(game, object->f0->fC, {frame.at(0x10u), object});
+        call_pointer(game, object->method_table->fC, {frame.at(0x10u), object});
         mRaceSpec_holder_from(game, &local_8, key);
         const Ptr<Object_08838DC4> table = local_8;
         if (table == 0u) gt_core_null_object_check(game);
@@ -246,11 +246,11 @@ GT_FUNCTION(0x0883A244u, mRaceSpec_construct, Void, (Game &game, Ptr<mRaceSpec> 
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_of_mRaceSpec;
+    self->method_table = methods_of_mRaceSpec;
     const Ptr<Object_08838DA8> member = static_cast<u32>(operator_new(game, 0x20u));
     Class_08CC67A8_construct(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_0883A244_handle> handle = address_of(self->f14);
+    self->handle.f0 = member;
+    const Ptr<Object_0883A244_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = &g_race_spec_is_ready;
     const Ptr<u32> object = &g_race_spec_methods;
     const u32 flag = static_cast<u32>(*guard);

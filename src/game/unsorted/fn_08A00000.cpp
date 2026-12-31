@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A00010u, mCompositeActor_register_members, Word, (Game &game, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 name = frame.at(4u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, name, text_08CA8A30, frame.at(1u));
     call_address(game, method, {self, name});
     const u32 data = word(game, name);
@@ -367,7 +367,7 @@ GT_FUNCTION(0x08A00AB0u, mComposite_update_children_inherit_flags, Void, (Game &
 GT_FUNCTION(0x08A00B0Cu, find_first_unflagged_child_2, Word, (Game &game, Ptr<Object_08A00B0C> self)) {
     GT_FRAME(0x10u);
     {
-        Ptr<Object_08808D54> object = self->fF4;
+        Ptr<Object_08808D54> object = self->first_child;
         if (object != 0u) {
             while ((object->state_flags & 0x1000u) != 0u) {
                 object = func_08968A38(game, object);
@@ -414,10 +414,10 @@ GT_FUNCTION(0x08A00FA4u, mComposite_update_flag_and_invoke_locked_virtual, Word,
     {
         GT_FRAME(0x10u);
         (void)func_089660A0(game, self, x);
-        const u32 set = self->f108 != 0u ? 1u : 0u;
-        self->fE4 = (self->fE4 & ~0x80u) | (set << 7);
+        const u32 set = self->flag_state != 0u ? 1u : 0u;
+        self->flags = (self->flags & ~0x80u) | (set << 7);
         (void)enter_nested_lock(game);
-        call_pointer(game, self->f0->f244, {self, x});
+        call_pointer(game, self->method_table->f244, {self, x});
     }
     return leave_nested_lock(game);
 }
@@ -447,12 +447,12 @@ GT_FUNCTION(0x08A010D0u, mComposite_draw_attached_texture, Void, (Game &game, Pt
     const Ptr<Object_089E02C4_2> held = object->f10C;
     const Ptr<Object_08988F44_answer> slot = target->method_table;
     target->delegate = held;
-    const u32 callback = slot->f108;
+    const u32 callback = slot->callback;
     for (u32 i = 0; i < 4u; ++i) put_float(game, frame.at(4u * i), 1.0f);
     call_pointer(game, callback, {target, frame.at(0u), callback});
     draw_rounded_rectangle(game, target, frame.at(0x10u), 0u, width, height, 0.0f);
     clear_state_fields(game, target);
-    call_pointer(game, target->method_table->f114, {target});
+    call_pointer(game, target->method_table->draw_callback, {target});
 }
 
 GT_FUNCTION(0x08A0128Cu, mComposite_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08A0128C_1> source)) {
@@ -712,7 +712,7 @@ GT_FUNCTION(0x08A02D70u, mComposite_register_members, Word, (Game &game, Ptr<Obj
     GT_LOCAL(Object_08C100A0_2, local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CA8B14, frame.at(1u));
     call_address(game, method, {object, text});
 
@@ -747,11 +747,11 @@ GT_FUNCTION(0x08A02D70u, mComposite_register_members, Word, (Game &game, Ptr<Obj
     register_native_method(game, object, text_08CA8C1C, 0x08A01EE8u);
     register_native_method(game, object, text_08CA8C2C, 0x08A0235Cu);
     register_native_method(game, object, text_08CA8C38, 0x08A018D8u);
-    local_10.f0 = method_08C8DC30[0u];
-    local_10.f4 = g_08C8DC34;
+    local_10.low = method_08C8DC30[0u];
+    local_10.high = g_08C8DC34;
     func_08C100A0(game, object, text_08CA8C48, &local_10);
-    local_8.f4 = g_08C8DC2C;
-    local_8.f0 = method_08C8DC28[0u];
+    local_8.high = g_08C8DC2C;
+    local_8.low = method_08C8DC28[0u];
     func_08C0FF04(game, object, text_08CA8C54, &local_8);
     register_attribute_with_one_handler(game, object, text_08CA8C68, 0x08A02434u, 0u);
     register_attribute_with_one_handler(game, object, text_08CA8C70, 0x08A024C8u, 0u);

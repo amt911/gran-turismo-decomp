@@ -37,12 +37,12 @@ using namespace st_088C38AC;
 // raises 2-bit "seen" fields of the halfword at object+0x48; v0 is a+0x34, a+0x40, a field or that halfword.
 GT_FUNCTION(0x088C38ACu, flag_nearby_car_sectors, Void, (Game &game, Ptr<Object_088B7F74_1> a, Ptr<Object_088B7F74_1> b, Ptr<Object_088C38AC_2> object)) {
     const Ptr<u16> flags = address_of(object->sector_flags);
-    const float dx = b->position.f0 - a->position.f0;
-    const float dy = b->position.f4 - a->position.f4;
-    const float dz = b->position.f8 - a->position.f8;
+    const float dx = b->position.x_coordinate - a->position.x_coordinate;
+    const float dy = b->position.y_coordinate - a->position.y_coordinate;
+    const float dz = b->position.z_coordinate - a->position.z_coordinate;
     const float dist2 = psp_mul(dx, dx) + psp_mul(dy, dy) + psp_mul(dz, dz);
     if (400.0f < dist2) return;
-    const float proj = psp_mul(dx, a->position.fC.first_corner[0u].f0) + psp_mul(dy, a->position.fC.first_corner[0u].f4) + psp_mul(dz, a->position.fC.x1);
+    const float proj = psp_mul(dx, a->position.fC.first_corner[0u].head) + psp_mul(dy, a->position.fC.first_corner[0u].f4) + psp_mul(dz, a->position.fC.x1);
     const float sum_l = a->position.fC.x3 + b->position.fC.x3;
     const float fwd = sum_l + 3.0f;
     const float lateral = -proj;

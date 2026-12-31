@@ -100,11 +100,11 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
     if (call_virtual(game, object, 0x38u, {object}).v0 != 0u) {
         average_sample_history(game, &local_0, self);
     } else {
-        local_0.f0 = anchor->x;
-        local_0.f4 = bits_of(anchor->y);
-        local_0.f8 = bits_of(anchor->z);
+        local_0.x = anchor->x;
+        local_0.y = bits_of(anchor->y);
+        local_0.z = bits_of(anchor->z);
     }
-    func_08AB89CC(game, word(game, helper_slot), local_0.f0, float_of(local_0.f4), float_of(local_0.f8));
+    func_08AB89CC(game, word(game, helper_slot), local_0.x, float_of(local_0.y), float_of(local_0.z));
     const Ptr<Object_08911044> centre = address_of(self->high_smoother);
     object = word(game, owner_slot);
     call_virtual(game, object, 0x14u, {object, frame.at(0x18u)});
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
                 while (mask != 0u) {
                     const u32 bit = (__builtin_clz(mask) - 0x18u) & 0xFFu;
                     const Ptr<Object_089109A0> item = address_of(entry->f20[bit]);
-                    const float weight = float_at(game, frame.at(0x60u) + 4u * item->f48);
+                    const float weight = float_at(game, frame.at(0x60u) + 4u * item->weight_index);
                     const u32 rest = ((1u << (7u - bit)) ^ mask) & 0xFFu;
                     const float influence = evaluate_curve(game, item, weight);
                     switch (item->f49) {
@@ -505,9 +505,9 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
             const u32 first_child = block->f30.answer;
             put_float(game, block + 0x38u, 0.0f);
             quench(game, first_child);
-            quench(game, block->f0[0u].f8);
-            quench(game, block->f0[1u].f8);
-            quench(game, block->f0[2u].f8);
+            quench(game, block->entries[0u].f8);
+            quench(game, block->entries[1u].f8);
+            quench(game, block->entries[2u].f8);
         }
     }
 

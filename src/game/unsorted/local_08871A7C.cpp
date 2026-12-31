@@ -85,40 +85,40 @@ void copy_record(Runtime &rt, u32 to, u32 from) {
 GT_FUNCTION(0x08871A7Cu, update_camera_rig, Void, (Game &game, Ptr<Object_08871A7C> self, u32 clock)) {
     GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
-    const Ptr<Object_08871A7C_rig_slot> rig_slot = address_of(self->fC);
-    const u32 owner = func_0886AFA8(game, self->f8);
+    const Ptr<Object_08871A7C_rig_slot> rig_slot = address_of(self->rig_slot);
+    const u32 owner = func_0886AFA8(game, self->owner_id);
     const u32 target = owner + 4u;
-    const u32 camera = func_0886B060(game, self->f8, 0u);
-    if (is_flag_bit_set(game, self->f8, 4u) != 0u) tween_restart(game, rig_slot->f0 + 4u, 0u);
-    Ptr<Object_08871A7C_first> first = address_of(rig_slot->f0->f4);
+    const u32 camera = func_0886B060(game, self->owner_id, 0u);
+    if (is_flag_bit_set(game, self->owner_id, 4u) != 0u) tween_restart(game, rig_slot->rig + 4u, 0u);
+    Ptr<Object_08871A7C_first> first = address_of(rig_slot->rig->first_params);
     if (!(first->f1C < first->f14) &&
-        first->f18 == g_08D75378) {
+        first->distance_offset == g_08D75378) {
         func_0890AF20(game, camera, scratch);
-        put(game, rig_slot->f0 + 4u, word(game, scratch));
+        put(game, rig_slot->rig + 4u, word(game, scratch));
     }
-    Ptr<Object_08871A7C_rig> rig = rig_slot->f0;
+    Ptr<Object_08871A7C_rig> rig = rig_slot->rig;
     if (((rig->f48 >> 1) & 1u) == 0u) {
         const float answer = func_0887C9D0(game);
         const float value = answer;
         tween_restart(game, rig + 0x28u, std::bit_cast<u32>(value));
-        rig = rig_slot->f0;
+        rig = rig_slot->rig;
     }
-    if (((rig->f6C >> 1) & 1u) == 0u) {
+    if (((rig->second_flags >> 1) & 1u) == 0u) {
         const float answer_2 = func_0887C9E0(game);
         tween_restart(game, rig + 0x4Cu, std::bit_cast<u32>(answer_2));
     }
     const float answer_3 = call_virtual(game, clock, 0x1Cu, {clock}).f0;
-    const float answer_4 = get_value_unless_flagged(game, self->f8);
-    rig = rig_slot->f0;
+    const float answer_4 = get_value_unless_flagged(game, self->owner_id);
+    rig = rig_slot->rig;
     const float step = hot::psp_mul(hot::psp_mul(answer_3, answer_4), 60.0f);
     for (const u32 offset : {4u, 0x28u, 0x4Cu}) tween_step(game, rig + offset, step);
-    u32 scene = get_child(game, self->f4, 5u);
+    u32 scene = get_child(game, self->parent_id, 5u);
     if (scene != 0u) {
         func_0886F8CC(game);
         func_0886F8E4(game);
         scene = func_0886F8D4(game);
     }
-    if (scene != 0u && is_flag_bit_set(game, self->f8, 4u) == 0u) {
+    if (scene != 0u && is_flag_bit_set(game, self->owner_id, 4u) == 0u) {
         put(game, frame.at(0xCu), 0u);
         call_virtual(game, scene, 0xB4u, {scene, scratch});
         copy_three_words_to_member(game, target, scratch);
@@ -134,19 +134,19 @@ GT_FUNCTION(0x08871A7Cu, update_camera_rig, Void, (Game &game, Ptr<Object_08871A
         }
         const float answer_5 = call_slot(game, scene, 0xBCu, {scene}).f0;
         const float lens = answer_5;
-        if (0.0f <= lens) put_float(game, rig_slot->f0 + 4u, lens);
+        if (0.0f <= lens) put_float(game, rig_slot->rig + 4u, lens);
     }
-    rig = rig_slot->f0;
-    const float distance = float_at(game, rig + 4u) + rig->f4.f18;
+    rig = rig_slot->rig;
+    const float distance = float_at(game, rig + 4u) + rig->first_params.distance_offset;
     put_float(game, scratch, distance);
     put_float(game, scratch + 8u, distance);
     put_float(game, scratch + 4u, distance);
     func_0890AEF8(game);
     func_0887C9F8(game);
-    rig = rig_slot->f0;
+    rig = rig_slot->rig;
     // the float-only setters keep v0 = the rig the original loads before each
     func_0887C998(game);
-    rig = rig_slot->f0;
+    rig = rig_slot->rig;
     func_0887C9C8(game);
 }
 

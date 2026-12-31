@@ -109,7 +109,7 @@ GT_FUNCTION(0x088A322Cu, release_resources, Void, (Game &game, Ptr<Object_088A32
             for (;;) {
                 const Ptr<Object_088A322C_vtable> vtable = Ptr<Object_088A322C_array>(cursor)->f0;
                 end = last;
-                const u32 function = vtable->f0;
+                const u32 function = vtable->function;
                 cursor -= 0x430u;
                 call_address(game, function, {last});
                 const Ptr<Object_088A322C_array> start = self->f8;

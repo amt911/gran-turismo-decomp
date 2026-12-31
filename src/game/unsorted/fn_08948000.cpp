@@ -43,19 +43,19 @@ GT_FUNCTION(0x089481B8u, reset_feedback_record, Void, (Game &game, Ptr<Car> self
     }
     const Ptr<Object_089481B8_record> record = self->state + 1912u;
     record->f5 = 0u;
-    record->f0 = bits(g_feedback_level_limit);
+    record->feedback_level_limit = bits(g_feedback_level_limit);
     record->f4 = 0u;
 }
 
 // clear_flags_and_counters(record): clears its 32 bytes of flags and counters.
 GT_FUNCTION(0x08948AE4u, clear_flags_and_counters, Void, (Game &game, Ptr<Object_08948AE4> r)) {
-    for (const u32 at : {0x16u, 0x0u, 0x1Fu, 0x1u, 0x2u, 0x3u}) r->f0[at] = 0u;
+    for (const u32 at : {0x16u, 0x0u, 0x1Fu, 0x1u, 0x2u, 0x3u}) r->input_record[at] = 0u;
     r->f4 = 0u;
     r->f6 = 0u;
     r->f7 = 0u;
     for (const u32 at : {0x8u, 0xAu, 0xCu, 0xEu, 0x10u}) put16(game, r + at, 0u);
     for (u32 at = 0x12u; at <= 0x1Eu; ++at) {
-        if (at != 0x16u) r->f0[at] = 0u;
+        if (at != 0x16u) r->input_record[at] = 0u;
     }
 }
 
@@ -371,7 +371,7 @@ GT_FUNCTION(0x08949B9Cu, fold_angle_and_get_sign, Float, (Game &game, Ptr<float>
 // value (evaluate_curve_at of +0x6C at fold_angle_and_get_sign's input) times fold_angle_and_get_sign's factor is largest (90
 // degrees when none is positive), in radians; with it, the value at the curve's largest key.
 GT_FUNCTION(0x08949C24u, find_curve_peak_angle, Float, (Game &game, Ptr<Object_08949C24> self)) {
-    const Ptr<Object_0894161C> curve = address_of(self->f6C);
+    const Ptr<Object_0894161C> curve = address_of(self->curve_fourth);
     constexpr float kRadiansPerDegree = std::bit_cast<float>(0x3C8EFA35u);
     if (self->f251 != 0u) {
         const s32 count = curve->key_count;
@@ -450,16 +450,16 @@ GT_FUNCTION(0x0894A15Cu, update_wheel_slip_ratios, Void, (Game &game, Ptr<Car> s
     const Ptr<CarRecord> record = self->record;
     for (u32 i = 0u; i != 4u; ++i) {
         const Ptr<Object_0893BB3C_wheel> wheel = get_indexed_state_member(game, self, i);
-        const Ptr<Object_0894A15C_b> wheel_record = get_slot_by_row_and_column(game, record, i, wheel->fE9);
+        const Ptr<Object_0894A15C_b> wheel_record = get_slot_by_row_and_column(game, record, i, wheel->column_index);
         const Ptr<Object_0894A15C_c> pair = get_indexed_member(game, self, i);
         const float first_value = pair->f0;
         const float second_value = pair->f4;
-        const float second_scale = wheel->f30;
-        const float first_scale = wheel->f2C;
+        const float second_scale = wheel->second_scale;
+        const float first_scale = wheel->first_scale;
         wheel->f51 = 0u;
         const float second_product = hot::psp_mul(second_value, second_scale);
         const float first_product = hot::psp_mul(first_value, first_scale);
-        const float reference = wheel->f34;
+        const float reference = wheel->reference;
         const float difference = second_product - first_product;
         if (wheel_record->f250 != 0u) {
             float excess = difference - reference;
@@ -763,7 +763,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     const auto wheel_of = [&](u32 index) { return get_indexed_state_member(game, car, index); };
     const auto contact_of = [&](u32 index) { return get_indexed_member(game, car, index); };
     const auto tyre_of = [&](Ptr<CarRecord> state, Ptr<Object_0893BB3C_wheel> wheel, u32 index) {
-        return get_slot_by_row_and_column(game, state, index, wheel->fE9);
+        return get_slot_by_row_and_column(game, state, index, wheel->column_index);
     };
     const auto curve = [&](Ptr<Object_0894161C> table, float x) { return evaluate_curve_at(game, table, x); };
     const auto ellipse = [&](Ptr<Object_0894161C> table, float x) { return evaluate_curve_by_bisection(game, table, x); };
@@ -787,7 +787,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
             const Ptr<Object_0894B310_tyre> tyre = tyre_of(state, wheel, index);
             float speed;
             if (tyre->f251 != 0u) {
-                speed = hot::psp_mul(hot::psp_mul(contact->f10, wheel->f2C) + hot::psp_mul(contact->fC, wheel->f30),
+                speed = hot::psp_mul(hot::psp_mul(contact->f10, wheel->first_scale) + hot::psp_mul(contact->fC, wheel->second_scale),
                                 state->f134C);
                 sign = 1.0f;
                 if (speed < 0.0f) {
@@ -796,7 +796,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
                 }
             } else {
                 speed = fold_angle_and_get_sign(game, &sign, wheel->f24);
-                if (wheel->f30 < 0.0f) sign = -sign;
+                if (wheel->second_scale < 0.0f) sign = -sign;
             }
             slip[index] = speed;
             direction[index] = sign;
@@ -905,7 +905,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     bool grass = false;
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<Object_0894B310_wheel_v5> wheel = wheel_of(index);
-        grip_load = grip_load + hot::psp_mul(wheel->f54, course->f148[wheel->fE9]);
+        grip_load = grip_load + hot::psp_mul(wheel->f54, course->grip_load_coefficients[wheel->fE9]);
         if ((Ptr<Object_0894B310_given_v3>(func_0893C780(game, car, index))->f2F & 0x40u) != 0u) grass = true;
     }
     const float speed = settings->speed;
@@ -914,7 +914,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     } else {
         settings->f6A0 = hot::psp_mul(grip_load, curve(pointer_cast<Object_0894161C>(course), -speed));
     }
-    if (grass) settings->f6A0 = hot::psp_mul(settings->f6A0, course->f4C);
+    if (grass) settings->f6A0 = hot::psp_mul(settings->f6A0, course->grass_multiplier);
     const Ptr<CarRecord> tyre_state = car->record;
     float boost_front;
     float boost_rear;
@@ -922,8 +922,8 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
         const Ptr<CarState> settings_now = car->state;
         const Ptr<Object_0893D188_surfaces> grip_course = car->world + 0xE4u;
         if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings_now->balance_mode))))) == 2 || settings_now->override_flag != 0u) {
-            boost_rear = grip_course->f70;
-            boost_front = grip_course->f6C;
+            boost_rear = grip_course->rear_boost;
+            boost_front = grip_course->front_boost;
         } else {
             const u32 row = grip_course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings_now->tire_offset))) * 4u;
             boost_rear = float_at(game, row + 0x60u);
@@ -935,7 +935,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
         const Ptr<Object_0893BB3C_wheel> wheel = wheel_of(index);
         const Ptr<Object_0894B310_contact_v2> contact = contact_of(index);
         const Ptr<Object_0894B310_tyre_v2> tyre = tyre_of(tyre_state, wheel, index);
-        const float load = wheel->f40;
+        const float load = wheel->heat;
         if (0.0f < load) {
             const float scale = hot::psp_mul(ellipse(address_of(tyre->fBC), contact->f1C), wheel->f58) / load;
             const float lateral = hot::psp_mul(scale, wheel->f48);

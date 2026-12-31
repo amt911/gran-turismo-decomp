@@ -65,20 +65,20 @@ GT_FUNCTION(0x08838380u, build_controller_config_map, Void, (Game &game, Ptr<Obj
     GT_LOCAL(u32, first_holder, 0x38u);
     GT_LOCAL(u32, second_holder, 0x3Cu);
 
-    const Ptr<Object_08838380_table> table = object->f0;
-    const u32 method = table->f14;
+    const Ptr<Object_08838380_table> table = object->table;
+    const u32 method = table->method;
     const Ptr<Object_08838380_answer> answer = call_pointer(game, method, {object, query}).v0;
-    const Ptr<Object_08838380_elements> elements = answer->f4;
+    const Ptr<Object_08838380_elements> elements = answer->elements;
     hMap_new_object(game, pointer_cast<u32>(result_ref));
-    Ptr<Object_08838380_element> element = elements->f0;
-    if (element == elements->f4) {
+    Ptr<Object_08838380_element> element = elements->begin;
+    if (element == elements->end) {
         return;
     }
     for (;;) {
-        const u32 selector = element->f0;
+        const u32 selector = element->selector;
         hMap_new_object(game, &element_holder);
-        Ptr<Object_08838380_item> item = element->f4;
-        if (item != element->f8) {
+        Ptr<Object_08838380_item> item = element->item;
+        if (item != element->end) {
             for (;;) {
                 const u32 value = item->f0;
                 hMap_new_object(game, &first_holder);
@@ -122,17 +122,17 @@ GT_FUNCTION(0x08838380u, build_controller_config_map, Void, (Game &game, Ptr<Obj
                 release_text(game, address_of(local_C), 0u);
                 gt_core_holder_destroy(game, &first_holder);
                 ++item;
-                if (item == element->f8) break;
+                if (item == element->end) break;
             }
         }
-        const Ptr<Object_08838380_holder> outer = result_ref->f0;
+        const Ptr<Object_08838380_holder> outer = result_ref->holder;
         const u32 outer_slot = holder_slot(game, outer);
         adhoc_new_integer_object(game, address_of(local_8), selector);
         call_address(game, outer_slot, {outer, address_of(local_8), address_of(element_holder)});
         gt_core_holder_destroy(game, &local_8);
         gt_core_holder_destroy(game, &element_holder);
         ++element;
-        if (element == elements->f4) break;
+        if (element == elements->end) break;
     }
 }
 

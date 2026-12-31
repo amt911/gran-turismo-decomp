@@ -72,10 +72,10 @@ GT_FUNCTION(0x08B4D080u, get_transposed_matrix2, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4D05C, local, 0u);
     copy_matrix2_transposed(game, &local, source);
-    const u32 field_8 = local.f8;
-    const u32 field_4 = local.f4;
-    const u32 field_C = local.fC;
-    const u32 field_0 = local.f0;
+    const u32 field_8 = local.y;
+    const u32 field_4 = local.z;
+    const u32 field_C = local.w;
+    const u32 field_0 = local.x;
     out->f8 = field_8;
     out->f0 = field_0;
     out->fC = field_C;

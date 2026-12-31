@@ -280,7 +280,7 @@ GT_FUNCTION(0x08A53D4Cu, stStructure_register_members, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(4u);
-    const u32 virtual_call = object->method_table->f108;
+    const u32 virtual_call = object->method_table->registration_method;
     String_from_text(game, text, text_08CAF5A0, frame.at(1u));
     call_pointer(game, virtual_call, {object, text});
     const u32 data = word(game, text);
@@ -315,7 +315,7 @@ GT_FUNCTION(0x08A54718u, stStructure_process_member_records, Void, (Game &game, 
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->member_tree.member_list.f8);
     if (node == end) return;
     do {
-        const Ptr<Object_08A5D460> object = node->entry.f4;
+        const Ptr<Object_08A5D460> object = node->entry.key;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A54104_height> base = word(game, object + 0x10u);
         u32 key;
@@ -326,7 +326,7 @@ GT_FUNCTION(0x08A54718u, stStructure_process_member_records, Void, (Game &game, 
             if (table == 0u) gt_core_null_object_check(game);
             key = table->fC + base;
         }
-        const Ptr<Object_08A5D460> entry_object = node->entry.f4;
+        const Ptr<Object_08A5D460> entry_object = node->entry.key;
         if (entry_object == 0u) gt_core_null_object_check(game);
         construct_st_record(game, address_of(local_0), entry_object + 0xCu, address_of(holder->f18), key);
         const Ptr<Object_08A56974> built = local_0;

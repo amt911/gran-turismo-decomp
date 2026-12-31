@@ -29,10 +29,10 @@ void release_counted_map(Game &game, u32 text, u32 slot) {
 // (0x08B945C4). The frame strings are released. v0 = the last call's result.
 GT_FUNCTION(0x0886C44Cu, set_string_map_value, Void, (Game &game, Ptr<Object_0886C44C> self, u32 key_source, Ptr<u8> value)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_0886C44C_owner> owner = self->f4;
+    const Ptr<Object_0886C44C_owner> owner = self->owner;
     GT_LOCAL(Object_08B93CD8, key, 0xCu);
     String_construct_characters(game, &key, key_source, frame.at(4u));
-    const Ptr<Object_0896BF44> map = address_of(owner->f1F4);
+    const Ptr<Object_0896BF44> map = address_of(owner->string_map);
     const Ptr<Object_08B5F174> found = find_lower_bound_string_key(game, map, address_of(key));
     Ptr<Object_08B5F174> node = found;
     bool insert = true;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x0886C44Cu, set_string_map_value, Void, (Game &game, Ptr<Object_088
         const Ptr<Object_0886C44C_shorter> shorter = node_length < key_length ? frame.at(0x14u) : frame.at(0x10u);
         put(game, frame.at(0x14u), node_length);
         s32 order = static_cast<s32>(key_length - node_length);
-        const u32 common = shorter->f0;
+        const u32 common = shorter->common;
         const u32 compared = gt_libc_memcmp(game, text, found->entry.f0, common);
         if (compared != 0u) order = static_cast<s32>(compared);
         insert = order < 0;

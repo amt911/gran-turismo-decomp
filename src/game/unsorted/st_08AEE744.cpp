@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AF5A4Cu, build_node_tree_matrices, Word, (Game &game, Ptr<Object
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_40, 0x40u);
-    const Ptr<Object_08AF5A4C_node> node = tree->f9C + index * 128u;
+    const Ptr<Object_08AF5A4C_node> node = tree->nodes + index * 128u;
     const s32 first_child = node->f8;
     const Ptr<Object_08AF5830_1> key = index * 24u + keys;
     if (first_child >= 0) {
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08AF5D60u, compose_node_tree_transforms, Void, (Game &game, Ptr<Ob
         compose_node_tree_transforms(game, object, static_cast<u32>(first_child), &local_3C, &local_14, output, locals);
     }
     const Ptr<Object_08AF5D60_4> local = index * 32u + locals;
-    if (local->f1C != 0u) {
+    if (local->accepted != 0u) {
         // The entry is already absolute.
         copy(pointer_cast<u32>(rotation), pointer_cast<u32>(local), 4u);
         copy(pointer_cast<u32>(position), local + 0x10u, 3u);
@@ -195,10 +195,10 @@ GT_FUNCTION(0x08AF5D60u, compose_node_tree_transforms, Void, (Game &game, Ptr<Ob
         func_08B4B858(game, rotation, &local_4C);
     }
     const Ptr<Object_08AF5D60_4> result = index * 32u + output;
-    local_4.f0 = rotation;
+    local_4.rotation = rotation;
     copy_referenced_four_floats(game, result, &local_4);
     put(game, frame.at(0u), position);
-    copy_referenced_vector(game, address_of(result->f10), frame.at(0u));
+    copy_referenced_vector(game, address_of(result->vector), frame.at(0u));
     const s32 second_child = node->f6;
     if (second_child >= 0) {
         copy(pointer_cast<u32>(&local_2C), pointer_cast<u32>(rotation), 4u);

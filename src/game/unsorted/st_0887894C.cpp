@@ -77,7 +77,7 @@ GT_FUNCTION(0x0887D310u, get_child_float, Float, (Game &game, Ptr<Object_0887D31
 
 // Object method (self = object): the virtual +0x20 of object->+0x50 (tail call); nothing when it is null.
 GT_FUNCTION(0x0887D33Cu, forward_to_child, Void, (Game &game, Ptr<Object_0887D33C> self, u32 a1)) {
-    const Ptr<Object_0887D33C_child> child = self->f50;
+    const Ptr<Object_0887D33C_child> child = self->child;
     if (child == 0u) return;
     const u32 target = child->f0->f20;
     call_address(game, target, {child, a1});

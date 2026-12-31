@@ -40,12 +40,12 @@ GT_FUNCTION(0x08B42204u, get_next_item_number, Word, (Game &game, Ptr<Object_08B
     const u32 groups = call_virtual(game, self, 0x90u, {self}).v0;
     const u32 per_group = self->group_limit;
     const Ptr<Object_08B41560_table> table = self + 0x454u;
-    const u32 count = table->f480;
+    const u32 count = table->capacity;
     s32 highest = signed_of(groups * per_group - 1u);
     u32 index = 0u;
-    while (index != count && table->f400[index] == 0u) ++index;
+    while (index != count && table->used_flags[index] == 0u) ++index;
     if (index != count) {
-        for (Ptr<Object_08B42204_node> node = table->f0[index]; node != 0u; node = node->f8) {
+        for (Ptr<Object_08B42204_node> node = table->entries[index]; node != 0u; node = node->f8) {
             const Ptr<Object_08B42204_item> item = node->f0;
             if (item == 0u) continue;
             const s32 group = item->f16;
@@ -126,11 +126,11 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
     send_to_entry(game, self, pointer_cast<Object_08B40950_1>(slot), 0x2713u, frame.at(0x28u), 0x28u, 1u);
 
     const Ptr<Object_08B4173C_table> table = address_of(self->table);
-    const u32 count = table->f480;
+    const u32 count = table->slot_count;
     u32 index = 0u;
-    while (index != count && table->f400[index] == 0u) ++index;
+    while (index != count && table->used_flags[index] == 0u) ++index;
     if (index != count) {
-        for (Ptr<Object_08B43FC8_node> node = table->f0[index]; node != 0u; node = node->f8) {
+        for (Ptr<Object_08B43FC8_node> node = table->entries[index]; node != 0u; node = node->f8) {
             const Ptr<Object_08B3E65C> item = node->f0;
             if (item == 0u || has_buffer_and_size(game, item) == 0u) continue;
             const u32 field_8 = item->f8;
@@ -232,8 +232,8 @@ GT_FUNCTION(0x08B46328u, Class_08CDAAB8_clear_flag_under_lock, Word, (Game &game
         call_virtual(game, self, 0x14u, {self});
         const Ptr<Object_08B400F0_table> table = self->method_table;
         put8(game, self + 0x8Cu, 0u);
-        call_pointer(game, table->f4C, {self, table});
-        last_method = self->method_table->f18;
+        call_pointer(game, table->clear_flag_handler, {self, table});
+        last_method = self->method_table->service_callback;
     }
     return call_address(game, last_method, {self}).v0;
 }

@@ -188,7 +188,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
     const Ptr<Object_088183D4> target = func_08817A54(game, source);
     gt_core_holder_destroy(game, holder);  // fp = target is the delay slot's
     const auto checked = [&](u32 index) {
-        const u32 object = list->f0[index];
+        const u32 object = list->object_ids[index];
         if (object == 0u) (void)gt_core_null_object_check(game);
         return object;
     };
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
 GT_FUNCTION(0x08888988u, submit_accepted_items_2, Void, (Game &game, Ptr<Object_08888988> self, u32 fp, Ptr<Object_08888988_2> first, Ptr<Object_08888988_3> second)) {
     GT_FRAME(0x40u);
     if (first == 0u || second == 0u) return;
-    const u32 count = call_pointer(game, self->f0->f24, {self}).v0;
+    const u32 count = call_pointer(game, self->method_table->f24, {self}).v0;
     if (signed_of(count) <= 0) return;
     const u32 pair = frame.at(8u);
     GT_LOCAL(u32[2], copy, 0u);
@@ -238,24 +238,24 @@ GT_FUNCTION(0x08888988u, submit_accepted_items_2, Void, (Game &game, Ptr<Object_
         call_slot(game, self, 0x28u, {pair, self, index});
         Ptr<Object_08888988_block> block = word(game, pair + 4u);
         if (word(game, pair) != 0u) {
-            const Ptr<Object_08888988_item> item = call_pointer(game, first->f0->f18, {first, index}).v0;
-            bool ready = call_pointer(game, item->f0->fC, {item}).v0 != 0u;
-            if (ready) ready = call_pointer(game, item->f0->f10, {item}).v0 != 0u;
+            const Ptr<Object_08888988_item> item = call_pointer(game, first->method_table->f18, {first, index}).v0;
+            bool ready = call_pointer(game, item->method_table->fC, {item}).v0 != 0u;
+            if (ready) ready = call_pointer(game, item->method_table->f10, {item}).v0 != 0u;
             if (ready) {
-                const u32 answer = call_pointer(game, first->f0->f1C, {first, index}).v0;
+                const u32 answer = call_pointer(game, first->method_table->f1C, {first, index}).v0;
                 if (answer != 0u) {
-                    const u32 chosen = call_pointer(game, second->f0->f64, {second}).v0;
+                    const u32 chosen = call_pointer(game, second->method_table->f64, {second}).v0;
                     const Ptr<Object_08888988_object> object = word(game, pair);
                     const u32 same = (index == chosen) ? 1u : 0u;
-                    call_address(game, object->f0->f10, {object, fp, answer, second, same});
+                    call_address(game, object->method_table->f10, {object, fp, answer, second, same});
                     const Ptr<Object_08888988_global> global = g_global_manager;
-                    const u32 entry = global->f0->f1C;
+                    const u32 entry = global->method_table->f1C;
                     const u32 pair_object = word(game, pair);
                     const Ptr<Object_08888988_pair_block> pair_block = word(game, pair + 4u);
                     copy[0] = pair_object;
                     copy[1] = pair_block;
                     if (pair_block != 0u) {
-                        pair_block->f4 += 1u;
+                        pair_block->reference_count += 1u;
                     }
                     call_address(game, entry, {global, address_of(copy[0])});
                     const Ptr<Object_08888988_block> kept = copy[1];
@@ -623,7 +623,7 @@ GT_FUNCTION(0x08BEFA18u, Class_08CCE178_serialize_float_vector, Void, (Game &gam
             put(game, frame.at(0x18u), elements + (index << 2));
             put(game, frame.at(0x14u), 0xFFFFFFFFu);
             put(game, record, methods_08CCD9F0);
-            const u32 slot = stream->method_table->f8;
+            const u32 slot = stream->method_table->read_method;
             ++index;  // the delay slot of the jalr
             call_pointer(game, slot, {stream, record});
             const u32 data = word(game, frame.at(0x10u));
@@ -680,7 +680,7 @@ GT_FUNCTION(0x08BF56E4u, Class_08CCE700_read_element_vector, Void, (Game &game, 
             put(game, frame.at(0x10u), elements + offset);
             put(game, frame.at(0xCu), 0xFFFFFFFFu);
             put(game, record, methods_08CCE718);
-            const u32 slot = stream->method_table->f8;
+            const u32 slot = stream->method_table->read_method;
             ++index;
             offset += 0x28u;  // the delay slot of the jalr
             call_pointer(game, slot, {stream, record});
@@ -741,7 +741,7 @@ GT_FUNCTION(0x08C13A68u, Class_08CD0068_serialize_record_vector, Void, (Game &ga
             record.elements = elements + (index << 4);
             record.count = 0xFFFFFFFFu;
             record.method_table = methods_08CCFCB0;
-            const u32 slot = stream->method_table->f8;
+            const u32 slot = stream->method_table->read_method;
             ++index;  // the delay slot of the jalr
             call_pointer(game, slot, {stream, address_of(record)});
             const u32 data = record.text;
@@ -792,7 +792,7 @@ GT_FUNCTION(0x08C34C58u, insert_hinted_word_text_node, Word, (Game &game, Ptr<Ob
             result = search();
         } else {
             const Ptr<Object_08B5F174> rightmost = tree->header.rightmost.f0;
-            const Ptr<Object_08A5D460> node_word = rightmost->entry.f4;
+            const Ptr<Object_08A5D460> node_word = rightmost->entry.key;
             const u32 key_word = value->key;
             bool append;
             if (node_word < key_word) append = true;
@@ -802,7 +802,7 @@ GT_FUNCTION(0x08C34C58u, insert_hinted_word_text_node, Word, (Game &game, Ptr<Ob
         }
     } else {
         const u32 key_word = value->key;
-        const Ptr<Object_08A5D460> hint_word = hint->entry.f4;
+        const Ptr<Object_08A5D460> hint_word = hint->entry.key;
         const Ptr<Object_08838DA8_1> key = value->text;
         bool below = false, equal = false;
         if (key_word < hint_word) {
@@ -821,7 +821,7 @@ GT_FUNCTION(0x08C34C58u, insert_hinted_word_text_node, Word, (Game &game, Ptr<Ob
                 result = insert(hint, hint);
             } else {
                 const Ptr<Object_08B5F174> previous = get_previous_tree_node(game, hint);
-                const Ptr<Object_08A5D460> previous_word = previous->entry.f4;
+                const Ptr<Object_08A5D460> previous_word = previous->entry.key;
                 const u32 probe = value->key;
                 bool search_it = false;
                 if (previous_word < probe) search_it = false;
@@ -835,7 +835,7 @@ GT_FUNCTION(0x08C34C58u, insert_hinted_word_text_node, Word, (Game &game, Ptr<Ob
             result = insert(0u, hint);
         } else {
             const Ptr<Object_08B5F174> next = tree_increment(game, pointer_cast<Object_08B5F100>(hint));
-            const Ptr<Object_08A5D460> next_word = next->entry.f4;
+            const Ptr<Object_08A5D460> next_word = next->entry.key;
             const u32 probe = value->key;
             bool search_it = false;
             if (probe < next_word) search_it = false;

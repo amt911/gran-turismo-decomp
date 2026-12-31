@@ -41,7 +41,7 @@ GT_FUNCTION(0x08860740u, set_entry_value_and_rebuild, Void, (Game &game, Ptr<Obj
     GT_FRAME(0xC0u);
     const Ptr<Object_08860740_entry> entry = address_of(self->session_entry_slots[index]);
     if (entry->f18 != 0u) return;
-    const Ptr<Object_0885D478> record = self->table->f0 + static_cast<u32>(entry->f1E) * 0x188u;
+    const Ptr<Object_0885D478> record = self->table->record_base + static_cast<u32>(entry->record_index) * 0x188u;
     const u32 before = record->entry_value;
     func_0885D478(game, record, value);
     const u32 after = record->entry_value;

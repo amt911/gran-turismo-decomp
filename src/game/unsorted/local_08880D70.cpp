@@ -62,12 +62,12 @@ GT_FUNCTION(0x08880D70u, advance_task_start_state, Word, (Game &game, Ptr<Object
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08963418_1, local_8, 8u);
-    const s32 state = static_cast<s32>(self->f0);
+    const s32 state = static_cast<s32>(self->state);
     if (state <= 0) {
         return 0u;
     }
     if (state < 2) {
-        const Ptr<Object_088FD508> owner = self->f30;
+        const Ptr<Object_088FD508> owner = self->owner;
         if (owner == 0u) {
             return 0u;
         }
@@ -75,23 +75,23 @@ GT_FUNCTION(0x08880D70u, advance_task_start_state, Word, (Game &game, Ptr<Object
             return 0u;
         }
         const Ptr<Object_0887CC34> found = func_0886AFA8(game, pointer_cast<Object_0886AFA8>(arg));
-        const Ptr<Object_0887CC34_1> level = get_accepted_record_member(game, pointer_cast<Object_088FC1B4>(self->f30));
+        const Ptr<Object_0887CC34_1> level = get_accepted_record_member(game, pointer_cast<Object_088FC1B4>(self->owner));
         pass_block_if_present(game, found, level);
-        const u32 flags = self->f38 | 1u;
-        self->f0 = 0u;
-        self->f38 = flags;
+        const u32 flags = self->flags | 1u;
+        self->state = 0u;
+        self->flags = flags;
         decrement_count_atomically(game, arg);
         return 1u;
     }
     // 0x08880DB4: `sw v1, 0(a0)` sits in the delay slot of the `bne`, so self[0] = state - 1 is stored on both paths.
-    self->f0 = static_cast<u32>(state - 1);
+    self->state = static_cast<u32>(state - 1);
     if (state != 2) {
         return 0u;
     }
     local_8.first_id = 0x00800000u;
     local_8.second_id = 0x000F0000u;
     construct_shared_object_pair(game, frame.at(0x10u), &local_8);
-    const Ptr<Object_088D8B20_1> pair_value = address_of(self->fC);
+    const Ptr<Object_088D8B20_1> pair_value = address_of(self->pair_value);
     const u32 first_block = word(game, frame.at(0x14u));
     pair_value->f0 = word(game, frame.at(0x10u));
     assign_block(game, pair_value, first_block);
@@ -117,19 +117,19 @@ GT_FUNCTION(0x08880D70u, advance_task_start_state, Word, (Game &game, Ptr<Object
     local_4 = control;
     ignore_variadic_arguments(game, address_of(local_4), object, object, 1u);
     // Through the frame slots the callee of 0x08B8E380 filled in (0x08881064..0x08881088).
-    const Ptr<Object_088FD508> previous_object = self->f30;
-    const u32 previous_other = self->f34;
+    const Ptr<Object_088FD508> previous_object = self->owner;
+    const u32 previous_other = self->previous_other;
     const Ptr<Object_088FD508> built_object = local_0;
     const u32 built_control = local_4;
     local_0 = previous_object;
-    self->f34 = built_control;
-    self->f30 = built_object;
+    self->previous_other = built_control;
+    self->owner = built_object;
     local_4 = previous_other;
     release_shared(game, previous_other);
-    if (try_start_task(game, self->f30, pair_value, self + 0x20u) != 0u) {
+    if (try_start_task(game, self->owner, pair_value, self + 0x20u) != 0u) {
         return 0u;
     }
-    self->f0 = 0u;
+    self->state = 0u;
     decrement_count_atomically(game, arg);
     return 0u;
 }

@@ -90,7 +90,7 @@ GT_FUNCTION(0x088E5A34u, destroy_members, Void, (Game &game, Ptr<Object_088DE24C
         }
         const Ptr<Object_088E43D0_helper> member = object->partner;
         if (member != 0u) {
-            const Ptr<Object_088E43D0_helper_table> table = member->f0;
+            const Ptr<Object_088E43D0_helper_table> table = member->method_table;
             const u32 method = table->f4;
             low_word_before(game, table);
             call_address(game, method, {member});
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088E5A34u, destroy_members, Void, (Game &game, Ptr<Object_088DE24C
             return;
         }
         const Ptr<Object_088E444C_table> owner_table = owner->method_table;
-        target = owner_table->f4;
+        target = owner_table->destroy_handler;
     }
     call_address(game, target, {owner});
 }

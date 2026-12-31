@@ -168,7 +168,7 @@ GT_FUNCTION(0x08817960u, store_queried_value, Word, (Game &game, Ptr<u32> value)
 }
 
 GT_FUNCTION(0x08817988u, func_08817988, Void, (Game &game, Ptr<Object_08817988> self)) {
-    const Ptr<Object_08817988_next_a0> destination = address_of(self->f4);
+    const Ptr<Object_08817988_next_a0> destination = address_of(self->next);
     destination->fC = 0u;
     destination->f4 = 0u;
     destination->f8 = 0u;
@@ -176,8 +176,8 @@ GT_FUNCTION(0x08817988u, func_08817988, Void, (Game &game, Ptr<Object_08817988> 
 
 // 0x08817A0C (self = object): v0 = the word at +0 plus one, stored back at +0.
 GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0C> self)) {
-    const u32 counter = self->f0 + 1u;
-    self->f0 = counter;
+    const u32 counter = self->date_counter + 1u;
+    self->date_counter = counter;
     return counter;
 }
 
@@ -214,12 +214,12 @@ GT_FUNCTION(0x08817DC8u, func_08817DC8, Word, (Game &game, Ptr<Object_08817DC8> 
 }
 
 GT_FUNCTION(0x08817DD0u, get_record_at_index, Word, (Game &game, Ptr<Object_08817DD0> owner, u32 index)) {
-    const Ptr<Object_08817DD0_base> base = address_of(owner->f4);
+    const Ptr<Object_08817DD0_base> base = address_of(owner->base);
     if (static_cast<s32>(index) < 0) return 0u;
-    if (!(static_cast<s32>(index) < static_cast<s32>(base->fC))) {
+    if (!(static_cast<s32>(index) < static_cast<s32>(base->count))) {
         return 0u;
     }
-    u32 slot = base->f8 + index;
+    u32 slot = base->base_slot + index;
     if (slot >= 0x64u) slot -= 0x64u;
     return base + slot * 148u + 0x10u;
 }

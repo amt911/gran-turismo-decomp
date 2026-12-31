@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 source, u32 co
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {address_of(text), holder});
     func_08A36E44(game, scoped, &text);
-    release_string(game, text.f0, &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0));
+    release_string(game, text.string, &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0));
     gt_core_holder_destroy(game, &scope);
 }
 

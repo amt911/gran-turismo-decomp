@@ -32,7 +32,7 @@ GT_FUNCTION(0x0884AC2Cu, MRaceParameter_rolling_player_grid, Word, (Game &game, 
     const Ptr<Object_088D4FB4> converted = func_08846E50(game, object);
     gt_core_holder_destroy(game, holder);
     if (mode > 0) {
-        const u32 subject = source->f0;
+        const u32 subject = source->rolling_player_grid;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
         return RaceParameter_set_rolling_player_grid(game, converted, value);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x0884AF5Cu, MRaceParameter_packet_timeout_lag, Word, (Game &game, u
     gt_core_holder_destroy(game, &holder);
     RaceParameter_packet_timeouts(game, converted, &local_8, &local_A, &local_C);
     if (mode > 0) {
-        const u32 subject = source->f0;
+        const u32 subject = source->packet_timeout_lag;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0 & 0xFFFFu;
         const u32 first = local_8;

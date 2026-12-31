@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B30000u, init_adhoc_matching, Word, (Game &game, Ptr<Object_08B2
     const s32 status = platform::net_adhoc_matching_init(game, pool + 0x1000u);
     if (status < 0) {
         const u32 error = allocate_memory_block(game, 0x1800u, 1u);
-        g_adhoc_matching_block->f0 = error;
+        g_adhoc_matching_block->block = error;
         gt_libc_page_heap_heap_unlock(game, lock);
         func_08B2E0A4(game, first);
         return 0u;

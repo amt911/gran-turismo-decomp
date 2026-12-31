@@ -20,7 +20,7 @@ GT_FUNCTION(0x08BA6614u, create_owner_record, Word, (Game &game, Ptr<Object_08BA
     GT_FRAME(0x10u);
     const Ptr<Object_08BA61DC> block = func_08AF1060(game, 0x1Cu);
     if (block != 0u) {
-        const Ptr<Object_088737EC> source = owner->f0;
+        const Ptr<Object_088737EC> source = owner->source;
         block->method_table = methods_08CC1710;
         block->source = source;
         block->slot.f0 = source;

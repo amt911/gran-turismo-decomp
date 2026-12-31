@@ -60,12 +60,12 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
     GT_LOCAL(u32, dump, 0x28u);
     ArrayObject_make(game, &dump, 8u);
 
-    const u32 kind = record->f0;
+    const u32 kind = record->kind;
     if (kind >= 0x21u) {
     } else {
         switch (kind) {
         case 2u: {
-            const Ptr<Object_088D45D8_1> member = record->f14;
+            const Ptr<Object_088D45D8_1> member = record->member;
             const Ptr<Object_08820DF8_object> object = dump;
             const u32 value = member->f0[0u].f0;
             const u32 target = object->f14;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
         }
         case 3u: {
             const Ptr<Object_08820DF8_object_v2> object = dump;
-            const Ptr<Object_088D45D8_1> value = record->f14;
+            const Ptr<Object_088D45D8_1> value = record->member;
             const u32 target = object->f14;
             GT_LOCAL(u32, holder, 0x20u);
             mPDINetworkUserId_new_object_for(game, &holder, value);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
             break;
         }
         case 0x20u: {
-            const Ptr<Object_088D45D8_1> sub = record->f14;
+            const Ptr<Object_088D45D8_1> sub = record->member;
             GT_LOCAL(u32, name, 0x2Cu);
             name = &g_empty_string_table;
             const u32 sub_kind = sub->f0[0u].f0;

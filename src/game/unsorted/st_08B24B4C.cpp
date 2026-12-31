@@ -84,9 +84,9 @@ GT_FUNCTION(0x08B24C1Cu, write_elements, Word, (Game &game, Ptr<Object_08B2440C>
 
 // Elements of a ring buffer (+4 write index, +0xC held, +0x18 capacity) that can be written in one run: the free space, cut at the wrap.
 GT_FUNCTION(0x08B24CF0u, get_contiguous_free_count, Word, (Game &game, Ptr<Object_08B24678_1> ring)) {
-    const u32 capacity = ring->f18;
-    u32 room = capacity - ring->fC;
-    const u32 end = room + ring->f4;
+    const u32 capacity = ring->capacity;
+    u32 room = capacity - ring->used_count;
+    const u32 end = room + ring->offset;
     if (capacity < end) room -= end - capacity;
     return room;
 }
@@ -165,22 +165,22 @@ GT_FUNCTION(0x08B2A680u, decrypt_and_verify_buffer, Word, (Game &game, Ptr<Objec
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08B1EDE8, local_4, 4u);
     GT_LOCAL(Object_08B1EDE8, local_9CC, 0x9CCu);
-    const Ptr<Object_08B2A634> checksum_field = address_of(data->f4);
-    const Ptr<u8> body = address_of(data->f8);
+    const Ptr<Object_08B2A634> checksum_field = address_of(data->checksum);
+    const Ptr<u8> body = address_of(data->body);
     const u32 length_after_first = data_end - 4u;
     const u32 body_length = data_end - 8u;
     swap_ranges_at_scaled_offset(game, data, data_end, pointer_cast<u8>(data), 4u, first_scale);
     if (flag != 0u) {
-        func_08B1EDE0(game, address_of(local_4), key ^ __builtin_bswap32(data->f0));
+        func_08B1EDE0(game, address_of(local_4), key ^ __builtin_bswap32(data->encrypted_key));
         unshuffle_elements_2(game, checksum_field, length_after_first, &local_4, 0u, 0u);
     }
     swap_ranges_at_scaled_offset(game, checksum_field, length_after_first, pointer_cast<u8>(checksum_field), 4u, scale);
-    const u32 seed_word = data->f0;
-    const u32 seed = __builtin_bswap32(data->f4.f0) + __builtin_bswap32(seed_word);
+    const u32 seed_word = data->encrypted_key;
+    const u32 seed = __builtin_bswap32(data->checksum.f0) + __builtin_bswap32(seed_word);
     local_4.state[0] = seed_word;
     func_08B1EDE0(game, address_of(local_9CC), seed);
-    const u32 header = data->f0;
-    local_0 = __builtin_bswap32(data->f4.f0) ^ __builtin_bswap32(header);
+    const u32 header = data->encrypted_key;
+    local_0 = __builtin_bswap32(data->checksum.f0) ^ __builtin_bswap32(header);
     local_4.state[0] = header;
     decode_bytes_add_then_xor(game, body, body_length, &local_9CC, address_of(local_0));
     checksum_field->f0 = __builtin_bswap32(key ^ __builtin_bswap32(checksum_field->f0));

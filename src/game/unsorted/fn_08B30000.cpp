@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B301C4u, terminate_adhoc_matching, Word, (Game &game, Ptr<Object
             const u32 thread = func_08B35214(game);
             gt_libc_page_heap_heap_lock(game, thread);
             platform::net_adhoc_matching_term(game);
-            g_adhoc_matching_block->f0 = allocate_memory_block(game, 0x1800u, 1u);
+            g_adhoc_matching_block->block = allocate_memory_block(game, 0x1800u, 1u);
             gt_libc_page_heap_heap_unlock(game, thread);
             func_08B2E0A4(game, previous);
         }
@@ -116,14 +116,14 @@ GT_FUNCTION(0x08B30284u, start_adhoc_matching, Word, (Game &game, Ptr<Object_08B
         const u32 heap = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, heap);
         const Ptr<Object_08B2F1B4> block_slot = address_of(object->block_slot);
-        const u32 old_block = block_slot->f0;
+        const u32 old_block = block_slot->block;
         put(game, frame.at(0x10u), 0u);
         platform::get_memory_block_address(game, old_block, frame.at(0x10u));
         free_memory_block_2(game, block_slot);
         const s32 started = platform::net_adhoc_matching_start(game, object->matching_id, config->f28, first, config->f30, second, config->f38, config->f3C);
         if (started < 0) {
             const u32 block = allocate_memory_block(game, 0x4C00u, 0u);
-            block_slot->f0 = block;
+            block_slot->block = block;
         } else {
             func_08B35220(game, word(game, frame.at(0x10u)), 0x4C00u);
         }
@@ -235,11 +235,11 @@ GT_FUNCTION(0x08B30660u, send_matching_data, Word, (Game &game, Ptr<Object_08B2F
     if (flag != 0u) gt_libc_page_heap_heap_lock(game, self + 0x8FCu);
     for (u32 index = 0u; index != 0x10u; ++index) {
         const Ptr<Object_08B30660_slot> slot = address_of(self->slots[index]);
-        if ((slot->f0 | slot->f4) != 0u) continue;
+        if ((slot->key_low | slot->key_high) != 0u) continue;
         const u32 noted_low = word(game, frame.at(0x10u));
         const u32 noted_high = word(game, frame.at(0x14u));
-        slot->f0 = noted_low;
-        slot->f4 = noted_high;
+        slot->key_low = noted_low;
+        slot->key_high = noted_high;
         break;
     }
     if (flag != 0u) gt_libc_page_heap_heap_unlock(game, self + 0x8FCu);
@@ -502,7 +502,7 @@ GT_FUNCTION(0x08B32880u, Class_08CDA730_construct, Word, (Game &game, Ptr<Object
     self->f8 = 0u;
     const u32 block = allocate_memory_block_2(game, 0x2C00u);
     for (u32 offset = 0xCu; offset <= 0x14u; ++offset) put8(game, self + offset, 0);
-    self->adhoc_stack.f0 = block;
+    self->adhoc_stack.block = block;
     return block;
 }
 

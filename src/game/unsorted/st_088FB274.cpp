@@ -60,7 +60,7 @@ GT_FUNCTION(0x088FBF4Cu, func_088FBF4C, Word, (Game &game)) {
 // Reads a big-endian word from the table at global 0x08CE9EF8 indexed by the member at object+0x14.
 GT_FUNCTION(0x088FD9ACu, get_current_table_word, Word, (Game &game, Ptr<Object_088FD9AC> self)) {
     const u32 index = g_current_table_index;
-    const Ptr<u32> base = byte_swapped_743(self->f14) + (index << 2);
+    const Ptr<u32> base = byte_swapped_743(self->table_offset) + (index << 2);
     return byte_swapped_743(*base);
 }
 

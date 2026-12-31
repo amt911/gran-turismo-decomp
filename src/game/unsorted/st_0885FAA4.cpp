@@ -67,14 +67,14 @@ GT_FUNCTION(0x0885FAA4u, set_up_entry_from_record, Word, (Game &game, Ptr<Object
     const Ptr<Object_0885F938_entry> record = address_of(self->entries[index]);
     create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, address_of(entries));
-    load_parameters_from_record_2(game, record->f44, record->f48, &local_8, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
+    load_parameters_from_record_2(game, record->parameters, record->f48, &local_8, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
     u32 applied = 0u;
     if (local_8.f9 != 0) {
         const u32 found = get_entry_vehicle(game, self->race_parameters, index);
-        const u32 limit = selection == 0xFFFFFFFFu ? u32(record->f24) : 0xFFFFFFFFu;
-        create_slot_drivers(game, self, index, &entries, found, limit, record->f1B, record->f18);
+        const u32 limit = selection == 0xFFFFFFFFu ? u32(record->limit) : 0xFFFFFFFFu;
+        create_slot_drivers(game, self, index, &entries, found, limit, record->is_usable, record->f18);
         if (selection == 0xFFFFFFFFu) {
-            const u32 value = record->f24;
+            const u32 value = record->limit;
             const Ptr<Object_0885FAA4_object> object = get_slot_object(game, self->slot_objects, index, value);
             call_virtual(game, object, 0x10u, {object, 0u});
             call_virtual(game, object, 0x1Cu, {object, 0u});
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0885FAA4u, set_up_entry_from_record, Word, (Game &game, Ptr<Object
         record->f19 = 1u;
         applied = 1u;
         const Ptr<Object_08865F04_2> list = self->slot_objects;
-        func_088F8A84(game, list, index, record->f24);
+        func_088F8A84(game, list, index, record->limit);
     }
     destroy_entries_020(game.rt, game.ctx, address_of(entries));
     release_info_and_object(game, &header);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x0885FF1Cu, rebuild_entry_from_record, Void, (Game &game, Ptr<Objec
     GT_FRAME(0xC0u);
     const Ptr<Object_0885FF1C_found> found = get_entry_vehicle(game, self->f0->f5AC, index);
     if (found == 0u) return;
-    if (source != 0u) CarParameter_deep_copy(game, source, address_of(found->f8));
+    if (source != 0u) CarParameter_deep_copy(game, source, address_of(found->car_parameter));
     GT_LOCAL(Object_0881AFA0_1, header, 0u);
     GT_LOCAL(Object_088661B8_5, entries, 0x40u);
     stamp_entry_end_time(game, self->f0->f5AC, index);
@@ -105,11 +105,11 @@ GT_FUNCTION(0x0885FF1Cu, rebuild_entry_from_record, Void, (Game &game, Ptr<Objec
     create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, address_of(entries));
     const u32 request = frame.at(8u);
-    load_parameters_from_record_2(game, record->f44, record->f48, request, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
+    load_parameters_from_record_2(game, record->f44, record->key_high, request, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
     put(game, frame.at(0xCu), 1u);
     put8(game, frame.at(0x12u), 0u);
     put8(game, frame.at(0x13u), 0u);
-    const u32 key_high = record->f48;
+    const u32 key_high = record->key_high;
     build_driver_parameters_from_record(game, address_of(record->f44->driver_parameters), key_high, request, pointer_cast<Object_088661B8_3>(&header), 0u, &entries);
     destroy_entries_020(game.rt, game.ctx, address_of(entries));
     release_info_and_object(game, &header);
@@ -121,13 +121,13 @@ GT_FUNCTION(0x08860B3Cu, apply_entry_driver_parameter, Word, (Game &game, u32 in
     GT_LOCAL(Object_08866510_2, local_8, 8u);
     GT_LOCAL(Object_0881AFA0_1, header, 0u);
     const u32 entries = frame.at(0x40u);
-    const Ptr<Object_08860B3C_table> table = table_pointer->f0;
-    const Ptr<Object_08860B3C_record> record = address_of(table->f4120[index]);
+    const Ptr<Object_08860B3C_table> table = table_pointer->table;
+    const Ptr<Object_08860B3C_record> record = address_of(table->records[index]);
     create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, entries);
-    const u32 key_high = record->f48;
+    const u32 key_high = record->key_high;
     load_parameters_from_record_2(game, record->f44, key_high, &local_8, pointer_cast<Object_08866510_3>(&header), entries);
-    set_slot_driver_parameter(game, table->f5B4, index, slot, entries + slot * 0x30u);
+    set_slot_driver_parameter(game, table->handle, index, slot, entries + slot * 0x30u);
     destroy_entries_020(game.rt, game.ctx, entries);
     return release_info_and_object(game, &header);
 }
@@ -139,10 +139,10 @@ GT_FUNCTION(0x08860FF8u, set_entry_driver_parameter_2, Void, (Game &game, Ptr<Ob
     GT_LOCAL(Object_0881AFA0_1, header, 0u);
     const u32 request = frame.at(8u);
     const u32 entries = frame.at(0x40u);
-    const Ptr<Object_08860FF8_record> record = address_of(self->f0->f4120[index]);
+    const Ptr<Object_08860FF8_record> record = address_of(self->owner->f4120[index]);
     create_car_parameter(game, &header, 0u);
     construct_entries_020(game.rt, game.ctx, entries);
-    load_parameters_from_record_2(game, record->f44, record->f48, request, pointer_cast<Object_08866510_3>(&header), entries);
+    load_parameters_from_record_2(game, record->parameters, record->f48, request, pointer_cast<Object_08866510_3>(&header), entries);
     const s32 count = s8_at(game, frame.at(0x12u));
     if (slot >= count) {
         put8(game, frame.at(0x12u), static_cast<u32>(count + 1));
@@ -150,15 +150,15 @@ GT_FUNCTION(0x08860FF8u, set_entry_driver_parameter_2, Void, (Game &game, Ptr<Ob
     }
     assign_from(game, entries + static_cast<u32>(slot) * 0x30u, value);
     if (record->f18 == 0u) {
-        const Ptr<Object_08860FF8_owner> owner = self->f0;
-        const s32 car_index = record->f1E;
-        const Ptr<Object_08860FF8_holder> holder = owner->f3F50;
-        const Ptr<Object_0885D868> car = holder->f0 + static_cast<u32>(car_index) * 392u;
+        const Ptr<Object_08860FF8_owner> owner = self->owner;
+        const s32 car_index = record->car_index;
+        const Ptr<Object_08860FF8_holder> holder = owner->holder;
+        const Ptr<Object_0885D868> car = holder->cars + static_cast<u32>(car_index) * 392u;
         set_row_cell(game, car, static_cast<u32>(slot), value);
     }
     put8(game, frame.at(0x11u), 1u);
     const u32 key_high = record->f48;
-    const Ptr<Object_08866510> key_low = record->f44;
+    const Ptr<Object_08866510> key_low = record->parameters;
     const u32 entry_count = static_cast<u32>(s8_at(game, frame.at(0x12u)));
     build_driver_parameters_from_record(game, address_of(key_low->driver_parameters), key_high, request, pointer_cast<Object_088661B8_3>(&header), entry_count, entries);
     destroy_entries_020(game.rt, game.ctx, entries);
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08860FF8u, set_entry_driver_parameter_2, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x088619A8u, join_race_session, Word, (Game &game, Ptr<Object_088619A8> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, Ptr<Object_08844478_1> options)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(Object_088D43A8, state, 0u);
-    copy_block_contents(game, address_of(self->f0->f3F88), first_name);
-    copy_array_contents(game, address_of(self->f0->f3F90), second_name);
+    copy_block_contents(game, address_of(self->f0->first_name), first_name);
+    copy_array_contents(game, address_of(self->f0->second_name), second_name);
     reset_records_and_fields(game, &state);
     if (options != 0u) copy_record_block(game, address_of(state), options);
     const Ptr<Object_08B0980C> instance = func_08B0979C(game);
@@ -193,8 +193,8 @@ GT_FUNCTION(0x088619A8u, join_race_session, Word, (Game &game, Ptr<Object_088619
 // Sets the owner's two names, then asks 0x088DFB68 for a state; when non-zero installs the callbacks. Returns it.
 GT_FUNCTION(0x08861B20u, set_up_race_session, Word, (Game &game, Ptr<Object_0885E430> self, Ptr<Object_0885BE70_1> title, u32 first_name, u32 second_name, u32 options)) {
     GT_FRAME(0x20u);
-    copy_block_contents(game, address_of(self->owner->f3F88), first_name);
-    copy_array_contents(game, address_of(self->owner->f3F90), second_name);
+    copy_block_contents(game, address_of(self->owner->first_name), first_name);
+    copy_array_contents(game, address_of(self->owner->second_name), second_name);
     const Ptr<Object_088618E8> owner = self->owner;
     const u32 found = has_ghost_or_race_type_two(game, title);
     reset_race_session_state(game, owner, found);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08862150u, submit_driver_request, Word, (Game &game, Ptr<Object_08
     const u32 request = frame.at(0u);
     const Ptr<Object_088618E8> owner = self->owner;
     const Ptr<Object_08862150_holder> holder = owner->request_table;
-    const Ptr<Object_0885D4CC> cars = holder->f0;
+    const Ptr<Object_0885D4CC> cars = holder->cars;
     const Ptr<Object_0885D4CC> car = cars + slot * 392u;
     const Ptr<u8> found = claim_buffer_slot(game, address_of(owner->slot_buffer), slot);
     const u32 kind = count_flagged_entries(game, car);
@@ -255,14 +255,14 @@ GT_FUNCTION(0x088622CCu, wait_until_cars_ready, Word, (Game &game, Ptr<Object_08
         Ptr<Object_088618E8> owner = self->owner;
         if (online != 0u && owner->session->online_link_ready == 0u) break;
         Ptr<Object_08862150_holder> table = owner->request_table;
-        if (signed_of(table->f4) <= 0) {
+        if (signed_of(table->count) <= 0) {
             return 1u;
         }
         bool pending = false;
         s32 index = 0;
         u32 offset = 0u;
         do {
-            const Ptr<Object_0885D4CC> car = table->f0 + offset;
+            const Ptr<Object_0885D4CC> car = table->cars + offset;
             const u32 state = car->state;
             if (state == 1u) {
                 if (table->f10 == 0xFFFFFFFFu) {
@@ -281,7 +281,7 @@ GT_FUNCTION(0x088622CCu, wait_until_cars_ready, Word, (Game &game, Ptr<Object_08
             table = owner->request_table;
             ++index;
             offset += 0x188u;
-        } while (index < signed_of(table->f4));
+        } while (index < signed_of(table->count));
         if (!pending) {
             return 1u;
         }

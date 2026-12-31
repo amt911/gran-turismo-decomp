@@ -73,8 +73,8 @@ GT_FUNCTION(0x088702ACu, Class_08CBF948_replace_child, Void, (Game &game, Ptr<Ob
         const Ptr<Object_0886CBE8_1> owner = self->owner;
         const Ptr<Object_08870218_child> child = owner->child;
         if (child == 0u) return;
-        const Ptr<Object_088702AC_table> table = child->f0;
-        const u32 attach = table->f8;
+        const Ptr<Object_088702AC_table> table = child->table;
+        const u32 attach = table->attach_method;
         const u32 service = get_offset_table_value(game, 0xDu);
         call_address(game, attach, {child, service});
         const Ptr<Object_08870218_child> attached = self->owner->child;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088702ACu, Class_08CBF948_replace_child, Void, (Game &game, Ptr<Ob
         call_virtual(game, named, 0x18u, {named, 0x08B964C4u, parent});
         last_child = self->owner->child;
     }
-    const Ptr<Object_088702AC_table> table = last_child->f0;
+    const Ptr<Object_088702AC_table> table = last_child->table;
     call_address(game, table->f28, {last_child});
 }
 
@@ -133,15 +133,15 @@ GT_FUNCTION(0x08873EA0u, release_two_shared_pointers, Void, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-        release_block(game, object->f18);
-        block = object->f10;
+        release_block(game, object->block_id);
+        block = object->block;
         if (block == 0u) return;
         if (!count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const Ptr<Object_08873EA0_table> table = block->f0;
-    call_address(game, table->fC, {block});
+    const Ptr<Object_08873EA0_table> table = block->method_table;
+    call_address(game, table->method_pointer, {block});
 }
 
 // Object method (a0 = object): formats a temporary string, finds the record for it under 0x08CA0088 when the parsed

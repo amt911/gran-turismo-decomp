@@ -18,10 +18,10 @@ using namespace structured;
 
 // Stores the byte `value` at +0x198 of the current record (0x180 bytes each; the signed index is at +8 of the table).
 GT_FUNCTION(0x088A63F4u, CarParameter_set_quicktune_chassis_performance, Void, (Game &game, Ptr<Object_088A63F4> self, u32 value)) {
-    const Ptr<Object_088A63F4_table> table = self->f0;
-    const u32 index = static_cast<u32>(table->f8);
+    const Ptr<Object_088A63F4_table> table = self->table;
+    const u32 index = static_cast<u32>(table->index);
     const Ptr<Object_088A63F4_record> record = table + (index << 9) - (index << 7);
-    record->f198 = value;
+    record->chassis_performance = value;
 }
 
 // Calls 0x08A7A3D4(self, source); when source is set, copies its float at +0x14 to self's +0x14.

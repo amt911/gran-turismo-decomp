@@ -56,10 +56,10 @@ GT_FUNCTION(0x08927148u, set_current_entry, Word, (Game &game, Ptr<Object_0891FC
 GT_FUNCTION(0x08927278u, reset_entries_select_first, Void, (Game &game, Ptr<Object_08927278> self)) {
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != 13u; ++index) {
-        const u32 object = self->f1F70[index];
+        const u32 object = self->entries[index];
         call_virtual(game, object, 0x10u, {object});
     }
-    const u32 first = self->f1F70[0u];
+    const u32 first = self->entries[0u];
     self->f1FB0 = 0xFFFFFFFFu;
     self->f1FA4 = first;
 }

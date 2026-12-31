@@ -109,11 +109,11 @@ GT_FUNCTION(0x08A9DBE0u, Class_08CD48C0_construct_2, Void, (Game &game, Ptr<Obje
     const u32 link = self + 0x10u;
     const Ptr<Object_08C2F9A4> pair = address_of(self->list_head);
     const Ptr<Object_08C2F9F0> tail = self + 0x2Cu;
-    head->f10 = link;
+    head->sentinel = link;
     head->f14 = 0u;
     head->f4 = 0u;
-    head->f8 = 0u;
-    head->fC = link;
+    head->subtree = 0u;
+    head->first_node = link;
     pair->f4 = pair;
     self->list_head.head = pointer_cast<Object_08A9CEFC_end>(pair);
     tail->f0 = tail;

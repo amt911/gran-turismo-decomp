@@ -39,7 +39,7 @@ GT_FUNCTION(0x088AD680u, compute_impulse_vector, Void, (Game &game, Ptr<Object_0
     const float result_y = local_0[1];
     const float result_x = local_0[0];
     out->f4 = result_y;
-    out->f0 = result_x;
+    out->x_component = result_x;
 }
 
 } // namespace gt::game

@@ -81,7 +81,7 @@ GT_FUNCTION(0x0882736Cu, MRaceOperator_setOtherSlotDriverParameter, Void, (Game 
     mRaceOperator_holder_from(game, &record_holder, key);
     const Ptr<Object_0882736C_record> record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0885C250> owner = record->f14;
+    const Ptr<Object_0885C250> owner = record->owner;
     gt_core_holder_destroy(game, &record_holder);
 
     const u32 first_object = arguments->f0;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08827B98u, MRaceOperator_setSlotDriverParameter, Void, (Game &game
     mRaceOperator_holder_from(game, &record_holder, key);
     const Ptr<Object_08827B98_record> record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0885C2C0> owner = record->f14;
+    const Ptr<Object_0885C2C0> owner = record->owner;
     gt_core_holder_destroy(game, &record_holder);
 
     const u32 first_object = arguments->f0;

@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
     GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_08AAE5F0> object = container_ref->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A8D308_found> found = func_08C2B010(game, address_of(object->f24), pointer_cast<Object_08C2B010_1>(key));
+    const Ptr<Object_08A8D308_found> found = func_08C2B010(game, address_of(object->child_map), pointer_cast<Object_08C2B010_1>(key));
     const Ptr<Object_08AAE5F0> container = container_ref->f0;
     if (container == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08B5F174> header = container + 0x28u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
         node->tree.f10 = node + 0x28u;
         node->tree.f14 = 0u;
         node->tree.f4 = 0u;
-        node->tree.f8 = 0u;
+        node->tree.subtree = 0u;
         node->tree.fC = node + 0x28u;
         node->f44 = 0u;
         node->elements.f0 = 0u;
@@ -129,8 +129,8 @@ GT_FUNCTION(0x08A90888u, reset_code_and_release_owner, Void, (Game &game, Ptr<hC
     const Ptr<u32> field = address_of(self->holder);
     const Ptr<Object_0897783C_object> object = *field;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 begin = object->f1C;
-    const u32 end = object->f20;
+    const u32 begin = object->begin;
+    const u32 end = object->end;
     if (static_cast<s32>(end - begin) >> 2 != 0) {
         const Ptr<Object_08AB500C> block = allocate_memory(game, 0x3Cu, 4u);
         Class_08CD5798_construct_2(game, block);

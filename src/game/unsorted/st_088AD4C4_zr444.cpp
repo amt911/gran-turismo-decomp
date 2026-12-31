@@ -66,8 +66,8 @@ GT_FUNCTION(0x088AD4C4u, compute_single_body_impulse, Void, (Game &game, Ptr<Obj
     scale_vector2(game, &copy[0], factor);
     const float result_y = copy[1];
     const float result_x = copy[0];
-    out->f4 = result_y;
-    out->f0 = result_x;
+    out->impulse_y = result_y;
+    out->impulse_x = result_x;
 }
 
 // Classifies a state from the mode byte at *(self+0x24)+0xF using the flags a1-a3 and angles f12/f13; returns 0, 1 or
@@ -86,7 +86,7 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
     if (mode == 1u) {
         u32 result = 1u;  // the mode value is also the default answer (v0 = s4)
         if (angle < angle2) {
-            if (float_of(0x3F555556u) < self->f4.scale_object->f6C4) {
+            if (float_of(0x3F555556u) < self->f4.scale_object->limit) {
                 result = 0u;
             } else {
                 result = 2u;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
         return result;
     }
     if (mode == 2u) {
-        if (!(float_of(0x3F32B8C2u) <= angle) && !(self->f4.scale_object->f6C4 <= float_of(0x41055556u))) {
+        if (!(float_of(0x3F32B8C2u) <= angle) && !(self->f4.scale_object->limit <= float_of(0x41055556u))) {
             return 0u;
         }
         if (flag_b == 0u) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
                 return 1u;
             }
         }
-        const float limit = self->f4.scale_object->f6C4;
+        const float limit = self->f4.scale_object->limit;
         if (!(small <= limit) && !(limit <= small_neg)) {
             return 1u;
         }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x088C0DCCu, classify_state_by_mode, Word, (Game &game, Ptr<Object_0
         return 1u;
     }
     if (flag_b != 0u) {
-        const float limit = self->f4.scale_object->f6C4;
+        const float limit = self->f4.scale_object->limit;
         if (!(small <= limit) && !(limit <= small_neg)) {
             return 1u;
         }

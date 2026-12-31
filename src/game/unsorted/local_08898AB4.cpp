@@ -50,7 +50,7 @@ GT_FUNCTION(0x08898AB4u, Class_08CC20A8_refresh_slot_entries, Word, (Game &game,
         const Ptr<Object_08898AB4_result> entry = get_selected_slot_object(game, self, index);
         result = entry;
         if (entry == 0u) continue;
-        const Ptr<Object_0885C1D0_3> handler = address_of(entry->f20);
+        const Ptr<Object_0885C1D0_3> handler = address_of(entry->handler);
         result = CarDriverParameter_type(game, handler);
         if (result != 1u) continue;
         const u32 found = is_key_result_one(game, self, index);

@@ -38,10 +38,10 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
     u32 count = 0u;      // s6
     bool sized = false;  // the source named a non-empty record table
     if (source != 0u) {
-        const Ptr<Object_088877DC_table> table = table_owner->f4;
-        const s32 records = (static_cast<s32>(table->f24) - static_cast<s32>(table->f20)) >> 4;
+        const Ptr<Object_088877DC_table> table = table_owner->table;
+        const s32 records = (static_cast<s32>(table->end) - static_cast<s32>(table->begin)) >> 4;
         if (records != 0) {
-            count = call_pointer(game, source->f0->f8, {source}).v0;
+            count = call_pointer(game, source->method_table->f8, {source}).v0;
             put(game, frame.at(0u), 0u);  // the temporary pair 0x08BA82A8 fills in and 0x088875CC releases
             put(game, frame.at(4u), 0u);
             const s32 available =
@@ -79,12 +79,12 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
             // own slot 0x24 says so.
             bool drop = true;
             if (second != 0u && first != 0u) {
-                if (call_pointer(game, first->f0->f24, {first}).v0 == 0u) drop = false;
+                if (call_pointer(game, first->method_table->f24, {first}).v0 == 0u) drop = false;
             }
-            const Ptr<Object_088877DC_block> block = element->f4.f0;
+            const Ptr<Object_088877DC_block> block = element->slot.f0;
             if (!drop) continue;
             element->f0 = 0u;
-            element->f4.f0 = 0u;
+            element->slot.f0 = 0u;
             own_release_block(game, block);
         }
     }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
     if (!source_has_elements) {
         if (once == 0u) {
             const Ptr<Object_0888832C_2> maker = container->maker;
-            call_pointer(game, maker->f0->f8, {frame.at(0x10u), maker, table_owner->f4});
+            call_pointer(game, maker->method_table->f8, {frame.at(0x10u), maker, table_owner->table});
             container->f18 = word(game, frame.at(0x10u));
             {
                 Ptr<Object_088877DC_slot> slot = address_of(container->child_block);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
             once = container->f18;
         }
         if (once != 0u)
-            call_pointer(game, once->f0->f8, {once, table_owner, source});
+            call_pointer(game, once->method_table->f8, {once, table_owner, source});
     }
 
     // Every element: the source's per-index answers, then a rebuilt element (through the factory, when the record
@@ -144,21 +144,21 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
             const Ptr<Object_088877DC_entity> entity = source_at(game, source, 0x18u, index);
             s32 record_index = -1;
             if (entity != 0u)
-                record_index = static_cast<s32>(call_pointer(game, entity->f0->f8, {entity}).v0);
+                record_index = static_cast<s32>(call_pointer(game, entity->method_table->f8, {entity}).v0);
             if (first == 0u || second == 0u) continue;
             if (element->f0 == 0u) {
                 if (record_index < 0) continue;
-                const Ptr<Object_088877DC_table> table = table_owner->f4;
+                const Ptr<Object_088877DC_table> table = table_owner->table;
                 const s32 records =
-                    (static_cast<s32>(table->f24) - static_cast<s32>(table->f20)) >> 4;
+                    (static_cast<s32>(table->end) - static_cast<s32>(table->begin)) >> 4;
                 const u32 answer = record_index < records ? 1u : 0u;   // the slt, v0 on the way out of the last turn
                 if (answer == 0u) continue;
-                const u32 record = table->f20 + static_cast<u32>(record_index) * 16u;
+                const u32 record = table->begin + static_cast<u32>(record_index) * 16u;
                 const Ptr<Object_0888832C_1> factory = container->factory;
-                call_pointer(game, factory->f0->f8, {address_of(local_8[0]), factory, second, record, table + 0x10u});
+                call_pointer(game, factory->method_table->f8, {address_of(local_8[0]), factory, second, record, table + 0x10u});
                 element->f0 = local_8[0];
                 {
-                    Ptr<Object_088877DC_slot_v2> slot = address_of(element->f4);
+                    Ptr<Object_088877DC_slot_v2> slot = address_of(element->slot);
                     Ptr<Object_088877DC_block> new_block = local_8[1];
                     const Ptr<Object_088877DC_block> old = slot->f0;
                     // v0 on the way out when both blocks are the same (null) one
@@ -172,7 +172,7 @@ GT_FUNCTION(0x088877DCu, sync_elements_with_source, Void, (Game &game, Ptr<Objec
             }
             const Ptr<Object_088877DC_pointer> pointer = element->f0;
             if (pointer != 0u && container->f18 != 0u)
-                call_pointer(game, pointer->f0->f1C, {pointer, table_owner, second, third});
+                call_pointer(game, pointer->method_table->f1C, {pointer, table_owner, second, third});
         }
     }
 }

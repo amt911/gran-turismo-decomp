@@ -52,14 +52,14 @@ GT_FUNCTION(0x089116D0u, initialize_records_once, Word, (Game &game, Ptr<Object_
         if (flag != 0u) {
             return flag;
         }
-        const u32 head = object->f34;
+        const u32 head = object->head;
         object->f29 = 1u;
         first->f4 = head;
         first->f8 = 0u;
         first->fC = 0u;
         broadcast_to_listeners(game, first, 0u);
         first->fD = 1u;
-        const u32 tail = object->f3C;
+        const u32 tail = object->tail;
         second->f8 = 0u;
         second->f4 = tail;
         second->fC = 0u;

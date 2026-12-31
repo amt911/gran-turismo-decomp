@@ -62,7 +62,7 @@ GT_FUNCTION(0x089868A8u, read_next_token, Word, (Game &game, Ptr<Object_08970758
     const auto unread = [&](u32 character) { push_back_character(game, stream, character); };
     const auto append = [&](u32 character) { append_zr925(game.rt, game.ctx, text, character); };
     const auto assign_single = [&](u32 character) {
-        const u32 length = word(game, text->f0 - 12u);
+        const u32 length = word(game, text->string_data - 12u);
         replace_with_fill(game, text, 0u, length, 1u, character);
     };
 
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089868A8u, read_next_token, Word, (Game &game, Ptr<Object_08970758
     if (current == end_of_input) {
         return end_of_input;
     }
-    mutate_string_gap(game, pointer_cast<Object_08B8634C>(text), 0u, word(game, text->f0 - 12u), 0u);
+    mutate_string_gap(game, pointer_cast<Object_08B8634C>(text), 0u, word(game, text->string_data - 12u), 0u);
 
     // A name.
     if (is_letter_zr925(current) || current == '_') {
@@ -103,8 +103,8 @@ GT_FUNCTION(0x089868A8u, read_next_token, Word, (Game &game, Ptr<Object_08970758
         current = read();
         if (!is_digit_zr925(current) && current != '.') {
             unread(current);
-            if (s32_at(game, text->f0 - 4u) >= 0) String_leak_hard(game, pointer_cast<u32>(text));
-            current = static_cast<u32>(*text->f0);
+            if (s32_at(game, text->string_data - 4u) >= 0) String_leak_hard(game, pointer_cast<u32>(text));
+            current = static_cast<u32>(*text->string_data);
         }
     }
 

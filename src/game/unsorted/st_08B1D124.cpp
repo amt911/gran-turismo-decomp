@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B1D124u, invoke_callback_for_entry, Word, (Game &game, Ptr<Objec
         const Ptr<Object_08B1D080_entry> entry = table->mutex.channel.waiters + static_cast<u32>(index) * 16u;
         found = 1u;
         const u32 arg0 = entry->f8;
-        const u32 arg1 = entry->fC;
+        const u32 arg1 = entry->arg1;
         call_address(game, callback, {arg0, arg1});
     }
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B1E1E0u, Class_08CD9370_construct, Word, (Game &game, Ptr<Object
     object->method_table = methods_08CD9370;
     const Ptr<Object_08B1E1E0_node> node = address_of(object->node);
     node->f4 = object;
-    object->node.f0 = g_kind_items_list;
+    object->node.next = g_kind_items_list;
     g_kind_items_list = node;
     object->f10 = flag;
     object->fC = key;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B1E334u, Class_08CD9370_construct_4, Void, (Game &game, Ptr<Obje
     object->method_table = methods_08CD9370;
     const Ptr<Object_08B1E1E0_node> node = address_of(object->node);
     node->f4 = object;
-    object->node.f0 = g_kind_items_list;
+    object->node.next = g_kind_items_list;
     g_kind_items_list = node;
     object->f10 = flag;
     object->fC = key;

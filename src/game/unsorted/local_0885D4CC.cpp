@@ -58,7 +58,7 @@ GT_FUNCTION(0x0888E7BCu, Class_08CC1B78_construct_2, Word, (Game &game, Ptr<Obje
 // Calls the virtual slot 0x74 of the object at source +0xB04 with (object, 1) and writes its float result to *out.
 GT_FUNCTION(0x0889968Cu, get_holder_float_for_one, Word, (Game &game, Ptr<float> out, Ptr<Object_0889968C_1> source)) {
     GT_FRAME(0x10u);
-    const u32 holder = source->fB04;
+    const u32 holder = source->holder;
     const GuestResult result = call_virtual(game, holder, 0x74u, {holder, 1u});
     *out = result.f0;
     return result.v0;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0889968Cu, get_holder_float_for_one, Word, (Game &game, Ptr<float>
 // Calls the virtual slot 0x74 of the object at source +0xB04 with (object, 0) and writes its float result to *out.
 GT_FUNCTION(0x0889A054u, get_holder_float_for_zero, Word, (Game &game, Ptr<float> out, Ptr<Object_0889A054_1> source)) {
     GT_FRAME(0x10u);
-    const u32 holder = source->fB04;
+    const u32 holder = source->holder;
     const GuestResult result = call_virtual(game, holder, 0x74u, {holder, 0u});
     *out = result.f0;
     return result.v0;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0895EDA0u, divide_value_pair, Void, (Game &game, Ptr<CarRecord> se
 GT_FUNCTION(0x08A697F0u, hSymbol_to_float, Word, (Game &game, Ptr<hSymbol> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A695FC_field> holder = object->symbol_value;
-    const u64 answer = func_08B77BF4(game, pointer_cast<u8>(holder->f4));
+    const u64 answer = func_08B77BF4(game, pointer_cast<u8>(holder->string));
     return call_address(game, 0x08B71EC8u, {static_cast<u32>(answer), static_cast<u32>(answer >> 32)}).v0;
 }
 

@@ -53,9 +53,9 @@ GT_FUNCTION(0x088BC574u, apply_lateral_steering_offset, Void, (Game &game, Ptr<O
             source_first = source->limit_low;
             source_second = source->limit_high;
         } else {
-            const Ptr<Object_088BC574_record> record = found->fC;
-            const float dy = record->f14 - from->f4;
-            const float dx = record->f10 - from->f0;
+            const Ptr<Object_088BC574_record> record = found->record;
+            const float dy = record->y - from->y;
+            const float dx = record->f10 - from->x;
             const Ptr<Object_088BC000_result> parameters = pointer_cast<Object_088BC000_result>(self->f4.scale_object);
             const float mx = hot::psp_mul(dx, parameters->lateral_x_factor);
             const float my = hot::psp_mul(dy, parameters->lateral_y_factor);

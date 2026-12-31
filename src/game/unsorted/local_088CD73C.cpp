@@ -81,7 +81,7 @@ GT_FUNCTION(0x088CD73Cu, fill_settings_from_source, Void, (Game &game, Ptr<Objec
     local_10 = low;
     local_0 = low;
     const Ptr<Object_088CD73C_table> table = source->method_table;
-    settings->f3C = call_pointer(game, table->f88, {source, 0u, table}).v0;
+    settings->f3C = call_pointer(game, table->fill_settings_callback, {source, 0u, table}).v0;
     settings->f30 = get(0x74u).v0;
 }
 

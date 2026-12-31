@@ -52,8 +52,8 @@ GT_FUNCTION(0x08A0F16Cu, mActor_flip, Word, (Game &game, Ptr<Object_089D83F4> se
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089D842C_table> table = self->method_table;
-        const u32 method = table->f1A4;
-        tail = table->f1A8;
+        const u32 method = table->flip_method;
+        tail = table->flip_tail;
         const u32 answer = call_pointer(game, method, {self}).v0 ^ 1u;
         low_word_before(game, answer);
         tail_argument = answer & 0xFFu;

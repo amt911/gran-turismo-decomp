@@ -136,7 +136,7 @@ GT_FUNCTION(0x08BE8700u, insert_40byte_element_copies, Void, (Game &game, Ptr<Ob
         put(game, temp, kVtable);
         put(game, temp + 8u, value->f8);
         for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(game, temp + offset, word(game, value + offset));
-        copy_color_array_storage(game, first_object, address_of(value->f20));
+        copy_color_array_storage(game, first_object, address_of(value->color_array));
         copy_color_array_storage(game, &second_object, value + 0x30u);
         const u32 after = static_cast<u32>(signed_of(end - position) >> 6);
         if (count < after) {

@@ -101,7 +101,7 @@ GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, 
         second = func_08846E50(game, inner);
         gt_core_holder_destroy(game, &inner_slot);
     }
-    const u32 target = pair->f4;
+    const u32 target = pair->target;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0x3Cu, {target});
     sort_next_grid(game, item, second);
@@ -114,10 +114,10 @@ GT_FUNCTION(0x0882C16Cu, mOrganizer_destroy_2, Word, (Game &game, Ptr<mOrganizer
         GT_FRAME(0x10u);
         object->method_table = methods_of_mOrganizer;
         object->f14 = 0u;
-        const u32 entry = object->holder_slot.f4;
+        const u32 entry = object->holder_slot.holder;
         if (entry != 0u) {
             call_virtual(game, entry, 0u, {entry, object->holder_slot.f0});
-            object->holder_slot.f4 = 0u;
+            object->holder_slot.holder = 0u;
             object->holder_slot.f0 = 0u;
         }
     }
@@ -131,10 +131,10 @@ GT_FUNCTION(0x0882C1D0u, mOrganizer_destroy, Word, (Game &game, Ptr<mOrganizer> 
         GT_FRAME(0x10u);
         object->method_table = methods_of_mOrganizer;
         object->f14 = 0u;
-        const u32 entry = object->holder_slot.f4;
+        const u32 entry = object->holder_slot.holder;
         if (entry != 0u) {
             call_virtual(game, entry, 0u, {entry, object->holder_slot.f0});
-            object->holder_slot.f4 = 0u;
+            object->holder_slot.holder = 0u;
             object->holder_slot.f0 = 0u;
         }
     }

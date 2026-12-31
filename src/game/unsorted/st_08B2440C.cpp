@@ -48,9 +48,9 @@ GT_FUNCTION(0x08B2440Cu, write_elements_blocking, Void, (Game &game, Ptr<Object_
 // From the triple at object+8 (start, length) and the position at +0x18, returns how much of the range is left: if the
 // position is inside the range, length minus the part already passed.
 GT_FUNCTION(0x08B24AE8u, get_clamped_range_offset, Word, (Game &game, Ptr<Object_08B245FC_1> self)) {
-    u32 length = self->fC;
-    const u32 end = self->f8 + length;
-    const u32 position = self->f18;
+    u32 length = self->length;
+    const u32 end = self->start + length;
+    const u32 position = self->position;
     if (position < end) length -= end - position;
     return length;
 }

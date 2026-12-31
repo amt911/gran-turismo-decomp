@@ -153,7 +153,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     make_shared_box_3(game, frame.at(0xC0u), record6);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_C8), frame.at(0xC0u));
     append_pool_record(game, container10, &local_C8, 0x20u, 0u, 1u, 1u);
-    release_box(game, local_C8.f4);
+    release_box(game, local_C8.shared_value);
     release_box(game, word(game, frame.at(0xC4u)));
 
     // 0x0890C084: a 0x18-byte record (Class_08CD70E0_construct, vtable 0x08CD70E0) registered in this[0x10] (mask 8, value 0,
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     make_shared_box_2(game, frame.at(0xB0u), record7);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_B8), frame.at(0xB0u));
     append_pool_record(game, container10, &local_B8, 8u, 0u, 1u, 1u);
-    release_box(game, local_B8.f4);
+    release_box(game, local_B8.shared_value);
     release_box(game, word(game, frame.at(0xB4u)));
     // 0x0890C1AC: the holder's bytes +0x311..+0x313 cleared, then func_08AF11A0 on this[0x20] with 0x08CA174C.
     fill_three_bytes(game, container10, 0u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     make_shared_box_3(game, frame.at(0xA0u), record8);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_A8), frame.at(0xA0u));
     append_pool_record(game, container20, &local_A8, 0x20u, 0u, 1u, 1u);
-    release_box(game, local_A8.f4);
+    release_box(game, local_A8.shared_value);
     release_box(game, word(game, frame.at(0xA4u)));
 
     // 0x0890C31C: a 0x28-byte record with vtable 0x08CD7068 (1.0 at +0x1C, 25.0 at +0x20, byte +0x24 = 0) in
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     ignore_variadic_arguments(game, address_of(local_94), record9, record9, 1u);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_98), frame.at(0x90u));
     append_pool_record(game, container20, &local_98, 0x20000u, 1u, 1u, 1u);
-    release_box(game, local_98.f4);
+    release_box(game, local_98.shared_value);
     release_box(game, local_94);
 
     // 0x0890C4A8: a second 0x28-byte record, same vtable 0x08CD7068, floats 0xBB160000 / 0x3F7FFF00 / 25.0 and
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     ignore_variadic_arguments(game, address_of(local_84), record10, record10, 1u);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_88), frame.at(0x80u));
     append_pool_record(game, container20, &local_88, 0x40000u, 2u, 0u, 0u);
-    release_box(game, local_88.f4);
+    release_box(game, local_88.shared_value);
     release_box(game, local_84);
 
     // 0x0890C63C: a 0x18-byte record (Class_08CD70E0_construct with both bytes zero) through append_shared_pool_record in this[0x20]
@@ -240,7 +240,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     make_shared_box_2(game, frame.at(0x60u), record12);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_68), frame.at(0x60u));
     append_pool_record(game, container20, &local_68, 8u, 1u, 1u, 1u);
-    release_box(game, local_68.f4);
+    release_box(game, local_68.shared_value);
     release_box(game, word(game, frame.at(0x64u)));
 
     // 0x0890C890: a 0x20-byte record with vtable 0x08CD7098 (floats 0xBB160000 / 0x3F7FFF00, bytes +0x14/+0x15
@@ -259,7 +259,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     ignore_variadic_arguments(game, address_of(local_54), record13, record13, 1u);
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_58), frame.at(0x50u));
     append_pool_record(game, container20, &local_58, 1u, 2u, 0u, 0u);
-    release_box(game, local_58.f4);
+    release_box(game, local_58.shared_value);
     release_box(game, local_54);
 
     // 0x0890CA18: a 0x18-byte record (Class_08CD70E0_construct with bytes +0x14/+0x15 = 1) through append_shared_pool_record (mask 0x10,
@@ -277,7 +277,7 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08AF23C0> record15 = make_record_14(game, frame.at(0x30u));
     copy_counted_pointer(game, pointer_cast<Object_08BDB2C0>(&local_38), frame.at(0x30u));
     append_pool_record(game, container20, &local_38, 0x10000u, 0u, 1u, 1u);
-    release_box(game, local_38.f4);
+    release_box(game, local_38.shared_value);
     release_box(game, word(game, frame.at(0x34u)));
 
     // 0x0890CC70: the same 0x14-byte record through append_shared_pool_record (mask 0x400, flags 0/0); box at +0x20, copy at

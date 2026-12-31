@@ -53,7 +53,7 @@ GT_FUNCTION(0x089AC200u, draw_and_relink_held_object, Void, (Game &game, Ptr<Obj
     if (u8_at(game, self + 0x6Cu) != 0u) {
         const u32 record = frame.at(0u);
         const Ptr<Object_08988F44_answer> table = self->method_table;
-        const u32 method = table->f108;
+        const u32 method = table->callback;
         put_float(game, record + 0xCu, 1.0f);
         put(game, record, 0u);
         put(game, record + 4u, 0u);

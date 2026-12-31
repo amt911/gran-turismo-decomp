@@ -69,13 +69,13 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
     for (;;) {
         Ptr<Object_0881E0AC_names> names = names_holder;
         if (names == 0u) gt_core_null_object_check(game);
-        const Ptr<u32> begin = names->f14;
-        const s32 size = signed_of(names->f18 - begin) >> 2;
+        const Ptr<u32> begin = names->begin;
+        const s32 size = signed_of(names->end - begin) >> 2;
         // The index is the frame counter itself, and the array is read again from the holder.
         const u32 index = word(game, frame.at(0x20u));
         if (!(index < static_cast<u32>(size))) break;
         names = names_holder;
-        const u32 name_object = names->f14[index];
+        const u32 name_object = names->begin[index];
         if (name_object == 0u) gt_core_null_object_check(game);
         const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
         const u32 code_low = both.v0;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
         const Ptr<Object_0881E0AC_entries> entries = get_car_record(game, word(game, frame.at(0x24u)), 0u, code_low, code_high);
         bool added = false;
         for (s32 position = 0; position < count; ++position) {
-            const u32 flags = entries->f2[position] & 0xFu;
+            const u32 flags = entries->flags[position] & 0xFu;
             if (flags == 0u) continue;
             const Ptr<Object_0881E0AC_list> list = word(game, list_holder);
             if (list == 0u) gt_core_null_object_check(game);
@@ -141,11 +141,11 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
     String_from_text(game, pointer_cast<Object_08B85EB8>(&second_string), text_08C9A180, frame.at(4u));
 
     u32 strings = 0u;
-    const u32 first = arguments->f0[0u].f0[0u];
+    const u32 first = arguments->f0[0u].item[0u];
     if (first == 0u) gt_core_null_object_check(game);
     const u32 string_class = hString_the_class(game);
     if (gt_game_isInstanceOf(game, first, string_class) != 0u) {
-        const u32 source = arguments->f0[0u].f0[0u];
+        const u32 source = arguments->f0[0u].item[0u];
         if (source == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 0x1Cu);
         call_virtual(game, source, 0xCu, {address_of(text), source});
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
     mRaceOperator_holder_from(game, &record_holder, key);
     const Ptr<Object_08825C00_record> record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0885CBCC> owner = record->f14;
+    const Ptr<Object_0885CBCC> owner = record->owner;
     gt_core_holder_destroy(game, &record_holder);
 
     const u32 extras = frame.at(0x28u);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
         put(game, frame.at(0x34u), value);
         gt_core_holder_destroy(game, &value_holder);
 
-        const u32 object = arguments->f0[strings + 1u].f0[0u];
+        const u32 object = arguments->f0[strings + 1u].item[0u];
         if (object == 0u) gt_core_null_object_check(game);
         const u32 answered = call_virtual(game, object, 0x30u, {object}).v0;
         put(game, frame.at(0x30u), answered);
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
         for (u32 i = 0u; i < 2u; ++i) {
             const bool in_range = index < count;
             ++index;
-            const u32 item = in_range ? u32(element->f0[0u]) : 0u;
+            const u32 item = in_range ? u32(element->item[0u]) : 0u;
             if (item != 0u) {
                 GT_LOCAL(u32, extra_holder, 0xCu);
                 mCarDriverParameter_holder_from(game, &extra_holder, element);

@@ -126,7 +126,7 @@ GT_FUNCTION(0x0881AF30u, CarCollection_get_car_count_favorite, Word, (Game &game
 GT_FUNCTION(0x0881B950u, add_unowned_colors_both_ways, Void, (Game &game, Ptr<Object_0881A880> first, Ptr<Object_0881A880> second, Ptr<Object_0881B950_2> first_result, Ptr<Object_0881B950_3> second_result)) {
     GT_FRAME(0x20u);
     first_result->f0 = add_unowned_car_colors(game, first, second, 1u);
-    second_result->f0 = add_unowned_car_colors(game, second, first, 1u);
+    second_result->unowned_color_count = add_unowned_car_colors(game, second, first, 1u);
 }
 
 // Destructor of the object in a0 (vtable 0x08CBE450): same teardown as 0x088184F0.
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08820D1Cu, post_event_to_callbacks, Void, (Game &game, u32 owner, 
 // 0x08B8A828 and otherwise through 0x08B8AB38, then moves the range's length in bytes from a1 to its start.
 GT_FUNCTION(0x088219F8u, assign_wide_string, Void, (Game &game, Ptr<Object_088219F8> range, Ptr<Object_088219F8_1> source)) {
     GT_FRAME(0x20u);
-    const u32 position = get_wide_string_length(game, address_of(source->f0));
+    const u32 position = get_wide_string_length(game, address_of(source->wide_string));
     const Ptr<Object_088219F8_begin> begin = range->begin;
     const Ptr<u8> end = range->end;
     const u32 half = static_cast<u32>(signed_of(end - begin) >> 1);

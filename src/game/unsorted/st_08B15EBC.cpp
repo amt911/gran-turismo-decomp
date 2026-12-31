@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B17F30u, Class_08CD9270_construct, Word, (Game &game, Ptr<Object
     RecursiveLock_reset(game, address_of(self->lock));
     self->lock.node.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;
-    self->lock.node.f8.f0 = source->f4;
+    self->lock.node.f8.count = source->f4;
     self->lock.node.f4 = source->f0;
     Ptr<Object_08B17F30_cursor> cursor = entries;
     for (u32 remaining = 2u; remaining != 0u; --remaining) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B17F30u, Class_08CD9270_construct, Word, (Game &game, Ptr<Object
         cursor->f4 = 0u;
         ++cursor;
     }
-    const u32 half = self->lock.node.f8.f0 >> 1;
+    const u32 half = self->lock.node.f8.count >> 1;
     self->f28 = 1u;
     put(game, self + 0x1874u, 0u);
     put(game, self + 0x1868u, half);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B17F30u, Class_08CD9270_construct, Word, (Game &game, Ptr<Object
     const u32 base = self->lock.node.f4;
     const u32 sum = base + entries->f4;
     put(game, self + 0x186Cu, sum);
-    self->lock.node.f8.f4 = base;
+    self->lock.node.f8.interrupt_state = base;
     return sum;
 }
 
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B18264u, Class_08CD9270_construct_2, Void, (Game &game, Ptr<Obje
     RecursiveLock_reset(game, address_of(self->lock));
     self->lock.node.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;
-    self->lock.node.f8.f0 = source->f4;
+    self->lock.node.f8.count = source->f4;
     self->lock.node.f4 = source->f0;
     Ptr<Object_08B17F30_cursor> cursor = entries;
     for (u32 remaining = 2u; remaining != 0u; --remaining) {
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B18264u, Class_08CD9270_construct_2, Void, (Game &game, Ptr<Obje
         cursor->f4 = 0u;
         ++cursor;
     }
-    const u32 half = self->lock.node.f8.f0 >> 1;
+    const u32 half = self->lock.node.f8.count >> 1;
     self->f28 = 1u;
     put(game, self + 0x1874u, 0u);
     put(game, self + 0x1868u, half);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B18264u, Class_08CD9270_construct_2, Void, (Game &game, Ptr<Obje
     const u32 base = self->lock.node.f4;
     const u32 sum = base + entries->f4;
     put(game, self + 0x186Cu, sum);
-    self->lock.node.f8.f4 = base;
+    self->lock.node.f8.interrupt_state = base;
 }
 
 // Fills the 0x20-byte record a0 for the path a1: after 0x08B0CE58, platform::getstat stats the path into a frame block (mode at +0,

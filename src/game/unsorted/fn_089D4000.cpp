@@ -467,7 +467,7 @@ GT_FUNCTION(0x089D5E94u, fill_key_event, Word, (Game &game, u32, u32 source, u32
     if (opcode != 6u) return 6u;
     mKeyEvent_holder_from(game, address_of(context), source);
     mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(values));
-    mRootWindow_holder_from(game, address_of(second), address_of(values->f4));
+    mRootWindow_holder_from(game, address_of(second), address_of(values->root_window));
     u32 owner = context;
     if (owner == 0u) gt_core_null_object_check(game);
     Ptr<Object_089D5E94_owner>(owner)->f1C = first;

@@ -56,7 +56,7 @@ GT_FUNCTION(0x088A66A4u, apply_suitable_tires, Void, (Game &game, u32 self, u32,
         CarParameter_begin_parts_change(game, local_0);
         const auto rekey = [&](u32 kind) {
             const Ptr<Object_088A66A4_owner> owner = word(game, local_0);
-            return find_entry_by_rank_and_value(game, owner->f4C0, kind, first_wanted);
+            return find_entry_by_rank_and_value(game, owner->tire_table, kind, first_wanted);
         };
         const auto rewrite = [&](u64 value) {
             Ptr<Object_0892C9F0> target = records;
@@ -80,13 +80,13 @@ GT_FUNCTION(0x088A66A4u, apply_suitable_tires, Void, (Game &game, u32 self, u32,
 GT_FUNCTION(0x088AC10Cu, export_positions_and_angle, Void, (Game &game, Ptr<Object_088AC10C> object, Ptr<Object_088ABCA8_1> out)) {
     const float two_pi = float_of(0x40C90FDBu);
     GT_FRAME(0x10u);
-    bits(out->positions[0u]) = object->f1C;
-    out->f4 = object->f20;
-    out->f8 = object->f24;
-    bits(out->rates[0u]) = object->f3C;
-    out->f10 = object->f40;
-    out->f14 = object->f44;
-    float angle = object->f28;
+    bits(out->positions[0u]) = object->position_x;
+    out->f4 = object->position_y;
+    out->f8 = object->position_z;
+    bits(out->rates[0u]) = object->rate_x;
+    out->f10 = object->rate_y;
+    out->f14 = object->rate_z;
+    float angle = object->angle;
     const s32 turns = gt::trunc_word((std::fabs(angle) + float_of(0x40490FDBu)) / two_pi);
     if (turns >= 8) {
         const float step = angle < 0.0f ? two_pi : -two_pi;
@@ -103,10 +103,10 @@ GT_FUNCTION(0x088AC66Cu, translate_body_and_corners, Void, (Game &game, Ptr<Obje
     GT_LOCAL(float[2], local_0, 0u);
     local_0[0] = x;
     local_0[1] = y;
-    add_vector2(game, address_of(object->pose.f4), address_of(object->pose.f4), &local_0[0]);
+    add_vector2(game, address_of(object->pose.x), address_of(object->pose.x), &local_0[0]);
     Ptr<Object_088AC66C_entry> entry = object + 0x74u;
     for (u32 index = 0u; index != 8u; ++index, ++entry) {
-        add_vector2(game, address_of(entry->f0), address_of(entry->f0), &local_0[0]);
+        add_vector2(game, address_of(entry->position), address_of(entry->position), &local_0[0]);
     }
 }
 

@@ -19,7 +19,7 @@ GT_FUNCTION(0x08BA5EECu, Class_08CC17C0_get_cached_or_virtual_value, Word, (Game
         return cached;
     }
     const Ptr<Object_08BA5EEC_table> table = self->method_table;
-    const u32 target = table->f20;
+    const u32 target = table->target;
     return call_pointer(game, target, {self}).v0;
 }
 

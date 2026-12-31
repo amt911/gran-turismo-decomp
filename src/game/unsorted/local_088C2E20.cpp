@@ -70,9 +70,9 @@ GT_FUNCTION(0x088C2E20u, step_entry_selection, Void, (Game &game, Ptr<Object_088
     const Ptr<Object_088BC9A8> chain = address_of(self->f4);              // s3
     const Ptr<Object_088BC31C_scale_object> child = chain->scale_object;    // word(self + 8)
     bool early_slot = false;
-    if (static_cast<s8>(u8(child->f3)) == 0) {
+    if (static_cast<s8>(u8(child->category)) == 0) {
         const Ptr<Object_088C2E20_found> found = get_entry_data(game, chain->data_table, chain->index);
-        early_slot = found->f25 == 0u;
+        early_slot = found->is_early_slot == 0u;
     }
     if (early_slot) (void)vcall(game, object, 0x40u, {object, address_of(local_0)});
     else (void)vcall(game, object, 0x44u, {object, address_of(local_0)});
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088C2E20u, step_entry_selection, Void, (Game &game, Ptr<Object_088
     if (!(high < window)) return;
     if (!(window <= low)) return;
     u32 code = 6u;
-    if (static_cast<s8>((u8(chain->scale_object->f3))) == 0 && state->fA5 == 0u) code = 7u;
+    if (static_cast<s8>((u8(chain->scale_object->category))) == 0 && state->fA5 == 0u) code = 7u;
     select_entry_by_index(game, code, 0u, self);
 }
 

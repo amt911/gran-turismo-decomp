@@ -396,7 +396,7 @@ GT_FUNCTION(0x089D291Cu, fire_item_activation_events, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x089D2EA8u, set_update_notify, Void, (Game &game, u32 owner, Ptr<Object_089D2EA8_1> object)) {
     const u32 member = owner + 0x17Cu;
     if (member == object) return;
-    gt_core_holder_reset(game, member, object->f0);
+    gt_core_holder_reset(game, member, object->holder);
 }
 
 GT_FUNCTION(0x089D2FB0u, set_visible_notify, Void, (Game &game, u32 owner, Ptr<Object_089D2FB0_1> object)) {

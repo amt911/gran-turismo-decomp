@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A03BB8u, mColorObject_construct_2, Void, (Game &game, Ptr<mColor
     self->method_table = methods_of_mColorObject;
     const Ptr<Object_08A0ADE8> sub = address_of(self->r);
     copy_vec4_over_default_2(game, sub, other);
-    const u32 value = other->f10;
+    const u32 value = other->color;
     sub->f10 = value;
 }
 

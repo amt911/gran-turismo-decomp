@@ -237,7 +237,7 @@ GT_FUNCTION(0x08C01C34u, destroy_mmanager_item_subtree, Void, (Game &game, Ptr<O
 
 GT_FUNCTION(0x08C01D9Cu, push_free_node_2, Word, (Game &game, Ptr<Object_08C01D9C> node)) {
     if (node != 0u) {
-        node->fC = g_free_node_2_list;
+        node->next = g_free_node_2_list;
         g_free_node_2_list = node;
     }
     return g_free_node_2_list;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C01DC0u, init_and_push_free_node, Word, (Game &game, Ptr<Object_
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_free_node_2(game, self);
 }
 
@@ -408,75 +408,75 @@ GT_FUNCTION(0x08C02328u, mListBox_set_y_alignment, Void, (Game &game, Ptr<Object
 }
 
 GT_FUNCTION(0x08C02330u, mListBox_get_focus_active, Word, (Game &game, Ptr<mListBox> self)) {
-    return self->f14C & 1u;
+    return self->flags & 1u;
 }
 
 GT_FUNCTION(0x08C0233Cu, mListBox_set_focus_active, Word, (Game &game, Ptr<mListBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f14C & ~(1u << 0)) | (bit << 0);
-    self->f14C = value;
+    const u32 value = (self->flags & ~(1u << 0)) | (bit << 0);
+    self->flags = value;
     return value;
 }
 
 // func_08AC2230 with other constants:
 GT_FUNCTION(0x08C02350u, mListBox_get_repeat, Word, (Game &game, Ptr<mListBox> self)) {
-    return (self->f14C >> 1) & 1u;
+    return (self->flags >> 1) & 1u;
 }
 
 // func_0899D050 with other constants:
 GT_FUNCTION(0x08C0235Cu, mListBox_set_repeat, Word, (Game &game, Ptr<mListBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f14C & ~(1u << 1)) | (bit << 1);
-    self->f14C = value;
+    const u32 value = (self->flags & ~(1u << 1)) | (bit << 1);
+    self->flags = value;
     return value;
 }
 
 // mNode_get_has_script with other constants:
 GT_FUNCTION(0x08C02370u, mListBox_get_ring, Word, (Game &game, Ptr<mListBox> self)) {
-    const u32 flags = self->f14C;
+    const u32 flags = self->flags;
     return (flags >> 2u) & 0x1u;
 }
 
 // mNode_set_has_script with other constants:
 GT_FUNCTION(0x08C0237Cu, mListBox_set_ring, Word, (Game &game, Ptr<mListBox> self, u32 enabled)) {
-    const u32 flags = (self->f14C & ~(1u << 2u)) | ((enabled & 1u) << 2u);
-    self->f14C = flags;
+    const u32 flags = (self->flags & ~(1u << 2u)) | ((enabled & 1u) << 2u);
+    self->flags = flags;
     return flags;
 }
 
 GT_FUNCTION(0x08C02390u, mListBox_get_keep_scroll_point, Word, (Game &game, Ptr<mListBox> self)) {
-    return (self->f14C >> 3) & 1u;
+    return (self->flags >> 3) & 1u;
 }
 
 GT_FUNCTION(0x08C0239Cu, mListBox_set_keep_scroll_point, Word, (Game &game, Ptr<mListBox> self, u32 enabled)) {
-    const u32 flags = (self->f14C & ~(1u << 3u)) | ((enabled & 1u) << 3u);
-    self->f14C = flags;
+    const u32 flags = (self->flags & ~(1u << 3u)) | ((enabled & 1u) << 3u);
+    self->flags = flags;
     return flags;
 }
 
 // mRootWindow_get_navigate_wraparound with other constants:
 GT_FUNCTION(0x08C023B0u, mListBox_get_adjust_scale, Word, (Game &game, Ptr<mListBox> self)) {
-    const u32 flags = self->f14C;
+    const u32 flags = self->flags;
     return (flags >> 4u) & 0x1u;
 }
 
 GT_FUNCTION(0x08C023BCu, mListBox_set_adjust_scale, Word, (Game &game, Ptr<mListBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f14C & ~(1u << 4)) | (bit << 4);
-    self->f14C = value;
+    const u32 value = (self->flags & ~(1u << 4)) | (bit << 4);
+    self->flags = value;
     return value;
 }
 
 // mRootWindow_get_navigate_slant_move with other constants:
 GT_FUNCTION(0x08C023D0u, mListBox_get_linear_interpolate, Word, (Game &game, Ptr<mListBox> self)) {
-    const u32 flags = self->f14C;
+    const u32 flags = self->flags;
     return (flags >> 5u) & 0x1u;
 }
 
 // mRootWindow_set_navigate_slant_move with other constants:
 GT_FUNCTION(0x08C023DCu, mListBox_set_linear_interpolate, Word, (Game &game, Ptr<mListBox> self, u32 enabled)) {
-    const u32 flags = (self->f14C & ~(1u << 5u)) | ((enabled & 1u) << 5u);
-    self->f14C = flags;
+    const u32 flags = (self->flags & ~(1u << 5u)) | ((enabled & 1u) << 5u);
+    self->flags = flags;
     return flags;
 }
 
@@ -591,7 +591,7 @@ GT_FUNCTION(0x08C02604u, func_08C02604, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C0260Cu, mListBox_set_navigate_sound, Word, (Game &game, Ptr<mListBox> self, Ptr<u32> a1)) {
-    return String_assign(game, address_of(self->f150), a1);
+    return String_assign(game, address_of(self->navigate_sound), a1);
 }
 
 // destroy_listbox_vector_holders / destroy_dom_holder_range (first, last): gt_core_holder_destroy(p) for each word p of [first, last), as destroy_structure_slot_holders.

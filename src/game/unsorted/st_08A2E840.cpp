@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A31B54u, mHttp3_register_members, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 method = table->f108;
+    const u32 method = table->registration_method;
     String_from_text(game, text, text_08CACA44, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_362(game.rt, game.ctx, word(game, text), frame.at(0u));

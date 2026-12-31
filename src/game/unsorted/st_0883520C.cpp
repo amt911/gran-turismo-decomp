@@ -93,30 +93,30 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
     const Ptr<Object_08837DB0_result> result = call_virtual(game, self, 0x10u, {self, parameter}).v0;
     const Ptr<Object_08837DB0_container> container = result->f4;
     put(game, frame.at(0x4Cu), container);
-    Ptr<Object_08837DB0_element> element = container->f0;
-    if (element == container->f4) {
+    Ptr<Object_08837DB0_element> element = container->first_element;
+    if (element == container->end) {
         return;
     }
     put(game, frame.at(0x40u), element);
     for (;;) {
-        const Ptr<Object_08837DB0_sub_range> sub_range = address_of(element->f4);
+        const Ptr<Object_08837DB0_sub_range> sub_range = address_of(element->sub_range);
         put(game, frame.at(0x48u), sub_range);
-        const u32 selector = element->f0;
+        const u32 selector = element->selector;
         const Ptr<Object_08837DB0_holder> holder = word(game, word(game, frame.at(0x50u)));
         if (holder == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08837DB0_holder_table> holder_table = holder->f0;
-        const u32 holder_slot = holder_table->f9C;
+        const Ptr<Object_08837DB0_holder_table> holder_table = holder->holder_table;
+        const u32 holder_slot = holder_table->holder_slot;
         adhoc_new_integer_object(game, address_of(local_28), selector);
         call_pointer(game, holder_slot, {address_of(local_2C), holder, address_of(local_28)});
         gt_core_holder_destroy(game, &local_28);
         Ptr<Object_08837DB0_sub_holder> sub_holder = local_2C;
-        Ptr<Object_08837DB0_cursor> cursor = sub_range->f0;
-        if (sub_holder != 0u && element->f8 != cursor) {
+        Ptr<Object_08837DB0_cursor> cursor = sub_range->cursor;
+        if (sub_holder != 0u && element->cursor != cursor) {
             put(game, frame.at(0x44u), cursor);
             for (;;) {
-                const u32 name = cursor->f0;
+                const u32 name = cursor->name;
                 if (sub_holder == 0u) gt_core_null_object_check(game);
-                const u32 sub_slot = sub_holder->f0->f9C;
+                const u32 sub_slot = sub_holder->table->f9C;
                 const u32 converted = get_object_by_selector(game, name);
                 String_from_text(game, pointer_cast<Object_08B85EB8>(&local_20), converted, frame.at(0x05u));
                 StringObject_make(game, &local_24, &local_20);
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                 if (first_holder == 0u) {
                     gt_core_holder_destroy(game, &local_30);
                 } else {
-                    const Ptr<Object_08837DB0_first_table> first_table = first_holder->f0;
-                    const u32 first_slot = first_table->f9C;
+                    const Ptr<Object_08837DB0_first_table> first_table = first_holder->first_table;
+                    const u32 first_slot = first_table->first_slot;
                     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_18), text_08C9BB38, frame.at(0x04u));
                     StringObject_make(game, &local_1C, &local_18);
                     call_pointer(game, first_slot, {frame.at(0x38u), first_holder, address_of(local_1C)});
@@ -146,10 +146,10 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                         }
                     }
                     Ptr<Object_08837DB0_second_holder> second_holder = word(game, frame.at(0x38u));
-                    if (second_holder != 0u && cursor->f4 != cursor->f8) {
-                        for (Ptr<Object_08837DB0_entry> entry = cursor->f4;;) {
+                    if (second_holder != 0u && cursor->first_entry != cursor->f8) {
+                        for (Ptr<Object_08837DB0_entry> entry = cursor->first_entry;;) {
                             if (second_holder == 0u) gt_core_null_object_check(game);
-                            const u32 slot = second_holder->f0->f9C;
+                            const u32 slot = second_holder->table->f9C;
                             adhoc_new_integer_object(game, address_of(local_14), entry->f1);
                             call_pointer(game, slot, {address_of(local_34), second_holder, address_of(local_14)});
                             gt_core_holder_destroy(game, &local_14);
@@ -166,8 +166,8 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                     gt_core_holder_destroy(game, frame.at(0x38u));
                     const Ptr<Object_08837DB0_again> again = local_30;
                     if (again == 0u) gt_core_null_object_check(game);
-                    const Ptr<Object_08837DB0_again_table> again_table = again->f0;
-                    const u32 again_slot = again_table->f9C;
+                    const Ptr<Object_08837DB0_again_table> again_table = again->table;
+                    const u32 again_slot = again_table->again_slot;
                     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_C), text_08C9BB40, frame.at(0x03u));
                     StringObject_make(game, &local_10, &local_C);
                     call_pointer(game, again_slot, {address_of(local_34), again, address_of(local_10)});
@@ -179,10 +179,10 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                         }
                     }
                     Ptr<Object_08837DB0_last_holder> last_holder = local_34;
-                    if (last_holder != 0u && cursor->f14 != cursor->f10) {
+                    if (last_holder != 0u && cursor->second_end != cursor->f10) {
                         for (Ptr<Object_08837DB0_entry_v2> entry = cursor->f10;;) {
                             if (last_holder == 0u) gt_core_null_object_check(game);
-                            const u32 slot = last_holder->f0->f9C;
+                            const u32 slot = last_holder->table->f9C;
                             adhoc_new_integer_object(game, address_of(local_8), entry->f1);
                             call_pointer(game, slot, {frame.at(0x38u), last_holder, address_of(local_8)});
                             gt_core_holder_destroy(game, &local_8);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                             }
                             gt_core_holder_destroy(game, frame.at(0x38u));
                             ++entry;
-                            if (cursor->f14 == entry) break;
+                            if (cursor->second_end == entry) break;
                             last_holder = local_34;
                         }
                     }
@@ -245,20 +245,20 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     if (signed_of(mode) < 5) return;
-    const u32 object0 = holder->f0;
+    const u32 object0 = holder->object0;
     if (object0 == 0u) gt_core_null_object_check(game);
     const u32 selector = call_virtual(game, object0, 0x3Cu, {object0}).v0;
-    const u32 object1 = holder->f4;
+    const u32 object1 = holder->object1;
     if (object1 == 0u) gt_core_null_object_check(game);
     call_virtual(game, object1, 0xCu, {address_of(local_C), object1});
-    const u32 object2 = holder->f8;
+    const u32 object2 = holder->object2;
     if (object2 == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, object2, 0x3Cu, {object2}).v0;
-    const u32 object3 = holder->fC;
+    const u32 object3 = holder->object3;
     if (object3 == 0u) gt_core_null_object_check(game);
     call_virtual(game, object3, 0xCu, {frame.at(0x10u), object3});
     const u32 flag = gt_libc_strcmp(game, word(game, frame.at(0x10u)), text_08C9BB38);
-    const u32 object4 = holder->f10;
+    const u32 object4 = holder->object4;
     if (object4 == 0u) gt_core_null_object_check(game);
     const u32 wanted = call_virtual(game, object4, 0x3Cu, {object4}).v0;
     mController_holder_from_2(game, &local_8, key);
@@ -267,23 +267,23 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
     const u32 owner = func_08837498(game, built, 0u);
     gt_core_holder_destroy(game, &local_8);
     const Ptr<Object_08838990_found> found = call_virtual(game, owner, 0x10u, {owner, second}).v0;
-    const Ptr<Object_08838990_table> table = found->f4;
-    const Ptr<Object_08838990_entries> entries = table->f0;
-    u32 entries_end = table->f4;
+    const Ptr<Object_08838990_table> table = found->table;
+    const Ptr<Object_08838990_entries> entries = table->entries;
+    u32 entries_end = table->entries_end;
     u32 appended = 0u;
     if (entries != entries_end) {
         for (Ptr<Object_08838990_entries> entry = entries; entry != entries_end; ++entry) {
-            if (entry->f0 != selector) continue;
-            const Ptr<Object_08838990_list> list = address_of(entry->f4);
-            u32 records_end = entry->f8;
-            for (Ptr<Object_08838990_record> record = list->f0; record != records_end; ++record) {
-                const Ptr<u8> name = get_object_by_selector(game, record->f0);
+            if (entry->selector != selector) continue;
+            const Ptr<Object_08838990_list> list = address_of(entry->list);
+            u32 records_end = entry->records_end;
+            for (Ptr<Object_08838990_record> record = list->begin; record != records_end; ++record) {
+                const Ptr<u8> name = get_object_by_selector(game, record->selector);
                 if (gt_libc_strcmp(game, name, local_C) != 0u) continue;
-                const Ptr<Object_08838990_bytes> bytes = flag != 0u ? address_of(record->f10) : address_of(record->f4);
+                const Ptr<Object_08838990_bytes> bytes = flag != 0u ? address_of(record->f10) : address_of(record->default_bytes);
                 const Ptr<u16> source = flag != 0u ? data_mcontroller_declare_true_source.address : data_mcontroller_declare_false_source.address;
                 const u32 grow = flag != 0u ? 0x08B8D028u : 0x08B8D1C8u;
                 bool found_byte = false;
-                for (Ptr<Object_08838990_at_> at = bytes->f0; at != bytes->f4; ++at) {
+                for (Ptr<Object_08838990_at_> at = bytes->begin; at != bytes->end; ++at) {
                     if (at->f1 == wanted) {
                         found_byte = true;
                         break;
@@ -292,21 +292,21 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
                 if (!found_byte) {
                     put16(game, frame.at(0x02u), *source);
                     put8(game, frame.at(0x03u), wanted);
-                    Ptr<Object_08838990_cursor> cursor = bytes->f4;
-                    if (cursor != bytes->f8) {
+                    Ptr<Object_08838990_cursor> cursor = bytes->end;
+                    if (cursor != bytes->cursor) {
                         if (cursor != 0u) {
                             cursor->f0 = u8_at(game, frame.at(0x02u));
                             cursor->f1 = u8_at(game, frame.at(0x03u));
-                            cursor = bytes->f4;
+                            cursor = bytes->end;
                         }
-                        bytes->f4 = cursor + 2u;
+                        bytes->end = cursor + 2u;
                     } else {
                         call_address(game, grow, {bytes, cursor, frame.at(0x02u)});
                     }
                     appended = 1u;
                 }
             }
-            entries_end = table->f4;
+            entries_end = table->entries_end;
         }
     }
     GT_LOCAL(u32, result, 4u);

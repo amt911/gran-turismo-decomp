@@ -245,12 +245,12 @@ GT_FUNCTION(0x08C3C528u, Class_08CD6350_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C3C55Cu, func_08C3C55C, Word, (Game &game, Ptr<Object_08C3C55C> self)) {
-    self->f0 = methods_08CD63D8;
+    self->method_table = methods_08CD63D8;
     return methods_08CD63D8;
 }
 
 GT_FUNCTION(0x08C3C56Cu, func_08C3C56C, Void, (Game &game, Ptr<Object_08C3C55C> self)) {
-    self->f0 = methods_08CD63D8;
+    self->method_table = methods_08CD63D8;
     operator_delete(game, self);
 }
 
@@ -399,7 +399,7 @@ GT_FUNCTION(0x08C3C850u, Class_08CD65C0_call_child_first_method, Void, (Game &ga
     const Ptr<Object_0887D38C> object = self->child;
     if (object != 0u) {
         const Ptr<Object_08C3C850_vtable> vtable = object->method_table;
-        const u32 fn = vtable->f0;
+        const u32 fn = vtable->first_method;
         call_address(game, fn, {object});
     }
 }
@@ -409,7 +409,7 @@ GT_FUNCTION(0x08C3C874u, Class_08CD65D8_call_child_second_method, Word, (Game &g
     if (child == 0u) return child;
     {
         const Ptr<Object_08C3C850_vtable> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->second_method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -438,10 +438,10 @@ GT_FUNCTION(0x08C3C898u, insert_record_at_2, Void, (Game &game, Ptr<Object_08C3C
         const s32 shift = static_cast<s32>(
             static_cast<u32>(static_cast<std::int64_t>(shifted) * static_cast<std::int64_t>(magic)));
         self->f4 = end + 0xCu;
-        const u32 value_first = value->f0;
-        local_C = value->f8;
+        const u32 value_first = value->first_string;
+        local_C = value->record;
         local_4 = value_first;
-        local_8 = value->f4;
+        local_8 = value->second_string;
         for (s32 moved = 0; moved < shift; ++moved) {
             destination -= 0xCu;
             for (u32 i = 0; i < 0xCu; i += 4u) put(game, destination + 0xCu + i, word(game, destination + i));
@@ -474,9 +474,9 @@ GT_FUNCTION(0x08C3C898u, insert_record_at_2, Void, (Game &game, Ptr<Object_08C3C
     if (allocate) buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
     const Ptr<Object_08C3C898_slot> slot = copy_twelve_byte_record_range(game, self->f0, position, buffer);
     if (slot != 0u) {
-        slot->f8 = value->f8;
-        slot->f0 = value->f0;
-        slot->f4 = value->f4;
+        slot->f8 = value->record;
+        slot->f0 = value->first_string;
+        slot->f4 = value->second_string;
     }
     const Ptr<Object_08C3C7F0_1> new_end = copy_twelve_byte_record_range(game, position, self->f4, address_of(slot->fC));
     func_08C3C7F0(game, self->f0, self->f4);
@@ -1381,22 +1381,22 @@ GT_FUNCTION(0x08C3E380u, sift_down_heap_wide_key, Void, (Game &game, Ptr<Object_
 // parent's, moving each parent down; it stops at the first parent whose key is not smaller, or at the bottom index,
 // and lands at that slot. v0 = the address it was written at.
 GT_FUNCTION(0x08C3E628u, push_heap_float_key, Void, (Game &game, Ptr<Object_08C3E628> base, s32 start, s32 bottom, Ptr<Object_08C3E628_3> record)) {
-    const u32 payload = record->f0;
-    const float key = record->f4;
+    const u32 payload = record->payload;
+    const float key = record->key;
     s32 slot = start;
     if (!(bottom < start)) {
         const Ptr<Object_08C3E628> address = base + 8u * static_cast<u32>(slot);
-        address->f4 = key;
+        address->key = key;
         address->f0 = payload;
         return;
     }
     for (s32 parent = (start - 1) / 2;; parent = (parent - 1) / 2) {
         const Ptr<Object_08C3E628> parent_at = base + 8u * static_cast<u32>(parent);
-        if (!(key <= parent_at->f4)) {
-            const u32 parent_key = bits(parent_at->f4);
+        if (!(key <= parent_at->key)) {
+            const u32 parent_key = bits(parent_at->key);
             const u32 parent_payload = parent_at->f0;
             const Ptr<Object_08C3E628> here = base + 8u * static_cast<u32>(slot);
-            bits(here->f4) = parent_key;
+            bits(here->key) = parent_key;
             here->f0 = parent_payload;
             slot = parent;
             if (!(bottom < parent)) break;
@@ -1405,7 +1405,7 @@ GT_FUNCTION(0x08C3E628u, push_heap_float_key, Void, (Game &game, Ptr<Object_08C3
         break;
     }
     const Ptr<Object_08C3E628> address = base + 8u * static_cast<u32>(slot);
-    address->f4 = key;
+    address->key = key;
     address->f0 = payload;
 }
 
@@ -1891,7 +1891,7 @@ GT_FUNCTION(0x08C3FB94u, copy_referenced_vector, Void, (Game &game, Ptr<Vector3>
 
 GT_FUNCTION(0x08C3FBBCu, copy_referenced_four_floats, Void, (Game &game, Ptr<Object_08AF5D60_4> self, Ptr<Object_08C3FBBC_1> object)) {
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
-        const u32 answer = object->f0;
+        const u32 answer = object->rotation;
         const float element = float_at(game, answer + offset);
         put(game, self + offset, bits_of(element)); }
 }

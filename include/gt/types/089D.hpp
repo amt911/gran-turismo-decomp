@@ -142,7 +142,7 @@ GT_STRUCT(Object_089D2EA8, 0x0) {
 
 GT_STRUCT(Object_089D2EA8_1, 0x4) {
     GT_STRUCT_BEGIN(Object_089D2EA8_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, holder, 0x0);
 };
 
 GT_STRUCT(Object_089D2FB0, 0x0) {
@@ -285,7 +285,7 @@ GT_STRUCT(Object_089D57EC_found, 0x3d) {
 
 GT_STRUCT(Object_089D58D0_3, 0x1c) {
     GT_STRUCT_BEGIN(Object_089D58D0_3, 0x1c)
-    GT_MEMBER(Object_0880B184_2, f4, 0x4);
+    GT_MEMBER(Object_0880B184_2, root_window, 0x4);
     GT_MEMBER(Ptr<Object_089D58D0_object>, f18, 0x18);
 };
 
@@ -466,13 +466,13 @@ GT_STRUCT(Object_089D83F4, 0xa8) {
 GT_STRUCT(Object_089D842C_table, 0x1d8) {
     GT_STRUCT_BEGIN(Object_089D842C_table, 0x1d8)
     GT_MEMBER(u32, f12C, 0x12c);
-    GT_MEMBER(u32, f198, 0x198);
+    GT_MEMBER(u32, delay_setter, 0x198);
     GT_MEMBER(u32, f19C, 0x19c);
-    GT_MEMBER(u32, f1A4, 0x1a4);
-    GT_MEMBER(u32, f1A8, 0x1a8);
-    GT_MEMBER(u32, f1C8, 0x1c8);
-    GT_MEMBER(u32, f1D0, 0x1d0);
-    GT_MEMBER(u32, f1D4, 0x1d4);
+    GT_MEMBER(u32, flip_method, 0x1a4);
+    GT_MEMBER(u32, flip_tail, 0x1a8);
+    GT_MEMBER(u32, part_lookup_method, 0x1c8);
+    GT_MEMBER(u32, lookup_method, 0x1d0);
+    GT_MEMBER(u32, object_slot, 0x1d4);
 };
 
 GT_STRUCT(Object_089D846C, 0x8e) {
@@ -1041,7 +1041,7 @@ GT_STRUCT(Object_089DCADC_1, 0x144) {
 
 GT_STRUCT(Object_089DCCD0_begin, 0x40) {
     GT_STRUCT_BEGIN(Object_089DCCD0_begin, 0x40)
-    GT_MEMBER(Object_08BF1070[2], f0, 0x0);
+    GT_MEMBER(Object_08BF1070[2], float_pairs, 0x0);
     GT_MEMBER(Object_08C0DBBC_1, f20, 0x20);
 };
 
@@ -1053,8 +1053,8 @@ GT_STRUCT(Object_089DCD6C, 0x144) {
 
 GT_STRUCT(Object_089DCE68, 0x144) {
     GT_STRUCT_BEGIN(Object_089DCE68, 0x144)
-    GT_MEMBER(Object_089E8408_current[5], fEC, 0xec);
-    GT_MEMBER(u32, f140, 0x140);
+    GT_MEMBER(Object_089E8408_current[5], vectors, 0xec);
+    GT_MEMBER(u32, flags, 0x140);
 };
 
 GT_STRUCT(Object_089DE324_1, 0x4) {
@@ -1338,8 +1338,8 @@ GT_STRUCT(mListBox, 0x1d0) {
     GT_MEMBER(float, scroll_point, 0x140);
     GT_MEMBER(float, x_alignment, 0x144);
     GT_MEMBER(float, y_alignment, 0x148);
-    GT_MEMBER(u32, f14C, 0x14c);
-    GT_MEMBER(u32, f150, 0x150);
+    GT_MEMBER(u32, flags, 0x14c);
+    GT_MEMBER(u32, navigate_sound, 0x150);
     GT_MEMBER(u32, drag_index, 0x1a0);
 };
 

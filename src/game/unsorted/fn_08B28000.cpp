@@ -899,9 +899,9 @@ GT_FUNCTION(0x08B2A908u, is_bit_set_3, Word, (Game &game, Ptr<Object_08B2A908> k
 // word array at +0x4.
 GT_FUNCTION(0x08B2A934u, set_bit_4, Void, (Game &game, Ptr<Object_08B2A908> self, u32 i, u32 enabled)) {
     const Ptr<Object_08B2A934_address> address = self->storage.f0 + ((i >> 5) << 2);
-    const u32 bits = address->f0[0u];
+    const u32 bits = address->bits[0u];
     const u32 bit = 1u << (~i & 31u);
-    address->f0[0u] = (enabled & 0xFFu) != 0u ? (bits | bit) : (bits & ~bit);
+    address->bits[0u] = (enabled & 0xFFu) != 0u ? (bits | bit) : (bits & ~bit);
 }
 
 // Inverts every word of the vector's storage.
@@ -954,8 +954,8 @@ GT_FUNCTION(0x08B2AB4Cu, intersect_bits, Void, (Game &game, Ptr<Object_08B2A908>
     GT_LOCAL(u32, local_4, 4u);
     local_4 = mine;
     local_0 = theirs;
-    for (Ptr<Object_08B2A934_address> at = begin; at < shared; ++at, ++source) at->f0[0u] &= *source;
-    for (Ptr<Object_08B2A934_address> at = shared; !(end - 4u < at); ++at) at->f0[0u] = 0u;
+    for (Ptr<Object_08B2A934_address> at = begin; at < shared; ++at, ++source) at->bits[0u] &= *source;
+    for (Ptr<Object_08B2A934_address> at = shared; !(end - 4u < at); ++at) at->bits[0u] = 0u;
 }
 
 // unite_bits(a, b) -> a, after a |= b over their common length (bit sets as word vectors at +4..+8).
@@ -965,7 +965,7 @@ GT_FUNCTION(0x08B2ABE4u, unite_bits, Void, (Game &game, Ptr<Object_08B2A908> a, 
     const auto length_a = static_cast<u32>(static_cast<s32>(a->storage.f4 - p) >> 2);
     const auto length_b = static_cast<u32>(static_cast<s32>(b->f8 - q) >> 2);
     const Ptr<Object_08B2A934_address> end = p + (length_b < length_a ? length_b : length_a) * 4u;
-    for (; p < end; ++p, ++q) p->f0[0u] |= *q;
+    for (; p < end; ++p, ++q) p->bits[0u] |= *q;
 }
 
 // XORs another bit set into this one.
@@ -1043,7 +1043,7 @@ GT_FUNCTION(0x08B2AE10u, construct_bitset_for_pool, Word, (Game &game, Ptr<Objec
     self->storage.f0 = storage;
     storage_end->f4 = storage;
     local_4.f0 = 0u;
-    (void)func_08C503D4(game, address_of(storage->f0[0u]), words, &local_4);
+    (void)func_08C503D4(game, address_of(storage->bits[0u]), words, &local_4);
     storage_end->f4 = bytes + self->storage.f0;
     return clear_all_bits(game, pointer_cast<Object_08B2A8E0>(self));
 }
@@ -1373,7 +1373,7 @@ GT_FUNCTION(0x08B2B9BCu, find_entry_index_for_refcounted_key, Word, (Game &game,
         u32 low = 0u;
         for (;;) {
             mid = static_cast<u32>(static_cast<s32>(high + low) >> 1);
-            const u32 at = entries->f0[mid].id;
+            const u32 at = entries->entries[mid].id;
             if (at == key) {
                 return mid;
             }

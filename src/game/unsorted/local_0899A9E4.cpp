@@ -102,14 +102,14 @@ GT_FUNCTION(0x08A8C384u, take_next_counter_value, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     const Ptr<Object_08A8C384_first> first = self->first_node;
     report_if_null(game, first);
-    const Ptr<Object_08A8C384_first> second = first->f30;
+    const Ptr<Object_08A8C384_first> second = first->next;
     report_if_null(game, second);
     const Ptr<Object_08A8C384_first> owner = self->first_node;
-    const u32 count = second->f18;
+    const u32 count = second->count;
     report_if_null(game, owner);
-    const Ptr<Object_08A8C384_first> inner = owner->f30;
+    const Ptr<Object_08A8C384_first> inner = owner->next;
     report_if_null(game, inner);
-    inner->f18 = count + 1u;
+    inner->count = count + 1u;
     return count;
 }
 

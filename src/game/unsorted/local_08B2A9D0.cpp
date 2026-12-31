@@ -111,9 +111,9 @@ GT_FUNCTION(0x08BE0DD8u, release_holder_and_other_members, Word, (Game &game, Pt
     const Ptr<Object_08873ADC_node> holder = self->f2C;
     if (holder != 0u) {
         if (decrement_reaches_zero(game, holder + 4u)) {
-            call_pointer(game, holder->f0->f8, {holder});
+            call_pointer(game, holder->record->f8, {holder});
             if (decrement_reaches_zero(game, holder + 8u)) {
-                call_pointer(game, holder->f0->fC, {holder});
+                call_pointer(game, holder->record->fC, {holder});
             }
         }
     }

@@ -39,14 +39,14 @@ using namespace st_088107A4;
 // bits 16-23 at a2 and the byte at bits 24-31 at a3. Returns the halfword.
 GT_FUNCTION(0x0881799Cu, get_date_parts_from_days, Void, (Game &game, Ptr<Object_0881799C> source, Ptr<Object_0881799C_1> out_half, Ptr<Object_0881799C_2> out_byte1, Ptr<Object_0881799C_3> out_byte2)) {
     GT_FRAME(0x30u);
-    const u32 packed = convert_days_to_date(game, source->f0);
+    const u32 packed = convert_days_to_date(game, source->days);
     put(game, frame.at(0u), packed);
     const u32 half = static_cast<u32>(s16_at(game, frame.at(0u)));
     const u32 byte1 = u8_at(game, frame.at(2u));
     const u32 byte2 = u8_at(game, frame.at(3u));
-    out_half->f0 = half;
-    out_byte1->f0 = byte1;
-    out_byte2->f0 = byte2;
+    out_half->half = half;
+    out_byte1->byte1 = byte1;
+    out_byte2->byte2 = byte2;
 }
 
 } // namespace gt::game

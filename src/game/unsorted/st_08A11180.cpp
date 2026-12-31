@@ -65,7 +65,7 @@ using namespace st_08A11180;
 GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x100u);
     const u32 name_slot = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, name_slot, text_08CA97A4, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A11A98u, assign_target_value_and_weak_handle, Word, (Game &game,
 GT_FUNCTION(0x08A123E8u, mStream_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, name_slot, text_08CA9930, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 
@@ -252,15 +252,15 @@ GT_FUNCTION(0x08A12E88u, initialize_work_memory, Void, (Game &game, Ptr<Object_0
         const u32 first_size = (rate * 20u + 0x3Fu) & ~0x3Fu;
         const u32 second_size = rate * 0x88000u;
         const u32 total = first_size + second_size + 0x00100400u;
-        object->lock.node.f8.f4 = 0x1E0u;
+        object->lock.node.f8.interrupt_state = 0x1E0u;
         put(game, object + 0x50u, 0x200u);
         put(game, object + 0x4Cu, 0x110u);
         put(game, object + 0x1BCu, 0x00088000u);
         const Ptr<Object_08ACCF00> allocated = allocate_aligned_with_retry(game, 0x40u, total);
-        object->lock.node.f8.f0 = allocated;
+        object->lock.node.f8.count = allocated;
         gt_libc_memset(game, pointer_cast<u8>(allocated), 0u, total);
 
-        const Ptr<Object_08ACCF00> block = object->lock.node.f8.f0;
+        const Ptr<Object_08ACCF00> block = object->lock.node.f8.count;
         const u32 count = word(game, object + 0x1B8u);
         const Ptr<u8> second_area = block + first_size;
         ring_area = second_area + second_size;

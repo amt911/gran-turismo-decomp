@@ -55,14 +55,14 @@ GT_FUNCTION(0x08C28510u, register_method_object_member_pair, Word, (Game &game, 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C28418_2, local_0, 0u);
     GT_LOCAL(Object_08C28418_3, local_8, 8u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->high;
+    const u32 arg_lo = source->low;
     const u32 static_hi = g_08C8F1AC;
     const u32 static_lo = method_08C8F1A8[0u];
     local_8.f4 = arg_hi;
     local_8.f0 = arg_lo;
     local_0.f0 = static_lo;
-    local_0.f4 = static_hi;
+    local_0.range_second = static_hi;
     return register_method_object_property(game, self, owner, &local_0, &local_8);
 }
 
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08C295D0u, find_lower_bound_by_method, Word, (Game &game, Ptr<Obje
         if (slot8 != link) gt_core_holder_reset(game, slot8, *link);
         const Ptr<Object_08A82864_object> member = object_word->root.header.f14;
         if (member == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08C295D0_member_class> member_class = member->f0;
+        const Ptr<Object_08C295D0_member_class> member_class = member->member_class;
         call_address(game, member_class->fCC, {member, address_of(slot0), 2u, slot4});
         const Ptr<Object_08C295D0_produced> produced = slot0;
         if (produced == 0u) gt_core_null_object_check(game);
@@ -800,12 +800,12 @@ GT_FUNCTION(0x08C2BB8Cu, insert_record_node, Word, (Game &game, Ptr<Object_08C2B
     const Ptr<Object_08B5F174> header = address_of(object->tree_header);
     u32 flag = 1u;
     if (forced == 0u && parent != header) {
-        flag = record->f0 < parent->entry.f0 ? 1u : 0u;
+        flag = record->key < parent->entry.f0 ? 1u : 0u;
     }
     const Ptr<Object_08C2BB8C_result> node = allocate_memory(game, 0x24u, 0x4u);
     const Ptr<u32> contents = address_of(node->f10);
     if (contents != 0u) {
-        Symbol_copy(game, contents, address_of(record->f0));
+        Symbol_copy(game, contents, address_of(record->key));
         const u32 second_word = record->f4;
         const u32 third_word = record->f8;
         node->f14 = second_word;

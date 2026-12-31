@@ -43,8 +43,8 @@ GT_FUNCTION(0x08B76274u, heap_sort_entries, Word, (Game &game, Ptr<Object_08B761
     u32 last = items + remaining * 4u;
     for (u32 done = 0u; done != remaining; ++done, last -= 4u) {
         const u32 bottom = Ptr<Object_08B76150_child_slot>(last)->f0[0u];
-        const u32 top = items->f0[0u].f0[0u];
-        items->f0[0u].f0[0u] = bottom;
+        const u32 top = items->child_slots[0u].f0[0u];
+        items->child_slots[0u].f0[0u] = bottom;
         Ptr<Object_08B76150_child_slot>(last)->f0[0u] = top;
         low_word_before(game, bottom);
         result = sift_down_heap(game, context, compare, items, 0u, signed_of(remaining - done));

@@ -46,11 +46,11 @@ GT_FUNCTION(0x08A18494u, place_item_in_line, Void, (Game &game, Ptr<Object_08A17
     const float margin_width = static_cast<float>(signed_of(local_14 + local_18));
     const float margin_height = static_cast<float>(signed_of(local_1C + local_20));
     const Ptr<Object_08A17D24_answer> child = self->answer;
-    const bool fixed_width = child->f4 != 0u;
+    const bool fixed_width = child->fixed_width != 0u;
     const float total_height = margin_height + height_slot;
     float total_width = margin_width + width_slot;
     if (fixed_width) {
-        total_width = child->f10;
+        total_width = child->width;
         width_slot = total_width - margin_width;
     }
     if (local_0 != 0u) total_width = add_in_order(self->width, total_width);

@@ -147,19 +147,19 @@ GT_FUNCTION(0x08BE0128u, Class_08CC6838_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BE0724u, Class_08CC68C0_destroy_and_free, Void, (Game &game, Ptr<Object_08BE06B0> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 flags = object->f10;
-        object->f0 = methods_08CC68C0;
+        const u32 flags = object->flags;
+        object->method_table = methods_08CC68C0;
         const u32 adjustment = static_cast<u32>(signed_of(flags) >> 1);
-        const Ptr<Object_08BE0724_target> target = object->f8 + adjustment;
+        const Ptr<Object_08BE0724_target> target = object->base + adjustment;
         u32 method = 0u;
         if ((flags & 1u) != 0u) {
             const u32 vtable = target->f0;
-            method = word(game, vtable + object->fC);
+            method = word(game, vtable + object->method_offset);
         } else {
-            method = object->fC;
+            method = object->method_offset;
         }
         call_pointer(game, method, {target, adjustment});
-        object->f0 = methods_08CC52E0;
+        object->method_table = methods_08CC52E0;
     }
     operator_delete(game, object);
 }

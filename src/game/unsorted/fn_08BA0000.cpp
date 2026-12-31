@@ -1050,7 +1050,7 @@ GT_FUNCTION(0x08BA3B9Cu, func_08BA3B9C, Word, (Game &)) {
 
 GT_FUNCTION(0x08BA3BA4u, func_08BA3BA4, Word, (Game &game, Ptr<Object_08BA3B84> self)) {
     const Ptr<Object_08BA3BA4_vtable> vtable = self->method_table;
-    const u32 method = vtable->f20;
+    const u32 method = vtable->method;
     low_word_before(game, method);
     return call_pointer(game, method, {self}).v0;
 }
@@ -1087,7 +1087,7 @@ GT_FUNCTION(0x08BA3C2Cu, Class_08CC0FC8_call_child_virtual_method, Word, (Game &
     if (child == 0u) return child;
     {
         const Ptr<Object_08BA3BA4_vtable> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->child_method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }

@@ -340,14 +340,14 @@ GT_FUNCTION(0x08921318u, Class_08CC5FC0_reset_parts_and_copy_vector, Void, (Game
         const u32 w = word(game, frame.at(0xCu));
         const u32 x = word(game, frame.at(0x0u));
         self->f1D0.f0 = x;
-        out->fC = w;
-        out->f4 = y;
-        out->f8 = z;
+        out->w = w;
+        out->y = y;
+        out->z = z;
     } else {
         self->f1D0.f0 = 0u;
-        out->fC = 0u;
-        out->f4 = 0u;
-        out->f8 = 0u;
+        out->w = 0u;
+        out->y = 0u;
+        out->z = 0u;
     }
     u32 item = self;
     Ptr<Object_08926398> first = address_of(self->filters[0u]);

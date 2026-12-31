@@ -30,30 +30,30 @@ GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x30u);
         add_seconds_as_ticks(game, self, dt);
-        const u32 source = self->fC0;
+        const u32 source = self->source;
         if (source == 0u) {
             return;
         }
         if (self->fFC == 0u || self->fFD == 0u) {
             return;
         }
-        const u32 blocked = self->f6D;
+        const u32 blocked = self->blocked;
         if (blocked != 0u) {
             return;
         }
-        const u32 active = self->fFA;
+        const u32 active = self->active;
         if (active == 0u) {
             return;
         }
 
         gt_libc_page_heap_heap_lock(game, lock);
-        const Ptr<Object_089AA708_x_channel> x_channel = address_of(self->f74);
-        const Ptr<Object_089AA708_y_channel> y_channel = address_of(self->f80);
-        const float target_x = self->fE4;
+        const Ptr<Object_089AA708_x_channel> x_channel = address_of(self->x_channel);
+        const Ptr<Object_089AA708_y_channel> y_channel = address_of(self->y_channel);
+        const float target_x = self->target_x;
         const float current_x = x_channel->f8;
         const float one = 1.0f;
         const float step = (dt * 60.0f) * float_of(0x3E666667u);
-        const float target_y = self->fE8;
+        const float target_y = self->target_y;
         const float current_y = y_channel->f8;
         const float distance_x = std::fabs(target_x - current_x);
         const float distance_y = std::fabs(target_y - current_y);
@@ -68,12 +68,12 @@ GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Obj
         x_channel->f4 = 0u;
 
         if (distance_y < one) {
-            const float arrived = self->fE8;
+            const float arrived = self->target_y;
             y_channel->f0 = 0u;
             y_channel->f8 = arrived;
             y_channel->f4 = 0u;
         } else {
-            const float from = self->fE8;
+            const float from = self->target_y;
             const float moved = approach_target_value_2(game, from, y_channel->f8, 8.0f, step);
             y_channel->f8 = moved;
             y_channel->f0 = 0u;
@@ -81,14 +81,14 @@ GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Obj
         }
 
         if (distance_x < one && distance_y < one) {
-            const Ptr<Object_08B29034> z_channel = address_of(self->f8C);
-            const float target_z = self->fEC;
+            const Ptr<Object_08B29034> z_channel = address_of(self->z_channel);
+            const float target_z = self->target_z;
             const float current_z = z_channel->z_position;
             if (std::fabs(target_z - current_z) < one) {
                 z_channel->z_position = target_z;
                 z_channel->f4 = 0u;
                 z_channel->f0 = 0u;
-                self->fFA = 0u;
+                self->active = 0u;
             } else {
                 blend_value_toward_target(game, z_channel, target_z, step);
             }

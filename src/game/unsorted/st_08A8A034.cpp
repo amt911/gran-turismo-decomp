@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A8C628u, register_and_append_entry, Word, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x10u);
         call_virtual(game, arg, 8u, {arg, self->f78});
-        next = self->f30;
+        next = self->next;
         if (next == 0u) gt_core_null_object_check(game);
     }
     return append_entry_get_index(game, next, arg);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A907CCu, append_entry_get_index, Word, (Game &game, Ptr<hCode> s
 GT_FUNCTION(0x08A9A048u, find_index_by_name_value, Void, (Game &game, u32 owner, Ptr<Object_08A98CDC> range, Ptr<Object_08A9A048_2> key_address)) {
     GT_FRAME(0x10u);
     const Ptr<u32> first = range->f14;
-    const u32 last = range->f18;
+    const u32 last = range->last;
     const u32 answer = find_index_by_name(game, range, key_address->f0, 0u, static_cast<u32>(signed_of(last - first) >> 2));
     adhoc_new_integer_object(game, owner, answer);
 }

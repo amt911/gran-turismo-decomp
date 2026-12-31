@@ -48,8 +48,8 @@ GT_FUNCTION(0x08B011F0u, find_node_by_keys, Word, (Game &game, Ptr<Object_08B011
     while (index >= 0) {
         node = table->begin + static_cast<u32>(index) * 84u;
         if (node == 0u) break;
-        if (node->f50 == key0 && u32(node->f4C) == key1 && u32(node->f4D) == key2 &&
-            u32(node->f4E) == key3 && u32(node->f4F) == key4) {
+        if (node->key0 == key0 && u32(node->outer) == key1 && u32(node->part) == key2 &&
+            u32(node->key3) == key3 && u32(node->key4) == key4) {
             break;
         }
         index = node->f52;

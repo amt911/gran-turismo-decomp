@@ -46,7 +46,7 @@ GT_FUNCTION(0x08830350u, MOrganizer_getSlotIDListOnGrid, Word, (Game &game, u32 
     const Ptr<Object_0881B068> object = func_088294D0(game, self);
     gt_core_holder_destroy(game, &self_ref);
     const Ptr<Object_08830350_record> record = func_0885EDF8(game, object);
-    const Ptr<Object_08861CB0_1> table_owner = address_of(record->f4);
+    const Ptr<Object_08861CB0_1> table_owner = address_of(record->table_owner);
     const s32 count = static_cast<s32>(func_0885EC1C(game, object));
     ArrayObject_make(game, &list_ref, static_cast<u32>(count));
     if (count > 0) {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
     if (argc > 0) {
         const Ptr<Object_08830554_first> first = argv->f0;
         if (first == 0u) (void)gt_core_null_object_check(game);
-        flag = call_pointer(game, first->f0->f30, {first}).v0;
+        flag = call_pointer(game, first->method_table->f30, {first}).v0;
     }
 
     hArray_new_object(game, &result);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
 
         const Ptr<Object_08830554_array> array = result;
         if (array == 0u) (void)gt_core_null_object_check(game);
-        const Ptr<Object_08B8A03C> items = address_of(array->f14);
+        const Ptr<Object_08B8A03C> items = address_of(array->items);
         Ptr<Object_08B859C4_1> end = items->end;
         if (end == items->capacity) {
             insert_into_holder_vector(game, items, end, &pair_value);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08830BFCu, MOrganizer_restartNetworkRace, Word, (Game &game, u32 r
     if (argc >= 2) {
         const Ptr<Object_08830BFC_second> second = argv->f4;
         if (second == 0u) (void)gt_core_null_object_check(game);
-        count = call_pointer(game, second->f0->f3C, {second}).v0;
+        count = call_pointer(game, second->method_table->f3C, {second}).v0;
     }
 
     u32 answer;
@@ -219,11 +219,11 @@ GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 dest
     const Ptr<Object_0881B068> first = func_088294D0(game, object);
     gt_core_holder_destroy(game, &holder);
     const Ptr<Object_08865F04_2> handle = func_0885EDF8(game, first);
-    u32 node = spec->f0;
+    u32 node = spec->node;
     if (node == 0u) gt_core_null_object_check(game);
     const u32 kind = call_virtual(game, node, 0x3Cu, {node}).v0;
     GT_LOCAL(Object_08830FCC_slot_component, vec_a, 8u);
-    hArray_holder_from(game, pointer_cast<u32>(&vec_a), address_of(spec->f4));
+    hArray_holder_from(game, pointer_cast<u32>(&vec_a), address_of(spec->vec_a));
     // The k-th component node of the vector held at `slot`: its float, through the virtual at +0x54.
     auto component = [&](Ptr<Object_08830FCC_slot_component> slot, u32 k) {
         const Ptr<u32> table = slot->f0->f14;
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 dest
     u32 built;
     if (count >= 3) {
         GT_LOCAL(Object_08830FCC_slot_component, vec_b, 0xCu);
-        hArray_holder_from(game, pointer_cast<u32>(&vec_b), address_of(spec->f8));
+        hArray_holder_from(game, pointer_cast<u32>(&vec_b), address_of(spec->vec_b));
         put(game, frame.at(0x1Cu), 0u);
         put(game, frame.at(0x20u), 0u);
         put(game, frame.at(0x24u), 0u);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08831648u, send_event_to_script, Word, (Game &game, u32, Ptr<Objec
         spare = call_address(game, 0x08A5B9ECu, {slot_at}).a1;
     };
     const auto field = [&](u32 offset) { return word(game, event + offset); };
-    const auto byte_field = [&](u32 offset) { return u32(event->f0[offset]); };
+    const auto byte_field = [&](u32 offset) { return u32(event->event_data[offset]); };
     const auto byte_value = [&](u32 offset, u32 value) {
         const u32 slot_at = frame.at(offset);
         const u32 elements = storage();
@@ -501,7 +501,7 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
     if (argc > 0) {
         const Ptr<Object_08832E2C_first> first = argv->f0;
         if (first == 0u) (void)gt_core_null_object_check(game);
-        number = call_pointer(game, first->f0->f3C, {first}).v0;
+        number = call_pointer(game, first->method_table->f3C, {first}).v0;
     }
 
     mOrganizer_holder_from(game, &self, self_ref);
@@ -540,11 +540,11 @@ GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 targ
     gt_core_holder_destroy(game, &source);
     const Ptr<Object_088936D4> owner = func_0885EE58(game, found);
     const Ptr<Object_08832FC4_entry> entry = get_current_block_address(game, owner);
-    const u32 count = static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f4)));
+    const u32 count = static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->count)));
     ArrayObject_make(game, &array, count);
     for (u32 index = 0u; signed_of(index) < signed_of(count); ++index) {
         const u32 element = word(game, array + 0x14u) + index * 4u;
-        adhoc_new_integer_object(game, address_of(temporary), static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f558[index]))));
+        adhoc_new_integer_object(game, address_of(temporary), static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->car_order_list[index]))));
         {
             if (element != address_of(temporary)) gt_core_holder_reset(game, element, temporary);
             gt_core_holder_destroy(game, &temporary);
@@ -647,7 +647,7 @@ GT_FUNCTION(0x08833754u, MOrganizer_checkReplayBuffer, Void, (Game &game, u32 ow
         gt_core_null_object_check(game);
         handle = slot8;
     }
-    const u32 next = x->f14;
+    const u32 next = x->next;
     if (handle == 0u) gt_core_null_object_check(game);
 
     const u32 r = is_replay_data_valid_2(game, kept, next, handle->f18);
@@ -670,7 +670,7 @@ GT_FUNCTION(0x08833954u, MOrganizer_getPreparedReplayBuffer, Word, (Game &game, 
     gt_core_holder_destroy(game, &local_4);
     const Ptr<Object_0880D054_2> value = get_prepared_replay_buffer(game, inner, &local_8);
     if (value == 0u) return value;
-    create_blob_holder_2(game, frame.at(0), value, local_8.f0, 0u);
+    create_blob_holder_2(game, frame.at(0), value, local_8.prepared_replay_buffer, 0u);
     {
         u32 temporary = frame.at(0);
         if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));

@@ -32,7 +32,7 @@ GT_FUNCTION(0x088E43D0u, forward_to_both_objects, Void, (Game &game, Ptr<Object_
     if (helper == 0u) {
         return;
     }
-    const Ptr<Object_088E43D0_helper_table> helper_table = helper->f0;
+    const Ptr<Object_088E43D0_helper_table> helper_table = helper->method_table;
     const u32 target = helper_table->f1C;
     frame.close();
     call_address(game, target, {helper, first, second});
@@ -107,8 +107,8 @@ GT_FUNCTION(0x088E4DFCu, copy_best_record, Void, (Game &game, Ptr<Object_088DE24
     *first_out = s16_at(game, record);
     const u32 pair_low = word(game, record + 8u);
     const u32 pair_high = word(game, record + 0xCu);
-    pair_out->f0 = pair_low;
-    pair_out->f4 = pair_high;
+    pair_out->low = pair_low;
+    pair_out->high = pair_high;
     *half_out = s16_at(game, record + 2u);
     for (u32 index = 0; index != 0x10u; ++index) {
         const u32 last_word = word(game, record + 0x10u + index * 4u);

@@ -396,7 +396,7 @@ GT_FUNCTION(0x089FD6E0u, dispatch_to_class_handler, Word, (Game &game, u32 self,
     while (type != 0u) {
         const Ptr<Object_08B5F174> found = find_class_handler_node(game, self + 0x4u, address_of(local_0));
         if (found != self + 0x8u) {
-            const Ptr<Object_08A5D460> handler = found->entry.f4;
+            const Ptr<Object_08A5D460> handler = found->entry.key;
             return call_pointer(game, handler->method_table->f8, {handler, self, x}).v0;
         }
         type = word(game, local_0 + 0x38u);
@@ -1094,7 +1094,7 @@ GT_FUNCTION(0x089FF574u, mCompositeActor_copy_from, Void, (Game &game, Ptr<mActo
     if (source == 0u) return;
     (void)func_089B8BA0(game, self + 120u);
     const Ptr<Object_08808D54> count = word(game, self + 132u);
-    for (Ptr<Object_089F633C_f1> child = source->f84; child != 0u; child = child->f54) {
+    for (Ptr<Object_089F633C_f1> child = source->first_child; child != 0u; child = child->f54) {
         (void)clone_object(game, pointer_cast<Object_08A77444>(&local_0), pointer_cast<Object_08A77444_1>(child));
         (void)mActor_holder_from_2(game, address_of(local_4), &local_0);
         (void)gt_core_holder_destroy(game, &local_0.holder);

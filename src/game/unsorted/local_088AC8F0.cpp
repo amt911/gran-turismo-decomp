@@ -33,23 +33,23 @@ GT_FUNCTION(0x088AC8F0u, update_swept_bounding_box, Void, (Game &game, Ptr<Objec
     const float first = self->motion.x;
     const float second = self->motion.y;
     step = left_first_mul(step, scale);
-    direction->f0 = first;
-    direction->f4 = second;
-    scale_vector2(game, address_of(direction->f0), step);
+    direction->x = first;
+    direction->y = second;
+    scale_vector2(game, address_of(direction->x), step);
     const float scaled_y = left_first_mul(step, self->motion.fC);
     const float scaled_x = left_first_mul(step, self->motion.f8);
-    position->f0 = self->pose.f4;
+    position->x = self->pose.x;
     self->extent_x = scaled_x;
     self->extent_y = scaled_y;
-    position->f4 = self->pose.f8;
-    add_vector2(game, address_of(position->f0), address_of(position->f0), address_of(direction->f0));
+    position->y = self->pose.y;
+    add_vector2(game, address_of(position->x), address_of(position->x), address_of(direction->x));
     self->wheel_pose.fC = left_first_add(self->pose.fC, self->extent_x);
-    self->wheel_pose.f10 = left_first_add(self->pose.f10, self->extent_y);
-    const float sign_x = self->f2C.f0;
-    const float low_x = self->pose.f4;
-    const float high_y = self->pose.f8;
-    const float low_y = self->wheel_pose.f8;
-    const float high_x = self->wheel_pose.f4;
+    self->wheel_pose.angle = left_first_add(self->pose.angle, self->extent_y);
+    const float sign_x = self->f2C.x;
+    const float low_x = self->pose.x;
+    const float high_y = self->pose.y;
+    const float low_y = self->wheel_pose.y;
+    const float high_x = self->wheel_pose.x;
     const float margin = self->radius;
     float corner_a;
     float corner_b;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088AC8F0u, update_swept_bounding_box, Void, (Game &game, Ptr<Objec
     }
     float corner_c;
     float corner_d;
-    if (self->f2C.f4 < 0.0f) {
+    if (self->f2C.y < 0.0f) {
         corner_c = left_first_add(high_y, margin);
         corner_d = left_first_sub(low_y, margin);
     } else {

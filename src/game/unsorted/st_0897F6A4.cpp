@@ -40,7 +40,7 @@ GT_FUNCTION(0x0897F6A4u, append_queued_text, Word, (Game &game, Ptr<mToolTipFace
     gt_libc_page_heap_heap_lock(game, kLock);
     const Ptr<Object_0897F6A4_first> first = list->next;
     if (first != list) {
-        String_copy(game, frame.at(0xCu), address_of(first->f0.f8));
+        String_copy(game, frame.at(0xCu), address_of(first->list_node.f8));
     } else {
         put(game, frame.at(0xCu), kEmptyRep + 0xCu);
     }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x0897F6A4u, append_queued_text, Word, (Game &game, Ptr<mToolTipFace
         const Ptr<Object_0897F6A4_first> position = list->next;
         const u32 node = allocate_memory(game, 0xCu, 4u);
         if (node + 8u != 0u) String_copy(game, node + 8u, frame.at(slot));
-        ListNode_hook(game, node, address_of(position->f0));
+        ListNode_hook(game, node, address_of(position->list_node));
     };
     const u32 text = holder->f0;
     if (word(game, text - 0xCu) == 0u) {
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0897F6A4u, append_queued_text, Word, (Game &game, Ptr<mToolTipFace
 
     const Ptr<Object_0897F6A4_first> head = list->next;
     const Ptr<Object_08838DA8_1> other = word(game, frame.at(0xCu));
-    const Ptr<Object_08838DA8_1> entry = head->f0.f8;
+    const Ptr<Object_08838DA8_1> entry = head->list_node.f8;
     const u32 other_rep = other - 0xCu;
     const u32 length = word(game, entry - 0xCu);
     const u32 other_length = word(game, other - 0xCu);

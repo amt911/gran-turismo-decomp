@@ -42,19 +42,19 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 GT_FUNCTION(0x0887C0A8u, update_input_state, Word, (Game &game, Ptr<Object_0887C0A8> self, Ptr<Object_0887C0A8_1> owner)) {
     GT_FRAME(0x10u);
 
-    const u32 table = owner->f60->fF0;
+    const u32 table = owner->table_source->fF0;
     const u32 first = get_signed_entry(game, table, 0u);
     self->f8 = call_result(game, 0x0887BF80u, {first, 0x7Fu, 0x7Fu, 0x28u}).f0;
     const u32 second = get_signed_entry(game, table, 1u);
     self->fC = call_result(game, 0x0887BF80u, {second, 0x7Fu, 0x7Fu, 0x28u}).f0;
 
-    const u32 previous = self->f18;
-    const u32 flags = get_bit_set_word(game, owner->f60->fF4, 0u);
+    const u32 previous = self->previous_flags;
+    const u32 flags = get_bit_set_word(game, owner->table_source->fF4, 0u);
     const u32 changed = previous ^ flags;
     const u32 shared = flags & changed;
-    self->f20 = changed & ~flags;
-    self->f18 = flags;
-    self->f1C = shared;
+    self->changed_flags = changed & ~flags;
+    self->previous_flags = flags;
+    self->shared_flags = shared;
     self->f24 = 0u;
     // Three flag words: a shared bit forces the slot to 0x1C and marks +0x24; a slot only this side owns counts down
     // to zero and is then set to 9.
@@ -75,13 +75,13 @@ GT_FUNCTION(0x0887C0A8u, update_input_state, Word, (Game &game, Ptr<Object_0887C
     }
     // Bits 4..7 of the flags: bump the counter at +0x34..+0x40, capped at 60 (`min`, signed).
     for (u32 bit = 4u; bit < 8u; ++bit) {
-        const Ptr<Object_0887C0A8_address> address = address_of(self->f34[bit - 4u]);
+        const Ptr<Object_0887C0A8_address> address = address_of(self->bit_counters[bit - 4u]);
         u32 value = 0u;
         if ((flags & (1u << bit)) != 0u) {
-            const s32 bumped = signed_of(address->f0) + 1;
+            const s32 bumped = signed_of(address->counter) + 1;
             value = static_cast<u32>(bumped < 0x3C ? bumped : 0x3C);
         }
-        address->f0 = value;
+        address->counter = value;
     }
     // Two signed deltas: i = 0 is +0x38 - +0x40, i = 1 is +0x3C - +0x34; squared / 60, at least 0.25, sign restored.
     s32 last = 0;
@@ -119,11 +119,11 @@ GT_FUNCTION(0x0897B364u, mUpdateContext_construct_2, Word, (Game &game, Ptr<mUpd
     link->f4 = link;
     LightMutex_create(game, address_of(self->mutex));
     RecursiveLock_reset(game, address_of(self->mutex.channel));
-    slot->f4 = 0u;
-    slot->f0 = 0u;
-    self->mutex.channel.node.f8.f0 = 0u;
-    self->mutex.channel.node.f8.f4 = 0u;
-    slot->f10 = 0u;
+    slot->used_bits = 0u;
+    slot->buffer_begin = 0u;
+    self->mutex.channel.node.f8.count = 0u;
+    self->mutex.channel.node.f8.interrupt_state = 0u;
+    slot->buffer_end = 0u;
     put8(game, self + 0x88u, 0u);
     put(game, self + 0x8Cu, 0u);
     put(game, self + 0x90u, 0u);

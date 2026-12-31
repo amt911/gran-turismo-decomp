@@ -76,8 +76,8 @@ GT_FUNCTION(0x08BA8B74u, Class_08CC18E0_destroy_and_free, Void, (Game &game, Ptr
 
 // Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
 GT_FUNCTION(0x08BAA464u, construct_spatial_probe_record, Void, (Game &game, Ptr<Object_08BAA464> self, u32 first, Ptr<Object_08867D0C_1> second, u32 third, Ptr<Object_08BAA464_4> pair)) {
-    const u32 pair_first = pair->f0;
-    const u32 pair_second = pair->f4;
+    const u32 pair_first = pair->pair_first;
+    const u32 pair_second = pair->pair_second;
     self->f0 = first;
     self->f4 = second;
     self->f8 = third;
@@ -87,21 +87,21 @@ GT_FUNCTION(0x08BAA464u, construct_spatial_probe_record, Void, (Game &game, Ptr<
 
 // Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
 GT_FUNCTION(0x08BAA488u, construct_node_request, Void, (Game &game, Ptr<Object_08BAA488> self, u32 first, u32 second, u32 third, Ptr<Object_08BAA488_4> pair)) {
-    const u32 pair_first = pair->f0;
-    const u32 pair_second = pair->f4;
+    const u32 pair_first = pair->pair_first;
+    const u32 pair_second = pair->pair_second;
     self->f0 = first;
     self->f4 = second;
     self->f8 = third;
-    self->f10 = pair_second;
-    self->fC = pair_first;
+    self->pair_second = pair_second;
+    self->pair_first = pair_first;
 }
 
 // Copies four floats, each through its own pointer, into the four fields of `destination`.
 GT_FUNCTION(0x08BAC0D0u, set_four_floats_2, Void, (Game &game, Ptr<Object_08BAC0D0> destination, Ptr<Object_08BAC0D0_1> first, Ptr<Object_08BAC0D0_2> second, Ptr<Object_08BAC0D0_3> third, Ptr<Object_08BAC0D0_4> fourth)) {
-    destination->f0 = first->f0;
-    destination->f4 = second->f0;
-    destination->f8 = third->f0;
-    destination->fC = fourth->f0;
+    destination->red = first->f0;
+    destination->green = second->second_float;
+    destination->blue = third->third_float;
+    destination->alpha = fourth->fourth_float;
 }
 
 } // namespace gt::game

@@ -91,12 +91,12 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x70u);
     const u32 holder_slot = frame.at(0x30u);
     put(game, holder_slot, holder);
-    const u32 toggled = self->f140 ^ 0x80u;
+    const u32 toggled = self->flags ^ 0x80u;
     Ptr<Object_089DCE68_object> list = holder->list;
     const u32 side = bit_field(toggled, 7u, 1u);
     if (list == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, list, 0x7Cu, {list}).v0;
-    const Ptr<Object_089E8408_current> vector = address_of(self->fEC[side]);
+    const Ptr<Object_089E8408_current> vector = address_of(self->vectors[side]);
 
     if (count == 0u) {
         GT_LOCAL(u32, moved_begin, 0x18u);
@@ -105,22 +105,22 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
         moved_end = 0u;
         moved_begin = 0u;
         moved_capacity = 0u;
-        moved_begin = self->fEC[side].f0[0u];
-        self->fEC[side].f0[0u] = 0u;
+        moved_begin = self->vectors[side].f0[0u];
+        self->vectors[side].f0[0u] = 0u;
         const u32 spare_end = moved_end;
-        moved_end = self->fEC[side].f0[1u];
-        self->fEC[side].f0[1u] = spare_end;
+        moved_end = self->vectors[side].f0[1u];
+        self->vectors[side].f0[1u] = spare_end;
         const u32 spare_capacity = moved_capacity;
-        const u32 old_capacity = self->fEC[side].capacity[0u];
+        const u32 old_capacity = self->vectors[side].capacity[0u];
         moved_capacity = old_capacity;
-        self->fEC[side].capacity[0u] = spare_capacity;
+        self->vectors[side].capacity[0u] = spare_capacity;
         func_08BF0BF0(game, moved_begin, moved_end);
         const u32 storage = moved_begin;
         if (storage != 0u) gt_libc_free(game, storage);
         return;
     }
 
-    const Ptr<Object_08BF1070> begin = self->fEC[side].f0[0u];
+    const Ptr<Object_08BF1070> begin = self->vectors[side].f0[0u];
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
     if (count < size) {
@@ -211,24 +211,24 @@ GT_FUNCTION(0x08A06780u, mColorInterpolator_insert_color_record, Word, (Game &ga
             const u32 field_C = record[3];
             const u32 field_4 = record[1];
             const u32 field_10 = record[4];
-            end->f0[0u].f4[2u] = field_C;
+            end->color_record[0u].f4[2u] = field_C;
             const u32 field_14 = record[5];
-            end->f0[0u].f4[0u] = field_4;
-            end->f0[0u].f4[3u] = field_10;
-            end->f0[0u].f4[4u] = field_14;
+            end->color_record[0u].f4[0u] = field_4;
+            end->color_record[0u].f4[3u] = field_10;
+            end->color_record[0u].f4[4u] = field_14;
             const u32 field_8 = record[2];
             const u32 field_18 = record[6];
             const u32 field_1C = record[7];
-            end->f0[0u].f4[1u] = field_8;
-            end->f0[0u].f4[5u] = field_18;
-            end->f0[0u].f4[6u] = field_1C;
-            end->f0[0u].f0 = table;
+            end->color_record[0u].f4[1u] = field_8;
+            end->color_record[0u].f4[5u] = field_18;
+            end->color_record[0u].f4[6u] = field_1C;
+            end->color_record[0u].f0 = table;
             copy_vec4_over_default_2(game, end + 0x20u, frame.at(0x20u));
             const u32 handle = word(game, frame.at(0x30u));
-            end->f0[0u].f30 = handle;
+            end->color_record[0u].f30 = handle;
             copy_vec4_over_default_2(game, end + 0x40u, frame.at(0x40u));
             const u32 last_handle = word(game, frame.at(0x50u));
-            end->f0[0u].f50 = last_handle;
+            end->color_record[0u].f50 = last_handle;
             end = pointer_cast<Object_08C10EE8_2>(vector->end);
         }
         vector->end = end + 0x60u;

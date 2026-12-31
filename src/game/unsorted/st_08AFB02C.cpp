@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AFCF50u, apply_scaled_size, Word, (Game &game, Ptr<Object_08AFCE
     const s32 y = gt::trunc_word(scaled_y);
     object->x = static_cast<u32>(x);
     object->y = static_cast<u32>(y);
-    return call_address(game, table->f34, {object, 0u, 0u, static_cast<u32>(y), static_cast<u32>(x)}).v0;
+    return call_address(game, table->callback, {object, 0u, 0u, static_cast<u32>(y), static_cast<u32>(x)}).v0;
 }
 
 // (object): walks the chain of 6-byte records starting at the signed halfword index object+0x98 into the table at *(object+0xA0)

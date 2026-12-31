@@ -79,8 +79,8 @@ GT_FUNCTION(0x08C05DACu, Class_08CCF4A8_get_bound_string, Void, (Game &game, Ptr
 // a0 = vector, a1 = position, a2 = value.
 GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Object_08A61C58_1> vector, Ptr<Object_08C1FC40> position, Ptr<Object_08C1FC90_2> value)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08C1FC40> end = vector->f4;
-    if (end != vector->f8) {
+    Ptr<Object_08C1FC40> end = vector->end;
+    if (end != vector->capacity) {
         if (end != 0u) {
             const u32 third = word(game, end - 4u);
             const u32 second = word(game, end - 8u);
@@ -88,12 +88,12 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
             end->records[0u].f8 = third;
             end->records[0u].f0 = first;
             end->records[0u].f4 = second;
-            end = vector->f4;
+            end = vector->end;
         }
         const Ptr<Object_08C1FC90_destination> last = end - 0xCu;
         // Exact division by 12: a shift, then the inverse of 3 modulo 2^32 (not the same as / 12 for a stray position).
         const s32 moves = signed_of(static_cast<u32>(signed_of(last - position) >> 2) * 0xAAAAAAABu);
-        vector->f4 = end + 0xCu;
+        vector->end = end + 0xCu;
         const u32 third = value->f8;
         const u32 first = value->f0;
         const u32 second = value->f4;
@@ -116,12 +116,12 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
         return first;
     }
 
-    u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2) * 0xAAAAAAABu;
+    u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2) * 0xAAAAAAABu;
     if (size == 0x15555555u) size = static_cast<u32>(throw_length_error(game, text_08CB026C));
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 12u;
     const Ptr<Object_08C1FC40> storage = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C1FC90_slot> slot = copy_twelve_byte_records(game, vector->f0, position, storage);
+    const Ptr<Object_08C1FC90_slot> slot = copy_twelve_byte_records(game, vector->begin, position, storage);
     if (slot != 0u) {
         const u32 third = value->f8;
         const u32 first = value->f0;
@@ -130,13 +130,13 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
         slot->f0 = first;
         slot->f4 = second;
     }
-    const Ptr<Object_08C1FC40> new_end = copy_twelve_byte_records(game, position, vector->f4, address_of(slot->fC));
-    func_08C1FC40(game, vector->f0, vector->f4);
-    const Ptr<Object_08C1FC40> begin = vector->f0;
+    const Ptr<Object_08C1FC40> new_end = copy_twelve_byte_records(game, position, vector->end, address_of(slot->fC));
+    func_08C1FC40(game, vector->begin, vector->end);
+    const Ptr<Object_08C1FC40> begin = vector->begin;
     if (begin != 0u) free_memory(game, begin);
-    vector->f8 = storage + bytes;
-    vector->f4 = new_end;
-    vector->f0 = storage;
+    vector->capacity = storage + bytes;
+    vector->end = new_end;
+    vector->begin = storage;
     return storage + bytes;
 }
 
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C28418u, register_method_object_property, Word, (Game &game, Ptr
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
-    const u32 range_second = range->f4;
+    const u32 range_second = range->range_second;
     const u32 range_first = range->f0;
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;

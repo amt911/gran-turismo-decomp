@@ -65,13 +65,13 @@ GT_FUNCTION(0x08B3883Cu, construct_or_destroy_static_holder, Word, (Game &game, 
 GT_FUNCTION(0x08B388FCu, step_back_utf8_char, Void, (Game &game, Ptr<Object_08B388FC> self)) {
     const Ptr<Object_08B39804_2> limit = self->limit;
     for (;;) {
-        const Ptr<Object_08B39804_2> current = pointer_cast<Object_08B39804_2>(self->current.f0);
+        const Ptr<Object_08B39804_2> current = pointer_cast<Object_08B39804_2>(self->current.cursor);
         if (current == limit) {
             break;
         }
         const Ptr<Object_08B39804_2> previous = current - 1u;
-        self->current.f0 = address_of(previous->f0);
-        const u32 byte = previous->f0;
+        self->current.cursor = address_of(previous->current);
+        const u32 byte = previous->current;
         const u32 sign_extended = static_cast<u32>(static_cast<s32>(static_cast<s8>(byte)));
         if (static_cast<s32>(sign_extended) >= 0 || (byte & 0xC0u) != 0u) break;
     }
@@ -103,16 +103,16 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
     self->f14.owner = pointer_cast<Object_08B38C00>(first);
     u32 result = methods_08CDA8E8;
     if (first != 0u) {
-        const u32 count = first->f4 + 1u;
-        first->f4 = count;
+        const u32 count = first->count + 1u;
+        first->count = count;
         result = count;
     }
     self->f1C.method_table = methods_08CDA8F8;
     self->f14.method_table = methods_08CDA908;
     self->f1C.owner = pointer_cast<Object_08B38C00>(second);
     if (second != 0u) {
-        const u32 count = second->f4 + 1u;
-        second->f4 = count;
+        const u32 count = second->count + 1u;
+        second->count = count;
         result = count;
     }
     self->f1C.method_table = methods_08CDA908;
@@ -133,15 +133,15 @@ GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> 
     self->f14.method_table = methods_08CDA8F8;
     self->f14.owner = pointer_cast<Object_08B38C00>(first);
     if (first != 0u) {
-        const u32 count = first->f4 + 1u;
-        first->f4 = count;
+        const u32 count = first->count + 1u;
+        first->count = count;
     }
     self->f1C.method_table = methods_08CDA8F8;
     self->f14.method_table = methods_08CDA908;
     self->f1C.owner = pointer_cast<Object_08B38C00>(second);
     if (second != 0u) {
-        const u32 count = second->f4 + 1u;
-        second->f4 = count;
+        const u32 count = second->count + 1u;
+        second->count = count;
     }
     self->f1C.method_table = methods_08CDA908;
 }
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08B39804u, parse_alternation_into_owner, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B396D4_2, local_0, 0u);
     object->limit = value;
-    object->current.f0 = address_of(value->f0);
+    object->current.cursor = address_of(value->current);
     const u32 status = dispatch_token(game, object);
     local_0.code = status;
     parse_alternation(game, frame.at(4u), object, &local_0);

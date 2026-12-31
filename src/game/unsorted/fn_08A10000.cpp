@@ -623,10 +623,10 @@ GT_FUNCTION(0x08A12AE0u, free_buffer, Void, (Game &game, Ptr<Object_08A12AE0> va
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08A12AE0> self = value;
-        const Ptr<Object_08ACCF00> member = self->lock.node.f8.f0;
+        const Ptr<Object_08ACCF00> member = self->lock.node.f8.count;
         if (member != 0u) {
             gt_libc_free(game, member);
-            self->lock.node.f8.f0 = 0u;
+            self->lock.node.f8.count = 0u;
         }
     }
 }
@@ -991,7 +991,7 @@ GT_FUNCTION(0x08A1369Cu, try_set_state, Word, (Game &game, Ptr<Object_08A13604> 
 // state cleared, the descriptor +0x140 takes s (assign_screen_descriptor), initialize_work_memory when there is no layer
 // (+0x58), and the lock is signalled (pulse_waiter_or_set_pending).
 GT_FUNCTION(0x08A13784u, Class_08CD0418_open_named_screen, Void, (Game &game, Ptr<Object_08A12AE0> self, Ptr<Object_08A13784_1> screen)) {
-    if (word(game, screen->f4 - 12u) == 0u) return;
+    if (word(game, screen->name - 12u) == 0u) return;
     {
         GT_FRAME(0x10u);
         (void)RecursiveLock_acquire(game, address_of(self->lock));

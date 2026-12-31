@@ -50,9 +50,9 @@ GT_FUNCTION(0x08BA42D0u, build_name_record_from_pair, Void, (Game &game, Ptr<Obj
     first_record->child = first_block;
     local_C = first_record;
     ignore_variadic_arguments(game, address_of(local_C), first_block, first_block, 1u);
-    const Ptr<Object_08BA42D0_control> control = pair_value->f4;
+    const Ptr<Object_08BA42D0_control> control = pair_value->control;
     put(game, frame.at(0x14u), control);
-    put(game, frame.at(0x10u), pair_value->f0);
+    put(game, frame.at(0x10u), pair_value->target);
     if (control != 0u) {
         control->f4 += 1u;
           // the sc's success flag

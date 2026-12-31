@@ -29,7 +29,7 @@ GT_FUNCTION(0x08903208u, intersect_line, Word, (Game &game, Ptr<Object_08900DE8>
             const Ptr<float> inner = address_of(object->bounds);
             GT_LOCAL(Object_088FB728_1, near_point, 0u);
             GT_LOCAL(Vector3, far_point, 0xCu);
-            if ((result = clip_line_to_box(game, inner, &near_point, &far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->f0))) != 0u) {
+            if ((result = clip_line_to_box(game, inner, &near_point, &far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->x))) != 0u) {
                 const u32 top_level = object->level_count - 1u;
                 return intersect_segment_with_tree_2(game, object, destination, inner, &near_point.point.x, &far_point.x, 0u, top_level, 0u);
             }
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08904970u, intersect_segment_2, Word, (Game &game, Ptr<Object_0890
     u32 result = 0u;
     if (copy_and_clip_segment(game, inner, &near_point, &far_point, third, fourth) != 0u) {
         const u32 top_level = self->level_count - 1u;
-        result = intersect_segment_with_tree_3(game, self, query, inner, &near_point.f0, &far_point.f0, 0u, top_level, 0u);
+        result = intersect_segment_with_tree_3(game, self, query, inner, &near_point.x, &far_point.f0, 0u, top_level, 0u);
     }
     return result;
 }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08905A18u, release_members_3, Void, (Game &game, Ptr<Object_08905A
 GT_FUNCTION(0x08905AE4u, set_up_sprites, Void, (Game &game, Ptr<Object_08905AE4> object)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08905AE4_holder> holder = object->f48;
-    const u32 component = holder->f84;
+    const u32 component = holder->component;
     if (component != 0u) {
         func_08AF7CB8(game, component);
         return;
@@ -112,14 +112,14 @@ GT_FUNCTION(0x08905BE0u, relocate_moved_object_members, Void, (Game &game, Ptr<O
     u32 distance = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08905BE0> old_address = self->f0;
-        self->f0 = self;
+        const Ptr<Object_08905BE0> old_address = self->old_address;
+        self->old_address = self;
         distance = self - old_address;
-        func_08BD2BD8(game, address_of(self->f4[0u]), distance);
-        func_08BD2BD8(game, address_of(self->f4[1u]), distance);
-        func_08BD2BD8(game, address_of(self->f4[2u]), distance);
-        func_08BD2BD8(game, address_of(self->f4[3u]), distance);
-        func_08BD2BD8(game, address_of(self->f4[4u]), distance);
+        func_08BD2BD8(game, address_of(self->parts[0u]), distance);
+        func_08BD2BD8(game, address_of(self->parts[1u]), distance);
+        func_08BD2BD8(game, address_of(self->parts[2u]), distance);
+        func_08BD2BD8(game, address_of(self->parts[3u]), distance);
+        func_08BD2BD8(game, address_of(self->parts[4u]), distance);
         relocate_pointer_by_delta(game, self + 0x18u, distance);
         func_08BD2BF0(game, self + 0x4Cu, distance);
         relocate_resource_pointer(game, self + 0x64u, distance);
@@ -128,11 +128,11 @@ GT_FUNCTION(0x08905BE0u, relocate_moved_object_members, Void, (Game &game, Ptr<O
         func_08BD2C08(game, self + 0x40u, distance);
         for (u32 offset = 0x28u; offset <= 0x3Cu; offset += 4u) relocate_block_pointer(game, self + offset, distance);
         relocate_object_pointer(game, self + 0x74u, distance);
-        func_08BD2BD8(game, address_of(self->f4[29u]), distance);
+        func_08BD2BD8(game, address_of(self->parts[29u]), distance);
         func_08BD2C20(game, address_of(self->f7C), distance);
-        relocate_table_pointer(game, address_of(self->f80), distance);
+        relocate_table_pointer(game, address_of(self->table), distance);
     }
-    func_08BD2C38(game, address_of(self->f84), distance);
+    func_08BD2C38(game, address_of(self->extra), distance);
 }
 
 // Runs 0x08905E90(child, flag, value) on each of the five children at +4..+0x14.

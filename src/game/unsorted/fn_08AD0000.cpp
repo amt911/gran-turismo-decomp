@@ -416,7 +416,7 @@ GT_FUNCTION(0x08AD0A30u, Class_08CD6BF8_draw_selected_entry_highlight, Void, (Ga
             g_08CDFB2C = -136.0f;
             g_08CDFB18 = -240.0f;
             g_08CDFB1C = -136.0f;
-            g_selected_entry_highlight_points->f0 = -240.0f;
+            g_selected_entry_highlight_points->x = -240.0f;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_entry_highlight_is_ready));
         }
     }
@@ -501,10 +501,10 @@ GT_FUNCTION(0x08AD10F4u, set_axes_from_rotation, Void, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x08AD11C4u, clamp_value_to_limit, Void, (Game &game, Ptr<Object_08AD11C4> state)) {
-    float clamped_value = state->f4;
-    const float limit = state->f18;
+    float clamped_value = state->level;
+    const float limit = state->limit;
     if (!(clamped_value < limit)) clamped_value = limit;
-    bits(state->f4) = bits_of(clamped_value);
+    bits(state->level) = bits_of(clamped_value);
 }
 
 GT_FUNCTION(0x08AD1518u, func_08AD1518, Void, (Game &game, Ptr<Object_08AD1518> self, u32 out, u32 argument)) {
@@ -956,7 +956,7 @@ GT_FUNCTION(0x08AD2204u, reap_expired_nodes, Void, (Game &game, Ptr<Object_08AD1
         } else {
             const Ptr<Object_08AD2204_link> link = bits(node->voice_data.f8);
             if (link != 0u) {
-                link->f1E = 0u;
+                link->low_bit = 0u;
                 link->f1F = 0u;
             }
             current = unlink_node_3(game, list, node);
@@ -978,9 +978,9 @@ GT_FUNCTION(0x08AD230Cu, initialize_with_value, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(Object_08AD1F9C_2, local_24, 0x24u);
     float initial_value = 5.0f;
     const float one = 1.0f;
-    const Ptr<Object_08AD230C_region> region = address_of(self->f20);
+    const Ptr<Object_08AD230C_region> region = address_of(self->region);
     self->f78 = value;
-    self->f70 = initial_value;
+    self->initial_value = initial_value;
     self->f60 = one;
     self->f64 = one;
     self->f74 = one;
@@ -995,15 +995,15 @@ GT_FUNCTION(0x08AD230Cu, initialize_with_value, Void, (Game &game, Ptr<Object_08
     const u32 stored_b = local_24.flags;
     const float constant = std::bit_cast<float>(0x4C088344u);
     initial_value = constant;
-    self->f20.f0 = zero;
+    self->region.f0 = zero;
     region->f4 = initial_value;
     region->f8 = zero;
-    self->f20.fC = zero;
-    self->f20.f14 = zero;
-    self->f20.f10 = zero;
-    self->f20.f18 = zero;
-    self->f20.f20 = zero;
-    self->f20.f1C = zero;
+    self->region.fC = zero;
+    self->region.f14 = zero;
+    self->region.f10 = zero;
+    self->region.f18 = zero;
+    self->region.f20 = zero;
+    self->region.f1C = zero;
     region->f34 = zero;
     region->f24 = stored_a;
     region->f28 = stored_b;
@@ -1049,7 +1049,7 @@ GT_FUNCTION(0x08AD2438u, update_voice_nodes, Void, (Game &game, Ptr<Object_08AD1
         const u32 combined = high & (low | ~(high >> 1u));
         u32 second = high & 1u;
         if (shared != 0u) second = (combined & 1u) | (child->f1F != 0u ? 1u : 0u);
-        child->f1E = low & 1u;
+        child->low_bit = low & 1u;
         child->f1F = second;
         const float momentum = psp_mul(strength, node->f44.f8);
         if (momentum == 0.0f) {
@@ -1082,7 +1082,7 @@ GT_FUNCTION(0x08AD2438u, update_voice_nodes, Void, (Game &game, Ptr<Object_08AD1
             const Ptr<Object_08AD2204_link> created = bits(node->voice_data.f8);
             node->voice_data.f0 = filled;
             node->voice_data.flags = paired;
-            if (created != 0u) created->f21 = node->active_flag != 0u ? 1u : 0u;
+            if (created != 0u) created->active_flag = node->active_flag != 0u ? 1u : 0u;
             if (created == 0u) {
                 level = node->fE;
                 continue;
@@ -1139,11 +1139,11 @@ GT_FUNCTION(0x08AD272Cu, func_08AD272C, Word, (Game &game, Ptr<Object_08AD1518> 
         low_word_before(game, vptr); result = call_table(game, vptr, 0u, {object}).v0;
         object -= kNodeSize;
     }
-    const Ptr<Object_08AD272C_listener> listener = sync->f4;
+    const Ptr<Object_08AD272C_listener> listener = sync->listener;
     if (listener != 0u) {
-        result = call_pointer(game, *listener->f0, {listener, sync->f0}).v0;
+        result = call_pointer(game, *listener->callback, {listener, sync->f0}).v0;
         sync->f0 = 0u;
-        sync->f4 = 0u;
+        sync->listener = 0u;
     }
     return result;
 }
@@ -1180,14 +1180,14 @@ GT_FUNCTION(0x08AD28A8u, update_entry_spatial_parameters, Void, (Game &game, Ptr
     GT_LOCAL(Vector3, local_C, 0xCu);
     const float one = 1.0f;
     // The object's virtual slot 8, then field[0x50] into the entry.
-    const u32 slot8 = entry->f0->f8;
+    const u32 slot8 = entry->table->f8;
     const float amount = base->f34;
     call_pointer(game, slot8, {entry, 0u}, {amount});
     const float direct = base->f30;
     const Ptr<Vector3> scratch = address_of(self->state_block.f40);
-    entry->f10 = direct;
+    entry->direct_value = direct;
     const float geometry = compute_geometry_interpolation_ratio(game, scratch, self + 0x234u, address_of(base->f0), field + 0x2Cu);
-    entry->f14 = geometry;
+    entry->geometry_value = geometry;
     // The frame's vector and the object's axis length.
     subtract_vector3(game, &local_0.x, address_of(base->f0), address_of(scratch->x));
     const float length = get_squared_length_vector3(game, &local_0);
@@ -1208,7 +1208,7 @@ GT_FUNCTION(0x08AD28A8u, update_entry_spatial_parameters, Void, (Game &game, Ptr
     }
     if (self->f27A == 0u) angle_z = std::fabs(angle_z);
     const float ratio = compute_arctangent2(game, angle_x, angle_z);
-    entry->f18 = hot::psp_mul(ratio, std::bit_cast<float>(0x3F22F983u));
+    entry->scaled_ratio = hot::psp_mul(ratio, std::bit_cast<float>(0x3F22F983u));
     // The entry's gain: field[0x60], ramped by field[0x64] between field[0x68] and field[0x6C].
     float gain = field->f60;
     if (field->f64 < one) {
@@ -1236,12 +1236,12 @@ GT_FUNCTION(0x08AD28A8u, update_entry_spatial_parameters, Void, (Game &game, Ptr
         }
     }
     {
-        const u32 slot = entry->f0->fC;
+        const u32 slot = entry->table->fC;
         call_pointer(game, slot, {entry, 0u}, {gain});
     }
     const float ceiling = field->f70;
     if (magnitude < ceiling) magnitude = ceiling;
-    const Ptr<Object_08AD28A8_table> table = entry->f0;  // read in the jal's delay slot, before the call
+    const Ptr<Object_08AD28A8_table> table = entry->table;  // read in the jal's delay slot, before the call
     const float answer = compute_scaled_x_ratio(game, self, magnitude, self->f260);
     const u32 slot = table->fC;
     call_pointer(game, slot, {entry, 1u}, {hot::psp_mul(answer, state_block->spatial_factor)});
@@ -1294,9 +1294,9 @@ GT_FUNCTION(0x08AD2B50u, update_voices, Void, (Game &game, Ptr<Object_08AD1518> 
     self->root = root;
     const Ptr<Object_08AD11C4> state = address_of(self->state);
     if (pending != 0u) (void)clamp_value_to_limit(game, state);
-    state->f0 = bits(self->root);
+    state->root_bits = bits(self->root);
     update_level_envelope(game, pointer_cast<Object_08AD1374>(state), dt);
-    const float level = state->f4;
+    const float level = state->level;
     update_voice_states(game, self->sync.f0, hot::psp_mul(level, self->f264));
     func_08AD5ED0(game);
     shift_chain_flag_bytes(game, self);
@@ -1359,11 +1359,11 @@ GT_FUNCTION(0x08AD2E04u, func_08AD2E04, Word, (Game &game, Ptr<Object_08AD1518> 
         low_word_before(game, vptr); result = call_table(game, vptr, 0u, {object}).v0;
         object -= kNodeSize;
     }
-    const Ptr<Object_08AD272C_listener> listener = sync->f4;
+    const Ptr<Object_08AD272C_listener> listener = sync->listener;
     if (listener != 0u) {
-        result = call_pointer(game, *listener->f0, {listener, sync->f0}).v0;
+        result = call_pointer(game, *listener->callback, {listener, sync->f0}).v0;
         sync->f0 = 0u;
-        sync->f4 = 0u;
+        sync->listener = 0u;
     }
     return result;
 }
@@ -1462,11 +1462,11 @@ GT_FUNCTION(0x08AD30B0u, initialize_voice_pool_object, Word, (Game &game, Ptr<Ob
 // find_named_entry_in_table(const vector *v, name) -> the first 32-byte entry whose name (+0x10) is name
 // (gt_libc_strcmp), else 0.
 GT_FUNCTION(0x08AD3310u, find_named_entry_in_table, Word, (Game &game, Ptr<Object_08AD3310> vector, Ptr<u8> name)) {
-    const auto count = static_cast<s32>(vector->f4);
+    const auto count = static_cast<s32>(vector->count);
     GT_FRAME(0x20u);
-    Ptr<Object_08AD3310_result> entry = vector->f0;
+    Ptr<Object_08AD3310_result> entry = vector->entries;
     for (s32 i = 0; i < count; ++i, ++entry) {
-        if (gt_libc_strcmp(game, address_of(entry->f10[0u]), name) == 0u) {
+        if (gt_libc_strcmp(game, address_of(entry->name[0u]), name) == 0u) {
             return entry;
         }
     }
@@ -1481,15 +1481,15 @@ GT_FUNCTION(0x08AD337Cu, add_entry_by_name, Word, (Game &game, Ptr<Object_08AD33
     const u32 known = find_named_entry_in_table(game, table, name);
       // the delay slot of the bnez: both paths
     if (known != 0u) return 0u;
-    const s32 count = signed_of(table->f4);
+    const s32 count = signed_of(table->count);
     if (count <= 0) return 0u;
-    const Ptr<Object_08AD3310_result> base = table->f0;
+    const Ptr<Object_08AD3310_result> base = table->entries;
     for (s32 i = 0; i < count; ++i) {
         const u32 offset = 0x20u * static_cast<u32>(i);
-        if (static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f10[offset]))) != 0u) continue;
-        libc_strncpy(game, address_of(base->f10[offset]), name, 0xFu);
-        table->f0->f1F[offset] = 0u;
-        return offset + table->f0;
+        if (static_cast<u32>(static_cast<s32>(static_cast<s8>(base->name[offset]))) != 0u) continue;
+        libc_strncpy(game, address_of(base->name[offset]), name, 0xFu);
+        table->entries->f1F[offset] = 0u;
+        return offset + table->entries;
     }
     return 0u;
 }

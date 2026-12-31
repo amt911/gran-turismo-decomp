@@ -138,7 +138,7 @@ GT_FUNCTION(0x08829CC4u, MOrganizer_setEventCallback, Void, (Game &game, u32, u3
     GT_LOCAL(u32, second, 8u);
     mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(arguments));
     set_first_event_callback_2(game, first);
-    mWidget_holder_from(game, address_of(second), address_of(arguments->f4));
+    mWidget_holder_from(game, address_of(second), address_of(arguments->widget));
     set_second_event_callback_2(game, second);
     const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
     func_0885E758(game, handle, 0x08831648u, 0u);

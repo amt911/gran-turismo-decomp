@@ -45,7 +45,7 @@ GT_FUNCTION(0x088C22C8u, update_driving_control, Void, (Game &game, Ptr<Object_0
         update_record_fade_levels(game, self, 0.0f);
         return;
     }
-    const s32 ending = static_cast<s8>(u8(inner->scale_object->f3));
+    const s32 ending = static_cast<s8>(u8(inner->scale_object->category));
     if (ending != 0) {
         if (ending == 2) step_level_by_chance(game, self);
     } else if (mode == 0u) {
@@ -101,11 +101,11 @@ GT_FUNCTION(0x088C22C8u, update_driving_control, Void, (Game &game, Ptr<Object_0
     float ratio = div_floats(inner->scale_object->f720, hot::psp_mul(total, 0.25f));
     if (ratio < 0.0f) ratio = -ratio;
     GT_LOCAL(Object_088C12B0_1, buffer, 4u);
-    buffer.f14 = ratio;
+    buffer.ratio = ratio;
     buffer.f18 = 0u;
     const u32 first = steer_position_around_obstacles(game, self, pointer_cast<Object_088BC574_2>(&buffer));
     update_direction_light(game, self, pointer_cast<Object_088C0738_1>(&buffer));
-    const s32 tail = static_cast<s8>(u8(inner->scale_object->f3));
+    const s32 tail = static_cast<s8>(u8(inner->scale_object->category));
     if (tail != 0) {
         if (tail == 4) return;
     } else if (mode == 0u) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088C22C8u, update_driving_control, Void, (Game &game, Ptr<Object_0
     u32 both = 0u;
     if (value - 2u < 2u) {
         const Ptr<Object_088C22C8_found> found = func_088B29FC(game, self->f0, inner->index);
-        const u32 step = (found->f3FC ^ 1u) != 0u ? 2u : 0u;
+        const u32 step = (found->toggle ^ 1u) != 0u ? 2u : 0u;
         const u32 base = inner->scale_object + step * 0x118u;
         if (((1u << (u8_at(game, base + 0x159u) & 31u)) & 0x2Cu) != 0u &&
             ((1u << (u8_at(game, base + 0x271u) & 31u)) & 0x2Cu) != 0u)

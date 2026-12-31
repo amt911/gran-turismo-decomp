@@ -43,7 +43,7 @@ GT_FUNCTION(0x088185F4u, MCalendar_getEventSize, Word, (Game &game, u32 value, u
         const u32 object = produce(game, 0x08817FCCu, address_of(local_4), text_08C98D6C);
         const Ptr<Object_088185F4_record> record = func_08817A54(game, object);
         gt_core_holder_destroy(game, &local_4);
-        adhoc_new_integer_object(game, frame.at(0u), record->f10);
+        adhoc_new_integer_object(game, frame.at(0u), record->integer_value);
         {
             u32 temporary = frame.at(0u);
             if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0881D87Cu, MCarCollection_getMyCarTypeCount, Word, (Game &game, u3
         const Ptr<Object_0881B068> object = produce(game, 0x0881BD98u, address_of(local_4), text_08C98F48);
         const Ptr<Object_0881D87C_record> record = func_0881B068(game, object);
         gt_core_holder_destroy(game, &local_4);
-        adhoc_new_integer_object(game, frame.at(0u), record->f4);
+        adhoc_new_integer_object(game, frame.at(0u), record->count);
         {
             u32 temporary = frame.at(0u);
             if (out != temporary) gt_core_holder_reset(game, out, word(game, temporary));

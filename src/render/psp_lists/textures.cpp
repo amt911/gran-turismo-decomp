@@ -19,9 +19,9 @@ using render::Pending;
 
 // Sets entry buffer of the 8-byte entries at a0+0x48 (word value, halfword t0) and the object's byte +0x24 (format).
 GT_FUNCTION(0x08B52308u, func_08B52308, Void, (Game &game, Ptr<Object_08B52308> object, u32 buffer, u32 value, u32 format, u32 count)) {
-    object->f48[buffer].f4 = count;
-    object->f48[buffer].f0 = value;
-    object->f24 = format;
+    object->buffers[buffer].f4 = count;
+    object->buffers[buffer].f0 = value;
+    object->format = format;
 }
 
 // Value for a kind below 11, chosen by the case address in the jump table at 0x08C955B8: 8, 16, 32 or 4; otherwise 0.

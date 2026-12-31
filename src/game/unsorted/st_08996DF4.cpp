@@ -136,7 +136,7 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     assign_held_reference(game, object, &converted);
-    gt_core_holder_destroy(game, &converted.f0);
+    gt_core_holder_destroy(game, &converted.held_reference);
     return gt_core_holder_destroy(game, &holder);
 }
 

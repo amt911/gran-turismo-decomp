@@ -30,7 +30,7 @@ GT_FUNCTION(0x08843F04u, mRaceBuildParameter_eligibleBackupHost, Word, (Game &ga
     GT_FRAME(0x20u);
     const Ptr<Object_08843404> object = produce(game, 0x088435A8u, frame.at(0u), text_08C9C7CC);
     const Ptr<Object_08843F04_entry> entry = func_08843404(game, object);
-    adhoc_new_bool_object(game, frame.at(4u), entry->f81);
+    adhoc_new_bool_object(game, frame.at(4u), entry->eligible_backup_host);
     {
         u32 temporary = frame.at(4u);
         u32 object_address = frame.at(0u);

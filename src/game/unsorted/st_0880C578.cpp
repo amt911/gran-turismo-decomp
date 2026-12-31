@@ -53,8 +53,8 @@ GT_FUNCTION(0x0880DC94u, hide_indexed_widget_group, Void, (Game &game, Ptr<Objec
         }
         const Ptr<Object_0880DC94_flagged> flagged = table->widget_groups[entry];
         const Ptr<Object_0880DBCC_first_slot> group = address_of(table->slots[first_of_group + 5u]);
-        const u32 flags = flagged->fE0 | 0x4000u;
-        flagged->fE0 = flags;
+        const u32 flags = flagged->flags | 0x4000u;
+        flagged->flags = flags;
         const Ptr<Object_089D83F4> leader = group->f0;
         if (!(leader->current_time <= 0.0f) && call_virtual(game, leader, 0x1A4u, {leader}).v0 == 0u) return;
         for (u32 member = 0u;; ++member) {
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0880FBF4u, mRaceDisplayFace_fill_class, Word, (Game &game)) {
 
 // Returns the entry of the four-word table at 0x08CDC5FC selected by the object's byte at +4, or 0 when it is out of range.
 GT_FUNCTION(0x08817934u, get_entry_for_kind, Word, (Game &game, Ptr<Object_08817934> object)) {
-    const u32 kind = object->f4;
+    const u32 kind = object->kind;
     u32 value = 0u;
     if (kind < 4u) value = table_kind_entries[kind];
     return value;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08817EBCu, mCalendar_load_records_from_script_array, Word, (Game &
 // Appends the 0x94-byte record at argument 1 to the array of the container at argument 0 + 4 (count at +4, records from +0x10),
 // after calling 0x08B89DAC when the word at +0xC is 0x64; ends in 0x08B89DD4(container, 1).
 GT_FUNCTION(0x08818168u, append_record_to_ring, Void, (Game &game, Ptr<Object_08818168> self, Ptr<Object_08818168_1> source)) {
-    const Ptr<Object_08B89DAC> container = address_of(self->f4);
+    const Ptr<Object_08B89DAC> container = address_of(self->container);
     u32 final_word;
     {
         GT_FRAME(0x10u);
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08818168u, append_record_to_ring, Void, (Game &game, Ptr<Object_08
             put(game, record + offset + 8u, word2);
             put(game, record + offset + 0xCu, word3);
         }
-        final_word = source->f90;
-        record->f90 = final_word;
+        final_word = source->final_word;
+        record->final_word = final_word;
     }
     add_ring_entries(game, container, 1u);
 }

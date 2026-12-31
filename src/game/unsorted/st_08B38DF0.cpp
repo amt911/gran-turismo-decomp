@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B3E908u, sort_entries_descending, Void, (Game &game, Ptr<Object_
 
 // Forwards to the handler at object+0xC, if any, with (a1, a2, word at object+0x14); returns the object otherwise.
 GT_FUNCTION(0x08B3ED00u, call_primary_handler, Void, (Game &game, Ptr<Object_08B3ED00> object, u32 a1, u32 a2)) {
-    const u32 handler = object->fC;
+    const u32 handler = object->handler;
     if (handler != 0u) {
         call_address(game, handler, {a1, a2, object->f14});
     }
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B3ED00u, call_primary_handler, Void, (Game &game, Ptr<Object_08B
 
 // Forwards to the handler at object+0x10, if any, with (channel, a2, word at object+0x14); returns the object otherwise.
 GT_FUNCTION(0x08B3ED24u, call_channel_handler, Void, (Game &game, Ptr<Object_08B3ED24> object, u32 channel, u32 a2)) {
-    const u32 handler = object->f10;
+    const u32 handler = object->handler;
     if (handler != 0u) {
         call_address(game, handler, {channel, a2, object->f14});
     }

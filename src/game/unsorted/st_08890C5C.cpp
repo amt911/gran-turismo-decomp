@@ -85,9 +85,9 @@ GT_FUNCTION(0x088914B4u, set_values_on_both_members, Void, (Game &game, Ptr<Obje
         GT_FRAME(0x20u);
         const Saved saved(game.rt, game.ctx, frame,
                           {{31u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        func_08891080(game, self->f0, value1, value2, value3, value4, value5);
+        func_08891080(game, self->member, value1, value2, value3, value4, value5);
     }
-    func_08891278(game, address_of(self->f0->f14), value1, value2, value3, value4, value5);
+    func_08891278(game, address_of(self->member->f14), value1, value2, value3, value4, value5);
 }
 
 // Loads the entry `key` of `count` bytes into the buffer at self+0x34: when the capacity (+0x40) is at least `count`,
@@ -100,8 +100,8 @@ GT_FUNCTION(0x08891854u, load_replay_entry_into_buffer, Void, (Game &game, Ptr<O
         gt_libc_memcpy(game, self->buffers[2u], key, count);
         relocate_file_pointers(game, self->entries[2u]);
         const Ptr<Object_08891854_stream> stream = get_entry_address_for_stream_record(game, self->entries[2u], 0u);
-        const Ptr<Object_08891854_record> record = byte_swapped_521(stream->fC);
-        const u32 flags = record->f7C;
+        const Ptr<Object_08891854_record> record = byte_swapped_521(stream->record);
+        const u32 flags = record->flags;
         self->f6A = 1u;
         self->limit = flags;
     }
@@ -141,12 +141,12 @@ GT_FUNCTION(0x08891984u, prepare_current_replay_entry, Word, (Game &game, Ptr<Ob
 
 // Calls 0x088921E0 with the object that `holder` points to and a zero seventh argument (the mode).
 GT_FUNCTION(0x0889245Cu, func_0889245C, Word, (Game &game, Ptr<Object_0889245C> holder, Ptr<Object_088921E0_1> data, u32 entry_index, u32 context, u32 car_table, Ptr<Object_08865F04_2> owner)) {
-    return load_entry_car_from_data(game, holder->f0, data, entry_index, context, car_table, owner, 0u);
+    return load_entry_car_from_data(game, holder->entry_object, data, entry_index, context, car_table, owner, 0u);
 }
 
 // Calls 0x088921E0 with the object that `holder` points to and a mode of 1, the other arguments unchanged.
 GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> holder, Ptr<Object_088921E0_1> data, u32 entry_index, u32 context, Ptr<Object_08865F04_2> car_table, Ptr<Object_08865F04_2> owner)) {
-    load_entry_car_from_data(game, holder->f0, data, entry_index, context, car_table, owner, 1u);
+    load_entry_car_from_data(game, holder->entry_object, data, entry_index, context, car_table, owner, 1u);
 }
 
 // Clears 0x26D0 bytes of the object (a0) with memset (0x08B36018) and sets the two sentinels at +0x22A8 / +0x22AC to -1;

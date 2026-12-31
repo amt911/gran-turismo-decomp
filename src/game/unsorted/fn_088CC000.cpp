@@ -508,13 +508,13 @@ GT_FUNCTION(0x088CD6D8u, Class_08CC34D8_refresh_all_segment_edges, Void, (Game &
 GT_FUNCTION(0x088CDC48u, read_values_and_flags, Void, (Game &game, Ptr<Object_0888233C_1> self, Ptr<Object_0889DE44_2> object)) {
     GT_FRAME(0x10u);
     read_vectors_from_object(game, self, pointer_cast<Object_088CDE3C_1>(object));
-    GuestResult result = call_pointer(game, object->f0->f48, {object});
+    GuestResult result = call_pointer(game, object->vtable->f48, {object});
     self->f44 = result.f0;
-    result = call_pointer(game, object->f0->f24, {object});
+    result = call_pointer(game, object->vtable->f24, {object});
     self->f48 = (self->f48 & ~1u) | (result.v0 & 1u);
     unsigned bit = 1u;
     for (const u32 slot : {0x28u, 0x30u, 0x34u}) {
-        const Ptr<Object_088CDC48_vtable> vtable = object->f0;
+        const Ptr<Object_088CDC48_vtable> vtable = object->vtable;
         const u32 answer = call_pointer(game, word(game, vtable + slot), {object, vtable}).v0;
         const u32 current = self->f48;
         const u32 value = (current & ~(1u << bit)) | ((answer & 1u) << bit);
@@ -531,19 +531,19 @@ GT_FUNCTION(0x088CDCFCu, read_vectors_and_values, Void, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x10u);
         read_vectors_from_object(game, pointer_cast<Object_0888233C_1>(self), pointer_cast<Object_088CDE3C_1>(other));
-        u32 slot = other->f0->f24;
+        u32 slot = other->vtable->f24;
         result = call_pointer(game, slot, {other});
         self->f44 = static_cast<u8>(result.v0);
-        slot = other->f0->f28;
-        low_word_before(game, other->f0);
+        slot = other->vtable->f28;
+        low_word_before(game, other->vtable);
         result = call_address(game, slot, {other});
         bits(self->f48) = std::bit_cast<u32>(result.f0);
-        slot = other->f0->f2C;
-        low_word_before(game, other->f0);
+        slot = other->vtable->f2C;
+        low_word_before(game, other->vtable);
         result = call_address(game, slot, {other});
         self->f4C = std::bit_cast<u32>(result.f0);
-        slot = other->f0->f30;
-        low_word_before(game, other->f0);
+        slot = other->vtable->f30;
+        low_word_before(game, other->vtable);
         result = call_address(game, slot, {other});
         self->f50 = std::bit_cast<u32>(result.f0);
     }
@@ -625,21 +625,21 @@ GT_FUNCTION(0x088CDF50u, func_088CDF50, Word, (Game &game, Ptr<Object_088CDF50> 
 GT_FUNCTION(0x088CDF68u, Class_08CC3528_has_flag_bit_one, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> object = self->record;
     u32 result = 0u;
-    if (object != 0u && (object->f0 & 0x1u) != 0u) result = 1u;
+    if (object != 0u && (object->flags & 0x1u) != 0u) result = 1u;
     return result;
 }
 
 // Whether the attached record exists and has flag 0x2 set.
 GT_FUNCTION(0x088CDF90u, Class_08CC3528_has_flag_bit_two, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> record = self->record;
-    const u32 result = record != 0u && (record->f0 & 0x2u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x2u) != 0u ? 1u : 0u;
     return result;
 }
 
 // Whether the attached record exists and has flag 0x4 set.
 GT_FUNCTION(0x088CDFB8u, Class_08CC3528_has_flag_bit_four, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> record = self->record;
-    const u32 result = record != 0u && (record->f0 & 0x4u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x4u) != 0u ? 1u : 0u;
     return result;
 }
 
@@ -687,49 +687,49 @@ GT_FUNCTION(0x088CE070u, func_088CE070, Word, (Game &game, Ptr<Object_088CDF50> 
 // Element `index` of the table at +4 (field 0x1C), or 0 without a table.
 GT_FUNCTION(0x088CE088u, Class_08CC3528_get_first_table_element, Word, (Game &game, Ptr<Object_088CDF50> self, u32 index)) {
     const Ptr<Object_088CDF50_object> table = self->record;
-    const u32 value = table != 0u ? u32(table->f1C[index]) : 0u;
+    const u32 value = table != 0u ? u32(table->first_table[index]) : 0u;
     return value;
 }
 
 // Class_08CC3528_get_first_table_element with other constants:
 GT_FUNCTION(0x088CE0A8u, Class_08CC3528_get_second_table_element, Word, (Game &game, Ptr<Object_088CDF50> self, u32 index)) {
     const Ptr<Object_088CDF50_object> table = self->record;
-    const u32 value = table != 0u ? u32(table->f5C[index]) : 0u;
+    const u32 value = table != 0u ? u32(table->second_table[index]) : 0u;
     return value;
 }
 
 // Whether the attached record exists and has flag 0x8 set.
 GT_FUNCTION(0x088CE0C8u, Class_08CC3528_has_flag_bit_eight, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> record = self->record;
-    const u32 result = record != 0u && (record->f0 & 0x8u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x8u) != 0u ? 1u : 0u;
     return result;
 }
 
 // Whether the attached record exists and has flag 0x10 set.
 GT_FUNCTION(0x088CE0F0u, Class_08CC3528_has_record_flag_bit_4, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> record = self->record;
-    const u32 result = record != 0u && (record->f0 & 0x10u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x10u) != 0u ? 1u : 0u;
     return result;
 }
 
 // Whether the attached record exists and has flag 0x20 set.
 GT_FUNCTION(0x088CE118u, Class_08CC3528_has_record_flag_bit_5, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> record = self->record;
-    const u32 result = record != 0u && (record->f0 & 0x20u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x20u) != 0u ? 1u : 0u;
     return result;
 }
 
 // Whether the attached record exists and has flag 0x40 set.
 GT_FUNCTION(0x088CE140u, Class_08CC3528_has_record_flag_bit_6, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> record = self->record;
-    const u32 result = record != 0u && (record->f0 & 0x40u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x40u) != 0u ? 1u : 0u;
     return result;
 }
 
 // Whether the attached record exists and has flag 0x80 set.
 GT_FUNCTION(0x088CE168u, Class_08CC3528_has_record_flag_bit_7, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> record = self->record;
-    const u32 result = record != 0u && (record->f0 & 0x80u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x80u) != 0u ? 1u : 0u;
     return result;
 }
 
@@ -745,7 +745,7 @@ GT_FUNCTION(0x088CE190u, func_088CE190, Float, (Game &game, Ptr<Object_088CDF50>
 GT_FUNCTION(0x088CE1A8u, Class_08CC3528_has_state_flag_bit_0, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> object = self->record;
     u32 result = 0u;
-    if (object != 0u && (object->fA0 & 0x1u) != 0u) result = 1u;
+    if (object != 0u && (object->state_flags & 0x1u) != 0u) result = 1u;
     return result;
 }
 
@@ -760,7 +760,7 @@ GT_FUNCTION(0x088CE1D0u, func_088CE1D0, Word, (Game &game, Ptr<Object_088CDF50> 
 GT_FUNCTION(0x088CE1E8u, Class_08CC3528_has_state_flag_bit_16, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->fA0 & 0x10000u) != 0u) set = 1u;
+    if (object != 0u && (object->state_flags & 0x10000u) != 0u) set = 1u;
     return set;
 }
 
@@ -768,7 +768,7 @@ GT_FUNCTION(0x088CE1E8u, Class_08CC3528_has_state_flag_bit_16, Word, (Game &game
 GT_FUNCTION(0x088CE214u, Class_08CC3528_has_state_flag_bit_17, Word, (Game &game, Ptr<Object_088CDF50> self)) {
     const Ptr<Object_088CDF50_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->fA0 & 0x20000u) != 0u) set = 1u;
+    if (object != 0u && (object->state_flags & 0x20000u) != 0u) set = 1u;
     return set;
 }
 
@@ -798,7 +798,7 @@ GT_FUNCTION(0x088CE2A0u, get_record_first_doubleword, DoubleWord, (Game &game, P
     const Ptr<Object_088CE240_object> pointer = self->record;
     const u64 result = pair(0u, 0u);
     if (pointer != 0u) {
-        return pair(pointer->f0, pointer->f4);
+        return pair(pointer->first_value_low, pointer->first_value_high);
     }
     return result;
 }
@@ -811,14 +811,14 @@ GT_FUNCTION(0x088CE2C0u, func_088CE2C0, Word, (Game &game, Ptr<Object_088CE240> 
 GT_FUNCTION(0x088CE2D8u, has_record_flag_bit_16, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->f34 & 0x10000u) != 0u) set = 1u;
+    if (object != 0u && (object->flags & 0x10000u) != 0u) set = 1u;
     return set;
 }
 
 GT_FUNCTION(0x088CE304u, has_record_flag_bit_17, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->f34 & 0x20000u) != 0u) set = 1u;
+    if (object != 0u && (object->flags & 0x20000u) != 0u) set = 1u;
     return set;
 }
 
@@ -826,14 +826,14 @@ GT_FUNCTION(0x088CE304u, has_record_flag_bit_17, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x088CE330u, get_record_five_bit_field, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->record;
     u32 field = 0u;
-    if (object != 0u) field = (object->f34 >> 8) & 0x1Fu;
+    if (object != 0u) field = (object->flags >> 8) & 0x1Fu;
     return field;
 }
 
 // Whether the attached record exists and has flag 0x2000 set.
 GT_FUNCTION(0x088CE34Cu, has_record_flag_bit_13, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> record = self->record;
-    const u32 result = record != 0u && (record->f34 & 0x2000u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x2000u) != 0u ? 1u : 0u;
     return result;
 }
 
@@ -856,7 +856,7 @@ GT_FUNCTION(0x088CE38Cu, func_088CE38C, Word, (Game &game, Ptr<Object_088CE240> 
 // Whether the attached record exists and has flag 0x4000 set.
 GT_FUNCTION(0x088CE3A4u, has_record_flag_bit_14, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> record = self->record;
-    const u32 result = record != 0u && (record->f34 & 0x4000u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x4000u) != 0u ? 1u : 0u;
     return result;
 }
 
@@ -876,21 +876,21 @@ GT_FUNCTION(0x088CE404u, func_088CE404, Word, (Game &game, Ptr<Object_088CE240> 
 GT_FUNCTION(0x088CE41Cu, has_record_flag_bit_18, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->f34 & 0x40000u) != 0u) set = 1u;
+    if (object != 0u && (object->flags & 0x40000u) != 0u) set = 1u;
     return set;
 }
 
 // Whether the attached record exists and has flag 0x8000 set.
 GT_FUNCTION(0x088CE448u, has_record_flag_bit_15, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> record = self->record;
-    const u32 result = record != 0u && (record->f34 & 0x8000u) != 0u ? 1u : 0u;
+    const u32 result = record != 0u && (record->flags & 0x8000u) != 0u ? 1u : 0u;
     return result;
 }
 
 GT_FUNCTION(0x088CE470u, has_record_flag_bit_19, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->f34 & 0x80000u) != 0u) set = 1u;
+    if (object != 0u && (object->flags & 0x80000u) != 0u) set = 1u;
     return set;
 }
 
@@ -903,14 +903,14 @@ GT_FUNCTION(0x088CE49Cu, func_088CE49C, Word, (Game &game, Ptr<Object_088CE240> 
 GT_FUNCTION(0x088CE4B4u, has_record_flag_bit_20, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->f34 & 0x100000u) != 0u) set = 1u;
+    if (object != 0u && (object->flags & 0x100000u) != 0u) set = 1u;
     return set;
 }
 
 GT_FUNCTION(0x088CE4E0u, has_record_flag_bit_21, Word, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->record;
     u32 set = 0u;
-    if (object != 0u && (object->f34 & 0x200000u) != 0u) set = 1u;
+    if (object != 0u && (object->flags & 0x200000u) != 0u) set = 1u;
     return set;
 }
 
@@ -924,15 +924,15 @@ GT_FUNCTION(0x088CE52Cu, func_088CE52C, Word, (Game &game, Ptr<Object_088CE240> 
 GT_FUNCTION(0x088CE56Cu, Class_08CC3630_get_linearly_decayed_value, Float, (Game &game, Ptr<Object_088CE56C> self)) {
     const Ptr<Object_088CE56C_record> record = self->left_record;
     const float time = self->left_weight;
-    const float scaled = hot::psp_mul(record->fC, std::bit_cast<float>(0xBC888889u));
-    return record->f0 + hot::psp_mul(scaled, time);
+    const float scaled = hot::psp_mul(record->decay_rate, std::bit_cast<float>(0xBC888889u));
+    return record->base_value + hot::psp_mul(scaled, time);
 }
 
 GT_FUNCTION(0x088CE598u, Class_08CC3630_blend_fourth_field, Float, (Game &game, Ptr<Object_088CE56C> self)) {
     const Ptr<Object_088CE56C_record> left = self->left_record;
     const Ptr<Object_088CE598_right> right = self->right_record;
     const float rightWeight = self->right_weight;
-    const float leftValue = left->fC;
+    const float leftValue = left->decay_rate;
     const float rightValue = right->fC;
     const float leftWeight = self->left_weight;
     const float rightTerm = hot::psp_mul(rightValue, rightWeight);
@@ -1056,7 +1056,7 @@ GT_FUNCTION(0x088CE870u, Class_08CC3660_get_remaining_or_elapsed_ms, Word, (Game
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088CD73C_table> table = self->method_table;
-        const u32 method = table->f44;
+        const u32 method = table->remaining_time_method;
         target_object = self->owner;
         value = call_pointer(game, method, {self}).v0;
     }

@@ -43,7 +43,7 @@ GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u3
     mRaceOperator_holder_from(game, &slot, context);
     const Ptr<Object_08824DA0_held> held = slot;
     if (held == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0885BE34> operator_object = held->f14;
+    const Ptr<Object_0885BE34> operator_object = held->operator_object;
     gt_core_holder_destroy(game, &slot);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -56,9 +56,9 @@ GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u3
 GT_FUNCTION(0x08871614u, Class_08CBF9A0_append_three_float_sums, Void, (Game &game, Ptr<Object_08871338> self, Ptr<Object_08871614_1> output)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088713A4_bound_holder> source = self->bound_holder;
-    const float x = source->f4.f18 + source->f4.f0;
-    const float y = source->f28.f18 + source->f28.f0;
-    const float z = source->f4C.f0 + source->f4C.f18;
+    const float x = source->first_part.f18 + source->first_part.f0;
+    const float y = source->second_part.f18 + source->second_part.f0;
+    const float z = source->third_part.f0 + source->third_part.f18;
     const u64 first = float_to_double(game, x);
     append_formatted_string_2(game, output, text_08C9F858, static_cast<u32>(first), static_cast<u32>(first >> 32));
     const u64 second = float_to_double(game, y);

@@ -112,7 +112,7 @@ GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1
         obj->method_table = pointer_cast<Object_08BA46C4_0>(methods_08CC1198);
         cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_argument_child_is_ready));
     }
-    self->member_holder.f4 = pointer_cast<Object_0887F458_inner>(obj);
+    self->member_holder.inner = pointer_cast<Object_0887F458_inner>(obj);
     attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member_holder.f0 + 0x3Cu);
     attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member_holder.f0);
     frame.close();
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0892BD4Cu, construct_input_object_returning_minus_one, Word, (Game
     Class_08CD9560_construct_3(game, pointer_cast<Object_08B21A98>(self));
     self->method_table = methods_08CC6740;
     const Ptr<Object_0892BB9C_record> node = static_cast<u32>(operator_new(game, 0x9Cu));
-    reset_input_and_fields(game, address_of(node->f4));
+    reset_input_and_fields(game, address_of(node->input));
     func_0892B758(game, address_of(node->f78));
     node->f90.f0 = 0u;
     node->f90.f4 = 0u;
@@ -166,12 +166,12 @@ GT_FUNCTION(0x0892BD4Cu, construct_input_object_returning_minus_one, Word, (Game
     }
     const auto head = [&]() { return Ptr<Object_0892BB9C_record>(self->member.f0); };  // read again at each use, as the original
     const Ptr<Object_0892BB9C_record> first = head();
-    self->member.f4 = obj;
+    self->member.held = obj;
     first->f0 = 0u;
-    clear_input_record(game, address_of(head()->f4));
+    clear_input_record(game, address_of(head()->input));
     initialize_halfword_header(game, address_of(head()->f40));
     initialize_halfword_header(game, address_of(head()->f5C));
-    head()->f98 = 0xFFFFFFFFu;
+    head()->kind = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 

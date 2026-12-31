@@ -127,35 +127,35 @@ GT_FUNCTION(0x08BD64D4u, Class_08CC5648_destroy, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x20u);
         const Ptr<Object_0890A188_user> state = self->state;
         self->method_table = methods_08CC5648;
-        RecursiveLock_acquire(game, address_of(state->f0));
-        const u32 uses = state->f0.node.f0;
+        RecursiveLock_acquire(game, address_of(state->lock));
+        const u32 uses = state->lock.node.f0;
         if (uses == 0u) {
-            RecursiveLock_release(game, address_of(state->f0));
-            const u32 held = state->f0.node.f8.f4;
+            RecursiveLock_release(game, address_of(state->lock));
+            const u32 held = state->lock.node.f8.interrupt_state;
             if (held != 0u) {
-                call_virtual(game, held, 0u, {held, state->f0.node.f8.f0});
-                state->f0.node.f8.f4 = 0u;
-                state->f0.node.f8.f0 = 0u;
+                call_virtual(game, held, 0u, {held, state->lock.node.f8.count});
+                state->lock.node.f8.interrupt_state = 0u;
+                state->lock.node.f8.count = 0u;
             }
             func_08B28BE0(game);
             operator_delete(game, state);
         } else {
             Ptr<Object_08BD64D4_object> object = 0u;
             u32 owner = 0u;
-            const u32 left = state->f0.node.f0 - 1u;
-            state->f0.node.f0 = left;
-            if (state->f0.node.f0 == 0u) {
-                const Ptr<Object_08BD64D4_object> pointer = state->f0.node.f8.f0;
+            const u32 left = state->lock.node.f0 - 1u;
+            state->lock.node.f0 = left;
+            if (state->lock.node.f0 == 0u) {
+                const Ptr<Object_08BD64D4_object> pointer = state->lock.node.f8.count;
                 if (pointer != 0u) {
-                    owner = state->f0.node.f8.f4;
+                    owner = state->lock.node.f8.interrupt_state;
                     object = pointer;
-                    state->f0.node.f8.f0 = 0u;
-                    state->f0.node.f8.f4 = 0u;
+                    state->lock.node.f8.count = 0u;
+                    state->lock.node.f8.interrupt_state = 0u;
                 }
                 const u32 flag = u8_at(game, state + 0x30u);
-                if (flag != 0u) pulse_first_waiter(game, address_of(state->f0));
+                if (flag != 0u) pulse_first_waiter(game, address_of(state->lock));
             }
-            RecursiveLock_release(game, address_of(state->f0));
+            RecursiveLock_release(game, address_of(state->lock));
             if (object != 0u) call_virtual(game, object, 8u, {object});
             if (owner != 0u) call_virtual(game, owner, 0u, {owner, object});
         }
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08BDA574u, insertion_sort_pairs_by_string, Void, (Game &game, Ptr<
     if (first == last) return;
     for (u32 element = first + 8u; element != last; element += 8u) {
         const Ptr<u8> key = word(game, element);
-        const Ptr<u8> head = first->f0;
+        const Ptr<u8> head = first->head;
         const u32 value = word(game, element + 4u);
         if (signed_of(gt_libc_strcmp(game, key, head)) >= 0) {
             put(game, frame.at(4u), value);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08BDA574u, insertion_sort_pairs_by_string, Void, (Game &game, Ptr<
                 Ptr<Object_08BDA574_to>(to)->f4 = high;
             }
             first->f4 = value;
-            first->f0 = key;
+            first->head = key;
         }
     }
 }
@@ -247,8 +247,8 @@ GT_FUNCTION(0x08BDA64Cu, insertion_sort_pairs, Void, (Game &game, Ptr<Object_08B
     insertion_sort_pairs_by_string(game, first, next, comparator);
     while (next != last) {
         const Ptr<Object_08BDA4F0> element = next;
-        const Ptr<u8> low = element->f0;
-        const u32 high = element->f4;
+        const Ptr<u8> low = element->low;
+        const u32 high = element->high;
         next += 8u;
         put(game, frame.at(0u), low);
         put(game, frame.at(4u), high);

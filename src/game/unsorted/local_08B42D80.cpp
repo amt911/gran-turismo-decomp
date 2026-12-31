@@ -35,25 +35,25 @@ GT_FUNCTION(0x08B42D80u, Class_08CDA9A0_send_command_if_owned, Word, (Game &game
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
-    const u32 count = table->f480;
+    const u32 count = table->capacity;
     u32 handled = 0u;
     if (count != 0u) {
         u32 index = 0u;
         bool found = false;
         while (!found) {
-            if (table->f400[index] != 0u && key == table->f200[index]) {
+            if (table->used_flags[index] != 0u && key == table->keys[index]) {
                 found = static_cast<s32>(index) >= 0;
                 break;
             }
             ++index;
             if (count == index) break;
         }
-        const Ptr<Object_08B42D80_entry> entry = found ? u32(table->f0[index]) : 0u;
+        const Ptr<Object_08B42D80_entry> entry = found ? u32(table->entries[index]) : 0u;
         const Ptr<Object_08B42D80_record> record = entry != 0u ? Ptr<Object_08B42D80_record>(entry->f0) : nullptr;
         if (record != 0u) {
             const Ptr<Object_088EAB7C_vtable> vtable = self->method_table;
             const u32 wanted = sext(record->f16, 16);
-            const u32 method = vtable->f90;
+            const u32 method = vtable->ownership_check;
             if (wanted == call_pointer(game, method, {self}).v0) {
                 send_halfword_command(game, self, sext(record->f0, 16));
                 handled = 1u;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08BA637Cu, Class_08CC1710_apply_tracks_to_flagged_entries, Word, (
             const Ptr<Object_08884B98_object> source = bits(list->f48.f0);
             u32 count = 0u;
             if (source != 0u) {
-                const Ptr<Object_08BA637C_vtable> vtable = source->f0;
+                const Ptr<Object_08BA637C_vtable> vtable = source->method_table;
                 const u32 method = vtable->f48;
                 count = call_pointer(game, method, {source}).v0;
             } else {

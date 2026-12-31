@@ -33,7 +33,7 @@ void copy_3c(Runtime &rt, u32 destination, u32 source) {
 // answer with (self, a1) the last block's third and fourth words and (a2) the end of the destination.
 GT_FUNCTION(0x088941A0u, write_block_to_buffer, Word, (Game &game, Ptr<Object_088941A0> self, u32 destination)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088941A0_from> source = self->f0;
+    const Ptr<Object_088941A0_from> source = self->source;
     const u32 end = source + 0x20u;
     u32 from = source;
     u32 to = destination;

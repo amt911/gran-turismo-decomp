@@ -95,7 +95,7 @@ GT_FUNCTION(0x08ACB548u, restart_with_value, Void, (Game &game, Ptr<Object_08ACB
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, member);
         run_while_flag_then_take(game, object);
-        object->f60.node.f8.f0 = value;
+        object->f60.node.f8.count = value;
         object->f60.node.f4 = 0u;
         call_virtual(game, object, 0x1Cu, {object});
         put8(game, object + 0x8Cu, 1u);

@@ -310,7 +310,7 @@ GT_FUNCTION(0x0890F1A0u, func_0890F1A0, Void, (Game &game, Ptr<Object_0890F1A0> 
 GT_FUNCTION(0x0890F1B0u, func_0890F1B0, Void, (Game &game, Ptr<Object_0890F10C> self)) {
     self->f8 = 0u;
     self->f0 = 0u;
-    self->f4 = 0u;
+    self->block = 0u;
 }
 
 GT_FUNCTION(0x0890F65Cu, func_0890F65C, Void, (Game &)) {
@@ -414,7 +414,7 @@ GT_FUNCTION(0x0890FDA4u, update_targets_from_list, Void, (Game &game, Ptr<Object
             self->previous = 0xDEADBEEFu;
             self->f84 = 0xDEADBEEFu;
         }
-        const u32 answer = call_pointer(game, list->f0->f8, {list}).v0;
+        const u32 answer = call_pointer(game, list->holder->f8, {list}).v0;
         if (static_cast<s32>(answer) <= 0) return;
         (void)update_ramp_targets(game, self, a, b, x);
     }

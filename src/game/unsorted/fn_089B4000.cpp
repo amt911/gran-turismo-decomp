@@ -197,8 +197,8 @@ GT_FUNCTION(0x089B489Cu, mProgressFace_set_owner_and_reset_progress, Word, (Game
     GT_LOCAL(Object_08968ED8_1, local_0, 0u);
     mImageFace_set_owner_value_and_mark_dirty(game, pointer_cast<mImageFace>(self), a1);
     self->f234 = 0.0f;
-    local_0.f4 = bits_of(0.5f);
-    local_0.f0 = 0u;
+    local_0.center_y = bits_of(0.5f);
+    local_0.center_x = 0u;
     return mWidget_set_center(game, self, &local_0);
 }
 
@@ -365,7 +365,7 @@ GT_FUNCTION(0x089B5098u, mParallelActor_call_on_self_and_children, Void, (Game &
     }
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_089B5098_child> child = object->first_child; child != 0u; child = child->f54)
+        for (Ptr<Object_089B5098_child> child = object->first_child; child != 0u; child = child->next)
             call_slot(game, child, 0x1B8u, {child});
     }
 }
@@ -388,7 +388,7 @@ GT_FUNCTION(0x089B5140u, mParallelActor_set_bit_19_with_children, Void, (Game &g
     }
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->f54)
+        for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->next)
             call_slot(game, child, 0x1B4u, {child});
     }
 }
@@ -400,15 +400,15 @@ GT_FUNCTION(0x089B518Cu, mParallelActor_clear_bit_19_with_children, Void, (Game 
     }
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->f54)
+        for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->next)
             call_slot(game, child, 0x1B0u, {child});
     }
 }
 
 GT_FUNCTION(0x089B51D8u, mParallelActor_notify_children_and_latch_value, Word, (Game &game, Ptr<Object_089B5008> self)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_089B5098_child> object = self->first_child; object != 0u; object = object->f54)
-        call_pointer(game, object->f0->f1A0, {object});
+    for (Ptr<Object_089B5098_child> object = self->first_child; object != 0u; object = object->next)
+        call_pointer(game, object->method_table->f1A0, {object});
     const u32 result = self->limit;
     self->try_count = result;
     return result;
@@ -417,7 +417,7 @@ GT_FUNCTION(0x089B51D8u, mParallelActor_notify_children_and_latch_value, Word, (
 GT_FUNCTION(0x089B522Cu, mParallelActor_clear_children_state, Void, (Game &game, Ptr<Object_089B5008> self)) {
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->f54)
+        for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->next)
             call_slot(game, child, 0x19Cu, {child});
     }
     self->try_count = 0u;
@@ -432,8 +432,8 @@ GT_FUNCTION(0x089B530Cu, mParallelActor_advance, Word, (Game &game, Ptr<Object_0
     }
     GT_FRAME(0x20u);
     bool all = true;
-    for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->f54) {
-        if (call_pointer(game, child->f0->f1AC, {child, x}).v0 == 0u) all = false;
+    for (Ptr<Object_089B5098_child> child = self->first_child; child != 0u; child = child->next) {
+        if (call_pointer(game, child->method_table->f1AC, {child, x}).v0 == 0u) all = false;
         else (void)call_slot(game, child, 0x1B8u, {child});
     }
     if (!all) {

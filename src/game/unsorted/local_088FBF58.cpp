@@ -33,8 +33,8 @@ GT_FUNCTION(0x088FBF58u, Class_08CC4280_store_slot_and_update_item, Void, (Game 
         GT_FRAME(0x30u);
         const Ptr<Object_088FBE28_slots> pool = address_of(self->slots);
         const u32 index = func_08B1BE48(game, argument_value->f10);
-        const Ptr<Object_088FBE28_slot> source = pool->f18;
-        const Ptr<Object_088FBE28_slot> slot = address_of(pool->f0[index]);
+        const Ptr<Object_088FBE28_slot> source = pool->source_slot;
+        const Ptr<Object_088FBE28_slot> slot = address_of(pool->slot_array[index]);
         const u32 value = source->f0;
         const Ptr<Object_088FBF58_held> held = slot->f4.f0;
         slot->f0 = value;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088FBF58u, Class_08CC4280_store_slot_and_update_item, Void, (Game 
             }
             target->f0 = incoming;
         }
-        pool->f18 = slot;
+        pool->source_slot = slot;
     }
     update_current_item_for_object(game, pointer_cast<Object_088FBC1C>(self), argument_value, extra);
 }

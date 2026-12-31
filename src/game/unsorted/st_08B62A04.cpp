@@ -53,14 +53,14 @@ GT_FUNCTION(0x08B62A04u, VmiClassTypeInfo_do_upcast_result, Word, (Game &game, P
             record_flags &= ~2u;
             put(game, frame.at(4u), record_flags);
         }
-        const Ptr<Object_08B62A04_merged_object> previous = out->fC;
+        const Ptr<Object_08B62A04_merged_object> previous = out->previous;
         if (previous == 0u) {
             const u32 kind = word(game, frame.at(0u));
             const u32 merged_flags = word(game, frame.at(4u));
             const Ptr<Object_08B62A04_merged_object> merged_object = word(game, frame.at(0xCu));
             out->f8 = word(game, frame.at(8u));
-            out->f0 = kind;
-            out->fC = merged_object;
+            out->base = kind;
+            out->previous = merged_object;
             out->f4 = merged_flags;
             if (static_cast<s32>(merged_flags) < 4) {
                 return 1u;
@@ -76,11 +76,11 @@ GT_FUNCTION(0x08B62A04u, VmiClassTypeInfo_do_upcast_result, Word, (Game &game, P
             }
             continue;
         }
-        const u32 current_kind = out->f0;
+        const u32 current_kind = out->base;
         const u32 record_kind = word(game, frame.at(0u));
         if (current_kind != record_kind) {
             out->f4 = 2u;
-            out->f0 = 0u;
+            out->base = 0u;
             return 1u;
         }
         if (current_kind == 0u) {

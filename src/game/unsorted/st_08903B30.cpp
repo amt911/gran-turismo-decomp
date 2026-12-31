@@ -71,7 +71,7 @@ GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<O
     const float dx = end.x - p.x;
     const float dy = end.y - p.y;
     const float dz = end.z - p.z;
-    const s32 count = cell->f0;
+    const s32 count = cell->count;
     if (count <= 0) {
         return 0u;
     }
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08903B30u, intersect_segment_with_cell_2, Word, (Game &game, Ptr<O
     float best_v = 0.0f;
     float best_w = 0.0f;
     Vec normal{0.0f, 0.0f, 0.0f};
-    Ptr<u16> list = cell->f8;
+    Ptr<u16> list = cell->list;
     for (s32 i = 0; i < count; ++i, ++list) {
         const u32 triangle = *list;
         const Vec va = at(vertex(triangle, 0u));

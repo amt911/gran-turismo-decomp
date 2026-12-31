@@ -21,13 +21,13 @@ u32 bswap32(u32 v) {
 GT_FUNCTION(0x08890A1Cu, get_entry_item_address, Word, (Game &game, Ptr<u32> self, u32 major_index, u32 minor_index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08890A1C_r> record = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
-    const u32 first_marker = bswap32(record->f4);
-    const Ptr<Object_08890A1C_a2v> table = (first_marker == 0u) ? bswap32(record->fDC) + *self
-                                  : bswap32(record->fDC);
+    const u32 first_marker = bswap32(record->first_marker);
+    const Ptr<Object_08890A1C_a2v> table = (first_marker == 0u) ? bswap32(record->table) + *self
+                                  : bswap32(record->table);
     const Ptr<Object_08890A1C_a2v> entry = table + (major_index << 5);
-    const u32 second_marker = bswap32(record->f4);
-    const u32 start = (second_marker == 0u) ? bswap32(entry->f14) + *self
-                                  : bswap32(entry->f14);
+    const u32 second_marker = bswap32(record->first_marker);
+    const u32 start = (second_marker == 0u) ? bswap32(entry->offset) + *self
+                                  : bswap32(entry->offset);
     return start + (minor_index << 4);
 }
 

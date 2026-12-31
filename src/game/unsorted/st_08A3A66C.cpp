@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A3E7FCu, mGpb_construct_2, Void, (Game &game, Ptr<mGpb> self, u3
             cxa_guard_release(game, &g_m_gpb_is_ready);
         }
         member = self->inner.f0;
-        self->inner.f4 = pointer_cast<Object_08C1B6D0>(&g_m_gpb_methods);
+        self->inner.method_table = pointer_cast<Object_08C1B6D0>(&g_m_gpb_methods);
     }
     func_08A3D710(game, member, source);
 }

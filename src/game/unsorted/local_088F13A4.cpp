@@ -30,11 +30,11 @@ GT_FUNCTION(0x088F13A4u, update_element_flag, Word, (Game &game, Ptr<Object_088F
     const Ptr<Object_08BB8758_result> table = owner->table;
     u32 kind = 0u;
     if (index < 8u) kind = table->f24[index].f0;
-    if (func_088EF910(game, owner->f18) == 0u) return self->f0;
+    if (func_088EF910(game, owner->f18) == 0u) return self->count;
     const auto finish = [&](bool set) {
-        const u32 flags = self->f4F;
-        self->f4F = set ? flags | 2u : flags & ~2u;
-        return u32(self->f0);
+        const u32 flags = self->flags;
+        self->flags = set ? flags | 2u : flags & ~2u;
+        return u32(self->count);
     };
     if (table->f6B == 0u) return finish(true);
     const u32 object = get_entry_vehicle_2(game, owner->vehicle, value);
@@ -47,10 +47,10 @@ GT_FUNCTION(0x088F13A4u, update_element_flag, Word, (Game &game, Ptr<Object_088F
     if (total <= 0 || hits != total) return finish(true);
     const u32 second = owner->watcher;
     const float amount = call_virtual(game, second, 0x14u, {second}).f0;
-    float level = self->f14;
+    float level = self->level;
     if (level < amount * 0.5f) level += amount;
     if (call_virtual(game, second, 0x3Cu, {second, frame.at(0u)}).v0 != 0u && !(level < float_at(game, frame.at(0u)))) return finish(true);
-    if ((self->f4F & 2u) != 0u && self->f50 == 0u) {
+    if ((self->flags & 2u) != 0u && self->f50 == 0u) {
         const u32 result = compute_stepped_amount(game, kind, 0x64u);
         append_pair(game, self, result, 5u);
     }

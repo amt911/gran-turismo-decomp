@@ -82,8 +82,8 @@ GT_FUNCTION(0x089C5148u, draw_transformed_textured_vertices, Void, (Game &game, 
             record->fF = 0u;
             const Ptr<Object_089C5148_offset_source> offset_source = word(game, frame.at(0x18u));
             if (offset_source != 0u) {
-                put_float(game, frame.at(0u), add_r2064(first_pairs[index].f0, offset_source->f18));
-                put_float(game, frame.at(4u), add_r2064(first_pairs[index].f4, offset_source->f1C));
+                put_float(game, frame.at(0u), add_r2064(first_pairs[index].x, offset_source->f18));
+                put_float(game, frame.at(4u), add_r2064(first_pairs[index].y, offset_source->f1C));
             } else {
                 put(game, frame.at(0x30u), block);
                 transform_point2_copy(game, frame.at(0u), word(game, frame.at(0x14u)), first_pairs + 8u * index);

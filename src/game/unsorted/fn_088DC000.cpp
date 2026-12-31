@@ -164,13 +164,13 @@ GT_FUNCTION(0x088DC858u, get_entry_control_type, Word, (Game &game, Ptr<Object_0
     if (i >= 0) {
         GT_FRAME(0x10u);
         if (i < static_cast<s32>(func_088D9F80(game, self)))
-            value = self->slot_table->f0[i].is_player;
+            value = self->slot_table->entries[i].is_player;
     }
     return value;
 }
 
 GT_FUNCTION(0x088DC8C0u, check_entry_id_active, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
-    const Ptr<Object_088E7E94> record = address_of(self->slot_table->f0[id]);
+    const Ptr<Object_088E7E94> record = address_of(self->slot_table->entries[id]);
     u32 result = 1u;
     if (record->is_player != 0u && (record->attached_vector == 0u || self->online_link_ready == 0u)) result = 0u;
     return result;
@@ -183,7 +183,7 @@ GT_FUNCTION(0x088DC90Cu, get_entry_type, Word, (Game &game, Ptr<Object_08865F04_
     if (i >= 0) {
         GT_FRAME(0x10u);
         if (i < static_cast<s32>(func_088D9F80(game, self)))
-            type = self->slot_table->f0[i].entry_type;
+            type = self->slot_table->entries[i].entry_type;
     }
     return type;
 }
@@ -195,7 +195,7 @@ GT_FUNCTION(0x088DCD28u, get_entry_vehicle, Word, (Game &game, Ptr<Object_08865F
     if (i >= 0) {
         GT_FRAME(0x10u);
         const auto count = static_cast<s32>(func_088D9F80(game, self));
-        if (i < count) value = self->slot_table->f0[i].linked_object;
+        if (i < count) value = self->slot_table->entries[i].linked_object;
     }
     return value;
 }
@@ -206,7 +206,7 @@ GT_FUNCTION(0x088DCD90u, get_entry_vehicle_2, Word, (Game &game, Ptr<Object_0886
     if (i >= 0) {
         GT_FRAME(0x10u);
         const auto count = static_cast<s32>(func_088D9F80(game, self));
-        if (i < count) value = self->slot_table->f0[i].linked_object;
+        if (i < count) value = self->slot_table->entries[i].linked_object;
     }
     return value;
 }
@@ -229,7 +229,7 @@ GT_FUNCTION(0x088DCDF8u, count_entries_by_object_value, Word, (Game &game, Ptr<O
 
 // get_entry_object_value(this, i) -> virtual +0x4C of slot i's object (760-byte slots at +0xC0), 0 without one.
 GT_FUNCTION(0x088DCEACu, get_entry_object_value, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
-    const Ptr<Object_088DCEAC_object> object = pointer_cast<Object_088DCEAC_object>(self->slot_table->f0[id].linked_object);
+    const Ptr<Object_088DCEAC_object> object = pointer_cast<Object_088DCEAC_object>(self->slot_table->entries[id].linked_object);
     if (object != 0u) return call_pointer(game, object->f0->f4C, {object}).v0;
     return 0u;
 }
@@ -240,7 +240,7 @@ GT_FUNCTION(0x088DD0E4u, is_entry_value_below_minus_one, Word, (Game &game, Ptr<
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (func_088D9F80(game, self) != 0u)
-        result = static_cast<s32>(self->slot_table->f0[i].f1FC) < -1 ? 1u : 0u;
+        result = static_cast<s32>(self->slot_table->entries[i].f1FC) < -1 ? 1u : 0u;
     return result;
 }
 
@@ -254,7 +254,7 @@ GT_FUNCTION(0x088DD714u, set_up_race_entry_if_allowed, Void, (Game &game, Ptr<Ob
     if (get_entry_type(game, self, index) != 1u) return;
     const u32 answer_2 = u8_at(game, self + 0x22u);
     if (answer_2 != 0u) return;
-    if (is_effective_flag_set(game, address_of(self->slot_table->f0[index])) != 0u) {
+    if (is_effective_flag_set(game, address_of(self->slot_table->entries[index])) != 0u) {
         const Ptr<Object_08891080_2> object = word(game, self + 0x148u);
         call_virtual(game, object, 0x38u, {object, index});
     }
@@ -315,7 +315,7 @@ GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> 
     if (race->race_session.channel.depth != 0u) func_088E77C0(game);
     for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, race)); ++index) {
         race->entry_flags[index].f0 = 1u;
-        const Ptr<Object_088E7E94> car = address_of(race->slot_table->f0[index]);
+        const Ptr<Object_088E7E94> car = address_of(race->slot_table->entries[index]);
         if (car->entry_type != 1u) continue;
         const Ptr<Object_08891080_2> world = word(game, race + 0x148u);
         const u32 player = car->is_player == 1u ? 1u : 0u;
@@ -346,7 +346,7 @@ GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> 
         const u32 cars = func_088D9F80(game, race);
         for (u32 index = 0u; signed_of(index) < signed_of(cars); ++index) {
             if (get_entry_control_type(game, race, index) != 0u) continue;
-            const Ptr<Object_088E7E94> car = address_of(race->slot_table->f0[index]);
+            const Ptr<Object_088E7E94> car = address_of(race->slot_table->entries[index]);
             const Ptr<Object_088DE24C_2> car_session = session();
             record_session(car_session, 0xEu, find_position_of_id(game, race, index));
             const Ptr<Object_088DE24C_2> position_session = session();
@@ -364,23 +364,23 @@ GT_FUNCTION(0x088DDB6Cu, finish_race, Void, (Game &game, Ptr<Object_08865F04_2> 
         }
         const u32 chosen = find_nth_matching_entry(game, race, 0u);
         if (signed_of(chosen) >= 0) {
-            const Ptr<Object_088DDA18_entry> entry = race->race_session.channel.node.f8.f0 + chosen * 0xD0u;
+            const Ptr<Object_088DDA18_entry> entry = race->race_session.channel.node.f8.count + chosen * 0xD0u;
             static constexpr u32 kKeys[] = {0x1Au, 0x1Bu, 0x1Cu, 0x1Du, 0x1Eu, 0x1Fu, 0x21u, 0x22u, 0x23u, 0x24u, 0x25u, 0x26u};
             for (u32 index = 0u; index < 12u; ++index) record(kKeys[index], entry->f0[index]);
             record(0x20u, chosen);
             const Ptr<Object_08891080_2> world = word(game, race + 0x148u);
             if (call_virtual(game, world, 0x7Cu, {world, chosen, entry}).v0 != 0u) {
-                record(0x2Fu, truncated_word(psp_mul(entry->f34, float_of(0x447A0000u))));
+                record(0x2Fu, truncated_word(psp_mul(entry->time_seconds, float_of(0x447A0000u))));
                 const u32 entries = func_088E444C(game, session());
                 if (signed_of(entries) > 0) {
-                    const s32 laps = quotient(signed_of(entry->f38), signed_of(entries + 0xCu));
+                    const s32 laps = quotient(signed_of(entry->lap_progress), signed_of(entries + 0xCu));
                     float first = 0.0f;
                     float second = 0.0f;
                     if (laps != 0) {
                         const float count = static_cast<float>(laps);
-                        const s32 extra = signed_of(entry->f40);
+                        const s32 extra = signed_of(entry->extra_distance);
                         const float scale = float_of(0x461C4000u);
-                        const s32 covered = signed_of(entry->f3C);
+                        const s32 covered = signed_of(entry->covered_distance);
                         const s32 difference =
                             static_cast<s32>(static_cast<u32>(laps) - static_cast<u32>(covered) + static_cast<u32>(extra));
                         first = psp_mul(static_cast<float>(difference) / count, scale);
@@ -461,7 +461,7 @@ GT_FUNCTION(0x088DE348u, shut_down_race_members, Void, (Game &game, Ptr<Object_0
         }
         const Ptr<Object_08891080_2> owner = word(game, self + 0x148u);
         const Ptr<Object_0887B1F4_table_v2> vtable = owner->method_table;
-        const u32 slot = vtable->f70;
+        const u32 slot = vtable->slot;
         const Ptr<Object_088DE24C_2> object = self->race_session.channel.node.f4;  // read in the jalr's delay slot, before the virtual call
         const u32 value = call_pointer(game, slot, {owner}).v0;
         func_088E49D0(game, object, value);
@@ -520,7 +520,7 @@ GT_FUNCTION(0x088DEA1Cu, queue_race_event, Word, (Game &game, Ptr<Object_08865F0
     };
     auto fallback = [&](u32 target) -> u32 {
         put(game, frame.at(0x8), word1);
-        put(game, frame.at(0x4), self->lock.channel.node.f8.f0);
+        put(game, frame.at(0x4), self->lock.channel.node.f8.count);
         put(game, frame.at(0xC), word2);
         put(game, frame.at(0x10), 0xFFFFFFFFu);
         put(game, frame.at(0x0), 0u);
@@ -546,14 +546,14 @@ GT_FUNCTION(0x088DEA1Cu, queue_race_event, Word, (Game &game, Ptr<Object_08865F0
     if (RaceParameter_with_ghost(game, inner) != 0u && slot == 0u) previous = claim_next_free_car(game, self);
     const u32 offset = slot * 760u;
     const Ptr<Object_088D9B9C_table> table = self->slot_table;
-    fill_event(self->lock.channel.node.f8.f0, previous);
+    fill_event(self->lock.channel.node.f8.count, previous);
     func_088E7E94(game, table + offset, word1, word2);
     const Ptr<Object_088DEA1C_entry> entry = self->slot_table + offset;
     entry->f13 = 0u;
     entry->f1FC = previous;
     if (word3 != 0u) set_mirrored_word(game, self->slot_table + offset, word3->f10);
     if (previous != 0xFFFFFFFFu) {
-        const Ptr<Object_088E7E94> other = address_of(self->slot_table->f0[previous]);
+        const Ptr<Object_088E7E94> other = address_of(self->slot_table->entries[previous]);
         other->f1FC = 0xFFFFFFFEu;
         other->f13 = 0u;
     }
@@ -590,7 +590,7 @@ GT_FUNCTION(0x088DECFCu, set_slot_object_count, Word, (Game &game, Ptr<Object_08
     if (static_cast<s32>(count_bits) > 0) {
         u32 selection = 0u;
         if (static_cast<s32>(mode) >= 3) selection = static_cast<s32>(mode) < 5 ? 1u : (mode == 5u ? 2u : 0u);
-        const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[first]);
+        const Ptr<Object_088E7E94> entry = address_of(self->slot_table->entries[first]);
         func_088E8A0C(game, entry, selection);
     }
     return 1u;
@@ -604,7 +604,7 @@ GT_FUNCTION(0x088DEF1Cu, update_car_slots, Void, (Game &game, Ptr<Object_08865F0
     const bool waiting = RaceParameter_online_on(game, object + 4u) != 0u && object->online_link_ready == 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
         const u32 number = static_cast<u32>(index);
-        const Ptr<Object_088E7E94> slot = address_of(object->slot_table->f0[number]);
+        const Ptr<Object_088E7E94> slot = address_of(object->slot_table->entries[number]);
         const u32 field_90 = object->timestamp_low;
         const u32 field_94 = object->timestamp_high;
         const bool unused = slot->is_player < 1u;
@@ -807,7 +807,7 @@ GT_FUNCTION(0x088DF790u, reset_race_state_and_entries, Void, (Game &game, Ptr<Ob
 
     if (word(game, self + 0x14Cu) != 0u) clear_slots_2(game, word(game, self + 0x14Cu));
     stop_race_session_and_unlock(game, self, 0u, 0u);
-    const Ptr<Object_088DDA18_entry> buffer = self->race_session.channel.node.f8.f0;
+    const Ptr<Object_088DDA18_entry> buffer = self->race_session.channel.node.f8.count;
     put(game, self + 0x638u, 0u);
     frame.close();
     gt_libc_memset(game, pointer_cast<u8>(buffer), 0u, 0x340u);
@@ -906,7 +906,7 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
     };
     const auto invoke_callback = [&](u32 mode) {
         const Ptr<Object_0888B208> callback = word(game, self + 0x134u);
-        call_virtual(game, callback, 0x4Cu, {callback, mode, self->slot_mask[0u].f0[0u]});
+        call_virtual(game, callback, 0x4Cu, {callback, mode, self->slot_mask[0u].bitmask[0u]});
         after_reset();
     };
     const auto resume = [&]() {
@@ -992,7 +992,7 @@ GT_FUNCTION(0x088DFF0Cu, update_race_frame, Void, (Game &game, Ptr<Object_08865F
             return;
         }
         if (is_match_id_confirmed_2(game, self->race_session.channel.node.f4) != 0u) {
-            schedule_delayed_deadline(game, self, self->race_session.channel.node.f8.f4, 1u, 0xFFFFFFFFu);
+            schedule_delayed_deadline(game, self, self->race_session.channel.node.f8.interrupt_state, 1u, 0xFFFFFFFFu);
         }
         finish(false);
         return;

@@ -26,7 +26,7 @@ GT_FUNCTION(0x088BBDB8u, find_next_unmarked_record, Word, (Game &game, Ptr<Objec
 
 // (s8 at a0+1 * 0.01 + 1.0, at least 0.1) * f12, returned in f0.
 GT_FUNCTION(0x088BD23Cu, scale_by_percent_adjustment, Float, (Game &game, Ptr<Object_088BD23C> self, float scale)) {
-    const s32 raw = self->f1;
+    const s32 raw = self->percent_adjustment;
     float value = static_cast<float>(raw) * float_of(0x3C23D70Au) + 1.0f;
     if (value < float_of(0x3DCCCCCDu)) value = float_of(0x3DCCCCCDu);
     return value * scale;

@@ -27,8 +27,8 @@ GT_FUNCTION(0x0889349Cu, invoke_stored_callback, Word, (Game &game, Ptr<Object_0
 
 // Returns word(rt, self) + (signed byte at word(rt, self)) * 0x26D0 + 0xFD8.
 GT_FUNCTION(0x08893768u, get_current_block_address, Word, (Game &game, Ptr<Object_088936D4> self)) {
-    const Ptr<Object_088934C4> base = self->f0;
-    const s32 index = base->f0;
+    const Ptr<Object_088934C4> base = self->buffers;
+    const s32 index = base->first_index;
     return static_cast<u32>(static_cast<s32>(base) + index * 0x26D0 + 0xFD8);
 }
 
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08895580u, has_valid_header, Word, (Game &game, u32 handle)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08895580_p> p = func_08894B68(game, handle);
     u32 result = 0u;
-    if (__builtin_bswap32(p->f0) == 0x4D4E504Cu) {
+    if (__builtin_bswap32(p->magic) == 0x4D4E504Cu) {
         if (__builtin_bswap32(p->f4) == 0x64u) result = 1u;
     }
     return result;
@@ -90,8 +90,8 @@ GT_FUNCTION(0x088970ECu, set_grove_ai_parameter, Void, (Game &game, Ptr<Object_0
     if (value < 0x65) {
         clamped = value < 0 ? 0u : static_cast<u32>(static_cast<s32>(static_cast<s8>(value)));
     }
-    const Ptr<Object_088970EC_target> target = self->f0;
-    target->fA8.f5 = clamped + 1u;
+    const Ptr<Object_088970EC_target> target = self->target;
+    target->cell.f5 = clamped + 1u;
 }
 
 // Sets this->vtable = 0x08CC20A8, calls virtual +4 on the objects at +0x38 and +0x30 and clears both fields, then tail-calls 0x088F897C(this).

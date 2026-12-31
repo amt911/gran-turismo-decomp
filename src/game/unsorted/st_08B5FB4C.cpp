@@ -269,8 +269,8 @@ GT_FUNCTION(0x08B64CD0u, Ctype_construct, Void, (Game &game, Ptr<Object_08B64CD0
 GT_FUNCTION(0x08B6534Cu, invoke_event_callbacks, Void, (Game &game, Ptr<Object_08B6534C> self, u32 value)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    for (Ptr<Object_08B6534C_node> node = self->callback_list; node != 0u; node = node->f0) {
-        call_pointer(game, node->f4, {value, self, node->f8});
+    for (Ptr<Object_08B6534C_node> node = self->callback_list; node != 0u; node = node->next) {
+        call_pointer(game, node->callback, {value, self, node->callback_data});
     }
 }
 

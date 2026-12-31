@@ -99,8 +99,8 @@ GT_FUNCTION(0x0886ECD4u, Class_08CBF7D8_handle_tagged_command, Void, (Game &game
     }
     if (mode5 == 0u) return;
     if (mode2 != 0u) {
-        const Ptr<Object_0886ECD4_table> table = arg->f0;
-        const u32 method = table->fC;
+        const Ptr<Object_0886ECD4_table> table = arg->table;
+        const u32 method = table->method;
         const u32 source = func_08AC26BC(game, command);
         const float fallback = call_address(game, method, {arg, source}).f0;
         const Ptr<Object_08872150> scene = self->child;
@@ -152,14 +152,14 @@ GT_FUNCTION(0x08880BACu, destroy_object_before_free, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x088822CCu, build_plane_from_normal_point, Void, (Game &game, Ptr<Vector4> dest, Ptr<Object_088822CC_1> src)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local_0, 0u);
-    dest->x = src->f10;
-    dest->y = src->f14;
+    dest->x = src->x;
+    dest->y = src->y;
     bits(local_0.w) = 0u;
-    dest->z = src->f18;
-    dest->w = src->f1C;
-    const float z = src->f38;
-    const float x = src->f30;
-    const float y = src->f34;
+    dest->z = src->z;
+    dest->w = src->w;
+    const float z = src->point_z;
+    const float x = src->point_x;
+    const float y = src->point_y;
     local_0.z = z;
     local_0.x = x;
     local_0.y = y;
@@ -180,9 +180,9 @@ GT_FUNCTION(0x088858B0u, detach_and_release_archive, Void, (Game &game, Ptr<Obje
         const Ptr<Object_08AF8590> table = self->second_node.f8[0u];
         const u32 offset = u8_at(game, table + 0x25u) * 8u + 0x10u;
         const Ptr<Object_088858B0_slot> slot = table + offset;
-        const u32 child = slot->f8;
+        const u32 child = slot->child;
         slot->f4 = 0u;
-        slot->f8 = 0u;
+        slot->child = 0u;
         release_block(game, child);
         self->container.f8[0u] = 0u;
     }

@@ -81,17 +81,17 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
         const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;
         const Ptr<Object_08BBD3B4> object = pair_value->f0;
         if (block != 0u) {
-                             Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                             Ptr<Object_0890F1C0_address> use_count = address_of(block->use_count);
                              use_count->f0 += 1u;
                          }
         local_8[2] = handle;
         if (block != 0u) {
             {
-                Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                Ptr<Object_0890F1C0_address> use_count = address_of(block->use_count);
                 use_count->f0 += 1u;
             }
             {
-                Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                Ptr<Object_0890F1C0_address> use_count = address_of(block->use_count);
                 use_count->f0 += 1u;
             }
         }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
         control->f10 = object;
         control->f14 = block;
         if (block != 0u) {
-                             Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                             Ptr<Object_0890F1C0_address> use_count = address_of(block->use_count);
                              use_count->f0 += 1u;
                          }
         local_14 = control;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
     out->f0 = local_8[2];
     if (held != previous) {
         if (held != 0u) {
-                               Ptr<Object_0890F1C0_address> use_count = address_of(held->f4);
+                               Ptr<Object_0890F1C0_address> use_count = address_of(held->use_count);
                                use_count->f0 += 1u;
                            }
         const Ptr<Object_088AFBA4_owner_v2> old = out->f4;

@@ -116,7 +116,7 @@ GT_FUNCTION(0x0888C0E4u, Class_08CC1B78_trigger_pending_entry_slot, Word, (Game 
     u32 result = 0u;
     GT_FRAME(0x30u);
     const Ptr<Object_0888C0E4_flags> flags = func_0889417C(game, self->fC);
-    const u32 flag_bits = flags->f0;
+    const u32 flag_bits = flags->flag_bits;
     const Ptr<Object_088D1858_2> pending = pointer_cast<Object_088D1858_2>(self->entry_list->race_session.channel.head);
     if ((flag_bits & 0x20u) == 0u) return flags;
     const Ptr<u8> entry = get_slot_subobject(game, self->entry_list, key);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0888E62Cu, Class_08CC1B78_try_dispatch_flagged_entry, Word, (Game 
     u32 result = 0u;
     GT_FRAME(0x40u);
     const Ptr<Object_0888E62C_flags> flags = func_0889417C(game, self->fC);
-    const u32 flag_bits = flags->f0;
+    const u32 flag_bits = flags->flag_bits;
     const Ptr<Object_088D1858_2> pending = pointer_cast<Object_088D1858_2>(self->entry_list->race_session.channel.head);
     if ((flag_bits & 0x40u) == 0u) {
         if ((flag_bits & 4u) == 0u) return flag_bits & 4u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x0888E62Cu, Class_08CC1B78_try_dispatch_flagged_entry, Word, (Game 
     const u32 method = object->f0->f10;
     low_word_before(game, method);
     const float duration = call_pointer(game, method, {object}).f0;
-    const u32 timed = flags->f0 & 4u;
+    const u32 timed = flags->flag_bits & 4u;
     if (timed != 0u && !(5.0f <= time / duration)) return timed;
     put16(game, frame.at(0u), key);
     put8(game, self->entry_list->race_session.channel.head, 0u);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x0888E62Cu, Class_08CC1B78_try_dispatch_flagged_entry, Word, (Game 
 // Returns the word at [row a1][column a2] of the two-column table at +0x1B0 of the block self (self) points to.
 GT_FUNCTION(0x0888EBF4u, get_table_entry, Word, (Game &game, Ptr<Object_0885CCDC_2> self, u32 row, u32 column)) {
     const Ptr<Object_0888EBE0_answer> table = self->answer;
-    return table->f1B0[row * 2u + column];
+    return table->table_entries[row * 2u + column];
 }
 
 } // namespace gt::game

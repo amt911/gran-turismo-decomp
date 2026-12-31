@@ -25,8 +25,8 @@ using namespace structured;
 GT_FUNCTION(0x08962A20u, destroy_shared_object, Word, (Game &game, Ptr<Object_08962918> self)) {
     GT_FRAME(0x10u);
     func_08B28BE0(game);
-    const u32 left = destroy_block_nodes_and_mutex(game, address_of(self->f8));
-    const Ptr<Object_08962A20_block> block = self->f4;
+    const u32 left = destroy_block_nodes_and_mutex(game, address_of(self->block_nodes));
+    const Ptr<Object_08962A20_block> block = self->block;
     if (block == 0u) return left;
     if (!count_down(game, block + 4u)) return 1u;
     call_virtual(game, block, 8u, {block});

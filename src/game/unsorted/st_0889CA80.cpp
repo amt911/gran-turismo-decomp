@@ -52,11 +52,11 @@ GT_FUNCTION(0x0889D910u, clear_entries_locked, Word, (Game &game, Ptr<Object_088
 // When a0 holds a helper pointer at +4, calls its first virtual (helper, value at +0) and clears both fields.
 GT_FUNCTION(0x0889D940u, release_through_helper, Void, (Game &game, Ptr<Object_0889D940> self)) {
     GT_FRAME(0x10u);
-    const u32 helper = self->f4;
+    const u32 helper = self->helper;
     if (helper == 0u) return;
     call_virtual(game, helper, 0u, {helper, self->f0});
     self->f0 = 0u;
-    self->f4 = 0u;
+    self->helper = 0u;
 }
 
 // Configures the view at self + 0x30 (mode, byte flag, c), then tail-calls 0x0891570C(view, *a, object).

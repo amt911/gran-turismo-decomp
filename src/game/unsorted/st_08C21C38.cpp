@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C24530u, find_first_not_of_2, Word, (Game &game, Ptr<Object_08C2
 GT_FUNCTION(0x08C24838u, construct_string_from_signed_byte, Void, (Game &game, Ptr<Object_08C24838> out, u32 length, u32 character, u32)) {
     GT_FRAME(0x10u);
     const u32 signed_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
-    out->f0 = make_filled_string(game, length, signed_byte);
+    out->string_object = make_filled_string(game, length, signed_byte);
 }
 
 // Makes two temporary strings from the two words at t0, runs the getter of self (a0) on the object at *a2 and then the

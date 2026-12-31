@@ -73,20 +73,20 @@ GT_FUNCTION(0x08ADC4E0u, lookup_sorted_table_entry, Word, (Game &game, u32 owner
     };
     if (try_add_record_reference(game, owner) == 0u) return finish();
     const Ptr<Object_08ADC4E0_block> block = get_live_record(game, local_0, text_08C90EEC);
-    if (block == 0u || block->f3C == 0u) return finish();
+    if (block == 0u || block->entries == 0u) return finish();
     if (out_type != 0u) *out_type = 0xFFFFFFFFu;
     // The two other outputs live in the frame, where the callees may change them: read them again at every use.
     if (local_4 != 0u) put(game, local_4, 0u);
     if (local_8 != 0u) put(game, local_8, 0u);
-    s32 high = signed_of(block->f40 - 1u);
+    s32 high = signed_of(block->entry_count - 1u);
     if (high < 0) return finish();
     s32 low = 0;
     u32 middle = 0u;
     Ptr<Object_08ADC4E0_entry_field> entry_field = 0u;
     for (;;) {
         middle = static_cast<u32>(low) + static_cast<u32>(signed_of(static_cast<u32>(high) - static_cast<u32>(low)) >> 1);
-        entry_field = address_of(block->f3C->f0[middle + 1u]);
-        const s32 order = signed_of(gt_libc_strcmp(game, block->f14 + entry_field->f4, key));
+        entry_field = address_of(block->entries->f0[middle + 1u]);
+        const s32 order = signed_of(gt_libc_strcmp(game, block->string_base + entry_field->f4, key));
         if (order > 0) {
             high = signed_of(middle - 1u);
         } else {
@@ -100,17 +100,17 @@ GT_FUNCTION(0x08ADC4E0u, lookup_sorted_table_entry, Word, (Game &game, u32 owner
     if (kind == 0u) {
         bool found = false;
         if (static_cast<s32>(middle) > 0) {
-            const Ptr<Object_08ADC4E0_entry_field> previous = address_of(block->f3C->f0[middle]);
-            if (gt_libc_strcmp(game, block->f14 + previous->f4, key) == 0u) {
+            const Ptr<Object_08ADC4E0_entry_field> previous = address_of(block->entries->f0[middle]);
+            if (gt_libc_strcmp(game, block->string_base + previous->f4, key) == 0u) {
                 field = previous;
                 kind = field->f0 >> 28;
                 found = true;
             }
         }
         if (!found) {
-            if (!(static_cast<s32>(middle) < signed_of(block->f40 - 1u))) return finish();
-            field = address_of(block->f3C->f0[middle + 2u]);
-            if (gt_libc_strcmp(game, block->f14 + field->f4, key) != 0u) return finish();
+            if (!(static_cast<s32>(middle) < signed_of(block->entry_count - 1u))) return finish();
+            field = address_of(block->entries->f0[middle + 2u]);
+            if (gt_libc_strcmp(game, block->string_base + field->f4, key) != 0u) return finish();
             kind = field->f0 >> 28;
         }
     }
@@ -223,15 +223,15 @@ GT_FUNCTION(0x08ADCB94u, get_group_entry_count, Word, (Game &game, u32 self, s32
     const Ptr<Object_08ADBFE0_object> object = get_live_record(game, self, text_08C90F5C);
     u32 result = 0u;
     if (object != 0u) {
-        const Ptr<Object_08ADBFE0_table> entries = object->f34;
+        const Ptr<Object_08ADBFE0_table> entries = object->table;
         if (entries != 0u) {
-            const s32 count = static_cast<s32>(object->f38);
+            const s32 count = static_cast<s32>(object->entry_count);
             if (index < count) {
                 if (index < 0) {
                     result = static_cast<u32>(count);
                 } else {
-                    const u32 offset = entries->f8[index];
-                    if (offset != 0u) result = word(game, object->f14 + offset + 0x4u);
+                    const u32 offset = entries->offsets[index];
+                    if (offset != 0u) result = word(game, object->base_offset + offset + 0x4u);
                 }
             }
         }
@@ -247,13 +247,13 @@ GT_FUNCTION(0x08ADCC14u, get_table_cell_low_bit, Word, (Game &game, u32 value, s
     u32 result = 0u;
     do {
         if (obj == 0u) break;
-        const Ptr<Object_08ADBFE0_table> table = obj->f34;
+        const Ptr<Object_08ADBFE0_table> table = obj->table;
         if (table == 0u) break;
         if (index1 < 0) break;
-        if (static_cast<s32>(obj->f38) - 1 < index1) break;
-        const u32 entry1 = table->f8[index1];
+        if (static_cast<s32>(obj->entry_count) - 1 < index1) break;
+        const u32 entry1 = table->offsets[index1];
         if (entry1 == 0u) break;
-        const u32 base = obj->f14;
+        const u32 base = obj->base_offset;
         if (index2 < 0) break;
         const Ptr<Object_08ADCC14_cell> cell = base + entry1;
         if (static_cast<s32>(cell->f4) - 1 < index2) break;
@@ -309,12 +309,12 @@ GT_FUNCTION(0x08ADCDE8u, get_row_cell, Word, (Game &game, u32 value, s32 row, s3
     const Ptr<Object_08ADCDE8_found> found = get_live_record(game, value, text_08C90FBC);
     u32 answer = 0u;
     if (found != 0u) {
-        const Ptr<Object_08ADCDE8_table> table = found->f28;
-        if (table != 0u && row >= 0 && !(static_cast<s32>(found->f30 - 1u) < row)) {
+        const Ptr<Object_08ADCDE8_table> table = found->table;
+        if (table != 0u && row >= 0 && !(static_cast<s32>(found->row_count - 1u) < row)) {
             if (column >= 0) {
-                if (!(static_cast<s32>(table->f8[row].f0 - 1u) < column)) {
+                if (!(static_cast<s32>(table->rows[row].f0 - 1u) < column)) {
                     const u32 base = found->f14;
-                    const Ptr<Object_08ADCDE8_cell> cell = base + table->f8[row].f4 + static_cast<u32>(column) * 12u;
+                    const Ptr<Object_08ADCDE8_cell> cell = base + table->rows[row].f4 + static_cast<u32>(column) * 12u;
                     if (out != 0u) {
                         out->f0 = base + cell->f0;
                         out->f4 = cell->f4;
@@ -439,20 +439,20 @@ GT_FUNCTION(0x08ADD8D8u, decode_named_entry_strings, Void, (Game &game, u32 tabl
     if (guard != 0u) return;
     const Ptr<Object_08ADC4E0_block> table = get_live_record(game, table_id, 0u);
     if (table == 0u) return;
-    if (table->f3C == 0u) return;
+    if (table->entries == 0u) return;
     const s32 name_number = signed_of(name);
     // Names from the first count up to the second one are used as they are; the others are searched.
-    const bool direct = name_number >= s32_at(game, table + 0x3Cu) && name_number < table->f4C;
+    const bool direct = name_number >= s32_at(game, table + 0x3Cu) && name_number < table->name_number_limit;
     if (!direct) {
-        s32 count = signed_of(table->f40);
+        s32 count = signed_of(table->entry_count);
         s32 index = 0;
         bool matched = false;
         while (!matched && index < count) {
-            const Ptr<Object_08ADC8DC_entries> entries = table->f3C;
+            const Ptr<Object_08ADC8DC_entries> entries = table->entries;
             const u32 text = entries->f0[index + 1u].f4;
-            const Ptr<u8> candidate = text != 0u ? table->f14 + text : table_entry_default_text.address;
+            const Ptr<u8> candidate = text != 0u ? table->string_base + text : table_entry_default_text.address;
             const u32 compared = gt_libc_strcmp(game, candidate, name);
-            count = signed_of(table->f40);
+            count = signed_of(table->entry_count);
             if (compared == 0u) {
                 name = candidate;
                 matched = true;
@@ -767,10 +767,10 @@ GT_FUNCTION(0x08ADFC64u, set_record_flag_bits, Word, (Game &game, u32 index, u32
     const Ptr<Object_08ADDF88> record = get_available_entry(game, index, text_08C9113C);
     if (record == 0u) return record;
     const Ptr<Object_08ADF670_bits> flags = record + 0x8Au;
-    if ((flags->f1 & 8u) == 0u) {
+    if ((flags->node_flags & 8u) == 0u) {
         call_enter_hook(game);
-        flags->f0 |= 8u;
-        flags->f1 |= 8u;
+        flags->record_flags |= 8u;
+        flags->node_flags |= 8u;
         call_leave_hook(game);
     }
     call_enter_hook(game);

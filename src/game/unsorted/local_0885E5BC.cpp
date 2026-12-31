@@ -23,15 +23,15 @@ u32 sext(u32 value, unsigned bits) {
 // Leaf table lookup: record = word(self) + a1 * 80 + 0x4120 (v1). When its byte +0x18 is zero, the result is +0x2C of the record at
 // word(word(self + 0x3F50)) + sext(half +0x1E) * 392 (or its +0x1C when that is -1), and v1 is that record; otherwise the result is -1.
 GT_FUNCTION(0x0885E5BCu, get_linked_record_value, Word, (Game &game, Ptr<Object_0885E5BC> self, u32 a1)) {
-    const Ptr<Object_0885E5BC_table> table = self->f0;
-    const Ptr<Object_0885E5BC_entry> entry = address_of(table->f4120[a1]);
+    const Ptr<Object_0885E5BC_table> table = self->table;
+    const Ptr<Object_0885E5BC_entry> entry = address_of(table->entries[a1]);
     u32 result = 0xFFFFFFFFu;
     if (entry->f18 == 0u) {
-        const u32 index = sext(entry->f1E, 16u);
-        const Ptr<Object_0885E5BC_records> records = table->f3F50;
-        const Ptr<Object_0885E5BC_record> record = records->f0 + index * 392u;
+        const u32 index = sext(entry->record_index, 16u);
+        const Ptr<Object_0885E5BC_records> records = table->records;
+        const Ptr<Object_0885E5BC_record> record = records->record_array + index * 392u;
         result = record->f2C;
-        if (result == 0xFFFFFFFFu) result = record->f1C;
+        if (result == 0xFFFFFFFFu) result = record->fallback_value;
     }
     return result;
 }

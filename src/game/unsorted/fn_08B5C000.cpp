@@ -741,7 +741,7 @@ GT_FUNCTION(0x08B5F16Cu, func_08B5F16C, Word, (Game &game, u32 node)) {
 // side.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): the red header (the right child answers).
 GT_FUNCTION(0x08B5F174u, get_previous_tree_node, Word, (Game &game, Ptr<Object_08B5F174> node)) {
-    if (node->node_colour == 0u && node->parent.root->f4 == node) {
+    if (node->node_colour == 0u && node->parent.root->parent == node) {
         return node->rightmost.f0;
     }
     const Ptr<Object_08B5F174> left = node->leftmost.f0;
@@ -813,7 +813,7 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
     GT_FRAME(0x20u);
     const u32 side = side_argument & 0xFFu;
     const Ptr<Object_08B5F1F8_1> root_ref = address_of(header->parent);
-    node->f4 = parent;
+    node->parent = parent;
     node->f8 = 0u;
     node->fC = 0u;
     node->f0 = 0u;
@@ -827,7 +827,7 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
         if (header == parent) {
             root = node;
             parent->fC = node;
-            parent->f4 = node;
+            parent->parent = node;
         } else {
             const Ptr<Object_08B5F2B8_1> leftmost = pointer_cast<Object_08B5F2B8_1>(header->leftmost.f0);
             root = header->parent.root;
@@ -836,9 +836,9 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
     }
     Ptr<Object_08B5F2B8_1> current = node;
     while (current != root) {
-        Ptr<Object_08B5F2B8_1> above = current->f4;
+        Ptr<Object_08B5F2B8_1> above = current->parent;
         if (above->f0 != 0u) break;
-        const Ptr<Object_08B5F2B8_1> grandparent = above->f4;
+        const Ptr<Object_08B5F2B8_1> grandparent = above->parent;
         const bool left = (above == grandparent->f8);
         const Ptr<u32> uncle = word(game, grandparent + (left ? 0xCu : 8u));
         if (uncle != 0u && *uncle == 0u) {
@@ -853,7 +853,7 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
         if (current == word(game, above + (left ? 0xCu : 8u))) {
             call_address(game, first_rotation, {above, root_ref});
             current = above;
-            above = above->f4;
+            above = above->parent;
         }
         above->f0 = 1u;
         grandparent->f0 = 0u;

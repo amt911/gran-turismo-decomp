@@ -80,11 +80,11 @@ GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
 GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s32 count, u32 value)) {
     constexpr Ptr<Object_0883C5BC_table> table = &g_car_drive_train_table;
     constexpr u32 empty_text = &g_empty_string_sentinel;
-    const u32 name0 = table->f0;
-    const u32 name1 = table->f4;
-    const u32 name2 = table->f8;
-    const u32 name3 = table->fC;
-    const u32 name4 = table->f10;
+    const u32 name0 = table->name0;
+    const u32 name1 = table->name1;
+    const u32 name2 = table->name2;
+    const u32 name3 = table->name3;
+    const u32 name4 = table->name4;
     GT_FRAME(0x1D0u);
     put(game, frame.at(0x14u), name0);
     put(game, frame.at(0x18u), name1);

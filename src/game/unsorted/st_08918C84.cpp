@@ -66,7 +66,7 @@ GT_FUNCTION(0x0891A3C8u, Class_08CC5AE8_destroy_and_free, Void, (Game &game, Ptr
         if (owned != 0u) {
             const Ptr<Object_0891A2C0_vt> table = owned->method_table;
             low_word_before(game, table);
-            call_address(game, table->f4, {owned});
+            call_address(game, table->destroy_method, {owned});
             self->block = 0u;
         }
         constexpr u32 base_table = methods_08CC6130;

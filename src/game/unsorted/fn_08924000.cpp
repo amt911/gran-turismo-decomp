@@ -203,9 +203,9 @@ GT_FUNCTION(0x089248A8u, func_089248A8, Word, (Game &game, Ptr<Object_08920E78_1
         call_pointer(game, second->method_table->f8, {second, data_08CDDBE8, 1u});
     }
     self->f1D0.f0 = 0u;
-    self->f1D0.f4 = 0u;
-    self->f1D0.f8 = 0u;
-    self->f1D0.fC = 0u;
+    self->f1D0.y = 0u;
+    self->f1D0.z = 0u;
+    self->f1D0.w = 0u;
     return self + 0x1D0u;
 }
 
@@ -740,7 +740,7 @@ GT_FUNCTION(0x08926454u, init_static_magic_value, Word, (Game &game, u32 initial
         result = 0x12340000u;
         if (priority == 0xFFFFu) {
             result = 0x12345678u;
-            g_08CF28A8->f0 = 0x12345678u;
+            g_08CF28A8->random_state = 0x12345678u;
         }
     }
     return result;
@@ -974,7 +974,7 @@ GT_FUNCTION(0x08926A14u, Class_08CC61C0_update_and_get_clamped, Float, (Game &ga
 
 // 0x08926AB8: copies the four floats at self+0x1E4 into dest (f0 = the last float).
 GT_FUNCTION(0x08926AB8u, get_vector, Void, (Game &game, Ptr<Object_08926AB8> self, Ptr<Object_08926AB8_1> dest)) {
-    const Ptr<Vector4> source = address_of(self->f1E4);
+    const Ptr<Vector4> source = address_of(self->vector);
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
@@ -1151,14 +1151,14 @@ GT_FUNCTION(0x089274C8u, select_entry_from_record, Word, (Game &game, Ptr<Object
     if (done != 0u) return done;
     const Ptr<Object_089274C8_record> record = entry->records + (entry->current_index << 3);
     self->previous_entry = self->current_entry;
-    const Ptr<Object_0891FC34_3> object = self->entries[record->f0];
+    const Ptr<Object_0891FC34_3> object = self->entries[record->entry_index];
     self->current_entry = object;
     const Ptr<Object_0891C64C_table> table = object->method_table;
-    const u32 method = table->f18;
+    const u32 method = table->method;
     call_pointer(game, method, {object, record->f4, table});
     self->pending_flag = 1u;
     const u32 second = record->f4;
-    const Ptr<Object_08927148_1> first = record->f0;
+    const Ptr<Object_08927148_1> first = record->entry_index;
     self->f1FAC = second;
     self->f1FA8 = first;
     return second;

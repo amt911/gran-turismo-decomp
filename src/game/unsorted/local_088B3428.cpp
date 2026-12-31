@@ -140,11 +140,11 @@ GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object
     u32 payload = 0u;
     Ptr<Object_088B3428_rover> rover = word(game, kPool + 0x14u);
     for (;;) {
-        u32 block = rover->f0;
+        u32 block = rover->block;
         const u32 size = word(game, block + 4u);
         if (size >= 2u) {
             if (size == 2u) {
-                rover->f0 = word(game, block);
+                rover->block = word(game, block);
             } else {
                 put(game, block + 4u, size - 2u);
                 block += (size - 2u) << 3;
@@ -182,12 +182,12 @@ GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object
         if (begin == end) {
             insert_word_with_malloc_growth(game, kPool, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
         } else {
-            if (begin != 0u) begin->f0 = chunk;
+            if (begin != 0u) begin->chunk = chunk;
             put(game, kPool + 4u, word(game, kPool + 4u) + 4u);
         }
         const Ptr<Object_088B3428_chunk_again> chunk_again = local_0.f0;
         put(game, kPool + 0x1Cu, units + word(game, kPool + 0x1Cu));
-        chunk_again->f4 = units;
+        chunk_again->units = units;
         put(game, kPool + 0x20u, units + word(game, kPool + 0x20u));
         if (chunk_again + 8u != 0u) pool_free_block(game, chunk_again, word(game, kPool + 0x14u));
         rover = word(game, kPool + 0x14u);

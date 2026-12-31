@@ -54,12 +54,12 @@ GT_FUNCTION(0x089A8920u, add_seconds_as_ticks, Void, (Game &game, Ptr<Object_089
         GT_FRAME(0x10u);
         amount = convert_float_to_uint64(game, scaled);
     }
-    const u32 low = self->f108;
-    const u32 high = self->f10C;
+    const u32 low = self->ticks_low;
+    const u32 high = self->ticks_high;
     const u32 sum = low + static_cast<u32>(amount);
     const u32 carry = sum < low ? 1u : 0u;
-    self->f108 = sum;
-    self->f10C = high + static_cast<u32>(amount >> 32) + carry;
+    self->ticks_low = sum;
+    self->ticks_high = high + static_cast<u32>(amount >> 32) + carry;
 }
 
 // Constructor with a float pair (x at +0x24, y at +0x28) and vtable 0x08CCA250; returns the vtable address (left in v0).

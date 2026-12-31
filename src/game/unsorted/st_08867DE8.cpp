@@ -290,11 +290,11 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                         if (call_virtual(game, other, 0x54u, {other}).v0 == 0u) {
                             if (gap < 0.0f) {
                                 behind->begin[behind_count].f0 = gap;
-                                behind->begin[behind_count].f4 = i;
+                                behind->begin[behind_count].payload = i;
                                 ++behind_count;
                             } else {
                                 ahead->begin[ahead_count].f0 = -gap;
-                                ahead->begin[ahead_count].f4 = i;
+                                ahead->begin[ahead_count].payload = i;
                                 ++ahead_count;
                             }
                         }
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
             sort_pairs_r2004(game.rt, game.ctx, behind);
             sort_pairs_r2004(game.rt, game.ctx, ahead);
             local_4.f0 = 0u;
-            local_0.f0 = 0u;
+            local_0.voice_count = 0u;
             update_voice_weights(game, self, event, behind, &local_4, &local_0, player);
             update_voice_weights(game, self, event, ahead, &local_4, &local_0, player);
             table->f263C = local_4.f0;
@@ -384,7 +384,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                     put(game, frame.at(0x40u), total);
                     if (signed_of(total) > 0 &&
                         signed_of(is_action_allowed_2(game, detail, 0xFFFFFFFFu)) >= signed_of(total)) {
-                        const u32 picked = get_balance_and_limits_2(game, detail, total, &local_0.f0, &local_4.f0);
+                        const u32 picked = get_balance_and_limits_2(game, detail, total, &local_0.voice_count, &local_4.f0);
                         const u32 picked_index = is_action_allowed_2(game, detail, total);
                         const u32 flag_14 = marked->toggle_flag;
                         const u32 flag_15 = marked->pressed_bit5;
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                         record->f38 = bits;
                         record->f40 = picked;
                         record->f3C = total;
-                        record->f44 = local_0.f0;
+                        record->f44 = local_0.voice_count;
                         record->f48 = local_4.f0;
                     }
                 }
@@ -510,11 +510,11 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
             record->f120 = call_virtual(game, event, 0x60u, {event, event}).v0;
         }
         const Ptr<Object_08867DE8_condition> condition = func_0889410C(game, pointer_cast<Object_0889410C>(section));
-        const u32 condition_kind = condition->f0;
+        const u32 condition_kind = condition->condition_kind;
         if (condition_kind == 1u || condition_kind == 2u || condition_kind == 4u) {
-            const u32 value_C = condition->fC;
-            const u32 value_4 = condition->f4;
-            const u32 value_8 = condition->f8;
+            const u32 value_C = condition->value_c;
+            const u32 value_4 = condition->value_4;
+            const u32 value_8 = condition->value_8;
             record->f124 = condition_kind;
             record->f128 = value_4;
             record->f12C = value_8;

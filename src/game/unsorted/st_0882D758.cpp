@@ -23,15 +23,15 @@ GT_FUNCTION(0x08857FC4u, reset_car_parameter, Void, (Game &game, Ptr<Object_0885
     GT_FRAME(0x10u);
     const Ptr<Object_0881AFA0_1> holder = static_cast<u32>(operator_new(game, 8u));
     create_car_parameter(game, holder, kind);
-    const Ptr<Object_0881AFA0_1> current = self->f14;
+    const Ptr<Object_0881AFA0_1> current = self->current;
     if (holder == current) return;
-    const Ptr<Object_08B859C4_1> helper = self->f18;
+    const Ptr<Object_08B859C4_1> helper = self->helper;
     if (helper != 0u) {
         call_virtual(game, helper, 0u, {helper, current});
-        self->f18 = 0u;
-        self->f14 = 0u;
+        self->helper = 0u;
+        self->current = 0u;
     }
-    self->f14 = holder;
+    self->current = holder;
     const Ptr<s8> guard = &g_08D751E0;
     const Ptr<Object_08B859C4_1> static_helper = pointer_cast<Object_08B859C4_1>(&g_car_parameter_methods);
     const s32 initialised = *guard;
@@ -39,15 +39,15 @@ GT_FUNCTION(0x08857FC4u, reset_car_parameter, Void, (Game &game, Ptr<Object_0885
         static_helper->method_table = methods_08CBF2D8;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    self->f18 = static_helper;
+    self->helper = static_helper;
 }
 
 // For the record a1 of the table behind a0 (unless its id is -1): offers its two entries to 0x08860FF8, and when fewer than
 // two were there, offers the two spare ones and stores those accepted.
 GT_FUNCTION(0x0885CA48u, store_account_driver_parameters, Void, (Game &game, Ptr<Object_0885CA48> self, u32 record_index)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0885CA48_table> table = self->f0;
-    const Ptr<Object_0885D4CC> record = table->f0 + record_index * 392u;
+    const Ptr<Object_0885CA48_table> table = self->account_driver_parameter_table;
+    const Ptr<Object_0885D4CC> record = table->records + record_index * 392u;
     const u32 id = record->id;
     if (id == 0xFFFFFFFFu) {
         return;

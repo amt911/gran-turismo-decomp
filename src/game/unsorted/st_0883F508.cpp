@@ -102,7 +102,7 @@ GT_FUNCTION(0x08843B60u, mRaceBuildParameter_destroy_and_free, Void, (Game &game
 GT_FUNCTION(0x08845F08u, mGameCondition_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 virtual_call = object->method_table->f108;
+    const u32 virtual_call = object->method_table->registration_method;
     String_from_text(game, text, text_08C9CA90, frame.at(1u));
     call_address(game, virtual_call, {object, text});
     const u32 data = word(game, text);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x088464ECu, mGameCondition_failure_condition, Word, (Game &game, u3
         for (;;) {
             const Ptr<Object_088464EC_element> element = second;
             if (element == 0u) gt_core_null_object_check(game);
-            const s32 count = static_cast<s32>(element->f18 - element->f14) >> 2;
+            const s32 count = static_cast<s32>(element->end - element->start) >> 2;
             const u32 offset = static_cast<u32>(index) * 4u;
             const s32 current = index++;
             if (!(current < count)) break;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
     gt_core_holder_destroy(game, &temporary);
     RaceParameter_packet_timeouts(game, converted, &local_8, &local_A, &local_C);
     if (mode > 0) {
-        const u32 member = other->f0;
+        const u32 member = other->packet_timeout_latency;
         if (member == 0u) gt_core_null_object_check(game);
         const u32 answer = call_virtual(game, member, 0x3Cu, {member}).v0 & 0xFFFFu;
         const u32 first = local_8;

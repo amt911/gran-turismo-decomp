@@ -92,10 +92,10 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
         const Ptr<Object_088E06E8_s7> next = get_selected_slot_object(game, word(game, self + 0x14Cu), slot);
 
         // Virtual call on the object at self+0x148, with the entry picked by other_slot (stride 0x2F8).
-        const Ptr<Object_088E7E94> other = address_of(self->slot_table->f0[other_slot]);
+        const Ptr<Object_088E7E94> other = address_of(self->slot_table->entries[other_slot]);
         const Ptr<Object_08891080_2> target = word(game, self + 0x148u);
         const Ptr<Object_0887B1F4_table_v2> target_table = target->method_table;
-        const u32 method = target_table->f60;
+        const u32 method = target_table->method;
         const u32 other_flag = (other->is_player == 1u) ? 1u : 0u;
         const u32 other_f2C = other->f2C;
         call_address(game, method, {target, slot, other_flag, next, other_slot, other_f2C});
@@ -118,7 +118,7 @@ GT_FUNCTION(0x088E06E8u, update_race_slot_entries, Void, (Game &game, Ptr<Object
         const Ptr<Object_0888B208> observer = word(game, self + 0x134u);
         if (observer != 0u) {
             const Ptr<Object_088DB0AC_table> observer_table = observer->method_table;
-            call_address(game, observer_table->f18, {observer, slot, value58, other_slot});
+            call_address(game, observer_table->observer_callback, {observer, slot, value58, other_slot});
         }
     }
 }
@@ -170,7 +170,7 @@ GT_FUNCTION(0x088E0CB8u, reset_and_set_up_race, Void, (Game &game, Ptr<Object_08
     const u64 clock = get_time_milliseconds(game, self);
     self->frame_time_low = static_cast<u32>(clock);
     self->frame_time_high = static_cast<u32>(clock >> 32);
-    self->slot_mask[0u].f0[0u] = 0xFFFFFFFFu;
+    self->slot_mask[0u].bitmask[0u] = 0xFFFFFFFFu;
     put8(game, self + 0x45u, 0u);
     put8(game, self + 0x50u, 0u);
     put8(game, self + 0x26u, 0u);  // the delay slot of the next call
@@ -360,7 +360,7 @@ GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08
     for (s32 index = 0;; ++index) {
         if (!(index < signed_of(func_088D9F80(game, race)))) return;
         const u32 number = static_cast<u32>(index);
-        const Ptr<Object_088E7E94> car = address_of(race->slot_table->f0[number]);
+        const Ptr<Object_088E7E94> car = address_of(race->slot_table->entries[number]);
         if (race->race_session.channel.node.f4 != 0u) {
             if (func_088D9E58(game, race) != 0u && car->linked_object != 0u) {
                 if (car->entry_type == 1u && is_effective_flag_set(game, car) != 0u) {
@@ -399,7 +399,7 @@ GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08
         record->f28 = race;
         record->f2C = 0u;
         record->f0 = car->is_player;
-        record->f4 = race->lock.channel.node.f8.f0;
+        record->f4 = race->lock.channel.node.f8.count;
         record->f8 = car->linked_entry_id;
         record->fC = car->linked_value;
         const u32 field_2c = car->f2C;
@@ -415,7 +415,7 @@ GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08
 // r->+0x10 are both set; 2 when r->+0xC is 0, r->+4 is not 1, or is_effective_flag_set(r) is 0 (asked only otherwise); 4 when a
 // second is_effective_flag_set(r) is 0; 8 when the signed r->+0x1FC is below -1.
 GT_FUNCTION(0x088E1ADCu, get_record_status_flags, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
-    const Ptr<Object_088E7E94> record = address_of(self->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> record = address_of(self->slot_table->entries[index]);
     GT_FRAME(0x10u);
     const Ptr<Object_088A3710> linked = record->linked_object;
     u32 flags = linked != 0u && record->is_loaded != 0u ? 0u : 1u;
@@ -428,7 +428,7 @@ GT_FUNCTION(0x088E1ADCu, get_record_status_flags, Word, (Game &game, Ptr<Object_
 // is_entry_ready(this, i) -> whether entry i (760 bytes, +0xC0) is ready: with +0x1FC below -1, both bytes
 // +0x14 / +0x15 set; otherwise get_record_status_flags(this, i) failing.
 GT_FUNCTION(0x088E1B90u, is_entry_ready, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 i)) {
-    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[i]);
+    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->entries[i]);
     u32 result;
     if (static_cast<s32>(entry->f1FC) < -1) {
         result = entry->first_ready_flag != 0u && entry->second_ready_flag != 0u ? 1u : 0u;
@@ -512,7 +512,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
             const u32 time_high = static_cast<u32>(time >> 32);
             const Ptr<Object_08891080_2> world = word(game, race + 0x148u);
             const Ptr<Object_0887B1F4_table_v2> world_table = world->method_table;
-            u32 second = call_pointer(game, world_table->f14, {world, world_table, time_low, time_high}).a1;
+            u32 second = call_pointer(game, world_table->run_race_frame, {world, world_table, time_low, time_high}).a1;
             const Ptr<Object_08865F04_2> camera = word(game, race + 0x14Cu);
             if (camera != 0u) second = call_virtual(game, camera, 0x24u, {camera, second, time_low, time_high, 0x088DC850u, race}).a1;
             const Ptr<Object_08891080_2> next_world = word(game, race + 0x148u);
@@ -529,7 +529,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
         local_0 = 0u;
         local_4 = func_088FE518(game, word(game, race + 0x14u));
         for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, race)); ++index, next_record()) {
-            const Ptr<Object_088E7E94> car = address_of(race->slot_table->f0[index]);
+            const Ptr<Object_088E7E94> car = address_of(race->slot_table->entries[index]);
             update_shown_object_state(game, car, pointer_cast<Object_088D1858_2>(race->race_session.channel.head), local_4, race, index);
             if (car->linked_object == 0u || car->entry_type != 1u || is_effective_flag_set(game, car) == 0u) continue;
             if (car->is_player == 0u) {
@@ -542,7 +542,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
             }
             if (session() == 0u) continue;
             const Ptr<Object_08891080_2> world = word(game, race + 0x148u);
-            const Ptr<Object_088E1C04_entry> entry = race->race_session.channel.node.f8.f0 + local_0;
+            const Ptr<Object_088E1C04_entry> entry = race->race_session.channel.node.f8.count + local_0;
             if (call_virtual(game, world, 0x78u, {world, index, entry}).v0 == 0u || word(game, race + 0x38u) != 0x384u) continue;
             for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, entry + 0x18u + offset, word(game, entry + offset));
             entry->f30 = static_cast<u32>(get_elapsed_time_2(game, race));

@@ -186,10 +186,10 @@ GT_FUNCTION(0x089C6370u, create_update_context, Void, (Game &game, u32 self)) {
 // +0x14. Returns the node's value (node + 0x14), or 0 when the search ends at the container's header.
 GT_FUNCTION(0x089C7128u, find_cached_record_by_key, Word, (Game &game, Ptr<Object_089C7128> self, u32 key)) {
     GT_FRAME(0x10u);
-    const u32 cached = self->f2C;
+    const u32 cached = self->cached_record;
     if (cached != 0u) {
         const u32 next = func_08C00C10(game, cached, key);
-        if (next != self->f2C + 4u) {
+        if (next != self->cached_record + 4u) {
             return next + 0x14u;
         }
     }

@@ -31,24 +31,24 @@ using namespace structured;
 // Leaf function: no calls, no frame.
 GT_FUNCTION(0x08900058u, relocate_entry_table, Void, (Game &game, Ptr<Object_08900058> self)) {
     u32 answer = 0u;
-    const Ptr<Object_08900058> oldLink = self->f4;
-    const u32 count = self->f10;
-    const Ptr<Object_088E0A58_record> oldTable = self->f14;
+    const Ptr<Object_08900058> oldLink = self->link;
+    const u32 count = self->count;
+    const Ptr<Object_088E0A58_record> oldTable = self->record_table;
     const u32 delta = self - oldLink;
-    self->f4 = self;
+    self->link = self;
     Ptr<Object_088E0A58_record> table = oldTable + delta;
-    self->f14 = table;
+    self->record_table = table;
     if (static_cast<s32>(count) > 0) {
         u32 i = 0u;
         do {
             const Ptr<Object_088E0A58_record> entry = table + (i << 5);
-            const u32 second = delta + entry->fC;
-            const u32 first = delta + entry->f4;
+            const u32 second = delta + entry->entries;
+            const u32 first = delta + entry->state_key;
             i += 1u;
-            entry->f4 = first;
-            entry->fC = second;
-            table = self->f14;
-            answer = static_cast<s32>(i) < static_cast<s32>(self->f10) ? 1u : 0u;
+            entry->state_key = first;
+            entry->entries = second;
+            table = self->record_table;
+            answer = static_cast<s32>(i) < static_cast<s32>(self->count) ? 1u : 0u;
         } while (answer != 0u);
     }
 }
@@ -416,9 +416,9 @@ GT_FUNCTION(0x08900D94u, get_record_entry_range, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08900D94_record> record = source->f88 + *record_index * 20u;
     const u32 packed = record->f10;
     const u32 begin = source->fA8 + ((packed & 0xFFFFFFu) << 1);
-    out->f0 = source->fA0;
-    out->f8 = begin + ((packed >> 24) << 1);
-    out->f4 = begin;
+    out->begin = source->fA0;
+    out->end = begin + ((packed >> 24) << 1);
+    out->cursor = begin;
 }
 
 // 0x08900DE8: element `index` (a1) of the 8-byte records at word(self + 0x48), or 0 when the signed index is not
@@ -541,7 +541,7 @@ GT_FUNCTION(0x08902884u, get_point_beside_track, Void, (Game &game, Ptr<Vector3>
     GT_FRAME(0x100u);
     GT_LOCAL(Object_088D2D10_1, local_90, 0x90u);
 
-    const float ratio_base = wrap_by_period(game, object, source->f4);
+    const float ratio_base = wrap_by_period(game, object, source->position);
     const u32 slot = find_key_index_before(game, object, ratio_base);
 
     const u32 count = object->row_count;
@@ -582,7 +582,7 @@ GT_FUNCTION(0x08902884u, get_point_beside_track, Void, (Game &game, Ptr<Vector3>
     // source->+0 picks the point's tangent (+0x18..+0x20) or its position (+0x0..+0x8); the next point's copy of
     // the same triple goes to sp + 0x3C.
     const u32 line = frame.at(0x3Cu);
-    if (0.0f <= source->f0) {
+    if (0.0f <= source->lateral) {
         for (u32 offset = 0u; offset < 12u; offset += 4u) {
             put_float(game, vec_current + offset, float_at(game, current + 0x18u + offset));
             put_float(game, line + offset, float_at(game, next + 0x18u + offset));
@@ -613,7 +613,7 @@ GT_FUNCTION(0x08902884u, get_point_beside_track, Void, (Game &game, Ptr<Vector3>
 
     const u32 final_vector = frame.at(0xCu);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put_float(game, final_vector + offset, float_at(game, direction + offset));
-    scale_vector3(game, final_vector, std::fabs(float(source->f0)));
+    scale_vector3(game, final_vector, std::fabs(float(source->lateral)));
 
     const u32 base = frame.at(0u);
     for (u32 offset = 0u; offset < 12u; offset += 4u) {
@@ -684,7 +684,7 @@ GT_FUNCTION(0x08902F00u, locate_point_on_track, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08902C00_3> record = table + slot * 0x28u;
         const s32 following = static_cast<s32>(slot) + 1;
         const Ptr<Object_08902C00_3> next = count == following ? table : Ptr<Object_08902C00_3>(table + static_cast<u32>(following) * 0x28u);
-        locate_point_between_rows(game, &local_C, self, address_of(other->f0), record, next);
+        locate_point_between_rows(game, &local_C, self, address_of(other->point), record, next);
         const float value = local_C.f4;
         if (0.0f <= value) {
             out->track_position = value;

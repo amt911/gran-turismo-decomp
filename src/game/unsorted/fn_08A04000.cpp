@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A04860u, mColorObject_register_members, Word, (Game &game, Ptr<O
     GT_LOCAL(u32[2], local_68, 0x68u);
     GT_LOCAL(u32[2], local_70, 0x70u);
     const Ptr<Object_0880FA20_table> vtable = self->method_table;
-    const u32 target = vtable->f108;
+    const u32 target = vtable->registration_method;
     String_from_text(game, frame.at(4u), text_08CA8D40, frame.at(1u));
     low_word_before(game, vtable);
     call_address(game, target, {self, frame.at(4u)});
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08A04860u, mColorObject_register_members, Word, (Game &game, Ptr<O
     register_color_object_bound_member(game, self, data_color_member_18, address_of(local_18[0]), address_of(local_10[0]));
     register_attribute(game, self, text_08CA8DE8, 0x08A04704u, 0x08A04704u);
     register_attribute(game, self, text_08CA8DF4, 0x08A04570u, 0x08A04570u);
-    local_8.f0 = method_08C8DCA0[0u];
-    local_8.f4 = g_08C8DCA4;
+    local_8.low = method_08C8DCA0[0u];
+    local_8.high = g_08C8DCA4;
     return register_color_object_member_with_pair(game, self, text_08CA8E00, &local_8, 0u);
 }
 
@@ -842,7 +842,7 @@ GT_FUNCTION(0x08A07E28u, mColorFace_draw_color_face, Word, (Game &game, Ptr<Obje
         draw_gradient_quad_grid(game, obj, address_of(self->fE8), address_of(self->fF4), address_of(self->f100), 0u, x, y);
         after = self->mode_flags;
     } else if (func_08A06EC8(game, pointer_cast<Object_08A06EC8>(self)) == 1u) {
-        const u32 slot108 = obj->method_table->f108;  // the delay slot of the next jal
+        const u32 slot108 = obj->method_table->callback;  // the delay slot of the next jal
         const u32 record = func_08A06E94(game, pointer_cast<Object_08A06E94>(self), 0u);
         call_address(game, slot108, {obj, record});
         const bool bit20 = (self->mode_flags & 0x20u) != 0u;
@@ -874,7 +874,7 @@ GT_FUNCTION(0x08A07E28u, mColorFace_draw_color_face, Word, (Game &game, Ptr<Obje
     if ((after & 4u) != 0u) {
         if (!(mRenderContext_get_opacity(game, obj) < one)) (void)call_pointer(game, obj->method_table->f154, {obj});
     }
-    call_pointer(game, obj->method_table->f114, {obj});
+    call_pointer(game, obj->method_table->draw_callback, {obj});
     return draw_front_border(game, pointer_cast<Object_08A076B4>(self), obj);
 }
 

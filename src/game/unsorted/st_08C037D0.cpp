@@ -172,7 +172,7 @@ GT_FUNCTION(0x08C34ABCu, insert_unique_by_key_and_text, DoubleWord, (Game &game,
     if (node != 0u) {
         const u32 order = key->key;
         while (true) {
-            const Ptr<Object_08A5D460> node_order = node->entry.f4;
+            const Ptr<Object_08A5D460> node_order = node->entry.key;
             if (order < node_order) {
                 less = true;
             } else if (node_order < order) {
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08C34ABCu, insert_unique_by_key_and_text, DoubleWord, (Game &game,
     bool insert = less && parent == tree->header.leftmost.f0;
     if (!insert) {
         if (less) node = get_previous_tree_node(game, parent);
-        const Ptr<Object_08A5D460> node_order = node->entry.f4;
+        const Ptr<Object_08A5D460> node_order = node->entry.key;
         const u32 key_order = key->key;
         if (node_order < key_order) {
             insert = true;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08C34ABCu, insert_unique_by_key_and_text, DoubleWord, (Game &game,
 // record + 0x14 and record + 4 differ, else 0. Returns 1 when equal, else 0.
 GT_FUNCTION(0x08C4F420u, Class_08CD9388_matches_code_point, Word, (Game &game, Ptr<Object_08C4F420> object, Ptr<Object_08C4F420_1> record)) {
     GT_FRAME(0x10u);
-    const u32 at_14 = record->f14.f0;
+    const u32 at_14 = record->f14.cursor;
     const u32 at_4 = record->f4;
     u32 value = 0u;
     if (at_14 != at_4) value = read_utf8_code_point(game, address_of(record->f14));

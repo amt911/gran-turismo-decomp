@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Obj
                         result = build_one_body_constraints(game, accumulator, element_base, element, entry, writer, self->constraint_count, step, self->f50);
                     }
                     exported->f2 = result;
-                    exported->f0 = ((static_cast<u32>(signed_of((element - record->node_array.begin)) >> 2)) * 0x3CF3CF3Du);
+                    exported->weight = ((static_cast<u32>(signed_of((element - record->node_array.begin)) >> 2)) * 0x3CF3CF3Du);
                     accumulator += result * 112u;
                     ++exported;
                     const s32 accumulated = signed_of(result + self->constraint_count);

@@ -411,10 +411,10 @@ GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x50u);
     const u32 key_slot = frame.at(4u);
     const u32 bytes_slot = frame.at(0x10u);
-    const Ptr<Object_08BB24B0_1> end = vector->f4;
-    u32 result = vector->f8;
+    const Ptr<Object_08BB24B0_1> end = vector->end;
+    u32 result = vector->capacity;
     if (end == result) {
-        u32 size = static_cast<u32>(static_cast<s32>(end - vector->f0) >> 2);
+        u32 size = static_cast<u32>(static_cast<s32>(end - vector->begin) >> 2);
         if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CA0A48));
         u32 bytes;
         if (size == 0u) {
@@ -425,42 +425,42 @@ GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_0
         }
         put(game, bytes_slot, bytes);
         const Ptr<u32> fresh = allocate_pool_block(game, bytes);
-        const Ptr<Object_08BB43C8_cursor> cursor = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(vector->f0), position, fresh);
+        const Ptr<Object_08BB43C8_cursor> cursor = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(vector->begin), position, fresh);
         if (cursor != 0u) {
             const Ptr<Object_08BB43C8_item> item = value->f0;
             cursor->f0 = item;
             if (item != 0u) item->f10 += 1u;
         }
         const Ptr<Object_08BB24B0_1> new_end = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(position), end, address_of(cursor->f4));
-        release_range_2(game, vector->f0, end);
-        const Ptr<u32> old = vector->f0;
+        release_range_2(game, vector->begin, end);
+        const Ptr<u32> old = vector->begin;
         if (old != 0u) {
             pool_setup(game);
             pool_release(game, old - 8u);
         }
-        vector->f4 = new_end;
+        vector->end = new_end;
         result = fresh + bytes;
-        vector->f8 = result;
-        vector->f0 = fresh;
+        vector->capacity = result;
+        vector->begin = fresh;
         return;
     }
     if (end == 0u) {
-        vector->f4 = 4u;
+        vector->end = 4u;
     } else {
         const Ptr<Object_08BB43C8_item> last = word(game, end - 4u);
-        end->f0 = last;
+        end->item = last;
         if (last != 0u) {
             result = last->f10 + 1u;
             last->f10 = result;
         }
-        vector->f4 = end + 4u;
+        vector->end = end + 4u;
     }
     const Ptr<Object_08BB43C8_item> item = value->f0;
     if (item != 0u) {
         result = item->f10 + 1u;
         item->f10 = result;
     }
-    const Ptr<Object_08BB24B0_1> new_end = vector->f4;
+    const Ptr<Object_08BB24B0_1> new_end = vector->end;
     const u32 shifted = (new_end - 8u) - position;
     result = new_end - 4u;  // the blez's delay slot
     const s32 steps = static_cast<s32>(shifted) >> 2;
@@ -484,8 +484,8 @@ GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_0
         result = item->f10 + 1u;
         item->f10 = result;
     }
-    const Ptr<Object_08BB43C8_item> previous = position->f0;
-    position->f0 = item;
+    const Ptr<Object_08BB43C8_item> previous = position->item;
+    position->item = item;
     if (previous != 0u) result = release_counted(game, key_slot, previous);
     if (item != 0u) result = release_counted(game, key_slot, item);
 }

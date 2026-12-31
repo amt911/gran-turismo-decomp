@@ -73,7 +73,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
             log_formatted_message(game, g_logger->f0, kFile, 0x12Eu, kLogFile, self);
         return 0xFFFFFFFFu;
     }
-    if (check_sgxd_tag(game, address_of(self->f0)) == 0u) {
+    if (check_sgxd_tag(game, address_of(self->sgxd_tag)) == 0u) {
         if ((g_log_flags->f0 & 1u) != 0u)
             log_formatted_message(game, g_logger->f0, kFile, 0x136u, kLogAccept, self);
         return 0xFFFFFFFFu;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     block->fC = 1u;
     block->f10 = 0u;
     block->bank = self;
-    const u32 base = self->f4;
+    const u32 base = self->base_address;
     block->name = base != 0u ? self + base : 0u;
     const auto lookup = [&](u32 tag, Ptr<Object_08ADB33C_2> out) { return lookup_sized_entry_by_key(game, self, tag, out); };
     // The record at record_offset and a copy of its word +4 at value_offset.
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     block->f40 = field;
     block->name_flag = name != 0u ? (name->f0 & 1u) : 0u;
     block->name_table = name != 0u && (name->f0 & 2u) != 0u ? name + field * 8u + 8u : 0u;
-    block->f4C = name + local_0.f0;
+    block->f4C = name + local_0.offset;
     // The "ADSR" lookup still has the name record in a3.
     const Ptr<Object_08ADB508_adsr> adsr = lookup_sized_entry_by_key(game, self, 0x52534441u, 0u);
     block->adsr = adsr;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     link->next = block;
     process_pending_matches(game, block);
     call_leave_hook(game);
-    const Ptr<u8> found = get_sgxd_data_pointer(game, address_of(self->f0));
+    const Ptr<u8> found = get_sgxd_data_pointer(game, address_of(self->sgxd_tag));
     if (found != 0u) mark_sgxd_record_active(game, block->f8, found);
     if (block->answer != 0u) update_all_chain_entries(game, 1u);
     return block->f8;

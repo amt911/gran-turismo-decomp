@@ -91,17 +91,17 @@ GT_FUNCTION(0x08836124u, access_filter_freq_pair, Word, (Game &game, u32 out, u3
     }
     ArrayObject_make(game, &array, 2u);
     const Ptr<Object_08836124_first_array> first_array = array;
-    const float first = target->f4[0u];
+    const float first = target->freq_pair[0u];
     GT_LOCAL(u32, first_value, 4u);
-    const u32 first_slot = first_array->f14;
+    const u32 first_slot = first_array->first_slot;
     adhoc_new_float_object(game, address_of(first_value), first);
     if (first_slot != address_of(first_value)) gt_core_holder_reset(game, first_slot, first_value);
     gt_core_holder_destroy(game, &first_value);
 
     const Ptr<Object_08836124_second_array> second_array = array;
-    const float second = target->f4[1u];
+    const float second = target->freq_pair[1u];
     GT_LOCAL(u32, second_value, 0u);
-    const u32 second_slot = second_array->f14 + 4u;
+    const u32 second_slot = second_array->second_slot + 4u;
     adhoc_new_float_object(game, address_of(second_value), second);
     if (second_slot != address_of(second_value)) gt_core_holder_reset(game, second_slot, second_value);
     gt_core_holder_destroy(game, &second_value);
@@ -121,11 +121,11 @@ GT_FUNCTION(0x08836FD4u, access_value_by_name, Void, (Game &game, u32 out, u32, 
         call_virtual(game, object, 0xCu, {text, object});
         const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_racesound_value_map), word(game, text), 0xFFFFFFFFu);
         const u32 characters = word(game, text);
-        number->f0 = parsed;
+        number->parsed_value = parsed;
         release_string_011(game.rt, game.ctx, characters, frame.at(1u));
         return;
     }
-    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_racesound_value_map), number->f0);
+    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_racesound_value_map), number->parsed_value);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), formatted, frame.at(2u));
@@ -208,7 +208,7 @@ GT_FUNCTION(0x088388BCu, mController_get_controller_config_map, Word, (Game &gam
 
     const Ptr<Object_088388BC_object> object = result;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->fA0;
+    const u32 method = object->method_table->fA0;
     adhoc_new_integer_object(game, address_of(index), 0u);
     call_address(game, method, {object, address_of(index), address_of(list)});
 
@@ -330,7 +330,7 @@ GT_FUNCTION(0x0883BE74u, MSpecDB_getCarCodeList, Word, (Game &game, u32 out)) {
                 const Ptr<Object_0883BE74_object> object = array;
                 if (object == 0u) gt_core_null_object_check(game);
                 adhoc_new_long_object(game, &value, 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
-                const u32 element = object->f14 + index * 4u;
+                const u32 element = object->elements + index * 4u;
                 if (element != address_of(value)) gt_core_holder_reset(game, element, value);
                 gt_core_holder_destroy(game, &value);
             }

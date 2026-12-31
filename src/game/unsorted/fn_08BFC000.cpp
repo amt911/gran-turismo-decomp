@@ -161,14 +161,14 @@ GT_FUNCTION(0x08BFD194u, Class_08CCEAE0_destroy, Void, (Game &game, Ptr<u32> sel
 
 GT_FUNCTION(0x08BFD1D0u, func_08BFD1D0, Word, (Game &game, Ptr<Object_08BFD1D0> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f60 & ~(1u << 4)) | (bit << 4);
-    self->f60 = value;
+    const u32 value = (self->flags & ~(1u << 4)) | (bit << 4);
+    self->flags = value;
     return value;
 }
 
 GT_FUNCTION(0x08BFD1E4u, func_08BFD1E4, Word, (Game &game, Ptr<Object_08BFD1E4> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_f;
+        node->next = g_list_node_head_f;
         g_list_node_head_f = node;
     }
     return g_list_node_head_f;
@@ -183,10 +183,10 @@ GT_FUNCTION(0x08BFD200u, func_08BFD200, Word, (Game &game, u32 part, Ptr<Object_
 GT_FUNCTION(0x08BFD208u, init_mproject_global_node, Word, (Game &game, Ptr<Object_08BFD1E4> self, u32 text_08CA563C, Ptr<Object_08BFD208_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = text_08CA563C;
+    self->text = text_08CA563C;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08BFD1E4(game, self);
 }
 
@@ -433,7 +433,7 @@ GT_FUNCTION(0x08BFDED4u, mOptionMenu_is_popuped, Word, (Game &game, Ptr<Object_0
 
 GT_FUNCTION(0x08BFDEDCu, func_08BFDEDC, Word, (Game &game, Ptr<Object_08BFDEDC> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_g;
+        node->next = g_list_node_head_g;
         g_list_node_head_g = node;
     }
     return g_list_node_head_g;
@@ -450,7 +450,7 @@ GT_FUNCTION(0x08BFDF00u, init_moptionmenu_global_node, Word, (Game &game, Ptr<Ob
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08BFDEDC(game, self);
 }
 
@@ -569,7 +569,7 @@ GT_FUNCTION(0x08BFE59Cu, func_08BFE59C, Word, (Game &game, u32 self)) {
 
 GT_FUNCTION(0x08BFE5A4u, func_08BFE5A4, Word, (Game &game, Ptr<Object_08BFE5A4> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_h;
+        node->next = g_list_node_head_h;
         g_list_node_head_h = node;
     }
     return g_list_node_head_h;
@@ -586,7 +586,7 @@ GT_FUNCTION(0x08BFE5C8u, init_mnodegroup_global_node, Word, (Game &game, Ptr<Obj
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08BFE5A4(game, self);
 }
 
@@ -644,7 +644,7 @@ GT_FUNCTION(0x08BFE6A8u, mNode_set_is_component, Word, (Game &game, Ptr<mNode> s
 
 GT_FUNCTION(0x08BFE6BCu, func_08BFE6BC, Word, (Game &game, Ptr<Object_08BFE6BC> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_i;
+        node->next = g_list_node_head_i;
         g_list_node_head_i = node;
     }
     return g_list_node_head_i;
@@ -658,10 +658,10 @@ GT_FUNCTION(0x08BFE6D8u, func_08BFE6D8, Word, (Game &game, u32 part, Ptr<Object_
 GT_FUNCTION(0x08BFE6E0u, init_mnode_global_node, Word, (Game &game, Ptr<Object_08BFE6BC> self, u32 name, Ptr<Object_08BFE6E0_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = name;
+    self->name = name;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08BFE6BC(game, self);
 }
 
@@ -925,7 +925,7 @@ GT_FUNCTION(0x08BFFDB8u, mMoveActor_set_flip, Void, (Game &game, Ptr<mMoveActor>
 
 GT_FUNCTION(0x08BFFDC0u, push_name_pair_global_node, Word, (Game &game, Ptr<Object_08BFFDC0> node)) {
     if (node != 0u) {
-        node->fC = g_name_pair_node_list;
+        node->next = g_name_pair_node_list;
         g_name_pair_node_list = node;
     }
     return g_name_pair_node_list;
@@ -939,10 +939,10 @@ GT_FUNCTION(0x08BFFDDCu, func_08BFFDDC, Word, (Game &game, u32 subobject, Ptr<Ob
 GT_FUNCTION(0x08BFFDE4u, init_mmoveactor_global_node, Word, (Game &game, Ptr<Object_08BFFDC0> self, u32 name, Ptr<Object_08BFFDE4_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = name;
+    self->name = name;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_name_pair_global_node(game, self);
 }
 

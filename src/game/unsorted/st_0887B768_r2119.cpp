@@ -143,25 +143,25 @@ GT_FUNCTION(0x0888C750u, Class_08CC1B78_report_finished_entries, Word, (Game &ga
                 if (word(game, frame.at(0xA8u)) == 0u) {
                     code = find_position_of_id(game, self->entry_list, id);
                     const Ptr<Object_0888C750_limits> limits = func_0889410C(game, self->fC);
-                    const u32 kind = limits->f0;
+                    const u32 kind = limits->kind;
                     report_flag = 1u;
                     if (kind == 1u) {
-                        const u32 bound = first_entry->f74;
-                        if (!(limits->f4 < bound)) code = 0x23u;
-                        else if (!(limits->f8 < bound)) code = 0x24u;
-                        else if (!(limits->fC < bound)) code = 0x25u;
+                        const u32 bound = first_entry->bound;
+                        if (!(limits->limit_23 < bound)) code = 0x23u;
+                        else if (!(limits->limit_24 < bound)) code = 0x24u;
+                        else if (!(limits->limit_25 < bound)) code = 0x25u;
                     } else if (kind == 2u) {
                         const s32 bound = static_cast<s32>(find_position_of_id(game, self->entry_list, id)) + 1;
-                        if (!(static_cast<s32>(limits->f4) < bound)) code = 0x23u;
-                        else if (!(static_cast<s32>(limits->f8) < bound)) code = 0x24u;
-                        else if (!(static_cast<s32>(limits->fC) < bound)) code = 0x25u;
+                        if (!(static_cast<s32>(limits->limit_23) < bound)) code = 0x23u;
+                        else if (!(static_cast<s32>(limits->limit_24) < bound)) code = 0x24u;
+                        else if (!(static_cast<s32>(limits->limit_25) < bound)) code = 0x25u;
                     } else if (kind == 4u) {
                         s32 bound = 0;
                         const Ptr<Object_088CEA34> source = pointer_cast<Object_088CEA34>(self->entry_list->race_session.channel.owner_thread);
                         if (source != 0u) bound = static_cast<s32>(func_088CEF68(game, source));
-                        if (!(bound < static_cast<s32>(limits->f4))) code = 0x23u;
-                        else if (!(bound < static_cast<s32>(limits->f8))) code = 0x24u;
-                        else if (!(bound < static_cast<s32>(limits->fC))) code = 0x25u;
+                        if (!(bound < static_cast<s32>(limits->limit_23))) code = 0x23u;
+                        else if (!(bound < static_cast<s32>(limits->limit_24))) code = 0x24u;
+                        else if (!(bound < static_cast<s32>(limits->limit_25))) code = 0x25u;
                     }
                 }
             }

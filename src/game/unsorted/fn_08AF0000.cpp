@@ -366,15 +366,15 @@ GT_FUNCTION(0x08AF10C4u, append_value_weight_pair, Word, (Game &game, Ptr<Object
     GT_LOCAL(Object_08C3EBD8_2, local_0, 0u);
     Ptr<Object_08C3EB40_1> cursor = pointer_cast<Object_08C3EB40_1>(self->end);
     const u32 end = self->capacity;
-    local_0.f4 = bits_of(weight);
+    local_0.weight = bits_of(weight);
     local_0.f0 = value;
     if (cursor == end) {
         return insert_eight_byte_element(game, self, cursor, &local_0);
     }
-    const u32 amount = local_0.f4;
+    const u32 amount = local_0.weight;
     if (cursor != 0u) {
         cursor->f0 = value;
-        cursor->f4 = amount;
+        cursor->weight = amount;
         cursor = pointer_cast<Object_08C3EB40_1>(self->end);
     }
     ++cursor;
@@ -615,13 +615,13 @@ GT_FUNCTION(0x08AF1524u, Class_08CD7000_draw_layers, Word, (Game &game, Ptr<Obje
         Ptr<Object_08AF12D0_result> data = first_data;
         for (u32 i = 0u; i != layer_count;) {
             const Ptr<Object_08AF1524_r> layer = address_of(data->layers[i]);
-            const u32 shared = data->shared_mask & layer->f8;
-            const u32 mask_word = layer->f8;
+            const u32 shared = data->shared_mask & layer->mask;
+            const u32 mask_word = layer->mask;
             ++i;
             if (shared != 0u) {
                 func_08AF2948(game, view, mask_word);
                 func_08AF2960(game, view, layer->fC);
-                if (camera != 0u && layer->f11 != 0u) {
+                if (camera != 0u && layer->camera_flag != 0u) {
                     const u32 source = frame.at(0x40u);
                     const u32 converted = frame.at(0xC0u);
                     render::select_matrices(game, 1u);
@@ -635,7 +635,7 @@ GT_FUNCTION(0x08AF1524u, Class_08CD7000_draw_layers, Word, (Game &game, Ptr<Obje
                 }
                 call_both_sources(game, pointer_cast<Object_08AF2864>(view));
                 const Ptr<Object_08AF1274_1> overlay = self->draw_data->shared_object;
-                if (overlay != 0u && layer->f10 != 0u) (void)call_address(game, overlay->f0->f8, {overlay, view});
+                if (overlay != 0u && layer->overlay_flag != 0u) (void)call_address(game, overlay->f0->f8, {overlay, view});
                 const Ptr<Object_08AF1524_object> object = layer->f0;
                 call_pointer(game, object->f0->f8, {object, view});
                 func_08B5380C(game);
@@ -710,8 +710,8 @@ GT_FUNCTION(0x08AF1E98u, func_08AF1E98, Word, (Game &game, Ptr<Object_08AF11A0> 
     Ptr<Object_08AF1524_r> record = address_of(block->layers[0u]);
     for (u32 i = 0x20u; i != 0u; i -= 1u) {
         record->f0 = 0u;
-        record->f4.f0 = 0u;
-        record->f8 = 0u;
+        record->slot.f0 = 0u;
+        record->mask = 0u;
         ++record;
     }
     block->shared_mask = 0xFFFFFFFFu;
@@ -804,7 +804,7 @@ GT_FUNCTION(0x08AF22A4u, Class_08CD7098_draw_with_depth_range, Void, (Game &game
         render::set_depth_range(game, float_of(local_0), float_of(local_4));
         return;
     }
-    const float saved_x = camera->f20, saved_y = camera->f24;
+    const float saved_x = camera->x, saved_y = camera->y;
     (void)func_08AFA404(game, camera, self->depth_min, self->depth_max);
     (void)render::set_depth_range(game, self->depth_min, self->depth_max);
     (void)Class_08CD70E0_apply_record_with_render_state(game, pointer_cast<Object_08AF23FC>(self), x);
@@ -1163,7 +1163,7 @@ GT_FUNCTION(0x08AF2C0Cu, reset_track_state, Void, (Game &game, Ptr<Object_08AF10
     state->f58 = one;
     for (const u32 at : {56u, 60u, 164u}) put(game, state + at, 0u);
     state->fC = value;
-    state->f8 = source;
+    state->source = source;
 }
 
 // 0x08AF2CF4: *this = a1; r = 0x08AF296C(a1); tail call 0x08BD3210(r, r[0], r[1]).
@@ -1235,7 +1235,7 @@ GT_FUNCTION(0x08AF3084u, Class_08CD7168_get_adjusted_projection_matrix, Word, (G
         (void)Class_08CD7240_get_source_projection_matrix(game, out, record);
         return out;
     }
-    call_pointer(game, object->f0->f8, {frame.at(0u), object});
+    call_pointer(game, object->method_table->f8, {frame.at(0u), object});
     const float angle = record->angle;
     float scale = record->y;
     if (!(angle == 0.0f)) {
@@ -1262,7 +1262,7 @@ GT_FUNCTION(0x08AF3170u, Class_08CD71A8_build_offset_projection_matrix, Word, (G
         (void)Class_08CD7240_get_source_projection_matrix(game, out, source);
         return out;
     }
-    call_pointer(game, object->f0->f8, {frame.at(0u), object});
+    call_pointer(game, object->method_table->f8, {frame.at(0u), object});
     const float x = source->x + hot::psp_mul(source->angle, float_at(game, frame.at(0u)));
     const float y = source->y + hot::psp_mul(source->f18, float_at(game, frame.at(20u)));
     put(game, frame.at(32u), std::bit_cast<u32>(float_at(game, frame.at(32u)) + (x + x)));
@@ -1293,11 +1293,11 @@ GT_FUNCTION(0x08AF3E48u, Class_08CD7200_build_scaled_projection_matrix, Word, (G
     }
     if (source->x == 0.0f && source->y == 1.0f) {
         if (object == 0u) object = source->fallback_object;
-        call_pointer(game, object->f0->f8, {out, object, object});
+        call_pointer(game, object->method_table->f8, {out, object, object});
         return out;
     }
     if (object == 0u) object = source->fallback_object;
-    call_pointer(game, object->f0->f8, {frame.at(0x0u), object, object});
+    call_pointer(game, object->method_table->f8, {frame.at(0x0u), object, object});
     const float wanted = source->x;
     const float height = float_at(game, frame.at(0x14u));
     const float width = float_at(game, frame.at(0x0u));

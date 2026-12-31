@@ -80,17 +80,17 @@ GT_FUNCTION(0x0887B40Cu, rebuild_two_position_entries, Void, (Game &game, Ptr<Ob
         if (end != 0u) {
             end->f0 = local_2C.f0;
             const Ptr<Object_0887B40C_first_block> first_block = local_2C.first_block;
-            end->f4 = first_block;
+            end->first_block = first_block;
             if (first_block != 0u) {
-                                       Ptr<Object_0887B40C_address> address = address_of(first_block->f4);
+                                       Ptr<Object_0887B40C_address> address = address_of(first_block->position_entry);
                                        address->f0 += 1u;
                                        high_word_before(game, address);
                                    }
             end->f8 = local_2C.f8;
             const Ptr<Object_0887B40C_second_block> second_block = local_2C.second_block;
-            end->fC = second_block;
+            end->second_block = second_block;
             if (second_block != 0u) {
-                                        Ptr<Object_0887B40C_address_v2> address = address_of(second_block->f4);
+                                        Ptr<Object_0887B40C_address_v2> address = address_of(second_block->position_entry);
                                         address->f0 += 1u;
                                         high_word_before(game, address);
                                     }

@@ -51,9 +51,9 @@ GT_FUNCTION(0x088A6628u, set_selected_block_values, Void, (Game &game, u32 objec
     if (w1 >= 0) put8(game, target + 0x162u, static_cast<u32>(w1));
     const s32 w2 = record->f8;
     if (w2 >= 0) put8(game, target + 0x163u, static_cast<u32>(w2));
-    const s32 count = record->fC;
+    const s32 count = record->count;
     if (count >= 0) put8(game, target + 0x14Eu, count == 0 ? 0u : (0xBu - static_cast<u32>(count)) & 0xFFu);
-    const s32 extra = record->f10;
+    const s32 extra = record->extra;
     if (extra >= 0) put8(game, target + 0x126u, static_cast<u32>(extra));
 }
 

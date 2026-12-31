@@ -28,7 +28,7 @@ GT_FUNCTION(0x0881AA94u, insert_keyed_entry, Void, (Game &game, u32, Ptr<Object_
         previous = cursor;
         cursor += 4u;
         if (entry_key == key) {
-            if (previous->f2 == tag) best = static_cast<s32>(index);
+            if (previous->tag == tag) best = static_cast<s32>(index);
         }
         if (entry_key == 0u) {
             last = index - 1u;
@@ -57,8 +57,8 @@ GT_FUNCTION(0x0881AA94u, insert_keyed_entry, Void, (Game &game, u32, Ptr<Object_
         }
     }
     if (best >= 0) destination = table + (last * 4u);
-    destination->f2 = tag_word;
-    destination->f0 = key;
+    destination->tag = tag_word;
+    destination->key = key;
 }
 
 // Sets destination (a0) up with 0x0881A774 and 0x0881A7AC(destination, word(source)) (a1), copies the first 0x30 bytes of
@@ -67,8 +67,8 @@ GT_FUNCTION(0x0881AA94u, insert_keyed_entry, Void, (Game &game, u32, Ptr<Object_
 GT_FUNCTION(0x0881B660u, deserialize_for_transfer, Void, (Game &game, Ptr<Object_0881A774> destination, Ptr<Object_0881B660_1> source)) {
     GT_FRAME(0x10u);
     free_member_buffer(game, destination);
-    initialize_entry_table(game, destination, source->f0[0u].f0);
-    const Ptr<u8> source_end = address_of(source->f30);
+    initialize_entry_table(game, destination, source->entries[0u].f0);
+    const Ptr<u8> source_end = address_of(source->end);
     u32 from = source;
     u32 to = destination;
     if (((from | to) & 0x3u) == 0u) {

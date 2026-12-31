@@ -35,14 +35,14 @@ using namespace structured;
 // object's +4 is walked: each node's object gets its slot 0x10 method called, the next node is the word at +8. v0 = the last answer.
 GT_FUNCTION(0x0886C0C4u, call_method_on_all_nodes_2, Void, (Game &game, Ptr<Object_0886C0C4> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0886C0C4_holder> holder = self->f4;
-    const Ptr<Object_088B0754> owner = holder->f6C;
+    const Ptr<Object_0886C0C4_holder> holder = self->holder;
+    const Ptr<Object_088B0754> owner = holder->owner;
     if (owner != 0u) clear_tree_under_lock(game, owner);
-    Ptr<Object_0886C0C4_node> node = self->f4->f4;
+    Ptr<Object_0886C0C4_node> node = self->holder->f4;
     while (node != 0u) {
         const Ptr<Object_0886C0C4_object> object = node->f0;
-        call_pointer(game, object->f0->f10, {object});
-        node = node->f8;
+        call_pointer(game, object->method_table->f10, {object});
+        node = node->next;
     }
 }
 
@@ -69,33 +69,33 @@ GT_FUNCTION(0x0886C12Cu, set_child_and_notify_listeners, Void, (Game &game, Ptr<
         const Ptr<Object_0886B344_object> current = self->f4;
         const Ptr<Object_0886C12C_child> child = word(game, current + field);
         if (child != 0u) {
-            const u32 method = child->f0->f8;  // s0, the delay slot of the jal
+            const u32 method = child->method_table->f8;  // s0, the delay slot of the jal
             const u32 code = get_offset_table_value(game, kind);
             call_address(game, method, {child, code});
             const Ptr<Object_0886C12C_second> second = word(game, self->f4 + field);
-            call_pointer(game, second->f0->f14, {second, self});
+            call_pointer(game, second->method_table->f14, {second, self});
             const Ptr<Object_0886C12C_third> third = word(game, self->f4 + field);
-            call_pointer(game, third->f0->f18, {third, constant});
+            call_pointer(game, third->method_table->f18, {third, constant});
             const Ptr<Object_0886C12C_fourth> fourth = word(game, self->f4 + field);
-            call_pointer(game, fourth->f0->f28, {fourth});
-            head = self->f4->f4;
+            call_pointer(game, fourth->method_table->f28, {fourth});
+            head = self->f4->head;
         } else {
-            head = current->f4;
+            head = current->head;
         }
     };
     if (object == 0u) {
-        head = holder->f4;
+        head = holder->head;
     } else if (index == 0u) {
         bind(0x1Cu, 2u, 0x08B93AA0u);
     } else if (index == 1u) {
         bind(0x20u, 1u, 0x08B93AA8u);
     } else {
-        head = holder->f4;
+        head = holder->head;
     }
     while (head != 0u) {
-        const Ptr<Object_0886C12C_listener> listener = head->f0;
-        call_address(game, listener->f0->f8, {listener, index, object});
-        head = head->f8;
+        const Ptr<Object_0886C12C_listener> listener = head->listener;
+        call_address(game, listener->method_table->f8, {listener, index, object});
+        head = head->next;
     }
 }
 
@@ -122,17 +122,17 @@ GT_FUNCTION(0x0886C31Cu, get_or_insert_value_by_key, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x0886C3A4u, lookup_named_entry_value, Word, (Game &game, Ptr<Object_0886C3A4> self, u32 name)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    Ptr<Object_0886C3A4_s0> block = self->f4;
+    Ptr<Object_0886C3A4_s0> block = self->block;
     String_construct_characters(game, sp + 4u, name, sp + 1u);
     ++block;
-    const Ptr<Object_08B93D94_result> found = find_node_by_string(game, address_of(block->f0[0u]), sp + 4u);
+    const Ptr<Object_08B93D94_result> found = find_node_by_string(game, address_of(block->node[0u]), sp + 4u);
     const u32 text = word(game, sp + 4u);
     const u32 header = text - 0xCu;
     if (header != data_shared_empty_cell) {
         const u32 references = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) free_memory_3(game, header);
     }
-    const u32 end = self->f4 + 0x1F8u;
+    const u32 end = self->block + 0x1F8u;
     u32 value = 0u;
     if (end != found) value = found->f14;
     return value;
@@ -144,8 +144,8 @@ GT_FUNCTION(0x0886C3A4u, lookup_named_entry_value, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x0886CB54u, set_value_for_key, Void, (Game &game, Ptr<Object_0886CB54> self, u32 key, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_10, 0x10u);
-    const Ptr<Object_0886CB54_tree> tree = self->f4;
-    const Ptr<Object_089BA6E8_2> owner = address_of(tree->f1DC);
+    const Ptr<Object_0886CB54_tree> tree = self->tree;
+    const Ptr<Object_089BA6E8_2> owner = address_of(tree->owner);
     const u32 end = tree + 0x1E0u;
     local_10 = key;
     const Ptr<Object_08B93AE8_result> found = find_lower_bound_node_2(game, owner, &local_10);
@@ -211,9 +211,9 @@ GT_FUNCTION(0x0886D3ACu, set_string_entry_by_key, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_0883B6D4_3, local_C, 0xCu);
     GT_LOCAL(u8, local_18, 0x18u);
     GT_LOCAL(Object_08B93AB0_1, local_120, 0x120u);
-    const Ptr<Object_0886C44C_owner> base = writer->f4;
+    const Ptr<Object_0886C44C_owner> base = writer->owner;
     local_120.key = key;
-    const Ptr<Object_08B93AB0> tree = address_of(base->f1C4);
+    const Ptr<Object_08B93AB0> tree = address_of(base->string_tree);
     const Ptr<Object_08B5F174> candidate = find_lower_bound_node(game, tree, &local_120);
     Ptr<Object_08B5F174> element = candidate;
     if (base + 0x1C8u == candidate || s32_at(game, address_of(local_120)) < signed_of(candidate->entry.f0)) {
@@ -400,13 +400,13 @@ GT_FUNCTION(0x0886F51Cu, set_texts_and_parameters, Void, (Game &game, Ptr<Object
         clear_two_strings(game, self);
         return;
     }
-    set_signed_unit_bounds(game, address_of(self->f70->f90), a, b, c, d);
-    put8(game, self->f70 + 0x138u, flag);
-    self->f70->f13C = value;
+    set_signed_unit_bounds(game, address_of(self->owner->f90), a, b, c, d);
+    put8(game, self->owner + 0x138u, flag);
+    self->owner->f13C = value;
     const u32 text_length = gt_libc_strlen(game, text);
-    assign_chars_2(game, address_of(self->f70->f130), text, text_length);
+    assign_chars_2(game, address_of(self->owner->f130), text, text_length);
     const Ptr<u8> tag = tag_in != 0u ? tag_in : table_default_tag;
-    const Ptr<Object_089F09EC_1> member = self->f70 + 0x134u;
+    const Ptr<Object_089F09EC_1> member = self->owner + 0x134u;
     const u32 tag_length = gt_libc_strlen(game, tag);
     frame.close();
     assign_chars_2(game, member, tag, tag_length);
@@ -611,7 +611,7 @@ GT_FUNCTION(0x0886FA58u, Class_08CBF840_construct_2, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     {
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
-        self->f0 = methods_08CBF840;
+        self->method_table = methods_08CBF840;
     }
     self->f10 = 0u;
     self->fC = 0u;
@@ -622,8 +622,8 @@ GT_FUNCTION(0x0886FA58u, Class_08CBF840_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x0886FC04u, Class_08CBF868_construct_2, Void, (Game &game, Ptr<Object_0886F85C> self)) {
     GT_FRAME(0x10u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
-    self->f0 = methods_08CBF868;
-    self->f10 = 0u;
+    self->method_table = methods_08CBF868;
+    self->holder = 0u;
     self->fC = 0u;
 }
 
@@ -631,7 +631,7 @@ GT_FUNCTION(0x0886FDB0u, Class_08CBF890_construct_2, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     {
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
-        self->f0 = methods_08CBF890;
+        self->method_table = methods_08CBF890;
     }
     self->f10 = 0u;
     self->fC = 0u;

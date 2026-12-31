@@ -233,8 +233,8 @@ GT_FUNCTION(0x08B349C4u, release_recursive_lock_with_handover, DoubleWord, (Game
     if (waiters != 0u) {
         const u32 first_handle = raise_thread_priority(game);
         for (;;) {
-            const u32 owner_thread = waiters->f4;
-            const Ptr<Object_08B34748_answer> next = waiters->f0;
+            const u32 owner_thread = waiters->owner_thread;
+            const Ptr<Object_08B34748_answer> next = waiters->next;
             if (thread == owner_thread) {
                 result = 0u;
             } else {
@@ -278,13 +278,13 @@ GT_FUNCTION(0x08B34C1Cu, pulse_first_waiter, Void, (Game &game, Ptr<Object_08ACD
         if (thread == last_loaded) {
             const Ptr<Object_08B34748_answer> node = self->head;
             if (node != 0u) {
-                const Ptr<Object_08B34748_answer> next = node->f0;
+                const Ptr<Object_08B34748_answer> next = node->next;
                 self->head = next;
                 if (next == 0u) self->tail = 0u;
-                node->f0 = 0u;
+                node->next = 0u;
                 last_loaded = self->last_node;
                 if (last_loaded == 0u) self->first_node = node;
-                else last_loaded->f0 = node;
+                else last_loaded->next = node;
                 self->last_node = node;
             }
         }
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08B34CA0u, move_pending_nodes_to_list, Void, (Game &game, Ptr<Obje
                 if (head != 0u) {
                     const Ptr<Object_08B34748_answer> last = queue->last_node;
                     if (last == 0u) queue->first_node = head;
-                    else last->f0 = head;
+                    else last->next = head;
                     queue->last_node = tail;
                 }
             }
@@ -344,17 +344,17 @@ GT_FUNCTION(0x08B34D38u, func_08B34D38, Void, (Game &)) {
 GT_FUNCTION(0x08B34D40u, enter_critical_section, Void, (Game &game, Ptr<Object_08B2C2C8> self)) {
     GT_FRAME(0x10u);
     const u32 state = platform::cpu_suspend_intr(game);
-    const u32 count = self->f0 + 1u;
-    self->f0 = count;
-    if (count == 1u) self->f4 = state;
+    const u32 count = self->count + 1u;
+    self->count = count;
+    if (count == 1u) self->interrupt_state = state;
 }
 
 // leave_critical_section(count*): decrements it; when it reaches 0, resumes the interrupt state saved in +4 (tail call).
 GT_FUNCTION(0x08B34D80u, leave_critical_section, Void, (Game &game, Ptr<Object_08B2C2C8> self)) {
-    const u32 count = self->f0 - 1u;
-    self->f0 = count;
+    const u32 count = self->count - 1u;
+    self->count = count;
     if (count != 0u) return;
-    platform::cpu_resume_intr(game, self->f4);
+    platform::cpu_resume_intr(game, self->interrupt_state);
 }
 
 GT_FUNCTION(0x08B34DA0u, func_08B34DA0, Void, (Game &)) {
@@ -658,7 +658,7 @@ GT_FUNCTION(0x08B37710u, Class_08CDA8D8_construct_2, Void, (Game &game, Ptr<Obje
 // The best starts at the word +0x14 for a node whose byte +4 is nonzero, else 0.
 GT_FUNCTION(0x08B3772Cu, evaluate_tree_node_distances, Word, (Game &game, Ptr<Object_08B3772C> tree, Ptr<Object_08B3772C_1> node, Ptr<Object_08B3772C_2> state)) {
     GT_FRAME(0x20u);
-    const u32 saved_position = state->f14;
+    const u32 saved_position = state->saved_position;
     u32 best = node->f4 != 0u ? saved_position : 0u;
     const auto virtual_call = [&](Ptr<Object_08B3772C_object> object, u32 slot, std::initializer_list<u32> extra) {
         const u32 target = word(game, object->f0 + slot);
@@ -666,28 +666,28 @@ GT_FUNCTION(0x08B3772Cu, evaluate_tree_node_distances, Word, (Game &game, Ptr<Ob
         return call_pointer(game, target, {object, *extra.begin()}).v0;
     };
     const auto recurse = [&](Ptr<Object_08B3772C_child> child) {
-        const Ptr<Object_08B3772C_1> sub_node = tree->f4 + (child->f8 << 3);
+        const Ptr<Object_08B3772C_1> sub_node = tree->entries + (child->f8 << 3);
         return evaluate_tree_node_distances(game, tree, sub_node, state);
     };
     // The kinds 2 and 3: recurse, and when the result beats `best` record the distance in the row's word at `column`.
     const auto account = [&](Ptr<Object_08B3772C_child> child, u32 column) {
         const u32 size = recurse(child);
         if (!(best < size)) {
-            state->f14 = saved_position;
+            state->saved_position = saved_position;
             return;
         }
         const Ptr<Object_08B3772C_object> object = child->f4;
-        const s32 distance = static_cast<s32>(state->f14 - state->f0);
+        const s32 distance = static_cast<s32>(state->saved_position - state->base);
         best = size;
         const u32 row = virtual_call(object, 0x1Cu, {});
-        const u32 row_value = word(game, state->fC + (row << 3) + column);
+        const u32 row_value = word(game, state->output + (row << 3) + column);
         if (!(static_cast<s32>(row_value) < distance)) {
-            state->f14 = saved_position;
+            state->saved_position = saved_position;
             return;
         }
         const u32 row_again = virtual_call(child->f4, 0x1Cu, {});
-        put(game, state->fC + (row_again << 3) + column, static_cast<u32>(distance));
-        state->f14 = saved_position;
+        put(game, state->output + (row_again << 3) + column, static_cast<u32>(distance));
+        state->saved_position = saved_position;
     };
     for (Ptr<Object_08B3772C_child> child = node->f0; child != 0u; child = child->fC) {
         const u32 kind = virtual_call(child->f4, 8u, {});
@@ -701,12 +701,12 @@ GT_FUNCTION(0x08B3772Cu, evaluate_tree_node_distances, Word, (Game &game, Ptr<Ob
             continue;
         }
         if (virtual_call(child->f4, 0x10u, {state}) == 0u) {
-            state->f14 = saved_position;
+            state->saved_position = saved_position;
             continue;
         }
         const u32 size = recurse(child);
         if (best < size) best = size;
-        state->f14 = saved_position;
+        state->saved_position = saved_position;
     }
     return best;
 }
@@ -799,16 +799,16 @@ GT_FUNCTION(0x08B37E30u, find_or_add_string, Word, (Game &game, Ptr<Object_08B37
         if (end != 0u) {
             end->f4 = 0u;
             const u32 length = word(game, frame.at(4u));
-            end->f0 = 0u;
+            end->old_text = 0u;
             end->f4 = length;
             if (static_cast<s32>(length) > 0) {
                 const u32 block = static_cast<u32>(operator_new_array(game, length));
-                end->f0 = block;
+                end->old_text = block;
                 if (static_cast<s32>(end->f4) > 0) {
                     u32 k = 0;
                     do {
                         const u32 byte = u8_at(game, word(game, frame.at(0u)) + k);
-                        put8(game, end->f0 + k, static_cast<u8>(byte));
+                        put8(game, end->old_text + k, static_cast<u8>(byte));
                         ++k;
                     } while (static_cast<s32>(k) < static_cast<s32>(end->f4));
                 }
@@ -818,7 +818,7 @@ GT_FUNCTION(0x08B37E30u, find_or_add_string, Word, (Game &game, Ptr<Object_08B37
             const u32 flag_byte = u8_at(game, frame.at(8u));
             const u32 spare = word(game, frame.at(0xCu));
             end->f8 = static_cast<u8>(flag_byte);
-            end->fC = spare;
+            end->spare_value = spare;
             end->f9 = static_cast<u8>(u8_at(game, frame.at(9u)));
             end = pointer_cast<Object_08C5086C_1>(header->end);
         }

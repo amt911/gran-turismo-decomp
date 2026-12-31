@@ -1636,11 +1636,11 @@ GT_FUNCTION(0x08BBB6F8u, erase_halfword_pair_range, Void, (Game &game, Ptr<Objec
     const s32 count = static_cast<s32>(self->end - source) >> 2;
     Ptr<Object_08BBB6F8_1> at = destination;
     for (s32 index = 0; index < count; ++index) {
-        at->f0[0u].f0[0u].f0 = source[index].f0;
-        at->f0[0u].f0[0u].f2 = source[index].f2;
+        at->records[0u].pairs[0u].f0 = source[index].f0;
+        at->records[0u].pairs[0u].f2 = source[index].f2;
         ++at;
     }
-    func_08BBB6E8(game, address_of(at->f0[0u]), self->end);
+    func_08BBB6E8(game, address_of(at->records[0u]), self->end);
     self->end = self->end - ((source - destination) & ~3u);
 }
 
@@ -1649,8 +1649,8 @@ GT_FUNCTION(0x08BBB6F8u, erase_halfword_pair_range, Void, (Game &game, Ptr<Objec
 // with a0 = the slot plus half the second word. v0 = the holder's offset, v1 = its second word.
 GT_FUNCTION(0x08BBB790u, call_on_each_element, DoubleWord, (Game &game, Ptr<Object_08BBB790> begin, u32 end, Ptr<Object_08BBB790_2> holder)) {
     GT_FRAME(0x40u);
-    const u32 offset = holder->f0;
-    const u32 span = holder->f4;
+    const u32 offset = holder->function;
+    const u32 span = holder->span;
     if (begin != end) {
         const u32 indirect = span & 1u;
         const u32 half = static_cast<u32>(signed_of(span) >> 1);
@@ -1675,10 +1675,10 @@ GT_FUNCTION(0x08BBB848u, copy_halfword_pair_range, Word, (Game &game, Ptr<Object
     while (src != end) {
         const Ptr<Object_08BBB6E8> next = src + 4u;
         if (dst != 0u) {
-            const u32 high = src->f0[0u].f2;
-            const u32 low = src->f0[0u].f0;
-            dst->f0[0u].f2 = high;
-            dst->f0[0u].f0 = low;
+            const u32 high = src->pairs[0u].f2;
+            const u32 low = src->pairs[0u].f0;
+            dst->pairs[0u].f2 = high;
+            dst->pairs[0u].f0 = low;
         }
         src = next;
         ++dst;
@@ -1708,7 +1708,7 @@ GT_FUNCTION(0x08BBB988u, Class_08CC40C0_get_entry_record, Word, (Game &game, Ptr
     GT_FRAME(0x10u);
     const Ptr<Object_08BBB988_entry> entry = word(game, holder + 4u) + (index << 2);
     const Ptr<Object_08BBB988_object> object = get_element_3(game, pointer_cast<Object_08B03BB4>(holder->f1C), static_cast<u32>(static_cast<s32>(static_cast<s16>(
-                                                       entry->f0))));
+                                                       entry->index))));
     const u32 flags = object->fE2;
     const u32 trimmed = static_cast<u32>(static_cast<s32>(static_cast<u32>(entry->f2) << 17) >> 17);
     out->f0 = static_cast<u16>(trimmed);
@@ -1738,8 +1738,8 @@ GT_FUNCTION(0x08BBBA44u, insert_halfword_pair, Void, (Game &game, Ptr<Object_08B
         if (end != 0u) {
             const u32 high = u16_at(game, end - 4u + 2u);
             const u32 low = u16_at(game, end - 4u);
-            end->f0[0u].f2 = high;
-            end->f0[0u].f0 = low;
+            end->pairs[0u].f2 = high;
+            end->pairs[0u].f0 = low;
             end = vector->end;
         }
         vector->end = end + 4u;
@@ -1792,7 +1792,7 @@ GT_FUNCTION(0x08BBBA44u, insert_halfword_pair, Void, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08BBBBF0u, Class_08CC40C0_get_entry_record_2, Word, (Game &game, Ptr<Object_08BBB988> self, u32 index, Ptr<Object_08BBBBF0_2> out)) {
     const Ptr<Object_08BBB988_entry> slot = word(game, self + 4u) + (index << 2);
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBBBF0_entry> entry = get_element_3(game, pointer_cast<Object_08B03BB4>(self->f1C), static_cast<u32>(static_cast<s32>(static_cast<s16>(slot->f0))));
+    const Ptr<Object_08BBBBF0_entry> entry = get_element_3(game, pointer_cast<Object_08B03BB4>(self->f1C), static_cast<u32>(static_cast<s32>(static_cast<s16>(slot->index))));
     const u32 value = static_cast<u32>(static_cast<s32>(u32(slot->f2) << 17) >> 17);
     out->fC = (entry->fE2 & 1u) != 0u ? entry + 0xB0u : 0u;
     out->f0 = value;
@@ -1919,12 +1919,12 @@ GT_FUNCTION(0x08BBBFB4u, func_08BBBFB4, Word, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BBBFC4u, Class_08CC52E0_destroy, Word, (Game &game, Ptr<Object_08BBBFC4> self)) {
-    self->f0 = methods_08CC52E0;
+    self->method_table = methods_08CC52E0;
     return methods_08CC52E0;
 }
 
 GT_FUNCTION(0x08BBBFD4u, Class_08CC52E0_destroy_and_free, Void, (Game &game, Ptr<Object_08BBBFC4> self)) {
-    self->f0 = methods_08CC52E0;
+    self->method_table = methods_08CC52E0;
     operator_delete(game, self);
 }
 

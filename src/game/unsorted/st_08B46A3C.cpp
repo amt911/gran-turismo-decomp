@@ -177,22 +177,22 @@ GT_FUNCTION(0x08B47D10u, build_and_send_request, Word, (Game &game, u32 self, u3
 // 0x10 byte entries.
 GT_FUNCTION(0x08B489D0u, relocate_block_2, Void, (Game &game, Ptr<Object_08B489D0> block, Ptr<Object_08B489D0> base)) {
     GT_FRAME(0x20u);
-    if (block->f0 != 0x33305452u) {
+    if (block->magic != 0x33305452u) {
         return;
     }
-    const u32 old_base = block->f4;
+    const u32 old_base = block->old_base;
     const u32 delta = base - old_base;
-    block->f4 = delta;
+    block->old_base = delta;
     if (delta == 0u) {
         return;
     }
-    const s32 count = signed_of(block->fC);
+    const s32 count = signed_of(block->count);
     if (count <= 0) return;
     s32 index = 0;
     do {
-        relocate_record_list(game, address_of(block->f10[index]), delta);
+        relocate_record_list(game, address_of(block->records[index]), delta);
         ++index;
-    } while (index < signed_of(block->fC));
+    } while (index < signed_of(block->count));
 }
 
 // Loads the object a0 from the source a1 into the buffer a2 of a3 bytes (allocated if a2 is null). Returns 1 if it is

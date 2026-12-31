@@ -40,10 +40,10 @@ GT_FUNCTION(0x088A2898u, create_car_with_value, Word, (Game &game, Ptr<Object_08
 // Returns 0x088AB5B4(this+0x1E4, other+0x1E4) when this+0x1E4 is set (the other value is 0 if object is null), otherwise 0.
 GT_FUNCTION(0x088A36C0u, is_pair_flag_set_2, Word, (Game &game, Ptr<Object_088A36C0> self, Ptr<Object_088A36C0_1> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088AB4A4> mine = self->f1E4;
+    const Ptr<Object_088AB4A4> mine = self->pair_object;
     u32 result = 0u;
     if (mine != 0u) {
-        const Ptr<Object_088AB4A4_1> other = object != 0u ? Ptr<Object_088AB4A4_1>(object->f1E4) : nullptr;
+        const Ptr<Object_088AB4A4_1> other = object != 0u ? Ptr<Object_088AB4A4_1>(object->pair_object) : nullptr;
         result = is_pair_flag_three_set(game, mine, other);
     }
     return result;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088A3B60u, Class_08CC29A8_get_car_scaled_value, Float, (Game &game
 
 // Forwards to 0x089444F8(object at this+0x18, total and the two outputs) when it exists; otherwise stores 0 in both outputs and returns 0.
 GT_FUNCTION(0x088A3BACu, get_balance_and_limits_2, Word, (Game &game, Ptr<Object_088A3B8C> self, u32 total, Ptr<u32> first_out, Ptr<u32> second_out)) {
-    const Ptr<Car> car = self->f18;
+    const Ptr<Car> car = self->car;
     if (car != 0u) {
         return get_balance_and_limits(game, car, total, first_out, second_out);
     }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088A3E80u, Class_08CC29A8_is_entry_high_bit_set, Word, (Game &game
     u32 result = 0u;
     if (member != 0u) {
         const Ptr<Object_088A3E80_object> object = func_0893C780(game, member, index);
-        result = static_cast<u32>(object->f2F) >> 31;
+        result = static_cast<u32>(object->flags) >> 31;
     }
     return result;
 }

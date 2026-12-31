@@ -23,8 +23,8 @@ GT_FUNCTION(0x088ACA78u, compute_capped_projection_direction, Void, (Game &game,
     if (length_squared != 0.0f) ratio = dot_vector2(game, pointer_cast<Object_08B4ABCC>(second), pointer_cast<Object_08B4ABCC_1>(first)) / length_squared;
     const float scaled_y = ratio * first->y;
     const float scaled_x = ratio * first->x;
-    const float dy = scaled_y - second->f4;
-    const float dx = scaled_x - second->f0;
+    const float dy = scaled_y - second->position_y;
+    const float dx = scaled_x - second->position_x;
     const float dz = -object->motion.f8;
     const float speed_root = std::sqrt(length_squared);
     const float squared = dx * dx + dy * dy + dz * dz;
@@ -58,9 +58,9 @@ GT_FUNCTION(0x088ACBA0u, push_apart_along_normal, Void, (Game &game, Ptr<Object_
     GT_LOCAL(float[2], local_28, 0x28u);
     const u32 index = self->outer_index;
     multiply_matrix2_by_vector_copy(game, &local_20, vector_a, vector_b + index * 0x28u + 0x284u);
-    local_0[0] = vector_b->pose.f4;
-    local_0[1] = vector_b->pose.f8;
-    subtract_vector2(game, &local_0[0], &local_0[0], address_of(self->pose.f4));
+    local_0[0] = vector_b->pose.x;
+    local_0[1] = vector_b->pose.y;
+    subtract_vector2(game, &local_0[0], &local_0[0], address_of(self->pose.x));
     local_8[0] = local_0[0];
     local_8[1] = local_0[1];
     add_vector2(game, &local_8[0], &local_8[0], pointer_cast<float>(&local_20));
@@ -76,8 +76,8 @@ GT_FUNCTION(0x088ACBA0u, push_apart_along_normal, Void, (Game &game, Ptr<Object_
     local_28[0] = float_of(local_18.x);
     local_28[1] = float_of(local_18.y);
     scale_vector2(game, &local_28[0], scale);
-    add_vector2(game, address_of(vector_b->pose.f4), address_of(vector_b->pose.f4), &local_28[0]);
-    subtract_vector2(game, address_of(self->pose.f4), address_of(self->pose.f4), &local_28[0]);
+    add_vector2(game, address_of(vector_b->pose.x), address_of(vector_b->pose.x), &local_28[0]);
+    subtract_vector2(game, address_of(self->pose.x), address_of(self->pose.x), &local_28[0]);
 }
 
 } // namespace gt::game

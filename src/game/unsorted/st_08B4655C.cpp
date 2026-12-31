@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B4655Cu, Class_08CDAAB8_start_with_mac_address, Word, (Game &gam
                 local_0 = value;
                 put8(game, frame.at(4u), fifth);
                 put8(game, frame.at(5u), sixth);
-                const u32 handler = table->f38;
+                const u32 handler = table->start_handler;
                 call_pointer(game, handler, {self, table, local_0, word(game, frame.at(4u)), 0u, 0u});
                 put8(game, self + 0x8Cu, 1u);
                 return 1u;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B46904u, append_new_record, Void, (Game &game, Ptr<Object_08B462
         if (record != 0u) func_08C52354(game, record, value);
         append_node_to_doubly_linked_list(game, address_of(self->record_map), record);
         table = self->method_table;
-        finish = Ptr<Object_08B400F0_table>(table)->f18;
+        finish = Ptr<Object_08B400F0_table>(table)->service_callback;
     }
     call_address(game, finish, {self});
 }
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08B48814u, find_entry_pointer_by_key, Word, (Game &game, Ptr<Objec
     if (table == 0u) {
         return 0u;
     }
-    return gt_libc_bsearch(game, key, table + 0x10u, table->fC, 0x10u, 0x08B4880Cu);
+    return gt_libc_bsearch(game, key, table + 0x10u, table->count, 0x10u, 0x08B4880Cu);
 }
 
 // Linear interpolation of two 2D points: out (a0) = from (a1) * (1 - t) + to (a2) * t, with t in f12.

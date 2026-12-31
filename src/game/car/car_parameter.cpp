@@ -145,8 +145,8 @@ GT_FUNCTION(0x088A5EE0u, CarParameter_car_code, DoubleWord, (Game &game, u32 han
 // getTireCategories(handle, &front, &rear).
 GT_FUNCTION(0x088A6414u, CarParameter_tire_categories, Void, (Game &game, u32 handle, Ptr<Object_088A6414_1> front_out, Ptr<Object_088A6414_2> rear_out)) {
     GT_FRAME(0x10u);
-    front_out->f0 = get_front_tire_category(game, selected_block(data_of(game, handle)).address());
-    rear_out->f0 = get_rear_tire_category(game, selected_block(data_of(game, handle)).address());
+    front_out->front_tire_category = get_front_tire_category(game, selected_block(data_of(game, handle)).address());
+    rear_out->rear_tire_category = get_rear_tire_category(game, selected_block(data_of(game, handle)).address());
 }
 
 // endPartsChange: forwards the data to release_and_clear_held_object (tail call).

@@ -95,8 +95,8 @@ GT_FUNCTION(0x088ACFD8u, compute_two_body_impulse, Void, (Game &game, Ptr<Object
     local_0[0] = local_40.x;
     local_0[1] = local_40.y;
     scale_vector2(game, &local_0[0], ratio);
-    out->f4 = local_0[1];
-    out->f0 = local_0[0];
+    out->impulse_y = local_0[1];
+    out->impulse_x = local_0[0];
 }
 
 } // namespace gt::game

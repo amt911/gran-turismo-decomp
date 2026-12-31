@@ -116,7 +116,7 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
     element = object->item_list.begin;
     if (element != object->item_list.end) {
         do {
-            func_08B03A04(game, object->f1C, static_cast<u32>(s16(Ptr<Object_08BBB6F8_1>(element)->f0[0u].f0[0u].f0)));
+            func_08B03A04(game, object->f1C, static_cast<u32>(s16(Ptr<Object_08BBB6F8_1>(element)->records[0u].pairs[0u].f0)));
             element += 4u;
             object = self->container;
         } while (element != object->item_list.end);
@@ -291,8 +291,8 @@ GT_FUNCTION(0x088FBE28u, Class_08CC4280_select_slot_and_update_playback, Void, (
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         const u32 index = func_08B1BE58(game, second->f10);
-        const Ptr<Object_088FBE28_slot> slot = address_of(slots->f0[index]);
-        slots->f1C = slot;
+        const Ptr<Object_088FBE28_slot> slot = address_of(slots->slot_array[index]);
+        slots->selected_slot = slot;
     }
     update_found_engine_playback(game, pointer_cast<Object_088FBC1C>(self), second, third);
 }
@@ -304,7 +304,7 @@ GT_FUNCTION(0x088FE5B4u, find_value_for_entry, Word, (Game &game, Ptr<Object_088
     if (node == 0u) {
         return 0u;
     }
-    const Ptr<Object_08899AB0_1> table = node->f48->f18;
+    const Ptr<Object_08899AB0_1> table = node->inner->f18;
     if (table == 0u) {
         return 0u;
     }
@@ -334,7 +334,7 @@ GT_FUNCTION(0x088FE99Cu, release_contents_and_buffer, Void, (Game &game, Ptr<Obj
     const Ptr<Object_088FE99C_helper> helper = self->helper;
     if (helper != 0u) {
         const Ptr<Object_088FE99C_table> table = helper->f0;
-        call_pointer(game, table->f0, {helper, self->f0});
+        call_pointer(game, table->function_pointer, {helper, self->f0});
         self->f0 = 0u;
         self->helper = 0u;
     }

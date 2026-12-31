@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B0
     GT_LOCAL(u32, local_34, 0x34u);
     GT_LOCAL(u32, local_38, 0x38u);
     GT_LOCAL(u32, local_3C, 0x3Cu);
-    const s32 first = object->fEC;
+    const s32 first = object->first_index;
     if (first < 0) return;
     const Ptr<Object_08B04A40_links> links = address_of(owner->links);
     Ptr<Object_08B047D0_3> record = links->f0 + static_cast<u32>(first) * 8u;
@@ -100,13 +100,13 @@ GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B0
     local_38 = record;
     local_3C = 0u;
     while (record != 0u) {
-        const s32 link = record->f2;
+        const s32 link = record->link;
         if (link >= 0) {
             report_chain_nodes(game, owner, object, static_cast<u32>(link), record, extra);
         } else {
             visit_chain_nodes(game, owner, object, pointer_cast<Object_08B046C0_2>(record), extra);
         }
-        const s32 next_index = record->f6;
+        const s32 next_index = record->next_index;
         if (next_index < 0) break;
         const Ptr<Object_08B047D0_3> table = links->f0;
         record = table + static_cast<u32>(next_index) * 8u;
@@ -117,14 +117,14 @@ GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B0
 // the flag again when it is 1. The ll/sc pairs are plain loads and stores.
 GT_FUNCTION(0x08B09040u, set_use_lan, Void, (Game &game, Ptr<Object_08B089DC> object, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
-    const Ptr<Object_08B08D54_flag> flag = address_of(object->inner->f1A8);
-    const u32 locked = flag->f0;
+    const Ptr<Object_08B08D54_flag> flag = address_of(object->inner->lock);
+    const u32 locked = flag->state;
     if (locked != 0u) return;
-    flag->f0 = 1u;
+    flag->state = 1u;
     object->inner->f0 = value;
-    const Ptr<Object_08B08D54_flag> flag_again = address_of(object->inner->f1A8);
-    if (flag_again->f0 != 1u) return;  // v0 stays 1, the result of the comparison
-    flag_again->f0 = 0u;
+    const Ptr<Object_08B08D54_flag> flag_again = address_of(object->inner->lock);
+    if (flag_again->state != 1u) return;  // v0 stays 1, the result of the comparison
+    flag_again->state = 0u;
       // the successful sc
 }
 

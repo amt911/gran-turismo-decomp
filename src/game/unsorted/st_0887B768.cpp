@@ -28,7 +28,7 @@ GT_FUNCTION(0x08882928u, Class_08CC1460_destroy_and_free, Void, (Game &game, Ptr
     release_block_and_handle(game, first, second);
     const Ptr<Object_08882928_helper> helper = self->helper;
     if (helper != 0u) {
-        const Ptr<u32> vtable = helper->f0;
+        const Ptr<u32> vtable = helper->vtable;
         call_pointer(game, *vtable, {helper, self->first_table});
         self->helper = 0u;
         self->first_table = 0u;

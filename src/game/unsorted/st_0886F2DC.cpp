@@ -73,14 +73,14 @@ GT_FUNCTION(0x08875330u, find_member_function_by_name, Word, (Game &game, u32, P
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
     Ptr<Object_08875330_result> record = &g_member_function_record;
-    Ptr<u8> name = record->f0;
+    Ptr<u8> name = record->name;
     while (name != 0u) {
         const u32 result = static_cast<u32>(libc_strcasecmp(game, name, key));
         if (result == 0u) {
             return record;
         }
         ++record;
-        name = record->f0;
+        name = record->name;
     }
     return 0u;
 }
@@ -110,11 +110,11 @@ GT_FUNCTION(0x0887661Cu, initialize_stream_with_value, Word, (Game &game, Ptr<Ob
     self->f0 = value;
     self->f4 = 0u;
     self->f8 = 0u;
-    reset_members(game, address_of(self->f10));
-    set_default_settings_3(game, address_of(self->f3E0));
+    reset_members(game, address_of(self->members));
+    set_default_settings_3(game, address_of(self->settings));
     Class_08CBFE58_construct(game, address_of(self->f814));
     frame.close();
-    return reset_five_shared_entries(game, address_of(self->f82C));
+    return reset_five_shared_entries(game, address_of(self->shared_entries));
 }
 
 // Reads the temporary text at frame+4 (built by 0x08AB85F0, its key by 0x08AB856C) into a float through 0x08B77BF4 and
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08877354u, set_child_field_of_view_command, Void, (Game &game, Ptr
     const float value = double_to_float(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
     if (signed_of(local_4.count) > 0) {
         const Ptr<Object_08877354_found> found = find_named_child_two(game, factory, text_08CA0074);
-        if (found != 0u) func_08AF4458(game, address_of(found->fC), value);
+        if (found != 0u) func_08AF4458(game, address_of(found->field_of_view), value);
     }
     release_text_514(game.rt, game.ctx, local_4.f0, frame.at(0u));
 }

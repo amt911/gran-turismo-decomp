@@ -38,7 +38,7 @@ GT_FUNCTION(0x088E8EB0u, update_shown_object_state, Void, (Game &game, Ptr<Objec
     update_progress_from_object(game, self, a, b, c, d);
     Ptr<Object_088E82AC_mirror> display = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
     if (display != 0u && self->is_player == 1u) {
-        const s32 wanted = display->f35;
+        const s32 wanted = display->wanted;
         if (signed_of(self->first_shown_state) != wanted) {
             const bool on = wanted != 0;
             self->first_shown_state = on ? 1u : 0u;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088E8EB0u, update_shown_object_state, Void, (Game &game, Ptr<Objec
             call_virtual(game, target, on ? 0x5Cu : 0x60u, {target});
             display = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
         }
-        const s32 wanted_second = display->f34;
+        const s32 wanted_second = display->wanted_second;
         if (signed_of(self->second_shown_state) != wanted_second) {
             const bool on = wanted_second != 0;
             self->second_shown_state = on ? 1u : 0u;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088EA900u, send_newly_ready_entries, Void, (Game &game, Ptr<Object
     for (u32 index = 0u;; ++index) {
         if (signed_of(index) >= signed_of(func_088D9F80(game, self))) break;
         const u32 key = u16_at(game, word(game, self + 0x138u) + index * 2u);
-        const Ptr<Object_088E7E94> record = address_of(self->slot_table->f0[key]);
+        const Ptr<Object_088E7E94> record = address_of(self->slot_table->entries[key]);
         if (record->linked_object == 0u || record->entry_type != 1u) continue;
         if (is_effective_flag_set(game, record) == 0u) continue;
         if (record->track_progress.f25 != 0u || u8_at(game, record + 0x56u) != 0u) continue;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088EA900u, send_newly_ready_entries, Void, (Game &game, Ptr<Object
     const Ptr<Object_0888B208> object = word(game, self + 0x134u);
     const Ptr<Object_088DB0AC_table> table = object->method_table;
     frame.close();
-    call_address(game, table->f6C, {object, self + 4u, word(game, self + 0x13Cu), collected, 1u, 1u});
+    call_address(game, table->ready_callback, {object, self + 4u, word(game, self + 0x13Cu), collected, 1u, 1u});
 }
 
 // Initialize the object (a0): 0x088EAFA8(self, 0), vtable 0x08CC3800 at +0, then the new object from 0x08B0979C handed

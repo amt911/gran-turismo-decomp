@@ -113,14 +113,14 @@ GT_FUNCTION(0x08A6C358u, func_08A6C358, Void, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x08A6C360u, convert_to_string_holder, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A6C360_1> source)) {
-    const u32 object = source->f0;
+    const u32 object = source->string;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
     const u32 type = hString_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
-        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
+        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->string);
         return 1u;
     }
     GT_FRAME(0x30u);
@@ -398,7 +398,7 @@ GT_FUNCTION(0x08A6E7B8u, adhoc_init_26B010_removeLastOf, Void, (Game &game, u32 
 GT_FUNCTION(0x08A6F010u, hString_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x60u);
     const u32 name = frame.at(4u);
-    const u32 set_name = self->method_table->f108;
+    const u32 set_name = self->method_table->registration_method;
     String_from_text(game, name, text_08CB07CC, frame.at(1u));
     call_address(game, set_name, {self, name});
     const u32 data = word(game, name);

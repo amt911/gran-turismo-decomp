@@ -81,16 +81,16 @@ void return_query(Game &game, u32 out, u32 self, u32 (*query)(Game &, u32)) {
 
 // set_organizer(handle, x): +0x4 = x, then func_0885E424(x, the word +0x0).
 GT_FUNCTION(0x0885BB9Cu, RaceOperator_set_organizer, Void, (Game &game, Ptr<Object_0885BB9C> handle, u32 organizer)) {
-    const u32 head = handle->f0;
-    handle->f4 = organizer;
+    const u32 head = handle->head;
+    handle->organizer = organizer;
     func_0885E424(game, organizer, head);
 }
 
 // personal_id(handle) -> the 64-bit value +0x28 of the data.
 GT_FUNCTION(0x0885BBD8u, RaceOperator_personal_id, DoubleWord, (Game &game, Ptr<Object_0885BBD8> handle)) {
     const Ptr<Object_0885BBD8_data> data = handle->f0;
-    const u32 low = data->f28;
-    return pair(low, data->f2C);
+    const u32 low = data->id_low;
+    return pair(low, data->id_high);
 }
 
 // get_target_slot(handle, n) -> the index of the n-th slot (from 0) of the data (slots, count) that
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0885BBD8u, RaceOperator_personal_id, DoubleWord, (Game &game, Ptr<
 GT_FUNCTION(0x0885BBF0u, RaceOperator_get_target_slot, Word, (Game &game, Ptr<Object_0885BBF0> handle, u32 number)) {
     GT_FRAME(0x20u);
     u32 remaining = number;
-    for (s32 index = 0; index < handle->f0->f4; ++index) {
+    for (s32 index = 0; index < handle->target_slots->f4; ++index) {
         const Ptr<Object_0885D4CC> slot = slot_address(game, handle, static_cast<u32>(index));
         if (get_target_parameter(game, slot) == 0u) continue;
         if (--remaining == 0xFFFFFFFFu) return static_cast<u32>(index);
@@ -117,9 +117,9 @@ GT_FUNCTION(0x0885BD3Cu, RaceOperator_build_race, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, handle + 8u);
     const Ptr<Object_0885BD3C_data> data = handle->f0;
-    const u32 extra = data->f19 == 0u ? 0u : u32(data->f88);
-    const Ptr<Object_0885E430> organizer = handle->f4;
-    const u32 result = set_up_race_session(game, organizer, data->f7C, data->f80, data->f84, extra);
+    const u32 extra = data->has_extra == 0u ? 0u : u32(data->extra);
+    const Ptr<Object_0885E430> organizer = handle->organizer;
+    const u32 result = set_up_race_session(game, organizer, data->race_parameter, data->game_condition, data->gadget_condition, extra);
     gt_libc_page_heap_heap_unlock(game, handle + 8u);
     return result;
 }

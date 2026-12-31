@@ -16,13 +16,13 @@ using namespace structured;
 // Clears the two holder slots of the object's records at +0xC and +0x14, releasing each holder; the last destroy is a tail jump.
 GT_FUNCTION(0x088740A8u, clear_record_holders, Void, (Game &game, Ptr<Object_088737EC> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08873ADC_node> first_record = pointer_cast<Object_08873ADC_node>(object->first_record.f0);
+    const Ptr<Object_08873ADC_node> first_record = pointer_cast<Object_08873ADC_node>(object->first_record.holder);
     const u32 first_slot = first_record + (u8_at(game, first_record + 0x25u) << 3) + 0x10u;
     const u32 first_holder = word(game, first_slot + 8u);
     put(game, first_slot + 4u, 0u);
     put(game, first_slot + 8u, 0u);
     if (first_holder != 0u) release_block(game, first_holder);
-    const Ptr<Object_08873ADC_node> second_record = pointer_cast<Object_08873ADC_node>(object->second_record.f0);
+    const Ptr<Object_08873ADC_node> second_record = pointer_cast<Object_08873ADC_node>(object->second_record.holder);
     const u32 second_slot = second_record + (u8_at(game, second_record + 0x25u) << 3) + 0x10u;
     const u32 second_holder = word(game, second_slot + 8u);
     put(game, second_slot + 4u, 0u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x088BE83Cu, update_speed_control_inputs, Void, (Game &game, Ptr<Obj
         const float x_squared = psp_mul(x, x);
         radius = sqrt_or_zero(game, x_squared + z_squared);
     } else {
-        radius = object->f4.scale_object->f6C4;
+        radius = object->f4.scale_object->limit;
     }
     const float value = compute_clamped_rate(game, radius, a - g_speed_control_global_term, 0.75f, b);
     const u32 tag = record->action;

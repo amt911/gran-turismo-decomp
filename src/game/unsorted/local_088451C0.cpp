@@ -157,7 +157,7 @@ GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &ga
     gt_core_holder_destroy(game, &source);
     const Ptr<Object_088451C0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 loaded = object->f0;
+    const u32 loaded = object->gadget_db_id;
     const u32 answer = word(game, loaded + 0xCu);
     call_pointer(game, answer, {text, object});
     const u32 index = find_gadget_id_by_name(game, found, word(game, text));

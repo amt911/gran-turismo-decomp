@@ -56,8 +56,8 @@ GT_FUNCTION(0x0886BFC0u, remove_named_objects_and_set_state, Void, (Game &game, 
 // (object): resets the list at member(+4)+0x1F4 around the node at +0x1F8 and leaves 0x08B95120's result in v0.
 GT_FUNCTION(0x0886C74Cu, clear_tree, Void, (Game &game, Ptr<Object_0886C74C> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0886C74C_base> base = self->f4;
-    const Ptr<Object_08B95120> block = address_of(base->f1F4);
+    const Ptr<Object_0886C74C_base> base = self->base;
+    const Ptr<Object_08B95120> block = address_of(base->block);
     const u32 node = base + 0x1F8u;
     release_string_tree(game, block, block->f8);
     block->f10 = node;
@@ -113,17 +113,17 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     put(game, body + 0x154u, 0u);
     put(game, body + 0x158u, 0u);
     put(game, body + 0x15Cu, 0u);
-    const u32 flags = node->f20 & ~7u;
+    const u32 flags = node->flags & ~7u;
     node->f8 = one;
     node->fC = 0u;
     const u32 unit = node->f8;
     const u32 zero = node->fC;
-    node->f20 = flags;
-    node->f10 = unit;
-    node->f14 = zero;
+    node->flags = flags;
+    node->pair_first = unit;
+    node->pair_second = zero;
     node->f4 = one;
-    node->f18 = unit;
-    node->f1C = zero;
+    node->second_pair_first = unit;
+    node->second_pair_second = zero;
     put(game, body + 0x180u, 0u);
     for (u32 i = 0; i < 16u; ++i) array[i] = 0u;
     const Ptr<Object_0886CE44_list_b> list1 = address_of(body->list_b);
@@ -133,20 +133,20 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     const u32 node2 = body + 0x1E0u;
     const u32 node3 = body + 0x1F8u;
     list1->f14 = 0u;
-    list1->f10 = node1;
-    list1->fC = node1;
-    list2->f10 = node2;
-    list2->fC = node2;
+    list1->tail = node1;
+    list1->head = node1;
+    list2->tail = node2;
+    list2->head = node2;
     list1->f4 = 0u;
     list1->f8 = 0u;
     list2->f4 = 0u;
     list2->f14 = 0u;
     list2->f8 = 0u;
-    list3->f10 = node3;
+    list3->tail = node3;
     list3->f4 = 0u;
     list3->f14 = 0u;
     list3->f8 = 0u;
-    list3->fC = node3;
+    list3->head = node3;
     body->f32C = 0u;
     gt_libc_memset(game, body + 0x20Cu, 0u, 0x100u);
     gt_libc_memset(game, address_of(body->text), 0u, 0x20u);
@@ -174,8 +174,8 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
 GT_FUNCTION(0x0886DF90u, set_source_or_remove_child, Void, (Game &game, Ptr<Object_0886DF90> self, u32 value)) {
     GT_FRAME(0x10u);
     if (get_child(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u)
-        attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));
-    const u32 answer = set_source_from_spec_3(game, address_of(self->f70->f28), value);
+        attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), address_of(self->child->f28));
+    const u32 answer = set_source_from_spec_3(game, address_of(self->child->f28), value);
     if (answer != 0u) {
         return;
     }

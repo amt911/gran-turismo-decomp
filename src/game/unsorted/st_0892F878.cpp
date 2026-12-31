@@ -35,14 +35,14 @@ using namespace st_0892F878;
 // The 64-bit value at +8 of entry `index` (16 bytes each) of the table at object+0x10.
 GT_FUNCTION(0x0892F878u, func_0892F878, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> self, u32 index)) {
     const Ptr<Object_0892F868_target> table = self->target;
-    const Ptr<Object_0892F878_entry> entry = address_of(table->f0[index]);
+    const Ptr<Object_0892F878_entry> entry = address_of(table->entry[index]);
     return pair(entry->f8, entry->fC);
 }
 
 // The word at +0x10 of entry `index` (16 bytes each) of the table at object+0x10.
 GT_FUNCTION(0x0892F890u, func_0892F890, Word, (Game &game, Ptr<Object_0892C4B8_1> self, u32 index)) {
     const Ptr<Object_0892F868_target> table = self->target;
-    return table->f10[index].f0;
+    return table->entries[index].f0;
 }
 
 // A field of the record of the entry that 0x0892F95C finds for (a0, kind = a1, a2); the kind picks the field.

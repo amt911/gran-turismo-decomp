@@ -25,7 +25,7 @@ GT_FUNCTION(0x088527A0u, mCarParameter_FrontCamber, Word, (Game &game, u32 text,
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_088527A0_object> object = CarParameter_selected_block_address(game, container);
-        const u32 subject = holder->f0;
+        const u32 subject = holder->front_camber;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
         object->f131 = value;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088528A4u, mCarParameter_RearCamber, Word, (Game &game, u32 text, 
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_088528A4_object> object = CarParameter_selected_block_address(game, container);
-        const u32 subject = holder->f0;
+        const u32 subject = holder->rear_camber;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
         object->f132 = value;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088529A8u, mCarParameter_Param4WD, Word, (Game &game, u32 text, Pt
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_088529A8_object> object = CarParameter_selected_block_address(game, container);
-        const u32 subject = holder->f0;
+        const u32 subject = holder->param_4wd;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
         object->f126 = value;

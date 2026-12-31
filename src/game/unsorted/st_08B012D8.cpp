@@ -155,7 +155,7 @@ GT_FUNCTION(0x08B02938u, add_record, Word, (Game &game, Ptr<Object_08AFD994_1> c
         } else if (list_end == 0u) {
             list->end = 2u;
         } else {
-            list_end->f0 = half_index;
+            list_end->index = half_index;
             list->end = list->end + 2u;
         }
     }

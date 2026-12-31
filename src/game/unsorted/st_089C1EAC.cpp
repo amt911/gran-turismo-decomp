@@ -64,14 +64,14 @@ GT_FUNCTION(0x089C3D4Cu, shear_first_axis_by_angle, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const float scale = compute_tangent(game, mul_ordered_r290(angle_degrees, float_of(0x3C8EFA35u)));
-    const float x = self->fC;
-    const float y = self->f10;
-    const float vx = self->f0;
+    const float x = self->m10;
+    const float y = self->m11;
+    const float vx = self->m00;
     const float dx = mul_ordered_r290(scale, x);
     const float dy = mul_ordered_r290(scale, y);
-    const float vy = self->f4;
-    self->f0 = add_ordered_r290(vx, dx);
-    self->f4 = add_ordered_r290(vy, dy);
+    const float vy = self->m01;
+    self->m00 = add_ordered_r290(vx, dx);
+    self->m01 = add_ordered_r290(vy, dy);
 }
 
 // Destructor part: stores the vtable 0x08CCD338, calls the first entry of the table held at this+0x240 (unless that member
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089C69FCu, mUpdateContextPSP_destroy_2, Word, (Game &game, Ptr<Obj
         if (member != 0u && member != self + 0x4D0u) {
             const Ptr<Object_089C69FC_table> table = member->method_table;
             low_word_before(game, table);
-            call_address(game, table->f0, {member});
+            call_address(game, table->callback, {member});
         }
         Class_08CD9588_destroy(game, address_of(self->f208));
     }

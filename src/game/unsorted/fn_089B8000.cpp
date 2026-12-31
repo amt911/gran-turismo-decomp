@@ -130,7 +130,7 @@ GT_FUNCTION(0x089B837Cu, mOptionMenu_register_members, Word, (Game &game, Ptr<Ob
     GT_LOCAL(Object_08BFE438_2, local_10, 0x10u);
     const u32 name = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = object->method_table;
-    const u32 set_name = table->f108;
+    const u32 set_name = table->registration_method;
     String_from_text(game, name, text_08CA5920, frame.at(1u));
     call_address(game, set_name, {object, name});
 
@@ -658,7 +658,7 @@ GT_FUNCTION(0x089B9F24u, mNodeEvent_enlist_class, Word, (Game &game, u32 phase, 
 // Builds a named object, lets the virtual at +0x108 fill it, swaps the held child and registers three handlers.
 GT_FUNCTION(0x089B9F80u, mNodeEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     const u32 name = frame.at(4u);
     String_from_text(game, name, text_08CA5C04, frame.at(1u));
     call_address(game, method, {self, name});
@@ -900,7 +900,7 @@ GT_FUNCTION(0x089BA6CCu, set_reference_and_cached_word, Void, (Game &game, Ptr<O
         self->parent = 0u;
         return;
     }
-    const Ptr<Object_08808D54> answer = x->f4;
+    const Ptr<Object_08808D54> answer = x->manager;
     self->parent = answer;
 }
 
@@ -1216,7 +1216,7 @@ GT_FUNCTION(0x089BB55Cu, bind_node_tree_contexts, Void, (Game &game, Ptr<Object_
     Ptr<Object_089BB55C_other_list> other_list = other->f44;  // the branch's delay slot: loaded even when `list` is null
     if (list != 0u) {
         do {
-            Ptr<Object_089BA708> child = list->fC;
+            Ptr<Object_089BA708> child = list->first_child;
             Ptr<Object_089BB55C_1> other_child = other_list->fC;  // delay slot of the null test on child
             if (child != 0u) {
                 do {
@@ -1225,7 +1225,7 @@ GT_FUNCTION(0x089BB55Cu, bind_node_tree_contexts, Void, (Game &game, Ptr<Object_
                     other_child = other_child->f54;  // delay slot
                 } while (child != 0u);
             }
-            list = list->f18;
+            list = list->next;
             other_list = other_list->f18;  // delay slot
         } while (list != 0u);
     }

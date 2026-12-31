@@ -104,7 +104,7 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
     GT_LOCAL(Object_08BF7F14_2, local_8, 8u);
     const u32 string = frame.at(4u);
 
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, string, text_08CA4F8C, frame.at(1u));
     call_pointer(game, method, {object, string});
 

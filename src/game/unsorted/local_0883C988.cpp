@@ -145,10 +145,10 @@ GT_FUNCTION(0x08877B68u, parse_named_float_values, Void, (Game &game, Ptr<Object
         put(game, floats + 4u, next);
     }
     if (!(signed_of(tokens.count) < 2)) {
-        const Ptr<Object_08877B68_owner> owner = func_0886AFA8(game, self->f0);
+        const Ptr<Object_08877B68_owner> owner = func_0886AFA8(game, self->owner_id);
         const Ptr<float> begin = word(game, floats);
         const u32 count = static_cast<u32>(signed_of(word(game, floats + 4u) - begin) >> 2);
-        store_float_values_by_path(game, address_of(owner->f4), count, begin, name);
+        store_float_values_by_path(game, address_of(owner->float_values), count, begin, name);
     }
     func_08B9A574(game, word(game, floats), word(game, floats + 4u));
     if (word(game, floats) != 0u) gt_libc_free(game, word(game, floats));

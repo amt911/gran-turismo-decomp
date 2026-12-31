@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B43A38u, update_state, Void, (Game &game, Ptr<Object_08B08450> o
         refresh_handles_if_top_ranked(game, object);
     } else {
         const Ptr<Object_088EAB7C_vtable> table = object->method_table;
-        call_address(game, table->f40, {object});
+        call_address(game, table->update_state, {object});
     }
 }
 
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08B44420u, Class_08CDA9A0_claim_table_entry, Word, (Game &game, Pt
     }
     const Ptr<Object_088EAB7C_vtable> table = object->method_table;
     const s32 held = *slot;
-    if (static_cast<u32>(held) == call_pointer(game, table->f90, {object}).v0) {
+    if (static_cast<u32>(held) == call_pointer(game, table->ownership_check, {object}).v0) {
         return 0u;
     }
     if (call_virtual(game, object, 0xA0u, {object}).v0 != 0u) {
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08B44C10u, handle_add_request, Void, (Game &game, Ptr<Object_08B08
         const Ptr<Object_08B46270> source = manager->owner;
         const u32 want_low = record->stamp_low;
         const Ptr<Object_08B400F0_table> source_table = source->method_table;
-        const u32 method = source_table->f3C;
+        const u32 method = source_table->add_request_handler;
         const u32 want_high = record->stamp_high;
         const GuestResult both = call_pointer(game, method, {source});
         const u32 now_low = both.v0;
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B44C10u, handle_add_request, Void, (Game &game, Ptr<Object_08B08
     const Ptr<Object_08B46270> clock = manager->owner;
     const u32 mark_low = record->stamp_low;
     const Ptr<Object_08B400F0_table> clock_table = clock->method_table;
-    const u32 method = clock_table->f3C;
+    const u32 method = clock_table->add_request_handler;
     const u32 mark_high = record->stamp_high;
     const GuestResult both_3 = call_pointer(game, method, {clock});
     const u32 now_low = both_3.v0;
@@ -312,9 +312,9 @@ GT_FUNCTION(0x08B451A0u, Class_08CDA9A0_construct_2, Void, (Game &game, Ptr<Obje
         reset_all_slots_2(game, self + 0x154u);
         gt_libc_memset(game, self + 0x454u, 0u, 0x200u);
         gt_libc_memset(game, self + 0x654u, 0u, 0x200u);
-        gt_libc_memset(game, address_of(self->table.f400[0u]), 0u, 0x80u);
-        self->table.f480 = 0x80u;
-        self->table.f484 = 0u;
+        gt_libc_memset(game, address_of(self->table.used_flags[0u]), 0u, 0x80u);
+        self->table.slot_count = 0x80u;
+        self->table.used_count = 0u;
         reset_record_and_slot_map_2(game, address_of(self->slot_map), self + 0xCCu);
         self->timestamps[0u] = 0u;
         self->timestamps[1u] = 0u;
@@ -352,9 +352,9 @@ GT_FUNCTION(0x08B464E0u, get_item_byte_by_key, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x10u);
     call_virtual(game, self, 0x14u, {self});
     u32 result = 0u;
-    for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(self->record_map.head); node != 0u; node = node->f8) {
-        const Ptr<Object_08B464E0_item> item = node->f0;
-        if (key == item->f0) {
+    for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(self->record_map.head); node != 0u; node = node->next) {
+        const Ptr<Object_08B464E0_item> item = node->item;
+        if (key == item->key) {
             result = u8_at(game, item + 0x32u);
             break;
         }

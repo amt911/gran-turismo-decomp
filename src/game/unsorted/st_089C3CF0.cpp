@@ -17,14 +17,14 @@ GT_FUNCTION(0x089C3CF0u, shear_second_axis_by_angle, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     const float angle = psp_mul(angle_degrees, float_of(0x3C8EFA35u));
     const float scale = compute_tangent(game, angle);
-    const float x = self->f0;
-    const float y = self->f4;
-    const float vx = self->fC;
-    const float vy = self->f10;
+    const float x = self->m00;
+    const float y = self->m01;
+    const float vx = self->m10;
+    const float vy = self->m11;
     const float dx = psp_mul(scale, x);
     const float dy = psp_mul(scale, y);
-    self->fC = vx + dx;
-    self->f10 = vy + dy;
+    self->m10 = vx + dx;
+    self->m11 = vy + dy;
 }
 
 } // namespace gt::game

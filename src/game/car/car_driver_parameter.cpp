@@ -156,10 +156,10 @@ GT_FUNCTION(0x0889779Cu, CarDriverParameter_get_controller_port, Word, (Game &ga
 // set_default: clears the driver's settings (140 bytes), marks it as having no player (type -1), resets the AI
 // bytes, then hands the data to set_default_codes.
 GT_FUNCTION(0x0889793Cu, CarDriverParameter_set_default, Word, (Game &game, Ptr<Object_0889793C> self)) {
-    const Ptr<Object_0889793C_block> block = self->f0;
+    const Ptr<Object_0889793C_block> block = self->block;
     GT_FRAME(0x10u);
     (void)gt_libc_memset(game, address_of(block->f0[0u]), 0u, 140u);
-    (void)set_default_settings(game, address_of(block->f8C));
+    (void)set_default_settings(game, address_of(block->settings));
     const View<CarDriverParameterData> data(game.rt.memory(), block);
     data.type() = 0xFFFFFFFFu;
     data.unk_B0() = 0;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x0889793Cu, CarDriverParameter_set_default, Word, (Game &game, Ptr<
     block->fA8 = 0u;
     for (u32 at = 0xB1u; at <= 0xB6u; ++at) block->f0[at] = 0u;
     frame.close();
-    return set_default_codes(game, address_of(self->f8));
+    return set_default_codes(game, address_of(self->codes));
 }
 
 // isHuman() -> boolean.

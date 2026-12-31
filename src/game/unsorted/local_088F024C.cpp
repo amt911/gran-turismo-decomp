@@ -67,7 +67,7 @@ GT_FUNCTION(0x088F024Cu, Class_08CC3A50_clear_row_entries_by_key, Void, (Game &g
     const Ptr<Object_088EFA1C_pairs> table = word(game, self + 0xCCu);
     const s32 row = static_cast<s32>(key->vehicle);
     const s32 column = static_cast<s32>(key->watcher);
-    const s32 rows = static_cast<s32>(table->f4);
+    const s32 rows = static_cast<s32>(table->count);
     if (row < 0) return;
     if (row >= rows) return;
     if (column >= 0 && column < rows) return;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088F024Cu, Class_08CC3A50_clear_row_entries_by_key, Void, (Game &g
     if (flag == 0) return;
     const u32 row_bytes = static_cast<u32>(row) * 12u;
     const u32 row_offset = (row_bytes << 3) - row_bytes;
-    const Ptr<Object_088F1268> table_base = table->f0;
+    const Ptr<Object_088F1268> table_base = table->records;
     const u32 count = clear_elements(game, table_base + row_offset, static_cast<u32>(row), static_cast<u32>(flag), address_of(self->record_list), key);
     if (count == 0u) return;
     for (u32 index = 0u; index < count; ++index) {

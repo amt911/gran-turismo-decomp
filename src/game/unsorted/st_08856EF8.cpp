@@ -96,7 +96,7 @@ GT_FUNCTION(0x088570F8u, MCarParameter_quicktune_maxspeed, Word, (Game &game, u3
 GT_FUNCTION(0x08858AC4u, mCarObject_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, text, text_08C9E5D0, frame.at(1u));
     call_address(game, method, {self, text});
     const u32 characters = word(game, text);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, mutex);
         // The object pointer is read again for every store: a store can alias it.
-        self->first_owner->f4 = 0u;
+        self->first_owner->entry_count = 0u;
         self->first_owner->f8 = 0u;
         self->first_owner->fC = 1u;
         self->first_owner->f14 = 0u;
@@ -137,23 +137,23 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
         object->f2C = 0xFFFFFFFFu;
         object->f28 = 0xFFFFFFFFu;
         const Ptr<Object_0885C3C8_first_owner> first_owner = self->first_owner;
-        set_default_2(game, first_owner->f7C);
+        set_default_2(game, first_owner->handler);
         clear_block(game, self->first_owner->f80);
         func_08893D08(game, self->first_owner->f84);
         reset_record_and_fields(game, self->first_owner->f88);
-        const Ptr<Object_0885C3C8_helper> helper = self->first_owner->f78;
+        const Ptr<Object_0885C3C8_helper> helper = self->first_owner->helper;
         if (helper != 0u) {
-            const u32 held = helper->f4;
+            const u32 held = helper->held;
             if (held != 0u) {
                 call_virtual(game, held, 0u, {held, helper->f0});
-                helper->f4 = 0u;
+                helper->held = 0u;
                 helper->f0 = 0u;
             }
             operator_delete(game, helper);
         }
-        self->first_owner->f78 = 0u;
+        self->first_owner->helper = 0u;
         for (u32 offset = 0u; offset != 0x620u; offset += 0x188u) {
-            initialize_record(game, self->first_owner->f0 + offset);
+            initialize_record(game, self->first_owner->entries + offset);
         }
         u32 address = 0u;
         for (u32 index = 0u; index != 2u; ++index) {
@@ -176,15 +176,15 @@ GT_FUNCTION(0x0885C5C0u, construct_race_operator_with_parts, Word, (Game &game, 
         gt_libc_memset(game, pointer_cast<u8>(block), 0u, 0x138u);
         const Ptr<Object_0885C3C8_first_owner> root = self->first_owner;
         const Ptr<Object_0885C5C0_array> array = static_cast<u32>(operator_new_array(game, 0x628u));
-        const Ptr<Object_0885D720> entries = address_of(array->f8);
-        array->f4 = 4u;
+        const Ptr<Object_0885D720> entries = address_of(array->entries);
+        array->count = 4u;
         Ptr<Object_0885D720> entry = entries;
         for (s32 left = 4; left != 0; --left) {
             reset_record_pair_entries(game, entry);
             ++entry;
         }
-        root->f0 = entries;
-        self->first_owner->f78 = 0u;
+        root->entries = entries;
+        self->first_owner->helper = 0u;
         const Ptr<Object_0885C3C8_first_owner> object = self->first_owner;
         const Ptr<Object_08B0980C> manager = func_08B0979C(game);
         const u32 value = func_08B0980C(game, manager);
@@ -207,20 +207,20 @@ GT_FUNCTION(0x0885CBCCu, add_reservation, Word, (Game &game, Ptr<Object_0885CBCC
     GT_FRAME(0x30u);
     const u32 mutex = self + 8u;
     gt_libc_page_heap_heap_lock(game, mutex);
-    const Ptr<Object_0885CBCC_table> table = self->f0;
-    s32 index = signed_of(table->f4);
+    const Ptr<Object_0885CBCC_table> table = self->reservation_table;
+    s32 index = signed_of(table->used_count);
     if (index >= 4) {
         index = -1;
     } else {
         const u32 used = static_cast<u32>(index);
-        const Ptr<Object_0885D480> record = table->f0 + used * 392u;
+        const Ptr<Object_0885D480> record = table->records + used * 392u;
         set_string_or_clear(game, record, source);
         copy_three_char_string(game, address_of(record->parameter_text), parameter);
         fill_entry_record(game, record, flag, entries, extra);
         const u64 id = RaceOperator_personal_id(game, pointer_cast<Object_0885BBD8>(self));
         record->id_low = static_cast<u32>(id);
         record->id_high = static_cast<u32>(id >> 32) | (used << 24);
-        self->f0->f4 = used + 1u;
+        self->reservation_table->used_count = used + 1u;
     }
     gt_libc_page_heap_heap_unlock(game, mutex);
     return static_cast<u32>(index);
@@ -269,9 +269,9 @@ GT_FUNCTION(0x0885DBF4u, fill_entry_record, Void, (Game &game, Ptr<Object_0885D4
 // The signed byte at +4 of the data of entry a1 (80 bytes each, from +0x4120 of the block a0 points to); a1 itself when
 // that byte is -1.
 GT_FUNCTION(0x0885E61Cu, get_mapped_index, Word, (Game &game, Ptr<Object_0885E61C> self, u32 index)) {
-    const Ptr<Object_0885E61C_entry> entry = address_of(self->f0->f4120[index]);
-    const Ptr<Object_0885E61C_data> data = entry + entry->f24;
-    const s32 value = data->f4;
+    const Ptr<Object_0885E61C_entry> entry = address_of(self->record_table->f4120[index]);
+    const Ptr<Object_0885E61C_data> data = entry + entry->data_offset;
+    const s32 value = data->mapped_index;
     return value == -1 ? index : static_cast<u32>(value);
 }
 

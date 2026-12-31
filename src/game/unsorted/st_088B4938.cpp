@@ -54,7 +54,7 @@ GT_FUNCTION(0x088BAE08u, decode_record_parameters, Void, (Game &game, Ptr<Object
     object->f28 = static_cast<float>(record[8u]);
     const u32 divisor = record[6u];
     object->f40 = 1.0f;
-    object->f20 = 1.0f / (static_cast<float>(divisor * 2u) * degree_step);
+    object->inverse_step = 1.0f / (static_cast<float>(divisor * 2u) * degree_step);
     object->f94 = record[30u];
     if (mode == 3u) object->f94 = 1u;
     object->f95 = record[42u];
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088BAE08u, decode_record_parameters, Void, (Game &game, Ptr<Object
     for (u32 i = 0u; i < 3u; ++i) {
         u32 value = record[i + 39u];
         if (value == 0u) value = table_record_parameter_defaults[i];
-        object->f88[i] = static_cast<float>(value);
+        object->value_vector[i] = static_cast<float>(value);
     }
 
     const u32 first = *record;
@@ -72,19 +72,19 @@ GT_FUNCTION(0x088BAE08u, decode_record_parameters, Void, (Game &game, Ptr<Object
     const u32 second = record[1u];
     object->fC = 1.0f;
     object->f8 = static_cast<float>(second) * hundredth;
-    object->f10 = static_cast<float>(signed_of(record[2u]) - 100) * degree_step;
+    object->angle_offset = static_cast<float>(signed_of(record[2u]) - 100) * degree_step;
     object->f18 = static_cast<float>(record[4u]) * hundredth;
     object->f1C = static_cast<float>(record[5u]) * hundredth;
     object->f2C = static_cast<float>(record[14u]) * hundredth;
     object->f30 = static_cast<float>(record[15u]) * degree_step;
-    object->f34 = static_cast<float>(record[16u] * 10u) * radians_per_degree;
+    object->angle_radians = static_cast<float>(record[16u] * 10u) * radians_per_degree;
     object->f3C = record[17u] * 10u;
 
     float range = 80.0f;
     const u32 range_byte = record[18u];
     if (range_byte != 0u) range = static_cast<float>(range_byte);
     const float unscaled = object->f0;
-    object->f38 = range * degree_step;
+    object->angle_range = range * degree_step;
     const float scale = aux->scale;
     object->f4C = 0u;
     const float scaled = psp_mul(unscaled, scale);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088BAE08u, decode_record_parameters, Void, (Game &game, Ptr<Object
     }
 
     const Ptr<Object_088BAE08_table> table = func_088BA61C(game);
-    const u32 percent = table->f20[mode];
+    const u32 percent = table->mode_percent[mode];
     if (percent != 0u && percent != 100u) {
         const float ratio = static_cast<float>(percent) / 100.0f;
         object->f54 *= ratio;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x088BE9C4u, get_lap_based_factor, Word, (Game &game, Ptr<Object_088
     const s32 laps = signed_of(RaceParameter_complete_laps(game, race + 4u));
     const Ptr<Object_088BE9C4_record> record = get_entry_data(game, key->data_table, key->index);
     const u32 enabled = settings->enabled;
-    const s32 needed = record->f18;
+    const s32 needed = record->needed;
     if (enabled == 0u || laps <= 0 || needed <= 0 || laps < needed) {
         return 0u;
     }
@@ -263,7 +263,7 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
         record->target_value = 78.0f;
         record->base_value = 78.0f;
     } else {
-        if (members->scale_object->f3 == 2) {
+        if (members->scale_object->category == 2) {
             record->random_seed = members->index + 1u;
             first = self->f4.car_record;
         }
@@ -271,7 +271,7 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
         mode = 7;
         record->target_value = level;
         record->base_value = level;
-        if (members->scale_object->f3 != 0) mode = -1;
+        if (members->scale_object->category != 0) mode = -1;
     }
 
     const Ptr<Object_088984E4> owner = self->f0;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
     s32 index = length + signed_of(record->index) - 1;
     while (index >= length) index -= length;
     const Ptr<Object_088C2724_step> step = func_088C50C4(game, pointer_cast<Object_088C50C4>(&sequence), static_cast<u32>(index));
-    float span = step->f18;
+    float span = step->span;
     if (span < 0.0f) span = -span;
     if (span != 0.0f && !(1200.0f <= span)) {
         record->fE = 1u;
@@ -326,19 +326,19 @@ GT_FUNCTION(0x088C2724u, refresh_target_point_record, Void, (Game &game, Ptr<Obj
     const Ptr<Object_088BC31C_scale_object> anchor = members->scale_object;
     put_float(game, frame.at(0x24u), 200.0f);
     put_float(game, frame.at(0x20u), target);
-    put_float(game, frame.at(0x38u), anchor->f10);
-    put_float(game, frame.at(0x3Cu), anchor->f14);
-    put_float(game, frame.at(0x40u), anchor->f18);
+    put_float(game, frame.at(0x38u), anchor->x_coordinate);
+    put_float(game, frame.at(0x3Cu), anchor->z_coordinate);
+    put_float(game, frame.at(0x40u), anchor->y_coordinate);
     const u32 holder = call_virtual(game, follower, 0x1Cu, {follower}).v0;
     call_virtual(game, holder, 8u, {holder, follower, frame.at(0x10u)});
 
     const Ptr<Object_088BC31C_scale_object> anchor_now = members->scale_object;
-    const float dx = float_at(game, frame.at(0x38u)) - anchor_now->f10;
-    const float dy = float_at(game, frame.at(0x3Cu)) - anchor_now->f14;
+    const float dx = float_at(game, frame.at(0x38u)) - anchor_now->x_coordinate;
+    const float dy = float_at(game, frame.at(0x3Cu)) - anchor_now->z_coordinate;
     const float angle = compute_arctangent2(game, -dx, dy);
     const Ptr<Object_088BC31C_scale_object> anchor_last = members->scale_object;
     local_4 = angle;
-    local_0 = anchor_last->f704;
+    local_0 = anchor_last->angle;
     float turn = get_angle_difference(game, &local_4, &local_0);
     if (turn < 0.0f) turn = -turn;
     if (float_of(0x3DD67750u) < turn) record->fE = 1u;

@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A1BCC4u, mVoucher_register_members, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CAA104, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A1D728u, mSaveDataUtilPSP_register_members, Word, (Game &game, P
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CAA370, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);

@@ -142,8 +142,8 @@ GT_FUNCTION(0x08B6151Cu, func_08B6151C, Void, (Game &game, Ptr<Object_08B6151C> 
 }
 
 GT_FUNCTION(0x08B61528u, func_08B61528, Void, (Game &game, Ptr<Object_08B61528> self)) {
-    self->f4 = 0u;
-    self->f0 = 0u;
+    self->is_open = 0u;
+    self->handle = 0u;
 }
 
 GT_FUNCTION(0x08B61534u, func_08B61534, Word, (Game &game, Ptr<u32> object)) {
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08B61710u, func_08B61710, Word, (Game &game, u32 slot)) {
 }
 
 GT_FUNCTION(0x08B61974u, func_08B61974, Word, (Game &game, Ptr<Object_08B61974> self)) {
-    return flush_stream_2(game, self->f0);
+    return flush_stream_2(game, self->stream);
 }
 
 GT_FUNCTION(0x08B61BC8u, func_08B61BC8, Void, (Game &game, Ptr<u32> self)) {
@@ -600,7 +600,7 @@ GT_FUNCTION(0x08B637DCu, parse_exception_table_header, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08B63924u, read_type_table_entry, Word, (Game &game, Ptr<Object_08B63924> self, u32 count)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 kind = self->f14;
+    const u32 kind = self->kind;
     u32 scale = 0u;
     if (kind != 0xFFu) {
         switch (kind & 7u) {
@@ -613,7 +613,7 @@ GT_FUNCTION(0x08B63924u, read_type_table_entry, Word, (Game &game, Ptr<Object_08
               // the original loops on the report; it never returns
         }
     }
-    read_encoded_value(game, kind, self->f8, self->fC - scale, address_of(local_0));
+    read_encoded_value(game, kind, self->value_start, self->value_end - scale, address_of(local_0));
     return local_0;
 }
 
@@ -625,7 +625,7 @@ GT_FUNCTION(0x08B63A70u, is_allowed_by_exception_spec, Word, (Game &game, Ptr<Ob
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08B639D8_2, local_10, 0x10u);
     local_10.f0 = value;
-    Ptr<u8> current = self->fC - bias - 1u;
+    Ptr<u8> current = self->value_end - bias - 1u;
     for (;;) {
         current = read_unsigned_varint(game, current, address_of(local_0));
         const u32 handle = local_0;

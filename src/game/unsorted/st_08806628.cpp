@@ -27,19 +27,19 @@ GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game
     stRecord_holder_from_2(game, &found, key);
     const Ptr<Object_08806628_block> block = found;
     if (block == 0u) gt_core_null_object_check(game);
-    Ptr<Object_08806628_record> record = block->f1C;
+    Ptr<Object_08806628_record> record = block->record;
     if (record == 0u) {
-        const Ptr<Object_08806628_inner> inner = block->f18;
+        const Ptr<Object_08806628_inner> inner = block->inner;
         if (inner == 0u) gt_core_null_object_check(game);
-        record = inner->fC;
+        record = inner->record;
     }
     gt_core_holder_destroy(game, &found);
-    s32 total = signed_of(answer + record->f8);
+    s32 total = signed_of(answer + record->experience_points);
     const bool within_cap = total < 10001;
-    record->f8 = static_cast<u32>(total);
+    record->experience_points = static_cast<u32>(total);
     if (!within_cap) {
         total = 10000;
-        record->f8 = static_cast<u32>(total);
+        record->experience_points = static_cast<u32>(total);
     }
     GT_LOCAL(u32, number, 0u);
     adhoc_new_integer_object(game, address_of(number), static_cast<u32>(total));
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0880BBF4u, set_clear_color_buffer, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
-        func_088693C4(game, address_of(object->f30), flag);
+        func_088693C4(game, address_of(object->member), flag);
     }
     gt_libc_page_heap_heap_unlock(game, object);
 }

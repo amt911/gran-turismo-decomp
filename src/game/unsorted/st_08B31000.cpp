@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B323E4u, terminate_adhocctl, Void, (Game &game, Ptr<Object_08B31
     gt_libc_page_heap_heap_lock(game, lock);
     platform::net_adhocctl_term(game);
     const u32 block = allocate_memory_block_2(game, 0x2C00u);
-    out->f0 = block;
+    out->block = block;
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, holder);
 }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B3265Cu, initialize_adhoc_network, Word, (Game &game, Ptr<Object
     gt_libc_page_heap_heap_lock(game, lock);
     free_memory_block_3(game, address_of(self->adhoc_stack));
     const s32 pool = platform::net_adhocctl_init(game, 0x2C00, 0x11, frame.at(0u));
-    if (pool < 0) self->adhoc_stack.f0 = allocate_memory_block_2(game, 0x2C00u);
+    if (pool < 0) self->adhoc_stack.block = allocate_memory_block_2(game, 0x2C00u);
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, holder);
     if (pool < 0) {
@@ -205,8 +205,8 @@ GT_FUNCTION(0x08B33080u, update_word_pair_locked, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08B332DC, local_0, 0u);
     get_locked_word_pair(game, &local_0);
     enter_critical_section(game, sub);
-    const u32 first = local_0.f0;
-    const u32 second = local_0.f4;
+    const u32 first = local_0.low;
+    const u32 second = local_0.high;
     self->f10 = second;
     self->fC = first;
     leave_critical_section(game, sub);

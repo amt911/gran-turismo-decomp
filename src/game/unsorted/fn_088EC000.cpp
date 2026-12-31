@@ -192,7 +192,7 @@ GT_FUNCTION(0x088ECA54u, clear_table_entry, Void, (Game &game, Ptr<Object_088EC5
     if (table != 0u) {
         result = 0xFFFFFFFFu;
         table->f0[index] = result;
-        self->ring->f1A = 0u;
+        self->ring->closed = 0u;
     }
     self->slot_flags[index] = 0u;
 }
@@ -382,14 +382,14 @@ GT_FUNCTION(0x088EE1ECu, process_queued_entry, Void, (Game &game, Ptr<Object_088
     }
     const u32 current_id = self->current_id;
     if (current_id != 0xFFFFFFFFu && current_id == self->target_id &&
-        u32(record->f19) != record->f18) {
+        u32(record->index) != record->limit) {
         const u32 slot = self + 0xC4u;  // s1
         const u32 index = call_pointer(game, self->index_callback, {self->fBC}).v0;
         gt_libc_page_heap_heap_lock(game, slot);
         const Ptr<Object_088ECA38_kept_v1> live_record = self->ring;  // read again after the two calls
-        const u32 read = live_record->f18;
-        live_record->f0[index] = live_record->f10[read];
-        live_record->f18 = (read + 1u) & 3u;
+        const u32 read = live_record->limit;
+        live_record->f0[index] = live_record->ring_values[read];
+        live_record->limit = (read + 1u) & 3u;
         gt_libc_page_heap_heap_unlock(game, slot);
     }
     const Ptr<Object_088EE1EC_lock> lock = address_of(self->lock);  // s4
@@ -881,9 +881,9 @@ GT_FUNCTION(0x088EFD04u, Class_08CC3A50_is_entry_marked, Word, (Game &game, Ptr<
     u32 value = 0u;
     if (i >= 0) {
         const Ptr<Object_088EFA1C_pairs> table = word(game, self + 0xCCu);
-        if (i < static_cast<s32>(table->fC)) {
+        if (i < static_cast<s32>(table->pair_count)) {
             GT_FRAME(0x10u);
-            value = is_record_marked_2(game, table->f8 + (index << 3));
+            value = is_record_marked_2(game, table->pairs + (index << 3));
         }
     }
     return value;
@@ -934,16 +934,16 @@ GT_FUNCTION(0x088EFD54u, update_element_by_threshold, Void, (Game &game, Ptr<Obj
     const Ptr<Object_088EFA1C_pairs> array = word(game, self + 0xCCu);
     u32 visible = 0u;
     if (!(signed_of(lower) < signed_of(upper))) {
-        const float threshold = float_at(game, array->f0 + index * 84u + 0x14u);
+        const float threshold = float_at(game, array->records + index * 84u + 0x14u);
         visible = threshold < adjustment ? 0u : 1u;
     }
     Ptr<Object_088EFA1C_pairs> entries = array;
     if (local_0 != 0u || visible != 0u) {
-        forward_to_listener_3(game, array->f8 + index * 8u, object, index, value, 1u);
+        forward_to_listener_3(game, array->pairs + index * 8u, object, index, value, 1u);
         if (local_0 != 0u) return;
         entries = word(game, self + 0xCCu);
     }
-    const Ptr<Object_088F0EF4> entry = entries->f8 + index * 8u;
+    const Ptr<Object_088F0EF4> entry = entries->pairs + index * 8u;
     frame.close();
     forward_to_listener_3(game, entry, object, index, value, 0u);
 }

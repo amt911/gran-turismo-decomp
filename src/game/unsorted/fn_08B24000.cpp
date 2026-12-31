@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B245FCu, get_readable_span, Word, (Game &game, Ptr<Object_08B245
     GT_FRAME(0x20u);
     const u32 lock = src + 0x1Cu;
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 sum = src->f10 + src->f8 * src->f14;
+    const u32 sum = src->base + src->start * src->stride;
     const u32 high = get_clamped_range_offset(game, src);
     dest->f4 = high;
     dest->f0 = sum;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B24678u, get_writable_span, Word, (Game &game, Ptr<Object_08B246
     GT_FRAME(0x20u);
     const u32 field = src + 0x1Cu;
     gt_libc_page_heap_heap_lock(game, field);
-    const u32 lo = src->f10 + src->f4 * src->f14;
+    const u32 lo = src->base + src->offset * src->stride;
     const u32 r = get_contiguous_free_count(game, src);
     dst->f4 = r;
     dst->f0 = lo;
@@ -425,8 +425,8 @@ GT_FUNCTION(0x08B24D6Cu, func_08B24D6C, Void, (Game &game, Ptr<Object_08B24D6C> 
 
 GT_FUNCTION(0x08B24D84u, func_08B24D84, Void, (Game &game, Ptr<Object_08B180F4> self, u32 start, u32 length)) {
     const u32 end = start + length;
-    self->fC = end;
-    self->f8 = start;
+    self->end = end;
+    self->start = start;
 }
 
 GT_FUNCTION(0x08B24D94u, func_08B24D94, Void, (Game &)) {
@@ -701,7 +701,7 @@ GT_FUNCTION(0x08B27460u, func_08B27460, Void, (Game &game, Ptr<Object_08B272A0> 
 GT_FUNCTION(0x08B27474u, func_08B27474, Void, (Game &game, Ptr<Object_08B272A0> self, u32 value)) {
     const Ptr<Object_08B27460_answer> answer = self->dynamic_end;
     const Ptr<Object_08B27460_answer> inner = answer + 1u;
-    answer->f0 = value;
+    answer->opcode = value;
     self->dynamic_end = inner;
 }
 

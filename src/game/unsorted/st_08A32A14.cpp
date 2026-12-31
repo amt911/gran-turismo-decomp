@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A34BACu, mThread_register_members, Word, (Game &game, Ptr<Object
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->method_table;
-    const u32 set_text = table->f108;
+    const u32 set_text = table->registration_method;
     String_from_text(game, &text, text_08CACE80, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source,
 
 // Continues in 0x08B48A74(object + 0x14, *argument 1, 0, -1).
 GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> scoped, Ptr<Object_08A36E44_1> object)) {
-    load_file_into_buffer_2(game, address_of(scoped->f14), object->f0, 0u, 0xFFFFFFFFu);
+    load_file_into_buffer_2(game, address_of(scoped->f14), object->string, 0u, 0xFFFFFFFFu);
 }
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A37258u, mRText_register_members, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->method_table;
-    const u32 set_text = table->f108;
+    const u32 set_text = table->registration_method;
     String_from_text(game, &text, text_08CAD0CC, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));

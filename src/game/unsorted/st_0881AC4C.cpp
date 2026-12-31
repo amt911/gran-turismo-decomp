@@ -160,7 +160,7 @@ GT_FUNCTION(0x08820C0Cu, adhoc_init_01CC98_setEventCallback, Word, (Game &game, 
     GT_LOCAL(u32, second_holder, 4u);
     mRenderContext_holder_from(game, &first_holder, pointer_cast<Object_089AB2C4_1>(values));
     set_first_event_callback(game, first_holder);
-    mWidget_holder_from(game, address_of(second_holder), address_of(values->f4));
+    mWidget_holder_from(game, address_of(second_holder), address_of(values->widget_holder));
     set_second_event_callback(game, second_holder);
     const u32 manager = func_08B0979C(game);
     set_event_callback(game, manager, 0x08820DF8u, 0u);

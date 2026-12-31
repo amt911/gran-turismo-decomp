@@ -49,10 +49,10 @@ using namespace st_08B398CC;
 GT_FUNCTION(0x08B3E5F8u, free_held_blocks, Void, (Game &game, Ptr<Object_08B3E5F8> self)) {
     GT_FRAME(0x10u);
     const u32 first = self->f58;
-    if (first != 0u) free_block_3(game, self->f5C, first);
+    if (first != 0u) free_block_3(game, self->block_pointer, first);
     const u32 second = self->f4;
     if (second != 0u) {
-        const u32 owner = self->f5C;
+        const u32 owner = self->block_pointer;
         frame.close();
         free_block_3(game, owner, second);
         return;
@@ -128,8 +128,8 @@ GT_FUNCTION(0x08B3FF98u, reset_state_record, Word, (Game &game, Ptr<Object_08B08
         clear_all_entries(game, self + 0x154u);
         gt_libc_memset(game, self + 0x454u, 0u, 0x200u);
         gt_libc_memset(game, self + 0x654u, 0u, 0x200u);
-        gt_libc_memset(game, address_of(self->table.f400[0u]), 0u, 0x80u);
-        self->table.f484 = 0u;
+        gt_libc_memset(game, address_of(self->table.used_flags[0u]), 0u, 0x80u);
+        self->table.used_count = 0u;
     }
     return clear_slot_map(game, address_of(self->slot_map));
 }

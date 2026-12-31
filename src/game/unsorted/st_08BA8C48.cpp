@@ -103,8 +103,8 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
         if (control != 0u && count_down(game, control + 8u)) call_virtual(game, control, 0xCu, {control});
         release_string_r419(game.rt, game.ctx, word(game, value), empty_rep, 0x08B93554u, frame.at(0u));
 
-        const Ptr<Object_08BBE958_slot> name = address_of(inserted->f8);
-        assign_shared_string(game, address_of(name->f0), key);
+        const Ptr<Object_08BBE958_slot> name = address_of(inserted->slot);
+        assign_shared_string(game, address_of(name->string), key);
         put8(game, name + 0xCu, 1u);
         result->f0 = 1u;
         result->f4 = 0u;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
         result->f4 = 0u;
         result->f8 = 0u;
     } else {
-        const Ptr<Object_08BBEA18_owner> control = node->slot.f0;
+        const Ptr<Object_08BBEA18_owner> control = node->slot.previous_value;
         Ptr<Object_08BBEA18_owner> shared = 0u;
         u32 object = 0u;
         if (control != 0u && control->f4 != 0u) {

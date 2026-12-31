@@ -22,7 +22,7 @@ GT_FUNCTION(0x08AB9F60u, construct_with_value, Void, (Game &game, Ptr<Object_08A
     const Ptr<Object_08AB9F60_node> node = address_of(self->node);
     const u32 previous = g_pending_items_list_head;
     node->f4 = self;
-    node->f0 = previous;
+    node->next = previous;
       // v0 holds the node address when the call starts; the callee may hand it back
     g_pending_items_list_head = node;
     func_08C3C138(game, address_of(self->fC), self);

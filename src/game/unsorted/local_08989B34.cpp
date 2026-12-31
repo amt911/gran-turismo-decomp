@@ -34,7 +34,7 @@ static void release_string_059(Game &game, u32 slot, u32 scratch) {
 GT_FUNCTION(0x08989B34u, mTextFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B85EB8, name_slot, 4u);
-    const u32 name_method = self->method_table->f108;
+    const u32 name_method = self->method_table->registration_method;
     String_from_text(game, &name_slot, text_08CA39F0, frame.at(1u));
     call_pointer(game, name_method, {self, address_of(name_slot)});
     release_string_059(game, address_of(name_slot), frame.at(0x0u));

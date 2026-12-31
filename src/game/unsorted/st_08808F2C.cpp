@@ -88,7 +88,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
             String_free_block(game, text - 0xCu);
         }
     }
-    Holder_copy_3(game, address_of(local_2C), address_of(array->f4));
+    Holder_copy_3(game, address_of(local_2C), address_of(array->holder));
     const u32 owner = local_28;
     if (owner == 0u) gt_core_null_object_check(game);
     call_virtual(game, owner, 0x70u, {address_of(local_20), owner, address_of(local_2C)});
@@ -177,11 +177,11 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     Holder_make_empty(game, address_of(local_4));
     const Ptr<Object_08808F2C_vector> vector = address_of(sink->f14);
     const u32 begin = sink->f14.f0;
-    const u32 size = static_cast<u32>(signed_of(vector->f4 - begin) >> 2);
+    const u32 size = static_cast<u32>(signed_of(vector->end - begin) >> 2);
     if (attached < size) {
-        erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), begin + attached * 4u, sink->f14.f4);
+        erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), begin + attached * 4u, sink->f14.end);
     } else {
-        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(vector), sink->f14.f4, attached - size, &local_4);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(vector), sink->f14.end, attached - size, &local_4);
     }
     gt_core_holder_destroy(game, &local_4);
     if (local_4C[2] != 0u) {
@@ -247,10 +247,10 @@ GT_FUNCTION(0x0880AEC4u, mSpectatorDisplayFace_destroy, Word, (Game &game, Ptr<m
         GT_FRAME(0x10u);
         self->method_table = methods_of_mSpectatorDisplayFace;
         self->second_method_table = methods_08CBA5D8;
-        const Ptr<u32> helper = self->inner_object.f4;
+        const Ptr<u32> helper = self->inner_object.method_table;
         if (helper != 0u) {
             call_virtual(game, helper, 0u, {helper, self->inner_object.f0});
-            self->inner_object.f4 = 0u;
+            self->inner_object.method_table = 0u;
             self->inner_object.f0 = 0u;
         }
     }
@@ -265,10 +265,10 @@ GT_FUNCTION(0x0880AF30u, mSpectatorDisplayFace_destroy_and_free, Void, (Game &ga
         GT_FRAME(0x10u);
         self->method_table = methods_of_mSpectatorDisplayFace;
         self->second_method_table = methods_08CBA5D8;
-        const Ptr<u32> helper = self->inner_object.f4;
+        const Ptr<u32> helper = self->inner_object.method_table;
         if (helper != 0u) {
             call_virtual(game, helper, 0u, {helper, self->inner_object.f0});
-            self->inner_object.f4 = 0u;
+            self->inner_object.method_table = 0u;
             self->inner_object.f0 = 0u;
         }
         mWidget_destroy_2(game, pointer_cast<mWidget>(self));

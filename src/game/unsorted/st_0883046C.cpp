@@ -235,7 +235,7 @@ GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08C9B5DC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     release_string_010(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));

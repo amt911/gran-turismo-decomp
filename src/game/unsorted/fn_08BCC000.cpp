@@ -172,13 +172,13 @@ GT_FUNCTION(0x08BCCDE4u, Class_08CC51A8_destroy, Void, (Game &game, Ptr<Object_0
     Ptr<Object_08BCCDE4_owner> owner = self->owner;
     GT_FRAME(0x10u);
     self->method_table = pointer_cast<Object_08BBD564_answer>(methods_08CC4310);
-    RecursiveLock_acquire(game, address_of(owner->f0));
-    if (owner->f0.node.f0 != 0u && u8_at(game, owner + 0x30u) == 0u) {
+    RecursiveLock_acquire(game, address_of(owner->lock));
+    if (owner->lock.node.f0 != 0u && u8_at(game, owner + 0x30u) == 0u) {
         put8(game, owner + 0x30u, 1u);
-        wait_releasing_lock(game, address_of(owner->f0));
+        wait_releasing_lock(game, address_of(owner->lock));
         put8(game, owner + 0x30u, 0u);
     }
-    RecursiveLock_release(game, address_of(owner->f0));
+    RecursiveLock_release(game, address_of(owner->lock));
     free_ring_nodes(game, address_of(self->ring_nodes));
     release_block(game, self->f53C);
     const u32 member = self->owned_object;
@@ -199,22 +199,22 @@ GT_FUNCTION(0x08BCCDE4u, Class_08CC51A8_destroy, Void, (Game &game, Ptr<Object_0
     release_block(game, self->f14);
     release_block(game, self->fC);
     owner = self->owner;  // reloaded: the releases may have changed it
-    RecursiveLock_acquire(game, address_of(owner->f0));
-    if (owner->f0.node.f0 != 0u) {
+    RecursiveLock_acquire(game, address_of(owner->lock));
+    if (owner->lock.node.f0 != 0u) {
         u32 released = 0u;
         Ptr<Object_08BCCDE4_block> block = 0u;
-        owner->f0.node.f0 -= 1u;
-        if (owner->f0.node.f0 == 0u) {
-            const u32 held = owner->f0.node.f8.f0;
+        owner->lock.node.f0 -= 1u;
+        if (owner->lock.node.f0 == 0u) {
+            const u32 held = owner->lock.node.f8.count;
             if (held != 0u) {
-                block = owner->f0.node.f8.f4;
+                block = owner->lock.node.f8.interrupt_state;
                 released = held;
-                owner->f0.node.f8.f0 = 0u;
-                owner->f0.node.f8.f4 = 0u;
+                owner->lock.node.f8.count = 0u;
+                owner->lock.node.f8.interrupt_state = 0u;
             }
-            if (u8_at(game, owner + 0x30u) != 0u) pulse_first_waiter(game, address_of(owner->f0));
+            if (u8_at(game, owner + 0x30u) != 0u) pulse_first_waiter(game, address_of(owner->lock));
         }
-        RecursiveLock_release(game, address_of(owner->f0));
+        RecursiveLock_release(game, address_of(owner->lock));
         if (released != 0u) call_virtual(game, released, 8u, {released});
         if (block != 0u) {
             const Ptr<Object_08BCCDE4_table> table = block->f0;
@@ -225,12 +225,12 @@ GT_FUNCTION(0x08BCCDE4u, Class_08CC51A8_destroy, Void, (Game &game, Ptr<Object_0
         }
         return;
     }
-    RecursiveLock_release(game, address_of(owner->f0));
-    const Ptr<Object_08BCCDE4_block> held = owner->f0.node.f8.f4;
+    RecursiveLock_release(game, address_of(owner->lock));
+    const Ptr<Object_08BCCDE4_block> held = owner->lock.node.f8.interrupt_state;
     if (held != 0u) {
-        call_virtual(game, held, 0u, {held, owner->f0.node.f8.f0});
-        owner->f0.node.f8.f4 = 0u;
-        owner->f0.node.f8.f0 = 0u;
+        call_virtual(game, held, 0u, {held, owner->lock.node.f8.count});
+        owner->lock.node.f8.interrupt_state = 0u;
+        owner->lock.node.f8.count = 0u;
     }
     func_08B28BE0(game);
     frame.close();
@@ -524,20 +524,20 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
                             header += 4u;
                             const Ptr<Object_08BBE774> fields = record + 4u;
                             const u32 have_fields =
-                                static_cast<u32>(signed_of(fields->f4 - fields->f0) >> 4);
+                                static_cast<u32>(signed_of(fields->end - fields->begin) >> 4);
                             put(game, sp(0x74u), kEmptyText);
                             put(game, sp(0x78u), 0u);
                             put(game, sp(0x7Cu), 0u);
                             put(game, sp(0x80u), 0u);
                             if (wanted_fields < have_fields) {
-                                erase_string_record_range(game, fields, fields->f0 + wanted_fields * 0x10u, fields->f4);
+                                erase_string_record_range(game, fields, fields->begin + wanted_fields * 0x10u, fields->end);
                             } else {
-                                insert_record_copies(game, fields, fields->f4, wanted_fields - have_fields, sp(0x74u));
+                                insert_record_copies(game, fields, fields->end, wanted_fields - have_fields, sp(0x74u));
                             }
                             // The default field's name is released here; its (empty) fields are not.
                             release_string(sp(0x74u), kEmptyRep, 0x08B93554u, sp(0xBu));
 
-                            for (u32 field = fields->f0; field != fields->f4; field += 0x10u) {
+                            for (u32 field = fields->begin; field != fields->end; field += 0x10u) {
                                 const u32 field_length = unaligned_word(game, header);
                                 header += 4u;
                                 construct_signed_filled_string(game, sp(0x2Cu), field_length, 0u, sp(0xAu));
@@ -866,8 +866,8 @@ GT_FUNCTION(0x08BCF958u, assign_shared_pointer_with_owner_refcount, Void, (Game 
     GT_FRAME(0x10u);
     if (slot == 0u) return;
     slot->f0 = value;
-    const Ptr<Object_08BCF828> owner = holder->f0;
-    const Ptr<Object_08BCF958_next> next = address_of(slot->f4);
+    const Ptr<Object_08BCF828> owner = holder->control;
+    const Ptr<Object_08BCF958_next> next = address_of(slot->next);
     if (owner != 0u) {
         owner->reference_count += 1u;
           // the `sc` result

@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A38418u, mRandom_mt_seed, Word, (Game &game, u32 self, u32 holde
 GT_FUNCTION(0x08A388ACu, mRandom_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->method_table->f108;
+    const u32 set_name = object->method_table->registration_method;
     String_from_text(game, name, text_08CAD29C, frame.at(1u));
     call_pointer(game, set_name, {object, name});
 
@@ -482,7 +482,7 @@ GT_FUNCTION(0x08A39BE0u, read_buffer_locked, Word, (Game &game, Ptr<Object_08A39
     GT_FRAME(0x20u);
     const u32 lock = self + 0x124u;
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 result = read_from_ring_buffer(game, address_of(self->f14), argument1, argument2);
+    const u32 result = read_from_ring_buffer(game, address_of(self->ring_buffer), argument1, argument2);
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;
 }
@@ -817,7 +817,7 @@ GT_FUNCTION(0x08A3B5CCu, mMusic_register_members, Word, (Game &game, Ptr<Object_
         {text_08CAD65C, 0x08A3B160u, 0x08A3AB70u},
     };
     GT_FRAME(0x20u);
-    const u32 handler = self->method_table->f108;
+    const u32 handler = self->method_table->registration_method;
     String_from_text(game, frame.at(4), text_08CAD544, frame.at(1));
     call_pointer(game, handler, {self, frame.at(4)});
     const u32 text = word(game, frame.at(4));

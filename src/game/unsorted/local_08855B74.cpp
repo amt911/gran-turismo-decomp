@@ -70,10 +70,10 @@ GT_FUNCTION(0x08A5CD48u, format_message_with_trace, Void, (Game &game, u32 objec
     const Ptr<Object_08A62908> entry = Ptr<Object_08A5CD48_given>(get_current_thread_object(game))->f0;
     u32 number = 0u;
     if (entry != 0u) {
-        const u32 label = entry->f14;
+        const u32 label = entry->label;
         libc_strncpy(game, frame.at(0x1Cu), label != 0u ? label : text_08CAFFC4.address, 0x80u);
         put8(game, frame.at(0x9Bu), 0u);
-        number = entry->f18;
+        number = entry->number;
     }
     print_indented_format(game, pointer_cast<Object_08A62908_1>(&local_10), text_08CAFFD0, u32(*source), frame.at(0x1Cu), number, source);
     if (entry != 0u) print_entries_in_reverse(game, entry, pointer_cast<Object_08A62908_1>(&local_10));

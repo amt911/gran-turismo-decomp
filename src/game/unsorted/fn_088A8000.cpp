@@ -87,8 +87,8 @@ GT_FUNCTION(0x088A82F8u, spawn_body_from_source_pose, Void, (Game &game, Ptr<Obj
     self->bodies[0u].f8 = static_cast<u16>(index);
     if (index < 0) return;
     const Ptr<Object_088A82F8_body> body = get_element_3(game, self->bodies[0u].f4, static_cast<u32>(static_cast<s32>(index)));
-    body->fDC = self;
-    body->fE2 = static_cast<u16>(body->fE2 | 0x300u);
+    body->source_pose = self;
+    body->flags = static_cast<u16>(body->flags | 0x300u);
 }
 
 // capture_values_from_object(this, object): read_vectors_and_values(this, object); slot 0x40 of `object` fills this + 0x9C, slot 0x44 fills this + 0x54, slot 0x3C answers a pointer p: with p pack_virtual_answers(this + 0xAC, p), without it bit 0 of
@@ -97,15 +97,15 @@ GT_FUNCTION(0x088A82F8u, spawn_body_from_source_pose, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088A84B0u, capture_values_from_object, Void, (Game &game, Ptr<Object_088A84B0> self, Ptr<Object_088A84B0_1> object)) {
     GT_FRAME(0x10u);
     read_vectors_and_values(game, self, object);
-    call_pointer(game, object->f0->f40, {object, self + 0x9Cu});
-    call_pointer(game, object->f0->f44, {object, self + 0x54u});
-    const u32 pointer = call_pointer(game, object->f0->f3C, {object}).v0;
+    call_pointer(game, object->vtable->f40, {object, self + 0x9Cu});
+    call_pointer(game, object->vtable->f44, {object, self + 0x54u});
+    const u32 pointer = call_pointer(game, object->vtable->f3C, {object}).v0;
     if (pointer != 0u) {
-        pack_virtual_answers(game, address_of(self->fAC), pointer);
+        pack_virtual_answers(game, address_of(self->virtual_answers), pointer);
     } else {
-        self->fAC &= ~1u;
+        self->virtual_answers &= ~1u;
     }
-    GuestResult result = call_pointer(game, object->f0->f34, {object});
+    GuestResult result = call_pointer(game, object->vtable->f34, {object});
     self->fB0 = result.f0;
     result = call_slot(game, object, 0x38u, {object});
     self->fB4 = result.f0;
@@ -278,12 +278,12 @@ GT_FUNCTION(0x088A8D4Cu, Class_08CC2CB8_fill_halved_and_negated_vectors, Void, (
     if (self->car == 0u) return;
     GT_FRAME(0x10u);
     const auto get = [&](u32 getter) { return call_address(game, getter, {self->car}).f0; };
-    b->f0 = std::bit_cast<u32>(hot::psp_mul(get(0x089552DCu), 0.5f));
-    b->f4 = std::bit_cast<u32>(get(0x089552E8u));
-    b->f8 = std::bit_cast<u32>(get(0x089552C8u));
-    a->f4 = 0u;
-    a->f0 = b->f0 ^ 0x80000000u;
-    a->f8 = std::bit_cast<u32>(get(0x089552B4u)) ^ 0x80000000u;
+    b->x = std::bit_cast<u32>(hot::psp_mul(get(0x089552DCu), 0.5f));
+    b->y = std::bit_cast<u32>(get(0x089552E8u));
+    b->z = std::bit_cast<u32>(get(0x089552C8u));
+    a->y = 0u;
+    a->x = b->x ^ 0x80000000u;
+    a->z = std::bit_cast<u32>(get(0x089552B4u)) ^ 0x80000000u;
 }
 
 // Class_08CC2CB8_forward_to_member_virtual(this) -> the virtual +0x84 of the object at +0x8.
@@ -389,7 +389,7 @@ GT_FUNCTION(0x088A908Cu, Class_08CC2CB8_get_wheel_blend, Float, (Game &game, Ptr
     const Ptr<Object_088A908C_entry> entry = entry_index + self;
     const Ptr<Car> object = self->car;
     if (object != 0u) {
-        const u32 id = static_cast<u32>(entry->f14);
+        const u32 id = static_cast<u32>(entry->id);
         const float next_f0 = self->blend_value;
         return get_remapped_wheel_blend(game, object, id, next_f0);
     } else {
@@ -401,7 +401,7 @@ GT_FUNCTION(0x088A908Cu, Class_08CC2CB8_get_wheel_blend, Float, (Game &game, Ptr
 GT_FUNCTION(0x088A90B4u, Class_08CC2CB8_copy_indexed_record, Void, (Game &game, Ptr<Object_08899D84> self, Ptr<Object_088A90B4_1> out, u32 record_index)) {
     const u32 index = static_cast<u32>(static_cast<s32>(record_index) % 4);
     const Ptr<Object_088A90B4_record> record = self + (index << 5) - (index << 3) + 0x30u;
-    const Ptr<Object_088A90B4_body> body = address_of(record->fC);
+    const Ptr<Object_088A90B4_body> body = address_of(record->body);
     const u32 a = word(game, record + 0xCu);
     const u32 c = body->f8;
     const u32 b = body->f4;
@@ -417,7 +417,7 @@ GT_FUNCTION(0x088A90B4u, Class_08CC2CB8_copy_indexed_record, Void, (Game &game, 
 GT_FUNCTION(0x088A9104u, Class_08CC2CB8_copy_list_entry, Void, (Game &game, Ptr<Object_08899D84> self, u32 out, u32 i)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088A9104_record> record = get_nested_member_word(game, self->inner_object + 624u);
-    const u32 entry = record->f3C + 24u * i;
+    const u32 entry = record->entry_array + 24u * i;
     for (u32 at = 0u; at < 24u; at += 4u) put(game, out + at, word(game, entry + at));
 }
 
@@ -538,7 +538,7 @@ GT_FUNCTION(0x088A9730u, Class_08CC2DF8_interpolate_indexed_state_value, Float, 
         GT_FRAME(0x10u);
         answer = get_indexed_state_member(game, object, second);
     }
-    const float interpolation_value = answer->f54;
+    const float interpolation_value = answer->interpolation_value;
     return func_08946C58(game, owner, second, interpolation_value);
 }
 
@@ -564,7 +564,7 @@ GT_FUNCTION(0x088A9858u, Class_08CC2E48_get_negated_fourth_indexed_value, Float,
     const Ptr<Object_088A9858_source> source = self->source;
     if (source == 0u) return 0.0f;
     GT_FRAME(0x10u);
-    const float value = blend_fourth_indexed_value(game, source->fC, self->index, source->f34);
+    const float value = blend_fourth_indexed_value(game, source->car, self->index, source->source_value);
     return std::bit_cast<float>(std::bit_cast<u32>(value) ^ 0x80000000u);
 }
 
@@ -573,8 +573,8 @@ GT_FUNCTION(0x088A98FCu, Class_08CC2E48_get_second_indexed_value, Float, (Game &
     const Ptr<Object_088A9858_source> object = self->source;
     if (object != 0u) {
         const u32 index = self->index;
-        const float source_value = object->f34;
-        return blend_second_indexed_value(game, object->fC, index, source_value);
+        const float source_value = object->source_value;
+        return blend_second_indexed_value(game, object->car, index, source_value);
     }
     return 0.0f;
 }
@@ -584,8 +584,8 @@ GT_FUNCTION(0x088A9920u, Class_08CC2E48_get_first_indexed_value, Float, (Game &g
     const Ptr<Object_088A9858_source> object = self->source;
     if (object != 0u) {
         const u32 index = self->index;
-        const float source_value = object->f34;
-        return blend_first_indexed_value(game, object->fC, index, source_value);
+        const float source_value = object->source_value;
+        return blend_first_indexed_value(game, object->car, index, source_value);
     }
     return 0.0f;
 }
@@ -598,7 +598,7 @@ GT_FUNCTION(0x088A9944u, Class_08CC2E48_get_three_indexed_floats, Void, (Game &g
     for (const u32 getter : {0x08955E54u, 0x08956650u, 0x089566F0u}) {
         float value = 0.0f;
         if (const Ptr<Object_088A9858_source> object = self->source; object != 0u)
-            value = call_address(game, getter, {object->fC, self->index}, {object->f34}).f0;
+            value = call_address(game, getter, {object->car, self->index}, {object->source_value}).f0;
         *at = std::bit_cast<u32>(value);
         ++at;
     }
@@ -608,8 +608,8 @@ GT_FUNCTION(0x088A99E0u, Class_08CC2E48_get_squared_blended_temperature, Float, 
     const Ptr<Object_088A9858_source> object = self->source;
     if (object != 0u) {
         const u32 index = self->index;
-        const float source_value = object->f34;
-        return get_squared_blended_temperature(game, object->fC, index, source_value);
+        const float source_value = object->source_value;
+        return get_squared_blended_temperature(game, object->car, index, source_value);
     }
     return 0.0f;
 }
@@ -624,7 +624,7 @@ GT_FUNCTION(0x088A9A0Cu, get_cached_object, Word, (Game &game, Ptr<Object_088A9A
     u32 result = current;
     if (current == 0u) {
         const Ptr<Object_088A9A0C_owner> owner = self->owner;
-        if (owner != 0u) self->cached_object = (result = func_0893C780(game, owner->fC, self->cache_key));
+        if (owner != 0u) self->cached_object = (result = func_0893C780(game, owner->car, self->cache_key));
     }
     return result;
 }
@@ -665,7 +665,7 @@ GT_FUNCTION(0x088A9B54u, Class_08CC2CB8_get_car_record_float, Float, (Game &game
     const Ptr<Car> answer = self->car;
     if (answer != 0u) {
         const Ptr<Object_088A9B54_answer_2> answer_2 = pointer_cast<Object_088A9B54_answer_2>(answer->record);
-        return answer_2->f1360; }
+        return answer_2->car_record_float; }
     return 0.0f;
 }
 
@@ -685,15 +685,15 @@ GT_FUNCTION(0x088A9B70u, Class_08CC2CB8_fill_car_snapshot, Void, (Game &game, Pt
     out->fC = u16_at(game, self + 444u);
     out->fE = u16_at(game, self + 446u);
     out->f10 = owner->f13FC;
-    out->f14 = compute_slip_factor(game, car, address_of(out->f18));
+    out->slip_factor = compute_slip_factor(game, car, address_of(out->f18));
     out->f1C = hot::psp_mul(static_cast<float>(static_cast<s32>(record->f736)), 0.0078125f);
-    out->f20 = hot::psp_mul(static_cast<float>(static_cast<s32>(record->rpm_display)),
+    out->rpm_display = hot::psp_mul(static_cast<float>(static_cast<s32>(record->rpm_display)),
                                        std::bit_cast<float>(0x392AAAABu));
     out->f24 = bits(record->f5A0);
-    out->f28 = compute_second_curve_limit(game, car, address_of(out->f2C));
-    out->f30 = compute_first_curve_limit(game, car, &local_0);
+    out->second_curve_limit = compute_second_curve_limit(game, car, address_of(out->f2C));
+    out->first_curve_limit = compute_first_curve_limit(game, car, &local_0);
     out->f34 = static_cast<float>(static_cast<s32>(local_0));
-    out->f38 = get_scaled_value_and_level(game, car, 0u, 0u, 0u, 0u);
+    out->scaled_value = get_scaled_value_and_level(game, car, 0u, 0u, 0u, 0u);
 }
 
 // Class_08CC2DF8_get_wheel_world_position(self, out): when self->f8 is null nothing happens. Otherwise three float getters fill a vector in the frame (self->f8 is reloaded before each
@@ -781,9 +781,9 @@ GT_FUNCTION(0x088A9F98u, Class_08CC2CB8_compute_direction_from_state_angles, Voi
     const float p8 = local_8, p12 = local_C;
     const float horizontal_dot_term = hot::psp_mul(p0, p8);
     const float horizontal_cross_term = hot::psp_mul(p0, p12);
-    out->f8 = std::bit_cast<u32>(-e - hot::psp_mul(c, p4));
-    out->f4 = std::bit_cast<u32>(hot::psp_mul(d, p12) + hot::psp_mul(c, horizontal_dot_term));
-    out->f0 = std::bit_cast<u32>(hot::psp_mul(d, p8) - hot::psp_mul(c, horizontal_cross_term));
+    out->direction_z = std::bit_cast<u32>(-e - hot::psp_mul(c, p4));
+    out->direction_y = std::bit_cast<u32>(hot::psp_mul(d, p12) + hot::psp_mul(c, horizontal_dot_term));
+    out->direction_x = std::bit_cast<u32>(hot::psp_mul(d, p8) - hot::psp_mul(c, horizontal_cross_term));
 }
 
 // Number of 32-byte elements of the vector at +0x32C of the object at +8.
@@ -818,17 +818,17 @@ GT_FUNCTION(0x088AA074u, Class_08CC2DF8_get_indexed_rotation_quaternion, Void, (
     const u32 z_bits = bits(q.z);
     const u32 w_bits = bits(q.w);
     const u32 x_bits = bits(q.x);
-    out->f4 = y_bits;
-    out->f0 = x_bits;
-    out->fC = w_bits;
-    out->f8 = z_bits;
+    out->quaternion_y = y_bits;
+    out->quaternion_x = x_bits;
+    out->quaternion_w = w_bits;
+    out->quaternion_z = z_bits;
 }
 
 // Class_08CC2CB8_get_nested_record_word(this) -> the word at +0x38 of get_nested_member_word(&this->ptr8->member270), or 0.
 GT_FUNCTION(0x088AA15Cu, Class_08CC2CB8_get_nested_record_word, Word, (Game &game, Ptr<Object_08899D84> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088AA15C_member> member = get_nested_member_word(game, self->inner_object + 0x270u);
-    return member != 0u ? u32(member->f38) : 0u;
+    return member != 0u ? u32(member->record_word) : 0u;
 }
 
 // Class_08CC2CB8_get_base_rotation_quaternion(this, float out[4]): the rotation quaternion_from_euler_add_w builds from three angles of the +0xC
@@ -865,7 +865,7 @@ GT_FUNCTION(0x088AA230u, update_particle_effects, Void, (Game &game, Ptr<Object_
     const Ptr<Object_088AA230_block> block = address_of(self->f190);
     call_pointer(game, self->method_table->f10, {self, frame.at(4u)});
     call_pointer(game, self->method_table->f14, {self, block});
-    build_matrix4_from_quaternion_translation(game, address_of(block->f0), address_of(self->transform), float_at(game, frame.at(4u)),
+    build_matrix4_from_quaternion_translation(game, address_of(block->matrix), address_of(self->transform), float_at(game, frame.at(4u)),
                   float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)));
     get_scaled_record_values(game, self->car, self + 0x1A0u, self + 0x1A4u, self + 0x1A8u, self + 0x1ACu);
     if (u8_at(game, self + 0x1B0u) == 0u || self->f38 != 0u) {
@@ -939,7 +939,7 @@ GT_FUNCTION(0x088AA6C8u, func_088AA6C8, Word, (Game &game, Ptr<Object_088AA698> 
 // get_nested_member_word(holder) -> the word at +0x10 of the object's +0x4C member, or 0.
 GT_FUNCTION(0x088AA6D8u, get_nested_member_word, Word, (Game &game, Ptr<Object_088AA698> self)) {
     const Ptr<Object_088AA6D8_member> member = self->owner->f4C;
-    return member != 0u ? u32(member->f10) : 0u;
+    return member != 0u ? u32(member->member_word) : 0u;
 }
 
 // Two calls to the lookup at the global 0x089624EC (first with this->+0x10 of the object at *this), then the
@@ -948,11 +948,11 @@ GT_FUNCTION(0x088AA6F4u, has_free_block_size_changed, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     const u32 holder = self->f0;
     const Ptr<Object_088AA6F4_found> found = func_089624EC(game, holder + 0x10u);
-    const Ptr<Object_088AA6F4_answer> answer = found->f0;
+    const Ptr<Object_088AA6F4_answer> answer = found->answer;
     u32 is_equal = 1u;
     if (answer != 0u) {
-        const u32 second = get_largest_free_block_size(game, address_of(answer->f8));
-        is_equal = ((second ^ answer->f68) == 0u) ? 1u : 0u;
+        const u32 second = get_largest_free_block_size(game, address_of(answer->largest_free_block));
+        is_equal = ((second ^ answer->previous_block_size) == 0u) ? 1u : 0u;
     }
     return is_equal ^ 1u;
 }
@@ -967,7 +967,7 @@ GT_FUNCTION(0x088AA744u, func_088AA744, Word, (Game &game, Ptr<Object_088AA698> 
 // get_other_nested_word(this) -> the word at +0x8 of the object at +0x54 of *this, 0 without one.
 GT_FUNCTION(0x088AA758u, get_other_nested_word, Word, (Game &game, Ptr<Object_088AA698> self)) {
     const Ptr<Object_088AA758_object> object = self->owner->f54;
-    const u32 value = object != 0u ? u32(object->f8) : 0u;
+    const u32 value = object != 0u ? u32(object->nested_word) : 0u;
     return value;
 }
 
@@ -995,13 +995,13 @@ GT_FUNCTION(0x088AAE08u, queue_model_load_job, Void, (Game &game, Ptr<Object_088
     if (old != 1u) {
         return;
     }
-    call_pointer(game, object->f0->f8, {object});
+    call_pointer(game, object->method_table->f8, {object});
     const u32 old_second = object->f8;
     object->f8 = old_second - 1u;
     if (old_second != 1u) {
         return;
     }
-    call_pointer(game, object->f0->fC, {object});
+    call_pointer(game, object->method_table->fC, {object});
 }
 
 GT_FUNCTION(0x088AB024u, func_088AB024, Void, (Game &game, Ptr<Object_088AA698> self)) {
@@ -1014,8 +1014,8 @@ GT_FUNCTION(0x088AB18Cu, construct_object_with_light_mutex, Word, (Game &game, P
     GT_FRAME(0x10u);
     self->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(game, self + offset, 0u);
-    LightMutex_create(game, address_of(self->f20));
-    self->f20.channel.waiters = 0xFFFFFFFFu;
+    LightMutex_create(game, address_of(self->light_mutex));
+    self->light_mutex.channel.waiters = 0xFFFFFFFFu;
     self->f2DC = 0u;
     for (u32 offset = 0x4Cu; offset <= 0x58u; offset += 4u) put(game, self + offset, 0u);
     return 0xFFFFFFFFu;
@@ -1039,7 +1039,7 @@ GT_FUNCTION(0x088AB2F0u, Class_08CC2EA8_construct, Word, (Game &game, Ptr<Object
             result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
-    self->f4 = slot;
+    self->slot = slot;
     return result;
 }
 
@@ -1144,10 +1144,10 @@ GT_FUNCTION(0x088AB4A4u, is_pair_flag_set, Word, (Game &game, Ptr<Object_088AB4A
         } else {
             hit = false;
         }
-    } else if (self->f439 != 0u && owner == self->f3D4) {
+    } else if (self->has_partner != 0u && owner == self->partner) {
         bit = self->f3CC;
         table = table_pair_flags;
-    } else if (owner->f439 != 0u && owner->f3D4 == self) {
+    } else if (owner->has_partner != 0u && owner->partner == self) {
         bit = owner->f3D0;
         table = table_pair_flags_2;
     } else {
@@ -1184,14 +1184,14 @@ GT_FUNCTION(0x088AB5B4u, is_pair_flag_three_set, Word, (Game &game, Ptr<Object_0
 // visit_segments_near_points(self, context, shape_first, shape_second): the bounding box of the points at f18 of the entries from self->f64, y negated,
 // handed with (shape_first, shape_second, self->f4.fC, context) to visit_segments_in_rectangle(box, 0x088AC1D4, self).
 GT_FUNCTION(0x088AB6C4u, visit_segments_near_points, Void, (Game &game, Ptr<Object_088AB42C> self, u32 context, u32 shape_first, u32 shape_second)) {
-    float max_x = self->outline.f18.f0, min_x = max_x;
-    float max_y = self->outline.f18.f4, min_y = max_y;
+    float max_x = self->outline.neighbour.x, min_x = max_x;
+    float max_y = self->outline.neighbour.y, min_y = max_y;
     Ptr<Object_088AB6C4_entry> entry = address_of(self->outline);
     for (int i = 0; i < 8; ++i, ++entry) {
-        const float x = entry->f18.f0;
+        const float x = entry->neighbour.x;
         if (x < min_x) min_x = x;
         if (max_x < x) max_x = x;
-        const float y = entry->f18.f4;
+        const float y = entry->neighbour.y;
         if (y < min_y) min_y = y;
         if (max_y < y) max_y = y;
     }
@@ -1212,8 +1212,8 @@ GT_FUNCTION(0x088AB798u, place_wheel_points_at_pose, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    (void)compute_sine_and_cosine(game, &local_0, &local_4, pose->f10);
-    const float py = pose->f8, px = pose->f4;
+    (void)compute_sine_and_cosine(game, &local_0, &local_4, pose->angle);
+    const float py = pose->y, px = pose->x;
     const float s = local_4, c = local_0;
     u32 entry = self + 96u;
     for (int i = 0; i < 8; ++i, entry += 68u) {
@@ -1253,14 +1253,14 @@ GT_FUNCTION(0x088AB884u, find_nearest_segment_hit, Word, (Game &game, Ptr<Object
     GT_FRAME(0x40u);
     const Ptr<Object_088AB6C4_entry> entries = address_of(self->outline);
     const Ptr<Object_088AB868_2> others = self + 0x284u;
-    float min_x = self->outline.f10.f0, max_x = min_x;
-    float min_y = self->outline.f10.f4, max_y = min_y;
+    float min_x = self->outline.point.x, max_x = min_x;
+    float min_y = self->outline.point.y, max_y = min_y;
     const float no_offer = 2.0f;
     for (u32 i = 0u; i != 8u; ++i) {
         const Ptr<Object_088AB6C4_entry> entry = entries + 0x44u * i;
         const Ptr<Object_088AB868_2> other = others + 0x28u * i;
-        for (Ptr<Object_088AB884_point> point = address_of(entry->f10); point <= entry + 0x18u; ++point) {
-            const float x = point->f0, y = point->f4;
+        for (Ptr<Object_088AB884_point> point = address_of(entry->point); point <= entry + 0x18u; ++point) {
+            const float x = point->x, y = point->y;
             if (x < min_x) min_x = x;
             if (max_x < x) max_x = x;
             if (y < min_y) min_y = y;
@@ -1377,10 +1377,10 @@ GT_FUNCTION(0x088ABCA8u, set_pose, Void, (Game &game, Ptr<Object_088AB42C> self,
     if (placed != 0u) {
         Ptr<Object_088ABCA8_entry> entry = self + 112u;
         for (int i = 0; i < 8; ++i, ++entry) {
-            const u32 x = entry->fC;
-            const u32 y = entry->f10;
-            bits(entry->f4.f0) = x;
-            bits(entry->f4.f4) = y;
+            const u32 x = entry->x;
+            const u32 y = entry->y;
+            bits(entry->forward.x) = x;
+            bits(entry->forward.y) = y;
         }
     } else {
         GT_FRAME(0x10u);
@@ -1396,27 +1396,27 @@ GT_FUNCTION(0x088ABCA8u, set_pose, Void, (Game &game, Ptr<Object_088AB42C> self,
 // Tests a moving point against the eight-sided outline: records the earliest edge crossing in the
 // eight segments and, when the body asks for it, in the eight corner slots.
 GT_FUNCTION(0x088ABD7Cu, find_outline_edge_crossings, Void, (Game &game, Ptr<Object_088ABD7C> body, Ptr<Object_088ABD7C_1> outline)) {
-    const s32 link = body->fC;
+    const s32 link = body->link;
     u32 previous = body + 0x10u;
     if (link < 0) previous += static_cast<u32>(link) << 4;
     const float old_y = float_at(game, previous + 8u);
-    const float new_y = body->f8;
+    const float new_y = body->y;
     const float old_x = float_at(game, previous);
     const float from_y = -old_y;
     const float to_y = -new_y;
-    const float to_x = body->f0;
+    const float to_x = body->x;
     const float move_x = old_x - to_x;
     const float move_y = from_y - to_y;
     const float length = std::sqrt(hot::psp_mul(move_x, move_x) + hot::psp_mul(move_y, move_y));
-    Ptr<Object_088ABD7C_corner> segment = address_of(outline->f64);
+    Ptr<Object_088ABD7C_corner> segment = address_of(outline->first_corner);
     for (u32 index = 0u; index < 8u; ++index, ++segment) {
-        if (segment->f20 != 0u) continue;
-        const float bx = segment->f18;
-        const float by = segment->f1C;
+        if (segment->skip_flag != 0u) continue;
+        const float bx = segment->bx;
+        const float by = segment->by;
         const float side_end = hot::psp_mul(move_x, by - to_y) - hot::psp_mul(move_y, bx - to_x);
         if (0.0f <= side_end) continue;
-        const float ax = segment->f10;
-        const float ay = segment->f14;
+        const float ax = segment->ax;
+        const float ay = segment->ay;
         const float rel_x = ax - to_x;
         const float rel_y = ay - to_y;
         const float side_start = hot::psp_mul(move_x, rel_y) - hot::psp_mul(move_y, rel_x);
@@ -1429,10 +1429,10 @@ GT_FUNCTION(0x088ABD7Cu, find_outline_edge_crossings, Void, (Game &game, Ptr<Obj
         const float span = side_start - side_end;
         float fraction = 1.0f;
         if (span != 0.0f) fraction = side_start / span;
-        if (!(fraction < segment->f28)) continue;
-        segment->f28 = fraction;
+        if (!(fraction < segment->fraction_threshold)) continue;
+        segment->fraction_threshold = fraction;
         segment->f24 = 1u;
-        segment->f34 = body;
+        segment->body = body;
         if (length == 0.0f) {
             segment->f30 = 0.0f;
             segment->f2C = 1.0f;
@@ -1441,22 +1441,22 @@ GT_FUNCTION(0x088ABD7Cu, find_outline_edge_crossings, Void, (Game &game, Ptr<Obj
             segment->f30 = move_y / length;
         }
     }
-    if ((body->fE & 1u) == 0u) {
+    if ((body->flags & 1u) == 0u) {
         return;
     }
-    Ptr<Object_088ABD7C_corner> corner = address_of(outline->f64);
-    Ptr<Object_088ABD7C_corner> last = address_of(outline->f240);
+    Ptr<Object_088ABD7C_corner> corner = address_of(outline->first_corner);
+    Ptr<Object_088ABD7C_corner> last = address_of(outline->last_corner);
     for (u32 index = 7u; index != 15u; ++index, last = corner, ++corner) {
-        const float px = last->f18;
-        const float py = last->f1C;
-        const float cx = corner->f18;
-        const float cy = corner->f1C;
+        const float px = last->bx;
+        const float py = last->by;
+        const float cx = corner->bx;
+        const float cy = corner->by;
         const float side_end = hot::psp_mul(cx - px, to_y - py) - hot::psp_mul(cy - py, to_x - px);
         if (side_end <= 0.0f) continue;
-        const float qy = last->f14;
-        const float qx = last->f10;
-        const float dx = corner->f10;
-        const float dy = corner->f14;
+        const float qy = last->ay;
+        const float qx = last->ax;
+        const float dx = corner->ax;
+        const float dy = corner->ay;
         const float point_x = to_x - qx;
         const float far_x = dx - qx;
         const float far_y = dy - qy;
@@ -1485,10 +1485,10 @@ GT_FUNCTION(0x088ABD7Cu, find_outline_edge_crossings, Void, (Game &game, Ptr<Obj
         const float span = side_far - side_end;
         float fraction = 1.0f;
         if (span != 0.0f) fraction = side_far / span;
-        const Ptr<Object_088ABD7C_slot> slot = address_of(outline->f284[index & 7u]);
-        if (fraction < slot->f20) {
-            slot->f20 = fraction;
-            slot->f24 = body;
+        const Ptr<Object_088ABD7C_slot> slot = address_of(outline->slots[index & 7u]);
+        if (fraction < slot->fraction_threshold) {
+            slot->fraction_threshold = fraction;
+            slot->body = body;
             slot->f1D = 1u;
         }
     }

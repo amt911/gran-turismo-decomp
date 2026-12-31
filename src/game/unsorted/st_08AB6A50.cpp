@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AB70ECu, mark_and_append_element, Void, (Game &game, Ptr<Object_
         GT_FRAME(0x10u);
         const Ptr<Object_0897783C_object> object = *element;
         if (object == 0u) gt_core_null_object_check(game);
-        object->f10 = 1u;
+        object->marked = 1u;
         end = vector->end;
         const u32 capacity = vector->capacity;
         if (end != capacity) {
@@ -150,8 +150,8 @@ GT_FUNCTION(0x08AB930Cu, prepare_object_slot_from_record, Void, (Game &game, Ptr
                 const Ptr<Object_08AB930C_slot> slot = call_virtual(game, member, 8u, {member, object}).v0;
                 const Ptr<Object_08AB9168> source = self->f10;
                 slot->f30 = 0u;
-                const u32 field_8 = source->f8;
-                const u32 field_C = source->fC;
+                const u32 field_8 = source->plus_amount;
+                const u32 field_C = source->minus_amount;
                 slot->f28 = field_8;
                 slot->f2C = field_C;
                 const u32 bytes = object->fB8;
@@ -271,32 +271,32 @@ GT_FUNCTION(0x08ABED84u, release_flagged_nodes, Word, (Game &game, Ptr<Object_08
     Ptr<Object_08ABF7EC_1> node = func_08ABF868(game, list);
     Ptr<Object_08ABF7EC_1> result = node;
     if (node == 0u) return result;
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->pools.f100);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->pools.tail);
     const Ptr<Object_08ABEAEC_slot_base> pools = address_of(self->pools);
     while (node != 0u) {
         const Ptr<Object_08ABF7EC_1> next = func_08ABF6F0(game, list, node);
-        const Ptr<Object_08ABF7EC_1> released = bit_field(node->f4, 15u, 1u);
+        const Ptr<Object_08ABF7EC_1> released = bit_field(node->flags, 15u, 1u);
         result = released;
         if (released != 0u) {
             unlink_node_2(game, list, node);
             const u32 kind = u8_at(game, node + 4u);
             gt_libc_page_heap_heap_lock(game, lock);
-            const Ptr<Object_08ABEAEC_slot> pool = address_of(pools->f0[kind]);
-            const u32 used = pool->f4 - 1u;
-            const Ptr<u32> stack = pool->fC;
-            pool->f4 = used;
+            const Ptr<Object_08ABEAEC_slot> pool = address_of(pools->slots[kind]);
+            const u32 used = pool->used_count - 1u;
+            const Ptr<u32> stack = pool->stack;
+            pool->used_count = used;
             stack[used] = node;
-            if (pool->f4 == 0u) {
-                const Ptr<u32> free_stack = pool->fC;
-                pool->f4 = 0u;
+            if (pool->used_count == 0u) {
+                const Ptr<u32> free_stack = pool->stack;
+                pool->used_count = 0u;
                 if (free_stack != 0u) {
-                    const Ptr<Object_08ABEAEC_buffer> array = pool->f8;
+                    const Ptr<Object_08ABEAEC_buffer> array = pool->buffer;
                     if (array != 0u) {
                         destroy_array_105(game.rt, game.ctx, pool, array);
-                        const Ptr<u32> block = pool->fC;
+                        const Ptr<u32> block = pool->stack;
                         if (block != 0u) operator_delete_array(game, block);
-                        pool->fC = 0u;
-                        pool->f8 = 0u;
+                        pool->stack = 0u;
+                        pool->buffer = 0u;
                     }
                 }
             }
@@ -309,7 +309,7 @@ GT_FUNCTION(0x08ABED84u, release_flagged_nodes, Word, (Game &game, Ptr<Object_08
 
 // Tears down the 16 pools at self + 0x1C (elements destroyed, both blocks freed) under the lock at self + 0x11C.
 GT_FUNCTION(0x08ABF590u, Class_08CD6390_free_all_pools, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
-    const Ptr<Object_08ACD7F4_1> lock = address_of(self->pools.f100);
+    const Ptr<Object_08ACD7F4_1> lock = address_of(self->pools.tail);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);

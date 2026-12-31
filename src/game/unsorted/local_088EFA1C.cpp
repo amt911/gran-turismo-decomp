@@ -53,8 +53,8 @@ GT_FUNCTION(0x088EFA1Cu, Class_08CC3A50_initialize_from_block, Word, (Game &game
     if (flag != 0u) func_088EF814(game, state, flag);
     self->fC9 = self->state.f1;
     const Ptr<Object_088EFA1C_pairs> records = word(game, self + 0xCCu);
-    const u32 record_count = records->f4;
-    const Ptr<Object_088F1268> record_begin = records->f0;
+    const u32 record_count = records->count;
+    const Ptr<Object_088F1268> record_begin = records->records;
     put(game, frame.at(0x10u), kRecordFunctor);
     put(game, frame.at(0x14u), 0u);
     const u64 first = call_record_member_function(game, record_begin, record_begin + record_count * 0x54u, frame.at(0x10u));
@@ -64,8 +64,8 @@ GT_FUNCTION(0x088EFA1Cu, Class_08CC3A50_initialize_from_block, Word, (Game &game
     put(game, frame.at(0x20u), static_cast<u32>(first));
     put(game, frame.at(0x1Cu), static_cast<u32>(first >> 32));
     put(game, frame.at(0x24u), static_cast<u32>(first >> 32));
-    const u32 pair_count = pairs->fC;
-    const Ptr<Object_088F0EF4> pair_begin = pairs->f8;
+    const u32 pair_count = pairs->pair_count;
+    const Ptr<Object_088F0EF4> pair_begin = pairs->pairs;
     put(game, frame.at(0u), kPairFunctor);
     put(game, frame.at(4u), 0u);
     return static_cast<u32>(call_pair_member_function(game, pair_begin, pair_begin + (pair_count << 3), frame.at(0u)));

@@ -44,7 +44,7 @@ GT_FUNCTION(0x088183D4u, append_garage_event, Void, (Game &game, Ptr<Object_0881
     put(game, frame.at(8u), low);
     put8(game, frame.at(0xCu), flags);
     put(game, frame.at(0x10u), extra);
-    libc_strncpy(game, frame.at(0x14u), source->f0, 0x80u);
+    libc_strncpy(game, frame.at(0x14u), source->string, 0x80u);
     append_record_to_ring(game, pointer_cast<Object_08818168>(self), frame.at(0u));
 }
 

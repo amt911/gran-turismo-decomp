@@ -138,7 +138,7 @@ GT_FUNCTION(0x088EF2C4u, stage_pending_entries, Void, (Game &game, Ptr<Object_08
             from += 0x10u;
             to += 0x10u;
         } while (from != source + 0x120u);
-        self->f280 = 1u;
+        self->use_alternate_state = 1u;
     }
     gt_libc_page_heap_heap_unlock(game, self + 4u);
 }

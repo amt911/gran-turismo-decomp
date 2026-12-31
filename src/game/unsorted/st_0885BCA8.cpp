@@ -24,7 +24,7 @@ using namespace st_0885BCA8;
 
 // Reads the 8-byte entry `index` (index) of the table whose base word is at *table (a0), starting at +0x38: v0:v1.
 GT_FUNCTION(0x0885BCA8u, RaceOperator_get_series_course_code, DoubleWord, (Game &game, Ptr<Object_0885BCA8> table, u32 index)) {
-    const u32 entry = table->f0 + index * 8u;
+    const u32 entry = table->entries + index * 8u;
     return pair(word(game, entry + 0x38u), word(game, entry + 0x3Cu));
 }
 
@@ -34,7 +34,7 @@ GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, Ptr<Ob
     const u32 flag = mode & 0xFFu;
     const Ptr<Object_0885BE34_object> object = operator_object->f0;
     object->f78 = 0u;
-    object->f16 = flag;
+    object->replay_mode = flag;
     if (flag != 0u) {
         object->f17 = 1u;
         object->f15 = 0u;
@@ -67,15 +67,15 @@ GT_FUNCTION(0x0885BF5Cu, set_up_replay_race, Word, (Game &game, Ptr<Object_0885B
 // +0x1C other than -1, calls 0x0885EC98(owner->4, field). Returns 0 when there were records, the count otherwise.
 GT_FUNCTION(0x0885C2C8u, gather_all_allowed_actions, Word, (Game &game, Ptr<Object_0885C2C8> owner)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0885C2C8_table> table = owner->f0;
-    const s32 count = static_cast<s32>(table->f4);
+    const Ptr<Object_0885C2C8_table> table = owner->allowed_action_table;
+    const s32 count = static_cast<s32>(table->count);
     if (count <= 0) {
         return static_cast<u32>(count);
     }
     u32 offset = 0u;
-    for (s32 index = 0; index < static_cast<s32>(owner->f0->f4); ++index, offset += 0x188u) {
-        const Ptr<Object_0885C2C8_record> record = owner->f0->f0 + offset;
-        if (record->f16 == 0u) continue;
+    for (s32 index = 0; index < static_cast<s32>(owner->allowed_action_table->count); ++index, offset += 0x188u) {
+        const Ptr<Object_0885C2C8_record> record = owner->allowed_action_table->f0 + offset;
+        if (record->is_enabled == 0u) continue;
         const u32 field = record->f1C;
         if (field == 0xFFFFFFFFu) continue;
         gather_entry_allowed_actions(game, owner->f4, field);
@@ -86,19 +86,19 @@ GT_FUNCTION(0x0885C2C8u, gather_all_allowed_actions, Word, (Game &game, Ptr<Obje
 // Decrements the +0x30 word of *object (member) when it is positive; returns the old value.
 GT_FUNCTION(0x0885C88Cu, pop_series_course_code, Word, (Game &game, Ptr<Object_0885C88C> member)) {
     const Ptr<Object_0885C88C_object> object = member->f0;
-    const u32 value = object->f30;
-    if (static_cast<s32>(value) > 0) object->f30 = value - 1u;
+    const u32 value = object->course_code;
+    if (static_cast<s32>(value) > 0) object->course_code = value - 1u;
     return value;
 }
 
 // When the byte at +0x16 of self (a0) is set, tail-calls guest::deep_copy(self + 0x120, self + 0x50); returns the byte
 // (+0x16, a1 = self + 0x50) when it is clear.
 GT_FUNCTION(0x0885D52Cu, copy_parameter_if_present, Void, (Game &game, Ptr<Object_0885D52C> self)) {
-    const u32 flag = self->f16;
+    const u32 flag = self->parameter_present;
     if (flag == 0u) {
         return;
     }
-    CarParameter_deep_copy(game, address_of(self->f120), address_of(self->f50));
+    CarParameter_deep_copy(game, address_of(self->second_car_parameter), address_of(self->first_car_parameter));
 }
 
 } // namespace gt::game

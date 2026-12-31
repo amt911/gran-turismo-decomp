@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B2F808u, allocate_static_block, Word, (Game &game, u32 kind, u32
     GT_FRAME(0x10u);
     if (kind != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    g_adhoc_matching_block->f0 = (result = allocate_memory_block(game, 0x1800u, 1u));
+    g_adhoc_matching_block->block = (result = allocate_memory_block(game, 0x1800u, 1u));
     return result;
 }
 
@@ -114,10 +114,10 @@ GT_FUNCTION(0x08B31A64u, Class_08CDA730_ensure_adhoc_stack_allocated, Word, (Gam
     GT_FRAME(0x10u);
     u32 answer = 1u;
     if (get_adhoc_state(game) == 3u) {
-        u32 value = object->adhoc_stack.f0;
+        u32 value = object->adhoc_stack.block;
         if (value == 0u) {
             value = allocate_memory_block_2(game, 0x2C00u);
-            object->adhoc_stack.f0 = value;
+            object->adhoc_stack.block = value;
         }
         answer = signed_of(value) > 0 ? 1u : 0u;
     }

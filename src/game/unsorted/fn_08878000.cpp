@@ -107,12 +107,12 @@ GT_FUNCTION(0x08879CB8u, dispatch_text_and_reset_owner, Void, (Game &game, Ptr<O
     const Ptr<s8> answer_2 = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&local_4));
     u32 answer = func_08B77BFC(game, answer_2);
     if (static_cast<s32>(local_4.count) <= 0) {
-        answer = func_0886B4E8(game, self->f0, 2u);
+        answer = func_0886B4E8(game, self->owner, 2u);
     }
-    const Ptr<Object_08879CB8_object> object = func_0886B080(game, self->f0);
-    if (object != 0u) call_pointer(game, object->f0->f8, {object, answer, 0u, 0u});
+    const Ptr<Object_08879CB8_object> object = func_0886B080(game, self->owner);
+    if (object != 0u) call_pointer(game, object->method_table->f8, {object, answer, 0u, 0u});
     func_0887BEF4(game, func_08875524(game, self), 0u);
-    remove_named_objects_and_set_state(game, self->f0);
+    remove_named_objects_and_set_state(game, self->owner);
     const u32 temporary = local_4.f0;
     const u32 head = temporary - 0xCu;
     if (head == data_shared_empty_cell) {
@@ -220,8 +220,8 @@ GT_FUNCTION(0x0887ADE4u, get_entry_result_object, Word, (Game &game, Ptr<Object_
         if (object == 0u) {
             return 0u;
         }
-        const Ptr<Object_0887ADE4_table> table = object->f0;
-        result = call_pointer(game, table->f8, {object}).v0;
+        const Ptr<Object_0887ADE4_table> table = object->table;
+        result = call_pointer(game, table->method, {object}).v0;
     }
     return cast_to_static_type(game, result);
 }
@@ -329,7 +329,7 @@ GT_FUNCTION(0x0887B1F4u, remove_entry_2, Word, (Game &game, Ptr<Object_0887AA74>
         if (index >= 0) {
             const Ptr<Object_0887B1F4_child> child = self->slot_objects[index].f0;
             if (child != 0u) {
-                const Ptr<Object_0887B1F4_table> table = child->f0;
+                const Ptr<Object_0887B1F4_table> table = child->table;
                 call_pointer(game, table->fD0, {child, static_cast<u32>(index)});
             }
             const Ptr<Object_08891080_2> owner = word(game, self);
@@ -376,7 +376,7 @@ GT_FUNCTION(0x0887B2ECu, destroy_holder_and_records, Void, (Game &game, Ptr<Obje
 // Passes element `index` (56 bytes each, from +0x2C) on with `first` and `second`.
 GT_FUNCTION(0x0887B740u, rebuild_element_position_entries, Void, (Game &game, Ptr<Object_0887AA74> self, u32 index, u32 first, u32 second)) {
     const Ptr<Object_0887B740_element> element = index * 56u + self;
-    rebuild_two_position_entries(game, address_of(element->f2C), first, second);
+    rebuild_two_position_entries(game, address_of(element->position_entry), first, second);
 }
 
 GT_FUNCTION(0x0887B760u, func_0887B760, Void, (Game &game, Ptr<Object_08869D28_1> self, u32 index, u32 first, u32 second)) {
@@ -392,11 +392,11 @@ GT_FUNCTION(0x0887BCD4u, clear_header_and_entries_2, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     const Ptr<u32> tail = address_of(object->f28);
     object->f0 = 0u;
-    object->f24 &= 0x80000000u;
+    object->flags &= 0x80000000u;
     object->f4 = 0u;
     object->f8 = 0u;
     *tail = 0u;
-    Ptr<Object_0887BCD4_entry> entry = address_of(object->f2C);
+    Ptr<Object_0887BCD4_entry> entry = address_of(object->entries);
     for (u32 remaining = 0x18u; remaining != 0u; --remaining) {
         entry->f0 = 0u;
         entry->f4 = 0u;
@@ -482,7 +482,7 @@ GT_FUNCTION(0x0887BEF4u, func_0887BEF4, Void, (Game &game, Ptr<Object_0887BEF4> 
 
 // Copies four floats from a1 into a0+4, one by one.
 GT_FUNCTION(0x0887BEFCu, set_four_floats, Void, (Game &game, Ptr<Object_0887BEFC> target, Ptr<u32> source)) {
-    for (u32 i = 0u; i < 4u; ++i) target->f4[i] = source[i];
+    for (u32 i = 0u; i < 4u; ++i) target->floats[i] = source[i];
 }
 
 GT_FUNCTION(0x0887BF24u, func_0887BF24, Void, (Game &)) {

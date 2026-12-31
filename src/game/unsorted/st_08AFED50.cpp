@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(float, local_1C0, 0x1C0u);
     const Ptr<Object_08B00484_1> member = self->pool;
     put(game, frame.at(0x210u), out_quaternion);
-    const float probe = member->f60;
+    const float probe = member->probe;
     if (probe == 0.0f) return;
 
     const float half_angle = angle * 0.5f;

@@ -107,7 +107,7 @@ GT_FUNCTION(0x08865DB8u, Class_08CBF598_construct, Word, (Game &game, Ptr<Object
             result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
-    self->f4 = slot;
+    self->slot = slot;
     return result;
 }
 
@@ -158,11 +158,11 @@ GT_FUNCTION(0x08865F30u, func_08865F30, Void, (Game &game, Ptr<Object_08865F30> 
 }
 
 GT_FUNCTION(0x08865F44u, func_08865F44, Word, (Game &game, Ptr<Object_08865F44> self)) {
-    return self->f18;
+    return self->is_available;
 }
 
 GT_FUNCTION(0x08865F4Cu, func_08865F4C, Void, (Game &game, Ptr<Object_08865F44> self)) {
-    self->f18 = 0u;
+    self->is_available = 0u;
 }
 
 GT_FUNCTION(0x08865F54u, func_08865F54, Void, (Game &game, Ptr<Object_08865F54> self)) {
@@ -230,23 +230,23 @@ GT_FUNCTION(0x08866398u, func_08866398, Void, (Game &)) {
 GT_FUNCTION(0x088663A0u, allocate_buffer_and_reset_indices, Void, (Game &game, Ptr<Object_088663A0> self)) {
     GT_FRAME(0x10u);
     const u32 n = get_total_buffer_size(game);
-    self->f0 = allocate_with_retry(game, n << 6);
-    for (u32 k = 0u; k < 64u; ++k) self->f4[k] = 0xFFFFFFFFu;
+    self->buffer = allocate_with_retry(game, n << 6);
+    for (u32 k = 0u; k < 64u; ++k) self->indices[k] = 0xFFFFFFFFu;
 }
 
 GT_FUNCTION(0x088663ECu, free_buffer_and_clear_slots, Void, (Game &game, Ptr<Object_088663EC> self)) {
     GT_FRAME(0x10u);
-    gt_libc_free(game, self->f0[0u]);
-    self->f0[0u] = 0u;
-    for (u32 slot = 1u; slot <= 0x40u; ++slot) self->f0[slot] = 0xFFFFFFFFu;
+    gt_libc_free(game, self->buffer[0u]);
+    self->buffer[0u] = 0u;
+    for (u32 slot = 1u; slot <= 0x40u; ++slot) self->buffer[slot] = 0xFFFFFFFFu;
 }
 
 // claim_buffer_slot(this, n) -> for n < 64 with the base +0x0 set: slot n (+0x4 + 4 n) = n, and the result is
 // base + n x get_total_buffer_size(); else 0.
 GT_FUNCTION(0x08866434u, claim_buffer_slot, Word, (Game &game, Ptr<Object_08866434> self, u32 n)) {
-    const u32 base = self->f0;
+    const u32 base = self->base;
     if (base == 0u || n >= 64u) return 0u;
-    self->f4[n] = n;
+    self->slots[n] = n;
     GT_FRAME(0x10u);
     const u32 size = get_total_buffer_size(game);
     return base + n * size;
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08866434u, claim_buffer_slot, Word, (Game &game, Ptr<Object_088664
 // set_name_2(this, const char *name): the 17-byte name field +0x22 cleared, then up to 16 characters of
 // name copied in (libc_strncpy).
 GT_FUNCTION(0x08866654u, set_name_2, Void, (Game &game, Ptr<Object_08866654> request, Ptr<u8> name)) {
-    const Ptr<u8> field = address_of(request->f22);
+    const Ptr<u8> field = address_of(request->name);
     {
         GT_FRAME(0x10u);
         (void)gt_libc_memset(game, field, 0u, 17u);
@@ -267,9 +267,9 @@ GT_FUNCTION(0x08866654u, set_name_2, Void, (Game &game, Ptr<Object_08866654> req
 // set_four_char_code(this, n): clears the four bytes +0x1C..+0x1F, then with n, libc_strncpy(this + 0x1C, n, 4)
 // (tail call).
 GT_FUNCTION(0x088666B4u, set_four_char_code, Void, (Game &game, Ptr<Object_088666B4> self, Ptr<u8> src)) {
-    for (u32 k = 0u; k < 4u; ++k) self->f1C[k] = 0u;
+    for (u32 k = 0u; k < 4u; ++k) self->four_char_code[k] = 0u;
     if (src == 0u) return;
-    libc_strncpy(game, address_of(self->f1C[0u]), src, 4u);
+    libc_strncpy(game, address_of(self->four_char_code[0u]), src, 4u);
 }
 
 GT_FUNCTION(0x088666E8u, func_088666E8, Word, (Game &)) {
@@ -314,8 +314,8 @@ GT_FUNCTION(0x08866830u, serialize_record_2, Word, (Game &game, Ptr<Object_08866
     dst->f10 = w14;
     dst->f14 = src->f18;
     u8 block[16];
-    for (u32 i = 0; i < 16u; ++i) block[i] = src->f22[i];
-    for (u32 i = 0; i < 16u; ++i) dst->f18[i] = block[i];
+    for (u32 i = 0; i < 16u; ++i) block[i] = src->block[i];
+    for (u32 i = 0; i < 16u; ++i) dst->block[i] = block[i];
     dst->f28 = src->f1C;
     dst->f2C = src->f20;
     const u32 flag_byte = static_cast<u32>(src->f21);
@@ -390,7 +390,7 @@ GT_FUNCTION(0x088669DCu, forward_without_held_object, Word, (Game &game, u32)) {
 }
 
 GT_FUNCTION(0x08866A9Cu, func_08866A9C, Word, (Game &game, Ptr<Object_08866A9C> self)) {
-    const Ptr<Object_08866A9C_answer> answer = self->f0;
+    const Ptr<Object_08866A9C_answer> answer = self->answer;
     const u32 value = answer->f5AC;
     return value != 0u ? answer + 0x45D4u : 0u;
 }
@@ -403,7 +403,7 @@ GT_FUNCTION(0x08866AB0u, find_by_key_and_apply, Word, (Game &game, Ptr<Object_08
     if (first == 0u) {
         low_word_before(game, 0u); return 0u;
     }
-    const u32 second = call_pointer(game, first->f0->f1C, {first, key}).v0;
+    const u32 second = call_pointer(game, first->method_table->f1C, {first, key}).v0;
     if (second == 0u) {
         low_word_before(game, 0u); return 0u;
     }
@@ -469,12 +469,12 @@ GT_FUNCTION(0x08866DF8u, update_race_record_view, Void, (Game &game, Ptr<Object_
     local_0[0] = request;
     local_0[1] = name;
     u32 last = 0u;
-    const Ptr<Object_08866DF8_holder> holder = pointer_cast<Object_08866DF8_holder>(record->name.f0);
-    if (call_pointer(game, holder->f8, {name}).v0 != 0u) {
-        const Ptr<Object_08866DF8_second> second = call_pointer(game, word(game, record->name.f0 + 0xCu), {name, 0u, 0u}).v0;
+    const Ptr<Object_08866DF8_holder> holder = pointer_cast<Object_08866DF8_holder>(record->name.holder);
+    if (call_pointer(game, holder->callback, {name}).v0 != 0u) {
+        const Ptr<Object_08866DF8_second> second = call_pointer(game, word(game, record->name.holder + 0xCu), {name, 0u, 0u}).v0;
         if (second != 0u) {
-            if (call_pointer(game, second->f0->f8, {second}).v0 != 0u) {
-                last = call_pointer(game, second->f0->fC, {second, 0u}).v0;
+            if (call_pointer(game, second->method_table->f8, {second}).v0 != 0u) {
+                last = call_pointer(game, second->method_table->fC, {second, 0u}).v0;
             }
         }
     }
@@ -511,7 +511,7 @@ GT_FUNCTION(0x08866FBCu, Class_08CBF5E8_update_race_screen, Void, (Game &game, P
     put(game, frame.at(28u), 0u);
     (void)call_slot(game, view, 48u, {view, frame.at(20u), view});
     const Ptr<Object_08866FBC_again> again = self->view;
-    (void)call_pointer(game, again->f0->f14, {again});
+    (void)call_pointer(game, again->method_table->f14, {again});
     (void)update_race_action_state(game, address_of(self->f3F58));
     (void)update_race_record_view(game, self, dt);
     float speed = self->speed;

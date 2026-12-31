@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AF9DF0u, find_string_range, DoubleWord, (Game &game, Ptr<Object_
     GT_FRAME(0x40u);
     const Ptr<Object_08C42398> base = self->name_entries;
     put(game, frame.at(0x10u), value);
-    return find_string_equal_range(game, base, address_of(base->f0[self->string_index]), frame.at(0x10u), flag);
+    return find_string_equal_range(game, base, address_of(base->string_entries[self->string_index]), frame.at(0x10u), flag);
 }
 
 // (self): calls 0x08AFAC58(self), then tail-calls 0x08B52910(self + 0x2C) after the frame is closed.

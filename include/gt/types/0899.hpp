@@ -187,11 +187,11 @@ GT_STRUCT(Object_08993304_source_add_entry, 0x8) {
 GT_STRUCT(Object_08993668_result, 0x20) {
     GT_STRUCT_BEGIN(Object_08993668_result, 0x20)
     GT_MEMBER(u8[4], f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(float, f14, 0x14);
-    GT_MEMBER(float, f18, 0x18);
-    GT_MEMBER(u8, f1C, 0x1c);
-    GT_MEMBER(u8, f1D, 0x1d);
+    GT_MEMBER(u32, is_valid, 0x4);
+    GT_MEMBER(float, width_ratio, 0x14);
+    GT_MEMBER(float, height_ratio, 0x18);
+    GT_MEMBER(u8, end_active, 0x1c);
+    GT_MEMBER(u8, other_row_active, 0x1d);
 };
 
 GT_STRUCT(Object_08993928_1, 0x4) {
@@ -271,7 +271,7 @@ GT_STRUCT(Object_089959D4_answer, 0x18) {
 
 GT_STRUCT(Object_08995CB0, 0x24) {
     GT_STRUCT_BEGIN(Object_08995CB0, 0x24)
-    GT_MEMBER(float, f20, 0x20);
+    GT_MEMBER(float, curve_length, 0x20);
 };
 
 GT_STRUCT(Object_08995CB8, 0x148) {
@@ -394,13 +394,13 @@ GT_STRUCT(Object_08996F50, 0x0) {
 
 GT_STRUCT(Object_08996F50_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08996F50_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, held_reference, 0x0);
 };
 
 GT_STRUCT(Object_08997034_1, 0x8) {
     GT_STRUCT_BEGIN(Object_08997034_1, 0x8)
-    GT_MEMBER(Ptr<Object_08997034_container>, f0, 0x0);
-    GT_MEMBER(Ptr<Object_089976AC_object>, f4, 0x4);
+    GT_MEMBER(Ptr<Object_08997034_container>, container, 0x0);
+    GT_MEMBER(Ptr<Object_089976AC_object>, follow_path_object, 0x4);
 };
 
 GT_STRUCT(Object_08997034_again, 0x4) {
@@ -754,7 +754,7 @@ GT_STRUCT(Object_0899BB04, 0x0) {
 
 GT_STRUCT(Object_0899BB04_1, 0x4) {
     GT_STRUCT_BEGIN(Object_0899BB04_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, held_reference, 0x0);
 };
 
 GT_STRUCT(Object_0899BD6C_3, 0x14) {
@@ -773,7 +773,7 @@ GT_STRUCT(Object_0899C2B0, 0x0) {
 
 GT_STRUCT(Object_0899C2B0_1, 0x4) {
     GT_STRUCT_BEGIN(Object_0899C2B0_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, held_reference, 0x0);
 };
 
 GT_STRUCT(Object_0899C33C_1, 0x4) {
@@ -1156,7 +1156,7 @@ GT_STRUCT(mScrollClip, 0x190) {
     GT_MEMBER(u32, scroll_mode, 0x120);
     GT_MEMBER(float, interpolate_ratio, 0x124);
     GT_MEMBER(float, interpolate_unit, 0x128);
-    GT_MEMBER(u32, f12C, 0x12c);
+    GT_MEMBER(u32, flags, 0x12c);
     GT_MEMBER(float, manual_target_x, 0x134);
     GT_MEMBER(float, manual_target_y, 0x138);
     GT_MEMBER(float, manual_target_w, 0x13c);

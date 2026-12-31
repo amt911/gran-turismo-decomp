@@ -281,7 +281,7 @@ GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<O
 
     const Ptr<Object_08988F44_answer> vtable = target->method_table;
     const u32 shared = g_quad_texture;
-    const u32 draw = vtable->f10C;
+    const u32 draw = vtable->draw_method;
     call_pointer(game, draw, {target, shared, 4u, sp + 0x40u, coordinates, used_colors});
 }
 

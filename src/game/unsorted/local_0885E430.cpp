@@ -78,8 +78,8 @@ GT_FUNCTION(0x08893E90u, release_data, Word, (Game &game, Ptr<Object_08893E90> s
 GT_FUNCTION(0x089EDEDCu, compute_segment_lengths, Void, (Game &game, Ptr<Object_089EDEDC> object, u32 point_count)) {
     const s32 pairs = signed_of(point_count) - 1;
     object->fA68 = 1u;
-    Ptr<Object_089EDEDC_next> point = address_of(object->f268);
-    Ptr<float> out = address_of(object->fA6C);
+    Ptr<Object_089EDEDC_next> point = address_of(object->points);
+    Ptr<float> out = address_of(object->segment_lengths);
     for (s32 index = 0; index < pairs; ++index) {
         const Ptr<Object_089EDEDC_next> next = point + 8u;
         const float x = point->f0;

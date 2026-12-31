@@ -58,9 +58,9 @@ GT_FUNCTION(0x08874C04u, set_source_from_spec_2, Word, (Game &game, Ptr<Object_0
     const u32 body = frame.at(0x48u);
     const u32 first_name = frame.at(0x108u);
     const u32 second_name = frame.at(0x188u);
-    const Ptr<Object_08B99268> member = address_of(self->f14);
+    const Ptr<Object_08B99268> member = address_of(self->member);
 
-    if ((u16_at(game, member->f0 + 0x26u) & 1u) != 0u) {
+    if ((u16_at(game, member->entry + 0x26u) & 1u) != 0u) {
         const Ptr<Object_08B973D0> object = static_cast<u32>(operator_new(game, 0x68u));
         object->method_table = pointer_cast<Object_08B973E0_table>(methods_08CBFB30);
         object->f4 = 0u;
@@ -83,12 +83,12 @@ GT_FUNCTION(0x08874C04u, set_source_from_spec_2, Word, (Game &game, Ptr<Object_0
         ignore_variadic_arguments(game, address_of(holder[1]), object, object);
 
         const Ptr<Object_08874C04_entry> new_object = holder[0];
-        const Ptr<Object_08874C04_entry> old_object = member->f0;
+        const Ptr<Object_08874C04_entry> old_object = member->entry;
         const u32 new_control = holder[1];
-        const u32 old_control = member->f4;
+        const u32 old_control = member->holder;
         holder[0] = old_object;
-        member->f0 = new_object;
-        member->f4 = new_control;
+        member->entry = new_object;
+        member->holder = new_control;
         holder[1] = old_control;
         release(game, old_control);
     }
@@ -138,23 +138,23 @@ GT_FUNCTION(0x08874C04u, set_source_from_spec_2, Word, (Game &game, Ptr<Object_0
             extra = second_name;
         }
     }
-    const Ptr<Object_08874C04_entry> entry = member->f0;
-    entry->f24 |= 0x10000u;
-    Ptr<Object_08874C04_entry> record = member->f0;
+    const Ptr<Object_08874C04_entry> entry = member->entry;
+    entry->flags |= 0x10000u;
+    Ptr<Object_08874C04_entry> record = member->entry;
     record->f8 = func_0886B0A4(game, loader);
-    record = member->f0;
+    record = member->entry;
     record->f4 = func_0886B0C8(game, loader);
-    const Ptr<Object_08874C04_entry> file = member->f0;
+    const Ptr<Object_08874C04_entry> file = member->entry;
     if (extra != 0u) {
         put8(game, file + 0x24u, 2u);
         const u32 length_extra = gt_libc_strlen(game, extra);
-        assign_chars_2(game, address_of(file->fC), extra, length_extra);
+        assign_chars_2(game, address_of(file->text), extra, length_extra);
         const u32 length_name = gt_libc_strlen(game, name);
         assign_chars_2(game, file + 0x10u, name, length_name);
     } else {
         put8(game, file + 0x24u, 1u);
         const u32 length_name = gt_libc_strlen(game, name);
-        assign_chars_2(game, address_of(file->fC), name, length_name);
+        assign_chars_2(game, address_of(file->text), name, length_name);
     }
     create_object_from_member_handles(game, member);
     increment_held_first_counter(game, loader);

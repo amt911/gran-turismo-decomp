@@ -30,10 +30,10 @@ using namespace st_08B2F1B4;
 // Passes the value at +0 of the object to platform::free_memory_block when it is positive, then clears it.
 GT_FUNCTION(0x08B2F1B4u, free_memory_block_2, Void, (Game &game, Ptr<Object_08B2F1B4> object)) {
     GT_FRAME(0x10u);
-    const u32 count = object->f0;
+    const u32 count = object->block;
     if (signed_of(count) > 0) {
         platform::free_memory_block(game, count);
-        object->f0 = 0u;
+        object->block = 0u;
     }
 }
 
@@ -190,10 +190,10 @@ GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> 
 // Passes the value at +0 of the object to platform::free_memory_block when it is positive, then clears it.
 GT_FUNCTION(0x08B31918u, free_memory_block_3, Void, (Game &game, Ptr<Object_08B31918> object)) {
     GT_FRAME(0x10u);
-    const u32 count = object->f0;
+    const u32 count = object->block;
     if (signed_of(count) > 0) {
         platform::free_memory_block(game, count);
-        object->f0 = 0u;
+        object->block = 0u;
     }
 }
 

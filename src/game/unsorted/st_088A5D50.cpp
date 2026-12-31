@@ -59,12 +59,12 @@ GT_FUNCTION(0x088A7C78u, Class_08CC2C30_forward_value_if_type_matches, Word, (Ga
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     const Ptr<Object_088A7C78_entry> entry = get_element_3(game, self->elements, value);
-    if (entry->fE0 != 0x1000) {
+    if (entry->type != 0x1000) {
         return 0x1000u;
     }
     const Ptr<Object_088A7C78_object> object = self->f30;
-    const Ptr<Object_088A7C78_table> table = object->f0;
-    const u32 method = table->f8;
+    const Ptr<Object_088A7C78_table> table = object->table;
+    const u32 method = table->method;
     frame.close();
     low_word_before(game, table);
     return call_address(game, method, {object, self->f2C, value}).v0;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088A95A4u, Class_08CC2DF8_call_member_virtual, Word, (Game &game, 
     if (object == 0u) return object;
     const Ptr<Object_088A95A4_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f18, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 } // namespace gt::game

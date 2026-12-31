@@ -990,7 +990,7 @@ GT_FUNCTION(0x08BBD51Cu, Class_08CC4370_call_child_virtual, Word, (Game &game, P
     const Ptr<Object_08BCD6A8> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BBD51C_table> table = child->f0;
+        const Ptr<Object_08BBD51C_table> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -1408,7 +1408,7 @@ GT_FUNCTION(0x08BBE68Cu, Class_08CC4428_get_static_three_words, Word, (Game &gam
 // v0 = a1, v1 = the new size.
 GT_FUNCTION(0x08BBE774u, erase_string_record_range, Void, (Game &game, Ptr<Object_08BBE774> self, Ptr<Object_088B0AA0> destination, Ptr<Object_088B0AA0> source)) {
     GT_FRAME(0x40u);
-    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((self->f4 - source)) >> 4));
+    const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((self->end - source)) >> 4));
     u32 out = destination;
     if (count > 0) {
         u32 from = source;
@@ -1424,10 +1424,10 @@ GT_FUNCTION(0x08BBE774u, erase_string_record_range, Void, (Game &game, Ptr<Objec
             out += 0x10u;
         }
     }
-    destroy_record_range_2(game, out, self->f4);
-    const Ptr<Object_088B0AA0> size = self->f4;
+    destroy_record_range_2(game, out, self->end);
+    const Ptr<Object_088B0AA0> size = self->end;
     const Ptr<Object_088B0AA0> new_size = size - ((source - destination) & ~15u);
-    self->f4 = new_size;
+    self->end = new_size;
 }
 
 // Allocates a 0x28-byte object through gt_libc_malloc and copies the 0x20-byte record at a2 into it (the shared handle at
@@ -1435,18 +1435,18 @@ GT_FUNCTION(0x08BBE774u, erase_string_record_range, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08BBE958u, create_and_insert_node, Word, (Game &game, Ptr<Object_089613A8>, Ptr<Object_089613A8> out_arg, Ptr<Object_08BBE958_2> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BBE958_result> object = static_cast<u32>(gt_libc_malloc(game, 0x28u));
-    const Ptr<Object_08BBE958_slot> slot = address_of(object->f8);
+    const Ptr<Object_08BBE958_slot> slot = address_of(object->slot);
     if (slot != 0u) {
-        copy_construct_string(game, address_of(slot->f0), address_of(source->f0));
-        object->f8.f0.end = source->f0.end;
+        copy_construct_string(game, address_of(slot->string), address_of(source->f0));
+        object->slot.string.end = source->f0.end;
         const Ptr<Object_08BBE958_shared> shared = source->f0.capacity;
-        object->f8.f0.capacity = shared;
+        object->slot.string.capacity = shared;
         if (shared != 0u) shared->f8 += 1u;
         put16(game, slot + 0x1Cu, u16_at(game, source + 0x1Cu));
         put8(game, slot + 0xCu, u8_at(game, source + 0xCu));
-        slot->f0.f10 = source->f0.f10;
-        slot->f0.f14 = source->f0.f14;
-        slot->f0.f18 = source->f0.f18;
+        slot->string.f10 = source->f0.f10;
+        slot->string.f14 = source->f0.f14;
+        slot->string.f18 = source->f0.f18;
     }
     ListNode_hook(game, pointer_cast<Object_089613A8>(object), out_arg);
     return object;
@@ -1461,7 +1461,7 @@ GT_FUNCTION(0x08BBEA18u, prune_unused_entries, Void, (Game &game, Ptr<Object_08B
     for (;;) {
         const Ptr<Object_08BBEA18> next = node->next;
         const bool keep = node->enabled != 0u ||
-                          (node->slot.f0 != 0u && word(game, node->slot.f0 + 4u) != 0u);
+                          (node->slot.previous_value != 0u && word(game, node->slot.previous_value + 4u) != 0u);
         if (keep) {
             if (next == sentinel) return;
             node = next;
@@ -1481,10 +1481,10 @@ GT_FUNCTION(0x08BBEA18u, prune_unused_entries, Void, (Game &game, Ptr<Object_08B
             element = following;
         }
         // Drop the owner's use count; the last user makes the owner run its virtual slot 0xC.
-        const Ptr<Object_08BBEA18_owner> owner = node->slot.f0;
+        const Ptr<Object_08BBEA18_owner> owner = node->slot.previous_value;
         if (owner != 0u) {
-            const u32 before = owner->f8;
-            owner->f8 = before - 1u;
+            const u32 before = owner->count;
+            owner->count = before - 1u;
             // a1 still holds the use count the ll read (1) when the owner's virtual runs.
             if (before == 1u) (void)call_pointer(game, owner->f0->fC, {owner, before});
         }
@@ -1572,10 +1572,10 @@ GT_FUNCTION(0x08BBF0D0u, insert_record_copies, Void, (Game &game, Ptr<Object_08B
     GT_LOCAL(u32, local_20, 0x20u);
     local_20 = count;
     if (count == 0u) return;
-    if (static_cast<u32>(signed_of(vector->f8 - vector->f4) >> 4) >= count) {
+    if (static_cast<u32>(signed_of(vector->capacity - vector->end) >> 4) >= count) {
         const u32 copy = frame.at(0xCu);
         copy_construct_string(game, copy, address_of(value->f0));
-        const Ptr<Object_088B0AA0> end = vector->f4;
+        const Ptr<Object_088B0AA0> end = vector->end;
         const u32 wanted = word(game, frame.at(0x20u));
         u32 after = static_cast<u32>(signed_of(end - position) >> 4);
         put(game, frame.at(0x10u), value->f0.end);
@@ -1586,7 +1586,7 @@ GT_FUNCTION(0x08BBF0D0u, insert_record_copies, Void, (Game &game, Ptr<Object_08B
             const u32 added = word(game, frame.at(0x20u));
             u32 source = end - added * 16u;
             after = static_cast<u32>(signed_of(source - position) >> 4);
-            vector->f4 = vector->f4 + added * 16u;
+            vector->end = vector->end + added * 16u;
             if (signed_of(after) > 0) {
                 u32 target = end;
                 for (u32 moved = 0u; moved != after; ++moved) {
@@ -1605,10 +1605,10 @@ GT_FUNCTION(0x08BBF0D0u, insert_record_copies, Void, (Game &game, Ptr<Object_08B
             fill_string_record_range(game, position, position + gap * 16u, copy);
         } else {
             construct_count_record_copies(game, end, wanted - after, copy);
-            const Ptr<Object_088B0AA0> moved_end = vector->f4 + (word(game, frame.at(0x20u)) - after) * 16u;
-            vector->f4 = moved_end;
+            const Ptr<Object_088B0AA0> moved_end = vector->end + (word(game, frame.at(0x20u)) - after) * 16u;
+            vector->end = moved_end;
             copy_construct_record_range_2(game, position, end, moved_end);
-            vector->f4 = vector->f4 + after * 16u;
+            vector->end = vector->end + after * 16u;
             fill_string_record_range(game, position, end, copy);
         }
         const u32 text = word(game, copy);
@@ -1618,7 +1618,7 @@ GT_FUNCTION(0x08BBF0D0u, insert_record_copies, Void, (Game &game, Ptr<Object_08B
         free_memory_3(game, rep);
         return;
     }
-    const u32 size = static_cast<u32>(signed_of(vector->f4 - vector->f0) >> 4);
+    const u32 size = static_cast<u32>(signed_of(vector->end - vector->begin) >> 4);
     put(game, frame.at(8u), size);
     if (0x0FFFFFFFu - size < count) throw_length_error(game, text_08CA0DC4);
     const u32 bigger = word(game, frame.at(size < count ? 0x20u : 8u));
@@ -1627,15 +1627,15 @@ GT_FUNCTION(0x08BBF0D0u, insert_record_copies, Void, (Game &game, Ptr<Object_08B
     const u32 bytes = overflow ? 0xFFFFFFF0u : grown << 4;
     Ptr<Object_088B0AA0> block = 0u;
     if (overflow || grown != 0u) block = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_088B0AA0> middle = copy_construct_record_range(game, vector->f0, position, block);
+    const Ptr<Object_088B0AA0> middle = copy_construct_record_range(game, vector->begin, position, block);
     construct_string_record_copies(game, middle, local_20, value);
-    const Ptr<Object_088B0AA0> finish = copy_construct_record_range(game, position, vector->f4, middle + local_20 * 16u);
-    destroy_record_range_3(game, vector->f0, vector->f4);
-    const Ptr<Object_088B0AA0> begin = vector->f0;
+    const Ptr<Object_088B0AA0> finish = copy_construct_record_range(game, position, vector->end, middle + local_20 * 16u);
+    destroy_record_range_3(game, vector->begin, vector->end);
+    const Ptr<Object_088B0AA0> begin = vector->begin;
     if (begin != 0u) gt_libc_free(game, begin);
-    vector->f8 = block + bytes;
-    vector->f4 = finish;
-    vector->f0 = block;
+    vector->capacity = block + bytes;
+    vector->end = finish;
+    vector->begin = block;
 }
 
 // Vector erase of [from, to) for 0x14-byte elements: moves the tail down, destroys the leftovers, shrinks the end.

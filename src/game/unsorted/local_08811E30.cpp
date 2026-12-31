@@ -45,17 +45,17 @@ inline std::array<float, 4> record_floats(Game &game, u32 row) {
 GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Object_08811E30> self, u32 n)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    if (!(n < self->f290)) {
-        const Ptr<Object_08811E30_overlay> overlay = self->f178;
-        const u32 flags = overlay->fE0 & ~0x4000u;
-        overlay->fE0 = flags;
+    if (!(n < self->limit)) {
+        const Ptr<Object_08811E30_overlay> overlay = self->overlay;
+        const u32 flags = overlay->flags & ~0x4000u;
+        overlay->flags = flags;
         return;
     }
     const u32 high = high_product(n, 0x10624DD3u);
     const u32 seconds = high >> 6u;
-    if (seconds == self->f294) return;
-    const Ptr<Object_08811E30_overlay> overlay = self->f178;
-    self->f294 = seconds;
+    if (seconds == self->last_seconds) return;
+    const Ptr<Object_08811E30_overlay> overlay = self->overlay;
+    self->last_seconds = seconds;
     GT_LOCAL(u32, record, 4u);
     Symbol_from_text(game, &local_0, text_08C98878);
     func_08969160(game, &record);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Obj
     gt_core_holder_destroy(game, &record);
     Symbol_release(game, &local_0.symbol);
     if (window == 0u) return;
-    const Ptr<u32> list = address_of(self->f224);
+    const Ptr<u32> list = address_of(self->list);
     if (get_vertex_count(game, window) != 0xAu) {
         window->digit_count = 6u;
         resize_vertices(game, window, 0xAu);
@@ -98,8 +98,8 @@ GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Obj
     if (last != 0u) f = table_row(game, *list, last, 0x300u);
     else f = record_floats(game, &g_blank_display_record);
     set_texcoord_rect(game, window, 6u, f[0], f[1], f[2], f[3]);
-    const u32 flags = self->f178->fE0 | 0x4000u;
-    self->f178->fE0 = flags;
+    const u32 flags = self->overlay->flags | 0x4000u;
+    self->overlay->flags = flags;
 }
 
 } // namespace gt::game

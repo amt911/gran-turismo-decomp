@@ -38,7 +38,7 @@ GT_FUNCTION(0x08828494u, MRaceOperator_race_parameter, Void, (Game &game, u32 ou
     (void)mRaceOperator_holder_from(game, &local_8, source);
     const Ptr<Object_08828494_owner> owner = local_8;
     if (owner == 0u) (void)gt_core_null_object_check(game);
-    const Ptr<Object_0885BE70> list = owner->f14;
+    const Ptr<Object_0885BE70> list = owner->list;
     (void)gt_core_holder_destroy(game, &local_8);
     if (static_cast<s32>(n) <= 0) {
         (void)mRaceParameter_new_object_for(game, address_of(local_0), RaceOperator_race_parameter(game, list));
@@ -482,16 +482,16 @@ GT_FUNCTION(0x0882A954u, MOrganizer_setCamera, Void, (Game &game, u32, u32 posit
         if (static_cast<s32>(count) >= 2) {
             const Ptr<Object_0882A954_first> first = slot->f4;
             if (first == 0u) gt_core_null_object_check(game);
-            middle = call_pointer(game, first->f0->f3C, {first}).v0;
+            middle = call_pointer(game, first->method_table->f3C, {first}).v0;
         }
         mOrganizer_holder_from(game, &local_0, position);
         const Ptr<Object_0881B068> result = local_0;
         if (result == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885F82C> handle = func_088294D0(game, result);
         gt_core_holder_destroy(game, &local_0);
-        const Ptr<Object_0882A954_target> target = slot->f0;
+        const Ptr<Object_0882A954_target> target = slot->target;
         if (target == 0u) gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, target->f0->f3C, {target}).v0;
+        const u32 value = call_pointer(game, target->method_table->f3C, {target}).v0;
         func_0885F82C(game, handle, value, middle);
     }
 }
@@ -527,7 +527,7 @@ GT_FUNCTION(0x0882AF64u, MOrganizer_setOverRideMipMapLv, Void, (Game &game, u32,
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_0882AF64_object> object = arguments->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+        const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
         g_mipmap_override_level->f0 = value;
     }
 }
@@ -536,13 +536,13 @@ GT_FUNCTION(0x0882B698u, MOrganizer_entryRaceRequest, Void, (Game &game, u32, u3
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text, 0u);
     if (static_cast<s32>(count) > 0) {
-        const Ptr<Object_0882B698_target> target = holder->f0;
+        const Ptr<Object_0882B698_target> target = holder->target;
         {
             if (target == 0u) {
                                   gt_core_null_object_check(game);
                               }
         }
-        const u32 result = call_pointer(game, target->f0->f3C, {target}).v0;
+        const u32 result = call_pointer(game, target->method_table->f3C, {target}).v0;
         mOrganizer_holder_from(game, &text, argument_value);
         const Ptr<Object_0881B068> source = text;
         {
@@ -571,10 +571,10 @@ GT_FUNCTION(0x0882BC68u, MOrganizer_setSceneQualityInRaceNoInterior, Void, (Game
         gt_core_holder_destroy(game, &temp);
         const Ptr<Object_0882BC68_object> object = slot->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = object->f0->f3C;
+        const u32 method = object->method_table->f3C;
         const u32 flag = call_pointer(game, method, {object}).v0;
-        const u32 bits = target->f638;
-        target->f638 = ((bits & ~(1u << 0u)) | ((flag & 1u) << 0u));
+        const u32 bits = target->scene_quality_bits;
+        target->scene_quality_bits = ((bits & ~(1u << 0u)) | ((flag & 1u) << 0u));
     }
 }
 
@@ -592,10 +592,10 @@ GT_FUNCTION(0x0882BDB8u, MOrganizer_setSceneQualityInRaceSimpleSmoke, Void, (Gam
         gt_core_holder_destroy(game, &temp);
         const Ptr<Object_0882BDB8_object> object = slot->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = object->f0->f3C;
+        const u32 method = object->method_table->f3C;
         const u32 flag = call_pointer(game, method, {object}).v0;
-        const u32 bits = target->f638;
-        target->f638 = ((bits & ~(1u << 2u)) | ((flag & 1u) << 2u));
+        const u32 bits = target->scene_quality_bits;
+        target->scene_quality_bits = ((bits & ~(1u << 2u)) | ((flag & 1u) << 2u));
     }
 }
 

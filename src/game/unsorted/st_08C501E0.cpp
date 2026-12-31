@@ -26,8 +26,8 @@ using namespace st_08C501E0;
 // or past `limit` are moved up by `span` before visitor(object, position, target).
 GT_FUNCTION(0x08C501E0u, unshuffle_ring_elements, Void, (Game &game, Ptr<Object_08B2A634> object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor, Ptr<Object_08C501E0_4> bounds)) {
     GT_FRAME(0x50u);
-    const u32 limit = bounds->f0;
-    const u32 span = bounds->f4;
+    const u32 limit = bounds->limit;
+    const u32 span = bounds->span;
     const u32 linear = count < limit ? count : count - span;
     const u32 size = linear - 1u;
     put(game, frame.at(0x10u), object);

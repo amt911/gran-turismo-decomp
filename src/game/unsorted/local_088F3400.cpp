@@ -75,12 +75,12 @@ GT_FUNCTION(0x08949D40u, select_value_by_drive_kind, Float, (Game &game, Ptr<Car
 // 0x80); when the count equals object[0x3C] calls 0x08B34CA0, then tail-calls the unlock 0x08B34B24(object + 0x40).
 GT_FUNCTION(0x0896264Cu, free_block_4, Word, (Game &game, Ptr<Object_089625E0> object, u32 value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ACD404_1> lock = address_of(object->f40);
-    const Ptr<Object_08BE3BD0> inner = address_of(object->f8);
+    const Ptr<Object_08ACD404_1> lock = address_of(object->lock);
+    const Ptr<Object_08BE3BD0> inner = address_of(object->block);
     RecursiveLock_acquire(game, lock);
     free_block_by_address(game, inner, value);
     const u32 count = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(inner), 0x80u);
-    const u32 expected = object->f3C;
+    const u32 expected = object->expected;
     if (count == expected) move_pending_nodes_to_list(game, lock);
     frame.close();
     const u64 left = RecursiveLock_release(game, lock);

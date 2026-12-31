@@ -115,14 +115,14 @@ GT_FUNCTION(0x08AC2324u, advance_stream, Void, (Game &game, Ptr<Object_08AC2230>
     if (func_08AC2230(game, stream) == 0u) return;
 
     const auto first_chunk = [&]() {
-        const Ptr<Object_08AC2324_head> head = stream->fC;
+        const Ptr<Object_08AC2324_head> head = stream->head;
         return head + head->f4;
     };
-    u32 chunk = stream->f10;
-    u32 offset = stream->f24;
+    u32 chunk = stream->chunk;
+    u32 offset = stream->offset;
     if (chunk == 0u) chunk = first_chunk();
     offset += count;
-    stream->f24 = offset;
+    stream->offset = offset;
 
     u32 magic;
     for (;;) {
@@ -130,30 +130,30 @@ GT_FUNCTION(0x08AC2324u, advance_stream, Void, (Game &game, Ptr<Object_08AC2230>
         if (magic == 0x454F434Du) break;
         const u32 previous = offset;
         const u32 size = u16_at(game, chunk + 4u) << 16;
-        if (signed_of(stream->f28) < signed_of(size)) {
+        if (signed_of(stream->position) < signed_of(size)) {
             if (signed_of(offset) < signed_of(size)) {
-                stream->f28 = offset;
+                stream->position = offset;
                 return;
             }
-            if (stream->f8 != 0u) {
+            if (stream->listener != 0u) {
                 func_08AC26A4(game, frame.at(0u), chunk);
-                const Ptr<Object_08AC2324_listener> listener = stream->f8;
-                stream->f14 = frame.at(0u);
+                const Ptr<Object_08AC2324_listener> listener = stream->listener;
+                stream->frame = frame.at(0u);
                 const Ptr<Object_08AC2324_table> table = listener->f0;
                 call_pointer(game, table->f1C, {listener, stream, frame.at(0u)});
-                stream->f14 = 0u;
+                stream->frame = 0u;
                 func_08AC26B4(game);
-                offset = stream->f24;
+                offset = stream->offset;
             }
         }
         if (previous == offset) {
-            stream->f10 = chunk;
+            stream->chunk = chunk;
             chunk += u8_at(game, chunk + 6u);
         } else {
             chunk = first_chunk();
         }
     }
-    stream->f28 = offset;
+    stream->position = offset;
 }
 
 // Stores a2 at a1, asks 0x08AC287C what kind of value it is: kind 1 takes 0x08AC28B8(self) and kind 2 takes

@@ -64,9 +64,9 @@ GT_FUNCTION(0x08B45054u, Class_08CDA9A0_construct, Word, (Game &game, Ptr<Object
     reset_all_slots_2(game, self + 0x154u);
     gt_libc_memset(game, self + 0x454u, 0u, 0x200u);
     gt_libc_memset(game, self + 0x654u, 0u, 0x200u);
-    gt_libc_memset(game, address_of(self->table.f400[0u]), 0u, 0x80u);
-    block->f480 = 0x80u;
-    block->f484 = 0u;  // the delay slot of the jal
+    gt_libc_memset(game, address_of(self->table.used_flags[0u]), 0u, 0x80u);
+    block->capacity = 0x80u;
+    block->used_count = 0u;  // the delay slot of the jal
     reset_record_and_slot_map_2(game, address_of(self->slot_map), self + 0xCCu);
     self->timestamps[0u] = 0u;
     self->timestamps[1u] = 0u;
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B471FCu, receive_datagram, Void, (Game &game, Ptr<Object_08B4627
     const u32 name = func_08B3F8A0(game, address_of(local_8));
     const s32 answer = platform::net_adhoc_pdp_recv(game, object, name, frame.at(0u), self + 0x8Du, address_of(local_4), 0u, 1);
     if (answer >= 0 && flag == 0u) {
-        call_pointer(game, self->method_table->fB0, {self, address_of(local_8), self + 0x8Du, local_4});
+        call_pointer(game, self->method_table->stream_message_handler, {self, address_of(local_8), self + 0x8Du, local_4});
         return;
     }
 }
@@ -296,11 +296,11 @@ GT_FUNCTION(0x08B472ACu, poll_and_service_connections, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08B47530u, Class_08CDAAB8_service_connections_and_count, Word, (Game &game, Ptr<Object_08B46270> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B400F0_table> table = self->method_table;
-    const u32 begin = table->f14;
+    const u32 begin = table->begin;
     low_word_before(game, table); call_address(game, begin, {self});
     poll_and_service_connections(game, self);
     const Ptr<Object_08B400F0_table> again = self->method_table;
-    call_pointer(game, again->f18, {self});
+    call_pointer(game, again->service_callback, {self});
     const u32 count = g_connection_count + 1u;
     g_connection_count = count;
     return count;

@@ -42,19 +42,19 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
     bool have_value = false;
     bool announce = true;
     if (use_table) {
-        const u32 kind = table->f9A8;
+        const u32 kind = table->kind;
         object->outputs[29u].f0 = 0u;
         if (kind == 1u) {
-            const u32 index = table->f9A0;
+            const u32 index = table->entry_index;
             if (signed_of(index) < 0x133) {
                 source = table_bytecode_kinds[index];
                 if (source == 4u) {
-                    built = word(game, word(game, copy + index * 4u)) + table->f99C;
+                    built = word(game, word(game, copy + index * 4u)) + table->base;
                     have_value = true;
                 }
             }
         } else if (kind == 2u) {
-            source = table->f9A4;
+            source = table->source;
             announce = false;
         }
     }
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
     object->source = built;
 
     for (u32 index = 0u; index < 0x133u; ++index) {
-        const Ptr<Object_08B7450C_entry> entry = address_of(table->f0[index]);
+        const Ptr<Object_08B7450C_entry> entry = address_of(table->entries[index]);
         const Ptr<Object_08B7450C_output> output = address_of(object->outputs[index]);
         const u32 tag = entry->f4;
         if (tag == 2u) {
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B75204u, update_unwind_return_address, Void, (Game &game, Ptr<Ob
     constexpr u32 kKindTable = table_bytecode_kinds;
     GT_FRAME(0x10u);
     update_unwind_context(game, table, state);
-    const s32 index = static_cast<s32>(state->f9BC);
+    const s32 index = static_cast<s32>(state->return_index);
     if (index < 0x133) {
         const u32 kind = u8_at(game, kKindTable + static_cast<u32>(index));
         const Ptr<Object_08B75204_record> record = table->outputs[index].f0;

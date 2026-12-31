@@ -276,9 +276,9 @@ GT_FUNCTION(0x089593DCu, reset_entry_records, Void, (Game &game, Ptr<World> self
         record->stop = 0xFFFFFFFFu;
         record->start_id = 0xFFFFFFFFu;
         record->f76 = 0u;
-        record->first_sample.f0 = 0xFFFFFFFFu;
+        record->first_sample.sample_time = 0xFFFFFFFFu;
         record->second_timestamp = 0xFFFFFFFFu;
-        record->second_sample.f0 = 0xFFFFFFFFu;
+        record->second_sample.sample_time = 0xFFFFFFFFu;
         record->start_time = 0xFFFFFFFFu;
         record->used_before = 0u;
         record->f77 = 0u;
@@ -443,7 +443,7 @@ GT_FUNCTION(0x0895A004u, cycle_entry_counter, Void, (Game &game, Ptr<World> self
 GT_FUNCTION(0x0895A0D8u, pack_car_state_record, Void, (Game &game, Ptr<Car> object, Ptr<Object_0895A0D8_1> record, u32 header)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0895A0D8_state> state = pointer_cast<Object_0895A0D8_state>(object->state);
-    record->f0 = header;
+    record->sample_time = header;
     const Ptr<Object_0895A0D8_animation> animation = get_indexed_entry_block(game, object->world, state->f0);
     record->f4 = 0u;
     record->f7 = animation->f76;
@@ -462,15 +462,15 @@ GT_FUNCTION(0x0895A0D8u, pack_car_state_record, Void, (Game &game, Ptr<Car> obje
     const float half_degree = float_of(0x3C0EFA35u);  // in radians
     const u32 first_angle = truncated_word(psp_mul(state->f534, fifteen));
     const u32 second_angle = truncated_word(psp_mul(state->f538, fifteen));
-    record->f5 = (first_angle << 4) | second_angle;
+    record->packed_angles = (first_angle << 4) | second_angle;
     const float divided = state->f520 / half_degree;
     record->f6 = truncated_word(divided);
     for (u32 i = 0u; i != 2u; ++i) {
-        record->f8[i] = state->f10[i];
+        record->position[i] = state->f10[i];
         record->f14[i] = state->f6CC[i];
     }
     record->f10 = state->f704;
-    record->f1C = state->f6F8;
+    record->body_yaw_rate = state->f6F8;
     record->f20 = animation->f7C;
     record->f24 = animation->f80;
     record->f28 = animation->f84;

@@ -211,18 +211,18 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
     RecursiveLock_reset(game, address_of(request->f0));
     request->f0.node.f0 = 0u;
     put8(game, request + 0x30u, 0u);
-    request->f0.node.f8.f0 = 0u;
-    request->f0.node.f8.f4 = 0u;
+    request->f0.node.f8.count = 0u;
+    request->f0.node.f8.interrupt_state = 0u;
     put(game, request_slot, request);
     create_shared_object_2(game, frame.at(0x1Cu), self->f0, address_of(name_path), third_path, request_slot);
     advance_state_machine(game, word(game, frame.at(0x1Cu)));
     release_shared_reference_2(game, &local_20);
     gt_libc_snprintf(game, second_result, 0x40u, kPathFormat5, key);
     local_14.f0 = 0u;
-    local_14.f4 = 0u;
+    local_14.block = 0u;
     const Ptr<Object_08898918_1> data = self->f0;
     create_load_task_holding_block(game, data + 0x3Cu, data + 0x10u, second_result, request_slot, 0x10u, &local_14);
-    release(game, local_14.f4);
+    release(game, local_14.block);
 
     const Ptr<Object_088FF228_submitted> submitted = word(game, request_slot);
     RecursiveLock_acquire(game, address_of(submitted->f0));
@@ -241,18 +241,18 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
         const Ptr<Object_08898918_1> block = self->f0;
         if (block->resource_table.f0 != 0u) {
             const Ptr<Object_088FE3A4_owner> model = block->owner;
-            const Ptr<Object_088FE3A4_inner> parts = model != 0u ? Ptr<Object_088FE3A4_inner>(model->f48) : nullptr;
+            const Ptr<Object_088FE3A4_inner> parts = model != 0u ? Ptr<Object_088FE3A4_inner>(model->inner) : nullptr;
             const u32 first_part = find_first_list_value_by_key(game, block->resource_table.f0, 1u);
             const Ptr<Object_088FE3A4_owner> first_model = self->f0->owner;
-            const Ptr<Object_088FE3A4_inner> first_source = first_model != 0u ? Ptr<Object_088FE3A4_inner>(first_model->f48) : nullptr;
+            const Ptr<Object_088FE3A4_inner> first_source = first_model != 0u ? Ptr<Object_088FE3A4_inner>(first_model->inner) : nullptr;
             const u32 first = func_08BCF6F4(game, first_part, first_source->f64);
             parts->f64 = first;
             const Ptr<Object_08898918_1> again = self->f0;
             const Ptr<Object_088FE3A4_owner> second_model = again->owner;
-            const Ptr<Object_088FE3A4_inner> second_parts = second_model != 0u ? Ptr<Object_088FE3A4_inner>(second_model->f48) : nullptr;
+            const Ptr<Object_088FE3A4_inner> second_parts = second_model != 0u ? Ptr<Object_088FE3A4_inner>(second_model->inner) : nullptr;
             const u32 second_part = find_first_list_value_by_key(game, again->resource_table.f0, 4u);
             const Ptr<Object_088FE3A4_owner> third_model = self->f0->owner;
-            const Ptr<Object_088FE3A4_inner> second_source = third_model != 0u ? Ptr<Object_088FE3A4_inner>(third_model->f48) : nullptr;
+            const Ptr<Object_088FE3A4_inner> second_source = third_model != 0u ? Ptr<Object_088FE3A4_inner>(third_model->inner) : nullptr;
             const u32 second = func_08BCF6F4(game, second_part, second_source->f68);
             second_parts->f68 = second;
         }
@@ -266,9 +266,9 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
         const Ptr<Object_088FF228_callback_pair> callback_pair = pending + 0x34u;
         const Ptr<Object_088FF228_callback> callback = callback_pair->f4;
         if (callback != 0u) {
-            call_pointer(game, *callback->f0, {callback, pending->f0.node.f8.f0});
+            call_pointer(game, *callback->f0, {callback, pending->f0.node.f8.count});
             callback_pair->f4 = 0u;
-            pending->f0.node.f8.f0 = 0u;
+            pending->f0.node.f8.count = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, pending);
@@ -277,12 +277,12 @@ GT_FUNCTION(0x088FF228u, load_resources_by_name, Void, (Game &game, Ptr<Object_0
         Ptr<Object_088FF228_owner> owner = 0u;
         pending->f0.node.f0 -= 1u;
         if (pending->f0.node.f0 == 0u) {
-            const Ptr<Object_088FF228_object> queued = pending->f0.node.f8.f0;
+            const Ptr<Object_088FF228_object> queued = pending->f0.node.f8.count;
             if (queued != 0u) {
-                owner = pending->f0.node.f8.f4;
+                owner = pending->f0.node.f8.interrupt_state;
                 object = queued;
-                pending->f0.node.f8.f0 = 0u;
-                pending->f0.node.f8.f4 = 0u;
+                pending->f0.node.f8.count = 0u;
+                pending->f0.node.f8.interrupt_state = 0u;
             }
             if (u8_at(game, pending + 0x30u) != 0u) (void)pulse_first_waiter(game, address_of(pending->f0));
         }

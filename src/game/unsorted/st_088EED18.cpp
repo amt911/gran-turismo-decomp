@@ -103,8 +103,8 @@ GT_FUNCTION(0x088F8A20u, mask_slot, Void, (Game &game, Ptr<Object_08865F04_2> th
     if (index >= 4) {
         return;
     }
-    const u32 updated = slot->f0[0u] | (1u << (static_cast<u32>(index) & 31u));
-    slot->f0[0u] = updated;
+    const u32 updated = slot->bitmask[0u] | (1u << (static_cast<u32>(index) & 31u));
+    slot->bitmask[0u] = updated;
 }
 
 // Wraps f12 into the range of the block at word(self + 0x1F8): value = index * block[+0x14] + f12, the index being a1

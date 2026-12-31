@@ -17,16 +17,16 @@ using namespace structured;
 // for the record's angle, texture coordinates chosen by the top bits of the record's byte +2.
 GT_FUNCTION(0x088F3140u, draw_particle, Void, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Vector4> particle)) {
     GT_FRAME(0x60u);
-    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->f0[bits(particle->w)]);
+    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->rows[bits(particle->w)]);
     const u32 colour = compute_particle_colour(game, system, pointer_cast<Object_088F3084_1>(particle));
-    const float angle = record->f14;
+    const float angle = record->angle;
     const u32 frame_index = u8_at(game, record + 2u) >> 6;
     GT_LOCAL(float, low_slot, 0u);
     GT_LOCAL(float, high_slot, 4u);
     render::sin_cos(game, address_of(low_slot), address_of(high_slot), angle);
     const float low = low_slot;
     const float high = high_slot;
-    const float size = record->f8;
+    const float size = record->size;
     const float x = particle->x;
     const float y = particle->y;
     const float z = particle->z;

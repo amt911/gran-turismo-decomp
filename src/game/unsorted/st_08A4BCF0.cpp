@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination
     const s32 size = signed_of(decode_base64(game, frame.at(1u), buffer, characters, length));
     if (size >= 0) {
         const Ptr<Object_0880D054_2> copy = allocate_with_retry(game, static_cast<u32>(size));
-        gt_libc_memcpy(game, copy, address_of(buffer->f0), static_cast<u32>(size));
+        gt_libc_memcpy(game, copy, address_of(buffer->high_byte), static_cast<u32>(size));
         GT_LOCAL(u32, made, 4u);
         create_blob_holder_2(game, &made, copy, static_cast<u32>(size), 1u);
         if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);

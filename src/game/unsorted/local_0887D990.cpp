@@ -144,16 +144,16 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 GT_FUNCTION(0x0887D990u, update_controller_with_scale, Void, (Game &game, Ptr<Object_0887D38C> self, float scale)) {
     Ptr<Object_0886A9E0_table> inner = 0u;
     GT_FRAME(0x40u);
-    const Ptr<Object_08BA3B84> area = pointer_cast<Object_08BA3B84>(self->slot.f0);
+    const Ptr<Object_08BA3B84> area = pointer_cast<Object_08BA3B84>(self->slot.target);
     bool through_release = false;
     if ((u16_at(game, area + 0x26u) & 1u) != 0u) {
         const Ptr<Object_0887D990_current> current = area->slots[1u - u8_at(game, area + 0x25u)].f0;
-        if (current != 0u && (current->f18 & 1u) != 0u) {
+        if (current != 0u && (current->flags & 1u) != 0u) {
             area->flags &= ~0x10000u;
-            const Ptr<Object_08BA3B84> area_again = pointer_cast<Object_08BA3B84>(self->slot.f0);
+            const Ptr<Object_08BA3B84> area_again = pointer_cast<Object_08BA3B84>(self->slot.target);
             const Ptr<Object_0887D990_chosen> chosen = area_again->slots[1u - u8_at(game, area_again + 0x25u)].f0;
             through_release = true;
-            if (chosen != 0u && ((chosen->f18 >> 1) & 1u) != 0u) {
+            if (chosen != 0u && ((chosen->flags >> 1) & 1u) != 0u) {
                 const u32 slot = area_again + 0x10u + ((1u - u8_at(game, area_again + 0x25u)) << 3);
                 const u32 block = word(game, slot + 8u);
                 put(game, slot + 4u, 0u);
@@ -161,11 +161,11 @@ GT_FUNCTION(0x0887D990u, update_controller_with_scale, Void, (Game &game, Ptr<Ob
                 if (block != 0u) release_shared(game, block);
             } else {
                 release_shared_blocks(game, self);
-                const Ptr<Object_08BA3B84> swapped = pointer_cast<Object_08BA3B84>(self->slot.f0);
+                const Ptr<Object_08BA3B84> swapped = pointer_cast<Object_08BA3B84>(self->slot.target);
                 put8(game, swapped + 0x25u, 1u - u8_at(game, swapped + 0x25u));
-                const Ptr<Object_08BA3B84> flipped = pointer_cast<Object_08BA3B84>(self->slot.f0);
+                const Ptr<Object_08BA3B84> flipped = pointer_cast<Object_08BA3B84>(self->slot.target);
                 const Ptr<Object_0887D990_entry> entry = flipped->slots[u8_at(game, flipped + 0x25u)].f0;
-                const Ptr<Object_08AC1E18_1> source = entry != 0u ? Ptr<Object_08AC1E18_1>(entry->f8) : nullptr;
+                const Ptr<Object_08AC1E18_1> source = entry != 0u ? Ptr<Object_08AC1E18_1>(entry->source) : nullptr;
                 Class_08CD65C0_construct(game, frame.at(0u), source, self, 0x50u);
                 const Ptr<Object_0886A9E0_1> pointer = word(game, frame.at(0u));
                 Ptr<Object_0887D3BC_block> fresh = word(game, frame.at(4u));
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0887D990u, update_controller_with_scale, Void, (Game &game, Ptr<Ob
                 if (fresh != self->block) {
                     if (fresh != 0u) {
                         Ptr<Object_0886A9E0_table> address = address_of(fresh->f4);
-                        address->f0 += 1u;
+                        address->counter += 1u;
                         inner = address;
                     }
                     const Ptr<Object_0887D3BC_block> old = self->block;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x0890B92Cu, render_view, Word, (Game &game, Ptr<Object_08869D04_1> 
             float scale_x = 0.0f;
             float scale_y = 0.0f;
             if (toggled != 0u) {
-                const Ptr<Object_0890B92C_size> size = second->f0;
+                const Ptr<Object_0890B92C_size> size = second->size;
                 const float half = 0.5f;
                 const float height = static_cast<float>(signed_of(size->f1C));
                 const float width = static_cast<float>(signed_of(size->f18));
@@ -494,7 +494,7 @@ GT_FUNCTION(0x089FB5B4u, Class_08CCFCB0_read_record_list_property, Void, (Game &
             local_44 = methods_08CCE190;
             put(game, frame.at(0x48u), kEmptyString + 0xCu);
             ++index;
-            const u32 answer = vtable->f8;
+            const u32 answer = vtable->read_method;
             call_pointer(game, answer, {target, address_of(local_44), methods_08CCE190, vtable});
             local_44 = methods_08CCD990;
             release_string(game, frame.at(0x48u), kEmptyString, kStringFree, frame.at(5u));

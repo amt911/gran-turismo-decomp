@@ -58,8 +58,8 @@ GT_FUNCTION(0x08B1C2BCu, func_08B1C2BC, Void, (Game &game, Ptr<Object_08B1C2BC> 
 // Sets bit (index & 31) of the word at ptr; returns 1 in v0.
 GT_FUNCTION(0x08B1C324u, set_bit_3, Word, (Game &game, Ptr<Object_08B1BE50> ptr, u32 index)) {
     const u32 bit = 1u << (index & 31u);
-    const u32 value = ptr->f0;
-    ptr->f0 = bit | value;
+    const u32 value = ptr->flags;
+    ptr->flags = bit | value;
     return 1u;
 }
 

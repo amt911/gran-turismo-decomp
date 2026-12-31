@@ -1133,7 +1133,7 @@ GT_FUNCTION(0x08A873C0u, hFunctionObject_forward_call_to_target, Word, (Game &ga
     low_word_before(game, object->f0);
     const Ptr<Object_08A873C0_answer> answer = object->f0;
     low_word_before(game, answer);
-    return call_address(game, answer->f34, {object, a, b, c}).v0;
+    return call_address(game, answer->target_function, {object, a, b, c}).v0;
 }
 
 // hFunctionObject_forward_call_to_target with other constants:
@@ -1146,7 +1146,7 @@ GT_FUNCTION(0x08A87430u, hFunctionObject_forward_call_to_target_slot, Word, (Gam
     low_word_before(game, object->f0);
     const Ptr<Object_08A873C0_answer> answer = object->f0;
     low_word_before(game, answer);
-    return call_address(game, answer->f38, {object, a, b, c}).v0;
+    return call_address(game, answer->slot_function, {object, a, b, c}).v0;
 }
 
 GT_FUNCTION(0x08A874A0u, hFunctionObject_destroy_2, Word, (Game &game, Ptr<hFunctionObject> self)) {

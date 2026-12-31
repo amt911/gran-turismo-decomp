@@ -28,7 +28,7 @@ GT_FUNCTION(0x088331F4u, MOrganizer_sec_to_finish_all_complete, Word, (Game &gam
         const Ptr<Object_088331F4_object> object = argv->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088331F4_table> table = object->f0;
-        const float value = call_pointer(game, table->f54, {object}).f0;
+        const float value = call_pointer(game, table->method, {object}).f0;
         GT_LOCAL(u32, cast, 8u);
         mOrganizer_holder_from(game, &cast, self_ref);
         const Ptr<Object_0881B068> owner = cast;

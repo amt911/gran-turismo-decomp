@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> 
     Ptr<Object_08B7AE14_table> table = arena->block_table;
     if (table != 0u) {
         for (u32 i = 0u; i < 15u; ++i) {
-            Ptr<Object_08B7AE14_entry> entry = pointer_cast<Object_08B7AE14_entry>(table[i].f0);
+            Ptr<Object_08B7AE14_entry> entry = pointer_cast<Object_08B7AE14_entry>(table[i].head);
             if (entry == 0u) continue;
             do {
                 const Ptr<Object_08B7AE14_entry> next = entry->f0;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> 
         if (signed_of(count - 1u) < 0) continue;
         u32 done = 0u;
         do {
-            const u32 flag = record->fC & 0x80u;
+            const u32 flag = record->flags & 0x80u;
             ++done;
             if (flag != 0u) {
                 const u32 data = record->f10;

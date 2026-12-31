@@ -49,12 +49,12 @@ GT_FUNCTION(0x0886473Cu, reset_entry_members, Void, (Game &game, Ptr<Object_0885
     const u32 temporary = frame.at(0x10u);
     for (u32 i = 0u; i < 7u; ++i) put(game, temporary + i * 4u, 0u);
     if (self + 0x44A0u != temporary) {
-        const Ptr<Object_088E884C_1> first = self->holder.f0;
-        const u32 second = self->holder.f4;
-        const u32 third = self->holder.f8;
-        self->holder.f0 = 0u;
-        self->holder.f4 = 0u;
-        self->holder.f8 = 0u;
+        const Ptr<Object_088E884C_1> first = self->holder.begin;
+        const u32 second = self->holder.end;
+        const u32 third = self->holder.capacity_end;
+        self->holder.begin = 0u;
+        self->holder.end = 0u;
+        self->holder.capacity_end = 0u;
         put(game, frame.at(0x0Cu), third);
         put(game, frame.at(0x04u), first);
         put(game, frame.at(0x08u), second);

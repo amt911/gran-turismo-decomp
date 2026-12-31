@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B05B1Cu, solve_constraint_impulses, Void, (Game &game, Ptr<Objec
     const u32 count = self->constraint_count;
     const u32 end = base + ((count << 7) - (count << 4));  // 0x70 bytes each
     for (Ptr<Object_08B00E90_base> element = base; element != end; ++element) {
-        const u32 flags = element->f0[0u].f6C;
+        const u32 flags = element->neighbours[0u].f6C;
         const Ptr<Object_08AFEC54_1> table = self->records;
         const u32 index = ((flags >> 12) & ((1u << 10) - 1u));  // `ext`: bits 12..21
         const Ptr<Object_08AFEC54_1> entry = table + ((index << 5) - (index << 3));
@@ -202,12 +202,12 @@ GT_FUNCTION(0x08B05B1Cu, solve_constraint_impulses, Void, (Game &game, Ptr<Objec
             const float limit = float_at(game, flags_address - 4u);
             value = span < limit ? limit : span;
         } else {
-            const Ptr<Object_08B05B1C_neighbour> neighbour = address_of(base->f0[flags & 0xFFFu]);
+            const Ptr<Object_08B05B1C_neighbour> neighbour = address_of(base->neighbours[flags & 0xFFFu]);
             const float limit = hot::psp_mul(neighbour->f60, float_at(game, flags_address - 4u));
             value = span < -limit ? -limit : span;
             if (!(value < limit)) value = limit;
         }
-        element->f0[0u].f60 = value;
+        element->neighbours[0u].f60 = value;
         const float remaining = value - first;
         add_scaled_vector_pair(game, entry, pointer_cast<Object_08B057F0_1>(element), remaining);
         if (has_second) {

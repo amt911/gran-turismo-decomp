@@ -224,7 +224,7 @@ GT_FUNCTION(0x08BA7404u, build_source_record_from_holder, Void, (Game &game, Ptr
     ignore_variadic_arguments(game, address_of(local_C), inner, inner, 1u);
 
     const u32 held_block = holder->f4;
-    const Ptr<Object_08886B00_first_record> held_value = holder->f0;
+    const Ptr<Object_08886B00_first_record> held_value = holder->source_record;
     put(game, frame.at(0x14u), held_block);
     put(game, frame.at(0x10u), held_value);
     retain_block(game, held_block);

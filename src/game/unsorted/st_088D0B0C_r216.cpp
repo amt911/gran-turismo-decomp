@@ -93,7 +93,7 @@ GT_FUNCTION(0x088DF63Cu, update_slot_trackers, Void, (Game &game, Ptr<Object_088
     }
     for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, object)); ++index) {
         const Ptr<Object_088D9B9C_table> slots = object->slot_table;
-        const Ptr<Object_088E7E94> slot = address_of(slots->f0[index]);
+        const Ptr<Object_088E7E94> slot = address_of(slots->entries[index]);
         const Ptr<Object_088DF63C_tracker> tracker = get_selected_slot_object(game, word(game, object + 0x14Cu), index);
         const u32 kind = get_effective_mode(game, slot);
         if (kind == 4u) {

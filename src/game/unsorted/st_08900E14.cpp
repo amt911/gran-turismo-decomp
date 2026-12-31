@@ -49,15 +49,15 @@ GT_FUNCTION(0x0890103Cu, wrap_by_period, Float, (Game &game, Ptr<Object_08900DE8
 // Fills out[0..2] from entry *index of the 12-byte table at obj + 0x78: out[0] = obj->+0x84,
 // out[1] = obj->+0x8C + (packed & 0xFFFFFF) * 2, out[2] = out[1] + (packed >> 24) * 2. Returns out.
 GT_FUNCTION(0x089032FCu, get_entry_index_range, Void, (Game &game, Ptr<Object_089032FC> out, Ptr<Object_089032FC_1> obj, Ptr<Object_088FAD1C_2> object)) {
-    const u32 index = object->f0;
+    const u32 index = object->index;
     const Ptr<Object_089032FC_entry> entry = obj->f78 + index * 12u;
     const u32 first_value = obj->f84;
     const u32 packed = entry->f8;
     const u32 first = obj->f8C + (packed & 0x00FFFFFFu) * 2u;
     const u32 second = first + (packed >> 24) * 2u;
-    out->f0 = first_value;
-    out->f4 = first;
-    out->f8 = second;
+    out->begin = first_value;
+    out->cursor = first;
+    out->end = second;
 }
 
 // Float i of row j (rows of 8 bytes at +0x58, the float array at +4 of each); 0.0 unless j < the u16 count at +0x38.

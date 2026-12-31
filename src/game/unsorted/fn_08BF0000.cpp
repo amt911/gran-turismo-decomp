@@ -134,7 +134,7 @@ GT_FUNCTION(0x08BF0958u, mScrolledWindow_destroy_and_free_from_part, Void, (Game
 
 GT_FUNCTION(0x08BF0960u, push_list_node_3, Word, (Game &game, Ptr<Object_08BF0960> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_3_head;
+        node->next = g_list_node_3_head;
         g_list_node_3_head = node;
     }
     return g_list_node_3_head;
@@ -148,10 +148,10 @@ GT_FUNCTION(0x08BF097Cu, func_08BF097C, Word, (Game &game, u32 part, Ptr<Object_
 GT_FUNCTION(0x08BF0984u, initialize_list_node, Word, (Game &game, Ptr<Object_08BF0960> self, u32 label, Ptr<Object_08BF0984_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = label;
+    self->label = label;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_list_node_3(game, self);
 }
 
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08BF0A40u, mScrollable_destroy_and_free_from_part, Void, (Game &ga
 
 GT_FUNCTION(0x08BF0A48u, push_list_node_4, Word, (Game &game, Ptr<Object_08BF0A48> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_4_head;
+        node->next = g_list_node_4_head;
         g_list_node_4_head = node;
     }
     return g_list_node_4_head;
@@ -207,10 +207,10 @@ GT_FUNCTION(0x08BF0A64u, func_08BF0A64, Word, (Game &game, u32 part, Ptr<Object_
 GT_FUNCTION(0x08BF0A6Cu, set_and_push_node_2, Word, (Game &game, Ptr<Object_08BF0A48> self, u32 name, Ptr<Object_08BF0A6C_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = name;
+    self->name = name;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_list_node_4(game, self);
 }
 
@@ -267,14 +267,14 @@ GT_FUNCTION(0x08BF0B48u, mScrollClip_set_scroll_mode, Void, (Game &game, Ptr<mSc
 }
 
 GT_FUNCTION(0x08BF0B50u, mScrollClip_get_edge_scroll_x, Word, (Game &game, Ptr<mScrollClip> self)) {
-    return self->f12C & 1u;
+    return self->flags & 1u;
 }
 
 // mScaleBar_set_horizontal with other constants:
 GT_FUNCTION(0x08BF0B5Cu, mScrollClip_set_edge_scroll_x, Word, (Game &game, Ptr<mScrollClip> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f12C & ~(1u << 0)) | (bit << 0);
-    self->f12C = value;
+    const u32 value = (self->flags & ~(1u << 0)) | (bit << 0);
+    self->flags = value;
     return value;
 }
 
@@ -312,7 +312,7 @@ GT_FUNCTION(0x08BF0BA8u, mScrollClip_set_manual_target_h, Void, (Game &game, Ptr
 
 GT_FUNCTION(0x08BF0BB0u, push_registered_name_node, Word, (Game &game, Ptr<Object_08BF0BB0> node)) {
     if (node != 0u) {
-        node->fC = g_registered_name_node_head;
+        node->next = g_registered_name_node_head;
         g_registered_name_node_head = node;
     }
     return g_registered_name_node_head;
@@ -330,7 +330,7 @@ GT_FUNCTION(0x08BF0BD4u, init_scroll_clip_member_node, Word, (Game &game, Ptr<Ob
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_registered_name_node(game, self);
 }
 
@@ -416,9 +416,9 @@ GT_FUNCTION(0x08BF0DA0u, fill_float_pairs, Void, (Game &game, Ptr<Object_08BF0DA
     if (last != dest) {
         do {
             const float head_value = source->f0;
-            bits(dest->f0) = bits_of(head_value);
+            bits(dest->head_value) = bits_of(head_value);
             const float tail_value = source->f4;
-            bits(dest->f4) = bits_of(tail_value);
+            bits(dest->tail_value) = bits_of(tail_value);
             ++dest;
         } while (last != dest);
     }
@@ -428,9 +428,9 @@ GT_FUNCTION(0x08BF0DA0u, fill_float_pairs, Void, (Game &game, Ptr<Object_08BF0DA
 GT_FUNCTION(0x08BF0DCCu, copy_uninit_float_pairs, Void, (Game &game, Ptr<Object_08BF0DA0> src, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08BF0DCC_2> dst)) {
     while (src != end) {
         if (dst != 0u) {
-            const float head_value = src->f0;
+            const float head_value = src->head_value;
             dst->f0 = bits_of(head_value);
-            const float tail_value = src->f4;
+            const float tail_value = src->tail_value;
             dst->f4 = bits_of(tail_value);
         }
         ++src;
@@ -713,7 +713,7 @@ GT_FUNCTION(0x08BF32F8u, Class_08CCE2A0_destroy, Void, (Game &game, Ptr<u32> sel
 
 GT_FUNCTION(0x08BF3334u, push_name_list_node, Word, (Game &game, Ptr<Object_08BF3334> node)) {
     if (node != 0u) {
-        node->fC = g_name_list_node_head;
+        node->next = g_name_list_node_head;
         g_name_list_node_head = node;
     }
     return g_name_list_node_head;
@@ -727,10 +727,10 @@ GT_FUNCTION(0x08BF3350u, func_08BF3350, Word, (Game &game, u32 part, Ptr<Object_
 GT_FUNCTION(0x08BF3358u, initialize_list_node_2, Word, (Game &game, Ptr<Object_08BF3334> self, u32 text_08CA453C, Ptr<Object_08BF3358_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = text_08CA453C;
+    self->text = text_08CA453C;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_name_list_node(game, self);
 }
 
@@ -788,7 +788,7 @@ GT_FUNCTION(0x08BF3464u, mScrollArea_set_v_scacing, Void, (Game &game, Ptr<mScro
 
 GT_FUNCTION(0x08BF346Cu, func_08BF346C, Word, (Game &game, Ptr<Object_08BF346C> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_a;
+        node->next = g_list_node_head_a;
         g_list_node_head_a = node;
     }
     return g_list_node_head_a;
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08BF3490u, initialize_global_node_2, Word, (Game &game, Ptr<Object
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08BF346C(game, self);
 }
 
@@ -872,10 +872,10 @@ GT_FUNCTION(0x08BF39D4u, Class_08CCE4B0_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BF3A10u, Class_08CCE498_destroy, Void, (Game &game, Ptr<Object_089880D8> self)) {
-    const u32 text = self->f4;
+    const u32 text = self->text;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
-    self->f0 = methods_08CCD990;
+    self->method_table = methods_08CCD990;
     if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
@@ -886,9 +886,9 @@ GT_FUNCTION(0x08BF3A74u, Class_08CCE498_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     {
         const Ptr<Object_089880D8> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->text;
         const u32 header = characters - 0xCu;
-        self->f0 = methods_08CCD990;
+        self->method_table = methods_08CCD990;
         if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);

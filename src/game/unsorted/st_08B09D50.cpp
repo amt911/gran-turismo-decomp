@@ -194,7 +194,7 @@ GT_FUNCTION(0x08B0B36Cu, load_entry_data_by_key, Word, (Game &game, u32 self, u3
     {
         GT_FRAME(0x1850u);
         GT_LOCAL(Object_08B24DA4, local_0, 0u);
-        const Ptr<Object_0880D054_2> record = lookup_member_entry_by_key(game, self, key, address_of(size->f0));
+        const Ptr<Object_0880D054_2> record = lookup_member_entry_by_key(game, self, key, address_of(size->size));
         result = record;
         if (record != 0u) {
             if (has_magic_number(game, record) == 0u) {
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08B0B36Cu, load_entry_data_by_key, Word, (Game &game, u32 self, u3
                 Class_08CD9648_construct_3(game, &local_0, block, record, 1u);
                 Class_08CD9648_destroy(game, &local_0);
                 *okay = 1u;
-                if (size != 0u) size->f0 = length;
+                if (size != 0u) size->size = length;
                 result = block;
             }
         }

@@ -36,10 +36,10 @@ GT_FUNCTION(0x0888C2B8u, Class_08CC1B78_set_up_placements_and_slots, Word, (Game
         bits(local_0.x) = 0u;
         bits(local_0.y) = 0u;
         bits(local_0.z) = 0u;
-        bits(local_0.x) = entry->f0;
-        bits(local_0.y) = entry->f4;
-        bits(local_0.z) = entry->f8;
-        const u32 handle = get_gadget_name_by_id(game, self->f10, static_cast<u32>(entry->fC));
+        bits(local_0.x) = entry->x;
+        bits(local_0.y) = entry->y;
+        bits(local_0.z) = entry->z;
+        const u32 handle = get_gadget_name_by_id(game, self->f10, static_cast<u32>(entry->gadget_id));
         const u32 slot = find_element_index_by_key_2(game, self->entry_list, handle);
         if (static_cast<s32>(slot) >= 0) add_item_for_key(game, self->entry_list, slot, &local_0, entry + 0x10u, 0u, 0u);
     }
@@ -282,7 +282,7 @@ GT_FUNCTION(0x0888D3D0u, Class_08CC1B78_dispatch_ids_by_mode, Word, (Game &game,
         const Ptr<Object_0888C228_1> entry = get_slot_subobject(game, object->entry_list, id);
         const float first = entry->current_position;
         const float second = entry->previous_position;
-        u32 kind = record->f0;
+        u32 kind = record->kind;
         if (kind == 1u) {
             if (is_mask_bit_set_2(game, object->entry_list, id) != 0u) {
                 const u32 steps = get_big_endian_table_value(game, word(game, frame.at(0x14u)), 1u);
@@ -294,7 +294,7 @@ GT_FUNCTION(0x0888D3D0u, Class_08CC1B78_dispatch_ids_by_mode, Word, (Game &game,
                     call_pointer(game, object->method_table->f70, {object, word(game, frame.at(0x14u)), frame.at(0u), 1u, 0u, 0u});
                 }
             }
-            kind = record->f0;
+            kind = record->kind;
         }
         result = 2u;
         if (kind == 2u) {
@@ -338,7 +338,7 @@ GT_FUNCTION(0x0888EB74u, func_0888EB74, Word, (Game &game, Ptr<Object_0885CCDC_2
 }
 
 GT_FUNCTION(0x0888EB80u, func_0888EB80, Void, (Game &game, Ptr<Object_0888EB80> self)) {
-    release_loaded_objects(game, self->f0);
+    release_loaded_objects(game, self->loaded_objects);
 }
 
 GT_FUNCTION(0x0888EB88u, func_0888EB88, Word, (Game &game, Ptr<Object_0888EB88> self)) {
@@ -354,8 +354,8 @@ GT_FUNCTION(0x0888EB9Cu, func_0888EB9C, Word, (Game &game, Ptr<Object_0888EB9C> 
 }
 
 GT_FUNCTION(0x0888EBA8u, func_0888EBA8, Word, (Game &game, Ptr<Object_0888EBA8> self, u32 index)) {
-    const Ptr<Object_0888EBA8_inner> inner = self->f0;
-    return inner->f184 + index * 32u;
+    const Ptr<Object_0888EBA8_inner> inner = self->inner;
+    return inner->results + index * 32u;
 }
 
 GT_FUNCTION(0x0888EBBCu, func_0888EBBC, Word, (Game &game, Ptr<Object_0888EBBC> self)) {
@@ -402,7 +402,7 @@ GT_FUNCTION(0x0888EC10u, create_object_and_get_singleton, Void, (Game &game, Ptr
         put(game, kSingleton, methods_08CC1D18);
         cxa_guard_release(game, kGuard);
     }
-    out->f4 = kSingleton;
+    out->singleton = kSingleton;
 }
 
 // load_replay_data_through_holder(holder) -> load_replay_records_and_car_parameters(holder->+0).
@@ -479,13 +479,13 @@ GT_FUNCTION(0x0888FDE4u, get_entry_count, Word, (Game &game, u32 self)) {
         GT_FRAME(0x10u);
         answer = func_0888F550(game, self);
     }
-    return __builtin_bswap32(answer->fD8);
+    return __builtin_bswap32(answer->entry_count);
 }
 
 GT_FUNCTION(0x0888FE08u, func_0888FE08, Word, (Game &game, Ptr<Object_0888FE08> self, Ptr<u32> out)) {
     const u32 aligned = (__builtin_bswap32(self->fC) + 0xFu) & ~0xFu;
     *out = __builtin_bswap32(self->f0) - aligned;
-    const u32 next = self->f8;
+    const u32 next = self->next;
     self->f0 = __builtin_bswap32(aligned);
     return aligned + __builtin_bswap32(next);
 }
@@ -493,7 +493,7 @@ GT_FUNCTION(0x0888FE08u, func_0888FE08, Word, (Game &game, Ptr<Object_0888FE08> 
 GT_FUNCTION(0x0888FE40u, func_0888FE40, Word, (Game &game, Ptr<Object_0888FE40> self, Ptr<u32> out)) {
     const u32 aligned = (__builtin_bswap32(self->fC) + 0xFu) & ~0xFu;
     *out = __builtin_bswap32(self->f0) - aligned;
-    const u32 next = self->f8;
+    const u32 next = self->next;
     self->f0 = __builtin_bswap32(aligned);
     return aligned + __builtin_bswap32(next);
 }
@@ -504,11 +504,11 @@ GT_FUNCTION(0x0888FE40u, func_0888FE40, Word, (Game &game, Ptr<Object_0888FE40> 
 GT_FUNCTION(0x0888FEF0u, find_entry_by_id, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0888FEF0_answer> header = func_0888F550(game, self);
-    const u32 count = __builtin_bswap32(header->fD8);
-    const Ptr<Object_0888FEF0_current> table = __builtin_bswap32(header->fDC);
+    const u32 count = __builtin_bswap32(header->entry_count);
+    const Ptr<Object_0888FEF0_current> table = __builtin_bswap32(header->table);
     if (static_cast<s32>(key) < static_cast<s32>(count)) {
         const Ptr<Object_0888FEF0_current> entry = table + (key << 5);
-        if (key == __builtin_bswap32(entry->f0)) {
+        if (key == __builtin_bswap32(entry->entry_id)) {
             return entry;
         }
     }
@@ -519,7 +519,7 @@ GT_FUNCTION(0x0888FEF0u, find_entry_by_id, Word, (Game &game, u32 self, u32 key)
         const Ptr<Object_0888FEF0_current> current = cursor;
         ++visited;
         ++cursor;
-        if (key == __builtin_bswap32(current->f0)) {
+        if (key == __builtin_bswap32(current->entry_id)) {
             result = current;
             break;
         }

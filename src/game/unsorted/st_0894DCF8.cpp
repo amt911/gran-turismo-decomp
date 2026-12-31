@@ -243,7 +243,7 @@ GT_FUNCTION(0x08958E98u, reset_entry_state_record, Void, (Game &game, Ptr<World>
         record = get_indexed_entry_block(game, self, index);
         block = get_entry_member_2010(game, self, index);
         Ptr<Object_089593B8>(record)->f74 = 1u;
-        Ptr<Object_089593B8>(record)->second_sample.f0 = 0xFFFFFFFFu;
+        Ptr<Object_089593B8>(record)->second_sample.sample_time = 0xFFFFFFFFu;
         Ptr<Object_089593B8>(record)->start_id = 0xFFFFFFFFu;
         Ptr<Object_089593B8>(record)->stop = 0xFFFFFFFFu;
         Ptr<Object_089593B8>(record)->f78 = 0u;

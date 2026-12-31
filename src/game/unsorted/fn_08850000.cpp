@@ -73,7 +73,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
     const auto method = [&game, argv](u32 offset, u32 slot) {
         const Ptr<Object_08850C74_object> object = word(game, argv + offset);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 table = object->f0;
+        const u32 table = object->table;
         const u32 target = word(game, table + slot);
         high_word_before(game, table);
         return call_pointer(game, target, {object});
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
     float peak_b = 0.0f;
     for (u32 pass = 0u; pass < 2u; ++pass) {
         const Ptr<Object_08850C74_buffer> buffer = allocate_with_retry(game, 0x804u);
-        buffer->f0 = count;
+        buffer->count = count;
         float top = float_at(game, curve + 4u * pass);
         const float limit = pass == 0u ? limit_a : limit_b;
         if (!raw && !(limit < top)) top = limit;
@@ -130,9 +130,9 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
             const s32 sample = s16_at(game, samples + 2u * at);
             const s32 last = static_cast<s32>(u16_at(game, last_sample));
             const float x = static_cast<float>(sample - first) / static_cast<float>(last - first);
-            buffer->f4[at].f0 = x;
+            buffer->entries[at].f0 = x;
             const float y = float_at(game, values + 4u * at) / scale;
-            buffer->f4[at].f4 = y;
+            buffer->entries[at].f4 = y;
             if (best_y < y) {
                 best_x = x;
                 best_y = y;
@@ -268,9 +268,9 @@ GT_FUNCTION(0x08852AACu, mCarParameter_FrontABS, Word, (Game &game, u32 text, Pt
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08852AAC_object> object = CarParameter_selected_block_address(game, container);
-        const Ptr<Object_08852AAC_subject> subject = holder->f0;
+        const Ptr<Object_08852AAC_subject> subject = holder->subject;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, subject->f0->f3C, {subject}).v0;
+        const u32 value = call_pointer(game, subject->method_table->f3C, {subject}).v0;
         object->f127 = static_cast<u8>(value);
         return value;
     }
@@ -303,9 +303,9 @@ GT_FUNCTION(0x08852BB0u, mCarParameter_RearABS, Word, (Game &game, u32 text, Ptr
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08852BB0_object> object = CarParameter_selected_block_address(game, container);
-        const Ptr<Object_08852BB0_subject> subject = holder->f0;
+        const Ptr<Object_08852BB0_subject> subject = holder->subject;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, subject->f0->f3C, {subject}).v0;
+        const u32 value = call_pointer(game, subject->method_table->f3C, {subject}).v0;
         object->f128 = static_cast<u8>(value);
         return value;
     }
@@ -335,10 +335,10 @@ GT_FUNCTION(0x08852CB4u, mCarParameter_FrontCl, Word, (Game &game, u32 text, Ptr
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08852CB4_object> object = CarParameter_selected_block_address(game, container);
-        const Ptr<Object_08852CB4_subject> subject = holder->f0;
+        const Ptr<Object_08852CB4_subject> subject = holder->subject;
         if (subject == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08852CB4_table> table = subject->f0;
-        const u32 target = table->f3C;
+        const Ptr<Object_08852CB4_table> table = subject->method_table;
+        const u32 target = table->target;
         const u32 value = call_pointer(game, target, {subject}).v0;
         const u32 result = value;
         object->f129 = static_cast<u8>(value);
@@ -373,9 +373,9 @@ GT_FUNCTION(0x08852EBCu, mCarParameter_GearReverse, Word, (Game &game, u32 text,
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08852EBC_object> object = CarParameter_selected_block_address(game, container);
-        const Ptr<Object_08852EBC_subject> subject = holder->f0;
+        const Ptr<Object_08852EBC_subject> subject = holder->subject;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, subject->f0->f3C, {subject}).v0;
+        const u32 value = call_pointer(game, subject->method_table->f3C, {subject}).v0;
         object->f108 = static_cast<u16>(value);
         return value;
     }

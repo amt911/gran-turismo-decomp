@@ -40,7 +40,7 @@ GT_FUNCTION(0x088E16D4u, get_remaining_time, DoubleWord, (Game &game, Ptr<Object
     const u32 limit = func_088D9F80(game, self);
     if (!(index < static_cast<s32>(limit))) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (func_088DAA84(game, self) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->entries[index]);
     if (entry->linked_object == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (static_cast<s32>(entry->entry_type) != 1) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (is_effective_flag_set(game, entry) == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);

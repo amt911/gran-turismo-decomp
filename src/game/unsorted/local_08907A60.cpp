@@ -40,7 +40,7 @@ GT_FUNCTION(0x08907A60u, get_inner_step_span, Float, (Game &game, Ptr<Object_089
     const Ptr<Object_08907A60_origin> origin = self->records;
     const float step = self->step_span;
     const float end = self->period;
-    const float begin = origin->f4;
+    const float begin = origin->begin;
     const u32 last = trunc_w_s(end / step);
     const u32 first = trunc_w_s(begin / step);
     const u32 count = last - first - 1u;

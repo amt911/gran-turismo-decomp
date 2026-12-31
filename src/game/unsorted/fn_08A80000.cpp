@@ -195,10 +195,10 @@ GT_FUNCTION(0x08A806D0u, hMethodObject_invoke_bound_method, Word, (Game &game, P
         GT_FRAME(0x20u);
         gt_core_null_object_check(game);
     }
-    low_word_before(game, object->f0);
-    const Ptr<Object_08A806D0_answer> answer = object->f0;
+    low_word_before(game, object->target);
+    const Ptr<Object_08A806D0_answer> answer = object->target;
     low_word_before(game, answer);
-    return call_address(game, answer->f38, {object, a, self + 0x14u, b, c}).v0;
+    return call_address(game, answer->method, {object, a, self + 0x14u, b, c}).v0;
 }
 
 // hMethodObject_invoke_bound_method with other constants:
@@ -208,10 +208,10 @@ GT_FUNCTION(0x08A80750u, hMethodObject_invoke_bound_method_alternate, Word, (Gam
         GT_FRAME(0x20u);
         gt_core_null_object_check(game);
     }
-    low_word_before(game, object->f0);
-    const Ptr<Object_08A806D0_answer> answer = object->f0;
+    low_word_before(game, object->target);
+    const Ptr<Object_08A806D0_answer> answer = object->target;
     low_word_before(game, answer);
-    return call_address(game, answer->f34, {object, a, self + 0x14u, b, c}).v0;
+    return call_address(game, answer->alternate_method, {object, a, self + 0x14u, b, c}).v0;
 }
 
 // Passes a temporary and the record at +0x14 to the member's virtual +0x38.
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08A807D0u, hMethodObject_invoke_with_empty_target, Word, (Game &ga
     Holder_make_empty(game, address_of(local_0));
     const Ptr<Object_08A806D0_object> member = self->bound_object;
     if (member == 0u) gt_core_null_object_check(game);
-    call_pointer(game, member->f0->f38, {member, address_of(local_0), self + 0x14u, 0u, 0u});
+    call_pointer(game, member->target->method, {member, address_of(local_0), self + 0x14u, 0u, 0u});
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -876,7 +876,7 @@ GT_FUNCTION(0x08A82864u, hMap_set_value_by_key, Word, (Game &game, Ptr<Object_08
             call_slot(game, object, 0xCCu, {object, address_of(results), 2u, pair});
             object = results;
             if (object == 0u) (void)gt_core_null_object_check(game);
-            const u32 answer = call_pointer(game, object->f0->f30, {object}).v0;
+            const u32 answer = call_pointer(game, object->member_class->f30, {object}).v0;
             u32 cell = frame.at(0x1Cu);
             do {
                 cell -= 4u;

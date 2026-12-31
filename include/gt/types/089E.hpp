@@ -39,21 +39,21 @@ GT_STRUCT(Object_089E0550_record, 0x10) {
 GT_STRUCT(Object_089E0570_1, 0xa70) {
     GT_STRUCT_BEGIN(Object_089E0570_1, 0xa70)
     GT_MEMBER(u32, f1A0, 0x1a0);
-    GT_MEMBER(u32, f22C, 0x22c);
-    GT_MEMBER(u32, f230, 0x230);
-    GT_MEMBER(float, f234, 0x234);
+    GT_MEMBER(u32, style, 0x22c);
+    GT_MEMBER(u32, scale_mode, 0x230);
+    GT_MEMBER(float, level, 0x234);
     GT_MEMBER(u32, f240, 0x240);
     GT_MEMBER(u32, f244, 0x244);
     GT_MEMBER(float, f248, 0x248);
     GT_MEMBER(float, f24C, 0x24c);
     GT_MEMBER(float, f250, 0x250);
     GT_MEMBER(float, f254, 0x254);
-    GT_MEMBER(float, f258, 0x258);
-    GT_MEMBER(u8, f262, 0x262);
-    GT_MEMBER(u32, f264, 0x264);
-    GT_MEMBER(Object_089A90B4_1, f268, 0x268);
+    GT_MEMBER(float, scale_override, 0x258);
+    GT_MEMBER(u8, use_scale_override, 0x262);
+    GT_MEMBER(u32, scale, 0x264);
+    GT_MEMBER(Object_089A90B4_1, line_strips, 0x268);
     GT_MEMBER(u8, fA68, 0xa68);
-    GT_MEMBER(float[1], fA6C, 0xa6c);
+    GT_MEMBER(float[1], widths, 0xa6c);
 };
 
 GT_STRUCT(Object_089E0620_current, 0x16) {
@@ -808,10 +808,10 @@ GT_STRUCT(Object_089EDEDC_next, 0x8) {
 
 GT_STRUCT(Object_089EDEDC, 0xa70) {
     GT_STRUCT_BEGIN(Object_089EDEDC, 0xa70)
-    GT_MEMBER(u32, f264, 0x264);
-    GT_MEMBER(Object_089EDEDC_next, f268, 0x268);
+    GT_MEMBER(u32, point_count, 0x264);
+    GT_MEMBER(Object_089EDEDC_next, points, 0x268);
     GT_MEMBER(u8, fA68, 0xa68);
-    GT_MEMBER(float, fA6C, 0xa6c);
+    GT_MEMBER(float, segment_lengths, 0xa6c);
 };
 
 GT_STRUCT(Object_089EE028_1, 0x4) {

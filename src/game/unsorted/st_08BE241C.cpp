@@ -49,11 +49,11 @@ using namespace st_08BE241C;
 // drops one weak use of the block at +0x24 and frees the object with 0x08B64654.
 GT_FUNCTION(0x08BE241Cu, Class_08CC6868_destroy_and_free, Void, (Game &game, Ptr<Object_08BE079C_2> object)) {
     GT_FRAME(0x20u);
-    object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
+    object->method_table = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
     release_block(game, object->f84);
     release_block(game, object->f7C);
     release_block(game, object->f74);
-    const u32 text = object->f50.string_data;
+    const u32 text = object->text.string_data;
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
     if (header != data_shared_empty_cell && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -62,11 +62,11 @@ GT_FUNCTION(0x08BE241Cu, Class_08CC6868_destroy_and_free, Void, (Game &game, Ptr
     release_block(game, object->f4C);
     release_block(game, object->f44);
     release_block(game, object->f3C);
-    object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6888);
+    object->method_table = pointer_cast<Object_08BE068C_table>(methods_08CC6888);
     release_block(game, object->f2C);
-    const u32 weak_block = object->f24;
+    const u32 weak_block = object->weak_block;
     if (weak_block != 0u && count_down(game, weak_block + 8u)) call_virtual(game, weak_block, 0xCu, {weak_block});
-    object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC3000);
+    object->method_table = pointer_cast<Object_08BE068C_table>(methods_08CC3000);
     operator_delete(game, object);
 }
 
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08BE3C80u, allocate_aligned_block, Word, (Game &game, Ptr<Object_0
     const u32 alignment_mask = mode - 1u;
     const u32 size = (alignment_mask + requested_size) & ~alignment_mask;
     GT_FRAME(0x20u);
-    for (Ptr<Object_08BE3BD0_1> node = list->free_head.f0; node != 0u; node = node->next) {
+    for (Ptr<Object_08BE3BD0_1> node = list->free_head.next; node != 0u; node = node->next) {
         u32 capacity = node->capacity;
         if (capacity < size) continue;
         const u32 start = node->start;
@@ -95,16 +95,16 @@ GT_FUNCTION(0x08BE3C80u, allocate_aligned_block, Word, (Game &game, Ptr<Object_0
             previous->next = node->next;
         } else {
             const Ptr<Object_08BE3BD0_head> head_slot = node->head;
-            head_slot->f0 = node->next;
+            head_slot->next = node->next;
         }
         const Ptr<Object_08BE3BD0_1> next = node->next;
         if (next != 0u) next->previous = node->previous;
         node->head = address_of(list->allocated_head);
         node->previous = 0u;
-        node->next = list->allocated_head.f0;
-        const Ptr<Object_08BE3BD0_1> used_head = list->allocated_head.f0;
+        node->next = list->allocated_head.next;
+        const Ptr<Object_08BE3BD0_1> used_head = list->allocated_head.next;
         if (used_head != 0u) used_head->previous = node;
-        list->allocated_head.f0 = node;
+        list->allocated_head.next = node;
         return node;
     }
     return 0u;
@@ -119,8 +119,8 @@ GT_FUNCTION(0x08BE46A8u, Class_08CC6928_destroy_owned_record, Void, (Game &game,
         if (record == 0u) return;
         clear_node_list(game, record + 0x98u);
         func_08B28BE0(game);
-        Class_08CDA710_destroy(game, address_of(Ptr<Object_08BE45C4>(record)->f8));
-        release_block(game, Ptr<Object_08BE45C4>(record)->f4);
+        Class_08CDA710_destroy(game, address_of(Ptr<Object_08BE45C4>(record)->member));
+        release_block(game, Ptr<Object_08BE45C4>(record)->counted);
     }
     operator_delete(game, record);
 }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08BE6BD4u, copy_40_byte_range_returning_end, Word, (Game &game, Pt
                 copy_record_head_661(game, destination, source);
                 const u32 field_20 = bits(source->f20);
                 const u32 field_24 = bits(source->f24);
-                destination->f0 = methods_08CCE6E0;
+                destination->method_table = methods_08CCE6E0;
                 bits(destination->f20) = field_20;
                 bits(destination->f24) = field_24;
             }
@@ -204,8 +204,8 @@ GT_FUNCTION(0x08BE90D8u, make_float_pair_object, Void, (Game &game, u32 object, 
     GT_LOCAL(Object_089762F4_1, local_0, 0u);
     const u32 x = source->x;
     const u32 y = source->y;
-    bits(local_0.f4) = y;
-    bits(local_0.f0) = x;
+    bits(local_0.y) = y;
+    bits(local_0.x) = x;
     make_float_pair_array(game, object, &local_0);
 }
 

@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A2D5A0u, mPDINetworkUserId_destroy_and_free, Void, (Game &game, 
 GT_FUNCTION(0x08A2D610u, mPDINetworkUserId_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CAC2A8, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);

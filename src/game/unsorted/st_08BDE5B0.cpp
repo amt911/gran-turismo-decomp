@@ -39,7 +39,7 @@ GT_FUNCTION(0x08BE84CCu, fill_construct_records_3, Void, (Game &game, u32 dest, 
             put_float(game, dest + 0x18u, field_18);
             put_float(game, dest + 0x1Cu, field_1c);
             put(game, dest, vtable);
-            copy_color_array_storage(game, dest + 0x20u, address_of(source->f20));
+            copy_color_array_storage(game, dest + 0x20u, address_of(source->color_array));
             copy_color_array_storage(game, dest + 0x30u, source + 0x30u);
         }
         dest += 0x40u;

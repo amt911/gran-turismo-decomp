@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AFCED4u, apply_scaled_rectangle, Void, (Game &game, Ptr<Object_0
     const float new_width = psp_mul(width, scale_x);
     const float new_height = psp_mul(height, scale_y);
     const Ptr<Object_08AFCED4_table> table = object->table;
-    call_address(game, table->f34, {object, static_cast<u32>(gt::trunc_word(new_left)), static_cast<u32>(gt::trunc_word(new_top)),
+    call_address(game, table->callback, {object, static_cast<u32>(gt::trunc_word(new_left)), static_cast<u32>(gt::trunc_word(new_top)),
         static_cast<u32>(gt::trunc_word(new_width)), static_cast<u32>(gt::trunc_word(new_height))});
 }
 

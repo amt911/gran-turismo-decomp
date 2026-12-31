@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A00E2Cu, mComposite_adjustSize, Void, (Game &game, Ptr<Object_08
         put(game, frame.at(0x1Cu), 0u);
         const Ptr<Object_0880FA20_table> vtable = child->method_table;
         low_word_before(game, vtable);
-        call_address(game, vtable->f1A8, {child, address_of(local_18), frame.at(0x1Cu)});
+        call_address(game, vtable->adjust_size_method, {child, address_of(local_18), frame.at(0x1Cu)});
         bits(height_slot) = 0u;
         put(game, width_slot, 0u);
         set_bounds_2(game, child, &height_slot, width_slot, 0u, 0u);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08A02110u, reload_object_from_name, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     const u32 lock = &g_m_composite_mutex;
     gt_libc_page_heap_heap_lock(game, lock);
-    if (force != 0u || self->f108 == 0u) {
+    if (force != 0u || self->mask_path_id == 0u) {
         const u32 held = self + 0x108u;
         const Ptr<u32> source = address_of(self->mask_path);
         if (word(game, *source - 0xCu) != 0u) {
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08A073E0u, pass_two_floats_to_virtual, Void, (Game &game, Ptr<Obje
     put_float(game, frame.at(0xCu), second);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    const u32 method = vtable->f10C;
+    const u32 method = vtable->draw_method;
     low_word_before(game, 0x08C90000u);  // v0 holds the upper half of the global's address when the method starts
     call_address(game, method, {object, g_08C8CC00, 2u, frame.at(0u), 0u, 0u});
 }

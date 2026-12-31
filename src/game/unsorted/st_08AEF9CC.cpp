@@ -59,8 +59,8 @@ GT_FUNCTION(0x08AF1FC0u, construct_list_state_holder, Void, (Game &game, Ptr<Obj
     block->f14 = 0u;
     for (u32 index = 0u; index < 0x20u; ++index) {
         block->layers[index].f0 = 0u;
-        block->layers[index].f4.f0 = 0u;
-        block->layers[index].f8 = 0u;
+        block->layers[index].slot.f0 = 0u;
+        block->layers[index].mask = 0u;
     }
     block->shared_mask = 0xFFFFFFFFu;
     block->f313 = 1u;

@@ -19,8 +19,8 @@ GT_FUNCTION(0x08B92B90u, fill_n_pairs, Void, (Game &game, Ptr<Object_08B92B90> d
         do {
             ++copied;
             if (destination != 0u) {
-                const u32 low = source->f0;
-                const u32 high = source->f4;
+                const u32 low = source->low_value;
+                const u32 high = source->high_value;
                 destination->f0 = low;
                 destination->f4 = high;
             }

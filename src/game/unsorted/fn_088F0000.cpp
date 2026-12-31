@@ -85,8 +85,8 @@ GT_FUNCTION(0x088F0064u, Class_08CC3A50_read_description, Word, (Game &game, Ptr
     u32 offset = 0u;
     while (index < count) {
         const Ptr<Object_088EFA1C_pairs> table = word(game, self + 0xCCu);
-        if (index < table->f4) {
-            func_088F1278(game, table->f0 + offset, address_of(value));
+        if (index < table->count) {
+            func_088F1278(game, table->records + offset, address_of(value));
         } else {
             reset_reader_scratch_record(game, &scratch);
             func_088F1278(game, pointer_cast<Object_088F1278>(&scratch), address_of(value));
@@ -100,8 +100,8 @@ GT_FUNCTION(0x088F0064u, Class_08CC3A50_read_description, Word, (Game &game, Ptr
         for (;;) {
             const Ptr<Object_088EFA1C_pairs> table = word(game, self + 0xCCu);
             const u32 step = index << 3;
-            if (index < table->fC) {
-                func_088F0FAC(game, table->f8 + step, address_of(value));
+            if (index < table->pair_count) {
+                func_088F0FAC(game, table->pairs + step, address_of(value));
             } else {
                 func_088F0EF4(game, pointer_cast<Object_088F0EF4>(&scratch));
                 func_088F0FAC(game, pointer_cast<Object_088BA534_1>(&scratch), address_of(value));
@@ -133,11 +133,11 @@ GT_FUNCTION(0x088F021Cu, Class_08CC3A50_get_entry_seconds, Float, (Game &game, P
         return 0.0f;
     }
     const Ptr<Object_088EFA1C_pairs> list = word(game, self + 0xCCu);
-    const bool inside = index < static_cast<s32>(list->fC);
+    const bool inside = index < static_cast<s32>(list->pair_count);
     if (!inside) {
         return 0.0f;
     }
-    return convert_ticks_to_seconds(game, address_of(list->f8[index].f0));
+    return convert_ticks_to_seconds(game, address_of(list->pairs[index].f0));
 }
 
 // Class_08CC3A50_reset_entry_by_index(this, i): for a valid entry i of the table (+0xCC: 84-byte entries, count +0x4),
@@ -146,11 +146,11 @@ GT_FUNCTION(0x088F0534u, Class_08CC3A50_reset_entry_by_index, Void, (Game &game,
     const auto i = static_cast<s32>(value);
     if (i < 0) return;
     const Ptr<Object_088EFA1C_pairs> table = word(game, self + 204u);
-    if (!(i < static_cast<s32>(table->f4))) return;
+    if (!(i < static_cast<s32>(table->count))) return;
     const auto index = static_cast<u32>(i);
     {
         GT_FRAME(0x10u);
-        (void)reset_elements_and_record(game, table->f0 + index * 84u);
+        (void)reset_elements_and_record(game, table->records + index * 84u);
     }
     func_088F0F08(game, word(game, word(game, self + 204u) + 8u) + (index << 3));
 }
@@ -256,8 +256,8 @@ GT_FUNCTION(0x088F0868u, Class_08CC3A50_initialize_from_source, Word, (Game &gam
     head->f18 = self;
     {
         const Ptr<Object_088EFA1C_pairs> table = word(game, self + 0xCCu);
-        const u32 count = table->f4;
-        const Ptr<Object_088F1268> begin = table->f0;
+        const u32 count = table->count;
+        const Ptr<Object_088F1268> begin = table->records;
         put(game, frame.at(0x18u), 0x088F1308u);
         put(game, frame.at(0x1Cu), 0u);
         both = call_record_member_function(game, begin, begin + count * 84u, frame.at(0x18u));
@@ -270,8 +270,8 @@ GT_FUNCTION(0x088F0868u, Class_08CC3A50_initialize_from_source, Word, (Game &gam
         put(game, frame.at(0x30u), first_low);
         put(game, frame.at(0x24u), first_high);
         put(game, frame.at(0x34u), first_high);
-        const u32 count = table->fC;
-        const Ptr<Object_088F0EF4> begin = table->f8;
+        const u32 count = table->pair_count;
+        const Ptr<Object_088F0EF4> begin = table->pairs;
         local_8[0] = 0x088F0F1Cu;
         local_8[1] = 0u;
         both_2 = call_pair_member_function(game, begin, begin + count * 8u, address_of(local_8[0]));
@@ -804,39 +804,39 @@ GT_FUNCTION(0x088F2D98u, update_particles, Void, (Game &game, Ptr<Object_088F2BA
     s32 previous = -1;
     for (;;) {
         const Ptr<Object_088F2BA8_buffer> base = self->buffer;
-        const Ptr<Object_088F2D38_row> record = address_of(base->f0[index]);
+        const Ptr<Object_088F2D38_row> record = address_of(base->rows[index]);
         const u32 limb_index = u8_at(game, record + 3u);
-        const u32 record_word = record->f0;
+        const u32 record_word = record->next;
         const u32 flags = u8_at(game, record + 2u);
         const u32 limb = self + limb_index * 56u;
         const s32 next = (static_cast<s32>(record_word << 19) >> 19);
         float spin = float_at(game, limb + 0x5Cu);
         if ((flags & 0x20u) == 0u) spin = -spin;
-        const float old_size = record->f8;
+        const float old_size = record->size;
         const float divisor = old_size < 1.0f ? 1.0f : old_size;
         const float spin_scale = speed_table[flags & 7u] / divisor;
-        float angle = record->f14;
-        float tilt = record->fC;
+        float angle = record->angle;
+        float tilt = record->width;
         const float f8_rate = static_cast<float>(static_cast<s32>(record->f1E)) * f8_rate_unit;
         const float fC_rate = static_cast<float>(static_cast<s32>(record->f1C)) * fC_rate_unit;
-        float vertical_speed = record->f18;
+        float vertical_speed = record->vertical_speed;
         angle = angle + (spin * spin_scale * time_step);
-        record->f14 = angle;
+        record->angle = angle;
         const bool past_full_circle = full_circle < angle;
         const float new_size = old_size + time_step * float_at(game, limb + 0x54u) * f8_rate;
-        record->f8 = new_size;
+        record->size = new_size;
         tilt = tilt + time_step * float_at(game, limb + 0x60u) * fC_rate;
-        record->fC = tilt;
+        record->width = tilt;
         vertical_speed = vertical_speed + float_at(game, limb + 0x6Cu) * gravity_step;
         const float rise = time_step * vertical_speed;
-        record->f18 = vertical_speed;
+        record->vertical_speed = vertical_speed;
         const float height = record->f24 + rise;
         record->f24 = height;
         if (past_full_circle) {
             angle = angle - full_circle;
-            record->f14 = angle;
+            record->angle = angle;
         }
-        if (angle < 0.0f) record->f14 = angle + full_circle;
+        if (angle < 0.0f) record->angle = angle + full_circle;
         bool keep = false;
         if (0.0f < tilt) {
             const float top = height + new_size * f8_weight;
@@ -847,17 +847,17 @@ GT_FUNCTION(0x088F2D98u, update_particles, Void, (Game &game, Ptr<Object_088F2BA
         }
         if (!keep) {
             if (previous >= 0) {
-                const Ptr<Object_088F2D38_row> previous_record = address_of(self->buffer->f0[previous]);
-                u32 previous_word = previous_record->f0;
+                const Ptr<Object_088F2D38_row> previous_record = address_of(self->buffer->rows[previous]);
+                u32 previous_word = previous_record->next;
                 previous_word = (previous_word & ~0x1FFFu) | (record_word & 0x1FFFu);
-                previous_record->f0 = previous_word;
+                previous_record->next = previous_word;
             } else {
                 self->active_index = static_cast<u32>(next);
             }
             const u32 link = self->free_head;
-            u32 relinked_word = record->f0;
+            u32 relinked_word = record->next;
             relinked_word = (relinked_word & ~0x1FFFu) | (link & 0x1FFFu);
-            record->f0 = relinked_word;
+            record->next = relinked_word;
             self->free_head = static_cast<u32>(index);
         }
         if (next < 0) break;
@@ -1176,8 +1176,8 @@ GT_FUNCTION(0x088F3BC4u, draw_particles, Word, (Game &game, Ptr<Object_088F2BA8>
             u32 record_index = frame.at(0x98u);
             const float limit = float_of(0x40400000u);
             for (u32 done = 0u; done != count; ++done, record += 0x10u, record_index += 0x10u) {
-                const Ptr<Object_088F2D38_row> entry = address_of(self->buffer->f0[word(game, record_index)]);
-                if (limit < entry->f8) {
+                const Ptr<Object_088F2D38_row> entry = address_of(self->buffer->rows[word(game, record_index)]);
+                if (limit < entry->size) {
                     draw_particle(game, self, record);
                 } else {
                     draw_clipped_particle(game, self, record);

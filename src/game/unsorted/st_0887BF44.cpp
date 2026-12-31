@@ -117,7 +117,7 @@ GT_FUNCTION(0x088818A0u, find_string_index_in_table, Word, (Game &game, Ptr<u8> 
 
 // Forwards to 0x0889DD6C with the object at +0x4C of the owner (held at self + 0xC) and the owner, or returns 0 without one.
 GT_FUNCTION(0x08881FCCu, forward_to_owner_object, Word, (Game &game, Ptr<Object_08881FCC> self)) {
-    const Ptr<Object_08881FCC_owner> owner = self->fC;
+    const Ptr<Object_08881FCC_owner> owner = self->owner;
     const u32 object = owner->f4C;
     if (object == 0u) return 0u;
     return func_0889DD6C(game);

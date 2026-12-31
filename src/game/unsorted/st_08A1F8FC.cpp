@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
                 if (base == 0u) {
                     const Ptr<Object_08A54104_owner> storage = list->data_buffer;
                     if (storage == 0u) gt_core_null_object_check(game);
-                    base = storage->fC;
+                    base = storage->base_address;
                 }
                 construct_st_record(game, address_of(local_4), address_of(self->holder), list + 0x18u, base + offset);
                 const Ptr<Object_08A54104_1> item = local_4;

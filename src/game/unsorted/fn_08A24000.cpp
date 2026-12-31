@@ -134,11 +134,11 @@ GT_FUNCTION(0x08A25158u, mEngineSound_construct, Void, (Game &game, Ptr<mEngineS
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = methods_of_mEngineSound;
+    self->method_table = methods_of_mEngineSound;
     const Ptr<Object_08A24D04> member = static_cast<u32>(operator_new(game, 0x8Cu));
     construct_engine_sound_member(game, member);
-    self->f14.f0 = member;
-    const Ptr<Object_08A25158_handle> handle = address_of(self->f14);
+    self->handle.f0 = member;
+    const Ptr<Object_08A25158_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = table_engine_sound_is_ready;
     const Ptr<u32> object = table_engine_sound_object;
     const u32 flag = static_cast<u32>(*guard);
@@ -364,8 +364,8 @@ GT_FUNCTION(0x08A26ED8u, release_worker_thread_handle, Word, (Game &game, Ptr<Ob
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self);
-        member = self->f28;
-        self->f28 = 0u;
+        member = self->worker_thread_handle;
+        self->worker_thread_handle = 0u;
         result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
     }
     if (member == 0u) return result;
@@ -381,20 +381,20 @@ GT_FUNCTION(0x08A26F3Cu, get_patch_worker_progress, Word, (Game &game, Ptr<Objec
     const bool keep = (keep_flag & 0xFFu) != 0u;
 
     (void)gt_libc_page_heap_heap_lock(game, self);
-    const bool running = self->f2C != 0u;
+    const bool running = self->running != 0u;
     s32 result = 0;
     if (running) {
         result = -static_cast<s32>(find_first_nonzero_answer(game));
-        if (result == 0) result = self->f2D != 0u ? 0 : -2;
+        if (result == 0) result = self->succeeded != 0u ? 0 : -2;
     } else if (!keep) {
         const float value = get_item_sum_ratio(game);
         const float scaled = value * 100.0f * 10000.0f;
         const s32 stored = static_cast<s32>(truncated_word(scaled));
-        self->f34 = static_cast<u32>(stored < 0xF423F ? stored : 0xF423F);
+        self->progress = static_cast<u32>(stored < 0xF423F ? stored : 0xF423F);
     }
     (void)gt_libc_page_heap_heap_unlock(game, self);
 
-    if (self->f28 != 0u) {
+    if (self->worker_thread_handle != 0u) {
         if (keep) {
             (void)call_method_on_all_items_3(game);
             (void)release_worker_thread_handle(game, self);
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08A26F3Cu, get_patch_worker_progress, Word, (Game &game, Ptr<Objec
             (void)release_worker_thread_handle(game, self);
         }
     }
-    return result != 0 ? static_cast<u32>(result) : u32(self->f34);
+    return result != 0 ? static_cast<u32>(result) : u32(self->progress);
 }
 
 GT_FUNCTION(0x08A270A4u, func_08A270A4, Word, (Game &game, Ptr<Object_08A2703C> object)) {

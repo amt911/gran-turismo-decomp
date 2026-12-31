@@ -103,7 +103,7 @@ GT_FUNCTION(0x08905300u, locate_point_on_track_2, Void, (Game &game, Ptr<Object_
             ++round;
             const Ptr<Object_08905000_3> current = base + 40u * k;
             const Ptr<Object_08905000_4> next = base + ((n == k + 1u) ? 0u : 40u * (k + 1u));
-            locate_point_between_rows_2(game, &local_C, obj, address_of(arr->f0), current, next);
+            locate_point_between_rows_2(game, &local_C, obj, address_of(arr->point), current, next);
             const float found = local_C.f4;
             if (0.0f <= found) {
                 out->track_position = found;

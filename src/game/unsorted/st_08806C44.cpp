@@ -28,13 +28,13 @@ GT_FUNCTION(0x08809650u, define_face_and_render_classes, Word, (Game &game, Ptr<
         if (flag == 0u) {
             const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard)));
             if (acquired != 0u) {
-                table->f0[0u] = mRaceDisplayFace_the_class(game);
-                table->f0[1u] = mRenderControl_the_class(game);
-                table->f8 = mSceneFace_the_class(game);
+                table->display_face_class[0u] = mRaceDisplayFace_the_class(game);
+                table->display_face_class[1u] = mRenderControl_the_class(game);
+                table->scene_face_class = mSceneFace_the_class(game);
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
-        if (table->f0[0u] != 0u) {
+        if (table->display_face_class[0u] != 0u) {
             u32 cursor = table;
             for (;;) {
                 const Ptr<Object_08808D54> object = self->f0;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out
         mSceneFace_holder_from_2(game, address_of(holder), source);
         const Ptr<Object_0880C134_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        set_signal_handler(game, object->fE8, ref);
+        set_signal_handler(game, object->member, ref);
         gt_core_holder_destroy(game, &holder);
         flag = 1u;
     }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game,
         const u32 answer = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
         const Ptr<Object_0880C1DC_target> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
-        set_named_object_enabled_2(game, target->fE8, answer);
+        set_named_object_enabled_2(game, target->member, answer);
         gt_core_holder_destroy(game, &holder);
         flag = 1u;
     }
@@ -114,18 +114,18 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
     u32 flag = 0u;
     if (count > 0) {
         mSceneFace_holder_from_2(game, address_of(p8), source);
-        const u32 first = args->f0;
+        const u32 first = args->first_key;
         if (first == 0u) gt_core_null_object_check(game);
         call_virtual(game, first, 0xCu, {pC, first});
-        const u32 second = args->f4;
+        const u32 second = args->second_key;
         if (second == 0u) gt_core_null_object_check(game);
         call_virtual(game, second, 0xCu, {p10, second});
-        const Ptr<Object_0880C9B8_third> third = args->f8;
+        const Ptr<Object_0880C9B8_third> third = args->scale_source;
         if (third == 0u) gt_core_null_object_check(game);
-        const float scale = call_pointer(game, third->f0->f54, {third}).f0;
+        const float scale = call_pointer(game, third->method_table->f54, {third}).f0;
         const Ptr<Object_0880C9B8_unit> unit = p8;
         if (unit == 0u) gt_core_null_object_check(game);
-        set_part_angle_locked(game, unit->fE8, pC, p10, scale);
+        set_part_angle_locked(game, unit->member, pC, p10, scale);
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out
         const float scale = call_pointer(game, object2->f0->f54, {object2}).f0;
         const Ptr<Object_0880CB68_buffer_object> buffer_object = p8;
         if (buffer_object == 0u) gt_core_null_object_check(game);
-        set_entity_rotation_locked(game, buffer_object->fE8, pC, p10, scale);
+        set_entity_rotation_locked(game, buffer_object->entity, pC, p10, scale);
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;

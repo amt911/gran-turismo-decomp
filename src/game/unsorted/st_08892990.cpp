@@ -65,7 +65,7 @@ GT_FUNCTION(0x08892990u, Class_08CC1D48_construct, Word, (Game &game, Ptr<Object
     handle->f0 = object;
     init_static_317(game.rt, game.ctx, &g_08D75E98, holder, methods_08CC1D48);
     const Ptr<Object_08892990_result> stored = handle->f0;
-    handle->f4 = holder;
+    handle->holder = holder;
     stored->f14.f0 = handle;
     return stored;
 }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08892A7Cu, Class_08CC1D48_construct_2, Void, (Game &game, Ptr<Obje
     func_0888F3CC(game, address_of(object->f8));
     object->f10 = 0u;
     object->f11 = 0u;
-    init_entry_record_2(game, address_of(object->f14));
+    init_entry_record_2(game, address_of(object->entry_record));
     for (u32 offset = 0x8Cu; offset <= 0x9Cu; offset += 4u) put(game, object + offset, 0u);
     object->fA0 = 0u;
     object->fA4 = 0u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08892A7Cu, Class_08CC1D48_construct_2, Void, (Game &game, Ptr<Obje
     init_static_317(game.rt, game.ctx, &g_08D75E98, holder, methods_08CC1D48);
     const Ptr<Object_08892A7C_object> stored = pointer_cast<Object_08892A7C_object>(handle->f0);
     handle->deleter = holder;
-    stored->f14.f0 = handle;
+    stored->entry_record.f0 = handle;
 }
 
 // Sets up the tables of the object at argument 0: header bytes, 4 groups of 3 records of 0x14C bytes, 3 blocks 0x26D0
@@ -103,9 +103,9 @@ GT_FUNCTION(0x08893054u, construct_grouped_record_tables, Void, (Game &game, Ptr
     object->f3 = 1u;
     object->f0 = 0u;
     object->f1 = 1u;
-    LightMutex_create(game, address_of(object->f4));
-    object->f4.channel.f4 = 0u;
-    object->f4.channel.head = 0u;
+    LightMutex_create(game, address_of(object->mutex));
+    object->mutex.channel.f4 = 0u;
+    object->mutex.channel.head = 0u;
     u32 group = object + 0x38u;
     for (u32 i = 0u; i < 4u; ++i, group += 0x3E8u) {
         for (u32 j = 0u; j < 3u; ++j) clear_table_record_fields(game, group + j * 0x14Cu);
@@ -125,9 +125,9 @@ GT_FUNCTION(0x08893884u, init_tables_and_return_tail, Word, (Game &game, Ptr<Obj
     object->f3 = 1u;
     object->f0 = 0u;
     object->f1 = 1u;
-    LightMutex_create(game, address_of(object->f4));
-    object->f4.channel.f4 = 0u;
-    object->f4.channel.head = 0u;
+    LightMutex_create(game, address_of(object->light_mutex));
+    object->light_mutex.channel.f4 = 0u;
+    object->light_mutex.channel.head = 0u;
     u32 group = object + 0x38u;
     for (u32 i = 0u; i < 4u; ++i, group += 0x3E8u) {
         for (u32 j = 0u; j < 3u; ++j) clear_table_record_fields(game, group + j * 0x14Cu);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08893F7Cu, Class_08CC1DA8_construct_2, Void, (Game &game, Ptr<Obje
         GT_FRAME(0x10u);
         const Ptr<Object_08893E30_record> block = static_cast<u32>(operator_new(game, 0xCu));
         block->f0 = 0u;
-        block->f4 = 0u;
+        block->count = 0u;
         block->f8 = 0u;
         handle->record = block;
         init_static_317(game.rt, game.ctx, table_08D75EB8, holder, methods_08CC1DA8);
@@ -186,11 +186,11 @@ GT_FUNCTION(0x08894574u, copy_condition_handle, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     const Ptr<Object_08894574_block> block = static_cast<u32>(operator_new(game, 0x24u));
     block->f1C = 0u;
-    handle->f0 = block;
+    handle->block = block;
     init_static_317(game.rt, game.ctx, data_singleton_guard, holder, methods_08CC1DD8);
-    const Ptr<Object_08894574_source> source = other->f0;
-    const Ptr<Object_08894574_block> target = handle->f0;
-    handle->f4 = holder;
+    const Ptr<Object_08894574_source> source = other->source;
+    const Ptr<Object_08894574_block> target = handle->block;
+    handle->method_table = holder;
     for (u32 chunk = 0u; chunk < 0x20u; chunk += 0x10u) {
         u32 words[4];
         for (u32 i = 0u; i < 4u; ++i) words[i] = word(game, source + chunk + i * 4u);

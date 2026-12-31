@@ -82,9 +82,9 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
     const u32 second = call_pointer(game, object->handler, {object}).v0;
     if (signed_of(first) >= object->first_min && !(object->first_max < signed_of(first))) {
         const Ptr<Object_08AE3708_current_entry> holder = object->current_entry;
-        const Ptr<Object_08AE3708_slots> node = holder->f10;
+        const Ptr<Object_08AE3708_slots> node = holder->slots;
         const u32 packed = ((index | 0xB0u) << 16) | (first << 8) | second;
-        push_entry_queue_item(game, node->f8, packed);
+        push_entry_queue_item(game, node->queue_id, packed);
     }
     if (!(first < 0x80u)) {
         return 1u;
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08AE5878u, handle_control_change, Word, (Game &game, Ptr<Object_08
     case 99:
         if (second == 0x16u) {
             const Ptr<Object_08AE3708_current_entry> holder = object->current_entry;
-            const Ptr<Object_08AE3708_slots> node = holder->f10;
-            push_entry_queue_item(game, node->f8, *input);
+            const Ptr<Object_08AE3708_slots> node = holder->slots;
+            push_entry_queue_item(game, node->queue_id, *input);
         } else if (signed_of(second) < 0x17) {
             if (second == 0x14u) push_loop_point(game, object, *input);
         } else if (second == 0x1Eu) {

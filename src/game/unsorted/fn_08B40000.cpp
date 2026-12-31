@@ -183,13 +183,13 @@ GT_FUNCTION(0x08B413F0u, update_time_offset_2, Void, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08B41560u, Class_08CDA9A0_find_value_by_key, Word, (Game &game, Ptr<Object_08B08450> owner, u32 key)) {
     // Finds the used slot with this key and returns the value behind its object.
     const Ptr<Object_08B41560_table> table = owner + 0x454;
-    const u32 count = table->f480;
+    const u32 count = table->capacity;
     u32 result = 0;
     for (u32 index = 0; index != count; ++index) {
-        if (u32(table->f400[index]) == 0) continue;
-        if (table->f200[index] != key) continue;
+        if (u32(table->used_flags[index]) == 0) continue;
+        if (table->keys[index] != key) continue;
         if (static_cast<s32>(index) >= 0) {
-            const Ptr<Object_08B41560_object> object = table->f0[index];
+            const Ptr<Object_08B41560_object> object = table->entries[index];
             if (object != 0) {
                 const Ptr<Object_08B41560_inner> inner = object->f0;
                 if (inner != 0) result = inner->f4;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08B4211Cu, Class_08CDA9A0_shut_down_and_release, Word, (Game &game
         gt_libc_page_heap_heap_lock(game, part);
         clear_all_entries(game, self + 0x154u);
         if (call_pointer(game, self->method_table->fA4, {self}).v0 != 0u) {
-            call_pointer(game, self->method_table->f40, {self});
+            call_pointer(game, self->method_table->update_state, {self});
         }
         const Ptr<Object_08B46270> owner = self->owner;
         if (owner != 0u) {
@@ -418,7 +418,7 @@ GT_FUNCTION(0x08B43B3Cu, refill_and_send_buffer, Void, (Game &game, Ptr<Object_0
                                 built->fC = entry->size;
                                 built->f14 = entry->key_high;
                                 built->f10 = entry->key_low;
-                                gt_libc_memcpy(game, address_of(built->f18), address_of(entry->copy_buffer->buffer[0u]), entry->size);
+                                gt_libc_memcpy(game, address_of(built->buffer), address_of(entry->copy_buffer->buffer[0u]), entry->size);
                                 const u32 marker = local_0.answer;
                                 if (entry->f14 != 0u || entry->f15 != 0u) {
                                     send_command_to_entries(game, holder, 0x4E29u, pointer_cast<u8>(built), marker, 0u, 1u, 0u, 0u);

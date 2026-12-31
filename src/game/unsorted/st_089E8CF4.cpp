@@ -56,7 +56,7 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
 
     // The object's virtual +0x108 fills a string at frame+4, which is released right away.
     const u32 name_string = frame.at(4u);
-    const u32 describe = self->method_table->f108;
+    const u32 describe = self->method_table->registration_method;
     String_from_text(game, name_string, text_08CA7A10, frame.at(1u));
     call_address(game, describe, {self, name_string});
     const u32 characters = word(game, name_string);
@@ -119,8 +119,8 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
     register_native_method(game, self, text_08CA7C1C, 0x089E6FA0u);
     const u32 method_low = method_08C8D6C8[0u];
     const u32 method_high = g_08C8D6CC;
-    local_8.f4 = method_high;
-    local_8.f0 = method_low;
+    local_8.high = method_high;
+    local_8.low = method_low;
     func_08C0A010(game, self, text_08CA7C2C, &local_8);
     register_attribute(game, self, text_08CA7C38, 0x089EBB1Cu, 0x089EBB1Cu);
     register_attribute(game, self, text_08CA7C48, 0x089EBC24u, 0x089EBC24u);

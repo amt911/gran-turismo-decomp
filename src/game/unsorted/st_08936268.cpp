@@ -48,7 +48,7 @@ GT_FUNCTION(0x089363BCu, destroy_global_object, Word, (Game &game)) {
     const Ptr<Object_0883A3D4_result> object = global->f0;
     Ptr<Object_0883A3D4_result> result = object;
     if (object != 0u) {
-        const Ptr<Object_089363BC_vtable> vtable = object->f0;
+        const Ptr<Object_089363BC_vtable> vtable = object->method_table;
         low_word_before(game, vtable);
         result = call_address(game, vtable->f4, {object}).v0;
     }
@@ -153,12 +153,12 @@ GT_FUNCTION(0x089396D8u, get_reader_element_address, Word, (Game &game, Ptr<Obje
 // data+0x14), then the areas after them; returns the last one.
 GT_FUNCTION(0x08939AE8u, set_section_pointers, Void, (Game &game, Ptr<Object_08938E50> view)) {
     const Ptr<Object_08938F18_member> data = view->f4;
-    const Ptr<Object_08938EF0_answer> entries = address_of(data->f20);
+    const Ptr<Object_08938EF0_answer> entries = address_of(data->entries);
     view->entries = entries;
     // Read again for every pointer: the stores to the view come in between.
     const auto entries_end = [&] {
         const u32 size = data->f8 == 1u ? 8u : 16u;
-        return entries + data->f14 * size;
+        return entries + data->entry_index * size;
     };
     view->entries_end = entries_end();
     view->f10 = entries_end() + 8u;

@@ -502,7 +502,7 @@ GT_STRUCT(Object_08947F70_third, 0x38) {
 
 GT_STRUCT(Object_089481B8_record, 0x14) {
     GT_STRUCT_BEGIN(Object_089481B8_record, 0x14)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, feedback_level_limit, 0x0);
     GT_MEMBER(u8, f4, 0x4);
     GT_MEMBER(u8, f5, 0x5);
     GT_MEMBER(float, fC, 0xc);
@@ -557,7 +557,7 @@ GT_STRUCT(Object_08948324_side_state_v4, 0xa0) {
 
 GT_STRUCT(Object_08948AE4, 0x8) {
     GT_STRUCT_BEGIN(Object_08948AE4, 0x8)
-    GT_MEMBER(u8[4], f0, 0x0);
+    GT_MEMBER(u8[4], input_record, 0x0);
     GT_MEMBER(u16, f4, 0x4);
     GT_MEMBER(u8, f6, 0x6);
     GT_MEMBER(u8, f7, 0x7);
@@ -644,18 +644,18 @@ GT_STRUCT(Object_08949B04_record, 0x107) {
 
 GT_STRUCT(Object_08949C24, 0x268) {
     GT_STRUCT_BEGIN(Object_08949C24, 0x268)
-    GT_MEMBER(float, f0, 0x0);
+    GT_MEMBER(float, weighted, 0x0);
     GT_MEMBER(float, f4, 0x4);
     GT_MEMBER(float[24], f8, 0x8);
-    GT_MEMBER(float, f68, 0x68);
-    GT_MEMBER(Object_0894161C, f6C, 0x6c);
+    GT_MEMBER(float, ratio, 0x68);
+    GT_MEMBER(Object_0894161C, curve_fourth, 0x6c);
     GT_MEMBER(float[8], f78, 0x78);
     GT_MEMBER(float[8], f98, 0x98);
     GT_MEMBER(float, fB8, 0xb8);
-    GT_MEMBER(Object_0894161C, fBC, 0xbc);
+    GT_MEMBER(Object_0894161C, curve_fifth, 0xbc);
     GT_MEMBER(float[6], fC8, 0xc8);
     GT_MEMBER(float[6], fE0, 0xe0);
-    GT_MEMBER(Object_0894161C, fF8, 0xf8);
+    GT_MEMBER(Object_0894161C, curve_entries, 0xf8);
     GT_MEMBER(float, f104, 0x104);
     GT_MEMBER(float[2], f130, 0x130);
     GT_MEMBER(float, f164, 0x164);
@@ -663,10 +663,10 @@ GT_STRUCT(Object_08949C24, 0x268) {
     GT_MEMBER(float, f16C, 0x16c);
     GT_MEMBER(Object_0894161C, f170, 0x170);
     GT_MEMBER(float, f17C, 0x17c);
-    GT_MEMBER(Object_0894161C, f1AC, 0x1ac);
+    GT_MEMBER(Object_0894161C, curve_third, 0x1ac);
     GT_MEMBER(float[8], f1C4, 0x1c4);
     GT_MEMBER(float[16], f1E4, 0x1e4);
-    GT_MEMBER(Object_0894161C, f224, 0x224);
+    GT_MEMBER(Object_0894161C, curve_sixth, 0x224);
     GT_MEMBER(float[4], f230, 0x230);
     GT_MEMBER(float[4], f240, 0x240);
     GT_MEMBER(u8, f250, 0x250);

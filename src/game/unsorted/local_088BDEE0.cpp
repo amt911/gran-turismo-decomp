@@ -53,7 +53,7 @@ GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<
 
     const Ptr<Object_088BC31C_scale_object> data = link->scale_object;
     float grip = point->grip;
-    const s32 category = data->f3;
+    const s32 category = data->category;
     const float factor = point->f8;
     const float offset = point->point_offset;
     if (category == 0) grip = 1.0f;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<
     Ptr<Object_088BB4B8_1> tune = self->settings;
     if (tune->fE != 0u && category == 2 && car->fA5 == 0u) {
         const float low = evaluate_curve_by_bisection(game, address_of(tune->grip_curve), grip);
-        const float high = evaluate_curve_by_bisection(game, address_of(self->settings->fC0), grip);
+        const float high = evaluate_curve_by_bisection(game, address_of(self->settings->curve), grip);
         grip = psp_add(grip, lerp_by_random_value(game, car, low, high));
         tune = self->settings;
     }
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<
     if (enabled != 0u && (car->behavior_flags & 0x3Eu) != 0u) {
         const Ptr<Object_088BC31C_scale_object> current = link->scale_object;
         float amount = car->amount;
-        const s32 current_category = current->f3;
+        const s32 current_category = current->category;
         const float weight = tune->weight;
         if (current_category == 0) amount = 1.0f;
         amount = hot::psp_mul(amount, weight);

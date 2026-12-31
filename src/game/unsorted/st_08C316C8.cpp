@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C3483Cu, find_upper_bound_by_key, Word, (Game &game, Ptr<Object_
     if (node != 0u) {
         const u32 number = key->f4;
         do {
-            const Ptr<Object_08A5D460> node_number = node->entry.f4;
+            const Ptr<Object_08A5D460> node_number = node->entry.key;
             bool before = number < node_number;
             if (!before && !(node_number < number)) {
                 const Ptr<Object_08838DA8_1> key_text = key->f0;

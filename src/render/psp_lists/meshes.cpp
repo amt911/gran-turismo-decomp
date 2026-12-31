@@ -229,7 +229,7 @@ GT_FUNCTION(0x08B531B4u, relocate_textures_by_distance, Void, (Game &game, Ptr<O
     {
         GT_FRAME(0x10u);
         func_08C53CC4(game, distance, self);
-        head = self->f0;
+        head = self->head;
     }
     if (head != 0u) relocate_entries(game, head);
 }
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08B53258u, patch_command_list, Void, (Game &game, Ptr<Object_08B53
                 const u32 address = word(game, index_base + entry->f4 * stride);
                 put_command_pair_130(game, target, Command::Call, address);
             } else {
-                const Ptr<Object_08B5314C> name = list->f0;
+                const Ptr<Object_08B5314C> name = list->head;
                 if (name == 0u) continue;
                 const u32 address = func_08B531FC(game, name, entry->f4);
                 put_command_pair_130(game, target, Command::Call, address);

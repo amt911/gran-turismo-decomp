@@ -88,9 +88,9 @@ static u32 destroy_bound_145(Game &game, u32 object, u32 vtable) {
 // the list at +0x540 from 0x08BBD828.
 GT_FUNCTION(0x08BCF61Cu, update_pending_data_and_nodes, Word, (Game &game, Ptr<Object_08BBD828> self)) {
     GT_FRAME(0x30u);
-    const u32 pending = self->f538;
+    const u32 pending = self->pending;
     if (pending != 0u) {
-        const Ptr<Object_089000BC> part = address_of(self->f78);
+        const Ptr<Object_089000BC> part = address_of(self->part);
         put(game, frame.at(0u), pending);
         func_08900148(game, part);
         deserialize_from_source_2(game, frame.at(0u), part);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08BCF61Cu, update_pending_data_and_nodes, Word, (Game &game, Ptr<O
     func_0890633C(game);
     u32 returned = func_08906378(game, address_of(self->f34));
 
-    const Ptr<Object_08BCF61C_head> head = address_of(self->f540);
+    const Ptr<Object_08BCF61C_head> head = address_of(self->head);
     for (Ptr<Object_08BCF61C_node> node = head->f0; node != head; node = node->f0) {
         const u32 done = node->fC;
         returned = done;
@@ -160,17 +160,17 @@ GT_FUNCTION(0x08BD4654u, Class_08CC54E0_process_list_if_enabled, Word, (Game &ga
     put(game, frame.at(4u), owner);
     put8(game, frame.at(8u), bit_field(flags, 17u, 1u));
     process_halfword_range(game, &local_20, first, second, frame.at(0u));
-    return local_20.f8;
+    return local_20.scale;
 }
 
 // Runs 0x08BD5B24(a0, a1, a2), then 0x08908F00 on each of the a2 64-byte entries of the table at *a1 (if any) with a0.
 GT_FUNCTION(0x08BD5C88u, apply_to_table_entries, Void, (Game &game, u32 value, Ptr<Object_08BD5B24_1> table, u32 count)) {
     GT_FRAME(0x20u);
     func_08BD5B24(game, value, table);
-    const Ptr<Object_08908F00> entries = table->f0;
+    const Ptr<Object_08908F00> entries = table->entries;
     if (entries == 0u) return;
     for (u32 index = 0u; index != count; ++index) {
-        const Ptr<Object_08908F00> current = table->f0;
+        const Ptr<Object_08908F00> current = table->entries;
         apply_to_members(game, current + index * 64u, value);
     }
 }

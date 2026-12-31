@@ -20,7 +20,7 @@ GT_FUNCTION(0x08996CBCu, compute_curve_length, Void, (Game &game, Ptr<Object_089
     const u32 delta = frame.at(0x10u);
     const u32 previous = frame.at(0x18u);
     const u32 point = frame.at(0x20u);
-    self->f20 = 0.0f;
+    self->curve_length = 0.0f;
     evaluate_cubic_bezier(game, previous, self, 0.0f);
     float t = 0.0f;
     float total = 0.0f;
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08996CBCu, compute_curve_length, Void, (Game &game, Ptr<Object_089
         const u32 x = word(game, point);
         put(game, delta + 4u, y);
         put(game, delta, x);
-        const float accumulated = self->f20;
+        const float accumulated = self->curve_length;
         subtract_vector2(game, delta, delta, previous);
         const float squared = func_08B4A708(game, delta);
         const float length = std::sqrt(squared);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08996CBCu, compute_curve_length, Void, (Game &game, Ptr<Object_089
         put(game, previous, next_x);
         put(game, previous + 4u, next_y);
         total = accumulated + length;
-        self->f20 = total;
+        self->curve_length = total;
     }
     evaluate_cubic_bezier(game, address_of(end_point[0]), self, 1.0f);
     const u32 end_x = end_point[0];
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08996CBCu, compute_curve_length, Void, (Game &game, Ptr<Object_089
     subtract_vector2(game, end_delta, end_delta, previous);
     const float squared = func_08B4A708(game, end_delta);
     const float length = total + std::sqrt(squared);
-    self->f20 = length;
+    self->curve_length = length;
 }
 
 } // namespace gt::game

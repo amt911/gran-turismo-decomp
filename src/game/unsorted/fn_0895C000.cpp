@@ -922,15 +922,15 @@ GT_FUNCTION(0x0895EC4Cu, update_wheel_wear, Void, (Game &game, Ptr<Car> self)) {
         float rate;
         float wear;
         if (wheel->fED != 0u) {
-            float up = hot::psp_mul(slip, course->fD4[wheel->fE9]);
-            if (surface == 4u) up = hot::psp_mul(up, course->f134);
+            float up = hot::psp_mul(slip, course->wear_coefficients[wheel->fE9]);
+            if (surface == 4u) up = hot::psp_mul(up, course->surface_four_factor);
             rate = up + 0.0f;
             wear = wheel->fA4;
         } else {
             wear = wheel->fA4;
             rate = 0.0f;
             if (0.0f < wear)
-                rate = (0.0f - hot::psp_mul(slip, course->f13C)) - hot::psp_mul(wheel->f40, course->f140);
+                rate = (0.0f - hot::psp_mul(slip, course->slip_wear_factor)) - hot::psp_mul(wheel->f40, course->wheel_wear_factor);
         }
         wear = wear + hot::psp_mul(rate, dt);
         wheel->fA4 = wear;
@@ -991,43 +991,43 @@ GT_FUNCTION(0x0895F174u, copy_three_floats, Void, (Game &game, Ptr<Object_0895F1
 GT_FUNCTION(0x0895F194u, sample_position_history, Float, (Game &game, Ptr<Object_08955774> object, u32 index, Ptr<float> out, Ptr<float> out_float)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08955774_q> data = object->entity;
-    const u32 state = data->f67A;
+    const u32 state = data->state;
     const auto record = [&](u32 slot) { return data + 0x610u + slot * 12u; };
     float result;
     if (state == 0x14u) {
-        u32 slot = u32(data->f678) - index;
+        u32 slot = u32(data->sample_count) - index;
         if (static_cast<s32>(slot) < 0) slot += 5u;
-        *out = data->f618[slot].f0;
-        out[1u] = data->f618[slot].f4;
-        out[2u] = data->f618[slot].f8;
+        *out = data->position_history[slot].f0;
+        out[1u] = data->position_history[slot].f4;
+        out[2u] = data->position_history[slot].f8;
         *out_float = std::bit_cast<float>(0x3EAAAAABu);
         result = static_cast<float>(static_cast<s32>((4u - index) * 20u)) / 80.0f;
     } else if (index == 0u) {
         copy_three_floats(game, pointer_cast<Object_0895F174>(object), out);
-        const u32 fresh = data->f67A;
+        const u32 fresh = data->state;
         *out_float = static_cast<float>(static_cast<s32>(0x14u - fresh)) / 60.0f;
         result = 1.0f;
     } else if (static_cast<s32>(index) >= 5) {  // `slti`: a huge index takes the last branch
-        const u32 offset = u32(data->f678) - index;
+        const u32 offset = u32(data->sample_count) - index;
         u32 slot = offset + 2u;
         if (static_cast<s32>(slot) < 0) slot = offset + 7u;
         const u32 second = record(data->f679);
         const float ratio = static_cast<float>(static_cast<s32>(state)) / 20.0f;
-        *out = data->f618[slot].f0 +
-                              hot::psp_mul(ratio, float_at(game, second + 8u) - data->f618[slot].f0);
-        out[1u] = data->f618[slot].f4 +
-                                    hot::psp_mul(ratio, float_at(game, second + 0xCu) - data->f618[slot].f4);
-        out[2u] = data->f618[slot].f8 +
-                                    hot::psp_mul(ratio, float_at(game, second + 0x10u) - data->f618[slot].f8);
-        *out_float = static_cast<float>(static_cast<s32>(data->f67A)) / 60.0f;
+        *out = data->position_history[slot].f0 +
+                              hot::psp_mul(ratio, float_at(game, second + 8u) - data->position_history[slot].f0);
+        out[1u] = data->position_history[slot].f4 +
+                                    hot::psp_mul(ratio, float_at(game, second + 0xCu) - data->position_history[slot].f4);
+        out[2u] = data->position_history[slot].f8 +
+                                    hot::psp_mul(ratio, float_at(game, second + 0x10u) - data->position_history[slot].f8);
+        *out_float = static_cast<float>(static_cast<s32>(data->state)) / 60.0f;
         result = 0.0f;
     } else {
-        const u32 offset = u32(data->f678) - index;
+        const u32 offset = u32(data->sample_count) - index;
         u32 slot = offset + 1u;
         if (static_cast<s32>(slot) < 0) slot = offset + 6u;
-        *out = data->f618[slot].f0;
-        out[1u] = data->f618[slot].f4;
-        out[2u] = data->f618[slot].f8;
+        *out = data->position_history[slot].f0;
+        out[1u] = data->position_history[slot].f4;
+        out[2u] = data->position_history[slot].f8;
         *out_float = std::bit_cast<float>(0x3EAAAAABu);
         result = static_cast<float>(static_cast<s32>((4u - index) * 20u + state)) / 80.0f;
     }
@@ -1127,8 +1127,8 @@ GT_FUNCTION(0x0895F4ECu, accumulate_slipstream, Void, (Game &game, Ptr<Object_08
                         float curve = hot::psp_mul(hot::psp_mul(amount, amount), float_of(0xBF99999Au)) + float_of(0x3F99999Au);
                         if (one < curve) curve = one;
                         const Ptr<Object_08955774_q> entity = body->entity;
-                        const float total = hot::psp_mul(curve, falloff) + entity->f67C;
-                        entity->f67C = total;
+                        const float total = hot::psp_mul(curve, falloff) + entity->slipstream_total;
+                        entity->slipstream_total = total;
                         return;
                     }
                 }
@@ -1165,10 +1165,10 @@ GT_FUNCTION(0x0895F7C0u, update_slipstream_weights, Word, (Game &game, Ptr<World
             const Ptr<Object_08955774_q> second_body = second->entity;
             if (is_flagged_or_negative(game, first) != 0u) continue;
             if (is_flagged_or_negative(game, second) != 0u) continue;
-            if ((first_body->fC & 0x10u) != (second_body->fC & 0x10u)) continue;
+            if ((first_body->flags & 0x10u) != (second_body->flags & 0x10u)) continue;
             float delta[3];
             for (u32 axis = 0u; axis < 3u; ++axis) {
-                delta[axis] = second_body->f10[axis] - first_body->f10[axis];
+                delta[axis] = second_body->position[axis] - first_body->position[axis];
             }
             const float squared = (psp_mul(delta[0], delta[0]) + psp_mul(delta[1], delta[1])) + psp_mul(delta[2], delta[2]);
             const float distance = sqrt_or_zero(game, squared);

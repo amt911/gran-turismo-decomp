@@ -46,12 +46,12 @@ GT_FUNCTION(0x088A48C8u, Class_08CC29A8_destroy_and_free, Void, (Game &game, Ptr
     if (second != 0u) gt_libc_free(game, second);
     field->bodies[0u].f0 = methods_08CC2A98;
     field->method_table = methods_08CC2AB0;
-    const Ptr<Object_088A48C8_owned> owned = bits(self->sub_object.f190.f0.fB8[3u]);
+    const Ptr<Object_088A48C8_owned> owned = bits(self->sub_object.f190.matrix.fB8[3u]);
     if (owned != 0u) {
         const u32 target = owned->f0->f0;
-        call_pointer(game, target, {owned, bits(self->sub_object.f190.f0.fB8[2u])});
-        self->sub_object.f190.f0.fB8[3u] = 0.0f;
-        self->sub_object.f190.f0.fB8[2u] = 0.0f;
+        call_pointer(game, target, {owned, bits(self->sub_object.f190.matrix.fB8[2u])});
+        self->sub_object.f190.matrix.fB8[3u] = 0.0f;
+        self->sub_object.f190.matrix.fB8[2u] = 0.0f;
     }
     self->sub_object.method_table = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
     self->sub_object.secondary_method_table = methods_08CC2DDC;

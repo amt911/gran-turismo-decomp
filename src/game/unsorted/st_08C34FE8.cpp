@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
     if (node != 0u) {
         const u32 wanted = key->f4;
         for (;;) {
-            const Ptr<Object_08A5D460> current = node->entry.f4;
+            const Ptr<Object_08A5D460> current = node->entry.key;
             u32 next;
             if (current < wanted) {
                 next = node->rightmost.f0;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
         return end;
     }
     const u32 wanted = key->f4;
-    const Ptr<Object_08A5D460> found = candidate->entry.f4;
+    const Ptr<Object_08A5D460> found = candidate->entry.key;
     if (wanted < found) {
         return end;
     }

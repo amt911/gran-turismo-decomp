@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BAED18u, find_equal_string_key, Word, (Game &game, Ptr<Object_08
             if (order < 0) {
                 node = node->fC;
             } else {
-                const Ptr<Object_08BAED18_result> next = node->f8;
+                const Ptr<Object_08BAED18_result> next = node->next;
                 found = node;
                 node = next;
             }

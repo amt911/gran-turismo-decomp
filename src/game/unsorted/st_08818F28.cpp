@@ -89,15 +89,15 @@ GT_FUNCTION(0x0881AB64u, remove_keyed_entry, Void, (Game &game, Ptr<Object_0881A
             for (u32 k = 0u; k < count; ++k) {
                 const u32 next_key = u16_at(game, in + 4u);
                 const u32 next_tag = u16_at(game, in + 6u);
-                out->f0 = next_key;
+                out->next_key = next_key;
                 put16(game, out + 2u, next_tag);
                 in += 4u;
                 ++out;
             }
         }
-        const Ptr<Object_0881AB64_cleared> cleared = address_of(table->f0[last]);
+        const Ptr<Object_0881AB64_cleared> cleared = address_of(table->cleared_entries[last]);
         cleared->f2 = 0u;
-        cleared->f0 = 0u;
+        cleared->next_key = 0u;
     }
 }
 

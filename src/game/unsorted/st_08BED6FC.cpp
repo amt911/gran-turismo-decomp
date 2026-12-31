@@ -132,11 +132,11 @@ GT_FUNCTION(0x08BEECE8u, store_string_from_range, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08BEFC38u, replace_with_fill, Void, (Game &game, Ptr<Object_089868A8_1> string, u32 position, u32 erase, u32 count, u32 character)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
     GT_FRAME(0x20u);
-    const u32 length = word(game, string->f0 - 0xCu);
+    const u32 length = word(game, string->string_data - 0xCu);
     if (0x3FFFFFFCu - (length - erase) < count) throw_length_error(game, text_08CA3938);  // length error
     mutate_string_gap(game, pointer_cast<Object_08B8634C>(string), position, erase, count);
     if (count != 0u) {
-        const Ptr<u8> destination = string->f0 + position;
+        const Ptr<u8> destination = string->string_data + position;
         if (count == 1u) {
             *destination = fill;
         } else {

@@ -34,7 +34,7 @@ void release_string_018(Game &game, u32 text) {
 GT_FUNCTION(0x08854EB4u, mCarParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, name, 4u);
-    const u32 set_name = object->method_table->f108;
+    const u32 set_name = object->method_table->registration_method;
     String_from_text(game, &name, text_08C9E188, frame.at(1u));
     call_pointer(game, set_name, {object, address_of(name)});
     release_string_018(game, address_of(name));

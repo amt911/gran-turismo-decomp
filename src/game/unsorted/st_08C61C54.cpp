@@ -127,7 +127,7 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
     StreamIterator_r2282 first{first_address->f0, first_address->f4};
 
     // The cached money punctuation of the locale, built on first use.
-    const Ptr<Object_08B64C80> locale = address_of(stream->f6C);
+    const Ptr<Object_08B64C80> locale = address_of(stream->locale);
     put(game, ctype, get_entry_for_locale_id(game, locale));
     const u32 facet_id = LocaleId_index_of(game, &g_money_parse_facet);
     const Ptr<Object_08C61C54_locale_body> locale_body = word(game, word(game, frame.at(0x58u)) + 0x6Cu);

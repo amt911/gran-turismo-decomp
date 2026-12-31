@@ -501,10 +501,10 @@ GT_FUNCTION(0x08A4DF38u, Class_08CD1EF8_destroy_and_free, Void, (Game &game, Ptr
 // word(self) read before 0x08B1AC1C and again after it; the difference goes to *out (v1), v0 the callee's.
 GT_FUNCTION(0x08A4DF6Cu, read_code_point_with_length, Word, (Game &game, Ptr<Object_08A4DF6C> self, Ptr<Object_08A4DF6C_1> out)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> before = self->f0;
+    const Ptr<u8> before = self->cursor;
     const u32 result = read_utf8_code_point(game, self);
-    const u32 difference = self->f0 - before;
-    out->f0 = difference;
+    const u32 difference = self->cursor - before;
+    out->position = difference;
     return result;
 }
 

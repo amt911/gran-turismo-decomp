@@ -65,7 +65,7 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
                     if (call_pointer(game, method, {object}).v0 == 0u) break;
                     process_queued_event_entries(game, self);
                     if (list_b->next == list_b) break;
-                    if (!last_bit_set(game, bits->f8.f0, static_cast<s32>(bits->fC.f0))) break;
+                    if (!last_bit_set(game, bits->end_word.f0, static_cast<s32>(bits->end_bit.f0))) break;
                     if (query_exit_game_flag(game) != 0u) break;
                 }
             }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0897B800u, dispatch_queued_events, Void, (Game &game, Ptr<Object_0
                     ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v3>(node)), local);
                 }
             }
-            if (last_bit_set(game, bits->f8.f0, static_cast<s32>(bits->fC.f0)) &&
+            if (last_bit_set(game, bits->end_word.f0, static_cast<s32>(bits->end_bit.f0)) &&
                 query_exit_game_flag(game) == 0u) {
                 gt_core_holder_destroy(game, &ref);
                 first = pointer_cast<Object_0897B800_first>(list_a->next);

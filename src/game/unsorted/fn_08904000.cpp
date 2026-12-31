@@ -76,8 +76,8 @@ GT_FUNCTION(0x08904E08u, get_distance_along_track_2, Float, (Game &game, Ptr<Obj
     }
     const Ptr<Object_08903B30_cell> group = self->cells + (key << 4u);
     float position = -1.0f;
-    const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(group->f2)));
-    const u32 start = static_cast<u32>(static_cast<s32>(static_cast<s16>(group->f4)));
+    const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(group->length)));
+    const u32 start = static_cast<u32>(static_cast<s32>(static_cast<s16>(group->start)));
     const u32 end = start + length;
     if (!(signed_of(start) < signed_of(end))) {
         return position;
@@ -271,10 +271,10 @@ GT_FUNCTION(0x089061D0u, func_089061D0, Void, (Game &game, Ptr<Object_0890153C> 
 
 GT_FUNCTION(0x08906304u, evaluate_plane_at_point, Float, (Game &game, Ptr<Vector4> self, Ptr<Object_08885790_position> object)) {
     float x_term = float_at(game, object);
-    float position_y = float_of(object->f4);
+    float position_y = float_of(object->position_y);
     const float answer = self->x;
     float y_term = self->y;
-    const float position_z = float_of(object->f8);
+    const float position_z = float_of(object->position_z);
     const float answer_2 = hot::psp_mul(answer, x_term);
     y_term = hot::psp_mul(y_term, position_y);
     x_term = self->z;
@@ -343,7 +343,7 @@ GT_FUNCTION(0x08906498u, apply_keyframes_if_ready, Void, (Game &game, Ptr<Object
     }
     if (holds == 0u) return;
     const Ptr<Object_0890638C_object> object = self->f0;
-    const Ptr<Object_08906498_inner> inner = object->f14;
+    const Ptr<Object_08906498_inner> inner = object->inner;
     apply_child_keyframes(game, inner->f48);
 }
 
@@ -497,7 +497,7 @@ GT_FUNCTION(0x08907AA0u, count_inner_steps, Word, (Game &game, Ptr<Object_08907A
 // Binary search over 124-byte records by their float key: index of the last one not above x, or -1.
 GT_FUNCTION(0x08907B3Cu, find_record_index_by_key, Word, (Game &game, Ptr<Object_08907A60> self, float x)) {
     const Ptr<Object_08907A60_origin> records = self->records;
-    if (x < records->f4) return 0xFFFFFFFFu;
+    if (x < records->begin) return 0xFFFFFFFFu;
     s32 high = static_cast<s32>(self->record_count);
     if (high <= 0) return 0xFFFFFFFFu;
     s32 low = 0;

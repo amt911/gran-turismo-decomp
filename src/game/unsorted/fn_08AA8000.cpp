@@ -202,8 +202,8 @@ GT_FUNCTION(0x08AA9744u, destroy_string_range_containers, Word, (Game &game, Ptr
     GT_FRAME(0x20u);
     self->method_table = methods_08CD5358;
     const Ptr<Object_08AA961C_list> vector = self + 0x38u;
-    release_string_range_2(game, vector->f0, vector->f4);
-    const Ptr<u32> begin = vector->f0;
+    release_string_range_2(game, vector->begin, vector->end);
+    const Ptr<u32> begin = vector->begin;
     if (begin != 0u) {
         free_memory(game, begin);
     }
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08AA98E4u, Class_08CD5358_construct, Word, (Game &game, Ptr<Object
     tail->string_tree.entry.f0 = 0u;
     tail->string_tree.parent.root = 0u;
     tail->string_tree.leftmost.f0 = address_of(tail->string_tree);
-    self->f20.string_tree.entry.f4 = 0u;
+    self->f20.string_tree.entry.key = 0u;
     self->f20.string_tree.entry.fC = 0u;
     self->f20.string_tree.entry.f8 = 0u;
     return head;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08AA9960u, Class_08CD5358_construct_2, Void, (Game &game, Ptr<Obje
     self->f20.string_tree.entry.f0 = 0u;
     self->f20.string_tree.parent.root = 0u;
     self->f20.string_tree.leftmost.f0 = address_of(self->f20.string_tree);
-    self->f20.string_tree.entry.f4 = 0u;
+    self->f20.string_tree.entry.key = 0u;
     self->f20.string_tree.entry.fC = 0u;
     self->f20.string_tree.entry.f8 = 0u;
 }
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08AA9AC8u, find_named_entry_value, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08AA9D34u, write_key_stamp, Void, (Game &game, Ptr<Object_08AA9BEC> self, Ptr<u32> key)) {
     GT_FRAME(0x10u);
     const u32 value = get_or_assign_key_stamp(game, self, key);
-    const Ptr<Object_08A71B00> object = self->f4;
+    const Ptr<Object_08A71B00> object = self->key_stamp;
     if (object == 0u) gt_core_null_object_check(game);
     frame.close();
     write_variable_length_integer(game, object, value);

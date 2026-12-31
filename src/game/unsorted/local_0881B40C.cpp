@@ -78,10 +78,10 @@ u32 checked_object(Game &game, u32 handle) {
 GT_FUNCTION(0x0881B40Cu, deserialize_from_buffer, Word, (Game &game, Ptr<Object_0881A774> self, Ptr<Object_0881B40C_1> source)) {
     GT_FRAME(0x10u);
     free_member_buffer(game, self);
-    initialize_entry_table(game, self, source->f0);
+    initialize_entry_table(game, self, source->entry_count);
     copy_blocks(game, self, source, 0x30u);
 
-    const Ptr<Object_0881B40C_first> first = address_of(source->f30);
+    const Ptr<Object_0881B40C_first> first = address_of(source->first_entry);
     u32 result = gt_libc_memcpy(game, self->entries, address_of(first->f0), self->f0[0u].f0 * 34u);
 
     const u32 records = first + self->f0[0u].f0 * 34u;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x088223A4u, define_structure_with_seven_members, Word, (Game &game,
         Symbol_release(game, frame.at(spec.name_slot));
     }
 
-    const Ptr<Object_08808D54> target = self->f0;
+    const Ptr<Object_08808D54> target = self->target;
     if (target == 0u) (void)gt_core_null_object_check(game);
     define_holder_by_name(game, target, pointer_cast<Object_08A7CE50_1>(&local_78));
     const u32 built = local_78;

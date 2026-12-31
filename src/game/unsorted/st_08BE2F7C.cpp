@@ -168,14 +168,14 @@ GT_FUNCTION(0x08BE3F0Cu, add_free_block, Void, (Game &game, Ptr<Object_08BE3F0C>
     const Ptr<Object_08ACD7F4_1> lock = address_of(list->lock);
     const Ptr<Object_08BE3F0C_head> node = static_cast<u32>(operator_new(game, 0x1Cu));
     if (node == 0u) return;
-    node->f14 = x;
-    node->f18 = y;
+    node->x = x;
+    node->y = y;
     node->fC = 0u;
     node->f10 = 0u;
     gt_libc_page_heap_heap_lock(game, lock);
     node->f0 = list + 4u;
     node->f4 = 0u;
-    node->f8 = list->free_head;
+    node->next = list->free_head;
     const Ptr<Object_08BE3F0C_head> head = list->free_head;
     if (head != 0u) head->f4 = node;
     list->free_head = node;

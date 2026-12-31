@@ -57,7 +57,7 @@ GT_FUNCTION(0x088A693Cu, serialize_selected_block, Word, (Game &game, Ptr<Object
     const u32 size = func_088A5740(game);
     gt_libc_memset(game, buffer, 0u, size);
     copy_chunks_r273(game, buffer, record + 4u, 0x30u);
-    const s32 level = record->f8;
+    const s32 level = record->level;
     const u32 block = record + static_cast<u32>(level) * 384u + 0x30u;
     copy_chunks_r273(game, buffer + 0x30u, block + 8u, 0x180u);
     return buffer + size;

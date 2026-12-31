@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B35254u, gt_libc_free, Void, (Game &game, u32 ptr)) {
         const Ptr<Object_08B35254_entry> entry = table + static_cast<u32>(index) * kEntryStride;
         const Ptr<Object_08B34E44_2> page = entry->f10;
         const Ptr<Object_08B35254_base> base = entry->f14;
-        const u32 size_class = page->f14;
+        const u32 size_class = page->size_class;
 
         // The slot the pointer falls in (large classes hold one block per page).
         Ptr<Object_08B35254_base> slot = base;
@@ -65,18 +65,18 @@ GT_FUNCTION(0x08B35254u, gt_libc_free, Void, (Game &game, u32 ptr)) {
             const s32 number = quotient(static_cast<s32>(ptr - base), static_cast<s32>(size));
             slot = base + size * static_cast<u32>(number);
         }
-        slot->f0 = page->f10;
-        page->f10 = slot;
-        const u32 free_count = (page->f1A + 1u) & 0xFFFFu;
-        page->f1A = free_count;
+        slot->f0 = page->base;
+        page->base = slot;
+        const u32 free_count = (page->free_count + 1u) & 0xFFFFu;
+        page->free_count = free_count;
 
         if (free_count == 1u) {
             // First free slot: unlink the page from the full list ...
-            const Ptr<Object_08B34E44_2> prev = page->f4;
-            const Ptr<Object_08B34E44_2> next = page->f8;
-            if (prev != 0u) prev->f8 = next;
+            const Ptr<Object_08B34E44_2> prev = page->prev;
+            const Ptr<Object_08B34E44_2> next = page->next;
+            if (prev != 0u) prev->next = next;
             else put(game, kHeap + kFullPages + size_class * 4u, next);
-            if (next != 0u) next->f4 = prev;
+            if (next != 0u) next->prev = prev;
 
             // ... and insert it into the class's pages with free slots, by descending address.
             const Ptr<Object_08B35254_head_slot> head_slot = kHeap + kPagesWithFree + size_class * 4u;
@@ -87,17 +87,17 @@ GT_FUNCTION(0x08B35254u, gt_libc_free, Void, (Game &game, u32 ptr)) {
                 before = 0u;
                 head_slot->f0 = page;
             } else {
-                for (after = before->f8; after != 0u && !(after < page); after = before->f8) {
+                for (after = before->next; after != 0u && !(after < page); after = before->next) {
                     before = after;
                 }
-                before->f8 = page;
+                before->next = page;
             }
-            page->f4 = before;
-            page->f8 = after;
-            if (after != 0u) after->f4 = page;
+            page->prev = before;
+            page->next = after;
+            if (after != 0u) after->prev = page;
         }
 
-        if (page->f1A == page->f18) {
+        if (page->free_count == page->capacity) {
             gt_libc_page_heap_release_page(game, kHeap, size_class, page);
             gt_libc_page_heap_remove_page_entry(game, kHeap, word(game, table_out), static_cast<u32>(index));
         }

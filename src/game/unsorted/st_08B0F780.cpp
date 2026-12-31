@@ -162,8 +162,8 @@ GT_FUNCTION(0x08B11148u, get_greatest_or_selected_value, DoubleWord, (Game &game
 GT_FUNCTION(0x08B130D4u, binary_search_folded_name_table, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1257C> table, Ptr<u8> text, u32 length)) {
     GT_FRAME(0x40u);
     const u32 fold = table_08C92BC0;
-    const u32 header_high = u8_at(game, fold + table->f1);
-    const u32 header = u8_at(game, fold + table->f0) | header_high << 8;
+    const u32 header_high = u8_at(game, fold + table->offset_high);
+    const u32 header = u8_at(game, fold + table->offset_low) | header_high << 8;
     u32 high = bit_field(header, 1, 11);
     if (high == 0u) {
         return 0u;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08B147E0u, open_indexed_slot_file, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         const u32 found = refresh_verified_slot(game, self);
         u32 result = found;
-        slot->f0 = found;
+        slot->index = found;
         if (signed_of(found) > 0 && signed_of((result = open_file_at_offset(game, self, address_of(self->path_buffer), offset))) >= 0) return result;
     }
     return open_file_at_offset(game, self, self + 0xACu, word(game, self + 0x254u) + offset);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08B147E0u, open_indexed_slot_file, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B14864u, Class_08CD7D60_queue_file_read_request, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<Object_08B1065C_1> request)) {
     GT_FRAME(0xB0u);
     const Ptr<Object_08B1065C_object> file = request->f8;
-    if (file->f7C != 0u) {
+    if (file->kind != 0u) {
         return 0xFFFFFFFFu;
     }
     const u32 found = frame.at(0x50u);
@@ -233,12 +233,12 @@ GT_FUNCTION(0x08B14864u, Class_08CD7D60_queue_file_read_request, Word, (Game &ga
     call_virtual(game, self, 0xA0u, {found, self, file});
     copy_struct_120(game, record, found, 64u);
     copy_struct_120(game, file + 0xA8u, record, 60u);
-    if (file->fA8[0u] != 0u) {
+    if (file->args[0u] != 0u) {
         return 0xFFFFFFFFu;
     }
     const u32 index = word(game, record + 0x3Cu);
-    const u32 field_C0 = file->fA8[6u];
-    slot.f0 = 0xFFFFFFFFu;
+    const u32 field_C0 = file->args[6u];
+    slot.index = 0xFFFFFFFFu;
     const u32 result = open_indexed_slot_file(game, self, index, &slot);
     if (signed_of(result) < 0) {
         request->f4 = 9u;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08B14864u, Class_08CD7D60_queue_file_read_request, Word, (Game &ga
     cell->f4 = offset;
     cell->fC = field_C0;
     cell->f8 = 0u;
-    cell->f10 = slot.f0;
+    cell->f10 = slot.index;
     request->cell = cell;
     return result;
 }

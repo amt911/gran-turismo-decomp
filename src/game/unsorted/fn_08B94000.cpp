@@ -609,17 +609,17 @@ GT_FUNCTION(0x08B9687Cu, func_08B9687C, Void, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08B96974u, insert_string_element, Void, (Game &game, Ptr<Object_08871614_1> self, Ptr<Object_088B0AA0> position, Ptr<Object_088B0AA0> value)) {
     constexpr u32 kEmptyString = data_shared_empty_cell;
     GT_FRAME(0x30u);
-    u32 end = self->f4;
-    if (end != self->f8) {
+    u32 end = self->end;
+    if (end != self->capacity) {
         if (end != 0u) {
             copy_construct_string(game, end, end - 4u);
-            end = self->f4;
+            end = self->end;
         }
         end += 4u;
         const u32 temporary = frame.at(4u);
-        self->f4 = end;
+        self->end = end;
         copy_construct_string(game, temporary, value);
-        const Ptr<Object_088B0AA0> new_end = self->f4;
+        const Ptr<Object_088B0AA0> new_end = self->end;
         const s32 shifts = static_cast<s32>((new_end - 8u - position)) >> 2;
         if (shifts > 0) {
             u32 destination = new_end - 4u;
@@ -638,7 +638,7 @@ GT_FUNCTION(0x08B96974u, insert_string_element, Void, (Game &game, Ptr<Object_08
         }
         return;
     }
-    Ptr<Object_088B0AA0> begin = self->f0;
+    Ptr<Object_088B0AA0> begin = self->begin;
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (size == 0x3FFFFFFFu) throw_length_error(game, text_08C9F840);
     u32 capacity = 1u;
@@ -658,17 +658,17 @@ GT_FUNCTION(0x08B96974u, insert_string_element, Void, (Game &game, Ptr<Object_08
     }
     if (allocate) {
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
-        begin = self->f0;
+        begin = self->begin;
     }
     const Ptr<Object_088B0AA0> head = copy_four_byte_string_range(game, begin, position, block);
     if (head != 0u) copy_construct_string(game, head, value);
-    const Ptr<Object_088B0AA0> tail = copy_four_byte_string_range(game, position, self->f4, head + 4u);
-    release_string_range(game, pointer_cast<u32>(self->f0), self->f4);
-    const Ptr<Object_088B0AA0> old = self->f0;
+    const Ptr<Object_088B0AA0> tail = copy_four_byte_string_range(game, position, self->end, head + 4u);
+    release_string_range(game, pointer_cast<u32>(self->begin), self->end);
+    const Ptr<Object_088B0AA0> old = self->begin;
     if (old != 0u) gt_libc_free(game, old);
-    self->f8 = block + bytes;
-    self->f4 = tail;
-    self->f0 = block;
+    self->capacity = block + bytes;
+    self->end = tail;
+    self->begin = block;
 }
 
 GT_FUNCTION(0x08B96E34u, func_08B96E34, Word, (Game &game)) {
@@ -874,12 +874,12 @@ GT_FUNCTION(0x08B9733Cu, func_08B9733C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B97344u, Class_08CBFB70_destroy, Word, (Game &game, Ptr<Object_08B97344> self)) {
-    self->f0 = methods_08CBFB70;
+    self->method_table = methods_08CBFB70;
     return methods_08CBFB70;
 }
 
 GT_FUNCTION(0x08B97354u, Class_08CBFB70_destroy_and_free, Void, (Game &game, Ptr<Object_08B97344> self)) {
-    self->f0 = methods_08CBFB70;
+    self->method_table = methods_08CBFB70;
     operator_delete(game, self);
 }
 
@@ -921,7 +921,7 @@ GT_FUNCTION(0x08B97408u, Class_08CBFAF0_get_value_past_cached, Word, (Game &game
         u32 result = 0u;
         const u32 answer = self->cached_value;
         if (answer != 0u) {
-            const u32 reported = call_pointer(game, self->method_table->f20, {self}).v0;
+            const u32 reported = call_pointer(game, self->method_table->cached_method, {self}).v0;
             result = reported - self->cached_value;
         }
         return result;
@@ -1130,7 +1130,7 @@ GT_FUNCTION(0x08B977DCu, Class_08CBFBB0_call_child_virtual, Word, (Game &game, P
     if (child == 0u) return child;
     {
         const Ptr<Object_08B973E0_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->virtual_method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }

@@ -44,7 +44,7 @@ GT_FUNCTION(0x088E77D0u, record_delta_at_key, Void, (Game &game, Ptr<Object_088E
         difference = self->delta;
     }
     const Ptr<Object_088DB0AC_table> table = Ptr<Object_0888B208>(next)->method_table;
-    call_address(game, table->f78, {next, index, difference, 0u});
+    call_address(game, table->delta_callback, {next, index, difference, 0u});
 }
 
 // Increments the signed counter at self+0x53C modulo 32; returns the new value.

@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A8964Cu, hFileStream_register_members, Word, (Game &game, Ptr<Ob
     const u32 node = frame.at(4u);
     // The virtual method is looked up before the node is built.
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 method = table->f108;
+    const u32 method = table->registration_method;
     String_from_text(game, node, text_08CB1A40, frame.at(1u));
     call_address(game, method, {self, node});
     const u32 head = word(game, node);

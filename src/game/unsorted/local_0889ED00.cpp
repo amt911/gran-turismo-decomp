@@ -78,41 +78,41 @@ GT_FUNCTION(0x0889ED00u, Class_08CC2420_destroy_and_free, Void, (Game &game, Ptr
     self->method_table = pointer_cast<Object_08B8EB80_table>(methods_08CC2420);
     const Ptr<Object_0889ED00_listener> listener = self->view.f4;
     if (listener != 0u) {
-        call_pointer(game, *listener->f0, {listener, self->view.f0});
+        call_pointer(game, *listener->callback, {listener, self->view.f0});
         self->view.f4 = 0u;
         self->view.f0 = 0u;
     }
     release_shared_pointer(game, address_of(self->f28));
-    const Ptr<Object_0889ED00_record> record = pointer_cast<Object_0889ED00_record>(self->f24.f0);
-    RecursiveLock_acquire(game, address_of(record->f0));
-    if (record->f0.node.f0 == 0u) {
-        RecursiveLock_release(game, address_of(record->f0));
-        const Ptr<Object_0889ED00_pending> pending = record->f0.node.f8.f4;
+    const Ptr<Object_0889ED00_record> record = pointer_cast<Object_0889ED00_record>(self->f24.user);
+    RecursiveLock_acquire(game, address_of(record->recursive_lock));
+    if (record->recursive_lock.node.f0 == 0u) {
+        RecursiveLock_release(game, address_of(record->recursive_lock));
+        const Ptr<Object_0889ED00_pending> pending = record->recursive_lock.node.f8.interrupt_state;
         if (pending != 0u) {
-            call_pointer(game, *pending->f0, {pending, record->f0.node.f8.f0});
-            record->f0.node.f8.f4 = 0u;
-            record->f0.node.f8.f0 = 0u;
+            call_pointer(game, *pending->callback, {pending, record->recursive_lock.node.f8.count});
+            record->recursive_lock.node.f8.interrupt_state = 0u;
+            record->recursive_lock.node.f8.count = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, record);
     } else {
-        const u32 remaining = record->f0.node.f0 - 1u;
-        record->f0.node.f0 = remaining;
+        const u32 remaining = record->recursive_lock.node.f0 - 1u;
+        record->recursive_lock.node.f0 = remaining;
         Ptr<Object_0889ED00_first> first = 0u;
         Ptr<Object_0889ED00_pending> second = 0u;
-        if (record->f0.node.f0 == 0u) {
-            const Ptr<Object_0889ED00_first> pair = record->f0.node.f8.f0;
+        if (record->recursive_lock.node.f0 == 0u) {
+            const Ptr<Object_0889ED00_first> pair = record->recursive_lock.node.f8.count;
             if (pair != 0u) {
-                second = record->f0.node.f8.f4;
+                second = record->recursive_lock.node.f8.interrupt_state;
                 first = pair;
-                record->f0.node.f8.f0 = 0u;
-                record->f0.node.f8.f4 = 0u;
+                record->recursive_lock.node.f8.count = 0u;
+                record->recursive_lock.node.f8.interrupt_state = 0u;
             }
-            if (u8_at(game, record + 0x30u) != 0u) (void)pulse_first_waiter(game, address_of(record->f0));
+            if (u8_at(game, record + 0x30u) != 0u) (void)pulse_first_waiter(game, address_of(record->recursive_lock));
         }
-        RecursiveLock_release(game, address_of(record->f0));
-        if (first != 0u) (void)call_pointer(game, first->f0->f8, {first});
-        if (second != 0u) (void)call_pointer(game, *second->f0, {second, first});
+        RecursiveLock_release(game, address_of(record->recursive_lock));
+        if (first != 0u) (void)call_pointer(game, first->method_table->f8, {first});
+        if (second != 0u) (void)call_pointer(game, *second->callback, {second, first});
     }
     for (const u32 offset : {0x20u, 0x18u, 0x10u, 8u}) {
         const Ptr<Object_0889ED00_counted> counted = word(game, self + offset);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08BED9A0u, Class_08CCDE20_read_element_vector, Void, (Game &game, 
         for (u32 i = 0u; i != n; ++i) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCDE38, self->fC->begin + 0x30u * i);
-            call_pointer(game, vtable->f8, {target, desc, vtable});
+            call_pointer(game, vtable->read_method, {target, desc, vtable});
             descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
         }
         return;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C0D538u, Class_08CCFCC8_read_element_list, Void, (Game &game, Pt
         for (u32 i = 0u; i != n; ++i) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCFCE0, self->fC->begin + (i << 6u));
-            call_pointer(game, vtable->f8, {target, desc, vtable});
+            call_pointer(game, vtable->read_method, {target, desc, vtable});
             descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
         }
         return;
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08C11D08u, Class_08CCFFA8_serialize_element_vector, Void, (Game &g
         for (u32 i = 0u; i != n; ++i) {
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCFFC0, self->fC->begin + 0x60u * i);
-            call_pointer(game, vtable->f8, {target, desc, vtable});
+            call_pointer(game, vtable->read_method, {target, desc, vtable});
             descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
         }
         return;

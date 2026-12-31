@@ -40,7 +40,7 @@ GT_FUNCTION(0x089AAB80u, set_position_to_widget_center, Void, (Game &game, Ptr<O
     bits(local_14) = 0u;
     bits(local_18) = 0u;
     bits(local_1C) = 0u;
-    const Ptr<Vector4> record = address_of(object->fA0);
+    const Ptr<Vector4> record = address_of(object->position);
     if (result != 0u) {
         get_screen_box(game, result, &local_10, &local_14, &local_18, &local_1C);
     } else if (address_of(local_10) != record) {
@@ -58,8 +58,8 @@ GT_FUNCTION(0x089AAB80u, set_position_to_widget_center, Void, (Game &game, Ptr<O
     gt_libc_page_heap_heap_lock(game, data_position_pair_lock);
     const float fy = local_4;
     const float fx = local_0;
-    object->fE8 = fy;
-    object->fE4 = fx;
+    object->position_y = fy;
+    object->position_x = fx;
     gt_libc_page_heap_heap_unlock(game, data_position_pair_lock);
 }
 

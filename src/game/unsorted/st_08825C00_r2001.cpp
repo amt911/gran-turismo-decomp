@@ -57,13 +57,13 @@ GT_FUNCTION(0x088362ACu, access_filter_gains, Word, (Game &game, u32 result, u32
             const Ptr<Object_088362AC_array> array = holder;
             const Ptr<Object_088362AC_child> child = word(game, array->f14 + offset);
             if (child == 0u) gt_core_null_object_check(game);
-            const u32 method = child->f0->f54;
+            const u32 method = child->method_table->f54;
             low_word_before(game, method);
             return call_pointer(game, method, {child}).f0;
         };
-        values->fC = read_child(0u);
-        values->f10 = read_child(4u);
-        values->f14 = read_child(8u);
+        values->first_gain = read_child(0u);
+        values->second_gain = read_child(4u);
+        values->third_gain = read_child(8u);
         const Ptr<Object_088362AC_array_v2> array = holder;
         if (array == 0u) gt_core_null_object_check(game);
         const u32 first = array->f14;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088362ACu, access_filter_gains, Word, (Game &game, u32 result, u32
             float_before(game, 0.0f);
             fourth = read_child(0xCu);
         }
-        values->f18 = fourth;
+        values->fourth_gain = fourth;
         return gt_core_holder_destroy(game, &holder);
     }
     ArrayObject_make(game, &holder, 4u);
@@ -87,28 +87,28 @@ GT_FUNCTION(0x088362ACu, access_filter_gains, Word, (Game &game, u32 result, u32
     };
     {
         const Ptr<Object_088362AC_array_v3> array = holder;
-        const float value = values->fC;
+        const float value = values->first_gain;
         const u32 target = array->f14;
         make(address_of(local_C), value);
         assign(target, &local_C);
     }
     {
         const Ptr<Object_088362AC_array_v4> array = holder;
-        const float value = values->f10;
+        const float value = values->second_gain;
         const u32 target = array->f14 + 4u;
         make(address_of(local_8), value);
         assign(target, &local_8);
     }
     {
         const Ptr<Object_088362AC_array_v5> array = holder;
-        const float value = values->f14;
+        const float value = values->third_gain;
         const u32 target = array->f14 + 8u;
         make(address_of(local_4), value);
         assign(target, &local_4);
     }
     {
         const Ptr<Object_088362AC_array_v6> array = holder;
-        const float value = values->f18;
+        const float value = values->fourth_gain;
         const u32 target = array->f14 + 0xCu;
         make(address_of(local_0), value);
         assign(target, &local_0);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
     const u32 record = frame.at(0x90u);
     hArray_new_object(game, &list);
     func_0893600C(game, record);
-    const u32 maker_object = slot->f0;
+    const u32 maker_object = slot->maker;
     if (maker_object == 0u) gt_core_null_object_check(game);
     const u32 maker = call_virtual(game, maker_object, 0x3Cu, {maker_object}).v0;
     const s32 count = signed_of(SpecDB_get_car_label_count(game));

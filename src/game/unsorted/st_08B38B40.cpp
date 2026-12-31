@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B39484u, func_08B39484, Void, (Game &game, Ptr<Object_08B38C00> 
     self->method_table = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     self->reference_count = 0u;
     self->f8 = 0u;
-    const Ptr<Object_08C4F1B4> member = source->f4;
+    const Ptr<Object_08C4F1B4> member = source->member;
     self->fC = methods_08CDA8F8;
     self->buffer = member;
     if (member != 0u) retain_block(game, member);

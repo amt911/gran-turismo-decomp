@@ -72,7 +72,7 @@ GT_FUNCTION(0x088B75D8u, compute_transformed_rect_corners, Word, (Game &game, Pt
     f[8] = float(x3->first_corner[0u].f4);
     f[10] = float(x2->first_corner[0u].f4);
     f[7] = float(x3->x1);
-    f[9] = float(Ptr<Object_088B75D8_1>(x6)->fC.first_corner[0u].f0);
+    f[9] = float(Ptr<Object_088B75D8_1>(x6)->fC.first_corner[0u].head);
     f[6] = float(Ptr<Object_088B75D8_1>(x6)->fC.y1);
     f[3] = ordered_mul_left(f[11], f[8]);
     f[0] = ordered_mul_left(f[10], f[7]);
@@ -82,10 +82,10 @@ GT_FUNCTION(0x088B75D8u, compute_transformed_rect_corners, Word, (Game &game, Pt
     f[4] = ordered_mul_left(f[7], f[9]);
     f[0] = ordered_sub_left(f[0], f[3]);
     f[5] = ordered_sub_left(f[5], f[2]);
-    f[12] = float(Ptr<Object_088B75D8_1>(x6)->f0);
+    f[12] = float(Ptr<Object_088B75D8_1>(x6)->x_coordinate);
     f[1] = ordered_sub_left(f[1], f[4]);
-    f[2] = float(Ptr<Object_088B75D8_1>(x6)->f4);
-    f[3] = float(Ptr<Object_088B75D8_1>(x6)->f8);
+    f[2] = float(Ptr<Object_088B75D8_1>(x6)->y_coordinate);
+    f[3] = float(Ptr<Object_088B75D8_1>(x6)->z_coordinate);
     put(game, x29 + static_cast<u32>(208), std::bit_cast<u32>(f[0]));
     u32 x1 = (16256u << 16u);
     f[0] = std::bit_cast<float>(x1);
@@ -356,7 +356,7 @@ GT_FUNCTION(0x088B75D8u, compute_transformed_rect_corners, Word, (Game &game, Pt
     x12->x2 = f[5];
     x3 = address_of(x11->fC);
     x4 = (x11 + static_cast<u32>(24));
-    x12->first_corner[0u].f0 = f[0];
+    x12->first_corner[0u].head = f[0];
     x6 = (x14 + 0u);
     x13 = (x29 + static_cast<u32>(136));
     x12->first_corner[0u].f4 = f[1];
@@ -372,7 +372,7 @@ GT_FUNCTION(0x088B75D8u, compute_transformed_rect_corners, Word, (Game &game, Pt
     f[10] = float(x4->x1);
     f[9] = float(x11->fC.y1);
     f[8] = float(x3->x1);
-    f[6] = float(x11->fC.first_corner[0u].f0);
+    f[6] = float(x11->fC.first_corner[0u].head);
     f[7] = float(x3->first_corner[0u].f4);
     f[1] = ordered_mul_left(f[8], f[9]);
     f[2] = ordered_mul_left(f[11], f[6]);
@@ -393,9 +393,9 @@ GT_FUNCTION(0x088B75D8u, compute_transformed_rect_corners, Word, (Game &game, Pt
     put(game, x29 + static_cast<u32>(200), std::bit_cast<u32>(f[8]));
     put(game, x29 + static_cast<u32>(204), 0u);
     put(game, x29 + static_cast<u32>(220), 0u);
-    f[0] = float(x11->f0);
-    f[1] = float(x11->f4);
-    f[2] = float(x11->f8);
+    f[0] = float(x11->x_coordinate);
+    f[1] = float(x11->y_coordinate);
+    f[2] = float(x11->z_coordinate);
     put(game, x29 + static_cast<u32>(240), std::bit_cast<u32>(f[0]));
     x1 = (16256u << 16u);
     f[0] = std::bit_cast<float>(x1);

@@ -187,7 +187,7 @@ GT_FUNCTION(0x0882E548u, MOrganizer_setDataSynchronizeAtStart, Void, (Game &game
     const Ptr<Object_0882E548_target> target = func_0885EDF8(game, found);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
     const u32 inverse = call_virtual(game, object, 0x30u, {object}).v0 ^ 1u;
-    target->f5BE = inverse;
+    target->data_sync_start = inverse;
     adhoc_new_integer_object(game, frame.at(0u), 0u);
     hand_over_303(game.rt, game.ctx, destination, frame.at(0u));
 }
@@ -237,7 +237,7 @@ GT_FUNCTION(0x0882FA68u, MOrganizer_setLoopSessionMode, Void, (Game &game, u32 d
     const Ptr<Object_0881B068> found = func_088294D0(game, value);
     const Ptr<Object_0882FA68_target> target = func_0885EDF8(game, found);
     gt_core_holder_destroy(game, &temporary);
-    target->f5BA = flag;
+    target->loop_session_mode = flag;
     adhoc_new_integer_object(game, frame.at(0u), 0u);
     hand_over_303(game.rt, game.ctx, destination, frame.at(0u));
 }

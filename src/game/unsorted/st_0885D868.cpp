@@ -22,9 +22,9 @@ using namespace structured;
 // Fills row a1 of the table a0 from a2 (0x08897470 on the 48-byte cell at +0x58), marks its byte at +0x40 and sets its word at +0x44 to -1.
 GT_FUNCTION(0x0885D868u, set_row_cell, Void, (Game &game, Ptr<Object_0885D868> table, u32 row, Ptr<Object_0885C1D0_3> source)) {
     GT_FRAME(0x10u);
-    assign_from(game, address_of(table->f58[row]), source);
-    table->f40[row] = 1u;
-    table->f44[row] = 0xFFFFFFFFu;
+    assign_from(game, address_of(table->row_data[row]), source);
+    table->row_flags[row] = 1u;
+    table->row_values[row] = 0xFFFFFFFFu;
 }
 
 // Copies (0x08897470) the cell of row a2 of the table a0 into row a1 and gives row a1 the word at +0x118 of column a2, unless that word is -1.
@@ -41,7 +41,7 @@ GT_FUNCTION(0x0885D8CCu, apply_column_to_row, Void, (Game &game, Ptr<Object_0885
 GT_FUNCTION(0x0885D9E4u, count_used_spare_entries, Word, (Game &game, Ptr<Object_0885D9E4> table)) {
     u32 used = 0u;
     for (u32 i = 0u; i < 2u; ++i) {
-        if (table->f118[i] != 0xFFFFFFFFu) ++used;
+        if (table->spare_entry_indices[i] != 0xFFFFFFFFu) ++used;
     }
     return used;
 }
@@ -73,14 +73,14 @@ GT_FUNCTION(0x0885E22Cu, get_driving_line_disp_flag, Word, (Game &game, u32 obje
 GT_FUNCTION(0x0885E570u, get_record_link_index, Word, (Game &game, Ptr<Object_0885E4D0> self, u32 index)) {
     const Ptr<Object_0885E570_entry> entry = address_of(self->entry_table->f4120[index]);
     s32 result = -1;
-    if (entry->f18 == 0u) result = entry->f1E;
+    if (entry->f18 == 0u) result = entry->record_link_index;
     return static_cast<u32>(result);
 }
 
 // Calls 0x0885E170 on the object self points to, the other arguments unchanged.
 GT_FUNCTION(0x0885EF5Cu, is_target_busy, Word, (Game &game, Ptr<Object_0885EF5C> self)) {
     GT_FRAME(0x10u);
-    return is_busy_3(game, self->f0);
+    return is_busy_3(game, self->target);
 }
 
 // When the flag enabled_word is set: asks 0x088DA588 about the handle of a0 and calls virtual +0x1C of the answer with 1;
@@ -91,13 +91,13 @@ GT_FUNCTION(0x0885F6ECu, notify_slot_selected_object, Void, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0885F6EC_data> data = self->f0;
-        const Ptr<Object_08865F04_2> handle = data->f5AC;
+        const Ptr<Object_08865F04_2> handle = data->handle;
         if (enabled == 0u) return;
         const Ptr<Object_0885F6EC_object> object = get_slot_selected_object(game, handle, slot);
         if (object != 0u) {
-            const Ptr<Object_0885F6EC_table> table = object->f0;
+            const Ptr<Object_0885F6EC_table> table = object->table;
             low_word_before(game, table);
-            call_address(game, table->f1C, {object, 1u});
+            call_address(game, table->target, {object, 1u});
         }
         if (refresh == 0u) return;
     }

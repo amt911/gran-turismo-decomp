@@ -208,10 +208,10 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08B72004u, pack_float_from_fields, Float, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B72564, local_0, 0u);
-    local_0.f0 = first;
-    local_0.f4 = second;
-    local_0.f8 = third;
-    local_0.fC = fourth;
+    local_0.first_part = first;
+    local_0.second_part = second;
+    local_0.third_part = third;
+    local_0.fourth_part = fourth;
     return pack_float(game, &local_0);
 }
 

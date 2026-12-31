@@ -675,7 +675,7 @@ GT_FUNCTION(0x08A568ECu, stRecord_find_member_with_fallback, Word, (Game &game, 
     low_word_before(game, object->method_table);
     const Ptr<Object_08A5623C_table> answer_2 = object->method_table;
     low_word_before(game, answer_2);
-    return call_address(game, answer_2->f10C, {object, a, b}).v0;
+    return call_address(game, answer_2->fallback_method, {object, a, b}).v0;
 }
 
 GT_FUNCTION(0x08A56B28u, stRecord_take_or_empty, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A56B28_1> source)) {

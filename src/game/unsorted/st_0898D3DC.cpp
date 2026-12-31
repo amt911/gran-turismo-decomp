@@ -155,7 +155,7 @@ GT_FUNCTION(0x08993668u, get_valid_node, Word, (Game &game, Ptr<Object_08966DA4>
     gt_libc_page_heap_heap_lock(game, &g_scrollbar_node_mutex);
     const Ptr<Object_08993668_result> node = pointer_cast<Object_08993668_result>(self->column_flags.begin);
     Ptr<Object_08993668_result> result = 0u;
-    if (node != 0u && node->f4 != 0u) result = node;
+    if (node != 0u && node->is_valid != 0u) result = node;
     gt_libc_page_heap_heap_unlock(game, &g_scrollbar_node_mutex);
     return result;
 }

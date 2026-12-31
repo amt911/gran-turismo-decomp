@@ -43,9 +43,9 @@ using namespace st_08862A90;
 // Argument 0 is the owner; returns 1 when the counts agree and every item is accepted, else 0.
 GT_FUNCTION(0x08862A90u, is_replay_matching_entries, Word, (Game &game, Ptr<Object_08862A90> owner)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08862A90_base> base = owner->f0;
-    const Ptr<Object_08891534> group = address_of(base->f3F80);
-    const Ptr<Object_08865F04_2> table = base->f5AC;
+    const Ptr<Object_08862A90_base> base = owner->base;
+    const Ptr<Object_08891534> group = address_of(base->group);
+    const Ptr<Object_08865F04_2> table = base->table;
     if (has_valid_replay_header_2(game, pointer_cast<Object_08891608>(group)) == 0u || attach_held_replay_buffer(game, group) == 0u) {
         return 0u;
     }
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08862A90u, is_replay_matching_entries, Word, (Game &game, Ptr<Obje
                     create_car_parameter(game, &item, 0u);
                     send_entry_value_by_id(game, source, index, &item);
                     const Ptr<Object_088909BC_result> entry = get_entry_address_for_group_check(game, source, index);
-                    const u32 key = __builtin_bswap32(entry->f0);
+                    const u32 key = __builtin_bswap32(entry->key);
                     ++index;
                     const Ptr<Object_088A41CC> holder = get_entry_vehicle_2(game, table, key);
                     const bool accepted = holder != 0u && has_same_car_code_2(game, holder, address_of(item)) != 0u;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08869254u, create_and_start_child_objects, Void, (Game &game, Ptr<
         call_virtual(game, again, 0x30u, {again, 0u});
         last = owner->second_child;
         const Ptr<Object_08869254_table> table = last->method_table;
-        target = table->f30;
+        target = table->target;
     }
     call_address(game, target, {last, 0u});
 }
@@ -324,7 +324,7 @@ GT_FUNCTION(0x08869BB4u, set_entry_rotation_by_key, Void, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
-        const u32 found = func_0886A020(game, address_of(self->f1B0), key, value);
+        const u32 found = func_0886A020(game, address_of(self->object_registry), key, value);
         if (found != 0u) {
             const u32 member = get_child(game, found, 4u);
             const u32 object = cast_to_static_type_2(game, member);

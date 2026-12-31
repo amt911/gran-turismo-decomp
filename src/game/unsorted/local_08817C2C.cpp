@@ -25,18 +25,18 @@ GT_FUNCTION(0x08817C2Cu, load_records_from_array, Word, (Game &game, Ptr<Object_
     GT_FRAME(0xC0u);
     const u32 local = frame.at(4u);
     func_08817988(game, pointer_cast<Object_08817988>(self));
-    store_queried_value(game, address_of(self->f0));
-    self->f0 = source->f0;
-    const s32 count = static_cast<s32>(source->f4);
+    store_queried_value(game, address_of(self->queried_value));
+    self->queried_value = source->f0;
+    const s32 count = static_cast<s32>(source->count);
     const u32 entries = source + 8u;
     for (u32 index = 0u; index != 0x64u; ++index) {
         if (static_cast<s32>(index) < count) {
             for (u32 byte = 0u; byte < 0x94u; ++byte) {
                 put_byte(game, local + byte, static_cast<u8>(u8_at(game, (entries + index * 0x94u + byte))));
             }
-            const u32 target = self + 4u + self->f4.write_position * 0x94u + 0x10u;
+            const u32 target = self + 4u + self->record_ring.write_position * 0x94u + 0x10u;
             for (u32 byte = 0u; byte < 0x94u; ++byte) put_byte(game, target + byte, static_cast<u8>(u8_at(game, (local + byte))));
-            add_ring_entries(game, address_of(self->f4), 1u);
+            add_ring_entries(game, address_of(self->record_ring), 1u);
         }
     }
     return entries + 0x94u * 0x64u;

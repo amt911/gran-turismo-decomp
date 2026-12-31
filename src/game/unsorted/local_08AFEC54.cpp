@@ -131,8 +131,8 @@ GT_FUNCTION(0x08AFFCF4u, update_bounding_box, Word, (Game &game, Ptr<Object_08AF
     maximum->f8 = 0xFF7FFFFFu;
     maximum->f4 = 0xFF7FFFFFu;
     const Ptr<Object_08B00484_1> pool = self->pool;
-    Ptr<Object_08AFFCF4_block> block = address_of(pool->f80);
-    const Ptr<Object_08AFFCF4_result> end = address_of(block->f0[pool->f7E]);
+    Ptr<Object_08AFFCF4_block> block = address_of(pool->block);
+    const Ptr<Object_08AFFCF4_result> end = address_of(block->f0[pool->index]);
     put(game, frame.at(0xA0u), end);
     if (block == end) return end;
     for (;;) {

@@ -112,14 +112,14 @@ GT_FUNCTION(0x08983F74u, apply_object_draw_settings, Void, (Game &game, Ptr<Obje
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end != word(rt, vector + 8u))`; `if (end != 0u) (void)call_set(rt, ctx, 0x08B88F44u, {end, end - 4u});`; `if (signed_of(moved) > 0)`; `for (u32 done = 0u; done != moved; ++done)`; `if (size == 0x3FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CB2DA0u});`; `bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;`; `if (e != 0u) (void)call_set(rt, ctx, 0x08B88F44u, {e, value});`
 GT_FUNCTION(0x08C30AD0u, insert_string, Void, (Game &game, Ptr<Object_08C30AD0> vector, Ptr<u32> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
-    const u32 end = vector->f4;
-    if (end != vector->f8) {
+    const u32 end = vector->end;
+    if (end != vector->capacity) {
         if (end != 0u) (void)String_copy(game, end, end - 4u);
-        const u32 grown = vector->f4 + 4u;
-        vector->f4 = grown;
+        const u32 grown = vector->end + 4u;
+        vector->end = grown;
         GT_LOCAL(u32, temp, 4u);
         String_copy(game, pointer_cast<Object_08B88F44>(&temp), value);
-        const u32 top = vector->f4;
+        const u32 top = vector->end;
         u32 source = top - 8u;
         const u32 moved = static_cast<u32>(signed_of(source - position) >> 2);
         if (signed_of(moved) > 0) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C30AD0u, insert_string, Void, (Game &game, Ptr<Object_08C30AD0> 
         release_cell(game, temp, frame.at(0u));
         return;
     }
-    const Ptr<u32> begin = vector->f0;
+    const Ptr<u32> begin = vector->begin;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     if (size == 0x3FFFFFFFu) (void)throw_length_error(game, text_08CB2DA0);
     u32 bytes = 4u;
@@ -144,15 +144,15 @@ GT_FUNCTION(0x08C30AD0u, insert_string, Void, (Game &game, Ptr<Object_08C30AD0> 
         bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;
     }
     const Ptr<u32> block = allocate_memory(game, bytes, 4u);
-    const u32 e = copy_string_range(game, vector->f0, position, block);
+    const u32 e = copy_string_range(game, vector->begin, position, block);
     if (e != 0u) (void)String_copy(game, e, value);
-    const u32 last = copy_string_range(game, position, vector->f4, e + 4u);
-    release_string_range_3(game, vector->f0, vector->f4);
-    const Ptr<u32> old_begin = vector->f0;
+    const u32 last = copy_string_range(game, position, vector->end, e + 4u);
+    release_string_range_3(game, vector->begin, vector->end);
+    const Ptr<u32> old_begin = vector->begin;
     if (old_begin != 0u) (void)free_memory(game, old_begin);
-    vector->f8 = block + bytes;
-    vector->f4 = last;
-    vector->f0 = block;
+    vector->capacity = block + bytes;
+    vector->end = last;
+    vector->begin = block;
 }
 
 } // namespace gt::game

@@ -57,7 +57,7 @@ GT_FUNCTION(0x0884C03Cu, mRaceParameter_serialize_to_map, Word, (Game &game, Ptr
     hMap_new_object(game, &local_1C);
     const Ptr<Object_0884C03C_target> target = local_1C;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 virtual_call = target->f0->fA0;
+    const u32 virtual_call = target->method_table->fA0;
     Symbol_from_text(game, &local_8, text_08C9D04C);
     const Ptr<hSymbol> made = allocate_memory(game, 0x18u, 0x4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(made));
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0884C03Cu, mRaceParameter_serialize_to_map, Word, (Game &game, Ptr
     pack_to_buffer(game, pointer_cast<Object_088D51BC>(first), word(game, local_20 + 0x14u));
     const Ptr<Object_0884C03C_second_target> second_target = local_1C;
     if (second_target == 0u) gt_core_null_object_check(game);
-    const u32 second_virtual = second_target->f0->fA0;
+    const u32 second_virtual = second_target->method_table->fA0;
     Symbol_from_text(game, &local_0, text_08C9D054);
     const Ptr<hSymbol> second_made = allocate_memory(game, 0x18u, 0x4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(second_made));
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0884C49Cu, mCarThin_construct_4, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x10u);
     constexpr u32 kVtable = methods_of_mCarThin;
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = kVtable;
+    self->method_table = kVtable;
     self->f18 = 0xFFFFFFFFu;
     self->f1C = 0xFFFFFFFFu;
     self->f22 = 0u;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x0884C4E4u, mCarThin_construct, Void, (Game &game, Ptr<Object_0884C
     GT_FRAME(0x10u);
     constexpr u32 kVtable = methods_of_mCarThin;
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = kVtable;
+    self->method_table = kVtable;
     self->f18 = 0xFFFFFFFFu;
     self->f1C = 0xFFFFFFFFu;
     self->f22 = 0u;
@@ -222,9 +222,9 @@ GT_FUNCTION(0x0884C8E8u, mCarThin_stack_num, Void, (Game &game, u32 out, u32 loo
         mCarThin_holder_from(game, &sp[2], lookup_source);
         const Ptr<Object_0884C8E8_object> object = sp[2];
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0884C8E8_node> node = source->f0;
+        const Ptr<Object_0884C8E8_node> node = source->node;
         if (node == 0u) gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, node->f0->f3C, {node}).v0;
+        const u32 value = call_pointer(game, node->method_table->f3C, {node}).v0;
         object->f22 = static_cast<u16>(value);
         gt_core_holder_destroy(game, &sp[2]);
     } else {
@@ -258,7 +258,7 @@ GT_FUNCTION(0x0884C9D0u, mCarThin_color, Void, (Game &game, u32 out, u32 source,
         if (target == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_0884C9D0_object> object = holder->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        target->f20 = static_cast<u16>(call_pointer(game, object->f0->f3C, {object}).v0);
+        target->f20 = static_cast<u16>(call_pointer(game, object->method_table->f3C, {object}).v0);
         gt_core_holder_destroy(game, &local_8);
         return;
     }
@@ -462,7 +462,7 @@ GT_FUNCTION(0x0884DB04u, set_type_from_script, Void, (Game &game, u32, u32 sourc
     (void)gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_0884DB04_object> object = x->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 result = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 result = call_pointer(game, object->method_table->f3C, {object}).v0;
     (void)CarDriverParameter_set_type(game, value, result);
 }
 
@@ -480,9 +480,9 @@ GT_FUNCTION(0x0884DCA4u, mCarDriverParameter_destroy_and_free, Void, (Game &game
     {
         GT_FRAME(0x10u);
         if (const Ptr<Object_0884DCA4_owner> owner = pointer_cast<Object_0884DCA4_owner>(self->handle.f4); owner != 0u) {
-            call_pointer(game, *owner->f0, {owner, self->handle.f0});
+            call_pointer(game, *owner->method_table, {owner, self->handle.member});
             self->handle.f4 = 0u;
-            self->handle.f0 = 0u;
+            self->handle.member = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -501,7 +501,7 @@ GT_FUNCTION(0x0884F2C4u, mCarDriverParameter_construct_3, Word, (Game &game, Ptr
     self->method_table = methods_of_mCarDriverParameter;
     const Ptr<Object_08866510_4> block = static_cast<u32>(operator_new(game, 0x30u));
     copy_mcar_driver_parameter(game, block, argument_value);
-    self->handle.f0 = block;
+    self->handle.member = block;
     u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         const u32 granted = static_cast<u32>(cxa_guard_acquire(game, kGuard)); result = granted;
@@ -525,7 +525,7 @@ GT_FUNCTION(0x0884F37Cu, mCarDriverParameter_construct, Void, (Game &game, Ptr<m
     self->method_table = methods_of_mCarDriverParameter;
     const Ptr<Object_08866510_4> member = static_cast<u32>(operator_new(game, 0x30u));
     Class_08CC1FF0_construct(game, member);
-    self->handle.f0 = member;
+    self->handle.member = member;
     const Ptr<Object_0884F37C_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = &g_car_driver_parameter_is_ready;
     const Ptr<u32> object = &g_car_driver_parameter_methods;

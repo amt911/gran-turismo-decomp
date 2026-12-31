@@ -243,13 +243,13 @@ GT_FUNCTION(0x08B38E74u, parse_character_class, Word, (Game &game, Ptr<Object_08
     }
     // success path 08B390DC
     const Ptr<Object_08B39484_1> slot = address_of(text->slot);
-    const Ptr<Object_08C4F1B4> old = slot->f4;
+    const Ptr<Object_08C4F1B4> old = slot->member;
     if (old != 0u) {
         const u32 count = old->reference_count - 1u;
         old->reference_count = count;
         if (count == 0u) call_own_slot(game, old, 0x4u);
     }
-    slot->f4 = made;
+    slot->member = made;
     made->reference_count += 1u;
     return 0u;
 }

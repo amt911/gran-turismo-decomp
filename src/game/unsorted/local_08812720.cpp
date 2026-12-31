@@ -39,9 +39,9 @@ std::array<float, 4> record_floats(Game &game, u32 address) {
 // The divisions are signed (the asm multiplies by 0x66666667); v0 = the callee's.
 GT_FUNCTION(0x08812720u, draw_three_digit_number, Void, (Game &game, Ptr<Object_08812720> self, u32 n)) {
     GT_FRAME(0x20u);
-    const Ptr<mImageShape> window = self->f28;
+    const Ptr<mImageShape> window = self->window;
     if (window == 0u) return;
-    const Ptr<u32> list = address_of(self->f210);
+    const Ptr<u32> list = address_of(self->list);
     if (get_vertex_count(game, window) != 0xCu) {
         window->digit_count = 6u;
         resize_vertices(game, window, 0xCu);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08812720u, draw_three_digit_number, Void, (Game &game, Ptr<Object_
         const float xs[3] = {0.0f, std::bit_cast<float>(0x41B80000u), std::bit_cast<float>(0x42380000u)};
         for (u32 i = 0u; i != 6u; ++i) {
             set_glyph_quad(game, pointer_cast<Object_0880E024>(list), window, 2u * i, 0x38u, xs[i % 3u], 1.0f);
-            set_vertex_color(game, window, 2u * i + 1u, self->f23C + (i < 3u ? 0xA0u : 0x80u));
+            set_vertex_color(game, window, 2u * i + 1u, self->base_color + (i < 3u ? 0xA0u : 0x80u));
         }
     }
     const u32 ones = n - 10u * static_cast<u32>(quotient(signed_of(n), 10));

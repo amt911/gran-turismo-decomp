@@ -56,7 +56,7 @@ GT_FUNCTION(0x0896716Cu, mWidget_get_pack_shrink_x, Word, (Game &game, Ptr<Objec
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     if (mWidget_get_packing(game, self) != 0u) {
         const Ptr<Object_08966CF0_block> object = self->packing;
-        if ((object->f30 & 0x400u) != 0u) {
+        if ((object->flags & 0x400u) != 0u) {
             return 1u;
         }
     }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089671B4u, mWidget_get_pack_shrink_y, Word, (Game &game, Ptr<Objec
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
     if (mWidget_get_packing(game, self) != 0u) {
         const Ptr<Object_08966CF0_block> object = self->packing;
-        if ((object->f30 & 0x800u) != 0u) {
+        if ((object->flags & 0x800u) != 0u) {
             return 1u;
         }
     }

@@ -69,8 +69,8 @@ GT_FUNCTION(0x08AA1DE8u, read_uint64_big_endian, Void, (Game &game, Ptr<Object_0
     const u32 buffer = frame.at(0u);
     const u32 method = self->f0->f110;
     call_pointer(game, method, {self, buffer, 8u});
-    destination->f0 = 0u;
-    destination->f4 = 0u;
+    destination->low = 0u;
+    destination->high = 0u;
     u32 low = 0u;
     u32 high = 0u;
     for (u32 cursor = buffer; cursor != buffer + 8u; ++cursor) {
@@ -78,8 +78,8 @@ GT_FUNCTION(0x08AA1DE8u, read_uint64_big_endian, Void, (Game &game, Ptr<Object_0
         high = (high << 8) | (low >> 24);
         low = (low << 8) | byte;
     }
-    destination->f0 = low;
-    destination->f4 = high;
+    destination->low = low;
+    destination->high = high;
 }
 
 // Reads a string of n = 0x08A71C1C(stream) bytes into the holder *a1 (0x08B86674, made unique by 0x08B88FF8
@@ -89,12 +89,12 @@ GT_FUNCTION(0x08AA1F40u, read_variable_length_string, Void, (Game &game, Ptr<Obj
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     const u32 n = read_variable_length_number(game, stream);
     if (n == 0u) return;
-    resize_byte_string_fill(game, address_of(text->f0), n, 0u);
-    u32 body = text->f0;
+    resize_byte_string_fill(game, address_of(text->string), n, 0u);
+    u32 body = text->string;
     const u32 method = stream->f0->f110;
     if (signed_of(word(game, body - 4u)) >= 0) {
         String_leak_hard(game, pointer_cast<u32>(text));
-        body = text->f0;
+        body = text->string;
     }
     frame.close();
     call_address(game, method, {stream, body, n});

@@ -26,12 +26,12 @@ GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game,
     Holder_copy_3(game, address_of(first_slot), pointer_cast<u32>(pair));
     Holder_make_empty(game, address_of(second_slot));
     if (static_cast<s32>(count) >= 2 && address_of(second_slot) != pair + 4u) {
-        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(&second_slot), pair->f4);
+        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(&second_slot), pair->finish_callback);
     }
     const Ptr<Object_08A3B330> object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
     set_data_and_holders(game, object, 0x08809740u, object_slot, &first_slot, &second_slot);
-    gt_core_holder_destroy(game, &second_slot.f0);
+    gt_core_holder_destroy(game, &second_slot.holder);
     gt_core_holder_destroy(game, &first_slot.holder);
     gt_core_holder_destroy(game, &object_slot);
 }

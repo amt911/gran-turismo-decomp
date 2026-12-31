@@ -87,12 +87,12 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
     GT_LOCAL(u32, spare, 4u);
     const Ptr<Object_088414AC_vector> vector = address_of(Ptr<Object_088414AC_object_v2>(object)->f14);
     Holder_make_empty(game, address_of(spare));
-    const u32 size = static_cast<u32>(signed_of(vector->f4 - Ptr<Object_088414AC_object_v2>(object)->f14.f0) >> 2);
+    const u32 size = static_cast<u32>(signed_of(vector->end - Ptr<Object_088414AC_object_v2>(object)->f14.f0) >> 2);
     const u32 first = Ptr<Object_088414AC_object_v2>(object)->f14.f0;
     if (used < size) {
-        erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), first + (used << 2), Ptr<Object_088414AC_object_v2>(object)->f14.f4);
+        erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), first + (used << 2), Ptr<Object_088414AC_object_v2>(object)->f14.end);
     } else {
-        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.f4, used - size, &spare);
+        fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.end, used - size, &spare);
     }
     gt_core_holder_destroy(game, &spare);
     if (out != address_of(list)) (void)gt_core_holder_reset(game, out, list);

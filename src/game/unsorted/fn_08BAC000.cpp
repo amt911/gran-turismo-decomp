@@ -596,13 +596,13 @@ GT_FUNCTION(0x08BAD568u, Class_08CC2530_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_0889E258_control> owner = self->owner;
         self->method_table = methods_08CC2530;
         if (owner != 0) {
-            const u32 uses = owner->f4;
-            owner->f4 = uses - 1u;
+            const u32 uses = owner->use_count;
+            owner->use_count = uses - 1u;
             if (uses == 1u) {
-                call_pointer(game, owner->f0->f8, {owner});
-                const u32 weak = owner->f8;
-                owner->f8 = weak - 1u;
-                if (weak == 1u) call_pointer(game, owner->f0->fC, {owner});
+                call_pointer(game, owner->vtable->f8, {owner});
+                const u32 weak = owner->weak_count;
+                owner->weak_count = weak - 1u;
+                if (weak == 1u) call_pointer(game, owner->vtable->method, {owner});
             }
         }
         self->method_table = methods_08CC2548;
@@ -1698,10 +1698,10 @@ GT_FUNCTION(0x08BAF680u, lock_weak_reference, Void, (Game &game, Ptr<Object_08BA
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
-            const u32 uses = control->f4;
+            const u32 uses = control->use_count;
             if (uses == 0u) break;
-            if (control->f4 == uses) {
-                control->f4 = uses + 1u;
+            if (control->use_count == uses) {
+                control->use_count = uses + 1u;
                 break;
             }
         }
@@ -1753,14 +1753,14 @@ GT_FUNCTION(0x08BAF6D4u, assign_shared_pair, Void, (Game &game, Ptr<Object_08BAF
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): p - 12 == 0x08D75298 (beq to the epilogue: v0 is the address left in v0 by the addiu before the branch, the delay slot only saves ra) and a positive count (the call; blez skips it, its delay slot a3 = 0 runs on both paths, and p is read again after the call).
 GT_FUNCTION(0x08BAFF30u, make_string_unshareable, Void, (Game &game, Ptr<Object_08BAFF30> self)) {
     constexpr u32 kEmpty = data_shared_empty_cell;
-    u32 p = self->f0;
+    u32 p = self->string_data;
     if (p - 12u == kEmpty) {
         return;
     }
     if (static_cast<s32>(word(game, p - 4u)) > 0) {
         GT_FRAME(0x10u);
         (void)resize_string_gap(game, pointer_cast<Object_08B943A0>(self), 0u, 0u, 0u);
-        p = self->f0;
+        p = self->string_data;
     }
     put(game, p - 4u, 0xFFFFFFFFu);
 }

@@ -47,8 +47,8 @@ GT_FUNCTION(0x088F6DFCu, init_with_sphere_properties, Void, (Game &game, Ptr<Obj
     initialize_record_2(game, object, first, second, pointer_cast<Object_088F7364_3>(&sphere));
 
     const Ptr<Object_088F6DFC_block> block = address_of(object->sphere_block);
-    const float scaled = sphere.fC * 0.5f * sphere.f4;
-    const float divisor = sphere.f8;
+    const float scaled = sphere.area * 0.5f * sphere.f4;
+    const float divisor = sphere.mass;
     block->f0 = field_00;
     block->f4 = 27.0f;
     block->f18 = scaled / divisor;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x088FB8F8u, copy_and_clip_segment, Word, (Game &game, Ptr<float> se
     GT_FRAME(0x20u);
     gt_libc_memmove(game, pointer_cast<u8>(first), first_source, 0xCu);
     gt_libc_memmove(game, pointer_cast<u8>(second), second_source, 0xCu);
-    return is_segment_in_bounds(game, self, address_of(first->f0), address_of(second->f0), 0u);
+    return is_segment_in_bounds(game, self, address_of(first->x), address_of(second->f0), 0u);
 }
 
 } // namespace gt::game

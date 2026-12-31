@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A32B74u, mXml_construct_2, Word, (Game &game, Ptr<Object_08A32B7
 // Then clears the object's state (+0, +4, +8) and destroys the removed holder.
 GT_FUNCTION(0x08A32F9Cu, pop_stack_entry, Word, (Game &game, Ptr<Object_08A3233C> object)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A32F9C_end_slot> end_slot = address_of(object->f40C);
+    const Ptr<Object_08A32F9C_end_slot> end_slot = address_of(object->end_slot);
     const u32 answer = func_08A3233C(game, object);
     if (answer != 0u) {
         GT_LOCAL(u32, holder, 8u);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A32F9Cu, pop_stack_entry, Word, (Game &game, Ptr<Object_08A3233C
     }
     object->f0 = 0u;
     object->f8 = 0u;
-    object->f4 = 0u;
+    object->count = 0u;
     const Ptr<u32> end = end_slot->f0 - 4u;
     end_slot->f0 = end;
     return gt_core_holder_destroy(game, end);

@@ -688,7 +688,7 @@ GT_FUNCTION(0x08A61DD4u, set_cursor_to_index, Word, (Game &game, Ptr<Object_08A6
             GT_FRAME(0x10u);
             (void)gt_core_null_object_check(game);
         }
-        slot = object->f1C + (i << 2);
+        slot = object->slots + (i << 2);
     }
     const Ptr<Object_08A61DD4_result> result = slot;
     self->cursor = slot;
@@ -723,8 +723,8 @@ GT_FUNCTION(0x08A61E58u, hThread_is_alive, Word, (Game &game, u32 out, u32 sourc
 GT_FUNCTION(0x08A62908u, print_entries_in_reverse, Void, (Game &game, Ptr<Object_08A62908> object, Ptr<Object_08A62908_1> destination)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 begin = object->f24;
-    const Ptr<u32> end = object->f28;
+    const u32 begin = object->begin;
+    const Ptr<u32> end = object->end;
     put(game, frame.at(8u), 0u);
     put(game, frame.at(0xCu), 0u);
     put(game, frame.at(0x10u), 0u);

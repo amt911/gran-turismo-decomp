@@ -42,7 +42,7 @@ GT_FUNCTION(0x08876664u, construct_five_shared_pairs, Word, (Game &game, Ptr<Obj
     self->f0 = 0u;
     for (u32 offset = 4u; offset <= 0x28u; offset += 4u) put(game, self + offset, 0u);
 
-    Ptr<Object_08876664_pair_value> pair_value = address_of(self->f4);
+    Ptr<Object_08876664_pair_value> pair_value = address_of(self->pair_values);
     u32 index = 0;
     do {
         const Ptr<Object_088756C8> object = static_cast<u32>(operator_new(game, 0x38u));
@@ -72,13 +72,13 @@ GT_FUNCTION(0x08876664u, construct_five_shared_pairs, Word, (Game &game, Ptr<Obj
         ignore_variadic_arguments(game, frame.at(4u), object, object);
 
         // Both new words are read back from the frame: ignore_variadic_arguments gets its address and can change them.
-        const u32 old_control = pair_value->f4;
+        const u32 old_control = pair_value->control;
         const u32 new_object = local_0;
         const u32 old_object = pair_value->f0;
         const u32 new_control = word(game, frame.at(4u));
         local_0 = old_object;
         pair_value->f0 = new_object;
-        pair_value->f4 = new_control;
+        pair_value->control = new_control;
         put(game, frame.at(4u), old_control);
         if (old_control != 0u && own_count_down(game, old_control + 4u)) {
             call_virtual(game, old_control, 8u, {old_control, old_control});

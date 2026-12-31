@@ -195,12 +195,12 @@ GT_FUNCTION(0x089762F4u, make_float_pair_array, Void, (Game &game, u32 result, P
     ArrayObject_make(game, &container, 2u);
 
     const u32 first_slot = word(game, container + 0x14u);
-    adhoc_new_float_object(game, address_of(first_box), pair->f0);
+    adhoc_new_float_object(game, address_of(first_box), pair->x);
     if (first_slot != address_of(first_box)) gt_core_holder_reset(game, first_slot, first_box);
     gt_core_holder_destroy(game, &first_box);
 
     const u32 elements = word(game, container + 0x14u);
-    adhoc_new_float_object(game, address_of(second_box), pair->f4);
+    adhoc_new_float_object(game, address_of(second_box), pair->y);
     const u32 second_slot = elements + 4u;
     if (second_slot != address_of(second_box)) gt_core_holder_reset(game, second_slot, second_box);
     gt_core_holder_destroy(game, &second_box);

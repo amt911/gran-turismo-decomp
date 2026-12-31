@@ -17,7 +17,7 @@ GT_FUNCTION(0x0888FEB4u, get_entry_id, Word, (Game &game, u32 self, u32 index)) 
         GT_FRAME(0x10u);
         return func_0888F550(game, self);
     }();
-    const Ptr<Object_0888FEB4_table> table = __builtin_bswap32(base->fDC);
+    const Ptr<Object_0888FEB4_table> table = __builtin_bswap32(base->table);
     const u32 result = __builtin_bswap32(table[index].f0);
     return result;
 }

@@ -22,7 +22,7 @@ GT_FUNCTION(0x0880B938u, update_menu_locked, Word, (Game &game, Ptr<Object_0880B
         GT_FRAME(0x20u);
         const float shortest = float_of(0x3C888889u);
         const float longest = float_of(0x3D4CCCCEu);
-        float interval = static_cast<float>(source->fF0) * float_of(0x358637BDu);
+        float interval = static_cast<float>(source->interval) * float_of(0x358637BDu);
         if (interval < shortest) {
             interval = shortest;
         } else if (!(interval < longest)) {

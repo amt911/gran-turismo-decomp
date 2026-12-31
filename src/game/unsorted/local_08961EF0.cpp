@@ -75,10 +75,10 @@ GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_
     const Ptr<Object_08BE079C_2> job = static_cast<u32>(operator_new(game, 0x88u));
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(job));
     job->f30 = 0x08BE2F7Cu;
-    job->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
+    job->method_table = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
     job->f38 = first;
     job->f20 = 0u;
-    job->f24 = 0u;
+    job->weak_block = 0u;
     job->f28 = 0u;
     job->f2C = 0u;
     job->f34 = 0u;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_
     job->f4C = shared_b;
     retain_block(game, shared_b);
 
-    String_construct_characters(game, address_of(job->f50), name, frame.at(0u));
+    String_construct_characters(game, address_of(job->text), name, frame.at(0u));
     job->f58 = value_58;
     job->f54 = word(game, frame.at(0x10u));
     job->f5C = value_5c;
@@ -119,9 +119,9 @@ GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_
     const Ptr<Object_08BE068C> handle = static_cast<u32>(operator_new(game, 0x14u));
     handle->f4 = 1u;
     handle->f8 = 1u;
-    handle->f0 = methods_08CC68A8;
-    handle->fC = job;
-    handle->f10 = owner;
+    handle->method_table = methods_08CC68A8;
+    handle->child = job;
+    handle->owner = owner;
     RecursiveLock_acquire(game, address_of(owner->f0));
     add_owner_reference(game, owner);
     put(game, frame.at(0x8u), handle);

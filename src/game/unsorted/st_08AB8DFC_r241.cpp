@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AB8DFCu, measure_block_peak_and_rms, Float, (Game &game, Ptr<u32
 GT_FUNCTION(0x08ABA618u, func_08ABA618, Word, (Game &game, Ptr<Object_08ABA43C> object, u32 first, u32 second, u32 third, u32 flag_word, float number)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ABA600_vtable> table = object->method_table;
-    const u32 method = table->f30;
+    const u32 method = table->first_method;
     low_word_before(game, table);  // v0 as the target finds it
     return call_address(game, method, {object, first, second, third, flag}, {0.0f, number}).v0;
 }

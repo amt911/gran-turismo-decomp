@@ -127,9 +127,9 @@ GT_FUNCTION(0x08863630u, refresh_cached_shared_objects, Void, (Game &game, Ptr<O
     self->shared_members.entry_vector.fC = head;
     if (first != current) adopt_holder(game, self + 0x450Cu, first);
     const u32 middle = word(game, frame.at(0x10u));
-    const u32 previous = state->fC;
+    const u32 previous = state->previous;
     const u32 second = word(game, frame.at(0x14u));
-    state->f8 = middle;
+    state->middle = middle;
     if (second != previous) adopt_holder(game, state + 0xCu, second);
     release_block(game, word(game, frame.at(0x14u)));
     release_block(game, word(game, frame.at(0xCu)));

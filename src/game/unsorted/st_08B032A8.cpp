@@ -104,12 +104,12 @@ GT_FUNCTION(0x08B058A0u, apply_impulses_and_store_values, Void, (Game &game, Ptr
     const Ptr<Object_08B058A0_row> rows_end = row + self->row_count * 4u;
     Ptr<Object_08B00E90_base> source = pointer_cast<Object_08B00E90_base>(self->begin);
     while (row != rows_end) {
-        const s32 weight = row->f0;
+        const s32 weight = row->weight;
         Ptr<float> out = address_of(other->node_array.begin->f0[weight].f34[0u]);
         if (row->f2 > 0) {
             // The count is read again after every store.
             for (s32 k = 0; k < row->f2; ++k) {
-                const float value = source->f0[0u].f60;
+                const float value = source->neighbours[0u].f60;
                 ++source;
                 *out = value;
                 ++out;

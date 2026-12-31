@@ -51,26 +51,26 @@ GT_FUNCTION(0x088738FCu, update_sprite_slices, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    u32 busy = self->f8;
+    u32 busy = self->busy;
     if (busy == 0u) {
-        const Ptr<Object_088738FC_entry> entry = current_entry_024(game, self->f14);
+        const Ptr<Object_088738FC_entry> entry = current_entry_024(game, self->entry_table);
         if (entry != 0u) busy = entry->f8;
     }
     if (busy != 0u) return func_08AF7CB8(game, busy);
 
     u32 size = 0u;
-    const Ptr<Object_088738FC_sized> sized = current_entry_024(game, self->fC);
-    if (sized != 0u && sized->f2C != 0u) size = sized->f8->f10;
+    const Ptr<Object_088738FC_sized> sized = current_entry_024(game, self->sized_table);
+    if (sized != 0u && sized->has_size != 0u) size = sized->size_source->f10;
 
-    const Ptr<Object_088738FC_table> table = self->fC;
+    const Ptr<Object_088738FC_table> table = self->sized_table;
     u32 extent = 0u;
     const Ptr<Object_088738FC_entry_v2> entry = current_entry_024(game, table);
     if (entry != 0u && entry->f2C != 0u) extent = entry->f8->fC;
 
-    u32 buffer = self->f4;
+    u32 buffer = self->buffer;
     if (buffer == 0u) {
         const Ptr<Object_088738FC_source> source = current_entry_024(game, table);
-        if (source != 0u && source->f2C != 0u) buffer = source->f10;
+        if (source != 0u && source->has_buffer != 0u) buffer = source->buffer;
     }
 
     if (buffer != 0u && signed_of(size) > 0 && signed_of(extent) > 0) {

@@ -31,7 +31,7 @@ using namespace structured;
 
 // 0x08ACC0EC: j 0x08ACBC10; lw self, 0x0(self)
 GT_FUNCTION(0x08ACC0ECu, func_08ACC0EC, Word, (Game &game, Ptr<Object_08ACC0EC> self)) {
-    return run_when_not_busy(game, self->f0);
+    return run_when_not_busy(game, self->busy_object);
 }
 
 // 0x08ACC0F4 (a0 = holder): 0x08ACC0EC(holder); when the object at +4 exists, its vtable[0] is called with
@@ -42,8 +42,8 @@ GT_FUNCTION(0x08ACC0F4u, shut_down_and_release_handle_2, Word, (Game &game, Ptr<
     const Ptr<Object_08ACC0F4_object> object = self->f4;
     if (object == 0u) return result;
     const u32 target = object->f0->f0;
-    result = call_pointer(game, target, {object, self->f0}).v0;
-    self->f0 = 0u;
+    result = call_pointer(game, target, {object, self->busy_object}).v0;
+    self->busy_object = 0u;
     self->f4 = 0u;
     return result;
 }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08ACC2BCu, Class_08CD6AA0_construct, Void, (Game &game, Ptr<Object
     Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
     self->method_table = methods_08CD6AA0;
     RecursiveLock_reset(game, address_of(self->recursive_lock));
-    self->recursive_lock.node.f8.f0 = 0u;
+    self->recursive_lock.node.f8.count = 0u;
     put8(game, self + 0x8Cu, 0u);
     put8(game, self + 0x8Du, 0u);
     self->recursive_lock.node.f4 = 0u;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08ACC4ACu, Class_08CD6AA0_construct_2, Word, (Game &game, Ptr<Obje
     Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
     self->method_table = methods_08CD6AA0;
     const u32 result = RecursiveLock_reset(game, address_of(self->recursive_lock));
-    self->recursive_lock.node.f8.f0 = 0u;
+    self->recursive_lock.node.f8.count = 0u;
     put8(game, self + 0x8Cu, 0u);
     put8(game, self + 0x8Du, 0u);
     self->recursive_lock.node.f4 = 0u;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08ACC504u, Class_08CD6AA0_update_message_dialog, Word, (Game &game
         } else {
             const u32 value = self->f2D8;
             put8(game, self + 0x8Du, 0u);
-            self->recursive_lock.node.f8.f0 = value;
+            self->recursive_lock.node.f8.count = value;
             move_pending_nodes_to_list(game, address_of(self->recursive_lock));
         }
     }
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08ACCD34u, decode_avc_frame, Word, (Game &game, Ptr<Object_08ACCD3
 // 0x08ACCD54 (a1 = object, init_flag = a pointer to a word): tail jump into platform::mpeg_atrac_decode(object[0xB0], object[0xB8], output_buffer, *init_flag)
 // with v0 = object; v0, v1 and f0 are the callee's.
 GT_FUNCTION(0x08ACCD54u, func_08ACCD54, Word, (Game &game, Ptr<Object_08ACCD54>, Ptr<Object_08ACCD54_1> object, u32 output_buffer, Ptr<Object_08ACCD54_3> init_flag)) {
-    const u32 value = init_flag->f0;
+    const u32 value = init_flag->init_flag;
     const Ptr<Object_08ACCD54_second> second = word(game, object + 0xB8u);
     const u32 first = word(game, object + 0xB0u);
     const u32 result = platform::mpeg_atrac_decode(game, first, second, output_buffer, value);
@@ -509,7 +509,7 @@ GT_FUNCTION(0x08ACD920u, run_audio_decode_loop_2, Word, (Game &game, Ptr<Object_
     const u32 lock = state + 0x80u;
     GT_FRAME(0x2050u);
     GT_LOCAL(Object_08ACCD54_3, local_0, 0u);
-    local_0.f0 = 1u;
+    local_0.init_flag = 1u;
     u32 result = 0u;
     u32 attempts = 0u;
     u32 record = frame.at(0xCu);
@@ -550,7 +550,7 @@ GT_FUNCTION(0x08ACD920u, run_audio_decode_loop_2, Word, (Game &game, Ptr<Object_
         }
         put(game, frame.at(0x200Cu), 0x2000u);
         put(game, frame.at(0x2010u), word(game, state + 0xC4u));
-        local_0.f0 = 0u;
+        local_0.init_flag = 0u;
         const u32 waited = wait_until_writable(game, word(game, state + 0xA8u));
         if (waited != 0xFFFFFFFFu) {
             write_elements_blocking(game, word(game, state + 0xA8u), frame.at(0xCu), 1u);
@@ -1020,9 +1020,9 @@ GT_FUNCTION(0x08ACEA8Cu, start_audio_output_thread, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<u8> buffer = static_cast<u32>(gt_libc_memalign(game, 0x40u, 0x2000u));
-    self->fE4 = buffer;
+    self->buffer = buffer;
     gt_libc_memset(game, buffer, 0u, 0x2000u);
-    allocate_channel_slot(game, 0u, 2u, self->fE4, 0x2000u);
+    allocate_channel_slot(game, 0u, 2u, self->buffer, 0x2000u);
     const float value = self->fD8;
     set_channel_volumes_from_floats(game, 0u, value, value);
     self->fED = 1u;
@@ -1033,7 +1033,7 @@ GT_FUNCTION(0x08ACEA8Cu, start_audio_output_thread, Void, (Game &game, Ptr<Objec
     const u32 ticket = get_ranged_priority(game, 3u, 0xFFFFFFFFu);
     const u32 handle = func_08B2E134(game, ticket);
     const u32 answer = create_tagged_thread_record(game, frame.at(8u), address_of(local_0[0]), handle, 0u);
-    self->fE8 = answer;
+    self->answer = answer;
 }
 
 // 0x08ACEB40 (a0 = the table base, a1 = an element index, a2 = the caller's pointer): the element is 0xF0 bytes
@@ -1239,35 +1239,35 @@ GT_FUNCTION(0x08ACF7ECu, Class_08CD6B38_queue_sound_item, Void, (Game &game, Ptr
     const Ptr<Object_08ACF49C_cursor> cursor = queue + 24u;
     {
         GT_FRAME(0x20u);
-        if (const Ptr<Object_08ACF49C_at_> current = chunk->f0; current == 0u) {
+        if (const Ptr<Object_08ACF49C_at_> current = chunk->head; current == 0u) {
             const Ptr<Object_08ACF49C_at_> block = static_cast<u32>(gt_libc_malloc(game, 136u));
-            block->f80 = 0u;
+            block->previous = 0u;
             block->f84 = 0u;
-            chunk->f0 = block;
-            cursor->f0 = block;
-            put(game, queue + 12u, chunk->f0);
-            put(game, queue + 16u, cursor->f0);
-        } else if (cursor->f0 == current + 128u) {
+            chunk->head = block;
+            cursor->current = block;
+            put(game, queue + 12u, chunk->head);
+            put(game, queue + 16u, cursor->current);
+        } else if (cursor->current == current + 128u) {
             const Ptr<Object_08ACF49C_at_> block = static_cast<u32>(gt_libc_malloc(game, 136u));
-            block->f80 = current;
+            block->previous = current;
             block->f84 = 0u;
             current->f84 = block;
-            chunk->f0 = block;
-            cursor->f0 = block;
+            chunk->head = block;
+            cursor->current = block;
         }
     }
-    if (const Ptr<Object_08ACF49C_at_> slot = cursor->f0; slot != 0u) {
+    if (const Ptr<Object_08ACF49C_at_> slot = cursor->current; slot != 0u) {
         slot->f0 = item->f0;
         const Ptr<Object_0889B6B0_control> control = item->f4;
-        slot->f4 = control;
-        if (control != 0u) control->f4 += 1u;
+        slot->control = control;
+        if (control != 0u) control->reference_count += 1u;
     }
-    const Ptr<Object_08ACF49C_at_> next = cursor->f0 + 8u;
-    cursor->f0 = next;
-    if (const Ptr<Object_08ACF49C_at_> current = chunk->f0; next == current + 128u) {
+    const Ptr<Object_08ACF49C_at_> next = cursor->current + 8u;
+    cursor->current = next;
+    if (const Ptr<Object_08ACF49C_at_> current = chunk->head; next == current + 128u) {
         if (const Ptr<Object_08ACF49C_at_> following = current->f84; following != 0u) {
-            cursor->f0 = following;
-            chunk->f0 = following;
+            cursor->current = following;
+            chunk->head = following;
         }
     }
     const u32 answer = word(game, queue + 28u) + 1u;

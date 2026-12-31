@@ -91,7 +91,7 @@ GT_FUNCTION(0x08BEFE64u, make_color_object, Void, (Game &game, u32 object, Ptr<O
     GT_LOCAL(Object_08A03BB8_1, local_0, 0u);
     copy_vec4_over_default_2(game, address_of(local_0), holder);
     const u32 field_10 = holder->color;
-    local_0.f10 = field_10;
+    local_0.color = field_10;
     create_color_object(game, object, &local_0);
 }
 

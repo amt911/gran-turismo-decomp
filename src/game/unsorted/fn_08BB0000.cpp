@@ -557,39 +557,39 @@ GT_FUNCTION(0x08BB2B00u, erase_handle_range, Void, (Game &game, Ptr<Object_08BB2
             const Ptr<Object_08BB2660_head> previous = *slot;
             *slot = node;
             if (previous != 0u) {
-                const u32 uses = previous->f10 - 1u;
-                previous->f10 = uses;
+                const u32 uses = previous->use_count - 1u;
+                previous->use_count = uses;
                 if (uses == 0u) {
-                    const Ptr<Object_08BB2660_head> list = previous->fC;
+                    const Ptr<Object_08BB2660_head> list = previous->previous;
                     Ptr<Object_08BB3B64> holder = get_size_class_pools(game);
                     put(game, frame.at(4u), 4u);
                     Ptr<Object_08BB2660_entry> object = holder->entry;
-                    if (object == 0u || object->f10 != 4u) {
-                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->map.f0);
-                        object = Ptr<Object_08BB2B00_given>(find_upper_bound(game, pointer_cast<u32>(owner), holder->map.f4, frame.at(4u), 0x08BB1B40u))->f0;
+                    if (object == 0u || object->type != 4u) {
+                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->map.begin);
+                        object = Ptr<Object_08BB2B00_given>(find_upper_bound(game, pointer_cast<u32>(owner), holder->map.end, frame.at(4u), 0x08BB1B40u))->f0;
                         holder->entry = object;  // the new object is what the list update below works on
                     }
                     if (list != 0u) {
-                        const Ptr<Object_08BB2660_head> next = object->fC;
-                        object->f1C -= 1u;
-                        list->f0 = next;
-                        object->fC = list;
+                        const Ptr<Object_08BB2660_head> next = object->next;
+                        object->count -= 1u;
+                        list->next = next;
+                        object->next = list;
                     }
-                    previous->fC = 0u;
+                    previous->previous = 0u;
                     release_node_chain(game, pointer_cast<Object_08BB1FF0>(previous));
                     holder = get_size_class_pools(game);
                     put(game, frame.at(4u), 0x14u);
                     object = holder->entry;
-                    if (object == 0u || object->f10 != 0x14u) {
-                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->map.f0);
-                        object = Ptr<Object_08BB2B00_given_v2>(find_upper_bound(game, pointer_cast<u32>(owner), holder->map.f4, frame.at(4u), 0x08BB1B40u))->f0;
+                    if (object == 0u || object->type != 0x14u) {
+                        const Ptr<Object_08BB2B00_owner> owner = pointer_cast<Object_08BB2B00_owner>(holder->map.begin);
+                        object = Ptr<Object_08BB2B00_given_v2>(find_upper_bound(game, pointer_cast<u32>(owner), holder->map.end, frame.at(4u), 0x08BB1B40u))->f0;
                         holder->entry = object;  // the new object is what the list update below works on
                     }
                     if (previous != 0u) {
-                        const Ptr<Object_08BB2660_head> next = object->fC;
-                        object->f1C -= 1u;
-                        previous->f0 = next;
-                        object->fC = previous;
+                        const Ptr<Object_08BB2660_head> next = object->next;
+                        object->count -= 1u;
+                        previous->next = next;
+                        object->next = previous;
                     }
                 }
             }

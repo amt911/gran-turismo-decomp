@@ -78,12 +78,12 @@ GT_FUNCTION(0x08A424A0u, store_items_as_xml_string, Void, (Game &game, u32 owner
     GT_LOCAL(Object_08A42370, built, 0xCu);
     serialize_items_to_xml(game, &built, entry, &text, 0u);
     GT_LOCAL(u32, target, 0x10u);
-    StringObject_make(game, &target, &built.f0);
+    StringObject_make(game, &target, &built.string);
     const u32 value = target;
     if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
     gt_core_holder_destroy(game, &target);
       // the upper half of the empty string's address
-    release_string_802(game.rt, game.ctx, built.f0, frame.at(0x1u));
+    release_string_802(game.rt, game.ctx, built.string, frame.at(0x1u));
     release_string_802(game.rt, game.ctx, text, frame.at(0x0u));
     gt_core_holder_destroy(game, &holder);
 }

@@ -108,7 +108,7 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
     const Ptr<Object_0896D850_children> list = address_of(self->children);
     func_089B8BA0(game, pointer_cast<Object_089B8804>(list));
     Ptr<Object_0896E9F4_node> node = other->node;
-    const Ptr<Object_08808D54> extra = list->fC;
+    const Ptr<Object_08808D54> extra = list->first_child;
     while (node != 0u) {
         clone_object(game, pointer_cast<Object_08A77444>(&local_0), pointer_cast<Object_08A77444_1>(node));
         mActor_holder_from_2(game, address_of(local_4), &local_0);

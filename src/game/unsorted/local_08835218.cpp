@@ -45,7 +45,7 @@ GT_FUNCTION(0x08938188u, binary_search_table_value_by_name, Word, (Game &game, P
     GT_FRAME(0x30u);
     const u32 length = gt_libc_strlen(game, key);
     const Ptr<Object_08937E20_member> table = object->name_table;
-    const u32 count = table->f4;
+    const u32 count = table->count;
     if (static_cast<s32>(count) <= 0) return 0xFFFFFFFFu;
     u32 high = count;
     u32 low = 0xFFFFFFFFu;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08938188u, binary_search_table_value_by_name, Word, (Game &game, P
         const u32 answer = compare_entry_text(game, object, key, middle, length);
         if (answer == 0u) {
             if (static_cast<s32>(middle) < 0 || static_cast<s32>(middle) >= static_cast<s32>(count)) break;
-            return table->f10[middle].f4;
+            return table->entries[middle].f4;
         }
         if (static_cast<s32>(answer) <= 0) {
             high = middle;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C2BC8Cu, insert_unique_unsigned_key, DoubleWord, (Game &game, Pt
     Ptr<Object_08B5F174> parent = address_of(tree->tree_header);
     bool goes_left = false;
     if (node != 0u) {
-        const u32 key_value = key->f0;
+        const u32 key_value = key->key;
         for (;;) {
             goes_left = key_value < node->entry.f0;
             const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
@@ -86,13 +86,13 @@ GT_FUNCTION(0x08C2BC8Cu, insert_unique_unsigned_key, DoubleWord, (Game &game, Pt
             node = child;
         }
         if (!goes_left) {
-            if (node->entry.f0 < key->f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
+            if (node->entry.f0 < key->key) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
             return finish(node, 0u);
         }
     }
     if (parent == tree->tree_header.leftmost.f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
     const Ptr<Object_08C2BC8C_previous> previous = get_previous_tree_node(game, parent);
-    if (previous->f10 < key->f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
+    if (previous->f10 < key->key) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
     return finish(previous, 0u);
 }
 

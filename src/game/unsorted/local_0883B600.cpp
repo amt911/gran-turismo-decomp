@@ -33,7 +33,7 @@ GT_FUNCTION(0x0883B600u, MSpecDB_initialize, Void, (Game &game, u32, u32 count, 
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_0883B600_object> object = object_holder->f0;
         if (object != 0u) {
-            call_pointer(game, object->f0->fC, {address_of(local_4), object});
+            call_pointer(game, object->method_table->fC, {address_of(local_4), object});
             String_assign(game, &local_8, &local_4);
             release_string(game, 0x08B60804u, 0x08B8542Cu, &g_empty_string_sentinel, local_4, frame.at(1u));
             argument_value = local_8;

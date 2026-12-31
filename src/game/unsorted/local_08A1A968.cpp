@@ -70,12 +70,12 @@ GT_FUNCTION(0x08C10EE8u, copy_96_byte_element_range, Void, (Game &game, Ptr<Obje
         if (destination == 0u) continue;
         u32 fields[7];
         for (u32 i = 0u; i < 7u; ++i) fields[i] = word(game, element + 4u + 4u * i);
-        for (u32 i = 0u; i < 7u; ++i) destination->f0[0u].f4[i] = fields[i];
-        destination->f0[0u].f0 = methods_08CCFF88;
+        for (u32 i = 0u; i < 7u; ++i) destination->color_record[0u].f4[i] = fields[i];
+        destination->color_record[0u].f0 = methods_08CCFF88;
         copy_vec4_over_default_2(game, destination + 0x20u, element + 0x20u);
-        destination->f0[0u].f30 = word(game, element + 0x30u);
+        destination->color_record[0u].f30 = word(game, element + 0x30u);
         copy_vec4_over_default_2(game, destination + 0x40u, element + 0x40u);
-        destination->f0[0u].f50 = word(game, element + 0x50u);
+        destination->color_record[0u].f50 = word(game, element + 0x50u);
     }
 }
 

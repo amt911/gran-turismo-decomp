@@ -221,17 +221,17 @@ GT_FUNCTION(0x08AC4784u, func_08AC4784, Void, (Game &game, Ptr<u32>, Ptr<Object_
 // at +0x25DC, runs 0x08B34B2C(lock) and stops once the byte at +0x25B2 is clear (v0 = 1) or the word clears (v0 = 0);
 // unlocks with 0x08B34B24.
 GT_FUNCTION(0x08AC4850u, wait_while_busy_2, Void, (Game &game, Ptr<Object_08AC4850> self)) {
-    const Ptr<Object_08ACD404_1> lock = address_of(self->f30);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, lock);
-    if (self->f25C0.count != 0u) {
+    if (self->ring.count != 0u) {
         for (;;) {
             put8(game, self + 0x25DCu, 1u);
             wait_releasing_lock(game, lock);
-            if (self->f25B2 == 0u) {
+            if (self->is_playing == 0u) {
                 break;
             }
-            if (self->f25C0.count == 0u) break;
+            if (self->ring.count == 0u) break;
         }
     }
     RecursiveLock_release(game, lock);
@@ -287,18 +287,18 @@ GT_FUNCTION(0x08AC5244u, func_08AC5244, Word, (Game &game, Ptr<Object_08AC4B78> 
 // a bare stream after an ID3v2 tag whose ReplayGain frames set the volume at +0x25A4), then decodes it with sceMp3 into
 // 0x400-sample blocks of the output ring at +0x25C0. Runs again while +0x25B2 (playing) and +0x25B0 (repeat) are set.
 GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_08AC4850> self)) {
-    const Ptr<Object_08AC524C_stream> stream = address_of(self->f460);
+    const Ptr<Object_08AC524C_stream> stream = address_of(self->stream);
     const Ptr<Object_08AC524C_buffer> buffer = self + 0x2600u;
-    const Ptr<Object_08ACD404_1> ring_lock = address_of(self->f30);
-    const Ptr<Object_08B242AC> ring = address_of(self->f25C0);
+    const Ptr<Object_08ACD404_1> ring_lock = address_of(self->lock);
+    const Ptr<Object_08B242AC> ring = address_of(self->ring);
     GT_FRAME(0xC0u);
     GT_LOCAL(u32[3], local_C, 0xCu);
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 header = frame.at(0x20u);  // frame id, then size at +4 and flags at +8
 
     const auto byte = [&](Ptr<u8> address) -> u32 { return *address; };
-    const auto playing = [&]() { return byte(address_of(self->f25B2)) != 0u; };
-    const auto stop_playing = [&]() { self->f25B2 = 0u; };
+    const auto playing = [&]() { return byte(address_of(self->is_playing)) != 0u; };
+    const auto stop_playing = [&]() { self->is_playing = 0u; };
     const auto little32 = [&](Ptr<Object_08AC524C_address_little32> address) {
         return byte(address_of(address->f0)) | (byte(address_of(address->f1)) << 8) | (byte(address_of(address->f2)) << 16) | (byte(address_of(address->f3)) << 24);
     };
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
         };
 
         if (locate())
-            self->f25A4 = volume;
+            self->volume = volume;
         else
             stop_playing();
 
@@ -608,14 +608,14 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
         }
 
         // First playable file: reserve the audio channel and start the output thread.
-        if (signed_of(self->f25C0.f20) < 0 && playing()) {
+        if (signed_of(self->ring.f20) < 0 && playing()) {
             gt_libc_page_heap_heap_lock(game, word(game, frame.at(0x4Cu)));
-            self->f25C0.f20 = allocate_channel_slot(game, 0xFFFFFFFFu, 2u, self + 0x8A00u, 0x1000u);
+            self->ring.f20 = allocate_channel_slot(game, 0xFFFFFFFFu, 2u, self + 0x8A00u, 0x1000u);
             self->f25B3 = 1u;
             local_18[0] = 0x08AC5244u;
             local_18[1] = self;
             const u32 priority = func_08B2E134(game, get_ranged_priority(game, 6u, 0u));
-            self->f25BC = create_thread_record_with_empty_callback(game, address_of(local_18[0]), priority, 0u);
+            self->thread_record = create_thread_record_with_empty_callback(game, address_of(local_18[0]), priority, 0u);
             gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x4Cu)));
         }
 
@@ -724,7 +724,7 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
         }
         func_08AC4464(game, frame_stream());
         gt_libc_page_heap_heap_lock(game, word(game, frame.at(0x4Cu)));
-        const u32 repeat = playing() ? byte(address_of(self->f25B0)) : 0u;
+        const u32 repeat = playing() ? byte(address_of(self->repeat)) : 0u;
         gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x4Cu)));
         if (repeat == 0u) break;
     }
@@ -732,11 +732,11 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
     wait_while_busy_2(game, self);
     gt_libc_page_heap_heap_lock(game, word(game, frame.at(0x4Cu)));
     self->f25B3 = 0u;
-    const u32 output_thread = self->f25BC;
-    self->f25BC = 0u;
+    const u32 output_thread = self->thread_record;
+    self->thread_record = 0u;
     gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x4Cu)));
     if (output_thread != 0u) destroy_and_delete_global_thread(game, output_thread);
-    const Ptr<Object_08AEFCF0> released = stop_and_free_channel(game, self->f25C0.f20, 1u);
+    const Ptr<Object_08AEFCF0> released = stop_and_free_channel(game, self->ring.f20, 1u);
     self->f25B4 = 1u;
     return released;
 }
@@ -1211,14 +1211,14 @@ GT_FUNCTION(0x08AC7E54u, func_08AC7E54, Word, (Game &game, Ptr<Object_08AC6F3C> 
 // 0x08AC7E5C (a0 = object): the same shape as 0x08AC4850 on this object's own slots — lock at +8, flag word at +0x584,
 // byte at +0x594 and the word at +0x566 — v0 = 1 when the byte went clear.
 GT_FUNCTION(0x08AC7E5Cu, wait_while_busy_3, Void, (Game &game, Ptr<Object_08AC7E5C> self)) {
-    const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, lock);
     if (self->f584 != 0u) {
         for (;;) {
             self->f594 = 1u;
             wait_releasing_lock(game, lock);
-            if (self->f566 == 0u) {
+            if (self->is_running == 0u) {
                 break;
             }
             if (self->f584 == 0u) break;

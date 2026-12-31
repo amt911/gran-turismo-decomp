@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B76150u, sift_down_heap, Word, (Game &game, Ptr<Object_08B76150>
             child = right;
             child_slot = base + child * 4u;
         }
-        const Ptr<Object_08B76150_child_slot> parent_slot = address_of(base->f0[parent]);
+        const Ptr<Object_08B76150_child_slot> parent_slot = address_of(base->child_slots[parent]);
         low_word_before(game, parent * 4u);
         const u32 order = call_address(game, compare, {context, parent_slot->f0[0u], word(game, child_slot)}).v0;
         parent = child;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B767D0u, register_object_record, Void, (Game &game, Ptr<Object_0
         record->parent.root = pointer_cast<Object_08B5F2B8_1>(field_4);
         record->leftmost.f0 = field_8;
         handle = platform::cpu_suspend_intr(game);
-        record->entry.f4 = g_record_list_head;
+        record->entry.key = g_record_list_head;
         g_record_list_head = record;
         g_lock_word->f0 = handle;
     }

@@ -103,7 +103,7 @@ GT_FUNCTION(0x088B3DE8u, refresh_every_third_call, Void, (Game &game, Ptr<Object
     owner->length = 0u;
 
     const Ptr<Object_088B3DE8_table> table = sink->method_table;
-    const u32 method = table->f8;
+    const u32 method = table->method;
     low_word_before(game, table);  // an empty method hands the table back
     call_address(game, method, {sink, owner});
 
@@ -183,7 +183,7 @@ GT_FUNCTION(0x088BD0C4u, update_record_fade_levels, Void, (Game &game, Ptr<Objec
     if (state->countdown == 0u) {
           // the countdown just read
     } else {
-        const float fade_source = inner->scale_object->f6C4 - float_of(0x3E8E38E4u);
+        const float fade_source = inner->scale_object->limit - float_of(0x3E8E38E4u);
         lower = compute_distance_fade(game, inner, 0u, fade_source);
         const u32 remaining = state->countdown;
         rise = 0.0f;

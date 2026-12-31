@@ -47,8 +47,8 @@ GT_FUNCTION(0x08B653DCu, release_callback_list, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     Ptr<Object_08B6534C_node> node = owner->callback_list;
     while (node != 0u) {
-        if (exchange_and_add(game, address_of(node->fC), 0xFFFFFFFFu) != 0u) break;
-        const Ptr<Object_08B6534C_node> next = node->f0;
+        if (exchange_and_add(game, address_of(node->reference_count), 0xFFFFFFFFu) != 0u) break;
+        const Ptr<Object_08B6534C_node> next = node->next;
         operator_delete(game, node);
         node = next;
     }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B658FCu, initialize_format_state, Void, (Game &game, Ptr<Object_
     object->fC = 0x1002u;
     object->f8 = 0u;
     retain_global_object_reference(game, &local_0);
-    assign_retain_release_reference(game, address_of(object->f6C), pointer_cast<Object_08B5D1E0_1>(&local_0));
+    assign_retain_release_reference(game, address_of(object->reference), pointer_cast<Object_08B5D1E0_1>(&local_0));
     release_reference_3(game, &local_0);
 }
 

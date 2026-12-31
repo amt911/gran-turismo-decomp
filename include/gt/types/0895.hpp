@@ -325,7 +325,7 @@ GT_STRUCT(Object_08954AEC_table, 0x74) {
 
 GT_STRUCT(Object_08954B78_state_at_, 0xc) {
     GT_STRUCT_BEGIN(Object_08954B78_state_at_, 0xc)
-    GT_MEMBER(u8, f0, 0x0);
+    GT_MEMBER(u8, speed_state, 0x0);
     GT_MEMBER(float, f4, 0x4);
     GT_MEMBER(float, f8, 0x8);
 };
@@ -528,13 +528,13 @@ GT_STRUCT(Object_08955774_q, 0x750) {
     GT_STRUCT_BEGIN(Object_08955774_q, 0x750)
     GT_MEMBER(u8, f2, 0x2);
     GT_MEMBER(s8, f3, 0x3);
-    GT_MEMBER(u8, fC, 0xc);
-    GT_MEMBER(float[3], f10, 0x10);
-    GT_MEMBER(Object_08955774_q_618[8], f618, 0x618);
-    GT_MEMBER(u8, f678, 0x678);
+    GT_MEMBER(u8, flags, 0xc);
+    GT_MEMBER(float[3], position, 0x10);
+    GT_MEMBER(Object_08955774_q_618[8], position_history, 0x618);
+    GT_MEMBER(u8, sample_count, 0x678);
     GT_MEMBER(u8, f679, 0x679);
-    GT_MEMBER(u8, f67A, 0x67a);
-    GT_MEMBER(float, f67C, 0x67c);
+    GT_MEMBER(u8, state, 0x67a);
+    GT_MEMBER(float, slipstream_total, 0x67c);
     GT_MEMBER(s16, f74C, 0x74c);
 };
 
@@ -870,15 +870,15 @@ GT_STRUCT(Object_0895936C_block, 0xa0) {
 
 GT_STRUCT(Object_0895A0D8_1, 0x34) {
     GT_STRUCT_BEGIN(Object_0895A0D8_1, 0x34)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, sample_time, 0x0);
     GT_MEMBER(u8, f4, 0x4);
-    GT_MEMBER(u8, f5, 0x5);
+    GT_MEMBER(u8, packed_angles, 0x5);
     GT_MEMBER(u8, f6, 0x6);
     GT_MEMBER(u8, f7, 0x7);
-    GT_MEMBER(float[2], f8, 0x8);
+    GT_MEMBER(float[2], position, 0x8);
     GT_MEMBER(float, f10, 0x10);
     GT_MEMBER(float[2], f14, 0x14);
-    GT_MEMBER(float, f1C, 0x1c);
+    GT_MEMBER(float, body_yaw_rate, 0x1c);
     GT_MEMBER(float, f20, 0x20);
     GT_MEMBER(float, f24, 0x24);
     GT_MEMBER(float, f28, 0x28);
@@ -888,11 +888,11 @@ GT_STRUCT(Object_0895A0D8_1, 0x34) {
 
 GT_STRUCT(Object_08959704_2, 0x34) {
     GT_STRUCT_BEGIN(Object_08959704_2, 0x34)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u8, f7, 0x7);
-    GT_MEMBER(float, f10, 0x10);
-    GT_MEMBER(float, f14, 0x14);
-    GT_MEMBER(float, f18, 0x18);
+    GT_MEMBER(u32, sample_time, 0x0);
+    GT_MEMBER(u8, animation_reference, 0x7);
+    GT_MEMBER(float, angle, 0x10);
+    GT_MEMBER(float, side, 0x14);
+    GT_MEMBER(float, forward, 0x18);
     GT_MEMBER(u32, f30, 0x30);
 };
 

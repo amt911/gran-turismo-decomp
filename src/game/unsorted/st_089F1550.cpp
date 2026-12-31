@@ -91,13 +91,13 @@ GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_0
     const u32 coordinates = frame.at(0x50u);
     const u32 colours = frame.at(0x90u);
     for (u32 offset = 0u; offset < 0x80u; offset += 4u) put_float(game, colours + offset, 1.0f);
-    const float scale_b = size->f1C;
-    const float scale_a = size->f18;
+    const float scale_b = size->scale_b;
+    const float scale_a = size->scale_a;
 
     const auto draw = [&](u32 colour_array) {
         const Ptr<Object_08988F44_answer> vtable = sink->method_table;
         const u32 label = word(game, kLabelAddress);
-        const u32 method = vtable->f10C;
+        const u32 method = vtable->draw_method;
         low_word_before(game, vtable);
         call_address(game, method, {sink, label, 8u, positions, coordinates, colour_array});
     };
@@ -159,7 +159,7 @@ GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089F4360u, mFrameImageFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CA8158, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089F6218u, set_item, Void, (Game &game, Ptr<mFadeActor> self, Ptr<
 GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CA83EC, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));

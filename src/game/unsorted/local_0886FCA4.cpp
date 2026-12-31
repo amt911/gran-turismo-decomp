@@ -59,17 +59,17 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 // Class_08CBF868_destroy / Class_08CBF9A0_destroy (value at this + 0xC, holder at this + 0x10) and Class_08CBFDA8_destroy / Class_08CBFE88_destroy (value at this + 4, holder at this + 8): see release_and_reset.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (no call, the words stay; the final table store and v0 are the same); a set holder is taken.
 GT_FUNCTION(0x0886FCA4u, Class_08CBF868_destroy, Word, (Game &game, Ptr<Object_0886F85C> self)) {
-    self->f0 = methods_08CBF868;
-    const u32 holder = self->f10;
+    self->method_table = methods_08CBF868;
+    const u32 holder = self->holder;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
             (void)release_holder(game, holder, self->fC);
         }
         self->fC = 0u;
-        self->f10 = 0u;
+        self->holder = 0u;
     }
-    self->f0 = methods_08CBF428;
+    self->method_table = methods_08CBF428;
     return methods_08CBF428;
 }
 

@@ -31,20 +31,20 @@ GT_FUNCTION(0x08AF188Cu, append_pool_record, Void, (Game &game, Ptr<Object_08AF1
     pool->layer_count = index + 1u;
     const Ptr<Object_08AF1524_r> record = address_of(pool->layers[index]);
     const Ptr<Object_08AF1524_object> object = holder->f0;
-    const u32 shared = holder->f4;
+    const u32 shared = holder->shared_value;
     retain_block(game, shared);
     retain_block(game, shared);
     record->f0 = object;
-    const Ptr<Object_08AF188C_slot> slot = address_of(record->f4);
+    const Ptr<Object_08AF188C_slot> slot = address_of(record->slot);
     if (shared != slot->f0) {
         if (shared != 0u) count_up(game, shared + 4u);
         release_block(game, slot->f0);
         slot->f0 = shared;
     }
-    record->f11 = flag_b;
-    record->f10 = flag_a;
+    record->camera_flag = flag_b;
+    record->overlay_flag = flag_a;
     record->fC = value_on_stack;
-    record->f8 = mask;
+    record->mask = mask;
     if (shared != 0u) {
         release_block(game, shared);
         release_block(game, shared);
@@ -103,20 +103,20 @@ GT_FUNCTION(0x08AF623Cu, build_node_poses, Void, (Game &game, Ptr<Object_08AF623
         if ((mask >> (index & 31) & 1u) != 0u) {
             continue;
         }
-        rotate_vector_by_order(game, &local_0, address_of(node->f40), address_of(node->f5C), node->fC);
+        rotate_vector_by_order(game, &local_0, address_of(node->rotation), address_of(node->vector), node->rotation_order);
         const u32 x = bits(local_0.x);
         const u32 y = bits(local_0.y);
         const u32 z = bits(local_0.z);
         const u32 w = bits(local_0.w);
-        bits(pose->f0) = x;
-        bits(pose->f4) = y;
-        bits(pose->f8) = z;
-        bits(pose->fC) = w;
-        bits(pose->f10) = node->f50;
-        bits(pose->f14) = node->f54;
-        const u32 position_z = node->f58;
+        bits(pose->rotation_w) = x;
+        bits(pose->rotation_x) = y;
+        bits(pose->rotation_y) = z;
+        bits(pose->rotation_z) = w;
+        bits(pose->position_x) = node->f50;
+        bits(pose->position_y) = node->f54;
+        const u32 position_z = node->position_z;
         pose->f1C = 0u;
-        bits(pose->f18) = position_z;
+        bits(pose->position_z) = position_z;
     }
 }
 
@@ -185,9 +185,9 @@ GT_FUNCTION(0x08AFD67Cu, get_orientation_and_origin, Void, (Game &game, Ptr<Obje
     copy->f0 = field_0;
     copy->fC = field_c;
     const Ptr<Object_08AFD67C_vector> vector = address_of(self->pool->f24);
-    position[0] = vector->f0;
-    position[1] = vector->f4;
-    position[2] = vector->f8;
+    position[0] = vector->x;
+    position[1] = vector->y;
+    position[2] = vector->z;
     const u64 pair = func_08BAE278(game, self, address_of(position[0]));
     local_0[0] = static_cast<u32>(pair);
     local_0[1] = static_cast<u32>(pair >> 32);

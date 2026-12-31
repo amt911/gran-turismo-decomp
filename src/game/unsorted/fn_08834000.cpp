@@ -45,7 +45,7 @@ GT_FUNCTION(0x08834104u, MOrganizer_getDrivingLineDispFlag, Void, (Game &game, u
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_08834104_node> node = source->f0;
         if (node == 0u) gt_core_null_object_check(game);
-        argument_value = call_pointer(game, node->f0->f3C, {node}).v0;
+        argument_value = call_pointer(game, node->method_table->f3C, {node}).v0;
     }
     const u32 value = get_driving_line_disp_flag(game, first, argument_value);
     adhoc_new_bool_object(game, address_of(sp[0]), value);
@@ -291,8 +291,8 @@ GT_FUNCTION(0x08835C58u, mRaceSound_start, Void, (Game &game, u32, u32 source, u
     if (holder_object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_08835C58_object> object = x->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 result = call_pointer(game, object->f0->f30, {object}).v0;
-    holder_object->f19 = result;
+    const u32 result = call_pointer(game, object->method_table->f30, {object}).v0;
+    holder_object->start_result = result;
     (void)gt_core_holder_destroy(game, &local_0);
 }
 
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08835F04u, mRaceSound_audience_volume, Void, (Game &game, u32 self
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_08835F04_object> object = x->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const float value = call_pointer(game, object->f0->f54, {object}).f0;
+        const float value = call_pointer(game, object->method_table->f54, {object}).f0;
         (void)func_08910C0C(game, value);
         return;
     }
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08835F8Cu, mRaceSound_ambience_volume, Void, (Game &game, u32 self
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_08835F8C_object> object = x->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const float value = call_pointer(game, object->f0->f54, {object}).f0;
+        const float value = call_pointer(game, object->method_table->f54, {object}).f0;
         (void)func_08910C24(game, value);
         return;
     }
@@ -382,7 +382,7 @@ GT_FUNCTION(0x08836014u, mRaceSound_audience_ref_distance, Void, (Game &game, u3
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_08836014_object> object = x->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const float value = call_pointer(game, object->f0->f54, {object}).f0;
+        const float value = call_pointer(game, object->method_table->f54, {object}).f0;
         (void)func_08910C54(game, value);
         return;
     }
@@ -400,7 +400,7 @@ GT_FUNCTION(0x0883609Cu, mRaceSound_ambience_ref_distance, Void, (Game &game, u3
     if (static_cast<s32>(n) > 0) {
         const Ptr<Object_0883609C_object> object = x->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const float value = call_pointer(game, object->f0->f54, {object}).f0;
+        const float value = call_pointer(game, object->method_table->f54, {object}).f0;
         (void)func_08910C3C(game, value);
         return;
     }
@@ -431,7 +431,7 @@ GT_FUNCTION(0x08836844u, mRaceSound_setRoadAttributeSoundParameter, Void, (Game 
         if (value == 0u) gt_core_null_object_check(game);
     };
 
-    const u32 tag = node->f4;
+    const u32 tag = node->tag;
     require(tag);
     const u32 expected = hInt_holder_class(game);
     if (gt_game_isInstanceOf(game, tag, expected) == 0u) return;
@@ -439,14 +439,14 @@ GT_FUNCTION(0x08836844u, mRaceSound_setRoadAttributeSoundParameter, Void, (Game 
     u32 object = node->f0;
     require(object);
     const u32 group = call_virtual(game, object, 0x3Cu, {object}).v0;
-    object = node->f4;
+    object = node->tag;
     require(object);
     const u32 slot = call_virtual(game, object, 0x3Cu, {object}).v0;
 
     GT_LOCAL(Object_08836844_parent_find, root, 0x34u);
     GT_LOCAL(u32, children, 0x38u);
     GT_LOCAL(u32, field, 0x3Cu);
-    Holder_copy_3(game, address_of(root), address_of(node->f8));
+    Holder_copy_3(game, address_of(root), address_of(node->holder));
     hArray_holder_from(game, &children, node + 0xCu);
     Ptr<u8> record = &g_road_attribute_sound_table + group * 0x798u + slot * 0x288u;
     Holder_make_empty(game, address_of(field));
@@ -492,7 +492,7 @@ GT_FUNCTION(0x08836844u, mRaceSound_setRoadAttributeSoundParameter, Void, (Game 
 
     Ptr<Object_08836844_list> list = children;
     require(list);
-    const s32 available = static_cast<s32>(list->f18 - list->f14) >> 2;
+    const s32 available = static_cast<s32>(list->end - list->start) >> 2;
     put(game, frame.at(0x18), 8u);
     put(game, frame.at(0x1C), static_cast<u32>(available));
     const s32 entries = available < 9 ? available : 8;
@@ -524,12 +524,12 @@ GT_FUNCTION(0x08836844u, mRaceSound_setRoadAttributeSoundParameter, Void, (Game 
                 hArray_holder_from(game, &points, &value);
                 const Ptr<Object_08836844_table> table = points;
                 require(table);
-                const s32 size = static_cast<s32>(table->f18 - table->f14) >> 2;
+                const s32 size = static_cast<s32>(table->end - table->start) >> 2;
                 record[68u] = static_cast<u32>(size - 1);
                 for (s32 at = 0;;) {
                     const Ptr<Object_08836844_current> current = points;
                     require(current);
-                    if (at >= static_cast<s32>(current->f18 - current->f14) >> 2) break;
+                    if (at >= static_cast<s32>(current->end - current->start) >> 2) break;
                     hArray_holder_from(game, &point, word(game, points + 0x14u) + static_cast<u32>(at) * 4u);
                     const float first = float_of(word(game, word(game, point + 0x14u)));
                     const float second = float_of(word(game, word(game, point + 0x14u) + 4u));
@@ -749,7 +749,7 @@ GT_FUNCTION(0x08837A6Cu, MController_getVibration, Void, (Game &game, u32 self, 
     if (static_cast<s32>(count) <= 0) return;
     const Ptr<Object_08837A6C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
     const u32 converted = func_0892B8F0(game, value);
     adhoc_new_integer_object(game, address_of(local_0), converted);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
@@ -762,7 +762,7 @@ GT_FUNCTION(0x08837AECu, MController_getFFBlevel, Void, (Game &game, u32 self, u
     if (static_cast<s32>(count) <= 0) return;
     const Ptr<Object_08837AEC_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
     const u32 converted = func_0892B918(game, value);
     adhoc_new_integer_object(game, address_of(local_0), converted);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
@@ -777,7 +777,7 @@ GT_FUNCTION(0x08837B6Cu, MController_getFFBassist, Void, (Game &game, u32 self, 
     if (static_cast<s32>(count) <= 0) return;
     const Ptr<Object_08837B6C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
     const u32 converted = func_0892B940(game, value);
     adhoc_new_integer_object(game, address_of(local_0), converted);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);

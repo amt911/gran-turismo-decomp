@@ -56,10 +56,10 @@ GT_STRUCT(Object_088F1098_entry, 0x8) {
 
 GT_STRUCT(Object_088F1098, 0x54) {
     GT_STRUCT_BEGIN(Object_088F1098, 0x54)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(Object_088F1098_entry[2], f4, 0x4);
-    GT_MEMBER(float, f14, 0x14);
-    GT_MEMBER(u8, f4F, 0x4f);
+    GT_MEMBER(u32, count, 0x0);
+    GT_MEMBER(Object_088F1098_entry[2], entries, 0x4);
+    GT_MEMBER(float, level, 0x14);
+    GT_MEMBER(u8, flags, 0x4f);
     GT_MEMBER(u8, f50, 0x50);
 };
 
@@ -174,7 +174,7 @@ GT_STRUCT(Object_088F24E8_list, 0x408) {
 
 GT_STRUCT(Object_088F5BB8_1, 0x4) {
     GT_STRUCT_BEGIN(Object_088F5BB8_1, 0x4)
-    GT_MEMBER(Ptr<Object_088F5BB8_2>, f0, 0x0);
+    GT_MEMBER(Ptr<Object_088F5BB8_2>, head, 0x0);
 };
 
 GT_STRUCT(Object_088F6FC8, 0x150) {
@@ -460,24 +460,24 @@ GT_STRUCT(Object_088F2BA8_4C, 0x38) {
 
 GT_STRUCT(Object_088F2D38_row, 0x40) {
     GT_STRUCT_BEGIN(Object_088F2D38_row, 0x40)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(float, f8, 0x8);
-    GT_MEMBER(float, fC, 0xc);
+    GT_MEMBER(u32, next, 0x0);
+    GT_MEMBER(u32, colour, 0x4);
+    GT_MEMBER(float, size, 0x8);
+    GT_MEMBER(float, width, 0xc);
     GT_MEMBER(float, f10, 0x10);
-    GT_MEMBER(float, f14, 0x14);
-    GT_MEMBER(float, f18, 0x18);
+    GT_MEMBER(float, angle, 0x14);
+    GT_MEMBER(float, vertical_speed, 0x18);
     GT_MEMBER(u16, f1C, 0x1c);
     GT_MEMBER(u8, f1E, 0x1e);
     GT_MEMBER(u8, f1F, 0x1f);
-    GT_MEMBER(float, f20, 0x20);
+    GT_MEMBER(float, x, 0x20);
     GT_MEMBER(float, f24, 0x24);
-    GT_MEMBER(float, f28, 0x28);
+    GT_MEMBER(float, z, 0x28);
     GT_MEMBER(float, f2C, 0x2c);
-    GT_MEMBER(float, f30, 0x30);
-    GT_MEMBER(float, f34, 0x34);
-    GT_MEMBER(float, f38, 0x38);
-    GT_MEMBER(float, f3C, 0x3c);
+    GT_MEMBER(float, normal_x, 0x30);
+    GT_MEMBER(float, normal_y, 0x34);
+    GT_MEMBER(float, normal_z, 0x38);
+    GT_MEMBER(float, distance, 0x3c);
 };
 
 GT_STRUCT(Object_088F2BE8_slot, 0x4) {
@@ -487,7 +487,7 @@ GT_STRUCT(Object_088F2BE8_slot, 0x4) {
 
 GT_STRUCT(Object_088F2BA8_buffer, 0x3fc4) {
     GT_STRUCT_BEGIN(Object_088F2BA8_buffer, 0x3fc4)
-    GT_MEMBER(Object_088F2D38_row[255], f0, 0x0);
+    GT_MEMBER(Object_088F2D38_row[255], rows, 0x0);
     GT_MEMBER(Object_088F2BE8_slot, f3FC0, 0x3fc0);
 };
 
@@ -603,17 +603,17 @@ GT_STRUCT(Object_088F381C_item, 0x18) {
 GT_STRUCT(Object_088F4160_1, 0x30) {
     GT_STRUCT_BEGIN(Object_088F4160_1, 0x30)
     GT_MEMBER(u16, f0, 0x0);
-    GT_MEMBER(u16, f2, 0x2);
-    GT_MEMBER(u32, f4, 0x4);
-    GT_MEMBER(float, f8, 0x8);
+    GT_MEMBER(u16, flags, 0x2);
+    GT_MEMBER(u32, particle_type_index, 0x4);
+    GT_MEMBER(float, x, 0x8);
     GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(float, f10, 0x10);
-    GT_MEMBER(float, f18, 0x18);
-    GT_MEMBER(float, f1C, 0x1c);
-    GT_MEMBER(float, f20, 0x20);
-    GT_MEMBER(float, f24, 0x24);
-    GT_MEMBER(float, f28, 0x28);
-    GT_MEMBER(float, f2C, 0x2c);
+    GT_MEMBER(float, z, 0x10);
+    GT_MEMBER(float, blend, 0x18);
+    GT_MEMBER(float, normal_x, 0x1c);
+    GT_MEMBER(float, normal_y, 0x20);
+    GT_MEMBER(float, normal_z, 0x24);
+    GT_MEMBER(float, distance, 0x28);
+    GT_MEMBER(float, strength, 0x2c);
 };
 
 GT_STRUCT(Object_088F469C_colors, 0x8) {
@@ -837,11 +837,11 @@ GT_STRUCT(Object_088F61C0_block, 0x110) {
 
 GT_STRUCT(Object_088F63C8, 0x14) {
     GT_STRUCT_BEGIN(Object_088F63C8, 0x14)
-    GT_MEMBER(float, f0, 0x0);
+    GT_MEMBER(float, density, 0x0);
     GT_MEMBER(float, f4, 0x4);
-    GT_MEMBER(float, f8, 0x8);
-    GT_MEMBER(float, fC, 0xc);
-    GT_MEMBER(float, f10, 0x10);
+    GT_MEMBER(float, mass, 0x8);
+    GT_MEMBER(float, area, 0xc);
+    GT_MEMBER(float, diameter, 0x10);
 };
 
 GT_STRUCT(Object_088F6518, 0x2c) {
@@ -924,7 +924,7 @@ GT_STRUCT(Object_088F7D54_state, 0x40) {
 GT_STRUCT(Object_088F6F04_record, 0x14) {
     GT_STRUCT_BEGIN(Object_088F6F04_record, 0x14)
     GT_MEMBER(s16, f10, 0x10);
-    GT_MEMBER(u16, f12, 0x12);
+    GT_MEMBER(u16, flags, 0x12);
 };
 
 GT_STRUCT(Object_088F6F04, 0x104) {
@@ -1172,7 +1172,7 @@ GT_STRUCT(Object_088F8924, 0x54) {
 
 GT_STRUCT(Object_088F8938, 0xc) {
     GT_STRUCT_BEGIN(Object_088F8938, 0xc)
-    GT_MEMBER(Ptr<Object_088F8938_0>, f0, 0x0);
+    GT_MEMBER(Ptr<Object_088F8938_0>, method_table, 0x0);
     GT_MEMBER(u8, fA, 0xa);
 };
 
@@ -1389,16 +1389,16 @@ GT_STRUCT(Object_088FA58C_1, 0x1c) {
 
 GT_STRUCT(Object_088FA58C_2, 0xc) {
     GT_STRUCT_BEGIN(Object_088FA58C_2, 0xc)
-    GT_MEMBER(u8, f0, 0x0);
-    GT_MEMBER(float, f4, 0x4);
-    GT_MEMBER(float, f8, 0x8);
+    GT_MEMBER(u8, x, 0x0);
+    GT_MEMBER(float, y, 0x4);
+    GT_MEMBER(float, z, 0x8);
 };
 
 GT_STRUCT(Object_088FA58C_3, 0xc) {
     GT_STRUCT_BEGIN(Object_088FA58C_3, 0xc)
-    GT_MEMBER(u8, f0, 0x0);
-    GT_MEMBER(float, f4, 0x4);
-    GT_MEMBER(float, f8, 0x8);
+    GT_MEMBER(u8, x, 0x0);
+    GT_MEMBER(float, y, 0x4);
+    GT_MEMBER(float, z, 0x8);
 };
 
 GT_STRUCT(Object_088FA60C, 0x8) {
@@ -1490,7 +1490,7 @@ GT_STRUCT(Object_088FAB04_1, 0x1c) {
 
 GT_STRUCT(Object_088FAB04_3, 0x4) {
     GT_STRUCT_BEGIN(Object_088FAB04_3, 0x4)
-    GT_MEMBER(float, f0, 0x0);
+    GT_MEMBER(float, x, 0x0);
 };
 
 GT_STRUCT(Object_088FABD8, 0x8) {
@@ -1513,7 +1513,7 @@ GT_STRUCT(Object_088FAC80, 0x8) {
 
 GT_STRUCT(Object_088FAC80_2, 0xc) {
     GT_STRUCT_BEGIN(Object_088FAC80_2, 0xc)
-    GT_MEMBER(Object_08902C00_2, f0, 0x0);
+    GT_MEMBER(Object_08902C00_2, point, 0x0);
 };
 
 GT_STRUCT(Object_088FACE8_1, 0x8) {
@@ -1537,7 +1537,7 @@ GT_STRUCT(Object_088FAD1C_1, 0x8) {
 
 GT_STRUCT(Object_088FAD1C_2, 0x4) {
     GT_STRUCT_BEGIN(Object_088FAD1C_2, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, index, 0x0);
 };
 
 GT_STRUCT(Object_088FADA8, 0x8) {
@@ -1709,8 +1709,8 @@ GT_STRUCT(Object_088FB5D8_1, 0x8) {
 
 GT_STRUCT(Object_088FB5D8_2, 0x8) {
     GT_STRUCT_BEGIN(Object_088FB5D8_2, 0x8)
-    GT_MEMBER(float, f0, 0x0);
-    GT_MEMBER(float, f4, 0x4);
+    GT_MEMBER(float, lateral, 0x0);
+    GT_MEMBER(float, position, 0x4);
 };
 
 GT_STRUCT(Object_088FB668, 0x8) {
@@ -1784,7 +1784,7 @@ GT_STRUCT(Object_088FB728_3, 0xc) {
 
 GT_STRUCT(Object_088FB8F8_1, 0x4) {
     GT_STRUCT_BEGIN(Object_088FB8F8_1, 0x4)
-    GT_MEMBER(float, f0, 0x0);
+    GT_MEMBER(float, x, 0x0);
 };
 
 GT_STRUCT(Object_088FB8F8_2, 0x4) {
@@ -1868,9 +1868,9 @@ GT_STRUCT(Object_088FBE28_slot, 0x8) {
 
 GT_STRUCT(Object_088FBE28_slots, 0x20) {
     GT_STRUCT_BEGIN(Object_088FBE28_slots, 0x20)
-    GT_MEMBER(Object_088FBE28_slot[3], f0, 0x0);
-    GT_MEMBER(Ptr<Object_088FBE28_slot>, f18, 0x18);
-    GT_MEMBER(Ptr<Object_088FBE28_slot>, f1C, 0x1c);
+    GT_MEMBER(Object_088FBE28_slot[3], slot_array, 0x0);
+    GT_MEMBER(Ptr<Object_088FBE28_slot>, source_slot, 0x18);
+    GT_MEMBER(Ptr<Object_088FBE28_slot>, selected_slot, 0x1c);
 };
 
 GT_STRUCT(Object_088FBC04, 0x30) {
@@ -1907,7 +1907,7 @@ GT_STRUCT(Object_088FD508_owner_address, 0x4) {
 
 GT_STRUCT(Object_088FBC1C_result, 0x8) {
     GT_STRUCT_BEGIN(Object_088FBC1C_result, 0x8)
-    GT_MEMBER(Object_088FD508_owner_address, f4, 0x4);
+    GT_MEMBER(Object_088FD508_owner_address, owner_address, 0x4);
 };
 
 GT_STRUCT(Object_088FBC34_object, 0x4) {
@@ -2196,8 +2196,8 @@ GT_STRUCT(Object_088FCCCC_address_add, 0x4) {
 GT_STRUCT(Object_088FC6FC_block, 0xc) {
     GT_STRUCT_BEGIN(Object_088FC6FC_block, 0xc)
     GT_MEMBER(Ptr<Object_088FC6FC_table>, f0, 0x0);
-    GT_MEMBER(Object_088FCCCC_address_add, f4, 0x4);
-    GT_MEMBER(Object_088FCCCC_address_add, f8, 0x8);
+    GT_MEMBER(Object_088FCCCC_address_add, reference_count, 0x4);
+    GT_MEMBER(Object_088FCCCC_address_add, weak_count, 0x8);
 };
 
 GT_STRUCT(Object_088FC6FC_result, 0x8) {
@@ -2214,7 +2214,7 @@ GT_STRUCT(Object_088FC6FC_table, 0x10) {
 
 GT_STRUCT(Object_088FC794, 0x54c) {
     GT_STRUCT_BEGIN(Object_088FC794, 0x54c)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, method_table, 0x0);
     GT_MEMBER(Object_0889C2C0_5, owner, 0x4);
     GT_MEMBER(Ptr<Object_08863348_first_data>, f8, 0x8);
     GT_MEMBER(Ptr<Object_088D8B20_previous>, first_block, 0xc);
@@ -2240,7 +2240,7 @@ GT_STRUCT(Object_088FC794, 0x54c) {
 
 GT_STRUCT(Object_088FC794_object, 0xf0) {
     GT_STRUCT_BEGIN(Object_088FC794_object, 0xf0)
-    GT_MEMBER(Object_08ACD404_1, f0, 0x0);
+    GT_MEMBER(Object_08ACD404_1, lock, 0x0);
 };
 
 GT_STRUCT(Object_088FCCCC_callback_slot, 0x8) {
@@ -2315,8 +2315,8 @@ GT_STRUCT(Object_088FD980, 0x2c) {
 
 GT_STRUCT(Object_088FD9AC, 0x18) {
     GT_STRUCT_BEGIN(Object_088FD9AC, 0x18)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f14, 0x14);
+    GT_MEMBER(u32, magic, 0x0);
+    GT_MEMBER(u32, table_offset, 0x14);
 };
 
 GT_STRUCT(Object_088FD9D0_object, 0x11) {
@@ -2482,7 +2482,7 @@ GT_STRUCT(Object_088FE3A4_inner, 0x6c) {
 
 GT_STRUCT(Object_088FE3A4_owner, 0x4c) {
     GT_STRUCT_BEGIN(Object_088FE3A4_owner, 0x4c)
-    GT_MEMBER(Ptr<Object_088FE3A4_inner>, f48, 0x48);
+    GT_MEMBER(Ptr<Object_088FE3A4_inner>, inner, 0x48);
 };
 
 GT_STRUCT(Object_088FE470_2, 0xc) {
@@ -2517,7 +2517,7 @@ GT_STRUCT(Object_088FE99C_helper, 0x4) {
 
 GT_STRUCT(Object_088FE99C_table, 0x4) {
     GT_STRUCT_BEGIN(Object_088FE99C_table, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, function_pointer, 0x0);
 };
 
 GT_STRUCT(Object_088FEA94, 0x128) {

@@ -142,12 +142,12 @@ GT_FUNCTION(0x0880F470u, mRaceDisplayFace_se_volume, Word, (Game &game, u32 out,
 // behind the two header words; the destination may be unaligned. Returns the end of the 100-record area.
 GT_FUNCTION(0x08817B10u, unroll_record_ring, Void, (Game &game, Ptr<Object_08817B10> source, u32 destination)) {
     put_unaligned(game, destination, source->f0);
-    const u32 count = source->f10;
+    const u32 count = source->count;
     put_unaligned(game, destination + 4u, count);
     u32 output = destination + 8u;
     for (s32 i = 0; i != 100; ++i, output += 0x94u) {
         if (i >= signed_of(count)) continue;
-        u32 index = static_cast<u32>(i) + source->fC;
+        u32 index = static_cast<u32>(i) + source->base_index;
         if (index >= 100u) index -= 100u;
         const Ptr<Object_08817B10_record> record = source + 0x14u + index * 0x94u;
         // Four words are read before the four are written.

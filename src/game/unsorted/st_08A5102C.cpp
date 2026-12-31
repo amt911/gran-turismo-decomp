@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
             return 0u;
         }
         for (;;) {
-            const Ptr<Object_08A5D460> entry = node->entry.f4;
+            const Ptr<Object_08A5D460> entry = node->entry.key;
             if (entry == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08A54104_height> height = word(game, entry + 0x10u);
             const u32 direct = object->f1C;
@@ -125,9 +125,9 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
             } else {
                 const Ptr<Object_08A54104_owner> owner = object->data_buffer;
                 if (owner == 0u) gt_core_null_object_check(game);
-                total = owner->fC + height;
+                total = owner->base_address + height;
             }
-            const Ptr<Object_08A5D460> member = node->entry.f4;
+            const Ptr<Object_08A5D460> member = node->entry.key;
             if (member == 0u) gt_core_null_object_check(game);
             construct_st_record(game, address_of(local_C), member + 0xCu, object + 0x18u, total);
             const Ptr<Object_08A54104_1> built = local_C;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08A5623Cu, stRecord_assign_value, Word, (Game &game, Ptr<Object_08
     const Ptr<Object_08A5623C_table> table = object->method_table;
     frame.close();
     low_word_before(game, table);
-    return call_address(game, table->f12C, {object, self, second}).v0;
+    return call_address(game, table->assign_method, {object, self, second}).v0;
 }
 
 } // namespace gt::game

@@ -74,9 +74,9 @@ GT_FUNCTION(0x08924B30u, construct_builder_chain_member, Void, (Game &game, Ptr<
     }
     const Ptr<Object_089248A8_result> block = address_of(self->f1D0);
     block->f0 = 0u;
-    block->fC = 0u;
-    block->f4 = 0u;
-    block->f8 = 0u;
+    block->w = 0u;
+    block->y = 0u;
+    block->z = 0u;
 }
 
 } // namespace gt::game

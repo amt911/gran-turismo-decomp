@@ -58,11 +58,11 @@ GT_FUNCTION(0x088A23ECu, release_mapped_record, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08A1E99Cu, mSaveDataUtilPSP_construct_2, Word, (Game &game, Ptr<mSaveDataUtilPSP> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = methods_of_mSaveDataUtilPSP;
+    object->method_table = methods_of_mSaveDataUtilPSP;
     const Ptr<Object_08ACB6A0> member = static_cast<u32>(operator_new(game, 0x60Cu));
     create_object_with_static_2(game, member);
     member->f608 = 0u;
-    object->f14 = member;
+    object->member = member;
     const Ptr<s8> guard = table_save_data_is_ready;
     const Ptr<Object_08C1926C> descriptor = &g_save_data_psp_instance;
     u32 result = static_cast<u32>(*guard);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A1E99Cu, mSaveDataUtilPSP_construct_2, Word, (Game &game, Ptr<mS
             result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
-    object->f18 = descriptor;
+    object->descriptor = descriptor;
     return result;
 }
 

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C3308Cu, Class_08CD55C8_read_named_values_into_map, Word, (Game 
         do {
             const Ptr<Object_08A71B00> reader = source->stream;
             ++index;
-            name_string.f0 = kEmptyStringChars;
+            name_string.string = kEmptyStringChars;
             if (reader == 0u) gt_core_null_object_check(game);
             func_08C313B4(game, reader, &name_string);
             Holder_make_empty(game, value_ref);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C3308Cu, Class_08CD55C8_read_named_values_into_map, Word, (Game 
             gt_core_holder_destroy(game, value_ref);
 
             // The name's std::string release.
-            const u32 chars = name_string.f0;
+            const u32 chars = name_string.string;
             const u32 rep = chars - 0xCu;
             if (rep != kEmptyStringRep) {
                 const u32 remaining = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);

@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B50C8Cu, set_inverse_4x4, Void, (Game &game, Ptr<Object_0886CBE8
     for (u32 i = 0u; i < 16u; ++i) values[i] = source[i];
     for (u32 i = 0u; i < 8u; ++i) put(game, sp + i * 4u, self + 0x20u + i * 4u);
     for (u32 i = 0u; i < 8u; ++i) put_float(game, sp + 0x20u + i * 4u, values[8u + i]);
-    invert_4x4_matrix(game, address_of(self->m00), address_of(self->m01), address_of(self->m02), address_of(self->m03), address_of(self->row_1.f0), address_of(self->row_1.f4), address_of(self->row_1.f8), address_of(self->m13), values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7]);
+    invert_4x4_matrix(game, address_of(self->m00), address_of(self->m01), address_of(self->m02), address_of(self->m03), address_of(self->row_1.up_x), address_of(self->row_1.up_y), address_of(self->row_1.up_z), address_of(self->m13), values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7]);
 }
 
 } // namespace gt::game
