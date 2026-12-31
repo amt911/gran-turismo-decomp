@@ -86,3 +86,23 @@ def test_a_wrong_return_address_or_target_is_reported():
 
 def test_a_throw_call_target_may_be_a_literal():
     assert literal_check.check(THROWING.replace("kThrow, ", "0x08B62498u, "), lambda address: THROW_ASM) == []
+
+
+JUMPING = """\
+GT_FUNCTION(0x08B181E0u, inflate_file, Void, (Game &game, u32 self)) {
+    const u32 ended = until_jump(game, self + kDeviceJumpPlace, 0x08B18218u, [&] { inflate(game, self); });
+}
+GT_FUNCTION(0x08B17104u, end_at_input_end, Void, (Game &game, u32 self)) {
+    jump_out(game, frame, self + kMemoryJumpPlace, kInputIsOver, 0x08B17118u);
+}
+"""
+JUMP_ASM = {
+    0x08B181E0: ["  08B18210: 0C0DDCB9  jal         func_3772E4  -> func_08B7B2E4"],
+    0x08B17104: ["  08B17110: 0C0DDCD3  jal         func_37734C  -> func_08B7B34C"],
+}
+
+
+def test_the_return_addresses_of_setjmp_and_longjmp_follow_their_jal():
+    assert literal_check.check(JUMPING, JUMP_ASM.__getitem__) == []
+    wrong = JUMPING.replace("0x08B18218u", "0x08B18214u").replace("0x08B17118u", "0x08B17114u")
+    assert literal_check.check(wrong, JUMP_ASM.__getitem__) == [(0x08B17104, 0x08B17114), (0x08B181E0, 0x08B18214)]

@@ -322,6 +322,6 @@ NEW16(0x08B643A8u, func_08B643A8, Word);
 // compute_projected_distance skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.
-// func_08B17104 skipped: its first five instructions hand this + 0x2C to 0x08B7B34C, which reloads sp/ra from that
+// Class_08CD9188_end_at_input_end skipped: its first five instructions hand this + 0x2C to 0x08B7B34C, which reloads sp/ra from that
 // block and returns through the restored ra (never to the next instruction); the remaining 24 instructions are a
 // separate constructor body (no functions.tsv entry at 0x08B17118) that the recompiler's boundary swept into this unit.

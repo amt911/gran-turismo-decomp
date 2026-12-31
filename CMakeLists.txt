@@ -570,6 +570,11 @@ add_executable(guest_call_tests host/tests/guest_call_test.cpp host/guest_call.c
 target_include_directories(guest_call_tests PRIVATE host include)
 target_link_libraries(guest_call_tests PRIVATE psprecomp_core)
 add_test(NAME guest_call COMMAND guest_call_tests)
+# A jump out of the calls that a function is inside of (setjmp and longjmp in the original).
+add_executable(jump_out_tests host/tests/jump_out_test.cpp host/guest_call.cpp host/direct_call.cpp host/kernel_isolation.cpp)
+target_include_directories(jump_out_tests PRIVATE host include)
+target_link_libraries(jump_out_tests PRIVATE psprecomp_core)
+add_test(NAME jump_out COMMAND jump_out_tests)
 # The PSP's addresses in this process, at 0 and with a base.
 foreach(place at_zero based)
     add_executable(game_window_${place}_tests host/tests/game_window_test.cpp host/game_window.cpp)

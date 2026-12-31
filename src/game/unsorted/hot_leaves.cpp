@@ -549,24 +549,8 @@ namespace {
 
 } // namespace
 
-// func_08B177E4(this, keep): wait_for_signal_locked(this + 0x1958); unless keep or +0x19F8 is non-negative:
-// signal_waiter_locked(this + 0x19B0), the byte +0x15 of +0x19E0 set, func_08B7B34C(this + 0x1878, 2).
-void func_08B177E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t keep = ctx.gpr[5] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08B28C44u, {self + 0x1958u});
-    if (keep != 0u) return;
-    ctx.gpr[2] = word(rt, self + 0x19F8u);
-    if (static_cast<std::int32_t>(ctx.gpr[2]) >= 0) return;
-    (void)call_guest(rt, ctx, 0x08B28C74u, {self + 0x19B0u});
-    rt.memory().store8(word(rt, self + 0x19E0u) + 0x15u, 1u);
-    throw_call(frame, ctx, 0x08B7B34Cu, 0x08B17838u, {self + 0x1878u, 2u});  // longjmp: never back, so no host frame of this call is left
-}
-
 } // namespace gt::game
 
-GT_DECOMP(0x08B177E4u, gt::game::func_08B177E4, gt::ReturnKind::Void);
 // forward_value_to_device_2 reaches kernel imports the isolated run can't replay (not comparable in all 36 cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08B0C6B8u, gt::game::forward_value_to_device_2, gt::ReturnKind::Word);

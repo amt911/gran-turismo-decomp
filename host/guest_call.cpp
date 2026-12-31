@@ -16,7 +16,7 @@ constexpr unsigned kArgumentRegisters[] = {4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u};
 
 struct Inside {
     CallPlace before = call_place;
-    explicit Inside(psprecomp::AllegrexContext &registers) { call_place = {&registers, before.depth + 1u}; }
+    explicit Inside(psprecomp::AllegrexContext &registers) { call_place = {&registers, before.depth + 1u, before.landing}; }
     ~Inside() { call_place = before; }
     Inside(const Inside &) = delete;
     Inside &operator=(const Inside &) = delete;
@@ -59,6 +59,9 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
         if (rt.stopped()) throw GuestStopped{};
         if (const std::uint32_t from = ctx.pc - kCallReturns; from < 4u * depth) throw JumpedOut{from / 4u, ctx};
         if (ctx.pc == 0u && step != 0u && sentinel != kCallReturnSentinel) throw JumpedOut{0u, ctx};  // a thread's own function returns to 0
+        for (const Landing *open = call_place.landing; open != nullptr; open = open->outer) {
+            if (ctx.pc == open->return_address && ctx.gpr[29] == open->stack) throw JumpedTo{open->place, ctx.gpr[2]};
+        }
         // As the dispatcher: a function may go on in the middle of a generated unit.
         const auto function = depth < kMostCalls ? rt.dispatch_function_at(ctx.pc) : nullptr;
         if (function == nullptr || step >= kMaxSteps) {

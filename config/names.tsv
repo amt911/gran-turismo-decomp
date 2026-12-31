@@ -15180,6 +15180,7 @@
 08B17080	construct_2	Class_08CD9188	ours	Runs the base constructor, then sets the vtable (read by a model; sure)
 08B170C0	destroy	Class_08CD9188	ours	place 00 of the method table 08CD9188, which it puts in the object first
 08B170D0	destroy_and_free	Class_08CD9188	ours	place 04 of the method table 08CD9188, which it puts in the object first, and then it frees the object
+08B17104	end_at_input_end	Class_08CD9188	ours	place 0C of the method table 08CD9188, which the decompressor 08B25968 calls when its input is used up; its only act is longjmp
 08B17118	destroy_08cd91a0_subobjects	-	ours	sets methods_08CD91A0, resets six sub-objects, tail-calls 08B17FD8 (read by a model, a second one chose it among three; named with its callers in sight)
 08B17178	destroy	Class_08CD91A0	ours	place 00 of the method table 08CD91A0, which it puts in the object first
 08B171D8	destroy_and_free	Class_08CD91A0	ours	place 04 of the method table 08CD91A0, which it puts in the object first, and then it frees the object
@@ -15187,6 +15188,7 @@
 08B1728C	signal_all_waiters	-	ours	Resets state words and signals six waiter members (read by a model; likely)
 08B17308	stop_active_request	Class_08CD91A0	ours	Clears pending request, signals the worker and waits, then deactivates (read by a model; likely)
 08B1734C	publish_current_pair_and_signal	Class_08CD91A0	ours	Copies the indexed table pair to current fields and signals (read by a model; sure)
+08B17374	take_next_input	Class_08CD91A0	ours	place 0C of the method table 08CD91A0, which the decompressor 08B25968 calls when its input is used up: signals, waits, points the reader at the next block, longjmp when it is empty
 08B173EC	run_worker_loop	-	ours	Waits for signals and processes work while the active flag is set (read by a model; likely)
 08B17450	run_device_service_loop	-	ours	Forwards requests to the device, publishing errors until deactivated (read by a model; likely)
 08B174D4	shutdown_global_waiters	-	ours	Signals all waiters and releases two global objects (read by a model; likely)
@@ -15194,6 +15196,8 @@
 08B17570	construct	Class_08CD91A0	ours	Constructs base, sets vtable, resets six locks, clears fields (read by a model; sure)
 08B17604	construct_2	Class_08CD91A0	ours	Constructs base, sets vtable, resets six locks, clears fields (read by a model; sure)
 08B17744	submit_buffer_request	Class_08CD91A0	ours	Starts or queues a buffer request, waits, and returns status (read by a model; likely)
+08B177E4	wait_for_writer	Class_08CD91A0	ours	place 1C of the method table 08CD91A0: waits for the thread that writes the output (run_device_service_loop leaves its error at +0x19F8) and longjmp when that failed
+08B17848	inflate_memory	-	ours	locks, sets the reader to its input and the output to its buffer, setjmp and the decompressor 08B25968
 08B17924	create_global_threads	-	ours	Creates two global thread records if not already created (read by a model; likely)
 08B17A38	return_request_to_pool	-	ours	Appends the object's node to the free pool under lock (read by a model; likely)
 08B17AC8	forward_to_child_if_present_2	-	ours	Passes the held object to a helper when it exists (read by a model; sure)
@@ -15213,6 +15217,7 @@
 08B18088	update_counter_and_wake_waiters	-	ours	Under lock, clears or decrements counter and wakes waiters (read by a model; likely)
 08B180F4	submit_pair_and_flip_index	-	ours	Passes current indexed pair to helper, then toggles the index (read by a model; likely)
 08B1815C	wait_unless_first_user	-	ours	If not ready, counts a use, waits if not first, rechecks (read by a model; likely)
+08B181E0	inflate_file	-	ours	called by the worker loop 08B173EC through 08B17240: setjmp, the decompressor 08B25968 and the wait for the last block
 08B18264	construct_2	Class_08CD9270	ours	Constructor: sets vtable, lock, buffer halves and cleared entries (read by a model; sure)
 08B1830C	classify_status_code	-	ours	Maps a status code to a small class number (read by a model; sure)
 08B1837C	read_file_info	-	ours	Fills a record with a path's kind, size and header value (read by a model; sure)

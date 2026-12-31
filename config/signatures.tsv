@@ -22791,7 +22791,7 @@
 08B17738	u32	0	0	0	0	v0	open	asm
 08B17744	u32	3	0	3	0	v0	open	asm
 08B177E4	void	2	0	2	0	-	open	asm
-08B17848	void	6	0	6	0	-	open	asm
+08B17848	u32	6	0	6	0	v0	open	asm
 08B17924	void	0	0	0	0	-	known	asm
 08B179F0	void	0	0	0	0	-	open	asm
 08B179F8	void	0	0	0	0	-	open	asm
