@@ -1,0 +1,4 @@
+# layout 1
+# 0x08B62498: a0 = the object, 0x50 bytes behind the start of its header; a1 = its type, a2 = its destructor.
+08B62498 0 1 reg:0=arena:0x200 reg:1=imm:0x8CDC048 reg:2=imm:0x8B64134
+08B62498 1 1 reg:0=arena:0x300 reg:1=imm:0x8CDBE80 reg:2=imm:0x0

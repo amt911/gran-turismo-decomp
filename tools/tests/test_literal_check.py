@@ -106,3 +106,14 @@ def test_the_return_addresses_of_setjmp_and_longjmp_follow_their_jal():
     assert literal_check.check(JUMPING, JUMP_ASM.__getitem__) == []
     wrong = JUMPING.replace("0x08B18218u", "0x08B18214u").replace("0x08B17118u", "0x08B17114u")
     assert literal_check.check(wrong, JUMP_ASM.__getitem__) == [(0x08B17104, 0x08B17114), (0x08B181E0, 0x08B18214)]
+
+
+def test_the_unwinder_has_a_name_in_a_header():
+    source = """
+GT_FUNCTION(0x08B62498u, throw_exception, Void, (Game &game, u32 object)) {
+    if (!exceptions_in_cpp) return throw_call(frame, game.ctx, kUnwinderRaise, 0x08B624FCu, {object});
+}
+"""
+    lines = ["  08B624F4: 0C0DC629  jal         func_3718A4  -> func_08B758A4"]
+    assert literal_check.check(source, lambda _: lines) == []
+    assert literal_check.check(source.replace("24FC", "2500"), lambda _: lines) == [(0x08B62498, 0x08B62500)]

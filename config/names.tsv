@@ -16889,6 +16889,8 @@
 08B6240C	destroy	BadAlloc	library	libstdc++: place 00 of the method table 08CDBE58, whose type is called St9bad_alloc
 08B6241C	destroy_and_free	BadAlloc	library	libstdc++: place 04 of the method table 08CDBE58, whose type is called St9bad_alloc
 08B62450	clean_up_thrown_exception	-	ours	Calls the exception's destructor and frees its block, else reports (read by a model; likely)
+08B62498	throw_exception	-	ours	__cxa_throw of GCC 3.3: fills the header 0x50 bytes before the object and calls _Unwind_RaiseException (08B758A4)
+08B6250C	throw_again	-	ours	__cxa_rethrow of GCC 3.3: turns the handler count of the caught exception and raises it again (08B75B04)
 08B625AC	destroy	TypeInfo	library	libstdc++: place 00 of the method table 08CDBF58, whose type is called St9type_info
 08B625BC	destroy_and_free	TypeInfo	library	libstdc++: place 04 of the method table 08CDBF58, whose type is called St9type_info
 08B625DC	destroy	BadCast	library	libstdc++: place 00 of the method table 08CDBF78, whose type is called St8bad_cast
@@ -16925,6 +16927,7 @@
 08B63924	read_type_table_entry	-	ours	Reads an encoded entry counted back from a table's end (read by a model; likely)
 08B639D8	can_catch_thrown_object	-	ours	Tests whether this type catches the thrown type, adjusting the pointer (read by a model; likely)
 08B63A70	is_allowed_by_exception_spec	-	ours	Checks thrown object against each type in an encoded list (read by a model; likely)
+08B63AF8	handle_unexpected_exception	-	ours	__cxa_call_unexpected of GCC 3.3: runs the unexpected handler and throws std::bad_exception when the declaration allows it
 08B64104	destroy	Exception	library	libstdc++: place 00 of the method table 08CDC070, whose type is called St9exception
 08B64114	destroy_and_free	Exception	library	libstdc++: place 04 of the method table 08CDC070, whose type is called St9exception
 08B64134	destroy	BadException	library	libstdc++: place 00 of the method table 08CDC088, whose type is called St13bad_exception
@@ -22752,8 +22755,11 @@
 08C70D2C	write_short_to_stream	-	ours	Writes a short as signed or unsigned, according to stream flags (read by a model; likely)
 08C70FE8	write_bool_to_stream	-	ours	Writes a byte value through the number facet's first virtual (read by a model; likely)
 08C7125C	write_int64_to_stream	-	ours	Formats a 64-bit integer to the stream through its facet (read by a model; sure)
+08C71544	write_unsigned_int64_to_stream	-	ours	asks the facet for numbers for its method at 0x18 of 08CDB998, which is NumPut::do_put of unsigned long long
+08C717C8	write_double_to_stream	-	ours	asks the facet for numbers for its method at 0x1C of 08CDB998, which is NumPut::do_put of double
 08C71A4C	forward_float_as_double	-	ours	Converts a float to double and passes it on (read by a model; sure)
-08C71D00	insert_formatted_value	-	ours	Writes a value to the stream through its formatting facet (read by a model; likely)
+08C71A7C	write_long_double_to_stream	-	ours	asks the facet for numbers for its method at 0x20 of 08CDB998, which is NumPut::do_put of long double
+08C71D00	write_pointer_to_stream	-	ours	asks the facet for numbers for its method at 0x24 of 08CDB998, which is NumPut::do_put of a pointer
 08C71F74	insert_stream_buffer	-	ours	Copies a stream buffer into the stream, setting error bits (read by a model; sure)
 08C72194	put_character_2	-	ours	Writes one character to the stream, setting error on failure (read by a model; sure)
 08C723C8	end_line_and_flush	-	ours	Widens and writes a newline to the stream, then flushes it (read by a model; likely)

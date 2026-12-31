@@ -2,6 +2,7 @@
 #include "diff_harness.hpp"
 
 #include "direct_call.hpp"
+#include "game_exception.hpp"
 #include "guest_call.hpp"
 #include "platform/turns.hpp"
 #include "import_replay.hpp"
@@ -1194,6 +1195,7 @@ void install_decompiled(psprecomp::Runtime &runtime, DecompMode mode, unsigned c
     // leave the same trace.
     const char *const direct_text = std::getenv("GT_DIRECT_CALLS");
     const bool direct_calls = mode == DecompMode::On && (direct_text == nullptr || std::string_view(direct_text) != "0");
+    exceptions_in_cpp = mode == DecompMode::On && !only;  // no recompiled function on the way of a throw
     for (const auto &function : decompiled_functions()) {
         if (only && !only->contains(function.address)) continue;
         const auto original = runtime.function_at(function.address);

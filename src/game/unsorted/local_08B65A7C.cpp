@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B65A7Cu, report_exception_and_abort, Word, (Game &game)) {
                 write_error_string(game, demangled);
                 write_error_text(game, text_08CB5DF0, 2u);  // "'\n"
                 if (status != 0u) {
-                    func_08B6250C(game);  // the original enters its status loop at the rethrow call
+                    throw_again(game);  // the original enters its status loop at the rethrow call
                 } else {
                     write_name = false;
                 }
@@ -64,11 +64,11 @@ GT_FUNCTION(0x08B65A7Cu, report_exception_and_abort, Word, (Game &game)) {
                     write_error_string(game, name);
                     write_error_text(game, text_08CB5DF0, 2u);
                     if (status == 0u) break;
-                    func_08B6250C(game);
+                    throw_again(game);
                 }
             }
             gt_libc_free(game, demangled);
-            func_08B6250C(game);  // the rethrow; falling out of it reaches the recursion message
+            throw_again(game);  // the rethrow; falling out of it reaches the recursion message
             recursive = true;
         }
     }

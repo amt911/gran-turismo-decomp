@@ -183,7 +183,7 @@ GT_FUNCTION(0x08C71A4Cu, forward_float_as_double, Word, (Game &game, u32 object,
         GT_FRAME(0x10u);
         value = float_to_double(game, f0);
     }
-    return func_08C717C8(game, object, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    return write_double_to_stream(game, object, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
 }
 
 } // namespace gt::game

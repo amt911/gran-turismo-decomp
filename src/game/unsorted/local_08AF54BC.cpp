@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C58450u, read_short_from_stream, Word, (Game &game, Ptr<Object_0
         const bool rethrow = (ios->f10 & 1u) != 0u;
         ios->f14 = bad;
         if (rethrow) {
-            func_08B6250C(game);
+            throw_again(game);
             // Only the unwinder comes back here, with the exception already in a0: it is passed on as it stands.
             end_catch(game);
             func_08B75710(game, later_argument(game, 0u));

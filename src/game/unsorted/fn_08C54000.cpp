@@ -192,7 +192,7 @@ GT_FUNCTION(0x08C54D8Cu, set_state_bits, Word, (Game &game, Ptr<Object_08C54D8C>
     object->f14 = state;
     if (value != 0u) {
         GT_FRAME(0x10u);
-        return func_08B6250C(game);
+        return throw_again(game);
     }
     return state;
 }

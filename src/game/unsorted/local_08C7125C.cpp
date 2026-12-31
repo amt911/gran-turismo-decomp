@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C7125Cu, write_int64_to_stream, Word, (Game &game, Ptr<u32> stre
                 end_catch(game);
                 guarded = word(game, frame.at(0x24u));
             } else {
-                func_08B6250C(game);
+                throw_again(game);
                 for (;;) {
                     if (has_uncaught_exception(game) == 0u) {
                         const Ptr<u32> again = word(game, frame.at(0x24u));
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C7125Cu, write_int64_to_stream, Word, (Game &game, Ptr<u32> stre
                         }
                     }
                     func_08B75710(game, fill_ios);
-                    func_08B6250C(game);
+                    throw_again(game);
                 }
             }
         } else {

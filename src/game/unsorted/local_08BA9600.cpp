@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C57A68u, extract_number_from_stream, Word, (Game &game, Ptr<Obje
             Ios_clear(game, pointer_cast<Object_08C54CFC>(adjusted), adjusted->f14 | flag);
             return self;
         }
-        func_08B6250C(game);
+        throw_again(game);
         end_catch(game);
         return static_cast<u32>(func_08B75710(game, state));
     }

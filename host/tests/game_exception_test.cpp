@@ -16,14 +16,15 @@ void check(bool condition, const char *what) {
     ++failures;
 }
 
-constexpr uint32_t kThrows = 0x08900000u, kMiddle = 0x08900100u, kStack = 0x09F00000u, kException = 0x09000030u;
+constexpr uint32_t kThrows = 0x08900000u, kMiddle = 0x08900100u, kStack = 0x09F00000u, kException = 0x09000040u, kType = 0x09000100u;
 int came_back = 0;
 std::vector<int> cleaned;
 
-void throws(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
+void throws(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     gt::GuestFrame frame(ctx, 0x20u);
     ctx.gpr[18] = 0xBADu;
-    gt::raise(kException);
+    Game game{rt, ctx};
+    gt::raise(game, kException);
     ++came_back;
     ctx.pc = ctx.gpr[31];
 }
@@ -44,6 +45,8 @@ int main() {
     psprecomp::AllegrexContext ctx{};
     ctx.gpr[29] = kStack, ctx.gpr[18] = 0x112u;
     Game game{rt, ctx};
+    for (const uint32_t header : {kException - 0x30u, kException - 0x2Cu}) rt.memory().store32(header, kType);
+    rt.memory().store32(kType + 4u, kType + 8u), rt.memory().store32(kType + 8u, 0x00633361u);  // "a3c"
     const auto as_it_was = [&] {
         return ctx.gpr[29] == kStack && ctx.gpr[18] == 0x112u && !gt::call_place.caught && gt::call_place.depth == 0u && gt::call_place.registers == nullptr && !rt.stopped();
     };
@@ -63,11 +66,11 @@ int main() {
     check(came_back == 1 && cleaned.empty() && as_it_was(), "nobody catches: the one that threw goes on, and nobody has cleaned up");
 
     uint32_t outer = 0u;
-    gt::catching(game, [&] { gt::catching(game, call, [&](uint32_t exception) { handled = exception; gt::raise(exception + 4u); }); }, [&](uint32_t exception) { outer = exception; });
+    gt::catching(game, [&] { gt::catching(game, call, [&](uint32_t exception) { handled = exception; gt::raise(game, exception + 4u); }); }, [&](uint32_t exception) { outer = exception; });
     check(handled == kException && outer == kException + 4u && as_it_was(), "a handler throws again, to the next one out");
 
     came_back = 0, handled = 0u;
-    gt::catching(game, call, [&](uint32_t exception) { handled = exception; gt::raise(exception), ++came_back; });
+    gt::catching(game, call, [&](uint32_t exception) { handled = exception; gt::raise(game, exception), ++came_back; });
     check(handled == kException && came_back == 1 && as_it_was(), "and to nobody when there is no other");
 
     gt::exceptions_in_cpp = false, came_back = 0, handled = 0u;
