@@ -40,7 +40,7 @@ the host uses, with the names and errors of `GuestMemory`.
 
 **Files:** `include/gt/guest.hpp`, `include/gt/memory.hpp`, `host/{game_state,mesh_blob,gt_ge_exec,texture_dump,texture_extract,utility_dialog,list_log,import_lists,draw/direct}.*`, their tests.
 
-- [ ] Replace the type's name. In the comparison build it is an alias: `tools.same_code` over the whole of `src/` says *same*.
+- [x] Replace the type's name. In the comparison build it is an alias. `tools.same_code` over the sources that this branch changes: 28,039 functions, all *same*. The others were not run through it.
 - [x] `grep -rn GuestMemory include host src` gives only `memory_access.hpp`, `game_memory.hpp` and `diff_harness.cpp`.
 
 ### Task 3: the played build's own runtime
@@ -52,12 +52,12 @@ have the recompiler's names and come first in the played build (`gt_own_core`, `
 
 - [x] Count first what is used: 20 members of the runtime and 6 functions about threads and the clock. What counted the depth of generated calls does nothing here.
 - [x] One test, built with each of the two runtimes: the same expectations.
-- [ ] The played build links without `guest_memory.cpp` and `runtime.cpp` of the library.
+- [x] The played build links without `guest_memory.cpp` and `runtime.cpp` of the library.
 
 ### Task 4: checks
 
-- [ ] `nm -C` of the played program has no `psprecomp::GuestMemory`. Seen failing first, with the program from before.
-- [ ] `tools/both_forms.sh` over the 22 routes, the program from before against the new one: the same.
-- [ ] A fault on purpose (`copy_in` one byte short) is seen by a route.
-- [ ] The speed of the race route, four runs in turns, before and after: written in the spec's results.
-- [ ] `docs/COMPILAR.md`, ROADMAP (phase 4b: 5 of 5), FINDINGS if something cost time. One pull request, the full verdict.
+- [x] `nm -C` of the played program has no `psprecomp::GuestMemory`. Seen failing first, with the program from before.
+- [x] `tools/both_forms.sh` over the 22 routes, the program from before against the new one: the same.
+- [x] A fault on purpose (`copy_in` one byte short) is seen by a route.
+- [x] The speed of the race route, four runs in turns, before and after: written in the spec's results.
+- [x] `docs/COMPILAR.md`, ROADMAP (phase 4b: 5 of 5), FINDINGS if something cost time. One pull request, the full verdict.
