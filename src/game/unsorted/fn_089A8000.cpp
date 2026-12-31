@@ -380,7 +380,7 @@ GT_FUNCTION(0x089A9478u, lay_out_text_with_entry_value, Void, (Game &game, Ptr<O
 
 // copy_four_words_to_self_block(this, v): the 4 words +0xA0.. copied from v unless v is that very block.
 GT_FUNCTION(0x089A94B8u, copy_four_words_to_self_block, Void, (Game &game, Ptr<Object_089A94B8> self, Ptr<Object_089A94B8_1> source)) {
-    const Ptr<Object_089A94B8_block> block = address_of(self->fA0);
+    const Ptr<Object_089A94B8_block> block = address_of(self->block);
     if (block == source) return;
     const u32 w3 = source->fC;
     const u32 w0 = source->f0;
@@ -572,16 +572,16 @@ GT_FUNCTION(0x089A9654u, draw_rounded_rectangle, Void, (Game &game, Ptr<Object_0
 // remove_from_slot_vector(this, x): clears every slot equal to x in the vector at +0x12C; when it held something and
 // is now all empty, erase_slot_vector_word_range(vector, begin, end) empties it.
 GT_FUNCTION(0x089A9DDCu, remove_from_slot_vector, Void, (Game &game, Ptr<Object_08809C08_1> self, Ptr<mRenderControl> x)) {
-    const Ptr<Object_08BF9054> vec = address_of(self->f12C);
-    Ptr<Object_089A9DDC_begin> begin = vec->f0;
-    Ptr<u8> end = vec->f4;
+    const Ptr<Object_08BF9054> vec = address_of(self->slot_vector);
+    Ptr<Object_089A9DDC_begin> begin = vec->begin;
+    Ptr<u8> end = vec->end;
     bool all_empty = begin != end;
     u32 i = 0;
     for (; i < static_cast<u32>(static_cast<s32>(end - begin) >> 2); ++i) {
         if (begin->f0[i] == x) {
             begin->f0[i] = 0u;
-            end = vec->f4;
-            begin = vec->f0;
+            end = vec->end;
+            begin = vec->begin;
         }
         if (begin->f0[i] != 0u) all_empty = false;
     }
@@ -625,7 +625,7 @@ GT_FUNCTION(0x089A9E58u, draw_thick_line, Void, (Game &game, Ptr<Object_08809BB0
             put_float(game, frame.at(0u) + next, x - step_y);
             put_float(game, frame.at(4u) + next, step_x + y);
         }
-        const u32 target = self->method_table->f10C;
+        const u32 target = self->method_table->draw_method;
           // v0 holds the `lui` half when the `jalr` runs
         call_address(game, target, {self, g_quad_texture, 4u, frame.at(0u), extra == 0u ? 0u : frame.at(0x20u), 0u});
     } else {
@@ -641,7 +641,7 @@ GT_FUNCTION(0x089A9E58u, draw_thick_line, Void, (Game &game, Ptr<Object_08809BB0
         }
         put_float(game, frame.at(0x2Cu), pairs[3u]);
         put_float(game, frame.at(0x28u), pairs[2u]);
-        const u32 target = self->method_table->f10C;
+        const u32 target = self->method_table->draw_method;
           // v0 holds the `lui` half when the `jalr` runs
         call_address(game, target, {self, g_08C8CC24, 2u, frame.at(0x20u), extra == 0u ? 0u : frame.at(0u), 0u});
     }
@@ -743,7 +743,7 @@ GT_FUNCTION(0x089AA48Cu, get_first_live_link, Word, (Game &game, Ptr<Object_089A
     constexpr u32 kStateLock = data_state_lock;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kStateLock);
-    const Ptr<Object_089AA48C_result> link = self->f40;
+    const Ptr<Object_089AA48C_result> link = self->first_link;
     const Ptr<Object_089AA48C_result> result = (link != 0u && link->f4 != 0u) ? link : nullptr;
     (void)gt_libc_page_heap_heap_unlock(game, kStateLock);
     return result;
@@ -1183,15 +1183,15 @@ GT_FUNCTION(0x089ABBB0u, mRenderContext_draw_visible_children, Word, (Game &game
     GT_LOCAL(float, local_18, 0x18u);
     GT_LOCAL(float, local_1C, 0x1Cu);
     const Ptr<Object_089ABBB0_list> list = address_of(self->visible_children);
-    u32 cursor = list->f0;
-    if (cursor == list->f4) {
+    u32 cursor = list->begin;
+    if (cursor == list->end) {
         return cursor;  // the list end, which equals the begin here
     }
     const float top = func_089A8B50(game, pointer_cast<Object_08809BB0_1>(self));
     const float width = func_089A8B68(game, pointer_cast<Object_08809BB0_1>(self));
     const float height = func_089A8B80(game, pointer_cast<Object_08809BB0_1>(self));
     const float left = func_089A8B38(game, pointer_cast<Object_08809BB0_1>(self));
-    const u32 end = self->visible_children.f4;
+    const u32 end = self->visible_children.end;
     const float right = left + width;
     const float bottom = height + top;
     put_float(game, frame.at(0u), left);
@@ -1229,8 +1229,8 @@ GT_FUNCTION(0x089ABBB0u, mRenderContext_draw_visible_children, Word, (Game &game
         return cursor;  // the end of the walked range
     }
     Ptr<Object_089ABBB0_result> result = call_pointer(game, self->method_table->f118, {self, frame.at(0u), 0u}).v0;
-    cursor = list->f0;
-    const u32 last = self->visible_children.f4;
+    cursor = list->begin;
+    const u32 last = self->visible_children.end;
     if (cursor == last) return result;
     do {
         const Ptr<Object_089ABBB0_result> child = word(game, cursor);

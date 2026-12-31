@@ -88,15 +88,15 @@ GT_FUNCTION(0x088A3B24u, Class_08CC29A8_get_scaled_value_or_difference, Float, (
 // then 16 bytes per entry: two values over 100 and two halfwords over the largest halfword of the list at +0x1A (at least 1).
 GT_FUNCTION(0x088A5B3Cu, build_gear_ratio_data, Void, (Game &game, Ptr<Object_088A5B3C> converted, u32 out)) {
     const Ptr<Object_088A5B3C_table> table = address_of(converted->f0->f4C8->f1C30);
-    const s32 count = table->f0;
+    const s32 count = table->count;
     float largest = 1.0f;
     for (s32 i = 0; i < count; ++i) {
-        const float value = static_cast<float>(table->f1A[i]);
+        const float value = static_cast<float>(table->gear_ratios[i]);
         if (largest < value) largest = value;
     }
     const u32 doubled = static_cast<u32>(count) * 2u;
     put(game, out, doubled);
-    if (table->f0 <= 0) return;
+    if (table->count <= 0) return;
     s32 index = 0;
     do {
         const u32 wide = table + index * 4u;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x088A5B3Cu, build_gear_ratio_data, Void, (Game &game, Ptr<Object_08
         put_float(game, out + 0x10u, static_cast<float>(u16_at(game, narrow + 0x1Au)) / largest);
         out += 0x10u;
         ++index;
-    } while (index < table->f0);
+    } while (index < table->count);
 }
 
 // Writes the car parameter `*self` into `writer`: a list of 9 entries, one per slot (ids 100..108), then 0x088A5748 on it.
@@ -154,7 +154,7 @@ GT_FUNCTION(0x088A6ABCu, is_saved_data_applicable, Word, (Game &game, Ptr<Object
         if (holder->f0->f4 == 0x65000000u) {
             const u64 loaded = func_08932558(game, copy);
             const Ptr<Object_088A6ABC_parameter> parameter = holder->f0;
-            const s32 selected = parameter->f8;
+            const s32 selected = parameter->selected;
             const u64 current = func_08932558(game, parameter + selected * 384u + 0x38u);
             matches = loaded == current;
         }
@@ -170,8 +170,8 @@ GT_FUNCTION(0x088A6FB4u, refresh_cached_performance_figures, Void, (Game &game, 
     GT_LOCAL(Object_0883B6D4_2, half, 0u);
     GT_LOCAL(Object_0883B6D4_3, power, 4u);
     const Ptr<Object_088A61A4_base> parameter = self->f0;
-    const s32 selected = parameter->f8;
-    const u64 code = func_08932558(game, address_of(parameter->f38[selected]));
+    const s32 selected = parameter->selected_index;
+    const u64 code = func_08932558(game, address_of(parameter->parameters[selected]));
     CarParameter_begin_info(game, self);
     CarParameter_power(game, self, &power.f0, &half.f0);
     const s32 tenths = gt::trunc_word(float_of(power.f0) * 10.0f);

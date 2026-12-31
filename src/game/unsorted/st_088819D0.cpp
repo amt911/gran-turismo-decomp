@@ -193,9 +193,9 @@ GT_FUNCTION(0x08883E74u, start_named_item_once, Word, (Game &game, Ptr<Object_08
     release_block(game, word(game, frame.at(0xCu)));
     self->count = 1u;
 
-    const Ptr<Object_08883E74_table> table = handler->f0;
+    const Ptr<Object_08883E74_table> table = handler->table;
     const u32 current = self->index;
-    const u32 notify = table->f30;
+    const u32 notify = table->notify;
     const u32 label = get_or_insert_value_by_key(game, owner, width);
     call_address(game, notify, {handler, current, label});
     const u32 started = self->count;
@@ -297,9 +297,9 @@ GT_FUNCTION(0x0888531Cu, find_archive_entry_by_name, Void, (Game &game, Ptr<Obje
     if (header->f6 != 0) {
         u32 index = 0u;
         do {
-            const Ptr<Object_0888531C_node> node = find_entry_by_id_3(game, self->container.f8[0u], header->f8[index]);
+            const Ptr<Object_0888531C_node> node = find_entry_by_id_3(game, self->container.f8[0u], header->entry_ids[index]);
             ++index;
-            if (node != 0u && static_cast<u32>(libc_strcasecmp(game, node->f0, wanted->string_data)) == 0u) {
+            if (node != 0u && static_cast<u32>(libc_strcasecmp(game, node->name, wanted->string_data)) == 0u) {
                 put(game, self + 0x18Cu, node);
                 break;
             }

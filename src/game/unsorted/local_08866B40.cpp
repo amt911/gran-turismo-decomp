@@ -66,7 +66,7 @@ GT_FUNCTION(0x08866B40u, set_up_screen_2, Void, (Game &game, Ptr<Object_0885DD70
     put(game, frame.at(0u), head);
     put(game, frame.at(8u), current);
     put(game, frame.at(4u), 0u);
-    const u32 notify = listener->f0->f30;
+    const u32 notify = listener->method_table->f30;
     // The fourth argument register still reaches the first virtual: `first`, or what 0x08917060 left there.
     const GuestResult notified = answer == 0u ? call_pointer(game, notify, {listener, frame.at(0u), listener, first})
                                               : call_pointer(game, notify, {listener, frame.at(0u), listener});

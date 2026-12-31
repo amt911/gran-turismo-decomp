@@ -63,8 +63,8 @@ GT_FUNCTION(0x08AC8B7Cu, func_08AC8B7C, Word, (Game &game, Ptr<Object_08AC8B7C> 
 GT_FUNCTION(0x08AC8BACu, reinitialize_pooled_block, Void, (Game &game, Ptr<Object_08AC8BAC> self)) {
     GT_FRAME(0x10u);
     Class_08CD6EA0_construct(game, address_of(self->f8));
-    self->f4 = self;
-    self->f0 = 0u;
+    self->self_pointer = self;
+    self->owner = 0u;
 }
 
 // (a1 = a holder whose word +4 is a block): releases the nonzero pointers in [block+0x30, block+0x34) through 0x08AD5358,
@@ -119,16 +119,16 @@ GT_FUNCTION(0x08ACA674u, format_name_and_count, Word, (Game &game, u32, Ptr<Obje
     if (destination == 0u || length == 0u) {
         return default_status;
     }
-    count_slot.f0 = 0u;
-    u32 status = format_value_string(game, address_of(text->f8), buffer, 0x40u);
+    count_slot.entry = 0u;
+    u32 status = format_value_string(game, address_of(text->value_string), buffer, 0x40u);
     if (static_cast<s32>(status) < 0) {
         return status;
     }
-    status = get_held_entry_by_index(game, address_of(text->f22C), &count_slot);
+    status = get_held_entry_by_index(game, address_of(text->held_entries), &count_slot);
     if (static_cast<s32>(status) < 0) {
         return status;
     }
-    gt_libc_snprintf(game, destination, length, text_08CB49A4, buffer, static_cast<u32>(count_slot.f0));
+    gt_libc_snprintf(game, destination, length, text_08CB49A4, buffer, static_cast<u32>(count_slot.entry));
     return status;
 }
 
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08ACADA8u, open_drm_file, Word, (Game &game, u32, u32 object, Ptr<
                 frame.close();
                 return translate_error_code(game, handle);
             }
-            out->f0 = handle;
+            out->handle = handle;
             const s32 status = platform::np_drm_edata_setup_key(game, handle);
             if (status < 0) {
                 frame.close();

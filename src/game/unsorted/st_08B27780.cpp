@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B27C28u, write_dynamic_block, Word, (Game &game, Ptr<Object_08B2
     const Ptr<Object_08B27460_answer> end = self->dynamic_end;
     if (cursor != end) {
         do {
-            const u32 opcode = cursor->f0;
+            const u32 opcode = cursor->opcode;
             const Ptr<Object_08B26C84> record = self->code_length_tree + opcode * 16u;
             const u32 limit = static_cast<u32>(s8_at(game, record + 0xEu));
             Ptr<Object_08B27460_answer> next = cursor + 1u;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B27C28u, write_dynamic_block, Word, (Game &game, Ptr<Object_08B2
             else if (opcode == 0x10u) operand_limit = 2u;
             if (operand_limit != 0u) {
                 next = cursor + 2u;
-                if ((result = write_bits_2(game, self, cursor->f1, operand_limit)) == 0u) return result;
+                if ((result = write_bits_2(game, self, cursor->operand, operand_limit)) == 0u) return result;
             }
             cursor = next;
         } while (end != cursor);

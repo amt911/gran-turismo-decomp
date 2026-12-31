@@ -45,8 +45,8 @@ GT_FUNCTION(0x08860050u, func_08860050, Word, (Game &game, Ptr<Object_08860050> 
 // 0x0886006C (self = a holder): the virtual at slot 0x20 of the object's vtable, called with the object.
 GT_FUNCTION(0x0886006Cu, func_0886006C, Word, (Game &game, Ptr<Object_0886006C> self)) {
     const Ptr<Object_0886006C_object> object = self->f0;
-    const Ptr<Object_0886006C_vtable> vtable = object->f0;
-    const u32 target = vtable->f20;
+    const Ptr<Object_0886006C_vtable> vtable = object->vtable;
+    const u32 target = vtable->target;
     low_word_before(game, vtable);
     return call_address(game, target, {object}).v0;
 }
@@ -64,8 +64,8 @@ GT_FUNCTION(0x08860080u, rebuild_entry_list, Void, (Game &game, Ptr<Object_08860
     const Ptr<Object_08860080_record> record = address_of(object->records[side]);
     put(game, frame.at(4u), reverse);
     const s32 entries = signed_of(func_088D9F80(game, object->handle));
-    const s32 name_count = record->f1C32;
-    const Ptr<s16> names = address_of(record->f1C2A);
+    const s32 name_count = record->name_count;
+    const Ptr<s16> names = address_of(record->names);
     const Ptr<s16> list = address_of(object->list);
     for (u32 i = 0u; i < 4u; ++i) list[i] = 0xFFFFu;
     u32 listed = 0u;
@@ -87,14 +87,14 @@ GT_FUNCTION(0x08860080u, rebuild_entry_list, Void, (Game &game, Ptr<Object_08860
                 }
             }
         } else {
-            const s32 preferred_count = record->f1C28;
+            const s32 preferred_count = record->preferred_count;
             put(game, frame.at(0u), static_cast<u32>(preferred_count));
             if (preferred_count > 0) {
                 // The count and the block of marks are read back from the frame after the calls.
                 for (s32 i = 0; i != s32_at(game, frame.at(0u)); ++i) {
-                    const s32 index = record->f1C20[i];
+                    const s32 index = record->indices[i];
                     const u32 answer = get_entry_type(game, object->handle, static_cast<u32>(index));
-                    if (answer == 1u && record->f1018[index].f12 != 0u) {
+                    if (answer == 1u && record->candidate_entries[index].f12 != 0u) {
                         put16(game, word(game, frame.at(8u)) + static_cast<u32>(index) * 2u, answer);
                         list[i] = static_cast<u32>(index);  // at the preference's own position
                         ++listed;
@@ -106,14 +106,14 @@ GT_FUNCTION(0x08860080u, rebuild_entry_list, Void, (Game &game, Ptr<Object_08860
             for (s32 outer = 0; outer < length - 1; ++outer) {
                 const Ptr<s16> outer_slot = address_of(list[outer]);
                 s32 chosen = *outer_slot;
-                Ptr<Object_08860080_candidate_entry> chosen_entry = address_of(record->f1018[chosen]);
+                Ptr<Object_08860080_candidate_entry> chosen_entry = address_of(record->candidate_entries[chosen]);
                 for (s32 inner = outer + 1; inner < length; ++inner) {
                     const Ptr<s16> inner_slot = address_of(list[inner]);
                     const s32 candidate = *inner_slot;
-                    const u64 chosen_key = pair(chosen_entry->f20, chosen_entry->f24);
-                    const Ptr<Object_08860080_candidate_entry> candidate_entry = address_of(record->f1018[candidate]);
-                    const u64 candidate_key = pair(candidate_entry->f20, candidate_entry->f24);
-                    const u32 direction = record->f1C35;
+                    const u64 chosen_key = pair(chosen_entry->key_first, chosen_entry->key_second);
+                    const Ptr<Object_08860080_candidate_entry> candidate_entry = address_of(record->candidate_entries[candidate]);
+                    const u64 candidate_key = pair(candidate_entry->key_first, candidate_entry->key_second);
+                    const u32 direction = record->direction;
                     if (candidate_key != chosen_key && direction != (candidate_key < chosen_key ? 1u : 0u)) {
                         *inner_slot = static_cast<u32>(chosen);
                         chosen_entry = candidate_entry;
@@ -186,18 +186,18 @@ GT_FUNCTION(0x08860484u, rebuild_list_and_apply_table, Word, (Game &game, Ptr<Ob
 // answer) then runs.
 GT_FUNCTION(0x0886057Cu, forward_entry_record_to_slot, Word, (Game &game, Ptr<Object_0886057C> self, u32 a1, u32 stride, u32 source)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0886057C_owner> owner = self->f0;
-    const Ptr<Object_0886057C_entry> entry = address_of(owner->f4120[stride]);
+    const Ptr<Object_0886057C_owner> owner = self->owner;
+    const Ptr<Object_0886057C_entry> entry = address_of(owner->entries[stride]);
     if (entry->f18 != 0u) {
         return entry;
     }
-    const s32 index = entry->f1E;
-    const Ptr<Object_0886057C_record> record = owner->f3F50->f0 + 392u * static_cast<u32>(index);
+    const s32 index = entry->index;
+    const Ptr<Object_0886057C_record> record = owner->record_table->f0 + 392u * static_cast<u32>(index);
     record->f2C = a1;
     const u32 made = func_088975C8(game);
     Frame scratch(game, (made + 0x1Eu) & ~0xFu);
     copy_record_out(game, source, scratch.at(0u));
-    const Ptr<Object_08865F04_2> holder = self->f0->f5AC;
+    const Ptr<Object_08865F04_2> holder = self->owner->f5AC;
     return forward_slot_call_to_listener(game, holder, a1, stride, scratch.at(0u), made);
 }
 
@@ -208,19 +208,19 @@ GT_FUNCTION(0x0886057Cu, forward_entry_record_to_slot, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08860664u, set_record_link, Void, (Game &game, Ptr<Object_0885DD70> object, u32 index, u32 link)) {
     const auto record = [&](u32 i) { return object + (i << 4) + (i << 6) + 0x4120u; };
     const auto node_of = [&](Ptr<Object_08860664_rec_node_of> rec) {
-        const Ptr<Object_0885D478> table = object->table->f0;
+        const Ptr<Object_0885D478> table = object->table->record_base;
         const s32 k = rec->f1E;
         return table + 392u * static_cast<u32>(k);
     };
 
     const Ptr<Object_08860664_entry> entry = record(index);
-    const Ptr<Object_08860664_neighbour> neighbour = entry + entry->f24;
-    const s32 neighbour_index = neighbour->f4;
+    const Ptr<Object_08860664_neighbour> neighbour = entry + entry->neighbour_offset;
+    const s32 neighbour_index = neighbour->neighbour_index;
     const u32 first = neighbour_index == -1 ? index : static_cast<u32>(neighbour_index);
     if (u8_at(game, record(first) + 0x18u) == 0u) put(game, node_of(record(first)) + 0x30u, 0xFFFFFFFFu);
 
     const Ptr<Object_08860664_linked> linked = entry + link;
-    const s32 target_index = linked->f4;
+    const s32 target_index = linked->target_index;
     const u32 second = target_index == -1 ? index : static_cast<u32>(target_index);
     const Ptr<Object_08860664_rec_node_of> second_record = record(second);
     Ptr<Object_08860664_rec_node_of> result = second_record;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08860664u, set_record_link, Void, (Game &game, Ptr<Object_0885DD70
         result = node_of(second_record);
         result->f30 = index;
     }
-    entry->f24 = link;
+    entry->neighbour_offset = link;
 }
 
 // 0x08860890 (a0 = the 0x4260-byte session): for each of four 0x50-byte slots at self+0x4120, either asks
@@ -249,17 +249,17 @@ GT_FUNCTION(0x08860890u, refresh_session_entry_slots, Void, (Game &game, Ptr<Obj
         const Ptr<Object_08860740_entry> entry = address_of(self->session_entry_slots[slot]);
         if (entry->f18 != 0u) {
             const u32 found = func_088F8A14(game, self->f5B4, slot);
-            if (found != 0xFFFFFFFFu && found != entry->f24)
+            if (found != 0xFFFFFFFFu && found != entry->slot_index)
                 set_record_link(game, self, slot, found);
         } else {
             const Ptr<Object_08860890_table> table = self->table;
-            const Ptr<Object_0885D478> record = table->f0 + static_cast<u32>(entry->f1E) * 0x188u;
+            const Ptr<Object_0885D478> record = table->record_base + static_cast<u32>(entry->record_index) * 0x188u;
             if (entry->f1A != 0u) {
                 for (u32 which = 0u; which != 2u; ++which) {
                     const u32 id = record->slot_ids[which];
                     if (id == 0xFFFFFFFFu || id == slot) continue;
                     if (get_entry_type(game, self->f5AC, id) != 3u) continue;
-                    if (entry->f24 == which) set_entry_value_and_rebuild(game, self, slot, 0u);
+                    if (entry->slot_index == which) set_entry_value_and_rebuild(game, self, slot, 0u);
                     clear_entry(game, record, which);
                     create_car_parameter(game, &local_0, 0u);
                     Class_08CC1FF0_construct(game, &local_40);
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08860890u, refresh_session_entry_slots, Void, (Game &game, Ptr<Obj
                 self->pending_counts[slot] = 0xFFFFu;
             }
             if (self->slot_flags[slot] != 0u) {
-                const u32 pick = entry->f24;
+                const u32 pick = entry->slot_index;
                 set_slot_mirrored_byte_pair(game, self->f5AC, slot, record->slot_ids[pick], pick);
                 self->slot_flags[slot] = 0u;
             }
@@ -287,20 +287,20 @@ GT_FUNCTION(0x08860890u, refresh_session_entry_slots, Void, (Game &game, Ptr<Obj
 }
 
 GT_FUNCTION(0x08860AD0u, func_08860AD0, Void, (Game &game, Ptr<Object_08860AD0> self, u32 index, u32 value)) {
-    set_entry_value_and_rebuild(game, self->f0, index, value);
+    set_entry_value_and_rebuild(game, self->owner, index, value);
 }
 
 // When the flag is clear, marks the slot picked by entry a1 as free (-1).
 GT_FUNCTION(0x08860C2Cu, mark_entry_slot_free, Word, (Game &game, u32, u32 index, u32 flag_word, Ptr<Object_08860C2C_3> object)) {
     const u32 flag = flag_word & 0xFFu;
-    const Ptr<Object_08860C2C_base> base = object->f0;
-    const Ptr<Object_08860C2C_result> entry = address_of(base->f4120[index]);
+    const Ptr<Object_08860C2C_base> base = object->base;
+    const Ptr<Object_08860C2C_result> entry = address_of(base->entries[index]);
     if (flag != 0u) {
         return entry;
     }
-    const s32 slot = entry->f1E;
-    const Ptr<Object_08860C2C_table> table = base->f3F50;
-    const Ptr<Object_08860C2C_record> record = static_cast<u32>(slot) * 392u + table->f0;
+    const s32 slot = entry->slot;
+    const Ptr<Object_08860C2C_table> table = base->table;
+    const Ptr<Object_08860C2C_record> record = static_cast<u32>(slot) * 392u + table->record_base;
     record->f2C = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
@@ -311,14 +311,14 @@ GT_FUNCTION(0x08861168u, construct_class_08_3, Word, (Game &game, Ptr<Object_088
     const u32 exclusive = exclusive_word & 0xFFu;
     u32 flag = exclusive ^ 1u;
     if (slot != 0u) {
-        const Ptr<Object_08861168_list> list = self->f3F50;
+        const Ptr<Object_08861168_list> list = self->list;
         const s32 wanted = static_cast<s8>(u8_at(game, self + index * 0x50u + 0x4120u + slot + 4u));
-        const s32 count = static_cast<s32>(list->f4);
+        const s32 count = static_cast<s32>(list->count);
         flag = 0u;
-        Ptr<Object_08861168_record> record = list->f0;
+        Ptr<Object_08861168_record> record = list->records;
         for (s32 position = 1; position <= count; ++position, ++record) {
-            const u32 primary = record->f2C;
-            const u32 secondary = record->f1C;
+            const u32 primary = record->primary;
+            const u32 secondary = record->secondary;
             const u32 chosen = primary != 0xFFFFFFFFu ? primary : secondary;
             if ((primary != 0xFFFFFFFFu || secondary != 0xFFFFFFFFu) && chosen == index && static_cast<u32>(wanted) == secondary) {
                 flag = 1u;
@@ -332,8 +332,8 @@ GT_FUNCTION(0x08861168u, construct_class_08_3, Word, (Game &game, Ptr<Object_088
         const u32 first = CarDriverParameter_get_controller_port(game, name);
         const u32 second = func_0889717C(game, name);
         Ptr<Object_08895E74_2> base = 0u;
-        if (second == 0u && exclusive == 0u) base = address_of(self->fD8[first]);
-        set_sources_and_reset(game, object, self->f5B8, base, first);
+        if (second == 0u && exclusive == 0u) base = address_of(self->bases[first]);
+        set_sources_and_reset(game, object, self->sources, base, first);
     } else {
         set_sources_and_reset(game, object, 0u, 0u, 0xFFFFFFFFu);
     }
@@ -344,35 +344,35 @@ GT_FUNCTION(0x08861168u, construct_class_08_3, Word, (Game &game, Ptr<Object_088
 // clears every entry that referred to the slot.
 GT_FUNCTION(0x088612C0u, release_race_slot, Word, (Game &game, Ptr<Object_088612C0> self, u32 index, Ptr<Object_088612C0_2> options)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088612C0_slot> slot = address_of(self->f4120[index]);
+    const Ptr<Object_088612C0_slot> slot = address_of(self->slots[index]);
     if (options->fC != 0u) {
         for (u32 view = 0u; view != 2u; ++view) {
-            const Ptr<Object_088F89FC_result> object = func_088F89FC(game, self->f5B4, index, view);
+            const Ptr<Object_088F89FC_result> object = func_088F89FC(game, self->member, index, view);
             if (object == 0u) continue;
-            set_slot_object(game, self->f5B4, 0u, index, view);
+            set_slot_object(game, self->member, 0u, index, view);
             call_pointer(game, object->f0->fC, {object});
             call_pointer(game, object->f0->f4, {object});
         }
-        release_mapped_record(game, self->f5B0, index);
+        release_mapped_record(game, self->mapped_records, index);
         if (slot->f18 == 0u) {
-            const s32 entry = slot->f1E;
-            const Ptr<Object_088612C0_cars> table = self->f3F50;
-            const Ptr<Object_0885D478> car = table->f0 + static_cast<u32>(entry) * 0x188u;
+            const s32 entry = slot->entry;
+            const Ptr<Object_088612C0_cars> table = self->cars;
+            const Ptr<Object_0885D478> car = table->cars + static_cast<u32>(entry) * 0x188u;
             car->f15 = 1u;
             func_0885D478(game, car, 0u);
             clear_flagged_entries(game, car);
             car->f2C = 0xFFFFFFFFu;
         }
-        if (func_088DA0BC(game, self->f5AC) != 0u) {
-            const u32 screen = self->f3E78;
+        if (func_088DA0BC(game, self->child) != 0u) {
+            const u32 screen = self->screen;
             put8(game, self + screen * 0x1C38u + 0x600u + index * 0xA8u + 0xD91u, 0u);
         }
     } else {
-        const s32 entry = slot->f1E;
+        const s32 entry = slot->entry;
         clear_slot(game, self + 0x401Cu, static_cast<u32>(entry));
         slot->f17 = 0u;
-        if (func_088DA0BC(game, self->f5AC) != 0u) {
-            const u32 screen = self->f3E78;
+        if (func_088DA0BC(game, self->child) != 0u) {
+            const u32 screen = self->screen;
             const Ptr<Object_088612C0_panel> panel = self + screen * 0x1C38u + 0x608u + index * 0xA8u;
             panel->f12CA = 0u;
             panel->fD89 = 0u;
@@ -381,13 +381,13 @@ GT_FUNCTION(0x088612C0u, release_race_slot, Word, (Game &game, Ptr<Object_088612
             panel->f12C9 = 0u;
         }
     }
-    Ptr<Object_088612C0_cars> cars = self->f3F50;
-    s32 total = static_cast<s32>(cars->f4);
+    Ptr<Object_088612C0_cars> cars = self->cars;
+    s32 total = static_cast<s32>(cars->total);
     if (total > 0) {
         s32 position = 0;
         u32 offset = 0u;
         do {
-            const Ptr<Object_088612C0_car> car = cars->f0 + offset;
+            const Ptr<Object_088612C0_car> car = cars->cars + offset;
             ++position;
             u32 owner = car->f2C;
             offset += 0x188u;
@@ -395,9 +395,9 @@ GT_FUNCTION(0x088612C0u, release_race_slot, Word, (Game &game, Ptr<Object_088612
             if (owner == index) {
                 car->f30 = 0xFFFFFFFFu;
                 car->f2C = 0xFFFFFFFFu;
-                cars = self->f3F50;
+                cars = self->cars;
             }
-            total = static_cast<s32>(cars->f4);
+            total = static_cast<s32>(cars->total);
         } while (position < total);
     }
     for (u32 byte = 0u; byte != 2u; ++byte) slot->f4[byte] = 0xFFu;
@@ -409,7 +409,7 @@ GT_FUNCTION(0x088612C0u, release_race_slot, Word, (Game &game, Ptr<Object_088612
 
 // Calls 088612C0 with (a1's word at +8, a0, a1).
 GT_FUNCTION(0x08861528u, func_08861528, Word, (Game &game, u32 first, Ptr<Object_088612C0_2> second)) {
-    return release_race_slot(game, second->f8, first, second);
+    return release_race_slot(game, second->race_slot, first, second);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -533,27 +533,27 @@ GT_FUNCTION(0x08862438u, set_up_entry_from_request, Word, (Game &game, Ptr<Objec
         return destroy();
     }
     const Ptr<Object_0885F938_entry> record = address_of(self->entries[slot]);
-    record->f17 = 1u;
-    const Ptr<u8> name = address_of(record->f6);
-    const u32 kind = request->f0;
+    record->is_active = 1u;
+    const Ptr<u8> name = address_of(record->name);
+    const u32 kind = request->kind;
     record->f19 = 0u;
     record->f18 = kind != 0u ? 1u : 0u;
     record->f1A = 0u;
-    record->f44 = request->f8;
+    record->parameters = request->f8;
     const u32 number = word(game, frame.at(0x10u));
     const u32 sign = static_cast<u32>(s8_at(game, frame.at(0x1Bu)));
     record->f48 = request->fC;
     const u32 value_a = word(game, frame.at(0x20u));
     const u32 value_b = word(game, frame.at(0x24u));
     const u32 value_c = word(game, frame.at(0x28u));
-    const u32 extra = request->f14;
-    record->f1E = number;
-    record->f24 = sign;
+    const u32 extra = request->extra;
+    record->number = number;
+    record->limit = sign;
     record->f38 = value_a;
     record->f3C = value_b;
     record->f40 = value_c;
-    record->f28 = extra;
-    record->f1B = 0u;
+    record->extra = extra;
+    record->is_usable = 0u;
     record->f1C = 0u;
     libc_strncpy(game, name, &local_32, 0x10u);
     libc_strncpy(game, address_of(record->f0[0u]), &local_2C, 4u);
@@ -562,10 +562,10 @@ GT_FUNCTION(0x08862438u, set_up_entry_from_request, Word, (Game &game, Ptr<Objec
     record->f5 = static_cast<u32>(-1);
 
     if (record->f18 == 0u) {
-        const s32 which = record->f1E;
+        const s32 which = record->number;
         const Ptr<Object_08862438_table> table = self->slot_tables[7u].f10;
         const u32 units = (static_cast<u32>(which) << 6) - (static_cast<u32>(which) << 3);
-        const Ptr<Object_0885D508> target = table->f0 + (units << 3) - units;  // 0x188-byte entries
+        const Ptr<Object_0885D508> target = table->entries + (units << 3) - units;  // 0x188-byte entries
         set_slot(game, target, slot);
         target->f15 = word(game, frame.at(0x14u)) != 0u ? 1u : 0u;
     }
@@ -584,34 +584,34 @@ GT_FUNCTION(0x08862438u, set_up_entry_from_request, Word, (Game &game, Ptr<Objec
         build_entry_car(game, self, slot, 0u, 0xFFFFFFFFu);
         return destroy();
     }
-    const s32 partner = static_cast<s32>(request->f10);
+    const s32 partner = static_cast<s32>(request->partner);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     s32 slots = 1;
     put(game, frame.at(8u), slot);
     if (partner >= 0) {
         const Ptr<Object_0885F938_entry> twin = address_of(self->entries[partner]);
-        const Ptr<u8> twin_name = address_of(twin->f6);
+        const Ptr<u8> twin_name = address_of(twin->name);
         u8 text[16];
         for (u32 k = 0u; k < 16u; ++k) text[k] = static_cast<u8>(name[k]);
         const u32 flag18 = record->f18;
-        const u32 half1e = u16(record->f1E);
-        const u32 word24 = record->f24;
-        const u32 word28 = record->f28;
-        const Ptr<Object_08866510> word44 = record->f44;
+        const u32 half1e = u16(record->number);
+        const u32 word24 = record->limit;
+        const u32 word28 = record->extra;
+        const Ptr<Object_08866510> word44 = record->parameters;
         const u32 word48 = record->f48;
         const u32 half20 = record->f20;
         put(game, frame.at(0xCu), static_cast<u32>(partner));
         slots = 2;
         twin->f18 = flag18;
-        twin->f1E = half1e;
-        twin->f24 = word24;
-        twin->f28 = word28;
-        twin->f44 = word44;
+        twin->number = half1e;
+        twin->limit = word24;
+        twin->extra = word28;
+        twin->parameters = word44;
         twin->f48 = word48;
         twin->f20 = half20;
         twin->f19 = 0u;
         twin->f1A = 0u;
-        twin->f1B = 0u;
+        twin->is_usable = 0u;
         for (u32 k = 0u; k < 16u; ++k) twin_name[k] = text[k];
         const u32 last = name[16u];
         u8 head[4];
@@ -664,7 +664,7 @@ GT_FUNCTION(0x088627F4u, set_up_race_from_replay, Void, (Game &game, Ptr<Object_
     const Ptr<Object_08862150_holder> table = self->owner->request_table;
     const s32 count = static_cast<s32>(__builtin_bswap32(Ptr<Object_088627F4_state>(state)->fD8));
     put(game, frame.at(0x94u), static_cast<u32>(count));
-    table->f4 = static_cast<u32>(count);
+    table->count = static_cast<u32>(count);
     GT_LOCAL(Object_0881AFA0_1, temp, 0x18u);
     u32 result = 0u;
     bool stopped = false;
@@ -687,7 +687,7 @@ GT_FUNCTION(0x088627F4u, set_up_race_from_replay, Void, (Game &game, Ptr<Object_
                 }
             }
             const Ptr<Object_08862150_holder> block = self->owner->request_table;
-            const Ptr<Object_0885D480> destination = block->f0 + offset;
+            const Ptr<Object_0885D480> destination = block->cars + offset;
             const u32 source = CarParameter_target(game, pointer_cast<Object_088A5928>(&temp));
             fill_entry_record(game, destination, source, &temp, frame.at(0x20u));
             const bool accepted = submit_driver_request(game, self, index) != 0u;
@@ -722,9 +722,9 @@ GT_FUNCTION(0x08862BF8u, start_matching_replay, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (is_replay_matching_entries(game, self) != 0u) {
-        const Ptr<Object_08862BF8_found> found = func_088915D4(game, address_of(self->f0->f3F80));
+        const Ptr<Object_08862BF8_found> found = func_088915D4(game, address_of(self->base->group));
         const Ptr<Object_0889867C_1> reversed = __builtin_bswap32(found->fE0);
-        func_088DADAC(game, self->f0->f5AC, reversed);
+        func_088DADAC(game, self->base->table, reversed);
         result = 1u;
     }
     return result;
@@ -734,13 +734,13 @@ GT_FUNCTION(0x08862BF8u, start_matching_replay, Word, (Game &game, Ptr<Object_08
 // callee's (untouched when there is no +4). ----
 GT_FUNCTION(0x08862C4Cu, release_held_object, Void, (Game &game, Ptr<Object_08862C4C> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08862C4C_inner> inner = self->f4;
+    const Ptr<Object_08862C4C_inner> inner = self->inner;
     if (inner == 0u) return;
-    const Ptr<Object_08862C4C_vtable> vtable = inner->f0;
-    const u32 target = vtable->f0;
+    const Ptr<Object_08862C4C_vtable> vtable = inner->method_table;
+    const u32 target = vtable->target;
     call_pointer(game, target, {inner, self->f0});
     self->f0 = 0u;
-    self->f4 = 0u;
+    self->inner = 0u;
 }
 
 // Creates the sub-objects of a screen (a0) and connects them to each other.
@@ -753,22 +753,22 @@ GT_FUNCTION(0x08862C90u, create_and_connect_components, Word, (Game &game, Ptr<O
     put(game, frame.at(0x20u), self + 0x3F80u);
     call_pointer(game, method, {resource});
     resource = create_instance(game, text_08C9F5C8, 8u);
-    self->f94 = resource;
+    self->second_resource = resource;
     call_pointer(game, resource->method_table->fC, {resource});
-    resource = self->f94;
-    call_pointer(game, resource->method_table->f30, {resource, 0u});
+    resource = self->second_resource;
+    call_pointer(game, resource->method_table->target, {resource, 0u});
     resource = self->f90;
-    call_pointer(game, resource->method_table->f30, {resource, 0u});
+    call_pointer(game, resource->method_table->target, {resource, 0u});
 
     u32 created = static_cast<u32>(operator_new(game, 0x110u));
     construct_screen_component(game, created);
-    self->f98 = created;
+    self->extra = created;
     self->f9C = 0u;
     self->f58 = self + 0xA0u;
     const u32 shared = func_0885DDC8(game);
-    set_up_and_attach(game, address_of(self->fD8), self + 0xA0u, shared, 0u);
+    set_up_and_attach(game, address_of(self->attachment), self + 0xA0u, shared, 0u);
     const Ptr<u8> handle = func_0892B71C(game, 0u);
-    self->f36C = find_value_in_chain(game, handle);
+    self->found_value = find_value_in_chain(game, handle);
     self->f5BC.f0 = self;
     func_08896CC8(game, address_of(self->f5BC), 0u, 0x088612B8u);
     func_08896CC8(game, address_of(self->f5BC), 1u, 0x0885DEE8u);
@@ -776,36 +776,36 @@ GT_FUNCTION(0x08862C90u, create_and_connect_components, Word, (Game &game, Ptr<O
 
     created = static_cast<u32>(operator_new(game, 0x788u));
     construct_screen_scene(game, created, self->f90);
-    self->f5AC = created;
+    self->child = created;
     resize_member_record_buffer(game, created, 0u, 0x1C38u);
     created = static_cast<u32>(operator_new(game, 0x64u));
     construct_slot_array_holder(game, created, 4u);
-    self->f5B0 = created;
+    self->mapped_records = created;
     created = static_cast<u32>(operator_new(game, 0x44u));
     construct_screen_subobject_pair(game, created);
-    const Ptr<Object_08891080_2> pool = self->f5B0;
+    const Ptr<Object_08891080_2> pool = self->mapped_records;
     self->f5B4 = created;
     func_08898664(game, created, pool->world);
-    set_values_on_both_members(game, word(game, frame.at(0x20u)), self->f5AC, self->f5B0, self->f5B4, self + 0x3F88u, address_of(self->f3F90));
+    set_values_on_both_members(game, word(game, frame.at(0x20u)), self->child, self->mapped_records, self->f5B4, self + 0x3F88u, address_of(self->member_values));
     func_0889364C(game, address_of(self->f600));
-    set_members_and_reset_flags(game, address_of(self->f3F58), address_of(self->fD8), self->f5AC, self->f5B4, address_of(self->f600));
-    Ptr<Object_08865F04_2> view = self->f5AC;
+    set_members_and_reset_flags(game, address_of(self->member_state), address_of(self->attachment), self->child, self->f5B4, address_of(self->f600));
+    Ptr<Object_08865F04_2> view = self->child;
     const u32 mode = get_total_buffer_size(game);
     func_088DA0AC(game, view, mode);
-    attach_device(game, self->f5AC, self->f5B0);
-    func_088DAF70(game, self->f5AC, self->f5B4);
-    func_088DA770(game, self->f5AC, 0x088627E4u, self);
-    func_088DA77C(game, self->f5AC, 0x08861528u, self);
+    attach_device(game, self->child, self->mapped_records);
+    func_088DAF70(game, self->child, self->f5B4);
+    func_088DA770(game, self->child, 0x088627E4u, self);
+    func_088DA77C(game, self->child, 0x08861528u, self);
     func_08896CB8(game);
-    initialize_entries_and_record_lists(game, address_of(self->f5CC));
-    func_08917E44(game, address_of(self->f5CC), address_of(self->fD8));
-    set_attached_object_2(game, self->f5AC, address_of(self->f5CC));
+    initialize_entries_and_record_lists(game, address_of(self->record_lists));
+    func_08917E44(game, address_of(self->record_lists), address_of(self->attachment));
+    set_attached_object_2(game, self->child, address_of(self->record_lists));
 
     const Ptr<Object_0889867C_1> first = create_object(game);
     Ptr<Object_08865F04_2> list = self->f5B4;
     self->f5F0 = first;
     func_0889867C(game, list, first);
-    view = self->f5AC;
+    view = self->child;
     const u32 provider = func_088B1340(game);
     const Ptr<Object_088984E4> second = construct_08cc30d0_pair_object(game, frame.at(1u), provider, view);
     list = self->f5B4;
@@ -814,7 +814,7 @@ GT_FUNCTION(0x08862C90u, create_and_connect_components, Word, (Game &game, Ptr<O
     const Ptr<Object_088DB5CC_1> third = create_236_byte_object(game);
     self->f5F8 = third;
     if (third != 0u) {
-        const Ptr<Object_08865F04_2> owner_view = self->f5AC;
+        const Ptr<Object_08865F04_2> owner_view = self->child;
         const Ptr<Object_0889867C_1> owner_first = self->f5F0;
         const Ptr<Object_088984E4> owner_second = self->f5F4;
         put(game, frame.at(0xCu), owner_view);
@@ -824,27 +824,27 @@ GT_FUNCTION(0x08862C90u, create_and_connect_components, Word, (Game &game, Ptr<O
         call_pointer(game, method, {third, frame.at(0xCu), owner_second, third});
     }
     const Ptr<Object_088DB5CC_1> attached = self->f5F8;
-    func_088DB5CC(game, self->f5AC, attached);
+    func_088DB5CC(game, self->child, attached);
 
     created = static_cast<u32>(operator_new(game, 8u));
     create_callback_list(game, created, 4u);
     const Ptr<Object_088984E4> entry = self->f5F4;
-    self->f5FC = created;
+    self->worker = created;
     append_callback_pair(game, created, entry, 0x088B1550u);
     const Ptr<Object_088DB5CC_1> extra = self->f5F8;
-    if (extra != 0u) append_callback_pair(game, self->f5FC, extra, 0x08B8E500u);
-    func_088A1408(game, self->f5B0, 0x0889D738u, self->f5FC);
-    func_088DAF80(game, self->f5AC, address_of(self->f3FDC));
-    func_088DAF78(game, self->f5AC, address_of(self->f3FE4));
-    allocate_buffer_and_reset_indices(game, address_of(self->f401C));
+    if (extra != 0u) append_callback_pair(game, self->worker, extra, 0x08B8E500u);
+    func_088A1408(game, self->mapped_records, 0x0889D738u, self->worker);
+    func_088DAF80(game, self->child, address_of(self->f3FDC));
+    func_088DAF78(game, self->child, address_of(self->f3FE4));
+    allocate_buffer_and_reset_indices(game, address_of(self->buffer));
 
-    const Ptr<Object_08865F04_2> final_view = self->f5AC;
-    self->f45D8 = final_view;
+    const Ptr<Object_08865F04_2> final_view = self->child;
+    self->final_view = final_view;
     put(game, frame.at(8u), final_view);
     put(game, frame.at(4u), methods_08CBF368);
     created = static_cast<u32>(operator_new(game, 0x38u));
-    const u32 result = Class_08CC1B78_construct_2(game, created, self->f5AC, address_of(self->f5CC), self + 0x3F88u, address_of(self->f3F90), word(game, frame.at(0x20u)), address_of(self->f600));
-    self->f5B8 = created;
+    const u32 result = Class_08CC1B78_construct_2(game, created, self->child, address_of(self->record_lists), self + 0x3F88u, address_of(self->member_values), word(game, frame.at(0x20u)), address_of(self->f600));
+    self->listener = created;
     return result;
 }
 
@@ -861,25 +861,25 @@ GT_FUNCTION(0x0886309Cu, release_screen_resources, Void, (Game &game, Ptr<Object
     const auto virtual_call = [&](Ptr<Object_0886309C_object_virtual_call> object, u32 slot) {
         call_pointer(game, word(game, object->f0 + slot), {object});
     };
-    const u32 listener = self->f5B8;
+    const u32 listener = self->listener;
     if (listener != 0) virtual_call(listener, 4);
-    free_buffer_and_clear_slots(game, address_of(self->f401C));
-    const u32 worker = self->f5FC;
+    free_buffer_and_clear_slots(game, address_of(self->buffer));
+    const u32 worker = self->worker;
     if (worker != 0) {
         release_owner_3(game, worker);
         operator_delete(game, worker);
     }
-    u32 resource = self->f5F8;
-    self->f5FC = 0;
+    u32 resource = self->third_resource;
+    self->worker = 0;
     call_virtual_if_present(game, sp + 2, resource);
-    resource = self->f5F4;
-    self->f5F8 = 0;
+    resource = self->second_resource;
+    self->third_resource = 0;
     call_object_virtual(game, sp + 1, resource);
-    resource = self->f5F0;
-    self->f5F4 = 0;
+    resource = self->first_resource;
+    self->second_resource = 0;
     call_object_handler(game, sp, resource);
-    const Ptr<Object_08865F04_2> child = self->f5AC;
-    self->f5F0 = 0;
+    const Ptr<Object_08865F04_2> child = self->child;
+    self->first_resource = 0;
     set_attached_object_2(game, child, 0);
     func_08917E54(game, address_of(self->f5CC));
     func_08917F44(game, address_of(self->f5CC));
@@ -887,46 +887,46 @@ GT_FUNCTION(0x0886309Cu, release_screen_resources, Void, (Game &game, Ptr<Object
     func_08865F30(game, address_of(self->f3F58));
     func_08891708(game, address_of(self->f3F80));
     func_08893654(game);
-    const u32 owned = self->f5B0;
+    const u32 owned = self->owned_value;
     if (owned != 0) {
-        self->f5B0 = 0;
+        self->owned_value = 0;
         virtual_call(owned, 4);
     }
-    const Ptr<Object_08865F04_2> scene = self->f5AC;
+    const Ptr<Object_08865F04_2> scene = self->child;
     if (scene != 0) {
-        self->f5AC = 0;
+        self->child = 0;
         destroy_scene_object(game, scene);
         operator_delete(game, scene);
     }
-    detach_and_clear_slot(game, address_of(self->fD8), address_of(self->fA0));
+    detach_and_clear_slot(game, address_of(self->attachment), address_of(self->slot));
     const Ptr<Object_0886309C_second> second = self->f94;
     self->f58 = 0;
     self->f9C = 0;
-    call_pointer(game, second->f0->f30, {second, 0, second});
+    call_pointer(game, second->method_table->f30, {second, 0, second});
     const Ptr<Object_0886309C_first> first = self->f90;
-    call_pointer(game, first->f0->f30, {first, 0});
-    const Ptr<Object_0890B3D0> extra = self->f98;
+    call_pointer(game, first->method_table->f30, {first, 0});
+    const Ptr<Object_0890B3D0> extra = self->extra;
     if (extra != 0) {
         release_all_references(game, extra);
         operator_delete(game, extra);
     }
-    self->f98 = 0;
+    self->extra = 0;
     for (u32 i = 0; i != 4; ++i) {
-        const u32 size = self->f3FEC[i].f0;
+        const u32 size = self->resource_entries[i].f0;
         if (size == 0) continue;
-        const Ptr<Object_0886309C_cached> cached = self->f3FEC[i].f4;
+        const Ptr<Object_0886309C_cached> cached = self->resource_entries[i].f4;
         if (cached != 0) {
-            call_pointer(game, *cached->f0, {cached, size});
-            self->f3FEC[i].f4 = 0;
-            self->f3FEC[i].f0 = 0;
+            call_pointer(game, *cached->target_pointer, {cached, size});
+            self->resource_entries[i].f4 = 0;
+            self->resource_entries[i].f0 = 0;
         }
-        self->f3FEC[i].f0 = 0;
+        self->resource_entries[i].f0 = 0;
         // The shared empty object, made on first use.
         if (g_screen_resources_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_screen_resources_is_ready)) != 0) {
             g_screen_resources_methods = methods_08CBF338;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_screen_resources_is_ready));
         }
-        self->f3FEC[i].f4 = &g_screen_resources_methods;
+        self->resource_entries[i].f4 = &g_screen_resources_methods;
     }
     virtual_call(pointer_cast<Object_0886309C_object_virtual_call>(self->f94), 0x10);
     virtual_call(pointer_cast<Object_0886309C_object_virtual_call>(self->f94), 0);
@@ -938,7 +938,7 @@ GT_FUNCTION(0x0886309Cu, release_screen_resources, Void, (Game &game, Ptr<Object
 // 0x08863340 (a0 = object): the whole body is `j 0x0886309C` with `lw $a0, 0x0($a0)` in the delay slot, so the word at
 // +0 of the object becomes the callee's a0. v0 is left alone.
 GT_FUNCTION(0x08863340u, func_08863340, Void, (Game &game, Ptr<Object_08863340> self)) {
-    release_screen_resources(game, self->f0);
+    release_screen_resources(game, self->screen_resources);
 }
 
 // 0x08863348 (self, a1, a2): 0x089624FC(self + 0x44BC) non-zero answers at once; otherwise 0x08963418 builds two
@@ -963,22 +963,22 @@ GT_FUNCTION(0x08863348u, create_shared_objects_once, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08863348_first_ctrl> first_ctrl = word(game, frame.at(0xCu));
     first->f0 = first_data;
     // The first assignment (its result is overwritten by the second block's 0x10 load below).
-    if (first_ctrl != second->f0) {
-        if (first_ctrl != 0u) first_ctrl->f4 += 1u;
-        const Ptr<Object_08863348_first_ctrl> old = second->f0;
-        if (old != 0u && old->f4 == 1u) {
-            old->f4 = 0u;
-            call_pointer(game, old->f0->f8, {old});
+    if (first_ctrl != second->first_ctrl) {
+        if (first_ctrl != 0u) first_ctrl->reference_count += 1u;
+        const Ptr<Object_08863348_first_ctrl> old = second->first_ctrl;
+        if (old != 0u && old->reference_count == 1u) {
+            old->reference_count = 0u;
+            call_pointer(game, old->method_table->f8, {old});
             if (old->f8 == 1u) {
                 old->f8 = 0u;
-                call_pointer(game, old->f0->fC, {old});
+                call_pointer(game, old->method_table->fC, {old});
             } else {
                 old->f8 -= 1u;
             }
         } else if (old != 0u) {
-            old->f4 -= 1u;
+            old->reference_count -= 1u;
         }
-        second->f0 = first_ctrl;
+        second->first_ctrl = first_ctrl;
     }
     const u32 second_data = word(game, frame.at(0x10u));
     const Ptr<Object_08863348_old> second_ctrl = word(game, frame.at(0x14u));
@@ -986,24 +986,24 @@ GT_FUNCTION(0x08863348u, create_shared_objects_once, Word, (Game &game, Ptr<Obje
     u32 result = second_data;
     if (second_ctrl != fourth->f0) {
         if (second_ctrl != 0u) {
-            second_ctrl->f4 += 1u;
+            second_ctrl->reference_count += 1u;
             result = 1u;  // the sc of the increment
         }
         const Ptr<Object_08863348_old> old = fourth->f0;
         if (old != 0u) {
             result = 1u;
-            if (old->f4 == 1u) {
-                old->f4 = 0u;
-                result = call_pointer(game, old->f0->f8, {old}).v0;
+            if (old->reference_count == 1u) {
+                old->reference_count = 0u;
+                result = call_pointer(game, old->method_table->f8, {old}).v0;
                 if (old->f8 == 1u) {
                     old->f8 = 0u;
-                    result = call_pointer(game, old->f0->fC, {old}).v0;
+                    result = call_pointer(game, old->method_table->fC, {old}).v0;
                 } else {
                     old->f8 -= 1u;
                     result = 1u;
                 }
             } else {
-                old->f4 -= 1u;
+                old->reference_count -= 1u;
             }
         }
         fourth->f0 = second_ctrl;
@@ -1011,34 +1011,34 @@ GT_FUNCTION(0x08863348u, create_shared_objects_once, Word, (Game &game, Ptr<Obje
     // Release the pair's second control block, then its first.
     if (second_ctrl != 0u) {
         result = 1u;
-        if (second_ctrl->f4 == 1u) {
-            second_ctrl->f4 = 0u;
-            result = call_pointer(game, second_ctrl->f0->f8, {second_ctrl}).v0;
+        if (second_ctrl->reference_count == 1u) {
+            second_ctrl->reference_count = 0u;
+            result = call_pointer(game, second_ctrl->method_table->f8, {second_ctrl}).v0;
             if (second_ctrl->f8 == 1u) {
                 second_ctrl->f8 = 0u;
-                result = call_pointer(game, second_ctrl->f0->fC, {second_ctrl}).v0;
+                result = call_pointer(game, second_ctrl->method_table->fC, {second_ctrl}).v0;
             } else {
                 second_ctrl->f8 -= 1u;
                 result = 1u;
             }
         } else {
-            second_ctrl->f4 -= 1u;
+            second_ctrl->reference_count -= 1u;
         }
     }
     if (first_ctrl != 0u) {
         result = 1u;
-        if (first_ctrl->f4 == 1u) {
-            first_ctrl->f4 = 0u;
-            result = call_pointer(game, first_ctrl->f0->f8, {first_ctrl}).v0;
+        if (first_ctrl->reference_count == 1u) {
+            first_ctrl->reference_count = 0u;
+            result = call_pointer(game, first_ctrl->method_table->f8, {first_ctrl}).v0;
             if (first_ctrl->f8 == 1u) {
                 first_ctrl->f8 = 0u;
-                result = call_pointer(game, first_ctrl->f0->fC, {first_ctrl}).v0;
+                result = call_pointer(game, first_ctrl->method_table->fC, {first_ctrl}).v0;
             } else {
                 first_ctrl->f8 -= 1u;
                 result = 1u;
             }
         } else {
-            first_ctrl->f4 -= 1u;
+            first_ctrl->reference_count -= 1u;
         }
     }
     return result;

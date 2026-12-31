@@ -158,8 +158,8 @@ GT_FUNCTION(0x08B907F8u, construct_large_scheduler_object, Void, (Game &game, Pt
     reserve_word_capacity(game, address_of(self->f4528), 8u);
     self->f4534 = methods_08CBF440;
     construct_container_in_large_object(game, address_of(self->f4538), self + 0x4534u);
-    self->f4554.f0 = pointer_cast<Object_0888832C_1_0>(methods_08CBF4B8);
-    self->f4558.f0 = pointer_cast<Object_0888832C_2_0>(methods_08CBF4E8);
+    self->f4554.method_table = pointer_cast<Object_0888832C_1_0>(methods_08CBF4B8);
+    self->f4558.method_table = pointer_cast<Object_0888832C_2_0>(methods_08CBF4E8);
     Class_08CC18E0_construct_2(game, address_of(self->f455C), address_of(self->f4554), address_of(self->f4558), self + 0x4540u);
     const Ptr<Object_08889BB4> list = address_of(self->node_list);
     create_default_object_pair_2(game, list);
@@ -317,9 +317,9 @@ GT_FUNCTION(0x08B90E50u, Class_08CBF5E8_destroy, Void, (Game &game, Ptr<Object_0
     delete_block(member_455c->element_list.begin);
 
     self->f455C.method_table = methods_08CBF518;
-    self->f4558.f0 = pointer_cast<Object_0888832C_2_0>(methods_08CBF500);
+    self->f4558.method_table = pointer_cast<Object_0888832C_2_0>(methods_08CBF500);
     const u32 begin_4544 = self->f4538.entries.begin;
-    self->f4554.f0 = pointer_cast<Object_0888832C_1_0>(methods_08CBF4D0);
+    self->f4554.method_table = pointer_cast<Object_0888832C_1_0>(methods_08CBF4D0);
     const u32 end_4544 = self->f4538.entries.end;
     self->f4538.method_table = methods_08CC1950;
     self->f4538.secondary_method_table = methods_08CC198C;
@@ -482,9 +482,9 @@ GT_FUNCTION(0x08B91AF0u, Class_08CBF5E8_destroy_and_delete, Void, (Game &game, P
     free_if_set(self->f455C.element_list.begin);
     self->f455C.method_table = methods_08CBF518;
 
-    self->f4558.f0 = pointer_cast<Object_0888832C_2_0>(methods_08CBF500);
+    self->f4558.method_table = pointer_cast<Object_0888832C_2_0>(methods_08CBF500);
     const u32 first_c = self->f4538.entries.begin;
-    self->f4554.f0 = pointer_cast<Object_0888832C_1_0>(methods_08CBF4D0);
+    self->f4554.method_table = pointer_cast<Object_0888832C_1_0>(methods_08CBF4D0);
     const u32 last_c = self->f4538.entries.end;
     self->f4538.method_table = methods_08CC1950;
     self->f4538.secondary_method_table = methods_08CC198C;
@@ -566,8 +566,8 @@ GT_FUNCTION(0x08B91AF0u, Class_08CBF5E8_destroy_and_delete, Void, (Game &game, P
 
 GT_FUNCTION(0x08B92974u, fill_pair_range, Void, (Game &game, Ptr<Object_08B92974> dest, Ptr<Object_08B8E770_1> end, Ptr<Object_08B92974_2> source)) {
     while (dest != end) {
-        const u32 answer = source->f0;
-        const u32 value = source->f4;
+        const u32 answer = source->low_value;
+        const u32 value = source->high_value;
         dest->pair_array[0u].f0 = answer;
         dest->pair_array[0u].f4 = value;
         ++dest;
@@ -618,11 +618,11 @@ GT_FUNCTION(0x08B931BCu, insert_pair_copies, Void, (Game &game, Ptr<Object_08B93
     const u32 room = static_cast<u32>(signed_of(vector->f8 - finish) >> 3);
     if (room >= count) {
         GT_LOCAL(Object_08B92974_2, value_copy, 0xCu);
-        const u32 value_low = value->f0;
-        const u32 value_high = value->f4;
+        const u32 value_low = value->low_value;
+        const u32 value_high = value->high_value;
         const u32 after = static_cast<u32>(signed_of(finish - position) >> 3);
-        value_copy.f0 = value_low;
-        value_copy.f4 = value_high;
+        value_copy.low_value = value_low;
+        value_copy.high_value = value_high;
         if (count < after) {
             copy_eight_byte_records(game, finish - count * 8u, finish, pointer_cast<Object_08B8E770_2>(finish));
             const u32 inserted = word(game, count_slot);

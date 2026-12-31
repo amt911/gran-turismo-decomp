@@ -34,12 +34,12 @@ GT_FUNCTION(0x08869900u, Class_08CD70F8_construct, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     VisibleRegisters visible(game);
     visible.set(0u, self);
-    LightMutex_create(game, address_of(self->f0));
+    LightMutex_create(game, address_of(self->mutex));
     init_list_and_lock(game, self + 0x28u);
     construct_clear_header_holder(game, self + 0x74u);
     construct_contact_world(game, self + 0x80u, 0u, 0u, 0u);
     construct_screen_component(game, self + 0x90u);
-    self->f1A0 = methods_08CD70F8;
+    self->method_table = methods_08CD70F8;
     const Ptr<Object_08B8EA8C> words = address_of(self->f1A4);
     words->begin = 0u;
     words->end = 0u;

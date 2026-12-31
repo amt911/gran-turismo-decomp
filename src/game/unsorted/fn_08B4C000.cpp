@@ -294,11 +294,11 @@ GT_FUNCTION(0x08B4CFD8u, multiply_matrix2, Void, (Game &game, Ptr<Vector4> desti
 
 // Copy four floats from source into dest, swapping the middle two (dest+4 = source+8, dest+8 = source+4).
 GT_FUNCTION(0x08B4D05Cu, copy_matrix2_transposed, Void, (Game &game, Ptr<Object_08B4D05C> dest, Ptr<Vector4> source)) {
-    dest->f0 = bits_of(source->x);
-    dest->f8 = bits_of(source->y);
-    dest->f4 = bits_of(source->z);
+    dest->x = bits_of(source->x);
+    dest->y = bits_of(source->y);
+    dest->z = bits_of(source->z);
     const float w = source->w;
-    dest->fC = bits_of(w);
+    dest->w = bits_of(w);
 }
 
 // func_08B4D0C8(v): swaps the floats at v + 4 and v + 8 (f0 / f1 keep the two loaded values).
@@ -726,18 +726,18 @@ GT_FUNCTION(0x08B4E360u, build_perspective_matrix, Void, (Game &game, Ptr<Object
     const float depth_offset = hot::psp_mul(near_z, hot::psp_mul(far_z, -2.0f));
     out->m23 = -1.0f;
     out->rotation_w = 0.0f;
-    out->row_1.f0 = 0.0f;
-    out->rotation_vector.f0[0u] = 0.0f;
+    out->row_1.up_x = 0.0f;
+    out->rotation_vector.position[0u] = 0.0f;
     out->m01 = 0.0f;
-    out->rotation_vector.f0[1u] = 0.0f;
+    out->rotation_vector.position[1u] = 0.0f;
     out->m22 = hot::psp_mul(per_depth, -(near_z + far_z));
-    out->rotation_vector.f0[2u] = hot::psp_mul(per_depth, depth_offset);
-    out->row_1.f4 = hot::psp_mul(per_height, twice_near);
+    out->rotation_vector.position[2u] = hot::psp_mul(per_depth, depth_offset);
+    out->row_1.up_y = hot::psp_mul(per_height, twice_near);
     out->m00 = hot::psp_mul(per_width, twice_near);
     out->m20 = hot::psp_mul(per_width, left + right);
     out->m21 = hot::psp_mul(per_height, top + bottom);
     out->m02 = 0.0f;
-    out->row_1.f8 = 0.0f;
+    out->row_1.up_z = 0.0f;
     out->m03 = 0.0f;
     out->m13 = 0.0f;
 }
@@ -913,20 +913,20 @@ GT_FUNCTION(0x08B4E878u, copy_and_translate_by_vector, Void, (Game &game, Ptr<Ob
     const float o2 = out->f38, o3 = out->f3C;
     const float first0 = vector->f30, first1 = vector->f34;
     const float first2 = vector->f38;
-    out->f30 = o0 + ((hot::psp_mul(matrix->f0, first0) + hot::psp_mul(matrix->f10, first1)) +
-                                    hot::psp_mul(matrix->f20, first2));
+    out->f30 = o0 + ((hot::psp_mul(matrix->m0, first0) + hot::psp_mul(matrix->m4, first1)) +
+                                    hot::psp_mul(matrix->m8, first2));
     const float second0 = vector->f30, second1 = vector->f34;
     const float second2 = vector->f38;
-    out->f34 = o1 + ((hot::psp_mul(matrix->f4, second0) + hot::psp_mul(matrix->f14, second1)) +
-                                     hot::psp_mul(matrix->f24, second2));
+    out->f34 = o1 + ((hot::psp_mul(matrix->m1, second0) + hot::psp_mul(matrix->m5, second1)) +
+                                     hot::psp_mul(matrix->m9, second2));
     const float third0 = vector->f30, third1 = vector->f34;
     const float third2 = vector->f38;
-    out->f38 = o2 + ((hot::psp_mul(matrix->f8, third0) + hot::psp_mul(matrix->f18, third1)) +
-                                     hot::psp_mul(matrix->f28, third2));
+    out->f38 = o2 + ((hot::psp_mul(matrix->m2, third0) + hot::psp_mul(matrix->m6, third1)) +
+                                     hot::psp_mul(matrix->m10, third2));
     const float fourth0 = vector->f30, fourth1 = vector->f34;
     const float fourth2 = vector->f38;
-    out->f3C = o3 + ((hot::psp_mul(matrix->fC, fourth0) + hot::psp_mul(matrix->f1C, fourth1)) +
-                                     hot::psp_mul(matrix->f2C, fourth2));
+    out->f3C = o3 + ((hot::psp_mul(matrix->m3, fourth0) + hot::psp_mul(matrix->m7, fourth1)) +
+                                     hot::psp_mul(matrix->m11, fourth2));
 }
 
 // multiply_matrix4(out, a, b): out = a x b for 4x4 matrices: a in M200, b in M000, vmmul.q M100, E200, M000, the result

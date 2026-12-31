@@ -20,14 +20,14 @@ using namespace structured;
 // virtual 0x30(object, word(word(self+0xC)+0x16F0), value) as tail call.
 GT_FUNCTION(0x08881C38u, set_value_by_handle, Void, (Game &game, Ptr<Object_08881C38> self, u32 value)) {
     GT_FRAME(0x10u);
-    const u32 status = self->fC->f16F0;
+    const u32 status = self->inner->f16F0;
     if (static_cast<s32>(status) < 0) {
         return;
     }
-    const Ptr<Object_08881C38_object> object = func_0886B080(game, self->f8);
-    const u32 slot = self->fC->f16F0;
+    const Ptr<Object_08881C38_object> object = func_0886B080(game, self->handle);
+    const u32 slot = self->inner->f16F0;
     frame.close();
-    call_address(game, object->f0->f30, {object, slot, value});
+    call_address(game, object->method_table->f30, {object, slot, value});
 }
 
 // self = a0, source = a1: while the count at self+0x16F4 is positive, asks the virtual 0x20 of the object at self+0x4C; when it answers nonzero,
@@ -52,7 +52,7 @@ GT_FUNCTION(0x0888244Cu, clear_count_when_ready, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08884758u, update_halfword_from_lookup, Void, (Game &game, Ptr<Object_08884758> self)) {
     GT_FRAME(0x10u);
     const u32 result = func_0886B2C4(game);
-    if (static_cast<s32>(result) >= 0) self->f12 = result;
+    if (static_cast<s32>(result) >= 0) self->lookup_result = result;
 }
 
 // object = a0: when 0x08AF2924(object) is zero, the code is 0x08AF2954(object) if it is 1, 2 or 3, else 0; returns the code in v0 and a0.
@@ -86,10 +86,10 @@ GT_FUNCTION(0x08884E54u, select_one_or_all_flags, Void, (Game &game, Ptr<Object_
 // (the store is the call's delay slot); v0 is the result, or the held word when there is no object.
 GT_FUNCTION(0x08884FA0u, set_named_entry_enabled, Void, (Game &game, Ptr<Object_08884FA0> self, u32 value, Ptr<u8> a2)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08884FA0_held> held = self->f40;
+    const Ptr<Object_08884FA0_held> held = self->held_object;
     if (held != 0u) {
-        set_named_entry_flags(game, held->f4C, value != 0u ? 1u : 0u, a2);
-        self->f70 = value;
+        set_named_entry_flags(game, held->entry, value != 0u ? 1u : 0u, a2);
+        self->enabled = value;
     }
 }
 
@@ -126,7 +126,7 @@ GT_FUNCTION(0x0888504Cu, Class_08CC16E8_replace_slot_object, Word, (Game &game, 
         if (stored == 0u) {
             return container;
         }
-        const u32 destructor = stored->f0->f8;
+        const u32 destructor = stored->method_table->f8;
         const u32 helper = get_offset_table_value(game, slot_id);
         call_pointer(game, destructor, {stored, helper});
         container = pointer_cast<Object_088737EC>(owner->target);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0888504Cu, Class_08CC16E8_replace_slot_object, Word, (Game &game, 
         call_virtual(game, labelled, 0x18u, {labelled, label});
         container = pointer_cast<Object_088737EC>(owner->target);
         const Ptr<Object_0888504C_tail> tail = word(game, container + offset);
-        const Ptr<Object_0888504C_tail_vtable> tail_vtable = tail->f0;
+        const Ptr<Object_0888504C_tail_vtable> tail_vtable = tail->method_table;
         frame.close();
         low_word_before(game, tail_vtable);
         return call_address(game, tail_vtable->f28, {tail}).v0;
@@ -156,10 +156,10 @@ GT_FUNCTION(0x088854DCu, copy_listed_entry_words, Word, (Game &game, Ptr<Object_
         const Ptr<Object_08884B98_object> object = bits(self->f48.f0);
         const u32 key = static_cast<u32>(s16_at(game, self + 0x7Cu + static_cast<u32>(index) * 2u));
         const Ptr<Object_088854DC_source> source = call_virtual(game, object, 0x34u, {object, key}).v0;
-        record->x = source->f30;
-        record->y = source->f34;
-        record->z = source->f38;
-        record->w = source->f3C;
+        record->x = source->x;
+        record->y = source->y;
+        record->z = source->z;
+        record->w = source->w;
         copied = 1u;
     }
     return copied;

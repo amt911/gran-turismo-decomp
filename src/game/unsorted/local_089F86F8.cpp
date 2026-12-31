@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AA1B84u, read_big_endian_word, Void, (Game &game, u32 stream, Pt
 // Gives what the last step left: that call's result, or the end-of-chain test.
 GT_FUNCTION(0x08AE753Cu, release_matching_voice_groups, Word, (Game &game, Ptr<Object_08AE753C> object, u32 key, u32 shift)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE740C> link = object->f1C;
+    const Ptr<Object_08AE740C> link = object->link;
     Ptr<Object_08AE740C> result = signed_of(link->f8) < 0 ? 1u : 0u;
     Ptr<Object_08AE740C> node = result == 0u ? link : nullptr;
     while (node != 0u) {

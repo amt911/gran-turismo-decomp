@@ -57,15 +57,15 @@ GT_FUNCTION(0x08890E8Cu, update_replay_header_for_entries, Void, (Game &game, Pt
     GT_FRAME(0x20u);
     load_secondary_entry_fields(game, object);
     const Ptr<Object_08890D80_structure> block = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
-    block->f64 = __builtin_bswap32(flag);
+    block->option_flag = __builtin_bswap32(flag);
     block->fE0 = __builtin_bswap32(word(game, source + 0x38u));
     const u64 pair = get_local_time_seconds(game);
-    block->f18 = __builtin_bswap32(static_cast<u32>(pair >> 32));
-    block->f1C = __builtin_bswap32(static_cast<u32>(pair));
+    block->stamp_high = __builtin_bswap32(static_cast<u32>(pair >> 32));
+    block->stamp_low = __builtin_bswap32(static_cast<u32>(pair));
     for (u32 entry = 0u; entry != 4u; ++entry) {
         const Ptr<Object_08890E8C_record> record = get_entry_data(game, source, entry);
-        block->f78[entry] = __builtin_bswap32(record->f70);
-        block->f88[entry] = __builtin_bswap32(record->f7C);
+        block->first_reversed[entry] = __builtin_bswap32(record->f70);
+        block->second_reversed[entry] = __builtin_bswap32(record->f7C);
         const u32 half = find_position_of_id(game, source, entry);
         block->f70[entry] = __builtin_bswap16(static_cast<u16>(half));
     }
@@ -78,16 +78,16 @@ GT_FUNCTION(0x08890E8Cu, update_replay_header_for_entries, Void, (Game &game, Pt
 // When the byte at object+0xAC is set, moves the pending pair at +0xA4 / +0xA8 into the first two words and hands it to
 // 0x0888F53C on object+8.
 GT_FUNCTION(0x08891140u, apply_pending_data, Void, (Game &game, Ptr<Object_08891140> object)) {
-    const u32 pending = object->fAC;
+    const u32 pending = object->pending_flag;
     if (pending == 0u) {
         return;
     }
-    const u32 first = object->fA4;
-    const u32 second = object->fA8;
-    object->fA4 = 0u;
+    const u32 first = object->pending_first;
+    const u32 second = object->pending_second;
+    object->pending_first = 0u;
     object->f0 = first;
     object->f4 = second;
-    object->fA8 = 0u;
+    object->pending_second = 0u;
     func_0888F53C(game, address_of(object->f8), first, second);
 }
 
@@ -101,11 +101,11 @@ GT_FUNCTION(0x088917B4u, swap_replay_buffer, Word, (Game &game, Ptr<Object_08891
     const u32 old_first = object->f0;
     const u32 old_second = object->f4;
     object->f0 = first;
-    object->fA4 = old_first;
-    object->fA8 = old_second;
+    object->pending_first = old_first;
+    object->pending_second = old_second;
     object->f4 = second;
     func_0888F53C(game, address_of(object->f8), first, second);
-    object->fAC = 1u;
+    object->pending_flag = 1u;
     return 1u;
 }
 
@@ -211,11 +211,11 @@ GT_FUNCTION(0x088937E0u, swap_buffers_and_notify, Void, (Game &game, Ptr<Object_
 // stream position after it.
 GT_FUNCTION(0x08893E30u, read_array_from_buffer, Void, (Game &game, Ptr<Object_08890418_1> holder, Ptr<Object_08893E30_1> stream)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> elements = address_of(stream->f4);
-    const u32 count = stream->f0;
-    holder->record->f4 = count;
+    const Ptr<u8> elements = address_of(stream->elements);
+    const u32 count = stream->count;
+    holder->record->count = count;
     const Ptr<Object_08893E30_record> record = holder->record;
-    const u32 bytes = record->f4 * 32u;
+    const u32 bytes = record->count * 32u;
     gt_libc_memcpy(game, record->f8, elements, bytes);
 }
 
@@ -253,8 +253,8 @@ GT_FUNCTION(0x088951FCu, read_next_input_record, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_088951FC_header> header = func_08894B60(game, reader->header);
 
     bool available = false;
-    if (signed_of(reader->record_count) < signed_of(__builtin_bswap32(header->fC))) {
-        const u32 room = __builtin_bswap32(header->f8);
+    if (signed_of(reader->record_count) < signed_of(__builtin_bswap32(header->record_count))) {
+        const u32 room = __builtin_bswap32(header->room);
         const u32 used = reader->bit_stream.cursor - reader->bit_stream.f0;
         available = used < room;
     }
@@ -264,11 +264,11 @@ GT_FUNCTION(0x088951FCu, read_next_input_record, Word, (Game &game, Ptr<Object_0
         const Ptr<Object_08894E24_sub> current = reader->f1C;
         const u32 decoded = frame.at(0x0u);
         copy_input_state(game, decoded, current);
-        const s32 value = current->f4;
+        const s32 value = current->input;
         current->f40 = static_cast<u32>(value);
         const s32 magnitude = value > -value ? value : -value;
         if (magnitude >= 0x10) {
-            const s32 predicted = value * 2 - current->f20.f4;
+            const s32 predicted = value * 2 - current->input_state.f4;
             const s32 limited = predicted >= 0x1001 ? 0x1000 : (predicted > -0x1000 ? predicted : -0x1000);
             current->f40 = static_cast<u32>(limited);
         }
@@ -309,7 +309,7 @@ GT_FUNCTION(0x088951FCu, read_next_input_record, Word, (Game &game, Ptr<Object_0
     reader->record_count = next_position;
     copy_input_state(game, current + 0x20u, current);
     copy_input_state(game, current, destination);
-    const s32 limit = signed_of(__builtin_bswap32(header->fC));
+    const s32 limit = signed_of(__builtin_bswap32(header->record_count));
     if (signed_of(reader->record_count) >= limit) func_08894E10(game, reader);
     return produced;
 }

@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B2531Cu, inflate_huffman_block, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     Stream stream{game, self};
-    const s32 root_bits_1 = first_table->f0[0u].f2;
+    const s32 root_bits_1 = first_table->entries[0u].f2;
     const s32 root_bits_2 = second_table->f2;
     stream.load();
     const u32 mask_1 = (1u << (static_cast<u32>(root_bits_1) & 31u)) - 1u;

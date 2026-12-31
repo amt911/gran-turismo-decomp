@@ -39,7 +39,7 @@ GT_FUNCTION(0x088BF82Cu, select_next_target_point, Void, (Game &game, Ptr<Object
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
             const Ptr<Object_088BF82C_candidate> candidate = func_088C50C4(game, &list, static_cast<u32>(index));
-            if (scale < candidate->f14) {
+            if (scale < candidate->scale) {
                 owner->index = static_cast<u32>(index);
                 break;
             }
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088C5834u, query_surface_height, Float, (Game &game, Ptr<Object_08
     reset_surface_query_record(game, query);
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    const u32 table = object->f0;
+    const u32 table = object->table;
     put_float(game, query, x);
     put(game, frame.at(0x34u), second);
     put_float(game, query + 4u, z);

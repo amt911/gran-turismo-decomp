@@ -142,12 +142,12 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
     }
 
     s32 slot = -1;
-    const u32 capacity = table->f480;
+    const u32 capacity = table->capacity;
     if (capacity != 0u) {
         // An id that already has a node is left as it is.
         for (u32 index = 0u; index != capacity; ++index) {
-            if (table->f400[index] == 0u || table->f200[index] != id) continue;
-            if (signed_of(index) >= 0 && table->f0[index] != 0u) {
+            if (table->used_flags[index] == 0u || table->keys[index] != id) continue;
+            if (signed_of(index) >= 0 && table->entries[index] != 0u) {
                 gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x10u)));
                 return id;
             }
@@ -155,27 +155,27 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
         }
         // Take the first free slot.
         for (u32 index = 0u; index != capacity; ++index) {
-            if (table->f400[index] == 0u) {
+            if (table->used_flags[index] == 0u) {
                 slot = signed_of(index);
-                table->f400[index] = 1u;
+                table->used_flags[index] = 1u;
                 break;
             }
         }
     }
 
     const u32 offset = static_cast<u32>(slot) * 4u;
-    const u32 used = table->f484;
+    const u32 used = table->used_count;
     put(game, table + offset + 0x200u, id);
-    table->f484 = used + 1u;
+    table->used_count = used + 1u;
     put(game, table + offset, node);
     node->f4 = 0u;
 
     // Link with the nearest node below the slot.
     if (slot > 0) {
-        const s32 count = signed_of(table->f480);
+        const s32 count = signed_of(table->capacity);
         for (s32 index = slot - 1; index >= 0; --index) {
-            if (index >= count || table->f400[index] == 0u) continue;
-            const Ptr<Object_08B43014_entry> entry = table->f0[index];
+            if (index >= count || table->used_flags[index] == 0u) continue;
+            const Ptr<Object_08B43014_entry> entry = table->entries[index];
             if (entry != 0u) {
                 entry->f8 = node;
                 node->f4 = entry;
@@ -188,10 +188,10 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
     s32 index = slot + 1;
     node->f8 = 0u;
     if (static_cast<u32>(index) < 0x80u) {
-        const s32 count = signed_of(table->f480);
+        const s32 count = signed_of(table->capacity);
         for (; index != 0x80; ++index) {
-            if (index >= count || index < 0 || table->f400[index] == 0u) continue;
-            const Ptr<Object_08B43014_entry_v2> entry = table->f0[index];
+            if (index >= count || index < 0 || table->used_flags[index] == 0u) continue;
+            const Ptr<Object_08B43014_entry_v2> entry = table->entries[index];
             if (entry != 0u) {
                 entry->f4 = node;
                 node->f8 = entry;
@@ -211,17 +211,17 @@ GT_FUNCTION(0x08B44528u, Class_08CDA9A0_claim_record_ownership, Word, (Game &gam
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->mutex);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
-    const u32 count = table->f480;
+    const u32 count = table->capacity;
     u32 slot = 0u;
     bool found = false;
     for (u32 index = 0u; index != count; ++index) {
-        if (table->f400[index] != 0u && table->f200[index] == id) {
+        if (table->used_flags[index] != 0u && table->keys[index] == id) {
             slot = index;
             found = signed_of(index) >= 0;
             break;
         }
     }
-    const Ptr<Object_08B44528_entry> entry = found ? u32(table->f0[slot]) : 0u;
+    const Ptr<Object_08B44528_entry> entry = found ? u32(table->entries[slot]) : 0u;
     const Ptr<Object_08B44528_record> record = entry != 0u ? Ptr<Object_08B44528_record>(entry->f0) : nullptr;
     if (record == 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);

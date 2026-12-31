@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Objec
     // The slot loop. The count and the mask word are re-read every iteration, as the asm does.
     for (s32 i = 0;; i++) {
         if (!(i < static_cast<s32>(object->count))) break;
-        const Ptr<u8> masks = mask_holder->f0;
+        const Ptr<u8> masks = mask_holder->masks;
         const u32 byte_index = static_cast<u32>((i < 0 ? i + 7 : i) >> 3);
         if (((u32(masks[byte_index]) >> (static_cast<u32>(i) & 7u)) & 1u) == 0u) continue;
         for (Ptr<Object_08B3CA7C_entry> entry = pointer_cast<Object_08B3CA7C_entry>(object->entries[i].f0); entry != 0u;
@@ -250,12 +250,12 @@ GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Objec
         combined->rightmost.f0 = static_cast<u32>(bounds_low);
         combined->entry.f0 = static_cast<u32>(bounds_high);
         put8(game, combined + 8u, combined_flag);
-        combined->entry.f4 = 0u;
+        combined->entry.key = 0u;
         // The length store sits in the delay slot of the `blez`: it happens even when no buffer is allocated.
         combined->entry.f8 = buffer_size;
         if (static_cast<s32>(buffer_size) > 0) {
             const Ptr<u8> copy = static_cast<u32>(operator_new_array(game, buffer_size));
-            combined->entry.f4 = copy;
+            combined->entry.key = copy;
             copy_bytes(game, copy, bits, byte_count);
         }
     }

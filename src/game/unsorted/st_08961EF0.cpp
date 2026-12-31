@@ -111,9 +111,9 @@ GT_FUNCTION(0x089626C8u, get_free_block_sizes, DoubleWord, (Game &game, u32 obje
 GT_FUNCTION(0x08962918u, initialize_shared_object, Void, (Game &game, Ptr<Object_08962918> object, u32 from, u32 value)) {
     GT_FRAME(0x20u);
     copy_and_add_ref(game, pointer_cast<Object_08BE43B0>(object), from);
-    const Ptr<Object_08BE3F0C> member = address_of(object->f8);
-    initialize_block_lists(game, member, object->f0, value);
-    object->f8.lock.channel.waiters = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
+    const Ptr<Object_08BE3F0C> member = address_of(object->block_nodes);
+    initialize_block_lists(game, member, object->block_lists, value);
+    object->block_nodes.lock.channel.waiters = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
     RecursiveLock_reset(game, object + 0x40u);
 }
 
@@ -152,7 +152,7 @@ GT_FUNCTION(0x0896545Cu, find_first_candidate_answer, Word, (Game &game, Ptr<mWi
 // 0x089B9E60 and registers the handler 0x0896585C on the object.
 GT_FUNCTION(0x089655B4u, mWidgetEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
     release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));

@@ -28,7 +28,7 @@ GT_FUNCTION(0x088E82ACu, reset_to_mode_nine, Void, (Game &game, Ptr<Object_088E7
     }
     mirror->f3 = 0u;
     const Ptr<Object_088E82AC_mirror> mirror_again = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
-    mirror_again->f38 = 9u;
+    mirror_again->mode = 9u;
 }
 
 // Whether the 64-bit stamp (+0x2D4 high, +0x2D0 low) of the object is older than (a3 high, a2 low), for an unmarked

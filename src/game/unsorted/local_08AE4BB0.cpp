@@ -277,7 +277,7 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
     case 0xF9u: {
         const u32 value1 = evaluate(game, message, 0u);
         const Ptr<Object_08AE3708_current_entry> owner = message->current_entry;
-        push_entry_queue_item(game, owner->f10->f8, value1);
+        push_entry_queue_item(game, owner->slots->queue_id, value1);
         return 1u;
     }
     case 0xFAu: {

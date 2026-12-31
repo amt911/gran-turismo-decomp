@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AAEAACu, destroy_element_range_and_tree, Word, (Game &game, Ptr<
     destroy_element_holders(game, object->elements.f0, object->elements.f4, frame.at(0u));
     const u32 begin = object->elements.f0;
     if (begin != 0u) free_memory(game, begin);
-    destroy_class_list_subtree(game, address_of(object->tree), object->tree.f8);
+    destroy_class_list_subtree(game, address_of(object->tree), object->tree.subtree);
     return destroy_buffer_symbol_owned(game, pointer_cast<Object_08AAE250>(object));
 }
 

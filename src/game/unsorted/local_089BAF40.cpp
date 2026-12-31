@@ -124,11 +124,11 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
     GT_LOCAL(u32, stored, 0x18u);
     GT_LOCAL(Object_08A69654, wanted, 0x1Cu);
     GT_LOCAL(u32, probe, 0x20u);
-    func_08A5D438(game, &key.f0);
+    func_08A5D438(game, &key.reference);
     const u32 name = func_08A7BCC0(game, self);
     find_value_through_cache(game, search, address_of(key), name);
-    if (key.f0 == 0u) {
-        gt_core_holder_destroy(game, &key.f0);
+    if (key.reference == 0u) {
+        gt_core_holder_destroy(game, &key.reference);
         return;
     }
     const u32 cache = find_flagged_ancestor(game, self);
@@ -137,7 +137,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
         set_interned_name(game, pointer_cast<Object_08A69654>(&temporary), argument_value);
         assign_reference_2(game, self + 0x58u, &temporary);
         Symbol_release(game, pointer_cast<u32>(&temporary));
-        gt_core_holder_destroy(game, &key.f0);
+        gt_core_holder_destroy(game, &key.reference);
         return;
     }
     Symbol_copy(game, &stored, self + 0x58u);
@@ -179,7 +179,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
     gt_core_holder_destroy(game, &probe);
     Symbol_release(game, &wanted.name);
     Symbol_release(game, &stored);
-    gt_core_holder_destroy(game, &key.f0);
+    gt_core_holder_destroy(game, &key.reference);
 }
 
 // --- the image-shape floats 0x089DC808 ----------------------------------------------------

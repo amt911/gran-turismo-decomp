@@ -26,10 +26,10 @@ GT_FUNCTION(0x08C48EC4u, remove_member_from_node_table, Void, (Game &game, Ptr<O
     u32 index = 0xFFFFFFFFu;
     {
         GT_FRAME(0x20u);
-        const u32 zero = record->f0;
-        const u32 one = record->f4;
-        const u32 two = record->f8;
-        const u32 three = record->fC;
+        const u32 zero = record->zero_value;
+        const u32 one = record->one_value;
+        const u32 two = record->two_value;
+        const u32 three = record->three_value;
         put(game, frame.at(0), zero);
         put(game, frame.at(4), one);
         put(game, frame.at(0xCu), three);
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C48EC4u, remove_member_from_node_table, Void, (Game &game, Ptr<O
         if (first == two) {
             return;
         }
-        const Ptr<Object_08C46DA4> member_slot = self->fC;
+        const Ptr<Object_08C46DA4> member_slot = self->member_slot;
         u32 member_index = 0xFFFFFFFFu;
         if (member_slot != 0u) {
             if (two != 0u) {
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C48EC4u, remove_member_from_node_table, Void, (Game &game, Ptr<O
             forward_with_short_argument(game, member_slot, member_index, self);
             slot = member->fC;
         }
-        const u32 at = self->f8;
+        const u32 at = self->index;
         if (at != 0u) {
             index = entry_index(game, self, at);
         }

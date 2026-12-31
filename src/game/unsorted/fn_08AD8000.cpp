@@ -361,7 +361,7 @@ GT_FUNCTION(0x08AD8FF8u, duplicate_string, Word, (Game &game, Ptr<u32> self, Ptr
     const u32 length = gt_libc_strlen(game, text);
     allocate_zeroed_bytes(game, pointer_cast<Object_08AD8F88>(self), owner, length + 1u);
     if (*self != 0u && owner != 0u) {
-        return libc_strcpy(game, owner->f0, text);
+        return libc_strcpy(game, owner->string_buffer, text);
     } else {
         return 0u;
     }
@@ -711,20 +711,20 @@ GT_FUNCTION(0x08ADB278u, get_live_record, Word, (Game &game, u32 value, u32 comp
 // its data, and the walk ends at word(a0 + 8). A match stores the size word at *a2 (when a2 is set) and returns the address after the header;
 // no match stores 0 at *a2 and returns 0.
 GT_FUNCTION(0x08ADB33Cu, lookup_sized_entry_by_key, Word, (Game &game, Ptr<Object_08ADB33C> table, u32 key, Ptr<Object_08ADB33C_2> out)) {
-    const u32 end = table->f8;
+    const u32 end = table->end;
     u32 offset = 0x10u;
     Ptr<Object_08ADB33C_entry> entry = table + offset;
     while (static_cast<s32>(offset) < static_cast<s32>(end)) {
         const u32 entry_key = entry->f0;
         offset += 8u;
         if (entry_key == key) {
-            if (out != 0u) out->f0 = entry->f4;
+            if (out != 0u) out->offset = entry->f4;
             return table + offset;
         }
         offset += entry->f4;
         entry = table + offset;
     }
-    if (out != 0u) out->f0 = 0u;
+    if (out != 0u) out->offset = 0u;
     return 0u;
 }
 
@@ -734,9 +734,9 @@ GT_FUNCTION(0x08ADB938u, mark_sgxd_record_active, Void, (Game &game, u32 value, 
     GT_FRAME(0x10u);
     const Ptr<Object_08ADB938_object> object = get_live_record(game, value, text_08C90DD0);
     if (object != 0u) {
-        object->f8C = 1u;
-        object->f94 = argument_value;
-        object->f90 = 0u;
+        object->state = 1u;
+        object->buffer_pointer = argument_value;
+        object->length = 0u;
         platform::dcache_writeback_invalidate_all(game);
     }
 }
@@ -747,11 +747,11 @@ GT_FUNCTION(0x08ADB988u, set_record_string_buffer, Word, (Game &game, u32 id, Pt
     if (record == 0u) {
         return 0u;
     }
-    const Ptr<u8> buffer = address_of(record->f98);
-    record->f8C = 2u;
-    record->f90 = value;
+    const Ptr<u8> buffer = address_of(record->string_buffer);
+    record->state = 2u;
+    record->length = value;
     copy_string_bounded(game, buffer, source, 0x100u);
-    record->f94 = buffer;
+    record->buffer_pointer = buffer;
     return 1u;
 }
 

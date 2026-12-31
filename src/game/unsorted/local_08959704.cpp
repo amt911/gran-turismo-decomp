@@ -79,12 +79,12 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
     state->f30 = source->f30;
     if (count <= 0) return;
     // The sine/cosine pair of the source's heading (+0x10): this call writes it to (sp+4, sp).
-    compute_sine_cosine(game, address_of(local_4), &local_0, source->f10);
+    compute_sine_cosine(game, address_of(local_4), &local_0, source->angle);
     const s32 budget = static_cast<s32>(g_motion_budget_units) * 300;
     s32 steps = count;
     if (budget > 0) steps = std::min(count, budget);
-    const float side = source->f14;
-    const float forward = source->f18;
+    const float side = source->side;
+    const float forward = source->forward;
     const float cross = local_0;
     const float along = local_4;
     const float heading = ordered_sub(ordered_mul(forward, cross), ordered_mul(along, side));

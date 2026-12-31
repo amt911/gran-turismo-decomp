@@ -96,7 +96,7 @@ GT_FUNCTION(0x08937F60u, load_gtid_file, Word, (Game &game, Ptr<Object_08937F60>
 GT_FUNCTION(0x089382B0u, find_symbol_by_code, Word, (Game &game, Ptr<Object_089382B0> self, Ptr<Object_089382B0_1> code, Ptr<u8> symbol)) {
     const Ptr<Object_089382B0_header> header = self->symbol_header;
     const Ptr<Object_089382B0_row> rows = self->rows;
-    const u32 count = header->f4;
+    const u32 count = header->count;
     for (u32 length = 9u; length != 33u; ++length) {
         const u32 key = code & ((1u << (length & 31u)) - 1u);
         s32 below = -1;

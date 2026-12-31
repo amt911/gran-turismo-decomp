@@ -43,8 +43,8 @@ GT_FUNCTION(0x08BF95F0u, rotate_pair_range, Void, (Game &game, Ptr<Object_08BF95
         u32 guard1 = right_bytes + first;
         u32 passed = 0;
         for (;;) {
-            const u32 saved_low = source->f0;
-            const u32 saved_high = source->f4;
+            const u32 saved_low = source->low;
+            const u32 saved_high = source->high;
             Ptr<Object_08BF95B0> seam = source;
             const s32 count = forward ? rest / chunks : left / chunks - 1;
             if (count > 0) {
@@ -54,22 +54,22 @@ GT_FUNCTION(0x08BF95F0u, rotate_pair_range, Void, (Game &game, Ptr<Object_08BF95
                     const Ptr<Object_08BF95B0> other = forward ? (at - right_bytes) : (left_bytes + at);
                     ++step;
                     if (skip) {
-                        at->f0 = other->f0;
-                        at->f4 = other->f4;
+                        at->low = other->low;
+                        at->high = other->high;
                         at = other;
                     }
                     const Ptr<Object_08BF95B0> from = forward ? (left_bytes + at) : (at - right_bytes);
                     seam = from;
-                    at->f0 = from->f0;
-                    at->f4 = from->f4;
+                    at->low = from->low;
+                    at->high = from->high;
                     if (step == count) break;
                     at = from;
                 }
             }
-            seam->f0 = saved_low;
+            seam->low = saved_low;
             ++source;
             guard1 += 8u;
-            seam->f4 = saved_high;
+            seam->high = saved_high;
             ++passed;
             if (static_cast<u32>(chunks) == passed) break;
         }

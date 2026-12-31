@@ -62,8 +62,8 @@ GT_FUNCTION(0x088F9E38u, erase_list_entry_by_key, Void, (Game &game, Ptr<Object_
     func_08B03A04(game, holder->f1C, key);
     const Ptr<Object_08BBB790> target = erase_element(game, address_of(list->f0->f4), cursor);
     const u32 limit = list->f0->f4.f4;
-    local_0.f0 = 0x08BBB694u;
-    local_0.f4 = 0u;
+    local_0.function = 0x08BBB694u;
+    local_0.span = 0u;
     call_on_each_element(game, target, limit, &local_0);
 }
 
@@ -165,7 +165,7 @@ GT_FUNCTION(0x088FC214u, add_object_to_entry_list, Word, (Game &game, u32 self, 
 GT_FUNCTION(0x088FDA84u, get_table_word_by_index_2, Word, (Game &game, Ptr<Object_088FD9AC> record, u32 index)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
-    if (__builtin_bswap32(record->f0) == 0x47636966u) {
+    if (__builtin_bswap32(record->magic) == 0x47636966u) {
         if (signed_of(index) < signed_of(get_current_entry_first_word(game, record))) {
             const Ptr<Object_088FDA84_header> header = get_current_table_word(game, record);
             const Ptr<u32> table = __builtin_bswap32(header->f4);

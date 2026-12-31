@@ -80,18 +80,18 @@ GT_FUNCTION(0x0889914Cu, Class_08CC2220_query_provider_node_distance, Word, (Gam
     }
     const float vec_y = float_at(game, frame.at(0x38u));
     const float vec_x = float_at(game, frame.at(0x34u));
-    out_vec->f4 = vec_y;
-    out_vec->f0 = vec_x;
+    out_vec->y = vec_y;
+    out_vec->x = vec_x;
     float distance = 0.0f;
     if (point->f0 != 0u) {
         const float px = position->x;
         const float py = position->y;
-        distance = point->f18;
+        distance = point->distance;
         const float dx = float_at(game, frame.at(0x28u)) - px;
         const float dy = float_at(game, frame.at(0x2Cu)) - py;
         const float length = sqrt_or_zero(game, dx * dx + dy * dy);
         if (0.0f < length) {
-            const float cross = dx * out_vec->f4 - dy * out_vec->f0;
+            const float cross = dx * out_vec->y - dy * out_vec->x;
             if (0.0f < cross) {
                 if (0.0f < distance && distance < length) {
                     return 0u;
@@ -117,9 +117,9 @@ GT_FUNCTION(0x08899D84u, rotate_x_by_child_angle, Void, (Game &game, Ptr<Object_
         GT_FRAME(0x10u);
         const Ptr<Object_08899D84_child> child = call_virtual(game, object, 0x44u, {object, index}).v0;
         if (child == 0u) return;
-        const Ptr<Object_08899D84_table> table = child->f0;
+        const Ptr<Object_08899D84_table> table = child->table;
         low_word_before(game, table);
-        value = call_address(game, table->f8, {child}).f0;
+        value = call_address(game, table->rotate_x_method, {child}).f0;
     }
     render::rotate_x(game, value * float_of(0x42652EE0u));
 }

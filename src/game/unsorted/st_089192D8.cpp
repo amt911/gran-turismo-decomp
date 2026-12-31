@@ -86,7 +86,7 @@ GT_FUNCTION(0x0891C67Cu, Class_08CC5D18_call_member_virtual_if_present, Word, (G
     }
     const Ptr<Object_0891C64C_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f38, {object}).v0;
+    return call_address(game, table->member_call_handler, {object}).v0;
 }
 
 // (a0 = this): 0x08926C2C(this), then this+0x224 = -1, byte +0x22C = 0, +0x218 = +0x21C = +0x228 = 0; v0 = -1.

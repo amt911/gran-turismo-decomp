@@ -51,7 +51,7 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
     if (acquire_lock_and_set_object(game, object, 0u, 0u) == 0u) {
         return 0u;
     }
-    const Ptr<Object_088E7E94> slot = address_of(object->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> slot = address_of(object->slot_table->entries[index]);
     u32 state = slot->entry_type;
     if (state == 1u) {
         if (remove_running_entry(game, object, index) == 0u) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088DEDE0u, release_car_slot, Word, (Game &game, Ptr<Object_08865F0
         const u32 callback = object->lock.channel.node.f0;
         if (callback != 0u) {
             const u32 first = slot->slot_id;
-            const Ptr<Object_08862C90> context_word = object->lock.channel.node.f8.f4;
+            const Ptr<Object_08862C90> context_word = object->lock.channel.node.f8.interrupt_state;
             put(game, frame.at(0u), first);
             const u32 field_1C = slot->is_player;
             put(game, frame.at(8u), context_word);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
 
     gt_libc_page_heap_heap_lock(game, owner->f114 + 4u);
     const Ptr<Object_088EF2C4> block = holder->f0->f114;
-    const Ptr<Object_088E5454_state> state = block->f280 != 0u ? address_of(block->f160) : address_of(block->f40);
+    const Ptr<Object_088E5454_state> state = block->use_alternate_state != 0u ? address_of(block->alternate_state) : address_of(block->primary_state);
     const u32 low_40 = state->f40;
     const u32 high_44 = state->f44;
     const u32 field_38 = state->f38;

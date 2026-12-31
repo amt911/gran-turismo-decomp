@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AF8174u, call_entry_handlers, Void, (Game &game, Ptr<Object_0888
     GT_FRAME(0x20u);
     for (s32 i = 0; i < static_cast<s32>(self->named_entry_count); ++i) {
         const u32 handler = record->handler_table->f0[i];
-        const u32 slot = self->handler_entries[i].f6;
+        const u32 slot = self->handler_entries[i].offset;
         const Ptr<u8> argument = record->f10 + (slot << 2);
         if (handler != 0u) call_pointer(game, handler, {argument, x});
     }
@@ -149,14 +149,14 @@ GT_FUNCTION(0x08AF8490u, reset_current_pending_object, Void, (Game &game)) {
 
 // Draws with the word at +0x30 of the object at +0x2C, passing the other arguments on.
 GT_FUNCTION(0x08AF84B0u, func_08AF84B0, Word, (Game &game, Ptr<Object_08AF84B0> self, u32, u32 context, u32 extra, float amount)) {
-    const Ptr<Object_08AF84B0_owner> owner = self->f2C;
+    const Ptr<Object_08AF84B0_owner> owner = self->owner;
     return render::draw_mesh(game, context, owner->f30, 0u, extra, amount);
 }
 
 // Looks up the two 48-byte records of an item and forwards them.
 GT_FUNCTION(0x08AF84C4u, forward_item_record_pair, Word, (Game &game, Ptr<Object_08AF84C4> self, u32 item_index, u32 extra, float amount)) {
     const Ptr<Object_08AF84B0> items = self->f38 + item_index * 0x30u;
-    const u32 index = items->f2;
+    const u32 index = items->index;
     const u32 table = self->f40;
     const u32 context = self->f94;
     return func_08AF84B0(game, items, table + index * 0x30u, context, extra, amount);
@@ -329,7 +329,7 @@ GT_FUNCTION(0x08AF8EB4u, set_animation_frame, Void, (Game &game, Ptr<Object_0888
         const u32 index = local_10;
         update_entry_textures(game, self->textures, signed_of(index) < signed_of(last) ? index : last);
     }
-    const u32 limit = self->animation_data->f6 - 1u;
+    const u32 limit = self->animation_data->row_count - 1u;
     local_0 = limit;
     const u32 index = local_10;
     const u32 chosen = signed_of(index) < signed_of(limit) ? index : limit;
@@ -464,7 +464,7 @@ GT_FUNCTION(0x08AF93DCu, initialize_playback_state, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     for (s32 i = 0; i < static_cast<s32>(self->named_entry_count); ++i) {
         const Ptr<Object_08AF802C_entries> entry = self->handler_entries + (static_cast<u32>(i) << 3);
-        (void)gt_libc_memset(game, state->f10 + (static_cast<u32>(entry->f6) << 2), 0u, static_cast<u32>(entry->f4) << 2);
+        (void)gt_libc_memset(game, state->f10 + (static_cast<u32>(entry->offset) << 2), 0u, static_cast<u32>(entry->count) << 2);
     }
     (void)run_scripts_for_all_entries(game, self, 0u, state);
     (void)gt_libc_memset(game, pointer_cast<u8>(state->handler_table), 0u, static_cast<u32>(self->named_entry_count) << 2);
@@ -722,7 +722,7 @@ GT_FUNCTION(0x08AF9CB0u, decode_entry_stream, Word, (Game &game, Ptr<Object_08AF
     u32 result = 0xFFFFFFFFu;
     if (index < static_cast<u32>(self->f10)) {
         const Ptr<Object_08AF9CB0_entry> entry = self->f30 + index * 48u;
-        if (out->f0 == 0u) out->f0 = entry->f18;
+        if (out->start == 0u) out->start = entry->f18;
         Ptr<Object_08AF9CB0_3> filter = filter_argument;
         if (filter == 0u) filter = self->f68;
         local_0.f4 = 0xFFFFFFFFu;
@@ -854,8 +854,8 @@ GT_FUNCTION(0x08AFA3E8u, func_08AFA3E8, Word, (Game &)) {
 
 // Stores the point at +0x20.
 GT_FUNCTION(0x08AFA404u, func_08AFA404, Void, (Game &game, Ptr<Object_08AFA404> self, float x, float y)) {
-    self->f24 = y;
-    self->f20 = x;
+    self->y = y;
+    self->x = x;
 }
 
 GT_FUNCTION(0x08AFA478u, Class_08CD7738_draw_into_picture, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {

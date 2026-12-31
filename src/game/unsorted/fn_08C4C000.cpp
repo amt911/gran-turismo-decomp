@@ -720,7 +720,7 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
     GT_FRAME(0x20u);
     // The id is read before the getter is called.
     const auto matches = [&](auto getter) {
-        const u32 id = object->f0;
+        const u32 id = object->id;
         return static_cast<u32>(getter(game)) == id;  // some getters give two words; only the low one is the id
     };
     // The unsigned conversion of the original: values from 2^31 up are lowered first and get the top bit back.
@@ -730,14 +730,14 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         return truncated_word(number);
     };
     if (matches(get_holding_thread_record)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             slot->f0 = value;
             return 1u;
         }
     }
     if (matches(get_64_bit_value_type_tag)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             const u64 wide = float_to_double(game, value);
             bits(slot->f0) = static_cast<u32>(wide);
@@ -746,49 +746,49 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         }
     }
     if (matches(get_signed_char_type)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             put8(game, slot, truncated_word(value));
             return 1u;
         }
     }
     if (matches(get_unsigned_char_type)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             put8(game, slot, unsigned_of(value));
             return 1u;
         }
     }
     if (matches(get_signed_short_type)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             put16(game, slot, truncated_word(value));
             return 1u;
         }
     }
     if (matches(func_08BC444C)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             put16(game, slot, unsigned_of(value));
             return 1u;
         }
     }
     if (matches(get_signed_int_type)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             bits(slot->f0) = truncated_word(value);
             return 1u;
         }
     }
     if (matches(func_08B9E8D4)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             bits(slot->f0) = unsigned_of(value);
             return 1u;
         }
     }
     if (matches(func_08BC415C)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             const u64 wide = convert_float_to_int64(game, value);
             bits(slot->f0) = static_cast<u32>(wide);
@@ -797,7 +797,7 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         }
     }
     if (matches(func_08BC3FE4)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             const u64 wide = convert_float_to_uint64(game, value);
             bits(slot->f0) = static_cast<u32>(wide);
@@ -806,14 +806,14 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         }
     }
     if (matches(get_current_thread_record)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             put8(game, slot, value == 0.0f ? 0u : 1u);
             return 1u;
         }
     }
     if (matches(func_08BC4A2C)) {
-        const Ptr<Object_08C4D4EC_slot> slot = object->f4;
+        const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             put8(game, slot, value == 0.0f ? 0u : 1u);
             return 1u;

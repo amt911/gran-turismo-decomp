@@ -63,13 +63,13 @@ GT_FUNCTION(0x0889CA80u, create_object_and_queue_loads, Void, (Game &game, Ptr<O
     control->method_table = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
     control->f8 = 1u;
     control->sub_object = object;
-    out->f4 = control;
+    out->control = control;
     // control == 0 would run the half-built object's destructor (0x0889C358..0x0889C6DC): see the header.
     ignore_variadic_arguments(game, out + 4u, object, object);
 
     {
         std::initializer_list<u32> arguments = {host};
-        const Ptr<Object_0889CA80_table> table = host->f0;
+        const Ptr<Object_0889CA80_table> table = host->table;
         const u32 function = table->f104;
         const u32 result = call_pointer(game, function, arguments, {}).v0;
         answer = result;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0889CA80u, create_object_and_queue_loads, Void, (Game &game, Ptr<O
     // a {object, control} pair_value at frame + at, control retained; returns the frame address of the pair_value
     auto pair_value = [&](u32 at) {
         const Ptr<Object_088737EC> obj = out->f0;
-        const Ptr<Object_08BACAE8> ctl = out->f4;
+        const Ptr<Object_08BACAE8> ctl = out->control;
         put(game, frame.at(at), obj);
         put(game, frame.at(at + 4u), ctl);
         retain(game, ctl);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0889CA80u, create_object_and_queue_loads, Void, (Game &game, Ptr<O
 
     {
         std::initializer_list<u32> arguments = {host};
-        const Ptr<Object_0889CA80_table> table = host->f0;
+        const Ptr<Object_0889CA80_table> table = host->table;
         const u32 function = table->fFC;
         const u32 result = call_pointer(game, function, arguments, {}).v0;
         answer_2 = result;

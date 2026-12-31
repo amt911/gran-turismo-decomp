@@ -342,9 +342,9 @@ GT_FUNCTION(0x08957478u, apply_setting_defaults, Void, (Game &game, Ptr<Object_0
     if (first_block->f64[22u] == 0u) first_block->f64[22u] = first_block->f64[9u];
     block = first_block;
     for (u32 index = 0u; index < 6u; ++index, ++block) {
-        if (block->f2 == 0u) block->f2 = 0x2Du;
-        if (block->fC == 0u) {
-            block->fC = 6u;
+        if (block->angle == 0u) block->angle = 0x2Du;
+        if (block->count_fifth == 0u) {
+            block->count_fifth = 6u;
             for (u32 offset = 0u; offset < 6u; ++offset) {
                 block->f50[offset] = table_setting_defaults_f50[offset];
                 block->f56[offset] = table_setting_defaults_f56[offset];
@@ -489,17 +489,17 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
     }
     const u32 need = ((bytes + 7u) >> 3) + 1u;
     Ptr<Object_08BB1544_name> previous = state->f14;
-    Ptr<Object_08BB1544_name> block = previous->f0;
-    u32 found_size = block->f4[0u].f0;
+    Ptr<Object_08BB1544_name> block = previous->next_block;
+    u32 found_size = block->entries[0u].f0;
     Ptr<Object_08BB1B8C> pointer = 0u;
     for (;;) {
         if (!(found_size < need)) {
             u32 chosen = block;
             if (need == found_size) {
-                previous->f0 = block->f0;
+                previous->next_block = block->next_block;
             } else {
                 const u32 rest = found_size - need;
-                block->f4[0u].f0 = rest;
+                block->entries[0u].f0 = rest;
                 chosen = block + (rest << 3);
                 put(game, chosen + 4u, need);
             }
@@ -513,8 +513,8 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
         }
         if (state->f14 != block) {
             previous = block;
-            block = previous->f0;
-            found_size = block->f4[0u].f0;
+            block = previous->next_block;
+            found_size = block->entries[0u].f0;
             continue;
         }
         u32 units = state->f18;
@@ -537,14 +537,14 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
         }
         const Ptr<Object_08BB1544_name> fresh = local_4.f0;
         state->f1C = units + state->f1C;
-        fresh->f4[0u].f0 = units;
+        fresh->entries[0u].f0 = units;
         const u32 total = units + state->f20;
         state->f20 = total;
         if (fresh + 8u != 0u) {
             Ptr<Object_08BB1544_name> at = state->f14;
             for (;;) {
                 const bool below = at < fresh;
-                const Ptr<Object_08BB1544_name> next = at->f0;
+                const Ptr<Object_08BB1544_name> next = at->next_block;
                 if (below && fresh < next) break;
                 if (at < next) {
                     at = next;
@@ -553,32 +553,32 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
                 if (below || fresh < next) break;
                 at = next;
             }
-            state->f20 = total - fresh->f4[0u].f0;
-            const u32 fresh_size = fresh->f4[0u].f0;
-            const Ptr<Object_08BB1544_name> after = at->f0;
+            state->f20 = total - fresh->entries[0u].f0;
+            const u32 fresh_size = fresh->entries[0u].f0;
+            const Ptr<Object_08BB1544_name> after = at->next_block;
             if (fresh + (fresh_size << 3) != after) {
-                fresh->f0 = after;
+                fresh->next_block = after;
             } else {
-                const u32 after_size = after->f4[0u].f0;
-                const Ptr<Object_08BB1544_name> after_next = after->f0;
-                fresh->f4[0u].f0 = fresh_size + after_size;
-                fresh->f0 = after_next;
+                const u32 after_size = after->entries[0u].f0;
+                const Ptr<Object_08BB1544_name> after_next = after->next_block;
+                fresh->entries[0u].f0 = fresh_size + after_size;
+                fresh->next_block = after_next;
             }
-            const u32 at_size = at->f4[0u].f0;
+            const u32 at_size = at->entries[0u].f0;
             if (fresh != at + (at_size << 3)) {
-                at->f0 = fresh;
+                at->next_block = fresh;
             } else {
-                const u32 merged = fresh->f4[0u].f0;
-                const Ptr<Object_08BB1544_name> merged_next = fresh->f0;
-                at->f4[0u].f0 = at_size + merged;
-                at->f0 = merged_next;
+                const u32 merged = fresh->entries[0u].f0;
+                const Ptr<Object_08BB1544_name> merged_next = fresh->next_block;
+                at->entries[0u].f0 = at_size + merged;
+                at->next_block = merged_next;
             }
             state->f14 = at;
         }
         previous = state->f14;
         if (previous == 0u) break;
-        block = previous->f0;
-        found_size = block->f4[0u].f0;
+        block = previous->next_block;
+        found_size = block->entries[0u].f0;
     }
     const Ptr<Object_08BB1B8C> begin_now = vector->begin;
     const Ptr<Object_08BB1B8C> slot = copy_words_for_pool_vector_insert(game, begin_now, position, pointer);

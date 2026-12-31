@@ -62,7 +62,7 @@ GT_FUNCTION(0x08BF4080u, mSound_get_class, Word, (Game &game, Ptr<mSound> self))
 
 GT_FUNCTION(0x08BF409Cu, func_08BF409C, Word, (Game &game, Ptr<Object_08BF409C> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_b;
+        node->next = g_list_node_head_b;
         g_list_node_head_b = node;
     }
     return g_list_node_head_b;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BF40C0u, set_and_push_node_3, Word, (Game &game, Ptr<Object_08BF
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08BF409C(game, self);
 }
 
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08BF4654u, Class_08CCE6E0_destroy_and_free, Void, (Game &game, Ptr
 
 GT_FUNCTION(0x08BF4688u, func_08BF4688, Word, (Game &game, Ptr<Object_08BF4688> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_c;
+        node->next = g_list_node_head_c;
         g_list_node_head_c = node;
     }
     return g_list_node_head_c;
@@ -178,13 +178,13 @@ GT_FUNCTION(0x08BF46ACu, init_scalar_interpolator_member_node, Void, (Game &game
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     func_08BF4688(game, self);
 }
 
 GT_FUNCTION(0x08BF46C8u, func_08BF46C8, Word, (Game &game, Ptr<Object_08BF46C8> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_head_d;
+        node->next = g_list_node_head_d;
         g_list_node_head_d = node;
     }
     return g_list_node_head_d;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08BF46E4u, initialize_global_node_3, Word, (Game &game, Ptr<Object
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08BF46C8(game, self);
 }
 
@@ -342,7 +342,7 @@ GT_FUNCTION(0x08BF5598u, Class_08CCE700_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BF560Cu, Class_08CCE718_destroy, Void, (Game &game, Ptr<Object_089A16CC> self)) {
-    const u32 text = self->f4;
+    const u32 text = self->text;
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD990;
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08BF5670u, Class_08CCE718_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     {
         const Ptr<Object_089A16CC> self = value;
-        const u32 characters = self->f4;
+        const u32 characters = self->text;
         const u32 header = characters - 0xCu;
         self->f0 = methods_08CCD990;
         if (header != &g_empty_string_sentinel) {

@@ -223,8 +223,8 @@ GT_FUNCTION(0x08C3BF2Cu, Class_08CD5E80_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> vector = object + 0x14u;
     object->method_table = methods_08CD5E80;
-    destroy_holders_3(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<u32> begin = vector->f0;
+    destroy_holders_3(game, vector->begin, vector->end, frame.at(0u));
+    const Ptr<u32> begin = vector->begin;
     if (begin != 0u) free_memory(game, begin);
     object->method_table = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(object->member_holder));
@@ -239,19 +239,19 @@ GT_FUNCTION(0x08C3E6F0u, sift_down_heap_float_key, Void, (Game &game, Ptr<Object
     const float key = pair->key;
     const u32 payload = pair->payload;
     u32 child = top * 2u + 2u;
-    value.f4 = key;
-    value.f0 = payload;
+    value.key = key;
+    value.payload = payload;
     u32 hole = top;
     Ptr<Object_08C3E628> last_address = top * 2u;  // what v0 holds when 0x08C3E628 starts
     while (signed_of(child) < length) {
         const u32 left = child - 1u;
-        const float left_key = base[left].f4;
-        const float right_key = base[child].f4;
+        const float left_key = base[left].key;
+        const float right_key = base[child].key;
         const u32 larger = right_key < left_key ? left : child;
-        const u32 high = bits(base[larger].f4);
+        const u32 high = bits(base[larger].key);
         const u32 low = base[larger].f0;
         last_address = base + hole * 8u;
-        bits(last_address->f4) = high;
+        bits(last_address->key) = high;
         last_address->f0 = low;
         hole = larger;
         child = larger * 2u + 2u;
@@ -259,9 +259,9 @@ GT_FUNCTION(0x08C3E6F0u, sift_down_heap_float_key, Void, (Game &game, Ptr<Object
     if (length == signed_of(child)) {
         const u32 only = child - 1u;
         last_address = base + only * 8u;
-        const u32 high = bits(last_address->f4);
+        const u32 high = bits(last_address->key);
         const u32 low = last_address->f0;
-        bits(base[hole].f4) = high;
+        bits(base[hole].key) = high;
         base[hole].f0 = low;
         hole = only;
     }

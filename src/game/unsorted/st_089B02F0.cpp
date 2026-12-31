@@ -154,7 +154,7 @@ GT_FUNCTION(0x089B527Cu, dispatch_children_by_flag, Void, (Game &game, Ptr<Objec
         call_virtual(game, node, 0x19Cu, {node});
         const bool alternate = (self->flags & 0x00080000u) != 0u;
         call_virtual(game, node, alternate ? 0x1B4u : 0x1B0u, {node});
-        node = node->f54;
+        node = node->next;
     } while (node != 0u);
 }
 

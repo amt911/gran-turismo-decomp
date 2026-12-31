@@ -141,7 +141,7 @@ GT_FUNCTION(0x08C2C3F0u, fill_construct_records_2, Void, (Game &game, u32 record
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
-        Symbol_copy(game, record, address_of(source->f0));
+        Symbol_copy(game, record, address_of(source->symbol));
         const u32 value = source->f4;
         put(game, record + 4u, value);
         Holder_copy_3(game, record + 8u, source + 8u);

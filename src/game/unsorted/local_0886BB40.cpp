@@ -26,16 +26,16 @@ GT_FUNCTION(0x0886BB40u, set_held_shared_pair, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x10u);
     const Ptr<Object_0886BB40_object> object = self->f4;
     const u32 value = source->f0;
-    const u32 current = object->fF4;
+    const u32 current = object->current_value;
     object->fF0 = value;
-    const u32 incoming = source->f4;
+    const u32 incoming = source->control;
     if (incoming == current) return object;
     Ptr<Object_0886BB40_object> result = object;
     if (incoming != 0u) {
         count_up(game, incoming + 4u);
         result = 1u;
     }
-    const u32 old = object->fF4;
+    const u32 old = object->current_value;
     if (old != 0u) {
         result = 1u;
         if (count_down(game, old + 4u)) {
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0886BB40u, set_held_shared_pair, Word, (Game &game, Ptr<Object_088
             if (count_down(game, old + 8u)) result = call_virtual(game, old, 0xCu, {old}).v0;
         }
     }
-    object->fF4 = incoming;
+    object->current_value = incoming;
     return result;
 }
 
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08B30110u, stop_adhoc_matching, Void, (Game &game, Ptr<Object_08B2
     const u32 thread = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, thread);
     platform::net_adhoc_matching_delete(game, self->matching_id);
-    if (self->block_slot.f0 == 0u) {
-        self->block_slot.f0 = allocate_memory_block(game, 0x4C00u, 0u);
+    if (self->block_slot.block == 0u) {
+        self->block_slot.block = allocate_memory_block(game, 0x4C00u, 0u);
         clear_reserved_region(game, 0u);
     }
     gt_libc_page_heap_heap_unlock(game, thread);

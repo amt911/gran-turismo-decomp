@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AAEA28u, Class_08CD5618_destroy, Word, (Game &game, Ptr<Object_0
     const u32 begin = elements->f0;
     if (begin != 0u) free_memory(game, begin);
     const Ptr<Object_08C2AE10> member = address_of(self->tree);
-    destroy_class_list_subtree(game, member, member->f8);
+    destroy_class_list_subtree(game, member, member->subtree);
     return destroy_buffer_symbol_owned(game, pointer_cast<Object_08AAE250>(self));
 }
 
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AAF9C8u, hVoid_register_members, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CB3A60, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_104(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AB19B0u, construct_byte_value_holder, Void, (Game &game, Ptr<u32
 GT_FUNCTION(0x08AB27D8u, hUByte_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x160u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CB3B58, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_104(game.rt, game.ctx, word(game, text), frame.at(0u));

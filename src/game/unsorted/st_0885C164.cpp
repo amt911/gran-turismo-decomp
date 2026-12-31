@@ -23,15 +23,15 @@ using namespace st_0885C164;
 
 // Tail call to 0x0885D52C with record `index` (a1, 0x188 bytes each) of the array at **a0; also passes index * 8 and *a0.
 GT_FUNCTION(0x0885C164u, restore_car_parameter, Void, (Game &game, Ptr<Object_0885C164> object, u32 index)) {
-    const Ptr<Object_0885C164_owner> owner = object->f0;
-    const Ptr<Object_0885D52C> record = owner->f0 + index * 0x188u;
+    const Ptr<Object_0885C164_owner> owner = object->owner;
+    const Ptr<Object_0885D52C> record = owner->records + index * 0x188u;
     copy_parameter_if_present(game, record);
 }
 
 // Tail call to 0x0885D9E4 with record `index` (a1, 0x188 bytes each) of the array at **a0; also passes index * 8 and *a0.
 GT_FUNCTION(0x0885C290u, count_slot_used_spare_entries, Word, (Game &game, Ptr<Object_0885C290> object, u32 index)) {
-    const Ptr<Object_0885C290_owner> owner = object->f0;
-    const Ptr<Object_0885D9E4> record = owner->f0 + index * 0x188u;
+    const Ptr<Object_0885C290_owner> owner = object->owner;
+    const Ptr<Object_0885D9E4> record = owner->records + index * 0x188u;
     return count_used_spare_entries(game, record);
 }
 

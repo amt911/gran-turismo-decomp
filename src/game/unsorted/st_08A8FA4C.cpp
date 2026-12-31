@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A9FE54u, get_array_global_by_name, Word, (Game &game, u32 out, u
 // 0x08A71C1C(self->+4) bytes with 0x08AA95E8, passes it to 0x08B855E0(out, &string) and releases it.
 GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1> self, Ptr<u32> out)) {
     GT_FRAME(0x30u);
-    const u32 version = self->f44;
+    const u32 version = self->version;
     const Ptr<Object_08A71B00> object = self->f4;
     if (version < 0xEu) {
         if (object == 0u) gt_core_null_object_check(game);

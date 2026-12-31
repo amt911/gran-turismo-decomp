@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B0E358u, run_pending_action, Word, (Game &game, Ptr<Object_08AC0
         if (mode == 1u || mode == 2u) {
             if (test_and_set_flag(game, object) != 0u) {
                 ran = true;
-                const Ptr<Object_08B10C74> holder = object->lock.node.f8.f0;
+                const Ptr<Object_08B10C74> holder = object->lock.node.f8.count;
                 call_address(game, mode == 1u ? 0x08B11434u : 0x08B10CC4u, {holder, object});
                 put(game, object + 0xA8u, 1u);
                 call_virtual(game, object, 0x20u, {object});
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B0E358u, run_pending_action, Word, (Game &game, Ptr<Object_08AC0
         if (!ran || notify == 0u) return result;
         const Ptr<Object_08B0E358_table> table = object->method_table;
         low_word_before(game, table);
-        target = table->f24;
+        target = table->method;
     }
     return call_address(game, target, {object}).v0;
 }
@@ -226,8 +226,8 @@ GT_FUNCTION(0x08B0F264u, run_configured_file_request, Void, (Game &game, u32 des
     Class_08CD7C08_construct_2(game, &lookup);
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, address_of(lookup), key);
     if (record != 0u) {
-        const u32 high = pair->f4;
-        const u32 low = pair->f0;
+        const u32 high = pair->high;
+        const u32 low = pair->low;
         lookup.file_request.f2C = high;
         lookup.file_request.f14 = option;
         lookup.file_request.f28 = low;
@@ -260,8 +260,8 @@ GT_FUNCTION(0x08B0F448u, request_file_with_empty_pair, Void, (Game &game, u32 de
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_3, pair, 0u);
     const u32 record = frame.at(0x10u);
-    pair.f0 = 0u;
-    pair.f4 = 0u;
+    pair.low = 0u;
+    pair.high = 0u;
     run_configured_file_request(game, record, key, config, &pair, ranges, option);
     copy_record_119(game, destination, record);
 }

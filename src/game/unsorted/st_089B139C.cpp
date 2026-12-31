@@ -94,7 +94,7 @@ GT_FUNCTION(0x089B48E0u, mProgressFace_update_progress_geometry, Word, (Game &ga
         const float fetched = call_address(game, flag != 0u ? 0x08A38BE0u : 0x08A38C1Cu, {handle}).f0;
         object->f234 = fetched;
     }
-    local_0.f0 = bits_of(object->f234);
+    local_0.scale_x = bits_of(object->f234);
     local_0.f4 = bits_of(1.0f);
     mWidget_set_scale(game, object, &local_0);
     const float value = object->f234;

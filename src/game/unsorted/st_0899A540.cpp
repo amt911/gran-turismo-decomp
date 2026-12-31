@@ -116,7 +116,7 @@ static u32 float_property_063(Game &game, u32 out, u32 source, u32 mode, u32 obj
 // at +0x38 and registers three tables.
 GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08CA4598, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
@@ -164,7 +164,7 @@ GT_FUNCTION(0x0899C2CCu, fetch_named_value_from_target, Void, (Game &game, u32 s
 // Registration step of the object `self`, like 0x0899A540: new weakly held object at +0x38 and two tables.
 GT_FUNCTION(0x0899C558u, mScriptEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08CA482C, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
@@ -233,9 +233,9 @@ GT_FUNCTION(0x0899CE20u, set_unit_from_script_args, Word, (Game &game, u32, u32 
     const u32 last = local_C;
     if (count >= 4) {
         if (last == 0u) gt_core_null_object_check(game);
-        hArray_holder_from(game, &local_4.f0, address_of(values->fC));
+        hArray_holder_from(game, &local_4.held_reference, address_of(values->fC));
         assign_held_reference_3(game, last, &local_4);
-        gt_core_holder_destroy(game, &local_4.f0);
+        gt_core_holder_destroy(game, &local_4.held_reference);
     }
     gt_core_holder_destroy(game, &local_14);
     gt_core_holder_destroy(game, &local_10);

@@ -96,7 +96,7 @@ GT_FUNCTION(0x08805D9Cu, clear_game_record, Void, (Game &game, Ptr<Object_08805D
     GT_FRAME(0x20u);
     gt_libc_memset(game, address_of(object->f0), 0u, 0x00010488u);
     const u32 flag = 0x481907FFu;
-    Ptr<Object_08805D9C_cursor> cursor = address_of(object->f10050);
+    Ptr<Object_08805D9C_cursor> cursor = address_of(object->cursor);
     u32 list_base = 0u;
     u32 record_base = 0u;
     for (u32 block = 0; block < 0x5Au; ++block) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08805D9Cu, clear_game_record, Void, (Game &game, Ptr<Object_08805D
         list_base += 0xF0u;
         record_base += 0x1E0u;
     }
-    Ptr<Object_08805D9C_entry> entry = address_of(object->fFD20);
+    Ptr<Object_08805D9C_entry> entry = address_of(object->entry);
     for (u32 k = 0; k < 0x66u; ++k) {
         entry->f0 = 0xFFFFFFFFu;
         entry->f4 = flag;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x088089D4u, define_module_with_methods, Void, (Game &game, Ptr<Obje
         if (current == 0u) gt_core_null_object_check(game);
         register_named_method(game, current, method[0], method[1]);
     }
-    const Ptr<Object_08808D54> target = object->f0;
+    const Ptr<Object_08808D54> target = object->target;
     if (target == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, target, pointer_cast<Object_08A7CE50_1>(&handle_slot));
     gt_core_holder_destroy(game, &handle_slot);

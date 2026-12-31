@@ -1098,7 +1098,7 @@ GT_FUNCTION(0x08ABA43Cu, Class_08CD6018_construct, Word, (Game &game, Ptr<Object
     put8(game, self + 0x4Cu, 0u);
     self->lock.node.f0 = 0u;
     self->lock.node.f4 = 0u;
-    self->lock.node.f8.f0 = 0u;
+    self->lock.node.f8.count = 0u;
     return result;
 }
 
@@ -1114,7 +1114,7 @@ GT_FUNCTION(0x08ABA484u, Class_08CD6018_construct_2, Void, (Game &game, Ptr<Obje
     put8(game, self + 76u, 0u);
     self->lock.node.f0 = 0u;
     self->lock.node.f4 = 0u;
-    self->lock.node.f8.f0 = 0u;
+    self->lock.node.f8.count = 0u;
 }
 
 GT_FUNCTION(0x08ABA4CCu, func_08ABA4CC, Word, (Game &game, Ptr<Object_08ABA43C> self)) {
@@ -1183,7 +1183,7 @@ GT_FUNCTION(0x08ABA600u, func_08ABA600, Word, (Game &game, Ptr<Object_08ABA43C> 
 // Virtual call through slot +0x38 with a zero float argument.
 GT_FUNCTION(0x08ABA630u, func_08ABA630, Word, (Game &game, Ptr<Object_08ABA43C> self)) {
     const Ptr<Object_08ABA600_vtable> vtable = self->method_table;
-    const u32 method = vtable->f38;
+    const u32 method = vtable->second_method;
     low_word_before(game, vtable);
     const float zero_argument = 0.0f;
     low_word_before(game, vtable);
@@ -1631,7 +1631,7 @@ GT_FUNCTION(0x08ABB504u, notify_all_registered_objects, Word, (Game &game)) {
 
 GT_FUNCTION(0x08ABB57Cu, set_voice_looping_flag, Void, (Game &game, Ptr<Object_08ABB57C> holder, u32 a1)) {
     if (holder == 0u) return;  // v0 untouched, as in the original
-    const u32 object = holder->f0;
+    const u32 object = holder->voice_object;
     if (object == 0u) return;
     call_slot(game, object, 0x70u, {object, holder, a1});
 }
@@ -1674,7 +1674,7 @@ GT_FUNCTION(0x08ABB6D4u, set_voice_pan, Void, (Game &game, Ptr<Object_08ABB6D4> 
 
 GT_FUNCTION(0x08ABB700u, set_voice_pitch_2, Void, (Game &game, Ptr<Object_08ABB57C> holder, float f0)) {
     if (holder == 0u) return;
-    const u32 object = holder->f0;
+    const u32 object = holder->voice_object;
     if (object == 0u) return;
     call_slot(game, object, 0x50u, {object, holder}, {f0});
 }

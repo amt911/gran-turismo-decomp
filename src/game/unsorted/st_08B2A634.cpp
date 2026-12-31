@@ -33,8 +33,8 @@ GT_FUNCTION(0x08B2A634u, unshuffle_elements_2, Void, (Game &game, Ptr<Object_08B
         GT_FRAME(0x20u);
         GT_LOCAL(Object_08C501E0_4, local_0, 0u);
         if (extra != 0u) {
-            local_0.f0 = value;
-            local_0.f4 = extra;
+            local_0.limit = value;
+            local_0.span = extra;
             unshuffle_ring_elements(game, first, second, third, 0x08B2A3D0u, &local_0);
             return;
         }
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B2A7ECu, copy_decrypted_data, Word, (Game &game, Ptr<Object_0880
     const s32 length = signed_of(decrypt_and_verify_buffer(game, source, second, third, 0u, float_of(0x3EA770CAu), float_of(0x3F5BC524u)));
     u32 copied = 0u;
     if (length >= 0) {
-        gt_libc_memcpy(game, destination, address_of(source->f8), static_cast<u32>(length));
+        gt_libc_memcpy(game, destination, address_of(source->body), static_cast<u32>(length));
         copied = 1u;
     }
     return copied;

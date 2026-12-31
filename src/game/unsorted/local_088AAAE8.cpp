@@ -31,7 +31,7 @@ GT_FUNCTION(0x088AAAE8u, assign_values_and_counted_pointers, Void, (Game &game, 
     const u32 previous = base->f14;
     base->f10 = source->f0;
     assign_counted(game, base + 0x14u, source->f4, previous);
-    const u32 middle = source->f8;
+    const u32 middle = source->middle;
     const u32 previous_last = base->f1C;
     base->f18 = middle;
     assign_counted(game, base + 0x1Cu, source->fC, previous_last);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088AAC74u, assign_shared_pairs_and_value, Void, (Game &game, Ptr<O
     const Ptr<Object_08873ADC_node> previous = base->first_counted;
     base->f0 = first;
     assign_counted(game, base + 4u, source->f4, previous);
-    const u32 middle = source->f8;
+    const u32 middle = source->middle;
     const Ptr<Object_08873ADC_node> previous_last = base->second_counted;
     base->f8 = middle;
     assign_counted(game, base + 0xCu, source->fC, previous_last);

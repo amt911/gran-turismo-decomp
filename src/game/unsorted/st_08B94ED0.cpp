@@ -77,14 +77,14 @@ GT_FUNCTION(0x08B951FCu, reserve_string_capacity, Void, (Game &game, Ptr<Object_
 // the destination body is shared. Returns the destination.
 GT_FUNCTION(0x08B953B4u, append_string_reserving_capacity, Void, (Game &game, Ptr<Object_0886C798> string, Ptr<Object_08B953B4_1> source)) {
     GT_FRAME(0x20u);
-    Ptr<u8> text = source->f0;
+    Ptr<u8> text = source->text;
     const u32 added = word(game, text - 0xCu);
     if (added != 0u) {
         u32 data = string->text;
         const u32 total = added + word(game, data - 0xCu);
         if (word(game, data - 8u) < total || s32_at(game, data - 4u) > 0) {
             reserve_string_capacity(game, pointer_cast<Object_08B951FC>(string), total);
-            text = source->f0;
+            text = source->text;
             data = string->text;
         }
         const Ptr<Object_0880D054_2> end = data + word(game, data - 0xCu);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B95484u, construct_concatenated_string, Void, (Game &game, Ptr<O
     GT_FRAME(0x20u);
     const u32 prefix_length = gt_libc_strlen(game, prefix);
     string->text = kEmptyStringRep_139 + 0xCu;
-    const u32 suffix_length = word(game, suffix->f0 - 0xCu);
+    const u32 suffix_length = word(game, suffix->text - 0xCu);
     reserve_string_capacity(game, pointer_cast<Object_08B951FC>(string), prefix_length + suffix_length);
     append_chars(game, pointer_cast<Object_08B952A8>(string), prefix, prefix_length);
     append_string_reserving_capacity(game, string, suffix);

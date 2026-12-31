@@ -52,7 +52,7 @@ GT_FUNCTION(0x088987BCu, Class_08CC20A8_forward_to_child_first, Word, (Game &gam
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
     const Ptr<Object_08898570_vtable> vtable = object->method_table;
-    const u32 method = vtable->f28;
+    const u32 method = vtable->first_child_forwarder;
     low_word_before(game, vtable);
     return call_address(game, method, {object}).v0;
 }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088987E0u, Class_08CC20A8_forward_to_child_second, Word, (Game &ga
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
     const Ptr<Object_08898570_vtable> vtable = object->method_table;
-    const u32 method = vtable->f2C;
+    const u32 method = vtable->second_child_forwarder;
     low_word_before(game, vtable);
     return call_address(game, method, {object}).v0;
 }
@@ -113,28 +113,28 @@ GT_FUNCTION(0x0889A19Cu, update_small_on_screen_flag, Word, (Game &game, Ptr<Obj
         return 0u;
     }
     if (flag != 0u && self->fB08 != 0u) {
-        return self->fB09;
+        return self->small_on_screen_flag;
     }
-    const Ptr<Object_0889A19C_leading> leading = self->f20;
-    const Ptr<Object_0889A19C_deep> holder = leading != 0u ? Ptr<Object_0889A19C_deep>(leading->f8) : nullptr;
-    const Ptr<Object_0889A19C_block> block = holder->f30;
+    const Ptr<Object_0889A19C_leading> leading = self->leading;
+    const Ptr<Object_0889A19C_deep> holder = leading != 0u ? Ptr<Object_0889A19C_deep>(leading->holder) : nullptr;
+    const Ptr<Object_0889A19C_block> block = holder->block;
     if (block == 0u) {
         return 0u;
     }
-    const Ptr<Object_0889A19C_deep> node = leading != 0u ? Ptr<Object_0889A19C_deep>(leading->f8) : nullptr;
+    const Ptr<Object_0889A19C_deep> node = leading != 0u ? Ptr<Object_0889A19C_deep>(leading->holder) : nullptr;
     if (signed_of(node->f10) < 6) {
         return 0u;
     }
-    const Ptr<Object_0889A19C_deep> deep = leading != 0u ? Ptr<Object_0889A19C_deep>(leading->f8) : nullptr;
-    if (deep->f30 + 0xF0u == 0u) {
+    const Ptr<Object_0889A19C_deep> deep = leading != 0u ? Ptr<Object_0889A19C_deep>(leading->holder) : nullptr;
+    if (deep->block + 0xF0u == 0u) {
         return 0u;
     }
     const float first = render::size_on_screen(game, block + 4u);
-    const float scaled = psp_mul(psp_mul(psp_mul(first, block->f0), g_small_on_screen_scale), scale);
+    const float scaled = psp_mul(psp_mul(psp_mul(first, block->scale), g_small_on_screen_scale), scale);
     const u32 result = scaled < 1.0f ? 1u : 0u;
-    self->fB09 = result;
+    self->small_on_screen_flag = result;
     if (flag != 0u) self->fB08 = 1u;
-    return self->fB09;
+    return self->small_on_screen_flag;
 }
 
 } // namespace gt::game

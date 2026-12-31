@@ -73,7 +73,7 @@ GT_FUNCTION(0x08ABBEF8u, set_held_object_flag, Void, (Game &game, Ptr<Object_08A
     if (holder == 0u) return;
     const Ptr<Object_08ABBEF8_object> object = holder->held_object;
     if (object == 0u) return;
-    const Ptr<Object_08ABBEF8_vtable> vtable = object->f0;
+    const Ptr<Object_08ABBEF8_vtable> vtable = object->method_table;
     call_address(game, vtable->f78, {object, holder, value});
 }
 

@@ -826,7 +826,7 @@ GT_FUNCTION(0x08A5345Cu, stStructure_get_max_alignment, Word, (Game &game, Ptr<s
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08B5F174> end = self + 60u;
     for (Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->member_tree.member_list.f8); node != end;) {
-        const Ptr<Object_08A5D460> entry = node->entry.f4;
+        const Ptr<Object_08A5D460> entry = node->entry.key;
         if (entry == 0u) (void)gt_core_null_object_check(game);
         (void)func_08A52A98(game, &local_0, entry + 12u);
         Ptr<Object_08A5345C_item> item = local_0;
@@ -867,10 +867,10 @@ GT_FUNCTION(0x08A539ACu, stStructure_compute_layout, Word, (Game &game, Ptr<stSt
     gt_core_holder_destroy(game, &local_4.core_holder);
     local_8[2] = bytes + local_8[1];
     while (node != header) {
-        const Ptr<Object_08A5D460> object = node->entry.f4;
+        const Ptr<Object_08A5D460> object = node->entry.key;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const u32 slot = local_8[1] + (word(game, object + 0x14u) << 2u);
-        if (slot != node + 0x14u) (void)gt_core_holder_reset(game, slot, node->entry.f4);
+        if (slot != node + 0x14u) (void)gt_core_holder_reset(game, slot, node->entry.key);
         node = func_08B5F16C(game, node);
     }
     put(game, self + 0x54u, 1u);
@@ -939,18 +939,18 @@ GT_FUNCTION(0x08A53EB0u, stStructure_add_members_to_crc, Void, (Game &game, Ptr<
     put(game, frame.at(0x10), bytes + array);
     if (header != node) {
         do {
-            Ptr<Object_08A5D460> entry = node->entry.f4;
+            Ptr<Object_08A5D460> entry = node->entry.key;
             if (entry == 0u) gt_core_null_object_check(game);
             u32 offset = word(game, entry + 0x14u);
             const Ptr<Object_08A4FC60> key = node->entry.f0;
             const u32 base = word(game, frame.at(0xC));
             offset <<= 3;
             String_assign(game, base + offset, address_of(key->string));
-            entry = node->entry.f4;
+            entry = node->entry.key;
             const Ptr<Object_08A5D460> previous = entry;
             if (entry == 0u) {
                 gt_core_null_object_check(game);
-                entry = node->entry.f4;
+                entry = node->entry.key;
             }
             const u32 place = word(game, previous + 0x14u);
             const u32 field = word(game, frame.at(0xC)) + (place << 3) + 4u;

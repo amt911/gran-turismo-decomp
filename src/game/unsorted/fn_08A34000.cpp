@@ -75,16 +75,16 @@ GT_FUNCTION(0x08A34148u, mThread_enlist_class, Word, (Game &game, u32 phase, u32
 // its result at obj+0x14 (v0 = that result).
 GT_FUNCTION(0x08A341A4u, restart_thread, Void, (Game &game, Ptr<Object_08A341A4> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B1BA0C> previous = object->f14;
+    const Ptr<Object_08B1BA0C> previous = object->previous_thread;
     if (previous != 0u) destroy_and_delete_thread(game, pointer_cast<Object_08B2E1AC>(previous));
     const u32 data = object->f18;
-    const u32 size = object->f1C;
-    const u32 extra = object->f20;
+    const u32 size = object->size;
+    const u32 extra = object->extra;
     put(game, frame.at(0u), 0x08A340DCu);
     put(game, frame.at(4u), data);
     put(game, frame.at(0xCu), size);
     put(game, frame.at(8u), 0u);
-    object->f14 = create_thread_record(game, frame.at(0u), frame.at(8u), extra);
+    object->previous_thread = create_thread_record(game, frame.at(0u), frame.at(8u), extra);
 }
 
 GT_FUNCTION(0x08A34244u, set_held_member, Void, (Game &game, u32 owner, Ptr<Object_08A34244_1> record)) {

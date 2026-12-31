@@ -96,13 +96,13 @@ GT_FUNCTION(0x08C785D8u, open_input_file, Word, (Game &game, Ptr<Object_08C785D8
 GT_FUNCTION(0x08C7863Cu, Filebuf_destroy_and_free, Void, (Game &game, Ptr<Object_08C7863C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC298;
+        self->method_table = methods_08CDC298;
         {
             close_file_stream(game, pointer_cast<Object_08C76AFC>(self));
         }
         func_08B61708(game, address_of(self->f24));
-        self->f0 = methods_08CDBDF0;
-        release_reference_3(game, address_of(self->f1C));
+        self->method_table = methods_08CDBDF0;
+        release_reference_3(game, address_of(self->reference));
     }
     operator_delete(game, self);
 }
@@ -112,12 +112,12 @@ GT_FUNCTION(0x08C7863Cu, Filebuf_destroy_and_free, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08C786B4u, Filebuf_destroy, Void, (Game &game, Ptr<Object_08C7863C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CDC298;
+        self->method_table = methods_08CDC298;
         close_file_stream(game, pointer_cast<Object_08C76AFC>(self));
         func_08B61708(game, address_of(self->f24));
-        self->f0 = methods_08CDBDF0;
+        self->method_table = methods_08CDBDF0;
     }
-    release_reference_3(game, address_of(self->f1C));
+    release_reference_3(game, address_of(self->reference));
 }
 
 // 0x08C78724 (a0 = an object of a virtual base): tail call 0x08C78744(this + *(*(this) - 0xC)).
@@ -362,7 +362,7 @@ GT_FUNCTION(0x08C798FCu, Ifstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     self->f0 = methods_08CDC314;
     self->fAC.method_table = methods_08CDC328;
-    Filebuf_destroy(game, address_of(self->f8));
+    Filebuf_destroy(game, address_of(self->filebuf));
     const Ptr<Object_08C798FC_base> base = pointer_cast<Object_08C798FC_base>(&g_ifstream_table);
     const u32 first = base->f4;
     const u32 second = base->f8;

@@ -162,20 +162,20 @@ GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<
     if (static_cast<s32>(cls) < static_cast<s32>(kSmallClasses)) {
         put(game, kHeap + kPageCount + cls * 4u, word(game, kHeap + kPageCount + cls * 4u) - 1u);
     }
-    platform::free_memory_block(game, page->fC);
-    const Ptr<Object_08B34E44_2> prev = page->f4;
-    page->fC = 0u;
-    page->f10 = 0u;
-    const Ptr<Object_08B34E44_2> next = page->f8;
-    if (prev != 0u) prev->f8 = next;
+    platform::free_memory_block(game, page->memory_block);
+    const Ptr<Object_08B34E44_2> prev = page->prev;
+    page->memory_block = 0u;
+    page->base = 0u;
+    const Ptr<Object_08B34E44_2> next = page->next;
+    if (prev != 0u) prev->next = next;
     else heap->f8[cls] = next;
-    if (next != 0u) next->f4 = prev;
+    if (next != 0u) next->prev = prev;
 
     const Ptr<Object_08B34E44_2> spare = block->f8;
     block->f8 = page;
-    page->f4 = 0u;
-    page->f8 = spare;
-    if (spare != 0u) spare->f4 = page;
+    page->prev = 0u;
+    page->next = spare;
+    if (spare != 0u) spare->prev = page;
 
     const u32 spares = block->f10;
     block->f10 = spares + 1u;
@@ -288,10 +288,10 @@ GT_FUNCTION(0x08B3564Cu, gt_libc_page_heap_alloc_block, Word, (Game &game, u32 n
     GT_FRAME(0x30u);
     const u32 state = platform::cpu_suspend_intr(game);
     GT_LOCAL(Object_08B35598, args, 0u);
-    args.f0 = name;
-    args.f4 = type;
-    args.f8 = size;
-    args.fC = addr;
+    args.name = name;
+    args.type = type;
+    args.size = size;
+    args.address = addr;
     const u32 id = alloc_block_outside_region(game, &args);
     platform::cpu_resume_intr(game, state);
     return id;

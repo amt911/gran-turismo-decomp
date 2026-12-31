@@ -296,7 +296,7 @@ GT_FUNCTION(0x0882506Cu, mRaceOperator_register_members, Word, (Game &game, Ptr<
     };
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = self->method_table->f108;
+    const u32 set_name = self->method_table->registration_method;
     String_from_text(game, name, text_08C99B4C, frame.at(1u));
     call_pointer(game, set_name, {self, name});
     const u32 text = word(game, name);
@@ -333,7 +333,7 @@ GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u
     (void)mRaceOperator_holder_from(game, &local_4, receiver);
     const Ptr<Object_08825848_object> object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const Ptr<Object_0885BD3C> inner = object->f14;
+    const Ptr<Object_0885BD3C> inner = object->inner;
     (void)gt_core_holder_destroy(game, &local_4);
     const u32 value = RaceOperator_build_race(game, inner);
     (void)adhoc_new_bool_object(game, frame.at(0u), value);
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (G
     mRaceOperator_holder_from(game, &p4, source);
     const Ptr<Object_08826C50_unit> unit = p4;
     if (unit == 0u) (void)gt_core_null_object_check(game);
-    const Ptr<Object_0885C2B4> list = unit->f14;
+    const Ptr<Object_0885C2B4> list = unit->list;
     gt_core_holder_destroy(game, &p4);
     const u32 count = func_0885C2B4(game, list);
     ArrayObject_make(game, &p8, count);
@@ -382,7 +382,7 @@ GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (G
             const Ptr<Object_08857B24_1> item = RaceOperator_get_account_fixed_car_parameter(game, list, index);
             ArrayObject_make(game, &pC, 2u);
             const Ptr<Object_08826C50_array> array = p8;
-            const u32 destination = array->f14 + (index << 2);
+            const u32 destination = array->destination + (index << 2);
             make_car_parameter_holder(game, address_of(p0), item, 0u);
             ++index;
             if (destination != address_of(p0)) (void)gt_core_holder_reset(game, destination, p0);
@@ -410,17 +410,17 @@ GT_FUNCTION(0x08827200u, MRaceOperator_setTargetDriverParameter, Void, (Game &ga
         mRaceOperator_holder_from(game, &cell8, source);
         const Ptr<Object_08827200_record> record = cell8;
         if (record == 0u) gt_core_null_object_check(game);
-        const u32 len = record->f14;
+        const u32 len = record->length;
         gt_core_holder_destroy(game, &cell8);
-        const Ptr<Object_08827200_stream> stream = table->f0;
+        const Ptr<Object_08827200_stream> stream = table->stream;
         if (stream == 0u) gt_core_null_object_check(game);
-        const u32 method = stream->f0->f3C;
+        const u32 method = stream->method_table->f3C;
         const u32 first = call_pointer(game, method, {stream}).v0;
         const u32 r = RaceOperator_get_target_slot(game, len, first);
         if (static_cast<s32>(r) >= 0) {
-            const Ptr<Object_08827200_stream2> stream2 = table->f4;
+            const Ptr<Object_08827200_stream2> stream2 = table->stream2;
             if (stream2 == 0u) gt_core_null_object_check(game);
-            const u32 method2 = stream2->f0->f3C;
+            const u32 method2 = stream2->method_table->f3C;
             const u32 mid = call_pointer(game, method2, {stream2}).v0;
             mCarDriverParameter_holder_from(game, &cell4, table + 8u);
             const u32 text_cell = cell4;
@@ -448,11 +448,11 @@ GT_FUNCTION(0x08827AB4u, MRaceOperator_restoreSlotCarParameter, Void, (Game &gam
         mRaceOperator_holder_from(game, &temp, source);
         const Ptr<Object_08827AB4_record> record = temp;
         if (record == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0885C2C0> handle = record->f14;
+        const Ptr<Object_0885C2C0> handle = record->handle;
         gt_core_holder_destroy(game, &temp);
-        const Ptr<Object_08827AB4_target> target = slot->f0;
+        const Ptr<Object_08827AB4_target> target = slot->target;
         if (target == 0u) gt_core_null_object_check(game);
-        const u32 method = target->f0->f3C;
+        const u32 method = target->method_table->f3C;
         const u32 first = call_pointer(game, method, {target}).v0;
         const u32 found = func_0885C2C0(game, handle, first);
         if (found != 0xFFFFFFFFu) restore_car_parameter(game, pointer_cast<Object_0885C164>(handle), found);
@@ -478,18 +478,18 @@ GT_FUNCTION(0x08827D0Cu, MRaceOperator_getSlotDriverParameter, Void, (Game &game
         mRaceOperator_holder_from(game, &cell12, source);
         const Ptr<Object_08827D0C_record> record = cell12;
         if (record == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0885C2C0> owner = record->f14;
+        const Ptr<Object_0885C2C0> owner = record->owner;
         gt_core_holder_destroy(game, &cell12);
-        const Ptr<Object_08827D0C_stream> stream = table->f0;
+        const Ptr<Object_08827D0C_stream> stream = table->stream;
         if (stream == 0u) gt_core_null_object_check(game);
-        const u32 method = stream->f0->f3C;
+        const u32 method = stream->method_table->f3C;
         const u32 n = call_pointer(game, method, {stream}).v0;
         const u32 found = func_0885C2C0(game, owner, n);
         Ptr<u32> cell = cell0;
         if (found != 0xFFFFFFFFu) {
-            const Ptr<Object_08827D0C_stream2> stream2 = table->f4;
+            const Ptr<Object_08827D0C_stream2> stream2 = table->stream2;
             if (stream2 == 0u) gt_core_null_object_check(game);
-            const u32 method2 = stream2->f0->f3C;
+            const u32 method2 = stream2->method_table->f3C;
             const u32 m = call_pointer(game, method2, {stream2}).v0;
             const Ptr<Object_0884F2C4_1> hit = RaceOperator_get_account_driver_parameter(game, owner, found, m);
             if (hit != 0u) {

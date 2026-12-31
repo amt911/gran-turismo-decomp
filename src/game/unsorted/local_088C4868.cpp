@@ -135,13 +135,13 @@ GT_FUNCTION(0x08ADBA04u, release_record_by_id, Void, (Game &game, u32 id)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADD674> node = get_live_record(game, id, text_08C90DEC);
     if (node == 0u) return;
-    node->f10 = 1u;
+    node->released = 1u;
     stop_matching_entries_immediately(game, id, 0u);
     update_while_record_busy(game, id, 1u);
     call_enter_hook(game);
-    const Ptr<Object_08ADD674> next = node->f0;
+    const Ptr<Object_08ADD674> next = node->next;
     move_to_front(game, node, &g_release_record_list);
-    const u32 child = node->f70;
+    const u32 child = node->child;
     release_pending_counts(game, node, next, &g_pending_counts, &g_release_record_list);
     call_leave_hook(game);
     if (child != 0u) update_all_chain_entries(game, 1u);

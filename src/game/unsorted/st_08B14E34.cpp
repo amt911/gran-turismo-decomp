@@ -152,12 +152,12 @@ GT_FUNCTION(0x08B17CBCu, Class_08CD91C8_destroy, Void, (Game &game, Ptr<Object_0
 // flips the index between 0 and 1, and tail-calls the virtual at vtable +0x18 (this).
 GT_FUNCTION(0x08B180F4u, submit_pair_and_flip_index, Word, (Game &game, Ptr<Object_08B180F4> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B180F4_vtable> vtable = self->f0;
+    const Ptr<Object_08B180F4_vtable> vtable = self->method_table;
     call_pointer(game, vtable->f1C, {self, 0u});
-    const u32 record = self + self->f1874 * 8u + 0x1860u;
+    const u32 record = self + self->record_index * 8u + 0x1860u;
     func_08B24D84(game, self, word(game, record + 4u), word(game, record + 8u));
-    self->f1874 = self->f1874 ^ 1u;
-    const Ptr<Object_08B180F4_vtable> vtable_after = self->f0;
+    self->record_index = self->record_index ^ 1u;
+    const Ptr<Object_08B180F4_vtable> vtable_after = self->method_table;
     frame.close();
     return call_address(game, vtable_after->f18, {self}).v0;
 }
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B18A58u, copy_handle_and_notify, Void, (Game &game, Ptr<Object_0
     if (flag == 0u) {
         return;
     }
-    const Ptr<Object_08B18A58_vtable> vtable = object->f0;
+    const Ptr<Object_08B18A58_vtable> vtable = object->method_table;
     call_address(game, vtable->f18, {object, second});
 }
 

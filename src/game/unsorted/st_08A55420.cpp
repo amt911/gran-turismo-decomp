@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A565C0u, set_member, Void, (Game &game, Ptr<Object_08A54104_1> s
     const Ptr<Object_08A56358_result> object = self->object_ref;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5623C_table> vtable = object->method_table;
-    call_address(game, vtable->f144, {object, self, arg1, arg2});
+    call_address(game, vtable->set_member_method, {object, self, arg1, arg2});
 }
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x134 with (handler, self, arg1, arg2).

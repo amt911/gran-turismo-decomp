@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A55774u, stString_register_members, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     const u32 record = frame.at(4u);
     const Ptr<Object_0880FA20_table> vtable = self->method_table;
-    const u32 method = vtable->f108;
+    const u32 method = vtable->registration_method;
     String_from_text(game, record, text_08CAF654, frame.at(1u));
     call_pointer(game, method, {self, record});
     const u32 text = word(game, frame.at(4u));

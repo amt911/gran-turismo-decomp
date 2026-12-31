@@ -137,8 +137,8 @@ GT_FUNCTION(0x08AF3870u, fit_view_and_projection_to_points, Void, (Game &game, P
         for (u32 axis = 0u; axis < 2u; ++axis) {
             const float upper = float_at(game, extents + 8u + axis * 4u);
             const float lower = float_at(game, extents + axis * 4u);
-            const float window_low = self->f4[axis];
-            const float window_high = self->fC[axis];
+            const float window_low = self->window_low[axis];
+            const float window_high = self->window_high[axis];
             const float low_lower = psp_mul(window_low, lower);
             const float high_lower = psp_mul(window_high, lower);
             const float high_upper = psp_mul(window_high, upper);
@@ -169,24 +169,24 @@ GT_FUNCTION(0x08AF3870u, fit_view_and_projection_to_points, Void, (Game &game, P
         if (fitted_x < scale_x) {
             const float fitted_y = scale_x / aspect;
             const float inverse_x = 1.0f / scale_x;
-            const float window_low = self->f4[1u];
-            const float window_high = self->fC[1u];
+            const float window_low = self->window_low[1u];
+            const float window_high = self->window_high[1u];
             const float lower = float_at(game, extents + 4u);
             const float upper = float_at(game, extents + 0xCu);
             const float inverse_y = 1.0f / fitted_y;
-            projection.f0 = inverse_x;
-            projection.f14 = inverse_y;
+            projection.inverse_x = inverse_x;
+            projection.inverse_y = inverse_y;
             const float shift = compute_tangent_of_difference(game, fitted_y, window_low, window_high, lower, upper);
             put_float(game, shifts + 4u, shift);
         } else {
             const float inverse_y = 1.0f / scale_y;
             const float inverse_x = 1.0f / fitted_x;
-            const float window_low = self->f4[0u];
-            const float window_high = self->fC[0u];
+            const float window_low = self->window_low[0u];
+            const float window_high = self->window_high[0u];
             const float lower = float_at(game, extents);
             const float upper = float_at(game, extents + 8u);
-            projection.f14 = inverse_y;
-            projection.f0 = inverse_x;
+            projection.inverse_y = inverse_y;
+            projection.inverse_x = inverse_x;
             const float shift = compute_tangent_of_difference(game, fitted_x, window_low, window_high, lower, upper);
             put_float(game, shifts, shift);
         }

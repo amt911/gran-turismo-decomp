@@ -201,21 +201,21 @@ GT_FUNCTION(0x089030ECu, intersect_segment, Word, (Game &game, Ptr<Object_08900D
         if (second_list != 0u) {
             const Ptr<float> bounds = address_of(object->bounds);
             GT_LOCAL(Object_088FB8F8_2, clipped, 0xCu);
-            if ((result = copy_and_clip_segment(game, bounds, pointer_cast<Object_088FB8F8_1>(&delta[0]), &clipped, address_of(from->f0), address_of(to->f0))) != 0u) {
+            if ((result = copy_and_clip_segment(game, bounds, pointer_cast<Object_088FB8F8_1>(&delta[0]), &clipped, address_of(from->x), address_of(to->x))) != 0u) {
                 const u32 last = object->level_count - 1u;
                 return intersect_segment_with_tree_2(game, object, query, bounds, &delta[0], &clipped.f0, 0u, last, 0u);
             }
             return result;
         }
     }
-    const float dz_end = to->f8;
+    const float dz_end = to->z;
     const float dx = float_at(game, to) - float_at(game, from);
-    const float dy = to->f4 - from->f4;
-    const float dz = dz_end - from->f8;
+    const float dy = to->y - from->y;
+    const float dz = dz_end - from->z;
     delta[0] = dx;
     delta[1] = dy;
     delta[2] = dz;
-    gt_libc_memmove(game, segment, address_of(from->f0), 12u);
+    gt_libc_memmove(game, segment, address_of(from->x), 12u);
     gt_libc_memmove(game, segment + 12u, pointer_cast<u8>(&delta[0]), 12u);
     return intersect_ray_with_tree_2(game, query, object, segment);
 }
@@ -225,7 +225,7 @@ GT_FUNCTION(0x089030ECu, intersect_segment, Word, (Game &game, Ptr<Object_08900D
 GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object_088D2D2C> out, Ptr<Object_08903350> track, Ptr<Object_08904A8C_2> input)) {
     GT_FRAME(0x100u);
 
-    const float position = wrap_by_period_2(game, track, input->f4);
+    const float position = wrap_by_period_2(game, track, input->position);
     const u32 index = find_key_index_before_2(game, track, position);
     const Ptr<Object_08905000_3> records = track->points;  // 0x28 bytes each
     const u32 count = track->record_count;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object
     GT_LOCAL(float, centre_sum, 0x54u);
     copy_vector_044(game, address_of(centre_sum), address_of(centre_step));
     add_vector3(game, &centre_sum, &centre_sum, &origin);
-    const float lateral = input->f0;
+    const float lateral = input->lateral;
     copy_vector_044(game, address_of(centre), address_of(centre_sum));
 
     // The same interpolation on the edge of the side asked for.
@@ -276,16 +276,16 @@ GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object
     const float squared = get_squared_length_vector3(game, &direction);
     scale_vector3(game, &direction.x, 1.0f / std::sqrt(squared));
     const u32 offset = frame.at(0xCu);
-    const float distance = std::fabs(float(input->f0));
+    const float distance = std::fabs(float(input->lateral));
     copy_vector_044(game, offset, address_of(direction));
     scale_vector3(game, offset, distance);
     const u32 point = frame.at(0u);
     const u32 x = word(game, offset);
     const u32 y = word(game, offset + 4u);
     const u32 z = word(game, offset + 8u);
-    bits(out->f0.x) = x;
-    bits(out->f0.y) = y;
-    bits(out->f0.z) = z;
+    bits(out->point.x) = x;
+    bits(out->point.y) = y;
+    bits(out->point.z) = z;
     put(game, point, x);
     put(game, point + 4u, y);
     put(game, point + 8u, z);
@@ -294,14 +294,14 @@ GT_FUNCTION(0x08904A8Cu, get_point_beside_track_2, Void, (Game &game, Ptr<Object
     const float height = float_at(game, point + 4u) + 3.0f;
     const u32 final_z = word(game, point + 8u);
     const u32 final_x = word(game, point);
-    bits(out->f0.z) = final_z;
-    bits(out->f0.x) = final_x;
-    out->f0.y = height;
+    bits(out->point.z) = final_z;
+    bits(out->point.x) = final_x;
+    out->point.y = height;
 
     GT_LOCAL(Object_088D2D10_1, hit, 0x90u);
     hit.f34 = 0xFFFFFFFFu;
     hit.f30 = 0u;
-    if (cast_segment_down_to_floor(game, track, &hit, address_of(out->f0)) != 0u) bits(out->f0.y) = bits(hit.y);
+    if (cast_segment_down_to_floor(game, track, &hit, address_of(out->point)) != 0u) bits(out->point.y) = bits(hit.y);
 }
 
 // Releases what the resource at self+0x48 holds (0x08AF98F0 / 0x08AF771C); then, if the block at self+0xA8 is tagged
@@ -312,18 +312,18 @@ GT_FUNCTION(0x08905D18u, relocate_resource_and_swap_dxt1, Void, (Game &game, Ptr
     relocate_moved_object_members(game, holder->f0);
     Ptr<Object_08905BE0> resource = holder->f0;
     for (u32 i = 0u; i < 5u; ++i) {
-        const Ptr<Object_088853F0_1> part = resource->f4[i].f0;
+        const Ptr<Object_088853F0_1> part = resource->parts[i].f0;
         if (part != 0u) {
             relocate_to_new_base(game, part, self->parts[i].f0);
             resource = holder->f0;
         }
     }
-    const Ptr<Object_0890153C> extra = resource->f84.f0;
+    const Ptr<Object_0890153C> extra = resource->extra.f0;
     if (extra != 0u) {
         relocate_track_block(game, extra, self->fB8);
         resource = holder->f0;
     }
-    const Ptr<Object_0890153C> remaining = resource->f84.f0;
+    const Ptr<Object_0890153C> remaining = resource->extra.f0;
     if (remaining != 0u) {
         return;
     }

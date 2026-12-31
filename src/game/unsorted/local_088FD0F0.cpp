@@ -75,7 +75,7 @@ GT_FUNCTION(0x088FD0F0u, Class_08CC4200_swap_record_and_run_callback, Word, (Gam
     put(game, frame.at(0x24u), member_high);
     const Ptr<Object_088FBC1C_result> target = self->f10;
     if (shared != 0u) count_up(game, shared + 4u);
-    const Ptr<Object_088FD0F0_owner> owner = pointer_cast<Object_088FD0F0_owner>(object->f4.f0);
+    const Ptr<Object_088FD0F0_owner> owner = pointer_cast<Object_088FD0F0_owner>(object->owner_address.f0);
     const u32 adjustment = word(game, frame.at(0x14u));
     const u32 function = word(game, frame.at(0x10u));
     if (shared != 0u) count_up(game, shared + 4u);

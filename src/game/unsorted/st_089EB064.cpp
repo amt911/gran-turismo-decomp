@@ -219,7 +219,7 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
         current = widget_holder;
     }
     require_object_078(game.rt, game.ctx, current, widget_name);
-    compute_segment_lengths(game, widget, current->f264);
+    compute_segment_lengths(game, widget, current->point_count);
     gt_core_holder_destroy(game, &widget_holder);
 }
 
@@ -239,7 +239,7 @@ GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace
     if (source == 0u) return;
 
     const u32 field_234 = word(game, source + 0x234u);
-    const u32 field_230 = source->movie_data.f4;
+    const u32 field_230 = source->movie_data.name;
     const u32 field_22C = word(game, source + 0x22Cu);
     bits(self->f234) = field_234;
     self->f230 = field_230;

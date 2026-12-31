@@ -67,8 +67,8 @@ GT_FUNCTION(0x088A2B1Cu, Class_08CC27E8_construct, Word, (Game &game, Ptr<Object
     Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
     object->method_table = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<Object_088A2B1C_block> block = static_cast<u32>(operator_new_array(game, count * 0x7Cu + 4u));
-    block->f0 = count;
-    const Ptr<Object_088A0EB4> items = address_of(block->f4);
+    block->count = count;
+    const Ptr<Object_088A0EB4> items = address_of(block->items);
     if (count != 0u) {
         for (u32 i = 0u; i != count; ++i) construct_without_result(game, items + i * 0x7Cu);
     }

@@ -101,11 +101,11 @@ GT_FUNCTION(0x089F0AA4u, Class_08CCFA50_new_object, Void, (Game &game, u32 out))
 // 0x088A3710: j 0x088A5E5C; addiu self, self, 0x8
 // 0x089F0AF4: j 0x08B0B8CC; addiu self, self, 0xC
 GT_FUNCTION(0x089F0AF4u, func_089F0AF4, Void, (Game &game, Ptr<Object_089F0AF4> self, u32 source)) {
-    load_gpb_file(game, address_of(self->fC), source);
+    load_gpb_file(game, address_of(self->gpb_file), source);
 }
 
 GT_FUNCTION(0x089F0AFCu, func_089F0AFC, Void, (Game &game, Ptr<Object_089F0AF4> self)) {
-    release_decoded_buffer(game, address_of(self->fC));
+    release_decoded_buffer(game, address_of(self->gpb_file));
 }
 
 GT_FUNCTION(0x089F0B04u, func_089F0B04, Word, (Game &game, u32 self, u32 key, Ptr<u8> okay, Ptr<Object_089F0B04_3> size)) {
@@ -263,7 +263,7 @@ GT_FUNCTION(0x089F0ECCu, mFunctionEvent_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x089F1060u, assign_held_object, Void, (Game &game, u32 owner, Ptr<Object_089F1060_1> object)) {
     const u32 member = owner + 0x1Cu;
     if (member == object) return;
-    gt_core_holder_reset(game, member, object->f0);
+    gt_core_holder_reset(game, member, object->held_object);
 }
 
 // 0x089F1120 (a0 = self): vtable 0x08CBA5F8, the vector at +0x20 trimmed by 0x08B856B0(begin, end, sp), its storage
@@ -505,7 +505,7 @@ GT_FUNCTION(0x089F25E0u, mFrameImageFace_draw_nine_slice_frame, Word, (Game &gam
     object->drawn = 1u;
     call_virtual(game, object, 0x110u, {object, (self->f1A0 >> 6) & 3u});
     if (func_08A06EC8(game, pointer_cast<Object_08A06EC8>(self)) == 1u) {
-        const u32 handler = object->method_table->f108;
+        const u32 handler = object->method_table->callback;
         const u32 argument = func_08A06E94(game, pointer_cast<Object_08A06E94>(self), 0u);
         call_address(game, handler, {object, argument});
     }
@@ -537,8 +537,8 @@ GT_FUNCTION(0x089F25E0u, mFrameImageFace_draw_nine_slice_frame, Word, (Game &gam
         object->drawn = 1u;
         object->delegate = pointer_cast<Object_089E02C4_2>(first_item);
         const float one = float_of(0x3F800000u);
-        const float item_width = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first_item->f12)))));
-        const float item_height = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first_item->f14)))));
+        const float item_width = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first_item->item_width)))));
+        const float item_height = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first_item->item_height)))));
         const float far_y = total_y - corner_height;
         const float ratio_x = corner_width / item_width;
         const float far_x = total_x - corner_width;

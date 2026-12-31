@@ -1176,8 +1176,8 @@ GT_FUNCTION(0x08BDFA4Cu, erase_16byte_record_range, Void, (Game &game, Ptr<Objec
     Ptr<Object_08BDD878_1> from = source;
     if (count > 0) {
         for (s32 index = 0; index != count;) {
-            to->f0 = from->f0;
-            assign_28byte_record_vector(game, to + 4u, address_of(from->f4));
+            to->f0 = from->key;
+            assign_28byte_record_vector(game, to + 4u, address_of(from->record_vector));
             ++index;
             ++from;
             ++to;

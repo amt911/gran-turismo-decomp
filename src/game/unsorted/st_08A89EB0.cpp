@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A8BD64u, hDouble_register_members, Word, (Game &game, Ptr<Object
     GT_FRAME(0x120u);
     const u32 name_slot = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 query = table->f108;
+    const u32 query = table->registration_method;
     String_from_text(game, name_slot, text_08CB1C58, frame.at(1u));
     call_address(game, query, {self, name_slot});
 
@@ -106,16 +106,16 @@ GT_FUNCTION(0x08A8C424u, take_next_stamp, Word, (Game &game, Ptr<Object_08A192D4
     Ptr<Object_08A8C384_first> node = self->first_node;
     const s32 newest = signed_of(self->list->tree_header.entry.f8);
     if (node == 0u) gt_core_null_object_check(game);
-    node = node->f30;
+    node = node->next;
     if (node == 0u) gt_core_null_object_check(game);
-    if (signed_of(node->f14) < newest) {
+    if (signed_of(node->stamp) < newest) {
         Ptr<Object_08A8C384_first> child = self->first_node;
         if (child == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08C2B064> owner = self->list;
-        child = child->f30;
+        child = child->next;
         const u32 current = owner->tree_header.entry.f8;
         if (child == 0u) gt_core_null_object_check(game);
-        child->f14 = current;
+        child->stamp = current;
     }
     put8(game, self->list + 0x20u, 1u);
     return stamp;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<
     if (present == 0u) {
         return;
     }
-    const Ptr<u32> text = address_of(self->f74);
+    const Ptr<u32> text = address_of(self->text);
     const u32 old_copy = frame.at(0xCu);
     String_copy(game, old_copy, text);
     Ptr<Object_08A8DCB8_object> object = source_slot->f0;

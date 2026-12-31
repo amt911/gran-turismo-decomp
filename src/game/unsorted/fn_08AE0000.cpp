@@ -604,7 +604,7 @@ GT_FUNCTION(0x08AE2A6Cu, start_node_with_three_params, Word, (Game &game, Ptr<Ob
     const u32 field_18 = self->f18;
     self->f98 = id;
     const u32 field_14 = self->f14;
-    const u32 pan = static_cast<u32>(self->f12);
+    const u32 pan = static_cast<u32>(self->pan);
     put(game, frame.at(0x10u), field_18);
     put(game, frame.at(0x0u), 0u);
     put(game, frame.at(0x8u), pan);
@@ -903,7 +903,7 @@ GT_FUNCTION(0x08AE3C84u, set_indexed_variable, Void, (Game &game, Ptr<Object_08A
         set_table_word(game, index, value);
         return;
     }
-    const u32 entry = message->current_entry->f10 + (index << 2);
+    const u32 entry = message->current_entry->slots + (index << 2);
     put(game, entry + 0x30u, value);
 }
 
@@ -913,7 +913,7 @@ GT_FUNCTION(0x08AE3CD8u, get_indexed_variable, Word, (Game &game, Ptr<Object_08A
     if (index < 0x28u) {
         result = index;
         if (static_cast<s32>(index) < 0x20) result = get_table_word(game, index);
-        else result = table->current_entry->f10->f30[index];
+        else result = table->current_entry->slots->f30[index];
     }
     return result;
 }

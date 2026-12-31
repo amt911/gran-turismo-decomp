@@ -591,7 +591,7 @@ GT_FUNCTION(0x08A3229Cu, mXml_forget_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A3233Cu, func_08A3233C, Word, (Game &game, Ptr<Object_08A3233C> self)) {
-    const u32 value = static_cast<s32>(self->f4) > 0 ? 1u : 0u;
+    const u32 value = static_cast<s32>(self->count) > 0 ? 1u : 0u;
     return value != 0u ? self + 8u : 0u;
 }
 
@@ -1065,9 +1065,9 @@ GT_FUNCTION(0x08A33850u, format_date_time, Void, (Game &game, u32 self, Ptr<Obje
     }
     const u32 s0v = get_weekday_table_entry(game, record);
     const u32 answer_2 = get_month_table_entry(game, record);
-    local_0 = record->date_time.f4.f2;
-    local_4 = static_cast<u32>(static_cast<s32>(static_cast<s16>(record->date_time.f0)));
-    gt_libc_snprintf(game, address_of(cursor), 0x80u, text_08CACD28, s0v, answer_2, u32(record->date_time.f3), u32(record->date_time.f4.f0), u32(record->date_time.f4.f1));
+    local_0 = record->date_time.time.f2;
+    local_4 = static_cast<u32>(static_cast<s32>(static_cast<s16>(record->date_time.year)));
+    gt_libc_snprintf(game, address_of(cursor), 0x80u, text_08CACD28, s0v, answer_2, u32(record->date_time.day), u32(record->date_time.time.f0), u32(record->date_time.time.f1));
     String_from_text(game, self, &cursor, frame.at(0x10u));
 }
 

@@ -38,14 +38,14 @@ GT_FUNCTION(0x08B81F40u, convert_double_to_big_integer, Word, (Game &game, Ptr<O
         local_0.f0 = count;
         offset = func_08B815E4(game, &local_0);
         if (offset == 0u) {
-            entry->f0[0u].f0 = local_0.f0;
+            entry->entries[0u].f0 = local_0.f0;
             const u32 w4 = local_4.f0;
             level = w4 == 0u ? 1u : 2u;
             entry->f4 = w4;
             base->count = level;
         } else {
             const u32 shifted_low = (local_4.f0 << ((0u - offset) & 31u)) | local_0.f0;
-            entry->f0[0u].f0 = shifted_low;
+            entry->entries[0u].f0 = shifted_low;
             const u32 shifted = local_4.f0 >> (offset & 31u);
             level = shifted == 0u ? 1u : 2u;
             local_4.f0 = shifted;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B81F40u, convert_double_to_big_integer, Word, (Game &game, Ptr<O
         offset = func_08B815E4(game, &local_4) + 0x20u;
         base->count = 1u;
         level = 1u;
-        entry->f0[0u].f0 = local_4.f0;
+        entry->entries[0u].f0 = local_4.f0;
     }
     if (e != 0u) {
         *out_a = offset + e - 0x433u;

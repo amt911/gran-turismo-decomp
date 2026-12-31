@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A01C8Cu, lay_out_nodes_in_grid, Void, (Game &game, Ptr<Object_08
     // f21 follows the first word, f20 the second (both start half a step past scale_first).
     float from_first = add_right(scale_first, mul_left(local_0, 0.5f));
     float from_second = add_right(scale_first, mul_left(local_4, 0.5f));
-    Ptr<Object_08808D54> node = object->fF4;
+    Ptr<Object_08808D54> node = object->first_child;
     if (node == 0u) return;
     s32 step = 0;
     for (;;) {

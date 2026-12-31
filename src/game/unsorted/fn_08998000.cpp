@@ -137,7 +137,7 @@ GT_FUNCTION(0x08998CF4u, mScrollClip_register_members, Word, (Game &game, Ptr<Ob
 
     const u32 name = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 set_name = table->f108;
+    const u32 set_name = table->registration_method;
     String_from_text(game, name, text_08CA43BC, frame.at(1u));
     call_pointer(game, set_name, {self, name});
 
@@ -929,7 +929,7 @@ GT_FUNCTION(0x0899BAC4u, mScriptWatcher_holder_from_2, Word, (Game &game, u32 se
 GT_FUNCTION(0x0899BB04u, assign_held_reference_2, Void, (Game &game, u32 owner, Ptr<Object_0899BB04_1> object)) {
     const u32 member = owner + 0x38u;
     if (member == object) return;
-    gt_core_holder_reset(game, member, object->f0);
+    gt_core_holder_reset(game, member, object->held_reference);
 }
 
 // mScriptWatcher_reset_watched_state(this): after func_08973CC4, the value +0x3C reset (func_08A61BC0), the text +0x2C emptied

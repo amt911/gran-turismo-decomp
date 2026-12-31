@@ -53,16 +53,16 @@ void clear_pending_bit(Game &game, u32 owner) { put(game, owner + 0x24u, word(ga
 // Returns 1 when the second owner is not flagged, 0 when its entry is not ready, else what the last call returns.
 GT_FUNCTION(0x08873ADCu, advance_ready_slots, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> argument, float)) {
     GT_FRAME(0x10u);
-    if (pending_entry_ready(game, self->first_record.f0)) {
+    if (pending_entry_ready(game, self->first_record.holder)) {
         advance_slots(game, self + 0xCu);
-        clear_pending_bit(game, self->first_record.f0);
+        clear_pending_bit(game, self->first_record.holder);
         decrement_count_atomically(game, argument);
     }
-    const Ptr<Object_08873ADC_node> node = pointer_cast<Object_08873ADC_node>(self->second_record.f0);
+    const Ptr<Object_08873ADC_node> node = pointer_cast<Object_08873ADC_node>(self->second_record.holder);
     if ((u16_at(game, node + 0x26u) & 1u) == 0u) return 1u;
     if (!pending_entry_ready(game, node)) return 0u;
     advance_slots(game, self + 0x14u);
-    clear_pending_bit(game, self->second_record.f0);
+    clear_pending_bit(game, self->second_record.holder);
     frame.close();
     return decrement_count_atomically(game, argument);
 }

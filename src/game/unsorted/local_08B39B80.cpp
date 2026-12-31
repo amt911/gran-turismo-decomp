@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
                 Class_08CDA908_destroy(game, current);
                 return;
             }
-            if (count.f0 == 0u) {
+            if (count.count == 0u) {
                 GT_LOCAL(Object_08B39804, empty, 0x58u);
                 empty_handle(game, address_of(empty));
                 construct_repetition_handle_shared_ptr(game, held, 3u, current, address_of(empty));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
             }
             // The first loop: from *first up to *count, each step folds the element into `held`.
             s32 index = static_cast<s32>(first.f0);
-            if (index < static_cast<s32>(count.f0)) {
+            if (index < static_cast<s32>(count.count)) {
                 do {
                     if (word(game, held + 4u) == 0u) {
                         const u32 empty_a = frame.at(0x38u);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Objec
                         Class_08CDA908_destroy(game, empty_b);
                     }
                     ++index;
-                } while (index < static_cast<s32>(count.f0));
+                } while (index < static_cast<s32>(count.count));
             }
             // The second loop: *first more steps, each appends `current` to `held` (or starts it from `current`).
             if (static_cast<s32>(first.f0) > 0) {

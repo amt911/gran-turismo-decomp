@@ -37,7 +37,7 @@ GT_FUNCTION(0x089D9A84u, find_part_at_position, Word, (Game &game, Ptr<Object_08
     self->start_time = 0.0f;
     const float start = mInterpolator_get_start_delay(game, self);
     self->end_time = start;
-    const Ptr<Object_089DA370_1> count = call_pointer(game, self->method_table->f1C8, {self}).v0;
+    const Ptr<Object_089DA370_1> count = call_pointer(game, self->method_table->part_lookup_method, {self}).v0;
     self->index = 0u;
     Ptr<Object_089DA370_1> index = 0u;
     if (static_cast<s32>(count) > 0) {
@@ -46,10 +46,10 @@ GT_FUNCTION(0x089D9A84u, find_part_at_position, Word, (Game &game, Ptr<Object_08
             const Ptr<Object_089D842C_table> vtable = self->method_table;
             const u32 flag = self->delay_flag;
             self->start_time = previous;
-            const u32 object_slot = vtable->f1D4;
+            const u32 object_slot = vtable->object_slot;
             Ptr<Object_089DA370_1> argument_value = index;
             if (flag != 0u) {
-                const u32 answer = call_pointer(game, vtable->f1C8, {self, index}).v0;
+                const u32 answer = call_pointer(game, vtable->part_lookup_method, {self, index}).v0;
                 argument_value = answer - index - 1u;
             }
             const Ptr<Object_089DA370_1> object = call_pointer(game, object_slot, {self, argument_value}).v0;

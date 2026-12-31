@@ -321,7 +321,7 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
     const u32 grow = static_cast<s32>(big->capacity) < static_cast<s32>(total) ? 1u : 0u;
     const Ptr<Object_08B81630_1> block = allocate_block_of_class(game, owner, big->size_class + grow);
     const Ptr<Object_08B81630_at_> out_base = block + 0x14u;
-    const Ptr<Object_08B81630_out_end> out_end = address_of(out_base->f0[total]);
+    const Ptr<Object_08B81630_out_end> out_end = address_of(out_base->entries[total]);
     for (u32 at = out_base; at < out_end; at += 4u) put(game, at, 0u);
     const Ptr<Object_08B81630_at_> big_limbs = big + 0x14u;
     const u32 big_end = big_limbs + big_size * 4u;
@@ -472,16 +472,16 @@ GT_FUNCTION(0x08B82260u, allocate_block_of_class, Word, (Game &game, Ptr<Object_
     if (ok) {
         const u32 bit = 1u << (index & 31u);
         const Ptr<Object_08B7AE14_table> slot = table + (index << 2);
-        const Ptr<Object_08B82318_1> head = slot->f0;
+        const Ptr<Object_08B82318_1> head = slot->head;
         if (head != 0u) {
-            slot->f0 = head->f0;
+            slot->head = head->next;
             node = head;
         } else {
             node = func_08B35E30(game, self, 1u, (bit << 2) + 0x14u);
             ok = node != 0u;
             if (ok) {
-                node->f4 = index;
-                node->f8 = bit;
+                node->size_class = index;
+                node->bit = bit;
             }
         }
         if (ok) {

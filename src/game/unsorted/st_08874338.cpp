@@ -84,19 +84,19 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
         first_block->f4 = 1u;
         first_block->child = first;
         first_block->f8 = 1u;
-        self->f10 = first_block;
+        self->first_block = first_block;
         ignore_variadic_arguments(game, self + 0x10u, first, first, 1u);
 
         second = static_cast<u32>(operator_new(game, 0x68u));
         init_record_311(game, second, methods_08CBFB30, methods_08CBFAF0);
-        second_slot = address_of(self->f14);
+        second_slot = address_of(self->second_slot);
         second_slot->f0 = second;
         const Ptr<Object_08B977DC> second_block = static_cast<u32>(operator_new(game, 0x10u));
         second_block->f4 = 1u;
         second_block->method_table = methods_08CBFBB0;
         second_block->f8 = 1u;
         second_block->child = second;
-        second_slot->f4 = second_block;
+        second_slot->second_block = second_block;
     }
     ignore_variadic_arguments(game, second_slot + 4u, second, second, 1u);
 }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
 // Destroys the object *self points to: releases its five shared pointers at +0x830 from the last to the first, then its
 // members and the object itself.
 GT_FUNCTION(0x08875138u, destroy_owner_subobject, Void, (Game &game, Ptr<Object_08875138> self)) {
-    const Ptr<Object_08875138_object> object = self->f0;
+    const Ptr<Object_08875138_object> object = self->subobject;
     const u32 first_pair = object + 0x830u;
     if (object == 0u) return;
     {
@@ -152,11 +152,11 @@ GT_FUNCTION(0x08875418u, configure_child_from_options, Void, (Game &game, Ptr<Ob
     const Ptr<Object_08875418_object> object = get_child(game, pointer_cast<Object_0886A9A0>(source), 3u);
     if (object != 0u) {
         const bool first_match = static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF70)) == 0u;
-        u32 options = object->f10;
+        u32 options = object->options;
         options = with_bit_field(options, first_option, 0u, 1u);
         options = with_bit_field(options, second_option, 1u, 1u);
         options = with_bit_field(options, first_match ? 1u : 0u, 2u, 1u);
-        object->f10 = options;
+        object->options = options;
         const u32 second_result = static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF78));
         const u32 third_result = static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF80));
         u32 flags = 0x80u;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08875418u, configure_child_from_options, Void, (Game &game, Ptr<Ob
         }
         if (second_option != 0u) flags |= 9u;
         if (first_match) flags |= 8u;
-        object->fC = flags;
+        object->flags = flags;
     }
 }
 
@@ -216,14 +216,14 @@ GT_FUNCTION(0x08875AD8u, run_script_commands, Word, (Game &game, u32 object, u32
             outcome = Outcome::unknown;
             if (member != 0u) {
                 const u32 value = func_08AB8594(game, pointer_cast<Object_08AB8594>(&text));
-                const u32 encoded = member->f8;
+                const u32 encoded = member->encoded;
                 const Ptr<Object_08875AD8_adjusted> adjusted = object + static_cast<u32>(signed_of(encoded) >> 1);
                 u32 target;
                 if ((encoded & 1u) != 0u) {
-                    const u32 table = adjusted->f0;
-                    target = word(game, table + member->f4);
+                    const u32 table = adjusted->table;
+                    target = word(game, table + member->target);
                 } else {
-                    target = member->f4;
+                    target = member->target;
                 }
                 call_pointer(game, target, {adjusted, value != 0u ? value : data_08C891EC.address, encoded});
                 outcome = Outcome::handled;
@@ -271,7 +271,7 @@ GT_FUNCTION(0x08876BACu, parse_and_invoke_callback, Void, (Game &game, Ptr<Objec
     Ptr<s8> second_text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     if (first_text != 0u && *first_text == 0) first_text = 0u;
     if (second_text != 0u && *second_text == 0) second_text = 0u;
-    invoke_callback_with_bound_argument(game, self->f0, number, first_text, second_text);
+    invoke_callback_with_bound_argument(game, self->bound_argument, number, first_text, second_text);
     const u32 data = reader.f0;
     release_string_311(game.rt, game.ctx, data, data_shared_empty_cell, frame.at(0u));
 }

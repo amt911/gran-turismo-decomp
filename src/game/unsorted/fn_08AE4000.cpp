@@ -455,11 +455,11 @@ GT_FUNCTION(0x08AE7CD0u, func_08AE7CD0, Void, (Game &)) {
 GT_FUNCTION(0x08AE7DBCu, start_voice_chain_from_descriptor, Word, (Game &game, Ptr<Object_08AE753C> self, Ptr<Object_08AE7DBC_1> descriptor)) {
     GT_FRAME(0x50u);
     const u32 packed = descriptor->f4;
-    const Ptr<Object_08AE7DBC_bank> bank = self->f10;
+    const Ptr<Object_08AE7DBC_bank> bank = self->bank;
     const u32 extra = descriptor->fC;
     const u32 kind = static_cast<u32>(static_cast<s32>(packed) >> 24);
-    const u32 program = self->f38[(kind << 1) + kind].f0;
-    const u32 channel = self->f38[(kind << 1) + kind].f1;
+    const u32 program = self->programs[(kind << 1) + kind].f0;
+    const u32 channel = self->programs[(kind << 1) + kind].f1;
     const u32 value = descriptor->f8;
     const u32 volume = static_cast<u32>(static_cast<s16>(bank->fA8[program]));
     put(game, frame.at(0x4u), packed);

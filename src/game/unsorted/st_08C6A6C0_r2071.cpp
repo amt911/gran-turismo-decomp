@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
     const auto out = [&] { return static_cast<u32>(local_3C); };
     const auto b_node = [&] { return static_cast<u32>(local_30); };
     const auto name_18 = [&] { return local_34 != 0u; };
-    const u32 format_flags = format->fC;
+    const u32 format_flags = format->format_flags;
     Ptr<Object_08C6A6C0_a_node> a_node = stream_a->f0;
     const u32 b_start = stream_b->f0;
     u32 a_value = stream_a->f4;
@@ -135,8 +135,8 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
 
     // The item with the two names is cached per key in the holder at format + 0x6C.
     const u32 key = LocaleId_index_of(game, &g_number_format_facet);
-    const Ptr<Object_08C699FC_cache_slot> entry = format->f6C->fC + key * 4u;
-    Ptr<Object_08C699FC_cache> item = entry->f0;
+    const Ptr<Object_08C699FC_cache_slot> entry = format->cache_table->fC + key * 4u;
+    Ptr<Object_08C699FC_cache> item = entry->cache;
     if (item == 0u) {
         const Ptr<Object_08C595BC> fresh = operator_new(game, 0x68u);
         fresh->method_table = methods_08CDBAD8;
@@ -152,8 +152,8 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
         fresh->f25 = 0u;
         fresh->owns_buffers = 0u;
         func_08C661C4(game, fresh, format + 0x6Cu);
-        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(format->f6C), pointer_cast<Object_08B5C2F8_1>(fresh), key);
-        item = entry->f0;
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(format->cache_table), pointer_cast<Object_08B5C2F8_1>(fresh), key);
+        item = entry->cache;
     }
 
     // Fetch the current character of each stream; a node that has none left is dropped.
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
                     check_lengths = true;
                     break;
                 }
-                name_20 = s8_at(game, item->f1C + index) == signed_of(character);
+                name_20 = s8_at(game, item->second_string + index) == signed_of(character);
             }
             if (name_18()) {
                 if (index >= item->f18) {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
                     check_lengths = true;
                     break;
                 }
-                local_34 = s8_at(game, item->f14 + index) == signed_of(character) ? 1u : 0u;
+                local_34 = s8_at(game, item->first_string + index) == signed_of(character) ? 1u : 0u;
             }
             if (!name_20 && !name_18()) {
                 put(game, flags(), word(game, flags()) | 4u);

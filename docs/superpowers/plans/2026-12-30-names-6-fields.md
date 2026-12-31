@@ -65,3 +65,5 @@ DeepSeek V4.1 Flash (CoralBricks) names the fields of a struct from all the func
 - [x] Only structs that three functions or more use: 6,039 fields.
 - [x] The globals, the same way: 3,411 names (`tools/global_names.py`).
 - [x] The second pass over all the fields ended: 97.5 % of 5,370. 55 names that it did not choose are out again.
+- [x] Second batch, structs that one or two functions use, only what the second pass chose: 4,241 fields more. A line can now reach a struct by a variable of a function or by the field of another (`places_of`); before, 1,937 of them had no way to be written.
+- [ ] The other fields of structs of one function (about 18,000 still to be read by the model).

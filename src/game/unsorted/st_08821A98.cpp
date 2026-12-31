@@ -35,7 +35,7 @@ GT_FUNCTION(0x08821A98u, assign_from_utf8, Void, (Game &game, Ptr<Object_088219F
     GT_LOCAL(Object_088219F8_1, buffer, 0u);
     const s32 first = *text;
     if (first == 0) return;
-    convert_utf8_to_utf16_bounded(game, &buffer.f0, text, 0x80u);
+    convert_utf8_to_utf16_bounded(game, &buffer.wide_string, text, 0x80u);
     assign_wide_string(game, self, &buffer);
 }
 
@@ -84,16 +84,16 @@ GT_FUNCTION(0x0885BFE0u, lay_out_selected_screen, Word, (Game &game, Ptr<Object_
         if (flag_17 != 0u) selected = address_of(object->fE4);
         else selected = flag_15 != 0u ? address_of(object->fC8) : address_of(object->fAC);
     }
-    const u32 limit = flag_15 != 0u ? 0xFFFFFFFFu : u32(selected->f14);
+    const u32 limit = flag_15 != 0u ? 0xFFFFFFFFu : u32(selected->limit);
     if (flag_17 != 0u) {
-        lay_out_replay_menu(game, self->f4, selected->f4, selected->f8, selected->fC, selected->f10, selected->f18);
+        lay_out_replay_menu(game, self->replay_menu, selected->f4, selected->f8, selected->fC, selected->f10, selected->f18);
     } else {
-        const u32 count = RaceParameter_racers_max(game, object->f7C);
-        const u32 structure_limit = selected->f0;
+        const u32 count = RaceParameter_racers_max(game, object->race_parameter);
+        const u32 structure_limit = selected->structure_limit;
         const u32 next_word = selected->f18;
         const u32 smaller = signed_of(count) < signed_of(structure_limit) ? count : structure_limit;
         const u32 chosen = structure_limit != 0u ? smaller : count;
-        lay_out_list_screen(game, self->f4, chosen, selected->f4, selected->f8, selected->fC, selected->f10, next_word, limit);
+        lay_out_list_screen(game, self->replay_menu, chosen, selected->f4, selected->f8, selected->fC, selected->f10, next_word, limit);
     }
     return 0u;
 }
@@ -108,17 +108,17 @@ GT_FUNCTION(0x0885CCDCu, load_ghost_replay, Word, (Game &game, Ptr<Object_0885CC
     const u32 lock = owner + 8u;
     const u32 slot_offset = index * 4u;
     gt_libc_page_heap_heap_lock(game, lock);
-    Ptr<Object_0885CCDC_table> table = owner->f0;
+    Ptr<Object_0885CCDC_table> table = owner->reservation_table;
     u32 number = word(game, table + slot_offset + 0x1Cu);
     if (number == 0xFFFFFFFFu) {
-        const u32 used = table->f4;
+        const u32 used = table->used_count;
         if (signed_of(used) < 4) {
-            const Ptr<Object_0885D480> record = table->f0 + used * 0x188u;
+            const Ptr<Object_0885D480> record = table->records + used * 0x188u;
             set_string_or_clear(game, record, text_08C9F574);
             reset_entries_and_set_flags(game, record);
-            owner->f0->f4 = used + 1u;
+            owner->reservation_table->used_count = used + 1u;
             number = used;
-            table = owner->f0;
+            table = owner->reservation_table;
         }
     }
     put(game, table + slot_offset + 0x1Cu, number);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x0885CCDCu, load_ghost_replay, Word, (Game &game, Ptr<Object_0885CC
     if (number == 0xFFFFFFFFu) {
         return 0u;
     }
-    const Ptr<Object_0885D480> record = owner->f0->f0 + number * 0x188u;
+    const Ptr<Object_0885D480> record = owner->reservation_table->records + number * 0x188u;
     const u32 pending = record->pending;
     if (pending != 0xFFFFFFFFu) {
         withdraw_entry_and_copy_car(game, owner->f4, pending, 0u);

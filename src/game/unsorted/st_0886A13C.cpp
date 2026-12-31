@@ -54,24 +54,24 @@ using namespace st_0886A13C;
 GT_FUNCTION(0x0886A13Cu, process_queued_messages, Void, (Game &game, Ptr<Object_0886A13C> self, float step)) {
     GT_FRAME(0x420u);
     GT_LOCAL(u8, local_0, 0u);
-    const Ptr<Object_08875088> channel = address_of(self->f8);
-    const Ptr<Object_0886A13C_ring> ring = address_of(self->fC);
+    const Ptr<Object_08875088> channel = address_of(self->channel);
+    const Ptr<Object_0886A13C_ring> ring = address_of(self->ring);
     const u32 lock = self + 0x4210u;
     u32 result = 1u;
     func_08875088(game, channel, step);
     while (is_either_check_true_for_held(game, channel) == 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
-        const u32 tail = ring->f4202;
-        const u32 head = ring->f4200;
+        const u32 tail = ring->tail;
+        const u32 head = ring->head;
         s32 tag = -1;
         Ptr<Object_08875108_1> value = 0u;
         if (head != tail) {
-            const Ptr<Object_0886A13C_entry> entry = address_of(ring->f0[tail]);
-            libc_strncpy(game, &local_0, address_of(entry->f5), 0x7Eu);
-            const u32 next = (ring->f4202 + 1u) & 0x7Fu;
+            const Ptr<Object_0886A13C_entry> entry = address_of(ring->entries[tail]);
+            libc_strncpy(game, &local_0, address_of(entry->text), 0x7Eu);
+            const u32 next = (ring->tail + 1u) & 0x7Fu;
             value = entry->f0;
-            ring->f4202 = next;
-            tag = entry->f4;
+            ring->tail = next;
+            tag = entry->tag;
         }
         gt_libc_page_heap_heap_unlock(game, lock);
         if (tag < 0) break;
@@ -88,22 +88,22 @@ GT_FUNCTION(0x0886A13Cu, process_queued_messages, Void, (Game &game, Ptr<Object_
 // Shuts the object (a0) down: clears the flag at +0x20, calls its virtual +8 for indexes 0..2, detaches the pointer at
 // +0x1C from the member at +4 and ends in 0x0886B5A4 on that member.
 GT_FUNCTION(0x0886AB7Cu, shut_down_2, Void, (Game &game, Ptr<Object_0886AB7C> self)) {
-    const Ptr<Object_0886B5A4> member = address_of(self->f4);
+    const Ptr<Object_0886B5A4> member = address_of(self->member);
     {
         GT_FRAME(0x10u);
         self->f20 = 0u;
         for (u32 index = 0u; index != 3u; ++index) {
-            const Ptr<Object_0886AB7C_table> table = self->f0;
-            const u32 method = table->f8;
+            const Ptr<Object_0886AB7C_table> table = self->table;
+            const u32 method = table->method;
             low_word_before(game, table);
             call_address(game, method, {self, index, 0u});
         }
-        const Ptr<Object_0886BD00> child = self->f1C;
+        const Ptr<Object_0886BD00> child = self->child;
         if (child != 0u) {
             if (func_0886B2F4(game, pointer_cast<Object_0886B2F4>(child)) == self) {
-                func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->f1C), 0u);
+                func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->child), 0u);
             }
-            remove_record_node(game, self->f1C, member);
+            remove_record_node(game, self->child, member);
         }
     }
     queue_for_deferred_release(game, member);
@@ -129,9 +129,9 @@ GT_FUNCTION(0x0886AD04u, Class_08CBF710_construct_2, Void, (Game &game, Ptr<Obje
             return;
         }
     }
-    const u32 number = counter->f0;
+    const u32 number = counter->number;
     gt_libc_sprintf(game, self + 0x44u, text_08C9F65C, number);
-    counter->f0 += 1u;
+    counter->number += 1u;
 }
 
 // Static constructor / destructor of the four 12-byte objects at 0x08CE2E58 (a0 = 1 builds, 0 destroys; a1 must be
@@ -155,7 +155,7 @@ GT_FUNCTION(0x0886B6F0u, init_or_destroy_static_queues, Word, (Game &game, u32 c
     do {
         --slot;
         const Ptr<Object_0886B6F0_table> table = slot->f0;
-        const u32 destructor = table->f0;
+        const u32 destructor = table->destroy_function;
         low_word_before(game, table);
         result = call_address(game, destructor, {slot}).v0;
     } while (slot != begin);
@@ -167,14 +167,14 @@ GT_FUNCTION(0x0886B6F0u, init_or_destroy_static_queues, Word, (Game &game, u32 c
 GT_FUNCTION(0x0886B7E8u, create_children_on_demand, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     GT_FRAME(0x30u);
     Ptr<Object_0886AF24_inner> children = self->inner;
-    if (children->f28 == 0u) {
+    if (children->child_list == 0u) {
         const Ptr<Object_0886E980> created = static_cast<u32>(operator_new(game, 0x78u));
         construct_first_child(game, created, text_08C9F6B4, self);
-        children->f28 = created;
+        children->child_list = created;
         const Ptr<Object_0886AF24_inner> reloaded = self->inner;
-        const Ptr<Object_0886B7E8_found> found = get_child(game, pointer_cast<Object_0886A9A0>(reloaded->f28), 2u);
+        const Ptr<Object_0886B7E8_found> found = get_child(game, pointer_cast<Object_0886A9A0>(reloaded->child_list), 2u);
         if (found != 0u) {
-            const Ptr<Object_08872548_1> target = address_of(found->fC);
+            const Ptr<Object_08872548_1> target = address_of(found->target);
             for (u32 i = 0u; i < 3u; ++i) {
                 put(game, frame.at(i * 4u), table_child_frame_values_2[i]);
                 put(game, frame.at(0xCu + i * 4u), table_child_frame_values[i]);
@@ -183,28 +183,28 @@ GT_FUNCTION(0x0886B7E8u, create_children_on_demand, Void, (Game &game, Ptr<Objec
             func_08AF4458(game, pointer_cast<Object_08AF4458>(target), 60.0f);
         }
         const Ptr<Object_0886AF24_inner> current = self->inner;
-        apply_member_parts(game, pointer_cast<Object_0886ADEC>(current->f28), 1u);
+        apply_member_parts(game, pointer_cast<Object_0886ADEC>(current->child_list), 1u);
         children = self->inner;
     }
-    const Ptr<Object_0886DE00> second = children->f2C;
+    const Ptr<Object_0886DE00> second = children->second_child;
     if (second != 0u) {
         return;
     }
     const Ptr<Object_0886DE00> created = static_cast<u32>(operator_new(game, 0x78u));
     construct_derived_child(game, created, text_08C9F6B4, self);
-    children->f2C = created;
+    children->second_child = created;
     const Ptr<Object_0886AF24_inner> current = self->inner;
-    apply_member_parts(game, pointer_cast<Object_0886ADEC>(current->f2C), 1u);
+    apply_member_parts(game, pointer_cast<Object_0886ADEC>(current->second_child), 1u);
 }
 
 // First item of the list held by a0+4 that passes both filters (a1 for 0x0886AE8C, a2 for 0x0886AEDC; a null filter
 // accepts). Returns the item, or 0.
 GT_FUNCTION(0x0886B920u, find_first_matching_item, Word, (Game &game, Ptr<Object_0886B920> self, Ptr<u8> first_filter, Ptr<u8> second_filter)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_0886B920_node> node = self->f4->f4; node != 0u; node = node->f8) {
-        if (first_filter != 0u && filter_by_virtual_comparison(game, node->f0, first_filter) == 0u) continue;
-        if (second_filter != 0u && is_name_equal_ignoring_case(game, node->f0, second_filter) == 0u) continue;
-        return node->f0;
+    for (Ptr<Object_0886B920_node> node = self->f4->f4; node != 0u; node = node->next) {
+        if (first_filter != 0u && filter_by_virtual_comparison(game, node->item, first_filter) == 0u) continue;
+        if (second_filter != 0u && is_name_equal_ignoring_case(game, node->item, second_filter) == 0u) continue;
+        return node->item;
     }
     return 0u;
 }
@@ -235,11 +235,11 @@ GT_FUNCTION(0x0886C638u, get_or_insert_string_by_key, Word, (Game &game, Ptr<Obj
     GT_LOCAL(Object_08B93AB0_1, local_10, 0x10u);
     local_10.key = wanted;
     const Ptr<Object_0886AF24_inner> block = self->inner;
-    const Ptr<Object_08B93AB0> map = address_of(block->f1C4);
+    const Ptr<Object_08B93AB0> map = address_of(block->string_map);
     const u32 header = block + 0x1C8u;
     const Ptr<Object_08B5F174> position = find_lower_bound_node(game, map, &local_10);
     if (position != header && signed_of(local_10.key) >= signed_of(position->entry.f0)) {
-        return position->entry.f4;
+        return position->entry.key;
     }
     const u32 key = local_10.key;
     put(game, frame.at(4u), table_shared_text);

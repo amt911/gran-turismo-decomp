@@ -30,7 +30,7 @@ compilers are not public).
 >   console's stack or registers; they change when the emulated processor goes.
 > - **🧱 Objects with fields:** the code says `car->f1BDC` instead of "the word at address `car + 0x1BDC`" (2026-12-28). 88,253 of 131,078 memory
 >   accesses are fields of a structure now (67.3 %; 77.6 % without the functions' own stack). The structures come from what the code does, so many
->   classes are still in several pieces. About 6,000 fields have a name (`car->state->throttle_input`, 2026-12-30), and 3,411 variables of the program (`g_network_manager`); the others are called by their place. The objects still live in the emulated memory: that is next.
+>   classes are still in several pieces. About 10,400 fields have a name (`car->state->throttle_input`, 2026-12-31), and 3,411 variables of the program (`g_network_manager`); the others are called by their place. The objects still live in the emulated memory: that is next.
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).

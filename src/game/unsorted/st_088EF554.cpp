@@ -161,7 +161,7 @@ GT_FUNCTION(0x088EF93Cu, Class_08CC3A50_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x088EFC74u, Class_08CC3A50_remove_list_entry, Void, (Game &game, Ptr<Object_088DB5CC_1> object, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BB8A38_3, index_slot, 0u);
-    index_slot.f0 = index;
+    index_slot.index = index;
     if (signed_of(index) < 0) return;
     if (signed_of(index) >= signed_of(object->count)) {
         return;
@@ -171,9 +171,9 @@ GT_FUNCTION(0x088EFC74u, Class_08CC3A50_remove_list_entry, Void, (Game &game, Pt
     const u32 length = object->count;
     const Ptr<u16> end = address_of(object->begin[length]);
     if (last != end) *last = 0xFFFFFFFFu;
-    const Ptr<u8> flag = word(game, object + 0xD4u) + index_slot.f0;
+    const Ptr<u8> flag = word(game, object + 0xD4u) + index_slot.index;
     *flag = 0u;
-    update_flag_bit(game, object, index_slot.f0);
+    update_flag_bit(game, object, index_slot.index);
 }
 
 // Destructor of `object` without the base step: releases its members.
@@ -282,11 +282,11 @@ GT_FUNCTION(0x088F2F90u, draw_colored_vertices, Void, (Game &game, Ptr<Object_08
 // Colour of the particle described by a1 in the system a0: the record's RGB word with an alpha computed from its size,
 // its type's factor, the depth at a1+8 and the system's fade settings, saturated to 0xFF.
 GT_FUNCTION(0x088F3084u, compute_particle_colour, Word, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Object_088F3084_1> particle)) {
-    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->f0[particle->fC]);
+    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->rows[particle->fC]);
     const float depth = particle->f8;
     const u32 kind = u8_at(game, record + 3u);
     const float height = record->f10;
-    const float width = record->fC;
+    const float width = record->width;
     const u32 entry = system + kind * 56u;
     const float area = psp_mul(width, height);
     const float factor = float_at(game, entry + 0x4Cu);
@@ -304,7 +304,7 @@ GT_FUNCTION(0x088F3084u, compute_particle_colour, Word, (Game &game, Ptr<Object_
         alpha = psp_mul(strength, 255.0f);
     }
     const float global = system->global;
-    const u32 colour = record->f4;
+    const u32 colour = record->colour;
     const s32 level = gt::trunc_word(psp_mul(alpha, global));
     const u32 top = level < 0x100 ? static_cast<u32>(level) << 24 : 0xFF000000u;
     return colour | top;

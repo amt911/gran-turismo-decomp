@@ -81,88 +81,88 @@ static void forward_through_virtual_114(Game &game, u32 self, u32 first, u32 sec
 // Advances a runner by the frame delta (f12) over the 8-byte segments of the table at +8, forwards or backwards; a0 = its
 // state block. +0x10 = distance in the segment, +0xC/+0xE = indices, +0x14 = settle count, +0x16 = direction, +1 = mode.
 GT_FUNCTION(0x08AF77DCu, advance_along_segments, Void, (Game &game, Ptr<Object_08AF77DC> self, float frame_delta)) {
-    s32 settle = self->f14;
+    s32 settle = self->settle;
     if (settle > 0) {
         return;
     }
-    u32 index = self->fC;
-    const Ptr<Object_08AF77DC_table> table = self->f8;
-    float last = self->f10;
+    u32 index = self->current_index;
+    const Ptr<Object_08AF77DC_table> table = self->table;
+    float last = self->last_value;
     float remaining = last + frame_delta;
-    self->f10 = remaining;
+    self->last_value = remaining;
     for (;;) {
         const float length = std::fabs(float(table[index & 0xFFFFu].f0));
         if (!(length <= remaining)) break;
         // The segment is used up: the next index becomes the current one and the mode picks the one after it.
         remaining -= length;
-        index = self->fE;
-        const u32 mode = self->f1;
-        self->f10 = remaining;
-        self->fC = index;
+        index = self->start_index;
+        const u32 mode = self->mode;
+        self->last_value = remaining;
+        self->current_index = index;
         if (mode == 1u) {
             if (index == 0u) {
                 self->f16 = 1u;
-            } else if (index == self->f4 - 1u) {
+            } else if (index == self->segment_count - 1u) {
                 self->f16 = 0xFFFFFFFFu;
             }
             const s32 direction = self->f16;
-            self->fE = u32(self->fC) + static_cast<u32>(direction);
+            self->start_index = u32(self->current_index) + static_cast<u32>(direction);
         } else if (mode == 0u) {
-            self->fE = index == self->f4 - 1u ? 0u : index + 1u;
+            self->start_index = index == self->segment_count - 1u ? 0u : index + 1u;
         } else if (mode == 2u) {
-            if (index == self->f4 - 1u) {
-                self->f10 = 0.0f;
+            if (index == self->segment_count - 1u) {
+                self->last_value = 0.0f;
             } else {
-                self->fE = index + 1u;
+                self->start_index = index + 1u;
             }
         }
         if (table[index & 0xFFFFu].f0 < 0.0f) {
             ++settle;
-            self->f14 = static_cast<u32>(settle);
+            self->settle = static_cast<u32>(settle);
         }
         if (static_cast<s16>(settle) > 0) {
             remaining = 0.0f;
-            self->f10 = remaining;
+            self->last_value = remaining;
         } else {
-            remaining = self->f10;
+            remaining = self->last_value;
         }
     }
     // Run backwards while the distance is negative.
     while (remaining < 0.0f) {
         if (table[index & 0xFFFFu].f0 < 0.0f && 0.0f <= last) {
             ++settle;
-            self->f14 = static_cast<u32>(settle);
+            self->settle = static_cast<u32>(settle);
         }
         if (static_cast<s16>(settle) > 0) {
-            self->f10 = 0.0f;
+            self->last_value = 0.0f;
             break;
         }
-        const u32 mode = self->f1;
-        self->fE = index;
+        const u32 mode = self->mode;
+        self->start_index = index;
         if (mode == 1u) {
             const u32 current = index & 0xFFFFu;
             if (current == 0u) {
                 self->f16 = 0xFFFFFFFFu;
-            } else if (current == self->f4 - 1u) {
+            } else if (current == self->segment_count - 1u) {
                 self->f16 = 1u;
             }
             index -= static_cast<u32>(self->f16);
-            self->fC = index;
+            self->current_index = index;
         } else if (mode == 0u) {
-            index = (index & 0xFFFFu) != 0u ? (index & 0xFFFFu) - 1u : u32(self->f4) - 1u;
-            self->fC = index;
+            index = (index & 0xFFFFu) != 0u ? (index & 0xFFFFu) - 1u : u32(self->segment_count) - 1u;
+            self->current_index = index;
         } else if (mode == 2u) {
             if ((index & 0xFFFFu) != 0u) {
                 index = (index & 0xFFFFu) - 1u;
-                self->fC = index;
+                self->current_index = index;
             } else {
-                self->fE = self->f4 < 2u ? 0u : 1u;
+                self->start_index = self->segment_count < 2u ? 0u : 1u;
                 remaining = 0.0f;
-                self->f10 = remaining;
+                self->last_value = remaining;
             }
         }
         remaining += std::fabs(float(table[index & 0xFFFFu].f0));
-        self->f10 = remaining;
+        self->last_value = remaining;
         last = remaining;
     }
     self->f17 = 1u;

@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A6798Cu, Class_08CD2F98_construct, Word, (Game &game, Ptr<Object
     self->versioned_flag = a2;
     self->tag = tag;
     self->method_table = methods_08CD2F98;
-    self->target_index.f0 = value;
+    self->target_index.count = value;
     return methods_08CD2F98;
 }
 
@@ -72,25 +72,25 @@ GT_FUNCTION(0x08A679B8u, Class_08CD2F98_construct_2, Void, (Game &game, Ptr<Obje
     self->versioned_flag = a2;
     self->tag = tag;
     self->method_table = methods_08CD2F98;
-    self->target_index.f0 = value;
+    self->target_index.count = value;
 }
 
 // Class_08CD3038_construct_2 with other constants:
 GT_FUNCTION(0x08A67D8Cu, Class_08CD3038_construct, Word, (Game &game, Ptr<Object_08A618AC> self, u32 value, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x31u);
-    self->fC.f0 = a2;
+    self->fC.count = a2;
     self->tag = tag;
     self->method_table = methods_08CD3038;
-    self->kept_count.f0 = value;
+    self->kept_count.count = value;
     return methods_08CD3038;
 }
 
 GT_FUNCTION(0x08A67DB8u, Class_08CD3038_construct_2, Void, (Game &game, Ptr<Object_08A618AC> self, u32 value, u32 a2)) {
     const u32 tag = tag_byte(game, self, 0x31u);
-    self->fC.f0 = a2;
+    self->fC.count = a2;
     self->tag = tag;
     self->method_table = methods_08CD3038;
-    self->kept_count.f0 = value;
+    self->kept_count.count = value;
 }
 
 GT_FUNCTION(0x08A685F4u, Class_08CD32D8_construct, Word, (Game &game, Ptr<Object_08A61968> self, u32, u32 value, u32 a3)) {

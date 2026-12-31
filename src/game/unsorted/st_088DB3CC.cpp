@@ -24,7 +24,7 @@ GT_FUNCTION(0x088DB3CCu, release_slot_entry, Void, (Game &game, Ptr<Object_08865
         GT_FRAME(0x20u);
         const Ptr<Object_088D9B9C_table> cars = self->slot_table;
         self->entry_slots[index].f4 = 0u;
-        car = address_of(cars->f0[index]);
+        car = address_of(cars->entries[index]);
         self->entry_slots[index].f0 = 0u;
         const u32 claim = func_088E7F14(game, car);
         if (claim == 0xFFFFFFFFu) return;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088DCF58u, init_entries_from_best_record, Word, (Game &game, u32 i
         const Ptr<Object_088DE24C_2> source = self->race_session.channel.node.f4;
         const Ptr<Object_088D1858_2> target = pointer_cast<Object_088D1858_2>(self->race_session.channel.head);
         copy_best_record(game, source, &local_0, &local_8, &local_4, &local_10.f0[0]);
-        init_entry_table_2(game, target, local_8.f0, &local_10);
+        init_entry_table_2(game, target, local_8.low, &local_10);
     }
     put8(game, self + 0x28u, 1u);
     return 1u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x088DD7D8u, set_up_all_race_entries, Void, (Game &game, Ptr<Object_
         GT_FRAME(0x20u);
         for (; signed_of(index) < signed_of(func_088D9F80(game, self)); ++index) {
             const u32 kind = get_race_entry_kind(game, address_of(self->course_codes[0u]), index);
-            const u32 hidden = is_effective_flag_set(game, address_of(self->slot_table->f0[index]));
+            const u32 hidden = is_effective_flag_set(game, address_of(self->slot_table->entries[index]));
             set_up_race_entry(game, self, index, kind, hidden, 0u);
         }
           // the failed `index < count` test
@@ -159,7 +159,7 @@ GT_FUNCTION(0x088DE5F4u, claim_next_free_car, Word, (Game &game, Ptr<Object_0886
             const Ptr<Object_088D9B9C_table> cars = self->slot_table;
             const s32 slot = signed_of(static_cast<u32>(step) + cursor) % count;
             ++step;
-            const Ptr<Object_088E7E94> car = address_of(cars->f0[slot]);
+            const Ptr<Object_088E7E94> car = address_of(cars->entries[slot]);
             if (has_state_other_than_three(game, car) != 0u) continue;
             const Ptr<Object_088DE24C_2> source = self->race_session.channel.node.f4;
             if (source != 0u && has_entry_at_index(game, source, static_cast<u32>(slot)) != 0u) continue;

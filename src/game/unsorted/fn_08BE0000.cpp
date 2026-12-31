@@ -91,10 +91,10 @@ GT_FUNCTION(0x08BE0668u, Class_08CC6910_call_child_method, Word, (Game &game, Pt
 }
 
 GT_FUNCTION(0x08BE068Cu, Class_08CC68A8_call_child_method, Word, (Game &game, Ptr<Object_08BE068C> self)) {
-    const Ptr<Object_08BE079C_2> child = self->fC;
+    const Ptr<Object_08BE079C_2> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BE068C_table> table = child->f0;
+        const Ptr<Object_08BE068C_table> table = child->method_table;
         const u32 method = table->f4;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
@@ -108,10 +108,10 @@ GT_FUNCTION(0x08BE13DCu, lock_weak_pointer, Void, (Game &game, Ptr<Object_08BE13
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
-            const u32 uses = control->f4;
+            const u32 uses = control->reference_count;
             if (uses == 0u) break;
-            if (control->f4 == uses) {
-                control->f4 = uses + 1u;
+            if (control->reference_count == uses) {
+                control->reference_count = uses + 1u;
                 break;
             }
         }
@@ -127,10 +127,10 @@ GT_FUNCTION(0x08BE1528u, lock_weak_pointer_2, Void, (Game &game, Ptr<Object_08BE
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
-            const u32 uses = control->f4;
+            const u32 uses = control->reference_count;
             if (uses == 0u) break;
-            if (control->f4 == uses) {
-                control->f4 = uses + 1u;
+            if (control->reference_count == uses) {
+                control->reference_count = uses + 1u;
                 break;
             }
         }
@@ -213,10 +213,10 @@ GT_FUNCTION(0x08BE3BD0u, split_off_block, Word, (Game &game, Ptr<Object_08BE3BD0
         } else {
             record->previous = 0u;
             record->head = head;
-            record->next = head->f0;
-            const Ptr<Object_08BE3BD0_1> head_next = head->f0;
+            record->next = head->next;
+            const Ptr<Object_08BE3BD0_1> head_next = head->next;
             if (head_next != 0u) head_next->previous = record;
-            head->f0 = record;
+            head->next = record;
         }
     }
     return record;

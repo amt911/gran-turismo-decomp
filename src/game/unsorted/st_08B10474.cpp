@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B10D34u, process_object_if_claimed, Word, (Game &game, Ptr<Objec
         clear_flag_locked(game, inner);
         const Ptr<Object_08B0E358_table> inner_methods = inner->method_table;
         low_word_before(game, inner_methods);
-        last_method = inner_methods->f24;
+        last_method = inner_methods->method;
     }
     return call_address(game, last_method, {inner}).v0;
 }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B118A4u, Class_08CD7CA8_construct_2, Word, (Game &game, Ptr<Obje
     put8(game, object + 0x9Cu, 0u);
     object->recursive_lock.node.f0 = 0u;
     object->recursive_lock.node.f4 = 0u;
-    object->recursive_lock.node.f8.f0 = 0u;
+    object->recursive_lock.node.f8.count = 0u;
     return result;
 }
 
@@ -176,18 +176,18 @@ GT_FUNCTION(0x08B1222Cu, translate_bytes_by_table, Void, (Game &game, Ptr<u8> de
 GT_FUNCTION(0x08B1297Cu, reopen_file_at_next_offset, Void, (Game &game, Ptr<Object_08B0CE24> object, Ptr<Object_08B1297C_1> holder)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B1297C_state> state = holder->state;
-    const s32 old_handle = signed_of(state->f0);
+    const s32 old_handle = signed_of(state->handle);
     if (old_handle >= 0) close_handle_with_retry(game, static_cast<u32>(old_handle));
     const s32 advance = signed_of(state->f10);
-    u32 offset = state->f4;
+    u32 offset = state->offset;
     if (advance > 0) {
         const u32 step = word(game, object + 0x254u);
         offset += step;
-        state->f4 = offset;
+        state->offset = offset;
     }
-    const u32 handle = open_file_at_offset(game, object, object + 0xACu, offset + state->f8);
+    const u32 handle = open_file_at_offset(game, object, object + 0xACu, offset + state->current_offset);
     state->f10 = 0xFFFFFFFFu;
-    state->f0 = handle;
+    state->handle = handle;
 }
 
 // Fills the 0x40-byte record (a0) from the status that platform::getstat reads for the name (a1), keeps a2 and a3 in it and seals

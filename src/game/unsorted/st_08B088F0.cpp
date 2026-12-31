@@ -205,7 +205,7 @@ GT_FUNCTION(0x08B0A5F0u, get_object_if_flagged, Word, (Game &game, Ptr<Object_08
     gt_libc_page_heap_heap_lock(game, &g_session_mutex);
     const Ptr<Object_08B0A5F0_result> object = self->f0->f110;
     Ptr<Object_08B0A5F0_result> result = 0u;
-    if (object != 0u && object->fAC != 0u) result = object;
+    if (object != 0u && object->is_flagged != 0u) result = object;
     gt_libc_page_heap_heap_unlock(game, &g_session_mutex);
     return result;
 }

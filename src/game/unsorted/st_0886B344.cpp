@@ -72,13 +72,13 @@ GT_FUNCTION(0x0886B47Cu, set_flag_bit, Word, (Game &game, Ptr<Object_0886B47C> s
     const u32 bit = 1u << (index & 31);
     const u32 offset = static_cast<u32>(index >> 5) * 4u;
     if (enable == 0u) {
-        const Ptr<Object_0886B47C_address> address = self->f4 + 0x32Cu + offset;
+        const Ptr<Object_0886B47C_address> address = self->flag_base + 0x32Cu + offset;
         const u32 bits = address->f0 & ~bit;
         result = bits;
         address->f0 = bits;
         return result;
     }
-    const u32 holder = self->f4;
+    const u32 holder = self->flag_base;
     if (index < 0 || index >= 14) return holder;
     const Ptr<Object_0886B47C_address_v2> address = holder + 0x32Cu + offset;
     const u32 bits = address->f0 | bit;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
     }
     if (object != 0u) {
         const Ptr<Object_0886CBE8_vtable> vtable = Ptr<Object_0886CBE8_object>(object)->f0;
-        const u32 method = vtable->f28;
+        const u32 method = vtable->method;
         u32 rest = 0u;
         if (has_colon) {
             rest = text + colon + 1u;
@@ -159,32 +159,32 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08872054u, update_eased_value, Void, (Game &game, Ptr<Object_08872054> self, float step)) {
     const Ptr<Object_08872054_block> block = address_of(self->easing);
     GT_FRAME(0x20u);
-    const float upper = block->f1C;
-    const float lower = block->f14;
+    const float upper = block->upper_bound;
+    const float lower = block->lower_bound;
     if (lower <= upper) {
-        const u32 flags = block->f20;
-        const float target = block->f10;
-        block->f18 = target;
-        block->f20 = with_bit_field(with_bit_field(flags, flags, 1u, 1u), 0u, 0u, 1u);
+        const u32 flags = block->flags;
+        const float target = block->target_value;
+        block->current_value = target;
+        block->flags = with_bit_field(with_bit_field(flags, flags, 1u, 1u), 0u, 0u, 1u);
         return;
     }
-    const u32 flags = block->f20;
+    const u32 flags = block->flags;
     float ratio = upper / lower;
     if (bit_field(flags, 2u, 1u) != 0u) {
         const float angle = (ratio - 0.5f) * float_of(0x40490FDBu);
         const float wave = compute_sine_2(game, angle);
         ratio = (wave + 1.0f) * 0.5f;
     }
-    const float exponent = block->f4;
-    const float start = block->f8;
+    const float exponent = block->exponent;
+    const float start = block->start_value;
     const float weight = raise_to_power_checked(game, ratio, exponent);
-    const float span = block->f10 - start;
+    const float span = block->target_value - start;
     const u32 marked = flags | 2u;
-    block->f20 = marked;
+    block->flags = marked;
     const float next_upper = step + upper;
-    block->f18 = start + psp_mul(weight, span);
-    if ((marked & 1u) != 0u) block->f20 = marked & ~1u;
-    else block->f1C = next_upper;
+    block->current_value = start + psp_mul(weight, span);
+    if ((marked & 1u) != 0u) block->flags = marked & ~1u;
+    else block->upper_bound = next_upper;
 }
 
 // Destructor (vtable 0x08CBFA98): 0x088740A8 on the block at +0x0C, the owner at +0x10 releases it, then 0x08B64654(object).

@@ -321,7 +321,7 @@ GT_FUNCTION(0x08B48E78u, func_08B48E78, Word, (Game &game, Ptr<Object_08B48E78> 
 // 0x08B48EAC (self = pointer to a mode, f12 = a value): mode 0 scales by 0x40666666 (3.6), mode 1 also by 0x3F1F136A,
 // anything else passes the value through; f0 (and f12) is the result, v0 = 1.
 GT_FUNCTION(0x08B48EACu, UnitSystem_get_velocity_for_display, Float, (Game &game, Ptr<Object_08B48EAC> self, float value)) {
-    const u32 mode = self->f0;
+    const u32 mode = self->unit_mode;
     if (mode == 0u) {
         value = hot::psp_mul(value, float_of(0x40666666u));
     } else if (mode == 1u) {
@@ -353,7 +353,7 @@ GT_FUNCTION(0x08B49014u, compute_fuel_economy_figure, Word, (Game &game, Ptr<Obj
         return static_cast<u32>(whole);
     };
 
-    const s32 mode = static_cast<s32>(self->f10);
+    const s32 mode = static_cast<s32>(self->mode);
     if (mode == 2 || mode == 1) {
         return amount_over_reference(hot::psp_mul(amount, float_of(0x3F1F136Au)));
     } else if (mode < 3) {
@@ -961,14 +961,14 @@ GT_FUNCTION(0x08B4AC78u, divide_vector2_componentwise, Void, (Game &game, Ptr<Ob
 
 // Two dot products against a2: a1.x * a2.x + a1.z * a2.y at a0 + 0, a1.y * a2.x + a1.w * a2.y at a0 + 4.
 GT_FUNCTION(0x08B4AC9Cu, multiply_matrix2_by_vector2, Void, (Game &game, Ptr<Object_088AB868> out, Ptr<Vector4> first, Ptr<Object_08B4AC9C_2> second)) {
-    const float a2x = second->f0;
-    const float a2y = second->f4;
+    const float a2x = second->x;
+    const float a2y = second->y;
     const float sum_x = hot::psp_mul(first->x, a2x);
     const float sum_z = hot::psp_mul(first->z, a2y);
     out->x = bits_of(sum_x + sum_z);
     // The second row reads both vectors again, after the store above (out may be one of them).
-    const float sum_w = hot::psp_mul(first->w, second->f4);
-    const float sum_y = hot::psp_mul(first->y, second->f0);
+    const float sum_w = hot::psp_mul(first->w, second->y);
+    const float sum_y = hot::psp_mul(first->y, second->x);
     out->y = bits_of(sum_y + sum_w);
 }
 
@@ -987,24 +987,24 @@ GT_FUNCTION(0x08B4ACE0u, transform_point_by_matrix4, Void, (Game &game, u32 out,
 // x = a1[0]*a2[0] + a1[0xC]*a2[4] + a1[0x18], then y = a1[4]*a2[0] + a1[0x10]*a2[4] + a1[0x1C] (the second is read after x
 // is stored, as the original does). f0 = y.
 GT_FUNCTION(0x08B4AD10u, transform_point2_by_matrix3, Void, (Game &game, Ptr<Object_08B4AD10> out, Ptr<Object_08B4AD10_1> vec, Ptr<Object_08B4AD10_2> mat)) {
-    float x = hot::psp_mul(vec->f0, mat->f0);
-    x = x + hot::psp_mul(vec->fC, mat->f4);
+    float x = hot::psp_mul(vec->f0, mat->x);
+    x = x + hot::psp_mul(vec->fC, mat->y);
     x = x + vec->f18;
-    out->f0 = x;
-    float y = hot::psp_mul(vec->f4, mat->f0);
-    y = y + hot::psp_mul(vec->f10, mat->f4);
+    out->x = x;
+    float y = hot::psp_mul(vec->f4, mat->x);
+    y = y + hot::psp_mul(vec->f10, mat->y);
     y = y + vec->f1C;
-    out->f4 = y;
+    out->y = y;
 }
 
 // Calls transform_point2_by_matrix3 with a copy, on the stack, of the two floats at `pair`.
 GT_FUNCTION(0x08B4AD64u, transform_point2_copy, Void, (Game &game, Ptr<Object_08B4AD10> out, Ptr<Object_08B4AD10_1> vec, Ptr<Object_089C5148_3> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4AD10_2, local_0, 0u);
-    const u32 second = bits(pair->f4);
-    const u32 first = bits(pair->f0);
-    bits(local_0.f4) = second;
-    bits(local_0.f0) = first;
+    const u32 second = bits(pair->y);
+    const u32 first = bits(pair->x);
+    bits(local_0.y) = second;
+    bits(local_0.x) = first;
     transform_point2_by_matrix3(game, out, vec, &local_0);
 }
 
@@ -1014,8 +1014,8 @@ GT_FUNCTION(0x08B4AD90u, multiply_matrix2_by_vector_copy, Void, (Game &game, Ptr
     GT_LOCAL(Object_08B4AC9C_2, local_0, 0u);
     const float source_y = v->y;
     const float source_x = v->x;
-    local_0.f4 = source_y;
-    local_0.f0 = source_x;  // the jal's delay slot
+    local_0.y = source_y;
+    local_0.x = source_x;  // the jal's delay slot
     multiply_matrix2_by_vector2(game, out, a1, &local_0);
 }
 

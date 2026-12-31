@@ -113,7 +113,7 @@ GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Objec
     self->f5C = arg5;
     self->f64 = 0u;
     self->f68 = 0u;
-    const Ptr<Object_0890A188_user> control = holder->f0;
+    const Ptr<Object_0890A188_user> control = holder->user;
     add_control_reference_r339(game.rt, game.ctx, control);
     put(game, frame.at(4u), self);
     add_control_reference_r339(game.rt, game.ctx, control);

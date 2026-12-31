@@ -340,10 +340,10 @@ GT_FUNCTION(0x08B807D4u, is_space_2, Word, (Game &game, u32 character)) {
 // Pushes the block in argument 1 onto the free list of its size class (block+4) in the arena's table at +0x4C.
 GT_FUNCTION(0x08B82318u, free_block_2, Void, (Game &game, Ptr<Object_08B35E30> arena, Ptr<Object_08B82318_1> block)) {
     if (block == 0u) return;
-    const u32 size_class = block->f4;
+    const u32 size_class = block->size_class;
     const Ptr<Object_08B7AE14_table> slot = arena->block_table + size_class * 4u;
-    block->f0 = slot->f0;
-    slot->f0 = block;
+    block->next = slot->head;
+    slot->head = block;
 }
 
 } // namespace gt::game

@@ -48,21 +48,21 @@ GT_FUNCTION(0x08875878u, resolve_target_from_bound_object, Word, (Game &game, Pt
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        target = (result = func_0886B010(game, self->f0, 0u));
+        target = (result = func_0886B010(game, self->bound_object, 0u));
     }
     if (target == 0u) return result;
-    return func_0886B060(game, self->f0, 0u);
+    return func_0886B060(game, self->bound_object, 0u);
 }
 
 // Copies the extent (start at +8, length at +4) of the entry selected by byte +0x25 into self+0x28 / self+0x2C; v0 is the end, 0 if no entry.
 GT_FUNCTION(0x088758C0u, cache_selected_entry_bounds, Void, (Game &game, Ptr<Object_088758C0> self)) {
     const Ptr<Object_088758C0_slot> slot = address_of(self->slots[u8_at(game, self + 0x25u)]);
-    const Ptr<Object_088758C0_entry> entry = slot->f4;
+    const Ptr<Object_088758C0_entry> entry = slot->entry;
     if (entry == 0u) {
         return;
     }
-    const Ptr<Object_088758C0_start> start = entry->f8;
-    const u32 length = entry->f4;
+    const Ptr<Object_088758C0_start> start = entry->start;
+    const u32 length = entry->length;
     self->start = start;
     const u32 end = start + length;
     self->end = end;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088788A4u, set_string_entry_from_text, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08838DA8_1> first = Tokenizer_next_word(game, text);
     const Ptr<s8> second = Tokenizer_next_word(game, text);
     const u32 number = func_08B77BFC(game, second);
-    if (s32_at(game, frame.at(0xCu)) > 0) set_string_entry_by_key(game, owner->f0, number, first);
+    if (s32_at(game, frame.at(0xCu)) > 0) set_string_entry_by_key(game, owner->string_entries, number, first);
     release_string_717(game.rt, game.ctx, word(game, text), frame.at(0u));
 }
 

@@ -91,8 +91,8 @@ GT_FUNCTION(0x08AD45C4u, set_entry_parameters, Word, (Game &game, Ptr<Object_08A
     const u32 whole_level = static_cast<u32>(trunc_w_s(level));
     const u32 enabled_byte = enabled & 0xFFu;
     entry->fC.f0 = enabled_byte;
-    bits(pair_value->fC) = bits_of(scale);
-    pair_value->f4 = whole_level;
+    bits(pair_value->scale) = bits_of(scale);
+    pair_value->level = whole_level;
     return refresh_cached_record_state(game, self);
 }
 

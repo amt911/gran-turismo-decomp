@@ -61,7 +61,7 @@ GT_FUNCTION(0x08894E24u, reset_read_state, Void, (Game &game, Ptr<Object_08894B7
     object->mode = swapped;
     const Ptr<Object_08894E24_sub> sub = object->f1C;
     clear_input_state(game, pointer_cast<Object_0892B440>(sub));
-    clear_input_state(game, address_of(sub->f20));
+    clear_input_state(game, address_of(sub->input_state));
     sub->f40 = 0u;
     object->is_done = 0u;
     object->repeat_count = 0u;

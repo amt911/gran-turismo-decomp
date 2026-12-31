@@ -12,7 +12,7 @@ using namespace structured;
 
 // For the object at *self (member): when neither +0x17 nor +0x16 is set, sets the byte +0x15 to 1. Returns 1.
 GT_FUNCTION(0x0885CBA4u, disable_replay, Word, (Game &game, Ptr<Object_0885CBA4> member)) {
-    const Ptr<Object_0885CBA4_self> self = member->f0;
+    const Ptr<Object_0885CBA4_self> self = member->self;
     const u32 first = self->f17;
     if (first != 0u) {
         return first;
@@ -20,7 +20,7 @@ GT_FUNCTION(0x0885CBA4u, disable_replay, Word, (Game &game, Ptr<Object_0885CBA4>
     if (self->f16 != 0u) {
         return 1u;
     }
-    self->f15 = 1u;
+    self->replay_disabled = 1u;
     return 1u;
 }
 

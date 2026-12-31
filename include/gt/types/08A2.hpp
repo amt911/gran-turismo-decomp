@@ -812,10 +812,10 @@ GT_STRUCT(Object_08A26DB0, 0x38) {
 
 GT_STRUCT(Object_08A26ED8, 0x38) {
     GT_STRUCT_BEGIN(Object_08A26ED8, 0x38)
-    GT_MEMBER(u32, f28, 0x28);
-    GT_MEMBER(u8, f2C, 0x2c);
-    GT_MEMBER(u8, f2D, 0x2d);
-    GT_MEMBER(u32, f34, 0x34);
+    GT_MEMBER(u32, worker_thread_handle, 0x28);
+    GT_MEMBER(u8, running, 0x2c);
+    GT_MEMBER(u8, succeeded, 0x2d);
+    GT_MEMBER(u32, progress, 0x34);
 };
 
 GT_STRUCT(Object_08A2703C, 0x38) {
@@ -868,7 +868,7 @@ GT_STRUCT(Object_08A29C9C_text, 0x4) {
 
 GT_STRUCT(Object_08A2AA84, 0x4) {
     GT_STRUCT_BEGIN(Object_08A2AA84, 0x4)
-    GT_MEMBER(Ptr<Object_08ACBBA8>, f0, 0x0);
+    GT_MEMBER(Ptr<Object_08ACBBA8>, netconf, 0x0);
 };
 
 GT_STRUCT(Object_08A2ADB4_2, 0x4) {
@@ -1137,9 +1137,9 @@ GT_STRUCT(Object_08A2FE90_object_v2_0, 0x34) {
 
 GT_STRUCT(mEngineSound, 0x1c) {
     GT_STRUCT_BEGIN(mEngineSound, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Object_08A25158_handle, f14, 0x14);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, class_id, 0xc);
+    GT_MEMBER(Object_08A25158_handle, handle, 0x14);
 };
 
 GT_STRUCT(mGameObjectManager, 0x18) {

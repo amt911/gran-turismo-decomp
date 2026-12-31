@@ -138,7 +138,7 @@ GT_FUNCTION(0x08AFDA58u, add_point_plane_contacts, Word,
                 put(game, sp + 0x0Cu, sp + 0x60u);
                 const Ptr<Object_08B011F0_result> made = set_element_vectors_in_group_order(game, word(game, sp + 0x90u), sp + 0xE8u, 1u, word(game, sp + 0x94u), word(game, sp + 0x98u), slot, sp + 0x48u, word(game, sp + 0xE0u));
                 if (made == 0u) break;
-                made->f30 = float_at(game, sp + 0x18u);
+                made->angle = float_at(game, sp + 0x18u);
                 const Ptr<Object_088A82F8_2> first = self->collision_shape;
                 const Ptr<Object_088A82F8_2> second = other->collision_shape;
                 const float sum_y = first->y_coordinate + second->y_coordinate;
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B0066Cu, transform_block_vertices, Word, (Game &game, Ptr<Object
     put(game, frame.at(0x10u), static_cast<u32>(key >> 32));
     build_transform_matrix(game, frame.at(0x14u), static_cast<u32>(key), static_cast<u32>(key >> 32));
     const Ptr<Object_08B03170> record = self->collision_shape + index * 0x200u + 0x80u;
-    const u32 end = record + bit_field(record->f1FC, 8, 4) * 16u;
+    const u32 end = record + bit_field(record->packed_counts, 8, 4) * 16u;
     put(game, frame.at(0u), record);
     if (end != record) {
         Ptr<Object_08B03170> current = record;
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08B0066Cu, transform_block_vertices, Word, (Game &game, Ptr<Object
             put(game, frame.at(0u), current);
         }
     }
-    return bit_field(record->f1FC, 8, 4);
+    return bit_field(record->packed_counts, 8, 4);
 }
 
 // Runs 0x08B01070(target, self), sets the target's half +6 to self's half +0x50, records the target's index in the

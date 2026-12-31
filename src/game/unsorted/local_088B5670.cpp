@@ -95,10 +95,10 @@ GT_FUNCTION(0x088B5670u, advance_along_rail, Void, (Game &game, Ptr<Object_088B5
     if (before_entry->f0 == 0u) {
         const float previous_x = before_entry->x;
         const float previous_z = before_entry->y;
-        const float delta_x = chosen_entry->f4 - previous_x;
-        const float delta_z = chosen_entry->f8 - previous_z;
-        fp->f0 = previous_x + hot::psp_mul(ratio, delta_x);
-        fp->f8 = -(hot::psp_mul(ratio, delta_z) + previous_z);
+        const float delta_x = chosen_entry->x - previous_x;
+        const float delta_z = chosen_entry->z - previous_z;
+        fp->x = previous_x + hot::psp_mul(ratio, delta_x);
+        fp->z = -(hot::psp_mul(ratio, delta_z) + previous_z);
         heading = compute_arctangent2(game, -delta_x, delta_z);
         out->flags |= 1u;
     } else {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088B5670u, advance_along_rail, Void, (Game &game, Ptr<Object_088B5
         const float centre_x = previous_x - along_x;
         const float first_angle = compute_arctangent2(game, centre_x - previous_x, previous_z - centre_z);
         const float second_angle =
-            compute_arctangent2(game, centre_x - chosen_entry->f4, chosen_entry->f8 - centre_z);
+            compute_arctangent2(game, centre_x - chosen_entry->x, chosen_entry->z - centre_z);
         // The asm adds 2 pi to one of the two angles BEFORE the subtraction (and keeps the changed first angle).
         float first = first_angle;
         float second = second_angle;
@@ -129,9 +129,9 @@ GT_FUNCTION(0x088B5670u, advance_along_rail, Void, (Game &game, Ptr<Object_088B5
         const float radius_abs = std::bit_cast<float>(std::bit_cast<u32>(radius) & 0x7FFFFFFFu);
         const float angle = first + hot::psp_mul(ratio, turn);
         const float cos_angle = compute_cosine(game, angle);
-        fp->f0 = centre_x - hot::psp_mul(cos_angle, radius_abs);
+        fp->x = centre_x - hot::psp_mul(cos_angle, radius_abs);
         const float sin_angle = compute_sine(game, angle);
-        fp->f8 = -(centre_z + hot::psp_mul(sin_angle, radius_abs));
+        fp->z = -(centre_z + hot::psp_mul(sin_angle, radius_abs));
         if (!(radius == 0.0f)) heading = heading + left / radius;
     }
     const float pi = float_of(0x40C90FDBu);

@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
                     entry = write_name_index_hinted_insert(game, map, position, frame.at(0x18u));
                     release_string(game, frame.at(0x18u));
                 }
-                entry->entry.f4 = word(game, frame.at(0x20u));
+                entry->entry.key = word(game, frame.at(0x20u));
             }
             release_string(game, address_of(key[0]));
         }

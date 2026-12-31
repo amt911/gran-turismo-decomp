@@ -29,7 +29,7 @@ using namespace structured;
 
 GT_FUNCTION(0x08C04484u, push_static_table_node, Word, (Game &game, Ptr<Object_08C04484> node)) {
     if (node != 0u) {
-        node->fC = g_static_table_node_list;
+        node->next = g_static_table_node_list;
         g_static_table_node_list = node;
     }
     return g_static_table_node_list;
@@ -38,10 +38,10 @@ GT_FUNCTION(0x08C04484u, push_static_table_node, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08C044A0u, init_static_table_global_node, Word, (Game &game, Ptr<Object_08C04484> self, u32 label, Ptr<Object_08C044A0_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = label;
+    self->label = label;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_static_table_node(game, self);
 }
 
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C0456Cu, mInterpolator_get_ramain_time, Float, (Game &game, Ptr<
 
 GT_FUNCTION(0x08C0457Cu, push_minterpolator_global_node, Word, (Game &game, Ptr<Object_08C0457C> node)) {
     if (node != 0u) {
-        node->fC = g_minterpolator_global_node_list;
+        node->next = g_minterpolator_global_node_list;
         g_minterpolator_global_node_list = node;
     }
     return g_minterpolator_global_node_list;
@@ -108,10 +108,10 @@ GT_FUNCTION(0x08C04598u, func_08C04598, Word, (Game &game, u32 subobject, Ptr<Ob
 GT_FUNCTION(0x08C045A0u, init_minterpolator_global_node, Word, (Game &game, Ptr<Object_08C0457C> self, u32 name, Ptr<Object_08C045A0_2> pair)) {
     const u32 first = pair->f0;
     const u32 second = pair->f4;
-    self->f0 = name;
+    self->name = name;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_minterpolator_global_node(game, self);
 }
 

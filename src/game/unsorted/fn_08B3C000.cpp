@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B3E73Cu, func_08B3E73C, Void, (Game &game, Ptr<Object_08B3E714> 
 
 GT_FUNCTION(0x08B3E744u, copy_fields_clear_flags, Void, (Game &game, Ptr<Object_08B3E744> dst, Ptr<Object_08B3E744_1> src)) {
     const u32 field14 = src->f14;
-    const u32 field0 = src->f0;
+    const u32 field0 = src->key;
     const u32 field4 = src->f4;
     const u32 fieldC = src->fC;
     const u32 field10 = src->f10;
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08B3ED48u, clear_entry_at_index, Word, (Game &game, Ptr<Object_08B
 // word at src must be nonzero and below 0x4FD; otherwise, or when slot 31 is the free one, returns -1. Else calls 08B3E744
 // on the entry at a0 + 0x18 * slot (a full table uses slot 32) and returns the slot.
 GT_FUNCTION(0x08B3ED84u, add_entry_to_free_slot, Word, (Game &game, Ptr<Object_08B3E744> table, Ptr<Object_08B3E744_1> src)) {
-    const u32 key = src->f0;
+    const u32 key = src->key;
     if (key == 0u || key >= 0x4FDu) {
         return 0xFFFFFFFFu;
     }
@@ -605,7 +605,7 @@ GT_FUNCTION(0x08B3FB28u, check_swapped_reset_key, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     const u32 found = is_matching_reset_key(game, table, enabled, key, extra_1, extra_2, extra_3, extra_4, extra_5);
     u32 result = 0u;
-    if (found != 0u && static_cast<u32>(table->f2) == swapped_key) result = 1u;
+    if (found != 0u && static_cast<u32>(table->key) == swapped_key) result = 1u;
     return result;
 }
 

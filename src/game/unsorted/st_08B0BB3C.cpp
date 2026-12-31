@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B0E0CCu, Class_08CD7C38_construct_2, Word, (Game &game, Ptr<Obje
     RecursiveLock_reset(game, address_of(self->recursive_lock));
     self->recursive_lock.node.f0 = 0u;
     self->recursive_lock.node.f4 = 0u;
-    self->recursive_lock.node.f8.f0 = 0u;
+    self->recursive_lock.node.f8.count = 0u;
     func_08C4C7E0(game, self + 0x3Cu, self);
     put(game, self + 0x48u, 0u);
     put(game, self + 0x4Cu, 0u);

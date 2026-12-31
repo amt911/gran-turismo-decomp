@@ -52,9 +52,9 @@ GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Ca
         record->f74 = 0.0f;
         record->f88 = 0.0f;
         record->f8C = 0.0f;
-        record->f30 = 0.0f;
-        record->f2C = 0.0f;
-        record->f34 = 0.0f;
+        record->second_scale = 0.0f;
+        record->first_scale = 0.0f;
+        record->reference = 0.0f;
         record->f53 = 0u;
         record->f38 = 1.0f;
     }
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08940BF8u, reset_car_race_state_records, Void, (Game &game, Ptr<Ca
         record->f80 = 0.0f;
         record->f44 = 0.0f;
         record->f48 = 0.0f;
-        record->f40 = 0.0f;
+        record->heat = 0.0f;
         record->fC0 = 0.0f;
         record->f100 = 0.0f;
         record->f104 = 0.0f;
@@ -300,7 +300,7 @@ GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<O
     GT_LOCAL(float, local_28, 0x28u);
     GT_LOCAL(float, local_2C, 0x2Cu);
     const float factor = psp_mul(static_cast<float>(static_cast<s32>(percentage)), 0.01f);
-    const s32 first_angle = record->f12;
+    const s32 first_angle = record->first_angle;
     if ((mode == 1 || mode == 3) && first_angle > 0) {
         compute_angle_and_ratio(game, &local_28, &local_2C, scale_in, factor, static_cast<float>(first_angle) / 100.0f);
         output->spring_rates[1u] = local_2C;
@@ -312,9 +312,9 @@ GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<O
     const bool spline = mode == 1 || mode == 2;
     bool vectors_from_floats = false;
     if (spline) {
-        const s32 high = record->f14;
+        const s32 high = record->high;
         if (high > 0) {
-            const s32 second_angle = record->f16;
+            const s32 second_angle = record->second_angle;
             if (second_angle > 0) {
                 compute_root_scaled_coefficients(game, &local_10, &local_14, &local_18, &local_1C, &local_20, &local_24, scale_in, output->spring_rates[1u], factor, static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
                 local_0 = local_20;
@@ -357,10 +357,10 @@ GT_FUNCTION(0x089419D8u, unpack_axle_suspension_params, Void, (Game &game, Ptr<O
     output->difference_scale = 0.0f;
     output->gain = 0.0f;
     output->f5C = 0u;
-    output->difference_scale = psp_mul(psp_mul(static_cast<float>(record->f1), 10.0f), 9.8f);
+    output->difference_scale = psp_mul(psp_mul(static_cast<float>(record->difference_scale), 10.0f), 9.8f);
     const u32 second_byte = record->f2;
     output->accel_divisor[0u] = psp_mul(psp_mul(static_cast<float>(second_byte), 10000.0f), 9.8f);
-    output->damper_coefficient = psp_mul(psp_mul(static_cast<float>(record->fD), 10.0f), 9.8f);
+    output->damper_coefficient = psp_mul(psp_mul(static_cast<float>(record->damper_coefficient), 10.0f), 9.8f);
 }
 
 // get_slot_by_row_and_column(this, row, column) -> &this->slots[table[row / 2][column]] (slots of 0x268 bytes at

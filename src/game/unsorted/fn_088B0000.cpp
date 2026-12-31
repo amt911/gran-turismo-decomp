@@ -31,7 +31,7 @@ GT_FUNCTION(0x088B0520u, purge_unlinked_entries, Void, (Game &game, Ptr<Object_0
     constexpr u32 kEmptyStringRep = data_shared_empty_cell;
     GT_FRAME(0x40u);
     const Ptr<Object_08ACD404_1> mutex = container + 0x20u;
-    const Ptr<Object_08B5F174> end = address_of(container->fC);
+    const Ptr<Object_08B5F174> end = address_of(container->list_sentinel);
 
     RecursiveLock_acquire(game, mutex);
     for (;;) {
@@ -39,17 +39,17 @@ GT_FUNCTION(0x088B0520u, purge_unlinked_entries, Void, (Game &game, Ptr<Object_0
         if (first == end) break;
         const Ptr<Object_088B0520_node> node = unlink_tree_node_and_rebalance(game, first, end);
 
-        const Ptr<Object_088B0520_holder> holder = node->f18;
+        const Ptr<Object_088B0520_holder> holder = node->holder;
         if (holder != 0u) {
-            const u32 count = holder->f8;
-            holder->f8 = count - 1u;
+            const u32 count = holder->count;
+            holder->count = count - 1u;
             if (count == 1u) {
-                const Ptr<Object_088B0520_table> table = holder->f0;
-                call_pointer(game, table->fC, {holder});
+                const Ptr<Object_088B0520_table> table = holder->table;
+                call_pointer(game, table->callback, {holder});
             }
         }
 
-        const u32 characters = node->f10;
+        const u32 characters = node->characters;
         const u32 rep = characters - 0xCu;
         if (rep != kEmptyStringRep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088B0520u, purge_unlinked_entries, Void, (Game &game, Ptr<Object_0
             }
         }
         gt_libc_free(game, node);
-        container->fC.entry.f0 -= 1u;
+        container->list_sentinel.entry.f0 -= 1u;
     }
     RecursiveLock_release(game, mutex);
 }
@@ -108,9 +108,9 @@ GT_FUNCTION(0x088B0C18u, load_next_listed_entry, Word, (Game &game, Ptr<Object_0
             if (self->handle != 0u) {
                 const u32 object = self->handler;
                 (void)call_virtual(game, object, 0x30u, {object, self + 0x50u});
-                const u32 pending = self->pending_entry.f4;
+                const u32 pending = self->pending_entry.control;
                 self->pending_entry.f0 = 0u;
-                self->pending_entry.f4 = 0u;
+                self->pending_entry.control = 0u;
                 if (pending != 0u) release_block(game, pending);
             }
             result = pointer_cast<Object_08AC0248_1>(self->pending_entry.f0);
@@ -240,16 +240,16 @@ GT_FUNCTION(0x088B1254u, Class_08CC2FC0_construct_2, Word, (Game &game, Ptr<Obje
     self->block = 0u;
     self->f34 = 0u;
     self->f38 = first->f0;
-    const Ptr<Object_088B0418_first_block> first_ref = first->f4;
+    const Ptr<Object_088B0418_first_block> first_ref = first->first_ref;
     self->first_block = first_ref;
     if (first_ref != 0u) {
-        first_ref->f4 += 1u;
+        first_ref->reference_count += 1u;
     }
     self->f48 = second->f0;
-    const Ptr<Object_088B0418_second_block> second_ref = second->f4;
+    const Ptr<Object_088B0418_second_block> second_ref = second->second_ref;
     self->second_block = second_ref;
     if (second_ref != 0u) {
-        second_ref->f4 += 1u;
+        second_ref->reference_count += 1u;
     }
     self->text = table_shared_text;
     self->f5C = 0u;
@@ -283,7 +283,7 @@ GT_FUNCTION(0x088B1350u, construct_08cc30d0_pair_object, Word, (Game &game, u32,
 
 GT_FUNCTION(0x088B13A4u, call_object_virtual, Void, (Game &game, u32, Ptr<Object_088B13A4_1> object)) {
     if (object == 0u) return;
-    const u32 handler = object->f0->f4;
+    const u32 handler = object->handler_table->f4;
     call_address(game, handler, {object});
 }
 
@@ -299,7 +299,7 @@ GT_FUNCTION(0x088B13CCu, send_kind_seven_message, Word, (Game &game, Ptr<Object_
     put8(game, frame.at(8u), static_cast<u8>(value));
     put(game, frame.at(4u), 7u);
     put(game, frame.at(0u), methods_08CC3020);
-    const u32 target = object->f0->f30;
+    const u32 target = object->method_table->f30;
     return call_pointer(game, target, {object, self->f4, frame.at(0u)}).v0;
 }
 
@@ -308,13 +308,13 @@ GT_FUNCTION(0x088B13CCu, send_kind_seven_message, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x088B1418u, send_default_kind_six_message, Word, (Game &game, Ptr<Object_088B1418> object)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_088B1418_inner> inner = object->f0;
+    const Ptr<Object_088B1418_inner> inner = object->inner;
     const u32 second = object->f4;
     put(game, sp, methods_08CC3040);
     put(game, sp + 4u, 6u);
     put(game, sp + 8u, 0xFFFFFFFFu);
-    const Ptr<Object_088B1418_self> self = inner->f0;
-    return call_pointer(game, self->f30, {inner, second, sp, self}).v0;
+    const Ptr<Object_088B1418_self> self = inner->self;
+    return call_pointer(game, self->method, {inner, second, sp, self}).v0;
 }
 
 // Messages (send_message): send_kind_one_message (0x08CC3090, kind 1), send_kind_two_message (0x08CC3080, kind 2).
@@ -323,8 +323,8 @@ GT_FUNCTION(0x088B1468u, send_kind_one_message, Word, (Game &game, Ptr<Object_08
     put8(game, frame.at(8u), static_cast<u8>(flag));
     put(game, frame.at(4u), 1u);
     put(game, frame.at(0u), methods_08CC3090);
-    const Ptr<Object_088B1468_target> target = self->f0;
-    return call_pointer(game, target->f0->f30, {target, self->f4, frame.at(0u)}).v0;
+    const Ptr<Object_088B1468_target> target = self->target;
+    return call_pointer(game, target->method_table->f30, {target, self->f4, frame.at(0u)}).v0;
 }
 
 GT_FUNCTION(0x088B14B4u, send_kind_two_message, Word, (Game &game, Ptr<Object_088B14B4> self, u32 flag)) {
@@ -332,8 +332,8 @@ GT_FUNCTION(0x088B14B4u, send_kind_two_message, Word, (Game &game, Ptr<Object_08
     put8(game, frame.at(8u), static_cast<u8>(flag));
     put(game, frame.at(4u), 2u);
     put(game, frame.at(0u), methods_08CC3080);
-    const Ptr<Object_088B14B4_target> target = self->f0;
-    return call_pointer(game, target->f0->f30, {target, self->f4, frame.at(0u)}).v0;
+    const Ptr<Object_088B14B4_target> target = self->target;
+    return call_pointer(game, target->method_table->f30, {target, self->f4, frame.at(0u)}).v0;
 }
 
 // send_kind_three_message(this, a, b, c) -> the target's (+0x0) virtual +0x30(+0x4, the message {0x08CC3070, 3, b, c}).
@@ -344,8 +344,8 @@ GT_FUNCTION(0x088B1500u, send_kind_three_message, Void, (Game &game, Ptr<Object_
     put(game, message + 12u, message_extra);
     put(game, message + 4u, 3u);
     put(game, message, methods_08CC3070);
-    const Ptr<Object_088B1500_target> target = self->f0;
-    call_pointer(game, target->f0->f30, {target, self->f4, message});
+    const Ptr<Object_088B1500_target> target = self->target;
+    call_pointer(game, target->method_table->f30, {target, self->f4, message});
 }
 
 // 0x088B160C: the same with the block {0x08CC3050, 5, word a1}.
@@ -355,7 +355,7 @@ GT_FUNCTION(0x088B160Cu, send_kind_five_message, Word, (Game &game, Ptr<Object_0
     put(game, frame.at(8u), value);
     put(game, frame.at(4u), 5u);
     put(game, frame.at(0u), methods_08CC3050);
-    const u32 target = object->f0->f30;
+    const u32 target = object->method_table->f30;
     return call_pointer(game, target, {object, self->f4, frame.at(0u)}).v0;
 }
 
@@ -408,7 +408,7 @@ GT_FUNCTION(0x088B19B0u, func_088B19B0, Word, (Game &game, Ptr<Object_088984E4> 
 
 // Virtual call on the second argument, with the two arguments swapped.
 GT_FUNCTION(0x088B19BCu, func_088B19BC, Word, (Game &game, Ptr<Object_088984E4> other, Ptr<Object_088B19BC_1> self)) {
-    const Ptr<Object_088B19BC_vtable> vtable = self->f0;
+    const Ptr<Object_088B19BC_vtable> vtable = self->method_table;
     low_word_before(game, vtable);
     return call_address(game, vtable->f34, {self, other}).v0;
 }
@@ -465,9 +465,9 @@ GT_FUNCTION(0x088B1B64u, Class_08CC30A0_update_item_flags, Void, (Game &game, Pt
     do {
         const Ptr<Object_088B44A4> item = cursor->pointers[0u];
         ++cursor;
-        const u32 owner = item->f14;
+        const u32 owner = item->owner;
         const u32 found = get_type_four_status(game, item);
-        get_entry_data(game, item->f10, item->f14);
+        get_entry_data(game, item->entry_data, item->owner);
         clear_byte_or_set_bit(game, argument_value, owner, found);
     } while (self->list_head != cursor);
 }
@@ -488,8 +488,8 @@ GT_FUNCTION(0x088B21B4u, read_flagged_record_from_stream, Void, (Game &game, Ptr
     const Ptr<Object_08BB0C58_1> table = address_of(self->element_pool);
     const s32 count = static_cast<s32>(table->count);
     if (!(static_cast<s32>(index) < count)) return;
-    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.f0);
-    const u32 flags = bits[index >> 5].f0;
+    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.slots);
+    const u32 flags = bits[index >> 5].bitmask;
     const u32 mask = 1u << (index & 0x1F);
     if ((flags & mask) == 0) return;
     read_from_stream_2(game, table->elements + (index << 10), argument_value);
@@ -516,14 +516,14 @@ GT_FUNCTION(0x088B230Cu, Class_08CC30A0_destroy_and_free, Void, (Game &game, Ptr
         self->settings_buffer.bits.f0 = 0u;
         if (buffer != 0u) operator_delete_array(game, buffer);
         self->settings_buffer.size = 0u;
-        buffer = pointer_cast<Object_08BB0C98_1>(self->bitmap.f0);
+        buffer = pointer_cast<Object_08BB0C98_1>(self->bitmap.slots);
         self->settings_buffer.f0 = 0u;
         if (buffer != 0u) operator_delete_array(game, buffer);
         self->bitmap.f4 = 0u;
         buffer = self->pointer_list.f0;
-        self->bitmap.f0 = 0u;
+        self->bitmap.slots = 0u;
         if (buffer != 0u) operator_delete_array(game, buffer);
-        self->pointer_list.f4 = 0u;
+        self->pointer_list.size = 0u;
         const Ptr<Object_08BB0C58_1> array = address_of(self->element_pool);
         const Ptr<Object_088B4740> elements = pointer_cast<Object_088B4740>(self->element_pool.elements);
         self->pointer_list.f0 = 0u;
@@ -554,7 +554,7 @@ GT_FUNCTION(0x088B26BCu, destroy_member_and_clear, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     const Ptr<Object_088B26BC_member> member = self->f4;
     self->method_table = methods_08CC30D0;
-    if (member != 0u) call_pointer(game, member->f0->f4, {member});
+    if (member != 0u) call_pointer(game, member->method_table->f4, {member});
     self->f4 = 0u;
     self->method_table = methods_08CC3138;
     return methods_08CC3138;
@@ -577,8 +577,8 @@ GT_FUNCTION(0x088B2814u, write_flagged_record_to_stream, Void, (Game &game, Ptr<
     const Ptr<Object_08BB0C58_1> table = address_of(self->element_pool);
     const s32 count = static_cast<s32>(table->count);
     if (!(static_cast<s32>(index) < count)) return;
-    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.f0);
-    const u32 flags = bits[index >> 5].f0;
+    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.slots);
+    const u32 flags = bits[index >> 5].bitmask;
     const u32 mask = 1u << (index & 0x1F);
     if ((flags & mask) == 0) return;
     write_to_stream_2(game, table->elements + (index << 10), argument_value);
@@ -593,7 +593,7 @@ GT_FUNCTION(0x088B2898u, get_flagged_index_byte, Word, (Game &game, Ptr<Object_0
     const s32 signed_index = static_cast<s32>(index);
     const u32 inverse_words = (~index) >> 5;
     u32 shift = (inverse_words << 5) + 0x20u;
-    u32 address = self->f2F0;
+    u32 address = self->address;
     if (signed_index < 0) {
         address = address - (inverse_words << 2) - 4u;
     } else {
@@ -602,15 +602,15 @@ GT_FUNCTION(0x088B2898u, get_flagged_index_byte, Word, (Game &game, Ptr<Object_0
     }
     s32 result = -1;
     if ((word(game, address) & (1u << (shift & 0x1Fu))) != 0u && signed_index >= 0 &&
-        signed_index < static_cast<s32>(self->f314)) {
-        const auto byte = static_cast<s8>(self->f310[index]);
+        signed_index < static_cast<s32>(self->count)) {
+        const auto byte = static_cast<s8>(self->byte_array[index]);
         if (byte >= 0) result = byte;
     }
     return static_cast<u32>(result);
 }
 
 GT_FUNCTION(0x088B2924u, func_088B2924, Word, (Game &game, Ptr<Object_088B2924> self, u32 index)) {
-    return get_flagged_index_byte(game, self->f4, index);
+    return get_flagged_index_byte(game, self->flagged_index_lookup, index);
 }
 
 // get_present_element_2 with other constants:
@@ -627,14 +627,14 @@ GT_FUNCTION(0x088B292Cu, get_present_element, Word, (Game &game, Ptr<Object_088B
     }
     const u32 present = word(game, entry) & (1u << (shift & 31u));
     u32 element = 0u;
-    if (present != 0u) element = self->f2DC + (index << 10);
+    if (present != 0u) element = self->element_base + (index << 10);
     return element;
 }
 
 // Address of element `index` (1 KiB each) when its presence bit is set, else 0.
 GT_FUNCTION(0x088B2994u, get_present_element_2, Word, (Game &game, Ptr<Object_088B16E0> self, u32 index)) {
     const u32 negated_words = ~index >> 5;
-    u32 entry = self->bitmap.f0;
+    u32 entry = self->bitmap.slots;
     u32 shift;
     if (static_cast<s32>(index) < 0) {
         entry = entry - (negated_words << 2) - 0x4u;
@@ -662,9 +662,9 @@ GT_FUNCTION(0x088B2A04u, acquire_pool_element, Word, (Game &game, Ptr<Object_088
         return 0u;
     }
     const Ptr<Object_088B2A04_bitmap> bitmap = address_of(self->bitmap);
-    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.f0);
+    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.slots);
     const u32 number = static_cast<u32>(index);
-    if ((bits[number >> 5].f0 & (1u << (number & 31u))) != 0u) {
+    if ((bits[number >> 5].bitmask & (1u << (number & 31u))) != 0u) {
         return 0u;
     }
     reset_buffer_if_dirty(game, address_of(self->settings_buffer), 0u);
@@ -673,8 +673,8 @@ GT_FUNCTION(0x088B2A04u, acquire_pool_element, Word, (Game &game, Ptr<Object_088
     const Ptr<Object_08BB0C98_1> end = self->list_head;
     end->pointers[0u] = element;
     self->list_head = end + 4u;
-    const Ptr<Object_088B2A04_slot> slot = bitmap->f0 + ((number >> 5) << 2);
-    slot->f0 |= (1u << (number & 31u));
+    const Ptr<Object_088B2A04_slot> slot = bitmap->slots + ((number >> 5) << 2);
+    slot->allocation_bitmask |= (1u << (number & 31u));
     return element;
 }
 
@@ -688,8 +688,8 @@ GT_FUNCTION(0x088B2B4Cu, forward_to_flagged_slot, Void, (Game &game, Ptr<Object_
     const Ptr<Object_08BB0C58_1> table = address_of(self->element_pool);
     const s32 count = static_cast<s32>(table->count);
     if (!(static_cast<s32>(index) < count)) return;
-    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.f0);
-    const u32 flags = bits[index >> 5].f0;
+    const Ptr<Object_088B1A90_map> bits = pointer_cast<Object_088B1A90_map>(self->bitmap.slots);
+    const u32 flags = bits[index >> 5].bitmask;
     const u32 mask = 1u << (index & 0x1F);
     if ((flags & mask) == 0) return;
     dispatch_slot_record_to_listener(game, table->elements + (index << 10), argument_value);
@@ -702,7 +702,7 @@ GT_FUNCTION(0x088B2BC8u, func_088B2BC8, Void, (Game &game, Ptr<Object_088984E4> 
 // get_present_element_2 with other constants:
 GT_FUNCTION(0x088B2BD0u, get_present_element_3, Word, (Game &game, Ptr<Object_088B16E0> self, u32 index)) {
     const u32 negated_words = ~index >> 5;
-    u32 entry = self->bitmap.f0;
+    u32 entry = self->bitmap.slots;
     u32 shift;
     if (static_cast<s32>(index) < 0) {
         entry = entry - (negated_words << 2) - 0x4u;
@@ -737,9 +737,9 @@ GT_FUNCTION(0x088B2C48u, release_slot_3, Void, (Game &game, Ptr<Object_088B16E0>
     const Ptr<Object_088B2A04_bitmap> used = address_of(self->bitmap);
     // the index is not negative here, so the original's negative-index bit address is never taken
     const u32 slot = static_cast<u32>(index);
-    const Ptr<Object_088B1A90_map> bits = self->bitmap.f0 + ((slot >> 5u) << 2u);
+    const Ptr<Object_088B1A90_map> bits = self->bitmap.slots + ((slot >> 5u) << 2u);
     const u32 mask = 1u << (slot & 0x1Fu);
-    if ((bits->f0 & mask) == 0u) {
+    if ((bits->bitmask & mask) == 0u) {
         return;
     }
     reset_buffer_if_dirty(game, address_of(self->settings_buffer), 0u);
@@ -749,14 +749,14 @@ GT_FUNCTION(0x088B2C48u, release_slot_3, Void, (Game &game, Ptr<Object_088B16E0>
     const u32 block = offset + pool->elements;
     const Ptr<Object_08BB0C98_1> tail = self->list_head;
     const Ptr<Object_08BB0C98_1> head = self->pointer_list.f0;
-    local_0.f0 = block;
+    local_0.expected_value = block;
     const Ptr<Object_08BB0C98_1> end = remove_words_equal_to(game, head, tail, &local_0);
     self->list_head = end;
-    const u32 size = list->f4;
+    const u32 size = list->size;
     if (end != self->pointer_list.f0 + (size << 2u)) end->pointers[0u] = 0u;
-    const Ptr<Object_088B2A04_slot> target = used->f0 + ((slot >> 5u) << 2u);
+    const Ptr<Object_088B2A04_slot> target = used->slots + ((slot >> 5u) << 2u);
     const u32 keep = ~(1u << (slot & 0x1Fu));
-    target->f0 &= keep;
+    target->allocation_bitmask &= keep;
 }
 
 GT_FUNCTION(0x088B2DA8u, func_088B2DA8, Void, (Game &game, Ptr<Object_088984E4> self, u32 index)) {
@@ -772,8 +772,8 @@ GT_FUNCTION(0x088B2DB0u, apply_message_to_slot, Word, (Game &game, Ptr<Object_08
     if (index < 0 || !(index < static_cast<s32>(table->count))) {
         return 0u;
     }
-    const Ptr<Object_088B1A90_map> bits = self->bitmap.f0 + (static_cast<u32>(index) >> 5) * 4u;
-    if ((bits->f0 & (1u << (static_cast<u32>(index) & 31u))) == 0u) {
+    const Ptr<Object_088B1A90_map> bits = self->bitmap.slots + (static_cast<u32>(index) >> 5) * 4u;
+    if ((bits->bitmask & (1u << (static_cast<u32>(index) & 31u))) == 0u) {
         return 0u;
     }
     return apply_message(game, table->elements + (static_cast<u32>(index) << 10), value);
@@ -806,8 +806,8 @@ GT_FUNCTION(0x088B2E68u, construct_fixed_capacity_pool, Word, (Game &game, Ptr<O
     if (capacity != 0u) {
         block->count = capacity;
         const Ptr<Object_088B2E68_storage> storage = static_cast<u32>(operator_new_array(game, (capacity << 10) + 4u));
-        storage->f0 = capacity;
-        const Ptr<Object_088B4398> items = address_of(storage->f4);
+        storage->capacity = capacity;
+        const Ptr<Object_088B4398> items = address_of(storage->items);
         u32 item = items;
         for (u32 built = 0u; built != capacity; ++built) {
             Class_08CC31B8_construct_2(game, item);
@@ -817,17 +817,17 @@ GT_FUNCTION(0x088B2E68u, construct_fixed_capacity_pool, Word, (Game &game, Ptr<O
     }
     const Ptr<Object_088B2C48_list> words_base = address_of(self->pointer_list);
     words_base->f0 = 0u;
-    words_base->f4 = 0u;
+    words_base->size = 0u;
     if (capacity != 0u) {
-        words_base->f4 = capacity;
+        words_base->size = capacity;
         words_base->f0 = static_cast<u32>(operator_new_array(game, capacity << 2));
     }
     const Ptr<Object_088B2A04_bitmap> bits_base = address_of(self->bitmap);
-    bits_base->f0 = 0u;
+    bits_base->slots = 0u;
     bits_base->f4 = 0u;
     if (capacity != 0u) {
         bits_base->f4 = capacity;
-        bits_base->f0 = static_cast<u32>(operator_new_array(game, ((capacity + 0x1Fu) >> 5) << 2));
+        bits_base->slots = static_cast<u32>(operator_new_array(game, ((capacity + 0x1Fu) >> 5) << 2));
     }
     self->seed = 1u;
     self->factor_high = 0x10000u;
@@ -844,11 +844,11 @@ GT_FUNCTION(0x088B2E68u, construct_fixed_capacity_pool, Word, (Game &game, Ptr<O
     local_4.f0 = 0u;
     fill_pool_inline_words(game, address_of(self->entry_indices[0u]), block, &local_4);
     local_0.f0 = 0u;
-    const u32 count = words_base->f4;
+    const u32 count = words_base->size;
     const Ptr<Object_08BB0C98_1> words = words_base->f0;
     clear_pool_pointer_array(game, address_of(words->pointers[0u]), words + (count << 2), &local_0);
     self->list_head = words_base->f0;
-    const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits_base->f0), 0u, ((bits_base->f4 + 0x1Fu) >> 5) << 2);
+    const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits_base->slots), 0u, ((bits_base->f4 + 0x1Fu) >> 5) << 2);
     put8(game, self + 0x32Au, 0u);
     return result;
 }
@@ -869,21 +869,21 @@ GT_FUNCTION(0x088B301Cu, construct_embedded_pool_object, Word, (Game &game, Ptr<
     if (count != 0u) {
         elements->count = count;
         const Ptr<Object_088B301C_block> block = static_cast<u32>(operator_new_array(game, (count << 10) + 4u));
-        block->f0 = count;
+        block->count = count;
         for (u32 index = 0u; index != count; ++index) Class_08CC31B8_construct_2(game, block + 4u + index * 0x400u);
-        elements->elements = address_of(block->f4);
+        elements->elements = address_of(block->elements);
     }
     pointers->f0 = 0u;
-    pointers->f4 = 0u;
+    pointers->size = 0u;
     if (count != 0u) {
-        pointers->f4 = count;
+        pointers->size = count;
         pointers->f0 = static_cast<u32>(operator_new_array(game, count << 2));
     }
-    bits->f0 = 0u;
+    bits->slots = 0u;
     bits->f4 = 0u;
     if (count != 0u) {
         bits->f4 = count;
-        bits->f0 = static_cast<u32>(operator_new_array(game, ((count + 0x1Fu) >> 5) << 2));
+        bits->slots = static_cast<u32>(operator_new_array(game, ((count + 0x1Fu) >> 5) << 2));
     }
     self->seed = 1u;
     self->factor_high = 0x10000u;
@@ -901,9 +901,9 @@ GT_FUNCTION(0x088B301Cu, construct_embedded_pool_object, Word, (Game &game, Ptr<
     fill_pool_inline_words(game, address_of(self->entry_indices[0u]), elements, &local_4);
     const Ptr<Object_08BB0C98_1> first = pointers->f0;
     local_0.f0 = 0u;
-    clear_pool_pointer_array(game, address_of(first->pointers[0u]), first + (pointers->f4 << 2), &local_0);
+    clear_pool_pointer_array(game, address_of(first->pointers[0u]), first + (pointers->size << 2), &local_0);
     self->list_head = pointers->f0;
-    const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits->f0), 0u, ((bits->f4 + 0x1Fu) >> 5) << 2);
+    const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits->slots), 0u, ((bits->f4 + 0x1Fu) >> 5) << 2);
     put8(game, self + 0x32Au, 0u);
     return result;
 }

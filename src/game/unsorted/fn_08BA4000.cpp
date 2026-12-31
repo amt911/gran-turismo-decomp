@@ -863,7 +863,7 @@ GT_FUNCTION(0x08BA5F14u, Class_08CC17C0_get_virtual_minus_cached, Word, (Game &g
         u32 result = 0u;
         const u32 answer = self->cached_value;
         if (answer != 0u) {
-            const u32 reported = call_pointer(game, self->method_table->f20, {self}).v0;
+            const u32 reported = call_pointer(game, self->method_table->target, {self}).v0;
             result = reported - self->cached_value;
         }
         return result;
@@ -974,7 +974,7 @@ GT_FUNCTION(0x08BA62CCu, Class_08CC1840_call_child_virtual, Word, (Game &game, P
     if (child == 0u) return child;
     {
         const Ptr<Object_08BA5EEC_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->child_method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -994,7 +994,7 @@ GT_FUNCTION(0x08BA6470u, Class_08CC1710_draw_flagged_node_entries, Word, (Game &
         const Ptr<Object_08884B98_object> counter = bits(node->f48.f0);
         u32 limit;
         if (counter != 0u) {
-            limit = call_pointer(game, counter->f0->f48, {counter}).v0;
+            limit = call_pointer(game, counter->method_table->f48, {counter}).v0;
         } else {
             const Ptr<Object_088853F0_1> table = node->container.f8[0u];
             if (table == 0u) break;
@@ -1148,8 +1148,8 @@ GT_FUNCTION(0x08BA7990u, Class_08CC1918_destroy_and_free, Void, (Game &game, Ptr
     const Ptr<Object_08BA7990_element> element = self->element;
     self->method_table = methods_08CC18E0;
     if (element != 0u) {
-        const u32 count = element->f4;
-        element->f4 = count - 1u;
+        const u32 count = element->count;
+        element->count = count - 1u;
         if (count == 1u) {
             call_pointer(game, element->f0->f8, {element});
             const u32 other = element->f8;

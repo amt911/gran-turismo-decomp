@@ -68,10 +68,10 @@ GT_FUNCTION(0x08B2A230u, convert_hsv_to_packed_color, Word, (Game &game, float h
 GT_FUNCTION(0x08B4E780u, copy_and_translate_matrix, Void, (Game &game, Ptr<Object_08B4E780> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E780_2> vector)) {
     GT_FRAME(0x10u);
     copy_matrix4_vfpu(game, out, matrix);
-    const float m0 = matrix->f0, m1 = matrix->f4, m2 = matrix->f8;
-    const float m3 = matrix->fC, m4 = matrix->f10, m5 = matrix->f14;
-    const float m6 = matrix->f18, m7 = matrix->f1C, m8 = matrix->f20;
-    const float m9 = matrix->f24, m10 = matrix->f28, m11 = matrix->f2C;
+    const float m0 = matrix->m0, m1 = matrix->m1, m2 = matrix->m2;
+    const float m3 = matrix->m3, m4 = matrix->m4, m5 = matrix->m5;
+    const float m6 = matrix->m6, m7 = matrix->m7, m8 = matrix->m8;
+    const float m9 = matrix->m9, m10 = matrix->m10, m11 = matrix->m11;
     const float c0 = vector->f30, c1 = vector->f34, c2 = vector->f38;
     const float o0 = out->f30, o1 = out->f34;
     const float o2 = out->f38, o3 = out->f3C;

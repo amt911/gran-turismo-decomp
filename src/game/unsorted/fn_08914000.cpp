@@ -265,7 +265,7 @@ GT_FUNCTION(0x08916AB0u, func_08916AB0, Void, (Game &game, Ptr<Object_08916AB0> 
 }
 
 GT_FUNCTION(0x08916AB8u, func_08916AB8, Void, (Game &game, Ptr<Object_08916A50> self)) {
-    release_holder_via_vtable(game, address_of(self->f4));
+    release_holder_via_vtable(game, address_of(self->settings));
 }
 
 // --- 0x08916AC0: the pad status bits of an object written into a flag block -----------------------------------------------
@@ -278,9 +278,9 @@ GT_FUNCTION(0x08916AC0u, write_pad_status_flags, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_0890B014> state = address_of(self->state);
     func_0890AEC4(game);
-    const u32 status = call_pointer(game, object->f0->f5C, {object}).v0;
+    const u32 status = call_pointer(game, object->method_table->f5C, {object}).v0;
     const bool enabled = (status & 0x400u) == 0u && entered != 0u;
-    const u32 flags = call_pointer(game, object->f0->f50, {object}).v0;
+    const u32 flags = call_pointer(game, object->method_table->f50, {object}).v0;
     set_bit_value(game, state, 0u, (flags >> 1) & 1u);
     set_bit_value(game, state, 4u, enabled ? 1u : 0u);
     const auto write_flag = [&](u32 index, u32 mask) {
@@ -301,7 +301,7 @@ GT_FUNCTION(0x08916AC0u, write_pad_status_flags, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08916C58u, find_or_refill_cache_node, Word, (Game &game, Ptr<Object_08916A3C> cache, Ptr<Object_08916AC0_1> x)) {
     if (x == 0u) return 0u;
     GT_FRAME(0x20u);
-    const u32 key = call_pointer(game, x->f0->f24, {x}).v0;
+    const u32 key = call_pointer(game, x->method_table->f24, {x}).v0;
     Ptr<Object_08916AC0> node = cache->fC;
     Ptr<Object_08916AC0> previous = 0u;
     Ptr<Object_08916AC0> mark = cache->f10;
@@ -436,8 +436,8 @@ GT_FUNCTION(0x08917520u, Class_08CC58A8_build_source_matrix, Word, (Game &game, 
 GT_FUNCTION(0x089175C0u, Class_08CC58A8_get_inner_float_or_ten_thousand, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
     const Ptr<Object_089175C0_inner> inner = bits(self->m01);
     if (inner == 0u) return 10000.0f;
-    const Ptr<Object_089175C0_table> table = inner->f0;
-    const u32 method = table->f54;
+    const Ptr<Object_089175C0_table> table = inner->method_table;
+    const u32 method = table->ten_thousand_method;
     low_word_before(game, table);
     float_before(game, 10000.0f); return call_address(game, method, {inner}).f0;
 }
@@ -449,8 +449,8 @@ GT_FUNCTION(0x089175F4u, Class_08CC58A8_get_inner_float_or_eight, Float, (Game &
     if (object == 0u) {
         return result;
     }
-    const Ptr<Object_089175C0_table> table = object->f0;
-    const u32 target = table->f3C;
+    const Ptr<Object_089175C0_table> table = object->method_table;
+    const u32 target = table->target;
     low_word_before(game, table);
     float_before(game, std::bit_cast<float>(0x41000000u)); return call_address(game, target, {object}).f0;
 }
@@ -460,8 +460,8 @@ GT_FUNCTION(0x08917624u, Class_08CC58A8_get_inner_float_or_thousandth, Float, (G
     const Ptr<Object_089175C0_inner> member = bits(self->m01);
     const float result = std::bit_cast<float>(0x3A83126Fu);
     if (member == 0u) return result;
-    const Ptr<Object_089175C0_table> vtable = member->f0;
-    const u32 method = vtable->f40;
+    const Ptr<Object_089175C0_table> vtable = member->method_table;
+    const u32 method = vtable->thousandth_method;
     low_word_before(game, vtable);
     float_before(game, std::bit_cast<float>(0x3A83126Fu)); return call_address(game, method, {member}).f0;
 }
@@ -471,8 +471,8 @@ GT_FUNCTION(0x08917658u, Class_08CC58A8_get_inner_float_or_default, Float, (Game
     const Ptr<Object_089175C0_inner> member = bits(self->m01);
     const float result = std::bit_cast<float>(0x3CBF258Cu);
     if (member == 0u) return result;
-    const Ptr<Object_089175C0_table> vtable = member->f0;
-    const u32 method = vtable->f44;
+    const Ptr<Object_089175C0_table> vtable = member->method_table;
+    const u32 method = vtable->default_method;
     low_word_before(game, vtable);
     float_before(game, std::bit_cast<float>(0x3CBF258Cu)); return call_address(game, method, {member}).f0;
 }
@@ -482,8 +482,8 @@ GT_FUNCTION(0x089176B8u, Class_08CC58A8_get_inner_float_or_5500, Float, (Game &g
     const Ptr<Object_089175C0_inner> member = bits(self->m01);
     const float result = std::bit_cast<float>(0x45ABE000u);
     if (member == 0u) return result;
-    const Ptr<Object_089175C0_table> vtable = member->f0;
-    const u32 method = vtable->f4C;
+    const Ptr<Object_089175C0_table> vtable = member->method_table;
+    const u32 method = vtable->method_5500;
     low_word_before(game, vtable);
     float_before(game, std::bit_cast<float>(0x45ABE000u)); return call_address(game, method, {member}).f0;
 }
@@ -690,7 +690,7 @@ GT_FUNCTION(0x08917AD8u, func_08917AD8, Word, (Game &game, Ptr<Object_08917AD8> 
 }
 
 GT_FUNCTION(0x08917AF0u, func_08917AF0, Word, (Game &game, Ptr<Object_08917AF0> self)) {
-    const Ptr<Object_08917B08_result> inner = self->fC;
+    const Ptr<Object_08917B08_result> inner = self->inner;
     return u8_at(game, inner + 8454u);
 }
 
@@ -707,11 +707,11 @@ GT_FUNCTION(0x08917B08u, update_owner_flag, Word, (Game &game, Ptr<Object_08917A
     if (flag != 0u) {
         const u32 answer = func_08917AF0(game, self);
         if (answer != 0u) {
-            self->fC->f2107 = 1u;
+            self->inner->f2107 = 1u;
             return 1u;
         }
     }
-    const Ptr<Object_08917B08_result> owner = self->fC;
+    const Ptr<Object_08917B08_result> owner = self->inner;
     owner->f2107 = 0u;
     return owner;
 }
@@ -720,11 +720,11 @@ GT_FUNCTION(0x08917B58u, func_08917B58, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08917C2Cu, find_entry_index_by_keys, Word, (Game &game, Ptr<Object_08917C2C>, Ptr<Object_08917C2C_1> table, u32 key_low, u32 key_high)) {
-    const s32 count = static_cast<s32>(table->f4);
+    const s32 count = static_cast<s32>(table->count);
     u32 found = 0u;
     bool hit = false;
     if (count > 0) {
-        Ptr<Object_08917C2C_entry> entry = table->f0;
+        Ptr<Object_08917C2C_entry> entry = table->entries;
         for (s32 index = 0; index != count; ++index, ++entry) {
             if (entry->f0 == key_low && entry->f4 == key_high) {
                 found = static_cast<u32>(index);
@@ -733,7 +733,7 @@ GT_FUNCTION(0x08917C2Cu, find_entry_index_by_keys, Word, (Game &game, Ptr<Object
             }
         }
     }
-    return hit ? found : u32(table->f8);
+    return hit ? found : u32(table->fallback_index);
 }
 
 // 0x08917C70 (selector = object): with 0x089277BC(word(this+0xC)) == 3, 0x08927BC8(word(this+0xC), 0x1A) probes the motion
@@ -807,11 +807,11 @@ GT_FUNCTION(0x08917D38u, queue_and_select_pending_entry, Word, (Game &game, Ptr<
             return queued;
         }
         if (forward_to_object_method(game, self->fC) == 3u) {
-            out->f8 = find_entry_index_by_keys(game, self, out, 0u, 0x1Au);
+            out->fallback_index = find_entry_index_by_keys(game, self, out, 0u, 0x1Au);
             self->fC->selector = flag;
         } else {
             if (forward_to_object_method(game, self->fC) == 0u) {
-                out->f8 = find_entry_index_by_keys(game, self, out, 3u, 0u);
+                out->fallback_index = find_entry_index_by_keys(game, self, out, 3u, 0u);
                 self->fC->selector = 0u;
             }
         }

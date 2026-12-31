@@ -81,7 +81,7 @@ GT_FUNCTION(0x0882650Cu, MRaceOperator_setAccountCarParameter, Void, (Game &game
     const Ptr<Object_0885C2C0> operator_object = take_context_field(game, address_of(local_8), context);
     const u32 first = holder_value(game, arguments);
 
-    mCarParameter_holder_from(game, &local_4, address_of(arguments->f4));
+    mCarParameter_holder_from(game, &local_4, address_of(arguments->car_parameter));
     const Ptr<Object_0881B068> handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> second = func_08854678(game, handle);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08826A4Cu, MRaceOperator_setTargetCarParameter, Void, (Game &game,
     const u32 target = holder_value(game, arguments);
     const s32 slot = signed_of(RaceOperator_get_target_slot(game, pointer_cast<Object_0885BBF0>(operator_object), target));
     if (slot >= 0) {
-        mCarParameter_holder_from(game, &local_4, address_of(arguments->f4));
+        mCarParameter_holder_from(game, &local_4, address_of(arguments->car_parameter));
         const Ptr<Object_0881B068> handle = local_4;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08827758u, MRaceOperator_setSlotCarParameter, Void, (Game &game, u
     const u32 index = func_0885C2C0(game, operator_object, key);
     low_word_before(game, 0xFFFFFFFFu);  // the "not found" constant is still in v0 at the next call
     if (index != 0xFFFFFFFFu) {
-        mCarParameter_holder_from(game, &local_4, address_of(arguments->f4));
+        mCarParameter_holder_from(game, &local_4, address_of(arguments->car_parameter));
         const Ptr<Object_0881B068> handle = local_4;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);

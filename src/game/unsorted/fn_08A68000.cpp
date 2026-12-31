@@ -802,7 +802,7 @@ GT_FUNCTION(0x08A6981Cu, hSymbol_to_uint64, Word, (Game &game, Ptr<hSymbol> self
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = 0u;
-    return static_cast<u32>(parse_prefixed_uint64(game, inner->f4, &local_0));
+    return static_cast<u32>(parse_prefixed_uint64(game, inner->string, &local_0));
 }
 
 GT_FUNCTION(0x08A69844u, hSymbol_to_uint32, Word, (Game &game, Ptr<hSymbol> self)) {
@@ -810,7 +810,7 @@ GT_FUNCTION(0x08A69844u, hSymbol_to_uint32, Word, (Game &game, Ptr<hSymbol> self
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = 0u;
-    return parse_unsigned_with_radix(game, inner->f4, &local_0);
+    return parse_unsigned_with_radix(game, inner->string, &local_0);
 }
 
 GT_FUNCTION(0x08A698C4u, hSymbol_to_int64, Word, (Game &game, Ptr<hSymbol> self)) {
@@ -818,7 +818,7 @@ GT_FUNCTION(0x08A698C4u, hSymbol_to_int64, Word, (Game &game, Ptr<hSymbol> self)
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = 0u;
-    return static_cast<u32>(parse_prefixed_uint64(game, inner->f4, &local_0));
+    return static_cast<u32>(parse_prefixed_uint64(game, inner->string, &local_0));
 }
 
 GT_FUNCTION(0x08A698ECu, hSymbol_to_int32, Word, (Game &game, Ptr<hSymbol> self)) {
@@ -826,7 +826,7 @@ GT_FUNCTION(0x08A698ECu, hSymbol_to_int32, Word, (Game &game, Ptr<hSymbol> self)
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = 0u;
-    return parse_unsigned_with_radix(game, inner->f4, &local_0);
+    return parse_unsigned_with_radix(game, inner->string, &local_0);
 }
 
 GT_FUNCTION(0x08A6996Cu, hSymbol_to_bool, Word, (Game &game, Ptr<hSymbol> self)) {
@@ -834,7 +834,7 @@ GT_FUNCTION(0x08A6996Cu, hSymbol_to_bool, Word, (Game &game, Ptr<hSymbol> self))
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = 0u;
-    return parse_prefixed_number(game, inner->f4, &local_0);
+    return parse_prefixed_number(game, inner->string, &local_0);
 }
 
 // Field 0x4u of the object at +0x14.
@@ -844,14 +844,14 @@ GT_FUNCTION(0x08A69994u, func_08A69994, Word, (Game &game, Ptr<Object_08A69994> 
 }
 
 GT_FUNCTION(0x08A69A0Cu, convert_to_symbol_holder, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A69A0C_1> source)) {
-    const u32 object = source->f0;
+    const u32 object = source->symbol;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
     const u32 type = hSymbol_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
-        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
+        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->symbol);
         return 1u;
     }
     GT_FRAME(0x30u);
@@ -1059,7 +1059,7 @@ GT_FUNCTION(0x08A6A94Cu, hSymbol_register_members, Word, (Game &game, Ptr<Object
     GT_LOCAL(Object_08C2441C_2, local_30, 0x30u);
     const u32 slot = frame.at(4u);
     const Ptr<Object_0880FA20_table> vtable = self->method_table;
-    const u32 method = vtable->f108;
+    const u32 method = vtable->registration_method;
     String_from_text(game, slot, text_08CB04F4, frame.at(1u));
     call_pointer(game, method, {self, slot});
     const u32 data = word(game, slot);
@@ -1075,23 +1075,23 @@ GT_FUNCTION(0x08A6A94Cu, hSymbol_register_members, Word, (Game &game, Ptr<Object
     put(game, self + 0x38u, handle);
     register_method_by_symbol(game, self, &g_method_symbol, 0x08A6AB68u);
     register_value_member_with_pair(game, self, table_member_registrations, 0x08A6A308u);
-    local_30.f0 = method_08C8EDBC[0u];
-    local_30.f4 = g_08C8EDC0;
+    local_30.low = method_08C8EDBC[0u];
+    local_30.high = g_08C8EDC0;
     register_member_object(game, self, table_08CF6FC0, &local_30);
-    local_28.f0 = method_08C8EDB4[0u];
-    local_28.f4 = g_08C8EDB8;
+    local_28.low = method_08C8EDB4[0u];
+    local_28.high = g_08C8EDB8;
     register_member_object(game, self, table_08CF6F9C, &local_28);
-    local_20.f0 = method_08C8EDAC[0u];
-    local_20.f4 = g_08C8EDB0;
+    local_20.low = method_08C8EDAC[0u];
+    local_20.high = g_08C8EDB0;
     register_member_object(game, self, table_08CF6FB8, &local_20);
-    local_18.f0 = method_08C8EDA4[0u];
-    local_18.f4 = g_08C8EDA8;
+    local_18.low = method_08C8EDA4[0u];
+    local_18.high = g_08C8EDA8;
     register_member_object(game, self, table_08CF6FBC, &local_18);
-    local_10.f0 = method_08C8ED9C[0u];
-    local_10.f4 = g_08C8EDA0;
+    local_10.low = method_08C8ED9C[0u];
+    local_10.high = g_08C8EDA0;
     register_member_object(game, self, table_08CF6FA8, &local_10);
-    local_8.f0 = method_08C8ED94[0u];
-    local_8.f4 = g_08C8ED98;
+    local_8.low = method_08C8ED94[0u];
+    local_8.high = g_08C8ED98;
     register_member_object(game, self, table_08CF6FB0, &local_8);
     return register_attribute(game, self, text_08CB04FC, 0x08A69598u, 0x08A69598u);
 }

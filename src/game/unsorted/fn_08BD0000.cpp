@@ -29,10 +29,10 @@ GT_FUNCTION(0x08BD0310u, lock_current_event_shared_pointer, Void, (Game &game, P
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
-            const u32 uses = control->f4;
+            const u32 uses = control->reference_count;
             if (uses == 0u) break;
-            if (control->f4 == uses) {
-                control->f4 = uses + 1u;
+            if (control->reference_count == uses) {
+                control->reference_count = uses + 1u;
                 break;
             }
         }
@@ -299,9 +299,9 @@ GT_FUNCTION(0x08BD3088u, process_halfword_range, Void, (Game &game, Ptr<Object_0
     if (begin != end) {
         for (Ptr<u16> at = begin; at != end; ++at) run_entry_by_selector(game, inner->header, base, scale, *at, inner);
     }
-    out->f8 = scale;
-    out->f0 = base;
-    out->f4 = inner;
+    out->scale = scale;
+    out->base = base;
+    out->inner = inner;
 }
 
 // Passes the two words of the pair at a0 on to 08BD311C.
@@ -335,8 +335,8 @@ GT_FUNCTION(0x08BD31D4u, call_then_flag_record, Void, (Game &game, Ptr<Object_08
     }
     if (object == 0u) return;
     const Ptr<Object_08BD31AC_answer> record = object->answer;
-    const u32 flags = record->f28 | 2u;
-    record->f28 = flags;
+    const u32 flags = record->flags | 2u;
+    record->flags = flags;
 }
 
 // erase_8byte_element_range(this, destination, from): erase the elements [from, this[1]) of a vector of 8-byte elements by moving them down to `destination`
@@ -372,8 +372,8 @@ GT_FUNCTION(0x08BD3400u, call_then_flag_record_2, Void, (Game &game, Ptr<Object_
     }
     if (object == 0u) return;
     const Ptr<Object_08BD31AC_answer> record = object->answer;
-    const u32 flags = record->f28 | 2u;
-    record->f28 = flags;
+    const u32 flags = record->flags | 2u;
+    record->flags = flags;
 }
 
 GT_FUNCTION(0x08BD343Cu, func_08BD343C, Void, (Game &game, Ptr<Object_08BD343C>, Ptr<Object_08BD343C_1> out)) {
@@ -417,7 +417,7 @@ GT_FUNCTION(0x08BD35B4u, set_target_callbacks_enabled_2, Word, (Game &game, Ptr<
 
 // Class_08CBF458_call_child_virtual_method with other constants:
 GT_FUNCTION(0x08BD3608u, Class_08CC5570_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BD3608> self)) {
-    const Ptr<Object_08BD3608_result> child = self->fC;
+    const Ptr<Object_08BD3608_result> child = self->child;
     if (child == 0u) return child;
     const Ptr<Object_08BD3608_table> table = child->f0;
     const u32 method = table->f4;
@@ -439,8 +439,8 @@ GT_FUNCTION(0x08BD3C3Cu, lock_task_shared_pointer, Void, (Game &game, Ptr<Object
     const Ptr<Object_08BC0DA8_block> block = source->control;
     dest->f4 = block;
     if (block != 0u) {
-        const u32 count = block->f4;
-        if (count != 0u) block->f4 = count + 1u;
+        const u32 count = block->reference_count;
+        if (count != 0u) block->reference_count = count + 1u;
     }
     const u32 value = source->weak_object;
     dest->f0 = value;

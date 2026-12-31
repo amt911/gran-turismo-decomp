@@ -81,11 +81,11 @@ GT_FUNCTION(0x08B47588u, Class_08CDAAB8_construct, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B47708u, find_entry_and_copy_contexts, Word, (Game &game, Ptr<Object_08B46270> container, u32 key, Ptr<Object_08B3F7CC> first_context, Ptr<Object_08B3F7CC> second_context)) {
     GT_FRAME(0x20u);
     call_virtual(game, container, 0x14u, {container});
-    for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(container->record_map.head); node != 0u; node = node->f8) {
-        const Ptr<Object_08B464E0_item> entry = node->f0;
-        if (key != entry->f0) continue;
-        if (first_context != 0u) copy_record_4(game, first_context, address_of(entry->f4));
-        if (second_context != 0u) copy_record_4(game, second_context, address_of(entry->f1A));
+    for (Ptr<Object_08B464E0_node> node = pointer_cast<Object_08B464E0_node>(container->record_map.head); node != 0u; node = node->next) {
+        const Ptr<Object_08B464E0_item> entry = node->item;
+        if (key != entry->key) continue;
+        if (first_context != 0u) copy_record_4(game, first_context, address_of(entry->first_context));
+        if (second_context != 0u) copy_record_4(game, second_context, address_of(entry->second_context));
         call_virtual(game, container, 0x18u, {container});
         return 1u;
           // v0 = 1 set after the call (the caller sees it either way)

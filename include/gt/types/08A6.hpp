@@ -523,9 +523,9 @@ GT_STRUCT(Object_08A61C58, 0x40) {
 
 GT_STRUCT(Object_08A61C58_1, 0xc) {
     GT_STRUCT_BEGIN(Object_08A61C58_1, 0xc)
-    GT_MEMBER(Ptr<Object_08C1FC40>, f0, 0x0);
-    GT_MEMBER(Ptr<Object_08C1FC40>, f4, 0x4);
-    GT_MEMBER(u32, f8, 0x8);
+    GT_MEMBER(Ptr<Object_08C1FC40>, begin, 0x0);
+    GT_MEMBER(Ptr<Object_08C1FC40>, end, 0x4);
+    GT_MEMBER(u32, capacity, 0x8);
 };
 
 GT_STRUCT(Object_08A61D78, 0x3c) {
@@ -547,7 +547,7 @@ GT_STRUCT(Object_08A61D78_table, 0x34) {
 GT_STRUCT(Object_08A61DD4_object, 0x38) {
     GT_STRUCT_BEGIN(Object_08A61DD4_object, 0x38)
     GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(Ptr<Object_08A61DD4_result>, f1C, 0x1c);
+    GT_MEMBER(Ptr<Object_08A61DD4_result>, slots, 0x1c);
     GT_MEMBER(u32, f28, 0x28);
     GT_MEMBER(u32, f34, 0x34);
 };
@@ -653,10 +653,10 @@ GT_STRUCT(Object_08A62858, 0x18) {
 
 GT_STRUCT(Object_08A62908, 0x2c) {
     GT_STRUCT_BEGIN(Object_08A62908, 0x2c)
-    GT_MEMBER(u32, f14, 0x14);
-    GT_MEMBER(u32, f18, 0x18);
-    GT_MEMBER(u32, f24, 0x24);
-    GT_MEMBER(Ptr<u32>, f28, 0x28);
+    GT_MEMBER(u32, label, 0x14);
+    GT_MEMBER(u32, number, 0x18);
+    GT_MEMBER(u32, begin, 0x24);
+    GT_MEMBER(Ptr<u32>, end, 0x28);
 };
 
 GT_STRUCT(Object_08A62908_1, 0xc) {
@@ -935,7 +935,7 @@ GT_STRUCT(Object_08A69528, 0x14) {
 
 GT_STRUCT(Object_08A695FC_field, 0x8) {
     GT_STRUCT_BEGIN(Object_08A695FC_field, 0x8)
-    GT_MEMBER(Ptr<Object_08838DA8_1>, f4, 0x4);
+    GT_MEMBER(Ptr<Object_08838DA8_1>, string, 0x4);
 };
 
 GT_STRUCT(Object_08A69608_1, 0x18) {
@@ -1011,7 +1011,7 @@ GT_STRUCT(Object_08A69994_object, 0x8) {
 
 GT_STRUCT(Object_08A69A0C_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08A69A0C_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, symbol, 0x0);
 };
 
 GT_STRUCT(Object_08A69B3C, 0x4) {
@@ -1352,7 +1352,7 @@ GT_STRUCT(Object_08A6C248, 0x18) {
 
 GT_STRUCT(Object_08A6C360_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08A6C360_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, string, 0x0);
 };
 
 GT_STRUCT(Object_08A6C490_1, 0x4) {

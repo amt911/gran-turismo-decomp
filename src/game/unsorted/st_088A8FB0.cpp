@@ -48,13 +48,13 @@ GT_FUNCTION(0x088AB5D0u, visit_segments_in_rectangle, Void, (Game &game, Ptr<Obj
     GT_LOCAL(Object_088FACE8_1, pair, 0u);
     GT_LOCAL(Vector3, centre, 8u);
     GT_LOCAL(Object_088D2D10_1, query, 0x14u);
-    u32 pair_first = self->f10;
-    u32 pair_second = self->f14;
+    u32 pair_first = self->pair_first;
+    u32 pair_second = self->pair_second;
     const Ptr<Object_08898918_1> object = self->f1C;
     if (signed_of(pair_second) < 0) {
-        const float sum_x = self->f0 + self->f8;
-        const float sum_y = self->f4 + self->fC;
-        const float raised = self->f18 + 1.0f;
+        const float sum_x = self->first_x + self->second_x;
+        const float sum_y = self->first_y + self->second_y;
+        const float raised = self->height + 1.0f;
         query.f34 = 0xFFFFFFFFu;
         centre.x = sum_x * 0.5f;
         centre.y = raised;
@@ -65,10 +65,10 @@ GT_FUNCTION(0x088AB5D0u, visit_segments_in_rectangle, Void, (Game &game, Ptr<Obj
         pair_second = query.f34;
         pair_first = query.f30;
     }
-    const float end_y = self->fC;
-    const float start_x = self->f0;
-    const float start_y = self->f4;
-    const float end_x = self->f8;
+    const float end_y = self->second_y;
+    const float start_x = self->first_x;
+    const float start_y = self->first_y;
+    const float end_x = self->second_x;
     pair.f4 = pair_second;
     pair.f0 = pair_first;
     visit_segments_in_area(game, object, &pair, first, second, start_x, start_y, end_x, end_y);

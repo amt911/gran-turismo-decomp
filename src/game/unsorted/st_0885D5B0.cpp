@@ -46,12 +46,12 @@ GT_FUNCTION(0x0885DDD8u, find_or_reuse_entry, Word, (Game &game, Ptr<Object_0885
     bool reused = false;
     for (u32 offset = 0u; offset != 0xC0u; offset += 0x18u) {
         const Ptr<Object_0885DDD8_result> entry = table + offset;
-        if (entry->f0 == key_low && entry->f4 == key_high) {
+        if (entry->key_low == key_low && entry->key_high == key_high) {
             target = entry;
             reused = false;
             break;
         }
-        const s32 age = entry->fA;
+        const s32 age = entry->age;
         if (highest < age) {
             target = entry;
             highest = age;
@@ -65,9 +65,9 @@ GT_FUNCTION(0x0885DDD8u, find_or_reuse_entry, Word, (Game &game, Ptr<Object_0885
         target = fallback;
         reused = true;
     }
-    target->f0 = key_low;
-    target->f4 = key_high;
-    target->fA = 0u;
+    target->key_low = key_low;
+    target->key_high = key_high;
+    target->age = 0u;
     if (reused) {
         target->f10 = 0u;
         target->f12 = 0u;
@@ -104,20 +104,20 @@ GT_FUNCTION(0x0885E3F0u, func_0885E3F0, Word, (Game &game)) {
 
 // Address of byte 6 of record index (0x50 bytes each, from +0x4120 of the block self points to), or 0 when its byte +0x17 is 0.
 GT_FUNCTION(0x0885E524u, get_flagged_record_byte, Word, (Game &game, Ptr<Object_0885E524> self, u32 index)) {
-    const Ptr<Object_0885E524_record> record = address_of(self->f0->f4120[index]);
-    return record->f17 != 0u ? record + 6u : 0u;
+    const Ptr<Object_0885E524_record> record = address_of(self->record_table->f4120[index]);
+    return record->is_flagged != 0u ? record + 6u : 0u;
 }
 
 // Address of record index (0x50 bytes each, from +0x4120 of the block self points to), or 0 when its byte +0x17 is 0.
 GT_FUNCTION(0x0885E54Cu, get_record, Word, (Game &game, Ptr<Object_0885E54C> self, u32 index)) {
     const Ptr<Object_0885E54C_record> record = address_of(self->f0->f4120[index]);
-    return record->f17 != 0u ? record.address : 0u;
+    return record->is_present != 0u ? record.address : 0u;
 }
 
 // The word at +0x24 of record index (0x50 bytes each, from +0x4120 of the block self points to).
 GT_FUNCTION(0x0885E5A0u, get_record_word, Word, (Game &game, Ptr<Object_0885E5A0> self, u32 index)) {
-    const Ptr<Object_0885E5A0_record> record = address_of(self->f0->f4120[index]);
-    return record->f24;
+    const Ptr<Object_0885E5A0_record> record = address_of(self->record_table->f4120[index]);
+    return record->record_word;
 }
 
 // Tail call of 0x08917848 on the member at +0x5CC of the block self points to, with 0.

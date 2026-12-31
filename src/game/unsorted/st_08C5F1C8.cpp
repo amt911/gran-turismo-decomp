@@ -114,10 +114,10 @@ GT_FUNCTION(0x08C6EDBCu, NumGet_do_get_unsigned_long_long, Word, (Game &game, Pt
     const u32 first_high = first->f4;
     const u32 first_low = first->f0;
     const u32 second_high = second->f4;
-    first_copy.f4 = first_high;
-    first_copy.f0 = first_low;
-    second_copy.f4 = second_high;
-    second_copy.f0 = second_low;
+    first_copy.first_high = first_high;
+    first_copy.first_low = first_low;
+    second_copy.second_high = second_high;
+    second_copy.second_low = second_low;
     return static_cast<u32>(extract_unsigned_long_long(game, object, &first_copy, &second_copy, host, first_extra, second_extra));
 }
 

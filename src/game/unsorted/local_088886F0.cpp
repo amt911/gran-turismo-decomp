@@ -19,17 +19,17 @@ u32 decrement_count(Game &game, u32 address) {
 
 GT_FUNCTION(0x088886F0u, release_object_and_block_2, Void, (Game &game, Ptr<Object_088886F0> pair_value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088886F0_owner> owner = pair_value->f0;
-    if (owner != 0u) call_pointer(game, owner->f0->f8, {owner});
+    const Ptr<Object_088886F0_owner> owner = pair_value->owner;
+    if (owner != 0u) call_pointer(game, owner->method_table->f8, {owner});
 
-    const Ptr<Object_088886F0_control> control = pair_value->f4;
+    const Ptr<Object_088886F0_control> control = pair_value->control;
     if (control == 0u) return;
     if (decrement_count(game, control + 4u) != 1u) return;
 
-    call_pointer(game, control->f0->f8, {control});
+    call_pointer(game, control->method_table->f8, {control});
     if (decrement_count(game, control + 8u) != 1u) return;
 
-    const Ptr<Object_088886F0_vtable> vtable = control->f0;
+    const Ptr<Object_088886F0_vtable> vtable = control->method_table;
     call_address(game, vtable->fC, {control});
 }
 

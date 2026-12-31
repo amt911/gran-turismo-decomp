@@ -132,25 +132,25 @@ GT_FUNCTION(0x08805578u, append_strings_to_global_instance, Void, (Game &game)) 
 GT_FUNCTION(0x08806408u, adhoc_init_0021D8_addPoint, Void, (Game &game, u32 out, u32 text, s32 count, Ptr<Object_08806408_3> holder)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const u32 source = holder->f0;
+    const u32 source = holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 amount = call_virtual(game, source, 0x3Cu, {source}).v0;
     const Ptr<Object_08806408_record> record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
-    const u32 level = record->f0;
-    u32 counter = record->f4;
+    const u32 level = record->level;
+    u32 counter = record->counter;
     if (level != 0u) {
         counter += amount;
-        record->f4 = counter;
+        record->counter = counter;
         if (signed_of(counter) >= 100) {
             counter = 100u;
-            record->f4 = counter;
-            record->f0 = 0u;
+            record->counter = counter;
+            record->level = 0u;
         } else if (signed_of(counter) >= 60) {
-            record->f0 = 1u;
+            record->level = 1u;
         } else if (signed_of(counter) >= 30) {
-            record->f0 = 2u;
+            record->level = 2u;
         } else if (signed_of(counter) >= 15) {
-            record->f0 = 3u;
+            record->level = 3u;
         }
     }
     GT_LOCAL(u32, integer, 0u);
@@ -171,11 +171,11 @@ GT_FUNCTION(0x08806730u, adhoc_init_0032F8_setResult, Void, (Game &game, u32 out
     if (second == 0u) gt_core_null_object_check(game);
     const s32 rank = signed_of(call_virtual(game, second, 0x3Cu, {second}).v0);
     const Ptr<Object_08806730_record> record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
-    const s32 best = signed_of(record->f0);
+    const s32 best = signed_of(record->best);
     const bool new_value = best < 0 || (value >= 0 && value < best);
-    if (new_value) record->f0 = static_cast<u32>(value);
-    const bool new_rank = rank < signed_of(record->f4);
-    if (new_rank) record->f4 = static_cast<u32>(rank);
+    if (new_value) record->best = static_cast<u32>(value);
+    const bool new_rank = rank < signed_of(record->rank);
+    if (new_rank) record->rank = static_cast<u32>(rank);
     u32 changes = new_value ? 3u : 0u;
     if (new_rank) changes |= 1u;
     GT_LOCAL(u32, integer, 0u);

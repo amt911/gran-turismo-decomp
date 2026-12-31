@@ -72,8 +72,8 @@ GT_FUNCTION(0x088D2D2Cu, get_point_beside_course, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088FB5D8_2, local_0, 0u);
     const Ptr<Object_088FB5D8_1> value = func_088DB5C4(game, source->f0);
-    local_0.f0 = second;
-    local_0.f4 = first;
+    local_0.lateral = second;
+    local_0.position = first;
     get_point_beside_track_3(game, self, value, &local_0);
     return self;
 }

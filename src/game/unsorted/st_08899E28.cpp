@@ -19,7 +19,7 @@ GT_FUNCTION(0x08899E28u, func_08899E28, Word, (Game &game)) {
 GT_FUNCTION(0x08899FA8u, get_holder_float_i, Void, (Game &game, Ptr<float> out, Ptr<Object_08899FA8_1> owner)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08899FA8_object> object = owner->fB04;
-    const float value = call_pointer(game, object->f0->f9C, {object, 0u}).f0;
+    const float value = call_pointer(game, object->table->f9C, {object, 0u}).f0;
     *out = value;
 }
 

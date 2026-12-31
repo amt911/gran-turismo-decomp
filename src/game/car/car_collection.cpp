@@ -69,7 +69,7 @@ GT_FUNCTION(0x0881A8F0u, get_owned_car_count, Word, (Game &game, u32 collection,
     const Ptr<Object_0881A8F0_record> record = get_car_record(game, collection, second, code_low, code_high);
     const s32 colors = static_cast<s32>(get_car_entry_count(game, code_low, code_high));
     u32 total = 0u;
-    for (s32 i = 0; i < colors; ++i) total += record->f2[i] & 0xFu;
+    for (s32 i = 0; i < colors; ++i) total += record->color_counts[i] & 0xFu;
     return total;
 }
 

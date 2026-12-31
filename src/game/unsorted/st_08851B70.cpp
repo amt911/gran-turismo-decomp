@@ -25,7 +25,7 @@ GT_FUNCTION(0x08851B70u, mCarParameter_FrontSpringRate, Word, (Game &game, u32 t
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08851B70_object> object = CarParameter_selected_block_address(game, container);
-        const u32 subject = holder->f0;
+        const u32 subject = holder->front_spring_rate;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
         const u32 result = value;

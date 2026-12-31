@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A703B8u, hStreamWriter_take_if_class, Word, (Game &game, u32 sel
 }
 
 GT_FUNCTION(0x08A70424u, func_08A70424, Word, (Game &game, Ptr<Object_08A70424> self)) {
-    const Ptr<Object_08A70424_object> object = self->f14;
+    const Ptr<Object_08A70424_object> object = self->owner;
     return object == 0u ? 4u : u32(object->f14);
 }
 

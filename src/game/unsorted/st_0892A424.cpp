@@ -56,18 +56,18 @@ GT_FUNCTION(0x0892B0A0u, collect_bit_flags, Word, (Game &game, Ptr<Object_0892B0
     GT_FRAME(0x20u);
     u32 flags = is_bit_set_2(game, source, 0x35u);
     const u32 extra = is_bit_set_2(game, source, 0x38u);
-    Ptr<Object_0892B0A0_cursor> cursor = range->f0;
-    u32 end = range->f4;
+    Ptr<Object_0892B0A0_cursor> cursor = range->begin;
+    u32 end = range->end;
     if (extra != 0u) flags |= 0x8u;
     while (end != cursor) {
-        const u32 type = cursor->f0;
+        const u32 type = cursor->command;
         if (type == 6u) {
             const u32 found = is_bit_set_2(game, source, 0x36u);
-            end = range->f4;
+            end = range->end;
             if (found != 0u) flags |= 0x2u;
         } else if (type == 0xBu) {
             const u32 found = is_bit_set_2(game, source, 0x39u);
-            end = range->f4;
+            end = range->end;
             if (found != 0u) flags |= 0x4u;
         }
         ++cursor;
@@ -107,18 +107,18 @@ GT_FUNCTION(0x0892B7E8u, handle_button_input, Void, (Game &game, Ptr<Object_0892
 GT_FUNCTION(0x0892BF7Cu, allocate_counted_buffers, Void, (Game &game, Ptr<Object_088A3710_1> object, u32 value)) {
     const s32 count = static_cast<s8>(value);
     GT_FRAME(0x10u);
-    object->f0 = static_cast<u32>(count);
+    object->count = static_cast<u32>(count);
     u32 block = static_cast<u32>(operator_new_array(game, static_cast<u32>(count) * 576u));
-    s32 stored = object->f0;
+    s32 stored = object->count;
     object->f4 = block;
     block = static_cast<u32>(operator_new_array(game, static_cast<u32>(stored) * 576u));
-    stored = object->f0;
+    stored = object->count;
     object->f8 = block;
     block = static_cast<u32>(operator_new_array(game, static_cast<u32>(stored)));
-    stored = object->f0;
+    stored = object->count;
     object->fC = block;
     block = static_cast<u32>(operator_new_array(game, static_cast<u32>(stored)));
-    stored = object->f0;
+    stored = object->count;
     object->f10 = block;
     if (stored <= 0) return;
     s32 index = 0;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x0892BF7Cu, allocate_counted_buffers, Void, (Game &game, Ptr<Object
         object->fC[index] = 0xFFu;
         object->f10[index] = 0xFFu;
         ++index;
-    } while (index < object->f0);
+    } while (index < object->count);
 }
 
 // a0 = table, a1 = key: counts the entries whose value (from their 64-bit id) equals the key, stopping at the first

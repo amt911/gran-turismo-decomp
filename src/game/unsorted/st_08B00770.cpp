@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
                 const Ptr<Vector4> direction = func_08C45D9C(game, second);
                 const float angle = func_08C46364(game, hit_point, direction);
                 processed |= 1u << (part & 31);
-                made->f30 = -angle;
+                made->angle = -angle;
                 any = 1u;
                 const Ptr<Object_088A82F8_2> table = self->collision_shape;
                 const float middle_y = (table->y_coordinate + float_at(game, hit_point + 0x14u)) * 0.5f;
@@ -144,15 +144,15 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
             put(game, frame.at(0x68u), node);
             put(game, frame.at(0x6Cu), 0u);
             while (node != 0u) {
-                const u32 part = node->f4D;
-                if (signed_of(outer) == s8(node->f4C) && (processed & (1u << (part & 31u))) == 0u) {
+                const u32 part = node->part;
+                if (signed_of(outer) == s8(node->outer) && (processed & (1u << (part & 31u))) == 0u) {
                     const Ptr<Vector4> shape = func_08C45DA4(game, table_b + part * 16u);
                     const Ptr<Vector4> sized = func_08C467D4(game, shape);
                     if (signed_of(call_virtual(game, object, 0xCu, {object, node_point, base, sized, limit}).v0) >= 0) {
                         node->f51 = 1u;
                         const float angle = func_08C46364(game, node_point, shape);
                         any = 1u;
-                        node->f30 = -angle;
+                        node->angle = -angle;
                         const u64 span = func_08BAC270(game, sized, base);
                         const Ptr<float> span_low = static_cast<u32>(span);
                         const Ptr<float> span_high = static_cast<u32>(span >> 32);
@@ -160,14 +160,14 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
                         put(game, frame.at(0x2E4u), span_high);
                         put(game, frame.at(0x18u), span_low);
                         put(game, frame.at(0x1Cu), span_high);
-                        subtract_vectors(game, address_of(node->fC), span_low, span_high);
+                        subtract_vectors(game, address_of(node->span), span_low, span_high);
                         const u32 y = word(game, node_point + 4u);
                         const u32 z = word(game, node_point + 8u);
                         const u32 x = word(game, node_point);
                         put(game, frame.at(0x10u), node_point);
-                        node->f0 = x;
-                        node->f4 = y;
-                        node->f8 = z;
+                        node->x = x;
+                        node->y = y;
+                        node->z = z;
                         const Ptr<Object_08B00770_listed> target = slot->f0;
                         target->f0 |= 1u;
                     }
@@ -229,10 +229,10 @@ GT_FUNCTION(0x08B01680u, add_object_and_notify, Word, (Game &game, Ptr<Object_08
 
 // Returns the 16-byte entry of `entries` with the smallest float at +4 (the first on ties); the count is bits 8-11 of entries+0x1FC.
 GT_FUNCTION(0x08B03124u, find_lowest_entry, Word, (Game &game, Ptr<Object_08B03124> entries)) {
-    const Ptr<Object_08B03124> end = entries + bit_field(entries->f1FC, 8u, 4u) * 16u;
+    const Ptr<Object_08B03124> end = entries + bit_field(entries->packed_counts, 8u, 4u) * 16u;
     Ptr<Object_08B03124> best = entries;
     for (u32 entry = entries; entry != end; entry += 16u) {
-        const float lowest = best->f4;
+        const float lowest = best->distance;
         if (float_at(game, entry + 4u) < lowest) best = entry;
     }
     return best;

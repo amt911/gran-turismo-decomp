@@ -49,7 +49,7 @@ GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Pt
         if (entry != 0u) {
             const Ptr<Object_0889A5BC_nested> owner = object->nested_owner;
             if (owner != 0u) {
-                const Ptr<Object_0889A5BC_inner> other = owner->f8;
+                const Ptr<Object_0889A5BC_inner> other = owner->inner;
                 if (other != 0u && entry->group == other->f48) entry->group = 0u;
             }
         }
@@ -61,8 +61,8 @@ GT_FUNCTION(0x0889C2C0u, create_object_and_load_resources, Void, (Game &game, Pt
         func_08AF86DC(game, address_of(object->fB14.method_table));
         object->fB0C.method_table = methods_08CC2288;
         func_08AF86DC(game, address_of(object->fB0C.method_table));
-        func_08BAC238(game, object->list.f0, object->list.f4);
-        const u32 memory = object->list.f0;
+        func_08BAC238(game, object->list.begin, object->list.end);
+        const u32 memory = object->list.begin;
         if (memory != 0u) gt_libc_free(game, memory);
         release_resources_2(game, address_of(object->second_node));
         release_block(game, word(game, object + 0x5Cu));

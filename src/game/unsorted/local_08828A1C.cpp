@@ -27,7 +27,7 @@ GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 t
     mRaceOperator_holder_from(game, &temporary, source);
     const Ptr<Object_08828A1C_value> value = temporary;
     if (value == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0885D248> handle = value->f14;
+    const Ptr<Object_0885D248> handle = value->handle;
     const u32 destroyed = gt_core_holder_destroy(game, &temporary);
     if (static_cast<s32>(guard) > 0) return destroyed;
     const u32 exists = RaceOperator_exist_spectator(game, handle);
@@ -76,8 +76,8 @@ GT_FUNCTION(0x088DCFD0u, run_pending_car_request, Word, (Game &game, Ptr<Object_
 // adjust makes it virtual (pair[0] is then an offset into the vtable). Returns the two words of the pointer to member.
 GT_FUNCTION(0x08BB0C98u, call_method_on_each_2, DoubleWord, (Game &game, Ptr<u32> begin, Ptr<Object_08BB0C98_1> end, Ptr<Object_08BB0C98_2> member)) {
     GT_FRAME(0x40u);
-    const u32 function_word = member->f0;
-    const u32 adjust = member->f4;
+    const u32 function_word = member->function;
+    const u32 adjust = member->adjust;
     if (begin != end) {
         Ptr<u32> cursor = begin;
         do {

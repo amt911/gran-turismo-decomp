@@ -166,14 +166,14 @@ GT_FUNCTION(0x08BD307Cu, func_08BD307C, Void, (Game &game, Ptr<Object_08BD2F04> 
 GT_FUNCTION(0x08BD5B6Cu, apply_to_each_array_word, Void, (Game &game, u32 target, Ptr<Object_08BD5B3C_1> slot, u32 count)) {
     GT_FRAME(0x20u);
     func_08BD5B3C(game, target, slot);
-    Ptr<Object_08BD5B54_1> array = slot->f0;
+    Ptr<Object_08BD5B54_1> array = slot->array;
     if (array == 0u || count == 0u) return;
     u32 index = 0u;
     for (;;) {
         func_08BD5B54(game, target, array + index * 4u);
         ++index;
         if (index == count) break;
-        array = slot->f0;
+        array = slot->array;
     }
 }
 

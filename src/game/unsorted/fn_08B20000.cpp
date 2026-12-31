@@ -596,9 +596,9 @@ GT_FUNCTION(0x08B21AACu, Class_08CD9588_call_entries_slot_14_locked, Word, (Game
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, self + 0x4u);
-        for (Ptr<Object_08B21AAC_node> node = pointer_cast<Object_08B21AAC_node>(self->light_mutex.channel.f4); node != 0u; node = node->f8) {
+        for (Ptr<Object_08B21AAC_node> node = pointer_cast<Object_08B21AAC_node>(self->light_mutex.channel.f4); node != 0u; node = node->next) {
             const Ptr<Object_08B21AAC_object> object = node->f0;
-            call_pointer(game, object->f0->f14, {object});
+            call_pointer(game, object->method_table->f14, {object});
         }
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self + 0x4u));
@@ -859,9 +859,9 @@ GT_FUNCTION(0x08B22630u, Class_08CD9588_call_entries_slot_c_locked, Word, (Game 
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, self + 0x4u);
-        for (Ptr<Object_08B21AAC_node> node = pointer_cast<Object_08B21AAC_node>(self->light_mutex.channel.f4); node != 0u; node = node->f8) {
+        for (Ptr<Object_08B21AAC_node> node = pointer_cast<Object_08B21AAC_node>(self->light_mutex.channel.f4); node != 0u; node = node->next) {
             const Ptr<Object_08B21AAC_object> object = node->f0;
-            call_pointer(game, object->f0->fC, {object});
+            call_pointer(game, object->method_table->fC, {object});
         }
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self + 0x4u));

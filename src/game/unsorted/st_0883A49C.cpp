@@ -75,7 +75,7 @@ GT_FUNCTION(0x08845A78u, mGameCondition_destroy_2, Word, (Game &game, Ptr<mGameC
         self->method_table = methods_of_mGameCondition;
         const Ptr<Object_08845A78_owned> owned = pointer_cast<Object_08845A78_owned>(self->member.f4);
         if (owned != 0u) {
-            call_pointer(game, *owned->f0, {owned, self->member.f0});
+            call_pointer(game, *owned->method_table, {owned, self->member.f0});
             self->member.f4 = 0u;
             self->member.f0 = 0u;
         }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
     GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<Object_0884C244_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 fill = object->f0->f9C;
+    const u32 fill = object->method_table->f9C;
     Symbol_from_text(game, &local_8, text_08C9D04C);
     const Ptr<hSymbol> created = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created));
@@ -116,7 +116,7 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
     if (type == expected) {
         const Ptr<Object_0884C244_object> second = holder->f0;
         if (second == 0u) gt_core_null_object_check(game);
-        const u32 fill2 = second->f0->f9C;
+        const u32 fill2 = second->method_table->f9C;
         Symbol_from_text(game, &local_0, text_08C9D054);
         const Ptr<hSymbol> created2 = allocate_memory(game, 0x18u, 4u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created2));
@@ -201,8 +201,8 @@ GT_FUNCTION(0x0885BDA8u, join_race_under_lock, Word, (Game &game, Ptr<Object_088
     const u32 member = self + 8u;
     gt_libc_page_heap_heap_lock(game, member);
     const Ptr<Object_0885BDA8_vtable> vtable = self->f0;
-    const Ptr<Object_08844478_1> fifth = vtable->f19 != 0u ? Ptr<Object_08844478_1>(vtable->f88) : nullptr;
-    const u32 result = join_race_session(game, self->f4, vtable->f7C, vtable->f80, vtable->f84, fifth);
+    const Ptr<Object_08844478_1> fifth = vtable->has_extra != 0u ? Ptr<Object_08844478_1>(vtable->extra) : nullptr;
+    const u32 result = join_race_session(game, self->organizer, vtable->race_parameter, vtable->game_condition, vtable->gadget_condition, fifth);
     gt_libc_page_heap_heap_unlock(game, member);
     return result;
 }

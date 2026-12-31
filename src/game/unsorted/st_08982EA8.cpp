@@ -162,7 +162,7 @@ GT_FUNCTION(0x0898952Cu, set_text_2, Void, (Game &game, Ptr<Object_08969B48> sel
     const Ptr<Object_089CBF70> owner = self->name_string;
     if (owner == 0u) gt_core_null_object_check(game);
     set_string_locked_2(game, owner, value);
-    member->fC4 = 1u;
+    member->is_text_set = 1u;
 }
 
 // When a2 > 0: passes the result of virtual +0x3C of the object at *a3 to 0x089894E4 on the object 0x089896CC finds.
@@ -196,7 +196,7 @@ GT_FUNCTION(0x0898A0CCu, set_text_from_chars, Word, (Game &game, Ptr<Object_0896
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
-    member->fC4 = 1u;
+    member->is_text_set = 1u;
     return 1u;
 }
 

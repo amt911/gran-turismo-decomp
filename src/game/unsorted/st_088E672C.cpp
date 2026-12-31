@@ -110,7 +110,7 @@ GT_FUNCTION(0x088E9520u, sort_entry_indices, Void, (Game &game, Ptr<Object_08865
             const u32 previous = u16_at(game, cell - 2u);
             const u32 current = *cell;
             const Ptr<Object_088D9B9C_table> entries = object->slot_table;
-            if (compare_by_sort_key(game, address_of(entries->f0[current]), context, address_of(entries->f0[previous])) != 0u) {
+            if (compare_by_sort_key(game, address_of(entries->entries[current]), context, address_of(entries->entries[previous])) != 0u) {
                 const Ptr<u16> swap_cell = word(game, object + 0x138u) + offset;
                 const u32 left = u16_at(game, swap_cell - 2u);
                 const u32 right = *swap_cell;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x088E9A6Cu, update_boost_ratios, Void, (Game &game, Ptr<Object_0886
         return;
     }
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index) {
-        const Ptr<Object_088E7E94> entry = address_of(object->slot_table->f0[index]);
+        const Ptr<Object_088E7E94> entry = address_of(object->slot_table->entries[index]);
         if (entry->linked_object == 0u || entry->entry_type != 1u) continue;
         if (is_effective_flag_set(game, entry) != 0u) {
             update_boost_ratio(game, object, start, static_cast<u32>(index));
@@ -197,7 +197,7 @@ GT_FUNCTION(0x088EAC34u, Class_08CC3800_send_request, Word, (Game &game, Ptr<Obj
     put(game, frame.at(0x230u), object);
     const Ptr<Object_08B089DC> key = object->fA8;
     const Ptr<Object_088EAB7C_vtable> table = manager->method_table;
-    const u32 handler = table->f28;
+    const u32 handler = table->send_request;
     const u32 owner = func_08B08AC0(game, key);
     if (call_address(game, handler, {manager, frame.at(0u), key, owner, size, flag}).v0 == 0u) {
         return 0u;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x088EB530u, update_record_ready_flags, Void, (Game &game, Ptr<Objec
         const Ptr<Object_088EB530_record> record = call_virtual(game, object, 0x50u, {object, 0xFFFFFFFFu}).v0;
         gt_libc_page_heap_heap_lock(game, lock);
         if (record != 0u) {
-            const Ptr<Object_088EB530_manager> manager = object->f538;
+            const Ptr<Object_088EB530_manager> manager = object->manager;
             record->f1C = call_virtual(game, manager, 0x98u, {manager}).v0;
             s32 used = 0;
             for (u32 i = 0u; i != 4u; ++i) used += record->f0[i] != 0u ? 1 : 0;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x088EB530u, update_record_ready_flags, Void, (Game &game, Ptr<Objec
             u32 flag_5B8 = 1u;
             u32 flag_5B9 = 1u;
             for (u32 i = 0u; i != 4u; ++i) {
-                const Ptr<Object_088EB530_slot> slot = object->f5A8[i];
+                const Ptr<Object_088EB530_slot> slot = object->slots[i];
                 if (slot == 0u) continue;
                 last_loaded = slot->f6;
                 if (last_loaded != 0u) continue;

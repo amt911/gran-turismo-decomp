@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(object));
     const Ptr<Object_08BCF958_1> inner = address_of(object->inner_object);
     object->inner_object.f0 = 0u;
-    inner->f4.f0 = 0u;
+    inner->next.f0 = 0u;
     object->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
     object->f30 = 0x08BD0C84u;
     object->f38 = first;
@@ -96,10 +96,10 @@ GT_FUNCTION(0x08BD25E4u, create_shared_object_2, Void, (Game &game, Ptr<Object_0
     RecursiveLock_acquire(game, address_of(owner->f0));
     owner->f0.node.f0 += 1u;
     RecursiveLock_release(game, address_of(owner->f0));
-    pair->f0 = control;
+    pair->control = control;
     RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
-    if (pair->f0 == 0u) call_virtual(game, object, 4u, {object});
+    if (pair->control == 0u) call_virtual(game, object, 4u, {object});
     RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
     assign_shared_pointer_with_owner_refcount(game, pair, inner, object);

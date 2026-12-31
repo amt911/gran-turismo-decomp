@@ -71,13 +71,13 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
         Ptr<Object_08AD7E28_record> previous = 0u;
         s32 index = 0;
         do {
-            const bool below = level < s16(record->f2);
-            if (!below && s16(record->f4) >= level) {
+            const bool below = level < s16(record->start_level);
+            if (!below && s16(record->end_level) >= level) {
                 put8(game, self + 9u, static_cast<u32>(index));
                 self->f19 = 0xFFFFFFFFu;
                 break;
             }
-            if (previous != 0u && s16(previous->f4) < level && below) {
+            if (previous != 0u && s16(previous->end_level) < level && below) {
                 const s32 upper = static_cast<s8>(index);
                 put8(game, self + 9u, static_cast<u32>(upper - 1));
                 self->f19 = static_cast<u32>(upper);
@@ -100,10 +100,10 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
     u32 left = 0u;
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_08AD7E28_entry> entry = self + 4u + i * 0x10u;
-        const s32 next = entry->f5;
-        const s32 old = entry->f4;
+        const s32 next = entry->next_index;
+        const s32 old = entry->old_index;
         left = static_cast<u32>(old);
-        entry->f4 = static_cast<u32>(next);
+        entry->old_index = static_cast<u32>(next);
         if (next >= 0) {
             low_word_before(game, left);
             const u32 known = call_virtual(game, self, 0x18u, {self, static_cast<u32>(old), static_cast<u32>(next)}).v0;

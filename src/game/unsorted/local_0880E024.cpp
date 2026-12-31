@@ -21,15 +21,15 @@ s32 trunc_w_s(float value) {
 
 GT_FUNCTION(0x0880E024u, set_glyph_quad, Float, (Game &game, Ptr<Object_0880E024> holder, Ptr<mImageShape> target, u32 index, u32 number, float first, float second)) {
     GT_FRAME(0x30u);
-    const Ptr<Vector4> table = holder->f0;
+    const Ptr<Vector4> table = holder->table;
     const s32 count = trunc_w_s(table->z);
     const Ptr<Vector4> record = table + ((number - static_cast<u32>(count - 1)) << 4);
     (void)set_texcoord_rect(game, target, index, record->x, record->y, record->z, record->w);
-    const Ptr<Vector4> current = holder->f0;
+    const Ptr<Vector4> current = holder->table;
     const float third = hot::psp_mul(record->z, current->x);
     const float fourth = hot::psp_mul(record->w, current->y);
     (void)set_vertex_rect(game, target, index, first, second, third, fourth);
-    return hot::psp_mul(record->z, holder->f0->x);
+    return hot::psp_mul(record->z, holder->table->x);
 }
 
 } // namespace gt::game

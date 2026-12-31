@@ -60,7 +60,7 @@ GT_FUNCTION(0x0880BA98u, set_named_object_enabled_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self);
-        set_named_object_enabled(game, address_of(self->f30), value);
+        set_named_object_enabled(game, address_of(self->named_object), value);
     }
     gt_libc_page_heap_heap_unlock(game, self);
 }
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0880BAD8u, set_entity_rotation_locked, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
-        set_entry_rotation_by_key(game, address_of(self->f30), first_slot->f0, second_slot->f0, scale);
+        set_entry_rotation_by_key(game, address_of(self->entry), first_slot->first_key, second_slot->second_key, scale);
     }
     gt_libc_page_heap_heap_unlock(game, self);
 }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x0880BB94u, set_part_angle_locked, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
-        set_part_angle(game, address_of(self->f30), first_slot->f0, second_slot->f0, angle);
+        set_part_angle(game, address_of(self->part), first_slot->first_key, second_slot->second_key, angle);
     }
     gt_libc_page_heap_heap_unlock(game, self);
 }
@@ -89,11 +89,11 @@ GT_FUNCTION(0x0880BB94u, set_part_angle_locked, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x0880BFC8u, construct_with_source_2, Word, (Game &game, Ptr<Object_0880BFC8> self, u32 source)) {
     {
         GT_FRAME(0x10u);
-        LightMutex_create(game, address_of(self->f0));
+        LightMutex_create(game, address_of(self->light_mutex));
         const Ptr<Object_0880BEB0_1> value = resolve_cached_live_target(game, source);
         func_0880BEC4(game, self + 0x28u, value);
         func_08869988(game, self + 0x30u);
-        self->f204 = source;
+        self->source = source;
         self->f200 = 0u;
     }
     return Holder_make_empty(game, self + 0x208u);
@@ -139,10 +139,10 @@ GT_FUNCTION(0x0880F1F4u, mRaceDisplayFace_setRemainMaxTime, Void, (Game &game, u
     const Ptr<Object_0880F1F4_owner> owner = local_0.f0;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = slot->f0;
-    const Ptr<Object_0880F1F4_target> target = owner->fE8;
+    const Ptr<Object_0880F1F4_target> target = owner->target;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, object, 0x3Cu, {object}).v0;
-    target->f290 = result;
+    target->remain_max_time = result;
     gt_core_holder_destroy(game, &local_0.f0);
 }
 
@@ -228,19 +228,19 @@ GT_FUNCTION(0x0881829Cu, MCalendar_putRunLicenseEvent, Void, (Game &game, u32, u
     const Ptr<Object_08818264> record = func_08817A54(game, node);
     gt_core_holder_destroy(game, &local_0);
 
-    const u32 first_part = parts->f0;
+    const u32 first_part = parts->first_part;
     if (first_part == 0u) gt_core_null_object_check(game);
     const u32 first = call_virtual(game, first_part, 0x44u, {first_part}).v0;
 
-    const u32 second_part = parts->f4;
+    const u32 second_part = parts->second_part;
     if (second_part == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, second_part, 0x44u, {second_part}).v0;
 
-    const u32 optional_part = parts->f8;
+    const u32 optional_part = parts->optional_part;
     u32 optional = 0u;
     if (optional_part != 0u) optional = call_virtual(game, optional_part, 0x44u, {optional_part}).v0;
 
-    const u32 last_part = parts->fC;
+    const u32 last_part = parts->last_part;
     if (last_part == 0u) gt_core_null_object_check(game);
     const u32 last = call_virtual(game, last_part, 0x3Cu, {last_part}).v0;
 

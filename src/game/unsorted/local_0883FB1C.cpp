@@ -64,7 +64,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
     object = pair_value->f4;
     if (object == 0u) gt_core_null_object_check(game);
     {
-        const Ptr<Object_0883FB1C_vtable> vtable = object->f0;
+        const Ptr<Object_0883FB1C_vtable> vtable = object->method_table;
         const u32 function = vtable->fC;
         call_pointer(game, function, {address_of(local_4), object});
     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
             object = pair_value->f0;
             if (object == 0u) gt_core_null_object_check(game);
             {
-                const Ptr<Object_0883FB1C_vtable> vtable = object->f0;
+                const Ptr<Object_0883FB1C_vtable> vtable = object->method_table;
                 const u32 function = vtable->f84;
                 call_pointer(game, function, {address_of(scratch), object, index});
             }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
             u32 candidate_length = word(game, candidate - 0xCu);  // s0
             const Ptr<Object_0883FB1C_shorter> shorter = (candidate_length < listed_length) ? frame.at(0x18u) : frame.at(0x14u);  // a3 (movz)
             put(game, frame.at(0x18u), candidate_length);
-            const u32 answer = gt_libc_memcmp(game, listed, candidate, shorter->f0);
+            const u32 answer = gt_libc_memcmp(game, listed, candidate, shorter->length);
             if (answer == 0u) {
                 const Ptr<Object_0883FB1C_listed_length> previous_length = listed_length;
                 listed_length = slot_8;  // s1 (the delay slot loads it on both paths)

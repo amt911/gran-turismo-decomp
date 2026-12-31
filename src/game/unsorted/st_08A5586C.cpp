@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A58794u, stRecord_copy_bytes, Word, (Game &game, Ptr<Object_08A5
         if (data == 0u) {
             const Ptr<Object_08A54104_owner> buffer = stream->data_buffer;
             if (buffer == 0u) gt_core_null_object_check(game);
-            data = buffer->fC;
+            data = buffer->base_address;
         }
     }
     return gt_libc_memcpy(game, data + offset, destination, length);

@@ -156,8 +156,8 @@ GT_FUNCTION(0x08979A6Cu, mUpdateContext_reset_state, Word, (Game &game, Ptr<Obje
         call_virtual(game, view, 0x198u, {view});
         const Ptr<Object_0897876C_end_word> first = self->signal_waiter.node.f0;
         const u32 second = self->signal_waiter.node.f4;
-        self->signal_waiter.node.f8.f0 = first;
-        self->signal_waiter.node.f8.f4 = second;
+        self->signal_waiter.node.f8.count = first;
+        self->signal_waiter.node.f8.interrupt_state = second;
         gt_libc_page_heap_heap_lock(game, lock);
         clear_release_handle_holder_list(game, pointer_cast<Object_08BEDD64>(list));
         self->event_list.head = pointer_cast<Object_08BEDE24_1>(list);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0897E0ACu, mTransform_register_members, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->method_table;
-    const u32 set_text = table->f108;
+    const u32 set_text = table->registration_method;
     String_from_text(game, &text, text_08CA334C, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_342(game.rt, game.ctx, address_of(text), frame.at(0u));

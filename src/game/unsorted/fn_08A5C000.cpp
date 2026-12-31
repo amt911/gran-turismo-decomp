@@ -38,14 +38,14 @@ GT_FUNCTION(0x08A5CB28u, get_current_thread_object, Word, (Game &game)) {
     const Ptr<Object_08B5F174> node = find_current_thread_map_node(game, pointer_cast<Object_08C1ECC0>(kMap), frame.at(0u));
     u32 object;
     if (node != kEnd) {
-        object = node->entry.f4;
+        object = node->entry.key;
     } else {
         object = static_cast<u32>(operator_new(game, 8u));
         (void)construct_with_fixed_string(game, object);
         const Ptr<Object_08B5F174> position = lower_bound_current_thread_map(game, kMap, frame.at(0u));
         const u32 key = word(game, frame.at(0u));
         if (position != kEnd && !(static_cast<s32>(key) < static_cast<s32>(position->entry.f0))) {
-            position->entry.f4 = object;
+            position->entry.key = object;
         } else {
             put(game, frame.at(4u), key);
             put(game, frame.at(8u), 0u);

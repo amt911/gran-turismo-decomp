@@ -49,11 +49,11 @@ GT_FUNCTION(0x08907BA8u, collect_entries_in_range, Word, (Game &game, Ptr<Object
     if (index >= 0) {
         for (;;) {
             const Ptr<Object_08907A60_origin> entry = self->records + static_cast<u32>(index) * 124u;
-            const float begin = entry->f4;
+            const float begin = entry->begin;
             const float lap_back = limit - length;
             index = static_cast<s32>(static_cast<u32>(index) + 1u);
             if (!(begin <= limit) || !(found < max)) break;
-            if (limit < entry->f8) {
+            if (limit < entry->upper_bound) {
                 *out = entry;
                 found += 1;
                 ++out;
@@ -102,11 +102,11 @@ GT_FUNCTION(0x08AD735Cu, compute_high_shelf_coefficients, Word, (Game &game, Ptr
     const float third_part = mul_left(root, first);
     const float second_part = mul_left(root, second);
     const float scaled_gain = mul_left(gain, scale);
-    out->f10 = mul_left(third, scale);
-    out->f0 = mul_left(second_part, scaled_gain);
-    out->f4 = mul_right(middle, scaled_gain);
-    out->f8 = mul_left(third_part, scaled_gain);
-    out->fC = mul_left(less_minus, scale);
+    out->fifth_coefficient = mul_left(third, scale);
+    out->first_coefficient = mul_left(second_part, scaled_gain);
+    out->second_coefficient = mul_right(middle, scaled_gain);
+    out->third_coefficient = mul_left(third_part, scaled_gain);
+    out->fourth_coefficient = mul_left(less_minus, scale);
     return result;
 }
 
@@ -128,11 +128,11 @@ GT_FUNCTION(0x08AD7AA0u, compute_peaking_coefficients, Word, (Game &game, Ptr<Ob
     const float down = mul_left(alpha, inverse);
     const float scale = 1.0f / ordered_add(down, 1.0f);
     const float scaled_gain = mul_right(gain, scale);
-    out->f10 = mul_left(1.0f - down, scale);
-    out->f0 = mul_left(high, scaled_gain);
-    out->f4 = mul_left(side, scaled_gain);
-    out->f8 = mul_left(low, scaled_gain);
-    out->fC = mul_left(side, scale);
+    out->fifth_coefficient = mul_left(1.0f - down, scale);
+    out->first_coefficient = mul_left(high, scaled_gain);
+    out->second_coefficient = mul_left(side, scaled_gain);
+    out->third_coefficient = mul_left(low, scaled_gain);
+    out->fourth_coefficient = mul_left(side, scale);
     return result;
 }
 
@@ -168,11 +168,11 @@ GT_FUNCTION(0x08AD7B90u, compute_low_shelf_coefficients, Word, (Game &game, Ptr<
     const float third_part = mul_left(root, first);
     const float second_part = mul_left(root, second);
     const float scaled_gain = mul_left(gain, scale);
-    out->f10 = mul_left(third, scale);
-    out->f0 = mul_left(second_part, scaled_gain);
+    out->fifth_coefficient = mul_left(third, scale);
+    out->first_coefficient = mul_left(second_part, scaled_gain);
     out->f4 = mul_right(middle, scaled_gain);
-    out->f8 = mul_left(third_part, scaled_gain);
-    out->fC = mul_left(less_plus, scale);
+    out->third_coefficient = mul_left(third_part, scaled_gain);
+    out->fourth_coefficient = mul_left(less_plus, scale);
     return result;
 }
 

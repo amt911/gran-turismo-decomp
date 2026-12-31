@@ -93,8 +93,8 @@ GT_FUNCTION(0x08979B08u, mUpdateContext_initialize, Word, (Game &game, Ptr<Objec
 
     const Ptr<Object_0897876C_end_word> field_74 = self->signal_waiter.node.f0;
     const u32 field_78 = self->signal_waiter.node.f4;
-    self->signal_waiter.node.f8.f4 = field_78;
-    self->signal_waiter.node.f8.f0 = field_74;
+    self->signal_waiter.node.f8.interrupt_state = field_78;
+    self->signal_waiter.node.f8.count = field_74;
     put(game, self + 0x90u, 0x01000000u);
     put8(game, self + 0x88u, 0u);
     put(game, self + 0x8Cu, 0u);

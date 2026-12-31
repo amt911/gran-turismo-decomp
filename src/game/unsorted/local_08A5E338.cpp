@@ -40,9 +40,9 @@ GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A
     GT_LOCAL(Object_08C1FC90_2, record, 0xCu);
     const u32 field34 = owner->f34;
     const u32 field3c = owner->f3C;
-    Ptr<Object_08C1FC40> cursor = list->f4;
+    Ptr<Object_08C1FC40> cursor = list->end;
     const u32 field18 = owner->f18;
-    u32 result = list->f8;
+    u32 result = list->capacity;
     first_record.f4 = field34;
     first_record.f0 = field18;
     first_record.f8 = field3c;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A
             cursor->records[0u].f0 = field18;
             cursor->records[0u].f4 = field34;
         }
-        list->f4 = list->f4 + 0xCu;
+        list->end = list->end + 0xCu;
     }
     const u32 begin = owner->f24;
     u32 slot = owner->f28;
@@ -67,8 +67,8 @@ GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A
         const u32 element = *Ptr<u32>{slot};
         result = call_virtual(game, element, 0x14u, {element, address_of(record)}).v0;
         if (result == 0u) continue;
-        cursor = list->f4;
-        result = list->f8;
+        cursor = list->end;
+        result = list->capacity;
         if (cursor == result) {
             result = insert_twelve_byte_record(game, list, cursor, &record);
         } else {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A
                 cursor->records[0u].f0 = result;
                 cursor->records[0u].f8 = third;
             }
-            list->f4 = list->f4 + 0xCu;
+            list->end = list->end + 0xCu;
         }
     } while (slot != begin);
     return result;

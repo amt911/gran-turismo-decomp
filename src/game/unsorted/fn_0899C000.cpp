@@ -72,7 +72,7 @@ GT_FUNCTION(0x0899C254u, mScriptEvent_enlist_class, Word, (Game &game, u32 phase
 GT_FUNCTION(0x0899C2B0u, assign_held_reference_3, Void, (Game &game, u32 owner, Ptr<Object_0899C2B0_1> object)) {
     const u32 member = owner + 0x28u;
     if (member == object) return;
-    gt_core_holder_reset(game, member, object->f0);
+    gt_core_holder_reset(game, member, object->held_reference);
 }
 
 GT_FUNCTION(0x0899C33Cu, mScriptEvent_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_0899C33C_1> source)) {
@@ -588,7 +588,7 @@ GT_FUNCTION(0x0899E370u, mScaleBar_register_members, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(4u);
-    const u32 set_name = object->method_table->f108;
+    const u32 set_name = object->method_table->registration_method;
     String_from_text(game, text, text_08CA496C, frame.at(1u));
     call_address(game, set_name, {object, text});
     const u32 data = word(game, text);

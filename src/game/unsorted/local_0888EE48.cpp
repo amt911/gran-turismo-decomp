@@ -108,7 +108,7 @@ GT_FUNCTION(0x0888EE48u, load_replay_records_and_car_parameters, Word, (Game &ga
 GT_FUNCTION(0x08A2E8CCu, mPDINetwork_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 make = table->f108;  // the slot, read before the call (its delay slot)
+    const u32 make = table->registration_method;  // the slot, read before the call (its delay slot)
     String_from_text(game, frame.at(4u), text_08CAC3BC, frame.at(1u));
     call_pointer(game, make, {self, frame.at(4u)});
     const u32 made = word(game, frame.at(4u));

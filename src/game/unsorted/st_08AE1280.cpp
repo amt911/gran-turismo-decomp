@@ -195,7 +195,7 @@ GT_FUNCTION(0x08AE430Cu, mark_matching_voices, Void, (Game &game, Ptr<Object_08A
             if (group_matches || (voice->f18 == id && static_cast<u32>(voice->f1E) == first_key &&
                                   static_cast<u32>(voice->f20) == second_key)) {
                 if (mode == 1 || mode == 0) {
-                    local_0.f0 = mode == 1 ? 8u : 0xBu;
+                    local_0.kind = mode == 1 ? 8u : 0xBu;
                     dispatch_record_message(game, static_cast<u32>(voice->f1A), &local_0);
                 }
                 voice->f55 = 1u;
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08AE4568u, send_to_same_id_voices, Void, (Game &game, Ptr<Object_0
     const u32 head = g_voice_list;
     const Ptr<Object_08AE3708_current_entry> parent = object->current_entry;
     Ptr<Object_08AE4568_group> group = live_node_111(game.rt, game.ctx, head);
-    const Ptr<Object_08AE3708_slots> header = parent->f10;
-    const s32 id = header->f12;
+    const Ptr<Object_08AE3708_slots> header = parent->slots;
+    const s32 id = header->id;
     while (group != 0u) {
         if (group->f10->f12 == id) {
             Ptr<Object_08AE4568_voice> voice = live_node_111(game.rt, game.ctx, group->f18);

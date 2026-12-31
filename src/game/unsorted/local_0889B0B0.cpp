@@ -42,7 +42,7 @@ GT_FUNCTION(0x0889B0B0u, build_frame_from_points, Void, (Game &game, Ptr<Object_
     self->f0.z = mul_ordered_r2007(az, scale);
     self->f0.x = mul_ordered_r2007(ax, scale);
     self->f0.y = mul_ordered_r2007(ay, scale);
-    const Ptr<Vector3> third = address_of(self->f20);
+    const Ptr<Vector3> third = address_of(self->third_vector);
     cross_product(game, third, address_of(self->f0), &local_0);
     const float tx = third->x, ty = third->y, tz = third->z;
     const float third_length = add_ordered_r2007(add_ordered_r2007(psp_mul(tx, tx), psp_mul(ty, ty)), psp_mul(tz, tz));
@@ -54,11 +54,11 @@ GT_FUNCTION(0x0889B0B0u, build_frame_from_points, Void, (Game &game, Ptr<Object_
     self->fC = 0u;
     self->f1C = 0u;
     self->f2C = 0u;
-    self->f30 = origin->x;
-    self->f34 = origin->y;
+    self->origin_x = origin->x;
+    self->origin_y = origin->y;
     const float origin_z = origin->z;
     self->f3C = one;
-    self->f38 = origin_z;
+    self->origin_z = origin_z;
 }
 
 // Runs a pass over the state block in its frame: calls 08B7470C once, then loops 08B7394C; a status other than 0/5 or a non-zero

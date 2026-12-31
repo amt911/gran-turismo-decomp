@@ -30,7 +30,7 @@ GT_FUNCTION(0x088A26E0u, create_car_in_free_slot, Word, (Game &game, Ptr<Object_
     const u32 slot = static_cast<u32>(index);
     const Ptr<Object_088A1324_array> pool = self->entries;
     flags[slot] = 1u;
-    const Ptr<Object_088A3710> object = address_of(pool->f0[slot]);
+    const Ptr<Object_088A3710> object = address_of(pool->car_slots[slot]);
     const Ptr<s16> indices = self->slot_map;
     indices[key] = slot;
     if (object == 0u) return 0u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088A26E0u, create_car_in_free_slot, Word, (Game &game, Ptr<Object_
         set_car_parameter_2(game, object, extra);
     }
     const Ptr<Object_088A26E0_table> table = object->table;
-    const u32 method = table->f30;
+    const u32 method = table->method;
     low_word_before(game, table);
     high_word_before(game, method);
     if (extra != 0u) {
@@ -66,20 +66,20 @@ GT_FUNCTION(0x088A26E0u, create_car_in_free_slot, Word, (Game &game, Ptr<Object_
 // Allocates and constructs a 0x318-byte object, stores it at object+0x4C4 of the holder's object and ends with
 // 0x0892F0A8(that object, object+0x38+384*(s8)(object+8)).
 GT_FUNCTION(0x088A657Cu, create_and_unpack_record_sections, Void, (Game &game, Ptr<Object_088A657C> holder)) {
-    const Ptr<Object_088A657C_current> object = holder->f0;
+    const Ptr<Object_088A657C_current> object = holder->current;
     Ptr<Object_088A657C_current> current = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0892EFB4> created = static_cast<u32>(operator_new(game, 0x318u));
         clear_allocated_object_fields(game, created);
-        object->f4C4 = created;
-        current = holder->f0;
+        object->created_object = created;
+        current = holder->current;
     }
-    const s32 level = current->f8;
-    const Ptr<Object_0892F0A8_1> record = address_of(current->f38[level]);
+    const s32 level = current->level;
+    const Ptr<Object_0892F0A8_1> record = address_of(current->records[level]);
     low_word_before(game, static_cast<u32>(level) * 128u);
     high_word_before(game, current);
-    unpack_record_sections(game, current->f4C4, record);
+    unpack_record_sections(game, current->created_object, record);
 }
 
 } // namespace gt::game

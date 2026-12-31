@@ -106,7 +106,7 @@ GT_FUNCTION(0x088DC32Cu, wait_for_peers_and_send_course, Word, (Game &game, Ptr<
         if (func_088E4A20(game, self->race_session.channel.node.f4) == 0u) {
             const Ptr<Object_08891080_2> object = word(game, self + 0x148u);
             const Ptr<Object_088DE24C_2> queue = self->race_session.channel.node.f4;
-            const u32 blocker = call_pointer(game, object->method_table->f70, {object}).v0;
+            const u32 blocker = call_pointer(game, object->method_table->slot, {object}).v0;
             func_088E49D0(game, queue, blocker);
             self->online_link_ready = 0u;
             return 0u;

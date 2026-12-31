@@ -51,7 +51,7 @@ using namespace st_088DE8D4;
 // Returns 0 when it is 3 or 0x088DE24C answers 0, else 1.
 GT_FUNCTION(0x088DE8D4u, withdraw_entry, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088E7E94> record = address_of(object->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> record = address_of(object->slot_table->entries[index]);
     if (record->entry_type == 3u) {
         return 0u;
     }
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088E060Cu, copy_entry_object_quad, Word, (Game &game, Ptr<Object_0
     if (signed_of(index) < 0 || !(signed_of(index) < signed_of(func_088D9F80(game, object)))) {
         return 0u;
     }
-    const u32 child = object->slot_table->f0[index].linked_object;
+    const u32 child = object->slot_table->entries[index].linked_object;
     if (child == 0u) {
         return 0u;
     }
@@ -129,23 +129,23 @@ GT_FUNCTION(0x088E0A58u, add_items_from_list_records, Void, (Game &game, Ptr<Obj
     }
     const Ptr<Object_08900058> list = func_088FE398(game, word(game, object + 0x14u));
     if (list == 0u) return;
-    const s32 count = signed_of(list->f10);
+    const s32 count = signed_of(list->count);
     if (count <= 0) {
         return;
     }
     s32 index = 0;
     do {
-        const Ptr<Object_088E0A58_record> record = list->f14 + static_cast<u32>(index) * 0x20u;
-        const u32 state = get_element_index_by_key(game, word(game, object + 0x14u), record->f4);
+        const Ptr<Object_088E0A58_record> record = list->record_table + static_cast<u32>(index) * 0x20u;
+        const u32 state = get_element_index_by_key(game, word(game, object + 0x14u), record->state_key);
         if (signed_of(state) >= 0) {
             u32 offset = 0u;
-            for (s32 item = 0; item < record->f8; ++item, offset += 0x30u) {
-                const Ptr<Vector3> entry = record->fC + offset;
+            for (s32 item = 0; item < record->item_count; ++item, offset += 0x30u) {
+                const Ptr<Vector3> entry = record->entries + offset;
                 add_item_for_key(game, object, state, entry, entry + 0x10u, 0u, 0u);
             }
         }
         ++index;
-    } while (index < signed_of(list->f10));
+    } while (index < signed_of(list->count));
 }
 
 // If the owner's list (+0x65C..+0x660) has room, stamps each pending entry (+0x77C, 0x38 bytes) with the time and,
@@ -202,7 +202,7 @@ GT_FUNCTION(0x088E3FB8u, create_object_pair_wrapper, Word, (Game &game)) {
     }
     const Ptr<Object_088E4114_1> primary = make_of_kind_039(game.rt, game.ctx, primary_kind);
     const Ptr<Object_088E4114_2> secondary = make_of_kind_039(game.rt, game.ctx, secondary_kind);
-    if (primary != 0u && fell_back) primary->f534 = 1u;
+    if (primary != 0u && fell_back) primary->is_fallback = 1u;
     if (secondary != 0u) secondary->f534 = 2u;
     Ptr<Object_088E4114> wrapper = 0u;
     if (primary != 0u) {
@@ -250,20 +250,20 @@ GT_FUNCTION(0x088E537Cu, create_and_setup_member, Void, (Game &game, Ptr<Object_
     u32 method;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088E4114_1> inner = self->f0;
-        if (inner->fA4 != 0u) return;
-        inner->fA4 = call_virtual(game, factory, 0x18u, {factory}).v0;
-        Ptr<Object_088E537C_last> member = self->f0->fA4;
+        const Ptr<Object_088E4114_1> inner = self->inner;
+        if (inner->last != 0u) return;
+        inner->last = call_virtual(game, factory, 0x18u, {factory}).v0;
+        Ptr<Object_088E537C_last> member = self->inner->last;
         call_virtual(game, member, 8u, {member, 0x1010u});
-        member = self->f0->fA4;
+        member = self->inner->last;
         // The third argument of these two calls is what the original happens to hold there.
         call_virtual(game, member, 0x14u, {member, self, member->f0});
-        const Ptr<Object_088E4114_1> current = self->f0;
-        member = current->fA4;
+        const Ptr<Object_088E4114_1> current = self->inner;
+        member = current->last;
         call_virtual(game, member, 0x18u, {member, 0x08BB86BCu, current});
-        self->f0->f50C = 0u;
-        self->f0->f508 = 0u;
-        last = self->f0->fA4;
+        self->inner->f50C = 0u;
+        self->inner->f508 = 0u;
+        last = self->inner->last;
         table = Ptr<Object_088E537C_last>(last)->f0;
         method = Ptr<Object_088E537C_table>(table)->f28;
     }

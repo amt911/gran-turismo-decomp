@@ -137,7 +137,7 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
         block->method_table = methods_08CCF8F8;
         block->offset = 0x08C096B0u;
         block->tagged = 0u;
-        entry->entry.f4 = block;
+        entry->entry.key = block;
         local_20 = methods_08CCF8E8;
         put(game, frame.at(0x3Cu), self);
         func_089A9314(game, flag, address_of(local_20));

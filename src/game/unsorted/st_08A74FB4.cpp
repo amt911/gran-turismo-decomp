@@ -138,19 +138,19 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
             hand_over_098(game.rt, game.ctx, result, temporary);
         } else {
             bool needs_copy = false;
-            if (node->entry.f4 != 0u) {
-                const Ptr<Object_08A5D460> cached = node->entry.f4;
+            if (node->entry.key != 0u) {
+                const Ptr<Object_08A5D460> cached = node->entry.key;
                 check_object_098(game.rt, game.ctx, cached, text_08CB0E38);
                 needs_copy = call_virtual(game, cached, 0x28u, {cached}).v0 != 0u;
             }
             if (needs_copy) {
-                const Ptr<Object_08A5D460> cached = node->entry.f4;
+                const Ptr<Object_08A5D460> cached = node->entry.key;
                 check_object_098(game.rt, game.ctx, cached, text_08CB0E38);
                 const u32 temporary = frame.at(0x10u);
                 call_virtual(game, cached, 0x60u, {temporary, cached});
                 hand_over_098(game.rt, game.ctx, result, temporary);
             } else if (result != node + 0x14u) {
-                gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(result), node->entry.f4);
+                gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(result), node->entry.key);
             }
         }
     }

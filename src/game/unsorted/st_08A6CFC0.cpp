@@ -255,7 +255,7 @@ GT_FUNCTION(0x08A70820u, hStreamWriter_register_members, Word, (Game &game, Ptr<
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->method_table;
     const u32 name = frame.at(4u);
-    const u32 method = table->f108;
+    const u32 method = table->registration_method;
     String_from_text(game, name, text_08CB0964, frame.at(1u));
     call_address(game, method, {self, name});
     release_string_097(game.rt, game.ctx, word(game, name), frame.at(0u));

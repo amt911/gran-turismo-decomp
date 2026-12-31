@@ -153,7 +153,7 @@ GT_FUNCTION(0x08C206DCu, Class_08CD2890_build_array_from_stack, Word, (Game &gam
 // Class_08CD2A70_push_integer_value(this, dest): adhoc_new_integer_object of the word at this + 8.
 GT_FUNCTION(0x08C207B0u, Class_08CD2A70_push_integer_value, Word, (Game &game, Ptr<Object_08A6166C> self, Ptr<Object_08A61584> destination)) {
     GT_FRAME(0x20u);
-    (void)adhoc_new_integer_object(game, frame.at(0u), self->integer_value.f0);
+    (void)adhoc_new_integer_object(game, frame.at(0u), self->integer_value.count);
     {
         u32 holder = frame.at(0u);
         (void)func_08A61584(game, destination, holder);
@@ -178,8 +178,8 @@ GT_FUNCTION(0x08C20910u, Class_08CD2F20_build_map_from_stack, Void, (Game &game,
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A61584_1, sp, 0u);
     hMap_new_object(game, &sp.holder);
-    Ptr<Object_08C20910_buffer> buffer = func_08A6159C(game, list, object->f8.f0 << 1);
-    const s32 limit = static_cast<s32>(object->f8.f0 << 1);
+    Ptr<Object_08C20910_buffer> buffer = func_08A6159C(game, list, object->f8.count << 1);
+    const s32 limit = static_cast<s32>(object->f8.count << 1);
     if (limit > 0) {
         s32 index = 0;
         do {
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08C20910u, Class_08CD2F20_build_map_from_stack, Void, (Game &game,
             ++buffer;
             call_pointer(game, target, {element, first, second});
             index += 2;
-        } while (index < static_cast<s32>(object->f8.f0 << 1));
+        } while (index < static_cast<s32>(object->f8.count << 1));
     }
     func_08A61584(game, list, &sp);
     gt_core_holder_destroy(game, &sp.holder);
@@ -206,13 +206,13 @@ GT_FUNCTION(0x08C209F0u, Class_08CD2980_call_function_with_arguments, Word, (Gam
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08C209F0_slot_address> slot_address = func_08A6159C(game, handle, self->f8.f0 + 1u);
+    const Ptr<Object_08C209F0_slot_address> slot_address = func_08A6159C(game, handle, self->f8.count + 1u);
     local_0 = handle;
     func_08A61BC0(game, &local_4, address_of(local_0));
     const Ptr<Object_08C209F0_object> object = slot_address->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 function = object->f0->fD0;
-    call_address(game, function, {object, address_of(local_4), self->f8.f0, slot_address + 4u});
+    call_address(game, function, {object, address_of(local_4), self->f8.count, slot_address + 4u});
     return gt_core_holder_destroy(game, &local_4);
 }
 
@@ -233,10 +233,10 @@ GT_FUNCTION(0x08C20A90u, Class_08CD29F8_push_float_value, Word, (Game &game, Ptr
 GT_FUNCTION(0x08C20AD0u, Class_08CD2C78_pop_values_and_push_count, Word, (Game &game, Ptr<Object_08A616FC> self, Ptr<Object_08A61584> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A61584_1, local_0, 0u);
-    u32 count = self->count.f0;
+    u32 count = self->count.count;
     if (static_cast<s32>(count) > 0) {
         func_08A6159C(game, holder, count);
-        count = self->count.f0;
+        count = self->count.count;
         if (static_cast<s32>(count) > 0) {
             u32 spun = 1u;
             for (;;) {
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08C20F98u, Class_08CD2FC0_call_method_with_arguments, Word, (Game 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, block, 4u);
     const Ptr<Object_08C20F98_first> first = func_08A6158C(game, key);
-    const u32 second = func_08A6159C(game, key, self->f8.f0);
+    const u32 second = func_08A6159C(game, key, self->f8.count);
     local_0 = key;
     func_08A61BC0(game, &block, address_of(local_0));
     const Ptr<Object_08C20F98_pointer> pointer = first->f0;
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08C20F98u, Class_08CD2FC0_call_method_with_arguments, Word, (Game 
     const Ptr<Object_08C20F98_table> table = pointer->f0;
     const u32 target = table->fD0;
     low_word_before(game, table);
-    call_address(game, target, {pointer, address_of(block), self->f8.f0, second});
+    call_address(game, target, {pointer, address_of(block), self->f8.count, second});
     return gt_core_holder_destroy(game, &block);
 }
 
@@ -490,7 +490,7 @@ GT_FUNCTION(0x08C21AC0u, Class_08CD3060_create_array_with_capacity, Word, (Game 
     hArray_new_object(game, &local_0.holder);
     const Ptr<Object_08C21AC0_object> object = local_0.holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    reserve_word_vector_capacity(game, address_of(object->f14), self->capacity.f0);
+    reserve_word_vector_capacity(game, address_of(object->f14), self->capacity.count);
     func_08A61584(game, out, &local_0);
     return gt_core_holder_destroy(game, &local_0.holder);
 }
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08C21D48u, Class_08CD2B10_assign_array_to_targets, Word, (Game &ga
     GT_LOCAL(u32, wrap_ref, 0x18u);
 
     const Ptr<u32> self_slot = func_08A6158C(game, vm);
-    const Ptr<u32> arguments = func_08A6159C(game, vm, record->f8.f0);
+    const Ptr<u32> arguments = func_08A6159C(game, vm, record->f8.count);
     Holder_copy_3(game, address_of(self_ref), self_slot);
     Ptr<Object_08A8220C> self = *self_slot;
     if (self == 0u) gt_core_null_object_check(game);
@@ -567,7 +567,7 @@ GT_FUNCTION(0x08C21D48u, Class_08CD2B10_assign_array_to_targets, Word, (Game &ga
         gt_core_holder_destroy(game, &wrap_ref);
     }
     self = self_ref.core;
-    const s32 count = static_cast<s32>(record->f8.f0);
+    const s32 count = static_cast<s32>(record->f8.count);
     if (self == 0u) gt_core_null_object_check(game);
     const s32 held = static_cast<s32>(call_virtual(game, self, kSizeSlot, {self}).v0);
 
@@ -676,7 +676,7 @@ GT_FUNCTION(0x08C221B0u, Class_08CD2F98_assign_list_to_targets, Void, (Game &gam
         destroy(holder);
     };
 
-    const Ptr<Object_08C221B0_last_slot> targets = func_08A6159C(game, thread, self->target_index.f0);
+    const Ptr<Object_08C221B0_last_slot> targets = func_08A6159C(game, thread, self->target_index.count);
     const Ptr<u32> source = func_08A6158C(game, thread);
     Holder_copy_3(game, address_of(value), source);
     const Ptr<Object_08A8220C> object = *source;
@@ -690,7 +690,7 @@ GT_FUNCTION(0x08C221B0u, Class_08CD2F98_assign_list_to_targets, Void, (Game &gam
     }
 
     const u32 list = value.core;
-    const s32 count = static_cast<s32>(self->target_index.f0);
+    const s32 count = static_cast<s32>(self->target_index.count);
     report_null(list);
     const s32 total = static_cast<s32>(call_pointer(game, method(list, 0x7Cu), {list}).v0);
     const s32 last = count - 1;

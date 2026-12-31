@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B14A18u, Class_08CD7D60_read_stream_file, Word, (Game &game, Ptr
     const Ptr<Object_08B1297C_state> file = holder->state;
     u32 wanted = request->f4;
     const u32 destination = request->f0;
-    const u32 left = file->fC;
+    const u32 left = file->length;
     if (left < wanted) wanted = left;
     u32 id = refresh_verified_slot(game, stream);
     if (id != file->f10) {
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B14A18u, Class_08CD7D60_read_stream_file, Word, (Game &game, Ptr
     u32 count = 0u;
     bool finished = false;
     if (static_cast<s32>(id) > 0) {
-        const u32 offset = file->f4;
+        const u32 offset = file->offset;
         const u32 last_block = ((wanted != 0u ? wanted - 1u : 0u) + offset) >> 16;
         u32 block = offset >> 16;
         bool cached = true;
@@ -74,12 +74,12 @@ GT_FUNCTION(0x08B14A18u, Class_08CD7D60_read_stream_file, Word, (Game &game, Ptr
             } while (!(last_block < block));
         }
         if (cached) {
-            count = read_file_with_retry(game, file->f0, destination, wanted);
+            count = read_file_with_retry(game, file->handle, destination, wanted);
             if (count == wanted) finished = id == refresh_verified_slot(game, stream);
         }
         if (!finished) (void)reopen_file_at_next_offset(game, stream, holder);
     }
-    if (!finished) count = read_file_with_retry(game, file->f0, destination, wanted);
+    if (!finished) count = read_file_with_retry(game, file->handle, destination, wanted);
 
     if (static_cast<s32>(count) < 0) {
         const u32 error = classify_status_code(game, count);
@@ -89,13 +89,13 @@ GT_FUNCTION(0x08B14A18u, Class_08CD7D60_read_stream_file, Word, (Game &game, Ptr
     if (count == 0u) {
         return 0u;
     }
-    const u32 source = file->f4 + file->f8;
+    const u32 source = file->offset + file->current_offset;
     xor_with_keystream(game, source, destination, count);
     platform::dcache_writeback_range(game, destination, count);
-    const u32 position = file->f8;
-    const u32 remaining = file->fC;
-    file->fC = remaining - count;
-    file->f8 = count + position;
+    const u32 position = file->current_offset;
+    const u32 remaining = file->length;
+    file->length = remaining - count;
+    file->current_offset = count + position;
     return count;
 }
 
@@ -945,7 +945,7 @@ GT_FUNCTION(0x08B1734Cu, Class_08CD91A0_publish_current_pair_and_signal, Word, (
 GT_FUNCTION(0x08B173ECu, run_worker_loop, Word, (Game &game, Ptr<Object_08B17240> self)) {
     GT_FRAME(0x10u);
     for (;;) {
-        wait_for_signal_locked(game, address_of(self->f18D4));
+        wait_for_signal_locked(game, address_of(self->signal));
         const u32 flag = u8_at(game, self + 0x19DCu);
         if (flag == 0u) return flag;
         set_field_and_run_locked(game, self);

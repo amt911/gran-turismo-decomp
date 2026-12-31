@@ -287,10 +287,10 @@ GT_FUNCTION(0x08AE87F8u, accumulate_fractional_steps, Void, (Game &game, Ptr<Obj
     const float second_factor = g_fractional_step_second_factor;
     Ptr<Object_08AE87F8_record> record = source + 0x1Au;
     for (s32 i = 3; i >= 0; --i) {
-        if (record->f6 != 0) {
-            const float numerator = static_cast<float>(record->f8);
+        if (record->weight != 0) {
+            const float numerator = static_cast<float>(record->numerator);
             const float scaled = psp_mul(psp_mul(psp_mul(scale, numerator), first_factor), second_factor);
-            const float step = scaled / static_cast<float>(record->fA);
+            const float step = scaled / static_cast<float>(record->denominator);
             const float total = *slot + step;
             const float whole = static_cast<float>(gt::trunc_word(total));  // trunc.w.s then cvt.s.w
             *slot = total - whole;

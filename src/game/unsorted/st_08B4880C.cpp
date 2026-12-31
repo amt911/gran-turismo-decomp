@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B48944u, relocate_record_list, Void, (Game &game, Ptr<Object_08B
 
 // (object, x): converts x by the mode at object+0x10: modes 1 and 2 scale it, modes 3 and 4 give 100 / x, others keep it.
 GT_FUNCTION(0x08B48FA0u, convert_fuel_value, Float, (Game &game, Ptr<Object_08B48FA0> self, float input)) {
-    const s32 mode = signed_of(self->f10);
+    const s32 mode = signed_of(self->mode);
     float result = input;
     if (mode == 2) {
         result = input * float_of(0x3E61413Bu);

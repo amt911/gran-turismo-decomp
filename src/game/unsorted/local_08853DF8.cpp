@@ -41,7 +41,7 @@ GT_FUNCTION(0x08853DF8u, mCarParameter_RearBrakeBalanceLevel, Word, (Game &game,
     if (count > 0) {
         const u32 entry = looked_up_018(game, address_of(local_8), key);
         const Ptr<Object_08853DF8_block> block = CarParameter_selected_block_address(game, entry);
-        const u32 source = object_pointer->f0;
+        const u32 source = object_pointer->rear_brake_balance_level;
         if (source == 0u) gt_core_null_object_check(game);
         const GuestResult result = call_virtual(game, source, 0x3Cu, {source});
         block->f162 = result.v0;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08853EFCu, mCarParameter_ABSCorneringControlLevel, Word, (Game &ga
     if (count > 0) {
         const u32 entry = looked_up_018(game, address_of(local_8), key);
         const Ptr<Object_08853EFC_block> block = CarParameter_selected_block_address(game, entry);
-        const u32 source = object_pointer->f0;
+        const u32 source = object_pointer->abs_cornering_level;
         if (source == 0u) gt_core_null_object_check(game);
         const GuestResult result = call_virtual(game, source, 0x3Cu, {source});
         block->f163 = result.v0;

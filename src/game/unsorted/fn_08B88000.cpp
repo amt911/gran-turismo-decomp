@@ -1152,7 +1152,7 @@ GT_FUNCTION(0x08B89990u, mRaceSpec_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B89998u, mRaceSpec_get_class, Word, (Game &game, Ptr<mRaceSpec> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return mRaceSpec_the_class(game);
     return value;
 }
@@ -1335,7 +1335,7 @@ GT_FUNCTION(0x08B89CB0u, mCalendar_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B89CB8u, mCalendar_get_class, Word, (Game &game, Ptr<mCalendar> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return mCalendar_the_class(game);
     return value;
 }
@@ -1698,7 +1698,7 @@ GT_FUNCTION(0x08B8B0BCu, insertion_sort_by_halfword_vector, Void, (Game &game, P
     constexpr u32 kElement = 0x18u;
     GT_FRAME(0x80u);
     if (first == last) return;
-    Ptr<Object_08B8AFE8> current = address_of(first->f18);
+    Ptr<Object_08B8AFE8> current = address_of(first->current_entry);
     if (current == last) return;
     do {
         // The value: the element's two words and a copy of its vector (frame + 0x28: begin, end, capacity).
@@ -1714,7 +1714,7 @@ GT_FUNCTION(0x08B8B0BCu, insertion_sort_by_halfword_vector, Void, (Game &game, P
         put(game, frame.at(0x30u), block + bytes);
         const u32 block_end = copy_halfwords(game, pointer_cast<u16>(current->range.begin), current->range.end, block);
         put(game, frame.at(0x2Cu), block_end);
-        const u32 below = is_lexicographically_less(game, word(game, frame.at(0x28u)), block_end, pointer_cast<u16>(first->f8.begin), first->f8.end);
+        const u32 below = is_lexicographically_less(game, word(game, frame.at(0x28u)), block_end, pointer_cast<u16>(first->key.begin), first->key.end);
         Ptr<Object_08B8AFE8> next = current + kElement;
         if (below != 0u) {
             // Smaller than the first element: slide [first, current) up by one, the value takes the first slot.
@@ -1729,7 +1729,7 @@ GT_FUNCTION(0x08B8B0BCu, insertion_sort_by_halfword_vector, Void, (Game &game, P
             }
             first->f0 = word(game, frame.at(0x20u));
             first->f4 = word(game, frame.at(0x24u));
-            if (first + 8u != frame.at(0x28u)) (void)assign_halfword_vector(game, address_of(first->f8), frame.at(0x28u));
+            if (first + 8u != frame.at(0x28u)) (void)assign_halfword_vector(game, address_of(first->key), frame.at(0x28u));
         } else {
             // A second copy of the value at frame + 8, then the unguarded linear insert against it.
             put(game, frame.at(8u), word(game, frame.at(0x20u)));
@@ -1787,7 +1787,7 @@ GT_FUNCTION(0x08B8B630u, push_heap_record, Void, (Game &game, Ptr<Object_08B8B63
     }
     while (!done) {
         const Ptr<Object_08B8B630> parent_slot = slot(static_cast<u32>(parent));
-        const bool parent_less = is_lexicographically_less(game, pointer_cast<u16>(parent_slot->f8.begin), parent_slot->f8.end, pointer_cast<u16>(value->f8.begin), value->f8.end) != 0u;
+        const bool parent_less = is_lexicographically_less(game, pointer_cast<u16>(parent_slot->key.begin), parent_slot->key.end, pointer_cast<u16>(value->f8.begin), value->f8.end) != 0u;
         if (!parent_less) {
             tail = place_value();
             break;
@@ -1796,7 +1796,7 @@ GT_FUNCTION(0x08B8B630u, push_heap_record, Void, (Game &game, Ptr<Object_08B8B63
         const u32 parent_second = parent_slot->f4;
         put(game, slot(hole), parent_first);
         put(game, slot(hole) + 4u, parent_second);
-        assign_vector(slot(hole) + 8u, address_of(parent_slot->f8));
+        assign_vector(slot(hole) + 8u, address_of(parent_slot->key));
         hole = static_cast<u32>(parent);
         if (static_cast<s32>(top) >= static_cast<s32>(hole)) {
             tail = place_value();
@@ -1835,13 +1835,13 @@ GT_FUNCTION(0x08B8B7B4u, adjust_heap_by_halfword_vector, Void, (Game &game, Ptr<
         const Ptr<Object_08B8B630> left = first + 24u * left_index;    // s1
         const Ptr<Object_08B8B630> right = first + 24u * child;        // s0
         // The four argument loads sit before the jal (a3 in its delay slot); the comparator gets right first.
-        const bool left_chosen = is_lexicographically_less(game, pointer_cast<u16>(right->f8.begin), right->f8.end, pointer_cast<u16>(left->f8.begin), left->f8.end) != 0u;
+        const bool left_chosen = is_lexicographically_less(game, pointer_cast<u16>(right->key.begin), right->key.end, pointer_cast<u16>(left->key.begin), left->key.end) != 0u;
         const Ptr<Object_08B8B630> chosen = left_chosen ? left : right;
-        const Ptr<Object_088219F8> chosen_tail = address_of(chosen->f8);
+        const Ptr<Object_088219F8> chosen_tail = address_of(chosen->key);
         const Ptr<Object_08B8B630> destination = first + 24u * hole;
         destination->f0 = chosen->f0;
         destination->f4 = chosen->f4;
-        if (destination + 8u != chosen_tail) (void)assign_halfword_vector(game, address_of(destination->f8), chosen_tail);
+        if (destination + 8u != chosen_tail) (void)assign_halfword_vector(game, address_of(destination->key), chosen_tail);
         position = left_chosen ? left_index : child;
         hole = position;
         child = 2u * hole + 2u;
@@ -1852,7 +1852,7 @@ GT_FUNCTION(0x08B8B7B4u, adjust_heap_by_halfword_vector, Void, (Game &game, Ptr<
         const Ptr<Object_08B8B630> destination = first + 24u * position;
         destination->f0 = source->f0;
         destination->f4 = source->f4;
-        if (destination + 8u != source + 8u) (void)assign_halfword_vector(game, address_of(destination->f8), address_of(source->f8));
+        if (destination + 8u != source + 8u) (void)assign_halfword_vector(game, address_of(destination->key), address_of(source->key));
         position = single;
     }
     const u32 record = frame.at(8u);           // sp + 8: the temporary record, its vector at +8 (sp + 0x10)

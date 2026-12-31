@@ -36,42 +36,42 @@ GT_FUNCTION(0x08BB2660u, assign_counted_handle, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB1D0C_2, local_0, 0u);
     const Ptr<Object_08BB2660_head> incoming = other->f0;
-    if (incoming != 0u) incoming->f10 += 1u;
-    const Ptr<Object_08BB2660_head> old = self->f0;
-    self->f0 = incoming;
+    if (incoming != 0u) incoming->use_count += 1u;
+    const Ptr<Object_08BB2660_head> old = self->head;
+    self->head = incoming;
     if (old != 0u) {
-        const u32 uses = old->f10 - 1u;
-        old->f10 = uses;
+        const u32 uses = old->use_count - 1u;
+        old->use_count = uses;
         if (uses == 0u) {
-            const Ptr<Object_08BB2660_head> link = old->fC;
+            const Ptr<Object_08BB2660_head> link = old->previous;
             const Ptr<Object_08BB3B64> pool = get_size_class_pools(game);
             local_0.key = 4u;
             Ptr<Object_08BB2660_entry> node = pool->entry;
-            if (node == 0u || node->f10 != 4u) {
-                node = Ptr<Object_08BB2660_given_v2>(find_upper_bound(game, pointer_cast<u32>(pool->map.f0), pool->map.f4, &local_0, 0x08BB1B40u))->f0;
+            if (node == 0u || node->type != 4u) {
+                node = Ptr<Object_08BB2660_given_v2>(find_upper_bound(game, pointer_cast<u32>(pool->map.begin), pool->map.end, &local_0, 0x08BB1B40u))->f0;
                 pool->entry = node;
             }
             if (link != 0u) {
-                const u32 count = node->f1C - 1u;
-                const Ptr<Object_08BB2660_head> head = node->fC;
-                node->f1C = count;
-                link->f0 = head;
-                node->fC = link;
+                const u32 count = node->count - 1u;
+                const Ptr<Object_08BB2660_head> head = node->next;
+                node->count = count;
+                link->next = head;
+                node->next = link;
             }
-            old->fC = 0u;
+            old->previous = 0u;
             release_node_chain(game, pointer_cast<Object_08BB1FF0>(old));
             const Ptr<Object_08BB3B64> handles = get_size_class_pools(game);
             local_0.key = 0x14u;
             Ptr<Object_08BB2660_entry> entry = handles->entry;
-            if (entry == 0u || entry->f10 != 0x14u) {
-                entry = Ptr<Object_08BB2660_given>(find_upper_bound(game, pointer_cast<u32>(handles->map.f0), handles->map.f4, &local_0, 0x08BB1B40u))->f0;
+            if (entry == 0u || entry->type != 0x14u) {
+                entry = Ptr<Object_08BB2660_given>(find_upper_bound(game, pointer_cast<u32>(handles->map.begin), handles->map.end, &local_0, 0x08BB1B40u))->f0;
                 handles->entry = entry;
             }
-            const u32 count = entry->f1C - 1u;
-            const Ptr<Object_08BB2660_head> head = entry->fC;
-            entry->f1C = count;
-            old->f0 = head;
-            entry->fC = old;
+            const u32 count = entry->count - 1u;
+            const Ptr<Object_08BB2660_head> head = entry->next;
+            entry->count = count;
+            old->next = head;
+            entry->next = old;
         }
     }
 }

@@ -21,7 +21,7 @@ GT_FUNCTION(0x088A5748u, release_and_clear_held_object, Void, (Game &game, Ptr<O
     const Ptr<Object_0892C4B8_1> current = self->level_record;
     if (current != 0u) {
         const Ptr<Object_088A5748_table> table = current->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);  // v0 holds the table, not the target, when the method starts
         call_address(game, method, {current});
     }

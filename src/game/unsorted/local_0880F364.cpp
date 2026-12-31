@@ -31,29 +31,29 @@ GT_FUNCTION(0x0880F364u, mRaceDisplayFace_startJackpot, Void, (Game &game, u32, 
     mRaceDisplayFace_holder_from_2(game, &object_holder, source);
     const Ptr<Object_0880F364_object> object = object_holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0880F364_member> member = object->fE8;
+    const Ptr<Object_0880F364_member> member = object->member;
     GT_LOCAL(u32, handle_holder, 0u);
     mWidget_holder_from(game, address_of(handle_holder), args);
     const Ptr<Object_08808D54> handle = handle_holder;
-    member->fC4 = handle;
+    member->handle = handle;
     low_word_before(game, handle);
     gt_core_holder_destroy(game, &handle_holder);
-    Ptr<Object_08808D54> node = func_08968A38(game, member->fC4);
+    Ptr<Object_08808D54> node = func_08968A38(game, member->handle);
     while (node != 0u) {
         const Ptr<u8> name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
         if (static_cast<u32>(gt_libc_strcmp(game, name, text_08C98714)) == 0u) {
-            member->fCC = node;
+            member->node = node;
         } else {
             const Ptr<u8> other_name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
-            if (static_cast<u32>(gt_libc_strcmp(game, other_name, text_08C9871C)) == 0u) member->fC8 = node;
+            if (static_cast<u32>(gt_libc_strcmp(game, other_name, text_08C9871C)) == 0u) member->matched_node = node;
         }
         node = func_08968A38(game, node);
     }
     member->fE = 1u;
     low_word_before(game, 1u);
     const u64 stamp = platform::rtc_get_accumulative_time(game);
-    member->f18 = static_cast<u32>(stamp);
-    member->f1C = static_cast<u32>(stamp >> 32);
+    member->stamp_low = static_cast<u32>(stamp);
+    member->stamp_high = static_cast<u32>(stamp >> 32);
     gt_core_holder_destroy(game, &object_holder.f0);
 }
 

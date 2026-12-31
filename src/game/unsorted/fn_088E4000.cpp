@@ -33,7 +33,7 @@ GT_FUNCTION(0x088E4108u, func_088E4108, Void, (Game &game, Ptr<Object_088E4108> 
 
 GT_FUNCTION(0x088E4114u, func_088E4114, Void, (Game &game, Ptr<Object_088E4114> self, Ptr<Object_088E4114_1> second, Ptr<Object_088E4114_2> first)) {
     self->f4 = first;
-    self->f0 = second;
+    self->inner = second;
 }
 
 GT_FUNCTION(0x088E4120u, func_088E4120, Void, (Game &game, Ptr<Object_088DE24C_2> inner)) {
@@ -156,7 +156,7 @@ GT_FUNCTION(0x088E44BCu, prepare_pair_for_join, Word, (Game &game, Ptr<Object_08
     }
     const Ptr<Object_088E43D0_helper> b_object = pair_value->partner;
     if (b_object != 0u) {
-        const u32 b_function = b_object->f0->f24;
+        const u32 b_function = b_object->method_table->f24;
         const u32 b_state = func_08B08A94(game, world);
         const u32 b_extra = func_088D4808(game);
         if (call_address(game, b_function, {b_object, b_state, b_extra}).v0 == 0u) {
@@ -268,7 +268,7 @@ GT_FUNCTION(0x088E49D0u, func_088E49D0, Void, (Game &game, Ptr<Object_088DE24C_2
 }
 
 GT_FUNCTION(0x088E49D8u, func_088E49D8, Word, (Game &game, Ptr<Object_088E49D8> member)) {
-    const Ptr<Object_088ECB44> inner = member->f0;
+    const Ptr<Object_088ECB44> inner = member->inner;
     return u8_at(game, inner + 1300u);
 }
 
@@ -381,7 +381,7 @@ GT_FUNCTION(0x088E4EF8u, set_up_world_from_parameter, Word, (Game &game, Ptr<Obj
     }
     const Ptr<Object_088E43D0_helper> second = pair_value->partner;
     if (second != 0u) {
-        const u32 second_slot = second->f0->f24;
+        const u32 second_slot = second->method_table->f24;
         const u32 second_state = func_08B08A94(game, world);
         const u32 second_size = func_088D4808(game);
         if (call_address(game, second_slot, {second, second_state, second_size}).v0 == 0u) {
@@ -395,7 +395,7 @@ GT_FUNCTION(0x088E4EF8u, set_up_world_from_parameter, Word, (Game &game, Ptr<Obj
         return 0u;
     }
     const Ptr<Object_088E43D0_helper> b = pair_value->partner;
-    if (b != 0u && call_pointer(game, b->f0->f28, {b, 0u}).v0 == 0u) {
+    if (b != 0u && call_pointer(game, b->method_table->f28, {b, 0u}).v0 == 0u) {
         return 0u;
     }
     pair_value->f0->f530 = 1u;
@@ -432,8 +432,8 @@ GT_FUNCTION(0x088E5148u, set_halfword_data, Void, (Game &game, Ptr<Object_088DE2
 
 GT_FUNCTION(0x088E51D0u, send_code_and_clear_flag, Void, (Game &game, Ptr<Object_088E49D8> self, u32 argument_value)) {
     GT_FRAME(0x10u);
-    if (is_match_id_confirmed_2(game, pointer_cast<u32>(self)) != 0u) send_code_header_to_host(game, self->f0, argument_value);
-    const Ptr<Object_088ECB44> owner = self->f0;
+    if (is_match_id_confirmed_2(game, pointer_cast<u32>(self)) != 0u) send_code_header_to_host(game, self->inner, argument_value);
+    const Ptr<Object_088ECB44> owner = self->inner;
     owner->f514 = 0u;
 }
 
@@ -517,7 +517,7 @@ GT_FUNCTION(0x088E5AE8u, release_members_2, Word, (Game &game, Ptr<Object_088DE2
         obj = self->f0;
         if (obj != 0u) {
             tail = true;
-            target = obj->method_table->f4;
+            target = obj->method_table->destroy_handler;
         }
     }
     if (tail) {
@@ -624,7 +624,7 @@ GT_FUNCTION(0x088E6250u, Class_08C89E7C_step_pair_state_machines, Word, (Game &g
             switch (object->state) {
             case 1u: {
                 const Ptr<Object_088E6250_table> table = object->table;
-                const u32 target = table->f90;
+                const u32 target = table->target;
                 const u32 first = index == 0u && object->f534 != 1u ? 1u : 0u;
                 // v0 and v1 both hold the table at this call
                 low_word_before(game, table);
@@ -694,7 +694,7 @@ GT_FUNCTION(0x088E649Cu, set_record_byte_on_both, Void, (Game &game, Ptr<Object_
         }
         gt_libc_page_heap_heap_lock(game, second + 0xECu);
         const Ptr<Object_088E43D0_helper> owner = self->partner;
-        const Ptr<Object_088E649C_member> member = call_pointer(game, owner->f0->f50, {owner, 0xFFFFFFFFu}).v0;
+        const Ptr<Object_088E649C_member> member = call_pointer(game, owner->method_table->f50, {owner, 0xFFFFFFFFu}).v0;
         if (member != 0u) member->fA = static_cast<u8>(value);
     }
     gt_libc_page_heap_heap_unlock(game, self->partner + 0xECu);

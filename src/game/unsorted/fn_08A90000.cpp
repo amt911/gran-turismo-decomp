@@ -191,10 +191,10 @@ GT_FUNCTION(0x08A90BF4u, set_weak_smart_pointer, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         if (x != 0u) (void)gt_core_object_retain_weak(game, x);
-        const u32 answer = self->f14;
+        const u32 answer = self->weak_pointer;
         if (answer != 0u) (void)gt_core_object_release_weak(game, answer);
     }
-    self->f14 = x;
+    self->weak_pointer = x;
 }
 
 // 0x08A90C48 (self = a0, source = a1): 0x08A782D8(self, source) then vtable 0x08CB6C98 at self+0 and +0x14 = 0. The two
@@ -598,14 +598,14 @@ GT_FUNCTION(0x08A9223Cu, hClass_set_slot_reference_by_kind, Void, (Game &game, P
         if (kind < 0x1A) {
             const Ptr<Object_08A9223C_slot> slot = (static_cast<u32>(kind) << 2) + self + 0x3Cu;
             u32 kept = 0u;
-            const u32 reference = value->f0;
+            const u32 reference = value->reference;
             if (reference != 0u) {
                 kept = reference;
                 gt_core_object_retain_weak(game, reference);
             }
-            const u32 old = slot->f0[0u];
+            const u32 old = slot->reference[0u];
             if (old != 0u) gt_core_object_release_weak(game, old);
-            slot->f0[0u] = kept;
+            slot->reference[0u] = kept;
         }
     }
     hModule_notify_and_set_entry_value(game, self, message, value);
@@ -780,8 +780,8 @@ GT_FUNCTION(0x08A92A18u, hClass_clear_and_release_references, Void, (Game &game,
     (void)hModule_clear_and_detach_object(game, self);
     for (u32 i = 0; i < 26u; ++i) {
         const Ptr<Object_08A9223C_slot> slot = self + 60u + 4u * i;
-        if (const u32 object = slot->f0[0u]; object != 0u) (void)gt_core_object_release_weak(game, object);
-        slot->f0[0u] = 0u;
+        if (const u32 object = slot->reference[0u]; object != 0u) (void)gt_core_object_release_weak(game, object);
+        slot->reference[0u] = 0u;
     }
     if (const Ptr<Object_08808D54> object = word(game, self + 56u); object != 0u) (void)gt_core_object_release_weak(game, object);
     put(game, self + 56u, 0u);
@@ -1012,7 +1012,7 @@ GT_FUNCTION(0x08A939F4u, hByteStream_byte_address, Word, (Game &game, Ptr<hByteS
         object = self->holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A939F4_table> table = pointer_cast<Object_08A939F4_table>(object->interface_objects[0u].begin);
-        target = table->fDC;
+        target = table->read_bytes_method;
         low_word_before(game, target);
     }
     return call_pointer(game, target, {object, argument_value}).v0;
@@ -1042,7 +1042,7 @@ GT_FUNCTION(0x08A93A48u, hByteStream_read_bytes, Word, (Game &game, Ptr<hByteStr
             if (stream == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08A939F4_table> vtable = pointer_cast<Object_08A939F4_table>(stream->interface_objects[0u].begin);
             const u32 at = self->cursor;
-            const u32 method = vtable->fDC;
+            const u32 method = vtable->read_bytes_method;
             self->cursor = at + 1u;
             const Ptr<u8> byte = call_pointer(game, method, {stream, at, vtable}).v0;
             const u8 value = *byte;

@@ -61,7 +61,7 @@ GT_FUNCTION(0x089D842Cu, mInterpolator_set_start_delay, Word, (Game &game, Ptr<O
     put_float(game, object + offset, value);
     const Ptr<Object_089D842C_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f198, {object}).v0;
+    return call_address(game, table->delay_setter, {object}).v0;
 }
 
 // Stores the float in +0x84 when the byte at +0x8C is set, else in +0x88, then tail-calls the object's virtual +0x198.
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089D844Cu, mInterpolator_set_end_delay, Word, (Game &game, Ptr<Obj
     put_float(game, object + offset, value);
     const Ptr<Object_089D842C_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f198, {object}).v0;
+    return call_address(game, table->delay_setter, {object}).v0;
 }
 
 // A float of the object's current record. With the byte at +0x8C set, the record is picked by (virtual +0x1C8) - value - 1
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089DA4E0u, mInterpolator_getEndDuration, Float, (Game &game, Ptr<O
     GT_FRAME(0x10u);
     if (object->delay_flag != 0u) {
         const Ptr<Object_089D842C_table> table = object->method_table;
-        const u32 lookup = table->f1D0;
+        const u32 lookup = table->lookup_method;
         const u32 position = call_virtual(game, object, 0x1C8u, {object}).v0 - value;
         low_word_before(game, position);
         const Ptr<Object_089DA4E0_record> record = call_address(game, lookup, {object, position - 1u}).v0;

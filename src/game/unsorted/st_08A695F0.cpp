@@ -26,7 +26,7 @@ GT_FUNCTION(0x08A695F0u, hSymbol_enlist_at_start, Word, (Game &game)) {
 // Loads the field at +0x14 of the object, then the word at +4 of that field, and forwards it to 0x08B77BF4.
 GT_FUNCTION(0x08A695FCu, hSymbol_to_double, DoubleWord, (Game &game, Ptr<hSymbol> self)) {
     const Ptr<Object_08A695FC_field> field = self->symbol_value;
-    const Ptr<Object_08838DA8_1> inner = field->f4;
+    const Ptr<Object_08838DA8_1> inner = field->string;
     return func_08B77BF4(game, pointer_cast<u8>(inner));
 }
 

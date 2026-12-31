@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A01014u, measure_largest_child_size, Word, (Game &game, Ptr<Obje
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     u32 count = 0u;
-    Ptr<Object_08808D54> node = object->fF4;
+    Ptr<Object_08808D54> node = object->first_child;
     while (node != 0u) {
         if ((node->state_flags & 0x1000u) == 0u) {
             ++count;

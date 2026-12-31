@@ -230,12 +230,12 @@ GT_FUNCTION(0x08910864u, compute_segment_slopes, Void, (Game &game, Ptr<Object_0
 // Returns the resulting float, or 0.0f when there is no table or the mode selects zero.
 GT_FUNCTION(0x089109A0u, evaluate_curve, Float, (Game &game, Ptr<Object_089109A0> object, float t)) {
     GT_FRAME(0x20u);
-    const Ptr<Vector4> table = object->f40;
+    const Ptr<Vector4> table = object->table;
     if (table == 0u) return 0.0f;
     const float scale = float_of(0x3E9A209Bu);
     const float exponent = float_of(0x40135D8Eu);
     const auto way = [&](Ptr<Vector4> record) -> float {
-        const s32 mode = object->f46;
+        const s32 mode = object->mode;
         const float b = record->w;
         const float a = record->z;
         const auto logarithmic = [&]() -> float {
@@ -258,7 +258,7 @@ GT_FUNCTION(0x089109A0u, evaluate_curve, Float, (Game &game, Ptr<Object_089109A0
     };
     const float first_key = table->x;
     if (t < first_key) {
-        const s32 below = object->f47;
+        const s32 below = object->below;
         if (below == 1) {
             const float tiny = float_of(0x00800000u);
             float divisor = tiny;
@@ -268,7 +268,7 @@ GT_FUNCTION(0x089109A0u, evaluate_curve, Float, (Game &game, Ptr<Object_089109A0
         if (below == 2) return way(table);
         return 0.0f;
     }
-    const s32 count = object->f44;
+    const s32 count = object->count;
     if (count <= 0) return table[count].y;
     for (s32 k = 0; k != count; ++k) {
         if (t < table[k + 1].x) {
@@ -434,7 +434,7 @@ GT_FUNCTION(0x08911128u, func_08911128, Void, (Game &)) {
 
 GT_FUNCTION(0x08911130u, copy_listener_answer, Word, (Game &game, Ptr<Object_08911130> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08911130_destination> destination = address_of(self->f8C);
+    const Ptr<Object_08911130_destination> destination = address_of(self->destination);
     const Ptr<Object_08911130_source> source = find_first_listener_answer_2(game, pointer_cast<Object_08ABB924>(text_08CA18D8));
     if (source != 0u) {
         const u32 first = source->f4;
@@ -938,7 +938,7 @@ GT_FUNCTION(0x08912F40u, release_links_under_lock, Word, (Game &game, Ptr<Object
             slot->f30.control = 0u;
             release_block(game, head);
             for (u32 part = 0u; part != 3u; ++part) {
-                const Ptr<Object_08912F40_entry> entry = address_of(slot->f0[part]);
+                const Ptr<Object_08912F40_entry> entry = address_of(slot->entries[part]);
                 const u32 link = entry->fC;
                 entry->f0 = 0u;
                 entry->f4 = 0u;

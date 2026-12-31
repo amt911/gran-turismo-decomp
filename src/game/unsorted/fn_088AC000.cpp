@@ -42,10 +42,10 @@ GT_FUNCTION(0x088AC6DCu, resolve_outline_collision, Void, (Game &game, Ptr<Objec
     if (4.0f < std::fabs(height)) {
         return;
     }
-    const float other_z = other->pose.f4;
-    const float self_z = self->pose.f4;
-    const float self_x = self->pose.f8;
-    const float other_x = other->pose.f8;
+    const float other_z = other->pose.x;
+    const float self_z = self->pose.x;
+    const float self_x = self->pose.y;
+    const float other_x = other->pose.y;
     const float radius_self = self->radius;
     const float delta_z = other_z - self_z;
     const float radius_other = other->radius;
@@ -62,8 +62,8 @@ GT_FUNCTION(0x088AC6DCu, resolve_outline_collision, Void, (Game &game, Ptr<Objec
     float best_y = 0.0f;
     Ptr<Object_088AB6C4_entry> other_record = address_of(other->outline);
     for (u32 outer = 0u; outer < 8u; ++outer, ++other_record) {
-        const float point_x = other_record->f10.f0;
-        const float point_y = other_record->f10.f4;
+        const float point_x = other_record->point.x;
+        const float point_y = other_record->point.y;
         float near_x = 0.0f;
         float near_y = 0.0f;
         float near_distance = 0.0f;
@@ -72,10 +72,10 @@ GT_FUNCTION(0x088AC6DCu, resolve_outline_collision, Void, (Game &game, Ptr<Objec
         bool exhausted = true;
         bool crossed = false;
         for (u32 inner = 0u; inner < 8u; ++inner) {
-            const float a_x = a->f10.f0;
-            const float a_y = a->f10.f4;
-            const float b_x = b->f10.f0;
-            const float b_y = b->f10.f4;
+            const float a_x = a->point.x;
+            const float a_y = a->point.y;
+            const float b_x = b->point.x;
+            const float b_y = b->point.y;
             const float point_to_a_y = point_y - a_y;
             const float point_to_a_x = point_x - a_x;
             const float a_to_b_x = b_x - a_x;
@@ -154,10 +154,10 @@ GT_FUNCTION(0x088ACD24u, resolve_corner_contacts, Void, (Game &game, Ptr<Object_
         const Ptr<Object_088ACD24_table> table = word(game, entry + 0x40u);
         forward.x = float_at(game, entry + 0x14u);
         forward.y = float_at(game, entry + 0x18u);
-        const Ptr<float> target = address_of(table->f70[row].f4);
+        const Ptr<float> target = address_of(table->samples[row].f4);
         subtract_vector2(game, &forward.x, &forward.x, target);
         row = (row + 1u) & 7u;
-        const Ptr<Object_088ACD24_sample> sample = address_of(table->f70[row]);
+        const Ptr<Object_088ACD24_sample> sample = address_of(table->samples[row]);
         side.x = sample->f4;
         side.y = sample->f8;
         subtract_vector2(game, &side.x, &side.x, target);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x088ACD24u, resolve_corner_contacts, Void, (Game &game, Ptr<Object_
             offset[1] = first[1];
             subtract_vector2(game, &offset[0], &offset[0], &forward.x);
             scale_vector2(game, &offset[0], 0.5f);
-            add_vector2(game, address_of(self->pose.f4), address_of(self->pose.f4), &offset[0]);
+            add_vector2(game, address_of(self->pose.x), address_of(self->pose.x), &offset[0]);
             subtract_vector2(game, address_of(table->f8), address_of(table->f8), &offset[0]);
         }
         stored.x = pair_value->x;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x088AD9E0u, resolve_corner_path_contacts, Void, (Game &game, Ptr<Ob
     GT_LOCAL(float[2], local_18, 0x18u);
     GT_LOCAL(Object_088AB868_2, local_20, 0x20u);
     const Ptr<Object_088AB868_2> aim = address_of(self->motion);     // +0x38(sp)
-    const Ptr<float> base = address_of(self->pose.f4);     // +0x30(sp)
+    const Ptr<float> base = address_of(self->pose.x);     // +0x30(sp)
     Ptr<Object_088AD9E0_chain> chain = self + 0x80u;
     Ptr<Object_088ABCA8_entry> point = self + 0x70u;
     u32 slot = self;
@@ -228,18 +228,18 @@ GT_FUNCTION(0x088AD9E0u, resolve_corner_path_contacts, Void, (Game &game, Ptr<Ob
             const Ptr<Object_088AD9E0_flags> flags = slot + 0x84u;
             Ptr<Object_088AD9E0_node> node = word(game, slot + 0x98u);
             u32 next = node + 0x10u;
-            if (s16(node->fC) < 0) next += (static_cast<u32>(static_cast<s16>(node->fC)) << 4);
-            const Ptr<Object_088AB868_2> direction = address_of(chain->f10);
-            const Ptr<Object_088AD9E0_forward> forward = address_of(point->f4);
-            local_8.y = point->f4.f4 + node->f8;
-            local_8.x = point->f4.f0 - node->f0;
+            if (s16(node->offset) < 0) next += (static_cast<u32>(static_cast<s16>(node->offset)) << 4);
+            const Ptr<Object_088AB868_2> direction = address_of(chain->direction);
+            const Ptr<Object_088AD9E0_forward> forward = address_of(point->forward);
+            local_8.y = point->forward.y + node->y;
+            local_8.x = point->forward.x - node->x;
             float projection = dot_vector2(game, &local_8, pointer_cast<Object_08B4ABCC_1>(direction));
             bool have_segment = false;
             if (!(projection < 0.0f)) {
                 const float near = float_at(game, next);
                 const float far = float_at(game, next + 8u);
-                const float cross = hot::psp_mul(near - node->f0, direction->x) -
-                                    hot::psp_mul(far - node->f8, direction->y);
+                const float cross = hot::psp_mul(near - node->x, direction->x) -
+                                    hot::psp_mul(far - node->y, direction->y);
                 if (cross < projection) {
                     u32 other = next + 0x10u;
                     if (s16_at(game, next + 0xCu) < 0) other += (static_cast<u32>(static_cast<s16>(u16_at(game, (next + 0xCu)))) << 4);
@@ -251,20 +251,20 @@ GT_FUNCTION(0x088AD9E0u, resolve_corner_path_contacts, Void, (Game &game, Ptr<Ob
             } else {
                 const Ptr<Object_088AD9E0_link> link = word(game, slot + 0x98u);
                 u32 other = link - 0x10u;
-                if (s16(link->fC) > 0) other += (static_cast<u32>(static_cast<s16>(link->fC)) << 4);
-                local_10.y = float_at(game, other + 8u) - node->f8;
-                local_10.x = node->f0 - float_at(game, other);
+                if (s16(link->link_offset) > 0) other += (static_cast<u32>(static_cast<s16>(link->link_offset)) << 4);
+                local_10.y = float_at(game, other + 8u) - node->y;
+                local_10.x = node->x - float_at(game, other);
                 node = other;
                 have_segment = true;
             }
             if (have_segment) {
                 const float norm = std::sqrt(func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_10)));
                 scale_vector2(game, &local_10.x, 1.0f / norm);
-                chain->f10.x = local_10.x;
+                chain->direction.x = local_10.x;
                 direction->y = local_10.y;
                 put(game, slot + 0x98u, node);
-                local_8.y = forward->f4 + node->f8;
-                local_8.x = point->f4.f0 - node->f0;
+                local_8.y = forward->y + node->y;
+                local_8.x = point->forward.x - node->x;
                 projection = dot_vector2(game, &local_8, &local_10);
             }
             bool clear = false;
@@ -273,9 +273,9 @@ GT_FUNCTION(0x088AD9E0u, resolve_corner_path_contacts, Void, (Game &game, Ptr<Ob
                 const float ahead = cross_vector2(game, pointer_cast<Object_088AB868_2>(&local_8), direction);
                 if (0.0f < ahead) {
                     local_10.y = hot::psp_mul(projection, direction->y) -
-                                                        node->f8 - forward->f4;
-                    local_10.x = hot::psp_mul(projection, direction->x) + node->f0 -
-                                                        forward->f0;
+                                                        node->y - forward->y;
+                    local_10.x = hot::psp_mul(projection, direction->x) + node->x -
+                                                        forward->x;
                     add_vector2(game, base, base, &local_10.x);
                     local_18[1] = aim->y;
                     local_18[0] = self->motion.x;
@@ -286,8 +286,8 @@ GT_FUNCTION(0x088AD9E0u, resolve_corner_path_contacts, Void, (Game &game, Ptr<Ob
                     self->motion.x = local_0[0];
                     aim->y = local_0[1];
                     subtract_vector2(game, &local_18[0], &local_18[0], address_of(aim->x));
-                    local_20.y = forward->f4;
-                    local_20.x = forward->f0;
+                    local_20.y = forward->y;
+                    local_20.x = forward->x;
                     subtract_vector2(game, &local_20.x, &local_20.x, base);
                     const float energy = self->motion.fC;
                     const float ahead_gain = cross_vector2(game, &local_20, pointer_cast<Object_088AB868_2>(&local_18[0]));
@@ -301,8 +301,8 @@ GT_FUNCTION(0x088AD9E0u, resolve_corner_path_contacts, Void, (Game &game, Ptr<Ob
                 clear = true;
             }
             if (clear) {
-                const u32 live = flags->f0;
-                flags->f0 = live & ~1u;
+                const u32 live = flags->live_flags;
+                flags->live_flags = live & ~1u;
             }
         }
         ++round;
@@ -335,8 +335,8 @@ GT_FUNCTION(0x088AE41Cu, apply_two_body_impulse, Float, (Game &game, Ptr<Object_
     const u32 matrix = frame.at(0x64u);
 
     put(game, entry_at, other + object->outer_index * 0x44u + 0x60u);
-    compute_sine_and_cosine(game, &sine_at, &cosine_at, object->pose.f10);
-    compute_sine_and_cosine(game, &other_sine_at, &other_cosine_at, other->pose.f10);
+    compute_sine_and_cosine(game, &sine_at, &cosine_at, object->pose.angle);
+    compute_sine_and_cosine(game, &other_sine_at, &other_cosine_at, other->pose.angle);
     const float other_sine = other_sine_at;
     const float sine = sine_at;
     const float cosine = cosine_at;
@@ -357,13 +357,13 @@ GT_FUNCTION(0x088AE41Cu, apply_two_body_impulse, Float, (Game &game, Ptr<Object_
     func_08B4D0C8(game, pointer_cast<Object_08B4D0C8>(&rotation));
     func_08B4D0C8(game, pointer_cast<Object_08B4D0C8>(&other_rotation));
 
-    const u32 flags = bits(contact->f0.offer);
+    const u32 flags = bits(contact->flags.offer);
     contact->f3C = object;
-    bits(contact->f0.offer) = flags | 0x2u;
-    contact->f40 = object->inner_index;
+    bits(contact->flags.offer) = flags | 0x2u;
+    contact->inner_index = object->inner_index;
     const float mass = object->mass;
-    const float impulse_y = impulse.f4;
-    const float impulse_x = impulse.f0;
+    const float impulse_y = impulse.impulse_y;
+    const float impulse_x = impulse.impulse_x;
     change[1] = impulse_y;
     change[0] = impulse_x;
     scale_vector2(game, &change[0], 1.0f / mass);
@@ -373,8 +373,8 @@ GT_FUNCTION(0x088AE41Cu, apply_two_body_impulse, Float, (Game &game, Ptr<Object_
     const float torque = cross_vector2(game, word(game, point_at), pointer_cast<Object_088AB868_2>(&arm));
     const float inertia = object->inertia;
     const float other_mass = other->mass;
-    const float again_x = impulse.f0;
-    const float again_y = impulse.f4;
+    const float again_x = impulse.impulse_x;
+    const float again_y = impulse.impulse_y;
     other_change[0] = again_x;
     other_change[1] = again_y;
     spin += psp_mul(torque, 1.0f / inertia);
@@ -383,7 +383,7 @@ GT_FUNCTION(0x088AE41Cu, apply_two_body_impulse, Float, (Game &game, Ptr<Object_
     subtract_vector2(game, address_of(other->motion.x), address_of(other->motion.x), &other_change[0]);
     multiply_matrix2_by_vector_copy(game, &other_arm, &other_rotation, pointer_cast<Object_088AB868_2>(&impulse));
     float other_spin = other->motion.fC;
-    const float other_torque = cross_vector2(game, address_of(contact->f0), pointer_cast<Object_088AB868_2>(&other_arm));
+    const float other_torque = cross_vector2(game, address_of(contact->flags), pointer_cast<Object_088AB868_2>(&other_arm));
     const float other_inertia = other->inertia;
     const Ptr<Car> part = bits(object->contact_result.f1C);
     other_spin += psp_mul(other_torque, -1.0f / other_inertia);
@@ -405,7 +405,7 @@ GT_FUNCTION(0x088AE41Cu, apply_two_body_impulse, Float, (Game &game, Ptr<Object_
             quaternion_from_euler_add_w(game, matrix, angle_x, angle_y, -angle_z);
             func_08B4BAA8(game, matrix, &position);
 
-            const float origin_x = object->wheel_pose.f4;
+            const float origin_x = object->wheel_pose.x;
             const float local_x = position.vector.x;
             const float origin_z = object->wheel_pose.fC;
             float world_y = position.vector.y;
@@ -418,11 +418,11 @@ GT_FUNCTION(0x088AE41Cu, apply_two_body_impulse, Float, (Game &game, Ptr<Object_
             float world_z = position.vector.z;
             world_y += lift;
             put_float(game, object + 0x404u, world_y);
-            world_z -= object->wheel_pose.f8;
+            world_z -= object->wheel_pose.y;
             put_float(game, object + 0x408u, world_z);
             const Ptr<Object_088AE41C_entry> entry = word(game, entry_at);
-            const float normal_x = entry->fC;
-            const float normal_y = entry->f10;
+            const float normal_x = entry->normal_x;
+            const float normal_y = entry->normal_y;
             put_float(game, object + 0x40Cu, -normal_x);
             object->normal_y = normal_y;
             put(game, object + 0x410u, 0u);
@@ -454,7 +454,7 @@ GT_FUNCTION(0x088AECC8u, apply_single_body_impulse, Float, (Game &game, Ptr<Obje
     GT_LOCAL(Object_088ACA78_2, local_20, 0x20u);
     GT_LOCAL(Vector4, local_48, 0x48u);
     const float one = 1.0f;
-    compute_sine_and_cosine(game, &local_0, &local_4, self->pose.f10);
+    compute_sine_and_cosine(game, &local_0, &local_4, self->pose.angle);
     const float sine = local_0;
     const float cosine = local_4;
     const u32 block = self + 0x280u + self->other_index * 0x28u;
@@ -463,14 +463,14 @@ GT_FUNCTION(0x088AECC8u, apply_single_body_impulse, Float, (Game &game, Ptr<Obje
     local_48.w = cosine;
     local_48.x = cosine;
     const Ptr<Object_088AECC8_link> link = word(game, block + 0x28u);
-    put_float(game, frame.at(0x28u), link->f0 - self->pose.f4);
-    put_float(game, frame.at(0x2Cu), -link->f8 - self->pose.f8);
+    put_float(game, frame.at(0x28u), link->f0 - self->pose.x);
+    put_float(game, frame.at(0x2Cu), -link->f8 - self->pose.y);
     multiply_matrix2_by_vector_copy(game, &local_18, &local_48, block + 0x14u);
     const float speed = self->motion.fC;
     const float along = hot::psp_mul(speed, float_at(game, frame.at(0x28u)));
     const float across = hot::psp_mul(speed, float_at(game, frame.at(0x2Cu)));
-    local_20.f4 = self->motion.y + along;
-    local_20.f0 = self->motion.x - across;
+    local_20.position_y = self->motion.y + along;
+    local_20.position_x = self->motion.x - across;
     compute_impulse_vector(game, self, &local_10, address_of(local_20), pointer_cast<Object_088AB868_2>(&local_18), frame.at(0x28u));
     compute_capped_projection_direction(game, self, pointer_cast<Object_088AB868_2>(&local_10), &local_20, frame.at(0x30u));
     float travelled = self->motion.fC;
@@ -478,10 +478,10 @@ GT_FUNCTION(0x088AECC8u, apply_single_body_impulse, Float, (Game &game, Ptr<Obje
     const float inverse_side = one / self->inertia;
     const float inverse_turn = one / self->mass;
     const float merged_x = local_10.f4 + float_at(game, frame.at(0x34u));
-    const float merged_y = local_10.f0 + float_at(game, frame.at(0x30u));
+    const float merged_y = local_10.x_component + float_at(game, frame.at(0x30u));
     local_8[1] = merged_x;
     local_8[0] = merged_y;
-    local_10.f0 = merged_y;
+    local_10.x_component = merged_y;
     local_10.f4 = merged_x;
     travelled = travelled + hot::psp_mul(cross, inverse_side);
     self->motion.fC = travelled;
@@ -513,7 +513,7 @@ GT_FUNCTION(0x088AECC8u, apply_single_body_impulse, Float, (Game &game, Ptr<Obje
         put(game, self + 0x410u, 0u);
         const float squared = dot_vector2(game, pointer_cast<Object_08B4ABCC>(&local_10), pointer_cast<Object_08B4ABCC_1>(&local_10));
         self->impulse_strength = squared;
-        self->contact_result.offer = float_at(game, frame.at(0x28u)) + self->wheel_pose.f4;
+        self->contact_result.offer = float_at(game, frame.at(0x28u)) + self->wheel_pose.x;
         float drift = self->wheel_pose.fC;
         put_float(game, frame.at(0x44u), -float_at(game, frame.at(0x2Cu)));
         put_float(game, frame.at(0x3Cu), float_at(game, frame.at(0x28u)));
@@ -521,7 +521,7 @@ GT_FUNCTION(0x088AECC8u, apply_single_body_impulse, Float, (Game &game, Ptr<Obje
         const float rate = func_089552E8(game, bits(self->contact_result.f1C));
         drift = drift + hot::psp_mul(rate, 0.3f);
         put_float(game, self + 0x404u, drift);
-        put_float(game, self + 0x408u, float_at(game, frame.at(0x44u)) - self->wheel_pose.f8);
+        put_float(game, self + 0x408u, float_at(game, frame.at(0x44u)) - self->wheel_pose.y);
         self->f43F = 1u;
     }
     return std::sqrt(func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_10)));
@@ -534,9 +534,9 @@ GT_FUNCTION(0x088AEFD4u, Class_08CC2EE8_probe_ground_under_contact, Word, (Game 
     GT_FRAME(0x60u);
     GT_LOCAL(Vector3, local_0, 0u);
     put(game, frame.at(64u), 0xFFFFFFFFu);
-    bits(local_0.x) = contact->f0;
-    bits(local_0.y) = std::bit_cast<u32>(contact->f4 + 2.0f);
-    bits(local_0.z) = contact->f8;
+    bits(local_0.x) = contact->x;
+    bits(local_0.y) = std::bit_cast<u32>(contact->y + 2.0f);
+    bits(local_0.z) = contact->z;
     put(game, frame.at(60u), 0u);
     const u32 hit = cast_down_to_floor(game, self->f4, frame.at(12u), &local_0);
     if (hit != 0u) {
@@ -583,8 +583,8 @@ GT_FUNCTION(0x088AF108u, Class_08CC2F18_allocate_element_arrays, Word, (Game &ga
     bytes += count << 10u;
     self->pose_array = first;
     const Ptr<Object_088AF108_block> block = static_cast<u32>(operator_new_array(game, bytes + 4u));
-    block->f0 = count;
-    const Ptr<Object_088AB42C> elements = address_of(block->f4);
+    block->count = count;
+    const Ptr<Object_088AB42C> elements = address_of(block->elements);
     if (count != 0u) {
         Ptr<Object_088AB42C> element = elements;
         u32 index = 0u;
@@ -639,7 +639,7 @@ GT_FUNCTION(0x088AF324u, func_088AF324, Word, (Game &game, Ptr<Object_088AF0F8> 
 
 // Stores a byte in entry `index` (0x440 bytes each) of the table at +0x10.
 GT_FUNCTION(0x088AF334u, set_entry_byte, Void, (Game &game, Ptr<Object_088AF334> self, u32 index, u32 value)) {
-    const Ptr<Object_088AF334_entry> entry = (index << 6) + (index << 10) + self->f10;
+    const Ptr<Object_088AF334_entry> entry = (index << 6) + (index << 10) + self->entries;
     entry->f43E = static_cast<u8>(value);
 }
 

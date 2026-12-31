@@ -25,20 +25,20 @@ GT_FUNCTION(0x088845A0u, destroy_part_arrays_and_shared_block, Word, (Game &game
     {
         GT_FRAME(0x20u);
         for (u32 index = 0u; index != 3u; ++index) {
-            const Ptr<Object_088845A0_slot> slot = address_of(self->f40[index]);
-            const Ptr<Object_088845A0_owned> owned = slot->f0;
+            const Ptr<Object_088845A0_slot> slot = address_of(self->slots[index]);
+            const Ptr<Object_088845A0_owned> owned = slot->owned_object;
             if (owned != 0u) {
-                const Ptr<Object_088845A0_methods> methods = owned->f0;
-                const u32 release = methods->f2C;
+                const Ptr<Object_088845A0_methods> methods = owned->methods;
+                const u32 release = methods->release;
                 low_word_before(game, methods);
                 high_word_before(game, release);
                 call_address(game, release, {owned});
-                slot->f0 = 0u;
+                slot->owned_object = 0u;
             }
         }
-        const Ptr<Object_0886FA90> member = address_of(self->f54);
+        const Ptr<Object_0886FA90> member = address_of(self->member);
         const u32 first_array = self + 0xDCu;
-        self->f54.method_table = methods_08CC2590;
+        self->member.method_table = methods_08CC2590;
         member->secondary_method_table = methods_08CC26B4;
         if (first_array != 0u) {
             for (u32 element = self + 0x12Cu; element != first_array;) {
@@ -55,13 +55,13 @@ GT_FUNCTION(0x088845A0u, destroy_part_arrays_and_shared_block, Word, (Game &game
         }
         member->method_table = methods_08CBF428;
         member->secondary_method_table = methods_08CC16A0;
-        block = self->f50;
+        block = self->shared_block;
         if (block == 0u) return methods_08CBF428;
         if (!count_down(game, block + 4u)) return 1u;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return 1u;
-        table = block->f0;
-        destroy = table->fC;
+        table = block->table;
+        destroy = table->destroy;
     }
     low_word_before(game, table);
     return call_address(game, destroy, {block}).v0;
@@ -79,12 +79,12 @@ GT_FUNCTION(0x088AD340u, advance_point_along_direction, Void, (Game &game, Ptr<O
     const Ptr<Object_088AD340_point> point = bits(self->contact_result.fC);
     const u32 index = bits(self->contact_result.f8);
     const Ptr<Object_088ABCA8_entry> entry = self + index * 68u + 0x70u;
-    vector_a[0] = point->f0;
-    vector_a[1] = -point->f8;
-    local_20[0] = entry->f4.f0;
-    vector_b.x = entry->f4.f0;
-    vector_b.y = entry->f4.f4;
-    local_20[1] = entry->f4.f4;
+    vector_a[0] = point->x;
+    vector_a[1] = -point->y;
+    local_20[0] = entry->forward.x;
+    vector_b.x = entry->forward.x;
+    vector_b.y = entry->forward.y;
+    local_20[1] = entry->forward.y;
     low_word_before(game, entry);  // still in v0 if the callees leave it alone
     subtract_vector2(game, &vector_b.x, &vector_b.x, &vector_a[0]);
     const float length = cross_vector2(game, pointer_cast<Object_088AB868_2>(&vector_b), position);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x088AD340u, advance_point_along_direction, Void, (Game &game, Ptr<O
     add_vector2(game, &moved[0], &moved[0], &direction[0]);
     target[0] = moved[0];
     target[1] = moved[1];
-    add_vector2(game, address_of(self->pose.f4), address_of(self->pose.f4), &target[0]);
+    add_vector2(game, address_of(self->pose.x), address_of(self->pose.x), &target[0]);
     place_wheel_points_at_pose(game, self, address_of(self->pose), 1u);
 }
 

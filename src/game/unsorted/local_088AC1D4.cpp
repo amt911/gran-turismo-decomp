@@ -27,13 +27,13 @@ GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Ob
     GT_LOCAL(float[2], local_0, 0u);
     GT_LOCAL(float[2], local_8, 8u);
     u32 entry = probe + 0x10u;
-    const s32 shift = probe->fC;
+    const s32 shift = probe->shift;
     if (shift < 0) entry += static_cast<u32>(shift) << 4;
     const Ptr<Object_088AB6C4_entry> ring = address_of(body->outline);
     const Ptr<Object_088AC1D4_total> total = body + 0x1Cu;
-    const float point_x = probe->f0;
+    const float point_x = probe->x;
     // Volatile: the negations stay separate steps, which keeps the sign of a NaN as the original has it.
-    const volatile float negated_point = -probe->f8;
+    const volatile float negated_point = -probe->y;
     const float point_y = negated_point;
     const volatile float negated_end = -float_at(game, entry + 8u);
     const float end_y = negated_end;
@@ -52,11 +52,11 @@ GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Ob
         }
         const u32 next = step + 1u;
         const u32 beside = (step & 8u) != 0u ? next : step - 1u;
-        const Ptr<Object_088AC1D4_neighbour> neighbour = address_of(ring[beside & 7u].f18);
-        const float record_x = record->f18.f0;
-        const float record_y = record->f18.f4;
-        const float other_x = neighbour->f0;
-        const float other_y = neighbour->f4;
+        const Ptr<Object_088AC1D4_neighbour> neighbour = address_of(ring[beside & 7u].neighbour);
+        const float record_x = record->neighbour.x;
+        const float record_y = record->neighbour.y;
+        const float other_x = neighbour->x;
+        const float other_y = neighbour->y;
         const float from_record_y = fpu_sub(record_y, point_y);
         const float from_record_x = fpu_sub(record_x, point_x);
         const float from_other_x = fpu_sub(other_x, point_x);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Ob
             const float out_x = fpu_add(x, fpu_mul(ratio, edge_x));
             local_8[1] = out_y;
             local_8[0] = out_x;
-            subtract_vector2(game, address_of(total->f0), address_of(total->f0), &local_8[0]);
+            subtract_vector2(game, address_of(total->x), address_of(total->x), &local_8[0]);
             place_wheel_points_at_pose(game, body, address_of(body->wheel_pose), 0u);
         };
         if (along < zero) {
@@ -114,21 +114,21 @@ GT_FUNCTION(0x088AC1D4u, resolve_outline_collision_2, Float, (Game &game, Ptr<Ob
             const float scaled_x = signed_of(step) < 8 ? fpu_mul(scale, ray_x) : fpu_mul(ray_x, scale);
             local_0[1] = scaled_y;
             local_0[0] = scaled_x;
-            add_vector2(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
+            add_vector2(game, address_of(total->x), address_of(total->x), &local_0[0]);
             place_wheel_points_at_pose(game, body, address_of(body->wheel_pose), 0u);
             step = next;
             continue;
         }
-        add_vector2(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
+        add_vector2(game, address_of(total->x), address_of(total->x), &local_0[0]);
         place_wheel_points_at_pose(game, body, address_of(body->wheel_pose), 0u);
         const u32 flags = record->f20;
         const float direction_y = fpu_mul(ray_y, inverse_length);
         const float direction_x = fpu_mul(ray_x, inverse_length);
         step = next;
-        record->f30 = direction_y;
+        record->direction_y = direction_y;
         record->f20 = flags | 1u;
-        record->f2C = direction_x;
-        record->f34 = probe;
+        record->direction_x = direction_x;
+        record->probe = probe;
     } while (signed_of(step) < 16);
     return zero;
 }

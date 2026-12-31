@@ -46,18 +46,18 @@ GT_FUNCTION(0x08820794u, make_random_car_list_in_range, Void, (Game &game, u32 r
     const u32 high_object = value_at(1u);
     const float high_value = call_virtual(game, high_object, 0x54u, {high_object}).f0;
     Ptr<Object_08820794_low> low = find_table_index_by_value(game, low_value);
-    if (static_cast<s32>(low->fC + 1u) < static_cast<s32>(g_entry_array_count)) ++low;
+    if (static_cast<s32>(low->lower_bound + 1u) < static_cast<s32>(g_entry_array_count)) ++low;
     const Ptr<Object_08820794_high> high = find_table_index_by_value(game, high_value);
     if (low == 0u || high == 0u) return;
     const u32 count_object = value_at(2u);
     const u32 count = call_virtual(game, count_object, 0x3Cu, {count_object}).v0;
     GT_LOCAL(u32, list, 4u);
     ArrayObject_make(game, &list, count);
-    const float span = static_cast<float>(static_cast<s32>(high->fC - low->fC + 1u));
+    const float span = static_cast<float>(static_cast<s32>(high->upper_bound - low->lower_bound + 1u));
     GT_LOCAL(u32, text, 0u);
     for (u32 i = 0u; static_cast<s32>(count) > 0 && i != count; ++i) {
         const u32 pick = truncated_word(get_random_scaled_float(game, span));
-        const Ptr<Object_08820794_row> row = (pick + low->fC) * 16u + g_entry_array;
+        const Ptr<Object_08820794_row> row = (pick + low->lower_bound) * 16u + g_entry_array;
         const u32 limit = count_entries_for_database_id(game, row->f0, row->f4);
         // Called by address: the formatter is handed whatever this call leaves in a1.
         const GuestResult random = call_address(game, 0x08B1ECFCu, {}, {static_cast<float>(static_cast<s32>(limit))});
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0882160Cu, adhoc_init_01D3BC_sortLabelList, Void, (Game &game, u32
     GT_LOCAL(Object_08821558, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, slot, 4u);
-    hArray_holder_from(game, &slot, address_of(holder->f0));
+    hArray_holder_from(game, &slot, address_of(holder->array_holder));
     func_08A983E8(game, pointer_cast<u32>(&local_0), address_of(slot));
     u32 flag;
     if (count == 1u) {
@@ -206,8 +206,8 @@ GT_FUNCTION(0x0882160Cu, adhoc_init_01D3BC_sortLabelList, Void, (Game &game, u32
     } else {
         const Ptr<Object_0882160C_object> object = holder->f4;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0882160C_vtable> vtable = object->f0;
-        flag = call_pointer(game, vtable->f3C, {object, address_of(slot), holder}).v0 != 0u ? 1u : 0u;
+        const Ptr<Object_0882160C_vtable> vtable = object->method_table;
+        flag = call_pointer(game, vtable->method_pointer, {object, address_of(slot), holder}).v0 != 0u ? 1u : 0u;
     }
     sort_with_selected_comparator(game, &local_0, 0x08821ADCu, flag);
     gt_core_holder_destroy(game, pointer_cast<u32>(&local_0));
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
     const Ptr<u32> list_ref = at(0x14u);
     hArray_holder_from(game, list_ref, args);
     const Ptr<Object_08821C4C_list> list = pointer_cast<Object_08821C4C_list>(checked(*list_ref, text_08C99660));
-    const u32 n = static_cast<u32>(signed_of(list->f18 - list->f14) >> 2);
+    const u32 n = static_cast<u32>(signed_of(list->end - list->begin) >> 2);
     const Ptr<Object_08821C4C_table> table = at(0x30u);
     const u32 table_bytes = n * 24u;
     table->f0 = 0u;
@@ -444,7 +444,7 @@ GT_FUNCTION(0x08823BBCu, define_structure_with_attributes, Void, (Game &game, Pt
         if (attribute.kind == Kind::kBoxed) gt_core_holder_destroy(game, sp(attribute.inner_slot));
         Symbol_release(game, sp(attribute.name_slot));
     }
-    const Ptr<Object_08808D54> owner = holder->f0;
+    const Ptr<Object_08808D54> owner = holder->owner;
     if (owner == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(handle));
     g_race_display_state_class = *handle;

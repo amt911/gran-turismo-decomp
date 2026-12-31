@@ -57,10 +57,10 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     self->history_count = 0u;
     record->f0 = 0u;
     record->f4 = 0u;
-    record->f8 = gt::bits(g_default_width);
-    record->f10.m00 = float_of(0x3F800000u);
-    record->fC = gt::bits(g_default_height);
-    const Ptr<Object_08B4EB70> tail = address_of(record->f10);
+    record->width = gt::bits(g_default_width);
+    record->transform.m00 = float_of(0x3F800000u);
+    record->height = gt::bits(g_default_height);
+    const Ptr<Object_08B4EB70> tail = address_of(record->transform);
     tail->m22 = float_of(0x3F800000u);
     tail->m10 = 0.0f;
     tail->m20 = 0.0f;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     tail->m21 = 0.0f;
     tail->m02 = 0.0f;
     tail->m12 = 0.0f;
-    record->f34 = float_of(0x3F800000u);
+    record->weight = float_of(0x3F800000u);
     if (self->cursor_visible != 0u && self->first_locked == 0u &&
         self->second_locked == 0u) {
         const Ptr<Object_08808D54> pending = self->navigation_state.item_count;
@@ -360,7 +360,7 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
         holder = local_18;
     }
     if (holder == 0u) gt_core_null_object_check(game);
-    compute_segment_lengths(game, kept, holder->f264);
+    compute_segment_lengths(game, kept, holder->point_count);
     return gt_core_holder_destroy(game, &local_18);
 }
 

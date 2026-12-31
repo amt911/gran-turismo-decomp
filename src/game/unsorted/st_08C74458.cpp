@@ -20,18 +20,18 @@ using namespace structured;
 GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C74458> string, u32 allocator, u32 extra)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const Ptr<Object_08C74458_block> block = func_08C74398(game, string->f0 + extra, string->f4);
+    const Ptr<Object_08C74458_block> block = func_08C74398(game, string->f0 + extra, string->length);
     u32 length = string->f0;
     const Ptr<Object_0880D054_2> area = address_of(block->fC);
     u32 terminator;
     if (length == 1u) {
-        const u32 only_byte = string->fC.buffer[0u];
+        const u32 only_byte = string->inline_buffer.buffer[0u];
         terminator = g_text_terminator;
         area->buffer[0u] = only_byte;
         length = string->f0;
     } else {
         if (length != 0u) {
-            gt_libc_memcpy(game, area, address_of(string->fC.buffer[0u]), length);
+            gt_libc_memcpy(game, area, address_of(string->inline_buffer.buffer[0u]), length);
             length = string->f0;
         }
         terminator = g_text_terminator;

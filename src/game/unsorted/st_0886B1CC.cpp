@@ -99,15 +99,15 @@ GT_FUNCTION(0x0886B600u, flush_next_deferred_queue, Void, (Game &game)) {
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
-        const s32 next = signed_of(queues->f30 + 1u) % 4;
-        const Ptr<Object_0886B600_queue> queue = address_of(queues->f0[next]);
-        for (Ptr<Object_0886B600_node> node = queue->f4; node != 0u; node = queue->f4) {
+        const s32 next = signed_of(queues->queue_index + 1u) % 4;
+        const Ptr<Object_0886B600_queue> queue = address_of(queues->queues[next]);
+        for (Ptr<Object_0886B600_node> node = queue->head; node != 0u; node = queue->head) {
             const u32 object = node->f0;
             remove_node(game, pointer_cast<Object_08B1FC48>(queue), pointer_cast<Object_08B1FC48_1>(node));
             if (object != 0u) call_virtual(game, object, 4u, {object});
         }
-        const s32 index = signed_of(queues->f30 + 1u) % 4;
-        queues->f30 = static_cast<u32>(index);
+        const s32 index = signed_of(queues->queue_index + 1u) % 4;
+        queues->queue_index = static_cast<u32>(index);
     }
     gt_libc_page_heap_heap_unlock(game, lock);
 }
@@ -139,10 +139,10 @@ GT_FUNCTION(0x0886BC7Cu, func_0886BC7C, Word, (Game &game, Ptr<Object_0886B1A0> 
 // name is given, only those whose name (virtual +0xC) 0x08B7B8C4 reports equal (answer 0). Returns 0.
 GT_FUNCTION(0x0886BF44u, remove_objects_by_name, Void, (Game &game, Ptr<Object_0886AF24> owner, Ptr<u8> name)) {
     GT_FRAME(0x10u);
-    Ptr<Object_0886BF44_next> node = pointer_cast<Object_0886BF44_next>(owner->inner->f4);
+    Ptr<Object_0886BF44_next> node = pointer_cast<Object_0886BF44_next>(owner->inner->next);
     while (node != 0u) {
         const Ptr<Object_0886AB7C> object = node->f0;
-        const Ptr<Object_0886BF44_next> next = node->f8;
+        const Ptr<Object_0886BF44_next> next = node->next;
         bool remove = true;
         if (name != 0u) {
             const Ptr<u8> own_name = call_virtual(game, object, 0xCu, {object}).v0;

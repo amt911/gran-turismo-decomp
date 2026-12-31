@@ -139,9 +139,9 @@ GT_FUNCTION(0x08C10B60u, Class_08CD0020_pass_color_to_indexed_target, Word, (Gam
 GT_FUNCTION(0x08C12584u, erase_word_element, Void, (Game &game, Ptr<Object_08C12584> list, Ptr<Object_08C12584_1> first)) {
     GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(first->f4);
-    const u32 end = list->f4;
+    const u32 end = list->end;
     if (next != end) gt_libc_memmove(game, address_of(first->f0), next, end - next);
-    list->f4 -= 4u;
+    list->end -= 4u;
 }
 
 // Same two virtual lookups and temporary-holder move as 08C08C6C, on the same slot layout of self.

@@ -32,9 +32,9 @@ GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, Ptr<Object_08894B70> 
 GT_FUNCTION(0x08BABEFCu, Class_08CC2020_destroy_and_free, Void, (Game &game, Ptr<Object_08BABEFC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC2020;
-        release_held_object_2(game, address_of(self->f20));
-        self->f0 = methods_08CC3E60;
+        self->method_table = methods_08CC2020;
+        release_held_object_2(game, address_of(self->held_object));
+        self->method_table = methods_08CC3E60;
     }
     operator_delete(game, self);
 }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BB0DF4u, copy_words_except_value, Word, (Game &game, Ptr<u32> so
     }
     for (;;) {
         const u32 value = *source;
-        const u32 expected = filter->f0;
+        const u32 expected = filter->expected_value;
         ++source;
         if (value != expected) {
             put(game, dest, value);
@@ -90,9 +90,9 @@ GT_FUNCTION(0x08BB1F48u, get_size_class_pools, Word, (Game &game)) {
             object->f18 = 0u;
             object->f1C = 0u;
             object->f20 = 0u;
-            object->map.f0 = 0u;
-            object->map.f4 = 0u;
-            object->map.f8 = 0u;
+            object->map.begin = 0u;
+            object->map.end = 0u;
+            object->map.capacity = 0u;
             object->pool = 0u;
             object->entry = 0u;
             object->begin = 0u;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08BB8A38u, copy_halfwords_except_value, Word, (Game &game, Ptr<s16
     }
     for (;;) {
         const s32 value = *source;
-        const u32 expected = filter->f0;
+        const u32 expected = filter->index;
         ++source;
         if (static_cast<u32>(value) != expected) {
             put16(game, dest, static_cast<u32>(value));

@@ -128,12 +128,12 @@ GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Obje
 
     const Ptr<Object_088D8F8C_1> target = address_of(self->request_buffers);
     if (target != elements) {
-        const Ptr<Object_088E884C_1> old_begin = target->f0;
-        const Ptr<Object_08B8F680> old_end = target->f4;
-        const u32 old_capacity_end = target->f8;
-        target->f0 = 0u;
-        target->f4 = 0u;
-        target->f8 = 0u;
+        const Ptr<Object_088E884C_1> old_begin = target->begin;
+        const Ptr<Object_08B8F680> old_end = target->end;
+        const u32 old_capacity_end = target->capacity_end;
+        target->begin = 0u;
+        target->end = 0u;
+        target->capacity_end = 0u;
         put(game, frame.at(0x1Cu), old_begin);
         put(game, frame.at(0x20u), old_end);
         put(game, frame.at(0x24u), old_capacity_end);

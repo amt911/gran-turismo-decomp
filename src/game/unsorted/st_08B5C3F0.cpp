@@ -221,7 +221,7 @@ GT_FUNCTION(0x08B6197Cu, attach_stream, Word, (Game &game, Ptr<Object_08B61974> 
             return 0u;
         }
     }
-    state->f0 = value;
+    state->stream = value;
     state->f4 = 0u;
     return state;
 }

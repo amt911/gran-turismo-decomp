@@ -245,11 +245,11 @@ GT_FUNCTION(0x088D05BCu, update_maximum_value_records, Void, (Game &game, Ptr<Ob
     const Ptr<u32> extra = get_slot_subobject(game, a, b);
     bits(local_0.extra_value) = *extra;
     float current = local_0.f0;
-    if (float_of(self->f80.f0) < current) {
-        (void)func_088D04FC(game, address_of(self->f80), &local_0);
+    if (float_of(self->maximum_record.f0) < current) {
+        (void)func_088D04FC(game, address_of(self->maximum_record), &local_0);
         current = local_0.f0;
     }
-    if (float_of(self->f88.f0) < current) (void)func_088D04FC(game, address_of(self->f88), &local_0);
+    if (float_of(self->second_maximum_record.f0) < current) (void)func_088D04FC(game, address_of(self->second_maximum_record), &local_0);
 }
 
 GT_FUNCTION(0x088D06A4u, func_088D06A4, Word, (Game &)) {
@@ -428,8 +428,8 @@ GT_FUNCTION(0x088D0F38u, call_nested_object_query, Word, (Game &game, Ptr<Object
 // subtract_wrapped_positions(a, b, wrap) -> (whole steps, remainder) of b - a for (int, float) pairs, borrowing one
 // `wrap` when the fraction has the other sign.
 GT_FUNCTION(0x088D0F98u, subtract_wrapped_positions, DoubleWord, (Game &game, Ptr<Object_088D0F98> a, Ptr<Object_088D0F98_1> b, float wrap_length)) {
-    auto steps = static_cast<s32>(b->f0 - a->f0);
-    float fraction = b->f4 - a->f4;
+    auto steps = static_cast<s32>(b->f0 - a->wrapped_steps);
+    float fraction = b->f4 - a->fraction;
     if (steps > 0) {
         if (!(0.0f <= fraction)) {
             fraction = fraction + wrap_length;
@@ -481,12 +481,12 @@ GT_FUNCTION(0x088D176Cu, copy_record_to_buffer, Word, (Game &game, Ptr<Object_08
     const u32 tail_second = source->f1C4;
     const u32 tail_third = source->f1C8;
     if (unaligned) {
-        store(address_of(dest->f1C0), tail_first);
+        store(address_of(dest->tail_first), tail_first);
         store(address_of(dest->f1C4), tail_second);
-        store(address_of(dest->f1C8), tail_third);
+        store(address_of(dest->tail_third), tail_third);
     } else {
-        dest->f1C8.f0 = tail_third;
-        dest->f1C0.f0 = tail_first;
+        dest->tail_third.f0 = tail_third;
+        dest->tail_first.f0 = tail_first;
         dest->f1C4.f0 = tail_second;
     }
     const u32 size = func_088D06A4(game);

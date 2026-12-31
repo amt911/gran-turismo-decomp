@@ -97,7 +97,7 @@ GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08A
     GT_FRAME(0x10u);
     if (event == 0u) {
         const Ptr<Object_08AEF484_holder> node = scope->holder;
-        const u32 kind = node->f0;
+        const u32 kind = node->kind;
         if (kind == 1u || kind == 2u) {
             const u32 amount = word(game, node + (kind == 2u ? 4u : 8u));
             const u32 base = scope->f2C;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08A
             const u32 sum = amount + base;
             u32 handle;
             if (kind == 2u) {
-                handle = open_channel_entry_mode_one(game, scope->f0, scope->member, scope->f20, node->f8, sum, scope->f28, high, scope->f4C);
+                handle = open_channel_entry_mode_one(game, scope->f0, scope->member, scope->f20, node->offset, sum, scope->f28, high, scope->f4C);
             } else {
                 handle = open_channel_entry_mode_zero(game, scope->f0, scope->member, scope->f20, sum, scope->f28, high);
             }

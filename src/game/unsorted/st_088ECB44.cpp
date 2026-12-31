@@ -101,7 +101,7 @@ GT_FUNCTION(0x088EE660u, process_queue_if_ready, Word, (Game &game, Ptr<Object_0
         return 6u;
     } else {
         const Ptr<Object_088E6250_table> table = self->table;
-        call_pointer(game, table->f10, {self});
+        call_pointer(game, table->process_queue_callback, {self});
         return 0u;
     }
 }

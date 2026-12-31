@@ -345,7 +345,7 @@ GT_FUNCTION(0x08B9CC90u, process_source_list_elements, Void, (Game &game, Ptr<Ob
     if (static_cast<s32>(count) <= 0) return;
     const auto release_slot = [&](Ptr<Object_08B9CC90_value_release_slot> value) { call_pointer(game, value->f0->f4, {value}); };
     for (s32 index = 0;;) {
-        const Ptr<Object_08B9CC90_vtable> vtable = object->f0;
+        const Ptr<Object_08B9CC90_vtable> vtable = object->method_table;
         const Ptr<Object_08B9CC90_holder> holder = list.fC;
         slot = 0u;
         const u32 holder_word = holder->f8;

@@ -234,8 +234,8 @@ GT_FUNCTION(0x08C5FBACu, parse_time_by_format, DoubleWord, (Game &game, u32 self
     TimeExtractor state{io, err, 0u, 0u, frame.at(0x28u), frame.at(0x20u), frame.at(0u)};
     const u32 first_buffer = first->f0;
     const u32 first_cached = first->f4;
-    const u32 last_buffer = last->f0;
-    const u32 last_cached = last->f4;
+    const u32 last_buffer = last->last_buffer;
+    const u32 last_cached = last->last_cached;
     put(game, frame.at(0x1F8u), self);
     put(game, state.begin, first_buffer);
     put(game, state.begin + 4u, first_cached);
@@ -244,13 +244,13 @@ GT_FUNCTION(0x08C5FBACu, parse_time_by_format, DoubleWord, (Game &game, u32 self
     put(game, state.end + 4u, last_cached);
     put(game, state.end, last_buffer);
     const u32 id = LocaleId_index_of(game, &g_time_format_facet);
-    const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->f6C.descriptor);
-    if (id < locale->f8) state.facet = locale->f4[id];
+    const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->locale.descriptor);
+    if (id < locale->count) state.facet = locale->entries[id];
     if (state.facet == 0u) {
         func_08B5A9FC(game);  // bad_cast: does not return
         return pair(word(game, state.begin), word(game, state.begin + 4u));
     }
-    state.ctype = get_entry_for_locale_id(game, address_of(io->f6C));
+    state.ctype = get_entry_for_locale_id(game, address_of(io->locale));
     const u32 length = gt_libc_strlen(game, word(game, frame.at(0x200u)));
     put(game, frame.at(0x204u), length);
     u32 position = 0u;

@@ -24,8 +24,8 @@ using namespace structured;
 // Replaces self by self->[0] and tail-calls the method at vtable slot 0x1C (v0 holds the vtable, as the asm leaves it).
 GT_FUNCTION(0x08860058u, Organizer_start_game_object_loop, Void, (Game &game, Ptr<Object_08860058> self)) {
     const Ptr<Object_08860058_object> object = self->f0;
-    const Ptr<Object_08860058_table> table = object->f0;
-    const u32 target = table->f1C;
+    const Ptr<Object_08860058_table> table = object->table;
+    const u32 target = table->target;
     call_address(game, target, {object});
 }
 
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08860AD8u, set_slot_entry_from_block, Void, (Game &game, Ptr<Objec
             if (code != -1) func_08860AD0(game, self, arg, static_cast<u32>(code));
         }
         frame.close();
-        set_entry_if_mode_matches(game, self->f0->f5AC, arg, block);
+        set_entry_if_mode_matches(game, self->owner->f5AC, arg, block);
     }
 }
 
@@ -58,18 +58,18 @@ GT_FUNCTION(0x08861538u, merge_record_tables, Void, (Game &game, Ptr<Object_0885
         return;
     }
     out->f1C34 = 1u;
-    if (base->fD70 > 0) {
+    if (base->count > 0) {
         u32 index = 0u;
         do {
             const u32 value = base->fD20[index];
-            insert_into_ranked_list(game, out, address_of(base->f0[value]));
+            insert_into_ranked_list(game, out, address_of(base->ranked_entries[value]));
             index += 1u;
-        } while (static_cast<s32>(index) < base->fD70);
+        } while (static_cast<s32>(index) < base->count);
     }
     u32 row = 0u;
-    Ptr<Object_0888A878> src_row = address_of(base->f1018);
+    Ptr<Object_0888A878> src_row = address_of(base->source_row);
     Ptr<Object_0888A878> dst_row = address_of(out->rows[4u]);
-    Ptr<Object_0888A878> aux = address_of(base->f12B8);
+    Ptr<Object_0888A878> aux = address_of(base->aux_row);
     u32 offset = 0x1560u;
     for (;;) {
         const u32 rows = func_088D9F80(game, self->f5AC);
@@ -104,12 +104,12 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     const u32 flag_d = fourth_flag & 0xFFu;
     u32 result = 1u;
     {
-        const Ptr<Object_08861CB0_lock> lock = address_of(self->owner->f3FD4);
-        const u32 held = lock->f0;
+        const Ptr<Object_08861CB0_lock> lock = address_of(self->owner->lock);
+        const u32 held = lock->held_value;
         if (held != 0u) {
             return result;
         }
-        lock->f0 = 1u;
+        lock->held_value = 1u;
     }
     const Ptr<Object_08865F04_2> view = self->owner->race_parameters;
     Class_08CC36F8_construct(game, frame.at(0u));
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08861CB0u, start_session, Word, (Game &game, Ptr<Object_0885E41C> 
     set_second_busy_flag(game, view, 0u);
     set_first_busy_flag(game, view, 0u);
     func_088D6910(game);
-    const Ptr<Object_0890F878> hook = self->owner->f3F9C;
+    const Ptr<Object_0890F878> hook = self->owner->hook;
     if (hook != 0u) init_record_defaults(game, hook);
     const Ptr<Object_088CB414> result_cbfd4 = get_driving_line_disp_flags(game);
     const u32 result_edbc = func_0885EDBC(game, self);

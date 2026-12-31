@@ -249,10 +249,10 @@ GT_FUNCTION(0x08877418u, set_item_up_vector, Void, (Game &game, Ptr<Object_08875
     GT_LOCAL(Object_08AF43EC_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)Tokenizer_start(game, &local_10, text);
-    (void)parse_float_list(game, self, &local_4.f0, pointer_cast<Object_088755E4_2>(&local_10), 3u);
+    (void)parse_float_list(game, self, &local_4.up_x, pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.count) >= 3) {
         const Ptr<Object_08877418_object> object = find_named_child_two(game, self, text_08CA0074);
-        if (object != 0u) (void)set_up_vector(game, address_of(object->fC), &local_4);
+        if (object != 0u) (void)set_up_vector(game, address_of(object->up_vector), &local_4);
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
@@ -266,7 +266,7 @@ GT_FUNCTION(0x088774D8u, apply_float_triple_to_named_child, Void, (Game &game, P
     (void)parse_float_list(game, self, &local_4, pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.count) >= 3) {
         const Ptr<Object_088774D8_object> object = find_named_child_two(game, self, text_08CA0074);
-        if (object != 0u) (void)set_forward_vector(game, address_of(object->fC), pointer_cast<Object_08AF43D0_1>(&local_4));
+        if (object != 0u) (void)set_forward_vector(game, address_of(object->forward_vector), pointer_cast<Object_08AF43D0_1>(&local_4));
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
@@ -277,10 +277,10 @@ GT_FUNCTION(0x08877598u, set_item_position, Void, (Game &game, Ptr<Object_088756
     GT_LOCAL(Object_08AF43B4_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
     (void)Tokenizer_start(game, &local_10, text);
-    (void)parse_float_list(game, self, &local_4.f0[0], pointer_cast<Object_088755E4_2>(&local_10), 3u);
+    (void)parse_float_list(game, self, &local_4.position[0], pointer_cast<Object_088755E4_2>(&local_10), 3u);
     if (static_cast<s32>(local_10.count) >= 3) {
         const Ptr<Object_08877598_object> object = find_named_child_two(game, self, text_08CA0074);
-        if (object != 0u) (void)set_position_3(game, address_of(object->fC), &local_4);
+        if (object != 0u) (void)set_position_3(game, address_of(object->position), &local_4);
     }
     (void)(release_string(game, frame.at(0u), local_10.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
@@ -295,8 +295,8 @@ GT_FUNCTION(0x08877D64u, set_target_first_vector, Void, (Game &game, Ptr<Object_
     const s32 count = static_cast<s32>(local_4.count);
     if (count >= 3) {
         if (count == 3) put(game, frame.at(0x20u), 0x3F800000u);
-        const Ptr<Object_08877D64_object> object = func_0886AFA8(game, self->f0);
-        (void)set_first_four_words(game, address_of(object->f4), frame.at(0x14u));
+        const Ptr<Object_08877D64_object> object = func_0886AFA8(game, self->target_id);
+        (void)set_first_four_words(game, address_of(object->first_vector), frame.at(0x14u));
     }
     (void)(release_string(game, frame.at(0u), local_4.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
@@ -310,8 +310,8 @@ GT_FUNCTION(0x08877E28u, set_target_third_vector, Void, (Game &game, Ptr<Object_
     const s32 count = static_cast<s32>(local_4.count);
     if (count >= 3) {
         if (count == 3) put(game, frame.at(0x20u), 0x3F800000u);
-        const Ptr<Object_08877E28_object> object = func_0886AFA8(game, self->f0);
-        (void)set_third_four_words(game, address_of(object->f4), frame.at(0x14u));
+        const Ptr<Object_08877E28_object> object = func_0886AFA8(game, self->target_id);
+        (void)set_third_four_words(game, address_of(object->third_vector), frame.at(0x14u));
     }
     (void)(release_string(game, frame.at(0u), local_4.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }
@@ -325,8 +325,8 @@ GT_FUNCTION(0x08877EECu, set_target_second_vector, Void, (Game &game, Ptr<Object
     const s32 count = static_cast<s32>(local_4.count);
     if (count >= 3) {
         if (count == 3) put(game, frame.at(0x20u), 0x3F800000u);
-        const Ptr<Object_08877EEC_object> object = func_0886AFA8(game, self->f0);
-        (void)set_second_four_floats(game, address_of(object->f4), frame.at(0x14u));
+        const Ptr<Object_08877EEC_object> object = func_0886AFA8(game, self->target_id);
+        (void)set_second_four_floats(game, address_of(object->second_vector), frame.at(0x14u));
     }
     (void)(release_string(game, frame.at(0u), local_4.f0, kStringEmpty, 0x08B93554u, kStringEmpty));
 }

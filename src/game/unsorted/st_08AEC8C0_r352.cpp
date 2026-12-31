@@ -35,7 +35,7 @@ GT_FUNCTION(0x08AEF484u, set_channel_parameter, Void, (Game &game, Ptr<Object_08
         } else {
             const Ptr<Object_08AEF484_holder> holder = first->holder;
             const u32 member_offset = first->f2C;
-            const u32 sum = holder->f8 + member_offset;
+            const u32 sum = holder->offset + member_offset;
             Ptr<Object_08AEF484_at__v2> at = entry();
             at->f4 |= 4u;
             at->fC = sum;

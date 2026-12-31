@@ -192,16 +192,16 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     const float head_y = psp_add(origin_y, psp_add(psp_add(psp_times(end_x, right_y), psp_times(up_y, end_y)), psp_times(end_z, back_y)));
     const float tail_x = psp_add(psp_add(psp_add(psp_times(start_x, right_x), psp_times(start_y, up_x)), psp_times(back_x, start_z)), origin_x);
     const float tail_y = psp_add(psp_add(psp_add(psp_times(start_x, right_y), psp_times(start_y, up_y)), psp_times(back_y, start_z)), origin_y);
-    local_20.f0 = head_x;
-    local_20.f4 = head_y;
+    local_20.x_coordinate = head_x;
+    local_20.y_coordinate = head_y;
     put(game, frame.at(0x200u), object + 0x88u);
     // The segment the point falls in, then the snap onto it; object +0x88 / +0x8C.
     const u32 segment = find_polygon_containing_point(game, object, &local_20);
     range_through_polygon_nearest_2(game, object, static_cast<s32>(segment), pointer_cast<Object_088B6F80_2>(&local_20));
-    object->f88.f0 = local_20.f0;
-    put_float(game, word(game, frame.at(0x200u)) + 4u, local_20.f4);
-    local_28.f0 = tail_x;
-    local_28.f4 = tail_y;
+    object->f88.x = local_20.x_coordinate;
+    put_float(game, word(game, frame.at(0x200u)) + 4u, local_20.y_coordinate);
+    local_28.x_coordinate = tail_x;
+    local_28.y_coordinate = tail_y;
     // The same for the second point, with the direction of object +0x80 / +0x84.
     const u32 tail_segment = find_polygon_containing_point(game, object, &local_28);
     const float low = object->high_bound;
@@ -209,8 +209,8 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     const s32 direction = (low < high) ? -1 : 1;
     range_through_polygon_by_side_2(game, object, static_cast<s32>(tail_segment), direction, pointer_cast<Object_088B6F80_2>(&local_28));
     put(game, frame.at(0x204u), object + 0x90u);
-    object->f90.f0 = local_28.f0;
-    put_float(game, word(game, frame.at(0x204u)) + 4u, local_28.f4);
+    object->f90.x = local_28.x_coordinate;
+    put_float(game, word(game, frame.at(0x204u)) + 4u, local_28.y_coordinate);
 
     // The vector of `other` at +0x40 through the same matrix (read again after the calls), at frame 0x30.
     const float dir_x = other->dir_x;
@@ -248,7 +248,7 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
 
     // The first trail record (payload [-1, 0, angle]).
     const Ptr<Object_088B8F38_first> first = alloc_4(game, frame.at(0x1Cu), frame.at(0x18u), frame.at(0x18u), frame.at(0x14u));
-    first->f2 = angle;
+    first->angle = angle;
     first->f0 = 0xFFFFFFFFu;
     first->f1 = 0u;
     create_pooled_counted_record(game, pointer_cast<Object_08BB515C>(&local_C), first);
@@ -269,10 +269,10 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     for (u32 i = 0u; i < 0x40u; i += 4u) put(game, frame.at(0xB0u + i), word(game, object + 0x40u + i));
     put_float(game, frame.at(0xF0u), object->high_bound);
     put_float(game, frame.at(0xF4u), object->low_bound);
-    put_float(game, frame.at(0xF8u), object->f88.f0);
-    put_float(game, frame.at(0xFCu), object->f88.f4);
-    put_float(game, frame.at(0x100u), object->f90.f0);
-    put_float(game, frame.at(0x104u), object->f90.f4);
+    put_float(game, frame.at(0xF8u), object->f88.x);
+    put_float(game, frame.at(0xFCu), object->f88.y);
+    put_float(game, frame.at(0x100u), object->f90.x);
+    put_float(game, frame.at(0x104u), object->f90.y);
     put_float(game, frame.at(0x108u), object->f98);
     put_float(game, frame.at(0x10Cu), object->f9C);
     put_float(game, frame.at(0x110u), object->fA0);
@@ -288,7 +288,7 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
     put(game, frame.at(0x1F8u), object->record_count);
     const Ptr<Object_088B8F38_first_record> first_record = word(game, frame.at(0x60u));
     const Ptr<Object_088B8F38_second_record> second_record = word(game, frame.at(0x64u));
-    first_record->f8 = compute_course_point_distance(game, first_record->fC, second_record->fC, object);
+    first_record->distance = compute_course_point_distance(game, first_record->course_point, second_record->course_point, object);
     assign_counted_handle(game, frame.at(0x68u), frame.at(0x60u));
     insert_by_float_key(game, frame.at(0x3Cu), frame.at(0x60u));
 
@@ -301,12 +301,12 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
                 state = 3u;
             } else {
                 const Ptr<Object_088B8F38_tail> tail = word(game, local_40[2] + 0x10u);
-                tail->f10 += 1u;
+                tail->count += 1u;
                 const Ptr<Object_08BB2660> latest = word(game, frame.at(0x64u));
                 // The two payload halves decide between appending and replacing.
-                if (func_088B5D80(game, tail->fC, latest->fC) != 0u) {
+                if (func_088B5D80(game, tail->fC, latest->trail_path) != 0u) {
                     local_4 = tail;
-                    tail->f10 += 1u;
+                    tail->count += 1u;
                     expand_best_path_node(game, frame.at(0x3Cu), address_of(local_4));
                     release_record(game, local_4, frame.at(0x1Cu));
                 } else {
@@ -324,22 +324,22 @@ GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5D
         // Walk the record chain from frame 0x64, moving the last point of the object to the newest one
         // and pulling it 0.4 back when the trail turned the wrong way.
         const Ptr<Object_088B8F38_head> head = word(game, frame.at(0x64u));
-        bits(local_28.f0) = head;  // stored even when 0
-        if (head != 0u) head->f10 += 1u;
+        bits(local_28.x_coordinate) = head;  // stored even when 0
+        if (head != 0u) head->counter += 1u;
         float previous_x = 0.0f;
         float previous_y = 0.0f;
         object->f198 = 0u;
-        Ptr<Object_088B8F38_node> node = bits(local_28.f0);
+        Ptr<Object_088B8F38_node> node = bits(local_28.x_coordinate);
         while (node != 0u) {
-            const Ptr<Object_088B8F38_payload> payload = node->fC;
+            const Ptr<Object_088B8F38_payload> payload = node->payload;
             put8(game, frame.at(0x10u), payload->f0);
             put8(game, frame.at(0x11u), payload->f1);
             put16(game, frame.at(0x12u), payload->f2);
             const Ptr<Object_088B8F38_point> point = get_table_entry_2(game, object, frame.at(0x10u));
-            const float x = point->f0;
-            const float y = point->f4;
+            const float x = point->x;
+            const float y = point->y;
             assign_counted_handle(game, pointer_cast<Object_08BB2660>(&local_28), pointer_cast<Object_08BB2660_1>(node));
-            node = bits(local_28.f0);
+            node = bits(local_28.x_coordinate);
             if (node == 0u) break;
             previous_y = object->f194;
             previous_x = object->f190;

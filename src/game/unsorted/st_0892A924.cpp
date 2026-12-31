@@ -72,7 +72,7 @@ GT_FUNCTION(0x0892B240u, classify_value_range, Word, (Game &, u32 value)) {
 GT_FUNCTION(0x0892BB9Cu, Class_08CC6740_flush_record_pending_item, Void, (Game &game, Ptr<Object_0892B974> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0892BB9C_record> record = object->member.f0;
-    const s32 kind = signed_of(record->f98);
+    const s32 kind = signed_of(record->kind);
     if (kind < 0) return;
     if (u8_at(game, data_pending_item_flag_offset + static_cast<u32>(kind)) == 0u) {
         record->f5E = 0u;
@@ -88,10 +88,10 @@ GT_FUNCTION(0x0892BC60u, Class_08CC6740_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         object->method_table = methods_08CC6740;
-        const Ptr<u32> owner = object->member.f4;
+        const Ptr<u32> owner = object->member.held;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, object->member.f0});
-            object->member.f4 = 0u;
+            object->member.held = 0u;
             object->member.f0 = 0u;
         }
     }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x0892F848u, is_key_equal, Word, (Game &game, Ptr<Object_0892C4B8_1>
 // The first word of what the object's pointer at +0x10 refers to, widened to 64 bits.
 GT_FUNCTION(0x0892F868u, func_0892F868, Word, (Game &game, Ptr<Object_0892C4B8_1> self)) {
     const Ptr<Object_0892F868_target> target = self->target;
-    return target->f0[0u].f0;
+    return target->entry[0u].f0;
 }
 
 } // namespace gt::game

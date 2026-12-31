@@ -11,17 +11,18 @@ import argparse
 import re
 import subprocess
 import sys
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from tools import classes, types_header
 from tools.equiv.tables import Rodata
 from tools.names import TABLE as NAMES, Name, read_table
 from tools.same_code import FLAGS, ROOT, _headers, _includes
-from tools.types import BY_HAND, TABLE as TYPES, Types, compute, load_types, masked, write_table
+from tools.types import BY_HAND, TABLE as TYPES, Types, compute, load_types, masked, of_the_repository, write_table
 
 _KIND = {"reads": "get", "writes": "set", "loads": "load"}
 _VERB = {kind: verb for verb, kind in _KIND.items()}
@@ -32,7 +33,7 @@ _DEFINITION = re.compile(r"^GT_FUNCTION\w*\(0x(\w{8})u, \w+, \w+, (\([^\n]*\))\)
 _MISSED = re.compile(r"^([^\s:]+):(\d+):(\d+): error: no member named '(\w+)' in '(?:gt::)?(?:game::)?(\w+?)(?:_at<\d+>)?'", re.M)
 _WORDS = frozenset("""alignas alignof and asm auto bool break case catch char class const constexpr continue default delete do double else enum explicit export extern false float for friend goto if inline
     int long mutable namespace new not operator or private protected public register return short signed sizeof static struct switch template this throw true try typedef typeid typename union
-    unsigned using virtual void volatile while xor""".split())
+    unsigned using virtual void volatile while xor errno assert stdin stdout stderr""".split())  # and the macros of C
 _EMPTY = frozenset("value values object objects flag data first second third fourth fifth word words byte bytes field fields pointer thing other result argument parameter unknown".split())  # a name of only these says nothing
 
 
@@ -159,7 +160,7 @@ def model_lines(rows: Iterable[tuple[str, str, str, str]], places: Mapping[str, 
         if fields.get(at := int(field[1:], 16)) != field:
             left["no such field now"] += 1
         elif struct not in places:
-            left["no function receives it nor gives it"] += 1
+            left["no function has a pointer to it"] += 1
         elif not re.fullmatch(r"[a-z][a-z0-9_]*", word) or re.fullmatch(_FIELD, word):
             left["no name"] += 1
         elif word in _WORDS:
@@ -173,6 +174,40 @@ def model_lines(rows: Iterable[tuple[str, str, str, str]], places: Mapping[str, 
         else:
             lines.append(f"field\t{places[struct]}\t{at:#x}\t{word}\tread by a model: {why}")
     return lines, left
+
+
+def places_of(types: Types) -> dict[str, str]:
+    """Struct -> how types_by_hand.tsv points at it: a parameter, or what a function returns, or a variable, or the field of another that has a pointer to it."""
+    places: dict[str, str] = {}
+    for (function, number), struct in sorted(types.parameters.items(), key=lambda one: (one[0][1], one[0][0])):
+        places.setdefault(struct, f"{function:08X}.{number}")
+    for function, struct in sorted(types.results.items()):
+        places.setdefault(struct, f"{function:08X}.result")
+    for (function, name), lives in sorted(types.lives.items()):
+        if (local := lives.get(0)) is not None and name.isidentifier():  # a line by hand means the first object that a variable holds
+            places.setdefault(local, f"{function:08X}.{name}")
+    places, waiting = {struct: of for struct, of in places.items() if struct in types.classes}, deque(places)
+    while waiting:
+        if (struct := waiting.popleft()) not in types.classes:
+            continue
+        for offset, field in sorted(types.classes[struct].fields.items()):
+            to = field.kind[1:]
+            if field.kind.startswith("*") and to in types.classes and to not in places:
+                places[to] = f"{places[struct]}->{offset:#x}"
+                waiting.append(to)
+    return places
+
+
+def struct_at(types: Types, of: str) -> str | None:
+    """The struct that a line of types_by_hand.tsv points at."""
+    base, *followed = of.split("->")
+    function, _, which = base.partition(".")
+    address = int(function, 16)
+    struct = types.parameters.get((address, int(which))) if which.isdigit() else types.results.get(address) if which == "result" else types.lives.get((address, which), {}).get(0)
+    for offset in followed:
+        field = types.classes[struct].fields.get(int(offset, 0)) if struct in types.classes else None
+        struct = field.kind[1:] if field and field.kind.startswith("*") else None
+    return struct
 
 
 def renames(texts: Mapping[str, str], errors: str, words: Mapping[tuple[str, str], str]) -> dict[str, str]:
@@ -217,9 +252,17 @@ def _of_the_game(args: argparse.Namespace, types: Types) -> list[str]:  # pragma
     return lines
 
 
-def _of_a_model(path: Path, types: Types) -> list[str]:  # pragma: no cover - over the whole game
-    places = {struct: f"{function:08X}.result" for function, struct in sorted(types.results.items(), reverse=True)}
-    places |= {struct: f"{function:08X}.{number}" for (function, number), struct in sorted(types.parameters.items(), key=lambda one: (one[0][1], one[0][0]), reverse=True)}
+def _leads(builder: Any, of: str) -> str | None:  # pragma: no cover - over the whole game
+    """The struct that tools.types finds for a line by hand: a few results are of another function's object, and there it finds none."""
+    try:
+        return builder._class_of(of)
+    except ValueError:
+        return None
+
+
+def _of_a_model(path: Path, builder: Any) -> list[str]:  # pragma: no cover - over the whole game
+    types = builder.types
+    places = {struct: of for struct, of in places_of(types).items() if _leads(builder, of) == struct}
     rows = [tuple(line.split("\t")[:4]) for line in path.read_text().splitlines()]
     lines, left = model_lines(rows, places, {name: {at: f.name for at, f in one.fields.items()} for name, one in types.classes.items()})
     print(f"{len(lines)} fields with a name; left: {dict(left)}")
@@ -233,20 +276,19 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
     args = parser.parse_args(argv)
-    types = load_types(TYPES)
-    lines = _of_a_model(args.read, types) if args.read else _of_the_game(args, types)
+    rodata = Rodata.from_elf(args.elf.read_bytes())
+    lines = _of_a_model(args.read, of_the_repository(BY_HAND, rodata)[1]) if args.read else _of_the_game(args, load_types(TYPES))
     if not args.write:
         return 0
     BY_HAND.write_text(BY_HAND.read_text() + "".join(f"{line}\n" for line in lines))
-    after = compute(BY_HAND, Rodata.from_elf(args.elf.read_bytes()))
+    after = compute(BY_HAND, rodata)
     TYPES.write_text(write_table(after))
     types_header.main([])
     new_names = {}
     for line in BY_HAND.read_text().splitlines():  # also the ones of another time, if it stopped before the sources
         if line.startswith("field\t"):
             _, of, offset, word, _ = line.split("\t")
-            function, _, which = of.partition(".")
-            if struct := types.parameters.get((int(function, 16), int(which))) if which.isdigit() else types.results.get(int(function, 16)) if which == "result" else None:
+            if struct := struct_at(after, of):
                 new_names[struct, f"f{int(offset, 0):X}"] = word
     paths = [path for folder in ("src", "host", "tests") for path in sorted(Path(folder).rglob("*.cpp"))]
     using = re.compile(rf"\b(?:{'|'.join(sorted({field for _, field in new_names}))})\b")

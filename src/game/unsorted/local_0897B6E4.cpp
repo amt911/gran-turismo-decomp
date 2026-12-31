@@ -38,7 +38,7 @@ GT_FUNCTION(0x0897B6E4u, process_queued_event_entries, Word, (Game &game, Ptr<Ob
         if (node == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0897B6E4_table> table = node->f0;
         call_pointer(game, table->f108, {node});
-        if (!last_bit_set(game, self->signal_waiter.node.f8.f0, static_cast<s32>(self->signal_waiter.node.f8.f4))) break;
+        if (!last_bit_set(game, self->signal_waiter.node.f8.count, static_cast<s32>(self->signal_waiter.node.f8.interrupt_state))) break;
     }
     const Ptr<Object_08809BB0_1> owner = func_08977260(game, pointer_cast<Object_08977260>(self));
     clear_idle_transition_object(game, owner);

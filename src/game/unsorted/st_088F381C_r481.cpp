@@ -73,9 +73,9 @@ GT_FUNCTION(0x08902C00u, locate_point_between_rows, Void, (Game &game, Ptr<Objec
     GT_FRAME(0xB0u);
     GT_LOCAL(Vector3, record, 0x48u);
 
-    const u32 first_hit = locate_point_in_quad(game, &record, address_of(first->f0), address_of(second->first_point), address_of(third->first_point), second + 0xCu, third + 0xCu);
+    const u32 first_hit = locate_point_in_quad(game, &record, address_of(first->point), address_of(second->first_point), address_of(third->first_point), second + 0xCu, third + 0xCu);
     if (first_hit == 0u) {
-        if (locate_point_in_quad(game, &record, address_of(first->f0), address_of(second->fC), address_of(third->fC), address_of(second->third_point), address_of(third->third_point)) == 0u) {
+        if (locate_point_in_quad(game, &record, address_of(first->point), address_of(second->fC), address_of(third->fC), address_of(second->third_point), address_of(third->third_point)) == 0u) {
             output->f0 = 0.0f;
             output->f4 = -1.0f;
             return;

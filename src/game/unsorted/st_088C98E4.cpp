@@ -181,7 +181,7 @@ GT_FUNCTION(0x088CE3CCu, get_record_second_doubleword, DoubleWord, (Game &game, 
     if (object == 0u) {
         return pair(0u, 0u);
     }
-    return pair(object->f8, object->fC);
+    return pair(object->second_value_low, object->second_value_high);
 }
 
 // The 64-bit field at +0x10 of the object at self+4, 0 without one.
@@ -190,7 +190,7 @@ GT_FUNCTION(0x088CE50Cu, get_record_third_doubleword, DoubleWord, (Game &game, P
     if (object == 0u) {
         return pair(0u, 0u);
     }
-    return pair(object->f10, object->f14);
+    return pair(object->third_value_low, object->third_value_high);
 }
 
 // The 64-bit field at +0x6C0 of the object at self+4.

@@ -227,10 +227,10 @@ GT_FUNCTION(0x089A5614u, load_and_cache_by_key, Word, (Game &game, Ptr<Object_08
 
     GT_LOCAL(Object_089A54A0_2, holder, 0u);
     Class_08CD03E0_new_object_for(game, address_of(holder), self);
-    const u32 object = holder.f0;
+    const u32 object = holder.key;
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, target}).v0 != 0u) assign_value_by_key(game, self, target, &holder);
-    return gt_core_holder_destroy(game, &holder.f0);
+    return gt_core_holder_destroy(game, &holder.key);
 }
 
 // Destructor of `self`: resets both vtables, frees the containers and members from +0x16C down to +0x13C, releases the

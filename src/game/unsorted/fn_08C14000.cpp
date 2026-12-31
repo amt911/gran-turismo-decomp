@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C14818u, mActor_set_initial_pause, Word, (Game &game, Ptr<mActor
 
 GT_FUNCTION(0x08C1482Cu, func_08C1482C, Word, (Game &game, Ptr<Object_08C1482C> node)) {
     if (node != 0u) {
-        node->fC = g_node_list_head_7;
+        node->next = g_node_list_head_7;
         g_node_list_head_7 = node;
     }
     return g_node_list_head_7;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08C14850u, format_actor_constant, Word, (Game &game, Ptr<Object_08
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08C1482C(game, self);
 }
 

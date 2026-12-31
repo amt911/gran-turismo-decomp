@@ -55,14 +55,14 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
         block->f25C = 0.0f;
         block->f260 = 0.0f;
         block->f264 = 0.0f;
-        const u32 header = source->f48[0u];
-        const u32 count_first = source->f9;
+        const u32 header = source->header[0u];
+        const u32 count_first = source->count_first;
         source->f20[0u] = 0u;
         source->f40[0u] = header;
         source->f30[0u] = 0u;
         source->f28[0u] = 0u;
         source->f38[0u] = 0u;
-        const u32 count_second = source->fA;
+        const u32 count_second = source->count_second;
         block->f164 = 0.0f;
 
         // The first run walks its slots downwards (the asm's `addiu v0, v0, -4`) and keeps the largest of the
@@ -127,13 +127,13 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
         }
 
         const u32 entries = count_first + count_second - 1u;
-        check_three_conditions_and_clear(game, address_of(block->fF8), entries, address_of(block->f104), address_of(block->f130[1u]));
+        check_three_conditions_and_clear(game, address_of(block->curve_entries), entries, address_of(block->f104), address_of(block->f130[1u]));
         check_three_conditions_and_clear(game, address_of(block->f170), entries, address_of(block->f104), address_of(block->f17C));
 
         // The +0x94/+0x9C run, scaled by the global setting (72.0 when unset).
         const u32 setting = u8_at(game, kSettings + 0x167u);
         float scale = kSeventyTwo;
-        const u32 count_third = source->fF;
+        const u32 count_third = source->count_third;
         if (setting != 0u) scale = static_cast<float>(static_cast<s32>(setting));
         const float run_scale = hot::psp_mul(scale, kInverseLevels);
         if (static_cast<s32>(count_third) > 0) {
@@ -146,17 +146,17 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
                 lane += 1u;
             }
         }
-        check_three_conditions_and_clear(game, address_of(block->f1AC), count_third, address_of(block->f1C4[0u]), address_of(block->f1E4[0u]));
+        check_three_conditions_and_clear(game, address_of(block->curve_third), count_third, address_of(block->f1C4[0u]), address_of(block->f1E4[0u]));
 
         // The +0x10/+0x18 run, its scale in degrees clamped to pi/2.
         float heading = kNinety;
-        const u32 angle = source->f2;
+        const u32 angle = source->angle;
         source->f10[0u] = 0u;
         source->f18[0u] = 0u;
         if (angle != 0u) heading = static_cast<float>(static_cast<s32>(angle));
         const float radians = hot::psp_mul(heading, kDegrees);
         const float clamped = (kHalfPi < radians) ? kHalfPi : radians;
-        const u32 count_fourth = source->f8;
+        const u32 count_fourth = source->count_fourth;
         if (static_cast<s32>(count_fourth) > 0) {
             u32 slot = block;
             u32 lane = source;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
                 lane += 1u;
             }
         }
-        check_three_conditions_and_clear(game, address_of(block->f6C), count_fourth, address_of(block->f78[0u]), address_of(block->f98[0u]));
+        check_three_conditions_and_clear(game, address_of(block->curve_fourth), count_fourth, address_of(block->f78[0u]), address_of(block->f98[0u]));
 
         // The +0x50/+0x56 run; the first entry with both bytes clear also records 1/scale and the +0xC4 word.
         block->f253 = 0u;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
         float low_scale = kSeventyTwo;
         source->f50[0u] = 0u;
         source->f56[0u] = 0u;
-        const u32 count_fifth = source->fC;
+        const u32 count_fifth = source->count_fifth;
         if (setting_low != 0u) low_scale = static_cast<float>(static_cast<s32>(setting_low));
         const float low_run = hot::psp_mul(low_scale, kInverseLevels);
         if (static_cast<s32>(count_fifth) > 0) {
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
                 lane += 1u;
             }
         }
-        check_three_conditions_and_clear(game, address_of(block->fBC), count_fifth, address_of(block->fC8[0u]), address_of(block->fE0[0u]));
+        check_three_conditions_and_clear(game, address_of(block->curve_fifth), count_fifth, address_of(block->fC8[0u]), address_of(block->fE0[0u]));
 
         // A float answer clamped to pi/4, and (from it) the turn rate.
         const float answer = find_curve_peak_angle(game, block);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
 
         // The per-block fractions from the global byte table, then 24 scaled lanes.
         const u32 fraction = u8_at(game, kLaneFractions + index);
-        u32 limit = source->f0;
+        u32 limit = source->limit;
         float limit_value = kHundred;
         const float fraction_scaled = hot::psp_mul(static_cast<float>(static_cast<s32>(fraction)), kScaled);
         if (limit != 0u) limit_value = static_cast<float>(static_cast<s32>(limit));
@@ -241,11 +241,11 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
         }
         const float ratio = fraction_scaled / limit_scaled;
         block->f4 = hot::psp_mul(static_cast<float>(static_cast<s32>(source->f1)), kScaled);
-        block->f68 = ratio;
-        if (kOne < ratio) block->f68 = kOne;
+        block->ratio = ratio;
+        if (kOne < ratio) block->ratio = kOne;
 
         // The +0x5C/+0x60 run, the +0x5C byte zeroed first.
-        const u32 count_sixth = source->fB;
+        const u32 count_sixth = source->count_sixth;
         source->f5C[0u] = 0u;
         if (static_cast<s32>(count_sixth) > 0) {
             u32 slot = block;
@@ -257,12 +257,12 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
                 lane += 1u;
             }
         }
-        check_three_conditions_and_clear(game, address_of(block->f224), count_sixth, address_of(block->f230[0u]), address_of(block->f240[0u]));
+        check_three_conditions_and_clear(game, address_of(block->curve_sixth), count_sixth, address_of(block->f230[0u]), address_of(block->f240[0u]));
 
         const float measured = call_taking_float(game, 0x089468C0u, {block + 0x170u}, 0.0f);
         const float weighted = hot::psp_mul(measured, kGravityStep);
-        block->f0 = weighted;
-        if (weighted == 0.0f) block->f0 = kGravityStep;
+        block->weighted = weighted;
+        if (weighted == 0.0f) block->weighted = kGravityStep;
 
         ++block;
         ++source;

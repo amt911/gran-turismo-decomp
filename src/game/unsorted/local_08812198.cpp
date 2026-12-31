@@ -36,11 +36,11 @@ GT_FUNCTION(0x08812198u, draw_number_digits, Void, (Game &game, Ptr<Object_0880D
     const s32 value = signed_of(number);
     GT_FRAME(0x70u);
     const Ptr<Object_0880E0F8> font = address_of(self->font);
-    const auto first_code = [&](Ptr<Object_0880E0F8_row> data) { return truncated_word(data->f0[0u].z); };
+    const auto first_code = [&](Ptr<Object_0880E0F8_row> data) { return truncated_word(data->glyphs[0u].z); };
     if (get_vertex_count(game, text) != 0xEu) {
         const Ptr<Object_0880E0F8_row> table = font->row_table;
-        const float height_scale = table->f0[0u].y;
-        const float scale = table->f0[0u].x;
+        const float height_scale = table->glyphs[0u].y;
+        const float scale = table->glyphs[0u].x;
         const Ptr<Object_08812198_zero> zero = table - (first_code(table) - 1u) * 16u;
         const float glyph_height = product(zero->f30C, height_scale);
         text->digit_count = 6u;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08812198u, draw_number_digits, Void, (Game &game, Ptr<Object_0880D
     if (value < 0) {
         for (u32 slot = 0u; slot != 0xEu; slot += 2u) {
             const Ptr<Object_0880E0F8_row> data = font->row_table;
-            const Ptr<Vector4> record = address_of(data->f0[0x2Du - (first_code(data) - 1u)]);
+            const Ptr<Vector4> record = address_of(data->glyphs[0x2Du - (first_code(data) - 1u)]);
             const float u = record->x;
             const float v = record->y;
             if (slot < 6u) {
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08812198u, draw_number_digits, Void, (Game &game, Ptr<Object_0880D
         const u32 digit = static_cast<u32>(division >> 32);
         rest = quotient_left;
         const Ptr<Object_0880E0F8_row> data = font->row_table;
-        const Ptr<Vector4> record = address_of(data->f300[digit - (first_code(data) - 1u)]);
+        const Ptr<Vector4> record = address_of(data->digit_glyphs[digit - (first_code(data) - 1u)]);
         const float u = record->x;
         const float v = record->y;
         if (leading) {

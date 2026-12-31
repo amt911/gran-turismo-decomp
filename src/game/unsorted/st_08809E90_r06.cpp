@@ -29,7 +29,7 @@ GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 sourc
     mRenderControl_holder_from(game, address_of(local_4), source);
     const Ptr<Object_08809E90_object> object = local_4;
     gt_core_holder_destroy(game, &local_4);
-    const Ptr<Object_08809E90_target> target = object->f118;
+    const Ptr<Object_08809E90_target> target = object->target;
     mOrganizer_holder_from(game, &local_0, pointer_cast<Object_088296FC_1>(args));
     const Ptr<Object_0881B068> holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 sourc
         if (other == 0u) gt_core_null_object_check(game);
         value = call_virtual(game, other, 0x3Cu, {other}).v0;
     }
-    target->f0 = created;
+    target->created_object = created;
     target->f4 = value;
 }
 

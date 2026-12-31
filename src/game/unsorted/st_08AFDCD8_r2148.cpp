@@ -38,7 +38,7 @@ GT_FUNCTION(0x08AFDCD8u, add_edge_pair_contacts, Word,
     const u32 mask = word(game, frame.at(0x168u));
     const Ptr<Object_08B03170> slot = other->collision_shape + slot_index * 0x200u + 0x80u;
     const Ptr<Object_08B03170> object_slot = object->collision_shape + slot_number * 0x200u + 0x80u;
-    const u32 count = bit_field(slot->f1FC, 25, 5);
+    const u32 count = bit_field(slot->packed_counts, 25, 5);
     put(game, frame.at(0x110u), slot_number);
     put(game, frame.at(0x108u), first_value);
     put(game, frame.at(0x104u), object_slot);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08AFDCD8u, add_edge_pair_contacts, Word,
     if (count != 0u) {
         Ptr<Object_08AFDCD8_entries> entries = address_of(slot->f1C0);
         // The count is read again after every pair: the calls may change it.
-        for (u32 pair = 0u; pair < bit_field(slot->f1FC, 25, 5); ++pair, ++entries) {
+        for (u32 pair = 0u; pair < bit_field(slot->packed_counts, 25, 5); ++pair, ++entries) {
             const u32 first_index = entries->f0;
             const u32 second_index = entries->f1;
             if (((1u << (first_index & 31u)) & mask) != 0u) continue;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08AFDCD8u, add_edge_pair_contacts, Word,
             put(game, frame.at(0xCu), frame.at(0xB0u));
             const Ptr<Object_08B011F0_result> record = set_element_vectors_in_group_order(game, word(game, frame.at(0x108u)), result_word, 2u, word(game, frame.at(0x10Cu)), word(game, frame.at(0x110u)), word(game, frame.at(0x100u)), frame.at(0x98u), word(game, frame.at(0x118u)));
             if (record == 0u) break;
-            record->f30 = float_at(game, frame.at(0x28u));
+            record->angle = float_at(game, frame.at(0x28u));
             const float half = 0.5f;
             const Ptr<Object_088A82F8_2> mine = object->collision_shape;
             const Ptr<Object_088A82F8_2> theirs = other->collision_shape;

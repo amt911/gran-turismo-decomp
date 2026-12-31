@@ -61,10 +61,10 @@ GT_FUNCTION(0x08B19538u, fill_record_from_source, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B1A088u, clear_flag_locked_2, Void, (Game &game, Ptr<Object_08B1A088> self)) {
     {
         GT_FRAME(0x10u);
-        RecursiveLock_acquire(game, address_of(self->f0));
+        RecursiveLock_acquire(game, address_of(self->lock));
         put8(game, self + 0x2Cu, 0u);
     }
-    RecursiveLock_release(game, address_of(self->f0));
+    RecursiveLock_release(game, address_of(self->lock));
 }
 
 // Allocates a 0x30-byte object (0x08B62344), runs 0x08B28D34(object), sets flags +0x2C = 1 and +0x2D = 0, stores it at *self,
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B1A2ACu, Class_08CD9310_construct, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         object = static_cast<u32>(operator_new(game, 0x30u));
-        RecursiveLock_reset(game, address_of(object->f0));
+        RecursiveLock_reset(game, address_of(object->lock));
         put8(game, object + 0x2Cu, 1u);
         put8(game, object + 0x2Du, 0u);
         self->f0 = object;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08B1AEACu, convert_utf8_to_utf16_bounded, Void, (Game &game, Ptr<u
 
 // Reads a record at a0 (s16 at +0, bytes at +2 and +3) and tail-calls 0x08B1B2F4 with them.
 GT_FUNCTION(0x08B1B40Cu, func_08B1B40C, Word, (Game &game, Ptr<Object_08B1B40C> record)) {
-    return convert_date_to_day_number(game, static_cast<u32>(s16(record->f0)), record->f2, record->f3);
+    return convert_date_to_day_number(game, static_cast<u32>(s16(record->year)), record->month, record->day);
 }
 
 // Reads three bytes at a0 and tail-calls 0x08B1B5E0 with them.

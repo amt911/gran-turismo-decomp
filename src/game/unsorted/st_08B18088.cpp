@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B18E40u, append_to_global_list_2, Void, (Game &game, Ptr<Object_
 // Walks the list at 0x08D688FC (next at +4) and returns the first node whose virtual +0x14 returns key, or 0.
 GT_FUNCTION(0x08B18F18u, find_node_by_id, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B19244_1> node = g_table_b_list->f0; node != 0u; node = node->f4) {
+    for (Ptr<Object_08B19244_1> node = g_table_b_list->f0; node != 0u; node = node->next) {
         const u32 id = call_virtual(game, node, 0x14u, {node}).v0;
         if (id == key) {
             return node;

@@ -317,7 +317,7 @@ GT_FUNCTION(0x08BF8E6Cu, insert_pair_sorted_backward, Void, (Game &game, Ptr<Obj
     Ptr<Object_08BF8E6C> out = top_slot;
     u32 source = top_slot - 8u;
     for (;;) {
-        const Ptr<Object_08BF8E6C_element> element = Ptr<Object_08BF8E6C>(source)->f0;
+        const Ptr<Object_08BF8E6C_element> element = Ptr<Object_08BF8E6C>(source)->element;
         const s32 key_first = static_cast<s32>(first->f134);
         const s32 key_element = static_cast<s32>(element->f134);
         if (key_first < key_element) {
@@ -325,18 +325,18 @@ GT_FUNCTION(0x08BF8E6Cu, insert_pair_sorted_backward, Void, (Game &game, Ptr<Obj
         } else if (key_element < key_first) {
             break;
         } else {
-            const u32 source_tail = Ptr<Object_08BF8E6C>(source)->f4;
+            const u32 source_tail = Ptr<Object_08BF8E6C>(source)->extra;
             if (!(static_cast<s32>(first_tail) < static_cast<s32>(source_tail))) {
                 break;
             }
         }
-        out->f4 = Ptr<Object_08BF8E6C>(source)->f4;
-        out->f0 = element;
+        out->extra = Ptr<Object_08BF8E6C>(source)->extra;
+        out->element = element;
         out = source;
         source -= 8u;
     }
-    out->f0 = first;
-    out->f4 = first_tail;
+    out->element = first;
+    out->extra = first_tail;
 }
 
 GT_FUNCTION(0x08BF8ECCu, insertion_sort_by_key, Void, (Game &game, Ptr<Object_08BF8ECC> begin, u32 end)) {
@@ -347,8 +347,8 @@ GT_FUNCTION(0x08BF8ECCu, insertion_sort_by_key, Void, (Game &game, Ptr<Object_08
     if (current == end) return;
     u32 distance = current - begin;
     while (current != end) {
-        const Ptr<Object_08BF8ECC_object> object = pointer_cast<Object_08BF8ECC_object>(current->f0);
-        const u32 extra = current->f4;
+        const Ptr<Object_08BF8ECC_object> object = pointer_cast<Object_08BF8ECC_object>(current->element);
+        const u32 extra = current->extra;
         const s32 first_key = static_cast<s32>(begin->f0->f134);
         const s32 key = static_cast<s32>(object->f134);
         bool before_first;
@@ -381,11 +381,11 @@ GT_FUNCTION(0x08BF9044u, func_08BF9044, Void, (Game &, u32 cursor, u32 last)) {
 
 GT_FUNCTION(0x08BF9054u, erase_slot_vector_word_range, Void, (Game &game, Ptr<Object_08BF9054> vec, Ptr<u8> first, Ptr<u8> last)) {
     const u32 bytes = (last - first) & ~3u;
-    const u32 tail = vec->f4 - last;
+    const u32 tail = vec->end - last;
     GT_FRAME(0x30u);
     (void)gt_libc_memmove(game, first, last, tail);
-    (void)func_08BF9044(game, tail + first, vec->f4);
-    vec->f4 = vec->f4 - bytes;
+    (void)func_08BF9044(game, tail + first, vec->end);
+    vec->end = vec->end - bytes;
 }
 
 GT_FUNCTION(0x08BF919Cu, func_08BF919C, Void, (Game &, u32 cursor, u32 last)) {
@@ -460,10 +460,10 @@ GT_FUNCTION(0x08BF95B0u, swap_pair_ranges, Void, (Game &game, Ptr<Object_08BF95B
         do {
             const u32 other_low = other->f0;
             const u32 other_high = other->f4;
-            const u32 high = first->f4;
-            const u32 low = first->f0;
-            first->f4 = other_high;
-            first->f0 = other_low;
+            const u32 high = first->high;
+            const u32 low = first->low;
+            first->high = other_high;
+            first->low = other_low;
             ++first;
             other->f4 = high;
             other->f0 = low;
@@ -476,8 +476,8 @@ GT_FUNCTION(0x08BF95B0u, swap_pair_ranges, Void, (Game &game, Ptr<Object_08BF95B
 GT_FUNCTION(0x08BF97A4u, Class_08CCED68_destroy, Void, (Game &game, Ptr<Object_08BF97A4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCED68;
-        gt_core_holder_destroy(game, address_of(self->f1C));
+        self->method_table = methods_08CCED68;
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
 }
@@ -487,8 +487,8 @@ GT_FUNCTION(0x08BF97A4u, Class_08CCED68_destroy, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08BF97DCu, Class_08CCED68_destroy_and_free, Void, (Game &game, Ptr<Object_08BF97A4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CCED68;
-        gt_core_holder_destroy(game, address_of(self->f1C));
+        self->method_table = methods_08CCED68;
+        gt_core_holder_destroy(game, address_of(self->holder));
         destroy_tree_object_registry(game, pointer_cast<Object_089FD794>(self));
     }
     operator_delete(game, self);

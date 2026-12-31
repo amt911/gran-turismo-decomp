@@ -36,8 +36,8 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
     for (s32 tested = 0; tested != count; ++tested, ++list) {
         const u32 index = *list;
         const Ptr<Object_089012D4_node> triangle = triangles + index * 20u;
-        const Ptr<Object_0890171C_a> a = vertices + triangle->f0 * 16u;
-        const Ptr<Object_0890171C_a> b = vertices + triangle->f4 * 16u;
+        const Ptr<Object_0890171C_a> a = vertices + triangle->vertex_index_a * 16u;
+        const Ptr<Object_0890171C_a> b = vertices + triangle->vertex_index_b * 16u;
         const float pax = a->f0 - from_x, pay = a->f4 - from_y, paz = a->f8 - from_z;
         const float pbx = b->f0 - from_x, pby = b->f4 - from_y, pbz = b->f8 - from_z;
 
@@ -48,7 +48,7 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
         const float edge_ab = psp_mul(dx, ab_x) + psp_mul(dy, ab_y) + psp_mul(dz, ab_z);
         if (0.0f < edge_ab) continue;
 
-        const Ptr<Object_0890171C_a> c = vertices + triangle->f8 * 16u;
+        const Ptr<Object_0890171C_a> c = vertices + triangle->vertex_index_c * 16u;
         const float pcx = c->f0 - from_x, pcy = c->f4 - from_y, pcz = c->f8 - from_z;
         const float ca_x = psp_mul(paz, pcy) - psp_mul(pay, pcz);
         const float ca_y = psp_mul(pax, pcz) - psp_mul(paz, pcx);
@@ -98,9 +98,9 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
 
     const Ptr<Object_089012D4_node> triangle = mesh->triangles + best * 20u;
     const Ptr<Object_0890171C_a> vertex_base = mesh->vertices;
-    const Ptr<Object_0890171C_a> a = vertex_base + triangle->f0 * 16u;
-    const Ptr<Object_0890171C_a> c = vertex_base + triangle->f8 * 16u;
-    const Ptr<Object_0890171C_a> b = vertex_base + triangle->f4 * 16u;
+    const Ptr<Object_0890171C_a> a = vertex_base + triangle->vertex_index_a * 16u;
+    const Ptr<Object_0890171C_a> c = vertex_base + triangle->vertex_index_c * 16u;
+    const Ptr<Object_0890171C_a> b = vertex_base + triangle->vertex_index_b * 16u;
 
     // Keep the hit point inside the triangle's bounding box, axis by axis.
     for (u32 offset = 0u; offset != 12u; offset += 4u) {

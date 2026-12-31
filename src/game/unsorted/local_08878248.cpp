@@ -113,8 +113,8 @@ GT_FUNCTION(0x08878248u, set_target_vector, Void, (Game &game, Ptr<Object_088782
     parse_float_list(game, owner, &slot.x, &pair_value, 3u);
     const u32 count = pair_value.count;
     if (static_cast<s32>(count) >= 3) {
-        const Ptr<Object_08878248_head> head = func_0886AFA8(game, owner->f0);
-        set_block_vector_2(game, address_of(head->f4), &slot);
+        const Ptr<Object_08878248_head> head = func_0886AFA8(game, owner->head_id);
+        set_block_vector_2(game, address_of(head->vector), &slot);
     }
     release_tail(game, address_of(pair_value), frame.at(0u));
 }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088787F4u, set_key_value_from_command, Void, (Game &game, Ptr<Obje
     const Ptr<s8> third = Tokenizer_next_word(game, &slot);
     const u32 fourth = func_08B77BFC(game, third);
     if (static_cast<s32>(slot.count) > 0) {
-        set_value_for_key(game, owner->f0, fourth, second);
+        set_value_for_key(game, owner->key_value_store, fourth, second);
     }
     release_tail(game, address_of(slot), frame.at(0u));
 }
@@ -181,10 +181,10 @@ GT_FUNCTION(0x08A6FC50u, hString_get_element, Word, (Game &game, Ptr<hString> de
     GT_LOCAL(u32, temp, 8u);
     const Ptr<u8> byte_address = table->f14 + index;
     construct_string_from_signed_byte(game, &text, 1u, sext(*byte_address, 8u), frame.at(1u));
-    StringObject_make(game, &temp, &text.f0);
+    StringObject_make(game, &temp, &text.string_object);
     Holder_copy_3(game, destination, &temp);
     gt_core_holder_destroy(game, &temp);
-    const u32 data = text.f0;
+    const u32 data = text.string_object;
     {
         const u32 representation = data - 0xCu;
         if (representation != &g_empty_string_sentinel) {

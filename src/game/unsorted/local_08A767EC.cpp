@@ -89,13 +89,13 @@ GT_FUNCTION(0x08B96B54u, append_formatted_string_2, Void, (Game &game, Ptr<Objec
     put(game, frame.at(8u), variadic);  // the va_list
     (void)gt_libc_vsprintf(game, address_of(text), format, variadic);
     String_construct_characters(game, string, &text, frame.at(1u));
-    Ptr<Object_088B0AA0> cursor = list->f4;
-    if (cursor != list->f8) {
+    Ptr<Object_088B0AA0> cursor = list->end;
+    if (cursor != list->capacity) {
         if (cursor != 0u) {
             copy_construct_string(game, cursor, string);
-            cursor = list->f4;
+            cursor = list->end;
         }
-        list->f4 = cursor + 4u;
+        list->end = cursor + 4u;
     } else {
         insert_string_element(game, list, cursor, string);
     }

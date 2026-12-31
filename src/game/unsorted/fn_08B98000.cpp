@@ -52,8 +52,8 @@ GT_FUNCTION(0x08B98FB8u, create_object_from_shared_source, Void, (Game &game, Pt
     inner_block->child = inner;
     local_C = inner_block;
     ignore_variadic_arguments(game, address_of(local_C), inner, inner, 1u);
-    put(game, frame.at(0x10u), source->f0);
-    const Ptr<Object_08874820_new_block> source_block = source->f4;
+    put(game, frame.at(0x10u), source->holder);
+    const Ptr<Object_08874820_new_block> source_block = source->block;
     put(game, frame.at(0x14u), source_block);
     retain_block(game, source_block);
     const Ptr<Object_088B0418> object = static_cast<u32>(operator_new(game, 0x68u));
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08B995F4u, Class_08CBFD78_call_child_virtual, Word, (Game &game, P
     if (child == 0u) return child;
     {
         const Ptr<Object_088756C8_kept_v1> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -352,12 +352,12 @@ GT_FUNCTION(0x08B9AD38u, func_08B9AD38, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08B9AD48u, Class_08CBFF70_destroy, Word, (Game &game, Ptr<Object_08B9AD48> self)) {
-    self->f0 = methods_08CBFF70;
+    self->method_table = methods_08CBFF70;
     return methods_08CBFF70;
 }
 
 GT_FUNCTION(0x08B9AD58u, Class_08CBFF70_destroy_and_free, Void, (Game &game, Ptr<Object_08B9AD48> self)) {
-    self->f0 = methods_08CBFF70;
+    self->method_table = methods_08CBFF70;
     operator_delete(game, self);
 }
 

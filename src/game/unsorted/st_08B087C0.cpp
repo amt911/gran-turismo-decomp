@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B087C0u, add_handler, Void, (Game &game, Ptr<Object_08B08544> se
         }
     }
     const Ptr<Object_08B08544_vtable> table = self->method_table;
-    call_address(game, table->fD8, {self, examined, 16u});
+    call_address(game, table->callback, {self, examined, 16u});
 }
 
 // Sets the byte at +0x39 of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.

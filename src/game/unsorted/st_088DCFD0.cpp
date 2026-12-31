@@ -55,7 +55,7 @@ GT_FUNCTION(0x088DDA18u, get_start_blocking_reason, Word, (Game &game, Ptr<Objec
     if (index < 0) {
         return 0u;
     }
-    const Ptr<Object_088DDA18_entry> entry = self->race_session.channel.node.f8.f0 + static_cast<u32>(index) * 208u;
+    const Ptr<Object_088DDA18_entry> entry = self->race_session.channel.node.f8.count + static_cast<u32>(index) * 208u;
     RaceParameter_packet_timeouts(game, address_of(self->course_codes[0u]), &local_0, &local_2, &local_4);
     if (signed_of(local_0) < signed_of(entry->f0[0u]) ||
         signed_of(local_2) < entry->f8 ||
@@ -119,7 +119,7 @@ GT_FUNCTION(0x088DF3CCu, has_enough_ready_slots, Word, (Game &game, Ptr<Object_0
     const s32 count = signed_of(func_088D9F80(game, object));
     s32 ready = 0;
     for (s32 index = 0; index < count; ++index) {
-        const Ptr<Object_088E7E94> slot = address_of(object->slot_table->f0[index]);
+        const Ptr<Object_088E7E94> slot = address_of(object->slot_table->entries[index]);
         if (slot->entry_type == 1u && slot->is_loaded != 0u) ++ready;
     }
     return ready < signed_of(settings->state_records[0u].fA) ? 0u : 1u;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x088DFDA0u, refresh_session_screen, Void, (Game &game, Ptr<Object_0
     s32 index = 0;
     for (; index < signed_of(func_088D9F80(game, object)); ++index) {
         const u32 number = static_cast<u32>(index);
-        const Ptr<Object_088E7E94> slot = address_of(object->slot_table->f0[number]);
+        const Ptr<Object_088E7E94> slot = address_of(object->slot_table->entries[number]);
         if (slot->linked_object != 0u && slot->is_loaded != 0u) {
             set_flag_if_clear(game, object->race_session.channel.node.f4, number);
         } else {
@@ -226,8 +226,8 @@ GT_FUNCTION(0x088E48B0u, get_flagged_value_pair, Word, (Game &game, Ptr<Object_0
     }
     const u32 low = object->flagged_low;
     const u32 high = object->flagged_high;
-    out->f0 = low;
-    out->f4 = high;
+    out->low = low;
+    out->high = high;
     return 1u;
 }
 

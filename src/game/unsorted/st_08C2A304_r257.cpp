@@ -80,28 +80,28 @@ GT_FUNCTION(0x08C2B09Cu, find_upper_bound_3, Word, (Game &game, Ptr<Object_08C2B
 // vector {begin, end, capacity end}, growing the buffer when it is full.
 GT_FUNCTION(0x08C356C8u, insert_record_at, Void, (Game &game, Ptr<Object_08C356C8> vector, Ptr<Object_08C356C8_1> position, Ptr<Object_08C356C8_2> value)) {
     GT_FRAME(0x40u);
-    Ptr<Object_08C35198_1> end = vector->f4;
-    if (end == vector->f8) {
+    Ptr<Object_08C35198_1> end = vector->end;
+    if (end == vector->capacity) {
         // Exact division by 12: a quarter of the bytes times the inverse of 3.
-        u32 length = static_cast<u32>(signed_of(end - vector->f0) >> 2) * 0xAAAAAAABu;
+        u32 length = static_cast<u32>(signed_of(end - vector->begin) >> 2) * 0xAAAAAAABu;
         if (length == 0x15555555u) length = static_cast<u32>(throw_length_error(game, text_08CB398C));
         const u32 capacity = length == 0u ? 1u : length * 2u;
         const u32 bytes = length != 0u && capacity < length ? 0xFFFFFFFCu : capacity * 12u;
         const Ptr<Object_08C35198> buffer = allocate_memory(game, bytes, 4u);
-        const Ptr<Object_08C356C8_placed> placed = copy_construct_word_string_byte_records(game, vector->f0, position, buffer);
+        const Ptr<Object_08C356C8_placed> placed = copy_construct_word_string_byte_records(game, vector->begin, position, buffer);
         if (placed != 0u) {
             placed->f0 = value->f0;
             func_08AAE214(game, address_of(placed->f4), address_of(value->f4));
             put8(game, placed + 8u, u8_at(game, value + 8u));
         }
         const u32 new_end =
-            copy_construct_word_string_byte_records(game, pointer_cast<Object_08C35198>(position), vector->f4, placed + 0xCu);
-        destroy_element_holders_2(game, vector->f0, vector->f4, frame.at(0u));
-        const Ptr<Object_08C35198> old_begin = vector->f0;
+            copy_construct_word_string_byte_records(game, pointer_cast<Object_08C35198>(position), vector->end, placed + 0xCu);
+        destroy_element_holders_2(game, vector->begin, vector->end, frame.at(0u));
+        const Ptr<Object_08C35198> old_begin = vector->begin;
         if (old_begin != 0u) free_memory(game, old_begin);
-        vector->f8 = buffer + bytes;
-        vector->f4 = new_end;
-        vector->f0 = buffer;
+        vector->capacity = buffer + bytes;
+        vector->end = new_end;
+        vector->begin = buffer;
         return;
     }
     if (end != 0u) {
@@ -109,15 +109,15 @@ GT_FUNCTION(0x08C356C8u, insert_record_at, Void, (Game &game, Ptr<Object_08C356C
         end->f0 = last->f0;
         func_08AAE214(game, address_of(end->f4), address_of(last->f4));
         put8(game, end + 8u, u8_at(game, last + 8u));
-        end = vector->f4;
+        end = vector->end;
     }
-    vector->f4 = end + 0xCu;
+    vector->end = end + 0xCu;
     GT_LOCAL(u32, copy, 4u);
     GT_LOCAL(u8, copy_flag, 0xCu);
     const u32 copy_holder = frame.at(8u);
     copy = value->f0;
     func_08AAE214(game, copy_holder, address_of(value->f4));
-    const Ptr<Object_08C35198_1> new_end = vector->f4;
+    const Ptr<Object_08C35198_1> new_end = vector->end;
     const u32 flag = u8_at(game, value + 8u);
     Ptr<Object_08C356C8_destination> destination = new_end - 0x18u;
     const s32 count = signed_of(static_cast<u32>(signed_of(destination - position) >> 2) * 0xAAAAAAABu);

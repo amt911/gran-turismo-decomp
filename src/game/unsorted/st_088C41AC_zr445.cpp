@@ -66,11 +66,11 @@ GT_FUNCTION(0x088C41ACu, predict_box_collision_urgency, Void, (Game &game, Ptr<O
     const u32 flag = qualifies & 0xFFu;
     const Ptr<Object_088B75D8_1> position_a = address_of(box_a->position);
     const Ptr<Object_088B75D8_1> position_b = address_of(box_b->position);
-    const float dy = position_b->f4 - position_a->f4;
+    const float dy = position_b->y_coordinate - position_a->y_coordinate;
     if (5.0f < std::fabs(dy)) return;
     if (flag == 0u) {
-        const float dx = position_b->f0 - position_a->f0;
-        const float dz = position_b->f8 - position_a->f8;
+        const float dx = position_b->x_coordinate - position_a->x_coordinate;
+        const float dz = position_b->z_coordinate - position_a->z_coordinate;
         const float dot = psp_mul(dx, box_a->position.fC.y1) + psp_mul(dy, box_a->position.fC.x2) +
                           psp_mul(dz, box_a->position.fC.y2);
         if (dot <= 0.0f) {
@@ -78,8 +78,8 @@ GT_FUNCTION(0x088C41ACu, predict_box_collision_urgency, Void, (Game &game, Ptr<O
         }
     }
       // the two counting loops run out at -1
-    const Bounds_zr445 a = ground_bounds_zr445(game, box_a, position_a->f0, position_a->f8);
-    const Bounds_zr445 b = ground_bounds_zr445(game, box_b, position_b->f0, position_b->f8);
+    const Bounds_zr445 a = ground_bounds_zr445(game, box_a, position_a->x_coordinate, position_a->z_coordinate);
+    const Bounds_zr445 b = ground_bounds_zr445(game, box_b, position_b->x_coordinate, position_b->z_coordinate);
     const float dv = float_at(game, box_b + 0x64u) - float_at(game, box_a + 0x64u);
     const float dw = float_at(game, box_b + 0x6Cu) - float_at(game, box_a + 0x6Cu);
     constexpr float kMax = std::bit_cast<float>(0x7F7FFFFFu);

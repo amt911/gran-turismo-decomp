@@ -56,12 +56,12 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
     bool taken = false;
     for (;;) {
         Ptr<Object_088B3834_prev> prev = word(game, kState + 0x14u);
-        u32 node = prev->f0;
+        u32 node = prev->node;
         for (;;) {
             const u32 units = word(game, node + 4u);
             if (units >= 2u) {
                 if (units == 2u) {
-                    prev->f0 = word(game, node);
+                    prev->node = word(game, node);
                 } else {
                     const u32 rest = units - 2u;
                     put(game, node + 4u, rest);
@@ -96,38 +96,38 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
                 if (begin == word(game, kState + 0x08u)) {
                     insert_word_with_malloc_growth(game, kState, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
                 } else {
-                    if (begin != 0u) begin->f0 = chunk;
+                    if (begin != 0u) begin->chunk = chunk;
                     put(game, kState + 0x04u, begin + 4u);
                 }
                 put(game, kState + 0x1Cu, word(game, kState + 0x1Cu) + chunk_units);
-                chunk->f4 = chunk_units;
+                chunk->units = chunk_units;
                 put(game, kState + 0x20u, word(game, kState + 0x20u) + chunk_units);
                 // Insert the new chunk into the address-ordered free list, merging with free neighbours.
                 const Ptr<Object_088B3834_chunk> previous = word(game, kState + 0x14u);
                 Ptr<Object_088B3834_chunk> insert_prev = previous;
                 for (;;) {
-                    const Ptr<Object_088B3834_chunk> next = insert_prev->f0;
+                    const Ptr<Object_088B3834_chunk> next = insert_prev->next;
                     const bool sorted = insert_prev < chunk;
                     const bool before_next = chunk < next;
                     const bool forward = insert_prev < next;
                     if (sorted ? (before_next || !forward) : (!forward && before_next)) break;
                     insert_prev = next;
                 }
-                const u32 size = chunk->f4;
+                const u32 size = chunk->units;
                 put(game, kState + 0x20u, word(game, kState + 0x20u) - size);
-                const Ptr<Object_088B3834_chunk> following = insert_prev->f0;
+                const Ptr<Object_088B3834_chunk> following = insert_prev->next;
                 if (chunk + size * kUnitBytes == following) {
-                    chunk->f4 = size + following->f4;
-                    chunk->f0 = following->f0;
+                    chunk->units = size + following->units;
+                    chunk->next = following->next;
                 } else {
-                    chunk->f0 = following;
+                    chunk->next = following;
                 }
-                const u32 previous_size = insert_prev->f4;
+                const u32 previous_size = insert_prev->units;
                 if (chunk == insert_prev + previous_size * kUnitBytes) {
-                    insert_prev->f4 = previous_size + chunk->f4;
-                    insert_prev->f0 = chunk->f0;
+                    insert_prev->units = previous_size + chunk->units;
+                    insert_prev->next = chunk->next;
                 } else {
-                    insert_prev->f0 = chunk;
+                    insert_prev->next = chunk;
                 }
                 put(game, kState + 0x14u, insert_prev);
                 if (word(game, kState + 0x14u) == 0u) {
@@ -137,7 +137,7 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
                 break;
             }
             prev = node;
-            node = prev->f0;
+            node = prev->node;
         }
         if (taken) break;
         if (word(game, kState + 0x14u) == 0u) break;
@@ -149,28 +149,28 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
         const Ptr<Object_088B3834_following> previous = word(game, kState + 0x14u);
         Ptr<Object_088B3834_following> insert_prev = previous;
         for (;;) {
-            const Ptr<Object_088B3834_following> next = insert_prev->f0;
+            const Ptr<Object_088B3834_following> next = insert_prev->next;
             const bool sorted = insert_prev < released;
             const bool before_next = released < next;
             const bool forward = insert_prev < next;
             if (sorted ? (before_next || !forward) : (!forward && before_next)) break;
             insert_prev = next;
         }
-        const u32 size = released->f4;
+        const u32 size = released->size;
         put(game, kState + 0x20u, word(game, kState + 0x20u) - size);
-        const Ptr<Object_088B3834_following> following = insert_prev->f0;
+        const Ptr<Object_088B3834_following> following = insert_prev->next;
         if (released + size * kUnitBytes == following) {
-            released->f4 = size + following->f4;
-            released->f0 = following->f0;
+            released->size = size + following->size;
+            released->next = following->next;
         } else {
-            released->f0 = following;
+            released->next = following;
         }
-        const u32 previous_size = insert_prev->f4;
+        const u32 previous_size = insert_prev->size;
         if (released == insert_prev + previous_size * kUnitBytes) {
-            insert_prev->f4 = previous_size + released->f4;
-            insert_prev->f0 = released->f0;
+            insert_prev->size = previous_size + released->size;
+            insert_prev->next = released->next;
         } else {
-            insert_prev->f0 = released;
+            insert_prev->next = released;
         }
         put(game, kState + 0x14u, insert_prev);
     }
@@ -188,8 +188,8 @@ GT_FUNCTION(0x088B51ACu, Class_08CC31B8_get_member_value_if_complete, Float, (Ga
         }
     }
     const Ptr<Object_088B43A8_member> handler = self->member;
-    const Ptr<Object_088B43A8_table> vtable = handler->f0;
-    return call_pointer(game, vtable->f24, {handler, self + 4u}).f0;
+    const Ptr<Object_088B43A8_table> vtable = handler->method_table;
+    return call_pointer(game, vtable->member_value_method, {handler, self + 4u}).f0;
 }
 
 // If all required member pointers of self (+4..+0x30) are set, tail-calls the handler's virtual +0x2C(handler, self + 4, a1);
@@ -201,8 +201,8 @@ GT_FUNCTION(0x088B52DCu, Class_08CC31B8_call_handler_if_loaded, Float, (Game &ga
         }
     }
     const Ptr<Object_088B43A8_member> handler = self->member;
-    const Ptr<Object_088B43A8_table> vtable = handler->f0;
-    return call_pointer(game, vtable->f2C, {handler, self + 4u, argument1}).f0;
+    const Ptr<Object_088B43A8_table> vtable = handler->method_table;
+    return call_pointer(game, vtable->handler_method, {handler, self + 4u, argument1}).f0;
 }
 
 // Sets up self's rotation/translation matrices from the source: 0x08B498AC(frame, frame + 4) with f12 = source +0x10 gives the
@@ -216,46 +216,46 @@ GT_FUNCTION(0x088B73D0u, set_up_transform_matrices, Void, (Game &game, Ptr<Objec
     GT_LOCAL(Vector3, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
 
-    compute_sine_cosine(game, address_of(local_0), &local_4, source->f10);
+    compute_sine_cosine(game, address_of(local_0), &local_4, source->angle);
     const float sine = local_0;
     const float cosine = local_4;
-    self->f0 = -cosine;
-    self->f4 = 0.0f;
-    self->f8 = sine;
-    self->fC = 0.0f;
-    self->f10 = 0.0f;
-    self->f14 = 1.0f;
-    self->f18 = 0.0f;
-    self->f1C = 0.0f;
-    self->f20 = -sine;
-    self->f24 = 0.0f;
-    self->f28 = -cosine;
-    self->f2C = 0.0f;
-    self->f30 = source->f4;
-    self->f34 = source->f8;
-    self->f38 = source->fC;
-    self->f3C = 1.0f;
-    const Ptr<Object_088B6758_m> matrix = address_of(self->f40);
+    self->matrix_00 = -cosine;
+    self->matrix_01 = 0.0f;
+    self->matrix_02 = sine;
+    self->matrix_03 = 0.0f;
+    self->matrix_10 = 0.0f;
+    self->matrix_11 = 1.0f;
+    self->matrix_12 = 0.0f;
+    self->matrix_13 = 0.0f;
+    self->matrix_20 = -sine;
+    self->matrix_21 = 0.0f;
+    self->matrix_22 = -cosine;
+    self->matrix_23 = 0.0f;
+    self->translation_x = source->f4;
+    self->translation_y = source->f8;
+    self->translation_z = source->fC;
+    self->matrix_33 = 1.0f;
+    const Ptr<Object_088B6758_m> matrix = address_of(self->matrix);
     for (u32 offset = 0u; offset < 0x40u; offset += 4u) put(game, matrix + offset, word(game, self + offset));
     auto at = [&](u32 offset) { return float_at(game, matrix + offset); };
     const float t_x = at(0x30u), t_y = at(0x34u), t_z = at(0x38u);
     const float x = -(psp_mul(at(0x0u), t_x) + psp_mul(at(0x4u), t_y) + psp_mul(at(0x8u), t_z));
     const float y = -(psp_mul(at(0x10u), t_x) + psp_mul(at(0x14u), t_y) + psp_mul(at(0x18u), t_z));
     const float z = -(psp_mul(at(0x20u), t_x) + psp_mul(at(0x24u), t_y) + psp_mul(at(0x28u), t_z));
-    matrix->f30 = x;
-    matrix->f34 = y;
-    matrix->f38 = z;
-    matrix->f3C = 1.0f;
+    matrix->translation_x = x;
+    matrix->translation_y = y;
+    matrix->translation_z = z;
+    matrix->matrix_33 = 1.0f;
     const float m10 = at(0x10u), m20 = at(0x20u), m24 = at(0x24u), m4 = at(0x4u), m8 = at(0x8u), m18 = at(0x18u);
-    matrix->f4 = m10;
-    matrix->f8 = m20;
-    matrix->f10 = m4;
-    matrix->f18 = m24;
-    matrix->f20 = m8;
-    matrix->f24 = m18;
-    matrix->fC = 0u;
-    matrix->f1C = 0u;
-    matrix->f2C = 0u;
+    matrix->matrix_01 = m10;
+    matrix->matrix_02 = m20;
+    matrix->matrix_10 = m4;
+    matrix->matrix_12 = m24;
+    matrix->matrix_20 = m8;
+    matrix->matrix_21 = m18;
+    matrix->matrix_03 = 0u;
+    matrix->matrix_13 = 0u;
+    matrix->matrix_23 = 0u;
     self->f80 = source->f20;
     self->f84 = source->f24;
     self->f188 = 0u;

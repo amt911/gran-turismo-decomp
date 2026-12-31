@@ -168,8 +168,8 @@ GT_FUNCTION(0x0887A518u, run_fill_record_command, Void, (Game &game, Ptr<Object_
     const u32 key = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
         GT_LOCAL(Object_0886C798, text, 4u);
-        build_source_text_string(game, &text, self->f0, key);
-        fill_record_from_text(game, self->f0, text.text);
+        build_source_text_string(game, &text, self->source, key);
+        fill_record_from_text(game, self->source, text.text);
         release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
     }
     release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0887CCA8u, store_float_values_by_path, Void, (Game &game, Ptr<Obje
             copy_handle_and_notify(game, &scratch, &outer);
             resolve_dotted_path(game, pointer_cast<Object_08B18A58>(&holder), &scratch, table, static_cast<u32>(index));
             release_active_handle(game, &scratch);
-            const u32 found = holder.f0;
+            const u32 found = holder.id;
             ++index;
             bool accepted = false;
             if (found != 0u) {

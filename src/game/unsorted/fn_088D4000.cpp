@@ -315,10 +315,10 @@ GT_FUNCTION(0x088D4824u, copy_race_parameter, Void, (Game &game, Ptr<Object_0886
             to += 8u;
         }
     };
-    Ptr<Object_088D4824_from_copy_words> source = source_ref->f0;
+    Ptr<Object_088D4824_from_copy_words> source = source_ref->source;
     Ptr<Object_088D5AA8_result> target = dest_ref->inner;
     copy_words(source, target, 6u);
-    source = source_ref->f0;
+    source = source_ref->source;
     target = dest_ref->inner;
     if (((source + 0x60u) | (target + 0x60u)) & 3u) {
         copy_halves(source + 0x60u, target + 0x60u, 4u);
@@ -326,7 +326,7 @@ GT_FUNCTION(0x088D4824u, copy_race_parameter, Void, (Game &game, Ptr<Object_0886
         copy_words(source + 0x60u, target + 0x60u, 2u);
     }
     target->race_parameter_words[3u] = source->f80;
-    source = source_ref->f0;
+    source = source_ref->source;
     target = dest_ref->inner;
     if (((source + 0x82u) | (target + 0x82u)) & 3u) {
         copy_halves(source + 0x82u, target + 0x82u, 18u);
@@ -439,7 +439,7 @@ GT_FUNCTION(0x088D4CF8u, RaceParameter_set_accumulation, Word, (Game &game, Ptr<
 }
 
 GT_FUNCTION(0x088D4D04u, func_088D4D04, Void, (Game &game, Ptr<Object_0885F844_1> self, u32 index, u32 value)) {
-    const u32 base = self->f0;
+    const u32 base = self->base;
     put8(game, index + base + 0x58u, value);
 }
 
@@ -1006,7 +1006,7 @@ GT_FUNCTION(0x088D6DC0u, check_race_session_state, Word, (Game &game, Ptr<Object
         } else if (func_088DAADC(game, self) == 0u) {
             result = 1u;
         } else {
-            self->slot_mask[0u].f0[0u] = 0xFFFFFFFFu;
+            self->slot_mask[0u].bitmask[0u] = 0xFFFFFFFFu;
             put8(game, self + 0x1Du, static_cast<u8>(0u));
             put8(game, self + 0x26u, static_cast<u8>(0u));
             put8(game, self + 0x1Cu, static_cast<u8>(0u));
@@ -1090,7 +1090,7 @@ GT_FUNCTION(0x088D6FD4u, schedule_delayed_deadline, Word, (Game &game, Ptr<Objec
         block->delayed_deadline_low = low;
         block->delayed_deadline_high = high;
     }
-    self->slot_mask[0u].f0[0u] = value;
+    self->slot_mask[0u].bitmask[0u] = value;
     put8(game, self + 0x26u, flag);
     return 1u;
 }
@@ -1172,7 +1172,7 @@ GT_FUNCTION(0x088D7B04u, start_entry_slot, Word, (Game &game, Ptr<Object_08865F0
     if (!(signed_of(index) < signed_of(func_088D9F80(game, self)))) {
         return 0u;
     }
-    const Ptr<Object_088E7E94> slot = address_of(self->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> slot = address_of(self->slot_table->entries[index]);
     if (slot->is_player == 0u) {
         if (func_088DA4C8(game, self, 1u) == 0u) {
             return 0u;
@@ -1221,7 +1221,7 @@ GT_FUNCTION(0x088D7B04u, start_entry_slot, Word, (Game &game, Ptr<Object_08865F0
 // is_slot_loaded(this, i) -> whether entry i (0x2F8 bytes, table at +0xC0) has its word at +0xC and its
 // byte at +0x10 set.
 GT_FUNCTION(0x088D7F54u, is_slot_loaded, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 mode)) {
-    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[mode]);
+    const Ptr<Object_088E7E94> entry = address_of(self->slot_table->entries[mode]);
     return (entry->linked_object != 0u && entry->is_loaded != 0u) ? 1u : 0u;
 }
 
@@ -1257,7 +1257,7 @@ GT_FUNCTION(0x088D7FF8u, are_all_slots_loaded, Word, (Game &game, Ptr<Object_088
         if (!(i < count)) {
             return 1u;
         }
-        const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[i]);
+        const Ptr<Object_088E7E94> entry = address_of(self->slot_table->entries[i]);
         if (entry->linked_object != 0u && entry->is_loaded == 0u) {
             return 0u;
         }

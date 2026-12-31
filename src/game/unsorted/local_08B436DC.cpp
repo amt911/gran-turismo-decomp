@@ -44,16 +44,16 @@ GT_FUNCTION(0x08B436DCu, handle_kind_c_flagged_record, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x10u);
     if (kind != 0xCu || record->fA == 0u) return;
     const Ptr<Object_08B4173C_table> table = address_of(self->table);
-    const u32 count = table->f480;
+    const u32 count = table->slot_count;
     if (count == 0u) return;
     const u32 wanted = static_cast<u32>(record->f8);
     u32 index = 0u;
-    while (table->f400[index] == 0u || table->f200[index] != wanted) {
+    while (table->used_flags[index] == 0u || table->wanted_values[index] != wanted) {
         index += 1u;
         if (count == index) return;
     }
     if (static_cast<s32>(index) < 0) return;
-    const Ptr<Object_08B436DC_slot> slot = table->f0[index];
+    const Ptr<Object_08B436DC_slot> slot = table->entries[index];
     if (slot == 0u) return;
     const Ptr<Object_08B436DC_entry> entry = slot->f0;
     if (entry == 0u) return;

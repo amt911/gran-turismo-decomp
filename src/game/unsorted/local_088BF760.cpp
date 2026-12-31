@@ -25,8 +25,8 @@ GT_FUNCTION(0x088BF760u, choose_path_point_id, Word, (Game &game, Ptr<Object_088
     const Ptr<Object_088BC31C_scale_object> owner = request->scale_object;
     const float x = *point;
     const float limit = flagged ? 0.0f : float(first->width);
-    const float z = owner->f14;
-    const float y = owner->f10;
+    const float z = owner->z_coordinate;
+    const float y = owner->x_coordinate;
     frame.close();
     if (flagged) return find_nearest_point_id(game, self, 0u, x, y, z);
     return choose_nearest_candidate_id(game, self, 0u, x, y, z, limit);

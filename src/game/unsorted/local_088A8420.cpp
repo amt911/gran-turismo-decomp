@@ -30,7 +30,7 @@ using namespace structured;
 
 // Releases the loaded model's buffers, slot and +0x8; returns 0 when nothing is loaded.
 GT_FUNCTION(0x088A8420u, release_loaded_model, Word, (Game &game, Ptr<Object_088A8420> self)) {
-    if (self->f8 == 0u) return 0u;
+    if (self->loaded_model == 0u) return 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -46,14 +46,14 @@ GT_FUNCTION(0x088A8420u, release_loaded_model, Word, (Game &game, Ptr<Object_088
     local_8 = second;
     func_08BAC238(game, first, second);
     if (const u32 block = local_4; block != 0u) gt_libc_free(game, block);
-    const s32 slot = self->fC;
+    const s32 slot = self->slot;
     if (slot >= 0) {
-        func_08B03A04(game, self->f8, static_cast<u32>(slot));
-        self->fC = 0xFFFFu;
-        self->f8 = 0u;
+        func_08B03A04(game, self->loaded_model, static_cast<u32>(slot));
+        self->slot = 0xFFFFu;
+        self->loaded_model = 0u;
         return 0xFFFFFFFFu;
     }
-    self->f8 = 0u;
+    self->loaded_model = 0u;
     return static_cast<u32>(slot);
 }
 

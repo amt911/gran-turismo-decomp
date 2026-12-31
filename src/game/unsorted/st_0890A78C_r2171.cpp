@@ -121,41 +121,41 @@ GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<
     }
 
     // The block is taken from the holder slot; each temporary is held in the frame slots 0 and 4.
-    const Ptr<Object_0890A188_user> block = holder_slot->f0;
-    RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.node.f0 += 1u;
-    RecursiveLock_release(game, address_of(block->f0));
+    const Ptr<Object_0890A188_user> block = holder_slot->user;
+    RecursiveLock_acquire(game, address_of(block->lock));
+    block->lock.node.f0 += 1u;
+    RecursiveLock_release(game, address_of(block->lock));
     put(game, frame.at(4u), object);
-    RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.node.f0 += 1u;
-    RecursiveLock_release(game, address_of(block->f0));
-    RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.node.f0 += 1u;
-    RecursiveLock_release(game, address_of(block->f0));
+    RecursiveLock_acquire(game, address_of(block->lock));
+    block->lock.node.f0 += 1u;
+    RecursiveLock_release(game, address_of(block->lock));
+    RecursiveLock_acquire(game, address_of(block->lock));
+    block->lock.node.f0 += 1u;
+    RecursiveLock_release(game, address_of(block->lock));
     const Ptr<Object_08BD5ED8> holder = static_cast<u32>(operator_new(game, 0x14u));
     holder->f4 = 1u;
     holder->f8 = 1u;
     holder->method_table = methods_08CC5648;
     holder->child = object;
     holder->state = block;
-    RecursiveLock_acquire(game, address_of(block->f0));
-    block->f0.node.f0 += 1u;
-    RecursiveLock_release(game, address_of(block->f0));
+    RecursiveLock_acquire(game, address_of(block->lock));
+    block->lock.node.f0 += 1u;
+    RecursiveLock_release(game, address_of(block->lock));
     local_8 = holder;
-    RecursiveLock_acquire(game, address_of(block->f0));
+    RecursiveLock_acquire(game, address_of(block->lock));
 
     // Three times the block's extra count is released and the block unlocked.
     drop_extra_r2171(game.rt, game.ctx, block);
     if (local_8 == 0u) call_virtual(game, object, 4u, {object});
 
-    RecursiveLock_acquire(game, address_of(block->f0));
+    RecursiveLock_acquire(game, address_of(block->lock));
     drop_extra_r2171(game.rt, game.ctx, block);
 
     assign_weak_pointer_2(game, address_of(local_8), object + 0x20u, object);
     step_resource_load(game, word(game, frame.at(4u)));
     release_block(game, local_8);
 
-    RecursiveLock_acquire(game, address_of(block->f0));
+    RecursiveLock_acquire(game, address_of(block->lock));
     drop_extra_r2171(game.rt, game.ctx, block);
 
     release_block(game, body);

@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AF802Cu, get_descriptor_size, Word, (Game &game, Ptr<Object_0888
         const Ptr<Object_08AF802C_entries> entries = record->handler_entries;
         for (u32 index = 0u; index < count; ++index) {
             const Ptr<Object_08AF802C_entries> entry = entries + index * 8u;
-            const s32 sum = signed_of(entry->f6 + entry->f4);
+            const s32 sum = signed_of(entry->offset + entry->count);
             if (sum > largest) largest = sum;
         }
     }

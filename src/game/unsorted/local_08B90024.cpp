@@ -49,10 +49,10 @@ GT_FUNCTION(0x08B90024u, assign_shared_entry_vector, Void, (Game &game, Ptr<Obje
     if (source == self) {
         return;
     }
-    const Ptr<Object_088E884C_1> source_begin = source->f0;
-    const Ptr<Object_08B8F680> source_end = source->f4;
+    const Ptr<Object_088E884C_1> source_begin = source->begin;
+    const Ptr<Object_08B8F680> source_end = source->end;
     const s32 count = static_cast<s32>(source_end - source_begin) >> 4;
-    const s32 capacity = static_cast<s32>(self->f8 - self->f0) >> 4;
+    const s32 capacity = static_cast<s32>(self->capacity_end - self->begin) >> 4;
     if (static_cast<u32>(capacity) < static_cast<u32>(count)) {
         u32 bytes = 0u;
         Ptr<Object_088E884C_1> fresh = 0u;
@@ -61,15 +61,15 @@ GT_FUNCTION(0x08B90024u, assign_shared_entry_vector, Void, (Game &game, Ptr<Obje
             fresh = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
         uninitialized_copy_shared_entries_2(game, source_begin, source_end, fresh);
-        destroy_shared_entry_range_2(game, self->f0, self->f4, frame.at(3u));
-        if (self->f0 != 0u) (void)gt_libc_free(game, self->f0);
-        self->f8 = fresh + bytes;
-        self->f0 = fresh;
-        self->f4 = fresh + bytes;
+        destroy_shared_entry_range_2(game, self->begin, self->end, frame.at(3u));
+        if (self->begin != 0u) (void)gt_libc_free(game, self->begin);
+        self->capacity_end = fresh + bytes;
+        self->begin = fresh;
+        self->end = fresh + bytes;
         return;
     }
-    const s32 size = static_cast<s32>(self->f4 - self->f0) >> 4;
-    u32 position = self->f0;
+    const s32 size = static_cast<s32>(self->end - self->begin) >> 4;
+    u32 position = self->begin;
     u32 from = source_begin;
     if (static_cast<u32>(size) >= static_cast<u32>(count)) {
         // Everything is assigned in place; the destination's tail past the new size is destroyed.
@@ -83,8 +83,8 @@ GT_FUNCTION(0x08B90024u, assign_shared_entry_vector, Void, (Game &game, Ptr<Obje
             position += 0x10u;
             from += 0x10u;
         }
-        destroy_shared_entry_range(game, position, self->f4, frame.at(2u));
-        self->f4 = self->f0 + (static_cast<u32>(count) << 4);
+        destroy_shared_entry_range(game, position, self->end, frame.at(2u));
+        self->end = self->begin + (static_cast<u32>(count) << 4);
         return;
     }
     // The destination is shorter than the source: the delay slot of the branch keeps `size` at sp+0x10, and the loop
@@ -105,15 +105,15 @@ GT_FUNCTION(0x08B90024u, assign_shared_entry_vector, Void, (Game &game, Ptr<Obje
             from += 0x10u;
             position += 0x10u;
         } while (static_cast<u32>(done) != word(game, frame.at(0x10u)));
-        remainder_begin = source->f0;
-        remainder_end = source->f4;
+        remainder_begin = source->begin;
+        remainder_end = source->end;
     }
     // The source's remainder starts at the byte offset the destination's end sits at (the low four bits of that
     // difference are cleared by the original's `ins`).
-    const Ptr<Object_08B8F680> end_now = self->f4;
-    const u32 offset = (end_now - self->f0) & ~0xFu;
+    const Ptr<Object_08B8F680> end_now = self->end;
+    const u32 offset = (end_now - self->begin) & ~0xFu;
     uninitialized_copy_shared_entries_2(game, remainder_begin + offset, remainder_end, end_now);
-    self->f4 = self->f0 + (static_cast<u32>(count) << 4);
+    self->end = self->begin + (static_cast<u32>(count) << 4);
 }
 
 } // namespace gt::game

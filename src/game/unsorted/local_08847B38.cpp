@@ -61,7 +61,7 @@ GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32
     hArray_holder_from(game, holder, object);
     const Ptr<Object_08847B38_list> list = word(game, base + 4u);
     if (list == 0u) gt_core_null_object_check(game);
-    const s32 entries = signed_of(list->f18 - list->f14) >> 2;
+    const s32 entries = signed_of(list->end - list->start) >> 2;
     visible.set(3u, static_cast<u32>(entries));
     const Ptr<u16> table = frame.alloca_bytes(static_cast<u32>(entries), 0x1Eu, 4u);
     visible.set(5u, table);

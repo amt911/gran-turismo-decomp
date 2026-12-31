@@ -24,7 +24,7 @@ GT_FUNCTION(0x08875F1Cu, pop_last_table_entry, Void, (Game &game, Ptr<Object_088
     u32 remaining;
     {
         GT_FRAME(0x20u);
-        const u32 count = entries->f0;
+        const u32 count = entries->count;
         remaining = count;
         if (count != 5u) {
             const Ptr<Object_08875DB0_1> slot = entries + count * 8u + 4u;
@@ -32,33 +32,33 @@ GT_FUNCTION(0x08875F1Cu, pop_last_table_entry, Void, (Game &game, Ptr<Object_088
               // each failed test below leaves 0
             if ((u16_at(game, object + 0x26u) & 1u) != 0u) {
                 const u32 other_index = 1u - u8_at(game, object + 0x25u);
-                const Ptr<Object_08875F1C_other> other = pointer_cast<Object_08875F1C_other>(object->slots[other_index].f4);
-                if (other != 0u && (other->f18 & 1u) != 0u) {
+                const Ptr<Object_08875F1C_other> other = pointer_cast<Object_08875F1C_other>(object->slots[other_index].entry);
+                if (other != 0u && (other->flags & 1u) != 0u) {
                     const Ptr<Object_088758C0> first = slot->f0;
                     first->flags = with_bit_field(first->flags, 0u, 16u, 1u);
                     const Ptr<Object_088758C0> current_object = slot->f0;
                     const u32 current = u8_at(game, current_object + 0x25u);
-                    const Ptr<Object_08875F1C_link> link = pointer_cast<Object_08875F1C_link>(current_object->slots[1u - current].f4);
-                    if (link != 0u && (bit_field(link->f18, 1u, 1u) != 0u)) {
+                    const Ptr<Object_08875F1C_link> link = pointer_cast<Object_08875F1C_link>(current_object->slots[1u - current].entry);
+                    if (link != 0u && (bit_field(link->flags, 1u, 1u) != 0u)) {
                         const u32 acquired = current_object->f18[1u - current].f0;
-                        current_object->slots[1u - current].f4 = 0u;
+                        current_object->slots[1u - current].entry = 0u;
                         current_object->f18[1u - current].f0 = 0u;
                         release_block(game, acquired);
                         decrement_second_count(game, self->f0);
                     } else {
                         const u32 acquired = current_object->f18[current].f0;
-                        current_object->slots[current].f4 = 0u;
+                        current_object->slots[current].entry = 0u;
                         current_object->f18[current].f0 = 0u;
                         release_block(game, acquired);
                         const Ptr<Object_088758C0> live = slot->f0;
                         const u32 flipped = 1u - u8_at(game, live + 0x25u);
                         put8(game, live + 0x25u, flipped);
                         cache_selected_entry_bounds(game, slot->f0);
-                        const u32 used = entries->f0;
-                        if (signed_of(used) < 5) entries->f0 = used + 1u;
+                        const u32 used = entries->count;
+                        if (signed_of(used) < 5) entries->count = used + 1u;
                     }
                     decrement_count_atomically(game, self->f0);
-                    remaining = entries->f0;
+                    remaining = entries->count;
                 }
             }
         }
@@ -80,8 +80,8 @@ GT_FUNCTION(0x088829A0u, destroy_subobjects_and_shared_block, Void, (Game &game,
             call_virtual(game, object, 0x2Cu, {object});
             put(game, self + offset, 0u);
         }
-        self->f54 = methods_08CC2590;
-        self->f58 = methods_08CC26B4;
+        self->method_table_1 = methods_08CC2590;
+        self->method_table_2 = methods_08CC26B4;
         if (self + 0xDCu != 0u) {
             for (u32 offset = 0x12Cu; offset != 0xDCu;) {
                 offset -= 0x14u;
@@ -94,9 +94,9 @@ GT_FUNCTION(0x088829A0u, destroy_subobjects_and_shared_block, Void, (Game &game,
                 call_virtual(game, self + offset, 0u, {self + offset});
             }
         }
-        self->f54 = methods_08CBF428;
-        self->f58 = methods_08CC16A0;
-        block = self->f50;
+        self->method_table_1 = methods_08CBF428;
+        self->method_table_2 = methods_08CC16A0;
+        block = self->shared_block;
         if (block == 0u) {
             return;
         }

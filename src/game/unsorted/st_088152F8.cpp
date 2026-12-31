@@ -22,7 +22,7 @@ GT_FUNCTION(0x088152F8u, mRaceDisplayFace_beginN, Word, (Game &game, u32, u32 so
     mRaceDisplayFace_holder_from_2(game, &local_0, source);
     const Ptr<Object_088152F8_object> object = local_0.f0;
     if (object == 0u) gt_core_null_object_check(game);
-    set_up_screen_widgets(game, object->fE8, first, second);
+    set_up_screen_widgets(game, object->screen_widgets, first, second);
     return gt_core_holder_destroy(game, &local_0.f0);
 }
 

@@ -24,7 +24,7 @@ GT_FUNCTION(0x088DE3F0u, remove_running_entry, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x30u);
     u32 ran = 0u;
     if (acquire_lock_and_set_object(game, object, 0u, 0u) != 0u) {
-        const Ptr<Object_088E7E94> entry = address_of(object->slot_table->f0[index]);
+        const Ptr<Object_088E7E94> entry = address_of(object->slot_table->entries[index]);
         if (entry->entry_type == 1u) {
             const u32 flag = entry->is_player != 0u ? 1u : 0u;
             const Ptr<Object_088A3710> extra = entry->linked_object;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x088DE3F0u, remove_running_entry, Word, (Game &game, Ptr<Object_088
             reset_to_mode_nine(game, entry);
             const u32 callback = object->lock.channel.node.f0;
             if (callback != 0u) {
-                const Ptr<Object_08862C90> argument_value = object->lock.channel.node.f8.f4;
+                const Ptr<Object_08862C90> argument_value = object->lock.channel.node.f8.interrupt_state;
                 put(game, frame.at(0x0u), entry->slot_id);
                 put(game, frame.at(0x8u), argument_value);
                 put(game, frame.at(0x4u), entry->is_player);

@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AD8F88u, allocate_zeroed_bytes, Word, (Game &game, Ptr<Object_08
     const u32 base = record->f0;
     if (base != 0u && out != 0u) {
         const Ptr<u8> value = base + record->f4;
-        out->f0 = value;
+        out->string_buffer = value;
         gt_libc_memset(game, value, 0u, amount);
     }
     const u32 counter = record->f4 + amount;

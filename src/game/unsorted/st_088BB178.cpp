@@ -55,13 +55,13 @@ GT_FUNCTION(0x088BB178u, build_adjusted_parameters, Void, (Game &game, Ptr<Objec
         second -= parity * 4u;
         extra = remainder5 * 2u;
     }
-    const u32 letter_source = record2->f3;
+    const u32 letter_source = record2->letter_source;
     const float scale = float_of(0x3C23D70Au);
     const u32 letter = (static_cast<u32>((word_c + 1) % 3) * 3u) + 0x61u;
     const float letter_a = psp_mul(static_cast<float>(static_cast<s32>(letter_source * 5u)), scale);
     const float letter_b = psp_mul(static_cast<float>(static_cast<s32>(letter)), scale);
     out->f14 = psp_mul(letter_a, letter_b);
-    const u32 percent = base->f9;
+    const u32 percent = base->percent;
     out->percent = percent;
     if (percent != 0u) {
         const float share = static_cast<float>(static_cast<s32>((percent - 1u) & 0xFFu)) / 100.0f;
@@ -72,18 +72,18 @@ GT_FUNCTION(0x088BB178u, build_adjusted_parameters, Void, (Game &game, Ptr<Objec
     }
     if (first != 100u) out->f4 = psp_mul(static_cast<float>(static_cast<s32>(first)), scale);
     if (second != 100u) out->fC = psp_mul(static_cast<float>(static_cast<s32>(second)), scale);
-    const s32 level = static_cast<s32>(record2->f2) - 100;
+    const s32 level = static_cast<s32>(record2->level) - 100;
     const float level_scale = float_of(0x3E8E38E4u);
     const float height = psp_mul(static_cast<float>(level), level_scale);
     out->height = height;
     if (extra != 0u) {
         out->height = height + psp_mul(static_cast<float>(static_cast<s32>(extra)), level_scale);
     }
-    const u32 kind = base->f8;
+    const u32 kind = base->kind;
     out->kind = kind < 6u ? kind : 0u;
-    const u32 low = base->fA;
+    const u32 low = base->low;
     out->low = low;
-    const u32 high = base->fB;
+    const u32 high = base->high;
     out->high = high;
 }
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088BBCF8u, Class_08CC3288_get_threshold_and_record_value, Float, (
         *out = entry->f14;
     }
     const Ptr<Object_088BBC70_inner> holder = object->inner;
-    return holder->f1C;
+    return holder->limit;
 }
 
 // Looks up `key` with 0x088BBC40; when found, 0x088BBDB8(key) answers an object and f0 = its float at +0x14,
@@ -123,7 +123,7 @@ GT_FUNCTION(0x088BBE0Cu, Class_08CC3288_get_next_record_value, Float, (Game &gam
         return 0.0f;
     }
     const Ptr<Object_088BBE0C_object> object = find_next_unmarked_record(game, key);
-    return object->f14;
+    return object->next_record_value;
 }
 
 } // namespace gt::game

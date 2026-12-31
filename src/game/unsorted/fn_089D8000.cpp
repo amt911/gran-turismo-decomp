@@ -138,8 +138,8 @@ GT_FUNCTION(0x089D8738u, mInterpolator_update_total_length, Void, (Game &game, P
 GT_FUNCTION(0x089D87E0u, mInterpolator_set_total_time, Void, (Game &game, Ptr<Object_089D83F4> self, float total)) {
     if (!(0.0f <= total)) return;
     GT_FRAME(0x20u);
-    const auto count = [&] { return call_pointer(game, self->method_table->f1C8, {self}).v0; };
-    const auto item = [&](u32 i) { return call_pointer(game, self->method_table->f1D4, {self, i}).v0; };
+    const auto count = [&] { return call_pointer(game, self->method_table->part_lookup_method, {self}).v0; };
+    const auto item = [&](u32 i) { return call_pointer(game, self->method_table->object_slot, {self, i}).v0; };
     const float current = self->total_time;
     if (0.0f < current) {
         const float width = mInterpolator_get_start_delay(game, self);
@@ -525,9 +525,9 @@ GT_FUNCTION(0x089DA3E4u, build_from_part_entry_2, Word, (Game &game, u32 self, P
 // +0x10 of part (count (virtual +0x1C8) - i - 1).
 GT_FUNCTION(0x089DA468u, mInterpolator_getStartDuration, Float, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_089DA370_1> i)) {
     GT_FRAME(0x10u);
-    const u32 part_of = self->method_table->f1D0;
+    const u32 part_of = self->method_table->lookup_method;
     if (self->delay_flag != 0u) {
-        const u32 count = call_pointer(game, self->method_table->f1C8, {self}).v0;
+        const u32 count = call_pointer(game, self->method_table->part_lookup_method, {self}).v0;
         low_word_before(game, count - i);
         return float_at(game, call_address(game, part_of, {self, count - i - 1u}).v0 + 16u);
     } else {
@@ -594,7 +594,7 @@ GT_FUNCTION(0x089DA5C0u, get_eased_part_fraction, Word, (Game &game, Ptr<Object_
         *out = 0.0f;
         return 1u;
     }
-    const u32 entry_slot = self->method_table->f1D0;
+    const u32 entry_slot = self->method_table->lookup_method;
     if (self->delay_flag != 0u) {
         const u32 count = call_virtual(game, self, 0x1C8u, {self}).v0;
         index = (count - index) - 1u;
@@ -773,7 +773,7 @@ GT_FUNCTION(0x089DB7D0u, mImageShape_register_members, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08C06A78_2, local_8, 8u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->method_table->f108;
+    const u32 set_name = object->method_table->registration_method;
     String_from_text(game, name, text_08CA752C, frame.at(1u));
     call_address(game, set_name, {object, name});
 

@@ -74,19 +74,19 @@ GT_FUNCTION(0x08B129F4u, reopen_stream_file, Void, (Game &game, Ptr<Object_08B0C
         GT_FRAME(0x20u);
         if (signed_of(count) > 0) {
             const Ptr<Object_08B1297C_state> record = source->state;
-            const u32 block = record->f0;
+            const u32 block = record->handle;
             if (signed_of(block) >= 0) close_handle_with_retry(game, block);
             const s32 flags = signed_of(record->f10);
-            u32 length = record->f4;
+            u32 length = record->offset;
             if (flags < 0) {
                 const u32 cut = word(game, self + 0x254u);
                 length -= cut;
-                record->f4 = length;
+                record->offset = length;
             }
-            const u32 extra = record->f8;
+            const u32 extra = record->current_offset;
             record->f10 = count;
             const u32 result = open_file_at_offset(game, self, address_of(self->path_buffer), length + extra);
-            record->f0 = result;
+            record->handle = result;
             if (signed_of(result) >= 0) return;
         } else if (count == 0u) {
             return;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B13278u, Class_08CD7D60_enqueue_path_request, Word, (Game &game,
     } else {
         func_08B17A20(game, object);
     }
-    object->request.node.f8.f0 = self;
+    object->request.node.f8.count = self;
     const u32 size = gt_libc_strlen(game, name) + 2u;
     const u32 buffer = func_08B17A88(game, size);
     func_08B17AE4(game, object, buffer);

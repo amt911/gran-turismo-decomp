@@ -111,7 +111,7 @@ GT_FUNCTION(0x089AC2A8u, draw_gradient_quad, Void, (Game &game, Ptr<Object_08809
             }
         }
         const Ptr<Object_08988F44_answer> table = self->method_table;
-        const u32 slot = table->f10C;
+        const u32 slot = table->draw_method;
           // the `lui v0, 0x49` the asm leaves at the call
         call_address(game, slot, {self, 5u, 6u, frame.at(0u), arrays != 0u ? frame.at(0x30u) : 0u, frame.at(0xA0u)});
         return;
@@ -135,12 +135,12 @@ GT_FUNCTION(0x089AC2A8u, draw_gradient_quad, Void, (Game &game, Ptr<Object_08809
             interpolate_quad_point_2d(game, frame.at(8u * i), arrays, px / width, py / height);
         }
     }
-    const u32 slot108 = self->method_table->f108;
+    const u32 slot108 = self->method_table->callback;
     const u32 first = func_089F9B54(game, object, 0u);
       // v0 at the jalr is 089F9B54's result, as the asm leaves it
     call_address(game, slot108, {self, first});
     const Ptr<Object_08988F44_answer> table = self->method_table;
-    const u32 slot10c = table->f10C;
+    const u32 slot10c = table->draw_method;
     call_address(game, slot10c, {self, 4u, 4u, frame.at(0x30u), arrays != 0u ? frame.at(0u) : 0u, 0u});
 }
 
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_0
     const float base = previous->f34;
     low_word_before(game, count << 6);  // mWidget_get_opacity returns in f0 only: v0 keeps this offset when the weight ends the frame
     const float weight = base * mWidget_get_opacity(game, car);
-    entry->f34 = weight;
+    entry->weight = weight;
     if (!(0.0f < weight)) return;
     const u32 kind = func_08965BD4(game, car);
     const u32 lanes = frame.at(0u);
@@ -285,7 +285,7 @@ GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_0
         translate_matrix(game, entry + 0x10u, first, second);
     }
     const Ptr<Object_0896B0A8_result> shape = get_value_after_matrix_rebuild(game, car);
-    if (shape != 0u) func_08B4EBE0(game, address_of(entry->f10), address_of(shape->f14));
+    if (shape != 0u) func_08B4EBE0(game, address_of(entry->transform), address_of(shape->f14));
     if (self->cursor_visible != 0u && self->first_locked == 0u && self->second_locked == 0u)
         set_object_if_point_inside(game, self, car);
     if ((car->state_flags & 0x2000u) != 0u || (car->layout_flags & 0x80u) != 0u) {
@@ -314,10 +314,10 @@ GT_FUNCTION(0x089AD4B8u, push_screen_bounds_clip, Void, (Game &game, Ptr<Object_
     for (u32 k = 1u; k < 4u; ++k) {
         const Ptr<Object_08B4AD10> corner = corners + k * 8u;
         (void)transform_point2_copy(game, corner, matrix, pointer_cast<Object_089C5148_3>(corner));
-        const float x = corner->f0;
+        const float x = corner->x;
         if (x < min_x) min_x = x;
         if (max_x < x) max_x = x;
-        const float y = corner->f4;
+        const float y = corner->y;
         if (y < min_y) min_y = y;
         if (max_y < y) max_y = y;
     }
@@ -475,8 +475,8 @@ GT_FUNCTION(0x089AE3C4u, mRenderContext_destroy_and_free, Void, (Game &game, Ptr
     gt_libc_free(game, self->buffer);
     clear_circular_holder_list(game, address_of(self->f178));
     const Ptr<Object_089ABBB0_list> vector = address_of(self->visible_children);  // s0
-    func_08BF919C(game, vector->f0, vector->f4);
-    const Ptr<Object_089ABBB0_result> begin = vector->f0;
+    func_08BF919C(game, vector->begin, vector->end);
+    const Ptr<Object_089ABBB0_result> begin = vector->begin;
     const s32 count = static_cast<s32>(vector->f8 - begin) >> 2;
     if (begin != 0u) free_memory(game, begin);
     gt_core_holder_destroy(game, address_of(self->project));
@@ -590,7 +590,7 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
     entry->method_table = kEntryVtable;
     entry->function = kEntryHandler;
     entry->adjustment = 0u;
-    node->entry.f4 = entry;
+    node->entry.key = entry;
     const Ptr<Object_089771F4> visitor = self->event_listener;
     put(game, functor, kEmptyFunctorVtable);
     dispatch_matching_events(game, visitor, functor);
@@ -606,7 +606,7 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
     erase_render_page_word_range(game, pointer_cast<Object_08BF9B6C>(out), pointer_cast<u8>(out->begin), pointer_cast<u8>(out->end));
     const u32 stop = word(game, frame.at(0x14u));
     for (Ptr<Object_08BFB9D8_2> item = word(game, copy); item != stop; ++item) {
-        const Ptr<Object_08B01680_1> value = pointer_cast<Object_08B01680_1>(item->f0);
+        const Ptr<Object_08B01680_1> value = pointer_cast<Object_08B01680_1>(item->element);
         if ((value->f138 & 0x200u) != 0u) continue;
         Ptr<Object_08C46F94_1> last = out->end;
         if (last != out->capacity) {

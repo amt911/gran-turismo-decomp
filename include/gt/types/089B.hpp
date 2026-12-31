@@ -119,8 +119,8 @@ GT_STRUCT(Object_089B25B4_source_property, 0x8) {
 
 GT_STRUCT(Object_089B2E94, 0x8) {
     GT_STRUCT_BEGIN(Object_089B2E94, 0x8)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, f4, 0x4);
+    GT_MEMBER(u32, method_table, 0x0);
+    GT_MEMBER(u32, text, 0x4);
 };
 
 GT_STRUCT(Object_089B3448, 0x128) {
@@ -198,7 +198,7 @@ GT_STRUCT(Object_089B3880_3, 0x4) {
 
 GT_STRUCT(Object_089B396C_1, 0x4) {
     GT_STRUCT_BEGIN(Object_089B396C_1, 0x4)
-    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, held_object, 0x0);
 };
 
 GT_STRUCT(Object_089B3A18_state, 0x18) {
@@ -270,8 +270,8 @@ GT_STRUCT(Object_089B5088_vtable, 0x1a0) {
 
 GT_STRUCT(Object_089B5098_child, 0x58) {
     GT_STRUCT_BEGIN(Object_089B5098_child, 0x58)
-    GT_MEMBER(Ptr<Object_089B5098_child_0>, f0, 0x0);
-    GT_MEMBER(Ptr<Object_089B5098_child>, f54, 0x54);
+    GT_MEMBER(Ptr<Object_089B5098_child_0>, method_table, 0x0);
+    GT_MEMBER(Ptr<Object_089B5098_child>, next, 0x54);
 };
 
 GT_STRUCT(Object_089B5098_child_0, 0x1b0) {
@@ -623,8 +623,8 @@ GT_STRUCT(Object_089BA9E4_1, 0x58) {
 
 GT_STRUCT(Object_089BA9E4_list, 0x1c) {
     GT_STRUCT_BEGIN(Object_089BA9E4_list, 0x1c)
-    GT_MEMBER(Ptr<Object_089BA708>, fC, 0xc);
-    GT_MEMBER(Ptr<Object_089BA9E4_list>, f18, 0x18);
+    GT_MEMBER(Ptr<Object_089BA708>, first_child, 0xc);
+    GT_MEMBER(Ptr<Object_089BA9E4_list>, next, 0x18);
 };
 
 GT_STRUCT(Object_089BA9E4_other_list, 0x1c) {

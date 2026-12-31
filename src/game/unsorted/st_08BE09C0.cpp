@@ -131,17 +131,17 @@ GT_FUNCTION(0x08BE16D0u, invoke_bound_method_2, Word, (Game &game, Ptr<Object_08
 // and leaves the base vtable in a0.
 GT_FUNCTION(0x08BE38CCu, Class_08CC68A8_destroy, Word, (Game &game, Ptr<Object_08BE068C> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08961EF0_owner> object = self->f10;
-    self->f0 = methods_08CC68A8;
+    const Ptr<Object_08961EF0_owner> object = self->owner;
+    self->method_table = methods_08CC68A8;
     RecursiveLock_acquire(game, address_of(object->f0));
     if (object->f0.node.f0 == 0u) {
         const Ptr<Object_08BE38CC_member> member = object + 0x34u;
         RecursiveLock_release(game, address_of(object->f0));
         const u32 owner = member->f4;
         if (owner != 0u) {
-            call_virtual(game, owner, 0u, {owner, object->f0.node.f8.f0});
+            call_virtual(game, owner, 0u, {owner, object->f0.node.f8.count});
             member->f4 = 0u;
-            object->f0.node.f8.f0 = 0u;
+            object->f0.node.f8.count = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, object);
@@ -150,12 +150,12 @@ GT_FUNCTION(0x08BE38CCu, Class_08CC68A8_destroy, Word, (Game &game, Ptr<Object_0
         u32 owner = 0u;
         object->f0.node.f0 -= 1u;
         if (object->f0.node.f0 == 0u) {
-            const u32 held = object->f0.node.f8.f0;
+            const u32 held = object->f0.node.f8.count;
             if (held != 0u) {
-                owner = object->f0.node.f8.f4;
+                owner = object->f0.node.f8.interrupt_state;
                 block = held;
-                object->f0.node.f8.f0 = 0u;
-                object->f0.node.f8.f4 = 0u;
+                object->f0.node.f8.count = 0u;
+                object->f0.node.f8.interrupt_state = 0u;
             }
             if (u8_at(game, object + 0x30u) != 0u) pulse_first_waiter(game, address_of(object->f0));
         }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08BE38CCu, Class_08CC68A8_destroy, Word, (Game &game, Ptr<Object_0
         if (block != 0u) call_virtual(game, block, 8u, {block});
         if (owner != 0u) call_virtual(game, owner, 0u, {owner, block});
     }
-    self->f0 = methods_08CBF488;
+    self->method_table = methods_08CBF488;
     return methods_08CBF488;
 }
 
@@ -197,14 +197,14 @@ GT_FUNCTION(0x08BE45C4u, construct_shared_pool_owner, Void, (Game &game, Ptr<Obj
     const u32 record = frame.at(0u);
     copy_and_add_ref(game, record, source);
     copy_and_add_ref(game, pointer_cast<Object_08BE43B0>(self), record);
-    const Ptr<Object_08B2C2E0> member = address_of(self->f8);
+    const Ptr<Object_08B2C2E0> member = address_of(self->member);
     Class_08CDA710_construct(game, member, self->f0, third);
-    self->f68 = get_largest_free_block_size(game, member);
-    RecursiveLock_reset(game, address_of(self->f6C));
+    self->largest_free_block_size = get_largest_free_block_size(game, member);
+    RecursiveLock_reset(game, address_of(self->lock));
     release_block(game, word(game, record + 4u));
     const Ptr<Object_08BE427C> head = self + 0x98u;
-    head->f0 = head;
-    head->f4 = head;
+    head->next = head;
+    head->prev = head;
 }
 
 // Erase of 0x40-byte records in the vector a0 (end at +4): moves [a2, end) down to a1, finishes with 0x08BE5988 and

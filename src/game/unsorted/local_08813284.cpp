@@ -357,20 +357,20 @@ void reset_state(Game &game, u32 stack, u32 self, u32 root) {
 GT_FUNCTION(0x08813284u, set_up_screen_widgets, Void, (Game &game, Ptr<Object_0880DE48> self, u32 mode, Ptr<Object_08813284_2> data)) {
     GT_FRAME(0x230u);
     const u32 stack = frame.at(0u);
-    for (u32 n = 0u; n != 0x57u; ++n) self->f24[n] = 0u;
+    for (u32 n = 0u; n != 0x57u; ++n) self->nodes[n] = 0u;
     for (u32 n = 0u; n != 0x24u; ++n) self->f180[n] = 0u;
-    const Ptr<Object_08893730_result> record = get_screen_widget_record(game, self->f4, 0u);
+    const Ptr<Object_08893730_result> record = get_screen_widget_record(game, self->widget, 0u);
     mWidget_holder_from(game, stack + 0x188u, address_of(data->f0));
     const Ptr<Object_08813284_root> root = word(game, stack + 0x188u);
     gt_core_holder_destroy(game, stack + 0x188u);
-    self->f24[86u] = root;
+    self->nodes[86u] = root;
 
     build_widgets(game, stack, self, root, record);
 
     for (u32 n = 0u; n != 4u; ++n) {
-        const Ptr<Object_08813284_root> widget = self->f24[n + 35u];
+        const Ptr<Object_08813284_root> widget = self->nodes[n + 35u];
         const Ptr<Object_08813284_child> child = find(game, stack, widget, text_08C98C00, 0x34u);
-        mActor_reset(game, child->f90);
+        mActor_reset(game, child->actor);
     }
     find_into(game, stack, root, text_08C98C08, 0x30u, self + 0x160u);
 

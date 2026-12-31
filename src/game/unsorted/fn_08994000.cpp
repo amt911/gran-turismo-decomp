@@ -505,7 +505,7 @@ GT_FUNCTION(0x08995CA4u, mScrollClip_forget_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08995CB0u, func_08995CB0, Float, (Game &game, Ptr<Object_08995CB0> self)) {
-    return self->f20;
+    return self->curve_length;
 }
 
 GT_FUNCTION(0x08995CB8u, mScrollClip_manualTargetIncX, Word, (Game &game, Ptr<Object_08995CB8> self, float delta)) {
@@ -888,7 +888,7 @@ GT_FUNCTION(0x089966DCu, compute_target_scroll_position, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08996F50u, assign_held_reference, Void, (Game &game, u32 owner, Ptr<Object_08996F50_1> object)) {
     const u32 member = owner + 0x180u;
     if (member == object) return;
-    gt_core_holder_reset(game, member, object->f0);
+    gt_core_holder_reset(game, member, object->held_reference);
 }
 
 GT_FUNCTION(0x08997034u, build_follow_path, Void, (Game &game, u32 self, Ptr<Object_08997034_1> holder, u32 descending_word)) {
@@ -919,17 +919,17 @@ GT_FUNCTION(0x08997034u, build_follow_path, Void, (Game &game, u32 self, Ptr<Obj
         put_float(game, word(game, frame.at(0x74u)) + 4u * bit + 0x170u, 0.0f);
         set_mode_bits(game, word(game, frame.at(0x74u)), 0u);
     };
-    if (holder->f0 == 0u) {
+    if (holder->container == 0u) {
         release_stages();
         return;
     }
-    const Ptr<Object_08997034_container> container = holder->f0;
+    const Ptr<Object_08997034_container> container = holder->container;
     const u32 probe = call_pointer(game, container->f0->f7C, {container}).v0;
     if (probe == 0u) {
         release_stages();
         return;
     }
-    const Ptr<Object_08997034_container> items = holder->f0;
+    const Ptr<Object_08997034_container> items = holder->container;
     if (items == 0u) (void)gt_core_null_object_check(game);
     const u32 total = call_pointer(game, items->f0->f7C, {items}).v0;
     // The pair vector on the frame (begin sp + 0x34, end sp + 0x38, capacity sp + 0x3C) starts empty.
@@ -955,7 +955,7 @@ GT_FUNCTION(0x08997034u, build_follow_path, Void, (Game &game, u32 self, Ptr<Obj
     // (The original reuses s0 for those stack slots -- lw s0, 0x14(sp) / 0x8(sp) / 0x4(sp) -- after saving the caller's s0, which
     // tools.sp_loads flags; the slots are the smart-pointer out values, not a saved register.)
     const auto store_pair = [&](u32 index, u32 slot, u32 outer_out, u32 inner_out, u32 other_out) {
-        Ptr<Object_08997034_container> item = holder->f0;
+        Ptr<Object_08997034_container> item = holder->container;
         if (item == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, item->f0->f84, {frame.at(outer_out), item, index});
         // The original takes the vector's begin before the calls that answer the float, not at the store.
@@ -1069,7 +1069,7 @@ GT_FUNCTION(0x089976ACu, MScrollClip_setFollowPath, Word, (Game &game, u32, u32 
     mScrollClip_holder_from(game, address_of(sp[0]), second);
     const u32 handler = sp[0];
     if (handler == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_089976AC_object> object = message->f4;
+    const Ptr<Object_089976AC_object> object = message->follow_path_object;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089976AC_table> table = object->f0;
     const u32 value = call_pointer(game, table->f30, {object}).v0;

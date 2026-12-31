@@ -38,9 +38,9 @@ using namespace st_088F1098;
 
 // Appends the pair (first, second) to the list: a count at +0 followed by 8-byte entries. Returns the new count.
 GT_FUNCTION(0x088F1098u, append_pair, Void, (Game &game, Ptr<Object_088F1098> list, u32 first, u32 second)) {
-    const u32 count = list->f0;
-    const Ptr<Object_088F1098_entry> entry = address_of(list->f4[count]);
-    list->f0 = count + 1u;
+    const u32 count = list->count;
+    const Ptr<Object_088F1098_entry> entry = address_of(list->entries[count]);
+    list->count = count + 1u;
     entry->f4 = second;
     entry->f0 = first;
 }
@@ -112,10 +112,10 @@ GT_FUNCTION(0x088F2D38u, find_smallest_particle, Word, (Game &game, Ptr<Object_0
         const Ptr<Object_088F2BA8_buffer> rows = header->buffer;
         float smallest = 10000000.0f;
         do {
-            const Ptr<Object_088F2D38_row> row = address_of(rows->f0[index]);
+            const Ptr<Object_088F2D38_row> row = address_of(rows->rows[index]);
             const float second = row->f10;
-            const float product = row->fC * second;
-            const s32 next = signed_of(row->f0 << 19) >> 19;
+            const float product = row->width * second;
+            const s32 next = signed_of(row->next << 19) >> 19;
             if (product < smallest) {
                 smallest = product;
                 best = index;
@@ -135,10 +135,10 @@ GT_FUNCTION(0x088F4154u, func_088F4154, Word, (Game &game)) {
 // at +0x104, next at +0x108. Returns the old head.
 GT_FUNCTION(0x088F5BB8u, push_node_front, Void, (Game &game, Ptr<Object_088F5AFC>, Ptr<Object_088F5BB8_1> head, Ptr<Object_088F5BB8_2> node)) {
     node->previous = 0u;
-    node->next = head->f0;
-    const Ptr<Object_088F5BB8_2> old_head = head->f0;
+    node->next = head->head;
+    const Ptr<Object_088F5BB8_2> old_head = head->head;
     if (old_head != 0u) old_head->previous = node;
-    head->f0 = node;
+    head->head = node;
 }
 
 // Unlinks the node (third argument) from its doubly linked list (previous at +0x104, next at +0x108); the second argument
@@ -149,7 +149,7 @@ GT_FUNCTION(0x088F5C54u, unlink_node, Void, (Game &game, Ptr<Object_088F5AFC>, P
     if (previous != 0u) {
         previous->next = next;
     } else {
-        head->f0 = next;
+        head->head = next;
     }
     const Ptr<Object_088F5BB8_2> following = node->next;
     if (following != 0u) {

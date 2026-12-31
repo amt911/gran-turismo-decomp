@@ -117,7 +117,7 @@ GT_FUNCTION(0x0881FDECu, register_module_class, Void, (Game &game, Ptr<Object_08
         do {
             const Ptr<Object_08808D54> target = holder;
             if (target == 0u) gt_core_null_object_check(game);
-            register_named_method(game, target, entry->f0, entry->f4);
+            register_named_method(game, target, entry->f0, entry->method_pointer);
             ++entry;
         } while (entry->f0 != 0u);
     }
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08820404u, get_row_object_array, Void, (Game &game, u32 result, s3
     GT_LOCAL(u32, element, 0u);
     GT_LOCAL(u32, array, 4u);
     ArrayObject_make(game, &array, wanted);
-    const u32 base = row->fC;
+    const u32 base = row->base;
     const s32 rows = s32_at(game, &g_entry_array_count);
     s32 first = signed_of(start + base);
     if (first < 0) first = 0;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088205BCu, make_random_car_list, Void, (Game &game, u32 result, s3
     GT_LOCAL(u32, element, 0u);
     GT_LOCAL(u32, array, 4u);
     ArrayObject_make(game, &array, wanted);
-    const u32 base = row->fC;
+    const u32 base = row->base;
     const s32 rows = s32_at(game, &g_entry_array_count);
     s32 first = signed_of(start + base);
     if (first < 0) first = 0;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08821ADCu, is_string_less_than, Word, (Game &game, Ptr<u32> first_
     const u32 second_length = word(game, second_text - 0xCu);
     const Ptr<Object_08821ADC_shorter> shorter = second_length < first_length ? frame.at(0x18u) : frame.at(0x14u);
     put(game, frame.at(0x18u), second_length);
-    u32 order = gt_libc_memcmp(game, first_text, second_text, shorter->f0);
+    u32 order = gt_libc_memcmp(game, first_text, second_text, shorter->length);
     if (order == 0u) order = first_length - second_length;
 
     release_string_006(game.rt, game.ctx, second_text, frame.at(1u));
@@ -271,7 +271,7 @@ GT_FUNCTION(0x0882222Cu, register_structure_with_float, Void, (Game &game, Ptr<O
     define_member(game, list, &child_name.symbol, &child_holder, 4u, 0u);
     gt_core_holder_destroy(game, &child_holder);
     Symbol_release(game, &child_name.symbol);
-    const Ptr<Object_08808D54> owner = self->f0;
+    const Ptr<Object_08808D54> owner = self->owner;
     if (owner == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&list_holder));
     g_float_structure_class = list_holder;

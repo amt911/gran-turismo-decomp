@@ -160,9 +160,9 @@ GT_FUNCTION(0x08804628u, run_game_main, Word, (Game &game, u32 first, u32 second
     require_script_unless_busy(game, text_08C97744);
     run_exit_sequence_initialisers(game);
     func_08B1C8FC(game);
-    for (Ptr<Object_08804628_entry> entry = g_game_entry_list_head; entry != 0; entry = entry->f0) {
-        const Ptr<Object_08804628_handler> handler = entry->f4;
-        call_pointer(game, handler->f8, {});
+    for (Ptr<Object_08804628_entry> entry = g_game_entry_list_head; entry != 0; entry = entry->next) {
+        const Ptr<Object_08804628_handler> handler = entry->handler;
+        call_pointer(game, handler->callback, {});
     }
     return 0;
 }
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08805238u, localize_table_strings, Void, (Game &game)) {
     Ptr<u32> source = table_localization_strings;
     Ptr<u32> next = pointer_cast<u32>(text_08CDC5B8);
     for (Ptr<Object_08805238_text> text = g_localized_text_list; text != 0u; text = *next, ++next) {
-        libc_strncpy(game, address_of(text->f0), *source, 0x40u);
+        libc_strncpy(game, address_of(text->string_buffer), *source, 0x40u);
         ++source;
         if (static_cast<s32>(gt_libc_strlen(game, text)) < 0x16) continue;
         if (text->f13 != 0x58u || text->f14 != 0x58u) continue;
@@ -514,7 +514,7 @@ GT_FUNCTION(0x08805EFCu, adhoc_init_0032F8_CreateGameRecordObject, Void, (Game &
 GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_0880602C_3> args)) {
     GT_FRAME(0x50u);
     if (signed_of(count) <= 0) return;
-    const u32 provider = args->f0;
+    const u32 provider = args->provider;
     if (provider == 0u) gt_core_null_object_check(game);
     const GuestResult key = call_virtual(game, provider, 0x50u, {provider});
     const s32 kind = signed_of(find_name_index_in_table_34(game, key.v0, key.v1));
@@ -529,8 +529,8 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     stRecord_holder_from_2(game, &unit_holder, source);
     const Ptr<Object_0880602C_unit> unit = unit_holder;
     if (unit == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0880602C_unit_table> unit_table = unit->f0;
-    const u32 make = unit_table->f9C;
+    const Ptr<Object_0880602C_unit_table> unit_table = unit->unit_table;
+    const u32 make = unit_table->make;
     low_word_before(game, unit_table);
     Symbol_from_text(game, &name, text_08C97DE4);
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
@@ -544,8 +544,8 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     call_address(game, make, {address_of(made_holder), unit, address_of(wrapper)});
     const Ptr<Object_0880602C_made> made = made_holder;
     if (made == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0880602C_made_table> made_table = made->f0;
-    const u32 build = made_table->f84;
+    const Ptr<Object_0880602C_made_table> made_table = made->made_table;
+    const u32 build = made_table->build;
     low_word_before(game, made_table);
     high_word_before(game, build);
     call_address(game, build, {address_of(result_holder), made, static_cast<u32>(kind)});
@@ -621,8 +621,8 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
     for (s32 i = 0; i != 10; ++i) {
         const Ptr<Object_08806C44_entry> entry = table + 0x18u * static_cast<u32>(i);
         const bool earlier = i < position;
-        if (entry->f0 == id_low && entry->f4 == id_high) match = i;
-        if (earlier && static_cast<s32>(score) < static_cast<s32>(entry->f8)) position = i;
+        if (entry->id_low == id_low && entry->id_high == id_high) match = i;
+        if (earlier && static_cast<s32>(score) < static_cast<s32>(entry->score)) position = i;
     }
     // Nothing is inserted when the last equal entry is ahead of the place for the new one.
     s32 shown = -1;
@@ -630,35 +630,35 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
         for (s32 at = match; position < at; --at) {
             const Ptr<Object_08806C44_entry> from = table + 0x18u * static_cast<u32>(at - 1);
             const Ptr<Object_08806C44_entry> to = table + 0x18u * static_cast<u32>(at);
-            const u32 first_id = from->f0;
-            const u32 second_id = from->f4;
-            const u32 points = from->f8;
-            const u32 flag_c = from->fC;
-            const u32 flag_d = from->fD;
-            const u32 flag_e = from->fE;
-            const u32 flag_f = from->fF;
-            const u32 first_extra = from->f10;
-            const u32 second_extra = from->f14;
-            to->f8 = points;
-            to->f0 = first_id;
-            to->f4 = second_id;
-            to->fC = flag_c;
-            to->fD = flag_d;
-            to->fE = flag_e;
-            to->fF = flag_f;
-            to->f10 = first_extra;
-            to->f14 = second_extra;
+            const u32 first_id = from->id_low;
+            const u32 second_id = from->id_high;
+            const u32 points = from->score;
+            const u32 flag_c = from->flag_c;
+            const u32 flag_d = from->flag_d;
+            const u32 flag_e = from->flag_e;
+            const u32 flag_f = from->flag_f;
+            const u32 first_extra = from->first_extra;
+            const u32 second_extra = from->second_extra;
+            to->score = points;
+            to->id_low = first_id;
+            to->id_high = second_id;
+            to->flag_c = flag_c;
+            to->flag_d = flag_d;
+            to->flag_e = flag_e;
+            to->flag_f = flag_f;
+            to->first_extra = first_extra;
+            to->second_extra = second_extra;
         }
         const Ptr<Object_08806C44_entry> entry = table + 0x18u * static_cast<u32>(position);
-        entry->f10 = extra_low;
-        entry->f14 = extra_high;
-        entry->f8 = score;
-        entry->f0 = id_low;
-        entry->f4 = id_high;
-        entry->fC = word(game, frame.at(0x1Cu));
-        entry->fD = word(game, frame.at(0x18u));
-        entry->fE = word(game, frame.at(0x14u));
-        entry->fF = word(game, frame.at(0x10u));
+        entry->first_extra = extra_low;
+        entry->second_extra = extra_high;
+        entry->score = score;
+        entry->id_low = id_low;
+        entry->id_high = id_high;
+        entry->flag_c = word(game, frame.at(0x1Cu));
+        entry->flag_d = word(game, frame.at(0x18u));
+        entry->flag_e = word(game, frame.at(0x14u));
+        entry->flag_f = word(game, frame.at(0x10u));
         shown = position;
     }
     adhoc_new_integer_object(game, address_of(local_0), static_cast<u32>(shown));
@@ -683,7 +683,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     const auto checked = [&](u32 object, u32 message) {
         if (object == 0u) gt_core_null_object_check(game);
     };
-    const u32 holder = object_holder->f0;
+    const u32 holder = object_holder->holder;
     checked(holder, text_08C97DA8);
     const GuestResult both = call_virtual(game, holder, 0x50u, {holder});
     const u32 index = find_name_index_in_table_34(game, both.v0, both.v1);
@@ -749,7 +749,7 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     object = result;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880714C_table> table = Ptr<Object_0880714C_object_v2>(object)->f0;
-    const u32 getter = table->f84;
+    const u32 getter = table->getter;
     low_word_before(game, table);
     high_word_before(game, getter);
     call_address(game, getter, {address_of(temporary), object, index});

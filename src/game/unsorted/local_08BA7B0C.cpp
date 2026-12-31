@@ -32,25 +32,25 @@ GT_FUNCTION(0x08BA7B0Cu, erase_ref_counted_range, Void, (Game &game, Ptr<Object_
     Ptr<Object_08BA7AC8> to = destination;
     Ptr<Object_08BA7B0C_2> from = source;
     for (s32 index = 0; index < count; ++index, ++to, ++from) {
-        const u32 old_pointer = to->f4.f0;
+        const u32 old_pointer = to->slot.f0;
         to->f0 = from->f0;
         const u32 new_pointer = from->f4;
         if (new_pointer == old_pointer) continue;
         if (new_pointer != 0u) fetch_add(game, new_pointer + 4u, 1u);
-        const Ptr<Object_08BA7B0C_released> released = pointer_cast<Object_08BA7B0C_released>(to->f4.f0);
+        const Ptr<Object_08BA7B0C_released> released = pointer_cast<Object_08BA7B0C_released>(to->slot.f0);
         if (released != 0u) {
             if (fetch_add(game, released + 4u, 0xFFFFFFFFu) != 1u) {
-                to->f4.f0 = new_pointer;
+                to->slot.f0 = new_pointer;
                 continue;
             }
             own_call_virtual(game, released, 8u);
             if (fetch_add(game, released + 8u, 0xFFFFFFFFu) != 1u) {
-                to->f4.f0 = new_pointer;
+                to->slot.f0 = new_pointer;
                 continue;
             }
             own_call_virtual(game, released, 0xCu);
         }
-        to->f4.f0 = new_pointer;
+        to->slot.f0 = new_pointer;
     }
     destroy_ref_counted_element_range(game, to, vector->end, frame.at(0u));
     const u32 erased = (word(game, frame.at(0x10u)) - destination) & ~7u;

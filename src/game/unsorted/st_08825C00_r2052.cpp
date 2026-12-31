@@ -49,9 +49,9 @@ GT_FUNCTION(0x0887051Cu, set_rotation_from_angles, Void, (Game &game, Ptr<Object
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_0886CBE8_1> object = self->fC;
-    const u32 x = bits(object->rotation_vector.f0[0u]);
-    const u32 y = bits(object->rotation_vector.f0[1u]);
-    const u32 z = bits(object->rotation_vector.f0[2u]);
+    const u32 x = bits(object->rotation_vector.position[0u]);
+    const u32 y = bits(object->rotation_vector.position[1u]);
+    const u32 z = bits(object->rotation_vector.position[2u]);
     const u32 w = bits(object->rotation_w);
     local_0 = x;
     local_4 = y;
@@ -61,9 +61,9 @@ GT_FUNCTION(0x0887051Cu, set_rotation_from_angles, Void, (Game &game, Ptr<Object
     rotate_about_z(game, self->fC, angle_14 * radians_per_degree);
     rotate_about_x(game, self->fC, angle_12 * radians_per_degree);
     const Ptr<Object_0886CBE8_1> target = self->fC;
-    bits(target->rotation_vector.f0[0u]) = local_0;
-    bits(target->rotation_vector.f0[1u]) = local_4;
-    bits(target->rotation_vector.f0[2u]) = local_8;
+    bits(target->rotation_vector.position[0u]) = local_0;
+    bits(target->rotation_vector.position[1u]) = local_4;
+    bits(target->rotation_vector.position[2u]) = local_8;
     bits(target->rotation_w) = local_C;
 }
 
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08875DB0u, run_script_stream, Void, (Game &game, Ptr<Object_088759
         put(game, slot + 8u, 0u);
         release_block(game, item);
         decrement_second_count(game, self->f0);
-        const s32 pending = signed_of(self->entries.f0);
-        if (pending > 0) self->entries.f0 = static_cast<u32>(pending - 1);
+        const s32 pending = signed_of(self->entries.count);
+        if (pending > 0) self->entries.count = static_cast<u32>(pending - 1);
         return;
     }
 }
@@ -125,13 +125,13 @@ GT_FUNCTION(0x08876188u, create_child_from_arguments, Void, (Game &game, Ptr<Obj
     const u32 fourth_item = parse_text_or_zero(game, object, fourth);
     const Ptr<u8> fifth = Tokenizer_next_word(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 target = object->f0;
+        const u32 target = object->target;
         const Ptr<Object_08875418_1> made = static_cast<u32>(operator_new(game, 0x7Cu));
         construct_argument_child(game, made, second, target);
         configure_child_from_options(game, object, made, third_item, fourth_item, fifth);
         start_item_if_targeted(game, made, first, flag, word(game, frame.at(0x20u)));
         apply_member_parts(game, pointer_cast<Object_0886ADEC>(made), 1u);
-        func_0886B2E8(game, object->f0, made);
+        func_0886B2E8(game, object->target, made);
     }
     const u32 characters = word(game, values);
     // release the text unless it is the shared empty one

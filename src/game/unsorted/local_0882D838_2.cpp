@@ -62,7 +62,7 @@ GT_FUNCTION(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer
         cxa_guard_release(game, kGuard);
     }
     const Ptr<Object_08860050> owner = self->holder_slot.f0;
-    self->holder_slot.f4 = kRecord;
+    self->holder_slot.holder = kRecord;
     self->f14 = func_08860050(game, owner);
 }
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer
 GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_088A61A4> holder)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088A61A4_base> owner = holder->f0;
-    if (owner->f4CC != 0u) return;
+    if (owner->is_initialized != 0u) return;
     VisibleRegisters visible(game);
     visible.set(1u, owner);
     visible.set(3u, holder);
@@ -79,10 +79,10 @@ GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_
     gt_libc_memset(game, address_of(created->f0), 0u, 0x1CB0u);
     owner->f4C8 = created;
     const Ptr<Object_088A61A4_base> base = holder->f0;
-    const s32 selected = base->f8;
+    const s32 selected = base->selected_index;
     const Ptr<Object_0893C2C0> block = base->f4C8;  // read again: the clear may have reached the holder
     visible.set(0u, block);
-    build_parameters_from_spec(game, address_of(base->f38[selected]), pointer_cast<Object_088A6068_1>(block));
+    build_parameters_from_spec(game, address_of(base->parameters[selected]), pointer_cast<Object_088A6068_1>(block));
     const Ptr<CarRecord> middle = address_of(block->middle_record);
     visible.set(2u, middle);
     build_physics_with_engine_data(game, middle, block, holder->f0 + 0xCu, 0xFFFFFFFFu);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A1CECCu, run_session_request, Word, (Game &game, Ptr<Object_08A1
     libc_strncpy(game, address_of(self->request.f3C), text_a, 0xDu);
     libc_strncpy(game, address_of(self->request.f4C), text_b, 0x14u);
     inner->f60 = third;
-    libc_strncpy(game, address_of(self->request.f64), text_c, 0xDu);
+    libc_strncpy(game, address_of(self->request.third_name), text_c, 0xDu);
     // lwl/lwr and swl/swr of the 16-byte constant: the third and fourth words are completed after the first stores.
     constexpr u32 kConstant = table_request_defaults;
     const Ptr<u8> target = self + 0x5E4u;

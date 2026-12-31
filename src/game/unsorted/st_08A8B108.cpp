@@ -119,10 +119,10 @@ GT_FUNCTION(0x08A8E0E8u, push_new_record, Void, (Game &game, Ptr<Object_08A8E0E8
     const u32 key = key_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08A8E0E8_record> record = static_cast<u32>(operator_new(game, 0x24u));
-    const Ptr<Object_08A8E0E8_last> source = self->f50;
+    const Ptr<Object_08A8E0E8_last> source = self->last;
     const u32 node = record + 4u;
-    record->f20 = key;
-    const Ptr<Object_08C2ABE4> list = address_of(self->f44);
+    record->key = key;
+    const Ptr<Object_08C2ABE4> list = address_of(self->list);
     const u32 field_1c = source->f1C;
     const u32 field_18 = source->f18;
     record->f21 = 0u;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A8E0E8u, push_new_record, Void, (Game &game, Ptr<Object_08A8E0E8
         list->end = list->end + 4u;
     }
     const Ptr<Object_08A8E0E8_last> last = word(game, list->end - 4u);
-    self->f50 = last;
+    self->last = last;
 }
 
 // Looks up `key` in self's table and applies `value` to the item found: removes-and-notifies the matching entry, or every
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
     const u32 held = held_slot;
     if (held == 0u) {
         const Ptr<Object_08A8EF38_control> settings = self->control;
-        if (settings->f8 != 0u) {
+        if (settings->enabled != 0u) {
         } else {
             const Ptr<Object_0881B068> text = *value;
             if (text != g_all_marker_symbol && quiet == 0u) record_key_change(game, self, &name_slot, 8u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
                 if (current == 0u) gt_core_null_object_check(game);
                 if (current + 0x28u == found) {
                     const Ptr<Object_08A8EF38_control> settings = self->control;
-                    if (settings->f8 == 0u && quiet == 0u) record_key_change(game, self, &name_slot, 8u);
+                    if (settings->enabled == 0u && quiet == 0u) record_key_change(game, self, &name_slot, 8u);
                 } else {
                     const Ptr<Object_08A8FA4C_entry_tree> owner = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
                     if (owner == 0u) gt_core_null_object_check(game);

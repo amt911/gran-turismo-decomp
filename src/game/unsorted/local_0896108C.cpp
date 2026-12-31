@@ -50,7 +50,7 @@ GT_FUNCTION(0x0896108Cu, insert_sorted_by_float, Word, (Game &game, Ptr<Object_0
     if (begin < end) {
         first = begin->f0[0u];  // the original loads it in the delay slot of the jump into the walk
         const float wanted = source->fC;
-        if (wanted < first->fC) {
+        if (wanted < first->sort_key) {
             found = true;
         } else {
             for (position = begin + 4u; position < end; ++position) {

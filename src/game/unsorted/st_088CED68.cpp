@@ -107,7 +107,7 @@ GT_FUNCTION(0x088D0590u, copy_floats_and_transfer_record, Void, (Game &game, Ptr
     for (u32 i = 0u; i < 0x10u; ++i) {
         self->f40[i] = self->f0[i];
     }
-    func_088D04FC(game, address_of(self->f90), address_of(self->f88));
+    func_088D04FC(game, address_of(self->copy_record), address_of(self->source_record));
 }
 
 // Fills the word at a0+0x7C and the two 16-word tables at a0+0x80 and a0+0x144 with 0x481907FF.

@@ -209,8 +209,8 @@ GT_FUNCTION(0x0893CF04u, update_downforce_shares, Void, (Game &game, Ptr<Car> se
             continue;
         }
         const Ptr<Object_0893CF04_normal> normal = func_0893C780(game, self, i);
-        const float dot = (hot::psp_mul(normal->f18, car->up.x) - hot::psp_mul(normal->f20, car->up.y)) +
-                          hot::psp_mul(normal->f1C, car->up.z);
+        const float dot = (hot::psp_mul(normal->x, car->up.x) - hot::psp_mul(normal->z, car->up.y)) +
+                          hot::psp_mul(normal->y, car->up.z);
         wheel->fD0 = dot;
         if (dot < 0.5f) wheel->fD0 = 0.5f;
     }
@@ -308,21 +308,21 @@ GT_FUNCTION(0x0893D188u, update_wheel_surface_state, Void, (Game &game, Ptr<Car>
             tyre->fC4 = 0.0f;
             tyre->fEC = 0u;
         } else {
-            const u32 old_type = tyre->fE9;
+            const u32 old_type = tyre->column_index;
             const float height = wheel->fC;
             const u32 type = get_effective_kind(game, wheel);
-            tyre->fE9 = type;
+            tyre->column_index = type;
             const bool steady = old_type == type && func_08954688(game, wheel, old_type) != 0u;
             tyre->fEC = steady ? 1u : 0u;
             tyre->fBC = height;
             tyre->fEA = wheel->f2E;
-            const u32 current = tyre->fE9;
+            const u32 current = tyre->column_index;
             tyre->fEB = wheel->flags;
-            const float grip = surfaces->f1A8[current];
+            const float grip = surfaces->surface_grip[current];
             if (grip == 0.0f) {
                 tyre->fC4 = 0.0f;
             } else {
-                const float frequency = surfaces->f208[current];
+                const float frequency = surfaces->surface_frequency[current];
                 const float z = wheel->wheel_y;
                 const u32 squared = static_cast<u32>(static_cast<s32>(static_cast<s8>(surfaces->f280[current])));
                 const float a = compute_cosine(game, hot::psp_mul(wheel->wheel_x, frequency));
@@ -334,7 +334,7 @@ GT_FUNCTION(0x0893D188u, update_wheel_surface_state, Void, (Game &game, Ptr<Car>
                 }
                 bump = bump - 2.0f;
                 if (tyre->fED != 0u && grounded_slot != 4u) bump = hot::psp_mul(bump, 0.5f);
-                if (static_cast<u32>(static_cast<s32>(static_cast<s8>((u8_at(game, surfaces + tyre->fE9 + 0x268u))))) != 0u)
+                if (static_cast<u32>(static_cast<s32>(static_cast<s8>((u8_at(game, surfaces + tyre->column_index + 0x268u))))) != 0u)
                     bump = hot::psp_mul(bump, tyre->f4C);
                 tyre->fC4 = hot::psp_mul(bump, grip);
             }
@@ -344,9 +344,9 @@ GT_FUNCTION(0x0893D188u, update_wheel_surface_state, Void, (Game &game, Ptr<Car>
         weight_sum = weight_sum + axle;
         float limit = 0.0f;
         float slip = 0.0f;
-        const u32 type = (tyre->fE9 - 3u) & 0xFFu;
+        const u32 type = (tyre->column_index - 3u) & 0xFFu;
         if (!(tyre->f54 <= 0.0f) && type < 2u) {
-            const float speed = tyre->f40;
+            const float speed = tyre->heat;
             const float threshold = std::bit_cast<float>(0x4031C71Du);
             if (threshold < speed) {
                 limit = hot::psp_mul(speed - threshold, 0.5f) / std::bit_cast<float>(0x40B1C71Du);
@@ -358,7 +358,7 @@ GT_FUNCTION(0x0893D188u, update_wheel_surface_state, Void, (Game &game, Ptr<Car>
                 tyre->fC0 = slip;
                 if (slip < -axle) tyre->fC0 = -axle;
             } else {
-                float sideways = tyre->f34;
+                float sideways = tyre->reference;
                 if (sideways < 0.0f) sideways = -sideways;
                 float gain = hot::psp_mul(sideways, std::bit_cast<float>(0x3DDD2F1Bu));
                 if (std::bit_cast<float>(0x3E99999Au) < gain) gain = std::bit_cast<float>(0x3E99999Au);
@@ -516,7 +516,7 @@ GT_FUNCTION(0x0893D9ACu, update_suspension, Void, (Game &game, Ptr<Car> car)) {
         const float x = constants->velocity.f0[0u] + hot::psp_mul(shift, constants->up.x);
         const float y = constants->velocity.f0[1u] + hot::psp_mul(shift, constants->up.y);
         const float z = constants->velocity.f0[2u] + hot::psp_mul(shift, constants->up.z);
-        wheel->fE4 = (hot::psp_mul(x, geometry->f18) - hot::psp_mul(geometry->f20, y)) + hot::psp_mul(z, geometry->f1C);
+        wheel->fE4 = (hot::psp_mul(x, geometry->x) - hot::psp_mul(geometry->z, y)) + hot::psp_mul(z, geometry->y);
     }
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0893BB3C_wheel> wheel = wheel_of(i);

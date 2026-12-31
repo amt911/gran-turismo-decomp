@@ -50,7 +50,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
         return test_target_between_key_points(game, map, word(game, frame.at(0x98u)), from, node);
     };
 
-    const u32 from_group = from->f0;
+    const u32 from_group = from->group;
     put(game, frame.at(0x9Cu), out);
     put(game, frame.at(0x98u), context);
     put8(game, frame.at(0x3Cu), from_group);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
     put16(game, frame.at(0x3Au), to->f2);
     const u32 to_node = find(0x38u);
     const u32 blocked = does_segment_cross_any_polygon(game, map, from_node, to_node);
-    const u32 group_now = from->f0;
+    const u32 group_now = from->group;
     if (blocked != 0u) {
         const float low = float_of(0xBDCCCCCDu) - map->low_bound;   // -0.1 - margin
         const float high = map->high_bound + float_of(0x3DCCCCCDu);  // margin + 0.1
@@ -70,9 +70,9 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
         const auto outside = [&](Ptr<float> node, float floor) { return y(pointer_cast<Object_088B859C_node_y>(node)) <= floor || *node < low || high < *node; };
         // The middle of a group: halfway between its first node and its node count / 2.
         const auto middle = [&](Ptr<Object_088B859C_group> group, float &mx, float &my) {
-            const Ptr<float> mid = group + (group->f40 >> 1) * 8u;
+            const Ptr<float> mid = group + (group->count >> 1) * 8u;
             my = psp_mul(y(pointer_cast<Object_088B859C_node_y>(group)) + y(pointer_cast<Object_088B859C_node_y>(mid)), 0.5f);
-            mx = psp_mul(group->f0 + *mid, 0.5f);
+            mx = psp_mul(group->x + *mid, 0.5f);
         };
         if (group_now != 0xFFu) {
             put8(game, frame.at(0x24u), group_now);
@@ -86,12 +86,12 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
             if (count == 0u) return;
             u32 own = group_now;
             for (u32 g = 0u; g != word(game, frame.at(0x94u)); ++g) {
-                if (g != 0u) own = from->f0;
+                if (g != 0u) own = from->group;
                 const Ptr<Object_088B859C_group> group = word(game, frame.at(0xA0u)) + g * 0x48u;
                 if (g == own) {
                     // the previous and the next node of the own group
                     u32 index = from->f1;
-                    const u32 previous = (index != 0u ? index : u32(group->f40)) - 1u;
+                    const u32 previous = (index != 0u ? index : u32(group->count)) - 1u;
                     key(0x20u, g, previous, 0u);
                     key(0x40u, g, previous, 0u);
                     const u32 before = find(0x20u);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
                         }
                         index = from->f1;
                     }
-                    const u32 next = index == group->f40 - 1u ? 0u : (index + 1u) & 0xFFu;
+                    const u32 next = index == group->count - 1u ? 0u : (index + 1u) & 0xFFu;
                     key(0x1Cu, g, next, 0u);
                     key(0x44u, g, next, 0u);
                     const u32 after = find(0x1Cu);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
                 const float dy = my - y(pointer_cast<Object_088B859C_node_y>(self));
                 const float dx = mx - *self;
                 const float nx = -dy;
-                u32 nodes = group->f40;
+                u32 nodes = group->count;
                 if (nodes == 0u) continue;
                 float least = 1.0f, most = -1.0f;
                 put(game, frame.at(0x90u), 0xFFFFFFFFu);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
                         if (across < least) { least = across; put(game, frame.at(0x90u), index); }
                         if (most < across) { most = across; put(game, frame.at(0x8Cu), index); }
                     }
-                    nodes = group->f40;
+                    nodes = group->count;
                 }
                 const u32 least_at = word(game, frame.at(0x90u));
                 if (least_at != 0xFFFFFFFFu) {
@@ -171,7 +171,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
             const float dy = my - y(pointer_cast<Object_088B859C_node_y>(self));
             const float dx = mx - *self;
             const float nx = -dy;
-            u32 nodes = group->f40;
+            u32 nodes = group->count;
             if (nodes == 0u) continue;
             float least = 1.0f, most = -1.0f;
             put(game, frame.at(0x84u), 0xFFFFFFFFu);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
                     if (across < least) { least = across; put(game, frame.at(0x84u), index); }
                     if (most < across) { most = across; put(game, frame.at(0x80u), index); }
                 }
-                nodes = group->f40;
+                nodes = group->count;
             }
             const auto keep = [&](u32 slot, u32 index, u32 delta_at) {
                 key(slot, g, index, 0u);
@@ -225,28 +225,28 @@ GT_FUNCTION(0x088B859Cu, collect_next_path_nodes, Void, (Game &game, Ptr<Object_
 // write_bytes_and_advance(cursor, source, size) -> the cursor advanced by size after copying size bytes to it: 1, 2,
 // 4 and 8 bytes byte by byte (little-endian), any other size with gt_libc_memcpy.
 GT_FUNCTION(0x088BA424u, write_bytes_and_advance, Void, (Game &game, Ptr<Object_088BA424> cursor, Ptr<Object_088BA424_1> source, u32 size)) {
-    const Ptr<Object_088BA424_at_> at = cursor->f0;
+    const Ptr<Object_088BA424_at_> at = cursor->write_position;
     const auto put_word = [&](Ptr<u8> to, u32 value) {
         for (u32 i = 0u; i < 4u; ++i) to[i] = static_cast<u8>(static_cast<u8>((value >> (i * 8u))));
     };
     switch (size) {
     case 1u:
-        at->f0 = u8_at(game, source);
+        at->low_byte = u8_at(game, source);
         break;
     case 2u: {
         const u32 value = u16_at(game, source);
-        at->f1 = static_cast<u8>(static_cast<u8>((value >> 8)));
-        at->f0 = static_cast<u8>(static_cast<u8>(value));
+        at->high_byte = static_cast<u8>(static_cast<u8>((value >> 8)));
+        at->low_byte = static_cast<u8>(static_cast<u8>(value));
         break;
     }
     case 4u:
-        put_word(address_of(at->f0), source->f0);
+        put_word(address_of(at->low_byte), source->low_word);
         break;
     case 8u: {
-        const u32 low = source->f0;
-        const u32 high = source->f4;
-        put_word(address_of(at->f0), low);
-        put_word(address_of(at->f4), high);
+        const u32 low = source->low_word;
+        const u32 high = source->high_word;
+        put_word(address_of(at->low_byte), low);
+        put_word(address_of(at->high_word), high);
         break;
     }
     default: {
@@ -254,8 +254,8 @@ GT_FUNCTION(0x088BA424u, write_bytes_and_advance, Void, (Game &game, Ptr<Object_
         (void)gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(at), pointer_cast<u8>(source), size);
     }
     }
-    const Ptr<Object_088BA424_at_> moved = cursor->f0 + size;
-    cursor->f0 = moved;
+    const Ptr<Object_088BA424_at_> moved = cursor->write_position + size;
+    cursor->write_position = moved;
 }
 
 // func_088BA61C() -> 0x08CDD114.
@@ -396,7 +396,7 @@ GT_FUNCTION(0x088BA628u, unpack_scaled_parameters, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088BADB4u, unpack_parameters_with_override, Void, (Game &game, Ptr<Object_088BA628> self, Ptr<Object_088BADB4_1> other, u32 copy_flag)) {
     const u32 flag = copy_flag & 255u;
     GT_FRAME(0x10u);
-    (void)unpack_scaled_parameters(game, self, address_of(other->f0));
+    (void)unpack_scaled_parameters(game, self, address_of(other->parameters));
     if (flag == 0u) return;
     self->fE = other->f38;
     self->gate = other->f38;
@@ -405,8 +405,8 @@ GT_FUNCTION(0x088BADB4u, unpack_parameters_with_override, Void, (Game &game, Ptr
 // Float of the slot chosen by a byte of the record.
 GT_FUNCTION(0x088BB15Cu, get_record_slot_value, Float, (Game &game, Ptr<Object_088BB15C> self, Ptr<u32> base, u32 offset)) {
     const Ptr<Object_088BB15C_record> record = offset + *base;
-    const u32 slot = record->f1318;
-    return self->f7C[slot];
+    const u32 slot = record->slot_index;
+    return self->slot_values[slot];
 }
 
 GT_FUNCTION(0x088BB3F0u, func_088BB3F0, Void, (Game &game, Ptr<Object_088BB178> out, Ptr<Object_088B2B4C_2> base, Ptr<Object_088BB178_2> record2, Ptr<Object_088B5534_1> record3, Ptr<Object_088BA628> block, u32 offset)) {
@@ -519,9 +519,9 @@ GT_FUNCTION(0x088BB914u, compute_clamped_rate, Float, (Game &game, float first, 
 // Whether the object at holder+0x24 has type 9 and bit 3 of its halfword +2.
 GT_FUNCTION(0x088BBB68u, Class_08CC3288_is_type_nine_flagged, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBB68_1> holder)) {
     const Ptr<Object_088BBB68_object> object = holder->f24;
-    const u32 type = object->fA5;
+    const u32 type = object->type;
     u32 result = 0u;
-    if (type == 9u && (object->f2 & 0x8u) != 0u) result = 1u;
+    if (type == 9u && (object->flags & 0x8u) != 0u) result = 1u;
     return result;
 }
 
@@ -532,21 +532,21 @@ GT_FUNCTION(0x088BBB98u, func_088BBB98, Word, (Game &game, Ptr<Object_088BBB98> 
 
 GT_FUNCTION(0x088BBBACu, Class_08CC3288_get_entry_time_and_reached, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBBAC_1> object, Ptr<Object_088BBBAC_2> out)) {
     // Clamps the entry's time (kinds 3 and 4), reports in *a2 whether the clock has reached it.
-    const Ptr<Object_088BBBAC_entry> entry = object->f24;
-    const Ptr<Object_088BBBAC_context> context = address_of(object->f4);
-    const u32 kind = entry->f12;
-    float time = entry->f1C;
+    const Ptr<Object_088BBBAC_entry> entry = object->entry;
+    const Ptr<Object_088BBBAC_context> context = address_of(object->context);
+    const u32 kind = entry->kind;
+    float time = entry->time;
     u32 reached = 0u;
     if (kind == 3u || kind == 4u) {
         if (kind == 4u) {
-            const float limit = entry->f18;
-            time = entry->f1C;
+            const float limit = entry->limit;
+            time = entry->time;
             if (!(time < limit)) time = limit;
         }
-        const float clock = context->f4->f6C4;
+        const float clock = context->clock_source->f6C4;
         reached = time <= clock ? 1u : 0u;
     }
-    if (out != 0u) out->f0 = reached;
+    if (out != 0u) out->reached = reached;
     return time;
 }
 
@@ -556,7 +556,7 @@ GT_FUNCTION(0x088BBC40u, query_object_with_entry_byte, Word, (Game &game, Ptr<Ob
     const Ptr<Object_088BBC40_object> object = self->f1C;
     const u32 value = self->inner->f10;
     GT_FRAME(0x10u);
-    return call_pointer(game, object->f0->f18, {object, value}).v0;
+    return call_pointer(game, object->method_table->f18, {object, value}).v0;
 }
 
 // skip_records_repeatedly(self, count, ...): func_088C50B8(hash, self->+0x1C, byte at self->+0x24 + 0x10) starts a hash over

@@ -220,7 +220,7 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
             r.explicit_regs = true;
             if (used < 0) { failed = true; break; }
             const Ptr<u8> lens = sp + 0x1Eu;
-            const Ptr<Object_08B25968_clen_table> clen_table = address_of(table->f4);
+            const Ptr<Object_08B25968_clen_table> clen_table = address_of(table->clen_table);
             s32 remaining = static_cast<s32>(hlit + hdist);
             r.reload();
             Ptr<u8> writer = lens;
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
             r.spill();
             const s32 lit_used = static_cast<s32>(build_huffman_table(game, table, 0x600u, lens, hlit, 9u, kLengthBase, 0x101u));
             if (lit_used < 0) { failed = true; break; }
-            const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->f0[lit_used]);
+            const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->entries[lit_used]);
             const s32 dist_used = static_cast<s32>(
                 build_huffman_table(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - static_cast<u32>(lit_used), address_of(lens[hlit]), hdist, 6u, kDistBase, 0u));
             if (dist_used < 0) { failed = true; break; }
@@ -324,7 +324,7 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
             r.spill();
             const u32 used = build_huffman_table(game, table, 0x600u, sp + 0x1Eu, 0x120u, 9u, kLengthBase, 0x101u);
             r.explicit_regs = true;
-            const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->f0[used]);
+            const Ptr<Object_08B24DF8_entry> dist_table = address_of(table->entries[used]);
             build_huffman_table(game, pointer_cast<Object_08B24DF8>(dist_table), 0x600u - used, sp, 0x1Eu, 5u, kDistBase, 0u);
             if (inflate_huffman_block(game, self, table, pointer_cast<Object_08B2531C_2>(dist_table)) == 0u) { failed = true; break; }
             r.reload();

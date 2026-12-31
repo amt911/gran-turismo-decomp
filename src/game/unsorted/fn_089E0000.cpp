@@ -162,7 +162,7 @@ GT_FUNCTION(0x089E0B3Cu, draw_image_by_state, Void, (Game &game, Ptr<Object_089B
         detail(frame.at(0u), self);
         return;
     }
-    const u32 entry = value->method_table->f108;
+    const u32 entry = value->method_table->callback;
     const u32 argument_value = func_08A06E94(game, pointer_cast<Object_08A06E94>(self), 0u);
     call_pointer(game, entry, {value, argument_value});
     const u32 flags = self->f1A0;
@@ -485,7 +485,7 @@ GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Obj
     GT_LOCAL(Object_08C08714_2, local_A8, 0xA8u);
 
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 method = table->f108;
+    const u32 method = table->registration_method;
     String_from_text(game, frame.at(4u), text_08CA77A4, frame.at(1u));
     call_pointer(game, method, {self, frame.at(4u)});
 
@@ -519,8 +519,8 @@ GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Obj
     bind_function(text_08CA7848, 0x089E3334u);
     const u32 high = g_08C8D604;
     const u32 low = method_08C8D600[0u];
-    local_A8.f4 = high;
-    local_A8.f0 = low;
+    local_A8.high = high;
+    local_A8.low = low;
     func_08C08714(game, self, text_08CA7858, &local_A8);
     bind_property(text_08CA761C, 0x089E3334u);
     bind_property(text_08CA7864, 0x089E30BCu);

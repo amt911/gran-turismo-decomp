@@ -93,11 +93,11 @@ GT_FUNCTION(0x08B24DF8u, build_huffman_table, Word,
     const u32 first_total = (1u << (root & 31)) + 1u;
     const bool too_small = word(game, locals + 0x124u) < first_total;
     used->f0 = first_total;
-    table->f0[0u].f0 = 1u;
+    table->entries[0u].f0 = 1u;
     root_node->f8 = 1u << ((root - 1) & 31);
     root_node->fC = 1u << (root & 31);
-    table->f0[0u].f2 = static_cast<u32>(root);
-    table->f0[0u].f3 = 0u;
+    table->entries[0u].f2 = static_cast<u32>(root);
+    table->entries[0u].f3 = 0u;
     root_node->f6 = 1u;
     root_node->fA = 0u;
     if (too_small) {
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B24DF8u, build_huffman_table, Word,
                         const Ptr<Object_08B24DF8_current_node> current_node = locals + static_cast<u32>(current) * 16u;
                         const s32 next_code = current_node->fA;
                         const s32 current_base = current_node->f6;
-                        const Ptr<Object_08B24DF8_entry> link = address_of(table->f0[current_base + next_code]);
+                        const Ptr<Object_08B24DF8_entry> link = address_of(table->entries[current_base + next_code]);
                         const u32 total = used->f0;
                         link->f0 = total;
                         const s32 sub_bits = length - current;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08B24DF8u, build_huffman_table, Word,
                     }
                     if (copies > 0) {
                         for (s32 i = 0; i != copies; ++i) {
-                            const Ptr<Object_08B24DF8_entry> entry = address_of(table->f0[static_cast<u32>(base) + code]);
+                            const Ptr<Object_08B24DF8_entry> entry = address_of(table->entries[static_cast<u32>(base) + code]);
                             entry->f3 = bits;
                             entry->f0 = value;
                             entry->f2 = op;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B24DF8u, build_huffman_table, Word,
         const s32 top_bit = s16_at(game, node + 8u);
         u32 code = static_cast<u32>(s16_at(game, node + 0xAu));
         for (s32 i = 0; i != left; ++i) {
-            const Ptr<Object_08B24DF8_entry> entry = address_of(table->f0[code + static_cast<u32>(base)]);
+            const Ptr<Object_08B24DF8_entry> entry = address_of(table->entries[code + static_cast<u32>(base)]);
             entry->f3 = 0u;
             entry->f0 = 0xFFFFu;
             entry->f2 = 0u;

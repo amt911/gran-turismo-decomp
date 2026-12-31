@@ -34,7 +34,7 @@ GT_FUNCTION(0x088C54ACu, get_row_value_by_key, Word, (Game &game, Ptr<Object_088
     if (out == 0u) {
         return 0u;
     }
-    const u32 kind = entry->f0;
+    const u32 kind = entry->kind;
     if (signed_of(kind) < 6) {
         return 0u;
     }
@@ -67,9 +67,9 @@ GT_FUNCTION(0x088C55FCu, get_extra_row_value, Float, (Game &game, Ptr<Object_088
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_088C55FC_table> table = get_array_element(game, self, 4u);
     if (table != 0u) {
-        const Ptr<Object_088C55FC_rows> rows = address_of(table->f40);
+        const Ptr<Object_088C55FC_rows> rows = address_of(table->rows);
         if (rows != 0u) {
-            const s32 count = signed_of(table->f0);
+            const s32 count = signed_of(table->count);
             const s32 row = signed_of(index + 3u);
             if (row >= 0 && row < count) {
                 return rows[row].f14;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x088C7D50u, draw_fading_mesh_strip, Void, (Game &game, Ptr<Object_0
         put(game, sp + 0x10u, 0xFFFF5E20u);
         put(game, sp + 0x14u, 0xFFFFFFFFu);
     }
-    const u32 count = state->fACC;
+    const u32 count = state->count;
     put(game, sp + 0x18u, render::take_vertices(game, count << 4));
     render::select_matrices(game, 0u);
     Ptr<Object_088C7D50_cursor> cursor = word(game, sp + 0x18u);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x088C7D50u, draw_fading_mesh_strip, Void, (Game &game, Ptr<Object_0
         u32 alternate = 0u;
         Ptr<Vector3> entry = address_of(state->f254);
         for (u32 vertex = 0; vertex != count; ++vertex) {
-            const u32 stride = state->fAC4;
+            const u32 stride = state->stride;
             u32 colour = word(game, sp + 0x10u);
             if ((alternate & 1u) == 0u) colour = word(game, sp + 0x14u);
             const s32 position = remainder(signed_of(column), signed_of(stride + 2u));

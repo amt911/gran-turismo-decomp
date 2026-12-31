@@ -296,21 +296,21 @@ GT_FUNCTION(0x08A322A8u, append_to_text_buffer, Void, (Game &game, Ptr<Object_08
         return;
     }
 
-    u32 used = buffer->f4;
+    u32 used = buffer->used_length;
     if (length > 0) {
         s32 index = 0;
         do {
             if (signed_of(used) >= 0x3FF) {
-                buffer->f407 = 0u;
+                buffer->null_terminator = 0u;
                 return;
             }
-            buffer->f8[used] = source[index];
+            buffer->text[used] = source[index];
             ++index;
             ++used;
-            buffer->f4 = used;
+            buffer->used_length = used;
         } while (index != length);
     }
-    buffer->f8[used] = 0u;
+    buffer->text[used] = 0u;
 }
 
 } // namespace gt::game

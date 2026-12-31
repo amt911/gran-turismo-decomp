@@ -88,31 +88,31 @@ GT_FUNCTION(0x088713A4u, Class_08CBF9A0_replace_child, Void, (Game &game, Ptr<Ob
         GT_FRAME(0x20u);
         if (flag != 0u) return;
         Ptr<Object_088713A4_bound_holder> holder = self->bound_holder;
-        const Ptr<Object_088713A4_attached> old_child = holder->f0;
+        const Ptr<Object_088713A4_attached> old_child = holder->child;
         if (old_child != 0u) {
             call_virtual(game, old_child, 0x2Cu, {old_child});
-            self->bound_holder->f0 = 0u;
+            self->bound_holder->child = 0u;
             holder = self->bound_holder;
         }
         Ptr<Object_088713A4_attached> created = 0u;
         if (object != 0u) created = call_virtual(game, object, 0x18u, {object}).v0;
-        holder->f0 = created;
+        holder->child = created;
         const Ptr<Object_088713A4_bound_holder> bound_holder = self->bound_holder;
-        child = bound_holder->f0;
+        child = bound_holder->child;
         if (child == 0u) {
             return;
         }
-        const u32 attach = child->f0->f8;
+        const u32 attach = child->table->f8;
         const u32 manager = get_offset_table_value(game, 5u);
         call_address(game, attach, {child, manager});
-        const Ptr<Object_088713A4_attached> attached = self->bound_holder->f0;
+        const Ptr<Object_088713A4_attached> attached = self->bound_holder->child;
         call_virtual(game, attached, 0x14u, {attached, self});
         const Ptr<Object_088713A4_bound_holder> named_holder = self->bound_holder;
-        const Ptr<Object_088713A4_attached> named = named_holder->f0;
+        const Ptr<Object_088713A4_attached> named = named_holder->child;
         call_virtual(game, named, 0x18u, {named, 0x08B96774u, named_holder});
-        child = self->bound_holder->f0;
-        const Ptr<Object_088713A4_table> table = child->f0;
-        target = table->f28;
+        child = self->bound_holder->child;
+        const Ptr<Object_088713A4_table> table = child->table;
+        target = table->target;
     }
     call_address(game, target, {child});
 }
@@ -124,20 +124,20 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->method_table = methods_08CBF9A0;
     const Ptr<Object_088713A4_bound_holder> block = static_cast<u32>(operator_new(game, 0x70u));
-    block->f0 = 0u;
-    const Ptr<Object_08871794_a2> first_part = address_of(block->f4);
+    block->child = 0u;
+    const Ptr<Object_08871794_a2> first_part = address_of(block->first_part);
     first_part->f0 = 1.0f;
     reset_part_310(game, first_part);
     first_part->f4 = 2.0f;
-    const Ptr<Object_08871794_a1> second_part = address_of(block->f28);
+    const Ptr<Object_08871794_a1> second_part = address_of(block->second_part);
     second_part->f0 = 0.0f;
     reset_part_310(game, second_part);
     second_part->f4 = 1.0f;
-    const Ptr<Object_08871794_a3> third_part = address_of(block->f4C);
+    const Ptr<Object_08871794_a3> third_part = address_of(block->third_part);
     third_part->f0 = 0.0f;
     reset_part_310(game, third_part);
     third_part->f4 = 1.0f;
-    first_part->f20 |= 4u;
+    first_part->flags |= 4u;
     self->bound_holder = block;
     const Ptr<s8> guard = &g_shared_object_is_ready;
     const Ptr<u32> shared = &g_shared_object_methods;
@@ -157,11 +157,11 @@ GT_FUNCTION(0x08872150u, Class_08CBFA00_destroy_and_free, Void, (Game &game, Ptr
         GT_FRAME(0x10u);
         self->vectors.method_table = pointer_cast<Object_08872548_table>(methods_08CBFA2C);
         self->position.x = float_of(methods_08CBFA00);
-        const Ptr<u32> owned = self->pair_slot.f4;
+        const Ptr<u32> owned = self->pair_slot.vtable;
         if (owned != 0u) {
-            call_virtual(game, owned, 0u, {owned, self->pair_slot.f0});
-            self->pair_slot.f4 = 0u;
-            self->pair_slot.f0 = 0u;
+            call_virtual(game, owned, 0u, {owned, self->pair_slot.pair});
+            self->pair_slot.vtable = 0u;
+            self->pair_slot.pair = 0u;
         }
         self->vectors.method_table = pointer_cast<Object_08872548_table>(methods_08CD7310);
         func_08AF484C(game, self + 0xCu);
@@ -189,9 +189,9 @@ GT_FUNCTION(0x088726B8u, set_position_target_and_up, Void, (Game &game, u32 self
     put(game, up + 8u, 0u);
     put(game, up + 0xCu, 0u);
     func_08B4E648(game, matrix);
-    const u32 x = position->f0;
-    const u32 y = position->f4;
-    const u32 z = position->f8;
+    const u32 x = position->x;
+    const u32 y = position->y;
+    const u32 z = position->z;
     put(game, translation + 0x30u, x);
     put(game, translation + 0x34u, y);
     put(game, translation + 0x38u, z);
@@ -244,15 +244,15 @@ GT_FUNCTION(0x08873194u, set_enabled_and_path, Void, (Game &game, Ptr<Object_088
     const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x20u);
     const u32 empty_string = data_shared_empty_cell;
-    const Ptr<Object_08872548> object = self->pair_slot.f0;
+    const Ptr<Object_08872548> object = self->pair_slot.pair;
     object->options = with_bit_field(object->options, enabled, 1u, 1u);
     if (source != 0u && *source != 0u) {
-        const Ptr<Object_08872548> target = self->pair_slot.f0;
+        const Ptr<Object_08872548> target = self->pair_slot.pair;
         const u32 length = gt_libc_strlen(game, source);
         assign_chars_2(game, address_of(target->name), source, length);
         return;
     }
-    const Ptr<Object_08872548> target = self->pair_slot.f0;
+    const Ptr<Object_08872548> target = self->pair_slot.pair;
     put(game, frame.at(4u), empty_string + 0xCu);
     swap_string_data(game, frame.at(4u), address_of(target->name));
     const u32 data = word(game, frame.at(4u));
@@ -267,14 +267,14 @@ GT_FUNCTION(0x08873FA4u, release_two_shared_pointers_2, Void, (Game &game, Ptr<O
     Ptr<Object_08873FA4_block> block = 0u;
     {
         GT_FRAME(0x10u);
-        release_block(game, self->f18);
-        block = self->f10;
+        release_block(game, self->block_id);
+        block = self->block;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const Ptr<Object_08873FA4_table> table = block->f0;
-    const u32 target = table->fC;
+    const Ptr<Object_08873FA4_table> table = block->method_table;
+    const u32 target = table->target;
     call_address(game, target, {block});
 }
 

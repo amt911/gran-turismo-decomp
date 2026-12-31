@@ -71,7 +71,7 @@ GT_FUNCTION(0x088A3FF0u, cache_car_color_and_name, Void, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     const Ptr<Object_0881AFA0_1> inner = address_of(self->car_parameter);
     const u32 color = CarParameter_color(game, inner);
-    bits(self->sub_object.f190.f0.fC8[33u]) = color;
+    bits(self->sub_object.f190.matrix.fC8[33u]) = color;
     copy_car_short_name_2(game, inner, self + 0x1E8u, 0x80u);
     self->sub_object.car_parameters = pointer_cast<Object_088A5928>(inner);
 }
@@ -107,9 +107,9 @@ GT_FUNCTION(0x088CF5F4u, accumulate_rate_statistics, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x088F63C8u, init_sphere_properties, Void, (Game &game, Ptr<Object_088F63C8> out, float density, float second, float radius)) {
     GT_FRAME(0x20u);
     const float square = psp_mul(radius, radius);
-    out->f0 = density;
+    out->density = density;
     out->f4 = second;
-    out->f10 = radius + radius;
+    out->diameter = radius + radius;
 
     const u64 cube = to_double_042(game.rt, game.ctx, psp_mul(radius, square));
     u64 volume = multiply_doubles(game, static_cast<u32>(cube), static_cast<u32>(cube >> 32), 0x54442D18u, 0x400921FBu);  // * pi
@@ -117,11 +117,11 @@ GT_FUNCTION(0x088F63C8u, init_sphere_properties, Void, (Game &game, Ptr<Object_0
     volume = divide_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), 0u, 0x40080000u);  // / 3.0
     const u64 factor = to_double_042(game.rt, game.ctx, density);
     const u64 mass = multiply_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), static_cast<u32>(factor), static_cast<u32>(factor >> 32));
-    out->f8 = double_to_float(game, static_cast<u32>(mass), static_cast<u32>(mass >> 32));
+    out->mass = double_to_float(game, static_cast<u32>(mass), static_cast<u32>(mass >> 32));
 
     const u64 wide_square = to_double_042(game.rt, game.ctx, square);
     const u64 area = multiply_doubles(game, static_cast<u32>(wide_square), static_cast<u32>(wide_square >> 32), 0x54442D18u, 0x400921FBu);
-    out->fC = double_to_float(game, static_cast<u32>(area), static_cast<u32>(area >> 32));
+    out->area = double_to_float(game, static_cast<u32>(area), static_cast<u32>(area >> 32));
 }
 
 // Calls 0x08B49D7C with f13 * f12 and writes six floats through arguments 0-5: two values scaled by f16 and f15 over f14,

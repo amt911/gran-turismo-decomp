@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AC0448u, start_request_2, Word, (Game &game, Ptr<Object_08AC032C
     self->fD = 1u;
     {
         GT_FRAME(0x10u);
-        (void)call_address(game, vtable->fC, {self, argument, vtable});
+        (void)call_address(game, vtable->method, {self, argument, vtable});
     }
     low_word_before(game, self->fC);
     const u32 done = self->fC;
@@ -584,19 +584,19 @@ GT_FUNCTION(0x08AC1B48u, Class_08CD6530_rebuild_deduplicated_target_entries, Voi
         const Ptr<Object_08C3C7F0> end = word(game, end_at);
         bool duplicate = false;
         for (u32 at = word(game, begin_at); at != end; at += 0xCu) {
-            if (static_cast<u32>(libc_strcasecmp(game, word(game, at), triple.f0)) != 0u) continue;
-            if (static_cast<u32>(libc_strcasecmp(game, word(game, at + 4u), triple.f4)) == 0u) {
+            if (static_cast<u32>(libc_strcasecmp(game, word(game, at), triple.first_string)) != 0u) continue;
+            if (static_cast<u32>(libc_strcasecmp(game, word(game, at + 4u), triple.second_string)) == 0u) {
                 duplicate = true;
                 break;
             }
         }
         if (duplicate) continue;
-        triple.f8 = record;
+        triple.record = record;
         if (end != word(game, capacity_at)) {
             if (end != 0u) {
-                end->records[0u].f4 = triple.f4;
-                end->records[0u].f0 = triple.f0;
-                end->records[0u].f8 = triple.f8;
+                end->records[0u].f4 = triple.second_string;
+                end->records[0u].f0 = triple.first_string;
+                end->records[0u].f8 = triple.record;
             }
             put(game, end_at, word(game, end_at) + 0xCu);
         } else {
@@ -727,7 +727,7 @@ GT_FUNCTION(0x08AC221Cu, func_08AC221C, Word, (Game &game, Ptr<Object_08AC2204> 
 }
 
 GT_FUNCTION(0x08AC2230u, func_08AC2230, Word, (Game &game, Ptr<Object_08AC2230> self)) {
-    return (self->f20 >> 1) & 1u;
+    return (self->flags >> 1) & 1u;
 }
 
 // 0x08AC223C (a0 = an object): when the flags word at +0x20 is clear, a child at +8 and a list at +0xC are set, sets bit 0 of the flags and

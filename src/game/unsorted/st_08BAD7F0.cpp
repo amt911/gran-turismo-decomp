@@ -58,21 +58,21 @@ GT_FUNCTION(0x08BB0860u, Class_08CC2FC0_destroy_and_free, Void, (Game &game, Ptr
 // 0x08BB35FC(self, at, value), else appends in place. Returns the address of the item at the original index.
 GT_FUNCTION(0x08BB3AE4u, insert_word_returning_slot, Word, (Game &game, Ptr<Object_08BB35FC> self, Ptr<Object_08BB35FC_1> at, Ptr<Object_08BB35FC_2> value)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08BB3AE4_result> begin = self->f0;
-    const Ptr<Object_08BB3AE4_end> end = self->f4;
-    const u32 capacity = self->f8;
+    Ptr<Object_08BB3AE4_result> begin = self->begin;
+    const Ptr<Object_08BB3AE4_end> end = self->end;
+    const u32 capacity = self->capacity;
     const s32 index = signed_of(at - begin) >> 2;
     if (end == capacity || end != at) {
         insert_pooled_element_into_array(game, self, at, value);
-        begin = self->f0;
+        begin = self->begin;
     } else {
         Ptr<Object_08BB3AE4_end> next = end + 4u;
         if (end != 0u) {
             end->f0 = value->f0;
-            begin = self->f0;
-            next = self->f4 + 4u;
+            begin = self->begin;
+            next = self->end + 4u;
         }
-        self->f4 = next;
+        self->end = next;
     }
     return begin + static_cast<u32>(index) * 4u;
 }

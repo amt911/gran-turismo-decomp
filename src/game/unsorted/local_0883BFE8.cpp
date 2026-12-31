@@ -75,8 +75,8 @@ GT_FUNCTION(0x0897BB68u, reset_event_state, Word, (Game &game, Ptr<Object_089771
     reset_two_holder_lists(game, self);
     Ptr<Object_0897876C_end_word> pointer = self->signal_waiter.node.f0;
     u32 bit = self->signal_waiter.node.f4;
-    const Ptr<Object_0897876C_end_word> end = self->signal_waiter.node.f8.f0;
-    const u32 end_bit = self->signal_waiter.node.f8.f4;
+    const Ptr<Object_0897876C_end_word> end = self->signal_waiter.node.f8.count;
+    const u32 end_bit = self->signal_waiter.node.f8.interrupt_state;
     for (;;) {
         const u32 mask = 1u << (bit & 31u);
         if (pointer == end && bit == end_bit) return mask;

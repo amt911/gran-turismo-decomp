@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A056D8u, mColorInterpolator_end_value, Word, (Game &game, u32 re
 GT_FUNCTION(0x08A06244u, mColorInterpolator_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
-    const u32 set_name = self->method_table->f108;
+    const u32 set_name = self->method_table->registration_method;
     String_from_text(game, name, text_08CA8EB0, frame.at(1u));
     call_address(game, set_name, {self, name});
     release_string_082(game.rt, game.ctx, word(game, name), frame.at(0u));
@@ -236,15 +236,15 @@ GT_FUNCTION(0x08A06ED8u, update_all_levels_full_flag, Word, (Game &game, Ptr<mCo
     Ptr<Object_08A06ED8_result> result = 0u;
     const Ptr<Object_089F9B34> list = address_of(self->face_color);
     GT_FRAME(0x30u);
-    const Ptr<Object_08A06ED8_result> flags = self->f1A0 | 4u;
-    self->f1A0 = flags;
+    const Ptr<Object_08A06ED8_result> flags = self->level_flags | 4u;
+    self->level_flags = flags;
     const s32 count = signed_of((result = func_089FA8A0(game, pointer_cast<Object_089FA8A0>(list))));
     if (count <= 0) return result;
     for (s32 index = 0; index != count; ++index) {
         const Ptr<Object_08A06ED8_result> entry = func_089F9B34(game, list, static_cast<u32>(index)); result = entry;
         if (entry->fC < 1.0f) {
-            const Ptr<Object_08A06ED8_result> cleared = self->f1A0 & ~4u;
-            self->f1A0 = cleared;
+            const Ptr<Object_08A06ED8_result> cleared = self->level_flags & ~4u;
+            self->level_flags = cleared;
             result = cleared;
             break;
         }

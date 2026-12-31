@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A7043Cu, hStreamWriter_forward_if_not_handled, Word, (Game &game
         if (func_08A70424(game, object) != 0u) {
             return 0u;
         }
-        owner = object->f14;
+        owner = object->owner;
         if (owner == 0u) gt_core_null_object_check(game);
         method = Ptr<Object_08A70424_object>(owner)->f0->f10C;
     }

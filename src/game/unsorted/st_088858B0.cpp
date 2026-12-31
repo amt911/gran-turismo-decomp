@@ -148,8 +148,8 @@ GT_FUNCTION(0x08886F5Cu, func_08886F5C, Word, (Game &game, Ptr<Object_08886E88> 
 GT_FUNCTION(0x08887180u, Class_08CC18E0_get_item_ref, Word, (Game &game, Ptr<Object_088870B8> out, u32 collection, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08887180_answer> source = func_08887094(game, collection, index);
-    out->method_table = source->f0;
-    const u32 shared = source->f4;
+    out->method_table = source->method_table;
+    const u32 shared = source->shared;
     out->f4 = shared;
     retain_block(game, shared);
     return out;

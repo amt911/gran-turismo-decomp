@@ -135,7 +135,7 @@ GT_FUNCTION(0x0887CDA4u, construct_allocated_block, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x0887DF4Cu, fill_record_from_name_text, Void, (Game &game, Ptr<Object_0887D38C> owner, Ptr<u8> text)) {
     const Ptr<Object_08BA42D0> slot = address_of(owner->slot);
     GT_FRAME(0x230u);
-    if ((u16_at(game, slot->f0 + 0x26u) & 1u) == 0u) {
+    if ((u16_at(game, slot->target + 0x26u) & 1u) == 0u) {
         const u32 prefix = frame.at(0x0u);
         const u32 suffix = frame.at(0x20u);
         const u32 middle = frame.at(0x40u);
@@ -183,26 +183,26 @@ GT_FUNCTION(0x0887DF4Cu, fill_record_from_name_text, Void, (Game &game, Ptr<Obje
             }
         }
 
-        const Ptr<Object_0887DF4C_first_target> flagged = slot->f0;
-        flagged->f24 |= 0x10000u;
-        const Ptr<Object_0887DF4C_first_target> first_target = slot->f0;
+        const Ptr<Object_0887DF4C_first_target> flagged = slot->target;
+        flagged->flags |= 0x10000u;
+        const Ptr<Object_0887DF4C_first_target> first_target = slot->target;
         const u32 first_value = func_0886B0A4(game, owner->f60);
         first_target->f8 = first_value;
-        const Ptr<Object_0887DF4C_first_target> second_target = slot->f0;
+        const Ptr<Object_0887DF4C_first_target> second_target = slot->target;
         const u32 second_value = func_0886B0C8(game, owner->f60);
         second_target->f4 = second_value;
 
-        const Ptr<Object_0887DF4C_first_target> record = slot->f0;
+        const Ptr<Object_0887DF4C_first_target> record = slot->target;
         if (second_name != 0u) {
             put8(game, record + 0x24u, 2u);
             const u32 second_length = gt_libc_strlen(game, second_name);
-            assign_chars_2(game, address_of(record->fC), second_name, second_length);
+            assign_chars_2(game, address_of(record->name), second_name, second_length);
             const u32 name_length = gt_libc_strlen(game, name);
             assign_chars_2(game, record + 0x10u, name, name_length);
         } else {
             put8(game, record + 0x24u, 1u);
             const u32 name_length = gt_libc_strlen(game, name);
-            assign_chars_2(game, address_of(record->fC), name, name_length);
+            assign_chars_2(game, address_of(record->name), name, name_length);
         }
         build_name_record_from_pair(game, slot);
         increment_held_first_counter(game, owner->f60);
@@ -215,10 +215,10 @@ GT_FUNCTION(0x0887E360u, Class_08CC1058_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         object->method_table = methods_08CC1058;
-        const Ptr<Object_0887E360_allocator> allocator = pointer_cast<Object_0887E360_allocator>(object->allocator.f4);
+        const Ptr<Object_0887E360_allocator> allocator = pointer_cast<Object_0887E360_allocator>(object->allocator.method_table);
         if (allocator != 0u) {
             call_virtual(game, allocator, 0u, {allocator, object->allocator.f0});
-            object->allocator.f4 = 0u;
+            object->allocator.method_table = 0u;
             object->allocator.f0 = 0u;
         }
         func_0886A858(game, pointer_cast<Object_08854CAC>(object));
@@ -273,7 +273,7 @@ GT_FUNCTION(0x0887F4FCu, construct_argument_child, Void, (Game &game, Ptr<Object
             }
         }
         const Ptr<Object_0887E1B0> last_member = object->member_holder.f0;
-        object->member_holder.f4 = pointer_cast<Object_0887F458_inner>(holder);
+        object->member_holder.inner = pointer_cast<Object_0887F458_inner>(holder);
         attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(object), address_of(last_member->child));
         attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(object), object->member_holder.f0);
     }
@@ -313,10 +313,10 @@ GT_FUNCTION(0x0887FBE0u, Class_08CC11C8_destroy, Word, (Game &game, Ptr<Object_0
         object->method_table = pointer_cast<Object_08BA47E0>(methods_08CC11C8);
         object->secondary_method_table = methods_08CC1204;
         for (const u32 entry : {5u, 2u, 4u, 6u, 3u}) remove_child(game, pointer_cast<Object_0886AA0C>(object), entry);
-        const Ptr<Object_08BA4900> allocator = pointer_cast<Object_08BA4900>(object->member_cell.f4);
+        const Ptr<Object_08BA4900> allocator = pointer_cast<Object_08BA4900>(object->member_cell.member);
         if (allocator != 0u) {
             call_virtual(game, allocator, 0u, {allocator, object->member_cell.f0});
-            object->member_cell.f4 = 0u;
+            object->member_cell.member = 0u;
             object->member_cell.f0 = 0u;
         }
         object->secondary_method_table = methods_08CC1180;
@@ -339,14 +339,14 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
         const u32 label = read_child_string_026(game.rt, game.ctx, frame.at(0x4u), node, 1u);
         if (value != 0u && label != 0u) {
             const Ptr<Object_0887F7C8_member> slot = pointer_cast<Object_0887F7C8_member>(owner->member_cell.f0);
-            const Ptr<Object_0887E268> current = slot->f0;
+            const Ptr<Object_0887E268> current = slot->current_item;
             if (current == 0u) {
                 const Ptr<Object_0886AF24> context = owner->context;
                 const Ptr<Object_0887E268> item = static_cast<u32>(operator_new(game, 0x78u));
                 Class_08CC1090_construct_2(game, item, 0u, context);
-                slot->f0 = item;
+                slot->current_item = item;
                 const Ptr<Object_0887F7C8_member> holder = pointer_cast<Object_0887F7C8_member>(owner->member_cell.f0);
-                if (holder->f0 != 0u) {
+                if (holder->current_item != 0u) {
                     build_source_text_string(game, &name, owner->context, label);
                     func_0887E270(game);
                     func_0887E260(game);

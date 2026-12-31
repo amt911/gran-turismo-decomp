@@ -77,7 +77,7 @@ GT_FUNCTION(0x08ABA064u, Class_08CD5FB8_construct_2, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08AB9F60_node> node = address_of(self->node);
     const u32 previous = g_pending_items_list_head;
     node->f4 = self;
-    node->f0 = previous;
+    node->next = previous;
     g_pending_items_list_head = node;
     func_08C3C138(game, address_of(self->fC), self);
     self->fC.key[0u] = 0xFFFFFFFFu;
@@ -104,13 +104,13 @@ GT_FUNCTION(0x08ABAB9Cu, enqueue_node_once, Word, (Game &game, Ptr<Object_08ABA4
         RecursiveLock_acquire(game, lock);
         if (node->is_enqueued == 0u) {
             node->is_enqueued = 1u;
-            const Ptr<Object_08ABAB9C_1> last = self->lock.node.f8.f0;
+            const Ptr<Object_08ABAB9C_1> last = self->lock.node.f8.count;
             if (last == 0u) {
                 self->lock.node.f4 = node;
             } else {
                 last->next = node;
             }
-            self->lock.node.f8.f0 = node;
+            self->lock.node.f8.count = node;
             pulse_waiter_or_set_pending(game, lock);
         }
     }

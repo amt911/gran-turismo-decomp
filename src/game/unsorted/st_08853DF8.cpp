@@ -68,7 +68,7 @@ using namespace st_08853DF8;
 GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output, Ptr<Object_0881BF5C_2> key, s32 count, Ptr<Object_08855990_3> object_pointer)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
-    const u32 object = object_pointer->f0;
+    const u32 object = object_pointer->car_code;
     if (object == 0u) {
         adhoc_new_bool_object(game, frame.at(0x10u), 0u);
         hand_over_018(game.rt, game.ctx, output, frame.at(0x10u));
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
     u32 answer;
     if (gt_game_isInstanceOf(game, object, text_class) == 0u) {
         const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(0xCu), key, text_08C9E188);
-        const u32 number = object_pointer->f0;
+        const u32 number = object_pointer->car_code;
         if (number == 0u) gt_core_null_object_check(game);
         const GuestResult both = call_virtual(game, number, 0x50u, {number});
         const u32 low = both.v0;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
         answer = set_car_code(game, entry, 0u, low, high);
     } else {
         const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, text_08C9E188);
-        const u32 source = object_pointer->f0;
+        const u32 source = object_pointer->car_code;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         call_virtual(game, source, 0xCu, {text, source});
@@ -110,12 +110,12 @@ GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32
     ArrayObject_make(game, &list, 2u);
 
     const u32 front_element = word(game, list + 0x14u);
-    adhoc_new_integer_object(game, address_of(local_4), front.f0);
+    adhoc_new_integer_object(game, address_of(local_4), front.front_tire_category);
     if (front_element != address_of(local_4)) gt_core_holder_reset(game, front_element, local_4);
     gt_core_holder_destroy(game, &local_4);
 
     const u32 elements = word(game, list + 0x14u);
-    adhoc_new_integer_object(game, address_of(local_0), rear.f0);
+    adhoc_new_integer_object(game, address_of(local_0), rear.rear_tire_category);
     const u32 rear_element = elements + 4u;
     if (rear_element != address_of(local_0)) gt_core_holder_reset(game, rear_element, local_0);
     gt_core_holder_destroy(game, &local_0);

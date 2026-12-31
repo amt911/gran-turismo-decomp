@@ -68,11 +68,11 @@ GT_FUNCTION(0x08C33AE8u, find_or_insert_unique_string_key, DoubleWord, (Game &ga
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.parent.root);
-    Ptr<Object_08B5F174> parent = address_of(tree->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->header.parent.root);
+    Ptr<Object_08B5F174> parent = address_of(tree->header);
     bool below = true;
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = holder->f0;
+        const Ptr<Object_08838DA8_1> key = holder->text;
         while (true) {
             const u32 key_size = word(game, key - 0xCu);
             local_4 = key_size;
@@ -91,12 +91,12 @@ GT_FUNCTION(0x08C33AE8u, find_or_insert_unique_string_key, DoubleWord, (Game &ga
     }
     Ptr<Object_08B5F174> result = node;
     u32 inserted = 0u;
-    if (below && parent == tree->f4.leftmost.f0) {
+    if (below && parent == tree->header.leftmost.f0) {
         result = insert_text_node_3(game, tree, 0u, parent, holder);
         inserted = 1u;
     } else {
         if (below) result = get_previous_tree_node(game, parent);
-        const Ptr<Object_08838DA8_1> key = holder->f0;
+        const Ptr<Object_08838DA8_1> key = holder->text;
         const Ptr<Object_08838DA8_1> node_key = result->entry.f0;
         const u32 node_size = word(game, node_key - 0xCu);
         local_0 = node_size;

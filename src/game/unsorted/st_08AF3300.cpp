@@ -41,8 +41,8 @@ GT_FUNCTION(0x08AF3300u, fit_camera_to_points, Void, (Game &game, Ptr<Object_08A
     call_virtual(game, camera, 8u, {frame.at(0xB0u), camera});
     copy_matrix4_vfpu(game, self + 0x20u, frame.at(0xB0u));
 
-    const float inverse_height = 1.0f / self->f34;
-    const float inverse_width = 1.0f / self->f20;
+    const float inverse_height = 1.0f / self->height;
+    const float inverse_width = 1.0f / self->width;
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, eye + offset, word(game, frame.at(0x120u) + offset));
     put_float(game, scales + 4u, inverse_height);
     put_float(game, scales, inverse_width);
@@ -92,10 +92,10 @@ GT_FUNCTION(0x08AF3300u, fit_camera_to_points, Void, (Game &game, Ptr<Object_08A
         }
 
         // The window is (self + 4, self + 8) to (self + 0xC, self + 0x10).
-        const float low_y = self->f4[1u];
-        const float high_y = self->fC[1u];
-        const float low_x = self->f4[0u];
-        const float high_x = self->fC[0u];
+        const float low_y = self->window_low[1u];
+        const float high_y = self->window_high[1u];
+        const float low_x = self->window_low[0u];
+        const float high_x = self->window_high[0u];
         const float extent_x = float_at(game, extents + 8u) - float_at(game, extents);
         const float size_x = psp_mul(high_x - low_x, inverse_width);
         const float size_y = psp_mul(inverse_height, high_y - low_y);
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08AF3300u, fit_camera_to_points, Void, (Game &game, Ptr<Object_08A
 
         // The tighter axis fixes the distance of the eye and its own offset.
         const float scale = float_at(game, scales + axis * 4u);
-        const float high = psp_mul(scale, self->fC[axis]);
-        const float low = psp_mul(self->f4[axis], scale);
+        const float high = psp_mul(scale, self->window_high[axis]);
+        const float low = psp_mul(self->window_low[axis], scale);
         const Ptr<float> lower_point = lower_points + axis * 12u;
         const Ptr<float> upper_point = upper_points + axis * 12u;
         const float lower_depth = -lower_point[2u];
@@ -122,8 +122,8 @@ GT_FUNCTION(0x08AF3300u, fit_camera_to_points, Void, (Game &game, Ptr<Object_08A
         // The other axis only needs its offset at that distance.
         const u32 other = axis ^ 1u;
         const float other_scale = float_at(game, scales + other * 4u);
-        const float other_high = psp_mul(other_scale, self->fC[other]);
-        const float other_low = psp_mul(self->f4[other], other_scale);
+        const float other_high = psp_mul(other_scale, self->window_high[other]);
+        const float other_low = psp_mul(self->window_low[other], other_scale);
         const Ptr<float> other_lower = lower_points + other * 12u;
         const Ptr<float> other_upper = upper_points + other * 12u;
         put_float(game, offsets + axis * 4u, offset);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08AF3300u, fit_camera_to_points, Void, (Game &game, Ptr<Object_08A
     const float target_x = float_at(game, projected), target_y = float_at(game, projected + 4u), target_z = float_at(game, projected + 8u);
     const float up_x = float_at(game, up), up_y = float_at(game, up + 4u);
     put_float(game, stack, up_z);
-    build_look_at_matrix(game, address_of(self->f60), eye_x, eye_y, eye_z, target_x, target_y, target_z, up_x, up_y);
+    build_look_at_matrix(game, address_of(self->look_at_matrix), eye_x, eye_y, eye_z, target_x, target_y, target_z, up_x, up_y);
 }
 
 // (context, first, first_data, second, second_data): tests every block of `first` against every block of `second` with

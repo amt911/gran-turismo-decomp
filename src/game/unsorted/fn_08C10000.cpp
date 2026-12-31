@@ -34,8 +34,8 @@ using namespace structured;
 GT_FUNCTION(0x08C100A0u, func_08C100A0, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C100A0_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->high;
+    const u32 arg_lo = source->low;
     const u32 static_hi = g_08C8DC24;
     const u32 static_lo = method_08C8DC20[0u];
     put(game, frame.at(12u), arg_hi);
@@ -166,8 +166,8 @@ GT_FUNCTION(0x08C10798u, Class_08CCFF40_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08C108DCu, register_color_object_member_with_pair, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C108DC_2> second, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 second_hi = second->f4;
-    const u32 second_lo = second->f0;
+    const u32 second_hi = second->high;
+    const u32 second_lo = second->low;
     const u32 static_hi = g_08C8DC9C;
     const u32 static_lo = method_08C8DC98[0u];
     put(game, frame.at(0xCu), second_hi);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08C10938u, Class_08CCFEF8_destroy, Void, (Game &game, Ptr<u32> sel
 
 GT_FUNCTION(0x08C10974u, push_node_on_list, Word, (Game &game, Ptr<Object_08C10974> node)) {
     if (node != 0u) {
-        node->fC = g_node_list_head_3;
+        node->next = g_node_list_head_3;
         g_node_list_head_3 = node;
     }
     return g_node_list_head_3;
@@ -211,13 +211,13 @@ GT_FUNCTION(0x08C10998u, register_color_interpolator_list_property, Void, (Game 
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     push_node_on_list(game, self);
 }
 
 GT_FUNCTION(0x08C109B4u, push_node_on_list_2, Word, (Game &game, Ptr<Object_08C109B4> node)) {
     if (node != 0u) {
-        node->fC = g_node_list_head_4;
+        node->next = g_node_list_head_4;
         g_node_list_head_4 = node;
     }
     return g_node_list_head_4;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08C109D0u, register_color_interpolator_second_list_property, Word,
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return push_node_on_list_2(game, self);
 }
 

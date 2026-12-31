@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B0C3DCu, run_callback_and_record_result_2, Word, (Game &game, Pt
         const u32 result = call_address(game, callback, {self->f1C, self}).v0;
         if (static_cast<s32>(result) >= 0) {
             out->fB8 = result;
-            out->fBC = static_cast<u32>(static_cast<s32>(result) >> 31);
+            out->result_high = static_cast<u32>(static_cast<s32>(result) >> 31);
         }
     }
     const u32 value = self->f4;
@@ -693,7 +693,7 @@ GT_FUNCTION(0x08B0DD20u, reset_request_and_members, Word, (Game &game, Ptr<Objec
 // 0x08B0DD50 (a0 = this, a1, a2): the object at this + 0x38's virtual +0x74, called with (object, this, a1, a2).
 GT_FUNCTION(0x08B0DD50u, forward_to_member_virtual, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B10C74> object = self->lock.node.f8.f0;
+    const Ptr<Object_08B10C74> object = self->lock.node.f8.count;
     return call_pointer(game, object->f0->f74, {object, self, first, second}).v0;
 }
 
@@ -738,7 +738,7 @@ GT_FUNCTION(0x08B0DE74u, func_08B0DE74, Float, (Game &)) {
 
 // 0x08B0DF0C: a1 = a0, a0 = *(a0 + 0x38); j 0x08B10C74.
 GT_FUNCTION(0x08B0DF0Cu, func_08B0DF0C, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
-    remove_node_locked_2(game, self->lock.node.f8.f0, self);
+    remove_node_locked_2(game, self->lock.node.f8.count, self);
 }
 
 // Class_08CD7C38_construct(this): constructor — vtable 0x08CD7C38, member +0x4 (RecursiveLock_reset), two lists (+0x3C, +0x5C;
@@ -769,16 +769,16 @@ GT_FUNCTION(0x08B0E190u, dispatch_or_fail_request, Void, (Game &game, Ptr<Object
     bool finish = false;
     {
         GT_FRAME(0x10u);
-        (void)RecursiveLock_acquire(game, address_of(self->f4));
+        (void)RecursiveLock_acquire(game, address_of(self->lock));
         if (word(game, self + 0xA4u) == 0u) {
-            if (const Ptr<Object_08B10DC4> target = self->f4.node.f8.f0; target != 0u) {
+            if (const Ptr<Object_08B10DC4> target = self->lock.node.f8.count; target != 0u) {
                 (void)move_to_second_list(game, target, self);
             } else {
                 put(game, self + 0xA8u, 4u);
                 finish = true;
             }
         }
-        RecursiveLock_release(game, address_of(self->f4));
+        RecursiveLock_release(game, address_of(self->lock));
     }
     if (finish) call_slot(game, self, 0x24u, {self});
 }
@@ -844,14 +844,14 @@ GT_FUNCTION(0x08B0E6B0u, invoke_all_children, Word, (Game &game, Ptr<Object_08AC
         if (list != 0u) {
             Ptr<Object_08B0E6B0_list> node = list;
             do {
-                call_pointer(game, node->f0->f0->f8, {node->f0});
+                call_pointer(game, node->child->f0->f8, {node->child});
                 self->child_list.fC += 1u;
-                node = node->f8;
+                node = node->next;
             } while (node != 0u);
         } else {
             restored = u8_at(game, self + 0x68u);
             put8(game, self + 0x68u, 0u);
-            call_pointer(game, self->method_table->f24, {self});
+            call_pointer(game, self->method_table->method, {self});
         }
         result = static_cast<u32>(RecursiveLock_release(game, lock));
     }
@@ -871,13 +871,13 @@ GT_FUNCTION(0x08B0E784u, notify_children_with_flag, Word, (Game &game, Ptr<Objec
     if (list != 0u) {
         Ptr<Object_08B0E6B0_list> node = list;
         do {
-            call_pointer(game, node->f0->f0->fC, {node->f0, flag});
-            node = node->f8;
+            call_pointer(game, node->child->f0->fC, {node->child, flag});
+            node = node->next;
         } while (node != 0u);
     } else if (flag != 0u) {
         restored = u8_at(game, self + 0x68u);
         put8(game, self + 0x68u, 0u);
-        call_pointer(game, self->method_table->f24, {self});
+        call_pointer(game, self->method_table->method, {self});
     }
     const u32 result = static_cast<u32>(RecursiveLock_release(game, address_of(self->lock)));
     if (restored != 0u) { frame.close(); return fire_and_clear_callbacks(game, self); }

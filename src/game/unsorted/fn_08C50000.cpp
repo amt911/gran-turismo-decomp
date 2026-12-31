@@ -205,10 +205,10 @@ GT_FUNCTION(0x08C5060Cu, Class_08CDA8E8_destroy, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08B380C4_object> shared = self->f4;
     self->method_table = methods_08CDA8F8;
     if (shared == 0) return methods_08CDA8F8;
-    const u32 references = shared->f4 - 1;
-    shared->f4 = references;
+    const u32 references = shared->reference_count - 1;
+    shared->reference_count = references;
     if (references != 0) return references;
-    const Ptr<Object_08C5060C_table> table = shared->f0;
+    const Ptr<Object_08C5060C_table> table = shared->table;
     low_word_before(game, table);
     return call_address(game, table->f4, {shared}).v0;
 }
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C50F00u, find_lower_bound_node_3, Word, (Game &game, Ptr<Object_
             } else {
                 bool node_less = false;
                 if (node_length > 0) {
-                    const Ptr<Object_08A5D460> node_bytes = node->entry.f4;
+                    const Ptr<Object_08A5D460> node_bytes = node->entry.key;
                     const Ptr<u8> key_bytes = key->f0;
                     for (s32 i = 0; i < node_length; ++i) {
                         const u32 node_byte = u8_at(game, node_bytes + static_cast<u32>(i));
@@ -290,8 +290,8 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
 
     while (node != 0u) {
         const u32 key_flag = key->f0;
-        const u32 node_flag = node->f10.f0;
-        const Ptr<Object_08C51058_node_meta> node_meta = address_of(node->f10);
+        const u32 node_flag = node->node_meta.f0;
+        const Ptr<Object_08C51058_node_meta> node_meta = address_of(node->node_meta);
         bool go_right = false;
         if (node_flag == 0u && key_flag != 0u) {
             go_right = true;
@@ -344,8 +344,8 @@ GT_FUNCTION(0x08C51058u, find_flagged_string_node, Word, (Game &game, Ptr<Object
     Ptr<Object_08C51058_result> found = header;
     if (candidate != header) {
         const u32 key_flag = key->f0;
-        const Ptr<Object_08C51058_node_meta> node_meta = address_of(candidate->f10);
-        const u32 node_flag = candidate->f10.f0;
+        const Ptr<Object_08C51058_node_meta> node_meta = address_of(candidate->node_meta);
+        const u32 node_flag = candidate->node_meta.f0;
         if (key_flag == 0u && node_flag != 0u) {
             found = header;
         } else if (key_flag != 0u && node_flag == 0u) {
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, P
             }
             if (!decided) {
                 const Ptr<Object_08C515B4_mine> mine = address_of(value->f4);
-                const Ptr<Object_08C515B4_theirs> theirs = address_of(key->f4);
+                const Ptr<Object_08C515B4_theirs> theirs = address_of(key->string_data);
                 const s32 key_length = static_cast<s32>(theirs->f4);
                 const s32 node_length = static_cast<s32>(mine->f4);
                 if (key_length < node_length) {
@@ -468,7 +468,7 @@ GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, P
         return insert();
     }
     const Ptr<Object_08C515B4_mine> mine = address_of(value->f4);
-    const Ptr<Object_08C515B4_theirs> theirs = address_of(key->f4);
+    const Ptr<Object_08C515B4_theirs> theirs = address_of(key->string_data);
     const s32 node_length = static_cast<s32>(mine->f4);
     const s32 key_length = static_cast<s32>(theirs->f4);
     if (node_length < key_length) return insert();
@@ -489,9 +489,9 @@ GT_FUNCTION(0x08C515B4u, find_or_insert_string_key_2, DoubleWord, (Game &game, P
 
 GT_FUNCTION(0x08C5201Cu, destroy_node_and_get_next, Word, (Game &game, Ptr<Object_089613A8>, Ptr<Object_08C5201C_1> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C5201C_1> first = object->f0;
+    const Ptr<Object_08C5201C_1> first = object->next;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
-    const u32 member = object->f14;
+    const u32 member = object->buffer;
     if (member != 0u) operator_delete_array(game, member);
     gt_libc_free(game, object);
     return first;
@@ -728,7 +728,7 @@ GT_FUNCTION(0x08C52718u, get_euler_zyx_from_mat3, Void, (Game &game, Ptr<Object_
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the sine being 0 (the `bc1tl` takes its delay-slot store of 0.0 and jumps to the single atan2 of the +0x20 / +0x28 pair).
 GT_FUNCTION(0x08C527C0u, get_euler_yzx_from_mat4, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_c, Ptr<float> out_a)) {
     GT_FRAME(0x20u);
-    const float a = compute_clamped_arcsine(game, matrix->f4);
+    const float a = compute_clamped_arcsine(game, matrix->m01);
     *out_a = a;
     const float s = compute_sine(game, a);
     if (s == 0.0f) {
@@ -736,9 +736,9 @@ GT_FUNCTION(0x08C527C0u, get_euler_yzx_from_mat4, Void, (Game &game, Ptr<Object_
         const float c = compute_arctangent2(game, matrix->f20, matrix->f28);
         *out_c = c;
     } else {
-        const float b = compute_arctangent2(game, -matrix->f24, matrix->f14);
+        const float b = compute_arctangent2(game, -matrix->m21, matrix->f14);
         *out_b = b;
-        const float c = compute_arctangent2(game, -matrix->f8, matrix->f0);
+        const float c = compute_arctangent2(game, -matrix->m02, matrix->m00);
         *out_c = c;
     }
 }
@@ -748,7 +748,7 @@ GT_FUNCTION(0x08C527C0u, get_euler_yzx_from_mat4, Void, (Game &game, Ptr<Object_
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the sine being 0 (the `bc1tl` takes its delay-slot store of 0.0 and jumps to the single atan2 of the +0x10 / +0x14 pair).
 GT_FUNCTION(0x08C52868u, get_euler_zyx_from_mat4, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_a, Ptr<float> out_c)) {
     GT_FRAME(0x20u);
-    const float a = compute_clamped_arcsine(game, -matrix->f8);
+    const float a = compute_clamped_arcsine(game, -matrix->m02);
     *out_a = a;
     const float s = compute_sine(game, a);
     if (s == 0.0f) {
@@ -756,9 +756,9 @@ GT_FUNCTION(0x08C52868u, get_euler_zyx_from_mat4, Void, (Game &game, Ptr<Object_
         const float c = compute_arctangent2(game, -matrix->f10, matrix->f14);
         *out_c = c;
     } else {
-        const float b = compute_arctangent2(game, matrix->f18, matrix->f28);
+        const float b = compute_arctangent2(game, matrix->m20, matrix->f28);
         *out_b = b;
-        const float c = compute_arctangent2(game, matrix->f4, matrix->f0);
+        const float c = compute_arctangent2(game, matrix->m01, matrix->m00);
         *out_c = c;
     }
 }
@@ -1081,8 +1081,8 @@ GT_FUNCTION(0x08C53CB4u, Class_08CDAC78_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C53CC4u, func_08C53CC4, Void, (Game &game, u32 distance, Ptr<Object_08B531B4> object)) {
-    const Ptr<Object_08B5314C> old = object->f0;
-    if (old != 0u) object->f0 = old + distance;
+    const Ptr<Object_08B5314C> old = object->head;
+    if (old != 0u) object->head = old + distance;
 }
 
 GT_FUNCTION(0x08C53CDCu, func_08C53CDC, Void, (Game &game, u32 delta, Ptr<Object_08C53CDC_1> object)) {

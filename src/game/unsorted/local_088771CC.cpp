@@ -166,7 +166,7 @@ GT_FUNCTION(0x088F6F04u, append_ring_record, Void, (Game &game, Ptr<Object_088F6
     const u32 truncated = (2147483648.0f <= scaled)
         ? (static_cast<u32>(trunc_w_s(scaled - 2147483648.0f)) | 0x80000000u)
         : static_cast<u32>(trunc_w_s(scaled));
-    record->f12 = flags;
+    record->flags = flags;
     record->f10 = truncated;
     const u32 count = object->count + 1u;
     object->count = count;

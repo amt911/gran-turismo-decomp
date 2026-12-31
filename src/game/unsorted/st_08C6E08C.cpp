@@ -86,10 +86,10 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     const Saved callers(game.rt, game.ctx, frame,
                         {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {19u, 0x6Cu}, {20u, 0x70u}, {21u, 0x74u}, {22u, 0x78u},
                          {23u, 0x7Cu}, {30u, 0x80u}, {31u, 0x84u}});
-    u32 end_character = end->f4;
-    const u32 end_reader = end->f0;
-    const u32 begin_reader = begin->f0;
-    u32 character = begin->f4;
+    u32 end_character = end->second_high;
+    const u32 end_reader = end->second_low;
+    const u32 begin_reader = begin->first_low;
+    u32 character = begin->first_high;
 
     // The locals the original keeps in its frame.
     const u32 text = frame.at(4u);  // a std::string: the digit group lengths

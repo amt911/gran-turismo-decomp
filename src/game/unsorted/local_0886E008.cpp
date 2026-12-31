@@ -40,12 +40,12 @@ GT_FUNCTION(0x0886E008u, set_child_six_enabled, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     if (enable != 0u) {
         if (get_child(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u) {
-            attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));
+            attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), address_of(self->child->f28));
         }
     } else {
         if (get_child(game, pointer_cast<Object_0886A9A0>(self), 6u) != 0u) remove_child(game, pointer_cast<Object_0886AA0C>(self), 6u);
     }
-    const Ptr<Object_0886AAA4_1> target = address_of(self->f70->f28);
+    const Ptr<Object_0886AAA4_1> target = address_of(self->child->f28);
     frame.close();
     return func_088738DC(game, target, enable);
 }

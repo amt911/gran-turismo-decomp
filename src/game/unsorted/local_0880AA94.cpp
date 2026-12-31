@@ -37,7 +37,7 @@ inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scal
 // Clears the byte at +8 and the four words starting at +0xC.
 GT_FUNCTION(0x0880AA94u, clear_flag_and_slots, Void, (Game &game, Ptr<Object_0880AA94> object)) {
     object->f8 = 0u;
-    for (u32 i = 0u; i < 4u; ++i) object->fC[i] = 0u;
+    for (u32 i = 0u; i < 4u; ++i) object->slots[i] = 0u;
 }
 
 // Calls the hook at self + 0x34 (if set) with (second, third, *(self + 0x38)); v0 is self either way.

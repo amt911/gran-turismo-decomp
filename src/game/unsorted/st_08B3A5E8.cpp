@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B3EAE4u, clear_all_entries, Void, (Game &game, Ptr<Object_08B3E7
 GT_FUNCTION(0x08B3F7CCu, copy_record_4, Word, (Game &game, Ptr<Object_08B3F7CC> target, Ptr<Object_08B3F7CC> source)) {
     const u32 tail = unaligned_word(game, source + 0x10u);
     const u32 field_0 = source->f0;
-    const u32 field_2 = source->f2;
+    const u32 field_2 = source->key;
     const u32 field_4 = u16_at(game, source + 4u);
     put_unaligned(game, target + 0x10u, tail);
     const u32 byte_14 = u8_at(game, source + 0x14u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B3F7CCu, copy_record_4, Word, (Game &game, Ptr<Object_08B3F7CC> 
     const u32 field_A = u16_at(game, source + 0xAu);
     target->f0 = field_0;
     put8(game, target + 0x15u, byte_15);
-    target->f2 = field_2;
+    target->key = field_2;
     put16(game, target + 4u, field_4);
     put16(game, target + 6u, field_6);
     put16(game, target + 8u, field_8);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B40A74u, send_tagged_to_flagged_record, Void, (Game &game, Ptr<O
         reset_both_records(game, &record);
         if (copy_first_flagged_record(game, object, &record) != 0u) {
             result->f0 = 1u;
-            result->f4 = tag;
+            result->tag = tag;
             send_to_entry(game, object, pointer_cast<Object_08B40950_1>(&record), second, result, third, flag);
             return;
         }

@@ -58,11 +58,11 @@ GT_FUNCTION(0x0880BF70u, construct_with_source, Void, (Game &game, Ptr<Object_08
         VisibleRegisters visible(game);
         visible.set(0u, self);
         visible.set(1u, source);
-        LightMutex_create(game, address_of(self->f0));
+        LightMutex_create(game, address_of(self->mutex));
         const Ptr<Object_0880BEB0_1> value = resolve_cached_live_target(game, source);
         func_0880BEC4(game, self + 0x28u, value);
         func_08869988(game, self + 0x30u);
-        self->f204 = source;
+        self->source = source;
         self->f200 = 0u;
     }
     Holder_make_empty(game, self + 0x208u);

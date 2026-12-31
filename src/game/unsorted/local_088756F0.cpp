@@ -87,11 +87,11 @@ GT_FUNCTION(0x08A9DB10u, Class_08CD48C0_construct, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     self->method_table = methods_08CD48C0;
-    self->string_tree.f10 = self + 0x10u;
+    self->string_tree.sentinel = self + 0x10u;
     self->string_tree.f14 = 0u;
     self->string_tree.f4 = 0u;
-    self->string_tree.f8 = 0u;
-    self->string_tree.fC = self + 0x10u;
+    self->string_tree.subtree = 0u;
+    self->string_tree.first_node = self + 0x10u;
     self->list_head.f4 = address_of(self->list_head);
     self->list_head.head = self + 0x24u;
     self->list_head.f8 = self + 0x2Cu;

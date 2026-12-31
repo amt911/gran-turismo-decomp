@@ -17,12 +17,12 @@ using namespace structured;
 
 // Copies the 8-byte pair at src (a1) to dst (a0) and the reversed pair to dst + 8; v0/v1 end as the second pair's low/high words.
 GT_FUNCTION(0x08AB9120u, copy_pair_and_reversed, Void, (Game &game, Ptr<Object_08A237A8> dst, Ptr<Object_08AB9120_1> src)) {
-    const u32 low = src->f0;
-    const u32 high = src->f4;
+    const u32 low = src->buffer;
+    const u32 high = src->size;
     dst->low = low;
     dst->high = high;
-    const u32 second_low = src->f4;
-    const u32 second_high = src->f0;
+    const u32 second_low = src->size;
+    const u32 second_high = src->buffer;
     dst->second_low = second_low;
     dst->second_high = second_high;
 }
@@ -31,17 +31,17 @@ GT_FUNCTION(0x08AB9120u, copy_pair_and_reversed, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08AB9144u, set_buffer_and_size, Void, (Game &game, Ptr<Object_08A237A8> dst, u32 value, u32 size)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AB9120_1, local_0, 0u);
-    local_0.f0 = value;
-    local_0.f4 = size;
+    local_0.buffer = value;
+    local_0.size = size;
     copy_pair_and_reversed(game, dst, &local_0);
 }
 
 // Adds delta (a1) to the field at self + 8 and subtracts it from self + 0xC; returns the new field at +0xC.
 GT_FUNCTION(0x08AB9168u, transfer_amount_between_fields, Void, (Game &game, Ptr<Object_08AB9168> self, u32 delta)) {
-    const u32 plus = self->f8 + delta;
-    const u32 minus = self->fC - delta;
-    self->fC = minus;
-    self->f8 = plus;
+    const u32 plus = self->plus_amount + delta;
+    const u32 minus = self->minus_amount - delta;
+    self->minus_amount = minus;
+    self->plus_amount = plus;
 }
 
 // Rounds size (requested_size) up to 16 and, when self + 4 is null, allocates 0x08B2B4D8(0x10, size), storing the block at +4 and the size at +8.

@@ -567,7 +567,7 @@ GT_FUNCTION(0x08A65218u, Class_08CD2958_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A65260u, Class_08CD2980_construct, Word, (Game &game, Ptr<Object_08A61644> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(6u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2980;
     return methods_08CD2980;
@@ -576,7 +576,7 @@ GT_FUNCTION(0x08A65260u, Class_08CD2980_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A65288u, Class_08CD2980_construct_2, Void, (Game &game, Ptr<Object_08A61644> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(6u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2980;
 }
@@ -696,7 +696,7 @@ GT_FUNCTION(0x08A657E0u, create_28_byte_object_2, Word, (Game &game, u32 a, u32 
 GT_FUNCTION(0x08A6593Cu, Class_08CD2A70_construct, Word, (Game &game, Ptr<Object_08A6166C> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(12u));
     const u32 low = self->f4 & 0xFFu;
-    self->integer_value.f0 = value;
+    self->integer_value.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2A70;
     return methods_08CD2A70;
@@ -705,7 +705,7 @@ GT_FUNCTION(0x08A6593Cu, Class_08CD2A70_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A65964u, Class_08CD2A70_construct_2, Void, (Game &game, Ptr<Object_08A6166C> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(12u));
     const u32 low = self->f4 & 0xFFu;
-    self->integer_value.f0 = value;
+    self->integer_value.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2A70;
 }
@@ -856,7 +856,7 @@ GT_FUNCTION(0x08A65C48u, func_08A65C48, Void, (Game &game, Ptr<Object_08A6169C> 
 GT_FUNCTION(0x08A65C5Cu, Class_08CD2B10_construct, Word, (Game &game, Ptr<Object_08A616AC> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(16u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2B10;
     return methods_08CD2B10;
@@ -865,7 +865,7 @@ GT_FUNCTION(0x08A65C5Cu, Class_08CD2B10_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A65C84u, Class_08CD2B10_construct_2, Void, (Game &game, Ptr<Object_08A616AC> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(16u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2B10;
 }
@@ -1091,7 +1091,7 @@ GT_FUNCTION(0x08A6629Cu, func_08A6629C, Void, (Game &game, Ptr<Object_08A619C8> 
 GT_FUNCTION(0x08A662B0u, Class_08CD2C78_construct, Word, (Game &game, Ptr<Object_08A616FC> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(25u));
     const u32 low = self->f4 & 0xFFu;
-    self->count.f0 = value;
+    self->count.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2C78;
     return methods_08CD2C78;
@@ -1100,7 +1100,7 @@ GT_FUNCTION(0x08A662B0u, Class_08CD2C78_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A662D8u, Class_08CD2C78_construct_2, Void, (Game &game, Ptr<Object_08A616FC> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(25u));
     const u32 low = self->f4 & 0xFFu;
-    self->count.f0 = value;
+    self->count.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2C78;
 }
@@ -1225,7 +1225,7 @@ GT_FUNCTION(0x08A6658Cu, func_08A6658C, Word, (Game &game, Ptr<Object_08A619C8> 
 GT_FUNCTION(0x08A66700u, Class_08CD2D40_construct, Word, (Game &game, Ptr<Object_08A61750> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(30u));
     const u32 low = self->f4 & 0xFFu;
-    self->count.f0 = value;
+    self->count.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2D40;
     return methods_08CD2D40;
@@ -1234,7 +1234,7 @@ GT_FUNCTION(0x08A66700u, Class_08CD2D40_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A66728u, Class_08CD2D40_construct_2, Void, (Game &game, Ptr<Object_08A61750> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(30u));
     const u32 low = self->f4 & 0xFFu;
-    self->count.f0 = value;
+    self->count.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2D40;
 }
@@ -1746,7 +1746,7 @@ GT_FUNCTION(0x08A676A8u, Class_08CD2EF8_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A676F0u, Class_08CD2F20_construct, Word, (Game &game, Ptr<Object_08A61810> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(42u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2F20;
     return methods_08CD2F20;
@@ -1755,7 +1755,7 @@ GT_FUNCTION(0x08A676F0u, Class_08CD2F20_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A67718u, Class_08CD2F20_construct_2, Void, (Game &game, Ptr<Object_08A61810> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(42u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2F20;
 }
@@ -1870,7 +1870,7 @@ GT_FUNCTION(0x08A67A58u, func_08A67A58, Void, (Game &game, Ptr<Object_08A61838> 
 GT_FUNCTION(0x08A67A6Cu, Class_08CD2FC0_construct, Word, (Game &game, Ptr<Object_08A61894> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(46u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2FC0;
     return methods_08CD2FC0;
@@ -1879,7 +1879,7 @@ GT_FUNCTION(0x08A67A6Cu, Class_08CD2FC0_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A67A94u, Class_08CD2FC0_construct_2, Void, (Game &game, Ptr<Object_08A61894> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(46u));
     const u32 low = self->f4 & 0xFFu;
-    self->f8.f0 = value;
+    self->f8.count = value;
     self->f4 = low;
     self->method_table = methods_08CD2FC0;
 }
@@ -2012,7 +2012,7 @@ GT_FUNCTION(0x08A67E58u, func_08A67E58, Void, (Game &game, Ptr<Object_08A618AC> 
 GT_FUNCTION(0x08A67E6Cu, Class_08CD3060_construct, Word, (Game &game, Ptr<Object_08A618EC> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(50u));
     const u32 low = self->f4 & 0xFFu;
-    self->capacity.f0 = value;
+    self->capacity.count = value;
     self->f4 = low;
     self->method_table = methods_08CD3060;
     return methods_08CD3060;
@@ -2021,7 +2021,7 @@ GT_FUNCTION(0x08A67E6Cu, Class_08CD3060_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A67E94u, Class_08CD3060_construct_2, Void, (Game &game, Ptr<Object_08A618EC> self, u32 value)) {
     put8(game, self + 4u, static_cast<u8>(50u));
     const u32 low = self->f4 & 0xFFu;
-    self->capacity.f0 = value;
+    self->capacity.count = value;
     self->f4 = low;
     self->method_table = methods_08CD3060;
 }

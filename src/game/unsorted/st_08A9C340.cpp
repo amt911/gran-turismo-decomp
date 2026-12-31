@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A9CD70u, build_relative_path, Void, (Game &game, u32 out, Ptr<Ob
 
     release_string_102(game.rt, game.ctx, joined, frame.at(2u));
     release_string_102(game.rt, game.ctx, suffix, frame.at(1u));
-    release_string_102(game.rt, game.ctx, prefix.f0, frame.at(0u));
+    release_string_102(game.rt, game.ctx, prefix.string, frame.at(0u));
 }
 
 // Teardown of an object set up once (flag byte at +0x7C): notifies the nodes of the list at +0x24, resets the holders at
@@ -162,12 +162,12 @@ GT_FUNCTION(0x08A9CEFCu, Class_08CD48C0_shut_down, Void, (Game &game, Ptr<Object
 
     const Ptr<Object_08C301B0> tree = address_of(object->string_tree);
     const u32 sentinel = object + 0x10u;
-    for (u32 node = tree->fC; node != sentinel;) node = tree_increment(game, node);
-    destroy_string_subtree(game, tree, tree->f8);
-    tree->f10 = sentinel;
+    for (u32 node = tree->first_node; node != sentinel;) node = tree_increment(game, node);
+    destroy_string_subtree(game, tree, tree->subtree);
+    tree->sentinel = sentinel;
     tree->f14 = 0u;
-    tree->fC = sentinel;
-    tree->f8 = 0u;
+    tree->first_node = sentinel;
+    tree->subtree = 0u;
 }
 
 // Fills `out` with a value looked up for `input` (the global handle 0x08CF6ED8 when `input` is null). Returns `out`.

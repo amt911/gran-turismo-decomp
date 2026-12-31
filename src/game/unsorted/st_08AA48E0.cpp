@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AA5DE4u, write_uint32, Void, (Game &game, Ptr<Object_08AA5D2C> d
 // returns a0.
 GT_FUNCTION(0x08AA95E8u, get_string_at_index, Void, (Game &game, u32 result, Ptr<Object_08AA95E8_1> object, u32 index)) {
     GT_FRAME(0x10u);
-    String_copy(game, result, object->f38 + index * 4u);
+    String_copy(game, result, object->strings + index * 4u);
 }
 
 // a0 = the object: destructor; installs the vtable at 0x08CD5358, frees the array at +0x38, destroys the two
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08AA95E8u, get_string_at_index, Void, (Game &game, u32 result, Ptr
 GT_FUNCTION(0x08AA96B4u, Class_08CD5358_destroy, Word, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
     self->method_table = methods_08CD5358;
-    release_string_range_2(game, self->f20.string_tree.entry.f4, self->f20.string_tree.entry.f8);
-    const Ptr<u32> block = self->f20.string_tree.entry.f4;
+    release_string_range_2(game, self->f20.string_tree.entry.key, self->f20.string_tree.entry.f8);
+    const Ptr<u32> block = self->f20.string_tree.entry.key;
     if (block != 0u) free_memory(game, block);
     erase_subtree_3(game, address_of(self->f20), self->f20.string_tree.parent.root);
     destroy_string_tree_via_erase_str(game, self + 0x8u, word(game, self + 0x10u));

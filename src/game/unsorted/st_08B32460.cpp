@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B328E8u, Class_08CDA730_construct_2, Word, (Game &game, Ptr<Obje
     self->f4 = 0u;
     self->f8 = 0u;
     const u32 answer = allocate_memory_block_2(game, 0x2C00u);
-    self->adhoc_stack.f0 = answer;
+    self->adhoc_stack.block = answer;
     for (u32 offset = 0u; offset < 9u; ++offset) put8(game, self + 0xCu + offset, 0u);
     return answer;
 }

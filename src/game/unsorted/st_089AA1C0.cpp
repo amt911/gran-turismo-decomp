@@ -149,12 +149,12 @@ GT_FUNCTION(0x08A1D07Cu, run_request_and_wait, Word, (Game &game, Ptr<Object_08A
     libc_strncpy(game, address_of(object->request.f3C), word(game, frame.at(0x90u)), 0xDu);
     libc_strncpy(game, address_of(object->request.f4C), word(game, frame.at(0x94u)), 0x14u);
     request->f60 = field_60;
-    libc_strncpy(game, address_of(object->request.f64), third_name, 0xDu);
+    libc_strncpy(game, address_of(object->request.third_name), third_name, 0xDu);
     request->f74 = count;
     request->answer = extra;
     request->f78 = extra;
-    libc_strncpy(game, address_of(object->request.f80), title, 0x80u);
-    libc_strncpy(game, address_of(object->request.f100), path, 0x80u);
+    libc_strncpy(game, address_of(object->request.title), title, 0x80u);
+    libc_strncpy(game, address_of(object->request.path), path, 0x80u);
     libc_strncpy(game, address_of(object->request.f180), word(game, frame.at(0x98u)), 0x400u);
 
     request->f580 = word(game, frame.at(0x9Cu));

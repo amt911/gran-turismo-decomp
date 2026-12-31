@@ -56,9 +56,9 @@ GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
     const u32 left_cached = left_range->f4;
     u32 right_cached = right_range->f4;
     const u32 id = LocaleId_index_of(game, &g_time_format_facet);
-    const Ptr<Object_08C5FBAC_locale> facets = pointer_cast<Object_08C5FBAC_locale>(locale->f6C.descriptor);
-    const u32 count = facets->f8;
-    const Ptr<u32> entries = facets->f4;
+    const Ptr<Object_08C5FBAC_locale> facets = pointer_cast<Object_08C5FBAC_locale>(locale->locale.descriptor);
+    const u32 count = facets->count;
+    const Ptr<u32> entries = facets->entries;
     const Ptr<Object_08C61010_entry> entry = id < count ? u32(entries[id]) : 0u;
     u32 buffer = left_buffer;
     u32 current = left_cached;
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
         const u32 method = facet->f10;
         put(game, frame.at(0x14u), left_cached);
         put(game, frame.at(0x10u), left_buffer);
-        local_8.f4 = right_cached;
-        local_8.f0 = right_buffer;
+        local_8.last_cached = right_cached;
+        local_8.last_buffer = right_buffer;
         const u64 parsed = parse_time_by_format(game, self, frame.at(0x10u), &local_8, locale, word(game, frame.at(0x30u)), extra_argument, method);
         buffer = static_cast<u32>(parsed);
         current = static_cast<u32>(parsed >> 32);

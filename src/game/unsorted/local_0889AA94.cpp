@@ -37,9 +37,9 @@ GT_FUNCTION(0x0889AA94u, advance_clock_and_notify, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         if (owner != 0u) {
-            const Ptr<Object_0889A5BC_inner> listener = owner->f8;
+            const Ptr<Object_0889A5BC_inner> listener = owner->inner;
             if (listener != 0u) {
-                const Ptr<Object_08AF7FF8_1> target = listener->f68;
+                const Ptr<Object_08AF7FF8_1> target = listener->target;
                 run_entry_handlers_and_scripts(game, target->header, target, self);
             }
         }

@@ -31,17 +31,17 @@ GT_FUNCTION(0x088A1444u, invoke_element_pair_hooks, Word, (Game &game, u32 first
         visible.set(2u, first);
         visible.set(1u, second);
         visible.set(0u, table);
-        const Ptr<s16> ids = table->f10;
-        base = table->f8;
+        const Ptr<s16> ids = table->ids;
+        base = table->base;
         const u32 element = base + static_cast<u32>(ids[first]) * 0x430u;
         second_id = address_of(ids[second]);
         if (second != 0xFFFFFFFFu) other = base + static_cast<u32>(*second_id) * 0x430u;
-        before = table->f24;
+        before = table->before;
         if (before != 0u) {
-            const u32 user = table->f28;
+            const u32 user = table->user;
             result = call_pointer(game, before, {first, second, element, other, user, base}, {amount}).v0;
         }
-        hook = table->f2C;
+        hook = table->hook;
     }
     if (before == 0u) low_word_before(game, 0u);
     if (hook == 0u) return result;
@@ -55,8 +55,8 @@ GT_FUNCTION(0x088A1444u, invoke_element_pair_hooks, Word, (Game &game, u32 first
 GT_FUNCTION(0x088A1A3Cu, set_up_indexed_car_record, Word, (Game &game, Ptr<Object_088A1A3C> self, u32 index, Ptr<Object_0881AFA0_1> value, u32 flag)) {
     GT_FRAME(0x10u);
     const SavedAndReloaded saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    const Ptr<s16> indices = self->f10;
-    const Ptr<Object_088A1A3C_records> records = self->f8;
+    const Ptr<s16> indices = self->indices;
+    const Ptr<Object_088A1A3C_records> records = self->records;
     const s32 entry = indices[index];
     const u32 number = entry > 0 ? static_cast<u32>(entry) : 0u;
     const Ptr<Object_0881AFA0_1> record = records + number * 0x430u + 8u;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088A1A3Cu, set_up_indexed_car_record, Word, (Game &game, Ptr<Objec
     }
     low_word_before(game, number * 112u);
     high_word_before(game, number * 16u);
-    build_current_entry_parameters(game, record, self->f4C + number * 0x690u);
+    build_current_entry_parameters(game, record, self->entry_parameters + number * 0x690u);
     return record;
 }
 

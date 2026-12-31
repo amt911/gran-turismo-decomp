@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
     put(game, second_copy + 4u, second_high);
     put(game, second_copy, second_low);
 
-    const Ptr<Object_08C64D48_cache> cache = get_entry_for_locale_id(game, address_of(context->f6C));
+    const Ptr<Object_08C64D48_cache> cache = get_entry_for_locale_id(game, address_of(context->locale));
     constexpr u32 empty_header = &g_empty_string_rep;
     put(game, text_slot, empty_header + 0xCu);
     const u64 answer = (flag & 0xFFu) != 0u ? extract_money_amount_2(game, self, first_copy, second_copy, context, scratch, text_slot)

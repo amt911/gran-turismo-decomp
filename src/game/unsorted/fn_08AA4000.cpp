@@ -168,16 +168,16 @@ GT_FUNCTION(0x08AA4C64u, normalize_path, Void, (Game &game, Ptr<Object_08AA4C64>
     };
     // vector<string>::push_back of the string object at `source`
     auto push_back = [&](Ptr<Object_08C30AD0> vector, Ptr<u32> source) {
-        const u32 end = vector->f4;
-        if (end == vector->f8) {
+        const u32 end = vector->end;
+        if (end == vector->capacity) {
             insert_string(game, vector, end, source);
             return;
         }
         if (end != 0u) {
             String_copy(game, end, source);
-            vector->f4 += 4u;
+            vector->end += 4u;
         } else {
-            vector->f4 = 4u;
+            vector->end = 4u;
         }
     };
     put(game, frame.at(0x44u), out);
@@ -316,7 +316,7 @@ GT_FUNCTION(0x08AA553Cu, make_relative_path, Void, (Game &game, u32 result, Ptr<
         String_copy(game, result, path_string);
         return;
     }
-    normalize_path(game, base, base_string->f0);
+    normalize_path(game, base, base_string->string);
     normalize_path(game, path, *path_string);
 
     // The answer is written at `write`; the string goes out through `finish` (a trailing '/' is dropped).
@@ -630,7 +630,7 @@ GT_FUNCTION(0x08AA63CCu, func_08AA63CC, Word, (Game &game, u32 self, Ptr<Object_
 // func_08AA6404(this, out) -> this, after *out = func_08AA634C(this, out).
 GT_FUNCTION(0x08AA6404u, func_08AA6404, Word, (Game &game, u32 self, Ptr<Object_08AA6404_1> out)) {
     GT_FRAME(0x10u);
-    out->f0 = func_08AA634C(game, self);
+    out->count = func_08AA634C(game, self);
     return self;
 }
 
@@ -760,11 +760,11 @@ GT_FUNCTION(0x08AA6824u, construct_tree_string_vector_returning_head, Word, (Gam
 GT_FUNCTION(0x08AA6908u, func_08AA6908, Void, (Game &game, Ptr<Object_08AA6908> target, Ptr<Object_08AA6908_1> source)) {
     GT_FRAME(0x10u);
     const u32 built = read_variable_length_integer(game, source);
-    target->f0 = &g_empty_string_table;
+    target->string = &g_empty_string_table;
     if (built != 0u) {
-        resize_byte_string_fill(game, address_of(target->f0), built, 0u);
-        if (signed_of(word(game, target->f0 - 4u)) >= 0) String_leak_hard(game, pointer_cast<u32>(target));
-        read_bytes_from_held_object(game, pointer_cast<Object_08AA61D8>(source), target->f0, built);
+        resize_byte_string_fill(game, address_of(target->string), built, 0u);
+        if (signed_of(word(game, target->string - 4u)) >= 0) String_leak_hard(game, pointer_cast<u32>(target));
+        read_bytes_from_held_object(game, pointer_cast<Object_08AA61D8>(source), target->string, built);
     }
 }
 

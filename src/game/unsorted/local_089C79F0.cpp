@@ -54,7 +54,7 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
             if ((flags & 0x24u) == 4u) {
                 GT_LOCAL(u32, local, 0x30u);
                 local_2C = flags;
-                const Ptr<Object_0896BF44> member = self->map.string_tree.entry.f4;
+                const Ptr<Object_0896BF44> member = self->map.string_tree.entry.key;
                 func_089BAC2C(game, address_of(local), holder);
                 String_copy(game, frame.at(0x40u), &key);
                 put(game, frame.at(0x44u), local_2C);

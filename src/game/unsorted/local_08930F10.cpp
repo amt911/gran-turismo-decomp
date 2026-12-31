@@ -100,13 +100,13 @@ GT_FUNCTION(0x08B81D1Cu, compute_double_ulp, DoubleWord, (Game &game, u32, u32 h
 // Locks the guard at self + 8 when its flag word is non-negative: tail-calls 0x08C74458(self, a1, 0) when the flag is
 // negative; otherwise increments the guard (unless self is the sentinel 0x08D77498) and returns self + 0xC.
 GT_FUNCTION(0x08C7452Cu, share_or_clone_string_data, Word, (Game &game, Ptr<Object_08C74458> self, u32 selector)) {
-    const u32 flag = self->f8.f0;
+    const u32 flag = self->share_state.f0;
     GT_FRAME(0x10u);
     if (static_cast<s32>(flag) < 0) {
         frame.close();
         return clone_string_data(game, self, selector, 0u);
     }
-    if (self != &g_empty_string_rep) func_08B6085C(game, address_of(self->f8), 1u);
+    if (self != &g_empty_string_rep) func_08B6085C(game, address_of(self->share_state), 1u);
     return self + 0xCu;
 }
 

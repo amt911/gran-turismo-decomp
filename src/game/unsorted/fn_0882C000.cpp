@@ -36,12 +36,12 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
         const Ptr<Object_088D6928> value = func_0885EDF8(game, handle);
         const Ptr<Object_0882C07C_object> object = slot->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 first = call_pointer(game, object->f0->f3C, {object}).v0;
+        const u32 first = call_pointer(game, object->method_table->f3C, {object}).v0;
         u32 second = 1u;
         if (static_cast<s32>(count) >= 2) {
-            const Ptr<Object_0882C07C_object2> object2 = slot->f4;
+            const Ptr<Object_0882C07C_object2> object2 = slot->object2;
             if (object2 == 0u) gt_core_null_object_check(game);
-            second = call_pointer(game, object2->f0->f30, {object2}).v0;
+            second = call_pointer(game, object2->method_table->f30, {object2}).v0;
         }
         set_getting_pilot_flag(game, value, first, second);
     }
@@ -55,11 +55,11 @@ GT_FUNCTION(0x0882C234u, mOrganizer_destroy_and_free, Void, (Game &game, Ptr<mOr
         self->method_table = methods_of_mOrganizer;
         self->f14 = 0u;
         const Ptr<Object_0882C234_holder_slot> holder_slot = address_of(self->holder_slot);
-        const Ptr<Object_0882C234_holder> holder = holder_slot->f4;
+        const Ptr<Object_0882C234_holder> holder = holder_slot->holder;
         if (holder != 0u) {
-            const Ptr<u32> vtable = holder->f0;
+            const Ptr<u32> vtable = holder->method_table;
             call_pointer(game, *vtable, {holder, holder_slot->f0});
-            holder_slot->f4 = 0u;
+            holder_slot->holder = 0u;
             holder_slot->f0 = 0u;
         }
         func_08A2A4B0(game, pointer_cast<mGameObjectManager>(self));
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
     const Ptr<Object_0882D3E4_object> object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0882D3E4_table> table = object->f0;
-    const u32 method = table->fC;
+    const u32 method = table->method;
     call_address(game, method, {frame.at(0x8u), object});
     mOrganizer_holder_from(game, &local_4, key);
     const Ptr<Object_0881B068> found = local_4;
@@ -288,7 +288,7 @@ GT_FUNCTION(0x0882FB48u, MOrganizer_isLoopSessionMode, Word, (Game &game, u32 de
     const Ptr<Object_0881B068> found = func_088294D0(game, object);
     const Ptr<Object_0882FB48_record> record = func_0885EDF8(game, found);
     gt_core_holder_destroy(game, &temporary);
-    adhoc_new_bool_object(game, address_of(local_0), record->f5BA);
+    adhoc_new_bool_object(game, address_of(local_0), record->loop_session_mode);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

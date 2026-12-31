@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A3D720u, load_blob_by_key, Void, (Game &game, u32 object, u32 co
     GT_LOCAL(Object_089F0B04_3, local_4, 4u);
     const Ptr<Object_0880D054_2> found = load_entry_data_by_key(game, container, key, &local_0, &local_4);
     if (found != 0u) {
-        create_blob_holder_2(game, object, found, local_4.f0, local_0);
+        create_blob_holder_2(game, object, found, local_4.size, local_0);
     } else {
         func_08A44960(game, object, &g_empty_holder);
     }
@@ -136,10 +136,10 @@ GT_FUNCTION(0x08A3DB74u, mGpb_destroy, Word, (Game &game, Ptr<mGpb> self)) {
         const Ptr<Object_08A3D710> member = self->inner.f0;
         self->method_table = methods_of_mGpb;
         func_08A3D718(game, member);
-        const u32 helper = self->inner.f4;
+        const u32 helper = self->inner.method_table;
         if (helper != 0u) {
             call_virtual(game, helper, 0u, {helper, self->inner.f0});
-            self->inner.f4 = 0u;
+            self->inner.method_table = 0u;
             self->inner.f0 = 0u;
         }
     }
@@ -153,10 +153,10 @@ GT_FUNCTION(0x08A3DBDCu, mGpb_destroy_and_free, Void, (Game &game, Ptr<mGpb> sel
         const Ptr<Object_08A3D710> member = self->inner.f0;
         self->method_table = methods_of_mGpb;
         func_08A3D718(game, member);
-        const u32 helper = self->inner.f4;
+        const u32 helper = self->inner.method_table;
         if (helper != 0u) {
             call_virtual(game, helper, 0u, {helper, self->inner.f0});
-            self->inner.f4 = 0u;
+            self->inner.method_table = 0u;
             self->inner.f0 = 0u;
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -188,8 +188,8 @@ GT_FUNCTION(0x08A3EB94u, mGameInputData_construct, Word, (Game &game, Ptr<mGameI
 // 0x08B215B8 clears the state.
 GT_FUNCTION(0x08A3EC10u, refresh_input_state, Void, (Game &game, Ptr<Object_08A3EC10> self)) {
     GT_FRAME(0x1F0u);
-    const u32 source = self->f14;
-    const Ptr<Object_08A3EC10_destination> destination = address_of(self->f18);
+    const u32 source = self->resource_id;
+    const Ptr<Object_08A3EC10_destination> destination = address_of(self->destination);
     if (source == 0u) {
         build_packet(game, pointer_cast<Object_08B215B8>(destination), 0u, 0u, 0u, 0u);
         return;

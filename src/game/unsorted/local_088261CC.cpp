@@ -165,13 +165,13 @@ GT_FUNCTION(0x08898110u, compare_and_discard, Void, (Game &game, Ptr<Object_0886
 }
 
 GT_FUNCTION(0x088A7628u, set_setting_data, Word, (Game &game, Ptr<Object_088A7628> converted, Ptr<Object_088A7628_1> record)) {
-    const Ptr<Object_088A7628_object> object = converted->f0;
-    const u32 tag = record->f0;
-    const u32 scale = sext(object->f8, 8u);
+    const Ptr<Object_088A7628_object> object = converted->setting_object;
+    const u32 tag = record->tag;
+    const u32 scale = sext(object->scale, 8u);
     const Ptr<Object_088A7628_dst> slot = object + ((scale << 9) - (scale << 7)) + 0x38u;
-    if (__builtin_bswap32(object->f4) != tag) return 0u;
+    if (__builtin_bswap32(object->tag) != tag) return 0u;
 
-    const Ptr<Object_088A7628_address_read> begin = address_of(record->f4);
+    const Ptr<Object_088A7628_address_read> begin = address_of(record->data_begin);
     const u32 end = record + 0x184u;
     const bool aligned = ((begin | slot) & 3u) == 0u;
     const auto read = [&game, aligned](Ptr<Object_088A7628_address_read> address) -> u32 {

@@ -151,8 +151,8 @@ GT_FUNCTION(0x08C4B174u, erase_halfword_pairs, Void, (Game &game, Ptr<Object_089
     Ptr<Object_08C4B164> out = dest;
     Ptr<Object_08C4B014> in = source;
     for (s32 i = 0; i < pairs; ++i, ++in, ++out) {
-        const u32 first_half = in->f0;
-        const u32 second_half = in->f2;
+        const u32 first_half = in->first_half;
+        const u32 second_half = in->second_half;
         out->f0 = first_half;
         out->f2 = second_half;
     }
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
     }
 
     if (position != copy) {
-        const u32 old_text = position->f0;
+        const u32 old_text = position->old_text;
         if (old_text != 0u) operator_delete_array(game, old_text);
         assign_text_447(game.rt, game.ctx, position, copy);
     }
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
     const u32 copy_text = word(game, copy);
     position->f8 = copy_first_flag;
     const u32 copy_second_flag = u8_at(game, copy + 9u);
-    position->fC = copy_value;
+    position->spare_value = copy_value;
     position->f9 = copy_second_flag;
     if (copy_text != 0u) operator_delete_array(game, copy_text);
 }
@@ -275,13 +275,13 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
 // to 0x08B64654.
 GT_FUNCTION(0x08C50E40u, Class_08CDA938_destroy_and_free, Void, (Game &game, Ptr<Object_08C50E40> object)) {
     GT_FRAME(0x20u);
-    const u32 block = object->f8.f0;
-    const Ptr<Object_08C4F48C_1> field_0c = pointer_cast<Object_08C4F48C_1>(object->f8.f4);
-    object->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD93D8);
+    const u32 block = object->block.f0;
+    const Ptr<Object_08C4F48C_1> field_0c = pointer_cast<Object_08C4F48C_1>(object->block.f4);
+    object->method_table = pointer_cast<Object_08C50E40_0>(methods_08CD93D8);
     func_08C4F124(game, block, field_0c);
-    const u32 left = object->f8.f0;
+    const u32 left = object->block.f0;
     if (left != 0u) gt_libc_free(game, left);
-    object->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD9428);
+    object->method_table = pointer_cast<Object_08C50E40_0>(methods_08CD9428);
     operator_delete(game, object);
 }
 

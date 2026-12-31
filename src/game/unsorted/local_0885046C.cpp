@@ -58,7 +58,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
     const Ptr<Object_0885046C_data> data = func_088A5D0C(game, converted);
     if (u8_at(game, data + 0x300u) == 0u) return 0u;
     const Ptr<Object_0885046C_block> block = allocate_with_retry(game, 0x18u);
-    const Ptr<Object_0885046C_address> address = address_of(data->f300);
+    const Ptr<Object_0885046C_address> address = address_of(data->wing_settings);
     // All six words are read before the first store.
     const u32 word_0 = address->f0;
     const u32 word_8 = address->f8;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D5
             const Ptr<Object_0896D850_children> children = address_of(self->children);
             if ((visible != 0u || (flags & 0x80000u) != 0u) && children->f8 != 0u) {
                 enter_nested_lock(game);
-                for (Ptr<Object_08808D54> child = children->fC; child != 0u; child = child->next_sibling) {
+                for (Ptr<Object_08808D54> child = children->first_child; child != 0u; child = child->next_sibling) {
                     call_virtual_if_allowed(game, child, value);
                 }
                 leave_nested_lock(game);

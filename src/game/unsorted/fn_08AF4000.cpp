@@ -58,8 +58,8 @@ GT_FUNCTION(0x08AF4054u, func_08AF4054, Void, (Game &game, Ptr<Object_08AF4054> 
 // or func_08B4E648 / copy_matrix4_vfpu with a fresh local when it has neither.
 GT_FUNCTION(0x08AF4088u, get_source_view_matrix, Word, (Game &game, Ptr<u32> self, Ptr<Object_08AF3000_1> source)) {
     GT_FRAME(0x50u);
-    Ptr<Object_08AF3000_handler> object = source->f4;
-    if (object == 0u) object = source->f8;
+    Ptr<Object_08AF3000_handler> object = source->handler;
+    if (object == 0u) object = source->fallback_handler;
     if (object != 0u) (void)call_pointer(game, object->f0->fC, {self, object});
     else {
         (void)func_08B4E648(game, frame.at(0u));
@@ -192,10 +192,10 @@ GT_FUNCTION(0x08AF43ACu, func_08AF43AC, Float, (Game &game, Ptr<Object_08AF43AC>
 
 // func_XXXXXXXX (copy_three): see copy_three.
 GT_FUNCTION(0x08AF43B4u, set_position_3, Void, (Game &game, Ptr<Object_08AF43B4> self, Ptr<Object_08AF43B4_1> source)) {
-    self->f14 = bits(source->f0[0u]);
-    const u32 middle = bits(source->f0[1u]);
+    self->f14 = bits(source->position[0u]);
+    const u32 middle = bits(source->position[1u]);
     self->f18 = middle;
-    const u32 last = bits(source->f0[2u]);
+    const u32 last = bits(source->position[2u]);
     self->f1C = last;
 }
 
@@ -208,10 +208,10 @@ GT_FUNCTION(0x08AF43D0u, set_forward_vector, Void, (Game &game, Ptr<Object_08872
 }
 
 GT_FUNCTION(0x08AF43ECu, set_up_vector, Void, (Game &game, Ptr<Object_08AF43EC> self, Ptr<Object_08AF43EC_1> source)) {
-    self->f2C = bits(source->f0);
-    const u32 middle = bits(source->f4);
+    self->f2C = bits(source->up_x);
+    const u32 middle = bits(source->up_y);
     self->f30 = middle;
-    const u32 last = bits(source->f8);
+    const u32 last = bits(source->up_z);
     self->f34 = last;
 }
 
@@ -349,8 +349,8 @@ GT_FUNCTION(0x08AF4AC4u, get_bottom_plane, Float, (Game &game, Ptr<Object_08AF45
 }
 
 GT_FUNCTION(0x08AF4B0Cu, func_08AF4B0C, Float, (Game &game, Ptr<Object_08AF4B0C> self)) {
-    const float divisor = self->f0;
-    const float answer = self->f14;
+    const float divisor = self->inverse_x;
+    const float answer = self->inverse_y;
     return answer / divisor;
 }
 
@@ -533,12 +533,12 @@ GT_FUNCTION(0x08AF5B68u, build_root_tree_matrices, Word, (Game &game, Ptr<Object
     GT_FRAME(0xA0u);
     const u32 sp = frame.at(0u);
     const u32 buffer = sp + 0x40u;
-    const Ptr<Object_08AF5A4C_node> field = self->f9C;
+    const Ptr<Object_08AF5A4C_node> field = self->nodes;
     if (field == 0u) {
         return field;
     }
     func_08B4E648(game, buffer);
-    const u32 count = static_cast<u32>(self->f8C);
+    const u32 count = static_cast<u32>(self->count);
     copy_matrix4_vfpu(game, sp, buffer);
     return build_node_tree_matrices(game, self, count, sp, out, keys);
 }
@@ -1241,7 +1241,7 @@ GT_FUNCTION(0x08AF70C4u, visit_entries_of_kind, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     for (s32 i = 0; i < static_cast<s32>(self->f34); ++i) {
         const Ptr<Object_08AF70B4> entry = self->f38 + static_cast<u32>(i) * 28u;
-        if (kind < 0 || u32(entry->f0) == static_cast<u32>(kind)) func_08AF70B4(game, entry);
+        if (kind < 0 || u32(entry->kind) == static_cast<u32>(kind)) func_08AF70B4(game, entry);
     }
 }
 
@@ -1447,7 +1447,7 @@ GT_FUNCTION(0x08AF7A70u, advance_entries_by_kind, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     for (s32 i = 0; i < static_cast<s32>(self->f34); ++i) {
         const Ptr<Object_08AF77DC> entry = self->f38 + static_cast<u32>(i) * 28u;
-        if (kind < 0 || u32(entry->f0) == static_cast<u32>(kind))
+        if (kind < 0 || u32(entry->kind) == static_cast<u32>(kind))
             advance_along_segments(game, entry, x);
     }
 }

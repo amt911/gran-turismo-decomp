@@ -164,10 +164,10 @@ GT_FUNCTION(0x08BC728Cu, replace_named_entry_block, Void, (Game &game, Ptr<Objec
         retain_block(game, counted);
         const Ptr<Object_08BC1FE8> block = static_cast<u32>(operator_new(game, 0x18u));
         block->f4 = 1u;
-        block->f0 = methods_08CC52B8;
+        block->method_table = methods_08CC52B8;
         block->f8 = 1u;
-        block->fC = handle;
-        block->f10 = target;
+        block->handle = handle;
+        block->owner = target;
         block->f14 = counted;
         retain_block(game, counted);
         put(game, frame.at(0xCu), block);
@@ -190,9 +190,9 @@ GT_FUNCTION(0x08BC728Cu, replace_named_entry_block, Void, (Game &game, Ptr<Objec
         const u32 made_block = word(game, frame.at(0xCu));
         const Ptr<Object_08BC728C_slot> slot = address_of(node->slot);
         if (made_block != 0u) count_up(game, made_block + 8u);
-        const u32 old = slot->f0;
+        const u32 old = slot->previous_value;
         if (old != 0u && count_down(game, old + 8u)) call_virtual(game, old, 0xCu, {old, 1u});
-        slot->f0 = made_block;
+        slot->previous_value = made_block;
         const u32 result_handle = word(game, frame.at(8u));
         const u32 result_block = word(game, frame.at(0xCu));
         out->f0 = result_handle;

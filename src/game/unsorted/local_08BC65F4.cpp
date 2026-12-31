@@ -135,8 +135,8 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
         const u32 length = static_cast<u32>(read_bytes(game, stream, 4u));
         construct_signed_filled_string(game, pointer_cast<Object_08BBD380>(&text), length, 0u, frame.at(2u));
         for (u32 index = 0u; signed_of(length) > 0 && index != length; ++index) {
-            if (signed_of(word(game, text.f0 - 4u)) >= 0) make_string_unshareable(game, &text);
-            const Ptr<u8> data = text.f0;
+            if (signed_of(word(game, text.string_data - 4u)) >= 0) make_string_unshareable(game, &text);
+            const Ptr<u8> data = text.string_data;
             put8(game, data + index, static_cast<u32>(read_bytes(game, stream, 1u)));
         }
         const u32 token = value->f0;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
             call_virtual(game, object, 0x20u, {object, value->f4, address_of(text)});
         } else {
             GT_LOCAL(u32, wide, 0x1Cu);
-            construct_string_from_c_string_2(game, &wide, text.f0, frame.at(6u));
+            construct_string_from_c_string_2(game, &wide, text.string_data, frame.at(6u));
             const u32 again = value->f0;
             if (again == func_08BC4BA4(game)) {
                 const u32 object = value->f0;
