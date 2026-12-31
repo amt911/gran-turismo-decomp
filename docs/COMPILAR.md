@@ -262,6 +262,16 @@ build-own/gt_native --max-seconds 60
 - Si el juego llega a una función que nadie ha escrito, se para y dice su dirección y quién la llamó.
 - `--decomp off` y `--decomp diff` no existen ahí: no hay original con el que comparar. Las pruebas diferenciales siguen siendo las del `build` normal.
 
+**El juego para jugar, sin nada de emulación de memoria:** las dos opciones a la vez.
+
+```bash
+cmake -B build-play -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DGT_PLAIN_MEMORY=ON -DGT_RECOMPILED=OFF
+nice ninja -C build-play -j8 gt_native gt_play
+nm -C build-play/gt_native | grep -c psprecomp::GuestMemory     # 0
+```
+
+Ahí la memoria es la de `include/gt/memory_access.hpp` y el arranque el de `host/own/`; la clase de memoria del recompilador no entra en el programa.
+
 ## 6. Comparar con el juego original en PPSSPP
 
 La referencia se graba una vez (30 s, ~190 MB de log; va a disco, no a `/tmp`, que aquí está en RAM):

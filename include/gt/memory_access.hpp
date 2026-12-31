@@ -27,7 +27,9 @@ public:
     static constexpr std::uint32_t kMain = 0x08000000u;
 
     // `base` is where this program has the game's address 0. Everything is mapped and stays so while this lives.
-    PlacedMemory(std::uint8_t *base, std::uint32_t main_bytes) : base_(reinterpret_cast<std::uintptr_t>(base)), main_bytes_(main_bytes) {}
+    PlacedMemory(std::uint8_t *base, std::uint32_t main_bytes) : base_(reinterpret_cast<std::uintptr_t>(base)), main_bytes_(main_bytes) {
+        if (main_bytes < kLongestValue) throw psprecomp::Error("The game needs more memory than that");
+    }
     PlacedMemory(const PlacedMemory &) = delete;
     PlacedMemory &operator=(const PlacedMemory &) = delete;
 
@@ -109,18 +111,29 @@ private:
         return text;
     }
     [[nodiscard]] std::uint8_t *place(std::uint32_t at) const noexcept { return reinterpret_cast<std::uint8_t *>(base_ + at); }
+    static constexpr std::uint32_t kLongestValue = 4u;
+    [[noreturn, gnu::noinline, gnu::cold]] static void refuse(std::uint32_t address) { throw psprecomp::Error("The game has no memory at " + hexadecimal(address)); }
     [[nodiscard]] std::uint8_t *checked(std::uint32_t address, std::size_t length) const {
-        if (!contains(address, length)) throw psprecomp::Error("The game has no memory at " + hexadecimal(address));
+        if (!contains(address, length)) refuse(address);
         return place(canonical(address));
+    }
+    // One value. The drawing reads and writes millions of them, so the two usual places take one comparison each; `checked` says the rest.
+    template <typename V>
+    [[nodiscard]] std::uint8_t *one(std::uint32_t address) const {
+        static_assert(sizeof(V) <= kLongestValue);
+        const std::uint32_t at = canonical(address);
+        if (at - kMain <= main_bytes_ - sizeof(V)) [[likely]] return place(at);
+        if (at - kVideo <= kVideoSpan - sizeof(V)) return place(at);
+        return checked(address, sizeof(V));
     }
     template <typename V>
     [[nodiscard]] V load(std::uint32_t address) const {
         V value;
-        std::memcpy(&value, checked(address, sizeof value), sizeof value);
+        std::memcpy(&value, one<V>(address), sizeof value);
         return value;
     }
     template <typename V>
-    void store(std::uint32_t address, V value) { std::memcpy(checked(address, sizeof value), &value, sizeof value); }
+    void store(std::uint32_t address, V value) { std::memcpy(one<V>(address), &value, sizeof value); }
 
     std::uintptr_t base_;
     std::uint32_t main_bytes_, given_ = 0u, given_bytes_ = 0u;
