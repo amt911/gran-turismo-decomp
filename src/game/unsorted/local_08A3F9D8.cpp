@@ -114,10 +114,10 @@ GT_FUNCTION(0x08A3FA58u, mGameInputButton_buttons, Word, (Game &game, u32 holder
 GT_FUNCTION(0x08A601ECu, compare_greater_2, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A601EC_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A601EC_box> box = object->f0;
+    const Ptr<Object_08A601EC_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_bool_object(game, address_of(local_0), apply_binary(Binary::ValueBelowField, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -126,10 +126,10 @@ GT_FUNCTION(0x08A601ECu, compare_greater_2, Word, (Game &game, u32 self, u32 hol
 GT_FUNCTION(0x08A86848u, shift_right_arithmetic_2, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86848_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A86848_box> box = object->f0;
+    const Ptr<Object_08A86848_box> box = object->box_object;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::ShiftRightArithmetic, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A86848u, shift_right_arithmetic_2, Word, (Game &game, u32 self, 
 GT_FUNCTION(0x08A9639Cu, subtract_argument, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A9639C_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A9639C_box> box = object->f0;
+    const Ptr<Object_08A9639C_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedByte);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f34, {box}).v0;
@@ -154,10 +154,10 @@ GT_FUNCTION(0x08A992ACu, Array_pop, Word, (Game &game, u32 holder, u32 source)) 
 GT_FUNCTION(0x08AB0488u, add_unsigned_halfword_field, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0488_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB0488_box> box = object->f0;
+    const Ptr<Object_08AB0488_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f48, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f48, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::Add, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -166,10 +166,10 @@ GT_FUNCTION(0x08AB0488u, add_unsigned_halfword_field, Word, (Game &game, u32 sel
 GT_FUNCTION(0x08AB0508u, subtract_unsigned_halfword_field, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0508_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB0508_box> box = object->f0;
+    const Ptr<Object_08AB0508_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f48, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f48, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::Subtract, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);

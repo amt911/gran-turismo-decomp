@@ -211,7 +211,7 @@ GT_FUNCTION(0x08B10754u, get_list_mean_value, Float, (Game &game)) {
     for (Ptr<Object_08B10754_node> node = g_second_global_list; node != 0u; node = node->f8) {
         const Ptr<Object_08B10754_object> object = node->f0;
         weight = weight + 1.0f;
-        const float measured = call_pointer(game, object->f0->f38, {object}).f0;
+        const float measured = call_pointer(game, object->method_table->f38, {object}).f0;
         sum = sum + measured;
     }
     RecursiveLock_release(game, &g_list_lock);
@@ -220,31 +220,31 @@ GT_FUNCTION(0x08B10754u, get_list_mean_value, Float, (Game &game)) {
 
 // Virtual call (slot +0x44) with the word the pointer at +0x50 refers to.
 GT_FUNCTION(0x08B10808u, func_08B10808, Word, (Game &game, Ptr<Object_08B10808> self)) {
-    const Ptr<u32> holder = self->f50;
+    const Ptr<u32> holder = self->value_holder;
     const Ptr<Object_08B10808_table> table = self->f0;
-    const u32 method = table->f44;
+    const u32 method = table->method_pointer;
     return call_address(game, method, {self, *holder, table}).v0;
 }
 
 GT_FUNCTION(0x08B1081Cu, process_queues_until_stopped, Void, (Game &game, Ptr<Object_08B1081C> self)) {
     // Pumps the two queues at +0x4C and +0x58 until the stop flag at +0x9C is set.
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1081C_second> second = address_of(self->f58);
-    const Ptr<Object_08B1081C_first> first = address_of(self->f4C);
+    const Ptr<Object_08B1081C_second> second = address_of(self->second_queue);
+    const Ptr<Object_08B1081C_first> first = address_of(self->first_queue);
     for (;;) {
         u32 stop = u8_at(game, self + 0x9Cu);
         if (stop != 0u) break;
-        wait_for_signal_locked(game, address_of(self->f64));
-        while (first->f4 != 0u) {
+        wait_for_signal_locked(game, address_of(self->recursive_lock));
+        while (first->is_running != 0u) {
             stop = u8_at(game, self + 0x9Cu);
             if (stop != 0u) break;
-            call_pointer(game, self->f0->f40, {self});
+            call_pointer(game, self->method_table->f40, {self});
         }
         if (stop != 0u) break;
-        while (second->f4 != 0u) {
+        while (second->is_running != 0u) {
             stop = u8_at(game, self + 0x9Cu);
             if (stop != 0u) break;
-            call_pointer(game, self->f0->f68, {self});
+            call_pointer(game, self->method_table->f68, {self});
         }
         if (stop != 0u) break;
     }
@@ -294,14 +294,14 @@ GT_FUNCTION(0x08B1093Cu, func_08B1093C, Word, (Game &game, Ptr<Object_08B0CE24>,
 // Virtual dispatch: to the object at a1+0xC when the flag is set and it exists, else to a0.
 GT_FUNCTION(0x08B109F0u, dispatch_to_child_or_self, Word, (Game &game, Ptr<Object_08B109F0> self, Ptr<Object_08B109F0_1> other, u32 extra, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
-    const Ptr<Object_08B109F0_child> child = flag != 0u ? Ptr<Object_08B109F0_child>(other->fC) : nullptr;
+    const Ptr<Object_08B109F0_child> child = flag != 0u ? Ptr<Object_08B109F0_child>(other->child) : nullptr;
     if (child != 0u) {
-        const Ptr<Object_08B109F0_table> table = child->f0;
+        const Ptr<Object_08B109F0_table> table = child->method_table;
         const u32 target = table->f10;
         low_word_before(game, target);
         return call_pointer(game, target, {child, other, extra, flag}).v0;
     }
-    const Ptr<Object_08B109F0_table_v2> table = self->f0;
+    const Ptr<Object_08B109F0_table_v2> table = self->method_table;
     const u32 target = table->f80;
     low_word_before(game, target);
     return call_pointer(game, target, {self, other, extra, flag}).v0;
@@ -417,11 +417,11 @@ GT_FUNCTION(0x08B112FCu, dispatch_to_accepting_entry, Word, (Game &game, u32 sel
     Ptr<Object_08B112FC_entry> entry = g_second_global_list;
     while (entry != 0u) {
         const Ptr<Object_08B112FC_obj> obj = entry->f0;
-        if (call_pointer(game, obj->f0->f1C, {obj, self}).v0 != 0u) {
-            result = call_pointer(game, obj->f0->f2C, {obj, self, arg}).v0;
+        if (call_pointer(game, obj->method_table->f1C, {obj, self}).v0 != 0u) {
+            result = call_pointer(game, obj->method_table->f2C, {obj, self, arg}).v0;
             break;
         }
-        entry = entry->f8;
+        entry = entry->next;
     }
     RecursiveLock_release(game, &g_list_lock);
     return result;
@@ -512,14 +512,14 @@ GT_FUNCTION(0x08B114CCu, dispatch_request, Word, (Game &game, Ptr<Object_08B10A7
 GT_FUNCTION(0x08B117B4u, queue_node_and_signal, Void, (Game &game, Ptr<Object_08B117B4> self, Ptr<Object_08B117B4_1> other)) {
     {
         GT_FRAME(0x20u);
-        RecursiveLock_acquire(game, address_of(self->f14));
-        RecursiveLock_acquire(game, address_of(other->f4));
+        RecursiveLock_acquire(game, address_of(self->lock));
+        RecursiveLock_acquire(game, address_of(other->lock));
         put(game, other + 0xA4u, 1u);
         append_node_to_doubly_linked_list(game, self + 0x4Cu, other + 0x3Cu);
-        RecursiveLock_release(game, address_of(other->f4));
+        RecursiveLock_release(game, address_of(other->lock));
         signal_waiter_locked(game, self + 0x64u);
     }
-    RecursiveLock_release(game, address_of(self->f14));
+    RecursiveLock_release(game, address_of(self->lock));
 }
 
 // Class_08CD7CA8_construct(this): constructor — vtable 0x08CD7CA8, the list +0x4 (func_08C4C88C with this), the locks
@@ -761,7 +761,7 @@ GT_FUNCTION(0x08B122C4u, get_directory_size, DoubleWord, (Game &game, Ptr<u8> pa
     while (true) {
         status = platform::dread(game, fd, entry);
         if (status <= 0) break;
-        const u32 mode = entry->f0 & kModeMask;
+        const u32 mode = entry->mode & kModeMask;
         if (mode == kModeDirectory) {
             if (gt_libc_strcmp(game, name, kDot) == 0u) continue;
             if (gt_libc_strcmp(game, name, kDotDot) == 0u) continue;
@@ -786,7 +786,7 @@ GT_FUNCTION(0x08B122C4u, get_directory_size, DoubleWord, (Game &game, Ptr<u8> pa
             total_high += static_cast<u32>(child >> 32) + (low < total_low ? 1u : 0u);
             total_low = low;
         } else if (mode == kModeFile) {
-            const u32 rounded = (entry->f8 + 0x1FFu) & ~0x1FFu;
+            const u32 rounded = (entry->size + 0x1FFu) & ~0x1FFu;
             const u32 low = total_low + rounded;
             total_high += low < total_low ? 1u : 0u;
             total_low = low;
@@ -816,7 +816,7 @@ GT_FUNCTION(0x08B125F0u, func_08B125F0, Word, (Game &game, Ptr<Object_08B0CE24> 
     construct_base_named_object(game, self, first, second, third);
     const u32 old_head = g_global_list_head;
     const Ptr<Object_08B125F0_result> node = address_of(self->f4F0);
-    node->f4 = self;
+    node->owner = self;
     node->f0 = old_head;
     g_global_list_head = node;
     return node;
@@ -926,8 +926,8 @@ GT_FUNCTION(0x08B13038u, get_entry_by_packed_offset, Word, (Game &game, Ptr<Obje
     }
     const u32 shift = (index & 1u) << 2;
     const Ptr<Object_08B13038_pointer> pointer = base + ((((index << 4) - (index << 2)) >> 3));
-    const u32 high = byte_at(table + byte_at(address_of(pointer->f1))) << 8;
-    const u32 low = byte_at(table + byte_at(address_of(pointer->f0)));
+    const u32 high = byte_at(table + byte_at(address_of(pointer->high_byte))) << 8;
+    const u32 low = byte_at(table + byte_at(address_of(pointer->low_byte)));
     return base + (((low | high) >> shift) & 0xFFFu);
 }
 
@@ -1077,19 +1077,19 @@ GT_FUNCTION(0x08B137E0u, get_or_load_cached_block, Word, (Game &game, Ptr<Object
             const s32 after = static_cast<s32>(get_power_of_two_bucket(game, u8_at(game, current + 6u)));
             const bool stays = before == after ? u8_at(game, previous + 7u) < u8_at(game, current + 7u) : before < after;
             if (stays) break;
-            const u32 current0 = current->f0;
-            const u32 current1 = current->f4;
+            const u32 current0 = current->current0;
+            const u32 current1 = current->current1;
             local_0 = current0;
             local_4 = current1;
-            const u32 previous0 = previous->f0;
-            const u32 previous1 = previous->f4;
-            current->f0 = previous0;
-            current->f4 = previous1;
-            previous->f4 = current1;
-            previous->f0 = current0;
+            const u32 previous0 = previous->current0;
+            const u32 previous1 = previous->current1;
+            current->current0 = previous0;
+            current->current1 = previous1;
+            previous->current1 = current1;
+            previous->current0 = current0;
             --index;
         }
-        const u32 buffer = self->block_cache[index].f0;
+        const u32 buffer = self->block_cache[index].current0;
         const u32 result = acquire_entry_by_key(game, heap, buffer);
         put(game, self + 0x2D0u, buffer);
         return result;
@@ -1108,7 +1108,7 @@ GT_FUNCTION(0x08B137E0u, get_or_load_cached_block, Word, (Game &game, Ptr<Object
         if (buffer != 0u) break;
         const u32 evicted = self->block_count - 1u;
         self->block_count = evicted;
-        remove_cached_entry_by_key(game, heap, self->block_cache[evicted].f0);
+        remove_cached_entry_by_key(game, heap, self->block_cache[evicted].current0);
     }
     s32 held = static_cast<s32>(self->block_count);
     key &= 0xFFFFu;
@@ -1148,7 +1148,7 @@ GT_FUNCTION(0x08B137E0u, get_or_load_cached_block, Word, (Game &game, Ptr<Object
     put8(game, entry + 7u, local_1C);
     put8(game, entry + 6u, local_18);
     const u32 stored_key = local_14;
-    entry->f0 = buffer;
+    entry->current0 = buffer;
     put16(game, entry + 4u, stored_key);
     self->block_count += 1u;
     const Ptr<u8> data = acquire_entry_by_key(game, heap, buffer);

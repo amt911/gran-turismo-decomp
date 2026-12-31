@@ -47,9 +47,9 @@ GT_FUNCTION(0x08BAC038u, func_08BAC038, Float, (Game &)) {
 // Copies three floats from a1 (f0, f1, f2 = at +0, +4, +8) and 1.0f into a 16-byte stack block, then calls 0x08B5A7F0 with a1 = that block.
 GT_FUNCTION(0x08BAC1E8u, transform_point_2, Void, (Game &game, u32 vector, Ptr<Object_08BAC1E8_1> source)) {
     GT_FRAME(0x20u);
-    put_float(game, frame.at(0x0u), source->f0);
-    put_float(game, frame.at(0x4u), source->f4);
-    put_float(game, frame.at(0x8u), source->f8);
+    put_float(game, frame.at(0x0u), source->x);
+    put_float(game, frame.at(0x4u), source->y);
+    put_float(game, frame.at(0x8u), source->z);
     put_float(game, frame.at(0xCu), 1.0f);
     render::transform_vector(game, vector, frame.at(0x0u));
 }
@@ -153,8 +153,8 @@ GT_FUNCTION(0x08BB9298u, Class_08CC3C28_destroy_and_delete, Void, (Game &game, u
 
 // Decrements the reference count at a1+4; when it becomes -1, tail-calls 0x08B64654(a1). v0 is the new count otherwise.
 GT_FUNCTION(0x08BB941Cu, Class_08CC3C98_release_reference, Void, (Game &game, u32, Ptr<Object_08BB941C_1> object)) {
-    const u32 count = object->f4 - 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 

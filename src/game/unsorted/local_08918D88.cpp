@@ -35,11 +35,11 @@ s32 trunc_w_s(float value) {
 // +0x18 / +0x14 / +0x20 floats.
 GT_FUNCTION(0x08918D88u, apply_shot_settings, Void, (Game &game, Ptr<Object_08918B40>, Ptr<Object_08918D88_1> destination, Ptr<Object_08918D88_2> source)) {
     const auto truncated = [](float value) { return std::bit_cast<float>(static_cast<u32>(trunc_w_s(value))); };
-    const auto set = [&](u32 bit) { destination->f9C |= bit; };
-    destination->f9C = 0u;
+    const auto set = [&](u32 bit) { destination->flags |= bit; };
+    destination->flags = 0u;
     const float zero = 0.0f;
     float working_value = source->f10;
-    if (zero < working_value) destination->f9C = 0x4000u;
+    if (zero < working_value) destination->flags = 0x4000u;
     working_value = source->fC;
     if (zero < working_value) set(0x2000u);
     working_value = source->f24;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0895FE5Cu, load_scaled_table_values, Void, (Game &game, Ptr<World>
     field_value = as_float(table->f1E2) / conversion_factor;
     self->linear = field_value;
     const float percent_divisor = conversion_factor;
-    if (table->f167 != 0u) speed_kmh = as_float(table->f167);
+    if (table->speed_kmh != 0u) speed_kmh = as_float(table->speed_kmh);
     const float speed_per_second = hot::psp_mul(speed_kmh, std::bit_cast<float>(0x3E8E38E4u));
     field_value = std::bit_cast<float>(0x3F800000u) / speed_per_second;
     self->multiplier = field_value;

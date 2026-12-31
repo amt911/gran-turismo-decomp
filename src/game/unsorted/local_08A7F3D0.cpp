@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A7F3D0u, hModule_dispatch_head_node_insert, Void, (Game &game, P
         insert_entries_under_lock(game, self, second);
         return;
     }
-    String_copy(game, pointer_cast<Object_08B88F44>(&name), address_of(list->f0->f0.f8));
+    String_copy(game, pointer_cast<Object_08B88F44>(&name), address_of(list->f0->name_entry.f8));
     func_08A5D438(game, &object);
     set_interned_name(game, &copied, address_of(name));
     find_value_through_cache(game, self, address_of(object), &copied.name);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A7F3D0u, hModule_dispatch_head_node_insert, Void, (Game &game, P
         if (temporary != 0u) {
             const Ptr<Object_08A7F3D0_next> node = list->f0;
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
-            release_name(game, node->f0.f8);
+            release_name(game, node->name_entry.f8);
             free_memory(game, node);
             const u32 result = temporary;
             if (result == 0u) gt_core_null_object_check(game);  // "HObject" 0x08CB1350
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A7F3D0u, hModule_dispatch_head_node_insert, Void, (Game &game, P
             const Ptr<Object_08A7F3D0_next> next = list->f0;  // read in the allocator call's delay slot
             const u32 fresh = allocate_memory(game, 0xCu, 4u);
             if (fresh + 8u != 0u) String_copy(game, fresh + 8u, &name);
-            ListNode_hook(game, fresh, address_of(next->f0));
+            ListNode_hook(game, fresh, address_of(next->name_entry));
         }
         gt_core_holder_destroy(game, &temporary);
     }

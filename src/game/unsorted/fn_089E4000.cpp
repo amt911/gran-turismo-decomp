@@ -66,7 +66,7 @@ GT_FUNCTION(0x089E4BB8u, func_089E4BB8, Void, (Game &game, Ptr<u32> target)) {
 GT_FUNCTION(0x089E4BC4u, func_089E4BC4, Void, (Game &game, Ptr<Object_089E4BC4> self, Ptr<Object_089E4BC4_1> out, u32 flag)) {
     const u32 x = self->f18;
     const u32 flag_byte = flag & 0xFFu;
-    const u32 y = self->f1C;
+    const u32 y = self->y;
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = x;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089E4D88u, copy_second_holder, Void, (Game &game, u32 self, Ptr<Ob
 
 GT_FUNCTION(0x089E4DB4u, copy_third_holder, Void, (Game &game, u32 self, Ptr<Object_089E4DB4_1> object)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(object->f18C));
+    Holder_copy_3(game, self, address_of(object->holder));
 }
 
 // func_089E4E28 with other constants:
@@ -185,22 +185,22 @@ GT_FUNCTION(0x089E4E8Cu, func_089E4E8C, Word, (Game &game, Ptr<Object_089E4E8C> 
 GT_FUNCTION(0x089E4EF0u, mIconBox_flag_event_from_own_object, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> child, Ptr<Object_089E4EF0_2> x)) {
     GT_FRAME(0x10u);
     (void)mWidget_notify_object_of_child(game, pointer_cast<Object_08808D54>(self), child, x);
-    if (call_pointer(game, x->f0->f118, {x}).v0 == self) self->state = 1u;
+    if (call_pointer(game, x->method_table->f118, {x}).v0 == self) self->state = 1u;
     return 1u;
 }
 
 GT_FUNCTION(0x089E5084u, mIconBox_call_member, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_089E5084_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089E5084_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089E5084_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -215,17 +215,17 @@ GT_FUNCTION(0x089E50C0u, mIconBox_copy_from, Void, (Game &game, Ptr<mIconBox> se
     for (u32 index = 0u; index < 9u; ++index) values[index] = word(game, source + 0x12Cu + index * 4u);
     for (u32 index = 0u; index < 9u; ++index) self->step_min[index] = values[index];
     u32 bit = source->style.f60;
-    u32 flags = (self->f150 & ~1u) | (bit & 1u);
-    self->f150 = flags;
+    u32 flags = (self->flags & ~1u) | (bit & 1u);
+    self->flags = flags;
     for (u32 position = 1u; position <= 4u; ++position) {
         bit = (source->style.f60 >> position) & 1u;
         flags = (flags & ~(1u << position)) | (bit << position);
-        self->f150 = flags;
+        self->flags = flags;
     }
 }
 
 GT_FUNCTION(0x089E5190u, mIconBox_postRedraw, Word, (Game &game, Ptr<Object_089E5190> self)) {
-    self->f1DC = static_cast<u8>(1u);
+    self->redraw_flag = static_cast<u8>(1u);
     return 1u;
 }
 
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089E6798u, func_089E6798, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -402,7 +402,7 @@ GT_FUNCTION(0x089E6EECu, leave_drag_mode, Void, (Game &game, Ptr<mIconBox> self,
         if (marked != 0u) set_item_flag_bit19(game, pointer_cast<Object_089699D8>(self), word(game, self + 0x1A4u), 0u);
         const s32 current = static_cast<s32>(word(game, self + 0x19Cu));
         if (current >= 0)
-            set_item_flag_bit19(game, pointer_cast<Object_089699D8>(self), static_cast<u32>(current), self->f150 & 1u);
+            set_item_flag_bit19(game, pointer_cast<Object_089699D8>(self), static_cast<u32>(current), self->flags & 1u);
         self->state = 1u;
     }
     put(game, self + 0x1A4u, 0xFFFFFFFFu);

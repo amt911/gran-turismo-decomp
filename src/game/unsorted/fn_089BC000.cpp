@@ -55,7 +55,7 @@ GT_FUNCTION(0x089BCC98u, func_089BCC98, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -133,8 +133,8 @@ GT_FUNCTION(0x089BD330u, mNode_run_initialize_event, Void, (Game &game, Ptr<Obje
         self->f40 = 0u;
         call_virtual(game, self, 0x148u, {self, x});
     }
-    for (Ptr<Object_089BD330_group> group = self->group_list; group != 0u; group = group->f18) {
-        for (Ptr<Object_089BD330_item> item = group->fC; item != 0u; item = item->f54) {
+    for (Ptr<Object_089BD330_group> group = self->group_list; group != 0u; group = group->next) {
+        for (Ptr<Object_089BD330_item> item = group->item; item != 0u; item = item->next) {
             call_virtual(game, item, 0x160u, {item, x});
         }
     }
@@ -158,8 +158,8 @@ GT_FUNCTION(0x089BD330u, mNode_run_initialize_event, Void, (Game &game, Ptr<Obje
         gt_core_holder_destroy(game, &made);
         const Ptr<Object_089BD330_object> object = handler;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089BD330_table> table = object->f0;
-        const u32 method = table->fCC;
+        const Ptr<Object_089BD330_table> table = object->table;
+        const u32 method = table->method;
         low_word_before(game, table);
         high_word_before(game, method);
         call_address(game, method, {object, address_of(result), 1u, address_of(values)});
@@ -173,23 +173,23 @@ GT_FUNCTION(0x089BD330u, mNode_run_initialize_event, Void, (Game &game, Ptr<Obje
 // when virtual +0x184 says so; this itself when virtual +0x180 holds, else the parent's (+0x4C, recursively).
 GT_FUNCTION(0x089BD4DCu, resolve_cached_live_target, Word, (Game &game, Ptr<Object_089BD4DC> self)) {
     GT_FRAME(0x10u);
-    if (call_pointer(game, self->f0->f184, {self}).v0 != 0u) {
+    if (call_pointer(game, self->method_table->f184, {self}).v0 != 0u) {
         return 0u;
     }
     auto store_cached = [&](Ptr<Object_089BD4DC_cached> object) {
         if (object != 0u) (void)gt_core_object_retain_weak(game, object);
-        if (const Ptr<Object_089BD4DC_cached> old = self->f40; old != 0u) (void)gt_core_object_release_weak(game, old);
-        self->f40 = object;
+        if (const Ptr<Object_089BD4DC_cached> old = self->cached_target; old != 0u) (void)gt_core_object_release_weak(game, old);
+        self->cached_target = object;
     };
-    const Ptr<Object_089BD4DC_cached> cached = self->f40;
+    const Ptr<Object_089BD4DC_cached> cached = self->cached_target;
     if (cached == 0u || cached->f4 == 0u) {
-        if (call_pointer(game, self->f0->f180, {self}).v0 != 0u) {
+        if (call_pointer(game, self->method_table->f180, {self}).v0 != 0u) {
             store_cached(pointer_cast<Object_089BD4DC_cached>(self));
-        } else if (const u32 parent = self->f4C; parent != 0u) {
+        } else if (const u32 parent = self->parent; parent != 0u) {
             store_cached(resolve_cached_live_target(game, parent));
         }
     }
-    const Ptr<Object_089BD4DC_cached> result = self->f40;
+    const Ptr<Object_089BD4DC_cached> result = self->cached_target;
     return result != 0u && result->f4 != 0u ? result.address : 0u;
 }
 
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089BD660u, func_089BD660, Word, (Game &game, Ptr<Object_08968668> 
 GT_FUNCTION(0x089BD668u, get_live_target_word, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089BD668_found> found = resolve_cached_live_target(game, self);
-    return found != 0u ? u32(found->f14C) : 0u;
+    return found != 0u ? u32(found->target_word) : 0u;
 }
 
 // 0x089BD694 (a0 = the object; v0 from the last call, unchanged when there is nothing to do): with a node list at +0x5C whose first lookup 0x08BFE8D8 does not return the list's
@@ -242,10 +242,10 @@ GT_FUNCTION(0x089BD694u, unload_external_node, Void, (Game &game, Ptr<Object_089
     const auto checked = [&](u32 pointer, u32 message) {
         if (pointer == 0u) gt_core_null_object_check(game);
     };
-    const u32 list = object->f5C;
+    const u32 list = object->list;
     if (list == 0u) return;
     const Ptr<Object_089BD694_lookup> lookup = find_entry_table_node_by_key(game, list, search_key);
-    if (object->f5C + 4u == lookup) return;
+    if (object->list + 4u == lookup) return;
     GT_LOCAL(u32, first_slot, 8u);
     GT_LOCAL(u32, text_slot, 0xCu);
     GT_LOCAL(u32, record_slot, 0x10u);
@@ -496,12 +496,12 @@ GT_FUNCTION(0x089BE884u, mMovieFace_call_member, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_089BE884_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089BE884_slot> slot = object->f0 + offset;
         method = slot->f0;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -613,7 +613,7 @@ GT_FUNCTION(0x089BEE8Cu, MMovieFace_setUnUpdate, Word, (Game &game, u32, u32 key
     mMovieFace_holder_from(game, address_of(local_0), key);
     const Ptr<Object_089BEE8C_record> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
-    record->f2AC = static_cast<u8>(flag);
+    record->unupdate_flag = static_cast<u8>(flag);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -682,9 +682,9 @@ GT_FUNCTION(0x089BF400u, MMovieFace_pause, Void, (Game &game, u32, u32 a, u32 n,
     if (static_cast<s32>(n) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_089BF400_source> source = x->f0;
+    const Ptr<Object_089BF400_source> source = x->source_object;
     if (source == 0u) (void)gt_core_null_object_check(game);
-    const u32 flag = call_pointer(game, source->f0->f3C, {source}).v0 != 0u ? 1u : 0u;
+    const u32 flag = call_pointer(game, source->method_table->f3C, {source}).v0 != 0u ? 1u : 0u;
     (void)mMovieFace_holder_from(game, address_of(local_0), a);
     const Ptr<Object_089BF39C> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -698,10 +698,10 @@ GT_FUNCTION(0x089BF490u, func_089BF490, Word, (Game &game, Ptr<Object_089BF490> 
         const Ptr<Object_089BF490> self = value;
         const u32 lock = self + 0x2B0u;
         gt_libc_page_heap_heap_lock(game, lock);
-        const Ptr<Object_089BF490_object> object = self->f264;
+        const Ptr<Object_089BF490_object> object = self->target_object;
         u32 result = 1u;
         if (object == 0u) result = 0u;
-        else if (call_pointer(game, object->f0->f64, {object}).v0 == 0u) result = 0u;
+        else if (call_pointer(game, object->method_table->f64, {object}).v0 == 0u) result = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
         return result;
     }
@@ -713,10 +713,10 @@ GT_FUNCTION(0x089BF4FCu, func_089BF4FC, Word, (Game &game, Ptr<Object_089BF4FC> 
         const Ptr<Object_089BF4FC> self = value;
         const u32 lock = self + 0x2B0u;
         gt_libc_page_heap_heap_lock(game, lock);
-        const Ptr<Object_089BF4FC_object> object = self->f264;
+        const Ptr<Object_089BF4FC_object> object = self->target_object;
         u32 result = 1u;
         if (object == 0u) result = 0u;
-        else if (call_pointer(game, object->f0->f68, {object}).v0 == 0u) result = 0u;
+        else if (call_pointer(game, object->method_table->f68, {object}).v0 == 0u) result = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
         return result;
     }
@@ -728,7 +728,7 @@ GT_FUNCTION(0x089BF8ECu, clear_key, Void, (Game &game, Ptr<Object_089BF8EC> self
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        func_08A19688(game, address_of(self->f22C));
+        func_08A19688(game, address_of(self->key_cache));
     }
     gt_libc_page_heap_heap_unlock(game, lock);
 }
@@ -828,7 +828,7 @@ GT_FUNCTION(0x089BFE58u, get_movie_name, Void, (Game &game, u32 self, Ptr<Object
     GT_FRAME(0x10u);
     const u32 lock = source + 0x2B0u;
     gt_libc_page_heap_heap_lock(game, lock);
-    String_copy(game, self, address_of(source->f230));
+    String_copy(game, self, address_of(source->movie_name));
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 

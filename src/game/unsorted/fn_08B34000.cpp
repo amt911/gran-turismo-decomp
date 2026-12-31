@@ -108,10 +108,10 @@ GT_FUNCTION(0x08B344ECu, lock_recursive_mutex, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x10u);
     const u32 owner = raise_thread_priority(game);
     (void)gt_libc_page_heap_heap_lock(game, m);
-    const u32 count = m->f24 + 1u;
-    m->f24 = count;
+    const u32 count = m->recursion_count + 1u;
+    m->recursion_count = count;
     if (count == 1u) {
-        m->f20 = owner;
+        m->owner = owner;
     }
     return count;
 }
@@ -128,9 +128,9 @@ GT_FUNCTION(0x08B3453Cu, try_lock_mutex, Word, (Game &game, u32 mutex)) {
 // Branches the routes do not take (checked against the asm by hand): a nested unlock (count != 0: returns without the tail call).
 GT_FUNCTION(0x08B34584u, unlock_mutex_2, Word, (Game &game, Ptr<Object_08B34584> m)) {
     u32 result = 0u;
-    const u32 owner = m->f20;
-    const u32 count = m->f24 - 1u;
-    m->f24 = count;
+    const u32 owner = m->owner;
+    const u32 count = m->recursion_count - 1u;
+    m->recursion_count = count;
     {
         GT_FRAME(0x10u);
         result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, m));
@@ -146,9 +146,9 @@ GT_FUNCTION(0x08B345D8u, try_lock_recursive_mutex, Word, (Game &game, Ptr<Object
     if (locked == 0u) {
         func_08B2E0A4(game, previous_priority);
     } else {
-        const u32 count = self->f24 + 1u;
-        self->f24 = count;
-        if (count == 1u) self->f20 = previous_priority;
+        const u32 count = self->recursion_count + 1u;
+        self->recursion_count = count;
+        if (count == 1u) self->previous_priority = previous_priority;
     }
     return locked;
 }
@@ -384,18 +384,18 @@ GT_FUNCTION(0x08B35184u, free_all_memory_blocks, Word, (Game &game)) {
         Ptr<Object_08B35184_next> node = word(game, kHead);
         if (node != 0u) {
             do {
-                const Ptr<Object_08B35184_next> next = node->f4;
+                const Ptr<Object_08B35184_next> next = node->next;
                 if (node->fC != 0u) {
-                    Ptr<Object_08B35184_entry> entry = address_of(node->f10);
+                    Ptr<Object_08B35184_entry> entry = address_of(node->entry);
                     u32 k = 0u;
                     do {
-                        const Ptr<Object_08B35184_element> element = entry->f0;
+                        const Ptr<Object_08B35184_element> element = entry->element;
                         ++k;
                         ++entry;
-                        result = platform::free_memory_block(game, element->fC);
+                        result = platform::free_memory_block(game, element->memory_block);
                     } while (k < node->fC);
                 }
-                result = platform::free_memory_block(game, node->f8);
+                result = platform::free_memory_block(game, node->memory_block);
                 node = next;
             } while (node != 0u);
         }
@@ -475,8 +475,8 @@ GT_FUNCTION(0x08B354ACu, get_cleared_ten_words, Word, (Game &game, Ptr<Object_08
     }
     const u32 high = word(game, frame.at(0x24u));
     const u32 low = word(game, frame.at(0x20u));
-    out->f24 = high;
-    out->f20 = low;
+    out->high = high;
+    out->low = low;
     return out;
 }
 
@@ -661,12 +661,12 @@ GT_FUNCTION(0x08B3772Cu, evaluate_tree_node_distances, Word, (Game &game, Ptr<Ob
     const u32 saved_position = state->saved_position;
     u32 best = node->f4 != 0u ? saved_position : 0u;
     const auto virtual_call = [&](Ptr<Object_08B3772C_object> object, u32 slot, std::initializer_list<u32> extra) {
-        const u32 target = word(game, object->f0 + slot);
+        const u32 target = word(game, object->offset + slot);
         if (extra.size() == 0u) return call_pointer(game, target, {object}).v0;
         return call_pointer(game, target, {object, *extra.begin()}).v0;
     };
     const auto recurse = [&](Ptr<Object_08B3772C_child> child) {
-        const Ptr<Object_08B3772C_1> sub_node = tree->entries + (child->f8 << 3);
+        const Ptr<Object_08B3772C_1> sub_node = tree->entries + (child->node_index << 3);
         return evaluate_tree_node_distances(game, tree, sub_node, state);
     };
     // The kinds 2 and 3: recurse, and when the result beats `best` record the distance in the row's word at `column`.
@@ -689,7 +689,7 @@ GT_FUNCTION(0x08B3772Cu, evaluate_tree_node_distances, Word, (Game &game, Ptr<Ob
         put(game, state->output + (row_again << 3) + column, static_cast<u32>(distance));
         state->saved_position = saved_position;
     };
-    for (Ptr<Object_08B3772C_child> child = node->f0; child != 0u; child = child->fC) {
+    for (Ptr<Object_08B3772C_child> child = node->first_child; child != 0u; child = child->next) {
         const u32 kind = virtual_call(child->f4, 8u, {});
         if (kind == 2u) {
             account(child, 0u);

@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B3F980u, is_four_byte_key_equal, Word, (Game &game, Ptr<Object_0
 
 // Tail calls the handler at self+0x98C, with the word at self+0x988 as its second argument, when it is set and `mode` is 0x348.
 GT_FUNCTION(0x08B40B7Cu, forward_matching_record, Void, (Game &game, Ptr<Object_08B40B7C> self, u32, u32 third, u32 record, u32 mode, u32 sixth, u32 seventh, u32 eighth)) {
-    const u32 handler = self->f98C;
+    const u32 handler = self->handler;
     if (handler == 0u) return;
     if (mode != 0x348u) return;
     call_address(game, handler, {record, self->f988, third, record, mode, sixth, seventh, eighth});
@@ -42,10 +42,10 @@ GT_FUNCTION(0x08B40C48u, update_time_offset, Void, (Game &game, Ptr<Object_08B40
         self->fBC = 0xFFFFFFFFu;
     } else {
         const u32 object = self->fB0;
-        const u32 stamp_low = record->f10;
+        const u32 stamp_low = record->stamp_low;
         const u32 stamp_high = record->f14;
-        const u32 extra_low = record->f18;
-        const u32 extra_high = record->f1C;
+        const u32 extra_low = record->extra_low;
+        const u32 extra_high = record->extra_high;
         const u64 stamp = static_cast<u64>(stamp_high) << 32 | stamp_low;
         const GuestResult returned = call_virtual(game, object, 0x1Cu, {object, second, third, record, mode, sixth, seventh, eighth});
         const u32 answer_low = returned.v0;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B40C48u, update_time_offset, Void, (Game &game, Ptr<Object_08B40
         const u64 total = extra + (stamp - answer);
         const s64 half = static_cast<s64>(total + (total >> 63)) >> 1;
         self->f920 = static_cast<u32>(half);
-        self->f924 = static_cast<u32>(static_cast<u64>(half) >> 32);
+        self->time_offset_high = static_cast<u32>(static_cast<u64>(half) >> 32);
     }
     const u32 flag = record->f20;
     self->fB9 = flag;
@@ -95,8 +95,8 @@ GT_FUNCTION(0x08B42710u, send_throttled_timestamp, Void, (Game &game, Ptr<Object
     local_0.message_type = 2u;
     func_08B47AD4(game, &local_0.answer, 0x10u);
     const Ptr<Object_08B42710_record> record = func_08B47B40(game, &local_0, 0u);
-    record->f8 = stamp_low;
-    record->fC = stamp_high;
+    record->stamp_low = stamp_low;
+    record->stamp_high = stamp_high;
     record->f0 = 0u;
     record->f4 = 0u;
     self->timestamps[2u] = stamp_low;

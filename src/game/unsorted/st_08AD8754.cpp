@@ -65,16 +65,16 @@ GT_FUNCTION(0x08ADA778u, commit_written_bytes, Void, (Game &game, u32 object, s3
     if (amount <= 0) return;
     call_enter_hook(game);
     u32 cursor = holder->f38;
-    const u32 period = holder->f2C;
+    const u32 period = holder->period;
     cursor += static_cast<u32>(amount);
     if (signed_of(cursor) >= signed_of(period)) {
         do {
             cursor -= period;
         } while (signed_of(cursor) >= signed_of(period));
     }
-    const u32 total = holder->f40 + static_cast<u32>(amount);
+    const u32 total = holder->total + static_cast<u32>(amount);
     holder->f38 = cursor;
-    holder->f40 = total;
+    holder->total = total;
     call_leave_hook(game);
 }
 
@@ -84,14 +84,14 @@ GT_FUNCTION(0x08ADB3E8u, initialize_node_pool, Word, (Game &game, Ptr<s8> object
     GT_FRAME(0x10u);
     const Ptr<Object_08ADB3E8_header> header = pointer_cast<Object_08ADB3E8_header>(&g_pending_match_table);
     gt_libc_memset(game, pointer_cast<u8>(header), 0u, 0x4Cu);
-    get_string_or_default_3(game, object, text_08C90D6C, address_of(header->f8), 0x40u);
-    const u32 block = allocate_aligned_block_2(game, header->f8.count * 0x1A8u, 1u);
+    get_string_or_default_3(game, object, text_08C90D6C, address_of(header->string_buffer), 0x40u);
+    const u32 block = allocate_aligned_block_2(game, header->string_buffer.count * 0x1A8u, 1u);
     header->f4 = block;
     u32 linked = 0u;
     if (block != 0u) {
         const Ptr<Object_08AD8C18> first = address_of(header->f1C);
         const Ptr<Object_08ADB3E8_second> second = address_of(header->fC);
-        const u32 count = header->f8.count;
+        const u32 count = header->string_buffer.count;
         second->f8 = 0xFFFFFFFFu;
         second->fC = 0u;
         first->tail = first;

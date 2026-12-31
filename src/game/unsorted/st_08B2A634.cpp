@@ -93,18 +93,18 @@ GT_FUNCTION(0x08B2D314u, handle_event_bits, Word, (Game &game, u32, Ptr<Object_0
         *busy_address = 0u;
         return 0u;
     }
-    const u32 events = message->f4;
+    const u32 events = message->events;
     if ((events & 0x80u) == 0u) {
         *busy_address = 0u;
         return 0u;
     }
     if ((events & 1u) != 0u) {
         put(game, frame.at(0u), 0xFFu);
-        state_address->f0 = 1u;
+        state_address->state = 1u;
         const s32 handle = platform::create_thread(game, text_08CB53E8, 0x08B2D824u, 0x20u, 0x1000, 0x00200000u, 0u);
         handle_address->f0 = handle;
         if (handle < 0) {
-            state_address->f0 = 2u;
+            state_address->state = 2u;
         } else {
             platform::start_thread(game, handle, 4, frame.at(0u));
             *busy_address = 0u;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B2D314u, handle_event_bits, Word, (Game &game, u32, Ptr<Object_0
     } else if ((events & 0x10u) != 0u) {
         state = 7u;
     }
-    state_address->f0 = state;
+    state_address->state = state;
     *busy_address = 0u;
     return 0u;
 }

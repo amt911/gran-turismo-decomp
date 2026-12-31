@@ -247,7 +247,7 @@ GT_FUNCTION(0x08BAC3C0u, fill_slot_range_from_source, Void, (Game &game, Ptr<Obj
     do {
         u32 block[7];
         for (u32 i = 0; i < 7u; ++i) block[i] = source->f0[i];
-        const u32 last = source->f1C;
+        const u32 last = source->last;
         for (u32 i = 0; i < 7u; ++i) slot->f0[i] = block[i];
         slot->f1C = last;
         ++slot;
@@ -719,13 +719,13 @@ GT_FUNCTION(0x08BAD948u, func_08BAD948, Word, (Game &game, u32 self, u32 index))
 // (v0 = v1 = the last re-read, f0 = the last float).
 GT_FUNCTION(0x08BAD950u, store_three_floats, Void, (Game &game, Ptr<Object_08BAD950> self, Ptr<Vector3> source)) {
     const float x = source->x;
-    self->f0->f0 = bits_of(x);
+    self->destination->f0 = bits_of(x);
     const float y = source->y;
-    const Ptr<Object_08BAD950_dest2> dest2 = self->f0;
-    dest2->f4 = bits_of(y);
+    const Ptr<Object_08BAD950_dest2> dest2 = self->destination;
+    dest2->y = bits_of(y);
     const float z = source->z;
-    const Ptr<Object_08BAD950_dest2> dest3 = self->f0;
-    dest3->f8 = bits_of(z);
+    const Ptr<Object_08BAD950_dest2> dest3 = self->destination;
+    dest3->z = bits_of(z);
 }
 
 // Copies four floats from a1 into the object pointed to by *self (re-reading *self for each element); v0 = *self.
@@ -1272,7 +1272,7 @@ GT_FUNCTION(0x08BAE110u, func_08BAE110, Void, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08BAE120u, Class_08CC2C00_call_object_virtual, Void, (Game &game, Ptr<Object_08BAE120>, Ptr<Object_08BAE120_1> object)) {
     if (object == 0u) return;
-    const u32 handler = object->f0->f4;
+    const u32 handler = object->method_table->f4;
     call_address(game, handler, {object});
 }
 
@@ -1327,11 +1327,11 @@ GT_FUNCTION(0x08BAE28Cu, func_08BAE28C, Word, (Game &, u32 first)) {
 
 GT_FUNCTION(0x08BAE294u, copy_vector3_2, Void, (Game &game, Ptr<Object_08BAE294> self, Ptr<Vector3> object)) {
     float xz_value = object->x;
-    self->f0 = bits_of(xz_value);
+    self->x = bits_of(xz_value);
     const float y_value = object->y;
-    self->f4 = bits_of(y_value);
+    self->y = bits_of(y_value);
     xz_value = object->z;
-    self->f8 = bits_of(xz_value);
+    self->z = bits_of(xz_value);
 }
 
 // compute_cross_product(out, a, b): out = a x b (cross product), stored z, x, y; every load comes before the stores.
@@ -1520,7 +1520,7 @@ GT_FUNCTION(0x08BAE7A0u, convert_ints_to_vector3, Void, (Game &game, Ptr<Vector3
 
 // compute_dot_product(a3, b3*) -> the same, with b behind a pointer.
 GT_FUNCTION(0x08BAE7C8u, compute_dot_product, Float, (Game &game, Ptr<Vector3> self, Ptr<Object_08BAE7C8_1> position_slot)) {
-    const Ptr<Vector3> b = position_slot->f0;
+    const Ptr<Vector3> b = position_slot->vector;
     float sum = hot::psp_mul(self->x, b->x) + 0.0f;
     sum = sum + hot::psp_mul(self->y, b->y);
     return sum + hot::psp_mul(self->z, b->z);
@@ -1621,11 +1621,11 @@ GT_FUNCTION(0x08BAEC34u, Class_08CC3000_destroy_and_free, Void, (Game &game, Ptr
 
 // Installs the two callbacks of the object and of the target at +8.
 GT_FUNCTION(0x08BAEC44u, install_object_target_callbacks, Word, (Game &game, Ptr<Object_08BAEC44> self)) {
-    const Ptr<Object_08BAEC44_target> target = self->f8;
-    self->f10 = 0x08BAF170u;
-    self->f14 = self;
+    const Ptr<Object_08BAEC44_target> target = self->target;
+    self->callback = 0x08BAF170u;
+    self->callback_context = self;
     target->f78 = self;
-    target->f74 = 0x08BAF064u;
+    target->invoke_callback = 0x08BAF064u;
     target->f6C = 0u;
     target->f70 = 0u;
     return 0x08BAF064u;
@@ -1641,18 +1641,18 @@ GT_FUNCTION(0x08BAEC74u, func_08BAEC74, Word, (Game &)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null s (the `beqz` lands on the epilogue with v0 untouched; its delay slot only sets
 // v1 = 4) and a weak counter of 1 (the final tail call: v0 = the vtable word loaded, v1 = s + 8, t9 = slot 0xC, a0 = s, then the jump with the stack released in its delay slot).
 GT_FUNCTION(0x08BAEC80u, release_shared_reference_2, Void, (Game &game, Ptr<Object_08BAEC80> self)) {
-    const Ptr<Object_08BAEC80_shared> shared = self->f0;
+    const Ptr<Object_08BAEC80_shared> shared = self->shared;
     if (shared == 0u) {
         return;
     }
     {
         GT_FRAME(0x10u);
-        const u32 strong = shared->f4;
-        shared->f4 = strong - 1u;
+        const u32 strong = shared->strong_reference_count;
+        shared->strong_reference_count = strong - 1u;
         if (strong != 1u) return;
         call_pointer(game, shared->f0->f8, {shared});
-        const u32 weak = shared->f8;
-        shared->f8 = weak - 1u;
+        const u32 weak = shared->weak_reference_count;
+        shared->weak_reference_count = weak - 1u;
         if (weak != 1u) return;
     }
     const Ptr<Object_08BAEC80_vtable> vtable = shared->f0;
@@ -1669,18 +1669,18 @@ GT_FUNCTION(0x08BAED0Cu, func_08BAED0C, Word, (Game &game, Ptr<Object_08BAED0C> 
 // Installs (enable_word set) or removes the two callbacks of the object at +8.
 GT_FUNCTION(0x08BAEF34u, enable_or_remove_target_callbacks, Word, (Game &game, Ptr<Object_08BAEF34> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
-    const Ptr<Object_08BAEF34_result> target = self->f8;
+    const Ptr<Object_08BAEF34_result> target = self->target;
     if (enable != 0u) {
-        target->f6C = 0x08BAF270u;
+        target->run_callback = 0x08BAF270u;
         target->f74 = 0x08BAF064u;
-        target->f70 = self;
+        target->run_callback_context = self;
         target->f78 = self;
         return target;
     }
     target->f78 = self;
     target->f74 = 0x08BAF064u;
-    target->f6C = 0u;
-    target->f70 = 0u;
+    target->run_callback = 0u;
+    target->run_callback_context = 0u;
     return 0x08BAF064u;
 }
 
@@ -1715,9 +1715,9 @@ GT_FUNCTION(0x08BAF680u, lock_weak_reference, Void, (Game &game, Ptr<Object_08BA
 GT_FUNCTION(0x08BAF6D4u, assign_shared_pair, Void, (Game &game, Ptr<Object_08BAF6D4> self, Ptr<Object_08BAF6D4_1> pair)) {
     GT_FRAME(0x10u);
     if (pair == 0u) {
-        const u32 holder = self->f2C;
+        const u32 holder = self->holder;
         self->f28 = 0u;
-        self->f2C = 0u;
+        self->holder = 0u;
         if (holder == 0u) return;
         if (!count_down(game, holder + 4u)) return;
         call_virtual(game, holder, 8u, {holder});
@@ -1727,25 +1727,25 @@ GT_FUNCTION(0x08BAF6D4u, assign_shared_pair, Void, (Game &game, Ptr<Object_08BAF
         return;
     }
     const u32 value = pair->f0;
-    const u32 old_holder = self->f2C;
+    const u32 old_holder = self->holder;
     self->f28 = value;
     const u32 new_holder = pair->f4;
     if (new_holder == old_holder) return;
     if (new_holder != 0u) count_up(game, new_holder + 4u);
-    const u32 current = self->f2C;
+    const u32 current = self->holder;
     if (current != 0u) {
         if (!count_down(game, current + 4u)) {
-            self->f2C = new_holder;
+            self->holder = new_holder;
             return;
         }
         call_virtual(game, current, 8u, {current});
         if (!count_down(game, current + 8u)) {
-            self->f2C = new_holder;
+            self->holder = new_holder;
             return;
         }
         call_virtual(game, current, 0xCu, {current});
     }
-    self->f2C = new_holder;
+    self->holder = new_holder;
 }
 
 // make_string_unshareable(this): p = *this; unless p - 12 is the shared empty buffer 0x08D75298 (then v0 = that address): when the count p[-1] is

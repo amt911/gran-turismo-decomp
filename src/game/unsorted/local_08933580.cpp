@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B400F0u, Class_08CDA9A0_get_adjusted_time, DoubleWord, (Game &ga
 // its v1 (stored through the stack) as the high word.
 GT_FUNCTION(0x08C67B7Cu, NumPut_do_put_long_long, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C67B7C_1> source, Ptr<Object_08B659B4> other, u32 mode, u32 fifth, u32 sixth)) {
     GT_FRAME(0x30u);
-    const u32 last_byte = source->f4;
+    const u32 last_byte = source->last_byte;
     const u32 first_word = source->f0;
     put8(game, frame.at(0xCu), last_byte);
     put(game, frame.at(0x8u), first_word);

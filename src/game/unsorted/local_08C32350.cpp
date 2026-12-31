@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C33268u, Class_08CD5548_read_string_value, Void, (Game &game, Pt
             gt_core_holder_destroy(game, local);
         }
     } else {
-        const u32 method = object->f0->fF4;
+        const u32 method = object->method_table->fF4;
         StringObject_make(game, &local_4, &key);
         call_address(game, method, {object, address_of(local_4)});
         gt_core_holder_destroy(game, &local_4);

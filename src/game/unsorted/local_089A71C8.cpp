@@ -37,9 +37,9 @@ GT_FUNCTION(0x089A71C8u, log_and_release_members, Void, (Game &game, Ptr<mRootTr
     GT_FRAME(0x50u);
     const Ptr<Object_089A71C8_writer> writer = mRootTransition_root_window(game, object);
     if (writer == 0u) return;
-    const Ptr<Object_089A71C8_table> table = writer->f0;
+    const Ptr<Object_089A71C8_table> table = writer->table;
     low_word_before(game, table);
-    call_address(game, table->f160, {writer, context});
+    call_address(game, table->method, {writer, context});
     gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
 
     log_field(game, writer, object + 0x20u, text_08CA4F9C, frame.at(0x14u));

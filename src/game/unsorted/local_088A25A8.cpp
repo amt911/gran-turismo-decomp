@@ -48,8 +48,8 @@ GT_FUNCTION(0x08963814u, allocate_buffer_and_named_record, Void, (Game &game, Pt
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 size = request->f0;
-    const u32 name = request->f4;
+    const u32 size = request->size;
+    const u32 name = request->name;
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = 0u;
@@ -82,12 +82,12 @@ GT_FUNCTION(0x08963814u, allocate_buffer_and_named_record, Void, (Game &game, Pt
         retain_block(game, weak);
         retain_block(game, weak);
         const Ptr<Object_08963814_block> block = static_cast<u32>(operator_new(game, 0x18u));
-        block->f4 = 1u;
+        block->reference_count = 1u;
         block->f0 = kControlVtable;
-        block->f8 = 1u;
-        block->fC = text;
-        block->f10 = base;
-        block->f14 = weak;
+        block->weak_reference_count = 1u;
+        block->text = text;
+        block->base = base;
+        block->weak = weak;
         retain_block(game, weak);
         local_4 = block;
         release_block(game, weak);

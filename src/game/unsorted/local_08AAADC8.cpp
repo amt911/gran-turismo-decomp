@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AAADC8u, serialize_to_stream, Void, (Game &game, Ptr<Object_08AA
 
     const Ptr<Object_08B5F174> header = self + 0x24u;
     for (Ptr<Object_08AAADC8_node> node = word(game, self + 0x2Cu); node != header;) {
-        String_assign(game, self->vector.begin + (node->f14 << 2), address_of(node->f10));
+        String_assign(game, self->vector.begin + (node->string_index << 2), address_of(node->string_value));
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
 

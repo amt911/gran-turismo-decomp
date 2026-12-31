@@ -100,11 +100,11 @@ GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Objec
     self->body = body;
     retain_block(game, body);
     self->f40 = source->f0;
-    const Ptr<Object_088D8B20_previous> second_source = source->first_previous.f0;
+    const Ptr<Object_088D8B20_previous> second_source = source->first_previous.previous;
     self->f44 = second_source;
     retain_block(game, second_source);
     self->middle = source->middle;
-    const Ptr<Object_088D8B20_previous> fourth_source = source->second_previous.f0;
+    const Ptr<Object_088D8B20_previous> fourth_source = source->second_previous.previous;
     self->f4C = fourth_source;
     retain_block(game, fourth_source);
     String_construct_characters(game, address_of(self->text), arg1, frame.at(0u));

@@ -123,7 +123,7 @@ GT_FUNCTION(0x08BEEB08u, register_function_member, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08BEECE8u, store_string_from_range, Word, (Game &game, Ptr<Object_08BEECE8> out, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> result = make_string_from_range(game, begin, end);
-    out->f0 = result;
+    out->string = result;
     return result;
 }
 
@@ -150,12 +150,12 @@ GT_FUNCTION(0x08BEFC38u, replace_with_fill, Void, (Game &game, Ptr<Object_089868
 GT_FUNCTION(0x08BF0784u, Class_08CCE1C8_get_bound_color, Word, (Game &game, Ptr<Object_08BF0784> self, u32 destination, Ptr<Object_08BF0784_2> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 delta = self->f18;
+    const u32 delta = self->delta;
     const u32 base = source->f0;
-    const u32 offset = self->f14;
+    const u32 offset = self->offset;
     const MemberCall_663 first = member_call_663(game, base, offset, delta);
     const u32 value = call_pointer(game, first.function, {first.object, offset, base, delta}).v0;
-    const u32 second_delta = self->f20;
+    const u32 second_delta = self->second_delta;
     const MemberCall_663 second = member_call_663(game, value, self->f1C, second_delta);
     const Ptr<Object_08BF0784_selected> selected = call_pointer(game, second.function, {second.object, value}).v0;
     GT_LOCAL(Object_08BEFE64_1, local, 0x10u);
@@ -181,13 +181,13 @@ GT_FUNCTION(0x08BF28C0u, Class_08CCE378_get_bool_for_float, Word, (Game &game, P
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const float amount = get_held_float(game, source);
-    const u32 delta = self->f18;
+    const u32 delta = self->delta;
     const u32 base = holder->f0;
-    const u32 offset = self->f14;
+    const u32 offset = self->offset;
     const MemberCall_663 first = member_call_663(game, base, offset, delta);
     const u32 part = call_pointer(game, first.function, {first.object, delta, offset, first.function}).v0;
-    const u32 second_delta = self->f20;
-    const MemberCall_663 second = member_call_663(game, part, self->f1C, second_delta);
+    const u32 second_delta = self->second_delta;
+    const MemberCall_663 second = member_call_663(game, part, self->second_offset, second_delta);
     const u32 value = call_pointer(game, second.function, {second.object, part}, {amount}).v0;
     assign_bool_value(game, address_of(local_0), value);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
@@ -200,11 +200,11 @@ GT_FUNCTION(0x08BF2C58u, Class_08CCE2E8_get_bound_string, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     const u32 delta = self->f18;
     const u32 base = holder->f0;
-    const u32 offset = self->f14;
+    const u32 offset = self->offset;
     const MemberCall_663 first = member_call_663(game, base, offset, delta);
     const u32 part = call_pointer(game, first.function, {first.object, offset, base}).v0;
     const u32 second_delta = self->f20;
-    const MemberCall_663 second = member_call_663(game, part, self->f1C, second_delta);
+    const MemberCall_663 second = member_call_663(game, part, self->second_offset, second_delta);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, converted, 8u);
     call_pointer(game, second.function, {address_of(text), second.object, part});
@@ -255,9 +255,9 @@ GT_FUNCTION(0x08BF5450u, append_vector_element_in_place, Word, (Game &game, Ptr<
 // that, converts it and assigns the result to `out`.
 GT_FUNCTION(0x08BF6B98u, Class_08CCE7F0_get_bound_string, Void, (Game &game, Ptr<Object_08BF6B98> self, u32 out, Ptr<Object_08BF6B98_2> holder)) {
     GT_FRAME(0x20u);
-    const u32 delta = self->f18;
-    const u32 base = holder->f0;
-    const u32 offset = self->f14;
+    const u32 delta = self->delta;
+    const u32 base = holder->base;
+    const u32 offset = self->offset;
     const MemberCall_663 first = member_call_663(game, base, offset, delta);
     const u32 part = call_pointer(game, first.function, {first.object, offset, base}).v0;
     const u32 second_delta = self->f20;

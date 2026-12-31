@@ -53,12 +53,12 @@ GT_FUNCTION(0x08C3308Cu, Class_08CD55C8_read_named_values_into_map, Word, (Game 
             invoke_handler_and_return_self(game, source, value_ref);
             const Ptr<Object_08C3308C_container> container = container_ref;
             if (container == 0u) gt_core_null_object_check(game);
-            const u32 slot_target = container->f0->fA0;
+            const u32 slot_target = container->method_table->fA0;
             set_interned_name(game, &key_ref, address_of(name_string));
             const Ptr<Object_08C3308C_name_object> name_object = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(name_object));
-            name_object->f0 = kNameObjectVtable;
-            Symbol_copy(game, address_of(name_object->f14), &key_ref.name);
+            name_object->method_table = kNameObjectVtable;
+            Symbol_copy(game, address_of(name_object->name_symbol), &key_ref.name);
             object_slot = name_object;
             Holder_copy(game, &holder_ref, address_of(object_slot));
             Symbol_release(game, &key_ref.name);

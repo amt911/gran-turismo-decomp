@@ -101,10 +101,10 @@ GT_FUNCTION(0x08BDB9ECu, sort_heap_int64, Void, (Game &game, Ptr<Object_08BDB740
         left -= 8;
         const u32 first = start->low;
         const u32 second = start->high;
-        const u32 low = Ptr<Object_08BDB740_1>(record)->f0;
-        const u32 high = Ptr<Object_08BDB740_1>(record)->f4;
-        Ptr<Object_08BDB740_1>(record)->f0 = first;
-        Ptr<Object_08BDB740_1>(record)->f4 = second;
+        const u32 low = Ptr<Object_08BDB740_1>(record)->low;
+        const u32 high = Ptr<Object_08BDB740_1>(record)->high;
+        Ptr<Object_08BDB740_1>(record)->low = first;
+        Ptr<Object_08BDB740_1>(record)->high = second;
         adjust_heap_int64(game, pointer_cast<Object_08BDB598>(start), 0u, left >> 3, spare, low, high);
         spare = 0u;
     } while (left >= 0x10);

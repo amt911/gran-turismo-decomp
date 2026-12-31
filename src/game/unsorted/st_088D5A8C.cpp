@@ -28,7 +28,7 @@ GT_FUNCTION(0x088D5A8Cu, RaceParameter_set_over_entry_max, Word, (Game &game, Pt
 
 // Forwards the object at self+0x640 to 0x088E4694, or returns 0 when there is none.
 GT_FUNCTION(0x088D69B4u, forward_to_child_if_present, Word, (Game &game, Ptr<Object_088D69B4> self, u32 first, u32 second, u32 third)) {
-    const Ptr<Object_088E4694> object = self->f640;
+    const Ptr<Object_088E4694> object = self->child;
     if (object != 0u) return func_088E4694(game, object, first, second, third);
     return object;
 }
@@ -188,8 +188,8 @@ GT_FUNCTION(0x088D9C50u, query_attached_object_result, Word, (Game &game, Ptr<Ob
 // Stores a2/a3 at self (a0) + 0x80/+0x84 and forwards to 0x088E642C on the object at self + 0x640 (or returns 0).
 GT_FUNCTION(0x088D9F88u, set_record_words, Word, (Game &game, Ptr<Object_088D9F88> self, u32 a1, u32 third, u32 fourth)) {
     const Ptr<Object_088E642C> object = self->f640;
-    self->f80 = third;
-    self->f84 = fourth;
+    self->third_record_word = third;
+    self->fourth_record_word = fourth;
     if (object != 0u) return set_record_words_locked(game, object, a1, third, fourth);
     return object;
 }

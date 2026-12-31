@@ -149,7 +149,7 @@ GT_FUNCTION(0x08918844u, destroy_owned_inner_object, Word, (Game &game, Ptr<Obje
     if (inner != 0u) {
         inner->secondary_records.f0 = methods_08CC5950;
         inner->f216C = methods_08CC2760;
-        inner->records.f4 = methods_08CC5978;
+        inner->records.method_table = methods_08CC5978;
         inner->records.f0 = methods_08CBF428;
         inner->alternate_record.method_table = methods_08CC5990;
         func_08925AE4(game, address_of(inner->alternate_record));
@@ -232,9 +232,9 @@ GT_FUNCTION(0x08918EA0u, func_08918EA0, Word, (Game &)) {
 
 // Float of the attached object, -1 without one.
 GT_FUNCTION(0x08918EA8u, get_attached_float, Float, (Game &game, Ptr<Object_08918EA8> self)) {
-    const Ptr<Object_08918EA8_attached> attached = self->f200;
+    const Ptr<Object_08918EA8_attached> attached = self->attached;
     float value = -1.0f;
-    if (attached != 0u) value = attached->f8;
+    if (attached != 0u) value = attached->attached_float;
     return value;
 }
 
@@ -284,12 +284,12 @@ GT_FUNCTION(0x08918F64u, func_08918F64, Word, (Game &game, Ptr<Object_08918EF4> 
 GT_FUNCTION(0x08919114u, get_clamped_step_position, Float, (Game &game, Ptr<Object_08919114> self, s32 index, float addend)) {
     if (index < -1) index = -1;
     GT_FRAME(0x20u);
-    const u32 counted = count_inner_steps(game, self->f1F8);
+    const u32 counted = count_inner_steps(game, self->inner_steps);
     if (static_cast<s32>(counted) < index) {
-        const u32 count = count_inner_steps(game, self->f1F8) + 1u;
+        const u32 count = count_inner_steps(game, self->inner_steps) + 1u;
         if (count != 0u) index %= static_cast<s32>(count);
     }
-    const Ptr<Object_08907AA0> object = self->f1F8;
+    const Ptr<Object_08907AA0> object = self->inner_steps;
     const float scale = object->row_size;
     const Ptr<Object_08918D88_2> range = object->entries;
     float value = static_cast<float>(index) * scale;
@@ -858,7 +858,7 @@ GT_FUNCTION(0x0891A7CCu, func_0891A7CC, Void, (Game &game, Ptr<Object_0891A698> 
 
 GT_FUNCTION(0x0891A854u, func_0891A854, Void, (Game &game, Ptr<Object_0891A854> self, u32 integer_value)) {
     const float float_value = static_cast<float>(static_cast<s32>(integer_value));
-    self->f200 = bits_of(float_value);
+    self->float_bits = bits_of(float_value);
 }
 
 GT_FUNCTION(0x0891A864u, func_0891A864, Float, (Game &game, Ptr<Object_0891A698> self)) {

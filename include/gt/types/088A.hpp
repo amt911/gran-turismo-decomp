@@ -1153,7 +1153,7 @@ GT_STRUCT(Object_088A6068_1, 0x690) {
     GT_MEMBER(u8, f5, 0x5);
     GT_MEMBER(u8, f6, 0x6);
     GT_MEMBER(u8, f8, 0x8);
-    GT_MEMBER(u8, fA, 0xa);
+    GT_MEMBER(u8, level, 0xa);
     GT_MEMBER(u8, fB, 0xb);
     GT_MEMBER(u8, fC, 0xc);
     GT_MEMBER(u16, f10, 0x10);

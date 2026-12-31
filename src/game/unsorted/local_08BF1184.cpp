@@ -30,7 +30,7 @@ GT_FUNCTION(0x08BF1184u, Class_08CCE2A0_pass_value_through_members, Word, (Game 
     const u32 first_function = member_function(game, first, self->f14, self->f18);
     const u32 part = call_address(game, first_function, {first, self->f14, objects->f0, first_function}).v0;
     u32 second = part;
-    const u32 second_function = member_function(game, second, self->f1C, self->f20);
+    const u32 second_function = member_function(game, second, self->f1C, self->second_adjust);
     frame.close();
     return call_address(game, second_function, {second, value}).v0;
 }

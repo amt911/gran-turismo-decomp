@@ -87,7 +87,7 @@ GT_FUNCTION(0x089C8B14u, load_file_as_string, Word, (Game &game, Ptr<Object_089C
     put(game, frame.at(0x40u), word(game, frame.at(0x80u)));
     put(game, frame.at(0x44u), word(game, frame.at(0x84u)));
     if (word(game, frame.at(0x10u)) != 0u) {
-        result->f0 = empty_text;
+        result->text = empty_text;
     } else {
         const u32 found = word(game, frame.at(0x30u));
         create_chars_from_bytes(game, pointer_cast<mBlob>(&local_4), found, word(game, frame.at(0x20u)), frame.at(2u));

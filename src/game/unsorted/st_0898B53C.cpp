@@ -194,7 +194,7 @@ GT_FUNCTION(0x0898CC60u, mTextFace_line_height, Word, (Game &game, u32 destinati
         mTextFace_holder_from(game, address_of(object_holder), context);
         const Ptr<Object_0898CC60_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
-        const float value = get_line_height(game, address_of(object->fF0));
+        const float value = get_line_height(game, address_of(object->line_height));
         GT_LOCAL(u32, result, 8u);
         adhoc_new_float_object(game, address_of(result), value);
         const u32 built = result;

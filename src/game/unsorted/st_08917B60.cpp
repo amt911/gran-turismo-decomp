@@ -32,7 +32,7 @@ GT_FUNCTION(0x08917B60u, update_scene_for_online_race, Void, (Game &game, Ptr<Ob
                 const u32 second = call_virtual(game, object, 0x24u, {object, 0u}).v0;
                 const Ptr<Object_08917B60_found> found = find_selected_object_in_range(game, given_argument, second);
                 if (found != 0u) {
-                    const u32 found_flag = found->fB;
+                    const u32 found_flag = found->found_flag;
                     tail = found_flag != 0u;
                 }
             }
@@ -125,9 +125,9 @@ GT_FUNCTION(0x0891E93Cu, advance_timed_row_pose, Void, (Game &game, Ptr<float> r
 // (count at word(word(a0 + 4) + 0xC)) and the destination a2: kind 1 copies a1+1, kinds 0 and 2 copy from
 // word(a0 + 0x20) + mask * count through 0x08B79A88, and kind 2 then patches the bytes flagged in the bitmap at a1+1.
 GT_FUNCTION(0x08938808u, decode_row_by_header, Void, (Game &game, Ptr<Object_089382B0> object, Ptr<Object_08938808_1> header, Ptr<Object_0880D054_2> dst)) {
-    const Ptr<u8> bitmap = address_of(header->f1);
-    const u32 kind = u32(header->f0) >> 6;
-    const u32 mask = header->f0 & 0x3Fu;
+    const Ptr<u8> bitmap = address_of(header->bitmap);
+    const u32 kind = u32(header->kind) >> 6;
+    const u32 mask = header->kind & 0x3Fu;
     const u32 count = object->f4->data_size;
     if (kind == 1u) {
         gt_libc_memcpy(game, dst, bitmap, count);

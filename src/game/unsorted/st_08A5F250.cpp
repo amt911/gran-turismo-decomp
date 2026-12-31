@@ -28,8 +28,8 @@ GT_FUNCTION(0x08A5F250u, hULong_to_string, Word, (Game &game, Ptr<hULong> result
     GT_FRAME(0x20u);
     GT_LOCAL(u32, stream, 4u);
     func_08AAB5DC(game, &stream);
-    const u32 low = source->f18;  // read before the call's delay slot stores a3
-    append_unsigned_long(game, address_of(stream), 0u, low, source->f1C);
+    const u32 low = source->low_word;  // read before the call's delay slot stores a3
+    append_unsigned_long(game, address_of(stream), 0u, low, source->high_word);
     const Ptr<u32> text = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = stream;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A600E4u, compare_equal_2, Word, (Game &game, Ptr<Object_08A600E4
 // Stores into the holder out a new bool object from 0x08A97A6C telling whether self+0x14 differs from virtual slot 0x4C
 // of the object at *holder (a null object is reported through 0x08A5BB7C), then destroys the temporary holder.
 GT_FUNCTION(0x08A60168u, compare_not_equal_2, Word, (Game &game, Ptr<Object_08A60168> self, u32 out, u32, Ptr<Object_08A60168_3> object_holder)) {
-    const u32 object = object_holder->f0;
+    const u32 object = object_holder->object_ref;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 mine = self->f14;
@@ -114,10 +114,10 @@ GT_FUNCTION(0x08A61D78u, get_cursor_index, Word, (Game &game, Ptr<Object_08A61D7
     if (table == 0u) {
         return 0u;
     }
-    const Ptr<Object_08A61D78_owner> owner = table->f30;
-    const u32 end = self->f38;
+    const Ptr<Object_08A61D78_owner> owner = table->owner;
+    const u32 end = self->end;
     if (owner == 0u) gt_core_null_object_check(game);
-    const u32 base = owner->f1C;
+    const u32 base = owner->base;
     return static_cast<u32>(static_cast<s32>(end - base) >> 2);
 }
 

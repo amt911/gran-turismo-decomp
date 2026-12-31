@@ -150,7 +150,7 @@ GT_FUNCTION(0x0899CB44u, mScriptEvent_invoke_event_callback, Word, (Game &game, 
     const Ptr<Object_0899CB44_object> object = self->holder;
     visible.set(0u, object);
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0899CB44_table> table = object->f0;
+    const Ptr<Object_0899CB44_table> table = object->method_table;
     const u32 first = word(game, frame.at(0x14u));
     const u32 size = static_cast<u32>(signed_of(word(game, frame.at(0x18u)) - first) >> 2);
     low_word_before(game, table);
@@ -173,14 +173,14 @@ GT_FUNCTION(0x08A1CECCu, run_session_request, Word, (Game &game, Ptr<Object_08A1
     const Ptr<Object_08A1CDBC> inner = address_of(self->request);
     // The callees see the saved registers as the original sets them.
     VisibleRegisters visible(game);
-    const Ptr<u8> text_a = block->f0;
-    const Ptr<u8> text_b = block->f4;
-    const Ptr<u8> text_c = block->f8;
+    const Ptr<u8> text_a = block->text_a;
+    const Ptr<u8> text_b = block->text_b;
+    const Ptr<u8> text_c = block->text_c;
     // The slot and the masked flag are spilled to the frame and read back after the calls.
     local_0 = slot;
     local_4 = flag & 0xFFu;
-    const u32 extra_b = block->f10;
-    const u32 extra_a = block->fC;
+    const u32 extra_b = block->extra_b;
+    const u32 extra_a = block->extra_a;
     visible.set(0u, first);
     visible.set(1u, text_a);
     visible.set(2u, text_b);

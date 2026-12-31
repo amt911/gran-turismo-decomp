@@ -50,8 +50,8 @@ GT_FUNCTION(0x08B83B50u, decode_adpcm_block, Word, (Game &game, Ptr<u16> output,
     const u32 shift = header & 0xFu;
     const s32 coefficient_old = static_cast<s8>(u8_at(game, kFilters + filter));
     const s32 coefficient_new = static_cast<s8>(u8_at(game, kFilters + filter + 5u));
-    s32 previous = history->f0;
-    s32 before_previous = history->f2;
+    s32 previous = history->previous;
+    s32 before_previous = history->before_previous;
     u32 result = 7u;
     if (flags != 7u) {
         auto clamp16 = [](s32 value) { return std::min<s32>(std::max<s32>(value, -0x8000), 0x7FFF); };
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08B83B50u, decode_adpcm_block, Word, (Game &game, Ptr<u16> output,
             before_previous = low_sample;
             previous = high_sample;
         }
-        history->f2 = static_cast<u32>(low_sample);
-        history->f0 = static_cast<u32>(high_sample);
+        history->before_previous = static_cast<u32>(low_sample);
+        history->previous = static_cast<u32>(high_sample);
         result = flags;
     }
     return result;

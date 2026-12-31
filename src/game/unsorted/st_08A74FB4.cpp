@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A75DB8u, join_leading_names_into_last, Void, (Game &game, Ptr<Ob
     const s32 joined = count - 1;
     for (s32 index = 0;;) {
         const Ptr<Object_08A75DB8_element> element = word(game, vector->f0[0u] + index * 4u);
-        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&stream), address_of(element->f4));
+        append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&stream), address_of(element->name_string));
         if (++index == joined) break;
         String_append_text(game, pointer_cast<Object_08BEED1C>(&stream), text_08CB0DD0, 2u);
     }
@@ -125,14 +125,14 @@ GT_FUNCTION(0x08A777CCu, hObject_serialize, Word, (Game &game, u32 out, u32 key)
 GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Object_08A79DD4> self, Ptr<Object_08A75410_1> result, Ptr<u32> key, Ptr<u32> source)) {
     u32 returned = 0u;
     GT_FRAME(0x40u);
-    const Ptr<Object_089BA6E8_2> map = self->f10;
+    const Ptr<Object_089BA6E8_2> map = self->map;
     if (map == 0u) {
         const u32 temporary = frame.at(8u);
         Holder_make_empty(game, temporary);
         hand_over_098(game.rt, game.ctx, result, temporary);
     } else {
         const Ptr<Object_08B5F174> node = find_exact_tree_node(game, map, key);
-        if (self->f10 + 4u == node) {
+        if (self->map + 4u == node) {
             const u32 temporary = frame.at(0xCu);
             Holder_make_empty(game, temporary);
             hand_over_098(game.rt, game.ctx, result, temporary);
@@ -154,11 +154,11 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
             }
         }
     }
-    const u32 found = result->f0;
+    const u32 found = result->cached_value;
     if (found != 0u) return found;
     Ptr<Object_08838DA8_1> item = *source;
     if (item == 0u) return found;
-    if (self->f10 == 0u) {
+    if (self->map == 0u) {
         const Ptr<Object_089BA6E8_2> header = allocate_memory(game, 0x240u, 4u);
         const Ptr<Object_08B5F174> end_node = header + 4u;
         header->member_list.fC = pointer_cast<Object_08B93AE8_result>(end_node);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
         header->member_list.f0 = 0u;
         header->member_list.f4 = 0u;
         header->member_list.f8 = pointer_cast<Object_08B93AE8_result>(end_node);
-        self->f10 = header;
+        self->map = header;
         item = *source;
     }
     check_object_098(game.rt, game.ctx, item, text_08CB0E38);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
         call_virtual(game, item, 0x60u, {temporary, item});
         hand_over_098(game.rt, game.ctx, result, temporary);
     }
-    const Ptr<Object_089BA6E8_2> cache = self->f10;
+    const Ptr<Object_089BA6E8_2> cache = self->map;
     const Ptr<Object_08B5F174> hint = find_tree_lower_bound(game, cache, key);
     Ptr<Object_08B5F174> node = hint;
     if (hint == cache + 4u || *key < hint->entry.f0) {
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A79DD4u, get_or_create_cached_value, Word, (Game &game, Ptr<Obje
     } else {
         returned = 0u;  // the failed key comparison
     }
-    if (node + 0x14u != result) return gt_core_holder_reset(game, node + 0x14u, result->f0);
+    if (node + 0x14u != result) return gt_core_holder_reset(game, node + 0x14u, result->cached_value);
     return returned;
 }
 
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08A7B770u, Class_08CD40C8_build_description_text, Word, (Game &gam
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = append_c_string_3(game, address_of(text), name);
     append_c_string_3(game, stream, table_build_description_stream_text_2);
-    const u32 member = object->f14;
+    const u32 member = object->member;
     if (member == 0u) {
         append_c_string_3(game, address_of(text), text_08CB12F4);
     } else {

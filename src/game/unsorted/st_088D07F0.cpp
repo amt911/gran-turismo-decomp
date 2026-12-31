@@ -217,11 +217,11 @@ GT_FUNCTION(0x088D13E0u, update_passage_state_machine, Void, (Game &game, Ptr<Ob
 
     if (inside <= 0) return;
     compute_view_from_track(game, word(game, frame.at(0x30u)), frame.at(0xCu), frame.at(0x18u), 6u, holder->current_position, 0.0f);
-    const Ptr<Object_088D13E0_vtable> vtable = scene->f0;
-    const u32 method = vtable->f3C;
+    const Ptr<Object_088D13E0_vtable> vtable = scene->method_table;
+    const u32 method = vtable->method;
     low_word_before(game, method);
     const Ptr<Object_088D13E0_bounds> bounds = call_address(game, method, {scene}).v0;
-    const float span = bounds->f4 - float_at(game, frame.at(0x1Cu));
+    const float span = bounds->bound - float_at(game, frame.at(0x1Cu));
     // a1 goes on to 0x088D2DE0 as the virtual call left it.
     const float movement = normalize_angle(game, span);
     if (!(std::fabs(first_delta) < std::fabs(second_delta))) return;

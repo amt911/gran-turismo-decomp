@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B64188u, delete_all_listed_mutexes, Void, (Game &game)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B64188_node> node = g_mutex_list_head;
     while (node != 0u) {
-        platform::delete_mutex(game, node->f0);
+        platform::delete_mutex(game, node->mutex);
         node = node->f4;
     }
     g_mutex_list_head = 0u;
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08B64374u, RecursiveInit_destroy_and_free, Void, (Game &game, Ptr<
 
 // cxa_guard_release(this): the byte +1 decremented, the byte +0 = 1, then func_08B64344 (tail call).
 GT_FUNCTION(0x08B64494u, cxa_guard_release, DoubleWord, (Game &game, Ptr<Object_08B64494> self)) {
-    self->f1 = static_cast<u8>(self->f1 - 1u);
-    self->f0 = 1u;
+    self->lock_count = static_cast<u8>(self->lock_count - 1u);
+    self->is_initialized = 1u;
     return func_08B64344(game);
 }
 
@@ -284,13 +284,13 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
     }
     return catching(game, [&]() -> u32 {
         const Ptr<Object_08B649D4_base> base = stream + word(game, stream->base_pointer - 0xCu);
-        const Ptr<Object_08B649D4_buffer> buffer = base->f78;
+        const Ptr<Object_08B649D4_buffer> buffer = base->buffer;
 
         // The byte at the get pointer, or the answer of slot 0x24 (underflow) when the window is empty.
         const auto current_byte = [&]() -> u32 {
             const Ptr<Object_08B649D4_at_> at = buffer->f8;
-            if (at < buffer->fC) return at->f0;
-            return call_pointer(game, buffer->f0->f24, {buffer}).v0;
+            if (at < buffer->end) return at->character;
+            return call_pointer(game, buffer->vtable->f24, {buffer}).v0;
         };
 
         u32 current = current_byte();
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
             const s32 skipped = static_cast<s32>(stream->f4);
             if (skipped < count && current != 0xFFFFFFFFu) {
                 const Ptr<Object_08B649D4_at_> at = buffer->f8;
-                const u32 end = buffer->fC;
+                const u32 end = buffer->end;
                 const s32 available = static_cast<s32>(end - at);
                 const s32 wanted = count - skipped;
                 const s32 chunk = wanted < available ? wanted : available;
@@ -308,10 +308,10 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
                     stream->f4 = static_cast<u32>(skipped) + 1u;
                     u32 taken;
                     if (at < end) {
-                        taken = at->f0;
+                        taken = at->character;
                         buffer->f8 = at + 1u;
                     } else {
-                        taken = call_pointer(game, buffer->f0->f28, {buffer}).v0;
+                        taken = call_pointer(game, buffer->vtable->f28, {buffer}).v0;
                     }
                     current = taken + 1u == 0u ? 0xFFFFFFFFu : current_byte();
                     continue;
@@ -320,10 +320,10 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
                 buffer->f8 = moved;
                 stream->f4 = static_cast<u32>(skipped + chunk);
                 if (!(moved < end)) {
-                    current = call_pointer(game, buffer->f0->f24, {buffer}).v0;
+                    current = call_pointer(game, buffer->vtable->f24, {buffer}).v0;
                     continue;
                 }
-                current = moved->f0;
+                current = moved->character;
                 if (skipped + chunk < count) continue;
             }
             if (count == 0x7FFFFFFF && current != 0xFFFFFFFFu) {
@@ -334,7 +334,7 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
             break;
         }
         if (widened) stream->f4 = 0x7FFFFFFFu;
-        if (current == 0xFFFFFFFFu) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+        if (current == 0xFFFFFFFFu) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->state_flags | 2u);
         return stream;
     }, [&](u32 exception) -> u32 {
         mark_stream(game, stream, exception);
@@ -348,7 +348,7 @@ GT_FUNCTION(0x08B64CC0u, func_08B64CC0, Word, (Game &)) {
 
 // Case flip by the table at +0x18: adds 0x20 to the character when bit 0 of its table entry is set.
 GT_FUNCTION(0x08B64E44u, Ctype_do_tolower_one, Word, (Game &game, Ptr<Object_08B64E44> self, u32 code)) {
-    const u32 table = self->f18;
+    const u32 table = self->table;
     const u32 character = static_cast<u32>(static_cast<s8>(code));
     const u32 flags = static_cast<u32>(static_cast<s8>(u8_at(game, table + (character & 0xFFu))));
     u32 result = character;
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08B64F8Cu, func_08B64F8C, Void, (Game &)) {
 
 // Ctype_do_tolower_one with other constants:
 GT_FUNCTION(0x08B64F94u, Ctype_do_toupper_one, Word, (Game &game, Ptr<Object_08B64F94> self, u32 code)) {
-    const u32 table = self->f18;
+    const u32 table = self->table;
     const u32 character = static_cast<u32>(static_cast<s8>(code));
     const u32 flags = static_cast<u32>(static_cast<s8>(u8_at(game, table + (character & 0xFFu))));
     u32 result = character;
@@ -513,7 +513,7 @@ GT_FUNCTION(0x08B659B4u, build_float_format_spec, Void, (Game &game, Ptr<Object_
     } else {
         conversion = upper ? 'G' : 'g';
     }
-    conversion_at->f0 = conversion;
+    conversion_at->conversion = conversion;
     conversion_at->f1 = 0u;
 }
 

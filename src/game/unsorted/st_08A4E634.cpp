@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A4F8B4u, open_font_2, Word, (Game &game, Ptr<Object_08A4F76C> ob
     } else {
         constexpr Ptr<Object_08A4F8B4_entry> table = &g_font_entry_table;  // entries of 0x14 bytes, the key at +0x10
         gt_libc_memset(game, block, 0u, 0xA8u);
-        Ptr<Object_08838DA8_1> key = table->f10;
+        Ptr<Object_08838DA8_1> key = table->key;
         put(game, block, 0x41200000u);  // 10.0f
         put16(game, frame.at(0x1Eu), 2u);
         put16(game, frame.at(0x18u), 0u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A4F8B4u, open_font_2, Word, (Game &game, Ptr<Object_08A4F76C> ob
         for (Ptr<Object_08A4F8B4_entry> entry = table; key != 0u;) {
             if (compare_with_c_string(game, object, key) == 0u) {
                 const u32 field_C = entry->fC;
-                const u32 scale = entry->f4;
+                const u32 scale = entry->scale;
                 const u32 field_0 = entry->f0;
                 const u32 field_8 = entry->f8;
                 put(game, block, scale);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A4F8B4u, open_font_2, Word, (Game &game, Ptr<Object_08A4F76C> ob
                 break;
             }
             ++entry;
-            key = entry->f10;
+            key = entry->key;
         }
         const u32 prepared = platform::font_find_optimum_font(game, handle, block, address_of(status));
         if (status == 0u) {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08A50B8Cu, begin_drawing, Void, (Game &game, Ptr<Object_08A4CDD8> 
     object->first_palette = 0u;
     object->second_palette = 0u;
     object->previous_palette = 0u;
-    object->row.f0 = 0u;
+    object->row.row_kind = 0u;
     render::enable(game, 0x8002u);
     render::enable(game, 2u);
     render::disable(game, 0x6Du);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A50B8Cu, begin_drawing, Void, (Game &game, Ptr<Object_08A4CDD8> 
     const float height = static_cast<float>(s32_at(game, frame.at(0xCu)));
     object->width = width / divisor_x;
     const Ptr<Object_08A50B8C_current> current = g_game_global;
-    object->height = height / current->fC;
+    object->height = height / current->scale;
 }
 
 // Sets up the object at a0: makes a temporary string, passes it to the object's virtual +0x108, releases it, replaces the
@@ -265,15 +265,15 @@ GT_FUNCTION(0x08A54830u, stStructure_get_member_value, Word, (Game &game, Ptr<st
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, self);
-    const Ptr<Object_08A54830_node> node = find_structure_member_node(game, address_of(tree->f38), key);
+    const Ptr<Object_08A54830_node> node = find_structure_member_node(game, address_of(tree->member_tree), key);
     if (node == tree + 0x3Cu) {
         return self;
     }
-    const Ptr<Object_08A54830_cell> cell = address_of(node->f14);
+    const Ptr<Object_08A54830_cell> cell = address_of(node->cell);
     const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
     const Ptr<Object_08A54830_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
-    construct_st_record(game, address_of(local_0), address_of(entry->fC), address_of(strings->f18), position);
+    construct_st_record(game, address_of(local_0), address_of(entry->key), address_of(strings->string_table), position);
     const Ptr<Object_08A54104_1> list = local_0;
     if (list == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, copy, 4u);
@@ -291,11 +291,11 @@ GT_FUNCTION(0x08A54958u, stStructure_lookup_structure_entry, Word, (Game &game, 
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A54958_node> node = find_structure_member_node(game, address_of(self->member_tree), key);
     if (node == self + 0x3Cu) return node;
-    const Ptr<Object_08A54958_cell> cell = address_of(node->f14);
+    const Ptr<Object_08A54958_cell> cell = address_of(node->cell);
     const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
     const Ptr<Object_08A54958_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
-    construct_st_record(game, address_of(local_0), address_of(entry->fC), address_of(strings->f18), position);
+    construct_st_record(game, address_of(local_0), address_of(entry->key), address_of(strings->string_table), position);
     const Ptr<Object_08A54104_1> list = local_0;
     if (list == 0u) gt_core_null_object_check(game);
     set_record_value_2(game, list, output);

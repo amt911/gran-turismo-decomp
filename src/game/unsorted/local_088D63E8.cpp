@@ -54,7 +54,7 @@ GT_FUNCTION(0x088D63E8u, construct_from_source_slot, Void, (Game &game, Ptr<Obje
 
     const Ptr<Object_088D63E8_record> record = static_cast<u32>(operator_new(game, 0x118u));
     func_088EF524(game, address_of(record->f82));
-    holder->f0 = record;
+    holder->record = record;
     // The function-local static: constructed on first use.
     if (s8_at(game, kGuard) == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {

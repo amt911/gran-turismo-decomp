@@ -234,8 +234,8 @@ GT_FUNCTION(0x08B8F81Cu, insert_shared_record, Void, (Game &game, Ptr<Object_08B
     constexpr u32 kMaxRecords = (0x0FFFu << 16) | 0xFFFFu;
     GT_FRAME(0x60u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08B8F81C_end> end = vector->f4;
-    if (end == vector->f8) {
+    const Ptr<Object_08B8F81C_end> end = vector->end;
+    if (end == vector->capacity) {
         // Full: grow.
         const Ptr<Object_08B8F680> begin = vector->f0;
         const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
@@ -259,47 +259,47 @@ GT_FUNCTION(0x08B8F81Cu, insert_shared_record, Void, (Game &game, Ptr<Object_08B
         Ptr<Object_08B8F81C_first> first = uninitialized_copy_shared_entries(game, vector->f0, position, buffer);
         if (first != 0u) {
             first->f0 = value->f0;
-            const u32 shared_a = value->f4;
-            first->f4 = shared_a;
+            const u32 shared_a = value->shared_a;
+            first->shared_a = shared_a;
             add_reference(game, shared_a);
             first->f8 = value->f8;
-            const u32 shared_b = value->fC;
-            first->fC = shared_b;
+            const u32 shared_b = value->shared_b;
+            first->shared_b = shared_b;
             add_reference(game, shared_b);
         }
-        const Ptr<Object_08B8F81C_end> tail_end = uninitialized_copy_shared_entries(game, position, vector->f4, address_of(first->f10));
+        const Ptr<Object_08B8F81C_end> tail_end = uninitialized_copy_shared_entries(game, position, vector->end, address_of(first->f10));
         const Ptr<Object_08B8F680> old_begin = vector->f0;
-        destroy_shared_entry_range(game, old_begin, vector->f4, sp);
+        destroy_shared_entry_range(game, old_begin, vector->end, sp);
         if (vector->f0 != 0u) gt_libc_free(game, vector->f0);
-        vector->f8 = buffer + bytes;
-        vector->f4 = tail_end;
+        vector->capacity = buffer + bytes;
+        vector->end = tail_end;
         vector->f0 = buffer;
         return;
     }
     if (end != 0u) {
         const Ptr<Object_08B8F81C_last> last = end - 0x10u;
         end->f0 = last->f0;
-        const u32 shared_a = last->f4;
-        end->f4 = shared_a;
+        const u32 shared_a = last->shared_a;
+        end->shared_a = shared_a;
         add_reference(game, shared_a);
         end->f8 = last->f8;
-        const u32 shared_b = last->fC;
-        end->fC = shared_b;
+        const u32 shared_b = last->shared_b;
+        end->shared_b = shared_b;
         add_reference(game, shared_b);
     }
-    vector->f4 = vector->f4 + 0x10u;
+    vector->end = vector->end + 0x10u;
     // The temporary copy of the record (a use taken of each shared part).
     const u32 temp_raw_a = value->f0;
-    const u32 temp_shared_a = value->f4;
+    const u32 temp_shared_a = value->shared_a;
     put(game, sp + 0x14u, temp_shared_a);
     put(game, sp + 0x10u, temp_raw_a);
     add_reference(game, temp_shared_a);
-    const u32 temp_shared_b = value->fC;
+    const u32 temp_shared_b = value->shared_b;
     put(game, sp + 0x1Cu, temp_shared_b);
     const u32 temp_raw_b = value->f8;
     put(game, sp + 0x18u, temp_raw_b);
     add_reference(game, temp_shared_b);
-    const Ptr<Object_08B8F81C_end> new_end = vector->f4;
+    const Ptr<Object_08B8F81C_end> new_end = vector->end;
     Ptr<Object_08B8F81C_source> source_end = new_end - 0x20u; // s5
     const s32 count = static_cast<s32>(source_end - position) >> 4;
     put(game, sp + 0x20u, static_cast<u32>(count));
@@ -307,13 +307,13 @@ GT_FUNCTION(0x08B8F81Cu, insert_shared_record, Void, (Game &game, Ptr<Object_08B
         u32 destination = new_end - 0x10u;
         Ptr<Object_08B8F81C_source> source = source_end - 0x10u;
         for (s32 done = 0; done != count; ++done) {
-            const u32 raw = source->f0;
+            const u32 raw = source->raw_value;
             destination -= 0x10u;
             Ptr<Object_08B8F81C_destination>(destination)->f0 = raw;
             source_end = source;
-            assign_reference(game, destination + 4u, source->f4);
+            assign_reference(game, destination + 4u, source->shared_a);
             Ptr<Object_08B8F81C_destination>(destination)->f8 = source->f8;
-            assign_reference(game, destination + 0xCu, source->fC);
+            assign_reference(game, destination + 0xCu, source->shared_b);
             source = source_end - 0x10u;
         }
     }

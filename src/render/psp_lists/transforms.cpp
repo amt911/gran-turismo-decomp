@@ -150,8 +150,8 @@ GT_FUNCTION(0x08B5A878u, draw_flat_rectangle, Word, (Game &game, Ptr<Object_08B5
     const float from_y = from->y;
     first->z = 0.0f;
     first->y = from_y;
-    second->f0 = color;
-    second->f4 = to->x;
+    second->color = color;
+    second->to_x = to->x;
     const float to_y = to->y;
     second->fC = 0u;
     second->f8 = to_y;

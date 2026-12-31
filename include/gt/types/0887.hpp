@@ -641,7 +641,7 @@ GT_STRUCT(Object_088737EC, 0x171c) {
     GT_MEMBER(u32, first_cached_value, 0xb8c);
     GT_MEMBER(u32, second_cached_value, 0xb90);
     GT_MEMBER(Object_0889FBA0, rotation, 0xc08);
-    GT_MEMBER(u32, f16E0, 0x16e0);
+    GT_MEMBER(u32, flags, 0x16e0);
     GT_MEMBER(Ptr<Object_08AF8590>, active_node, 0x16e4);
     GT_MEMBER(float, f16E8, 0x16e8);
     GT_MEMBER(u32, f16EC, 0x16ec);

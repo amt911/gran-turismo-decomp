@@ -32,7 +32,7 @@ GT_FUNCTION(0x08C676F0u, NumPut_do_put_pointer, DoubleWord, (Game &game, Ptr<Obj
     GT_FRAME(0x50u);
     const u32 old = format->flags;
     const u32 first = source->f0;
-    const u32 extra = source->f4;
+    const u32 extra = source->extra;
     format->flags = (old & 0xFFFFBFA5u) | 0x208u;
     put(game, frame.at(0x10u), first);
     put8(game, frame.at(0x14u), extra);

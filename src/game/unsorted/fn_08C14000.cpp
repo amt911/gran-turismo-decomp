@@ -140,7 +140,7 @@ GT_FUNCTION(0x08C147E4u, func_08C147E4, Word, (Game &game, u32 self)) {
 
 // Low bit of the halfword at self+0x62.
 GT_FUNCTION(0x08C147ECu, mActor_get_initial_playing, Word, (Game &game, Ptr<Object_08C147EC> self)) {
-    const u32 flags = self->f62;
+    const u32 flags = self->flags;
     return flags & 0x1u;
 }
 
@@ -336,14 +336,14 @@ GT_FUNCTION(0x08C151A8u, Class_08CD0398_call_chained_method_with_byte, Word, (Ga
         const Ptr<Object_08C151A8_adjusted> adjusted = object + static_cast<u32>(static_cast<s32>(flags) >> 1);
         const u32 pointer = self->f14;
         u32 getter = pointer;
-        if ((flags & 1u) != 0u) getter = word(game, adjusted->f0 + pointer);
+        if ((flags & 1u) != 0u) getter = word(game, adjusted->base + pointer);
         const u32 value = call_pointer(game, getter, {adjusted, object, pointer}).v0;
         const u32 second_flags = self->second_flags;
         receiver = value + static_cast<u32>(static_cast<s32>(second_flags) >> 1);
         if ((second_flags & 1u) != 0u) {
             const u32 offset = self->offset;
-            slot = receiver->f0 + offset;
-            method = slot->f0;
+            slot = receiver->base + offset;
+            method = slot->method;
         } else {
             method = self->offset;
         }
@@ -371,8 +371,8 @@ GT_FUNCTION(0x08C15C70u, register_actor_property_with_pair, Word, (Game &game, P
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C15B68_2, local_0, 0u);
     GT_LOCAL(Object_08C15B68_4, local_8, 8u);
-    const u32 pair_second = pair->f4;
-    const u32 pair_first = pair->f0;
+    const u32 pair_second = pair->pair_second;
+    const u32 pair_first = pair->pair_first;
     const u32 method_second = g_08C8E17C;
     const u32 method_first = method_08C8E178[0u];
     local_8.f4 = pair_second;

@@ -83,16 +83,16 @@ GT_FUNCTION(0x08C4F70Cu, is_code_point_accepted, Word, (Game &game, Ptr<Object_0
     if (value == 0) {
         return 0u;
     }
-    Ptr<Object_08C4F70C_range> range = filter->f8;
-    const s32 count = signed_of(filter->fC - range) >> 3;
+    Ptr<Object_08C4F70C_range> range = filter->range_begin;
+    const s32 count = signed_of(filter->range_end - range) >> 3;
     if (count > 0) {
         for (s32 index = 0; index != count; ++index, ++range) {
-            if (!(value < range->f0) && !(range->f4 < value)) {
-                return filter->f14;
+            if (!(value < range->lower_bound) && !(range->upper_bound < value)) {
+                return filter->inverted;
             }
         }
     }
-    return filter->f14 ^ 1u;
+    return filter->inverted ^ 1u;
 }
 
 // visit(object, count, source, visitor): for index = count - 1 down to 1 calls visitor(object, index, n), n being
@@ -179,12 +179,12 @@ GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C5136
         if (value_flag != position_flag) {
             before = position_flag ? 1u : 0u;
         } else {
-            const s32 length = signed_of(value->string_data.f4);
+            const s32 length = signed_of(value->string_data.key_length);
             const s32 other_length = signed_of(position->entry.f8);
             if (length < other_length) {
                 before = 1u;
             } else if (!(other_length < length) && length > 0) {
-                const Ptr<u8> data = value->string_data.f0;
+                const Ptr<u8> data = value->string_data.key_data;
                 const Ptr<Object_08A5D460> other_data = position->entry.key;
                 for (s32 index = 0; index != length; ++index) {
                     const u32 byte = data[index];
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C5136
     const Ptr<Object_08C34990_part> payload = address_of(node->entry);
     if (payload != 0u) {
         const u32 flag = value->f0;
-        const u32 length = value->string_data.f4;
+        const u32 length = value->string_data.key_length;
         put8(game, node + 0x10u, flag);
         node->entry.key = 0u;
         node->entry.f8 = length;

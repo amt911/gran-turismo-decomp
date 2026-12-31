@@ -78,7 +78,7 @@ GT_FUNCTION(0x0890AD68u, open_entry_by_key, Word, (Game &game, Ptr<Object_0890AD
         return 0u;
     }
     object->f0 = 0x1u;
-    object->f4 = handle;
+    object->handle = handle;
     object->f8 = 0x20u;
     const u32 value = find_entry_tag_by_key(game, g_entry_key, third);
     word_pointer->f0 = value;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0890B0B8u, is_named_bit_set, Word, (Game &game, Ptr<Object_0890B0B
     const Ptr<Object_0890B0B8_object> object = self->f0;
     const u32 bit = find_flag_bit_index(game, value);
     const u32 mask = 1u << (bit & 31u);
-    const u32 bits = object->f0;
+    const u32 bits = object->bits;
     return (bits & mask) != 0u ? 1u : 0u;
 }
 
@@ -105,7 +105,7 @@ GT_FUNCTION(0x0890B0F4u, set_named_bit, Void, (Game &game, Ptr<Object_0890B0F4> 
     const Ptr<Object_0890B0F4_object> object = holder->f0;
     const u32 bit = find_flag_bit_index(game, item);
     const u32 mask = 1u << (bit & 31u);
-    object->f0 = flag != 0u ? (object->f0 | mask) : (object->f0 & ~mask);
+    object->bits = flag != 0u ? (object->bits | mask) : (object->bits & ~mask);
 }
 
 // Stores a clamped level byte at 0x08CDD81C + self*24 + index: level is 0x08B664A0() truncated to a signed byte, kept in

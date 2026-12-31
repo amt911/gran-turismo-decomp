@@ -24,7 +24,7 @@ using namespace st_088F381C_r2058;
 // f12 the key shifted by +0x14 when negative): returns the last index whose key is below f12, or 0 when fewer than two.
 GT_FUNCTION(0x08900F94u, find_key_index_before, Word, (Game &game, Ptr<Object_08900DE8> self, float x)) {
     const Ptr<Object_08900F94_table> table = self->table;
-    const float first_key = table->f24;
+    const float first_key = table->first_key;
     x -= first_key;
     const bool wrapped = x < 0.0f;
     const s32 count = signed_of(self->row_count);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08900F94u, find_key_index_before, Word, (Game &game, Ptr<Object_08
     do {
         // The sum wraps as `addu` does.
         const s32 mid = signed_of(static_cast<u32>(high) + static_cast<u32>(low)) / 2;
-        float key = table[mid].f24 - first_key;
+        float key = table[mid].first_key - first_key;
         if (key < 0.0f) key += self->wrap_period;
         if (key < x) {
             low = signed_of(static_cast<u32>(mid) + 1u);
@@ -51,8 +51,8 @@ GT_FUNCTION(0x08900F94u, find_key_index_before, Word, (Game &game, Ptr<Object_08
 // Adds a1 to the byte-swapped word at object + 4 and stores the byte-swapped sum back; tail-calls 0890815C(sum, a1) with
 // the object left in v0.
 GT_FUNCTION(0x08907634u, add_offset_and_relocate, Void, (Game &game, Ptr<Object_08907634> object, u32 amount)) {
-    const Ptr<Object_0890815C> sum = __builtin_bswap32(object->f4) + amount;
-    object->f4 = __builtin_bswap32(sum);
+    const Ptr<Object_0890815C> sum = __builtin_bswap32(object->offset) + amount;
+    object->offset = __builtin_bswap32(sum);
     relocate_resource(game, sum);
 }
 
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Objec
     u32 parent = 0u;
     u32 level = 1u;
     for (;;) {
-        const u32 flags = node->f0;
+        const u32 flags = node->flags;
         const u32 count = flags & 3u;
         if (count == 0u) {
             (void)(record(parent));
@@ -161,12 +161,12 @@ GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Objec
                     psp_mul(inverse_span, psp_mul(delta, control[following_index + 3u]));
                 const u32 new_level = parent == level + 1u ? level + 2u : level + 1u;
                 const Ptr<Object_08908A14_target> target = record(new_level);
-                target->f14[index] = node_value;
-                target->f14[previous_index] = previous_value;
-                target->fC = level;
-                target->f8 = resume;
-                target->f14[following_index] = following_value;
-                target->f10 = psp_mul(inverse_span, delta);
+                target->node_values[index] = node_value;
+                target->node_values[previous_index] = previous_value;
+                target->level = level;
+                target->resume = resume;
+                target->node_values[following_index] = following_value;
+                target->normalized_delta = psp_mul(inverse_span, delta);
                 level = new_level;
                 node = next;
             }
@@ -174,9 +174,9 @@ GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Objec
         if (node == 0u) {
             // Back to the level below.
             const Ptr<Object_08908A14_top> top = record(level);
-            node = top->f8;
+            node = top->node;
             parent = level;
-            level = top->fC;
+            level = top->level;
             if (node == 0u) {
                 return 0u;
             }

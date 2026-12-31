@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B46444u, Class_08CDAAB8_store_name_in_free_slot, Word, (Game &ga
         Ptr<Object_08B3F7CC> record = self + 0x489Cu;
         for (u32 index = 0u; index != 8u; ++index) {
             if (has_nonzero_key(game, record) == 0u) {
-                copy_record_4(game, record, address_of(object->f1A));
+                copy_record_4(game, record, address_of(object->name));
                 break;
             }
             ++record;

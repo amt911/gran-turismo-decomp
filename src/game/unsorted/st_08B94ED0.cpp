@@ -148,22 +148,22 @@ GT_FUNCTION(0x08B99550u, find_last_char, Word, (Game &game, Ptr<Object_089F09EC_
 // Vector of words {begin, end, capacity end}: inserts *value (a2) before position (a1), doubling the storage when full.
 GT_FUNCTION(0x08B9A5C4u, insert_word_into_growing_vector, Void, (Game &game, Ptr<Object_08B9A5C4> vector, Ptr<Object_08B9A5C4_1> position, Ptr<Object_08B9A5C4_2> value)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08B9A5C4_cursor> end = vector->f4;
-    if (end != vector->f8) {
+    const Ptr<Object_08B9A5C4_cursor> end = vector->end;
+    if (end != vector->capacity) {
         Ptr<Object_08B9A5C4_cursor> cursor = end;
         if (end != 0u) {
             end->f0 = word(game, end - 4u);
-            cursor = vector->f4;
+            cursor = vector->end;
         }
         const u32 last = cursor - 4u;
-        vector->f4 = cursor + 4u;
+        vector->end = cursor + 4u;
         const u32 bytes = (last - position) & ~3u;
         const u32 inserted = value->float_bits;
         gt_libc_memmove(game, cursor - bytes, pointer_cast<u8>(position), bytes);
         position->f0 = inserted;
         return;
     }
-    const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
+    const u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2);
     if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CA0058);
     u32 bytes = 4u;  // one element for an empty vector
     if (size != 0u) {
@@ -171,15 +171,15 @@ GT_FUNCTION(0x08B9A5C4u, insert_word_into_growing_vector, Void, (Game &game, Ptr
         bytes = count < size ? 0xFFFFFFFCu : count * 4u;
     }
     const Ptr<u32> block = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_08B9A5C4_middle> middle = copy_words_skipping_null(game, vector->f0, position, block);
+    const Ptr<Object_08B9A5C4_middle> middle = copy_words_skipping_null(game, vector->begin, position, block);
     if (middle != 0u) middle->f0 = value->float_bits;
-    const Ptr<Object_08B9A5C4_cursor> new_end = copy_words_skipping_null(game, address_of(position->f0), vector->f4, address_of(middle->f4));
-    func_08B9A584(game, vector->f0, vector->f4);
-    const Ptr<u32> old_begin = vector->f0;
+    const Ptr<Object_08B9A5C4_cursor> new_end = copy_words_skipping_null(game, address_of(position->f0), vector->end, address_of(middle->f4));
+    func_08B9A584(game, vector->begin, vector->end);
+    const Ptr<u32> old_begin = vector->begin;
     if (old_begin != 0u) gt_libc_free(game, old_begin);
-    vector->f8 = block + bytes;
-    vector->f4 = new_end;
-    vector->f0 = block;
+    vector->capacity = block + bytes;
+    vector->end = new_end;
+    vector->begin = block;
 }
 
 // One-time initialiser behind the guard byte 0x08D75680: fills in the object of 0x08B9BCB8 and hands it to 0x08B18DFC.

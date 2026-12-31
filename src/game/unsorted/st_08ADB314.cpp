@@ -41,10 +41,10 @@ GT_FUNCTION(0x08ADC0F8u, get_indexed_string, Word, (Game &game, u32 self, s32 in
     const Ptr<Object_08ADC0F8_record> record = get_live_record(game, self, text_08C90E8C);
     Ptr<s8> answer = 0u;
     if (record != 0u) {
-        const Ptr<Object_08ADC0F8_table> table = record->f68;
-        if (table != 0u && index >= 0 && index <= signed_of(record->f6C - 1u)) {
-            const u32 offset = table->f10[index].f0;
-            answer = offset != 0u ? record->f14 + offset : table_entry_default_text.address;
+        const Ptr<Object_08ADC0F8_table> table = record->table;
+        if (table != 0u && index >= 0 && index <= signed_of(record->count - 1u)) {
+            const u32 offset = table->entries[index].f0;
+            answer = offset != 0u ? record->string_base + offset : table_entry_default_text.address;
         }
     }
     return answer;
@@ -95,8 +95,8 @@ GT_FUNCTION(0x08ADC348u, find_attribute_data, Word, (Game &game, u32 self, u32 s
             const u32 offset = named->f4;
             answer = offset != 0u ? record->f14 + offset : table_entry_default_text.address;
         }
-    } else if ((g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C90D44, 0x446u, text_08C90ED0, selector);
+    } else if ((g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C90D44, 0x446u, text_08C90ED0, selector);
     }
     return answer;
 }

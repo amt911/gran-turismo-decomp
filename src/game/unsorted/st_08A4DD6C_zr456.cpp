@@ -51,10 +51,10 @@ GT_FUNCTION(0x08A4DD6Cu, relocate_and_place_textures, Void, (Game &game, Ptr<Obj
     Ptr<Object_0890153C> record = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 end = self + self->fC;
-        record = self + self->f8;
-        self->fC = end;
-        self->f8 = record;
+        const u32 end = self + self->end_offset;
+        record = self + self->record_offset;
+        self->end_offset = end;
+        self->record_offset = record;
         relocate_track_block(game, record, 0u);
     }
     place_all_textures(game, record, 0xFFFFFFFFu);
@@ -134,8 +134,8 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
                 const Ptr<Object_08A8FA4C_changed> changed = iterator;
                 if (changed == 0u) gt_core_null_object_check(game);
                 const u32 label = self->label;
-                String_assign(game, address_of(changed->f18), address_of(self->f74));
-                changed->f1C = label;
+                String_assign(game, address_of(changed->text), address_of(self->f74));
+                changed->label = label;
             } else {
                 if (entry == 0u) gt_core_null_object_check(game);
                 build_qualified_identifier(game, &local_10, entry);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
         }
         return;
     }
-    const u32 kind = node->f18;
+    const u32 kind = node->kind;
     if (kind >= 9u) {
         return;
     }
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
     default:
         break;
     }
-    String_copy(game, frame.at(0x24u), address_of(node->f1C));
+    String_copy(game, frame.at(0x24u), address_of(node->text));
     const u32 data = word(game, frame.at(0x24u));
     release_string_zr456(game.rt, game.ctx, data, frame.at(0u));
 }

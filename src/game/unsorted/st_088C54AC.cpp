@@ -139,7 +139,7 @@ GT_FUNCTION(0x088C7D50u, draw_fading_mesh_strip, Void, (Game &game, Ptr<Object_0
             ++entry;
             copy_vector_as_point(game, record, sp);
             render::transform_vector(game, sp, sp);
-            cursor->f0 = colour;
+            cursor->colour = colour;
             cursor->f4 = word(game, sp);
             cursor->f8 = word(game, sp + 4u);
             cursor->fC = word(game, sp + 8u);

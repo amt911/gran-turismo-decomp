@@ -32,10 +32,10 @@ GT_FUNCTION(0x08B5C054u, reverse_list, Word, (Game &game, Ptr<Object_08B5C054> h
     Ptr<Object_08B5C054> node = head;
     Ptr<Object_08B5C054> next = 0u;
     do {
-        next = node->f0;
-        const Ptr<Object_08B5C054> previous = node->f4;
-        node->f4 = next;
-        node->f0 = previous;
+        next = node->next;
+        const Ptr<Object_08B5C054> previous = node->previous;
+        node->previous = next;
+        node->next = previous;
         node = next;
     } while (next != head);
     return next;

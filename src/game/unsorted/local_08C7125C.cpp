@@ -39,18 +39,18 @@ GT_FUNCTION(0x08C7125Cu, write_int64_to_stream, Word, (Game &game, Ptr<u32> stre
             visible.set(0u, fill_ios);
             if (fill_ios->f75 == 0u) {
                 const u32 widened = func_08C5477C(game, fill_ios, 0x20u);
-                fill_ios->f74 = widened;
+                fill_ios->fill_char = widened;
                 fill_ios->f75 = 1u;
             }
             const Ptr<Object_08C7125C_ios> ios = ios_of_r3095(game, stream);
-            const u32 fill = static_cast<u32>(fill_ios->f74);
-            const u32 base = ios->fC & 0x4Au;
-            const Ptr<Object_08C7125C_facet> facet = ios->f80;
+            const u32 fill = static_cast<u32>(fill_ios->fill_char);
+            const u32 base = ios->flags & 0x4Au;
+            const Ptr<Object_08C7125C_facet> facet = ios->facet;
             if (facet == 0u) return void(func_08B5A9FC(game));  // throws std::bad_cast
             const bool unsigned_form = base == 0x40u || base == 8u;
             const u32 request = frame.at(unsigned_form ? 0x18u : 0x08u);
             const u32 buffer = ios->f78;
-            const u32 table = facet->f0;
+            const u32 table = facet->method_table;
             put8(game, request + 4u, buffer == 0u ? 1u : 0u);
             put(game, request, buffer);
             const u32 method = word(game, table + (unsigned_form ? 0x18u : 0x14u));

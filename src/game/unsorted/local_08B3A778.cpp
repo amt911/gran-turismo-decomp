@@ -192,13 +192,13 @@ GT_FUNCTION(0x08B3A778u, merge_range_into_list, Void, (Game &game, Ptr<Object_08
             // --- 0x08B3A930: merge every node of list_b against this accumulator node.
             put(game, temp_b, temp_b);
             put(game, temp_b + 4u, temp_b);
-            for (Ptr<Object_08B3A778_node> node = word(game, list_b); node != list_b; node = node->f0)
+            for (Ptr<Object_08B3A778_node> node = word(game, list_b); node != list_b; node = node->next)
                 merge_node(game, node, source, result, temp_a, temp_b);
 
             // --- 0x08B3B83C: the accumulator advances (`lw v1,0x0(v1)` of the cursor, stored back at 0x30($sp)).
             assign_circular_range_list(game, list_b, temp_b);
             free_circular_list(game, temp_b);
-            source = source->f0;
+            source = source->next;
             put(game, cursor_slot, source);
         }
 

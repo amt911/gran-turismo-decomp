@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B7A340u, put_byte_to_stream_2, Word, (Game &game, u32 byte, Ptr<
 GT_FUNCTION(0x08B7ADCCu, apply_to_chain_in_reverse, Void, (Game &game, Ptr<Object_08B35E30> object, Ptr<Object_08B7ADCC_1> node)) {
     {
         GT_FRAME(0x10u);
-        const u32 next = node->f0;
+        const u32 next = node->next;
         if (next != 0u) apply_to_chain_in_reverse(game, object, next);
     }
     func_08B354A4(game, object, node);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B7B804u, seek_stream_file, Word, (Game &game, Ptr<Object_08B7B80
     const u32 result = seek_file_storing_errno(game, reent, static_cast<u32>(stream->fE), buffer, size);
     const u32 flags = stream->fC;
     if (result != 0xFFFFFFFFu) {
-        stream->f50 = result;
+        stream->position = result;
         stream->fC = flags | 0x1000u;
     } else {
         stream->fC = flags & ~0x1000u;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B7B898u, close_stream_file, Word, (Game &game, Ptr<Object_08B7B8
     {
         GT_FRAME(0x10u);
         reent = libc_reent(game);
-        descriptor = static_cast<u32>(stream->fE);
+        descriptor = static_cast<u32>(stream->descriptor);
     }
     return close_file_storing_errno(game, reent, descriptor);
 }

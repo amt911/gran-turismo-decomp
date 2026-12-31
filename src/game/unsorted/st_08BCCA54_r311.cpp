@@ -52,7 +52,7 @@ using namespace st_08BCCA54_r311;
 GT_FUNCTION(0x08BE93ECu, mWidget_get_window_size, Word, (Game &game, Ptr<Object_08BE93EC> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        get_rectangle_by_mode(game, value, 0u, 0u, address_of(self->f0), address_of(self->f4));
+        get_rectangle_by_mode(game, value, 0u, 0u, address_of(self->f0), address_of(self->height));
     }
     return self;
 }

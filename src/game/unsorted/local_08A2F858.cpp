@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A30418u, MPDINetwork_getAdHocMatchingMyIndex, Word, (Game &game,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A30418_jobs> jobs = func_08B09A04(game, g_pdi_network);
-    adhoc_new_integer_object(game, address_of(local_0), jobs->f12A8);
+    adhoc_new_integer_object(game, address_of(local_0), jobs->my_index);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
 
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A30870u, MPDINetwork_isAdHocMatchingHost, Word, (Game &game, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A30870_jobs> jobs = func_08B09A04(game, g_pdi_network);
-    adhoc_new_bool_object(game, address_of(local_0), jobs->f5);
+    adhoc_new_bool_object(game, address_of(local_0), jobs->is_host);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
 
@@ -121,23 +121,23 @@ GT_FUNCTION(0x08A8583Cu, hInt_assign_value, Word, (Game &game, Ptr<hInt> self, u
 GT_FUNCTION(0x08B1BD50u, update_elapsed_timing, Word, (Game &game, Ptr<Object_08B1BD50> self)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, self);
-    const float value = get_elapsed_fraction(game, address_of(self->f98));
+    const float value = get_elapsed_fraction(game, address_of(self->elapsed_timer));
     func_08B1BBEC(game, address_of(self->f28));
-    const float pending = self->f90;
-    const float previous = self->f84;
+    const float pending = self->pending_elapsed;
+    const float previous = self->previous_elapsed;
     const float scaled = psp_mul(value, 64.0f);
     const float quantised = psp_mul(static_cast<float>(static_cast<s32>(truncated_word(scaled))), 0.015625f);
-    self->f8C = (value + pending) - previous;
+    self->elapsed_delta = (value + pending) - previous;
     if (1.0f <= pending || previous < value) {
         float clamped = quantised;
         if (clamped < 0.0f) clamped = 0.0f;
         else if (!(clamped < 1.0f)) clamped = 1.0f;
-        self->f88 = clamped;
+        self->clamped_elapsed = clamped;
     } else {
-        self->f8C = 0.0f;
+        self->elapsed_delta = 0.0f;
     }
-    self->f84 = value;
-    self->f90 = 0.0f;
+    self->previous_elapsed = value;
+    self->pending_elapsed = 0.0f;
     func_08B1BC8C(game, address_of(self->f78));
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));

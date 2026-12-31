@@ -23,9 +23,9 @@ GT_FUNCTION(0x08BD32F8u, append_weighted_entries, Void, (Game &game, Ptr<Object_
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
                                        {20u, 0x30u}, {18u, 0x28u}, {31u, 0x44u}, {17u, 0x24u}, {16u, 0x20u}});
     const Ptr<Vector4> field_10 = record->f10;
-    const Ptr<Object_088853F0_1> table = record->fC;
+    const Ptr<Object_088853F0_1> table = record->table;
     const Ptr<Object_08BD2DF4> field_4 = record->f4;
-    const u32 filter = record->f8;
+    const u32 filter = record->filter;
     for (Ptr<u16> cursor = first; cursor != end;) {
         const u32 code = *cursor;
         const u32 accepted = is_entry_allowed_for_kind(game, table, filter, code);
@@ -39,9 +39,9 @@ GT_FUNCTION(0x08BD32F8u, append_weighted_entries, Void, (Game &game, Ptr<Object_
     }
     destination->f10 = field_10;
     destination->f4 = field_4;
-    destination->f8 = filter;
+    destination->filter = filter;
     destination->f0 = word(game, frame.at(0x10u));
-    destination->fC = table;
+    destination->table = table;
 }
 
 // Applies 0x08AF10C4 to each code in [a1, a2) that 0x089063A8 accepts, using the record at a3, then copies the record to
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08BD344Cu, collect_weighted_codes, Void, (Game &game, Ptr<Object_0
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
                                        {20u, 0x30u}, {18u, 0x28u}, {31u, 0x44u}, {17u, 0x24u}, {16u, 0x20u}});
     const Ptr<Vector4> field_10 = record->f10;
-    const Ptr<Object_088853F0_1> table = record->fC;
+    const Ptr<Object_088853F0_1> table = record->table;
     const Ptr<Object_08BD2DF4> field_4 = record->f4;
     const u32 filter = record->f8;
     for (Ptr<u16> cursor = first; cursor != end;) {
@@ -68,9 +68,9 @@ GT_FUNCTION(0x08BD344Cu, collect_weighted_codes, Void, (Game &game, Ptr<Object_0
     }
     destination->f10 = field_10;
     destination->f4 = field_4;
-    destination->f8 = filter;
+    destination->filter = filter;
     destination->f0 = word(game, frame.at(0x10u));
-    destination->fC = table;
+    destination->table = table;
 }
 
 } // namespace gt::game

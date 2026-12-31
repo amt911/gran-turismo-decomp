@@ -74,8 +74,8 @@ GT_FUNCTION(0x089C3684u, mMotionEvent_construct, Void, (Game &game, Ptr<Object_0
 
 // Assigns to self a long object built from src and its words at +0x18 / +0x1C. Returns self.
 GT_FUNCTION(0x08A5DFD0u, hULong_copy_of_value, Word, (Game &game, Ptr<hULong> self, Ptr<Object_08A5DFD0_1> src)) {
-    const u32 low = src->f18;
-    const u32 high = src->f1C;
+    const u32 low = src->low;
+    const u32 high = src->high;
     return assign_built(game, self, [&](u32 temporary) { adhoc_new_long_object(game, temporary, src, low, high); });
 }
 

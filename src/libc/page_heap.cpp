@@ -103,10 +103,10 @@ GT_FUNCTION(0x08B34DE0u, gt_libc_page_heap_size_class, Word, (Game &game, u32 si
 // its table; otherwise ~(where it would be inserted), or -1 with *out = NULL when that is in no
 // table with room.
 GT_FUNCTION(0x08B34FD4u, gt_libc_page_heap_find_page, Word, (Game &game, Ptr<Object_08B34FD4> out, Ptr<Object_08B34FD4_1> heap, u32 ptr)) {
-    Ptr<Object_08B34FD4_table> table = heap->f168;
+    Ptr<Object_08B34FD4_table> table = heap->first_table;
     // The first table whose last entry ends above ptr.
     while (table != 0u) {
-        const u32 last = table->fC - 1u;
+        const u32 last = table->count - 1u;
         if (ptr < word(game, entry_at(table, last) + kEntryEnd)) {
             s32 low = 0;
             auto high = static_cast<s32>(last);
@@ -114,9 +114,9 @@ GT_FUNCTION(0x08B34FD4u, gt_libc_page_heap_find_page, Word, (Game &game, Ptr<Obj
                 const s32 mid = (low + high) >> 1;
                 const Ptr<Object_08B34FD4_entry> entry = entry_at(table, static_cast<u32>(mid));
                 const u32 base = entry->f14;
-                const u32 end = entry->f18;
+                const u32 end = entry->end;
                 if (!(ptr < base) && ptr < end) {
-                    out->f0 = table;
+                    out->table = table;
                     return static_cast<u32>(mid);
                 }
                 if (low < high) {
@@ -128,28 +128,28 @@ GT_FUNCTION(0x08B34FD4u, gt_libc_page_heap_find_page, Word, (Game &game, Ptr<Obj
                 if (!(ptr < end)) {
                     result = ~static_cast<u32>(mid + 1);
                     if (mid + 1 >= static_cast<s32>(kTableEntries)) {  // past a full table: the next one's start
-                        table = table->f4;
+                        table = table->next;
                         result = 0xFFFFFFFFu;
                     }
                 }
-                out->f0 = table;
+                out->table = table;
                 return result;
             }
         }
-        table = table->f4;
+        table = table->next;
     }
     // Beyond every entry: the end of the last table, if it has room.
-    table = heap->f16C;
+    table = heap->last_table;
     u32 result = 0xFFFFFFFFu;
     if (table != 0u) {
-        const u32 count = table->fC;
+        const u32 count = table->count;
         result = ~count;
         if (count >= kTableEntries) {
             table = 0u;
             result = 0xFFFFFFFFu;
         }
     }
-    out->f0 = table;
+    out->table = table;
     return result;
 }
 
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<
     page->base = 0u;
     const Ptr<Object_08B34E44_2> next = page->next;
     if (prev != 0u) prev->next = next;
-    else heap->f8[cls] = next;
+    else heap->class_lists[cls] = next;
     if (next != 0u) next->prev = prev;
 
     const Ptr<Object_08B34E44_2> spare = block->f8;
@@ -181,11 +181,11 @@ GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<
     block->f10 = spares + 1u;
     if (spares == 0u) {
         // From the full list back into the list of blocks with spares, by descending address.
-        const Ptr<Object_08B34E44_after> full_prev = block->f0;
+        const Ptr<Object_08B34E44_after> full_prev = block->full_prev;
         const Ptr<Object_08B34E44_after> full_next = block->f4;
         if (full_prev != 0u) full_prev->f4 = full_next;
         else heap->f4 = full_next;
-        if (full_next != 0u) full_next->f0 = full_prev;
+        if (full_next != 0u) full_next->full_prev = full_prev;
         Ptr<Object_08B34E44_after> before = heap->f0;
         Ptr<Object_08B34E44_after> after = 0u;
         if (before == 0u || before < block) {
@@ -199,18 +199,18 @@ GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<
             }
             before->f4 = block;
         }
-        block->f0 = before;
+        block->full_prev = before;
         block->f4 = after;
-        if (after != 0u) after->f0 = block;
+        if (after != 0u) after->full_prev = block;
     } else if (spares + 1u == kDescriptorsPerBlock) {
         // Every descriptor spare: unlink the block and free it (a jump to the import).
-        const Ptr<Object_08B34E44_after> block_prev = block->f0;
+        const Ptr<Object_08B34E44_after> block_prev = block->full_prev;
         const Ptr<Object_08B34E44_after> block_next = block->f4;
         if (block_prev != 0u) block_prev->f4 = block_next;
         else heap->f0 = block_next;
-        if (block_next != 0u) block_next->f0 = block_prev;
+        if (block_next != 0u) block_next->full_prev = block_prev;
         frame.close();
-        platform::free_memory_block(game, block->fC);
+        platform::free_memory_block(game, block->memory_block);
     }
 }
 
@@ -220,24 +220,24 @@ GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08B350C8u, gt_libc_page_heap_remove_page_entry, Void, (Game &game, Ptr<Object_08B350C8> heap, Ptr<Object_08B350C8_1> table, u32 index)) {
     u32 count = 0u;
     for (;;) {
-        count = table->fC;
+        count = table->count;
         const auto later = static_cast<s32>(count - index - 1u);
         for (s32 i = 0; i < later; ++i) {
             const Ptr<Object_08B350C8_entry> entry = entry_at(table, index + static_cast<u32>(i));
             copy_entry(game, entry, entry + kEntryStride);
         }
-        const Ptr<Object_08B350C8_1> next = table->f4;
+        const Ptr<Object_08B350C8_1> next = table->next;
         index = 0u;
         if (next == 0u) break;
         copy_entry(game, entry_at(table, kTableEntries - 1u), entry_at(next, 0u));
         table = next;
     }
-    table->fC = count - 1u;
+    table->count = count - 1u;
     if (count - 1u != 0u) return;
-    const Ptr<Object_08B350C8_prev> prev = table->f0;
-    if (prev != 0u) prev->f4 = 0u;
-    else heap->f168 = 0u;
-    heap->f16C = prev;
+    const Ptr<Object_08B350C8_prev> prev = table->prev;
+    if (prev != 0u) prev->next = 0u;
+    else heap->first_table = 0u;
+    heap->last_table = prev;
     platform::free_memory_block(game, table->f8);
 }
 
@@ -256,20 +256,20 @@ GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, Ptr<O
         put(game, word(game, head) + kTableBlock, static_cast<u32>(id));
         table = word(game, head);
         if (table == 0u) return 0u;
-        const Ptr<Object_08B356C8_1> last = heap->f16C;
+        const Ptr<Object_08B356C8_1> last = heap->last_table;
         table->f0 = last;
-        if (last != 0u) last->f4 = table;
-        else heap->f168 = table;
-        heap->f16C = table;
+        if (last != 0u) last->next = table;
+        else heap->first_table = table;
+        heap->last_table = table;
     }
-    const u32 count = table->fC;
+    const u32 count = table->count;
     auto later = static_cast<s32>(count - position);
     if (count == kTableEntries) {
-        const u32 pushed = gt_libc_page_heap_insert_page(game, heap, table->f4, 0u, entry_at(table, kTableEntries - 1u) + kEntryPage);
+        const u32 pushed = gt_libc_page_heap_insert_page(game, heap, table->next, 0u, entry_at(table, kTableEntries - 1u) + kEntryPage);
         --later;
         if (pushed == 0u) return 0u;
     } else {
-        table->fC = count + 1u;
+        table->count = count + 1u;
     }
     for (s32 i = later; i > 0; --i) {
         const Ptr<Object_08B350C8_entry> to = entry_at(table, position + static_cast<u32>(i));

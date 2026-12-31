@@ -92,9 +92,9 @@ GT_FUNCTION(0x08A04354u, MColorObject_interpolate, Void, (Game &game, u32 result
     GT_LOCAL(u32, second_holder, 8u);
     mColorObject_holder_from(game, &first_holder, arguments);
     mColorObject_holder_from(game, &second_holder, arguments + 4u);
-    const Ptr<Object_08A04354_weight_object> weight_object = arguments->f8;
+    const Ptr<Object_08A04354_weight_object> weight_object = arguments->weight_object;
     if (weight_object == 0u) gt_core_null_object_check(game);
-    const u32 weight_method = weight_object->f0->f54;
+    const u32 weight_method = weight_object->method_table->f54;
     low_word_before(game, weight_method);
     const float weight = call_pointer(game, weight_method, {weight_object}).f0;
     const u32 first = first_holder;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A06ED8u, update_all_levels_full_flag, Word, (Game &game, Ptr<mCo
     if (count <= 0) return result;
     for (s32 index = 0; index != count; ++index) {
         const Ptr<Object_08A06ED8_result> entry = func_089F9B34(game, list, static_cast<u32>(index)); result = entry;
-        if (entry->fC < 1.0f) {
+        if (entry->level < 1.0f) {
             const Ptr<Object_08A06ED8_result> cleared = self->level_flags & ~4u;
             self->level_flags = cleared;
             result = cleared;
@@ -291,9 +291,9 @@ GT_FUNCTION(0x08A082A8u, MColorFace_setAlpha, Void, (Game &game, u32, u32 source
     const Ptr<Object_08A082A8_target> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A082A8_first> first = arguments->f0;
-    const u32 method = target->f0->f1B8;
+    const u32 method = target->method_table->f1B8;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 float_method = first->f0->f54;
+    const u32 float_method = first->method_table->f54;
     low_word_before(game, float_method);
     const float amount = call_pointer(game, float_method, {first}).f0;
     call_address(game, method, {target, number}, {amount});

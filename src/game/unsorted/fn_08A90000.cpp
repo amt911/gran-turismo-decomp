@@ -283,11 +283,11 @@ GT_FUNCTION(0x08A90E90u, assign_from_2, Word, (Game &game, Ptr<Object_08A5B8B0> 
         if (self + 0x30u != src + 0x30u) {
             gt_core_holder_reset(game, self + 0x30u, src->core_holder);
         }
-        const Ptr<u8> cur = pointer_cast<u8>(self->string_vector.f0);
+        const Ptr<u8> cur = pointer_cast<u8>(self->string_vector.begin);
         if (cur != 0u) {
             gt_core_object_release_weak(game, cur);
         }
-        self->string_vector.f0 = 0u;
+        self->string_vector.begin = 0u;
     }
     return self;
 }
@@ -424,24 +424,24 @@ GT_FUNCTION(0x08A91AECu, Class_08CD43D8_declare_class_members, Void, (Game &game
     for (;;) {
         visible.set(1u, node);
         if (node == header) break;
-        Ptr<Object_08A91AEC_current> member = node->f14;
+        Ptr<Object_08A91AEC_current> member = node->member;
         visible.set(0u, member);
         if (member == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A91AEC_owner> owner_pointer = member->f10;
+        const Ptr<Object_08A91AEC_owner> owner_pointer = member->owner;
         Ptr<Object_08A91AEC_owner> owner_class = 0u;
         if (owner_pointer != 0u && owner_pointer->f4 != 0u) owner_class = owner_pointer;
         const Ptr<Object_08808D54> own_class = self->held_class;
-        member = node->f14;
+        member = node->member;
         if (owner_class == own_class) {
             if (member == 0u) gt_core_null_object_check(game);
             call_virtual(game, member, 0x28u, {member, out});
         } else {
             if (member == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_08A91AEC_owner> owner = member->f10;
+            const Ptr<Object_08A91AEC_owner> owner = member->owner;
             if (owner != 0u && owner->f4 != 0u) {
-                const Ptr<Object_08A91AEC_current> current = node->f14;
+                const Ptr<Object_08A91AEC_current> current = node->member;
                 if (current == 0u) gt_core_null_object_check(game);
-                const Ptr<Object_08A91AEC_owner> owner_now = current->f10;
+                const Ptr<Object_08A91AEC_owner> owner_now = current->owner;
                 Ptr<Object_08A91AEC_owner> owner_value = 0u;
                 if (owner_now != 0u && owner_now->f4 != 0u) owner_value = owner_now;
                 owner_slot = owner_value;
@@ -463,7 +463,7 @@ GT_FUNCTION(0x08A91AECu, Class_08CD43D8_declare_class_members, Void, (Game &game
                     gt_core_holder_destroy(game, &wrapper);
                 }
                 func_08A76724(game, &entry_name, address_of(text));
-                const Ptr<Object_08A91AEC_current> member_now = node->f14;
+                const Ptr<Object_08A91AEC_current> member_now = node->member;
                 if (member_now == 0u) gt_core_null_object_check(game);
                 const u32 member_name = func_08A5D444(game, member_now);
                 func_08A9032C(game, out, address_of(entry_name), member_name, node + 0x10u);
@@ -798,11 +798,11 @@ GT_FUNCTION(0x08A92F60u, attach_counter_array_by_type, Word, (Game &game, u32, u
     const Ptr<Object_08A92F60_target> target = local_C;
     if (count > 0) {
         if (target == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A92F60_table> table = target->f0;
+        const Ptr<Object_08A92F60_table> table = target->table;
         const Ptr<Object_08A92F60_object> object = args->f0;
         const u32 method = table->f108;
         if (object == 0u) gt_core_null_object_check(game);
-        call_pointer(game, object->f0->fC, {address_of(local_8), object});
+        call_pointer(game, object->method_table->fC, {address_of(local_8), object});
         call_pointer(game, method, {target, address_of(local_8)});
         const u32 data = local_8;
         if (data - 0xCu != &g_empty_string_sentinel) {
@@ -858,8 +858,8 @@ GT_FUNCTION(0x08A93474u, forward_owner_record_value, Word, (Game &game, Ptr<Obje
     u32 argument_value = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A93474_record> record = self->f4->f30;
-        target = self->f8;
+        const Ptr<Object_08A93474_record> record = self->owner->f30;
+        target = self->target;
         if (record == 0u) gt_core_null_object_check(game);
         argument_value = record->fC;
     }
@@ -870,12 +870,12 @@ GT_FUNCTION(0x08A93474u, forward_owner_record_value, Word, (Game &game, Ptr<Obje
 // func_08A7BDB0 / gt_libc_strlen into self; the final call is assign_chars on (self, 0x08CB2080, 9) when the self's slot is empty.
 GT_FUNCTION(0x08A93578u, get_string_with_fallbacks, Word, (Game &game, Ptr<u32> self, Ptr<Object_08A93578_1> src)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A93578_s0> entry = src->f4->f30;
+    const Ptr<Object_08A93578_s0> entry = src->entry_holder->f30;
     if (entry == 0u) (void)gt_core_null_object_check(game);
     String_copy(game, pointer_cast<Object_08B88F44>(self), address_of(entry->f2C));
     if (word(game, *self - 0xCu) == 0u) {
-        const Ptr<Object_08A93578_p> p = src->f4;
-        const Ptr<Object_08A93578_node> node = p->f14;
+        const Ptr<Object_08A93578_p> p = src->entry_holder;
+        const Ptr<Object_08A93578_node> node = p->node;
         if (node != 0u && node->f4 != 0u) {
             const Ptr<u8> s0n = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
             const u32 length = gt_libc_strlen(game, s0n);
@@ -968,7 +968,7 @@ GT_FUNCTION(0x08A93794u, hByteStream_copy_bytes, Word, (Game &game, Ptr<hByteStr
     low_word_before(game, object->method_table);
     const Ptr<Object_08A93794_answer> answer = object->method_table;
     low_word_before(game, answer);
-    return call_address(game, answer->fE0, {object, a, b, c}).v0;
+    return call_address(game, answer->callback, {object, a, b, c}).v0;
 }
 
 // hStringStream_initialize_string_stream_from_text with other constants:

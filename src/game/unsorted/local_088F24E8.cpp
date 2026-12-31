@@ -33,28 +33,28 @@ GT_FUNCTION(0x088F24E8u, Class_08CC3B48_swap_and_run_command_list, Void, (Game &
     const Ptr<Object_088F24E8_renderer> renderer = address_of(self->renderer);
     {
         GT_FRAME(0x30u);
-        const u32 lock = renderer->f0 + 4u;
+        const u32 lock = renderer->lock_base + 4u;
         gt_libc_page_heap_heap_lock(game, lock);
-        Ptr<Object_088F1AC4> owner = renderer->f0;
+        Ptr<Object_088F1AC4> owner = renderer->lock_base;
         owner->lists[owner->index].f404 = 0u;
-        owner = renderer->f0;
+        owner = renderer->lock_base;
         owner->index = 1u - owner->index;
         gt_libc_page_heap_heap_unlock(game, lock);
-        owner = renderer->f0;
+        owner = renderer->lock_base;
         const Ptr<Object_088F24E8_list> list = address_of(owner->lists[owner->index]);
         walk_commands(game, list, [&](u32 kind, u32 index) {
             if (kind == 1u) {
                 const Ptr<float> entry = call_virtual(game, list, 0x14u, {list, index}).v0;
-                accumulate_and_restart_value(game, renderer->f0, *entry);
+                accumulate_and_restart_value(game, renderer->lock_base, *entry);
             } else if (kind == 0u) {
                 const Ptr<Object_088F20E4_1> entry = call_virtual(game, list, 0x14u, {list, index}).v0;
-                spawn_random_sphere_nodes(game, renderer->f0, entry, settings->f1C);
+                spawn_random_sphere_nodes(game, renderer->lock_base, entry, settings->f1C);
             } else if (kind == 2u) {
-                reset_node_lists(game, address_of(renderer->f0->nodes));
+                reset_node_lists(game, address_of(renderer->lock_base->nodes));
             }
         });
     }
-    advance_nodes_by_peak_rise(game, renderer->f0, settings->f20);
+    advance_nodes_by_peak_rise(game, renderer->lock_base, settings->f20);
 }
 
 // With a ready source (virtuals +0x68 / +0x6C), the renderer (+0x8) takes the settings' +0xC and runs the source's
@@ -66,7 +66,7 @@ GT_FUNCTION(0x088F2824u, Class_08CC3BF8_update_particles_from_source, Void, (Gam
         GT_FRAME(0x20u);
         if (call_virtual(game, source, 0x68u, {source}).v0 == 0u) return;
         if (call_virtual(game, source, 0x6Cu, {source}).v0 == 0u) return;
-        load_settings_from_config(game, renderer->f0, settings->fC);
+        load_settings_from_config(game, renderer->f0, settings->config);
         if (call_virtual(game, source, 0x30u, {source}).v0 != 0u) {
             const u32 list = call_virtual(game, source, 0x30u, {source}).v0;
             walk_commands(game, list, [&](u32 kind, u32 index) {

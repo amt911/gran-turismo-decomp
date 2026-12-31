@@ -61,7 +61,7 @@ GT_FUNCTION(0x089859B8u, MTextSetting_load_font, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     visit_string(game, visitor, address_of(text), frame.at(8u));
-    String_assign(game, address_of(self->f30), &text);
+    String_assign(game, address_of(self->font_name), &text);
     self->fC4 = 1u;
     release_string(game, text);
 }

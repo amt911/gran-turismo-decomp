@@ -35,10 +35,10 @@ u32 convert_vector(Game &game, u32 destination, u32 source, u32 mode, u32 extra,
         call_address(game, mode_0_call, {handle, address_of(local_20), address_of(local_24), address_of(local_28), frame.at(0x2Cu)});
         gt_core_holder_destroy(game, &holder);
         GT_LOCAL(u32, temporary, 4u);
-        local_10.f0 = local_20;
+        local_10.x = local_20;
         local_10.f4 = local_24;
-        local_10.f8 = local_28;
-        local_10.fC = word(game, frame.at(0x2Cu));
+        local_10.z = local_28;
+        local_10.w = word(game, frame.at(0x2Cu));
         make_vector4_object(game, address_of(temporary), &local_10);
         const u32 new_value = temporary;
         if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, new_value);

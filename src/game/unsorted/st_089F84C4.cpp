@@ -118,7 +118,7 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
 GT_FUNCTION(0x089F9ED4u, construct_name_from_key, Void, (Game &game, Ptr<u32> object, u32 key)) {
     GT_FRAME(0x20u);
     *object = pointer_cast<u32>(&g_empty_string_table);
-    Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(get_static_tree(game))->string_tree.leftmost.f0;
+    Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(get_static_tree(game))->string_tree.leftmost.leftmost;
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(get_static_tree(game))->string_tree);
     while (node != end) {
         if (key == node->entry.key) {

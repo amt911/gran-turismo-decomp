@@ -107,8 +107,8 @@ GT_FUNCTION(0x08934120u, load_record_flag_byte, Word, (Game &game, Ptr<Object_08
     Frame frame(game, 0x40u);
     auto &[runtime, context] = game;
     SavedAndReloaded saved(runtime, context, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    const u32 key_low = self->f68;
-    const u32 key_high = self->f6C;
+    const u32 key_low = self->key_low;
+    const u32 key_high = self->key_high;
     const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     u32 answer = 0u;
     if (has_key_for_ids(game, holder, 0u, key_low, key_high) != 0u) {

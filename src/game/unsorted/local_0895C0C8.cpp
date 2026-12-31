@@ -36,7 +36,7 @@ GT_FUNCTION(0x0895C0C8u, has_any_wheel_value, Word, (Game &game, Ptr<Car> owner)
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0895C0C8_entry> entry = get_indexed_state_member(game, owner, index);
-        const float value = entry->f90;
+        const float value = entry->wheel_value;
         if (!(value == 0.0f)) return 1u;
     }
     return 0u;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B11258u, get_value_from_accepting_entry, DoubleWord, (Game &game
     GT_FRAME(0x20u);
     RecursiveLock_acquire(game, &g_list_lock);
     u32 found = 0u;
-    for (Ptr<Object_08B11258_node> node = g_second_global_list; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B11258_node> node = g_second_global_list; node != 0u; node = node->next) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x1Cu, {object, value}).v0 != 0u) {
             found = call_virtual(game, object, 0x28u, {object}).v0;

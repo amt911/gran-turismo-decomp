@@ -131,20 +131,20 @@ GT_FUNCTION(0x088FF120u, Class_08CC5370_construct_2, Word, (Game &game, Ptr<Obje
     node->f3C = 0u;
     node->f40 = 0u;
     gt_libc_memset(game, address_of(node->f44), 0u, 0x20u);
-    self->f0 = node;
+    self->node = node;
     const Ptr<u32> obj = table_08D76990;
     if (once_begin(game, &g_08D76988)) {
         *obj = methods_08CC5370;
         cxa_guard_release(game, &g_08D76988);
     }
-    self->f4 = obj;
+    self->obj = obj;
     self->f9 = 1u;
     self->f8 = 0u;
     self->fA = 0u;
     self->fB = 0u;
     self->fC = 0u;
     frame.close();
-    return LightMutex_create(game, address_of(self->f10));
+    return LightMutex_create(game, address_of(self->mutex));
 }
 
 // 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20

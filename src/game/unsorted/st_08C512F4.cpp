@@ -23,9 +23,9 @@ using namespace structured;
 GT_FUNCTION(0x08C512F4u, destroy_owned_node_list, Void, (Game &game, u32 owner, Ptr<Object_08C512F4_1> node)) {
     GT_FRAME(0x10u);
     while (node != 0u) {
-        destroy_owned_node_list(game, owner, node->fC);
-        const u32 owned = node->f14;
-        const Ptr<Object_08C512F4_1> next = node->f8;
+        destroy_owned_node_list(game, owner, node->child);
+        const u32 owned = node->owned;
+        const Ptr<Object_08C512F4_1> next = node->next;
         if (owned != 0u) operator_delete_array(game, owned);
         gt_libc_free(game, node);
         node = next;
@@ -48,8 +48,8 @@ GT_FUNCTION(0x08C55284u, construct_stream_object_from_source, Word, (Game &game,
     const Ptr<Object_08B6534C> part = address_of(object->part);
     IosBase_construct(game, part);
     const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_stream_object_layout);
-    const u32 first_base_vtable = table->f4;
-    const u32 second_base_vtable = table->fC;
+    const u32 first_base_vtable = table->first_base_vtable;
+    const u32 second_base_vtable = table->second_base_vtable;
     part->f74 = 0u;
     const u32 first_offset = word(game, first_base_vtable - 0xCu);
     object->f4 = 0u;
@@ -98,15 +98,15 @@ GT_FUNCTION(0x08C566ECu, unget_character, Word, (Game &game, Ptr<Object_08C566EC
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     return catching(game, [&]() -> u32 {
         if (local_0 != 0u) {
-            const u32 base_offset = word(game, object->f0 - 0xCu);
+            const u32 base_offset = word(game, object->method_table - 0xCu);
             const Ptr<Object_08C566EC_buffer> buffer = word(game, object + base_offset + 0x78u);
             bool failed = true;
             if (buffer != 0u) {
-                const u32 start = buffer->f4;
-                const u32 position = buffer->f8;
+                const u32 start = buffer->start;
+                const u32 position = buffer->position;
                 u32 value;
                 if (start < position) {
-                    buffer->f8 = position - 1u;
+                    buffer->position = position - 1u;
                     value = u8_at(game, position - 1u);
                 } else {
                     value = call_virtual(game, buffer, 0x2Cu, {buffer, 0xFFFFFFFFu}).v0;
@@ -114,8 +114,8 @@ GT_FUNCTION(0x08C566ECu, unget_character, Word, (Game &game, Ptr<Object_08C566EC
                 failed = value == 0xFFFFFFFFu;
             }
             if (failed) {
-                const Ptr<Object_08C566EC_state> state = object + word(game, object->f0 - 0xCu);
-                Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 1u);
+                const Ptr<Object_08C566EC_state> state = object + word(game, object->method_table - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->flags | 1u);
             }
         }
         return object;
@@ -135,17 +135,17 @@ GT_FUNCTION(0x08C56B9Cu, peek_character_2, Word, (Game &game, Ptr<Object_08C56B9
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     return catching(game, [&]() -> u32 {
         if (local_0 != 0u) {
-            const u32 base_offset = word(game, object->f0 - 0xCu);
+            const u32 base_offset = word(game, object->method_table - 0xCu);
             const Ptr<Object_08C56B9C_buffer> buffer = word(game, object + base_offset + 0x78u);
-            const Ptr<u8> position = buffer->f8;
+            const Ptr<u8> position = buffer->position;
             if (position < buffer->fC) {
                 result = *position;
             } else {
                 result = call_virtual(game, buffer, 0x24u, {buffer}).v0;
             }
             if (result == 0xFFFFFFFFu) {
-                const Ptr<Object_08C56B9C_state> state = object + word(game, object->f0 - 0xCu);
-                Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | 2u);
+                const Ptr<Object_08C56B9C_state> state = object + word(game, object->method_table - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->flags | 2u);
             }
         }
         return result;
@@ -166,10 +166,10 @@ GT_FUNCTION(0x08C57470u, read_stream_byte_and_set_flags, Word, (Game &game, Ptr<
     u32 flags = 0u;
     result = catching(game, [&]() -> u32 {
         if (local_0 != 0u) {
-            const u32 base_offset = word(game, object->f0 - 0xCu);
+            const u32 base_offset = word(game, object->method_table - 0xCu);
             const Ptr<Object_08C57470_buffer> buffer = word(game, object + base_offset + 0x78u);
             const Ptr<Object_08C57470_position> position = buffer->f8;
-            if (position < buffer->fC) {
+            if (position < buffer->end) {
                 result = position->f0;
                 buffer->f8 = position + 1u;
             } else {
@@ -189,8 +189,8 @@ GT_FUNCTION(0x08C57470u, read_stream_byte_and_set_flags, Word, (Game &game, Ptr<
     });
     if (object->f4 == 0u) flags |= 4u;
     if (flags != 0u) {
-        const Ptr<Object_08C57470_state> state = object + word(game, object->f0 - 0xCu);
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->f14 | flags);
+        const Ptr<Object_08C57470_state> state = object + word(game, object->method_table - 0xCu);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(state), state->flags | flags);
     }
     return result;
 }
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08C5942Cu, insert_digit_separators, Word, (Game &game, u32 output,
         const Ptr<Object_08C5942C_head_end> head_end = insert_digit_separators(game, output, static_cast<u32>(separator), address_of(group[step]), groups_left - step, source, end - static_cast<u32>(size));
         output = head_end + 1u;
         const s32 tail_size = *group;
-        head_end->f0 = static_cast<u32>(separator);
+        head_end->separator = static_cast<u32>(separator);
         source = end - static_cast<u32>(tail_size);
     }
     do {

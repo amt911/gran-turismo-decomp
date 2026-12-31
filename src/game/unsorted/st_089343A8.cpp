@@ -57,11 +57,11 @@ GT_FUNCTION(0x0893B160u, get_wheel_curve_outputs, Void, (Game &game, Ptr<Car> se
         const float high = curve->f38;
         axis = add_r387(low, div_r387(mul_r387(sub_r387(input, low_edge), sub_r387(high, low)), float_of(0x3E6147AFu)));
     }
-    float distance = entry->f34;
+    float distance = entry->distance;
     if (distance < 0.0f) distance = -distance;
     const float normalized = distance / 100.0f;
-    const float gain = curve->f3C;
-    const float near = curve->f40;
+    const float gain = curve->gain;
+    const float near = curve->near_distance;
     float scale = mul_r387(axis, mul_r387(mul_r387(normalized, normalized), gain));
     float value;
     if (distance < near) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0893B160u, get_wheel_curve_outputs, Void, (Game &game, Ptr<Car> se
             value = add_r387(start, div_r387(mul_r387(sub_r387(distance, near), sub_r387(end, start)), sub_r387(far, near)));
         }
     }
-    const float cap = curve->f50;
+    const float cap = curve->cap;
     if (cap < scale) scale = cap;
     *out_value = value;
     *out_scale = scale;

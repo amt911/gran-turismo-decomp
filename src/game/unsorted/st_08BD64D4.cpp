@@ -174,7 +174,7 @@ GT_FUNCTION(0x08BD75B4u, make_shared_from_source, Void, (Game &game, Ptr<Object_
         return;
     }
     const u32 created = get_block_word(game, object, extra, option);
-    const u32 shared = source->f4;
+    const u32 shared = source->shared;
     const Ptr<Object_089625E0> held = source->f0;
     retain_block(game, shared);
     destination->f0 = created;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08BDA784u, push_heap_by_string, Void, (Game &game, Ptr<Object_08BD
     const u32 before = static_cast<u32>(hole) - 1u;
     s32 parent = signed_of(before) / 2;
     local_0 = node;
-    const Ptr<u8> key = pair->f0;
+    const Ptr<u8> key = pair->key;
     const u32 value = pair->f4;
     Ptr<Object_08BDA784> slot = base + static_cast<u32>(hole) * 8u;
     if (top < hole) {

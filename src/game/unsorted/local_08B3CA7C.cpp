@@ -106,35 +106,35 @@ GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Objec
         const Ptr<u8> masks = mask_holder->masks;
         const u32 byte_index = static_cast<u32>((i < 0 ? i + 7 : i) >> 3);
         if (((u32(masks[byte_index]) >> (static_cast<u32>(i) & 7u)) & 1u) == 0u) continue;
-        for (Ptr<Object_08B3CA7C_entry> entry = pointer_cast<Object_08B3CA7C_entry>(object->entries[i].f0); entry != 0u;
+        for (Ptr<Object_08B3CA7C_entry> entry = pointer_cast<Object_08B3CA7C_entry>(object->entries[i].head); entry != 0u;
              entry = entry->fC) {
-            const Ptr<Object_08B3CA7C_final_owner> owner = entry->f4;
+            const Ptr<Object_08B3CA7C_final_owner> owner = entry->owner;
             const u32 shared = g_08D694D8;
             if (owner == shared) continue;
             // The asm reads the owner's vtable in a delay slot, before the null test, and re-reads the owner (and its
             // vtable) after the calls — a virtual may replace the entry's owner.
-            Ptr<Object_08B3CA7C_vtable> vtable = owner->f0;
+            Ptr<Object_08B3CA7C_vtable> vtable = owner->vtable;
             Ptr<Object_08B3CA7C_final_owner> final_owner = owner;
             if (owner != 0u && shared != 0u) {
-                const u32 left = call_pointer(game, vtable->f8, {owner}).v0;
+                const u32 left = call_pointer(game, vtable->left_getter, {owner}).v0;
                 const Ptr<Object_08B3CA7C_other> other = g_08D694D8;
                 const u32 right = call_pointer(game, other->f0->f8, {other}).v0;
-                const Ptr<Object_08B3CA7C_final_owner> refreshed = entry->f4;
+                const Ptr<Object_08B3CA7C_final_owner> refreshed = entry->owner;
                 if (left != right) {
-                    vtable = refreshed->f0;
+                    vtable = refreshed->vtable;
                     final_owner = refreshed;
                 } else {
-                    const u32 verdict = call_pointer(game, refreshed->f0->fC, {refreshed, g_08D694D8}).v0;
+                    const u32 verdict = call_pointer(game, refreshed->vtable->fC, {refreshed, g_08D694D8}).v0;
                     if (verdict != 0u) continue;
-                    final_owner = entry->f4;
-                    vtable = final_owner->f0;
+                    final_owner = entry->owner;
+                    vtable = final_owner->vtable;
                 }
             }
             if (call_pointer(game, vtable->f18, {final_owner}).v0 != 0u) continue;
 
             // The survivor's own id (read before the vtable call, as the delay slot does) and, after it, the bit
             // index and mask (signed / 8 and signed % 8, then sign-extended to a byte).
-            const u32 id = entry->f8;
+            const u32 id = entry->id;
             const u32 list_c = frame.at(0x1Cu);
             put(game, list_c, list_c);
             put(game, list_c + 4u, list_c);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Objec
             put(game, gathered + 4u, 0u);
             put(game, gathered + 8u, 0u);
             {
-                const Ptr<Object_08B3CA7C_final_owner> owner_now = entry->f4;
+                const Ptr<Object_08B3CA7C_final_owner> owner_now = entry->owner;
                 call_virtual(game, owner_now, 0x14u, {owner_now, frame.at(1u), gathered});
             }
             const s32 id_signed = static_cast<s32>(id);
@@ -159,8 +159,8 @@ GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Objec
                 const s32 elements = static_cast<s32>(end - begin) >> 3;
                 if (!(k < static_cast<u32>(elements))) break;
                 const Ptr<Object_08B3CA7C_begin> element = begin + k * 8u;
-                const Ptr<Object_08B5F174> low = element->f0;
-                const Ptr<Object_08838DA8_1> high = element->f4;
+                const Ptr<Object_08B5F174> low = element->low;
+                const Ptr<Object_08838DA8_1> high = element->high;
                 const u32 flag = u8_at(game, frame.at(1u));
                 const s32 element_bits = static_cast<s32>(g_element_bit_count);
                 const u32 element_size = static_cast<u32>(((element_bits < 0 ? element_bits + 7 : element_bits) >> 3) + 1);

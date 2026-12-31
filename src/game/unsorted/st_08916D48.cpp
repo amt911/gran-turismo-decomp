@@ -49,9 +49,9 @@ using namespace st_08916D48;
 
 // (a0 = object): tail-calls the virtual slot +0x44 of the object's vtable with the same arguments.
 GT_FUNCTION(0x089260C8u, func_089260C8, Word, (Game &game, Ptr<Object_089260C8> object)) {
-    const Ptr<Object_089260C8_table> table = object->f0;
+    const Ptr<Object_089260C8_table> table = object->table_pointer;
     low_word_before(game, table);
-    return call_address(game, table->f44, {object}).v0;
+    return call_address(game, table->call_target, {object}).v0;
 }
 
 // 0x089277B4() answers an object; tail-calls its virtual slot +8 with the object.
@@ -59,8 +59,8 @@ GT_FUNCTION(0x089277BCu, forward_to_object_method, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     const Ptr<Object_089277BC_answer> object = func_089277B4(game, self);
-    const Ptr<Object_089277BC_table> table = object->f0;
-    const u32 target = table->f8;
+    const Ptr<Object_089277BC_table> table = object->method_table;
+    const u32 target = table->method_address;
     frame.close();
     return call_pointer(game, target, {object}).v0;
 }

@@ -231,8 +231,8 @@ GT_FUNCTION(0x08948D04u, compute_performance_score, Float, (Game &game, Ptr<CarR
     const float added_scale = float_of(0x451C4002u);
     const float first_sum = self->axle_track[0u] + hot::psp_mul(self->axle_drag[0u], added_scale);
     const float second_sum = self->axle_track[1u] + hot::psp_mul(self->axle_drag[1u], added_scale);
-    const float first_factor = record_a->f8;
-    const float second_factor = record_b->f8;
+    const float first_factor = record_a->first_factor;
+    const float second_factor = record_b->second_factor;
     const float first_load = hot::psp_mul(first_sum, 0.5f) + self->axles[0u].maximum;
     const float mixed = hot::psp_mul(first_factor, self->axle_shares[1u]) + hot::psp_mul(second_factor, self->axle_shares[0u]);
     const float second_load = hot::psp_mul(second_sum, 0.5f) + self->axles[1u].maximum;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
     constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 8u);
-    u32 cursor = object->f0;
+    u32 cursor = object->cursor;
     s32 c;
     do {
         c = *Ptr<s8>{cursor};
@@ -356,7 +356,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
     self->line_number = number;
     const Ptr<Object_089861BC_digits_rep> digits_rep = holder - 0xCu;
     if (digits_rep != kEmptyStringRep) {
-        if (static_cast<s32>(exchange_and_add(game, address_of(digits_rep->f8), 0xFFFFFFFFu)) <= 0) {
+        if (static_cast<s32>(exchange_and_add(game, address_of(digits_rep->reference_count), 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, digits_rep);
         }
     }
@@ -416,7 +416,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
         const Ptr<Object_089861BC_limit_at_> limit_at = constant_length < parsed_length ? frame.at(0x10) : frame.at(0xC);
         put(game, frame.at(0x10), constant_length);
         u32 result = parsed_length - constant_length;
-        const u32 compared = gt_libc_memcmp(game, parsed, constant, limit_at->f0);
+        const u32 compared = gt_libc_memcmp(game, parsed, constant, limit_at->length);
         if (compared != 0u) result = compared;
         if (constant_rep != kEmptyStringRep) {
             if (static_cast<s32>(exchange_and_add(game, constant - 4u, 0xFFFFFFFFu)) <= 0) {

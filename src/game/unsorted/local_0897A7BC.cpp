@@ -170,9 +170,9 @@ GT_FUNCTION(0x08BA706Cu, initialize_static_pair_2, Word, (Game &game)) {
 // Two guarded one-time initialisers: each tests a flag byte, calls 0x08B6441C when it is zero, and on success writes a 3-word record and calls 0x08B64494. Returns 0x08D772AC.
 GT_FUNCTION(0x08C44A58u, get_linked_type_info_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (sext(g_linked_type_info_is_ready_b->f0, 8u) == 0u) {
+    if (sext(g_linked_type_info_is_ready_b->is_initialized, 8u) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
-            if (sext(g_linked_type_info_is_ready_c->f0, 8u) == 0u) {
+            if (sext(g_linked_type_info_is_ready_c->is_initialized, 8u) == 0u) {
                 if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
                     g_08D772A4 = data_08CD7988;
                     g_08D772A0 = data_08D772A8;
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C44A58u, get_linked_type_info_2, Word, (Game &game)) {
             cxa_guard_release(game, &g_linked_type_info_is_ready_b);
         }
     }
-    if (sext(g_linked_type_info_is_ready_a->f0, 8u) == 0u) {
+    if (sext(g_linked_type_info_is_ready_a->is_initialized, 8u) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
             g_08D772B4 = data_08CD7988;
             g_linked_type_info_head = &g_linked_type_info_node;

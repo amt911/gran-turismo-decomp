@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B5C7D0u, is_locale_equal, Word, (Game &game, Ptr<Object_08B5C7D0
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                      {21u, 0x34u}, {22u, 0x38u}, {31u, 0x3Cu}});
         const Ptr<Object_08B5C7D0_left_data> left_data = left->f0;
-        const Ptr<Object_08B5C7D0_right_data> right_data = right->f0;
+        const Ptr<Object_08B5C7D0_right_data> right_data = right->right_data;
         if (left_data == right_data) {
             return 1u;
         }
@@ -37,8 +37,8 @@ GT_FUNCTION(0x08B5C7D0u, is_locale_equal, Word, (Game &game, Ptr<Object_08B5C7D0
         if (left_string == 0u) {
             return 0u;
         }
-        const Ptr<Object_08B5C7D0_right_rep> right_rep = right_data->f10;
-        const Ptr<u8> right_string = right_rep->f0;
+        const Ptr<Object_08B5C7D0_right_rep> right_rep = right_data->right_rep;
+        const Ptr<u8> right_string = right_rep->right_string;
         if (right_string == 0u) {
             return 0u;
         }
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B5C7D0u, is_locale_equal, Word, (Game &game, Ptr<Object_08B5C7D0
         put(game, frame.at(0x10u), second_length);
         put(game, frame.at(0xCu), first_length);
         const Ptr<Object_08B5C7D0_shorter> shorter = second_length < first_length ? frame.at(0x10u) : frame.at(0xCu);
-        const u32 compared = gt_libc_memcmp(game, first, second, shorter->f0);
+        const u32 compared = gt_libc_memcmp(game, first, second, shorter->length);
         u32 difference = first_length - second_length;
         if (compared != 0u) difference = compared;
         equal = difference < 1u ? 1u : 0u;

@@ -50,8 +50,8 @@ GT_FUNCTION(0x08C34270u, Class_08CD5568_write_indexed_items, Word, (Game &game, 
     for (u32 index = 0u; index != count; ++index) {
         object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08C34270_table> table = object->f0;
-        const u32 function = table->f84;
+        const Ptr<Object_08C34270_table> table = object->table;
+        const u32 function = table->function;
         low_word_before(game, table);
         high_word_before(game, function);
         call_address(game, function, {address_of(local_0), object, index});

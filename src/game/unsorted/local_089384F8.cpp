@@ -54,7 +54,7 @@ GT_FUNCTION(0x08956650u, get_interpolated_row_value, Float, (Game &game, Ptr<Car
     const float progress = func_089559C4(game, self) + offset;
     const Ptr<CarRecord> target = self->record;
     const Ptr<Object_08956650_record> record = func_089551B0(game, self);
-    const float far_value = record->f48[index];
+    const float far_value = record->far_values[index];
     const float near_value = Ptr<Object_08956650_given>(get_indexed_state_member(game, self, index))->fCC;
     const float near_part = psp_mul(near_value, 1.0f - progress);
     const float blended = psp_mul(progress, far_value) + near_part;

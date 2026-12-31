@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B994E4u, func_08B994E4, Word, (Game &game, Ptr<Object_08B994E4> 
 
 GT_FUNCTION(0x08B994F4u, set_inactive_slot_word_3, Word, (Game &game, Ptr<Object_08B994F4> self, u32 value)) {
     const u32 current = self->f25;
-    const Ptr<Object_08B994F4_result> object = self->f14[1u - current].f0;
+    const Ptr<Object_08B994F4_result> object = self->slots[1u - current].f0;
     if (object != 0u) object->f4 = value;
     return object;
 }
@@ -150,13 +150,13 @@ GT_FUNCTION(0x08B99534u, func_08B99534, Word, (Game &game, Ptr<Object_08B99534> 
 
 GT_FUNCTION(0x08B9953Cu, func_08B9953C, Word, (Game &game, Ptr<Object_08B9953C> self)) {
     const Ptr<Object_08B9953C_vtable> vtable = self->f0;
-    const u32 method = vtable->f20;
+    const u32 method = vtable->method;
     low_word_before(game, method);
     return call_pointer(game, method, {self}).v0;
 }
 
 GT_FUNCTION(0x08B995A4u, get_inactive_slot_word_3, Word, (Game &game, Ptr<Object_08B995A4> self)) {
-    const u32 current = self->f25;
+    const u32 current = self->current_slot;
     const Ptr<Object_08B995A4_buffer> buffer = self->f14[1u - current].f0;
     u32 value = 0u;
     if (buffer != 0u) value = buffer->f4;
@@ -203,8 +203,8 @@ GT_FUNCTION(0x08B99ED0u, Class_08CBFCE0_destroy_2, Word, (Game &game, Ptr<Object
     if (!count_down(game, block + 4u)) return 1u;
     call_virtual(game, block, 8u, {block});
     if (!count_down(game, block + 8u)) return 1u;
-    const Ptr<Object_08B99ED0_table> table = block->f0;
-    const u32 destroy = table->fC;
+    const Ptr<Object_08B99ED0_table> table = block->table;
+    const u32 destroy = table->destroy_method;
     low_word_before(game, table);
     frame.close();
     return call_address(game, destroy, {block}).v0;

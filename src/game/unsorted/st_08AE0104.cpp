@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AE24B0u, set_category_levels_from_floats, Void, (Game &game, u32
 // Sends the pair {0x15, a1}, built on the stack, to 0x08AE85E8 for the target held at object (a0) +0x98.
 GT_FUNCTION(0x08AE2980u, send_command_21, Word, (Game &game, Ptr<Object_08AE2980> object, u32 value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
-    const u32 target = object->f98;
+    const u32 target = object->target;
     put(game, frame.at(0x0u), 0x15u);
     put(game, frame.at(0x4u), value);
     return dispatch_record_message(game, target, frame.at(0x0u));
@@ -95,8 +95,8 @@ GT_FUNCTION(0x08AE2980u, send_command_21, Word, (Game &game, Ptr<Object_08AE2980
 
 // Free space of the buffer (a0): the capacity at +0x44 minus the used span from +0x40 to +0x48.
 GT_FUNCTION(0x08AE30A8u, func_08AE30A8, Word, (Game &game, Ptr<Object_08AE30A8> buffer)) {
-    const u32 used = buffer->f48 - buffer->f40;
-    return buffer->f44 - used;
+    const u32 used = buffer->f48 - buffer->start_offset;
+    return buffer->capacity - used;
 }
 
 // Calls 0x08ADAB0C with the signed halfword at object (a0) +0x1C.
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AE313Cu, get_record_filled_size, Word, (Game &game, Ptr<Object_0
 // Calls 0x08AE3604 with a0 and the word at a1 +4.
 GT_FUNCTION(0x08AE3AECu, free_voices_for_message, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3AEC_1> source, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    return free_voices_by_key(game, object, source->f4);
+    return free_voices_by_key(game, object, source->key);
 }
 
 // Flags (byte +0x5A) entries of the list at 0x08D40938: every entry of a node whose head matches (id at *(a0+0x24), a1, a2),
@@ -119,16 +119,16 @@ GT_FUNCTION(0x08AE4230u, flag_matching_entries, Void, (Game &game, Ptr<Object_08
     Ptr<Object_08AE4230_node> node = live_node_838(game.rt, game.ctx, first_node);
     const u32 id = static_cast<u32>(*id_address);
     while (node != 0u) {
-        const Ptr<Object_08AE4230_head> head = node->f10;
+        const Ptr<Object_08AE4230_head> head = node->head;
         bool node_matches = false;
-        if (head != 0u && static_cast<u32>(head->f12) == id && head->f14 == key) {
-            node_matches = head->f18 == extra;
+        if (head != 0u && static_cast<u32>(head->f12) == id && head->key == key) {
+            node_matches = head->extra == extra;
         }
-        for (Ptr<Object_08AE4230_entry> entry = live_node_838(game.rt, game.ctx, node->f18); entry != 0u;
-             entry = live_node_838(game.rt, game.ctx, entry->f4)) {
+        for (Ptr<Object_08AE4230_entry> entry = live_node_838(game.rt, game.ctx, node->first_entry); entry != 0u;
+             entry = live_node_838(game.rt, game.ctx, entry->next)) {
             if (node_matches || (static_cast<u32>(entry->f18) == id &&
-                                 static_cast<u32>(entry->f1E) == key &&
-                                 static_cast<u32>(entry->f20) == extra)) {
+                                 static_cast<u32>(entry->key) == key &&
+                                 static_cast<u32>(entry->extra) == extra)) {
                 entry->f5A = 1u;
             }
         }
@@ -198,8 +198,8 @@ GT_FUNCTION(0x08AE5D60u, process_next_stream_event, Word, (Game &game, u32 value
         read_stream_event(game, object, operand);
         break;
     default:
-        if ((g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C9145C, 0x9AAu, text_08C918EC, code);
+        if ((g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C9145C, 0x9AAu, text_08C918EC, code);
         }
         if (flag != 0u) object->stop_flag = 1u;
         call_pointer(game, object->handler, {object});

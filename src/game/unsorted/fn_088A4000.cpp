@@ -875,7 +875,7 @@ GT_FUNCTION(0x088A7A74u, create_car_parameter_2, Word, (Game &game, Ptr<Object_0
         object = allocated;
     }
     out->car_parameter[0u].f0 = object;
-    if (g_08D75F28->f0 == 0u) {
+    if (g_08D75F28->is_initialized == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F28))) != 0u) {
             g_car_parameter = methods_08CC2C00;
             cxa_guard_release(game, &g_08D75F28);
@@ -948,8 +948,8 @@ GT_FUNCTION(0x088A7CE8u, Class_08CC2C30_insert_entity_transform_sorted, Word,
     GT_LOCAL(u32[4], local_60, 0x60u);
     GT_LOCAL(Object_0896108C_1, local_70, 0x70u);
     const Ptr<Object_0896108C> stack = address_of(object->f104);
-    if (stack->f8 == stack->f4) {
-        const Ptr<Object_088A7CE8_answer> answer = pointer_cast<Object_088A7CE8_answer>(object->f104.f0);
+    if (stack->count == stack->capacity) {
+        const Ptr<Object_088A7CE8_answer> answer = pointer_cast<Object_088A7CE8_answer>(object->f104.items);
         const Ptr<Object_088A7CE8_answer> result = answer;
         const u32 value = answer->f0;
         if (!(float_at(game, value + 0xCu) < value_a)) return result;
@@ -1008,8 +1008,8 @@ GT_FUNCTION(0x088A7F1Cu, Class_08CC2C30_insert_relative_transform_sorted, Word, 
     GT_LOCAL(Object_08BAE2B0, local_6C, 0x6Cu);
     GT_LOCAL(Object_0896108C_1, local_88, 0x88u);
     const Ptr<Object_0896108C> matrix = address_of(self->f104);
-    if (matrix->f8 == matrix->f4) {
-        const Ptr<Object_088A7F1C_holder> holder = matrix->f0;
+    if (matrix->count == matrix->capacity) {
+        const Ptr<Object_088A7F1C_holder> holder = matrix->items;
         const Ptr<Object_088A7F1C_table> table = holder->f0[0u];
         if (!(table->sort_key < near_limit)) return holder;
     }

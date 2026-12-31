@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A9A048u, find_index_by_name_value, Void, (Game &game, u32 owner,
     GT_FRAME(0x10u);
     const Ptr<u32> first = range->f14;
     const u32 last = range->last;
-    const u32 answer = find_index_by_name(game, range, key_address->f0, 0u, static_cast<u32>(signed_of(last - first) >> 2));
+    const u32 answer = find_index_by_name(game, range, key_address->key_value, 0u, static_cast<u32>(signed_of(last - first) >> 2));
     adhoc_new_integer_object(game, owner, answer);
 }
 
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A9DD70u, acquire_instance_and_return, Word, (Game &game, u32 sel
     local_0.f0 = first;
     gt_core_holder_copy_2(game, self, &local_0);
     const Ptr<Object_08A9DD70_probe> probe = get_or_forget_instance(game, 0u);
-    if (probe->f7C != 0u) {
+    if (probe->is_initialized != 0u) {
         return probe;
     }
     const Ptr<Object_08A9C340> made = get_or_forget_instance(game, 0u);

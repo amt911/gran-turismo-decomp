@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A7210Cu, adhoc_init_26E364_write, Word, (Game &game, u32 destina
         hStream_holder_from_2(game, &builder_slot, name);
         const Ptr<Object_08A7210C_builder> builder = builder_slot;
         if (builder == 0u) gt_core_null_object_check(game);
-        const u32 build = builder->f0->f10C;
+        const u32 build = builder->method_table->f10C;
         source = source_slot;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 piece = call_virtual(game, source, 0xDCu, {source, start}).v0;

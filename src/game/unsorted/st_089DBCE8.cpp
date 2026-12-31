@@ -60,7 +60,7 @@ GT_FUNCTION(0x089E126Cu, set_second_corner_pair_coords, Void, (Game &game, u32, 
     mImageFace_holder_from(game, address_of(slot), source);
     const Ptr<Object_089E126C_object> object = out->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const float first = call_pointer(game, object->f0->f54, {object}).f0;
+    const float first = call_pointer(game, object->method_table->f54, {object}).f0;
     const Ptr<mImageFace> node = slot;
     local_C.first_coordinate = 1.0f;
     local_C.second_coordinate = first;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x089E1674u, mImageFace_get_tex_func_name, Word, (Game &game, u32 se
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_tex_func_names);
-    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 9u, 1u));
+    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->tex_func_index, 9u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089E16E0u, mImageFace_get_tex_wrap_name_y, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_tex_wrap_names);
-    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 8u, 1u));
+    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->tex_wrap_y_index, 8u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
 }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089E174Cu, mImageFace_get_tex_wrap_name_x, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
     set_entries_and_count_2(game, &scratch, data_tex_wrap_names);
-    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 7u, 1u));
+    const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->tex_wrap_x_index, 7u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
 }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089E2788u, load_image_from_source, Void, (Game &game, u32, u32 des
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (signed_of(count) <= 0) return;
-    const u32 source = holder->f0;
+    const u32 source = holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {frame.at(8u), source});
     mImageFace_holder_from(game, address_of(local_4), destination);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &ga
     second = empty_header;
     put(game, frame.at(0xCu), methods_08CCD9D8);
     put(game, frame.at(0x18u), address_of(second));
-    const Ptr<Object_089E3AC0_table> table = object->f0;
+    const Ptr<Object_089E3AC0_table> table = object->method_table;
     call_pointer(game, table->f8, {object, frame.at(0xCu), table});
     put(game, frame.at(0xCu), methods_08CCD990);
     release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
@@ -162,8 +162,8 @@ GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &
     second = empty_header;
     put(game, frame.at(0xCu), methods_08CCD9D8);
     put(game, frame.at(0x18u), address_of(second));
-    const Ptr<Object_089E3C0C_table> table = object->f0;
-    call_pointer(game, table->f8, {object, frame.at(0xCu), table});
+    const Ptr<Object_089E3C0C_table> table = object->method_table;
+    call_pointer(game, table->load_method, {object, frame.at(0xCu), table});
     put(game, frame.at(0xCu), methods_08CCD990);
     release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
     copy_string_2(game, address_of(first), object, &second);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x089E716Cu, get_item_short_value, Word, (Game &game, Ptr<Object_089
     s32 result = 0;
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(get_item_count(game, self))) {
         const Ptr<Object_089E716C_record> record = get_current_array_element_2(game, self, index);
-        result = record->f20;
+        result = record->short_value;
     }
     gt_libc_page_heap_heap_unlock(game, &g_m_icon_box_items_mutex);
     return static_cast<u32>(result);

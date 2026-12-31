@@ -67,7 +67,7 @@ GT_FUNCTION(0x0894D9A0u, unpack_entry_byte_record, Void, (Game &game, Ptr<World>
 GT_FUNCTION(0x08AAEAACu, destroy_element_range_and_tree, Word, (Game &game, Ptr<Object_08AAE288> object)) {
     GT_FRAME(0x20u);
     object->method_table = methods_08CD5618;
-    destroy_element_holders(game, object->elements.f0, object->elements.f4, frame.at(0u));
+    destroy_element_holders(game, object->elements.f0, object->elements.count, frame.at(0u));
     const u32 begin = object->elements.f0;
     if (begin != 0u) free_memory(game, begin);
     destroy_class_list_subtree(game, address_of(object->tree), object->tree.subtree);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C39B30u, read_int16, DoubleWord, (Game &game, Ptr<Object_08AB5F3
     const u32 scratch = frame.at(0u);
     const u32 answer = call_virtual(game, self, 0x108u, {self, scratch, 2u}).v0;
     if (answer != 2u) return pair(0u, 2u);
-    const u32 reversed = self->f24;
+    const u32 reversed = self->is_reversed;
     u32 packed = 0u;
     for (u32 index = 0u; index < 2u; ++index) {
         const u32 byte = u8_at(game, scratch + index);

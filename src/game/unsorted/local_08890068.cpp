@@ -116,13 +116,13 @@ GT_FUNCTION(0x08963418u, construct_shared_object_pair, Void, (Game &game, Ptr<Ob
         if (text_block != 0u) ref_release(game, text_block);
         const u32 answer = word(game, frame.at(0x18u));
         const Ptr<Object_08963418_local_block> new_block = word(game, frame.at(0x1Cu));
-        const u32 old_block = self->f4.f0;
+        const u32 old_block = self->first_slot.f0;
         self->f0[0u] = answer;
         if (new_block != old_block) {
-            Ptr<Object_08963418_slot> slot = address_of(self->f4);
+            Ptr<Object_08963418_slot> slot = address_of(self->first_slot);
             if (new_block != 0u) {
-                Ptr<Object_08963418_address> address = address_of(new_block->f4);
-                address->f0 += 1u;
+                Ptr<Object_08963418_address> address = address_of(new_block->address);
+                address->reference_count += 1u;
             }
             const Ptr<Object_08963418_local_block> old = slot->f0;
             if (old != 0u) ref_release(game, old);
@@ -143,8 +143,8 @@ GT_FUNCTION(0x08963418u, construct_shared_object_pair, Void, (Game &game, Ptr<Ob
         if (new_block != old_block) {
             Ptr<Object_08963418_slot_v2> slot = address_of(self->fC);
             if (new_block != 0u) {
-                Ptr<Object_08963418_address> address = address_of(new_block->f4);
-                address->f0 += 1u;
+                Ptr<Object_08963418_address> address = address_of(new_block->address);
+                address->reference_count += 1u;
             }
             const Ptr<Object_08963418_local_block> old = slot->f0;
             if (old != 0u) ref_release(game, old);

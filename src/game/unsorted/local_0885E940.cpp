@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AA2244u, convert_to_double_value, Void, (Game &game, u32 self, P
     const Ptr<Object_08A8ADC0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08AA2244_table> table = object->f0;
-    const u32 method = table->f58;
+    const u32 method = table->method;
     low_word_before(game, table);  // an empty method hands this back as its result
     const GuestResult result = call_address(game, method, {object, method});
     GT_LOCAL(u32, slot, 0u);

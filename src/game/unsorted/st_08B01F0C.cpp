@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B09C78u, store_record_if_free_or_same, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_record_mutex);
     const Ptr<Object_08B09C78_record> record = address_of(self->f0->fD4);
-    if (record->f29 != 0u) {
+    if (record->is_active != 0u) {
         const u32 first = func_08B09530(game, address_of(record->f0));
         const u32 second = func_08B09530(game, key);
         if (first == second) {
@@ -33,12 +33,12 @@ GT_FUNCTION(0x08B09C78u, store_record_if_free_or_same, Word, (Game &game, Ptr<Ob
             return 1u;
         }
     }
-    if (record->f29 != 0u) {
+    if (record->is_active != 0u) {
         gt_libc_page_heap_heap_unlock(game, &g_record_mutex);
         return 0u;
     }
     copy_ten_words(game, record, key);
-    record->f29 = 1u;
+    record->is_active = 1u;
     record->f28 = 0u;
     gt_libc_page_heap_heap_unlock(game, &g_record_mutex);
     return 1u;

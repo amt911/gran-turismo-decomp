@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B72440u, compare_unpacked_numbers, Word, (Game &game, Ptr<Object
     const u32 one = 1u;
     const u32 minus_one = 0xFFFFFFFFu;
 
-    const u32 first_kind = first->f0;
+    const u32 first_kind = first->kind;
     if (first_kind < 2u) return one;
     const u32 second_kind = second->f0;
     if (second_kind < 2u) return one;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B72440u, compare_unpacked_numbers, Word, (Game &game, Ptr<Object
     const u32 when_first_greater = flag != 0u ? minus_one : one;
     const u32 when_first_less = flag == 0u ? minus_one : one;
     const s32 first_major = first->f8;
-    const s32 second_major = second->f8;
+    const s32 second_major = second->major;
     if (second_major < first_major) return when_first_greater;
     if (first_major < second_major) return when_first_less;
     const u32 first_high = first->f14;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B72440u, compare_unpacked_numbers, Word, (Game &game, Ptr<Object
     if (second_high < first_high) return when_first_greater;
     if (second_high != first_high) return when_first_less;
     const u32 first_low = first->f10;
-    const u32 second_low = second->f10;
+    const u32 second_low = second->low;
     if (second_low < first_low) return when_first_greater;
     if (first_low < second_low) return when_first_less;
     return 0u;

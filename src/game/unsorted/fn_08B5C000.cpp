@@ -52,51 +52,51 @@ GT_FUNCTION(0x08B5C078u, ListNode_hook, Word, (Game &game, Ptr<Object_089613A8> 
 // func_08B5C094(node): unlinks `node` from such a list.
 GT_FUNCTION(0x08B5C094u, func_08B5C094, Void, (Game &game, Ptr<Object_08B5C094> node)) {
     const Ptr<Object_08B5C094_previous> previous = node->f4;
-    const Ptr<Object_08B5C094_next> next = node->f0;
+    const Ptr<Object_08B5C094_next> next = node->next;
     next->f4 = previous;
-    previous->f0 = next;
+    previous->next = next;
 }
 
 // Swaps the contents of two circular doubly linked lists given their sentinel nodes.
 GT_FUNCTION(0x08B5C0A8u, swap_lists, Void, (Game &game, Ptr<Object_08B5C0A8> first, Ptr<Object_08B5C0A8> second)) {
-    const Ptr<Object_08B5C0A8> first_next = first->f0;
+    const Ptr<Object_08B5C0A8> first_next = first->next;
     if (first == first_next) {
-        const Ptr<Object_08B5C0A8> next = second->f0;
+        const Ptr<Object_08B5C0A8> next = second->next;
         if (second == next) return;
-        const Ptr<Object_08B5C0A8> previous = second->f4;
-        first->f0 = next;
-        first->f4 = previous;
-        previous->f0 = first;
-        next->f4 = first;
-        second->f0 = second;
-        second->f4 = second;
+        const Ptr<Object_08B5C0A8> previous = second->previous;
+        first->next = next;
+        first->previous = previous;
+        previous->next = first;
+        next->previous = first;
+        second->next = second;
+        second->previous = second;
         return;
     }
-    const Ptr<Object_08B5C0A8> second_next = second->f0;
+    const Ptr<Object_08B5C0A8> second_next = second->next;
     if (second == second_next) {
-        const Ptr<Object_08B5C0A8> previous = first->f4;
-        second->f0 = first_next;
-        second->f4 = previous;
-        previous->f0 = second;
-        first_next->f4 = second;
-        first->f0 = first;
-        first->f4 = first;
+        const Ptr<Object_08B5C0A8> previous = first->previous;
+        second->next = first_next;
+        second->previous = previous;
+        previous->next = second;
+        first_next->previous = second;
+        first->next = first;
+        first->previous = first;
         return;
     }
-    first->f0 = second_next;
-    second->f0 = first_next;
-    const Ptr<Object_08B5C0A8> first_previous = first->f4;
-    const Ptr<Object_08B5C0A8> second_previous = second->f4;
-    first->f4 = second_previous;
-    second->f4 = first_previous;
-    const Ptr<Object_08B5C0A8> head = first->f0;
-    const Ptr<Object_08B5C0A8> tail = first->f4;
-    head->f4 = first;
-    tail->f0 = first;
-    const Ptr<Object_08B5C0A8> other_head = second->f0;
-    const Ptr<Object_08B5C0A8> other_tail = second->f4;
-    other_head->f4 = second;
-    other_tail->f0 = second;
+    first->next = second_next;
+    second->next = first_next;
+    const Ptr<Object_08B5C0A8> first_previous = first->previous;
+    const Ptr<Object_08B5C0A8> second_previous = second->previous;
+    first->previous = second_previous;
+    second->previous = first_previous;
+    const Ptr<Object_08B5C0A8> head = first->next;
+    const Ptr<Object_08B5C0A8> tail = first->previous;
+    head->previous = first;
+    tail->next = first;
+    const Ptr<Object_08B5C0A8> other_head = second->next;
+    const Ptr<Object_08B5C0A8> other_tail = second->previous;
+    other_head->previous = second;
+    other_tail->next = second;
 }
 
 GT_FUNCTION(0x08B5C144u, func_08B5C144, Void, (Game &game, Ptr<Object_08B5C144> self, u32 value)) {
@@ -156,11 +156,11 @@ GT_FUNCTION(0x08B5C2A0u, Facet_destroy_and_free, Void, (Game &game, Ptr<u32> sel
 
 // LocaleId_index_of(p) -> *p - 1, after *p = exchange_and_add(0x08D6E110, 1) + 1 when *p is 0 (an id taken from a counter on first use).
 GT_FUNCTION(0x08B5C2B0u, LocaleId_index_of, Word, (Game &game, Ptr<Object_08B5C2B0> p)) {
-    u32 id = p->f0;
+    u32 id = p->locale_id;
     if (id == 0u) {
         GT_FRAME(0x10u);
         id = exchange_and_add(game, &g_locale_id_counter, 1u) + 1u;
-        p->f0 = id;
+        p->locale_id = id;
     }
     return id - 1u;
 }
@@ -171,10 +171,10 @@ GT_FUNCTION(0x08B5CA20u, release_tables_and_strings, Void, (Game &game, Ptr<Obje
     const OnException nothing_leaves([&] { func_08B6459C(game); });
     const auto release_entries = [&](u32 table_offset) {
         u32 index = 0u;
-        while (index < self->f8) {
+        while (index < self->table_count) {
             const Ptr<Object_08B5CA20_entry> entry = word(game, word(game, self + table_offset) + (index << 2));
             if (entry != 0u) {
-                if (exchange_and_add(game, address_of(entry->f4), 0xFFFFFFFFu) == 1u) {
+                if (exchange_and_add(game, address_of(entry->reference_count), 0xFFFFFFFFu) == 1u) {
                     catching(game, [&] {
                         call_virtual(game, entry, 4u, {entry});
                     }, [&](u32 exception) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08B5CA20u, release_tables_and_strings, Void, (Game &game, Ptr<Obje
     };
     u32 table = self->f4;
     if (table != 0u) {
-        if (self->f8 == 0u) {
+        if (self->table_count == 0u) {
             operator_delete_array(game, table);
         } else {
             (void)release_entries(4u);
@@ -197,17 +197,17 @@ GT_FUNCTION(0x08B5CA20u, release_tables_and_strings, Void, (Game &game, Ptr<Obje
             if (table != 0u) operator_delete_array(game, table);
         }
     }
-    table = self->fC;
+    table = self->second_table;
     if (table != 0u) {
-        if (self->f8 == 0u) {
+        if (self->table_count == 0u) {
             operator_delete_array(game, table);
         } else {
             (void)release_entries(0xCu);
-            table = self->fC;
+            table = self->second_table;
             if (table != 0u) operator_delete_array(game, table);
         }
     }
-    u32 members = self->f10;
+    u32 members = self->member_count;
     if (members == 0u) return;
     u32 offset = 0u;
     do {
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B5CA20u, release_tables_and_strings, Void, (Game &game, Ptr<Obje
         offset += 4u;
         if (item != 0u) {
             operator_delete_array(game, item);
-            members = self->f10;
+            members = self->member_count;
         }
     } while (offset != 0x18u);
     if (members == 0u) return;
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     self->second_table = table_b;
     for (u32 index = 0; index < 14u; ++index) {
         table_b[index].f0 = 0u;
-        table_a[index].f0 = 0u;
+        table_a[index].previous = 0u;
     }
     self->f10 = pointer_cast<Object_08B5E2CC_table_object>(&g_table_object);
     const Ptr<Object_08B5D788_defaults> defaults = func_08B5C274(game);
@@ -370,12 +370,12 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     self->second_table = first_table;
     for (u32 i = 0u; i != 0xEu; ++i) {
         first_table[i].f0 = 0u;
-        second_table[i].f0 = 0u;
+        second_table[i].previous = 0u;
     }
 
     // The second table object: its vtable word, then the helper's constant moved into the byte pair and five words cleared.
     self->f10 = table_object;
-    table_object->f0 = table_text;
+    table_object->table_text = table_text;
     const Ptr<Object_08B5E2CC_text> text = func_08B5C274(game);
     table_text->f0 = text->f0;
     table_text->f1 = text->f1;
@@ -526,11 +526,11 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
 }
 
 GT_FUNCTION(0x08B5E940u, RuntimeError_what, Word, (Game &game, Ptr<Object_08B5E940> self)) {
-    return self->f4;
+    return self->message;
 }
 
 GT_FUNCTION(0x08B5E948u, LogicError_what, Word, (Game &game, Ptr<Object_08B5E948> self)) {
-    return self->f4;
+    return self->message;
 }
 
 GT_FUNCTION(0x08B5E9F8u, LogicError_construct_2, Word, (Game &game, Ptr<Object_08B5E9F8> self, u32 source)) {
@@ -718,22 +718,22 @@ GT_FUNCTION(0x08B5F060u, RuntimeError_destroy, Word, (Game &game, Ptr<Object_08B
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a node that is not its parent's right child and has
 // no parent (answers the node itself).
 GT_FUNCTION(0x08B5F100u, tree_increment, Word, (Game &game, Ptr<Object_08B5F100> node)) {
-    const Ptr<Object_08B5F100_result> right = node->fC;
+    const Ptr<Object_08B5F100_result> right = node->right;
     if (right != 0u) {
         Ptr<Object_08B5F100_result> leftmost = right;
-        for (Ptr<Object_08B5F100_result> left = leftmost->f8; left != 0u; left = leftmost->f8) leftmost = left;
+        for (Ptr<Object_08B5F100_result> left = leftmost->left; left != 0u; left = leftmost->left) leftmost = left;
         return leftmost;
     }
-    Ptr<Object_08B5F100_child> parent = node->f4;
+    Ptr<Object_08B5F100_child> parent = node->parent;
     if (parent->fC != node) {
         // The node is not its parent's right child: the answer is the parent, or the node itself when it has none.
         return parent == 0u ? node.address : parent.address;
     }
     Ptr<Object_08B5F100_child> child = parent;
-    parent = child->f4;
+    parent = child->parent;
     while (parent->fC == child) {
         child = parent;
-        parent = child->f4;
+        parent = child->parent;
     }
     // The header case: the climb ends on a node whose right child is the parent itself.
     return child->fC == parent ? child : parent;
@@ -751,18 +751,18 @@ GT_FUNCTION(0x08B5F174u, get_previous_tree_node, Word, (Game &game, Ptr<Object_0
     if (node->node_colour == 0u && node->parent.root->parent == node) {
         return node->rightmost.f0;
     }
-    const Ptr<Object_08B5F174> left = node->leftmost.f0;
+    const Ptr<Object_08B5F174> left = node->leftmost.leftmost;
     if (left != 0u) {
         Ptr<Object_08B5F174> rightmost = left;
         for (Ptr<Object_08B5F174> next = rightmost->rightmost.f0; next != 0u; next = rightmost->rightmost.f0) rightmost = next;
         return rightmost;
     }
     Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->parent.root);
-    if (node == parent->leftmost.f0) {
+    if (node == parent->leftmost.leftmost) {
         Ptr<Object_08B5F174> child = parent;
         for (;;) {
             parent = pointer_cast<Object_08B5F174>(child->parent.root);
-            if (child != parent->leftmost.f0) break;
+            if (child != parent->leftmost.leftmost) break;
             child = parent;
         }
     }
@@ -775,7 +775,7 @@ GT_FUNCTION(0x08B5F1F0u, func_08B5F1F0, Word, (Game &game, Ptr<Object_08B5F174> 
 
 GT_FUNCTION(0x08B5F1F8u, rotate_tree_left, Void, (Game &game, Ptr<Object_08B5F174> node, Ptr<Object_08B5F1F8_1> head_slot)) {
     const Ptr<Object_08B5F174> replacement = node->rightmost.f0;
-    const Ptr<Object_08B5F174> inner = replacement->leftmost.f0;
+    const Ptr<Object_08B5F174> inner = replacement->leftmost.leftmost;
     node->rightmost.f0 = inner;
     if (inner != 0u) inner->parent.root = pointer_cast<Object_08B5F2B8_1>(node);
     const Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->parent.root);
@@ -784,18 +784,18 @@ GT_FUNCTION(0x08B5F1F8u, rotate_tree_left, Void, (Game &game, Ptr<Object_08B5F17
     if (node == head) {
         head_slot->root = pointer_cast<Object_08B5F2B8_1>(replacement);
     } else {
-        const Ptr<Object_08B5F174> parent_child = parent->leftmost.f0;
-        if (node == parent_child) parent->leftmost.f0 = replacement;
+        const Ptr<Object_08B5F174> parent_child = parent->leftmost.leftmost;
+        if (node == parent_child) parent->leftmost.leftmost = replacement;
         else parent->rightmost.f0 = replacement;
     }
     node->parent.root = pointer_cast<Object_08B5F2B8_1>(replacement);
-    replacement->leftmost.f0 = node;
+    replacement->leftmost.leftmost = node;
 }
 
 GT_FUNCTION(0x08B5F258u, rotate_tree_right, Void, (Game &game, Ptr<Object_08B5F174> node, Ptr<Object_08B5F1F8_1> head_slot)) {
-    const Ptr<Object_08B5F174> replacement = node->leftmost.f0;
+    const Ptr<Object_08B5F174> replacement = node->leftmost.leftmost;
     const Ptr<Object_08B5F174> inner = replacement->rightmost.f0;
-    node->leftmost.f0 = inner;
+    node->leftmost.leftmost = inner;
     if (inner != 0u) inner->parent.root = pointer_cast<Object_08B5F2B8_1>(node);
     const Ptr<Object_08B5F174> parent = pointer_cast<Object_08B5F174>(node->parent.root);
     replacement->parent.root = pointer_cast<Object_08B5F2B8_1>(parent);
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08B5F258u, rotate_tree_right, Void, (Game &game, Ptr<Object_08B5F1
     } else {
         const Ptr<Object_08B5F174> parent_child = parent->rightmost.f0;
         if (node == parent_child) parent->rightmost.f0 = replacement;
-        else parent->leftmost.f0 = replacement;
+        else parent->leftmost.leftmost = replacement;
     }
     node->parent.root = pointer_cast<Object_08B5F2B8_1>(replacement);
     replacement->rightmost.f0 = node;
@@ -836,9 +836,9 @@ GT_FUNCTION(0x08B5F2B8u, tree_insert_and_rebalance, Void, (Game &game, u32 side_
             parent->fC = node;
             parent->parent = node;
         } else {
-            const Ptr<Object_08B5F2B8_1> leftmost = pointer_cast<Object_08B5F2B8_1>(header->leftmost.f0);
+            const Ptr<Object_08B5F2B8_1> leftmost = pointer_cast<Object_08B5F2B8_1>(header->leftmost.leftmost);
             root = header->parent.root;
-            if (parent == leftmost) header->leftmost.f0 = pointer_cast<Object_08B5F174>(node);
+            if (parent == leftmost) header->leftmost.leftmost = pointer_cast<Object_08B5F174>(node);
         }
     }
     Ptr<Object_08B5F2B8_1> current = node;
@@ -881,7 +881,7 @@ GT_FUNCTION(0x08B5F444u, unlink_tree_node_and_rebalance, Word, (Game &game, Ptr<
     const Ptr<Object_08B5F444_leftmost_ref> leftmost_ref = address_of(header->leftmost);
     const Ptr<Object_08B5F444_rightmost_ref> rightmost_ref = address_of(header->rightmost);
     auto parent_of = [&](Ptr<Object_08B5F174> node) { return u32(node->parent.root); };
-    auto left_of = [&](Ptr<Object_08B5F174> node) { return u32(node->leftmost.f0); };
+    auto left_of = [&](Ptr<Object_08B5F174> node) { return u32(node->leftmost.leftmost); };
     auto right_of = [&](Ptr<Object_08B5F174> node) { return u32(node->rightmost.f0); };
     auto rotate_left = [&](Ptr<Object_08B5F174> node) { (void)rotate_tree_left(game, node, root_ref); };
     auto rotate_right = [&](Ptr<Object_08B5F174> node) { (void)rotate_tree_right(game, node, root_ref); };
@@ -901,14 +901,14 @@ GT_FUNCTION(0x08B5F444u, unlink_tree_node_and_rebalance, Word, (Game &game, Ptr<
     if (y != z) {
         const Ptr<Object_08B5F174> z_right = right_of(z);
         z_left->parent.root = pointer_cast<Object_08B5F2B8_1>(y);
-        y->leftmost.f0 = z_left;
+        y->leftmost.leftmost = z_left;
         if (y != z_right) {
             x_parent = parent_of(y);
             if (x != 0u) Ptr<Object_08B5F174>(x)->parent.root = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x_parent));
             const Ptr<Object_08B5F174> y_parent = parent_of(y);
             y->rightmost.f0 = z_right;
             const Ptr<Object_08B5F174> z_right_again = right_of(z);
-            y_parent->leftmost.f0 = x;
+            y_parent->leftmost.leftmost = x;
             z_right_again->parent.root = pointer_cast<Object_08B5F2B8_1>(y);
         } else {
             x_parent = y;
@@ -917,7 +917,7 @@ GT_FUNCTION(0x08B5F444u, unlink_tree_node_and_rebalance, Word, (Game &game, Ptr<
         if (root_ref->root == z) {
             root_ref->root = pointer_cast<Object_08B5F2B8_1>(y);
         } else if (left_of(z_parent) == z) {
-            z_parent->leftmost.f0 = y;
+            z_parent->leftmost.leftmost = y;
         } else {
             z_parent->rightmost.f0 = y;
         }
@@ -934,15 +934,15 @@ GT_FUNCTION(0x08B5F444u, unlink_tree_node_and_rebalance, Word, (Game &game, Ptr<
             root_ref->root = pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08B5F174>(x));
         } else {
             const Ptr<Object_08B5F174> z_parent = parent_of(z);
-            if (left_of(z_parent) == z) z_parent->leftmost.f0 = x; else z_parent->rightmost.f0 = x;
+            if (left_of(z_parent) == z) z_parent->leftmost.leftmost = x; else z_parent->rightmost.f0 = x;
         }
-        if (leftmost_ref->f0 == z) {
+        if (leftmost_ref->leftmost == z) {
             if (right_of(z) == 0u) {
-                leftmost_ref->f0 = parent_of(z);
+                leftmost_ref->leftmost = parent_of(z);
             } else {
                 Ptr<Object_08B5F174> node = x;
                 while (left_of(node) != 0u) node = left_of(node);
-                leftmost_ref->f0 = node;
+                leftmost_ref->leftmost = node;
             }
         }
         if (rightmost_ref->f0 == z) {
@@ -1028,9 +1028,9 @@ GT_FUNCTION(0x08B5F7BCu, count_nodes_marked_one, Word, (Game &game, Ptr<Object_0
     u32 count = 0u;
     if (node != 0u) {
         for (;;) {
-            if (node->f0 == 1u) ++count;
+            if (node->mark == 1u) ++count;
             if (node == last) break;
-            node = node->f4;
+            node = node->next;
         }
     }
     return count;
@@ -1057,10 +1057,10 @@ GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> 
     }
     replace_with_gap(game, pointer_cast<Object_08C74B68>(out), 0u, word(game, out->f0 - 0xCu), 0u);
     const Ptr<Object_08B5F7EC_buffer> buffer = word(game, stream + word(game, *stream - 0xCu) + 0x78u);
-    const auto read_advance = [&]() { return call_pointer(game, buffer->f0->f24, {buffer}).v0; };
-    const auto fill_peek = [&]() { return call_pointer(game, buffer->f0->f28, {buffer}).v0; };
-    const auto window_empty = [&]() { return buffer->f8 >= buffer->fC; };
-    u32 current = window_empty() ? read_advance() : u32(buffer->f8->f0);
+    const auto read_advance = [&]() { return call_pointer(game, buffer->method_table->f24, {buffer}).v0; };
+    const auto fill_peek = [&]() { return call_pointer(game, buffer->method_table->f28, {buffer}).v0; };
+    const auto window_empty = [&]() { return buffer->current >= buffer->end; };
+    u32 current = window_empty() ? read_advance() : u32(buffer->current->f0);
     GT_LOCAL(u8, terminator, 0x10u);
     terminator = static_cast<u8>(g_text_terminator);
     u32 consumed = 0u;  // s5
@@ -1071,7 +1071,7 @@ GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> 
         if (window_empty()) {
             fill_peek();
         } else {
-            buffer->f8 = buffer->f8 + 1u;
+            buffer->current = buffer->current + 1u;
         }
     };
     catching(game, [&] {
@@ -1085,8 +1085,8 @@ GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> 
                 finish = 0u;
                 break;
             }
-            const Ptr<Object_08B5F7EC_at_> start = buffer->f8;
-            const u32 available = buffer->fC - start;
+            const Ptr<Object_08B5F7EC_at_> start = buffer->current;
+            const u32 available = buffer->end - start;
             const u32 budget = 0x3FFFFFFCu - consumed;
             const u32 chunk = static_cast<s32>(budget) < static_cast<s32>(available) ? budget : available;
             if (static_cast<s32>(chunk) < 2) {
@@ -1104,33 +1104,33 @@ GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> 
                 put(game, base - 0xCu, grown);
                 base[grown] = u8(terminator);
                 ++consumed;
-                const Ptr<Object_08B5F7EC_at_> next = buffer->f8;  // read again: the append may have changed it
-                if (next < buffer->fC) {
+                const Ptr<Object_08B5F7EC_at_> next = buffer->current;  // read again: the append may have changed it
+                if (next < buffer->end) {
                     const u32 byte = next->f0;
-                    buffer->f8 = next + 1u;
+                    buffer->current = next + 1u;
                     if (byte + 1u == 0u) {
                         current = 0xFFFFFFFFu;
                     } else {
-                        current = window_empty() ? read_advance() : u32(buffer->f8->f0);
+                        current = window_empty() ? read_advance() : u32(buffer->current->f0);
                     }
                 } else {
                     const u32 peeked = fill_peek();
                     if (peeked == 0xFFFFFFFFu) {
                         current = 0xFFFFFFFFu;
                     } else {
-                        current = window_empty() ? read_advance() : u32(buffer->f8->f0);
+                        current = window_empty() ? read_advance() : u32(buffer->current->f0);
                     }
                 }
             } else {
                 // 0x08B79998 takes the sign-extended character and 0x08C75AF8 appends the run before the delimiter.
                 const u32 found = find_byte_in_memory(game, address_of(start->f0), delimiter, chunk);
-                const Ptr<Object_08B5F7EC_at_> from = buffer->f8;
+                const Ptr<Object_08B5F7EC_at_> from = buffer->current;
                 const u32 taken = found != 0u ? found - from : chunk;
                 func_08C75AF8(game, out, from, taken);
                 consumed += taken;
-                const Ptr<Object_08B5F7EC_at_> at = buffer->f8 + taken;
-                buffer->f8 = at;
-                current = at < buffer->fC ? u32(at->f0) : read_advance();
+                const Ptr<Object_08B5F7EC_at_> at = buffer->current + taken;
+                buffer->current = at;
+                current = at < buffer->end ? u32(at->f0) : read_advance();
             }
             if (0x3FFFFFFBu < consumed) {  // out of budget: the end marker, the delimiter or a line too long
                 if (current == 0xFFFFFFFFu) {

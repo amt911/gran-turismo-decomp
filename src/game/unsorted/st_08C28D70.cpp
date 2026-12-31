@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C3029Cu, divide_u64_small_quotient, Word, (Game &game, Ptr<Objec
     const u64 d = (static_cast<u64>(hi) << 32) | lo;
     const u64 d4 = d << 2;
     const u64 d2 = d << 1;
-    u64 n = (static_cast<u64>(out->f4) << 32) | out->f0;
+    u64 n = (static_cast<u64>(out->high_bits) << 32) | out->low_bits;
     u32 quotient = 0u;
     if (n >= d4) {
         n -= d4;
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08C3029Cu, divide_u64_small_quotient, Word, (Game &game, Ptr<Objec
         quotient += 1u;
     }
     const u32 result = quotient;
-    out->f0 = static_cast<u32>(n);
-    out->f4 = static_cast<u32>(n >> 32);
+    out->low_bits = static_cast<u32>(n);
+    out->high_bits = static_cast<u32>(n >> 32);
     return result;
 }
 

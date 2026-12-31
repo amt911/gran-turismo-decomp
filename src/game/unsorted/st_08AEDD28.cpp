@@ -141,14 +141,14 @@ GT_FUNCTION(0x08AEDD28u, mix_active_voices, Word, (Game &game, Ptr<Object_08AEC2
                     const s32 whole = position >> 12;
                     const s32 fraction = position & 0xFFF;
                     const Ptr<Object_08AEDD28_at_> at = kTable + (static_cast<u32>(whole) << 2);
-                    const s32 near_left = at->f0;
+                    const s32 near_left = at->near_left;
                     const s32 far_left = at->f4;
                     const s32 complement = 0x1000 - fraction;
                     *out_at = static_cast<u32>((near_left * complement + far_left * fraction) >> 12);
                     --remaining;
                     position += rate;
                     ++out_at;
-                    const s32 far_right = at->f6;
+                    const s32 far_right = at->far_right;
                     const s32 near_right = at->f2;
                     *out_at = static_cast<u32>((near_right * complement + far_right * fraction) >> 12);
                     ++out_at;
@@ -168,8 +168,8 @@ GT_FUNCTION(0x08AEDD28u, mix_active_voices, Word, (Game &game, Ptr<Object_08AEC2
         s32 remaining = signed_of(local_4);
         if (local_8 == 0u) {
             while (remaining > 0) {
-                const s32 in_left = source->f0;
-                const s32 in_right = source->f2;
+                const s32 in_left = source->left;
+                const s32 in_right = source->right;
                 ++source;
                 --remaining;
                 s32 mixed = *out_at + ((in_left * left) >> 12);
@@ -183,8 +183,8 @@ GT_FUNCTION(0x08AEDD28u, mix_active_voices, Word, (Game &game, Ptr<Object_08AEC2
             }
         } else {
             while (remaining > 0) {
-                const s32 in_left = source->f0;
-                const s32 in_right = source->f2;
+                const s32 in_left = source->left;
+                const s32 in_right = source->right;
                 ++source;
                 --remaining;
                 *out_at = static_cast<u32>((in_left * left) >> 12);
@@ -256,12 +256,12 @@ GT_FUNCTION(0x08B01D1Cu, set_keyed_element_vectors, Word,
         }
         // The new element goes at the head of the entry's chain.
         const Ptr<Object_08B011F0> head_entry = out->f0;
-        element->f52 = head_entry->f4;
+        element->f52 = head_entry->index;
         const Ptr<Object_08C49C28_1> pool = pointer_cast<Object_08C49C28_1>(container->node_array.begin);
         const Ptr<Object_08B011F0> linked = out->f0;
         // Exact division of the byte offset by the element size 84 (the inverse of 21 modulo 2^32).
         const u32 number = static_cast<u32>(signed_of(element - pool) >> 2) * 0x3CF3CF3Du;
-        linked->f4 = number;
+        linked->index = number;
     }
     element->f51 = 1u;
     // Copy the three vectors: first_vector/second_vector go to +0xC/+0x18, the position to +0.

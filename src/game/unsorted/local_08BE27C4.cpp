@@ -63,7 +63,7 @@ GT_FUNCTION(0x08BE27C4u, step_load_task, Word, (Game &game, Ptr<Object_08AC032C>
                 RecursiveLock_acquire(game, lock);
                 value = allocate_aligned_block_3(game, address_of(object->allocator), value, extra);
                 RecursiveLock_release(game, lock);
-                const Ptr<Object_088AFBA4_owner_v2> counter = found->f4;
+                const Ptr<Object_088AFBA4_owner_v2> counter = found->counter;
                 const Ptr<Object_08BBD3B4> object_now = found->f0;
                 if (counter != 0u) count_up(game, counter + 4u);
                 local_0 = value;

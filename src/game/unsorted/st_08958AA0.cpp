@@ -70,7 +70,7 @@ GT_FUNCTION(0x089590A4u, send_all_state_records, Void, (Game &game, Ptr<World> o
         if (handler != 0u) {
             const Ptr<Object_089590A4_table> table = handler->method_table;
             low_word_before(game, table);
-            call_address(game, table->f8, {handler, static_cast<u32>(index), address_of(local_0)});
+            call_address(game, table->callback, {handler, static_cast<u32>(index), address_of(local_0)});
         }
     }
 }
@@ -105,8 +105,8 @@ GT_FUNCTION(0x089591A0u, get_entry_averages, Word,
 GT_FUNCTION(0x0895936Cu, set_entry_value_if_unset, Void, (Game &game, Ptr<World> object, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0895936C_block> block = get_indexed_entry_block(game, object, index);
-    const u32 current = block->f9C;
-    if (current == 0xFFFFFFFFu) block->f9C = func_08958D40(game, object);
+    const u32 current = block->entry_value;
+    if (current == 0xFFFFFFFFu) block->entry_value = func_08958D40(game, object);
 }
 
 // Adjusts the value in f12 for the car data at +8 of the object: when the gap (+0x18 - +0x48) exceeds the limit and the
@@ -118,13 +118,13 @@ GT_FUNCTION(0x089599F0u, reduce_by_velocity_projection, Float, (Game &game, Ptr<
     const float gap = state->position[2u] - state->ground_height;
     if (limits->roll_height < gap) {
         const float weight = state->ground_normal.f0[2u];
-        const float sum = psp_mul(state->velocity.f0[0u], state->ground_normal.f0[0u]) +
-                          psp_mul(state->velocity.f0[1u], state->ground_normal.f0[1u]) +
-                          psp_mul(state->velocity.f0[2u], weight);
+        const float sum = psp_mul(state->velocity.velocity[0u], state->ground_normal.f0[0u]) +
+                          psp_mul(state->velocity.velocity[1u], state->ground_normal.f0[1u]) +
+                          psp_mul(state->velocity.velocity[2u], weight);
         if (0.0f < sum) {
             float scaled = psp_mul(weight, sum);
             const Ptr<Object_089599F0_settings> settings = get_indexed_entry_block(game, object->world, state->slot_state[0u]);
-            const u32 boosted = settings->f77;
+            const u32 boosted = settings->boost_value;
             const float rate = g_velocity_projection_rate;
             if (boosted != 0u) scaled = psp_mul(scaled, 5.0f);
             total = total + psp_mul(psp_mul(scaled, rate), float_of(0xBC88AB7Cu));
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0895EB5Cu, update_surface_coefficients, Word, (Game &game, Ptr<Car
         const Ptr<Object_0895EB5C_element> element = get_indexed_state_member(game, object, slot);
         float coefficient = 1.0f;
         if (element->fED != 0u) {
-            const float entry = table->surface_coefficients[element->fE9];
+            const float entry = table->surface_coefficients[element->surface_index];
             if (entry < 1.0f) {
                 coefficient = entry;
                 found = 1u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x0895EB5Cu, update_surface_coefficients, Word, (Game &game, Ptr<Car
                 found = 1u;
             }
         }
-        element->fA8 = coefficient;
+        element->coefficient = coefficient;
     }
     return found;
 }
@@ -168,7 +168,7 @@ GT_FUNCTION(0x0895FA54u, convert_raw_parameter_tables, Void, (Game &game, Ptr<Ob
     const Ptr<Object_0895FA54_table> table = pointer_cast<Object_0895FA54_table>(&g_settings_table);
     const float five_thousandths = float_of(0x3BA3D70Au);
 
-    const u32 gears = table->f23;
+    const u32 gears = table->gear_count;
     for (u32 i = 0u; i < gears; ++i) {
         const Ptr<u8> source = table + 0x2Cu + i;
         params->fC[i] = static_cast<float>(u8_at(game, source - 8u) * 2u) * float_of(0x3E8E38E4u);
@@ -177,9 +177,9 @@ GT_FUNCTION(0x0895FA54u, convert_raw_parameter_tables, Void, (Game &game, Ptr<Ob
     check_three_conditions_and_clear(game, address_of(params->f0), gears, address_of(params->fC[0u]), address_of(params->f2C[0u]));
 
     float factor = 1.0f;
-    const u32 bonus = table->f34;
+    const u32 bonus = table->bonus;
     if (bonus != 0u) factor = static_cast<float>(bonus) / 100.0f + 1.0f;
-    params->f4C = factor;
+    params->factor = factor;
 
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_0895FA54_source_v2> source = table + 0xCu + i;
@@ -192,23 +192,23 @@ GT_FUNCTION(0x0895FA54u, convert_raw_parameter_tables, Void, (Game &game, Ptr<Ob
     params->f70 = static_cast<float>(table->f1D) * five_thousandths;
 
     const u32 tenths = table->f1E;
-    params->f134 = tenths != 0u ? static_cast<float>(tenths) / 10.0f : 1.0f;
-    const u32 percent = table->f1F;
-    params->f138 = percent != 0u ? static_cast<float>(100 - signed_of(percent)) / 100.0f : 0.0f;
+    params->tenths_factor = tenths != 0u ? static_cast<float>(tenths) / 10.0f : 1.0f;
+    const u32 percent = table->percent;
+    params->percent_factor = percent != 0u ? static_cast<float>(100 - signed_of(percent)) / 100.0f : 0.0f;
     for (u32 i = 0u; i < 2u; ++i) {
-        const u32 divisor = table->f20[i];
+        const u32 divisor = table->divisors[i];
         params->f13C[i] = divisor != 0u ? 1.0f / static_cast<float>(divisor * 10u) : 0.0f;
     }
-    const u32 hundredths = table->f22;
+    const u32 hundredths = table->hundredths;
     params->f144 = hundredths != 0u ? static_cast<float>(hundredths) / 100.0f : 1.0f;
 
     for (u32 i = 0u; i < 24u; ++i) {
         const u32 row = selector == 3u && i == 5u ? 15u : i;
         const Ptr<u8> pair = table + 0x50u + i;
         const u32 scale = u8_at(game, pair - 0x18u);
-        params->f74[i] = scale != 0u ? static_cast<float>(scale) / 100.0f : 1.0f;
+        params->scale_factors[i] = scale != 0u ? static_cast<float>(scale) / 100.0f : 1.0f;
         const u32 divisor = *pair;
-        params->fD4[i] = divisor != 0u ? 1.0f / static_cast<float>(divisor * 10u) : 0.0f;
+        params->inverse_divisors[i] = divisor != 0u ? 1.0f / static_cast<float>(divisor * 10u) : 0.0f;
         params->f148[i] = static_cast<float>(table->f80[row]) * float_of(0x3C23D70Au);
         params->f1A8[i] = static_cast<float>(table->f68[row]) * float_of(0x3A83126Fu);
         params->f208[i] = float_of(0x40C90FDBu) /

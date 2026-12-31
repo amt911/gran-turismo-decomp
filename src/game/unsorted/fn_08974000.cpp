@@ -99,24 +99,24 @@ GT_FUNCTION(0x089742E8u, mVectorInterpolator_release_references_and_clear_field,
 
 // mWidget_call_member with other constants:
 GT_FUNCTION(0x08974310u, mVectorInterpolator_call_member, Word, (Game &game, Ptr<mVectorInterpolator> self, Ptr<Object_08974310_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed_value;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08974310_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_08974310_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
 GT_FUNCTION(0x0897434Cu, Class_08CCDE00_call_member_pointer, Word, (Game &game, Ptr<Object_0897434C> self, Ptr<Object_0897434C_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed_value;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0897434C_object> object = self + adjustment;
     u32 method = 0u;
@@ -181,8 +181,8 @@ GT_FUNCTION(0x08974558u, mVectorInterpolator_set_style_and_load_value, Void, (Ga
     mActor_set_style(game, pointer_cast<Object_08A0FEC8>(self), style);
     func_08A5D438(game, &local_4);
     const Ptr<Object_08974558_object> object = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
-    const Ptr<Object_08974558_table> table = object->f0;
-    const Ptr<Object_08808D54> made = call_pointer(game, table->f24, {object}).v0;
+    const Ptr<Object_08974558_table> table = object->table;
+    const Ptr<Object_08808D54> made = call_pointer(game, table->make_method, {object}).v0;
     func_08A76724(game, &local_8, self + 0x78u);
     evaluate_path_in_scope_chain(game, &local_0, made, &local_4, address_of(local_8));
     gt_core_holder_destroy(game, &local_0);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08974558u, mVectorInterpolator_set_style_and_load_value, Void, (Ga
     const Ptr<Object_08974558_result> result = local_4;
     if (result != 0u) {
         const Ptr<Object_08974558_resultTable> resultTable = result->f0;
-        self->current_value = call_pointer(game, resultTable->f24, {result}).v0;
+        self->current_value = call_pointer(game, resultTable->value_method, {result}).v0;
     }
     gt_core_holder_destroy(game, &local_4);
 }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08974788u, mVectorInterpolator_getStartValue, Word, (Game &game, P
 }
 
 GT_FUNCTION(0x089747A4u, mVectorInterpolator_getEndValue, Word, (Game &game, Ptr<Object_089747A4> self, u32 index)) {
-    return self->fA8 + index * 48u + 0x28u;
+    return self->rows + index * 48u + 0x28u;
 }
 
 GT_FUNCTION(0x089747C0u, mVectorInterpolator_take_if_class, Word, (Game &game, u32 self, Ptr<Object_089747C0_1> slot)) {
@@ -305,10 +305,10 @@ GT_FUNCTION(0x08974A14u, mVectorInterpolator_apply_interpolated_value, Word, (Ga
         const u32 buffer = frame.at(plus ? 0x1Cu : 0xCu);
         const u32 scratch = frame.at(plus ? 0x14u : 4u);
         const Ptr<Object_08974A14_current> current = self->current_value;
-        const u32 setter = current->f0->f3C;
+        const u32 setter = current->method_table->f3C;
         const u32 slot = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         const Ptr<Object_08974A14_current> o = self->current_value;
-        const u32 getter = o->f0->f38;
+        const u32 getter = o->method_table->f38;
         const u32 id = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         call_address(game, getter, {scratch, o, id});
         put(game, buffer, word(game, scratch));
@@ -318,7 +318,7 @@ GT_FUNCTION(0x08974A14u, mVectorInterpolator_apply_interpolated_value, Word, (Ga
     }
     if (kind != 0u) return 2u;
     const Ptr<Object_08974A14_current> o = self->current_value;
-    const u32 setter = o->f0->f3C;
+    const u32 setter = o->method_table->f3C;
     const u32 slot = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
     return call_address(game, setter, {o, slot, sum}).v0;
 }
@@ -338,8 +338,8 @@ GT_FUNCTION(0x08974D24u, mVectorInterpolator_end_value, Void, (Game &game, u32 o
         const Ptr<Object_089747A4> object = local_4;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_089747A4_result> pair = mVectorInterpolator_getEndValue(game, object, 0u);
-        local_C.x = pair->f0;
-        local_C.y = pair->f4;
+        local_C.x = pair->x;
+        local_C.y = pair->y;
         (void)make_float_pair_object(game, address_of(local_8), &local_C);
         if (out != address_of(local_8)) (void)gt_core_holder_reset(game, out, local_8);
         (void)gt_core_holder_destroy(game, &local_8);
@@ -386,7 +386,7 @@ GT_FUNCTION(0x0897520Cu, func_0897520C, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -417,7 +417,7 @@ GT_FUNCTION(0x089752B0u, func_089752B0, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -445,24 +445,24 @@ GT_FUNCTION(0x0897557Cu, mVectorInterpolator_copy_from, Word, (Game &game, Ptr<m
 // Like mVectorInterpolator_setEndValue for the pair at +0x20, with the neighbour types swapped.
 GT_FUNCTION(0x089755D8u, mVectorInterpolator_setStartValue, Word, (Game &game, Ptr<Object_089755D8> self, s32 index, Ptr<Object_089755D8_2> source)) {
     const u32 offset = static_cast<u32>(index) * 0x30u;
-    const Ptr<Object_089755D8_entry> entry = self->fA8 + offset;
-    entry->f20 = source->f0;
-    entry->f24 = source->f4;
+    const Ptr<Object_089755D8_entry> entry = self->entries + offset;
+    entry->f20 = source->start_x;
+    entry->f24 = source->start_y;
     const s32 following = static_cast<s32>(static_cast<u32>(index) + 1u);
-    Ptr<Object_089755D8_base> base = self->fA8;
+    Ptr<Object_089755D8_base> base = self->entries;
     const u32 type = word(game, offset + base + 8u);
     --index;
     if (type == 0u && index >= 0) {
         const Ptr<Object_089755D8_base> previous = base + static_cast<u32>(index) * 0x30u;
         if (previous->f8 == 1u) {
-            previous->f20 = source->f0;
-            previous->f24 = source->f4;
+            previous->f20 = source->start_x;
+            previous->f24 = source->start_y;
         }
     }
-    base = self->fA8;
+    base = self->entries;
     u32 result = offset + base;
     if (word(game, offset + base + 8u) != 1u) return result;
-    const u32 end = self->fAC;
+    const u32 end = self->end_index;
     const Ptr<Object_089755D8_base> next = base + static_cast<u32>(following) * 0x30u;
     const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(end - base) >> 4) * 0xAAAAAAABu);
     result = 0xAAAAAAABu;
@@ -470,8 +470,8 @@ GT_FUNCTION(0x089755D8u, mVectorInterpolator_setStartValue, Word, (Game &game, P
         const u32 next_type = next->f8;
         result = next_type;
         if (next_type == 0u) {
-            next->f20 = source->f0;
-            next->f24 = source->f4;
+            next->f20 = source->start_x;
+            next->f24 = source->start_y;
         }
     }
     return result;
@@ -481,8 +481,8 @@ GT_FUNCTION(0x089755D8u, mVectorInterpolator_setStartValue, Word, (Game &game, P
 GT_FUNCTION(0x089756C0u, mVectorInterpolator_setEndValue, Word, (Game &game, Ptr<Object_089756C0> self, s32 index, Ptr<Object_089756C0_2> source)) {
     const u32 offset = static_cast<u32>(index) * 0x30u;
     const Ptr<Object_089756C0_entry> entry = self->fA8 + offset;
-    entry->f28 = source->f0;
-    entry->f2C = source->f4;
+    entry->f28 = source->end_x;
+    entry->f2C = source->end_y;
     const s32 following = static_cast<s32>(static_cast<u32>(index) + 1u);
     Ptr<Object_089756C0_base> base = self->fA8;
     const u32 type = word(game, offset + base + 8u);
@@ -490,8 +490,8 @@ GT_FUNCTION(0x089756C0u, mVectorInterpolator_setEndValue, Word, (Game &game, Ptr
     if (type == 1u && index >= 0) {
         const Ptr<Object_089756C0_base> previous = base + static_cast<u32>(index) * 0x30u;
         if (previous->f8 == 0u) {
-            previous->f28 = source->f0;
-            previous->f2C = source->f4;
+            previous->f28 = source->end_x;
+            previous->f2C = source->end_y;
         }
     }
     base = self->fA8;
@@ -502,8 +502,8 @@ GT_FUNCTION(0x089756C0u, mVectorInterpolator_setEndValue, Word, (Game &game, Ptr
     const Ptr<Object_089756C0_base> next = base + static_cast<u32>(following) * 0x30u;
     const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(end - base) >> 4) * 0xAAAAAAABu);
     if (following < count && next->f8 == 1u) {
-        next->f28 = source->f0;
-        next->f2C = source->f4;
+        next->f28 = source->end_x;
+        next->f2C = source->end_y;
     }
     return 1u;
 }
@@ -624,10 +624,10 @@ GT_FUNCTION(0x089761DCu, get_float_pair, Void, (Game &game, Ptr<Object_089761DC>
         const u32 slot = frame.at(4u - i * 4u);
         const Ptr<Object_089761DC_object> object = holder->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        (void)call_address(game, object->f0->f84, {slot, object, i});
+        (void)call_address(game, object->method_table->f84, {slot, object, i});
         const Ptr<Object_089761DC_part> part = word(game, slot);
         if (part == 0u) (void)gt_core_null_object_check(game);
-        parts[i] = call_address(game, part->f0->f54, {part}).f0;
+        parts[i] = call_address(game, part->method_table->f54, {part}).f0;
     }
     out->f4 = parts[1];
     out->f0 = parts[0];
@@ -695,9 +695,9 @@ GT_FUNCTION(0x089763C0u, parse_float_triple_if_named, Void, (Game &game, Ptr<Obj
         }
     }
 
-    put_float(game, self->fC, float_at(game, sp + 0x18u));
-    put_float(game, self->fC + 0x04u, float_at(game, sp + 0x1Cu));
-    put_float(game, self->fC + 0x08u, float_at(game, sp + 0x20u));
+    put_float(game, self->value_handle, float_at(game, sp + 0x18u));
+    put_float(game, self->value_handle + 0x04u, float_at(game, sp + 0x1Cu));
+    put_float(game, self->value_handle + 0x08u, float_at(game, sp + 0x20u));
 
     const u32 parsed = word(game, sp + 0x14u);
     const u32 parsed_rep = parsed - 0x0Cu;
@@ -1050,7 +1050,7 @@ GT_FUNCTION(0x089772B8u, MUpdateContext_createRenderContext, Void, (Game &)) {
 
 GT_FUNCTION(0x089772C0u, func_089772C0, Void, (Game &game, Ptr<Object_089772C0> target, u32 handle, float first_value, float second_value)) {
     target->f1C0 = bits_of(second_value);
-    target->f1B8 = handle;
+    target->handle = handle;
     target->f1BC = bits_of(first_value);
 }
 
@@ -1061,10 +1061,10 @@ GT_FUNCTION(0x089772D8u, MUpdateContext_setPortBlockWindowEvent, Void, (Game &))
 }
 
 GT_FUNCTION(0x089772E0u, func_089772E0, Void, (Game &game, Ptr<Object_089772E0> target, float x, float y, float z, float w)) {
-    target->f1D4 = bits_of(w);
+    target->w = bits_of(w);
     target->f1C8 = bits_of(x);
-    target->f1CC = bits_of(y);
-    target->f1D0 = bits_of(z);
+    target->y = bits_of(y);
+    target->z = bits_of(z);
 }
 
 GT_FUNCTION(0x08977318u, func_08977318, Void, (Game &game, Ptr<Object_089771F4> self)) {
@@ -1115,7 +1115,7 @@ GT_FUNCTION(0x089773D0u, update_hold_counters_and_move, Word, (Game &game, Ptr<O
     const u32 shifted = index << 2;
     const u32 selected = func_08977270(game, self, index);
     const Ptr<Object_089773D0_base> base = shifted + self;
-    Ptr<u8> cursor = address_of(base->f158);
+    Ptr<u8> cursor = address_of(base->hold_counters);
     u32 flags = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
         if ((selected & word(game, data_selected_mask_table + 4u * i)) != 0u) {
@@ -1125,7 +1125,7 @@ GT_FUNCTION(0x089773D0u, update_hold_counters_and_move, Word, (Game &game, Ptr<O
         }
         ++cursor;
     }
-    Ptr<u8> at = address_of(base->f158);
+    Ptr<u8> at = address_of(base->hold_counters);
     u32 leftover = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
         leftover = 0u;
@@ -1139,9 +1139,9 @@ GT_FUNCTION(0x089773D0u, update_hold_counters_and_move, Word, (Game &game, Ptr<O
     if (flags == 0u) {
         return leftover;
     }
-    const float second_x = static_cast<float>(base->f15A);
+    const float second_x = static_cast<float>(base->second_x);
     const float second_y = static_cast<float>(base->f159);
-    const float first_x = static_cast<float>(s8(base->f158));
+    const float first_x = static_cast<float>(s8(base->hold_counters));
     const float first_y = static_cast<float>(base->f15B);
     float dx = (second_y - first_x) / 30.0f;
     float dy = (first_y - second_x) / 30.0f;

@@ -45,16 +45,16 @@ GT_FUNCTION(0x08BECB24u, Class_08CCDE98_invoke_chained_methods, Word, (Game &gam
     GT_LOCAL(Object_089761DC, local_0, 0u);
     const u32 prepared = get_held_integer(game, argument_word);
     get_float_pair(game, &local_0, address_of(argument_word->f4));
-    const u32 member = self->f18;
+    const u32 member = self->member;
     const u32 object = pointer->f0;
-    const u32 adjust = self->f14;
+    const u32 adjust = self->adjust_offset;
     const Ptr<Object_08BECB24_target> target = object + static_cast<u32>(static_cast<s32>(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
+    const u32 function = (member & 1u) != 0u ? word(game, target->function_table_offset + adjust) : adjust;
     const u32 answer = call_address(game, function, {target, member, adjust, function}).v0;
     const u32 second_member = self->f20;
-    const u32 second_offset = self->f1C;
+    const u32 second_offset = self->second_offset;
     const Ptr<Object_08BECB24_second_target> second_target = answer + static_cast<u32>(static_cast<s32>(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_offset) : second_offset;
+    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->function_table_offset + second_offset) : second_offset;
     return call_pointer(game, second_function, {second_target, prepared, address_of(local_0)}).v0;
 }
 

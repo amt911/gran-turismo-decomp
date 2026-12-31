@@ -171,7 +171,7 @@ GT_FUNCTION(0x089C843Cu, push_tree_pair, Void, (Game &game, Ptr<Object_089C4FD4>
         const Ptr<Object_089C843C_record> record = allocate_memory(game, 0xCu, 4u);
         if (record + 8u != 0u) {
             const Ptr<Object_0896BF44> old_node = object->node;
-            record->f8 = old_node;
+            record->old_node = old_node;
         }
         ListNode_hook(game, pointer_cast<Object_089613A8>(record), address_of(object->f30));
     }
@@ -183,12 +183,12 @@ GT_FUNCTION(0x089C843Cu, push_tree_pair, Void, (Game &game, Ptr<Object_089C4FD4>
     node->string_tree.rightmost.f0 = first_header;
     node->string_tree.node_colour = 0u;
     node->string_tree.parent.root = 0u;
-    node->string_tree.leftmost.f0 = first_header;
+    node->string_tree.leftmost.leftmost = first_header;
     second_tree->string_tree.rightmost.f0 = second_header;
     second_tree->string_tree.node_colour = 0u;
     second_tree->string_tree.entry.f0 = 0u;
     second_tree->string_tree.parent.root = 0u;
-    second_tree->string_tree.leftmost.f0 = second_header;
+    second_tree->string_tree.leftmost.leftmost = second_header;
     object->node = node;
 }
 
@@ -219,7 +219,7 @@ GT_FUNCTION(0x089CD2C8u, mListBox_handle_item_key_event, Word, (Game &game, Ptr<
     if (answer != 0u) {
         return answer;
     }
-    const u32 key = record->f28;
+    const u32 key = record->key;
     u32 handled = is_previous_item_key(game, object, key);
     if (handled == 0u) handled = is_next_item_key(game, object, key);
     if (handled == 0u) {
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089CD884u, construct_name_from_flag, Void, (Game &game, Ptr<u32> o
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, name, 4u);
     set_entries_and_count_2(game, &name, data_magnify_type_names);
-    const u32 resource = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
+    const u32 resource = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&name), bit_field(source->flags, 6u, 1u));
     if (resource != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
     } else {

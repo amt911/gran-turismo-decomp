@@ -58,7 +58,7 @@ GT_FUNCTION(0x089C83A4u, pop_tree_pair, Void, (Game &game, Ptr<Object_089C4FD4> 
             return;
         }
         next = pointer_cast<Object_089C83A4_next>(self->f30.prev);
-        self->node = next->f8;  // the delay slot of the call
+        self->node = next->node;  // the delay slot of the call
         func_08B5C094(game, pointer_cast<Object_08B5C094>(next));
     }
     free_memory(game, next);
@@ -71,8 +71,8 @@ GT_FUNCTION(0x089C87A8u, get_string_by_key, Void, (Game &game, Ptr<u32> self, Pt
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = value;
-    const Ptr<Object_08B5F174> entry = find_string_map_node(game, owner->f2C + 0x18u, address_of(local_0));
-    if (entry != owner->f2C + 0x1Cu) (void)String_assign(game, self, entry + 0x14u);
+    const Ptr<Object_08B5F174> entry = find_string_map_node(game, owner->block + 0x18u, address_of(local_0));
+    if (entry != owner->block + 0x1Cu) (void)String_assign(game, self, entry + 0x14u);
 }
 
 // Builds a string from the name 0x08CA6654, passes the argument to the object it names and hands the result to a0 (returned).
@@ -109,7 +109,7 @@ GT_FUNCTION(0x089C946Cu, release_and_clear_items, Void, (Game &game, Ptr<mManage
     gt_libc_page_heap_heap_lock(game, &g_entries_mutex);
     Ptr<Object_089C946C_node> node = ring->head;
     while (node != sentinel) {
-        const Ptr<Object_089F0AF4> item = node->f14;
+        const Ptr<Object_089F0AF4> item = node->item;
         if (item == 0u) gt_core_null_object_check(game);
         func_089F0AFC(game, item);
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089C9528u, mManager_destroy_and_free, Void, (Game &game, Ptr<mMana
         erase_subtree_2(game, array, pointer_cast<Object_08B5F174>(array->string_tree.parent.root));
         const Ptr<Object_08B5F174> empty = address_of(self->map.string_tree);
         array->string_tree.rightmost.f0 = empty;
-        array->string_tree.leftmost.f0 = empty;
+        array->string_tree.leftmost.leftmost = empty;
         array->string_tree.parent.root = 0u;
         array->string_tree.entry.f0 = 0u;  // in 0x089C946C's delay slot: before it runs
         release_and_clear_items(game, self);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x089C95D4u, mManager_destroy, Word, (Game &game, Ptr<mManager> self
         self->method_table = methods_of_mManager;
         erase_subtree_2(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
         list->string_tree.rightmost.f0 = address_of(self->map.string_tree);
-        list->string_tree.leftmost.f0 = address_of(self->map.string_tree);
+        list->string_tree.leftmost.leftmost = address_of(self->map.string_tree);
         list->string_tree.parent.root = 0u;
         list->string_tree.entry.f0 = 0u;  // the delay slot of the call below
         release_and_clear_items(game, self);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x089C9670u, mManager_destroy_2, Word, (Game &game, Ptr<mManager> se
     erase_subtree_2(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     const Ptr<Object_08B5F174> pair_value = address_of(self->map.string_tree);
     list->string_tree.rightmost.f0 = pair_value;
-    list->string_tree.leftmost.f0 = pair_value;
+    list->string_tree.leftmost.leftmost = pair_value;
     list->string_tree.parent.root = 0u;
     list->string_tree.entry.f0 = 0u;
     release_and_clear_items(game, self);
@@ -221,7 +221,7 @@ GT_FUNCTION(0x089C9834u, mManager_construct_2, Word, (Game &game, Ptr<mManager> 
     const Ptr<Object_08B5F174> first_end = address_of(self->map.string_tree);
     const Ptr<Object_08C00980> second_end = self + 0x30u;
     lists->string_tree.rightmost.f0 = first_end;
-    lists->string_tree.leftmost.f0 = first_end;
+    lists->string_tree.leftmost.leftmost = first_end;
     lists->string_tree.entry.f0 = 0u;
     lists->string_tree.node_colour = 0u;
     lists->string_tree.parent.root = 0u;
@@ -245,14 +245,14 @@ GT_FUNCTION(0x089C9834u, mManager_construct_2, Word, (Game &game, Ptr<mManager> 
     Symbol_release(game, sp);
 
     const Ptr<Object_089C9834_g> defaults = &g_manager_defaults;
-    const u32 word7 = defaults->f1C;
-    const u32 word0 = defaults->f0;
+    const u32 word7 = defaults->word7;
+    const u32 word0 = defaults->word0;
     const u32 word1 = defaults->f4;
-    const u32 word2 = defaults->f8;
-    const u32 word3 = defaults->fC;
-    const u32 word4 = defaults->f10;
-    const u32 word5 = defaults->f14;
-    const u32 word6 = defaults->f18;
+    const u32 word2 = defaults->word2;
+    const u32 word3 = defaults->word3;
+    const u32 word4 = defaults->word4;
+    const u32 word5 = defaults->word5;
+    const u32 word6 = defaults->word6;
     const Ptr<Object_08C01C34> block = address_of(self->ring);
     const Ptr<Object_089C946C_node> list = self + 0x4Cu;
     put8(game, self + 0x46u, 1u);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x089C9834u, mManager_construct_2, Word, (Game &game, Ptr<mManager> 
     Ptr<Object_089C9834_result> node = push_global_list_entry(game, 0u);
     Ptr<Object_089C9834_result> result = node;
     while (node != 0u) {
-        result = call_pointer(game, node->f4, {}).v0;
+        result = call_pointer(game, node->callback, {}).v0;
         node = node->fC;
     }
     return result;
@@ -316,24 +316,24 @@ GT_FUNCTION(0x089CA704u, func_089CA704, Word, (Game &game, Ptr<Object_089CA704> 
 
 // Stores the value, at least 1.
 GT_FUNCTION(0x089CA70Cu, func_089CA70C, Void, (Game &game, Ptr<Object_089CA70C> self, u32 count)) {
-    self->f120 = count;
+    self->count = count;
     if (static_cast<s32>(count) <= 0) {
-        self->f120 = 1u;
+        self->count = 1u;
     }
 }
 
 GT_FUNCTION(0x089CA724u, mMBox_call_member, Word, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_089CA724_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089CA724_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089CA724_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -348,7 +348,7 @@ GT_FUNCTION(0x089CA760u, mMBox_copy_from, Void, (Game &game, Ptr<Object_08966DA4
     if (other == 0u) return;
     // the three loads come before the stores
     const float z_component = other->style.f38;
-    const u32 answer = other->style.f30;
+    const u32 answer = other->style.style;
     const float y_component = other->style.f34;
     self->row_gap = z_component;
     self->items_per_row = answer;
@@ -488,7 +488,7 @@ GT_FUNCTION(0x089CB100u, func_089CB100, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

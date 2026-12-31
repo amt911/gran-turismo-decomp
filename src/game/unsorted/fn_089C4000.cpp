@@ -199,11 +199,11 @@ GT_FUNCTION(0x089C44B0u, mUpdateContextPSP_update_active_object, Void, (Game &ga
         const u32 paused = self->f1B4;
         if (paused != 0u) return;
         object = func_08977260(game, pointer_cast<Object_08977260>(self));
-        if (object->f6E == 0u) {
+        if (object->active_flag == 0u) {
             return;
         }
         const Ptr<Object_089C44B0_other> other = func_08AFAA04(game);
-        call_pointer(game, other->f0->f18, {other});
+        call_pointer(game, other->method_table->f18, {other});
         call_pointer(game, object->f0->f160, {object});
         call_pointer(game, object->f0->f16C, {object}, {step});
         target = object->f0->f164;
@@ -324,10 +324,10 @@ GT_FUNCTION(0x089C4990u, mRenderContextPSP_project_rect_to_screen, Void, (Game &
     const float half_w = hot::psp_mul(static_cast<float>(static_cast<s32>(local_0)), 0.5f);
     const float screen_bottom = hot::psp_mul(half_h, 1.0f - bottom), screen_left = hot::psp_mul(half_w, left + 1.0f);
     const float screen_right = hot::psp_mul(half_w, right + 1.0f), screen_top = hot::psp_mul(half_h, 1.0f - top);
-    out->f0 = std::bit_cast<u32>(screen_left);
-    out->f4 = std::bit_cast<u32>(screen_top);
+    out->left = std::bit_cast<u32>(screen_left);
+    out->top = std::bit_cast<u32>(screen_top);
     out->fC = std::bit_cast<u32>(screen_bottom - screen_top);
-    out->f8 = std::bit_cast<u32>(screen_right - screen_left);
+    out->width = std::bit_cast<u32>(screen_right - screen_left);
 }
 
 GT_FUNCTION(0x089C4A90u, func_089C4A90, Void, (Game &)) {
@@ -340,9 +340,9 @@ GT_FUNCTION(0x089C4A98u, func_089C4A98, Void, (Game &)) {
 GT_FUNCTION(0x089C4AA0u, mRenderContextPSP_get_screen_size, Word, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089C4AA0_1> first_out, Ptr<Object_089C4AA0_2> second_out)) {
     GT_FRAME(0x10u);
     const u32 first = render::screen_width(game);
-    first_out->f0 = first;
+    first_out->first_size = first;
     const u32 second = render::screen_height(game);
-    second_out->f0 = second;
+    second_out->second_size = second;
     return second;
 }
 
@@ -417,7 +417,7 @@ GT_FUNCTION(0x089C4C20u, load_file_data_and_size, Word, (Game &game, u32, u32 at
 
 // func_089C4CC4(this, x): libc_strncpy(this + 0x60, x, 32) (tail call).
 GT_FUNCTION(0x089C4CC4u, func_089C4CC4, Void, (Game &game, Ptr<Object_089C4CC4> self, Ptr<u8> src)) {
-    libc_strncpy(game, address_of(self->f60), src, 32u);
+    libc_strncpy(game, address_of(self->string_buffer), src, 32u);
 }
 
 // Static constructors and destructors of one translation unit.
@@ -486,11 +486,11 @@ GT_FUNCTION(0x089C54B8u, mRenderContextPSP_update_textured_picture, Word, (Game 
     }
     const Ptr<Object_08AFA5C0> block = self + 0x188u;
     const Ptr<Object_089C54B8_object> object = func_08AFAA04(game);
-    const u32 width = object->f18;
+    const u32 width = object->width;
     const u32 height = object->f1C;
     reset_and_free_textured_picture(game, block);
     create_textured_picture(game, block, width, height, object->fC, 0u, 0u);
-    call_pointer(game, object->f0->f24, {frame.at(0x90u), object});
+    call_pointer(game, object->method_table->f24, {frame.at(0x90u), object});
     for (u32 offset = 0u; offset != 0x88u; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x90u + offset)));
     render::use_texture(game, frame.at(0u));
     render::enable(game, 2u);
@@ -502,7 +502,7 @@ GT_FUNCTION(0x089C54B8u, mRenderContextPSP_update_textured_picture, Word, (Game 
     subdivide_pairs_2(game, 0.0f, 0.0f, fw, fh, 0.0f, 0.0f, fw, fh);
     render::enable(game, 0x6Du);
     render::disable(game, 2u);
-    call_pointer(game, object->f0->f18, {object});
+    call_pointer(game, object->method_table->f18, {object});
     const Ptr<Object_089C54B8_q> q = apply_picture_size(game, block);
     const float scale = std::bit_cast<float>(0x3B000000u);
     q->f8 = hot::psp_mul(static_cast<float>(signed_of(block->picture[0u].f4)), scale);
@@ -765,13 +765,13 @@ GT_FUNCTION(0x089C649Cu, func_089C649C, Void, (Game &game, Ptr<Object_089C4FD4> 
             mProject_new_object(game, &ref);
             const Ptr<Object_089C649C_value> value = node->f14;
             if (value == 0u) gt_core_null_object_check(game);
-            const u32 method = value->f0->f1C;
+            const u32 method = value->method_table->f1C;
             Holder_make_empty(game, address_of(empty));
             call_address(game, method, {value, address_of(ref), address_of(empty)});
             gt_core_holder_destroy(game, &empty);
             const Ptr<Object_089C649C_made> made = ref;
             if (made == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_089C649C_made_table> made_table = made->f0;
+            const Ptr<Object_089C649C_made_table> made_table = made->method_table;
             const u32 argument_value = func_089C4FD4(game, self);
             call_address(game, made_table->f15C, {made, argument_value});
             node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
@@ -793,10 +793,10 @@ GT_FUNCTION(0x089C6610u, query_items_for_key, Word, (Game &game, Ptr<Object_089C
     *value = 0u;
     *flag = 0u;
     u32 answer = 0u;
-    for (Ptr<Object_089C6610_node> node = self->f54; node != self + 76u; node = tree_increment(game, pointer_cast<Object_08B5F100>(node))) {
-        const u32 item = node->f14;
+    for (Ptr<Object_089C6610_node> node = self->root; node != self + 76u; node = tree_increment(game, pointer_cast<Object_08B5F100>(node))) {
+        const u32 item = node->item;
         if (item == 0u) (void)gt_core_null_object_check(game);
-        answer = func_089F0B04(game, item, key->f0, flag, pointer_cast<Object_089F0B04_3>(value));
+        answer = func_089F0B04(game, item, key->key_value, flag, pointer_cast<Object_089F0B04_3>(value));
         if (answer != 0u) break;
     }
     (void)gt_libc_page_heap_heap_unlock(game, kLock);
@@ -859,7 +859,7 @@ GT_FUNCTION(0x089C688Cu, func_089C688C, Void, (Game &game, Ptr<Object_089C4FD4> 
             mProject_new_object(game, &ref);
             const Ptr<Object_089C688C_value> value = node->f14;
             if (value == 0u) gt_core_null_object_check(game);
-            const u32 method = value->f0->f1C;
+            const u32 method = value->method_table->f1C;
             Holder_make_empty(game, address_of(empty));
             call_address(game, method, {value, address_of(ref), address_of(empty)});
             gt_core_holder_destroy(game, &empty);
@@ -1010,11 +1010,11 @@ GT_FUNCTION(0x089C7F40u, define_and_register_prototypes, Void, (Game &game, Ptr<
     GT_LOCAL(u32, second, 8u);
     GT_LOCAL(u32, third, 0x10u);
     GT_LOCAL(u32, text, 4u);
-    const Ptr<Object_089C7F40_holder> holder = handle->f0;
+    const Ptr<Object_089C7F40_holder> holder = handle->holder;
     if (holder == 0u) gt_core_null_object_check(game);
-    Ptr<Object_089C7F40_node> node = holder->f44;
+    Ptr<Object_089C7F40_node> node = holder->first_node;
     while (node != 0u) {
-        Ptr<Object_089C7F40_child> child = node->fC;
+        Ptr<Object_089C7F40_child> child = node->first_child;
         while (child != 0u) {
             clone_object(game, &first, pointer_cast<Object_08A77444_1>(child));
             mNode_holder_from(game, address_of(third), address_of(first));
@@ -1037,7 +1037,7 @@ GT_FUNCTION(0x089C7F40u, define_and_register_prototypes, Void, (Game &game, Ptr<
             gt_core_holder_destroy(game, &third);
             child = child->f54;
         }
-        node = node->f18;
+        node = node->next;
     }
 }
 

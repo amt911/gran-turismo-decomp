@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A33FA0u, mTime_fill_class, Word, (Game &game)) {
 
 // Passes the member at +0x14 of the object to 0x08B2E224, if there is one.
 GT_FUNCTION(0x08A3412Cu, join_thread_if_present, Void, (Game &game, Ptr<Object_08A3412C> self)) {
-    const Ptr<u32> member = self->f14;
+    const Ptr<u32> member = self->thread;
     if (member != 0u) func_08B2E224(game, member);
 }
 

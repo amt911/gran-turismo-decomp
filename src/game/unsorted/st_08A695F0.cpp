@@ -40,13 +40,13 @@ GT_FUNCTION(0x08A69654u, set_interned_name, Void, (Game &game, Ptr<Object_08A696
 
 // Stores the node into the slot and takes a reference on it (0x08A69638) when it is not null.
 GT_FUNCTION(0x08A69798u, set_and_retain_node, Void, (Game &game, Ptr<Object_08A69798> self, Ptr<Object_08A69798_1> node)) {
-    self->f0 = node;
+    self->node = node;
     if (node != 0u) increment_reference_count(game, pointer_cast<Object_08A69638>(node));
 }
 
 // Stores the node into the slot and takes a reference on it (0x08A69638) when it is not null.
 GT_FUNCTION(0x08A697B4u, set_and_retain_node_2, Void, (Game &game, Ptr<Object_08A697B4> self, u32 node)) {
-    self->f0 = node;
+    self->node = node;
     if (node != 0u) increment_reference_count(game, node);
 }
 
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A69D84u, hSymbol_converted, Word, (Game &game, Ptr<hSymbol> resu
         object = holder->f0;
     }
     const Ptr<Object_08A69D84_table> table = object->f0;
-    const u32 method = table->f5C;
+    const u32 method = table->method;
     call_pointer(game, method, {address_of(value), object});
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));

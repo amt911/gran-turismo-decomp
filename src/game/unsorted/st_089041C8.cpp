@@ -99,14 +99,14 @@ GT_FUNCTION(0x089041C8u, intersect_segment_with_tree_3, Word,
 // Binary search of the table (a0: count at +0, then 8-byte (value, key) entries) by the key f12, then linear
 // interpolation between the two entries around it, returned in f0; v0 is the address of the upper entry.
 GT_FUNCTION(0x08907874u, interpolate_linear_by_key, Float, (Game &game, Ptr<Object_08907874> table, float key)) {
-    const s32 count = table->f0;
+    const s32 count = table->count;
     s32 nearest = -1;
     if (count > 0) {
         s32 low = 0;
         s32 high = count;
         do {
             const s32 middle = (high + low) >> 1;
-            if (key < table->f4[middle].f0) high = middle;
+            if (key < table->entries[middle].f0) high = middle;
             else low = middle + 1;
         } while (low < high);
         nearest = low - 1;
@@ -114,8 +114,8 @@ GT_FUNCTION(0x08907874u, interpolate_linear_by_key, Float, (Game &game, Ptr<Obje
     if (!(nearest < count - 1)) nearest = count - 2;
     const u32 entry = table + static_cast<u32>(nearest) * 8u;
     const u32 next = entry + 8u;
-    const float below = table->f4[nearest].f0;
-    const float first = table->f4[nearest].f4;
+    const float below = table->entries[nearest].f0;
+    const float first = table->entries[nearest].f4;
     const float above = float_at(game, next + 4u);
     const float last = float_at(game, next + 8u);
     return first + psp_mul(last - first, key - below) / (above - below);

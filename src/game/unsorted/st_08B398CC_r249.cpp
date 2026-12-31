@@ -140,22 +140,22 @@ GT_FUNCTION(0x08B4135Cu, stamp_and_send_element, Void, (Game &game, Ptr<Object_0
 // one whose key is the halfword at record + 8, and stores the halfword at record + 0xA at +0x16 of its object.
 GT_FUNCTION(0x08B416B0u, set_item_group_by_number, Void, (Game &game, Ptr<Object_08B416B0> self, u32, u32, Ptr<Object_08B416B0_3> record, u32 kind)) {
     if (kind != 0xCu) return;
-    const Ptr<Object_08B416B0_base> base = address_of(self->f454);
-    const u32 count = base->f480;
+    const Ptr<Object_08B416B0_base> base = address_of(self->base);
+    const u32 count = base->count;
     if (count == 0u) return;
-    const s32 key = record->f8;
+    const s32 key = record->key;
     for (u32 index = 0u; index != count; ++index) {
-        const u32 flag = base->f400[index];
+        const u32 flag = base->flags[index];
         if (flag == 0u) continue;
-        const u32 candidate = base->f200[index];
+        const u32 candidate = base->candidates[index];
         if (signed_of(candidate) != key) continue;
         if (signed_of(index) < 0) return;
-        const Ptr<Object_08B416B0_pointer> pointer = base->f0[index];
+        const Ptr<Object_08B416B0_pointer> pointer = base->pointer_table[index];
         if (pointer == 0u) return;
         const Ptr<Object_08B416B0_object> object = pointer->f0;
         if (object == 0u) return;
         const u32 value = static_cast<u32>(record->fA);
-        object->f16 = value;
+        object->group_number = value;
         return;
     }
 }

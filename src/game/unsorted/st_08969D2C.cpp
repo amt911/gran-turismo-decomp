@@ -233,8 +233,8 @@ GT_FUNCTION(0x0896B164u, mWidget_get_offset, Word, (Game &game, Ptr<Object_0896B
     const float height = local_4;
     float x = 0.0f;
     float y = 0.0f;
-    if (0.0f < width) x = self->fBC / width;
-    if (0.0f < height) y = self->fC0 / height;
+    if (0.0f < width) x = self->offset_x / width;
+    if (0.0f < height) y = self->offset_y / height;
     out->f0 = x;
     out->f4 = y;
     return out;
@@ -297,7 +297,7 @@ GT_FUNCTION(0x0896B700u, mWidget_get_offset_y, Float, (Game &game, Ptr<Object_08
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &local_0);
     const float height = local_0;
     float ratio = 0.0f;
-    if (0.0f < height) ratio = self->fC0 / height;
+    if (0.0f < height) ratio = self->offset_y / height;
     return ratio;
 }
 

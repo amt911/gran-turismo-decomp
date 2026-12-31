@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
         for (Ptr<Object_08B3D4B8_node> node = word(game, frame.at(0x20u)); node != frame.at(0x20u); node = node->f0) {
             const Ptr<Object_08B3D4B8_text> text = address_of(node->f14);
             const Ptr<Object_08B3D4B8_pair_value> pair_value = address_of(node->f8);
-            const s32 length = static_cast<s32>(text->f4);
+            const s32 length = static_cast<s32>(text->length);
             bool filled = false;
             if (length > 0) {
                 const Ptr<u8> data = text->f0;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
                 for (s32 i = 1; !filled && i != length; ++i) filled = data[i] != 0u;
             }
             if (!filled) continue;
-            const u32 kind = pair_value->f0;
+            const u32 kind = pair_value->kind;
             put(game, frame.at(0x30u), 0u);
             put8(game, frame.at(0x28u), kind);
             put(game, frame.at(0x2Cu), 0u);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
                 put(game, object + 8u, 0u);
                 object->f8.f4 = 0u;
                 object->f8.f8 = 0u;
-                object->f14 = pair_value->f0 ^ 1u;
+                object->f14 = pair_value->kind ^ 1u;
                 local_0[0] = pair_value->f4;
                 local_0[1] = pair_value->f8;
                 push_pair(game, object + 8u, address_of(local_0[0]));
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
             Ptr<Object_08C5060C> chain = 0u;  // the objects this entry collected, linked through +0x10
             for (s32 bit = 0; bit < count; ++bit) {
                 if (get_bit(game, entry_text, bit) == 0u) continue;
-                for (Ptr<Object_08B3D4B8_item> item = pointer_cast<Object_08B3D4B8_item>(self->entries[bit].f0); item != 0u;
+                for (Ptr<Object_08B3D4B8_item> item = pointer_cast<Object_08B3D4B8_item>(self->entries[bit].head); item != 0u;
                      item = item->fC) {
                     const Ptr<Object_08B380C4_object> object = item->f4;
                     const Ptr<Object_08B3D4B8_reference> reference = g_08D694D8;

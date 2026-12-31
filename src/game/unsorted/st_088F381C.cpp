@@ -65,8 +65,8 @@ GT_FUNCTION(0x088F6DFCu, init_with_sphere_properties, Void, (Game &game, Ptr<Obj
 // this-adjustment * 2 + virtual flag); a state without a function clears bit 8 of the flags instead.
 GT_FUNCTION(0x088F73ECu, run_state_update, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1, float dt)) {
     const Ptr<Object_088F73EC_entry> entry = method_08CDD79C + u8_at(game, self + 0x100u) * 8u;
-    u32 function = entry->f0;
-    const u32 info = entry->f4;
+    u32 function = entry->function_offset;
+    const u32 info = entry->info;
     if (function == 0u) {
         const u32 flags = with_bit_field(self->flags, 0u, 8u, 1u);
         self->flags = flags;
@@ -75,8 +75,8 @@ GT_FUNCTION(0x088F73ECu, run_state_update, Void, (Game &game, Ptr<Object_088F5BB
     const s32 adjustment = signed_of(info) >> 1;
     const Ptr<Object_088F73EC_object> object = self + static_cast<u32>(adjustment);
     if ((info & 1u) != 0u) {
-        const Ptr<Object_088F73EC_slot> slot = object->f0 + function;
-        function = slot->f0;
+        const Ptr<Object_088F73EC_slot> slot = object->slot_base + function;
+        function = slot->function;
     }
     call_address(game, function, {object, a1}, {dt});
 }
@@ -115,11 +115,11 @@ GT_FUNCTION(0x088F7A88u, compute_arctangent_of_point, Float, (Game &game, float 
 GT_FUNCTION(0x088F7C30u, draw_textured_square, Word, (Game &game, Ptr<Object_088F7C30> source, Ptr<Object_088F7C30_1> view)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_088F7C30_record> record = address_of(source->f3C);
+        const Ptr<Object_088F7C30_record> record = address_of(source->record);
         const float z = record->f8;
-        const float view_scale = view->f120;
-        const float x = record->f0;
-        const float y = record->f4;
+        const float view_scale = view->view_scale;
+        const float x = record->x;
+        const float y = record->y;
         const u32 colour = record->fC;
         const float half = z * 3.0f * view_scale;
         const Ptr<Object_088F7C30_block> block = render::take_vertices(game, 0x60u);
@@ -128,9 +128,9 @@ GT_FUNCTION(0x088F7C30u, draw_textured_square, Word, (Game &game, Ptr<Object_088
             const Ptr<Object_088F7C30_block> vertex = block + i * 0x18u;
             vertex->f0 = (i & 1u) != 0u ? 0.96875f : 0.03125f;
             vertex->f4 = (i & 2u) != 0u ? 0.96875f : 0.03125f;
-            vertex->f8 = colour;
-            vertex->fC = (i & 1u) != 0u ? x - half : x + half;
-            vertex->f10 = (i & 2u) != 0u ? y + half : y - half;
+            vertex->colour = colour;
+            vertex->x_coordinate = (i & 1u) != 0u ? x - half : x + half;
+            vertex->y_coordinate = (i & 2u) != 0u ? y + half : y - half;
             vertex->f14 = z;
         }
         render::set_vertices(game, block);

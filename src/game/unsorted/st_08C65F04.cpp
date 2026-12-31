@@ -30,9 +30,9 @@ GT_FUNCTION(0x08C69534u, NumGet_do_get_float, DoubleWord,
     const u32 first_stream = first_range->f0;
     const u32 second_position = second_range->f4;
     put(game, frame.at(0x20u), first_position);
-    local_14.f4 = second_position;
+    local_14.end_char = second_position;
     put(game, frame.at(0x1Cu), first_stream);
-    local_14.f0 = second_stream;
+    local_14.end_buffer = second_stream;
     put(game, frame.at(8u), table_shared_empty_string);
     const OnException leave([&] { leave_characters(game, frame.at(8u)); });
     reserve_string_capacity_2(game, frame.at(8u), 0x20u);

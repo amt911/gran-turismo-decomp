@@ -20,8 +20,8 @@ GT_FUNCTION(0x08B0FBC8u, create_record_with_second_pair, Word, (Game &game, u32 
     GT_LOCAL(Object_08B0F840_3, local_0, 0u);
     local_0.first_low = 0u;
     local_0.first_high = 0u;
-    local_0.second_low = record->f0;
-    local_0.second_high = record->f4;
+    local_0.second_low = record->second_low;
+    local_0.second_high = record->second_high;
     return create_and_setup_record(game, value0, value1, value2, &local_0, mode);
 }
 
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B0FE24u, create_record_with_first_pair, Word, (Game &game, u32 v
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B0F840_3, local_0, 0u);
     local_0.first_low = record->f0;
-    local_0.first_high = record->f4;
+    local_0.first_high = record->first_high;
     local_0.second_low = 0u;
     local_0.second_high = 0u;
     return create_and_setup_record(game, value0, value1, value2, &local_0, mode);
@@ -60,9 +60,9 @@ GT_FUNCTION(0x08B102D0u, call_helper_then_virtual_3c, Word, (Game &game, Ptr<Obj
         GT_FRAME(0x10u);
         func_08B2E924(game);
     }
-    const Ptr<Object_08B102D0_table> table = self->f0;
+    const Ptr<Object_08B102D0_table> table = self->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f3C, {self}).v0;
+    return call_address(game, table->method_pointer, {self}).v0;
 }
 
 } // namespace gt::game

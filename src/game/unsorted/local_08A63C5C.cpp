@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A63C5Cu, run_until_stack_depth, Word, (Game &game, Ptr<Object_08
                 break;
             }
             const Ptr<Object_08A61DD4_result> cursor = self->cursor;
-            const Ptr<Object_08A63C5C_item> item = cursor->f0;
+            const Ptr<Object_08A63C5C_item> item = cursor->item;
             const u32 tag = item->f4 >> 8;
             if (tag != 0u) self->tag = tag;
             if (g_stack_depth_flag != 0u && self->f58 == 0u) self->f58 = 1u;

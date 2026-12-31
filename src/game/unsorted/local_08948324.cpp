@@ -116,7 +116,7 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
         inside[i] = sideways < dead_zone;  // a NaN is not inside
         const Ptr<Object_08948324_same> same = get_indexed_state_member(game, object, i);
         const float limit = g_torque_limit_15;
-        float slip = same->f98;
+        float slip = same->slip;
         if (slip < 0.0f) slip = -slip;
         float scaled = hot::psp_mul(hot::psp_mul(sideways, slip), drag);
         if (limit < scaled) scaled = limit;
@@ -180,10 +180,10 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
             sides.value[1] = -sides.value[1];
         }
         const Ptr<Object_08948324_first> first = get_indexed_state_member(game, object, 0u);
-        const float first_sum = first->f9C + sides.value[0];
-        first->f9C = first_sum;  // before the second call
+        const float first_sum = first->torque + sides.value[0];
+        first->torque = first_sum;  // before the second call
         const Ptr<Object_08948324_second> second = get_indexed_state_member(game, object, 1u);
-        second->f9C += sides.value[1];
+        second->torque += sides.value[1];
         return;  // v0 = `second`
     }
 

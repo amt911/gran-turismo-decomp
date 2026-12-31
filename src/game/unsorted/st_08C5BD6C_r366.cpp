@@ -34,10 +34,10 @@ using namespace st_08C5BD6C_r366;
 // Reads up to four digits from the input range [{stream, char} at object, {stream, char} at end_iterator) through the ctype facet of the locale
 // at a3+0x6C; t0 = state flags, t1 = record (+0x14 gets a 2 or 4 digit number). Returns the position reached: v0 = stream, v1 = char.
 GT_FUNCTION(0x08C5BD6Cu, TimeGet_do_get_year, DoubleWord, (Game &game, u32, Ptr<Object_08C5BD6C_1> object, Ptr<Object_08C5BD6C_2> end_iterator, Ptr<Object_08C5BD6C_3> ios, u32 state_argument, u32 record_argument)) {
-    Ptr<Object_08C5BD6C_stream> stream = object->f0;
-    u32 end_stream = end_iterator->f0;
+    Ptr<Object_08C5BD6C_stream> stream = object->stream;
+    u32 end_stream = end_iterator->stream;
     u32 held = object->f4;
-    u32 end_held = end_iterator->f4;
+    u32 end_held = end_iterator->held;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C5BD6Cu, TimeGet_do_get_year, DoubleWord, (Game &game, u32, Ptr<
                                   {21u, 0x44u}, {22u, 0x48u}, {23u, 0x4Cu}, {30u, 0x50u}, {31u, 0x54u}});
     local_14 = state_argument;
     local_18 = record_argument;
-    const u32 ctype = get_entry_for_locale_id(game, address_of(ios->f6C));
+    const u32 ctype = get_entry_for_locale_id(game, address_of(ios->locale));
     local_20 = 0u;
     local_24 = 0u;
     local_10 = 0u;
@@ -76,9 +76,9 @@ GT_FUNCTION(0x08C5BD6Cu, TimeGet_do_get_year, DoubleWord, (Game &game, u32, Ptr<
         if (((static_cast<u32>(narrowed) - 0x30u) & 0xFFu) >= 10u) break;
         local_10 = local_10 * 10u + static_cast<u32>(narrowed) - 0x30u;
         if (stream != 0u) {
-            const u32 at = stream->f8;
-            if (at < stream->fC) {
-                stream->f8 = at + 1u;
+            const u32 at = stream->position;
+            if (at < stream->end) {
+                stream->position = at + 1u;
             } else {
                 call_virtual(game, stream, 0x28u, {stream});
             }

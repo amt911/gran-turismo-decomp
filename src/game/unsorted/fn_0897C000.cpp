@@ -256,7 +256,7 @@ GT_FUNCTION(0x0897CE9Cu, push_device_key_events, Word, (Game &game, Ptr<Object_0
     Class_08CCE030_construct(game, &temporary);
     temporary.method_table = methods_08CCE018;
     const Ptr<Object_0897CE9C_object> object = get_instance_with_methods_08_2(game);
-    const u32 present = call_pointer(game, object->f0->f18, {object, value, address_of(temporary)}).v0 & 0xFFu;
+    const u32 present = call_pointer(game, object->method_table->f18, {object, value, address_of(temporary)}).v0 & 0xFFu;
     if (present != 0u) {
         const u32 bits = temporary.bits;
         flags = (bits & 0x22u) != 0u ? 0x20u : 0u;
@@ -268,7 +268,7 @@ GT_FUNCTION(0x0897CE9Cu, push_device_key_events, Word, (Game &game, Ptr<Object_0
     local_10[1] = 0xFFFFFFFFu;
     local_10[0] = methods_08CCE048;
     const Ptr<Object_0897CE9C_other> other = get_instance_with_methods_08(game);
-    const u32 found = call_pointer(game, other->f0->f18, {other, value, address_of(local_10[0])}).v0;
+    const u32 found = call_pointer(game, other->method_table->f18, {other, value, address_of(local_10[0])}).v0;
     if (found != 0u && get_grabbed_widget_locked(game, owner) == 0u) {
         get_prelight_widget_locked(game, owner);
     }
@@ -512,7 +512,7 @@ GT_FUNCTION(0x0897D674u, func_0897D674, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -556,17 +556,17 @@ GT_FUNCTION(0x0897D704u, scale_matrix_2d, Void, (Game &game, Ptr<Object_0897D704
 
 // set_identity(this): the 3x3 matrix at +0x14 (rows of 12 bytes) = identity.
 GT_FUNCTION(0x0897D738u, set_identity, Void, (Game &game, Ptr<Object_0897D738> self)) {
-    const Ptr<Object_0897D738_m> m = address_of(self->f14);
+    const Ptr<Object_0897D738_m> m = address_of(self->matrix);
     constexpr u32 kOne = 0x3F800000u;
     m->f0 = kOne;
-    m->f20 = kOne;
+    m->m22 = kOne;
     m->fC = 0u;
     m->f18 = 0u;
     m->f4 = 0u;
-    m->f10 = kOne;
-    m->f1C = 0u;
-    m->f8 = 0u;
-    m->f14 = 0u;
+    m->m11 = kOne;
+    m->m21 = 0u;
+    m->m02 = 0u;
+    m->m12 = 0u;
 }
 
 GT_FUNCTION(0x0897D7F4u, func_0897D7F4, Void, (Game &game, u32 matrix, float x, float y)) {
@@ -787,17 +787,17 @@ GT_FUNCTION(0x0897E444u, mToolTipFace_set_owner_and_reload_styles, Void, (Game &
 }
 
 GT_FUNCTION(0x0897E4F0u, mToolTipFace_call_member, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897E4F0_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0897E4F0_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_0897E4F0_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -815,7 +815,7 @@ GT_FUNCTION(0x0897E52Cu, mToolTipFace_dispatch_value_to_members, Word, (Game &ga
 }
 
 GT_FUNCTION(0x0897E6A4u, func_0897E6A4, Void, (Game &game, Ptr<Object_0897E6A4> handle, Ptr<u32> destination)) {
-    String_assign(game, address_of(handle->f1E0), destination);
+    String_assign(game, address_of(handle->string), destination);
 }
 
 // Copy step: base part, then the members at +0x1E0 and +0xF0 when there is a source.
@@ -1052,7 +1052,7 @@ GT_FUNCTION(0x0897F89Cu, pop_front_text, Word, (Game &game, Ptr<mToolTipFace> se
         put(game, sp + 8u, front_length);
         put(game, sp + 0xCu, copy_length);
         const Ptr<Object_0897F89C_a3> shorter_length = (copy_length < front_length) ? sp + 0xCu : sp + 8u;
-        const u32 order = gt_libc_memcmp(game, front->f8, copy, shorter_length->f0);
+        const u32 order = gt_libc_memcmp(game, front->f8, copy, shorter_length->length);
         if (order != 0u) {
             changed = 1u;
         } else {
@@ -1088,7 +1088,7 @@ GT_FUNCTION(0x0897FC88u, clear_name_map_tree, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

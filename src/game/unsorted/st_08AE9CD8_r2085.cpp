@@ -104,20 +104,20 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     local_0 = a;
     local_4 = b;
-    platform::wait_semaphore(game, g->f49C, 1, 0u);
-    const s32 total = static_cast<s32>(g->f4B4);
+    platform::wait_semaphore(game, g->semaphore, 1, 0u);
+    const s32 total = static_cast<s32>(g->total);
     if (total > 0) {
         u32 index = 0u;
         u32 offset = 0u;
         do {
-            const Ptr<Object_08AEC210_record> record = g->f4B0 + offset;
-            u32 flags = record->f38.f0;
+            const Ptr<Object_08AEC210_record> record = g->records + offset;
+            u32 flags = record->state.f0;
             if (flags != 0u) {
-                const Ptr<Object_08AEC210_state> state = address_of(record->f38);
-                record->f38.f0 = 0u;
+                const Ptr<Object_08AEC210_state> state = address_of(record->state);
+                record->state.f0 = 0u;
                 if ((flags & 0x1800u) != 0u) {
-                    u32 low = state->f2C;
-                    u32 high = state->f30;
+                    u32 low = state->low;
+                    u32 high = state->high;
                     if ((low | high) == 0u) {
                         low = 0x80FFu;
                         high = 0x9FC3u;
@@ -127,34 +127,34 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
                 if ((flags & 0x3C0u) != 0u) {
                     sound::set_volume(game, index, state->f18, state->f1C, state->f20, state->f24);
                 }
-                if ((flags & 0x400u) != 0u) sound::set_pitch(game, index, state->f28);
+                if ((flags & 0x400u) != 0u) sound::set_pitch(game, index, state->pitch);
                 if ((flags & 2u) != 0u) {
-                    const u32 mode = state->f4;
+                    const u32 mode = state->mode;
                     if (mode == 1u) {
                         if (record->f1 != 0) {
                             sound::pause_voice(game, index, 0u);
                             record->f1 = 0u;
                         }
-                        if (record->f0 != 0) sound::key_off(game, index);
-                        sound::set_noise(game, index, state->f10);
+                        if (record->key_off_flag != 0) sound::key_off(game, index);
+                        sound::set_noise(game, index, state->noise);
                         if (static_cast<s32>(sound::key_on(game, index)) < 0) {
                             sound::key_off(game, index);
                             sound::key_on(game, index);
                         }
-                        record->f0 = mode;
+                        record->key_off_flag = mode;
                     } else if (static_cast<s32>(mode) < 2) {
                         if (mode == 0u) {
                             if (record->f1 != 0) {
                                 sound::pause_voice(game, index, 0u);
                                 record->f1 = 0u;
                             }
-                            if (record->f0 != 0) sound::key_off(game, index);
-                            sound::set_samples(game, index, state->f8, state->fC, 1u);
+                            if (record->key_off_flag != 0) sound::key_off(game, index);
+                            sound::set_samples(game, index, state->sample_start, state->sample_end, 1u);
                             if (static_cast<s32>(sound::key_on(game, index)) < 0) {
                                 sound::key_off(game, index);
                                 sound::key_on(game, index);
                             }
-                            record->f0 = 1u;
+                            record->key_off_flag = 1u;
                         }
                     } else if (mode == 2u) {
                         flags &= ~0x20u;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
                             sound::pause_voice(game, index, 0u);
                             record->f1 = 0u;
                             sound::key_off(game, index);
-                            record->f0 = 0u;
+                            record->key_off_flag = 0u;
                         } else {
                             sound::key_off(game, index);
                         }
@@ -174,11 +174,11 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
                             sound::pause_voice(game, index, 0u);
                             record->f1 = 0u;
                             sound::key_off(game, index);
-                            record->f0 = 0u;
+                            record->key_off_flag = 0u;
                         } else {
                             sound::set_envelope(game, index, 0x80FFu, 0x9FE6u);
                             sound::key_off(game, index);
-                            record->f0 = 0u;
+                            record->key_off_flag = 0u;
                         }
                     }
                 }
@@ -192,36 +192,36 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
             }
             ++index;
             offset += 0x6Cu;
-        } while (static_cast<s32>(index) < static_cast<s32>(g->f4B4));
+        } while (static_cast<s32>(index) < static_cast<s32>(g->total));
     }
-    const u32 counter = g->f4BC;
-    g->f4BC = counter + 1u;
-    g->f4C0 = counter;
-    platform::signal_semaphore(game, g->f49C, 1);
+    const u32 counter = g->counter;
+    g->counter = counter + 1u;
+    g->saved_counter = counter;
+    platform::signal_semaphore(game, g->semaphore, 1);
     u32 mask;
     if (local_4 != 0u) {
         mask = sound::mix(game, local_0);
-        if (static_cast<s32>(mask) < 0 && (g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C91F50, 0x664u, text_08C920DC);
+        if (static_cast<s32>(mask) < 0 && (g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0x664u, text_08C920DC);
         }
     } else {
         mask = sound::mix_over(game, local_0, 0x1000u, 0x1000u);
-        if (static_cast<s32>(mask) < 0 && (g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C91F50, 0x66Bu, text_08C920F0);
+        if (static_cast<s32>(mask) < 0 && (g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0x66Bu, text_08C920F0);
         }
     }
     const u32 bits = sound::ended_voices(game);
-    const s32 count = static_cast<s32>(g->f4B4);
+    const s32 count = static_cast<s32>(g->total);
     if (count <= 0) {
         return;
     }
     u32 index = 0u;
     u32 offset = 0u;
     do {
-        if (((bits >> (index & 31u)) & 1u) != 0u) put8(game, g->f4B0 + offset, 0u);
+        if (((bits >> (index & 31u)) & 1u) != 0u) put8(game, g->records + offset, 0u);
         ++index;
         offset += 0x6Cu;
-    } while (static_cast<s32>(index) < static_cast<s32>(g->f4B4));
+    } while (static_cast<s32>(index) < static_cast<s32>(g->total));
 }
 
 } // namespace gt::game

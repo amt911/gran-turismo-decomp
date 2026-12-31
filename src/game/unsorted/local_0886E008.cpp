@@ -81,7 +81,7 @@ GT_FUNCTION(0x08930888u, destroy_ring_slot_objects, Word, (Game &game, u32 index
 GT_FUNCTION(0x08932248u, get_record_string_by_id, Word, (Game &game, Ptr<Object_08932248> self)) {
     GT_FRAME(0x30u);
     const u32 first = SpecDB_instance(game);
-    const u32 second = func_08936578(game, first, 0u, self->f10, self->f14);
+    const u32 second = func_08936578(game, first, 0u, self->record_id_low, self->record_id_high);
     const Ptr<Object_089364AC> third = SpecDB_instance(game);
     const u32 sp = frame.at(0u);
     const u32 found = static_cast<u32>(load_resource_from_indexed_table(game, third, second, 0x22u, sp));

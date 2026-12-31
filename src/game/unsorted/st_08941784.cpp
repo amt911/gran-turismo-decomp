@@ -71,7 +71,7 @@ GT_FUNCTION(0x0894D2E0u, load_car_into_world, Void, (Game &game, Ptr<World> worl
         return;
     }
     slot->present = 0u;
-    const u32 colour_index = colour != 0u ? u32(colour->f1) : 255u;
+    const u32 colour_index = colour != 0u ? u32(colour->colour_index) : 255u;
     const u32 type = keep_two_or_four(game, type_source);
     const Ptr<Car> car = get_entry_member_2010(game, world, i);
     bind_car_to_world_slot(game, car, world, i);

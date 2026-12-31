@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 desti
     if (count <= 0) return;
     const Ptr<Object_08A25C7C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const float value = call_pointer(game, object->f0->f54, {object}).f0;
+    const float value = call_pointer(game, object->method_table->f54, {object}).f0;
     const float scaled = UnitSystem_get_torque_for_display(game, &g_unit_system, value);
     const u32 whole = static_cast<u32>(gt::trunc_word(scaled + 0.5f));
     adhoc_new_integer_object(game, address_of(local_0), whole);

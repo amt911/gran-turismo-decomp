@@ -55,11 +55,11 @@ GT_FUNCTION(0x08B085F4u, set_third_callback, Void, (Game &game, Ptr<Object_08B08
 GT_FUNCTION(0x08B0864Cu, set_fourth_callback, Word, (Game &game, Ptr<Object_08B0864C> object, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     call_virtual(game, object, 0xD4u, {object});
-    const Ptr<Object_08B0864C_vtable> vtable = object->f0;
+    const Ptr<Object_08B0864C_vtable> vtable = object->method_table;
     object->f1C = first;
-    object->f20 = second;
+    object->second_arg = second;
     frame.close();
-    return call_address(game, vtable->fD8, {object}).v0;
+    return call_address(game, vtable->fourth_callback, {object}).v0;
 }
 
 // Calls the virtual at vtable+0xD4 of `object` (a0), stores `first` (a1) at object+0x24 and `second` (a2) at object+0x28,
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B09B5Cu, copy_record_if_key_matches, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_record_mutex);
     const Ptr<Object_08B09B5C_record> record = address_of(object->f0->fD4);
-    if (record->f29 != 0u) {
+    if (record->is_pending != 0u) {
         const u32 answered = func_08B09530(game, address_of(record->f0));
         if (answered == key) {
             copy_ten_words(game, extra, record);

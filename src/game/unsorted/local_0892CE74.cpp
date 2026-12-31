@@ -57,8 +57,8 @@ GT_FUNCTION(0x0892D32Cu, scale_limits_and_add_bonuses, Void, (Game &game, Ptr<Ob
     const u32 bonus_b = out->bonus_b;
     scale_limits(game, out, buffer, 4u);
     out->f113 = buffer->f9;
-    out->bonus_a = bonus_a + buffer->f10;
-    out->bonus_b = bonus_b + buffer->f11;
+    out->bonus_a = bonus_a + buffer->bonus_a;
+    out->bonus_b = bonus_b + buffer->bonus_b;
     static constexpr u32 kTargets[] = {0x118u, 0x116u, 0x11Au, 0x119u, 0x117u, 0x11Bu};
     for (u32 index = 0u; index < 6u; ++index) put8(game, out + kTargets[index], u8_at(game, source + 0x12Bu + index));
 }

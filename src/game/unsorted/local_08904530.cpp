@@ -29,12 +29,12 @@ GT_FUNCTION(0x08904530u, intersect_segment_with_tree, Word, (Game &game, Ptr<Obj
         return 0u;
     }
     float start = float_at(game, sp);
-    const u32 levels = static_cast<u32>(self->f4C) - 1u;
+    const u32 levels = static_cast<u32>(self->level_count) - 1u;
     if (start < 0.0f) start = 0.0f;
-    const u32 bound5 = box->f14;
-    const u32 bound1 = box->f4;
-    const u32 bound2 = box->f8;
-    const u32 bound3 = box->fC;
+    const u32 bound5 = box->bound5;
+    const u32 bound1 = box->bound1;
+    const u32 bound2 = box->bound2;
+    const u32 bound3 = box->bound3;
     const u32 bound4 = box->f10;
     const u32 bound0 = box->f0;
     put_float(game, sp + 0x38u, start);
@@ -55,19 +55,19 @@ GT_FUNCTION(0x08904530u, intersect_segment_with_tree, Word, (Game &game, Ptr<Obj
         --depth;
         u32 top = static_cast<u32>(depth) * 0x2Cu;
         const Ptr<Object_08904530_popped> popped = sp + top;
-        const float tmin = popped->f38;
+        const float tmin = popped->t_min;
         put_float(game, sp, tmin);
         float tmax = popped->f3C;
         put_float(game, sp + 4u, tmax);
-        u32 node = popped->f40;
-        s32 level = static_cast<s32>(popped->f48);
-        u32 leaf = popped->f44;
-        const u32 high2 = popped->f60;
-        const u32 low0 = popped->f4C;
-        const u32 low1 = popped->f50;
-        const u32 low2 = popped->f54;
-        const u32 high0 = popped->f58;
-        const u32 high1 = popped->f5C;
+        u32 node = popped->node;
+        s32 level = static_cast<s32>(popped->level);
+        u32 leaf = popped->leaf;
+        const u32 high2 = popped->high2;
+        const u32 low0 = popped->low0;
+        const u32 low1 = popped->low1;
+        const u32 low2 = popped->low2;
+        const u32 high0 = popped->high0;
+        const u32 high1 = popped->high1;
         put(game, sp + 0x20u, low0);
         put(game, sp + 0x24u, low1);
         put(game, sp + 0x28u, low2);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08904530u, intersect_segment_with_tree, Word, (Game &game, Ptr<Obj
         put(game, sp + 0x34u, high2);
 
         while (level >= 0) {
-            const u32 packed = u8_at(game, self->f80 + node);
+            const u32 packed = u8_at(game, self->node_offset + node);
             const float steps = static_cast<float>(static_cast<s32>(packed & 0x3Fu));
             const u32 axis = (packed >> 6) << 2;
             const float high = float_at(game, sp + axis + 0x2Cu);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08904530u, intersect_segment_with_tree, Word, (Game &game, Ptr<Obj
                 const Ptr<Object_08904530_entry> entry = sp + top;
                 const Ptr<Object_08904530_saved_box> saved_box = sp + top + 0x4Cu;
                 entry->f3C = tmax;
-                entry->f38 = t;
+                entry->t_min = t;
                 entry->f40 = far_node;
                 entry->f44 = far_leaf;
                 entry->f48 = next_level;
@@ -168,8 +168,8 @@ GT_FUNCTION(0x08904530u, intersect_segment_with_tree, Word, (Game &game, Ptr<Obj
             level = static_cast<s32>(next_level);
         }
 
-        const float dx = ray->fC;
-        const float dy = ray->f10;
+        const float dx = ray->direction_x;
+        const float dy = ray->direction_y;
         const float dz = ray->f14;
         float exit_x = hot::psp_mul(dx, tmax);
         float exit_y = hot::psp_mul(tmax, dy);
@@ -177,8 +177,8 @@ GT_FUNCTION(0x08904530u, intersect_segment_with_tree, Word, (Game &game, Ptr<Obj
         float exit_z = hot::psp_mul(tmax, dz);
         float entry_y = hot::psp_mul(tmin, dy);
         float entry_z = hot::psp_mul(tmin, dz);
-        const float ox = ray->f0;
-        const float oy = ray->f4;
+        const float ox = ray->origin_x;
+        const float oy = ray->origin_y;
         const float oz = ray->f8;
         exit_x = ox + exit_x;
         exit_y = oy + exit_y;

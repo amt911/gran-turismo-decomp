@@ -84,12 +84,12 @@ GT_FUNCTION(0x088E8A84u, set_owner, Word, (Game &game, Ptr<Object_088E7E94> self
             put8(game, self->attached_vector + 0x3Du, 0xFFu);
             put8(game, self->attached_vector + 0x3Eu, 0u);
             if (self->linked_object == 0u) {
-                slot->f0 = attached;
+                slot->owner = attached;
             } else {
                 const Ptr<u8> counter = self->attached_vector + 0x3Fu;
                 *counter += 1u;
-                slot->f4 = u8_at(game, self->attached_vector + 0x3Fu);
-                slot->f0 = attached;
+                slot->attached_byte = u8_at(game, self->attached_vector + 0x3Fu);
+                slot->owner = attached;
             }
             put(game, self->attached_vector + 0x14u, attached);
         }

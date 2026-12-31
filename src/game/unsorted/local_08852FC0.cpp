@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C19A58u, assign_member_string_result, Word, (Game &game, u32 des
     if ((adjust & 1u) != 0u) {
         const Ptr<Object_08C19A58_entry> entry = object->f0 + function;
         low_word_before(game, entry);
-        target = entry->f0;
+        target = entry->target;
     }
     call_address(game, target, {address_of(built), object});
     StringObject_make(game, &copy, &built);

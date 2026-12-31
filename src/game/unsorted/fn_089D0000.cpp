@@ -54,7 +54,7 @@ GT_FUNCTION(0x089D02B8u, MListBox_setItemCount, Word, (Game &game, u32, u32 key_
     if (key == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089D02B8_record> record = source->f0;
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 answer = call_pointer(game, record->f0->f3C, {record}).v0;
+    const u32 answer = call_pointer(game, record->method_table->f3C, {record}).v0;
     set_live_target_item_count(game, key, answer);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089D0398u, func_089D0398, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -158,11 +158,11 @@ GT_FUNCTION(0x089D0900u, mListBox_construct_2, Void, (Game &game, Ptr<Object_089
         Holder_make_empty(game, self + 0x184u);
         func_08969188(game, self + 0x188u, &g_empty_holder);
         const u32 e0 = self->flags;
-        self->style.fCC.f0 = 0xFFFFFFFFu;
+        self->style.fCC.begin = 0xFFFFFFFFu;
         self->flags = e0 & ~(1u << 24);
         self->style.f9C = 0.0f;
-        self->style.fA0 = 0.0f;
-        self->style.fA4 = 0.0f;
+        self->style.nextline_offset = 0.0f;
+        self->style.type_spacing = 0.0f;
         self->style.fA8 = 0u;
         self->style.fAC = 0xFFFFFFFFu;
         self->style.fB0 = 0xFFFFFFFFu;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089D0900u, mListBox_construct_2, Void, (Game &game, Ptr<Object_089
         self->style.fC0 = 0u;
         self->style.fC4 = 0xFFFFFFFFu;
         self->style.fC8 = 0u;
-        self->style.fCC.f4 = 0u;
+        self->style.fCC.end = 0u;
         self->style.fD4 = 0u;
     }
     mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(self), 1u);
@@ -275,11 +275,11 @@ GT_FUNCTION(0x089D27A8u, mListBox_update_visible_rows, Void, (Game &game, Ptr<Ob
                     if (header == 0u || item != header) (void)update_child_and_inherit_flags(game, pointer_cast<Object_08A009CC>(self), x, item);
                 }
                 if (mWidget_get_focus(game, pointer_cast<mWidget>(self)) == 0u || index != self->style.fA8) continue;
-                if (self->style.fCC.f4 != 0u && (self->flags & 0x1000000u) == 0u) {
+                if (self->style.fCC.end != 0u && (self->flags & 0x1000000u) == 0u) {
                     if (const Ptr<Object_08808D54> target = self->style.f98; target != 0u) item = target;
                     if (item != 0u && mWidget_get_can_focus(game, item) != 0u) (void)set_widget_focus_locked(game, x, item);
                 }
-                self->style.fCC.f4 = 0u;
+                self->style.fCC.end = 0u;
             }
         }
     }
@@ -414,12 +414,12 @@ GT_FUNCTION(0x089D30B8u, set_focus_notify, Void, (Game &game, u32 owner, Ptr<Obj
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
 GT_FUNCTION(0x089D3CBCu, visit_member_via_descriptor, Void, (Game &game, u32 self, Ptr<Object_089D3CBC_1> visitor)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089D3CBC_table> table = visitor->f0;
+    const Ptr<Object_089D3CBC_table> table = visitor->table;
     put(game, frame.at(0x8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x4u), methods_08CCD9F0);
     put(game, frame.at(0x10u), self + 0x140u);
-    call_pointer(game, table->f8, {visitor, frame.at(0x4u), self + 0x140u, table});
+    call_pointer(game, table->method, {visitor, frame.at(0x4u), self + 0x140u, table});
     const u32 text = word(game, frame.at(0x8u));
     const u32 header = text - 0xCu;
     put(game, frame.at(0x4u), methods_08CCD990);

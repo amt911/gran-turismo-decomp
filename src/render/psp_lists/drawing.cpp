@@ -148,9 +148,9 @@ GT_FUNCTION(0x08B55140u, PspLists_get_light, Void, (Game &game, u32 number, u32 
     const Ptr<render::Light> light = address_of(render_state->lights[number - 101u]);
     if (values == 0u) return;
     if (what != 13u) return;
-    values->f0 = bits(light->given.x);
+    values->given_x = bits(light->given.x);
     values->f4 = bits(light->given.y);
-    values->f8 = bits(light->given.z);
+    values->given_z = bits(light->given.z);
     values->fC = light->near != 0u ? u32(g_light_near_value) : 0u;
 }
 
@@ -391,10 +391,10 @@ GT_FUNCTION(0x08B556C0u, PspLists_draw_line, Void, (Game &game, Ptr<Vector3> fro
     first->x = from->x;
     first->y = from->y;
     const float from_z = from->z;
-    second->f0 = color;
+    second->color = color;
     first->z = from_z;
-    second->f4 = to->x;
-    second->f8 = to->y;
+    second->to_x = to->x;
+    second->to_y = to->y;
     second->fC = to->z;
     render::write_draw(state, first, 0x00019Cu, 1u, 2u);
 }
@@ -454,33 +454,33 @@ GT_FUNCTION(0x08B55924u, PspLists_set_texture_size, Void, (Game &game, u32 level
 GT_FUNCTION(0x08B5596Cu, set_texture_option_2, Word, (Game &game, u32 index, u32 value, Ptr<Object_08B5596C_2> block)) {
     u32 changed = 0u;
     switch (index) {
-    case 0u: changed = 0x200u; block->f25 = value; break;
-    case 1u: changed = 0x200u; block->f26 = value; break;
-    case 2u: changed = 0x200u; block->f24 = value; break;
-    case 3u: changed = 0x40u; block->f18 = value; break;
-    case 4u: changed = 0x40u; block->f19 = value; break;
+    case 0u: changed = 0x200u; block->option_0 = value; break;
+    case 1u: changed = 0x200u; block->option_1 = value; break;
+    case 2u: changed = 0x200u; block->option_2 = value; break;
+    case 3u: changed = 0x40u; block->option_3 = value; break;
+    case 4u: changed = 0x40u; block->option_4 = value; break;
     case 5u: changed = 0x80u; block->f1C = value; break;
-    case 6u: changed = 0x80u; block->f1D = value; break;
+    case 6u: changed = 0x80u; block->option_6 = value; break;
     case 8u: changed = 4u; put8(game, block + 0xAu, value); break;
     case 9u: changed = 4u; block->f8 = value; break;
-    case 10u: changed = 0x100u; block->f20 = value; break;
-    case 11u: changed = 0x100u; block->f22 = value; break;
+    case 10u: changed = 0x100u; block->option_10 = value; break;
+    case 11u: changed = 0x100u; block->option_11 = value; break;
     case 13u: changed = 4u; block->f9 = value; break;
     case 14u:
         changed = 0x20u;
-        block->f14 = with_bit_field(block->f14, value, 2, 5);
+        block->packed_bit_field = with_bit_field(block->packed_bit_field, value, 2, 5);
         break;
     case 15u: changed = 0x20u; put8(game, block + 0x15u, value); break;
     case 16u: changed = 0x20u; put8(game, block + 0x16u, static_cast<u32>(signed_of(value) >> 4)); break;
     case 17u: changed = 1u; put8(game, block, value); break;
     case 18u: changed = 1u; put8(game, block + 1u, value); break;
-    case 19u: changed = 2u; block->f4 = value; break;
-    case 20u: changed = 2u; block->f5 = value; break;
+    case 19u: changed = 2u; block->option_19 = value; break;
+    case 20u: changed = 2u; block->option_20 = value; break;
     case 21u:
         changed = 0x400u;
-        block->f2A = static_cast<u32>(signed_of(value) >> 16);
-        block->f29 = static_cast<u32>(signed_of(value) >> 8);
-        block->f28 = value;
+        block->high_byte = static_cast<u32>(signed_of(value) >> 16);
+        block->middle_byte = static_cast<u32>(signed_of(value) >> 8);
+        block->low_byte = value;
         break;
     default: break;
     }

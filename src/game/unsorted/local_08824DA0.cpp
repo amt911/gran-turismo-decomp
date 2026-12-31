@@ -72,14 +72,14 @@ GT_FUNCTION(0x08871614u, Class_08CBF9A0_append_three_float_sums, Void, (Game &ga
 GT_FUNCTION(0x089069ACu, release_shared_pointer_2, Word, (Game &game, Ptr<Object_089069AC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089069AC_result> inner = self->f0;
-    const Ptr<Object_089069AC_block> block = inner->f18;
+    const Ptr<Object_089069AC_block> block = inner->block;
     inner->f14 = 0u;
-    inner->f18 = 0u;
+    inner->block = 0u;
     if (block == 0u) return inner;
     if (!count_down(game, block + 4u)) return 1u;
     call_virtual(game, block, 8u, {block});
     if (!count_down(game, block + 8u)) return 1u;
-    const Ptr<Object_089069AC_table> table = block->f0;
+    const Ptr<Object_089069AC_table> table = block->table;
     const u32 destroy = table->fC;
     frame.close();
     low_word_before(game, table);

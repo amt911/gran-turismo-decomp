@@ -30,8 +30,8 @@ GT_FUNCTION(0x08A82E3Cu, hLong_enlist_at_start, Word, (Game &game)) {
 // from the sum through 0x08A83160 and assigns it to `target` (a1) with holder_reset, then destroys the temporary.
 GT_FUNCTION(0x08A833DCu, add_long, Word, (Game &game, Ptr<Object_08A833DC> self, u32 target, u32, Ptr<Object_08A833DC_3> holder)) {
     const u32 object = holder->f0;
-    const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 low = self->low_word;
+    const u32 high = self->high_word;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (object == 0u) gt_core_null_object_check(game);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A843A0u, hLong_to_string, Word, (Game &game, Ptr<hLong> result, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, stream, 4u);
     func_08AAB5DC(game, &stream);
-    append_long(game, address_of(stream), 0u, source->f18, source->f1C);
+    append_long(game, address_of(stream), 0u, source->low_word, source->high_word);
     const Ptr<u32> text = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = stream;

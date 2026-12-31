@@ -83,7 +83,7 @@ void insert_sorted(Game &game, u32 head, u32 node) {
 GT_FUNCTION(0x08B54810u, allocate_node_2, Word, (Game &game, Ptr<Object_08B54810> pool)) {
     Ptr<Object_08B54858_1> node = pool->f10.f8;
     if (node != 0u) {
-        pool->f10.f8 = node->prev.f0;
+        pool->f10.f8 = node->prev.next;
         return node;
     }
     const u32 index = pool->f10.f0;
@@ -97,15 +97,15 @@ GT_FUNCTION(0x08B54810u, allocate_node_2, Word, (Game &game, Ptr<Object_08B54810
 // 0x08B54858: clears the seven words of the node at a1 (offsets 0x0-0x18), then pushes it onto the
 // list whose head is a0->[0x18]: node->[0x14] = old head, a0->[0x18] = node; returns the old head (v0).
 GT_FUNCTION(0x08B54858u, free_node, Void, (Game &game, Ptr<Object_08B54810> head, Ptr<Object_08B54858_1> node)) {
-    node->prev.f0 = 0u;
+    node->prev.next = 0u;
     node->fC = 0u;
     node->size = 0u;
     node->address = 0u;
     node->user = 0u;
-    node->next.f0 = 0u;
+    node->next.next = 0u;
     node->f18 = 0u;
     const Ptr<Object_08B54858_1> previous = head->f10.f8;
-    node->prev.f0 = previous;
+    node->prev.next = previous;
     head->f10.f8 = node;
 }
 
@@ -115,9 +115,9 @@ GT_FUNCTION(0x08B54884u, find_best_fit_node, Word, (Game &game, Ptr<Object_08B54
     while (node != 0u && key != node->size) {
         if (key < node->size) {
             remembered = node;
-            node = node->prev.f0;
+            node = node->prev.next;
         } else {
-            node = node->next.f0;
+            node = node->next.next;
         }
     }
     if (node == 0u) node = remembered;
@@ -131,28 +131,28 @@ GT_FUNCTION(0x08B54884u, find_best_fit_node, Word, (Game &game, Ptr<Object_08B54
 GT_FUNCTION(0x08B548E4u, remove_node_2, Void, (Game &game, Ptr<Object_08B54810>, Ptr<Object_08B54858_1> node)) {
     if (node == 0u) return;
     const Ptr<Object_08B548E4_slot> slot = node->f18;
-    const Ptr<Object_08B54858_1> next = node->next.f0;
-    slot->f0 = next;
+    const Ptr<Object_08B54858_1> next = node->next.next;
+    slot->next = next;
     if (next != 0u) next->f18 = slot;
     Ptr<Object_08B548E4_slot> tail = slot;
     if (next != 0u) {
         Ptr<Object_08B54858_1> current = next;
         tail = address_of(current->prev);
-        Ptr<Object_08B54858_1> following = current->prev.f0;
+        Ptr<Object_08B54858_1> following = current->prev.next;
         while (following != 0u) {
             current = following;
             tail = address_of(current->prev);
-            following = current->prev.f0;
+            following = current->prev.next;
         }
     }
-    const Ptr<Object_08B54858_1> after = node->prev.f0;
+    const Ptr<Object_08B54858_1> after = node->prev.next;
     if (after != 0u) {
-        tail->f0 = after;
+        tail->next = after;
         after->f18 = tail;
     }
     node->f18 = 0u;
-    node->prev.f0 = 0u;
-    node->next.f0 = 0u;
+    node->prev.next = 0u;
+    node->next.next = 0u;
 }
 
 GT_FUNCTION(0x08B54940u, insert_node_sorted_2, Void, (Game &game, Ptr<Object_08B54810> head, Ptr<Object_08B54858_1> node)) {
@@ -171,10 +171,10 @@ GT_FUNCTION(0x08B54A64u, release_stale_blocks, Void, (Game &game, Ptr<Object_08B
     u32 released = 0u;
     for (s32 index = 0; index < signed_of(pool->f10.f0); ++index) {
         const Ptr<Object_08B54A64_entry> entry = pool + 0x10u + static_cast<u32>(index) * 0x1Cu;
-        const Ptr<Object_08B54858_1> block = address_of(entry->fC);
+        const Ptr<Object_08B54858_1> block = address_of(entry->block);
         const Ptr<Object_08B53258> user = block->user;
         if (user != 0u) {
-            const u32 stamp = entry->fC.fC;
+            const u32 stamp = entry->block.fC;
             if (pool->age - stamp >= limit) {
                 user->f10 = 0u;
                 insert_node_sorted_2(game, pool, block);
@@ -196,17 +196,17 @@ GT_FUNCTION(0x08B54A64u, release_stale_blocks, Void, (Game &game, Ptr<Object_08B
                 do {
                     const s32 middle = (upper + lower) / 2;
                     const Ptr<Object_08B54A64_probe> probe = word(game, frame.at(static_cast<u32>(middle) * 4u));
-                    if (probe->f4 < address) lower = middle + 1;
+                    if (probe->address < address) lower = middle + 1;
                     else upper = middle;
                 } while (lower < upper);
             }
             const Ptr<Object_08B54A64_nearest> nearest = word(game, frame.at(static_cast<u32>(lower) * 4u));
-            const s32 position = lower + (nearest->f4 < address ? 1 : 0);
+            const s32 position = lower + (nearest->address < address ? 1 : 0);
             if (position > 0) {
                 const Ptr<Object_08B54A64_before> before = word(game, frame.at(static_cast<u32>(position - 1) * 4u));
-                const u32 before_size = before->f8;
+                const u32 before_size = before->size;
                 if (address == before->f4 + before_size) {
-                    before->f8 = before_size + block->size;
+                    before->size = before_size + block->size;
                     remove_node_2(game, pool, block);
                     free_node(game, pool, block);
                     continue;
@@ -217,9 +217,9 @@ GT_FUNCTION(0x08B54A64u, release_stale_blocks, Void, (Game &game, Ptr<Object_08B
                 const Ptr<Object_08B54A64_after> after = word(game, slot);
                 const u32 size = block->size;
                 if (address + size == after->f4) {
-                    const u32 after_size = after->f8;
+                    const u32 after_size = after->size;
                     after->f4 = address;
-                    after->f8 = after_size + size;
+                    after->size = after_size + size;
                     remove_node_2(game, pool, block);
                     free_node(game, pool, block);
                     continue;
@@ -245,9 +245,9 @@ GT_FUNCTION(0x08B54C80u, has_no_recent_entry, Word, (Game &game, Ptr<Object_08B5
         Ptr<Object_08B54C80_entry> entry = address_of(self->f10);
         s32 i = 0;
         do {
-            const u32 used = entry->fC;
+            const u32 used = entry->is_used;
             ++i;
-            if (used != 0u && self->f8 - entry->f18 < 2u) {
+            if (used != 0u && self->f8 - entry->timestamp < 2u) {
                 result = 0u;
                 break;
             }
@@ -304,10 +304,10 @@ GT_FUNCTION(0x08B54D28u, get_cached_list_address, Word, (Game &game, Ptr<Object_
     Ptr<Object_08B53258_entry> address = list->f4.f0;
     for (u32 i = 0u; i < entries; ++i, ++address) {
         if (u8_at(game, address) != 0u) continue;
-        const u32 target = address->f4 + copy;
-        const Ptr<Object_08B54D28_command> command = (address->f0 >> 8) + copy;
-        command->f4 = render::command(Command::Vertices, target);
-        command->f0 = render::base_of(target);
+        const u32 target = address->target_address + copy;
+        const Ptr<Object_08B54D28_command> command = (address->command_address >> 8) + copy;
+        command->vertex_command = render::command(Command::Vertices, target);
+        command->base_address = render::base_of(target);
         entries = list->entry_count;
     }
     return entry->address;

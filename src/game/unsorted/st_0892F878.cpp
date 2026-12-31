@@ -154,7 +154,7 @@ GT_FUNCTION(0x089318DCu, func_089318DC, Word, (Game &game, Ptr<Object_089318DC> 
 
 // The 64-bit value at +8 of the record at object+4.
 GT_FUNCTION(0x08931900u, func_08931900, DoubleWord, (Game &game, Ptr<Object_08930F8C> self)) {
-    const Ptr<Object_08931900_record> record = self->f4;
+    const Ptr<Object_08931900_record> record = self->record;
     return pair(record->f8, record->fC);
 }
 

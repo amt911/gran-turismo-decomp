@@ -51,13 +51,13 @@ GT_FUNCTION(0x08B407B0u, Class_08CDA9A0_add_entry_under_lock, Word, (Game &game,
 // Dispatch step: with `mode` at least 4 and a handler in the object at +0x24, calls it with fields of `record`.
 GT_FUNCTION(0x08B40BA8u, forward_record_to_handler, Void, (Game &game, Ptr<Object_08B40BA8> self, u32, u32, Ptr<Object_08B40BA8_3> record, u32 mode, u32 extra_first, u32 extra_second, u32 extra_third)) {
     if (mode < 4u) return;
-    const u32 handler = self->f24;
+    const u32 handler = self->handler;
     if (handler == 0u) return;
-    const u32 handler_argument = self->f28;
-    const Ptr<Object_08B40BA8_pair> pair = address_of(record->f10);
-    const u32 high_half = pair->f2;
+    const u32 handler_argument = self->handler_argument;
+    const Ptr<Object_08B40BA8_pair> pair = address_of(record->pair);
+    const u32 high_half = pair->high_half;
     const u32 first_word = record->fC;
-    const u32 low_half = record->f10.f0;
+    const u32 low_half = record->pair.f0;
     call_address(game, handler, {first_word, low_half, record + 0x14u, high_half, handler_argument, extra_first, extra_second, extra_third});
 }
 

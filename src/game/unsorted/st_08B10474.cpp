@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B10474u, stop_and_destroy_thread, Word, (Game &game, Ptr<Object_
 
 // Forwards to the virtual function at slot 0x88 of the object (a0), keeping a1 and a3, with a2 = 1 and t0 = t1 = 0.
 GT_FUNCTION(0x08B104C4u, call_virtual_with_defaults, Word, (Game &game, Ptr<Object_08B104C4> object, u32 a1, u32, u32 a3)) {
-    const u32 method = object->f0->f88;
+    const u32 method = object->method_table->f88;
     return call_pointer(game, method, {object, a1, 1u, a3, 0u, 0u}).v0;
 }
 
@@ -76,13 +76,13 @@ GT_FUNCTION(0x08B10E58u, insert_into_global_sorted_list, Void, (Game &game, Ptr<
         GT_FRAME(0x10u);
         if (g_global_lists_is_ready == 0u) return;
         RecursiveLock_acquire(game, table);
-        Ptr<Object_08B10E58_node> node = list->f4;
+        Ptr<Object_08B10E58_node> node = list->head;
         const s32 key = signed_of(object->f4.key[0u]);
         Ptr<Object_08B10E58_compared> compared = list;
         while (node != 0u) {
             compared = key < node->f0->f10 ? 1u : 0u;
             if (compared != 0u) break;
-            node = node->f8;
+            node = node->next;
         }
         insert_node_before_2(game, pointer_cast<Object_08B1FC10>(list), pointer_cast<Object_0886B5A4>(node), address_of(object->f4));
     }
@@ -217,12 +217,12 @@ GT_FUNCTION(0x08B136A8u, build_sealed_status_record, Word, (Game &game, Ptr<Obje
     record->f14 = word(game, status + 0x34u);
     record->f18 = word(game, status + 0x38u);
     record->f1C = word(game, status + 0x3Cu);
-    record->f28 = first_extra;
+    record->first_extra = first_extra;
     record->f2C = second_extra;
     constexpr Ptr<u32> hash_table = table_crc_lookup;
     u32 hash = 0u;
     for (u32 i = 0u; i < 0x3Cu; ++i) hash = hash_table[u8_at(game, record + i) ^ (hash >> 24)] ^ (hash << 8);
-    record->f3C = __builtin_bswap32(hash);
+    record->hash = __builtin_bswap32(hash);
     return 1u;
 }
 

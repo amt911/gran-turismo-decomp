@@ -165,7 +165,7 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
     }
     const u32 selection = word(game, self + 0x138u);
     if (mWidget_key_pressed(game, pointer_cast<mWidget>(self), input, event) == 0u) {
-        const u32 key = event->f28;
+        const u32 key = event->key;
         if (key == 0xFF52u || key == 0xFF97u) {
             mOptionMenu_incIndex(game, self, 0xFFFFFFFFu);
         } else if (key == 0xFF54u || key == 0xFF99u) {
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
 
     const Ptr<Object_08968668> target = mRenderContext_getRootWindow(game, input);
     if (target != 0u) {
-        const u32 key = event->f28;
+        const u32 key = event->key;
         if (key == 0xFF0Du || key == 0xFF1Bu) {
             const u32 build = key == 0xFF0Du ? 0x08A11BF0u : 0x08A0BE48u;
             const u32 value = get_focused_widget(game, target);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
 // Calls virtual +8 of `item` with a small request block on the stack; the byte it writes goes to self+0x15A.
 GT_FUNCTION(0x089B7230u, query_item_byte_flag, Word, (Game &game, Ptr<Object_089B7230> self, Ptr<Object_089B7230_1> item)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089B7230_table> table = item->f0;
+    const Ptr<Object_089B7230_table> table = item->table;
     put(game, frame.at(8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), frame.at(1u));

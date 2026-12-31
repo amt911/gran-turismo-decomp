@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A2D764u, copy_network_user_id, Void, (Game &game, u32, u32 out, 
     if (count <= 0) return;
     const Ptr<Object_08A2D764_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->fC;
+    const u32 method = object->method_table->fC;
     call_pointer(game, method, {sp + 8u, object});
     mPDINetworkUserId_holder_from_2(game, sp + 4u, out);
     const Ptr<Object_08A2D1B8> converted = word(game, sp + 4u);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08A2E0A8u, MPDINetwork_setUseLAN, Void, (Game &game, u32, u32, s32
     const Ptr<Object_08B089DC> sink = func_08B0980C(game, g_pdi_network);
     const Ptr<Object_08A2E0A8_object> object = argument_value->f0;
     if (object == 0) gt_core_null_object_check(game);
-    const Ptr<Object_08A2E0A8_table> table = object->f0;
+    const Ptr<Object_08A2E0A8_table> table = object->method_table;
     const u32 text = call_pointer(game, table->f30, {object}).v0;
     frame.close();
     set_use_lan(game, sink, text);
@@ -307,8 +307,8 @@ GT_FUNCTION(0x08A2EDE4u, MPDINetwork_initialize, Void, (Game &game, u32, u32, s3
     if (count > 0) {
         const Ptr<Object_08A2EDE4_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A2EDE4_table> table = object->f0;
-        const u32 method = table->fC;
+        const Ptr<Object_08A2EDE4_table> table = object->method_table;
+        const u32 method = table->method;
         call_address(game, method, {address_of(local_4), object});
         String_assign(game, &local_8, &local_4);
         const u32 text = local_4;
@@ -460,7 +460,7 @@ GT_FUNCTION(0x08A2F530u, MPDINetwork_getFirstError, Void, (Game &game, u32 self,
     if (static_cast<s32>(count) <= 0) return;
     const Ptr<Object_08A2F530_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
     const u32 converted = func_08B0AB0C(game, value);
     adhoc_new_integer_object(game, address_of(local_0), converted);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
@@ -583,17 +583,17 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
     const u32 target_high = first.v1;
     u32 arg_t2 = 0u;
     if (static_cast<s32>(count) >= 3) {
-        const Ptr<Object_08A2FB84_object_8> object_8 = record->f8;
+        const Ptr<Object_08A2FB84_object_8> object_8 = record->object_8;
         require(object_8);
-        arg_t2 = call_pointer(game, object_8->f0->f3C, {object_8}).v0;
+        arg_t2 = call_pointer(game, object_8->method_table->f3C, {object_8}).v0;
     }
     u32 arg_t3 = 1u;
     if (static_cast<s32>(count) >= 4) {
         const Ptr<Object_08A2FB84_object_c> object_c = record->fC;
         require(object_c);
-        arg_t3 = call_pointer(game, object_c->f0->f30, {object_c}).v0;
+        arg_t3 = call_pointer(game, object_c->method_table->f30, {object_c}).v0;
     }
-    const Ptr<Object_08A2FB84_lookup> lookup = record->f4;
+    const Ptr<Object_08A2FB84_lookup> lookup = record->lookup;
     require(lookup);
     const auto manager = [&](Ptr<Object_08B2F44C> matching_manager, Ptr<u8> data, u32 data_size) {
         local_0 = 0u;
@@ -618,10 +618,10 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
         gt_core_holder_destroy(game, &temporary);
         return;
     }
-    const Ptr<Object_08A2FB84_lookup> lookup_again = record->f4;
+    const Ptr<Object_08A2FB84_lookup> lookup_again = record->lookup;
     require(lookup_again);
     if (gt_game_isInstanceOf(game, lookup_again, hString_the_class(game)) != 0u) {
-        const Ptr<Object_08A2FB84_lookup> object_4 = record->f4;
+        const Ptr<Object_08A2FB84_lookup> object_4 = record->lookup;
         require(object_4);
         const u32 temporary = frame.at(0x20u);
         call_pointer(game, object_4->f0->fC, {temporary, object_4});
@@ -717,7 +717,7 @@ GT_FUNCTION(0x08A2FE90u, MPDINetwork_sendAdHocMatchingDataAll, Void, (Game &game
     if (head == &g_empty_string_sentinel) {
         return;
     }
-    const s32 references = static_cast<s32>(exchange_and_add(game, address_of(head->f8), 0xFFFFFFFFu));
+    const s32 references = static_cast<s32>(exchange_and_add(game, address_of(head->reference_count), 0xFFFFFFFFu));
     if (references > 0) return;
     String_free_block(game, head);
 }

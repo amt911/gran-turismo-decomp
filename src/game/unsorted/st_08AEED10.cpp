@@ -52,8 +52,8 @@ GT_FUNCTION(0x08AEF1D0u, apply_panned_volumes, Void, (Game &game, Ptr<Object_08A
     const s32 product_b = static_cast<s32>(source->f8) * lookup2;
     const s32 scale_b = product_b >> 12;
     const Ptr<Object_08AEF1D0_entry> entry = data_panned_volume_table + 8u * (2u * source->member + source->f1C);
-    const s32 raw_a = static_cast<s32>(entry->f4) * scale_b;
-    const s32 raw_b = static_cast<s32>(entry->f0) * scale_a;
+    const s32 raw_a = static_cast<s32>(entry->value_a) * scale_b;
+    const s32 raw_b = static_cast<s32>(entry->value_b) * scale_a;
     s32 value_b = raw_b >> 12;
     s32 value_a = raw_a >> 12;
     if (func_08AD9860(game) == 0u) {
@@ -73,14 +73,14 @@ GT_FUNCTION(0x08AEF1D0u, apply_panned_volumes, Void, (Game &game, Ptr<Object_08A
         const Ptr<Object_08AEF1D0_state> state = word(game, kState + 0x4B0u) + 0x6Cu * index;
         u32 flags = state->f4 | 0x40u;
         state->f4 = flags;
-        state->f1C = static_cast<u32>(value_b * field14 >> 12);
+        state->first_scaled_b = static_cast<u32>(value_b * field14 >> 12);
         flags = state->f4 | 0x80u;
         state->f4 = flags;
-        state->f20 = static_cast<u32>(value_a * field14 >> 12);
+        state->first_scaled_a = static_cast<u32>(value_a * field14 >> 12);
         flags = state->f4 | 0x100u;
         state->f4 = flags;
-        state->f24 = static_cast<u32>(value_b * field18 >> 12);
-        state->f28 = static_cast<u32>(value_a * field18 >> 12);
+        state->second_scaled_b = static_cast<u32>(value_b * field18 >> 12);
+        state->second_scaled_a = static_cast<u32>(value_a * field18 >> 12);
         flags = state->f4 | 0x200u;
         state->f4 = flags;
         return;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AF1B78u, append_shared_pool_record, Void, (Game &game, Ptr<Objec
     const u32 flag = flag_word & 0xFFu;
     const u32 flag2 = flag2_word & 0xFFu;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AF1B78_control> control = source->f4;
+    const Ptr<Object_08AF1B78_control> control = source->control;
     put(game, frame.at(0u), source->f0);
     put(game, frame.at(4u), control);
     if (control != 0u) control->f4 += 1u;

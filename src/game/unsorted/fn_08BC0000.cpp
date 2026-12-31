@@ -30,13 +30,13 @@ GT_FUNCTION(0x08BC04A8u, Class_08CC51D0_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_088FC630_counted> shared = self->shared_ref;
         self->method_table = methods_08CC51D0;
         if (shared != 0u) {
-                              const u32 uses = shared->f4;
-                              shared->f4 = uses - 1u;
+                              const u32 uses = shared->use_count;
+                              shared->use_count = uses - 1u;
                               if (uses == 1u) {
-                                  call_pointer(game, shared->f0->f8, {shared});
+                                  call_pointer(game, shared->method_table->f8, {shared});
                                   const u32 weak = shared->f8;
                                   shared->f8 = weak - 1u;
-                                  if (weak == 1u) call_pointer(game, shared->f0->fC, {shared});
+                                  if (weak == 1u) call_pointer(game, shared->method_table->fC, {shared});
                               }
                           }
         self->method_table = methods_08CC2548;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08BC05FCu, Class_08CC4388_destroy_and_free, Void, (Game &game, Ptr
                                   call_pointer(game, shared->f0->f8, {shared});
                                   const u32 weak = shared->weak_count.f0;
                                   shared->weak_count.f0 = weak - 1u;
-                                  if (weak == 1u) call_pointer(game, shared->f0->fC, {shared});
+                                  if (weak == 1u) call_pointer(game, shared->f0->destroy, {shared});
                               }
                           }
         self->method_table = methods_08CC2548;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08BC05FCu, Class_08CC4388_destroy_and_free, Void, (Game &game, Ptr
 // func_XXXXXXXX (shared acquire): see shared_acquire.
 GT_FUNCTION(0x08BC0DA8u, copy_shared_reference_2, Void, (Game &game, Ptr<Object_08BC0DA8> dest, Ptr<Object_08AC032C> source)) {
     const Ptr<Object_08BC0DA8_block> block = source->control;
-    dest->f4 = block;
+    dest->block = block;
     if (block != 0u) {
         const u32 count = block->reference_count;
         if (count != 0u) block->reference_count = count + 1u;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08BC1AFCu, call_or_queue_handler, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_10, 0x10u);
     local_10 = member->f0; // the function word lives on the stack and is reloaded after the calls
-    const u32 adjustment = member->f4;
+    const u32 adjustment = member->adjustment;
     const Ptr<Object_08BBD3B4> implementation = registry->f0;
     if (implementation == 0u) {
         return;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08BC1AFCu, call_or_queue_handler, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08BBEA18> sentinel = impl + 0x98u;
     Ptr<Object_08BBEA18> entry = sentinel;
     if (impl->lock.node.f0 != sentinel) {
-        const Ptr<Object_08838DA8_1> key = name->f0;
+        const Ptr<Object_08838DA8_1> key = name->key;
         Ptr<Object_08BBEA18> node = impl->lock.node.f0;
         for (;;) {
             entry = node;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08BC1AFCu, call_or_queue_handler, Void, (Game &game, Ptr<Object_08
                 inner = static_cast<u32>(static_cast<s32>(adjustment) >> 1);
                 target = local_10;
             } else {
-                const Ptr<Object_08BC1AFC_table> table = target_object->f0;
+                const Ptr<Object_08BC1AFC_table> table = target_object->table;
                 inner = local_10;
                 target = table->f0;
             }
@@ -162,10 +162,10 @@ GT_FUNCTION(0x08BC1FE8u, Class_08CC52B8_free_block_and_prune_entries, Void, (Gam
         GT_FRAME(0x20u);
         owner = self->owner;
         const u32 source = self->handle;  // s2: loaded before the lock call
-        const Ptr<Object_08ACD404_1> lock = address_of(Ptr<Object_08BC1FE8_owner>(owner)->f6C);
+        const Ptr<Object_08ACD404_1> lock = address_of(Ptr<Object_08BC1FE8_owner>(owner)->lock);
         RecursiveLock_acquire(game, lock);
-        free_block_3(game, address_of(Ptr<Object_08BC1FE8_owner>(owner)->f8), source);
-        const u32 table_answer = get_largest_free_block_size(game, address_of(Ptr<Object_08BC1FE8_owner>(owner)->f8));
+        free_block_3(game, address_of(Ptr<Object_08BC1FE8_owner>(owner)->handle), source);
+        const u32 table_answer = get_largest_free_block_size(game, address_of(Ptr<Object_08BC1FE8_owner>(owner)->handle));
         if (table_answer == Ptr<Object_08BC1FE8_owner>(owner)->f68) {  // the asm loads owner->+0x68 after the call returns
             move_pending_nodes_to_list(game, lock);
         }
@@ -523,8 +523,8 @@ GT_FUNCTION(0x08BC3538u, Class_08CC5160_replace_held_word_pair, Word, (Game &gam
     const u32 second = source->f4;
     object->f8 = first;
     object->fC = second;
-    const Ptr<Object_08BBD9D4> previous = slot->f0;
-    slot->f0 = object;
+    const Ptr<Object_08BBD9D4> previous = slot->previous;
+    slot->previous = object;
     if (previous != 0) {
         const u32 table = previous->method_table;
         low_word_before(game, table);
@@ -554,8 +554,8 @@ GT_FUNCTION(0x08BC35D4u, Class_08CC5118_replace_held_word_pair, Word, (Game &gam
     const u32 second = source->f4;
     object->f8 = first;
     object->fC = second;
-    const Ptr<Object_08BBE0DC> previous = slot->f0;
-    slot->f0 = object;
+    const Ptr<Object_08BBE0DC> previous = slot->previous;
+    slot->previous = object;
     if (previous != 0) {
         const u32 table = previous->method_table;
         low_word_before(game, table);
@@ -610,8 +610,8 @@ GT_FUNCTION(0x08BC3704u, Class_08CC5088_replace_held_halfword_value, Word, (Game
     const Ptr<Object_08BBE014> object = static_cast<u32>(operator_new(game, 8));
     object->method_table = methods_08CC50B8;
     object->f4 = *source;
-    const Ptr<Object_08BBE014> previous = slot->f0;
-    slot->f0 = object;
+    const Ptr<Object_08BBE014> previous = slot->previous;
+    slot->previous = object;
     if (previous != 0) {
         const u32 table = previous->method_table;
         low_word_before(game, table);
@@ -638,8 +638,8 @@ GT_FUNCTION(0x08BC3798u, Class_08CC5040_replace_held_halfword_value, Word, (Game
     const Ptr<Object_08BBDF4C> object = static_cast<u32>(operator_new(game, 8));
     object->method_table = methods_08CC5070;
     object->f4 = *source;
-    const Ptr<Object_08BBDF4C> previous = slot->f0;
-    slot->f0 = object;
+    const Ptr<Object_08BBDF4C> previous = slot->previous;
+    slot->previous = object;
     if (previous != 0) {
         const u32 table = previous->method_table;
         low_word_before(game, table);
@@ -669,8 +669,8 @@ GT_FUNCTION(0x08BC382Cu, Class_08CC4FF8_replace_held_byte_value, Word, (Game &ga
         const Ptr<Object_08BBDA9C> object = static_cast<u32>(operator_new(game, 0x8u));
         object->method_table = pointer_cast<Object_08BC382C_table>(methods_08CC5028);
         object->f4 = *source;
-        previous = slot->f0;
-        slot->f0 = object;
+        previous = slot->previous;
+        slot->previous = object;
         if (previous == 0u) return object;
         table = Ptr<Object_08BBDA9C>(previous)->method_table;
         destructor = Ptr<Object_08BC382C_table>(table)->f4;
@@ -698,8 +698,8 @@ GT_FUNCTION(0x08BC38C0u, Class_08CC4FB0_replace_held_byte_value, Word, (Game &ga
         const Ptr<Object_08BBDCF4> object = static_cast<u32>(operator_new(game, 0x8u));
         object->method_table = pointer_cast<Object_08BC38C0_table>(methods_08CC4FE0);
         object->f4 = *source;
-        previous = slot->f0;
-        slot->f0 = object;
+        previous = slot->previous;
+        slot->previous = object;
         if (previous == 0u) return object;
         table = Ptr<Object_08BBDCF4>(previous)->method_table;
         destructor = Ptr<Object_08BC38C0_table>(table)->f4;
@@ -745,8 +745,8 @@ GT_FUNCTION(0x08BC3C40u, Class_08CC4ED8_replace_held_string_object, Word, (Game 
     const Ptr<Object_08BBDC2C> node = static_cast<u32>(operator_new(game, 8u));
     node->method_table = methods_08CC4F08;
     copy_construct_string(game, address_of(node->string), value);
-    const Ptr<Object_08BBDC2C> previous = holder->f0;
-    holder->f0 = node;
+    const Ptr<Object_08BBDC2C> previous = holder->previous;
+    holder->previous = node;
     if (previous != 0u) { frame.close(); return call_slot(game, previous, 4u, {previous, value}).v0; }
     return previous;
 }

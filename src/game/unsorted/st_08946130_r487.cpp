@@ -41,7 +41,7 @@ GT_FUNCTION(0x08946130u, update_planar_motion, Void, (Game &game, Ptr<Car> car))
     float x = 0.0f;
     float y = 0.0f;
     for (u32 axis = 0u; axis < 3u; ++axis) {
-        const float component = state->velocity.f0[axis];
+        const float component = state->velocity.velocity[axis];
         const float along_x = float_at(game, state + 0x4Cu + axis * 4u);
         const float along_y = float_at(game, state + 0x58u + axis * 4u);
         x = add_r487(x, mul_r487(component, along_x));
@@ -58,8 +58,8 @@ GT_FUNCTION(0x08946130u, update_planar_motion, Void, (Game &game, Ptr<Car> car))
         state->planar_speed = 0.0f;
         state->f6D8 = heading;
     } else {
-        const float across = state->velocity.f0[0u];
-        const float ahead = state->velocity.f0[1u];
+        const float across = state->velocity.velocity[0u];
+        const float ahead = state->velocity.velocity[1u];
         state->f6D8 = compute_arctangent2(game, -across, ahead);
     }
 
@@ -208,12 +208,12 @@ GT_FUNCTION(0x0895EEF8u, build_parameters_from_record, Word, (Game &game, Ptr<Ob
         object->f1C = 0.0f;
         object->f14 = psp_mul(static_cast<float>(half4), thousand);
         const s32 half6 = record->f6;
-        object->f20 = divisor;
+        object->divisor = divisor;
         object->f18 = psp_mul(static_cast<float>(half6), thousand);
         check_three_conditions_and_clear(game, address_of(object->f24), 2u, address_of(object->f14), address_of(object->f1C));
         object->f30 = 0.0f;
         object->f34 = as_float(arg3 + arg2);
-        object->f10 = inverse;
+        object->inverse = inverse;
         object->f38 = as_float(record->f8) / hundred;
         object->f3C = as_float(record->f9) / hundred;
         check_three_conditions_and_clear(game, address_of(object->f40), 2u, address_of(object->f30), address_of(object->f38));

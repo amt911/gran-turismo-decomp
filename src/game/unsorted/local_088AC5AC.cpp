@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B7564Cu, run_unwind_cleanup_phase, Word, (Game &game, Ptr<Object
     u32 mode;
     for (;;) {
         const u32 failed = build_frame_state(game, target, frame.at(0u));
-        mode = target->index != source->f10 ? 0u : 4u;
+        mode = target->index != source->index ? 0u : 4u;
         registers.set(0u, mode);
         if (failed != 0u) {
             kept.restore();
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08B7564Cu, run_unwind_cleanup_phase, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08C53ED0u, get_byte_at_index, Word, (Game &game, Ptr<Object_08C53ED0> node, u32 index)) {
     GT_FRAME(0x20u);
     const Saved callers(game, frame, {{31u, 0x10u}});
-    const u32 direct = node->f10;
+    const u32 direct = node->direct;
     if (direct != 0u) return static_cast<u32>(s8_at(game, direct + index));
     for (;;) {
         const u32 kind = node->fC;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08C53ED0u, get_byte_at_index, Word, (Game &game, Ptr<Object_08C53E
             if (index < length) {
                 node = first;
             } else {
-                node = node->f1C;
+                node = node->next;
                 index -= length;
             }
         } else if (kind == 0u) {

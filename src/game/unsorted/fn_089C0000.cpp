@@ -83,7 +83,7 @@ GT_FUNCTION(0x089C067Cu, func_089C067C, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -148,15 +148,15 @@ GT_FUNCTION(0x089C0DA8u, MMovieFace_setFrameHook, Void, (Game &game, u32, u32 ow
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     mMovieFace_holder_from(game, address_of(local_4), owner);
-    const Ptr<Object_089C0DA8_source> source = values->f4;
+    const Ptr<Object_089C0DA8_source> source = values->source;
     if (source == 0u) gt_core_null_object_check(game);
-    u32 table = source->f0;
+    u32 table = source->table;
     call_pointer(game, Ptr<Object_089C0DA8_table>(table)->fC, {frame.at(8u), source});
     const Ptr<Object_089BE874> target = local_4;
     if (target == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_089C0DA8_number> number = values->f0;
+    const Ptr<Object_089C0DA8_number> number = values->number;
     if (number == 0u) gt_core_null_object_check(game);
-    table = number->f0;
+    table = number->table;
     const u32 result = call_pointer(game, Ptr<Object_089C0DA8_table_v2>(table)->f3C, {number}).v0;
     func_089BE874(game, target, result, word(game, frame.at(8u)));
     const u32 text = word(game, frame.at(8u));
@@ -263,7 +263,7 @@ GT_FUNCTION(0x089C1368u, set_movie_name_from_source, Word, (Game &game, u32, u32
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089C1368_object> object = source->f0;  // read after the first assert, as the original does
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, object->f0->fC, {address_of(local_4), object});
+    call_pointer(game, object->method_table->fC, {address_of(local_4), object});
     set_movie_name(game, first, &local_4);
     // The release is written out: owner (-1 set before the branch, sp from the `bgtz` delay slot) is still live at the
     // final destroy on the two paths that skip the free.
@@ -288,7 +288,7 @@ GT_FUNCTION(0x089C1440u, set_source_name, Void, (Game &game, Ptr<Object_089C1440
     GT_LOCAL(u32, local_8, 8u);
     gt_libc_page_heap_heap_lock(game, self + 0x2B0u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), value, frame.at(1u));
-    String_assign(game, address_of(self->f230), &local_8);
+    String_assign(game, address_of(self->source_name), &local_8);
     const u32 temporary = local_8;
     const u32 head = temporary - 0xCu;
     if (head != &g_empty_string_sentinel) {
@@ -402,12 +402,12 @@ GT_FUNCTION(0x089C1778u, mMoveActor_call_member, Word, (Game &game, Ptr<mMoveAct
     const Ptr<Object_089C1778_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089C1778_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -636,7 +636,7 @@ GT_FUNCTION(0x089C2370u, set_up_from_arguments, Void, (Game &game, u32, u32 sour
     GT_LOCAL(u32, holder, 0u);
     mMoveActor_holder_from(game, address_of(holder), source);
     GT_LOCAL(u32, text, 4u);
-    mWidget_holder_from(game, address_of(text), address_of(arguments->f0));
+    mWidget_holder_from(game, address_of(text), address_of(arguments->widget_holder));
     u32 name = text;
     if (name == 0u) gt_core_null_object_check(game);
     get_rectangle_by_mode(game, name, 0u, 0u, &local_8, &local_C);
@@ -716,7 +716,7 @@ GT_FUNCTION(0x089C2CE8u, func_089C2CE8, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

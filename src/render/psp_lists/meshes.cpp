@@ -207,20 +207,20 @@ GT_FUNCTION(0x08B52F58u, relocate_command_addresses, Void, (Game &game, Ptr<Obje
 // 0x08B5314C (a0 = an object with a 16-bit count at +4): walks the count entries from a0 + 0x20, 0x20 bytes apart, calling 0x08B52F58 on each
 // with a1 = a0 - *(a0 + 0x1C), and finally stores a0 at a0 + 0x1C; v0 = the count when the walk is skipped and 0 after it.
 GT_FUNCTION(0x08B5314Cu, relocate_entries, Void, (Game &game, Ptr<Object_08B5314C> object)) {
-    const u32 count = object->f4;
+    const u32 count = object->count;
     Frame frame(game, 0x10u);
     if (static_cast<s32>(count) > 0) {
-        Ptr<Object_08B52F58> entry = address_of(object->f20);
+        Ptr<Object_08B52F58> entry = address_of(object->entry);
         s32 done = 0;
         u32 more = 1u;
         while (more != 0u) {
-            relocate_command_addresses(game, entry, object - object->f1C);
+            relocate_command_addresses(game, entry, object - object->base);
             ++done;
             ++entry;
-            more = done < static_cast<s32>(object->f4) ? 1u : 0u;
+            more = done < static_cast<s32>(object->count) ? 1u : 0u;
         }
     }
-    object->f1C = object;
+    object->base = object;
 }
 
 // self (a0), distance: runs 0x08C53CC4(distance, self); if the word at self is non-null tail-calls 0x08B5314C with it, else returns 0.
@@ -261,30 +261,30 @@ GT_FUNCTION(0x08B53258u, patch_command_list, Void, (Game &game, Ptr<Object_08B53
     for (u32 index = 0u; index < u32(self->entry_count); ++index) {
         const Ptr<Object_08B53258_entry> entry = self->f4.f0 + index * 8u;
         const u32 base = self->command_block;
-        const u32 target = base + (entry->f0 >> 8);
+        const u32 target = base + (entry->command_address >> 8);
         const u32 kind = u8_at(game, entry);
         if (kind == 0u) {
-            put_command_pair_130(game, target, Command::Vertices, base + entry->f4);
+            put_command_pair_130(game, target, Command::Vertices, base + entry->target_address);
         } else if (kind == 1u) {
             if (scale != 0u) {
-                put_command_pair_130(game, target, Command::Call, scale + factor * entry->f4);
+                put_command_pair_130(game, target, Command::Call, scale + factor * entry->target_address);
             }
         } else if (kind == 2u) {
             if (list == 0u) continue;
             if (index_base != 0u) {
-                const u32 address = word(game, index_base + entry->f4 * stride);
+                const u32 address = word(game, index_base + entry->target_address * stride);
                 put_command_pair_130(game, target, Command::Call, address);
             } else {
                 const Ptr<Object_08B5314C> name = list->head;
                 if (name == 0u) continue;
-                const u32 address = func_08B531FC(game, name, entry->f4);
+                const u32 address = func_08B531FC(game, name, entry->target_address);
                 put_command_pair_130(game, target, Command::Call, address);
             }
         } else if (kind == 3u) {
-            put_command_pair_130(game, target, Command::JumpIfHidden, base + entry->f4);
+            put_command_pair_130(game, target, Command::JumpIfHidden, base + entry->target_address);
         } else if (kind == 0x80u) {
             if (scale != 0u) {
-                const Ptr<Object_08B53258_record> record = scale + entry->f4 * factor;
+                const Ptr<Object_08B53258_record> record = scale + entry->target_address * factor;
                 if ((record->f18 & 2u) != 0u) {
                     put_reference_130(game, target, &g_mesh_light_high, true, referenced);
                 } else {
@@ -330,10 +330,10 @@ GT_FUNCTION(0x08B5371Cu, PspLists_set_mesh_lights, Void, (Game &game, u32 on, u3
         return;
     }
     put(game, kHigh + 8u, b + 1u);
-    kLow->f8 = b;
+    kLow->blue = b;
     put(game, kHigh + 4u, g + 1u);
     kLow->f0 = r + 1u;
-    kLow->f4 = g;
+    kLow->green = g;
     put(game, kHigh, r);
 }
 

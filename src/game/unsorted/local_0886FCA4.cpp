@@ -121,14 +121,14 @@ GT_FUNCTION(0x0887C644u, Class_08CBFE88_destroy, Word, (Game &game, Ptr<Object_0
 // release_holder_via_vtable(this): when the holder this[1] is set, vtable[0](holder, this[0]) and both words cleared. v0 = the call's result (untouched without a holder).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (the beqz skips the call and both clears; v0 untouched).
 GT_FUNCTION(0x0890AFC0u, release_holder_via_vtable, Void, (Game &game, Ptr<Object_0890AFC0> self)) {
-    const Ptr<u32> holder = self->f4;
+    const Ptr<u32> holder = self->holder;
     if (holder == 0u) return;
     {
         GT_FRAME(0x10u);
         (void)(release_holder(game, holder, self->f0));
     }
     self->f0 = 0u;
-    self->f4 = 0u;
+    self->holder = 0u;
 }
 
 // destroy_object_and_release_holder(this): func_08B1A3F4(this + 0x368); then, for a set holder this[0x364 / 4], vtable[0](holder, this[0x360 / 4]) and both words cleared; tail call of Class_08CD7B80_destroy(this + 0x248).
@@ -137,27 +137,27 @@ GT_FUNCTION(0x08AD0700u, destroy_object_and_release_holder, Void, (Game &game, P
     {
         GT_FRAME(0x10u);
         func_08B1A3F4(game, self + 0x368u);
-        const u32 holder = self->f248.archive_data.file_request.f4;
+        const u32 holder = self->archive_data.archive_data.file_request.f4;
         if (holder != 0u) {
-            (void)(release_holder(game, holder, self->f248.archive_data.file_request.method_table));
-            self->f248.archive_data.file_request.f4 = 0u;
-            self->f248.archive_data.file_request.method_table = 0u;
+            (void)(release_holder(game, holder, self->archive_data.archive_data.file_request.method_table));
+            self->archive_data.archive_data.file_request.f4 = 0u;
+            self->archive_data.archive_data.file_request.method_table = 0u;
         }
     }
-    Class_08CD7B80_destroy(game, address_of(self->f248));
+    Class_08CD7B80_destroy(game, address_of(self->archive_data));
 }
 
 // Class_08CC56D8_release_holder_and_delete(a0, this): nothing when this is null; else (for a set holder this[1]) vtable[0](holder, this[0]) and both words cleared, then operator delete(this) (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null this (returns, v0 untouched), a null holder (the call and both clears are skipped, then operator delete(this)); the routes always pass a set holder.
 GT_FUNCTION(0x08BDAF18u, Class_08CC56D8_release_holder_and_delete, Void, (Game &game, u32, Ptr<Object_08BDAF18_1> self)) {
     if (self == 0u) return;
-    const u32 holder = self->f4;
+    const u32 holder = self->holder;
     if (holder != 0u) {
         {
             GT_FRAME(0x10u);
             (void)(release_holder(game, holder, self->f0));
         }
-        self->f4 = 0u;
+        self->holder = 0u;
         self->f0 = 0u;
     }
     operator_delete(game, self);

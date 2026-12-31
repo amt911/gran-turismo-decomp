@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C9
     registers.set(4u, other);
     registers.set(3u, string);
     registers.set(1u, position);
-    u32 source = other->f0;
+    u32 source = other->source;
     const u32 other_length = word(game, source - 0xCu);
     registers.set(0u, count);
     if (other_length < position) {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C9
     registers.set(2u, new_length);
     if (word(game, data - 8u) < new_length || s32_at(game, data - 4u) > 0) {
         reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(string), new_length);
-        source = other->f0;
+        source = other->source;
         data = string->f0;
     }
     const Ptr<Object_0880D054_2> end = data + word(game, data - 0xCu);

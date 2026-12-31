@@ -38,8 +38,8 @@ using namespace st_08C49524;
 // Returns the first node not less than the key, or the header.
 GT_FUNCTION(0x08C4EF88u, lower_bound_string_tree, Word, (Game &game, Ptr<Object_08C4EF88> map, Ptr<Object_08C4EF88_1> key)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.parent.root);
-    Ptr<Object_08B5F174> bound = address_of(map->f4);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->tree_header.parent.root);
+    Ptr<Object_08B5F174> bound = address_of(map->tree_header);
     if (node != 0u) {
         const Ptr<Object_08838DA8_1> text = key->f0;
         do {
@@ -49,13 +49,13 @@ GT_FUNCTION(0x08C4EF88u, lower_bound_string_tree, Word, (Game &game, Ptr<Object_
             put(game, frame.at(4u), length);
             const Ptr<Object_08C4EF88_shorter_at_> shorter_at = length < node_length ? frame.at(4u) : frame.at(0u);
             s32 order = signed_of(node_length - length);
-            const s32 compared = signed_of(gt_libc_memcmp(game, node->entry.f0, text, shorter_at->f0));
+            const s32 compared = signed_of(gt_libc_memcmp(game, node->entry.f0, text, shorter_at->shorter_length));
             if (compared != 0) order = compared;
             if (order < 0) {
                 node = node->rightmost.f0;
             } else {
                 bound = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
         } while (node != 0u);
     }

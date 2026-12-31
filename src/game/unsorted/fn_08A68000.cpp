@@ -533,7 +533,7 @@ GT_FUNCTION(0x08A68D78u, func_08A68D78, Void, (Game &game, Ptr<Object_08A68D78> 
         u32 slot = frame.at(0x0u);
         const Ptr<Object_08A68D78_vtable> vtable = self->f0;
         put8(game, slot, byte_value);
-        call_pointer(game, vtable->f108, {self, slot, 1u});
+        call_pointer(game, vtable->method, {self, slot, 1u});
     }
 }
 
@@ -550,12 +550,12 @@ GT_FUNCTION(0x08A68DA4u, hTextWriter_enlist_class, Word, (Game &game, u32 phase,
 
 GT_FUNCTION(0x08A68E3Cu, hTextWriter_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A68E3C_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = hTextWriter_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -720,14 +720,14 @@ GT_FUNCTION(0x08A69608u, hSymbol_to_string, Word, (Game &game, Ptr<hSymbol> valu
     GT_FRAME(0x10u);
     {
         const Ptr<hSymbol> self = value;
-        String_copy(game, pointer_cast<Object_08B88F44>(self), address_of(object->f14->f4));
+        String_copy(game, pointer_cast<Object_08B88F44>(self), address_of(object->string_object->f4));
         return self;
     }
 }
 
 // increment_reference_count(count *) -> 1 (a reference count incremented atomically).
 GT_FUNCTION(0x08A69638u, increment_reference_count, Word, (Game &game, Ptr<Object_08A69638> self)) {
-    self->f0 += 1u;
+    self->reference_count += 1u;
     return 1u;
 }
 
@@ -752,7 +752,7 @@ GT_FUNCTION(0x08A696E4u, get_global_reference, Void, (Game &game, Ptr<u32> desti
 GT_FUNCTION(0x08A69708u, construct_from_global_reference, Void, (Game &game, Ptr<Object_08A69708> self)) {
     constexpr u32 kSharedRoot = &g_shared_symbol_root;
     const u32 root = word(game, kSharedRoot);
-    self->f0 = root;
+    self->root = root;
     if (root != 0u) increment_reference_count(game, root);
 }
 
@@ -775,8 +775,8 @@ GT_FUNCTION(0x08A6974Cu, hSymbol_to_symbol, Word, (Game &game, Ptr<hSymbol> self
 
 // Symbol_copy with other constants:
 GT_FUNCTION(0x08A69778u, copy_reference, Word, (Game &game, Ptr<Object_08A69778> self, Ptr<Object_08A69778_1> object)) {
-    const u32 node = object->f0;
-    self->f0 = node;
+    const u32 node = object->node;
+    self->node = node;
     if (node != 0u) return increment_reference_count(game, node);
     return node;
 }
@@ -923,14 +923,14 @@ GT_FUNCTION(0x08A69E50u, is_bound_at_most_virtual_key, Void, (Game &game, Ptr<Ob
     GT_FRAME(0x30u);
     GT_LOCAL(u32, answer_block, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_08A69E50_callable> callable = object->f0;
+    const Ptr<Object_08A69E50_callable> callable = object->callable;
     if (callable == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A69E50_vtable> vtable = callable->f0;
-    const u32 slot = vtable->f5C;
+    const u32 slot = vtable->method;
     call_pointer(game, slot, {address_of(answer_block), callable});
     // After the jalr the asm reads the answer from the block (`lw $v0, 0($sp)`), not from the virtual call's v0.
     const u32 answer = answer_block;
-    const u32 bound = self->f14;
+    const u32 bound = self->bound;
     adhoc_new_bool_object(game, address_of(temporary), static_cast<u32>(answer >= bound));
     if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
     gt_core_holder_destroy(game, &temporary);
@@ -963,10 +963,10 @@ GT_FUNCTION(0x08A69F94u, is_bound_at_least_virtual_key, Void, (Game &game, Ptr<O
     const Ptr<Object_08A69F94_callable> callable = object->f0;
     if (callable == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A69F94_vtable> vtable = callable->f0;
-    const u32 slot = vtable->f5C;
+    const u32 slot = vtable->method;
     call_pointer(game, slot, {address_of(answer_block), callable});
     const u32 answer = answer_block;
-    const u32 bound = self->f14;
+    const u32 bound = self->bound;
     adhoc_new_bool_object(game, address_of(temporary), static_cast<u32>(bound >= answer));
     if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
     gt_core_holder_destroy(game, &temporary);
@@ -982,7 +982,7 @@ GT_FUNCTION(0x08A6A038u, is_bound_above_virtual_key, Void, (Game &game, Ptr<Obje
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->f5C;
     call_pointer(game, method, {address_of(local_0), object});
-    const u32 limit = self->f14;
+    const u32 limit = self->limit;
     const u32 value = local_0;
     adhoc_new_bool_object(game, address_of(local_4), value < limit ? 1u : 0u);
     if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
@@ -995,7 +995,7 @@ GT_FUNCTION(0x08A6A0D8u, is_bound_not_equal_virtual_key, Void, (Game &game, Ptr<
     GT_FRAME(0x30u);
     GT_LOCAL(u32, answer_block, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_08A6A0D8_callable> callable = object->f0;
+    const Ptr<Object_08A6A0D8_callable> callable = object->callable;
     if (callable == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A6A0D8_vtable> vtable = callable->f0;
     const u32 slot = vtable->f5C;
@@ -1042,7 +1042,7 @@ GT_FUNCTION(0x08A6A2A0u, hSymbol_assign_value, Void, (Game &game, Ptr<hSymbol> s
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    call_pointer(game, object->f0->f5C, {address_of(local_0), object});
+    call_pointer(game, object->method_table->f5C, {address_of(local_0), object});
     (void)assign_reference_2(game, address_of(self->symbol_value), &local_0);
     Symbol_release(game, pointer_cast<u32>(&local_0));
 }
@@ -1170,20 +1170,20 @@ GT_FUNCTION(0x08A6AD64u, hStringStream_byte_address, Word, (Game &game, Ptr<hStr
 // 0x08B855E0(this + 0x1C, a1) and the two words +0x18 = 1 and +0x14 = 0. v0 = v1 = 1.
 GT_FUNCTION(0x08A6AD7Cu, assign_string_and_set_flags, Void, (Game &game, Ptr<Object_08A6AD7C> self, Ptr<u32> argument_value)) {
     GT_FRAME(0x10u);
-    call_pointer(game, self->f0->f11C, {self});
-    String_assign(game, address_of(self->f1C), argument_value);
+    call_pointer(game, self->method_table->f11C, {self});
+    String_assign(game, address_of(self->string), argument_value);
     self->f18 = 1u;
     self->f14 = 0u;
 }
 
 GT_FUNCTION(0x08A6ADD0u, hStringStream_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A6ADD0_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = hStringStream_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -1389,7 +1389,7 @@ GT_FUNCTION(0x08A6BFB4u, func_08A6BFB4, Word, (Game &game, Ptr<Object_08A6BFB4> 
 }
 
 GT_FUNCTION(0x08A6BFBCu, func_08A6BFBC, DoubleWord, (Game &game, Ptr<Object_08A6BFBC> self, u32 base)) {
-    return parse_uint64(game, self->f14, 0u, base);
+    return parse_uint64(game, self->text, 0u, base);
 }
 
 GT_FUNCTION(0x08A6BFCCu, func_08A6BFCC, Word, (Game &game, Ptr<Object_08A6BFCC> handle)) {

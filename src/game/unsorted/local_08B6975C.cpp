@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
     const u32 ix = (high << 1) >> 1;
     Frame frame(game, 0x70u);
     if (!(0x3FE921FBu < ix)) {
-        out->f0 = x.lo;
+        out->low_word = x.lo;
         out->f4 = x.hi;
         put(game, frame.at(0x2Cu), 0u);
         out->f8 = 0u;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
             put_dbl(game, out, dbl_sub(game, remainder, tail_term));
         } else {
             Dbl y0 = dbl_sub(game, remainder, tail_term);
-            out->f0 = y0.lo;
+            out->low_word = y0.lo;
             out->f4 = y0.hi;
             const s32 exponent = static_cast<s32>(ix) >> 20;
             if (!(exponent - exponent_of(y0.hi) < 0x11)) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
                 const Dbl step2 = dbl_sub(game, step1, second_piece);
                 const Dbl step3 = dbl_sub(game, second_tail, step2);
                 y0 = dbl_sub(game, Dbl{word(game, frame.at(0x20u)), word(game, frame.at(0x24u))}, step3);
-                out->f0 = y0.lo;
+                out->low_word = y0.lo;
                 out->f4 = y0.hi;
                 remainder = Dbl{word(game, frame.at(0x20u)), word(game, frame.at(0x24u))};
                 tail_term = step3;
@@ -127,14 +127,14 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
                     const Dbl second_step = dbl_sub(game, first_step, third_piece);
                     const Dbl third_step = dbl_sub(game, third_tail, second_step);
                     y0 = dbl_sub(game, w3, third_step);
-                    out->f0 = y0.lo;
+                    out->low_word = y0.lo;
                     out->f4 = y0.hi;
                     remainder = w3;
                     tail_term = third_step;
                 }
             }
         }
-        const Dbl stored{out->f0, out->f4};
+        const Dbl stored{out->low_word, out->f4};
         const Dbl delta = dbl_sub(game, remainder, stored);
         const Dbl y1 = dbl_sub(game, delta, tail_term);
         out->f8 = y1.lo;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
         if (sign_word < 0) {
             out->f8 = y1.lo;
             out->fC = y1.hi ^ 0x80000000u;
-            out->f0 = stored.lo;
+            out->low_word = stored.lo;
             out->f4 = stored.hi ^ 0x80000000u;
             put(game, frame.at(0x2Cu), 0u - word(game, frame.at(0x2Cu)));
         }
@@ -179,16 +179,16 @@ GT_FUNCTION(0x08B6975Cu, reduce_angle_modulo_half_pi, Word, (Game &game, u32 low
             const u32 outc = out->fC;
             out->f8 = out8;
             const u32 negated = 0u - word(game, frame.at(0x2Cu));
-            const u32 out0 = out->f0;
+            const u32 out0 = out->low_word;
             out->fC = outc ^ 0x80000000u;
             put(game, frame.at(0x2Cu), negated);
-            out->f0 = out0;
+            out->low_word = out0;
             out->f4 = out4 ^ 0x80000000u;
         }
         return word(game, frame.at(0x2Cu));
     }
     const Dbl nan = dbl_sub(game, x, x);
-    out->f0 = nan.lo;
+    out->low_word = nan.lo;
     put(game, frame.at(0x2Cu), 0u);
     out->f4 = nan.hi;
     out->f8 = nan.lo;

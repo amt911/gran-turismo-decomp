@@ -29,9 +29,9 @@ using namespace structured;
 
 // mWidget_set_rotate with other constants:
 GT_FUNCTION(0x08968544u, mWidget_set_center_x, Word, (Game &game, Ptr<Object_08968544> self, float value)) {
-    const u32 flags = self->fE0 | 0x100000u;
+    const u32 flags = self->flags | 0x100000u;
     self->center_x = std::bit_cast<u32>(value);
-    self->fE0 = flags;
+    self->flags = flags;
     return flags;
 }
 
@@ -58,9 +58,9 @@ GT_FUNCTION(0x0896858Cu, mWidget_set_skew_y, Word, (Game &game, Ptr<mWidget> sel
 }
 
 GT_FUNCTION(0x089685A4u, mWidget_set_scale_x, Word, (Game &game, Ptr<Object_089685A4> self, float value)) {
-    const u32 flags = self->fE0 | 0x100000u;
+    const u32 flags = self->flags | 0x100000u;
     self->scale_x = std::bit_cast<u32>(value);
-    self->fE0 = flags;
+    self->flags = flags;
     return flags;
 }
 
@@ -168,19 +168,19 @@ GT_FUNCTION(0x08968770u, find_previous_window, Word, (Game &game, Ptr<Object_088
 GT_FUNCTION(0x089688BCu, get_second_vector, Word, (Game &game, Ptr<Object_089688BC> out, Ptr<Object_089688BC_1> object)) {
     const Ptr<Object_089688BC_source> source = object->fD0;
     if (source != 0u) {
-        const u32 x = source->f10;
-        const u32 w = source->f1C;
-        const u32 y = source->f14;
-        const u32 z = source->f18;
-        out->f0 = x;
-        out->f4 = y;
-        bits(out->f8) = z;
-        bits(out->fC) = w;
+        const u32 x = source->x;
+        const u32 w = source->w;
+        const u32 y = source->y;
+        const u32 z = source->z;
+        out->x = x;
+        out->y = y;
+        bits(out->z) = z;
+        bits(out->w) = w;
     } else {
-        out->fC = 1.0f;
-        out->f0 = 0u;
-        out->f4 = 0u;
-        out->f8 = 1.0f;
+        out->w = 1.0f;
+        out->x = 0u;
+        out->y = 0u;
+        out->z = 1.0f;
     }
     return out;
 }
@@ -334,9 +334,9 @@ GT_FUNCTION(0x08968D94u, is_checked_and_flagged, Word, (Game &game, Ptr<Object_0
 
 // move_flag_bit_up(this): moves bit 3 of the flags at +0xE4 into bit 4 (bit 3 cleared).
 GT_FUNCTION(0x08968DE4u, move_flag_bit_up, Word, (Game &game, Ptr<Object_08968DE4> self)) {
-    const u32 flags = self->fE4;
+    const u32 flags = self->flags;
     const u32 bit3 = (flags >> 3) & 1u;
-    self->fE4 = (flags & ~0x18u) | (bit3 << 4);
+    self->flags = (flags & ~0x18u) | (bit3 << 4);
     return bit3;
 }
 
@@ -389,21 +389,21 @@ GT_FUNCTION(0x08968F20u, mWidget_set_scale, Void, (Game &game, Ptr<Object_08968E
 
 // Copies the vector object points at through +0xD0, or writes (0, 0, 0, 1).
 GT_FUNCTION(0x08968F44u, get_first_vector, Word, (Game &game, Ptr<Object_08968F44> out, Ptr<Object_08968F44_1> object)) {
-    const Ptr<Object_08968F44_source> source = object->fD0;
+    const Ptr<Object_08968F44_source> source = object->source;
     if (source != 0u) {
-        const u32 w = source->fC;
+        const u32 w = source->w;
         const u32 x = source->f0;
-        const u32 y = source->f4;
+        const u32 y = source->y;
         const u32 z = source->f8;
-        out->f0 = x;
-        out->f4 = y;
-        bits(out->f8) = z;
-        bits(out->fC) = w;
+        out->x = x;
+        out->y = y;
+        bits(out->z) = z;
+        bits(out->w) = w;
     } else {
-        out->fC = 1.0f;
-        out->f0 = 0u;
-        out->f4 = 0u;
-        out->f8 = 1.0f;
+        out->w = 1.0f;
+        out->x = 0u;
+        out->y = 0u;
+        out->z = 1.0f;
     }
     return out;
 }
@@ -522,7 +522,7 @@ GT_FUNCTION(0x089693E8u, get_flag_bit_two_locked, Word, (Game &game, Ptr<Object_
     constexpr u32 kLockWord = &g_widget_enlist_mutex;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLockWord);
-    const u32 flags = object->fE0;
+    const u32 flags = object->flags;
     gt_libc_page_heap_heap_unlock(game, kLockWord);
     return (flags >> 2u) & 1u;
 }
@@ -704,7 +704,7 @@ GT_FUNCTION(0x0896B0A8u, get_value_after_matrix_rebuild, Word, (Game &game, Ptr<
         GT_FRAME(0x10u);
         (void)rebuild_transform_matrix(game, self);
     }
-    return self->matrix.f0;
+    return self->matrix.current;
 }
 
 // mWidget_set_owner_value_and_mark_dirty(this, x): mNode_set_low_flags_to_three(this, x); with the owner resolve_cached_live_target gives: its +0x14C = x,
@@ -715,7 +715,7 @@ GT_FUNCTION(0x0896B0E4u, mWidget_set_owner_value_and_mark_dirty, Word, (Game &ga
         (void)mNode_set_low_flags_to_three(game, self);
         const Ptr<Object_0896B0E4_owner> owner = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
         if (owner != 0u) {
-            owner->f14C = x;
+            owner->owner_value = x;
             (void)rebuild_transform_matrix(game, self);
             if (const Ptr<Object_08965B24> object = self->transform; object != 0u) (void)get_named_value(game, object, x, self);
         }
@@ -735,15 +735,15 @@ GT_FUNCTION(0x0896B1F0u, mWidget_set_offset, Word, (Game &game, Ptr<Object_0896B
     GT_LOCAL(float, local_4, 4u);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, &local_4);
     const float a = local_0;
-    const float b = vector->f0;
+    const float b = vector->x;
     const float c = local_4;
     const float ba = b * a;
     self->translate_x = ba;
-    const float d = vector->f4;
-    const u32 value = self->fE0 | 0x100000u;
-    self->fE0 = value;
+    const float d = vector->y;
+    const u32 value = self->flags | 0x100000u;
+    self->flags = value;
     const float dc = d * c;
-    self->fC0 = dc;
+    self->offset_y = dc;
     return 0x100000u;
 }
 
@@ -777,7 +777,7 @@ GT_FUNCTION(0x0896B7ACu, get_size_2, Void, (Game &game, Ptr<Object_08965BE0> sel
         }
         const Ptr<Object_0896B7AC_c> c = constraints();
         const float minimum = float_at(game, c + (width ? 8u : 12u));
-        if (*out < minimum || (c->f30 & (width ? 1024u : 2048u)) != 0u) *out = minimum;
+        if (*out < minimum || (c->flags & (width ? 1024u : 2048u)) != 0u) *out = minimum;
     };
     axis(w, true);
     axis(h, false);
@@ -807,7 +807,7 @@ GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

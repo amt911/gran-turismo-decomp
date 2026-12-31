@@ -28,24 +28,24 @@ GT_FUNCTION(0x089D7580u, set_easing_type_from_name, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, slot, 0u);
     set_entries_and_count_2(game, &slot, data_easing_type_names);
-    const u32 value = get_value_or_default(game, pointer_cast<Object_08B209C4>(&slot), holder->f0, 0u);
+    const u32 value = get_value_or_default(game, pointer_cast<Object_08B209C4>(&slot), holder->default_value, 0u);
     return set_easing_type(game, self, value);
 }
 
 // Signed quotient [self+0x19C] / [self+0x158], or -1 when the numerator is negative or the divisor is not positive.
 GT_FUNCTION(0x089E4EA0u, compute_horizontal_cursor_position, Word, (Game &game, Ptr<Object_089E4EA0> self)) {
-    const s32 numerator = self->f19C;
+    const s32 numerator = self->numerator;
     if (numerator < 0) return 0xFFFFFFFFu;
-    const s32 divisor = self->f158;
+    const s32 divisor = self->divisor;
     if (divisor <= 0) return 0xFFFFFFFFu;
     return static_cast<u32>(quotient(numerator, divisor));
 }
 
 // Signed remainder [self+0x19C] % [self+0x158], or -1 when the numerator is negative or the divisor is not positive.
 GT_FUNCTION(0x089E4EC8u, compute_vertical_cursor_position, Word, (Game &game, Ptr<Object_089E4EC8> self)) {
-    const s32 numerator = self->f19C;
+    const s32 numerator = self->numerator;
     if (numerator < 0) return 0xFFFFFFFFu;
-    const s32 divisor = self->f158;
+    const s32 divisor = self->divisor;
     if (divisor <= 0) return 0xFFFFFFFFu;
     return static_cast<u32>(remainder(numerator, divisor));
 }
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A76F20u, gt_game_isInstanceOf, Word, (Game &game, u32 object, u3
     const Ptr<Object_08A76F20_current> current = call_virtual(game, object, 0x24u, {object}).v0;
     if (current == 0u) return 0u;
     if (current == cls) return 1u;
-    for (Ptr<Object_08A76F20_parent> parent = current->f38; parent != 0u; parent = parent->f38) {
+    for (Ptr<Object_08A76F20_parent> parent = current->parent; parent != 0u; parent = parent->f38) {
         if (parent->f4 == 0u) break;
         if (parent == cls) return 1u;
     }

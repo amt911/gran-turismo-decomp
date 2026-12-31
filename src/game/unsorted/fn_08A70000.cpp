@@ -169,25 +169,25 @@ GT_FUNCTION(0x08A705F8u, adhoc_init_26C820_write, Word, (Game &game, u32 destina
     const Ptr<Object_08A705F8_first_object> first_object = checked(pair_value->f4, text_08CB08E4);
     const u32 first_length = call_pointer(game, first_object->f0->f3C, {first_object}).v0;
     const Ptr<Object_08A705F8_second_object> second_object = checked(pair_value->f8, text_08CB08E4);
-    u32 second_length = call_pointer(game, second_object->f0->f3C, {second_object}).v0;
+    u32 second_length = call_pointer(game, second_object->method_table->f3C, {second_object}).v0;
     u32 result = 0u;
     Ptr<Object_08A705F8_holder> holder = checked(temporary, text_08CB08E4);
-    u32 size = call_pointer(game, holder->f0->fD8, {holder}).v0;
+    u32 size = call_pointer(game, holder->method_table->fD8, {holder}).v0;
     if (first_length < size) {
         const u32 sum = first_length + second_length;
         holder = checked(temporary, text_08CB08E4);
-        size = call_pointer(game, holder->f0->fD8, {holder}).v0;
+        size = call_pointer(game, holder->method_table->fD8, {holder}).v0;
         if (size < sum) {
             holder = checked(temporary, text_08CB08E4);
-            size = call_pointer(game, holder->f0->fD8, {holder}).v0;
+            size = call_pointer(game, holder->method_table->fD8, {holder}).v0;
             second_length = size - first_length;
         }
         GT_LOCAL(u32, built, 4u);
         hStream_holder_from_2(game, &built, argument_value);
         const Ptr<Object_08A705F8_object> object = checked(built, text_08CB08FC);
-        const u32 handler = object->f0->f10C;
+        const u32 handler = object->method_table->f10C;
         holder = checked(temporary, text_08CB08E4);
-        const u32 piece = call_pointer(game, holder->f0->fDC, {holder, first_length}).v0;
+        const u32 piece = call_pointer(game, holder->method_table->fDC, {holder, first_length}).v0;
         result = call_address(game, handler, {object, piece, second_length}).v0;
         gt_core_holder_destroy(game, &built);
     }
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08A70B1Cu, hStreamWriter_construct_2, Void, (Game &game, Ptr<hStre
 }
 
 GT_FUNCTION(0x08A70B74u, func_08A70B74, Word, (Game &game, Ptr<Object_08A70B74> self, Ptr<u32> a1)) {
-    return String_assign(game, address_of(self->f18), a1);
+    return String_assign(game, address_of(self->text), a1);
 }
 
 // Notifies the object at +0x14 and replaces it with a new one, then resets the string at +0x18.
@@ -234,17 +234,17 @@ GT_FUNCTION(0x08A70B7Cu, hStreamWriter_reset_target_and_string, Void, (Game &gam
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     const u32 held = self + 0x14u;
-    const Ptr<Object_08A70B7C_old> old = self->f14;
+    const Ptr<Object_08A70B7C_old> old = self->target;
     if (old != 0u) {
-        const Ptr<Object_08A70B7C_table> table = old->f0;
-        const u32 method = table->f11C;
+        const Ptr<Object_08A70B7C_table> table = old->method_table;
+        const u32 method = table->method;
         call_address(game, method, {old});
     }
     func_08A71E18(game, &local_8, &g_empty_holder);
     if (held != address_of(local_8)) gt_core_holder_reset(game, held, local_8);
     gt_core_holder_destroy(game, &local_8);
     local_4 = &g_empty_string_table;
-    String_assign(game, address_of(self->f18), &local_4);
+    String_assign(game, address_of(self->text), &local_4);
     const u32 text = local_4;
     const u32 header = text - 0xCu;
     if (header != &g_empty_string_sentinel) {
@@ -287,11 +287,11 @@ GT_FUNCTION(0x08A70C88u, hStreamReader_enlist_class, Word, (Game &game, u32 phas
 // Asks object's source (virtual +0x108) to fill the result at a0, or default-constructs it.
 GT_FUNCTION(0x08A70CE4u, get_source_text_or_default, Word, (Game &game, u32 self, Ptr<Object_08A70CE4_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A70CE4_source> source = object->f14;
+    const Ptr<Object_08A70CE4_source> source = object->source;
     if (source == 0u) {
         String_from_text(game, self, table_source_text, frame.at(0u));
     } else {
-        call_pointer(game, source->f0->f108, {self, source, frame.at(0u)});
+        call_pointer(game, source->method_table->f108, {self, source, frame.at(0u)});
     }
     return self;
 }
@@ -489,7 +489,7 @@ GT_FUNCTION(0x08A719F0u, hStream_construct, Void, (Game &game, Ptr<Object_08A719
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->f0 = kVtableD618;
+    self->method_table = kVtableD618;
     self->f14 = 2u;
     self->f18 = 0u;
 }
@@ -508,10 +508,10 @@ GT_FUNCTION(0x08A71A2Cu, hStream_construct_2, Word, (Game &game, Ptr<hStream> se
 // -1 when it doesn't, or when +0x14 is set.
 GT_FUNCTION(0x08A71A68u, read_byte_2, Word, (Game &game, Ptr<Object_08A71A68> self)) {
     u32 value = 0xFFFFFFFFu;
-    if (self->f14 == 0u) {
+    if (self->status == 0u) {
         GT_FRAME(0x20u);
         put8(game, frame.at(0u), 0u);
-        const u32 read = call_pointer(game, self->f0->f110, {self, frame.at(0u), 1u, 0xFFFFFFFFu}).v0;
+        const u32 read = call_pointer(game, self->method_table->f110, {self, frame.at(0u), 1u, 0xFFFFFFFFu}).v0;
         if (read == 1u) value = u8_at(game, frame.at(0u));
     }
     return value;
@@ -523,9 +523,9 @@ GT_FUNCTION(0x08A71AB8u, write_stream_byte_check_status, Void, (Game &game, Ptr<
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
     put8(game, slot, byte_value);
-    const u32 answer = call_pointer(game, self->f0->f10C, {self, slot, 1u}).v0;
+    const u32 answer = call_pointer(game, self->method_table->f10C, {self, slot, 1u}).v0;
     const bool accepted = answer == 1u;
-    if (!accepted) self->f14 = 2u;
+    if (!accepted) self->status = 2u;
 }
 
 // write_variable_length_integer(stream, n): writes n as a 1-4 byte variable-length code (the high bits of the first byte
@@ -622,7 +622,7 @@ GT_FUNCTION(0x08A71EC8u, adhoc_init_26E364_close, Word, (Game &game, u32, u32 so
     hStream_holder_from_2(game, &sp, source);
     const Ptr<Object_08A71EC8_object> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, object->f0->f11C, {object});
+    call_pointer(game, object->method_table->f11C, {object});
     return gt_core_holder_destroy(game, &sp);
 }
 
@@ -632,7 +632,7 @@ GT_FUNCTION(0x08A71F1Cu, adhoc_init_26E364_flush, Word, (Game &game, u32, u32 so
     hStream_holder_from_2(game, &sp, source);
     const Ptr<Object_08A71F1C_object> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, object->f0->f120, {object});
+    call_pointer(game, object->method_table->f120, {object});
     return gt_core_holder_destroy(game, &sp);
 }
 
@@ -664,7 +664,7 @@ GT_FUNCTION(0x08A724B4u, hStream_source, Word, (Game &game, u32 out, u32 source)
     const Ptr<Object_08A724B4_object> object = word(game, sp + 4u);
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A724B4_table> table = object->f0;
-    call_pointer(game, table->f108, {sp + 8u, object});
+    call_pointer(game, table->source_method, {sp + 8u, object});
     StringObject_make(game, sp + 0xCu, sp + 8u);
     if (out != sp + 0xCu) gt_core_holder_reset(game, out, word(game, sp + 0xCu));
     gt_core_holder_destroy(game, sp + 0xCu);
@@ -765,17 +765,17 @@ GT_FUNCTION(0x08A7273Cu, pop_items, Word, (Game &game, Ptr<Object_08A726B0> stac
 
 // func_08B2080C with other constants:
 GT_FUNCTION(0x08A72758u, func_08A72758, Word, (Game &game, Ptr<Object_08A72758> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->start;
     return self->f14 - value;
 }
 
 // func_08A72768(stack, i) -> &items[base + i] (base at +0xC).
 GT_FUNCTION(0x08A72768u, func_08A72768, Word, (Game &game, Ptr<Object_08A72768> self, u32 index)) {
-    return self->f0 + ((self->fC + index) << 2);
+    return self->base + ((self->start_index + index) << 2);
 }
 
 GT_FUNCTION(0x08A72780u, func_08A72780, Word, (Game &game, Ptr<Object_08A72780> self, u32 index)) {
-    return self->f0 + (index << 2);
+    return self->base + (index << 2);
 }
 
 GT_FUNCTION(0x08A72790u, func_08A72790, Word, (Game &game, Ptr<Object_08A72790> self)) {
@@ -784,11 +784,11 @@ GT_FUNCTION(0x08A72790u, func_08A72790, Word, (Game &game, Ptr<Object_08A72790> 
 
 // func_08A72768 with other constants:
 GT_FUNCTION(0x08A72798u, func_08A72798, Word, (Game &game, Ptr<Object_08A72798> self, u32 index)) {
-    return self->f0 + ((self->f8 + index) << 2);
+    return self->base + ((self->start_index + index) << 2);
 }
 
 GT_FUNCTION(0x08A727B0u, func_08A727B0, Word, (Game &game, Ptr<Object_08A727B0> self)) {
-    const u32 value = self->f8;
+    const u32 value = self->start;
     return self->fC - value;
 }
 
@@ -1096,7 +1096,7 @@ GT_FUNCTION(0x08A73298u, hShort_assign_value, Word, (Game &game, Ptr<hShort> sel
     GT_FRAME(0x10u);
     const Ptr<Object_08A73298_object> object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    self->f14 = (result = call_pointer(game, object->f0->f38, {object}).v0);
+    self->f14 = (result = call_pointer(game, object->method_table->f38, {object}).v0);
     return result;
 }
 
@@ -1125,7 +1125,7 @@ GT_FUNCTION(0x08A733ACu, hShort_converted, Word, (Game &game, Ptr<hShort> self, 
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A733AC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f38, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f38, {object}).v0;
     make_short_object_2(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);

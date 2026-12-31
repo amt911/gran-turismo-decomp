@@ -53,23 +53,23 @@ GT_FUNCTION(0x08C5F1C8u, TimePut_do_put, DoubleWord, (Game &game, u32, Ptr<Objec
     const u32 fallback_buffer = local_13C;
     const u32 fallback_element = local_14C;
     const u32 format = frame.at(0u);
-    const u32 sink = output->f0;
-    const u32 failed_before = output->f4;
+    const u32 sink = output->sink;
+    const u32 failed_before = output->failed;
     put(game, format + 0x114u, value);
     put(game, format + 0x118u, static_cast<u32>(static_cast<s8>(letter)));
     put(game, format + 0x11Cu, static_cast<u32>(static_cast<s8>(modifier)));
     put(game, format + 0x110u, failed_before);
-    const Ptr<Object_08C5F1C8_facet> facet = get_entry_for_locale_id(game, address_of(holder->f6C));
+    const Ptr<Object_08C5F1C8_facet> facet = get_entry_for_locale_id(game, address_of(holder->locale));
     const u32 index = LocaleId_index_of(game, &g_time_format_facet);
-    const Ptr<Object_08C5F1C8_container> container = pointer_cast<Object_08C5F1C8_container>(holder->f6C.descriptor);
-    const u32 count = container->f8;
-    const Ptr<u32> items = container->f4;
+    const Ptr<Object_08C5F1C8_container> container = pointer_cast<Object_08C5F1C8_container>(holder->locale.descriptor);
+    const u32 count = container->count;
+    const Ptr<u32> items = container->items;
     const Ptr<Object_08B61010> element = index < count ? u32(items[index]) : 0u;
     // The buffer of an element that exists lies below the frame.
     if (element == 0u) {
         const Ptr<Object_08C5F1C8_table> table = static_cast<u32>(func_08B5A9FC(game) >> 32);  // throws: no such element
         facet->f1C = 2u;
-        put8(game, format, call_pointer(game, table->f18, {facet, 0x25u}).v0);
+        put8(game, format, call_pointer(game, table->callback, {facet, 0x25u}).v0);
         return write_field(game, format, sink, index < count ? element.address : fallback_element, fallback_buffer);
     }
     Frame scratch(game, 0x90u);

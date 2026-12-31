@@ -81,7 +81,7 @@ GT_FUNCTION(0x08940610u, reset_state_at_speed, Void, (Game &game, Ptr<Car> self,
     state->euler_roll_rate = 0.0f;
     state->yaw_rate = 0u;
     for (u32 axis = 0u; axis < 3u; ++axis) {
-        state->velocity.f0[axis] = mul_r157(scale, float_at(game, state + 0x1Cu + axis * 4u));
+        state->velocity.velocity[axis] = mul_r157(scale, float_at(game, state + 0x1Cu + axis * 4u));
     }
     bits(state->f6D8) = bits(state->euler[2u]);
     const Ptr<Object_0893EB08> group = address_of(table->vehicle_state);

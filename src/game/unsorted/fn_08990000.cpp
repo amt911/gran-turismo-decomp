@@ -46,9 +46,9 @@ GT_FUNCTION(0x0899000Cu, clear_text_lines, Void, (Game &game, Ptr<Object_0899000
     constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 flags = self->fE0;
+    const u32 flags = self->flags;
     const u32 saved_bit = (flags >> 14) & 1u;
-    self->fE0 = flags & ~(1u << 14);
+    self->flags = flags & ~(1u << 14);
     self->f220 = 0u;
     self->f224 = 0u;
     self->f4A8 = 0u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0899000Cu, clear_text_lines, Void, (Game &game, Ptr<Object_0899000
     self->f16C = 0u;
     self->f166 = 1u;
     self->f120 = 1u;
-    self->fE0 |= 0x00040000u;
+    self->flags |= 0x00040000u;
     u32 slot = self + 0x228u;
     for (u32 index = 0u; index < 0x80u; ++index, slot += 4u) {
         local_4 = kEmptyStringChars;
@@ -76,8 +76,8 @@ GT_FUNCTION(0x0899000Cu, clear_text_lines, Void, (Game &game, Ptr<Object_0899000
             }
         }
     }
-    const u32 final_flags = (self->fE0 & ~(1u << 14)) | (saved_bit << 14);
-    self->fE0 = final_flags;
+    const u32 final_flags = (self->flags & ~(1u << 14)) | (saved_bit << 14);
+    self->flags = final_flags;
 }
 
 GT_FUNCTION(0x08990144u, MTextBoxFace_clear, Word, (Game &game, u32, u32 source)) {
@@ -173,13 +173,13 @@ GT_FUNCTION(0x08990D6Cu, mTextBoxFace_draw_clipped_lines, Word, (Game &game, Ptr
     self->total_count = total;
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, pointer_cast<float>(&local_0));
     Ptr<Object_08990D6C_global> global = game_global->f0;
-    const float divisor = psp_mul(global->f68 + 14.0f, global->f24);
+    const float divisor = psp_mul(global->f68 + 14.0f, global->scale);
     self->content_count = truncated_word(float_of(local_0.ring_index) / divisor);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, pointer_cast<float>(&local_0));
     global = game_global->f0;
     const float steps = static_cast<float>(signed_of(self->content_count));
     const u32 mode = self->mode;
-    const float factor = psp_mul(global->f68 + 14.0f, global->f24);
+    const float factor = psp_mul(global->f68 + 14.0f, global->scale);
     self->y_position = float_of(local_0.ring_index) - psp_mul(steps, factor);
     if (mode == 0u) {
         draw_log_lines(game, self);
@@ -273,7 +273,7 @@ GT_FUNCTION(0x0899166Cu, mSyncTimer_construct, Void, (Game &game, Ptr<mSyncTimer
 // Adds 1/60 to the timer unless it is stopped.
 GT_FUNCTION(0x089916A4u, advance_timer, Void, (Game &game, Ptr<Object_089916A4> self)) {
     const u32 stopped = self->f18;
-    if (stopped == 0u) self->f14 += std::bit_cast<float>(0x3C888889u);
+    if (stopped == 0u) self->timer += std::bit_cast<float>(0x3C888889u);
 }
 
 GT_FUNCTION(0x089916D0u, func_089916D0, Void, (Game &game, Ptr<Object_089916D0> self)) {
@@ -468,7 +468,7 @@ GT_FUNCTION(0x08991DACu, mSequenceActor_holder_from_2, Word, (Game &game, u32 se
 GT_FUNCTION(0x08991DECu, mSequenceActor_call_attachment_virtuals, Void, (Game &game, Ptr<mSequenceActor> self)) {
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_08991E44_result> item = self->area.fC; item != 0u; item = item->next)
+        for (Ptr<Object_08991E44_result> item = self->area.head; item != 0u; item = item->next)
             call_slot(game, item, 0x198u, {item});
     }
     call_slot(game, self, 0x19Cu, {self});
@@ -480,13 +480,13 @@ GT_FUNCTION(0x08991DECu, mSequenceActor_call_attachment_virtuals, Void, (Game &g
 GT_FUNCTION(0x08991E44u, release_nodes_and_select_current, Word, (Game &game, Ptr<mSequenceActor> self)) {
     const Ptr<Object_08991E44_area> area = address_of(self->area);
     GT_FRAME(0x10u);
-    for (Ptr<Object_08991E44_result> node = area->fC; node != 0u; node = node->next) {
+    for (Ptr<Object_08991E44_result> node = area->head; node != 0u; node = node->next) {
         const Ptr<Object_08991E44_table> table = node->table;
         const u32 release = table->f19C;
         low_word_before(game, table); call_address(game, release, {node});
     }
     const u32 asked = call_virtual(game, self, 0x1A4u, {self}).v0;
-    const Ptr<Object_08991E44_result> stored = asked != 0u ? Ptr<Object_08991E44_result>(area->f10) : Ptr<Object_08991E44_result>(area->fC);
+    const Ptr<Object_08991E44_result> stored = asked != 0u ? Ptr<Object_08991E44_result>(area->f10) : Ptr<Object_08991E44_result>(area->head);
     self->current_child = stored;
     return stored;
 }
@@ -1006,17 +1006,17 @@ GT_FUNCTION(0x0899326Cu, mScrollbar_forget_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08993278u, mScrollbar_call_member, Word, (Game &game, u32 self, Ptr<Object_08993278_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08993278_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_08993278_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -1070,9 +1070,9 @@ GT_FUNCTION(0x08993480u, set_node, Void, (Game &game, Ptr<Object_08808D54> self,
             Ptr<Object_08993480_slot> slot = address_of(self->node_slot);
             gt_libc_page_heap_heap_lock(game, &g_scrollbar_node_mutex);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = slot->f0;
+            const u32 old = slot->node;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            slot->f0 = value;
+            slot->node = value;
         }
     }
     gt_libc_page_heap_heap_unlock(game, &g_scrollbar_node_mutex);

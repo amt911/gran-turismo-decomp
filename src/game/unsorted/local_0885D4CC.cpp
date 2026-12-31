@@ -77,8 +77,8 @@ GT_FUNCTION(0x0889A054u, get_holder_float_for_zero, Word, (Game &game, Ptr<float
 GT_FUNCTION(0x089326F4u, get_record_kind_byte, Word, (Game &game, Ptr<Object_089326F4> self)) {
     GT_FRAME(0x40u);
     const GuestResult keyed = call_address(game, 0x089363FCu, {self});
-    const u32 second = self->f40;
-    const u32 third = self->f44;
+    const u32 second = self->second_key;
+    const u32 third = self->third_key;
     load_record_by_key(game, keyed.v0, keyed.a1, second, third, frame.at(0u));
     return u8_at(game, frame.at(0x24u));
 }

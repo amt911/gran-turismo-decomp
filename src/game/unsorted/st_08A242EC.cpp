@@ -28,12 +28,12 @@ GT_FUNCTION(0x08A242ECu, mEngineSound_fill_class, Word, (Game &game)) {
 
 // Tail call to 0x08A24A2C with self = the word at self+0x14, target = the incoming target.
 GT_FUNCTION(0x08A24A4Cu, func_08A24A4C, Void, (Game &game, Ptr<Object_08A24A4C> self, u32 target)) {
-    serialize_records_if_flagged(game, self->f14, target);
+    serialize_records_if_flagged(game, self->serialize_object, target);
 }
 
 // Tail call to 0x08A24AE4 with self = the word at self+0x14, target = the incoming target.
 GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> self, u32 target)) {
-    serialize_records_if_flagged_2(game, self->f14, target);
+    serialize_records_if_flagged_2(game, self->serialize_object, target);
 }
 
 // Registers the 28 methods of the script module `self` (a0): builds a name string at frame+0 and a 0x38-byte

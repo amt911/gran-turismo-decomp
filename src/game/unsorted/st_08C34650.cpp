@@ -57,11 +57,11 @@ using namespace st_08C34650;
 GT_FUNCTION(0x08C34650u, erase_tree_range_3, Void, (Game &game, Ptr<Object_08C345A8> list, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> end)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> sentinel = address_of(list->header);
-    if (list->header.leftmost.f0 == first && end == sentinel) {
+    if (list->header.leftmost.leftmost == first && end == sentinel) {
         destroy_string_nodes(game, list, pointer_cast<Object_08B5F174>(list->header.parent.root));
         list->header.rightmost.f0 = sentinel;
         list->header.entry.f0 = 0u;
-        list->header.leftmost.f0 = sentinel;
+        list->header.leftmost.leftmost = sentinel;
         list->header.parent.root = 0u;
         return;
     }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C34650u, erase_tree_range_3, Void, (Game &game, Ptr<Object_08C34
     do {
         const Ptr<Object_08B5F174> next = tree_increment(game, pointer_cast<Object_08B5F100>(node));
         const Ptr<Object_08C34650_removed> removed = unlink_tree_node_and_rebalance(game, node, sentinel);
-        const u32 record = removed->f10;
+        const u32 record = removed->record;
         const u32 block = record - 0xCu;
         if (block != kRecordSentinel) {
             if (signed_of(exchange_and_add(game, record - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -144,14 +144,14 @@ GT_FUNCTION(0x08C47924u, insert_84_byte_element, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08C48004u, allocate_pool_slot, Void, (Game &game, Ptr<Object_08C48004> out, Ptr<Object_08C48004_1> pool, Ptr<Object_08C48004_2> source)) {
     GT_FRAME(0x20u);
     const u32 links = pool + 0xCu;
-    const Ptr<Object_08C46DA4> node = source->fC;
-    const u32 found = forward_variadic_call(game, source->f8, links);
+    const Ptr<Object_08C46DA4> node = source->node;
+    const u32 found = forward_variadic_call(game, source->callback, links);
     const s32 index = static_cast<s16>(found);
-    pool->f4 -= 1u;
+    pool->free_count -= 1u;
     if (node != 0u) {
         forward_with_short_argument(game, node, static_cast<u32>(index), links, links);
         if (index == -1) {
-            const u32 first_node = pool->f8->f0;
+            const u32 first_node = pool->base->f0;
             // Exact division by 240: a shift, then the inverse of 15.
             pool->f2 = static_cast<u32>(signed_of(node - first_node) >> 4) * 0xEEEEEEEFu;
         }
@@ -160,13 +160,13 @@ GT_FUNCTION(0x08C48004u, allocate_pool_slot, Void, (Game &game, Ptr<Object_08C48
         if (index == -1) pool->f2 = static_cast<u32>(index);
     }
     u32 slot = 0u;
-    if (index >= 0) slot = pool->f8->f0 + static_cast<u32>(index) * 240u;
-    const u32 kind = source->f0;
-    const u32 next = source->f4;
-    out->f8 = slot;
+    if (index >= 0) slot = pool->base->f0 + static_cast<u32>(index) * 240u;
+    const u32 kind = source->kind;
+    const u32 next = source->next;
+    out->slot = slot;
     out->f0 = kind;
-    out->f4 = next;
-    out->fC = node;
+    out->next = next;
+    out->node = node;
 }
 
 } // namespace gt::game

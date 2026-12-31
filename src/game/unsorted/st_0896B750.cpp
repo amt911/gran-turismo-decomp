@@ -65,8 +65,8 @@ GT_FUNCTION(0x0896B750u, mWidget_set_offset_y, Word, (Game &game, Ptr<Object_089
     GT_LOCAL(float, local_0, 0u);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
     const float scaled = psp_mul(local_0, factor);
-    object->fE0 |= 0x00100000u;
-    object->fC0 = scaled;
+    object->flags |= 0x00100000u;
+    object->offset_y = scaled;
     return 0x00100000u;
 }
 

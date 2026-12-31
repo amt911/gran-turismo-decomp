@@ -101,19 +101,19 @@ GT_FUNCTION(0x08BF2650u, Class_08CCE408_call_member_chain_with_float, Word, (Gam
     float value = 0.0f;
     {
         GT_FRAME(0x10u);
-        const u32 flags = object->f18;
+        const u32 flags = object->flags;
         const u32 base = holder->f0;
-        const u32 entry = object->f14;
+        const u32 entry = object->entry;
         const Ptr<Object_08BF2650_adjusted> adjusted = base + static_cast<u32>(signed_of(flags) >> 1);
         u32 getter = entry;
-        if ((flags & 1u) != 0u) getter = word(game, adjusted->f0 + entry);
+        if ((flags & 1u) != 0u) getter = word(game, adjusted->method_table + entry);
         const u32 result = call_pointer(game, getter, {adjusted, base, entry, flags}).v0;
-        const u32 next_flags = object->f28;
+        const u32 next_flags = object->next_flags;
         target = result + static_cast<u32>(signed_of(next_flags) >> 1);
-        function = object->f24;
+        function = object->function;
         if ((next_flags & 1u) != 0u) {
-            const Ptr<Object_08BF2650_slot_address> slot_address = target->f0 + function;
-            function = slot_address->f0;
+            const Ptr<Object_08BF2650_slot_address> slot_address = target->slot_base + function;
+            function = slot_address->function;
         }
         value = func_08B8C5D4(game, argument2);
     }

@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AB028Cu, hUShort_converted, Word, (Game &game, Ptr<hUShort> self
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AB028C_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f48, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f48, {object}).v0;
     assign_ushort_from_low_halfword(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AB0588u, multiply_unsigned_halfword_field, Word, (Game &game, Pt
     const Ptr<Object_08AB0588_object> object = source->f0;
     const u32 field = self->f14;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 count = call_pointer(game, object->f0->f48, {object}).v0;
+    const u32 count = call_pointer(game, object->method_table->f48, {object}).v0;
     adhoc_new_integer_object(game, address_of(local_0), field * count);
     if (result_holder != address_of(local_0)) (void)gt_core_holder_reset(game, result_holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08AB1A10u, hUByte_converted, Word, (Game &game, Ptr<hUByte> self, 
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AB1A10_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f44, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f44, {object}).v0;
     construct_byte_value_holder(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -580,14 +580,14 @@ GT_FUNCTION(0x08AB2C68u, hTextReader_take_if_class, Word, (Game &game, u32 out, 
 }
 
 GT_FUNCTION(0x08AB2CD4u, hTextReader_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08AB2CD4_1> source)) {
-    const u32 object = source->f0;
+    const u32 object = source->text_reader;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
     const u32 type = hTextReader_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
-        gt_core_holder_reset(game, out, source->f0);
+        gt_core_holder_reset(game, out, source->text_reader);
         return 1u;
     }
     GT_FRAME(0x30u);
@@ -702,7 +702,7 @@ GT_FUNCTION(0x08AB3620u, Class_08CD5768_read_next_item_word, Word, (Game &game, 
     const Ptr<Object_08AB3620_item> item = self->items[index];
     if (item != 0u && static_cast<s32>(index) < static_cast<s32>(self->item_count)) {
         GT_FRAME(0x10u);
-        result = call_pointer(game, item->f0->f3C, {item}).v0;
+        result = call_pointer(game, item->method_table->f3C, {item}).v0;
         index = self->index;
     }
     self->index = index + 1u;
@@ -759,26 +759,26 @@ GT_FUNCTION(0x08AB3DF0u, func_08AB3DF0, Word, (Game &game, Ptr<Object_08AB3DF0> 
 GT_FUNCTION(0x08AB3DF8u, func_08AB3DF8, Void, (Game &game, Ptr<Object_08AB3DF8> first, Ptr<Object_08AB3DF8_1> second)) {
     (void)first;
     (void)second;
-    rebuild_target_and_entry_table(game, address_of(first->f14), second->f0);
+    rebuild_target_and_entry_table(game, address_of(first->target), second->entry_table);
 }
 
 // ---- 0x08AB3E04: 0x08B855E0(this + 0x24); v0 = 0x08B1EA48(this + 0x14, *a1) & 0xFF. ----
 GT_FUNCTION(0x08AB3E04u, assign_text_and_match, Word, (Game &game, Ptr<Object_08AB3E04> self, Ptr<u32> arg)) {
     GT_FRAME(0x10u);
-    String_assign(game, address_of(self->f24), arg);
-    const u32 result = search_text_for_match(game, address_of(self->f14), *arg);
+    String_assign(game, address_of(self->text), arg);
+    const u32 result = search_text_for_match(game, address_of(self->match), *arg);
     return result & 0xFFu;
 }
 
 GT_FUNCTION(0x08AB3EB4u, hRegexp_take_or_empty, Void, (Game &game, Ptr<u32> out, Ptr<Object_08AB3EB4_1> source)) {
-    const u32 object = source->f0;
+    const u32 object = source->regexp;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return;
     }
     const u32 type = hRegexp_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
-        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
+        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->regexp);
         return;
     }
     GT_FRAME(0x30u);

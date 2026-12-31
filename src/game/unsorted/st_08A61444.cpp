@@ -31,7 +31,7 @@ using namespace structured;
 // Builds a 12-byte entry for the object at owner+0x18 (0x08A5BC20(0xC, 4)): 0x08A61BD0 initialises the smart pointer at
 // entry+8 from owner, then tail-calls 0x08B5C078(entry, target). owner = a1, target = self + 0x18.
 GT_FUNCTION(0x08A61444u, append_entry, Void, (Game &game, Ptr<Object_08A61444> self, u32 owner)) {
-    const Ptr<Object_089613A8> target = address_of(self->f18);
+    const Ptr<Object_089613A8> target = address_of(self->entry_node);
     GT_FRAME(0x10u);
     const u32 entry = allocate_memory(game, 0xCu, 4u);
     const u32 slot = entry + 8u;

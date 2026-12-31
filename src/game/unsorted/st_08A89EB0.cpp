@@ -125,16 +125,16 @@ GT_FUNCTION(0x08A8C424u, take_next_stamp, Word, (Game &game, Ptr<Object_08A192D4
 // it and applies it (0x08A8C628). Then copies the object's +0x14 into self+0x78.
 GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<Object_08A8C628> self, Ptr<Object_08A8DCB8_1> source_slot)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08A8DCB8_object> present = source_slot->f0;
+    const Ptr<Object_08A8DCB8_object> present = source_slot->present;
     if (present == 0u) {
         return;
     }
     const Ptr<u32> text = address_of(self->text);
     const u32 old_copy = frame.at(0xCu);
     String_copy(game, old_copy, text);
-    Ptr<Object_08A8DCB8_object> object = source_slot->f0;
+    Ptr<Object_08A8DCB8_object> object = source_slot->present;
     if (object == 0u) gt_core_null_object_check(game);
-    String_assign(game, text, address_of(object->f10));
+    String_assign(game, text, address_of(object->text));
 
     const Ptr<Object_08838DA8_1> new_chars = *text;
     const Ptr<Object_08838DA8_1> old_chars = word(game, old_copy);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<
     const u32 old_length = word(game, old_chars - 0xCu);
     const Ptr<Object_08A8DCB8_shorter> shorter = old_length < new_length ? frame.at(0x14u) : frame.at(0x10u);
     put(game, frame.at(0x14u), old_length);
-    const u32 order = gt_libc_memcmp(game, new_chars, old_chars, shorter->f0);
+    const u32 order = gt_libc_memcmp(game, new_chars, old_chars, shorter->length);
 
     if (order != 0u || new_length != old_length) {
         GT_LOCAL(u32, made_slot, 4u);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<
         gt_core_holder_destroy(game, &made_slot);
     }
 
-    object = source_slot->f0;
+    object = source_slot->present;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 chars = word(game, old_copy);
     const u32 field_14 = object->f14;
@@ -170,17 +170,17 @@ GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<
 // virtual +8 gets the old one's kind, then the old one's virtual +0xC).
 GT_FUNCTION(0x08A90644u, replace_table_entry, Void, (Game &game, Ptr<Object_08A90644> self, u32 index, Ptr<Object_08A6167C> entry)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08A90644_owner> owner = self->f30;
+    Ptr<Object_08A90644_owner> owner = self->owner;
     if (owner == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A90644_old> old = pointer_cast<Object_08A90644_old>(owner->f1C[index].f0);
+    const Ptr<Object_08A90644_old> old = pointer_cast<Object_08A90644_old>(owner->f1C[index].entry);
     if (old != 0u) {
         call_virtual(game, entry, 8u, {entry, old->f4 >> 8});
         call_virtual(game, old, 0xCu, {old});
     }
-    owner = self->f30;
+    owner = self->owner;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A90644_slot> slot = index * 4u + owner->f1C;
-    slot->f0 = entry;
+    slot->entry = entry;
 }
 
 // Writes a description of `object` through a text stream (with its member at +0x14, or a fixed text when there is none) into
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A91F88u, Class_08CD43D8_build_description_text, Word, (Game &gam
     const u32 chain = append_c_string_3(game, address_of(stream), name);
     append_c_string_3(game, chain, table_build_description_chain_text);
 
-    const u32 member = object->f14;
+    const u32 member = object->member;
     if (member == 0u) {
         append_c_string_3(game, address_of(stream), text_08CB1F08);
     } else {
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A94FECu, hByteData_unpack, Word, (Game &game, Ptr<u32> self, u32
     local_0 = value;
     Holder_copy_2(game, address_of(holder), address_of(local_0));
     parse_text_into_list(game, self, third, &holder);
-    gt_core_holder_destroy(game, &holder.f0);
+    gt_core_holder_destroy(game, &holder.holder);
     return self;
 }
 

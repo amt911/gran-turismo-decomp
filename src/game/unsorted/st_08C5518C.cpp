@@ -51,9 +51,9 @@ GT_FUNCTION(0x08C5518Cu, construct_from_source_record, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     // Every source word is read before the first store through an offset (the objects may overlap).
-    const u32 second_table = source->f4;
-    const u32 first_table = source->f0;
-    const u32 third_table = source->fC;
+    const u32 second_table = source->second_table;
+    const u32 first_table = source->first_table;
+    const u32 third_table = source->third_table;
     const u32 second_offset = word(game, second_table - 0xCu);
     self->f4 = 0u;
     const u32 third_offset = word(game, third_table - 0xCu);
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08C5518Cu, construct_from_source_record, Word, (Game &game, Ptr<Ob
     const u32 first_value = source->f14;
     put(game, self + second_offset, second_value);
     put(game, self + 8u + third_offset, third_value);
-    self->f0 = first_table;
+    self->first_table = first_table;
     put(game, self + first_offset, first_value);
 
-    const u32 table = self->f0;
+    const u32 table = self->first_table;
     const u32 last_value = source->f18;
     const u32 base_offset = word(game, table - 0xCu);
     self->f8 = last_value;
@@ -79,18 +79,18 @@ GT_FUNCTION(0x08C5518Cu, construct_from_source_record, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08C55490u, destroy_and_delete, Void, (Game &game, Ptr<Object_08C550E4> self)) {
     {
         const Ptr<Object_08C55490_layout> layout = pointer_cast<Object_08C55490_layout>(&g_stream_object_layout);
-        const u32 member_table = layout->fC;
-        const u32 main_table = layout->f4;
+        const u32 member_table = layout->member_table;
+        const u32 main_table = layout->main_table;
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const u32 member_offset = word(game, member_table - 0xCu);
         const u32 main_offset = word(game, main_table - 0xCu);
-        const u32 main_value = layout->f8;
+        const u32 main_value = layout->main_value;
         const u32 member_value = layout->f10;
         const Ptr<Object_08C55490_member_base> member_base = self + member_offset;
         const Ptr<Object_08C55490_main_base> main_base = self + main_offset;
         self->member_method_table = member_table;
-        member_base->f8 = member_value;
+        member_base->member_value = member_value;
         self->f4 = 0u;
         self->main_method_table = main_table;
         main_base->f0 = main_value;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C565F4u, flush_stream_buffer, Word, (Game &game, Ptr<u32> object
             return 0u;
         }
         const Ptr<Object_08C565F4_state_base> state_base = object + word(game, *object - 0xCu);
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | 1u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->flags | 1u);
         return 0xFFFFFFFFu;
     }, [&](u32 exception) -> u32 {
         mark_stream(game, object, exception);
@@ -158,12 +158,12 @@ GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> 
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
-    const Ptr<Object_08C59278_table> table = object->f0;
+    const Ptr<Object_08C59278_table> table = object->method_table;
     const u32 second_low = second_pair->f0;
-    const u32 first_high = first_pair->f4;
-    const u32 first_low = first_pair->f0;
-    const u32 second_high = second_pair->f4;
-    const u32 method = table->fC;
+    const u32 first_high = first_pair->high_part;
+    const u32 first_low = first_pair->low_part;
+    const u32 second_high = second_pair->high_part;
+    const u32 method = table->method;
     put(game, frame.at(0x14u), first_high);
     put(game, frame.at(0x10u), first_low);
     local_8[1] = second_high;

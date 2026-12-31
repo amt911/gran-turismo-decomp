@@ -66,7 +66,7 @@ GT_FUNCTION(0x0896DBC4u, mWidget_first_actor, Void, (Game &game, u32 out, Ptr<Ob
     (void)mWidget_holder_from(game, address_of(local_0), source);
     const Ptr<Object_0896DBC4_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    local_4 = object->f90;
+    local_4 = object->first_actor;
     (void)Holder_copy_2(game, address_of(local_8), address_of(local_4));
     if (out != address_of(local_8)) (void)gt_core_holder_reset(game, out, local_8);
     (void)gt_core_holder_destroy(game, &local_8);
@@ -159,11 +159,11 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
                 target->f14 = c;
                 target->f18 = d;
             }
-            bits(target->timer) = current->f20;
-            if (target + 0x24u != current + 0x24u) gt_core_holder_reset(game, target + 0x24u, current->f24);
-            u32 tail = insert(target->flags, current->f28, 0u, 1u);
+            bits(target->timer) = current->timer;
+            if (target + 0x24u != current + 0x24u) gt_core_holder_reset(game, target + 0x24u, current->holder);
+            u32 tail = insert(target->flags, current->flags, 0u, 1u);
             target->flags = tail;
-            tail = insert(tail, extract(current->f28, 1u, 1u), 1u, 1u);
+            tail = insert(tail, extract(current->flags, 1u, 1u), 1u, 1u);
             target->flags = tail;
             flags = self->state_flags;
         }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
     const Ptr<Object_0896E9F4_source_block> source_block = other->source_block;
     if (source_block == 0u) return;
     for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, target_block + offset, word(game, source_block + offset));
-    const u32 last = source_block->f30;
+    const u32 last = source_block->last;
     target_block->f30 = last;
 }
 

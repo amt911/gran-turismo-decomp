@@ -64,7 +64,7 @@ GT_FUNCTION(0x08C36CE8u, set_three_pair_object, Void, (Game &game, u32 owner, u3
     const u32 third = second_pair->f0;
     const u32 fifth = third_pair->f0;
     const u32 fourth = second_pair->f4;
-    const u32 sixth = third_pair->f4;
+    const u32 sixth = third_pair->sixth;
     Symbol_from_text(game, temporary, text);
     const Ptr<Object_08C36BAC> object = allocate_memory(game, 0x2Cu, 4u);
     Class_08CD4730_construct(game, address_of(object->method_table), temporary);
@@ -91,16 +91,16 @@ GT_FUNCTION(0x08C37540u, Class_08CD5648_call_chained_member_functions, Word, (Ga
     const Ptr<Object_08C37540_first_self> first_self = base + static_cast<u32>(first_adjust >> 1);
     const u32 first_field = binding->f14;
     u32 first_function = first_field;
-    if ((first_adjust & 1) != 0) first_function = word(game, first_self->f0 + first_field);
+    if ((first_adjust & 1) != 0) first_function = word(game, first_self->method_table + first_field);
     const u32 middle = call_pointer(game, first_function, {first_self, first_field, base}).v0;
     const s32 second_adjust = binding->f20;
     const Ptr<Object_08C37540_second_self> second_self = middle + static_cast<u32>(second_adjust >> 1);
     u32 second_function;
     if ((second_adjust & 1) != 0) {
-        const u32 slot = binding->f1C;
-        second_function = word(game, second_self->f0 + slot);
+        const u32 slot = binding->slot;
+        second_function = word(game, second_self->method_table + slot);
     } else {
-        second_function = binding->f1C;
+        second_function = binding->slot;
     }
     call_pointer(game, second_function, {output, second_self});
     return output;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C37540u, Class_08CD5648_call_chained_member_functions, Word, (Ga
 // Writes a 32-bit value (argument 1) as four bytes through the object's virtual +0x108(buffer, 4); the word at object+0x1C
 // selects the reversed (high byte first) order.
 GT_FUNCTION(0x08C37B5Cu, write_int32, Word, (Game &game, Ptr<Object_08AB5518> object, s32 value)) {
-    const u32 reversed = object->f1C;
+    const u32 reversed = object->is_reversed;
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     for (u32 i = 0u; i < 4u; ++i) {
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C37F8Cu, Class_08CD5AD0_call_member_chain_with_temporary, Word, 
     GT_LOCAL(u32, temporary, 0u);
     Holder_copy_3(game, address_of(temporary), source);
     const u32 first_adjust = binding->f18;
-    const u32 base = base_pointer->f0;
+    const u32 base = base_pointer->base;
     const u32 first_field = binding->f14;
     const Ptr<Object_08C37F8C_first_self> first_self = base + static_cast<u32>(signed_of(first_adjust) >> 1);
     u32 first_function = first_field;
@@ -137,12 +137,12 @@ GT_FUNCTION(0x08C37F8Cu, Class_08CD5AD0_call_member_chain_with_temporary, Word, 
         low_word_before(game, slot);
     }
     const u32 middle = call_address(game, first_function, {first_self, first_adjust, first_field, first_function}).v0;
-    const s32 second_adjust = binding->f20;
+    const s32 second_adjust = binding->second_adjust;
     const Ptr<Object_08C37F8C_second_self> second_self = middle + static_cast<u32>(second_adjust >> 1);
     u32 second_function;
     if ((second_adjust & 1) != 0) {
         const u32 slot = binding->f1C;
-        second_function = word(game, second_self->f0 + slot);
+        second_function = word(game, second_self->method_table + slot);
     } else {
         second_function = binding->f1C;
     }

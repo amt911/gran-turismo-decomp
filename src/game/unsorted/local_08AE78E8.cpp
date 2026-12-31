@@ -26,11 +26,11 @@ GT_FUNCTION(0x08AE78E8u, create_voice_group_chain_for_level, Word, (Game &game, 
     const u32 key = p->f4;
     put(game, frame.at(8u), key);
     const u32 list = p->f8;
-    const u32 scale = p->f14;
+    const u32 scale = p->scale;
     put(game, frame.at(4u), self);
     put(game, frame.at(0xCu), scale);
     const u32 id = p->fC;
-    const u32 level = p->f10;
+    const u32 level = p->level;
     release_matching_voice_groups(game, self, key, 0u);
     if (try_add_record_reference(game, list) == 0u) return 0u;
     u32 r = get_slot_data(game, list, id, frame.at(0u));

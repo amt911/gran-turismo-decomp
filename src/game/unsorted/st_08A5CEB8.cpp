@@ -59,10 +59,10 @@ GT_FUNCTION(0x08A5D888u, assign_tree_and_extra_words, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     if (self != other) {
         assign_tree(game, self, other);
-        const u32 low = other->string_vector.f4;
+        const u32 low = other->string_vector.source_end;
         const u32 high = word(game, other + 0x1Cu);
-        self->string_vector.f4 = low;
-        self->string_vector.f8 = high;
+        self->string_vector.end = low;
+        self->string_vector.capacity = high;
     }
     return self;
 }
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08A5DF58u, hULong_converted, Word, (Game &game, Ptr<hULong> out, u
 GT_FUNCTION(0x08A5EA7Cu, is_value_zero, Word, (Game &game, Ptr<Object_08A5EA7C> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 high = object->f1C;
-    const u32 low = object->f18;
+    const u32 high = object->high_word;
+    const u32 low = object->low_word;
     adhoc_new_bool_object(game, address_of(local_0), (low | high) == 0u ? 1u : 0u);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -107,13 +107,13 @@ GT_FUNCTION(0x08A5EA7Cu, is_value_zero, Word, (Game &game, Ptr<Object_08A5EA7C> 
 GT_FUNCTION(0x08A5EBCCu, pre_decrement_value, Word, (Game &game, Ptr<Object_08A5EBCC> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 low = object->f18;
-    const u32 high = object->f1C;
+    const u32 low = object->low_word;
+    const u32 high = object->high_word;
     const u32 next_low = low - 1u;
     const u32 carry = next_low < low ? 1u : 0u;  // of low + 0xFFFFFFFF
     const u32 next_high = carry + (high - 1u);
-    object->f18 = next_low;
-    object->f1C = next_high;
+    object->low_word = next_low;
+    object->high_word = next_high;
     adhoc_new_long_object(game, &local_0, carry, next_low, next_high);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -123,12 +123,12 @@ GT_FUNCTION(0x08A5EBCCu, pre_decrement_value, Word, (Game &game, Ptr<Object_08A5
 GT_FUNCTION(0x08A5EC90u, post_decrement_value, Word, (Game &game, Ptr<Object_08A5EC90> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 low = object->f18;
-    const u32 high = object->f1C;
+    const u32 low = object->low_word;
+    const u32 high = object->high_word;
     const u32 next_low = low - 1u;
     const u32 carry = next_low < low ? 1u : 0u;  // of low + 0xFFFFFFFF
-    object->f18 = next_low;
-    object->f1C = carry + (high - 1u);
+    object->low_word = next_low;
+    object->high_word = carry + (high - 1u);
     adhoc_new_long_object(game, &local_0, carry, low, high);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -138,8 +138,8 @@ GT_FUNCTION(0x08A5EC90u, post_decrement_value, Word, (Game &game, Ptr<Object_08A
 GT_FUNCTION(0x08A5F054u, bitwise_not_value, Word, (Game &game, Ptr<Object_08A5F054> object, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 low = object->f18;
-    const u32 high = object->f1C;
+    const u32 low = object->low_word;
+    const u32 high = object->high_word;
     adhoc_new_long_object(game, &local_0, holder, ~low, ~high);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);

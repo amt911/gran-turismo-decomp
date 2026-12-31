@@ -136,14 +136,14 @@ GT_FUNCTION(0x08961058u, build_slot_table_3, Void, (Game &game, Ptr<Object_08961
 // Walks the circular list from the header's first word (a node equal to the header ends it) comparing wanted with
 // each node's word +8; a match is tail-called in 0x08BDFFD0 with the node as its second argument.
 GT_FUNCTION(0x08961374u, remove_node_by_value, Void, (Game &game, Ptr<Object_08961374> header, u32 wanted)) {
-    Ptr<Object_08BDFFD0_1> node = header->f0;
+    Ptr<Object_08BDFFD0_1> node = header->head;
     while (node != header) {
         const u32 value = node->f8;
         if (wanted == value) {
             destroy_and_free_node(game, header, node);
             return;
         }
-        node = node->f0;
+        node = node->next;
     }
 }
 

@@ -78,15 +78,15 @@ GT_FUNCTION(0x08A192D4u, Class_08CD0618_collect_class_member_entries, Void, (Gam
         Ptr<Object_08A192D4_member> member = member_of(game, node);
         const u32 first_owner = owner_of(game, member);
         const Ptr<Object_08808D54> own_class = self->core_holder;
-        member = node->f14;
+        member = node->member;
         if (first_owner == own_class) {
             member = member_of(game, node);
-            const Ptr<Object_08A192D4_table> table = member->f0;
+            const Ptr<Object_08A192D4_table> table = member->table;
             const u32 method = table->f28;
             call_pointer(game, method, {member, out});
         } else {
             if (member == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_08A192D4_owner_pointer> owner_pointer = member->f10;
+            const Ptr<Object_08A192D4_owner_pointer> owner_pointer = member->owner_pointer;
             if (owner_pointer != 0u && owner_pointer->f4 != 0u) {
                 member = member_of(game, node);
                 owner_slot = owner_of(game, member);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A192D4u, Class_08CD0618_collect_class_member_entries, Void, (Gam
                     build_named_value_wrapper(game, address_of(wrapper), owner_name, address_of(owner_ref));
                     const Ptr<Object_08A192D4_object> object = wrapper;
                     if (object == 0u) gt_core_null_object_check(game);
-                    const Ptr<Object_08A192D4_table_v2> table = object->f0;
+                    const Ptr<Object_08A192D4_table_v2> table = object->table;
                     const u32 method = table->f28;
                     call_pointer(game, method, {object, out});
                     gt_core_holder_destroy(game, &wrapper);

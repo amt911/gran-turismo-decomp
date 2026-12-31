@@ -92,7 +92,7 @@ static u32 read_property_096(Game &game, u32 out, u32 object_word, u32 mode, u32
 GT_FUNCTION(0x08A5FFE8u, raise_uint_to_power, Word, (Game &game, Ptr<Object_08A5FFE8> self, u32 out, u32, Ptr<Object_08A5FFE8_3> holder)) {
     GT_FRAME(0x30u);
     const float total = static_cast<float>(self->f14);
-    const u32 object = holder->f0;
+    const u32 object = holder->object_ref;
     if (object == 0u) gt_core_null_object_check(game);
     const float part = static_cast<float>(call_virtual(game, object, 0x4Cu, {object}).v0);
     const float ratio = raise_to_power_checked(game, total, part);
@@ -112,8 +112,8 @@ GT_FUNCTION(0x08A6222Cu, copy_converted_string, Word, (Game &game, u32 self, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 4u);
     func_08AAB5DC(game, &temporary);
-    const Ptr<Object_08A6222C_field_8> field_8 = value->f8;
-    append_c_string_3(game, address_of(temporary), field_8->f4);
+    const Ptr<Object_08A6222C_field_8> field_8 = value->converted_string;
+    append_c_string_3(game, address_of(temporary), field_8->text);
     const Ptr<u32> converted = func_08AAB540(game, &temporary);
     String_copy(game, self, converted);
     const u32 text = temporary;

@@ -65,9 +65,9 @@ GT_FUNCTION(0x08B40DD8u, advance_record_states, Word, (Game &game, Ptr<Object_08
     }
     u32 all_clear = 1u;
     for (; node != 0u; node = node->f8) {
-        const Ptr<Object_08B40DD8_record> record = node->f0;
+        const Ptr<Object_08B40DD8_record> record = node->record;
         const u32 busy = record->f4;
-        u32 state = record->f28;
+        u32 state = record->state;
         if (busy != 0u) all_clear = 0u;
         if (state == 2u) {
             const u32 name = record + 0x12u;
@@ -75,13 +75,13 @@ GT_FUNCTION(0x08B40DD8u, advance_record_states, Word, (Game &game, Ptr<Object_08
             const Ptr<Object_08B46270> holder = object->owner;
             const u32 handle = call_virtual(game, holder, 0x44u, {holder, name, 1u}).v0;
             if (signed_of(handle) < 0) {
-                record->f28 = 6u;
+                record->state = 6u;
                 record->fC = 0xFFFFFFFFu;
                 continue;
             }
             record->fC = handle;
             state = 3u;
-            record->f28 = state;
+            record->state = state;
         }
         if (state != 3u) continue;
         const u32 handle = record->fC;
@@ -90,11 +90,11 @@ GT_FUNCTION(0x08B40DD8u, advance_record_states, Word, (Game &game, Ptr<Object_08
         const u32 status = call_virtual(game, holder, 0x48u, {holder, handle}).v0;
         if (status == 1u) {
             const u32 finished = record->fC;
-            record->f28 = 4u;
+            record->state = 4u;
             record->f8 = finished;
         } else if (signed_of(status) < 0) {
             record->fC = 0xFFFFFFFFu;
-            record->f28 = 6u;
+            record->state = 6u;
         }
     }
     return all_clear;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B41084u, Class_08CDA9A0_set_up_slot_record, Word, (Game &game, P
     if (call_virtual(game, object, 0x24u, {object, a1}).v0 == 0u) {
         return 0u;
     }
-    const Ptr<Object_08B089A8> record = slot->f0;
+    const Ptr<Object_08B089A8> record = slot->record;
     func_08B089A8(game, record, 0x100u, type);
     record->f38 = 1u;
     const Ptr<Object_08B3F7CC> name = func_08B08998(game, record, type);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08B411D4u, send_to_entry_by_key, Word, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08B41288u, Class_08CDA9A0_refresh_slot_record, Void, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41288_1> slot)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088D4768_1, temporary, 0u);
-    const Ptr<Object_08B089A8> record = slot->f0;
+    const Ptr<Object_08B089A8> record = slot->record;
     func_08B09F98(game, &temporary);
     func_08B0979C(game);
     func_08B09528(game);
@@ -229,18 +229,18 @@ GT_FUNCTION(0x08B41834u, receive_sequenced_data, Void, (Game &game, Ptr<Object_0
         if (length < 0x18u) {
             return;
         }
-        if (message->fC != length - 0x18u) {
+        if (message->payload_length != length - 0x18u) {
             return;
         }
         data = func_08B47B54(game, packet->f10, 0x18u);
-        const Ptr<Object_08B41834_table> table = address_of(object->f454);
+        const Ptr<Object_08B41834_table> table = address_of(object->table);
         count = table->f480;
-        id = message->f8;
+        id = message->id;
         if (count == 0u) return;
         u32 slot = 0u;
         u32 last_read = 0u;  // v0 when the search fails: the last flag (0) or the last id looked at
         for (; slot != count; ++slot) {
-            last_read = table->f400[slot];
+            last_read = table->last_read_flag[slot];
             if (last_read == 0u) continue;
             last_read = table->f200[slot];
             if (id == last_read) break;
@@ -250,11 +250,11 @@ GT_FUNCTION(0x08B41834u, receive_sequenced_data, Void, (Game &game, Ptr<Object_0
         }
         const Ptr<Object_08B41834_entry> entry = table->f0[slot];
         if (entry == 0u) return;
-        record = entry->f0;
+        record = entry->record;
         if (record == 0u) return;
         const u32 ordered = Ptr<Object_08B3E670>(record)->f15;
         sequence_low = message->f10;
-        sequence_high = message->f14;
+        sequence_high = message->sequence_high;
         if (ordered != 0u) {
             const s32 expected_high = signed_of(Ptr<Object_08B3E670>(record)->f1C);
             if (expected_high >= signed_of(sequence_high)) {
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B41834u, receive_sequenced_data, Void, (Game &game, Ptr<Object_0
 // Handles an open request (a1: word at +0, name at +0x1A) for the object (a0): creates a new record, or refreshes the
 // records that match the name. Returns 0 when the named record is in state 3 or 4 or the creation fails, else 1.
 GT_FUNCTION(0x08B41954u, add_or_refresh_record, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41954_1> request, u32, u32, u32, u32, u32, u32)) {
-    const Ptr<Object_08B3F7CC> name = address_of(request->f1A);
+    const Ptr<Object_08B3F7CC> name = address_of(request->name);
     const Ptr<Object_08B3EBF4> records = address_of(object->slot_map);
     GT_FRAME(0x30u);
     const Ptr<Object_08B42618_1> existing = find_record_by_key_2(game, records, pointer_cast<Object_08838DA8_1>(name));
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08B41954u, add_or_refresh_record, Word, (Game &game, Ptr<Object_08
         record->f48 = low;
         record->f4C = carry + now_high + delay_high;
     } else {
-        for (Ptr<Object_08B41954_node> node = func_08B3F3C8(game, records); node != 0u; node = node->f8) {
+        for (Ptr<Object_08B41954_node> node = func_08B3F3C8(game, records); node != 0u; node = node->next) {
             const Ptr<Object_08B41954_record_v2> record = node->f0;
             const Ptr<Object_08B3F7CC> record_name = address_of(record->f12);
             if (is_four_byte_key_equal(game, record_name, pointer_cast<Object_08838DA8_1>(name)) != 0u) {
@@ -350,16 +350,16 @@ GT_FUNCTION(0x08B41AF4u, remove_entry_by_id, Word, (Game &game, Ptr<Object_08B08
             }
             const Ptr<Object_08B41AF4_next> next = next_entry_127(game, table, slot + 1u, count);
             if (previous != 0u) {
-                if (next != 0u) next->f4 = previous;
+                if (next != 0u) next->previous = previous;
                 previous->f8 = next;
             } else if (next != 0u) {
-                next->f4 = 0u;
+                next->previous = 0u;
             }
         }
         free_held_blocks(game, record);
         free_block_3(game, pool, record);
         if (id != 0xFFFFFFFFu) break;
-        const Ptr<Object_08B41AF4_entry> following = entry->f8;
+        const Ptr<Object_08B41AF4_entry> following = entry->next;
         free_block_3(game, pool, entry);
         if (following == 0u) break;
         record = following->f0;
@@ -382,9 +382,9 @@ GT_FUNCTION(0x08B41E58u, remove_unflagged_group_entries, Void, (Game &game, Ptr<
     u32 result = 1u;
     const u32 slot = find_first_slot_127(game, table, count);
     if (slot != count) {
-        for (Ptr<Object_08B41E58_entry> entry = table->entries[slot]; entry != 0u; entry = entry->f8) {
+        for (Ptr<Object_08B41E58_entry> entry = table->entries[slot]; entry != 0u; entry = entry->next) {
             const Ptr<Object_08B41E58_record> record = entry->f0;
-            if (record == 0u || record->f16 != group || record->f8 != 0u) continue;
+            if (record == 0u || record->group != group || record->is_flagged != 0u) continue;
             const u32 id = static_cast<u32>(record->f0);
             if (remove_entry_by_id(game, object, id) == 0u) result = 0u;
         }

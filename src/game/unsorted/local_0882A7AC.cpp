@@ -143,8 +143,8 @@ GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u
 // result goes through store_clamped_field.
 GT_FUNCTION(0x0899D174u, increase_value_snapped, Word, (Game &game, Ptr<Object_0899D174> self, float offset)) {
     GT_FRAME(0x20u);
-    const float base = self->f120;
-    const float divisor = self->f134;
+    const float base = self->base;
+    const float divisor = self->divisor;
     const float ratio = (base + offset) / divisor;
     const float answer = round_float(game, ratio);
     const float value = hot::psp_mul(divisor, answer);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0899D174u, increase_value_snapped, Word, (Game &game, Ptr<Object_0
 // As 0899D174 with the argument subtracted: f12 = (+0x120 - f12) / (+0x134), through 0x08B664A0 and store_clamped_field.
 GT_FUNCTION(0x0899D214u, decrease_value_snapped, Word, (Game &game, Ptr<Object_0899D214> self, float offset)) {
     GT_FRAME(0x20u);
-    const float base = self->f120;
+    const float base = self->base;
     const float divisor = self->f134;
     const float ratio = (base - offset) / divisor;
     const float answer = round_float(game, ratio);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08B785BCu, parse_open_mode, Word, (Game &game, Ptr<u32> error_out,
     u32 result = 0u;
     u32 access = 0u;
     u32 base = 0u;
-    const u32 mode = sext(text->f0, 8);
+    const u32 mode = sext(text->mode, 8);
     if (mode == 'r') {
         result = 4u;
         access = 0u;
@@ -183,8 +183,8 @@ GT_FUNCTION(0x08B785BCu, parse_open_mode, Word, (Game &game, Ptr<u32> error_out,
         *error_out = 0x16u;
         return 0u;
     }
-    const u32 second = sext(text->f1, 8);
-    if (second != 0u && (second == '+' || sext(text->f2, 8) == '+')) {
+    const u32 second = sext(text->second_char, 8);
+    if (second != 0u && (second == '+' || sext(text->third_char, 8) == '+')) {
         access = 2u;
         result = 0x10u;
     }

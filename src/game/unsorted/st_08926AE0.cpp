@@ -56,11 +56,11 @@ GT_FUNCTION(0x08926AE0u, update_position_and_velocity, Void, (Game &game, Ptr<Ob
     const u32 source = object + 0x50u;
     const Ptr<float> previous = object + 0xB0u;
     const Ptr<Object_08926AE0_result> result = object + 0x70u;
-    reset_state_and_entries(game, address_of(object->f10));
+    reset_state_and_entries(game, address_of(object->state_and_entries));
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, previous + offset, word(game, source + offset));
-    object->f1F4 += 1u;
+    object->update_count += 1u;
     call_virtual(game, object, 0x48u, {object, second, third, fourth});
-    const u32 cleared = object->f10.fB0;
+    const u32 cleared = object->state_and_entries.fB0;
     if (cleared != 0u) {
         result->f0 = 0u;
         result->fC = 0u;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089282E0u, update_mode_three, Void, (Game &game, Ptr<Object_0891FC
         const u32 blocked = object->step;
         if (blocked == 1u) return;
         const Ptr<Object_089282E0_record> record = func_0892778C(game, object, 3u);
-        if (record->fCC == 0u) {
+        if (record->mode == 0u) {
             const Ptr<Object_0891FC34_3> holder = object->entries[0u];
             object->current_entry = holder;
             call_virtual(game, holder, 0x18u, {holder, 0u});
@@ -353,10 +353,10 @@ GT_FUNCTION(0x089310A0u, copy_table_string, Word, (Game &game, u32 object, u32 i
         }
         const Ptr<Object_089366EC> list = SpecDB_instance(game);
         const Ptr<Object_089310A0_record> record = func_089366EC(game, list, object);
-        const Ptr<Object_089310A0_table> table = record->f4;
-        const Ptr<Object_089310A0_strings> strings = address_of(table->f10[table->f4]);
+        const Ptr<Object_089310A0_table> table = record->table;
+        const Ptr<Object_089310A0_strings> strings = address_of(table->f10[table->string_index]);
         const u32 offset = word(game, table + index * 8u + 0x10u);
-        libc_strncpy(game, buffer, address_of(strings->f2[offset]), size);
+        libc_strncpy(game, buffer, address_of(strings->string_data[offset]), size);
         put8(game, buffer + size - 1u, 0u);
     }
     return gt_libc_strlen(game, buffer);

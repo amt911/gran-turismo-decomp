@@ -29,7 +29,7 @@ using namespace st_08A142B8;
 // Tail call to 0x08B7C830 with a0 = a0 + 0x10D, object = *object and a2 = 0x80.
 GT_FUNCTION(0x08A142B8u, func_08A142B8, Void, (Game &game, Ptr<Object_08A142B8> base, Ptr<Object_08A142B8_1> object)) {
     const Ptr<u8> entry = object->f0;
-    libc_strncpy(game, address_of(base->f10D), entry, 0x80u);
+    libc_strncpy(game, address_of(base->name_buffer), entry, 0x80u);
 }
 
 // When count > 0, asks the holder's object (null reported through 0x08A5BB7C with class 0x08CA9A08) for virtual slot 0x3C and
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A17A28u, cancel_entry_by_key, Void, (Game &game, u32 key)) {
             const Ptr<u32> list = get_static_ring(game);
             if (*list != list) {
                 const Ptr<Object_08A17A28_second> second = get_static_ring(game);
-                Ptr<Object_08C18DDC_1> node = second->f0;
+                Ptr<Object_08C18DDC_1> node = second->node;
                 const u32 head = get_static_ring(game);
                 while (node != head) {
                     if (node->key == key) {

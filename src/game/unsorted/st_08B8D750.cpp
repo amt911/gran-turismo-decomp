@@ -42,10 +42,10 @@ GT_FUNCTION(0x08B8DA64u, Class_08CBEBD8_release_and_delete_slot, Void, (Game &ga
     {
         GT_FRAME(0x10u);
         if (slot == 0u) return;
-        const u32 object = slot->f4;
+        const u32 object = slot->object_id;
         if (object != 0u) {
             call_virtual(game, object, 0u, {object, slot->f0});
-            slot->f4 = 0u;
+            slot->object_id = 0u;
             slot->f0 = 0u;
         }
     }
@@ -54,16 +54,16 @@ GT_FUNCTION(0x08B8DA64u, Class_08CBEBD8_release_and_delete_slot, Void, (Game &ga
 
 // Forwards to the virtual function at +0x30 of the object.
 GT_FUNCTION(0x08B8E500u, func_08B8E500, Word, (Game &game, Ptr<Object_08B8E500> object)) {
-    const Ptr<Object_08B8E500_vtable> vtable = object->f0;
+    const Ptr<Object_08B8E500_vtable> vtable = object->method_table;
     low_word_before(game, vtable);
-    return call_address(game, vtable->f30, {object}).v0;
+    return call_address(game, vtable->method_address, {object}).v0;
 }
 
 // Calls the virtual function at +0x18 of the object in the second argument, if any, with the object first.
 GT_FUNCTION(0x08B8E65Cu, Class_08CBF598_call_virtual_if_present, Void, (Game &game, Ptr<u32>, Ptr<Object_08B8E65C_1> object)) {
     if (object == 0u) return;
-    const Ptr<Object_08B8E65C_vtable> vtable = object->f0;
-    call_address(game, vtable->f18, {object, object});
+    const Ptr<Object_08B8E65C_vtable> vtable = object->method_table;
+    call_address(game, vtable->method_address, {object, object});
 }
 
 // Releases the two shared-pointer control blocks of the object, the one at +0xC and then the one at +4.
@@ -71,14 +71,14 @@ GT_FUNCTION(0x08B8ED98u, release_shared_blocks_2, Void, (Game &game, Ptr<Object_
     u32 block;
     {
         GT_FRAME(0x10u);
-        release_block(game, self->fC);
-        block = self->f4;
+        release_block(game, self->block_handle);
+        block = self->block;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
     const Ptr<Object_08B8ED98_vtable> vtable = Ptr<Object_08B8ED98_block>(block)->f0;
-    call_address(game, vtable->fC, {block});
+    call_address(game, vtable->method_address, {block});
 }
 
 // Fills *out with a shared pointer {object, control block} to a new 0x48-byte object built from a2, a3 and t0; {0, 0} when
@@ -124,8 +124,8 @@ GT_FUNCTION(0x08B8F2B4u, Class_08CBF440_create_shared_held_object, Word, (Game &
 // Runs 0x08B8FE44 on the two words of the object with a stack buffer, then frees what the first word points to, if anything.
 GT_FUNCTION(0x08B8FF64u, destroy_shared_entry_vector, Void, (Game &game, Ptr<Object_08B8FF64> self)) {
     GT_FRAME(0x20u);
-    destroy_shared_entry_range_2(game, self->f0, self->f4, frame.at(0u));
-    const Ptr<Object_088E884C_1> block = self->f0;
+    destroy_shared_entry_range_2(game, self->begin, self->end, frame.at(0u));
+    const Ptr<Object_088E884C_1> block = self->begin;
     if (block != 0u) gt_libc_free(game, block);
 }
 
@@ -178,14 +178,14 @@ GT_FUNCTION(0x08B93BCCu, find_byte_in_string, Word, (Game &game, Ptr<Object_08B9
 GT_FUNCTION(0x08B93F38u, insert_word_tag_tree_node, Word, (Game &game, Ptr<Object_08B93F38> self, u32 force_left, Ptr<Object_08B93F38_2> parent, Ptr<Object_08B93F38_3> key)) {
     GT_FRAME(0x20u);
     const u32 header = self + 4u;
-    const bool left = force_left != 0u || parent == header || signed_of(key->f0) < parent->f10;
+    const bool left = force_left != 0u || parent == header || signed_of(key->key) < parent->key;
     const Ptr<Object_08B93F38_result> node = static_cast<u32>(gt_libc_malloc(game, 0x18u));
-    const Ptr<Object_08B93F38_entry> entry = address_of(node->f10);
+    const Ptr<Object_08B93F38_entry> entry = address_of(node->entry);
     if (entry != 0u) {
-        const u32 tag = key->f4;
-        const u32 value = key->f0;
+        const u32 tag = key->tag;
+        const u32 value = key->key;
         put(game, node + 0x10u, value);
-        entry->f4 = tag;
+        entry->tag = tag;
     }
     tree_insert_and_rebalance(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(parent), header);
     self->f14 += 1u;

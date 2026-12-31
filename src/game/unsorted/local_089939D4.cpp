@@ -43,7 +43,7 @@ GT_FUNCTION(0x089939D4u, assign_named_child_slots, Void, (Game &game, Ptr<Object
     Symbol_from_text(game, &first_name, text_08CA4140);
     Symbol_from_text(game, &second_name, text_08CA4148);
     Symbol_from_text(game, &third_name, text_08CA4154);
-    Ptr<Object_08808D54> entry = object->fF4;
+    Ptr<Object_08808D54> entry = object->entry;
     visible.set(0u, entry);
     for (; entry != 0u; entry = func_08968A38(game, entry), visible.set(0u, entry)) {
         if (entry == skip) continue;

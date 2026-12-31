@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B036F8u, find_nearest_segment_pair, Word,
             local_24[5] = static_cast<u32>(sums >> 32);
             put(game, frame.at(0x90u), static_cast<u32>(sums));
             put(game, frame.at(0x94u), static_cast<u32>(sums >> 32));
-            subtract_vectors(game, &first_vec.f0.x, static_cast<u32>(sums), static_cast<u32>(sums >> 32));
+            subtract_vectors(game, &first_vec.first_vector.x, static_cast<u32>(sums), static_cast<u32>(sums >> 32));
             compute_closest_segment_parameters(game, point_a, &first_vec, source_a, address_of(source_b->f0), &local_4, frame.at(0x08u));
             const u64 part_a = func_08C45EA8(game, address_of(first_vec), local_4);
             local_24[0] = static_cast<u32>(part_a);

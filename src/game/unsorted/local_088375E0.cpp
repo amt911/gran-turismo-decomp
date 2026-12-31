@@ -65,7 +65,7 @@ GT_FUNCTION(0x08837738u, MController_setFFBassist, Void, (Game &game, u32, u32 c
 GT_FUNCTION(0x0899A660u, register_listed_names_2, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     GT_FRAME(0x50u);
     register_singleton_instance_names(game, self);
-    for (Ptr<Object_0899A660_node> node = push_name_list_node(game, 0u); node != 0u; node = node->fC) {
+    for (Ptr<Object_0899A660_node> node = push_name_list_node(game, 0u); node != 0u; node = node->next) {
         String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);

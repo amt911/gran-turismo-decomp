@@ -112,12 +112,12 @@ GT_FUNCTION(0x088D6AD0u, send_confirmation_code, Void, (Game &game, Ptr<Object_0
         }
         if (is_match_confirmed(game, pointer_cast<u32>(Ptr<Object_088E49D8>(slot))) != 0u) {
             const Ptr<Object_088D6AD0_counter> record = object->counter;
-            record->f1B += 1u;
+            record->confirmation_code_count += 1u;
         }
         counter = object->counter;
         slot = object->child;
     }
-    send_code_and_clear_flag(game, slot, Ptr<Object_088D6AD0_counter>(counter)->f1B);
+    send_code_and_clear_flag(game, slot, Ptr<Object_088D6AD0_counter>(counter)->confirmation_code_count);
 }
 
 // (object, a1, a2, a3, t0): word(object + 0x640) zero returns 0. Otherwise 0x088D9B9C(object, a1) gives a record; if its +0x1C is
@@ -134,7 +134,7 @@ GT_FUNCTION(0x088D7658u, forward_slot_call_to_listener, Word, (Game &game, Ptr<O
             return 0u;
         }
         const Ptr<Object_088D7658_record> record = get_slot(game, object, first); result = record;
-        if (record->f1C == 1u) {
+        if (record->call_kind == 1u) {
             tail = true;
             slot = object->race_session.channel.node.f4;
             offset = record->f2E4;
@@ -156,9 +156,9 @@ GT_FUNCTION(0x088D7D04u, withdraw_entry_and_linked, Void, (Game &game, Ptr<Objec
         const u32 scaled = ((index << 7) - (index << 5) - index) << 3;
         const Ptr<Object_088D7D04_record> record = object->slot_table + scaled;
         bool blocked = false;
-        if (object->race_session.channel.node.f4 != 0u && record->f1C == 1u) blocked = true;
+        if (object->race_session.channel.node.f4 != 0u && record->entry_kind == 1u) blocked = true;
         if (!blocked && !(record->f2B4 == 0u && record->f2C8 != 1u)) {
-            const s32 selector = record->f1FC;
+            const s32 selector = record->selector;
             if (selector >= 0) {
                 withdraw_entry(game, object, static_cast<u32>(selector));
                 withdraw_entry(game, object, index);

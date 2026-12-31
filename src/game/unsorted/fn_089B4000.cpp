@@ -131,7 +131,7 @@ GT_FUNCTION(0x089B44E4u, load_localized_sibling_file, Void, (Game &game, Ptr<Obj
             if (length < slash) func_08B5AEDC(game, text_08CA56E8);
             mutate_string_gap(game, pointer_cast<Object_08B8634C>(&text), slash, length - slash, 0u);
         }
-        const u32 formatted = get_language_code(game, g_language_setting->f0);
+        const u32 formatted = get_language_code(game, g_language_setting->language_index);
         gt_libc_snprintf(game, buffer, 0x80u, text_08CA56FC, static_cast<u32>(text), formatted);
         load_file_into_buffer_2(game, self + 0x120u, buffer, 0u, 0xFFFFFFFFu);
         rep = text;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x089B45ECu, mProject_init_and_load_localized_file, Void, (Game &gam
 // mNode_set_low_flags_to_one(this), then load_localized_sibling_file(this); get_string_member(this, x) -> this, after
 // String_copy(this, x + 0x118); func_088C4D20(this) -> func_088C4BA4(this, 0).
 GT_FUNCTION(0x089B47ECu, func_089B47EC, Void, (Game &game, Ptr<Object_089B47EC> self, Ptr<u32> a1)) {
-    String_assign(game, address_of(self->f118), a1);
+    String_assign(game, address_of(self->string), a1);
 }
 
 GT_FUNCTION(0x089B47F4u, mProgressFace_the_class, Word, (Game &game)) {
@@ -600,17 +600,17 @@ GT_FUNCTION(0x089B5830u, mOptionMenu_update_fade_and_marker, Void, (Game &game, 
 }
 
 GT_FUNCTION(0x089B5994u, mOptionMenu_call_member, Word, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_089B5994_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089B5994_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089B5994_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089B5994_slot> slot = object->slots + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -624,16 +624,16 @@ GT_FUNCTION(0x089B59D0u, mOptionMenu_copy_from, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_089B59D0_from> from = address_of(source->f138);
     const Ptr<Object_08B2068C> to = self + 0x138u;
     const u32 second = from->f4;
-    const u32 flag_b = from->fD;
+    const u32 flag_b = from->flag_b;
     const u32 third = from->f8;
     const u32 first = source->f138.f0;
-    const u32 flag_a = from->fC;
+    const u32 flag_a = from->flag_a;
     to->out_of_range = static_cast<u8>(flag_b);
     to->position = second;
     to->end = third;
     to->flag_a = static_cast<u8>(flag_a);
     put(game, self + 0x138u, first);
-    const u32 last = source->f15A;
+    const u32 last = source->last;
     put8(game, self + 0x15Au, static_cast<u8>(last));
 }
 
@@ -803,9 +803,9 @@ GT_FUNCTION(0x089B6BECu, mOptionMenu_copy_selected_item, Void, (Game &game, u32 
         (void)mOptionMenu_holder_from_2(game, address_of(local_0), owner);
         const Ptr<Object_089B6BEC_object_v2> object = local_0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const Ptr<Object_089B6BEC_source> source = holder->f0;
+        const Ptr<Object_089B6BEC_source> source = holder->source;
         if (source == 0u) (void)gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, source->f0->f3C, {source}).v0;
+        const u32 value = call_pointer(game, source->method_table->f3C, {source}).v0;
         object->f15A = value != 0u ? 1u : 0u;
         gt_core_holder_destroy(game, &local_0);
     }
@@ -872,7 +872,7 @@ GT_FUNCTION(0x089B7334u, func_089B7334, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -912,7 +912,7 @@ GT_FUNCTION(0x089B7574u, open_popup_list, Void, (Game &game, Ptr<Object_0896F9DC
         gt_core_holder_destroy(game, &local_4);
         const Ptr<Object_089B7574_listener> listener = self->holder;
         if (listener == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089B7574_methods> methods = listener->f0;
+        const Ptr<Object_089B7574_methods> methods = listener->method_table;
         call_pointer(game, methods->fCC, {listener, address_of(local_C), 1u, address_of(local_10)});
         gt_core_holder_destroy(game, &local_10.core);
         gt_core_holder_destroy(game, &local_C);

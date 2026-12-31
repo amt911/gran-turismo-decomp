@@ -80,12 +80,12 @@ GT_FUNCTION(0x08B896E4u, Class_08CBCFE8_destroy_and_free, Void, (Game &game, Ptr
     if (object == 0u) return;
     gt_core_holder_destroy(game, address_of(object->f2D8));
 
-    const Ptr<Object_08B896E4_wide_vector> wide_vector = address_of(object->f23C);
+    const Ptr<Object_08B896E4_wide_vector> wide_vector = address_of(object->wide_vector);
     func_08B891AC(game, wide_vector->f0, wide_vector->f4);
     const u32 wide = wide_vector->f0;
     if (wide != 0u) free_memory(game, wide);
 
-    const Ptr<Object_08B896E4_narrow_vector> narrow_vector = address_of(object->f230);
+    const Ptr<Object_08B896E4_narrow_vector> narrow_vector = address_of(object->narrow_vector);
     func_08B891BC(game, narrow_vector->f0, narrow_vector->f4);
     const u32 narrow = narrow_vector->f0;
     if (narrow != 0u) free_memory(game, narrow);

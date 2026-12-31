@@ -59,7 +59,7 @@ GT_FUNCTION(0x08AA8FD0u, forward_three_to_held, Void, (Game &game, Ptr<Object_08
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        target = self->f4;
+        target = self->target;
         if (target == 0u) gt_core_null_object_check(game);
     }
     func_08C313A4(game, target, other, first, second);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AA91A0u, forward_three_to_held_3, Void, (Game &game, Ptr<Object_
     Ptr<Object_08AA1C8C> member = 0u;
     {
         GT_FRAME(0x10u);
-        member = self->f4;
+        member = self->member;
         if (member == 0u) gt_core_null_object_check(game);
     }
     func_08C31374(game, member, second, third, fourth);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AA9318u, func_08AA9318, Void, (Game &game, Ptr<Object_08AA9318> 
 // ---- 0x08AA9360: obj = this->+4 (checked); tail 0x08C3132C(obj, arg_word & 0xFFFF). ----
 GT_FUNCTION(0x08AA9360u, forward_halfword_to_held, Void, (Game &game, Ptr<Object_08AA9360> self, u32 arg_word)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AA1A8C> object = self->f4;
+    const Ptr<Object_08AA1A8C> object = self->held_object;
     const u32 arg = arg_word & 0xFFFFu;
     if (object == 0u) gt_core_null_object_check(game);
     frame.close();
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08AA9558u, func_08AA9558, Void, (Game &game, Ptr<Object_08AA9558> 
 
 // ---- 0x08AA95A0: the same shape, tail 0x08C312F4(obj, arg_word & 0xFF). ----
 GT_FUNCTION(0x08AA95A0u, forward_byte_to_held_2, Void, (Game &game, Ptr<Object_08AA95A0> self, u32 arg_word)) {
-    const Ptr<Object_08AA18F0> object = self->f4;
+    const Ptr<Object_08AA18F0> object = self->held_object;
     const u32 arg = arg_word & 0xFFu;
     {
         GT_FRAME(0x10u);
@@ -227,12 +227,12 @@ GT_FUNCTION(0x08AA98E4u, Class_08CD5358_construct, Word, (Game &game, Ptr<Object
     head->string_tree.rightmost.f0 = address_of(head->string_tree);
     head->string_tree.node_colour = 0u;
     head->string_tree.parent.root = 0u;
-    head->string_tree.leftmost.f0 = address_of(head->string_tree);
+    head->string_tree.leftmost.leftmost = address_of(head->string_tree);
     tail->string_tree.rightmost.f0 = address_of(tail->string_tree);
     tail->string_tree.node_colour = 0u;
     tail->string_tree.entry.f0 = 0u;
     tail->string_tree.parent.root = 0u;
-    tail->string_tree.leftmost.f0 = address_of(tail->string_tree);
+    tail->string_tree.leftmost.leftmost = address_of(tail->string_tree);
     self->f20.string_tree.entry.key = 0u;
     self->f20.string_tree.entry.fC = 0u;
     self->f20.string_tree.entry.f8 = 0u;
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08AA9960u, Class_08CD5358_construct_2, Void, (Game &game, Ptr<Obje
     self->f20.string_tree.node_colour = 0u;
     self->f20.string_tree.entry.f0 = 0u;
     self->f20.string_tree.parent.root = 0u;
-    self->f20.string_tree.leftmost.f0 = address_of(self->f20.string_tree);
+    self->f20.string_tree.leftmost.leftmost = address_of(self->f20.string_tree);
     self->f20.string_tree.entry.key = 0u;
     self->f20.string_tree.entry.fC = 0u;
     self->f20.string_tree.entry.f8 = 0u;
@@ -295,14 +295,14 @@ GT_FUNCTION(0x08AAB540u, func_08AAB540, Word, (Game &, Ptr<u32> first)) {
 // call 0x08B88FF8(a0) and reload table = *a0; v0 = (signed byte) table[idx]. Otherwise v0 = -1.
 GT_FUNCTION(0x08AAB548u, func_08AAB548, Word, (Game &game, Ptr<Object_08AAB548> self)) {
     GT_FRAME(0x10u);
-    u32 table = self->f0;
-    const u32 index = self->f4;
+    u32 table = self->table;
+    const u32 index = self->index;
     u32 value = 0xFFFFFFFFu;
     if (index < word(game, table - 0xCu)) {
-        self->f4 = index + 1u;
+        self->index = index + 1u;
         if (static_cast<s32>(word(game, table - 4u)) >= 0) {
             String_leak_hard(game, pointer_cast<u32>(self));
-            table = self->f0;
+            table = self->table;
         }
         value = static_cast<u32>(static_cast<s32>(static_cast<s8>(static_cast<u32>(u8_at(game, (table + index))))));
     }
@@ -535,7 +535,7 @@ GT_FUNCTION(0x08AABD2Cu, stUShort_get_value, Word, (Game &game, Ptr<stUShort> ou
     GT_LOCAL(u32, local_0, 0u);
     Ptr<u16> value = field->f1C;
     if (value == 0) {
-        const Ptr<Object_08AABD2C_node> node = field->f18;
+        const Ptr<Object_08AABD2C_node> node = field->node;
         if (node == 0) gt_core_null_object_check(game);
         value = node->fC;
     }

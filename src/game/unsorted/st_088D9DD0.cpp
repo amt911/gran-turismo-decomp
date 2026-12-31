@@ -46,19 +46,19 @@ GT_FUNCTION(0x088D9DD0u, forward_to_attached_object, Void, (Game &game, Ptr<Obje
 
 // Forwards to the member at self+0x5C8: its virtual slot +0x18 with (member, 0), or 0 without a member.
 GT_FUNCTION(0x088DA820u, call_member_query_with_zero, Word, (Game &game, Ptr<Object_088DA820> self)) {
-    const Ptr<Object_088DA820_member> member = self->f5C8;
+    const Ptr<Object_088DA820_member> member = self->member;
     if (member == 0u) return 0u;
-    const Ptr<Object_088DA820_table> table = member->f0;
-    const u32 method = table->f18;
+    const Ptr<Object_088DA820_table> table = member->table;
+    const u32 method = table->method;
     return call_pointer(game, method, {member, 0u}).v0;
 }
 
 // Forwards to the member at self+0x5C8: its virtual slot +0x3C with (member, 0), or 0 without a member.
 GT_FUNCTION(0x088DA850u, call_member_method_with_zero, Word, (Game &game, Ptr<Object_088DA850> self)) {
-    const Ptr<Object_088DA850_member> member = self->f5C8;
+    const Ptr<Object_088DA850_member> member = self->member;
     if (member == 0u) return 0u;
     const Ptr<Object_088DA850_table> table = member->f0;
-    const u32 method = table->f3C;
+    const u32 method = table->method;
     return call_pointer(game, method, {member, 0u}).v0;
 }
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088DA9E0u, get_slot_value_or_minus_one, Word, (Game &game, Ptr<Obj
     u32 best = 0xFFFFFFFFu;
     if (func_088D9F80(game, self) != 0u) {
         const Ptr<Object_088DA9E0_entry> entry = self->slot_table + offset;
-        const u32 value = entry->f1FC;
+        const u32 value = entry->slot_value;
         best = signed_of(value) > signed_of(best) ? value : best;
     }
     return best;

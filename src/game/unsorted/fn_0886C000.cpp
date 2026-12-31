@@ -434,7 +434,7 @@ GT_FUNCTION(0x0886F710u, construct_indexed_member, Void, (Game &game, Ptr<Object
         object->f13C = 0u;
         object->f140 = 0u;
         self->child = object;
-        if (g_08D752F0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D752F0))) != 0u) {
+        if (g_08D752F0->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D752F0))) != 0u) {
             g_08D752F8 = methods_08CBF810;
             cxa_guard_release(game, &g_08D752F0);
         }

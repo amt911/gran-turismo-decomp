@@ -223,7 +223,7 @@ GT_FUNCTION(0x08884314u, reset_records_for_constructed_object, Void, (Game &game
     self->f16E8 = 1.0f;
     self->f16EC = with_bit_field(flags, 0u, 0u, 2u) | 4u;
     self->handle = 0xFFFFFFFFu;
-    self->f16E0 = 0u;
+    self->flags = 0u;
     self->active_node = 0u;
     self->f16F4 = 0u;
     self->angle = 0.0f;

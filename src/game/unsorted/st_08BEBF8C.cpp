@@ -42,17 +42,17 @@ using namespace st_08BEBF8C;
 // to self and returns self.
 GT_FUNCTION(0x08BEBF8Cu, Class_08CCDA98_copy_member_chain_result, Word, (Game &game, Ptr<Object_08BEBF8C> self, Ptr<Object_08BEBF8C_1> holder, u32 base)) {
     GT_FRAME(0x10u);
-    const u32 first_tag = holder->f18;
-    const u32 first_base = holder->f14;
+    const u32 first_tag = holder->first_tag;
+    const u32 first_base = holder->first_base;
     const Ptr<Object_08BEBF8C_first_argument> first_argument = base + static_cast<u32>(signed_of(first_tag) >> 1);
     u32 first_target = first_base;
-    if ((first_tag & 1u) != 0u) first_target = word(game, first_argument->f0 + first_base);
+    if ((first_tag & 1u) != 0u) first_target = word(game, first_argument->method_table + first_base);
     const u32 first = call_pointer(game, first_target, {first_argument, first_base}).v0;
-    const u32 second_tag = holder->f20;
-    const u32 second_base = holder->f1C;
+    const u32 second_tag = holder->second_tag;
+    const u32 second_base = holder->second_base;
     const Ptr<Object_08BEBF8C_second_argument> second_argument = first + static_cast<u32>(signed_of(second_tag) >> 1);
     u32 second_target = second_base;
-    if ((second_tag & 1u) != 0u) second_target = word(game, second_argument->f0 + second_base);
+    if ((second_tag & 1u) != 0u) second_target = word(game, second_argument->method_table + second_base);
     const Ptr<Object_08BEBF8C_second> second = call_pointer(game, second_target, {second_argument, first}).v0;
     const u32 second_first_word = second->f0;
     self->f0 = second_first_word;
@@ -143,14 +143,14 @@ GT_FUNCTION(0x08BF1080u, erase_float_pairs, Void, (Game &game, Ptr<Object_089E84
 // when it was not empty, and the vector takes the new begin, end and capacity. Returns v0 as the asm leaves it.
 GT_FUNCTION(0x08BF15D4u, insert_float_pair, Void, (Game &game, Ptr<Object_08BF15D4> vector, Ptr<Object_08BF15D4_1> slot, Ptr<Object_08BF15D4_2> pair)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08BF15D4_end> end = vector->f4;
-    const u32 capacity = vector->f8;
+    const Ptr<Object_08BF15D4_end> end = vector->end;
+    const u32 capacity = vector->capacity;
     if (end != capacity) {
         if (end != 0u) {
             end->f0 = word(game, end - 8u);
             end->f4 = word(game, end - 4u);
         }
-        vector->f4 = end + 8u;
+        vector->end = end + 8u;
         const u32 pair_low = pair->f0;
         const u32 pair_high = pair->f4;
         const s32 shift = signed_of(end - 8u - slot) >> 3;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08BF15D4u, insert_float_pair, Void, (Game &game, Ptr<Object_08BF15
         slot->f0 = pair_low;
         return;
     }
-    u32 count = static_cast<u32>(signed_of(end - vector->f0) >> 3);
+    u32 count = static_cast<u32>(signed_of(end - vector->begin) >> 3);
     if (count == 0x1FFFFFFFu) count = static_cast<u32>(throw_length_error(game, text_08CA43E0));
     u32 bytes = 8u;
     if (count != 0u) {
@@ -176,19 +176,19 @@ GT_FUNCTION(0x08BF15D4u, insert_float_pair, Void, (Game &game, Ptr<Object_08BF15
         bytes = doubled < count ? 0xFFFFFFF8u : doubled << 3;
     }
     const Ptr<Object_08BF1070> storage = static_cast<u32>(gt_libc_memalign(game, 0x10u, bytes));
-    const Ptr<Object_08BF15D4_position> position = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(vector->f0), slot, storage);
+    const Ptr<Object_08BF15D4_position> position = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(vector->begin), slot, storage);
     if (position != 0u) {
         position->f0 = pair->f0;
         position->f4 = pair->f4;
     }
-    const Ptr<Object_08BF15D4_end> moved_end = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(slot), vector->f4, address_of(position->f8));
-    func_08BF1070(game, vector->f0, vector->f4);
-    const Ptr<Object_08BF1070> old_begin = vector->f0;
+    const Ptr<Object_08BF15D4_end> moved_end = copy_float_pairs_for_insertion(game, pointer_cast<Object_08BF114C>(slot), vector->end, address_of(position->f8));
+    func_08BF1070(game, vector->begin, vector->end);
+    const Ptr<Object_08BF1070> old_begin = vector->begin;
     if (old_begin != 0u) gt_libc_free(game, old_begin);
     const u32 new_capacity = storage + bytes;
-    vector->f8 = new_capacity;
-    vector->f4 = moved_end;
-    vector->f0 = storage;
+    vector->capacity = new_capacity;
+    vector->end = moved_end;
+    vector->begin = storage;
 }
 
 // Looks up the two indexed targets of the lookup object `self` through the words of `source` and calls the second with the
@@ -198,17 +198,17 @@ GT_FUNCTION(0x08BF4728u, Class_08CCE730_get_indexed_float, Word, (Game &game, Pt
     GT_FRAME(0x30u);
     const u32 converted = get_held_integer(game, unconverted_value);
     const u32 base = source->f0;
-    const u32 first_tag = self->f18;
-    const u32 first_base = self->f14;
+    const u32 first_tag = self->first_tag;
+    const u32 first_base = self->first_base;
     const Ptr<Object_08BF4728_first_argument> first_argument = base + static_cast<u32>(signed_of(first_tag) >> 1);
     u32 first_target = first_base;
-    if ((first_tag & 1u) != 0u) first_target = word(game, first_argument->f0 + first_base);
+    if ((first_tag & 1u) != 0u) first_target = word(game, first_argument->method_table + first_base);
     const u32 first = call_address(game, first_target, {first_argument, first_tag, first_base, first_target}).v0;
-    const u32 second_tag = self->f20;
-    const u32 second_base = self->f1C;
+    const u32 second_tag = self->second_tag;
+    const u32 second_base = self->second_base;
     const Ptr<Object_08BF4728_second_argument> second_argument = first + static_cast<u32>(signed_of(second_tag) >> 1);
     u32 second_target = second_base;
-    if ((second_tag & 1u) != 0u) second_target = word(game, second_argument->f0 + second_base);
+    if ((second_tag & 1u) != 0u) second_target = word(game, second_argument->method_table + second_base);
     low_word_before(game, second_target);
     const float picked = call_pointer(game, second_target, {second_argument, converted}).f0;
     GT_LOCAL(u32, text, 0u);

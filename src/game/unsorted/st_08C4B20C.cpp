@@ -17,10 +17,10 @@ GT_FUNCTION(0x08C4B20Cu, fill_halfword_pairs_2, Void, (Game &game, Ptr<Object_08
     u32 done = 0u;
     do {
         if (destination != 0u) {
-            const u32 low = source->f0;
-            const u32 high = source->f2;
-            destination->f0 = low;
-            destination->f2 = high;
+            const u32 low = source->low;
+            const u32 high = source->high;
+            destination->low = low;
+            destination->high = high;
               // v0 keeps the first halfword loaded, not the second
         }
         ++done;

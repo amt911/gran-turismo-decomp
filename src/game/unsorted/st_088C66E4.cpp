@@ -75,7 +75,7 @@ GT_FUNCTION(0x088C66E4u, advance_position_by_angle_error, Float, (Game &game, Pt
     low_word_before(game, node->f0);
     const float heading = call_address(game, node_method, {node, frame.at(0x18u), frame.at(0x0u), 0u, extra_low, extra_high}, {angle}).f0;
     const Ptr<Object_088C66E4_table> table = object->f0;
-    const u32 step_method = table->f14;
+    const u32 step_method = table->step_method;
     float difference = angle - heading;
     low_word_before(game, step_method);
     const float step = call_pointer(game, step_method, {object, table}).f0;
@@ -99,14 +99,14 @@ GT_FUNCTION(0x088C6B34u, find_key_interval, Word, (Game &game, Ptr<Object_088C6B
     GT_FRAME(0x40u);
     const u32 count = table->count;
     const Ptr<Object_088C6B34_first_record> first_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), 0u);
-    if (value < first_record->f14) {
+    if (value < first_record->key) {
         lower_out->index = count - 1u;
         upper_out->f0 = 0u;
         return 1u;
     }
     const u32 final_index = count - 1u;
     const Ptr<Object_088C6B34_final_record> final_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), final_index);
-    if (final_record->f14 <= value) {
+    if (final_record->key <= value) {
         lower_out->index = final_index;
         upper_out->f0 = 0u;
         return 2u;
@@ -127,9 +127,9 @@ GT_FUNCTION(0x088C6B34u, find_key_interval, Word, (Game &game, Ptr<Object_088C6B
                 u32 lower = upper - 1u;
                 if (signed_of(lower) < 0) lower += count;
                 const Ptr<Object_088C6B34_lower_record> lower_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), lower);
-                if (!(value < lower_record->f14)) {
+                if (!(value < lower_record->key)) {
                     const Ptr<Object_088C6B34_upper_record> upper_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), upper);
-                    if (!(upper_record->f14 <= value)) {
+                    if (!(upper_record->key <= value)) {
                         lower_out->index = lower;
                         upper_out->f0 = upper;
                         return 3u;
@@ -162,19 +162,19 @@ GT_FUNCTION(0x088C75C4u, relocate_and_rotate_records, Void, (Game &game, Ptr<Obj
         if (offset != 0u) {
             const Ptr<Object_088C75C4_block> block = offset + object->f4;
             *slot = block;
-            const u32 records = block->f0;
+            const u32 records = block->record_count;
             if (records == 0u) {
                 *slot = 0u;
             } else if (signed_of(records) > 0) {
-                Ptr<Object_088C75C4_record> record = address_of(block->f40);
+                Ptr<Object_088C75C4_record> record = address_of(block->first_record);
                 u32 done = 0u;
                 do {
-                    const float x = record->f4;
-                    const float y = record->f8;
+                    const float x = record->x;
+                    const float y = record->y;
                     const float heading = record->f24;
                     ++done;
-                    record->f4 = -x;
-                    record->f8 = -y;
+                    record->x = -x;
+                    record->y = -y;
                     record->f24 = heading + float_of(0x40490FDBu);
                     ++record;
                 } while (records != done);
@@ -286,10 +286,10 @@ GT_FUNCTION(0x088CB668u, compute_placement_position, Void, (Game &game, Ptr<Obje
     GT_FRAME(0xD0u);
     const u32 matrix = frame.at(0x10u);
     const u32 request = frame.at(0x48u);
-    const Ptr<Object_088CB668_holder_table> holder_table = holder->f0;
+    const Ptr<Object_088CB668_holder_table> holder_table = holder->holder_table;
     const u32 field_5F0 = self->f5F0;
     const u32 field_5F4 = self->f5F4;
-    const u32 lookup = holder_table->f1C;
+    const u32 lookup = holder_table->lookup;
     const u32 object = call_pointer(game, lookup, {holder, self->id}).v0;
     if (object == 0u) return;
     call_virtual(game, object, 0x10u, {object, frame.at(0x0u)});

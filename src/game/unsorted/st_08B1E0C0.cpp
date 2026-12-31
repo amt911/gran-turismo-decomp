@@ -139,7 +139,7 @@ GT_FUNCTION(0x08B1FC10u, insert_node_before_2, Void, (Game &game, Ptr<Object_08B
     node->next = before;
     node->prev = prev;
     if (prev != 0u) prev->next = node;
-    else list->f4 = node;
+    else list->head = node;
     before->prev = node;
 }
 
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B20878u, is_at_range_end, Word, (Game &game, Ptr<Object_08B20878
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (self->fC == 0u) {
-        const u32 next = self->f0 + 1u;
+        const u32 next = self->index + 1u;
         result = 1u;
         if (signed_of(next) < signed_of(self->f8)) {
             const u32 answer = func_08B20824(game);

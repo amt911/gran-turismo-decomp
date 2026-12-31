@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A4DB60u, draw_formatted_text, Void, (Game &game, Ptr<Object_08A4
 GT_FUNCTION(0x08A4FD54u, destroy_string_and_arrays, Void, (Game &game, Ptr<Object_08A4FD54> self)) {
     GT_FRAME(0x20u);
     free_owned_arrays(game, pointer_cast<Object_08A4F6EC>(self));
-    const u32 head = self->f0;
+    const u32 head = self->head;
     const u32 node = head - 0xCu;
     if (node == data_shared_empty_cell) {
         return;

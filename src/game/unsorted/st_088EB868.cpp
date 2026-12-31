@@ -51,18 +51,18 @@ GT_FUNCTION(0x088EB868u, apply_helper_id, Word, (Game &game, Ptr<Object_088EB868
     u32 value = 0u;
     {
         GT_FRAME(0x10u);
-        u32 helper = self->f538;
+        u32 helper = self->helper;
         const u32 current = call_virtual(game, helper, 0x90u, {helper}).v0;
         const u32 matches = current == id ? 1u : 0u;
-        self->f522 = matches;
+        self->matches = matches;
         func_088EF438(game);
-        helper = self->f538;
+        helper = self->helper;
         if (call_virtual(game, helper, 0xA0u, {helper}).v0 != 0u) {
-            helper = self->f538;
+            helper = self->helper;
             call_virtual(game, helper, 0x84u, {helper, static_cast<u32>(self->f558)});
-            helper = self->f538;
+            helper = self->helper;
             call_virtual(game, helper, 0x84u, {helper, static_cast<u32>(self->f55C)});
-            helper = self->f538;
+            helper = self->helper;
             call_virtual(game, helper, 0x58u, {helper, self->fA8});
         }
         const Ptr<Object_088EB868_found> found = call_virtual(game, self, 0x50u, {self, id}).v0;
@@ -89,9 +89,9 @@ GT_FUNCTION(0x088EBCBCu, store_value_and_update_child, Word, (Game &game, u32, u
 GT_FUNCTION(0x088EBCFCu, store_value_and_member_result, Word, (Game &game, u32, u32 value, Ptr<Object_088EBCFC_2> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    const u32 helper = self->f538;
+    const u32 helper = self->helper;
     self->f55C = value;
-    self->f11C = (result = call_virtual(game, helper, 0x74u, {helper}).v0);
+    self->helper_result = (result = call_virtual(game, helper, 0x74u, {helper}).v0);
     return result;
 }
 
@@ -102,13 +102,13 @@ GT_FUNCTION(0x088EBFDCu, poll_helper_with_timeout, Word, (Game &game, Ptr<Object
     const Ptr<Object_08B099A4> manager = func_08B0979C(game);
     const u32 count = get_timeout(game, manager, 0u);
     const u32 limit = count * 60u;
-    u32 helper = self->f538;
+    u32 helper = self->helper;
     u32 elapsed = 0u;
     u32 result = 3u;
     if (call_virtual(game, helper, 0xA4u, {helper, count * 64u}).v0 != 0u) {
         self->f560 = 0u;
     } else {
-        helper = self->f538;
+        helper = self->helper;
         const u32 ready = call_virtual(game, helper, 0xB4u, {helper}).v0;
         elapsed = self->f560;
         result = 0u;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x088ECFB0u, service_current_slot, Void, (Game &game, Ptr<Object_088
     {
         GT_FRAME(0x10u);
         const u32 current = self->current_slot_index;
-        const u32 id = slot->f84;
+        const u32 id = slot->id;
         if (current != id) {
             return;
         }
@@ -170,11 +170,11 @@ GT_FUNCTION(0x088ECFB0u, service_current_slot, Void, (Game &game, Ptr<Object_088
             dispatch = true;
         } else {
             gt_libc_page_heap_heap_lock(game, lock);
-            const s32 pending = slot->f89;
+            const s32 pending = slot->pending;
             if (pending != 0) {
                 const u32 callback = self->callback;
                 if (callback != 0u) call_pointer(game, callback, {slot, self->f1FC});
-                slot->f89 = 0u;
+                slot->pending = 0u;
             }
         }
     }
@@ -194,7 +194,7 @@ GT_FUNCTION(0x088ED088u, send_packed_record_to_host, Word, (Game &game, Ptr<Obje
     put16(game, frame.at(8u), halfword);
     put8(game, frame.at(0xAu), first_byte);
     put8(game, frame.at(0xBu), second_byte);
-    const u32 helper = self->f538;
+    const u32 helper = self->helper;
     return call_virtual(game, helper, 0xF4u, {helper, 0u, 0xFFFFFFFFu, 5u, frame.at(0u), 0x10u}).v0;
 }
 
@@ -234,7 +234,7 @@ GT_FUNCTION(0x088EEEB8u, copy_all_internal_buffers, Void, (Game &game, Ptr<Objec
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         for (u32 offset = 0u; offset != 0x240u; offset += 0x90u) {
-            copy_between_internal_buffers(game, self->f4 + offset);
+            copy_between_internal_buffers(game, self->buffer_base + offset);
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);

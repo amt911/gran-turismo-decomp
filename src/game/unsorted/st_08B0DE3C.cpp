@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B0EE34u, run_file_request_kind_nine, Void, (Game &game, Ptr<Obje
         const u32 tail_middle = word(game, object + 0xDCu);
         const u32 tail_end = word(game, object + 0xE0u);
         record->f30 = word(game, object + 0xD8u);
-        record->f34 = tail_middle;
+        record->tail_middle = tail_middle;
         record->f38 = tail_end;
         func_08B0EA58(game, object);
     }
@@ -110,8 +110,8 @@ GT_FUNCTION(0x08B0F608u, run_file_request_kind_five, Void, (Game &game, Ptr<Obje
         const u32 tail_middle = word(game, object + 0xDCu);
         const u32 tail_end = word(game, object + 0xE0u);
         record->f30 = word(game, object + 0xD8u);
-        record->f34 = tail_middle;
-        record->f38 = tail_end;
+        record->tail_middle = tail_middle;
+        record->tail_end = tail_end;
         func_08B0EA58(game, object);
     }
     Class_08CD7C08_destroy(game, pointer_cast<Object_08B0DBF8>(&local_0));
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B0F840u, create_and_setup_record, Word, (Game &game, u32 first, 
         const Ptr<Object_08C3C65C> owner = word(game, record + 0x54u);
         const Ptr<Object_08B0F840_item> item = call_virtual(game, owner, 8u, {owner}).v0;
         item->f30 = 0u;
-        item->f14 = mode;
+        item->mode = mode;
         item->f28 = value->f0;
         item->f2C = value->f4;
         put(game, record + 0x7Cu, 0u);

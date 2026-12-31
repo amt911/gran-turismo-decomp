@@ -123,7 +123,7 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
-        out->f4 = instance;
+        out->instance = instance;
     }
     return init_suspension_records(game);
 }
@@ -159,13 +159,13 @@ GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088
     render::pop_matrix(game);
 
     constexpr Ptr<Object_088F6FC8_origin> origin = &g_viewport_origin;
-    const u32 origin_x = origin->f0;
-    const u32 origin_y = origin->f4;
-    const u32 origin_z = origin->f8;
-    const u32 origin_w = origin->fC;
+    const u32 origin_x = origin->origin_x;
+    const u32 origin_y = origin->origin_y;
+    const u32 origin_z = origin->origin_z;
+    const u32 origin_w = origin->origin_w;
     for (u32 row = 0u; row < 2u; ++row) {
         for (u32 column = 0u; column < 4u; ++column) {
-            camera->fC0[row * 4u + column] = word(game, camera + column * 0x10u + row * 4u);
+            camera->matrix_2x4[row * 4u + column] = word(game, camera + column * 0x10u + row * 4u);
         }
     }
     put(game, frame.at(0x18u), origin_z);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088
     const float depth_minus = depth - 1.0f;
     for (u32 row = 0u; row < 3u; ++row) {
         for (u32 column = 0u; column < 3u; ++column) {
-            camera->fEC[row * 3u + column] = word(game, camera + 0x40u + column * 0x10u + row * 4u);
+            camera->matrix_3x3[row * 3u + column] = word(game, camera + 0x40u + column * 0x10u + row * 4u);
         }
     }
     camera->f130 = 0.01f;
@@ -190,8 +190,8 @@ GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088
     const float depth_plus = depth + 1.0f;
     if (!(depth_plus == 0.0f)) camera->f134 = camera->f38 / depth_plus;
 
-    s32 width = viewport->f4;
-    s32 height = viewport->f8;
+    s32 width = viewport->width;
+    s32 height = viewport->height;
     float width_value = static_cast<float>(width);
     if (width <= 0) {
         width_value = 1.0f;
@@ -209,14 +209,14 @@ GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088
     if (scale_x == 0.0f) {
         near_plane = camera->f130;
     } else {
-        const float offset = camera->f20;
+        const float offset = camera->offset;
         near_plane = camera->f130;
         right = psp_mul(near_plane, offset + 1.0f) / scale_x;
         left = psp_mul(offset - 1.0f, near_plane) / scale_x;
         span_x = right - left;
         sum_x = left + right;
     }
-    const float scale_y = camera->f14;
+    const float scale_y = camera->scale_y;
     float bottom = -1.0f, top = 1.0f, span_y = 2.0f, sum_y = 0.0f;
     if (!(scale_y == 0.0f)) {
         const float offset = camera->f24;
@@ -230,24 +230,24 @@ GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088
     const u32 eye_y = word(game, frame.at(4u));
     const u32 eye_z = word(game, frame.at(8u));
     const u32 eye_x = word(game, frame.at(0u));
-    camera->fE4 = eye_y;
-    camera->fE0 = eye_x;
-    camera->fE8 = eye_z;
-    camera->f148 = static_cast<u32>(width);
-    camera->f14C = static_cast<u32>(height);
-    camera->f114 = sum_x;
-    camera->f11C = sum_y;
-    camera->f110 = span_x;
-    camera->f118 = span_y;
+    camera->eye_y = eye_y;
+    camera->eye_x = eye_x;
+    camera->eye_z = eye_z;
+    camera->width = static_cast<u32>(width);
+    camera->height = static_cast<u32>(height);
+    camera->sum_x = sum_x;
+    camera->sum_y = sum_y;
+    camera->span_x = span_x;
+    camera->span_y = span_y;
     camera->f120 = 1.0f;
     if (!(near_width == 0.0f)) camera->f120 = span_x / near_width;
     const float near_height = psp_mul(near_plane, height_value);
     camera->f124 = 1.0f;
     if (!(near_height == 0.0f)) camera->f124 = span_y / near_height;
-    camera->f138 = left;
+    camera->left = left;
     camera->f13C = right;
-    camera->f140 = bottom;
-    camera->f144 = top;
+    camera->bottom = bottom;
+    camera->top = top;
     camera->f128 = 90.0f;
     camera->f12C = 1.0f;
     if (!(scale_y == 0.0f)) {
@@ -269,14 +269,14 @@ GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088
 GT_FUNCTION(0x088F7440u, run_state_camera_handler, Void, (Game &game, u32 object, Ptr<Object_088F6FC8> camera, u32 flag)) {
     constexpr Ptr<Object_088F7440_entry> table = pointer_cast<Object_088F7440_entry>(method_08CDD794);
     const Ptr<Object_088F7440_entry> entry = table + u8_at(game, object + 0x100u) * 8u;
-    u32 target = entry->f0;
-    const u32 flags = entry->f4;
+    u32 target = entry->target;
+    const u32 flags = entry->flags;
     if (target == 0u) return;
     const s32 adjustment = signed_of(flags) >> 1;
     object += static_cast<u32>(adjustment);
     if ((flags & 1u) != 0u) {
         const Ptr<Object_088F7440_slot> slot = word(game, object) + target;
-        target = slot->f0;
+        target = slot->target;
     }
     call_address(game, target, {object, camera, flag & 0xFFu});
 }

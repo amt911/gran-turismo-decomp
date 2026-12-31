@@ -44,7 +44,7 @@ using namespace st_08924690;
 // when the key is not there, the first pair's value.
 GT_FUNCTION(0x0893641Cu, find_table_value_with_fallback, Word, (Game &game, u32, u32 key)) {
     const Ptr<Object_0893641C_table> table = &g_lookup_table_with_fallback;
-    const u32 first_key = table->f0;
+    const u32 first_key = table->first_key;
     const u32 fallback = table->f4;
     if (first_key == 0xFFFFFFFFu) {
         return fallback;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x0893641Cu, find_table_value_with_fallback, Word, (Game &game, u32,
     u32 index = 0u;
     for (u32 entry_key = first_key; entry_key != key;) {
         ++index;
-        entry_key = table[index].f0;
+        entry_key = table[index].first_key;
         if (entry_key == 0xFFFFFFFFu) {
             return fallback;
         }

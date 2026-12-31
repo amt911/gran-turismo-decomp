@@ -136,20 +136,20 @@ GT_FUNCTION(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C
         return 0xFFFFFFFFu;
     }
     u32 index = 0u;
-    for (Ptr<Object_08B2FC48_node> node = list; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B2FC48_node> node = list; node != 0u; node = node->next) {
         if (index == limit) {
             return 0xFFFFFFFFu;
         }
         const Ptr<Object_08B2FC48_1> record = records + index * 0x98u;
-        const Ptr<Object_08838DA8_1> key = address_of(node->f4);
+        const Ptr<Object_08838DA8_1> key = address_of(node->key);
         gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x98u);
-        record->f0 = unaligned_word(game, key);
+        record->key_low = unaligned_word(game, key);
         put8(game, record + 4u, key->fifth_key_byte);
         const u32 last_key_byte = key->sixth_key_byte;
         record->f8 = 0xFFFFFFFFu;
         put8(game, record + 5u, last_key_byte);
-        const u32 key_high = record->f4;
-        const u32 key_low = record->f0;
+        const u32 key_high = record->key_high;
+        const u32 key_low = record->key_low;
         for (u32 slot = 0u; slot != 16u; ++slot) {
             const u32 row = self + slot * 0x98u;
             if (word(game, row + 0x928u) == key_low && word(game, row + 0x92Cu) == key_high) {
@@ -158,12 +158,12 @@ GT_FUNCTION(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C
             }
         }
         if (only_known != 0u && record->f8 == 0xFFFFFFFFu) continue;
-        if (gt_libc_memcmp(game, key, self + 0xA0u, 6u) == 0u) record->f90 = 1u;
+        if (gt_libc_memcmp(game, key, self + 0xA0u, 6u) == 0u) record->matched = 1u;
         if (wants_names != 0u) {
-            if (record->f90 != 0u) {
-                libc_strncpy(game, address_of(record->f10), address_of(self->name_buffer), 0x80u);
+            if (record->matched != 0u) {
+                libc_strncpy(game, address_of(record->name), address_of(self->name_buffer), 0x80u);
             } else if (platform::net_adhocctl_get_name_by_addr(game, key, address_of(local_4)) >= 0) {
-                libc_strncpy(game, address_of(record->f10), &local_4, 0x80u);
+                libc_strncpy(game, address_of(record->name), &local_4, 0x80u);
             }
         }
         ++index;

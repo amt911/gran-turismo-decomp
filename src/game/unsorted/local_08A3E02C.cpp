@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
     const Ptr<Object_08A3E02C_native_table> native_table = table->f0;
     u32 count;
     if (native_table != 0u) count = native_table->fC;
-    else count = swap_bytes(table->f4->fC);
+    else count = swap_bytes(table->swapped_table->fC);
 
     ArrayObject_make(game, &outer, count);
     if (static_cast<s32>(count) > 0) {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
             const u32 entry_offset = index << 4;
             u32 name;
             if (table->f0 != 0u) name = word(game, table->f0 + entry_offset + 0x10u);
-            else name = swap_bytes(word(game, table->f4 + entry_offset + 0x20u));
+            else name = swap_bytes(word(game, table->swapped_table + entry_offset + 0x20u));
             String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, allocator);
             StringObject_make(game, &text_cell, &text);
             if (first_slot != address_of(text_cell)) (void)gt_core_holder_reset(game, first_slot, text_cell);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
             const u32 second_slot = word(game, word(game, pair_value) + 0x14u) + 4u;
             u32 number;
             if (table->f0 != 0u) number = word(game, table->f0 + entry_offset + 0x18u);
-            else number = swap_bytes(word(game, table->f4 + entry_offset + 0x28u));
+            else number = swap_bytes(word(game, table->swapped_table + entry_offset + 0x28u));
             new_long_holder_from_words(game, &int_cell, 0u, number, static_cast<u32>(static_cast<s32>(number) >> 31));
             if (second_slot != address_of(int_cell)) (void)gt_core_holder_reset(game, second_slot, int_cell);
             gt_core_holder_destroy(game, &int_cell);

@@ -217,8 +217,8 @@ GT_FUNCTION(0x08BCCDE4u, Class_08CC51A8_destroy, Void, (Game &game, Ptr<Object_0
         RecursiveLock_release(game, address_of(owner->lock));
         if (released != 0u) call_virtual(game, released, 8u, {released});
         if (block != 0u) {
-            const Ptr<Object_08BCCDE4_table> table = block->f0;
-            const u32 target = table->f0;
+            const Ptr<Object_08BCCDE4_table> table = block->table;
+            const u32 target = table->target;
             frame.close();
             low_word_before(game, table);
             call_address(game, target, {block, released});
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08BCDF6Cu, Class_08CC4DB8_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCDFACu, Class_08CC4D68_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCDFAC_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08BCDFACu, Class_08CC4D68_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCDFECu, Class_08CC4CA8_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCDFEC_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08BCDFECu, Class_08CC4CA8_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE02Cu, Class_08CC49D8_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE02C_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -285,7 +285,7 @@ GT_FUNCTION(0x08BCE02Cu, Class_08CC49D8_make_record_handle_at_offset, Word, (Gam
 GT_FUNCTION(0x08BCE06Cu, Class_08CC4918_make_record_handle_at_index, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE06C_1> source, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const u32 byte_index = index << 2;
-    const u32 offset = source->fC;
+    const u32 offset = source->offset;
     self->f0 = 0u;
     const u32 start = base + offset + byte_index;
     self->f4 = 0u;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08BCE06Cu, Class_08CC4918_make_record_handle_at_index, Word, (Game
 
 GT_FUNCTION(0x08BCE0B4u, Class_08CC4878_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE0B4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08BCE0B4u, Class_08CC4878_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE0F4u, Class_08CC4828_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE0F4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -318,7 +318,7 @@ GT_FUNCTION(0x08BCE0F4u, Class_08CC4828_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE134u, Class_08CC47D8_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE134_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -340,7 +340,7 @@ GT_FUNCTION(0x08BCE174u, Class_08CC4788_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE1B4u, Class_08CC4738_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE1B4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -351,7 +351,7 @@ GT_FUNCTION(0x08BCE1B4u, Class_08CC4738_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE1F4u, Class_08CC46E8_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE1F4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -362,7 +362,7 @@ GT_FUNCTION(0x08BCE1F4u, Class_08CC46E8_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE234u, Class_08CC4698_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE234_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -373,7 +373,7 @@ GT_FUNCTION(0x08BCE234u, Class_08CC4698_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE274u, Class_08CC4648_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE274_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -384,7 +384,7 @@ GT_FUNCTION(0x08BCE274u, Class_08CC4648_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE2B4u, Class_08CC45F8_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE2B4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08BCE2B4u, Class_08CC45F8_make_record_handle_at_offset, Word, (Gam
 
 GT_FUNCTION(0x08BCE2F4u, Class_08CC4538_make_record_handle_at_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE2F4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -408,7 +408,7 @@ GT_FUNCTION(0x08BCE2F4u, Class_08CC4538_make_record_handle_at_offset, Word, (Gam
 GT_FUNCTION(0x08BCE334u, Class_08CC4400_make_record_handle_at_index, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE334_1> source, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const u32 byte_index = index << 2;
-    const u32 offset = source->fC;
+    const u32 offset = source->offset;
     self->f0 = 0u;
     const u32 start = base + offset + byte_index;
     self->f4 = 0u;
@@ -442,17 +442,17 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
     };
 
     types->f0 = 0xFFFFFFFFu;  // status: negative = no header read
-    types->f4.f0 = kEmptyText;
-    types->f4.end = 0u;
-    types->f4.capacity = 0u;
-    types->f4.fC = 0u;
+    types->text.f0 = kEmptyText;
+    types->text.end = 0u;
+    types->text.capacity = 0u;
+    types->text.fC = 0u;
     put8(game, types + 0x14u, 0u);
 
     // Releases the type table: the records, their storage, and the name.
     const auto release_types = [&]() {
-        destroy_named_list_range_2(game, pointer_cast<Object_08BBF734>(types->f4.end), types->f4.capacity);
-        if (types->f4.end != 0u) gt_libc_free(game, types->f4.end);
-        release_string(address_of(types->f4), kEmptyRep, 0x08B93554u, sp(0u));
+        destroy_named_list_range_2(game, pointer_cast<Object_08BBF734>(types->text.end), types->text.capacity);
+        if (types->text.end != 0u) gt_libc_free(game, types->text.end);
+        release_string(address_of(types->text), kEmptyRep, 0x08B93554u, sp(0u));
     };
 
     // The value tagged by the stream, filled in by the cases below.
@@ -478,7 +478,7 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
                         text[index] = *header;
                         ++header;
                     }
-                    assign_shared_string(game, address_of(types->f4), sp(0x34u));  // the type table's name
+                    assign_shared_string(game, address_of(types->text), sp(0x34u));  // the type table's name
                     release_string(sp(0x34u), kEmptyRep, 0x08B93554u, sp(0x10u));
 
                     // ---- 0x08BCE4AC: the 0x14-byte type records
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
     }
 
     Ptr<u8> cursor = position;
-    position_at->f0 = cursor;
+    position_at->cursor = cursor;
     if (signed_of(types->f0) < 0) {  // 0x08BCE8E8: no header, nothing to read
         release_types();
         return cursor;
@@ -582,13 +582,13 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
         for (u32 index = 0u; index < bytes; ++index)
             result |= static_cast<u64>(cursor[index]) << (8u * index);
         cursor += bytes;
-        position_at->f0 = cursor;
+        position_at->cursor = cursor;
         return result;
     };
     // deserialize_typed_value(type table, &position, holder, type): the recursive reader of a value's contents.
     const auto recurse = [&](Ptr<Object_08BC65F4_2> holder, u32 type) {
         deserialize_typed_value(game, types, position_at, holder, type);
-        cursor = position_at->f0;
+        cursor = position_at->cursor;
     };
     // `if (value's type is `type_of`) value->slot 0x20(value, value->+4, at)`: the typed scalar store.
     const auto store = [&](u32 type_of, u32 at) {
@@ -608,9 +608,9 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
         if (signed_of(tag) > 0xFFFF) {
             const u32 index = tag - 0x10000u;
             if (signed_of(index) < 0) return found;
-            if (!(signed_of(index) < signed_of(record_count(types->f4.end, types->f4.capacity))))
+            if (!(signed_of(index) < signed_of(record_count(types->text.end, types->text.capacity))))
                 return found;
-            const Ptr<Object_08BCE37C_record> record = types->f4.end + index * 0x14u;
+            const Ptr<Object_08BCE37C_record> record = types->text.end + index * 0x14u;
             if (record != 0u) found = record->f0;
         } else if (tag < 0x10u) {
             found = func_08BBC044(game, tag);
@@ -635,9 +635,9 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
         // ---- 0x08BCF284: a reference to a type record: read every field of it, arrays element by element
         const u32 index = tag - 0x10000u;
         if (signed_of(index) < 0) return leave(true);
-        if (!(signed_of(index) < signed_of(record_count(types->f4.end, types->f4.capacity))))
+        if (!(signed_of(index) < signed_of(record_count(types->text.end, types->text.capacity))))
             return leave(true);
-        const Ptr<Object_08BCE37C_record> record = types->f4.end + index * 0x14u;
+        const Ptr<Object_08BCE37C_record> record = types->text.end + index * 0x14u;
         if (record == 0u) return leave(true);
         const Ptr<Object_08BCE37C_fields> fields = address_of(record->f4);
         Ptr<Object_08BCE37C_field> field = fields->f0;
@@ -708,7 +708,7 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
             text = word(game, sp(0x68u));
             text[index] = *cursor;
             ++cursor;
-            position_at->f0 = cursor;
+            position_at->cursor = cursor;
         }
         const Ptr<Object_08B18A58_object> token = value->target_object;
         if (token == func_08BC4D2C(game)) {
@@ -728,25 +728,25 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
     case 4u:  // 0x08BCED44: a byte
         put8(game, sp(0x7u), *cursor);
         ++cursor;
-        position_at->f0 = cursor;
+        position_at->cursor = cursor;
         store(0x08BC4A2Cu, sp(0x7u));
         return leave(false);
     case 5u:  // 0x08BCED78
         put8(game, sp(0x6u), *cursor);
         ++cursor;
-        position_at->f0 = cursor;
+        position_at->cursor = cursor;
         store(0x08BC48B4u, sp(0x6u));
         return leave(false);
     case 6u:  // 0x08BCEDC4
         put8(game, sp(0x5u), *cursor);
         ++cursor;
-        position_at->f0 = cursor;
+        position_at->cursor = cursor;
         store(0x08BC473Cu, sp(0x5u));
         return leave(false);
     case 7u:  // 0x08BCEDF8: a signed byte, handed over as an argument
         set_value_from_int_2(game, value, static_cast<u32>(s8(*cursor)));
         ++cursor;
-        position_at->f0 = cursor;
+        position_at->cursor = cursor;
         return leave(false);
     case 8u:  // 0x08BCEE20: a 16-bit value
         put16(game, sp(0x14u), static_cast<u32>(read(2u)));
@@ -808,12 +808,12 @@ GT_FUNCTION(0x08BCF710u, func_08BCF710, Void, (Game &game, Ptr<u32> self)) {
 }
 
 GT_FUNCTION(0x08BCF720u, bind_target_callbacks_to_self, Word, (Game &game, Ptr<Object_08BCF720> self)) {
-    const Ptr<Object_08BCF720_target> target = self->f8;
-    self->f10 = 0x08BCFEF8u;
+    const Ptr<Object_08BCF720_target> target = self->target;
+    self->callback = 0x08BCFEF8u;
     self->f14 = self;
     target->f78 = self;
-    target->f74 = 0x08BCFDECu;
-    target->f6C = 0u;
+    target->second_callback = 0x08BCFDECu;
+    target->callback = 0u;
     target->f70 = 0u;
     return 0x08BCFDECu;
 }
@@ -824,17 +824,17 @@ GT_FUNCTION(0x08BCF750u, func_08BCF750, Word, (Game &)) {
 
 GT_FUNCTION(0x08BCF7D4u, set_target_callbacks_enabled, Word, (Game &game, Ptr<Object_08BCF7D4> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
-    const Ptr<Object_08BCF7D4_result> target = self->f8;
+    const Ptr<Object_08BCF7D4_result> target = self->target;
     if (enable != 0u) {
-        target->f6C = 0x08BCFFF8u;
-        target->f74 = 0x08BCFDECu;
+        target->callback = 0x08BCFFF8u;
+        target->second_callback = 0x08BCFDECu;
         target->f70 = self;
-        target->f78 = self;
+        target->second_callback_context = self;
         return target;
     }
-    target->f78 = self;
-    target->f74 = 0x08BCFDECu;
-    target->f6C = 0u;
+    target->second_callback_context = self;
+    target->second_callback = 0x08BCFDECu;
+    target->callback = 0u;
     target->f70 = 0u;
     return 0x08BCFDECu;
 }
@@ -844,7 +844,7 @@ GT_FUNCTION(0x08BCF828u, Class_08CC53E0_call_child_virtual_method, Word, (Game &
     if (child == 0u) return child;
     {
         const Ptr<Object_08BCF828_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -887,22 +887,22 @@ GT_FUNCTION(0x08BCF958u, assign_shared_pointer_with_owner_refcount, Void, (Game 
 // 08BCFEF8: takes a reference on the owner, calls the member through its offset, then drops the owner's references.
 GT_FUNCTION(0x08BCFEF8u, call_member_while_referenced, Word, (Game &game, Ptr<Object_08BCFEF8> self, u32 arg)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BCFEF8_owner> owner = self->f2C;
-    if (owner != 0u) owner->f4 += 1u;
-    const u32 a2v = self->f34;
+    const Ptr<Object_08BCFEF8_owner> owner = self->owner;
+    if (owner != 0u) owner->reference_count += 1u;
+    const u32 a2v = self->flags;
     self->f18 = arg;
     self->fE = 0u;
     self->f1C = 0u;
     const u32 base = self->f28;
     const Ptr<Object_08BCFEF8_this_adj> this_adj = base + static_cast<u32>(static_cast<s32>(a2v) >> 1);
-    const u32 off = self->f30;
-    const u32 target = (a2v & 1u) != 0u ? word(game, this_adj->f0 + off) : off;
+    const u32 off = self->offset;
+    const u32 target = (a2v & 1u) != 0u ? word(game, this_adj->base + off) : off;
     call_address(game, target, {this_adj, base, a2v});
     self->f18 = 0u;
     const u32 result = self->f1C;
     if (owner != 0u) {
-        const u32 old = owner->f4;
-        owner->f4 = old - 1u;
+        const u32 old = owner->reference_count;
+        owner->reference_count = old - 1u;
         if (old == 1u) {
             call_pointer(game, owner->f0->f8, {owner});
             const u32 old2 = owner->f8;

@@ -21,13 +21,13 @@ GT_FUNCTION(0x08962980u, func_08962980, Word, (Game &game, Ptr<Object_08962980> 
     GT_FRAME(0x10u);
     func_08B28BE0(game);
     const u32 left = destroy_block_nodes_and_mutex(game, address_of(self->f8));
-    const Ptr<Object_08962980_block> block = self->f4;
+    const Ptr<Object_08962980_block> block = self->block;
     if (block == 0u) return left;
     if (!count_down(game, block + 4u)) return 1u;
     call_virtual(game, block, 8u, {block});
     if (!count_down(game, block + 8u)) return 1u;
-    const Ptr<Object_08962980_table> table = block->f0;
-    const u32 destroy = table->fC;
+    const Ptr<Object_08962980_table> table = block->table;
+    const u32 destroy = table->destroy;
     low_word_before(game, table);
     frame.close();
     low_word_before(game, table);
@@ -53,8 +53,8 @@ GT_FUNCTION(0x08B05D24u, solve_and_apply_constraints, Void, (Game &game, Ptr<Obj
 // Finds the node of the tree whose signed key (word at node+0x10) equals the word at key_address; returns the end node
 // (tree+4) when there is none.
 GT_FUNCTION(0x08C1ECC0u, find_current_thread_map_node, Word, (Game &game, Ptr<Object_08C1ECC0> tree, Ptr<s32> key_address)) {
-    const Ptr<Object_08B5F174> end = address_of(tree->f4);
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.parent.root);
+    const Ptr<Object_08B5F174> end = address_of(tree->end);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->end.parent.root);
     if (node == 0u) return end;
     const s32 key = *key_address;
     Ptr<Object_08B5F174> candidate = end;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C1ECC0u, find_current_thread_map_node, Word, (Game &game, Ptr<Ob
             node = node->rightmost.f0;
         } else {
             candidate = node;
-            node = node->leftmost.f0;
+            node = node->leftmost.leftmost;
         }
     }
     if (candidate == end) return end;

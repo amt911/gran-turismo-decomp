@@ -81,8 +81,8 @@ GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
     // Both frame words are loaded before either store: the holder may overlap the frame.
     const u32 second_word = word(game, frame.at(8u));
     const u32 first_word = word(game, frame.at(4u));
-    holder->f18 = second_word;
-    holder->f14 = first_word;
+    holder->seconds_high = second_word;
+    holder->seconds_low = first_word;
     if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
     return gt_core_holder_destroy(game, frame.at(0u));
 }
@@ -93,11 +93,11 @@ GT_FUNCTION(0x08A5E294u, multiply_long_value_by_object_virtual, Word, (Game &gam
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5E294_object> object = object_address->f0;
-    const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 low = self->low;
+    const u32 high = self->high;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A5E294_table> table = object->f0;
-    const u32 method = table->f50;
+    const Ptr<Object_08A5E294_table> table = object->method_table;
+    const u32 method = table->method;
     high_word_before(game, table);
     const GuestResult answer = call_pointer(game, method, {object});
     const u64 product = pair(low, high) * pair(answer.v0, answer.v1);

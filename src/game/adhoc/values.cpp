@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A854CCu, adhoc_construct_integer, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f14 = value;
-    object->f0 = kIntegerVtable;
+    object->method_table = kIntegerVtable;
 }
 
 // Constructs a float object at `object` holding `value`.
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A87708u, adhoc_construct_float, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f14 = std::bit_cast<std::uint32_t>(value);
-    object->f0 = kFloatVtable;
+    object->method_table = kFloatVtable;
 }
 
 // Constructs a boolean object at `object` holding the low byte of `value`.
@@ -70,14 +70,14 @@ GT_FUNCTION(0x08A973BCu, adhoc_construct_bool, Void, (Game &game, Ptr<Object_08A
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f14 = static_cast<std::uint8_t>(value);
-    object->f0 = kBoolVtable;
+    object->method_table = kBoolVtable;
 }
 
 // Constructs a 64-bit integer object at `object` holding the low:high pair.
 GT_FUNCTION(0x08A5D7A0u, adhoc_construct_long, Void, (Game &game, Ptr<Object_08A5D7A0> object, u32, u32 low, u32 high)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->f18 = low;
+    object->low = low;
     object->f1C = high;
     object->f0 = kLongVtable;
 }

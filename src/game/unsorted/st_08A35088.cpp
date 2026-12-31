@@ -38,10 +38,10 @@ GT_FUNCTION(0x08A3523Cu, start_music_stream_with_params, Void, (Game &game, Ptr<
     u32 member;
     {
         GT_FRAME(0x30u);
-        const Ptr<mMusic> target = self->f18;
+        const Ptr<mMusic> target = self->music;
         if (target == 0u) gt_core_null_object_check(game);
         replace_source(game, target, first, 0u);
-        member = self->f18;
+        member = self->music;
         if (member == 0u) gt_core_null_object_check(game);
     }
     start_playback_with_params(game, member, second, third, fourth, scale);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A35848u, mSound_destroy, Word, (Game &game, Ptr<mSound> self)) {
 // hands it (or word(right) when there is none) to 0x08B85EB8(holder, value, scratch); returns `holder`.
 GT_FUNCTION(0x08A3713Cu, look_up_text, Void, (Game &game, u32 holder, Ptr<Object_08A3713C_1> owner, Ptr<Object_08A3713C_2> left, Ptr<Object_08A3713C_3> right)) {
     GT_FRAME(0x20u);
-    const u32 entry = find_value_for_key(game, address_of(owner->f14), left->f0, right->f0);
+    const u32 entry = find_value_for_key(game, address_of(owner->lookup_table), left->left_key, right->f0);
     if (entry != 0u) {
         String_from_text(game, holder, entry, frame.at(0x1u));
     } else {
@@ -136,14 +136,14 @@ GT_FUNCTION(0x08A39B70u, MPipe_clear, Word, (Game &game, u32, u32 key)) {
 // and the member at +0x18 already does, or the word at +0x18 left by the call; with no member at +0x14 v0 is left alone.
 GT_FUNCTION(0x08A3A348u, start_named_playback, Void, (Game &game, Ptr<Object_08A3A348> self, Ptr<u8> name)) {
     GT_FRAME(0x10u);
-    const u32 member = self->f14;
+    const u32 member = self->owner;
     if (member == 0u) return;
-    const u32 existing = self->f18;
+    const u32 existing = self->existing_handle;
     if (existing != 0u) {
         return;
     }
-    const u32 handle = forward_values_flag_and_scale(game, member, name, self->f1C, self->f24, self->f20);
-    self->f18 = handle;
+    const u32 handle = forward_values_flag_and_scale(game, member, name, self->f1C, self->f24, self->scale);
+    self->existing_handle = handle;
     self->f2C = 0u;
 }
 

@@ -309,7 +309,7 @@ GT_FUNCTION(0x0880522Cu, func_0880522C, Word, (Game &game)) {
 // is >= 0x16 and its bytes 0x13/0x14 match 0x58, refreshes those two bytes from the language string.
 GT_FUNCTION(0x08805238u, localize_table_strings, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08805238_code> code = get_language_code(game, g_language_setting->f0);
+    const Ptr<Object_08805238_code> code = get_language_code(game, g_language_setting->language_index);
     const u32 length = gt_libc_strlen(game, code);
     if (static_cast<s32>(length) < 2) return;
     Ptr<u32> source = table_localization_strings;
@@ -392,7 +392,7 @@ GT_FUNCTION(0x08805774u, apply_language_settings, Void, (Game &game)) {
         initialize_language_setting(game);
     }
       // lui v0, 0x9 (the base the two words are loaded from; the tail call answers v0)
-    const u32 second = g_language_setting->f0;
+    const u32 second = g_language_setting->language_index;
     UnitSystem_set_unit_system_by_language(game, &g_unit_system, second);
 }
 

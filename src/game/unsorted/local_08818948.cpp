@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
     }
     const Ptr<Object_08A1F520_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, object->f0->fC, {frame.at(4u), object});
+    call_pointer(game, object->method_table->fC, {frame.at(4u), object});
     func_08A4D2F0(game, g_game_global, word(game, frame.at(4u)));
     own_release_block(game, word(game, frame.at(4u)), frame.at(0u));
 }

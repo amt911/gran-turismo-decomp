@@ -76,19 +76,19 @@ GT_FUNCTION(0x08B1D900u, get_uint_by_path, Word, (Game &game, u32 key, u32 fallb
     const Ptr<Object_08B1D900_holder> holder = find_node_by_path(game, &g_global_tree, key);
     u32 result = fallback;
     if (holder != 0u) {
-        const Ptr<Object_08B1D900_entry> entry = holder->f0;
+        const Ptr<Object_08B1D900_entry> entry = holder->entry;
         if (entry != 0u) {
-            const u32 kind = entry->f0;
+            const u32 kind = entry->kind;
             if (kind < 6u) {
                 if (kind == 4u) {
-                    const float value = entry->f8;
+                    const float value = entry->value_low;
                     constexpr float kTwoTo31 = 2147483648.0f;  // 0x4F000000
                     result = static_cast<u32>(gt::trunc_word(value));
                     if (kTwoTo31 <= value) result = static_cast<u32>(gt::trunc_word(value - kTwoTo31)) | 0x80000000u;
                 } else if (kind == 5u) {
-                    result = convert_double_to_uint32(game, bits(entry->f8), entry->fC);
+                    result = convert_double_to_uint32(game, bits(entry->value_low), entry->value_high);
                 } else {
-                    result = bits(entry->f8);
+                    result = bits(entry->value_low);
                 }
             }
         }

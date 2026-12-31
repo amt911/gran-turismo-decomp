@@ -46,7 +46,7 @@ GT_FUNCTION(0x089E008Cu, mImageFace_set_tex_func_name, Void, (Game &game, Ptr<mI
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     (void)set_entries_and_count_2(game, &local_0, data_tex_func_names);
-    const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u);
+    const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->name, 0u);
     const u32 value = (self->flags & ~0x200u) | ((found & 1u) << 9);
     self->flags = value;
 }
@@ -119,9 +119,9 @@ GT_FUNCTION(0x089E0550u, set_corner_coords, Void, (Game &game, Ptr<mImageFace> s
     const float first = pair->first_coordinate;
     const u32 offset = (index << 3) + 0x1E0u;
     const Ptr<Object_089E0550_record> record = self + offset;
-    record->f8 = bits_of(first);
+    record->first_coord = bits_of(first);
     const float second = pair->second_coordinate;
-    record->fC = bits_of(second);
+    record->second_coord = bits_of(second);
     update_boxes_match_flag(game, self);
 }
 
@@ -291,7 +291,7 @@ GT_FUNCTION(0x089E11A4u, set_first_corner_pair_coords, Void, (Game &game, u32, u
     const Ptr<Object_089E11A4_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089E11A4_table> table = object->f0;
-    const float value = call_pointer(game, table->f54, {object}).f0;
+    const float value = call_pointer(game, table->coord_method, {object}).f0;
     const Ptr<mImageFace> target = local_0;
     local_C.first_coordinate = 1.0f;
     local_C.second_coordinate = value;
@@ -324,9 +324,9 @@ GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u
         (void)mImageFace_holder_from(game, address_of(local_0), a1);
         const Ptr<Object_089E17B8_object_v2> object = local_0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const Ptr<Object_089E17B8_source> source = holder->f0;
+        const Ptr<Object_089E17B8_source> source = holder->source;
         if (source == 0u) (void)gt_core_null_object_check(game);
-        const u32 value = call_pointer(game, source->f0->f30, {source}).v0;
+        const u32 value = call_pointer(game, source->method_table->f30, {source}).v0;
         object->f1B0 = (object->f1B0 & ~2u) | ((value & 1u) << 1);
         gt_core_holder_destroy(game, &local_0);
     }
@@ -567,7 +567,7 @@ GT_FUNCTION(0x089E2F24u, clear_static_names_tree, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

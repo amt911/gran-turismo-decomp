@@ -131,14 +131,14 @@ GT_FUNCTION(0x089EBE18u, read_flag_from_stream, Word, (Game &game, Ptr<Object_08
     const u32 value = frame.at(1u);
     read_through_078(game.rt, game.ctx, stream, frame.at(4u), methods_08CCD9C0, value, frame.at(0u));
     const u32 flag = u8_at(game, value) != 0u ? 1u : 0u;
-    self->f150 = with_bit_field(self->f150, flag, 4u, 1u);
+    self->flags = with_bit_field(self->flags, flag, 4u, 1u);
     return flag;
 }
 
 // Hands `value` (a1) to 0x08A71AB8 on the stream at +0x10 of the object (a0) and counts it at +0x28.
 GT_FUNCTION(0x089EC7BCu, write_byte_and_count, Word, (Game &game, Ptr<Object_08985E1C> self, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A71AB8> stream = self->f10;
+    const Ptr<Object_08A71AB8> stream = self->stream;
     require_object_078(game.rt, game.ctx, stream, text_08CA7CD0);
     write_stream_byte_check_status(game, stream, value);
     const u32 written = self->f28 + 1u;
@@ -159,11 +159,11 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
         const Ptr<Object_089EEA4C_widget> widget = widget_holder;
         require_object_078(game.rt, game.ctx, widget, widget_name);
         GT_LOCAL(u32, array_holder, 0x10u);
-        hArray_holder_from(game, &array_holder, address_of(arguments->f0));
+        hArray_holder_from(game, &array_holder, address_of(arguments->array_holder));
         const Ptr<Object_089EEA4C_array> array = array_holder;
         require_object_078(game.rt, game.ctx, array, array_name);
         const Ptr<Object_089EEA4C_out> pairs = address_of(widget->f268);
-        const s32 points = signed_of(array->f18 - array->f14) >> 2;
+        const s32 points = signed_of(array->end - array->begin) >> 2;
         u32 first = 0u;
         if (count >= 2) {
             const u32 number = arguments->f4;
@@ -199,10 +199,10 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
                 call_virtual(game, pair_again, 0x84u, {address_of(y_holder), pair_again, 1u});
                 const Ptr<Object_089EEA4C_y_number> y_number = y_holder;
                 require_object_078(game.rt, game.ctx, y_number, number_name);
-                const float y = call_pointer(game, y_number->f0->f54, {y_number}).f0;
+                const float y = call_pointer(game, y_number->method_table->f54, {y_number}).f0;
                 ++index;
 
-                out->f4 = y;
+                out->y = y;
                 out->f0 = x;
                 gt_core_holder_destroy(game, &y_holder);
                 gt_core_holder_destroy(game, &x_holder);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x089F059Cu, mGraphFace_load_tail_length, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));
-    self->f250 = value;
+    self->tail_length = value;
 }
 
 // Reads a float from the stream (a1) into +0x234 of the object (a0).
@@ -284,7 +284,7 @@ GT_FUNCTION(0x089F07B8u, mGraphFace_load_line_width, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));
-    self->f234 = value;
+    self->line_width = value;
 }
 
 // Constructs the object (a0) from a1: a vector at +0x20 of `count` (a2) elements, converted from and then reset to the

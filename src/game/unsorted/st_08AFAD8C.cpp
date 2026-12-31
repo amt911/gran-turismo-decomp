@@ -127,16 +127,16 @@ GT_FUNCTION(0x08AFCFECu, apply_size_and_rectangle, Word, (Game &game, Ptr<Object
     }
     {
         GT_FRAME(0x10u);
-        const u32 width = holder->f4;
+        const u32 width = holder->width;
         const u32 height = holder->f8;
-        first_object->f4 = width;
-        first_object->f8 = height;
+        first_object->width = width;
+        first_object->height = height;
         call_virtual(game, first_object, 0x34u, {first_object, 0u, 0u, width, height});
     }
     const Ptr<Object_08AFCFEC_first_object> object = holder->f0;
     const u32 field_18 = holder->f18;
     const u32 field_0C = holder->fC;
-    const Ptr<Object_08AFCFEC_table> table = object->f0;
+    const Ptr<Object_08AFCFEC_table> table = object->table;
     const u32 field_10 = holder->f10;
     const u32 field_14 = holder->f14;
     low_word_before(game, table);

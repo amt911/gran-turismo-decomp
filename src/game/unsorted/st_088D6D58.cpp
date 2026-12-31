@@ -67,7 +67,7 @@ GT_FUNCTION(0x088D74DCu, forward_slot_event_to_listener, Word, (Game &game, Ptr<
         const u32 kind = record->f1C;
         if (kind != 1u) return 1u;
         listener = object->race_session.channel.node.f4;
-        detail = record->f2E4;
+        detail = record->event_detail;
     }
     return func_088E46F0(game, listener, forwarded, detail, flag);
 }

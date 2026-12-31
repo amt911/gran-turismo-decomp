@@ -86,17 +86,17 @@ GT_FUNCTION(0x08988F44u, mTextFace_draw_text, Word, (Game &game, Ptr<Object_0896
 }
 
 GT_FUNCTION(0x08988FBCu, mTextFace_call_member, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08988FBC_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08988FBC_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_08988FBC_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_08988FBC_slot> slot = object->method_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08989264u, mTextFace_copy_from, Void, (Game &game, Ptr<Object_0896
     if (owned == 0) gt_core_null_object_check(game);
     const Ptr<Object_08989264_table> table = owned->method_table;
     const u32 other = source->text;
-    call_pointer(game, table->f18, {owned, other});
+    call_pointer(game, table->copy_method, {owned, other});
     const u32 flag = u8_at(game, source + 0x1E9);
     const u32 value = source->f1E4;
     put8(game, self + 0x1E9, flag);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08989314u, mTextFace_update_text_timers, Void, (Game &game, Ptr<Ob
 }
 
 GT_FUNCTION(0x089893DCu, get_text_page, Word, (Game &game, Ptr<Object_089893DC> self)) {
-    const u32 member = self->f1E0;
+    const u32 member = self->text_page;
     {
         GT_FRAME(0x10u);
         if (member == 0u) gt_core_null_object_check(game);
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0898944Cu, get_name_string, Void, (Game &game, u32 self, Ptr<Objec
 // 0x089894E4 (holder = object, a1): the object at +0x1E0 is null-checked (assert 0x08CA39B4), then a tail call of
 // 0x089CC7A8(object, a1).
 GT_FUNCTION(0x089894E4u, reserve_text_capacity, Void, (Game &game, Ptr<Object_089894E4> holder, u32 argument_value)) {
-    const Ptr<Object_089CC7A8> object = holder->f1E0;
+    const Ptr<Object_089CC7A8> object = holder->text_object;
     {
         GT_FRAME(0x10u);
         if (object == 0u) gt_core_null_object_check(game);
@@ -308,7 +308,7 @@ GT_FUNCTION(0x0898AACCu, clear_name_tree, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

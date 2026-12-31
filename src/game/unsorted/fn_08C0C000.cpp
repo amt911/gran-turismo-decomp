@@ -391,7 +391,7 @@ GT_FUNCTION(0x08C0CECCu, assign_face_color_interpolator_vector, Word, (Game &gam
         if (room < count) {
             const u32 bytes = count << 6;
             const Ptr<Object_08C0CE08_2> block = allocate_memory(game, bytes, 4u);
-            copy_entry_range_4(game, address_of(other_begin->f0[0u]), other_end, block);
+            copy_entry_range_4(game, address_of(other_begin->entries[0u]), other_end, block);
             destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(self->begin), self->end, frame.at(3u));
             const Ptr<Object_08C0CE08_2> old_block = pointer_cast<Object_08C0CE08_2>(self->begin);
             if (old_block != 0u) (void)free_memory(game, old_block);
@@ -405,13 +405,13 @@ GT_FUNCTION(0x08C0CECCu, assign_face_color_interpolator_vector, Word, (Game &gam
                 u32 dest = begin;
                 if (signed_of(count) > 0) {
                     for (u32 i = 0u; i != count; ++i, dest += 0x40u, ++other_begin) {
-                        const u32 w8 = other_begin->f0[0u].f8;
-                        const u32 wc = other_begin->f0[0u].fC;
-                        const u32 w10 = other_begin->f0[0u].f10;
-                        const u32 w14 = other_begin->f0[0u].f14;
-                        const u32 w18 = other_begin->f0[0u].f18;
-                        const u32 w1c = other_begin->f0[0u].f1C;
-                        const u32 w4 = other_begin->f0[0u].f4;
+                        const u32 w8 = other_begin->entries[0u].f8;
+                        const u32 wc = other_begin->entries[0u].fC;
+                        const u32 w10 = other_begin->entries[0u].f10;
+                        const u32 w14 = other_begin->entries[0u].f14;
+                        const u32 w18 = other_begin->entries[0u].f18;
+                        const u32 w1c = other_begin->entries[0u].f1C;
+                        const u32 w4 = other_begin->entries[0u].f4;
                         put(game, dest + 8u, w8);
                         put(game, dest + 0xCu, wc);
                         put(game, dest + 0x10u, w10);
@@ -419,8 +419,8 @@ GT_FUNCTION(0x08C0CECCu, assign_face_color_interpolator_vector, Word, (Game &gam
                         put(game, dest + 0x18u, w18);
                         put(game, dest + 0x1Cu, w1c);
                         put(game, dest + 4u, w4);  // the delay slot of the first jal
-                        assign_element_vector_and_word(game, dest + 0x20u, address_of(other_begin->f0[0u].f20));
-                        assign_element_vector_and_word(game, dest + 0x30u, address_of(other_begin->f0[0u].f30));
+                        assign_element_vector_and_word(game, dest + 0x20u, address_of(other_begin->entries[0u].f20));
+                        assign_element_vector_and_word(game, dest + 0x30u, address_of(other_begin->entries[0u].f30));
                     }
                 }
                 destroy_64_byte_elements(game, dest, signed_of(count) > 0 ? u32(self->end) : end.address, frame.at(2u));
@@ -428,13 +428,13 @@ GT_FUNCTION(0x08C0CECCu, assign_face_color_interpolator_vector, Word, (Game &gam
                 u32 dest = begin;
                 if (signed_of(size) > 0) {
                     for (u32 i = 0u; i != size; ++i, dest += 0x40u, ++other_begin) {
-                        const u32 w8 = other_begin->f0[0u].f8;
-                        const u32 wc = other_begin->f0[0u].fC;
-                        const u32 w10 = other_begin->f0[0u].f10;
-                        const u32 w14 = other_begin->f0[0u].f14;
-                        const u32 w18 = other_begin->f0[0u].f18;
-                        const u32 w1c = other_begin->f0[0u].f1C;
-                        const u32 w4 = other_begin->f0[0u].f4;
+                        const u32 w8 = other_begin->entries[0u].f8;
+                        const u32 wc = other_begin->entries[0u].fC;
+                        const u32 w10 = other_begin->entries[0u].f10;
+                        const u32 w14 = other_begin->entries[0u].f14;
+                        const u32 w18 = other_begin->entries[0u].f18;
+                        const u32 w1c = other_begin->entries[0u].f1C;
+                        const u32 w4 = other_begin->entries[0u].f4;
                         put(game, dest + 8u, w8);
                         put(game, dest + 0xCu, wc);
                         put(game, dest + 0x10u, w10);
@@ -442,8 +442,8 @@ GT_FUNCTION(0x08C0CECCu, assign_face_color_interpolator_vector, Word, (Game &gam
                         put(game, dest + 0x18u, w18);
                         put(game, dest + 0x1Cu, w1c);
                         put(game, dest + 4u, w4);  // the delay slot of the first jal
-                        assign_element_vector_and_word(game, dest + 0x20u, address_of(other_begin->f0[0u].f20));
-                        assign_element_vector_and_word(game, dest + 0x30u, address_of(other_begin->f0[0u].f30));
+                        assign_element_vector_and_word(game, dest + 0x20u, address_of(other_begin->entries[0u].f20));
+                        assign_element_vector_and_word(game, dest + 0x30u, address_of(other_begin->entries[0u].f30));
                     }
                     other_begin = pointer_cast<Object_08C0CECC_other_begin>(other->begin);
                     other_end = pointer_cast<Object_089F7908>(other->end);
@@ -542,7 +542,7 @@ GT_FUNCTION(0x08C0E874u, insert_12_byte_element_copies, Void, (Game &game, Ptr<O
         return;
     }
     const u32 range_begin = elements->f0;
-    const u32 range_size = (elements->f4 - range_begin) & ~0x1Fu;
+    const u32 range_size = (elements->range_end - range_begin) & ~0x1Fu;
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x18u), 0u);
@@ -550,7 +550,7 @@ GT_FUNCTION(0x08C0E874u, insert_12_byte_element_copies, Void, (Game &game, Ptr<O
     put(game, frame.at(0x18u), copy + range_size);
     put(game, frame.at(0x10u), copy);
     put(game, frame.at(0x14u), copy);
-    const u32 copy_end = copy_20_byte_record_range(game, elements->f0, elements->f4, copy);
+    const u32 copy_end = copy_20_byte_record_range(game, elements->f0, elements->range_end, copy);
     put(game, frame.at(0x14u), copy_end);
     const Ptr<Object_08C0DCF0> end = container->end;
     const u32 shifted = static_cast<u32>(static_cast<s32>(end - position) >> 2);

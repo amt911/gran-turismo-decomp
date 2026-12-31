@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A341A4u, restart_thread, Void, (Game &game, Ptr<Object_08A341A4>
 GT_FUNCTION(0x08A34244u, set_held_member, Void, (Game &game, u32 owner, Ptr<Object_08A34244_1> record)) {
     const u32 member = owner + 0x18u;
     if (member == record) return;
-    gt_core_holder_reset(game, member, record->f0);
+    gt_core_holder_reset(game, member, record->member);
 }
 
 GT_FUNCTION(0x08A34260u, func_08A34260, Word, (Game &game, Ptr<u32> target, u32 source)) {
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A347FCu, mThread_entry, Word, (Game &game, u32 target, u32 sourc
         mThread_holder_from(game, &local_4, source);
         const Ptr<Object_08A347FC_owner> owner = local_4;
         if (owner == 0u) gt_core_null_object_check(game);
-        if (owner + 0x18u != target) gt_core_holder_reset(game, target, owner->f18);
+        if (owner + 0x18u != target) gt_core_holder_reset(game, target, owner->thread);
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode == 1u) {
@@ -358,7 +358,7 @@ GT_FUNCTION(0x08A34D6Cu, mSound_forget_class, Word, (Game &game)) {
 // func_08A34DA8(this): f12 = this's float at +0x24, f13 = 0.0, f14 = 1.0 and the tail call play_sound_with_floats(this).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 GT_FUNCTION(0x08A34DA8u, func_08A34DA8, Void, (Game &game, Ptr<Object_08A34DA8> self, u32 key)) {
-    const float next_f0 = self->f24;
+    const float next_f0 = self->next_value;
     const float next_f2 = 1.0f;
     const float next_f1 = 0.0f;
     play_sound_with_floats(game, self, key, next_f0, next_f1, next_f2);
@@ -552,7 +552,7 @@ GT_FUNCTION(0x08A35978u, mSound_midi, Word, (Game &game, u32 destination, u32 so
     const Ptr<Object_08A35978_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     if (destination != object + 0x14u)
-        gt_core_holder_reset(game, destination, object->f14);
+        gt_core_holder_reset(game, destination, object->midi);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -564,7 +564,7 @@ GT_FUNCTION(0x08A359DCu, mSound_stream, Void, (Game &game, u32 self, u32 source)
     (void)mSound_holder_from_2(game, &local_0, source);
     const Ptr<Object_08A359DC_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    if (self != object + 24u) (void)gt_core_holder_reset(game, self, object->f18);
+    if (self != object + 24u) (void)gt_core_holder_reset(game, self, object->stream);
     (void)gt_core_holder_destroy(game, &local_0);
 }
 
@@ -614,9 +614,9 @@ GT_FUNCTION(0x08A35EECu, MSound_getEffectCodeList, Void, (Game &game, u32 destin
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u8, local_18, 0x18u);
-    const Ptr<Object_08A35EEC_item> item = arguments->f0;
+    const Ptr<Object_08A35EEC_item> item = arguments->item;
     if (item == 0u) gt_core_null_object_check(game);
-    call_pointer(game, item->f0->fC, {address_of(local_10), item});
+    call_pointer(game, item->method_table->fC, {address_of(local_10), item});
     const u32 set = find_first_handler_result(game, local_10, 0u);
     if (set != 0u) {
         hArray_new_object(game, &local_14);
@@ -627,12 +627,12 @@ GT_FUNCTION(0x08A35EECu, MSound_getEffectCodeList, Void, (Game &game, u32 destin
             if (more == 0u) break;
             if (list == 0u) gt_core_null_object_check(game);
             String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), &local_18, frame.at(2));
-            const Ptr<Object_08B8A03C> vector = address_of(list->f14);
+            const Ptr<Object_08B8A03C> vector = address_of(list->vector);
             StringObject_make(game, &local_C, &local_8);
             Ptr<Object_08B859C4_1> end = vector->end;
             const u32 capacity = vector->capacity;
             if (end == capacity) {
-                insert_into_holder_vector(game, vector, list->f14.end, &local_C);
+                insert_into_holder_vector(game, vector, list->vector.end, &local_C);
             } else {
                 Ptr<Object_08B859C4_1> next = 4u;
                 if (end != 0u) {
@@ -679,7 +679,7 @@ GT_FUNCTION(0x08A36104u, MSound_startStream, Void, (Game &game, u32, u32 arg1, s
     if (count >= 2) {
         const Ptr<Object_08A36104_first> first = list->f0;
         if (first == 0u) gt_core_null_object_check(game);
-        call_pointer(game, first->f0->fC, {address_of(local_8), first});
+        call_pointer(game, first->method_table->fC, {address_of(local_8), first});
         const Ptr<Object_08A36104_second> second = list->f4;
         if (second == 0u) gt_core_null_object_check(game);
         call_pointer(game, second->f0->fC, {frame.at(0xCu), second});
@@ -720,7 +720,7 @@ GT_FUNCTION(0x08A3650Cu, MSound_playSingle, Void, (Game &game, u32, u32 context,
         return;
     }
     const u32 text_out = frame.at(0xCu);
-    const Ptr<Object_08A3650C_vtable> vtable = entry->f0;
+    const Ptr<Object_08A3650C_vtable> vtable = entry->method_table;
     call_pointer(game, vtable->fC, {text_out, entry});
     GT_LOCAL(u32, holder, 4u);
     mSound_holder_from_2(game, &holder, context);
@@ -794,7 +794,7 @@ GT_FUNCTION(0x08A36DD8u, func_08A36DD8, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08A36DE0u, func_08A36DE0, Void, (Game &game, Ptr<Object_08A36DE0> self)) {
-    release_owned_buffer_2(game, address_of(self->f14));
+    release_owned_buffer_2(game, address_of(self->owned_buffer));
 }
 
 GT_FUNCTION(0x08A36DE8u, mRText_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {

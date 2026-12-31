@@ -78,10 +78,10 @@ GT_FUNCTION(0x0895C140u, split_torque_between_paired_wheels, Void, (Game &game, 
         const float big = hot::psp_mul(amount, std::bit_cast<float>(0x3F100000u));
         const float small = hot::psp_mul(amount, std::bit_cast<float>(0x3EE00000u));
         if (other < middle) {
-            second->f9C = small + second->f9C;
+            second->torque = small + second->torque;
             first->f9C -= big;
         } else if (middle < other) {
-            second->f9C -= big;
+            second->torque -= big;
             first->f9C = small + first->f9C;
         }
     }
@@ -653,7 +653,7 @@ GT_FUNCTION(0x0895D7CCu, couple_wheel_pairs, Void, (Game &game, Ptr<Car> self)) 
             const float least = float_at(game, scale_base + 0x1Cu);
             if (push < least) push = least;
             if (u8_at(game, word(game, frame.at(0x14u)) + 0x60Cu) != 0u) {
-                const float gap = first->f9C - second->f9C;
+                const float gap = first->torque - second->torque;
                 const float twice = push + push;
                 if (twice < gap || gap < -twice) {
                     put8(game, word(game, frame.at(0x14u)) + 0x60Cu, 0u);
@@ -663,11 +663,11 @@ GT_FUNCTION(0x0895D7CCu, couple_wheel_pairs, Void, (Game &game, Ptr<Car> self)) 
             }
             if (!use_table) {
                 if (0.0f < difference) {
-                    first->f9C -= push;
-                    second->f9C = push + second->f9C;
+                    first->torque -= push;
+                    second->torque = push + second->torque;
                 } else if (difference < 0.0f) {
-                    first->f9C = push + first->f9C;
-                    second->f9C -= push;
+                    first->torque = push + first->torque;
+                    second->torque -= push;
                 }
             }
         } else if (mode == 5u) {
@@ -676,11 +676,11 @@ GT_FUNCTION(0x0895D7CCu, couple_wheel_pairs, Void, (Game &game, Ptr<Car> self)) 
             if (most < push) push = most;
             push = psp_mul(push, float_at(game, scale_base + 0x24u));
             if (0.0f < difference) {
-                first->f9C -= push;
-                second->f9C = push + second->f9C;
+                first->torque -= push;
+                second->torque = push + second->torque;
             } else if (difference < 0.0f) {
-                first->f9C = push + first->f9C;
-                second->f9C -= push;
+                first->torque = push + first->torque;
+                second->torque -= push;
             }
         }
 
@@ -690,7 +690,7 @@ GT_FUNCTION(0x0895D7CCu, couple_wheel_pairs, Void, (Game &game, Ptr<Car> self)) 
                 const Ptr<Object_0895D7CC_record> record = word(game, frame.at(pass * 4u));
                 const float scale = float_at(game, scale_base + 0xD0u);
                 float value = record->f9C;
-                const float switch_value = record->f90;
+                const float switch_value = record->switch_value;
                 const float current = target->f34;
                 value = psp_mul(value, scale);
                 value = psp_mul(factor, value);
@@ -714,7 +714,7 @@ GT_FUNCTION(0x0895D7CCu, couple_wheel_pairs, Void, (Game &game, Ptr<Car> self)) 
             two->f34 = result;
             one->f34 = result;
         } else {
-            const float second_value = second->f9C;
+            const float second_value = second->torque;
             float blend = float_at(game, word(game, frame.at(0x0u)) + 0x9Cu);
             const float scale = float_at(game, scale_base + 0xD0u);
             const float half_difference = psp_mul(difference, half);
@@ -755,7 +755,7 @@ GT_FUNCTION(0x0895DC6Cu, func_0895DC6C, Word, (Game &game)) {
 // True when the member's kind byte is in the set 0x7A.
 GT_FUNCTION(0x0895DC78u, is_kind_in_set_2, Word, (Game &game, Ptr<Object_0895DC78> self)) {
     const Ptr<Object_0895DC78_member> member = self->f8;
-    const u32 kind = member->f4;
+    const u32 kind = member->kind;
     const u32 bit = (1u << (kind & 31u)) & 0x7Au;
     return (kind < 7u && bit != 0u) ? 1u : 0u;
 }
@@ -917,25 +917,25 @@ GT_FUNCTION(0x0895EC4Cu, update_wheel_wear, Void, (Game &game, Ptr<Car> self)) {
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0895EC4C_wheel> wheel = get_indexed_state_member(game, self, i);
         if (wheel->f54 == 0.0f) continue;
-        float slip = wheel->f34;
+        float slip = wheel->slip;
         if (slip < 0.0f) slip = -slip;
         float rate;
         float wear;
         if (wheel->fED != 0u) {
-            float up = hot::psp_mul(slip, course->wear_coefficients[wheel->fE9]);
+            float up = hot::psp_mul(slip, course->wear_coefficients[wheel->surface_index]);
             if (surface == 4u) up = hot::psp_mul(up, course->surface_four_factor);
             rate = up + 0.0f;
-            wear = wheel->fA4;
+            wear = wheel->wear;
         } else {
-            wear = wheel->fA4;
+            wear = wheel->wear;
             rate = 0.0f;
             if (0.0f < wear)
                 rate = (0.0f - hot::psp_mul(slip, course->slip_wear_factor)) - hot::psp_mul(wheel->f40, course->wheel_wear_factor);
         }
         wear = wear + hot::psp_mul(rate, dt);
-        wheel->fA4 = wear;
-        if (1.0f < wear) wheel->fA4 = 1.0f;
-        else if (wear < 0.0f) wheel->fA4 = 0.0f;
+        wheel->wear = wear;
+        if (1.0f < wear) wheel->wear = 1.0f;
+        else if (wear < 0.0f) wheel->wear = 0.0f;
     }
 }
 
@@ -958,8 +958,8 @@ GT_FUNCTION(0x0895F0F0u, func_0895F0F0, Float, (Game &game, Ptr<Object_0895F0F0>
 // 0x0895F0F8 (a0 = object): input_value = 0x089468C0(a0 + 0x24) * the float at +0x10; v0 stays the call's answer.
 GT_FUNCTION(0x0895F0F8u, evaluate_scaled_curve, Float, (Game &game, Ptr<Object_0895F0F8> self, float input_value)) {
     GT_FRAME(0x10u);
-    const float result = evaluate_curve_by_bisection(game, address_of(self->f24), input_value);
-    return hot::psp_mul(result, self->f10);
+    const float result = evaluate_curve_by_bisection(game, address_of(self->curve), input_value);
+    return hot::psp_mul(result, self->scale_factor);
 }
 
 // init_static_global with other constants:
@@ -971,12 +971,12 @@ GT_FUNCTION(0x0895F128u, run_static_initializer, Word, (Game &game, u32 initiali
 // Copies the three floats at +0x10/+0x14/+0x18 of word(self + 8) into destination's first three words;
 // v0 is that base, f0 the third float and f1 the second, as the last loads leave them.
 GT_FUNCTION(0x0895F174u, copy_three_floats, Void, (Game &game, Ptr<Object_0895F174> self, Ptr<float> destination)) {
-    const Ptr<Object_0895F174_source> source = self->f8;
-    const float first = source->f10;
+    const Ptr<Object_0895F174_source> source = self->source;
+    const float first = source->first_component;
     bits(*destination) = bits_of(first);
-    const float second_component = source->f14;
+    const float second_component = source->second_component;
     bits(destination[1u]) = bits_of(second_component);
-    const float third_component = source->f18;
+    const float third_component = source->third_component;
     bits(destination[2u]) = bits_of(third_component);
 }
 
@@ -1067,7 +1067,7 @@ GT_FUNCTION(0x0895F41Cu, reset_position_history, Void, (Game &game, Ptr<Car> sel
         const Ptr<float> slot = car + 1552u + (u32(car->write_index) - i) * 12u + 8u;
         for (u32 k = 0u; k < 3u; ++k) bits(slot[k]) = word(game, frame.at(k * 4u));
         for (u32 k = 0u; k < 3u; ++k)
-            put_float(game, frame.at(k * 4u), float_at(game, frame.at(k * 4u)) - hot::psp_mul(car->velocity.f0[k], kThird));
+            put_float(game, frame.at(k * 4u), float_at(game, frame.at(k * 4u)) - hot::psp_mul(car->velocity.velocity[k], kThird));
     }
 }
 
@@ -1086,7 +1086,7 @@ GT_FUNCTION(0x0895F4ECu, accumulate_slipstream, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(float[3], local_10, 0x10u);
     const Ptr<Object_0895F4EC_body_parts> body_parts = body->body_parts;
     const Ptr<Object_0895F4EC_body_parts> track_parts = track->body_parts;
-    const float reach = hot::psp_mul(body_parts->f8 + track_parts->f8, 0.5f);
+    const float reach = hot::psp_mul(body_parts->reach + track_parts->reach, 0.5f);
     copy_three_floats(game, pointer_cast<Object_0895F174>(body), &local_10[0]);
     const s32 segments = static_cast<s32>(get_code_from_type_byte(game, track));
     float base = sample_position_history(game, track, 0u, &local_4[0], &local_0);

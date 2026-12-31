@@ -126,13 +126,13 @@ GT_FUNCTION(0x08C0F718u, Class_08CCFEB0_get_bound_vector4, Word, (Game &game, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 adjustment = self->f18;
-    const u32 base = base_pointer->f0;
-    const u32 member = self->f14;
+    const u32 base = base_pointer->base;
+    const u32 member = self->member;
     const Ptr<Object_08C0F718_object> object = base + static_cast<u32>(signed_of(adjustment) >> 1);
     u32 function = member;
     if ((adjustment & 1u) != 0u) function = word(game, object->f0 + member);
     const u32 found = call_pointer(game, function, {object, member, base, adjustment}).v0;
-    const u32 next_adjustment = self->f20;
+    const u32 next_adjustment = self->next_adjustment;
     const Ptr<Object_08C0F718_next_object> next_object = found + static_cast<u32>(signed_of(next_adjustment) >> 1);
     u32 next_function = self->f1C;
     if ((next_adjustment & 1u) != 0u) next_function = word(game, next_object->f0 + next_function);

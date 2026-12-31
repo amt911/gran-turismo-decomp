@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C05924u, Class_08CCF538_set_float_through_getter, Word, (Game &g
     float converted = 0.0f;
     {
         GT_FRAME(0x10u);
-        const u32 base = base_slot->f0;
+        const u32 base = base_slot->base;
         const Method_r517 getter = bind_method_r517(game, self + 0x14u, base);
         const u32 result = call_pointer(game, getter.target, {getter.object, base, getter.code, getter.adjust}).v0;
         setter = bind_method_r517(game, self + 0x24u, result);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C0A1B8u, Class_08CCF9A0_set_float_through_getter, Word, (Game &g
     float converted = 0.0f;
     {
         GT_FRAME(0x10u);
-        const u32 base = base_slot->f0;
+        const u32 base = base_slot->base;
         const Method_r517 getter = bind_method_r517(game, self + 0x14u, base);
         const u32 result = call_pointer(game, getter.target, {getter.object, base, getter.code, getter.adjust}).v0;
         setter = bind_method_r517(game, self + 0x24u, result);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C104F0u, Class_08CCFF40_call_getter_then_method, Word, (Game &ga
 GT_FUNCTION(0x08C13EC0u, Class_08CD0230_call_integer_getter_chain, Word, (Game &game, u32 self, u32 out, Ptr<Object_08C13EC0_2> base_slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 base = base_slot->f0;
+    const u32 base = base_slot->base;
     const Method_r517 first = bind_method_r517(game, self + 0x14u, base);
     const u32 middle = call_pointer(game, first.target, {first.object, first.code, base, first.adjust}).v0;
     const Method_r517 second = bind_method_r517(game, self + 0x1Cu, middle);

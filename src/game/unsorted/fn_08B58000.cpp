@@ -254,25 +254,25 @@ GT_FUNCTION(0x08B5BB0Cu, initialize_standard_streams_3, Word, (Game &game)) {
     const Ptr<Object_08B5BB0C_g0> first_answer = libc_reent(game);
     const u32 first_value = first_answer->f8;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, first_record + offset, 0u);
-    first_record->f0 = initial_methods;
+    first_record->method_table = initial_methods;
     retain_global_object_reference(game, &g_member_object_a_reference);
     first_record->f20 = first_value;
     first_record->f24 = minus_one;
-    first_record->f0 = record_methods;
+    first_record->method_table = record_methods;
     const u32 second_value = Ptr<Object_08B5BB0C_given_v3>(libc_reent(game))->f4;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, second_record + offset, 0u);
-    second_record->f0 = initial_methods;
+    second_record->method_table = initial_methods;
     retain_global_object_reference(game, &g_member_object_b_reference);
     second_record->f20 = second_value;
     second_record->f24 = minus_one;
-    second_record->f0 = record_methods;
+    second_record->method_table = record_methods;
     const u32 third_value = Ptr<Object_08B5BB0C_given>(libc_reent(game))->fC;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, third_record + offset, 0u);
-    third_record->f0 = initial_methods;
+    third_record->method_table = initial_methods;
     retain_global_object_reference(game, &g_member_object_c_reference);
-    third_record->f24 = minus_one;
+    third_record->minus_one = minus_one;
     third_record->f20 = third_value;
-    third_record->f0 = record_methods;
+    third_record->method_table = record_methods;
     IosBase_construct(game, pointer_cast<Object_08B6534C>(first_buffer));
     const auto clear = [&](Ptr<Object_08C709A4> buffer) {
         buffer->f70 = 0u;
@@ -324,12 +324,12 @@ GT_FUNCTION(0x08B5BE8Cu, sync_with_stdio, Word, (Game &game, u32 force_word)) {
         return pending;
     }
     initialize_standard_streams_3(game);
-    g_first_stream_record->f0 = methods_08CDBDF0;
+    g_first_stream_record->method_table = methods_08CDBDF0;
     g_streams_initializing = 0u;
     release_reference_3(game, &g_member_object_a_reference);
-    g_second_stream_record->f0 = methods_08CDBDF0;
+    g_second_stream_record->method_table = methods_08CDBDF0;
     release_reference_3(game, &g_member_object_b_reference);
-    g_third_stream_record->f0 = methods_08CDBDF0;
+    g_third_stream_record->method_table = methods_08CDBDF0;
     release_reference_3(game, &g_member_object_c_reference);
     u32 object = libc_reent(game);
     construct_standard_stream_buffer(game, &g_stream_buffer_a, Ptr<Object_08B5BE8C_object>(object)->f8, 0x10u, 0x400u);

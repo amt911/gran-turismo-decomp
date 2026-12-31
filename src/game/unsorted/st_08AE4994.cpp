@@ -40,10 +40,10 @@ GT_FUNCTION(0x08AE4994u, has_voice_with_key, Word, (Game &game, Ptr<Object_08AE3
     GT_FRAME(0x20u);
     const u32 head = g_voice_list;
     const s32 type = object->current_entry->slots->id;
-    for (Ptr<Object_08AE4994_node> node = node_or_end_112(game, head); node != 0u; node = node_or_end_112(game, node->f4)) {
-        if (node->f10->f12 != type) continue;
-        for (Ptr<Object_08AE4994_child> child = node_or_end_112(game, node->f18); child != 0u;
-             child = node_or_end_112(game, child->f4)) {
+    for (Ptr<Object_08AE4994_node> node = node_or_end_112(game, head); node != 0u; node = node_or_end_112(game, node->next)) {
+        if (node->header->f12 != type) continue;
+        for (Ptr<Object_08AE4994_child> child = node_or_end_112(game, node->first_child); child != 0u;
+             child = node_or_end_112(game, child->next)) {
             if ((find_key_status(game, static_cast<u32>(child->f1A), value) & 1u) != 0u) {
                 return 1u;
             }
@@ -138,15 +138,15 @@ GT_FUNCTION(0x08AE5C60u, read_stream_event, Void, (Game &game, Ptr<Object_08AE36
 // (shifted by 24 unless kind is 6) must equal key; with release set each voice is also freed and its slot set to -1.
 GT_FUNCTION(0x08AE7E28u, stop_matching_group_voices, Word, (Game &game, Ptr<Object_08AE7E28> self, Ptr<Object_08AE7E28_1> query, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08AE7E28_candidate> candidate = self->f1C;
+    Ptr<Object_08AE7E28_candidate> candidate = self->candidate;
     const u32 shift = query->f0 == 6u ? 0u : 0x18u;
     const u32 release = query->f8;
     Ptr<Object_08AE7E28_node> node = node_or_end_112(game, candidate);
-    const u32 key = query->f4;
+    const u32 key = query->key;
     while (node != 0u) {
         if (static_cast<u32>(node->f8 >> shift) == key) {
-            for (s32 i = 0; i < node->f36; ++i) {
-                const Ptr<s16> slot = address_of(node->f38[i]);
+            for (s32 i = 0; i < node->count; ++i) {
+                const Ptr<s16> slot = address_of(node->slots[i]);
                 const s32 voice = *slot;
                 if (voice < 0) continue;
                 dispatch_channel_event(game, static_cast<u32>(voice), 2u, 0u, 0u);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AE7E28u, stop_matching_group_voices, Word, (Game &game, Ptr<Obje
                 }
             }
         }
-        candidate = node->f4;
+        candidate = node->candidate;
         node = node_or_end_112(game, candidate);
     }
     return candidate->f8 < 0 ? 1u : 0u;
@@ -168,23 +168,23 @@ GT_FUNCTION(0x08AE8204u, send_value_to_group_voices, Word, (Game &game, Ptr<Obje
     u32 result = 0u;
     GT_FRAME(0x20u);
     const u32 span = record->f8;
-    const u32 group = record->f4;
-    const u32 kind = static_cast<u32>(self->f10->f12);
+    const u32 group = record->group;
+    const u32 kind = static_cast<u32>(self->kind_record->f12);
     if ((result = try_add_record_reference(game, kind)) == 0u) return result;
     const u32 handle =
-        get_table_word_2(game, static_cast<u32>(self->f10->f12), span);
-    u32 candidate = self->f1C;
+        get_table_word_2(game, static_cast<u32>(self->kind_record->f12), span);
+    u32 candidate = self->candidate_head;
     Ptr<Object_08AE8204_node> node = node_or_end_112(game, candidate);
     while (node != 0u) {
-        if (node->f8 == group) {
+        if (node->group == group) {
             for (s32 i = 0; i < node->f36; ++i) {
-                const s32 voice = node->f38[i];
+                const s32 voice = node->voices[i];
                 if (voice >= 0) {
                     dispatch_channel_event(game, static_cast<u32>(voice), 7u, handle >> 16, handle & 0xFFFFu);
                 }
             }
         }
-        candidate = node->f4;
+        candidate = node->next;
         node = node_or_end_112(game, candidate);
     }
     return release_record_reference(game, kind);
@@ -195,20 +195,20 @@ GT_FUNCTION(0x08AE8204u, send_value_to_group_voices, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08AE850Cu, set_flag_and_notify_voices_2, Word, (Game &game, Ptr<Object_08AE850C> object, Ptr<Object_08AE850C_1> record, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AEDBF8_1> enabled = record->f4;
-    const u32 old_flags = object->fC;
+    const u32 old_flags = object->flags;
     const u32 new_flags = enabled != 0u ? (old_flags | 4u) : (old_flags & ~4u);
     if (old_flags == new_flags) {
         return old_flags;
     }
-    Ptr<Object_08AE850C_candidate> candidate = object->f1C;
-    object->fC = new_flags;
+    Ptr<Object_08AE850C_candidate> candidate = object->candidate_head;
+    object->flags = new_flags;
     Ptr<Object_08AE850C_node> node = node_or_end_112(game, candidate);
     while (node != 0u) {
-        for (s32 i = 0; i < node->f36; ++i) {
-            const s32 voice = node->f38[i];
+        for (s32 i = 0; i < node->voice_count; ++i) {
+            const s32 voice = node->voices[i];
             if (voice >= 0) dispatch_channel_event(game, static_cast<u32>(voice), 6u, enabled, 0u);
         }
-        candidate = node->f4;
+        candidate = node->next;
         node = node_or_end_112(game, candidate);
     }
     return candidate->f8 < 0 ? 1u : 0u;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08AEA27Cu, parse_number_or_name, Word, (Game &game, Ptr<s8> source
     const u32 length = copy_token_or_default(game, source, frame.at(0u), 0x20u, table_script_default_token);
     u32 byte = u8_at(game, frame.at(0u));
     if (byte == 0u) {
-        if (out != 0u) out->f0 = fallback;
+        if (out != 0u) out->fallback_value = fallback;
         return length;
     }
     u32 cursor = frame.at(0u);
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08AEA27Cu, parse_number_or_name, Word, (Game &game, Ptr<s8> source
         if ((letter_class & 4u) == 0u && letter != '-' && letter != '+' && letter != '.') {
             if (out != 0u) {
                 const u32 parsed = find_string_index(game, table, frame.at(0u), fallback);
-                out->f0 = parsed;
+                out->fallback_value = parsed;
             }
             return length;
         }
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08AEA27Cu, parse_number_or_name, Word, (Game &game, Ptr<s8> source
     } while (byte != 0u);
     if (out != 0u) {
         const u32 number = func_08B77BFC(game, frame.at(0u));
-        out->f0 = number;
+        out->fallback_value = number;
     }
     return length;
 }
@@ -255,9 +255,9 @@ GT_FUNCTION(0x08AEC6F8u, acquire_atrac_id, Word, (Game &game, Ptr<Object_08AEC6F
     const s32 code = self->atrac_code;
     bool available = false;
     if (code == 0x1000) {
-        available = signed_of(pool->f48C) < pool->f484;
+        available = signed_of(pool->count_1000) < pool->f484;
     } else if (code == 0x1001) {
-        available = signed_of(pool->f488) < pool->f480;
+        available = signed_of(pool->count_1001) < pool->limit_1001;
     }
     if (!available) {
         return 0u;
@@ -267,14 +267,14 @@ GT_FUNCTION(0x08AEC6F8u, acquire_atrac_id, Word, (Game &game, Ptr<Object_08AEC6F
         return 0u;
     }
     self->slot = slot;
-    platform::wait_semaphore(game, pool->f474, 1, 0u);
+    platform::wait_semaphore(game, pool->semaphore, 1, 0u);
     const s32 counted = self->atrac_code;
     if (counted == 0x1000) {
-        pool->f48C += 1u;
+        pool->count_1000 += 1u;
     } else if (counted == 0x1001) {
-        pool->f488 += 1u;
+        pool->count_1001 += 1u;
     }
-    platform::signal_semaphore(game, pool->f474, 1);
+    platform::signal_semaphore(game, pool->semaphore, 1);
     return 1u;
 }
 

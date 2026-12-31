@@ -25,10 +25,10 @@ GT_FUNCTION(0x08B62A04u, VmiClassTypeInfo_do_upcast_result, Word, (Game &game, P
     u32 flags = out->f8;
     if ((flags & 0x10u) != 0u) flags = word(game, word(game, frame.at(0x10u)) + 8u);
     const Ptr<Object_08B62A04_first_owner> first_owner = word(game, frame.at(0x10u));
-    const u32 count = first_owner->fC;
+    const u32 count = first_owner->count;
     for (u32 done = 0u; done != count; ++done) {
         const u32 index = count - 1u - done;
-        const Ptr<Object_08B62A04_entry> entry = address_of(first_owner->f10[index]);
+        const Ptr<Object_08B62A04_entry> entry = address_of(first_owner->entries[index]);
         const u32 info = word(game, word(game, frame.at(0x10u)) + 8u * index + 0x14u);
         const u32 delta = static_cast<u32>(static_cast<s32>(info) >> 8);
         const u32 bit1 = (info >> 1) & 1u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B62A04u, VmiClassTypeInfo_do_upcast_result, Word, (Game &game, P
         u32 adjusted = 0u;
         if (base != 0u) {
             adjusted = base + delta;
-            if (bit0 != 0u) adjusted = base + word(game, base->f0 + delta);
+            if (bit0 != 0u) adjusted = base + word(game, base->offset + delta);
         }
         const u32 object = entry->f0;
         if (call_virtual(game, object, 0x18u, {object, word(game, frame.at(0x14u)), adjusted, frame.at(0u)}).v0 == 0u) continue;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B62A04u, VmiClassTypeInfo_do_upcast_result, Word, (Game &game, P
         }
         if (current_kind == 0u) {
             const Ptr<Object_08B62A04_record_object> record_object = word(game, frame.at(0xCu));
-            if (record_object == 8u || previous == 8u || record_object->f4 != previous->f4) {
+            if (record_object == 8u || previous == 8u || record_object->f4 != previous->key) {
                 out->f4 = 2u;
                 return 1u;
             }

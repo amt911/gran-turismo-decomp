@@ -117,9 +117,9 @@ GT_FUNCTION(0x08B10A7Cu, insert_by_key_and_signal, Void, (Game &game, Ptr<Object
     const u32 key_high = word(game, keyed + 0xF4u);
     Ptr<Object_08B10A7C_node> node = list->f4;
     if (node != 0u) {
-        Ptr<Object_08B10A7C_range> range = node->f0;
+        Ptr<Object_08B10A7C_range> range = node->range;
         for (;;) {
-            const u32 low = range->fF0;
+            const u32 low = range->low;
             const bool below = static_cast<s32>(key_low) < static_cast<s32>(low);
             const u32 high = range->fF4;
             if (below) break;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B10A7Cu, insert_by_key_and_signal, Void, (Game &game, Ptr<Object
             if (!above_low && above_high) break;
             node = node->f8;
             if (node == 0u) break;
-            range = node->f0;
+            range = node->range;
         }
     }
     const Ptr<Object_08ACD404_1> slot = address_of(keyed->lock);

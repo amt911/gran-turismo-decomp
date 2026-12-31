@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B25968u, inflate_compressed_stream, Word, (Game &game, Ptr<Objec
             while (remaining > 0) {
                 const Ptr<Object_08B25968_clen_table> entry = clen_table + ((r.buf & 0x7Fu) << 2);
                 const u32 sym = r.u16at(entry);
-                const u32 len = entry->f3;
+                const u32 len = entry->length;
                 r.count -= static_cast<s32>(len);
                 r.buf >>= (len & 31u);
                 if (r.count < 0) {

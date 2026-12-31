@@ -56,10 +56,10 @@ GT_FUNCTION(0x088CD62Cu, refresh_segment_edges_and_weights, Void, (Game &game, P
     gt_libc_page_heap_heap_lock(game, object);
     const float first = object->f610;
     const u32 latched = object->latched_value;
-    object->window.f4 = first;
+    object->window.high = first;
     const float second = object->f614;
-    object->window.f0 = latched;
-    object->window.f8 = second;
+    object->window.start_index = latched;
+    object->window.low = second;
     gt_libc_page_heap_heap_unlock(game, object);
     for (u32 index = 0u; index != 0x24u; ++index) {
         update_ring_record_weights(game, object, index);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x088D2E78u, apply_table_entry_to_slot, Void, (Game &game, Ptr<Objec
     const Ptr<Object_08861CB0_1> race = address_of(self->header->course_codes[0u]);
     const Ptr<Object_088D2E78_entry> entry = data_event_table + kind * 24u;
     if (object == 0u) return;
-    const u32 mode = entry->f8;
+    const u32 mode = entry->mode;
     if (mode == 0u || mode == 2u) {
         call_virtual(game, object, 0x10u, {object, 0u});
         if (RaceParameter_race_type(game, race) != 3u) {

@@ -232,7 +232,7 @@ GT_FUNCTION(0x089E6218u, replace_selection_object, Void, (Game &game, Ptr<mIconB
         const Ptr<Object_08808D54> added = held_object_076(game.rt, game.ctx, address_of(incoming));
         set_reference_and_cached_word(game, added, address_of(owner->attached_object));
         const Ptr<Object_089E6218_flagged> flagged = held_object_076(game.rt, game.ctx, address_of(incoming));
-        flagged->fE0 = with_bit_field(flagged->fE0, 0u, 14u, 1u);
+        flagged->flags = with_bit_field(flagged->flags, 0u, 14u, 1u);
         if (value != 0u) {
             const u32 bound = held_object_076(game.rt, game.ctx, address_of(incoming));
             notify_attached_listener(game, bound, value);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x089E7020u, set_item_short_value, Void, (Game &game, Ptr<Object_089
         gt_libc_page_heap_heap_lock(game, lock);
         if (signed_of(index) >= 0 && signed_of(index) < signed_of(get_item_count(game, self))) {
             const Ptr<Object_089E7020_entry> entry = get_current_array_element(game, self, index);
-            entry->f20 = value;
+            entry->short_value = value;
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089E7AF4u, get_or_create_item_widget, Word, (Game &game, Ptr<u32> 
     const bool inside = signed_of(index) >= 0 && signed_of(index) < count;
     if (inside) {
         const Ptr<Object_089E7AF4_entry> entry = get_current_array_element(game, owner, index);
-        if (self != entry + 0xCu) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), entry->fC);
+        if (self != entry + 0xCu) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), entry->holder);
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     if (inside && maker != 0u && *self == 0u) {
@@ -301,7 +301,7 @@ GT_FUNCTION(0x089E7D1Cu, move_selection_down, Word, (Game &game, Ptr<mIconBox> s
     while (remaining > 0 && signed_of(index) >= 0) {
         ++index;
         if (index == self->row_count) {
-            if ((self->f150 & 2u) == 0u) {
+            if ((self->flags & 2u) == 0u) {
                 index = 0xFFFFFFFFu;
                 continue;
             }
@@ -332,7 +332,7 @@ GT_FUNCTION(0x089E7E4Cu, move_selection_up, Word, (Game &game, Ptr<mIconBox> sel
     while (remaining > 0 && signed_of(index) >= 0) {
         --index;
         if (signed_of(index) < 0) {
-            if ((self->f150 & 2u) == 0u) {
+            if ((self->flags & 2u) == 0u) {
                 index = 0xFFFFFFFFu;
                 continue;
             }

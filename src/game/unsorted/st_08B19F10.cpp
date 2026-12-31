@@ -52,8 +52,8 @@ GT_FUNCTION(0x08B1A9B8u, func_08B1A9B8, Word, (Game &game)) {
 GT_FUNCTION(0x08B1AE1Cu, decode_utf8_character, Word, (Game &game, Ptr<Object_08B1AE1C> value, u32 advance_word)) {
     const Ptr<Object_08B1AE1C> cursor = value;
     const u32 advance = advance_word & 0xFFu;
-    const Ptr<Object_08B1AE1C_text> text = cursor->f0;
-    const u32 lead = text->f0;
+    const Ptr<Object_08B1AE1C_text> text = cursor->text;
+    const u32 lead = text->lead_byte;
     const s32 length = table_utf8_character_lengths[lead];
     u32 code;
     if (length == 2) {
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B1AE1Cu, decode_utf8_character, Word, (Game &game, Ptr<Object_08
     } else {
         code = length == 1 ? (lead & 0x7Fu) : 0u;
     }
-    if (advance != 0u) cursor->f0 = text + static_cast<u32>(length);
+    if (advance != 0u) cursor->text = text + static_cast<u32>(length);
     return code;
 }
 

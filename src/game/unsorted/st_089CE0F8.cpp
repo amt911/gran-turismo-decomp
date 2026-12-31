@@ -259,7 +259,7 @@ GT_FUNCTION(0x089DA370u, get_part_side, Word, (Game &game, Ptr<Object_089D83F4> 
         index = count - index - 1u;
     }
     const Ptr<Object_089DA370_item> item = call_address(game, getter, {object, index}).v0;
-    const u32 value = item->f8;
+    const u32 value = item->side;
     if (object->delay_flag != 0u) {
         return value == 0u ? 1u : 0u;
     } else {

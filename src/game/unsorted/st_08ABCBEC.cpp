@@ -26,8 +26,8 @@ GT_FUNCTION(0x08ABCBECu, forward_flag_to_object, Void, (Game &game, Ptr<Object_0
     if (holder == 0u) return;
     const Ptr<Object_08ABCBEC_object> object = holder->f0;
     if (object == 0u) return;
-    const Ptr<Object_08ABCBEC_table> table = object->f0;
-    const u32 method = table->f24;
+    const Ptr<Object_08ABCBEC_table> table = object->method_table;
+    const u32 method = table->method;
     call_address(game, method, {object, holder, flag});
 }
 
@@ -35,16 +35,16 @@ GT_FUNCTION(0x08ABCBECu, forward_flag_to_object, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08ABCE94u, forward_byte_to_global_object, Word, (Game &game, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     const Ptr<Object_08ABCE94_object> object = g_global_manager;
-    const Ptr<Object_08ABCE94_table> table = object->f0;
+    const Ptr<Object_08ABCE94_table> table = object->method_table;
     low_word_before(game, table);
     return call_address(game, table->f40, {object, value}).v0;
 }
 
 // Tail-calls the virtual +0x28 of the object (a0).
 GT_FUNCTION(0x08ABCFA8u, func_08ABCFA8, Word, (Game &game, Ptr<Object_08ABCFA8> object)) {
-    const Ptr<Object_08ABCFA8_table> table = object->f0;
+    const Ptr<Object_08ABCFA8_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f28, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 // Passes on to 0x08ABE53C with the first argument (a0) sign-extended to 64 bits; a1 and a2 move up one place.
@@ -69,18 +69,18 @@ GT_FUNCTION(0x08ABE760u, func_08ABE760, Void, (Game &game, u32 value, Ptr<u8> se
 GT_FUNCTION(0x08ABFA18u, call_member_virtual_2, Word, (Game &game, Ptr<Object_08ABFA18> self)) {
     const Ptr<Object_08ABFA18_result> object = self->f58;
     if (object == 0u) return object;
-    const Ptr<Object_08ABFA18_table> table = object->f0;
+    const Ptr<Object_08ABFA18_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f8, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 // Tail-calls the virtual +0xC of the member object at +0x58, if there is one.
 GT_FUNCTION(0x08ABFA3Cu, invoke_member_virtual, Word, (Game &game, Ptr<Object_08ABFA3C> self)) {
     const Ptr<Object_08ABFA3C_result> object = self->f58;
     if (object == 0u) return object;
-    const Ptr<Object_08ABFA3C_table> table = object->f0;
+    const Ptr<Object_08ABFA3C_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->fC, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 // Calls the virtuals +0x48 and +0x44 of the object (a0), then ends in its virtual +0x28 with the float argument (f12).
@@ -90,16 +90,16 @@ GT_FUNCTION(0x08ABFA60u, call_virtuals_with_float, Void, (Game &game, Ptr<Object
         GT_FRAME(0x20u);
         call_virtual(game, object, 0x48u, {object});
         call_virtual(game, object, 0x44u, {object});
-        method = object->f0->f28;
+        method = object->method_table->f28;
     }
     call_address(game, method, {object}, {value});
 }
 
 // Tail-calls the virtual +0xC of the object (a0).
 GT_FUNCTION(0x08ABFBD8u, func_08ABFBD8, Word, (Game &game, Ptr<Object_08ABFBD8> object)) {
-    const Ptr<Object_08ABFBD8_table> table = object->f0;
+    const Ptr<Object_08ABFBD8_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->fC, {object}).v0;
+    return call_address(game, table->method, {object}).v0;
 }
 
 } // namespace gt::game

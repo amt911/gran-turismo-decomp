@@ -130,24 +130,24 @@ GT_FUNCTION(0x08A4E6F4u, update_and_draw_sprites, Void, (Game &game, Ptr<Object_
                 const u32 offset = static_cast<u32>(index) * 16u;
                 const Ptr<Object_08A4E6F4_entry> entry = self->entries + offset;
                 put(game, frame.at(0x8u), entry->f8);
-                const u32 kind = entry->fC;
+                const u32 kind = entry->kind;
                 put16(game, frame.at(0xCu), kind);
                 if (kind == 2u && self->fA4 != 0u) {
                     const Ptr<Object_08A4E6F4_info> info = find_record_by_key(game, self->fA4, u16_at(game, frame.at(0x8u)));
                     const Ptr<Object_08A4E6F4_placed> placed = self->entries + offset;  // read again after the call
                     const float centre_x = shift_x + placed->f0;
                     const float centre_y = shift_y + placed->f4;
-                    const float half_x = static_cast<float>(info->f6) * texel_scale;
-                    const float half_y = static_cast<float>(info->f8) * texel_scale;
+                    const float half_x = static_cast<float>(info->half_x) * texel_scale;
+                    const float half_y = static_cast<float>(info->half_y) * texel_scale;
                     const float far_x = centre_x + half_x * self->x_scale;
                     const float far_y = centre_y + half_y * self->y_scale;
                     if (in_view(centre_x, centre_y, far_x, far_y)) {
                         const float width = func_08A4DD0C(game, self->fA4);
                         const float height = func_08A4DD24(game, self->fA4);
-                        const float u_start = static_cast<float>(info->f2) / width;
-                        const float v_start = static_cast<float>(info->f4) / height;
-                        const float u_end = u_start + static_cast<float>(info->f6) / width;
-                        const float v_end = v_start + static_cast<float>(info->f8) / height;
+                        const float u_start = static_cast<float>(info->u_start) / width;
+                        const float v_start = static_cast<float>(info->v_start) / height;
+                        const float u_end = u_start + static_cast<float>(info->half_x) / width;
+                        const float v_end = v_start + static_cast<float>(info->half_y) / height;
                         put_float(game, frame.at(0x1Cu), u_start);
                         put_float(game, frame.at(0x18u), v_start);
                         const Ptr<Object_08A4DC8C> texture = self->fA4;

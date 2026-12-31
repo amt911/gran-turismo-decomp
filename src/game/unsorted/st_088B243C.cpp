@@ -25,7 +25,7 @@ GT_FUNCTION(0x088E6B0Cu, mark_current_record, Void, (Game &game, Ptr<Object_088D
     const Ptr<Object_088EB410> owner = self->f0;
     const Ptr<Object_088E6B0C_answer> answer = call_virtual(game, owner, 0x50u, {owner, 0xFFFFFFFFu}).v0;
     if (answer != 0u) {
-        answer->f6 = 1u;
+        answer->is_marked = 1u;
         self->f0->record_mark = 1u;
     }
     frame.close();

@@ -316,7 +316,7 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08BB6D50_vector> vector = table + 0x18u;
 
     {
-        const Ptr<Object_08B5F174> leftmost = table->header.leftmost.f0;
+        const Ptr<Object_08B5F174> leftmost = table->header.leftmost.leftmost;
         put(game, frame.at(kSlotNode), leftmost);
         const Ptr<Object_08BB6D50_removed> removed = unlink_tree_node_and_rebalance(game, leftmost, header);
         release(game, frame, removed->f10, kSlotFirstSize);
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
 
         Ptr<Object_08B5F174> iterator = header;
         u32 key_box = 0u;
-        const Ptr<Object_08B5F174> first = table->header.leftmost.f0;
+        const Ptr<Object_08B5F174> first = table->header.leftmost.leftmost;
         key_box = *record;
         if (first != header) {
             for (Ptr<Object_08B5F174> node = first;;) {
@@ -372,9 +372,9 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
         Ptr<Object_08BB1D9C_result> position = 0u;
         if (iterator != header) drop = float_at(game, iterator->entry.f0 + 4u) <= score;
         if (!drop) {
-            position = find_path_node_by_key(game, vector->f0, vector->f4, key_box);
+            position = find_path_node_by_key(game, vector->begin, vector->f4, key_box);
             put(game, frame.at(0x48), vector + 4u);
-            if (vector->f4 != position && position->f0->f4 <= score) {
+            if (vector->f4 != position && position->item->f4 <= score) {
                 key_box = *record;
                 drop = true;
             }
@@ -401,32 +401,32 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
             const Ptr<Object_08BB43C8_item> incoming = word(game, word(game, frame.at(0x54)));
             retain(game, incoming);
             const Ptr<Object_08BB6D50_target> target = word(game, frame.at(kSlotNode));
-            const Ptr<Object_08BB43C8_item> old = target->f0;
-            target->f0 = incoming;
+            const Ptr<Object_08BB43C8_item> old = target->item;
+            target->item = incoming;
             release(game, frame, old, kSlotSize);
         }
 
         {
             const Ptr<Object_08BB6D50_placed> placed = word(game, frame.at(kSlotNode));
             const Ptr<Object_088B5DA4> extra_now = word(game, frame.at(0x4C));
-            placed->f4 = score;
+            placed->score = score;
             const Ptr<Object_08BB6D50_slot_now> slot_now = word(game, frame.at(0x50));
             const float extra_score =
-                compute_course_point_distance(game, placed->fC, slot_now->f0->fC, extra_now);
-            placed->f8 = score + extra_score;
+                compute_course_point_distance(game, placed->course_point, slot_now->f0->fC, extra_now);
+            placed->total_score = score + extra_score;
         }
 
         const Ptr<Object_08BB6D50_end_slot> end_slot = word(game, frame.at(0x48));
-        const u32 vector_end = end_slot->f0;
+        const u32 vector_end = end_slot->vector_end;
         if (vector_end != position) {
             const Ptr<Object_08BB43C8_item> last = word(game, vector_end - 4u);
             retain(game, last);
-            const Ptr<Object_08BB43C8_item> old = position->f0;
-            position->f0 = last;
+            const Ptr<Object_08BB43C8_item> old = position->item;
+            position->item = last;
             release(game, frame, old, kSlotSize);
             const Ptr<Object_08BB6D50_end_slot_after> end_slot_after = word(game, frame.at(0x48));
-            const u32 end = end_slot_after->f0;
-            end_slot_after->f0 = end - 4u;
+            const u32 end = end_slot_after->end;
+            end_slot_after->end = end - 4u;
             release(game, frame, word(game, end - 4u), kSlotSize);
         }
 

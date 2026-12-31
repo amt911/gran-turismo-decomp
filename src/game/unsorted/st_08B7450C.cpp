@@ -56,8 +56,8 @@ GT_FUNCTION(0x08B753BCu, run_forced_unwind_phase, Word, (Game &game, Ptr<Object_
     GT_FRAME(0xA00u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x9D0u}, {17u, 0x9D4u}, {18u, 0x9D8u}, {19u, 0x9DCu}, {20u, 0x9E0u}, {21u, 0x9E4u}, {22u, 0x9E8u}, {23u, 0x9ECu}, {31u, 0x9F0u}});
     const u32 buffer = frame.at(0u);
-    const u32 step = item->fC;
-    const u32 step_data = item->f10;
+    const u32 step = item->step;
+    const u32 step_data = item->step_data;
     for (;;) {
         const u32 scan = build_frame_state(game, entry, buffer);
         u32 code = 0xAu;
@@ -127,11 +127,11 @@ GT_FUNCTION(0x08B767D0u, register_object_record, Void, (Game &game, Ptr<Object_0
         record->entry.f0 = 0x7F8u;
         record->node_colour = 0xFFFFFFFFu;
         record->parent.root = pointer_cast<Object_08B5F2B8_1>(field_4);
-        record->leftmost.f0 = field_8;
+        record->leftmost.leftmost = field_8;
         handle = platform::cpu_suspend_intr(game);
         record->entry.key = g_record_list_head;
         g_record_list_head = record;
-        g_lock_word->f0 = handle;
+        g_lock_word->token = handle;
     }
     platform::cpu_resume_intr(game, handle);
 }
@@ -208,10 +208,10 @@ GT_FUNCTION(0x08B79618u, write_stream_blocks, Word, (Game &game, u32 data, u32 i
 GT_FUNCTION(0x08B7B6F0u, read_from_stream_file, Word, (Game &game, Ptr<Object_08B7B6F0> file, u32 buffer, u32 size)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B82344> reent = libc_reent(game);
-    const u32 descriptor = static_cast<u32>(file->fE);
+    const u32 descriptor = static_cast<u32>(file->descriptor);
     const u32 result = read_file_storing_errno(game, reent, descriptor, buffer, size);
-    if (signed_of(result) >= 0) file->f50 = result + file->f50;
-    else file->fC = with_bit_field(file->fC, 0u, 12u, 1u);
+    if (signed_of(result) >= 0) file->position = result + file->position;
+    else file->flags = with_bit_field(file->flags, 0u, 12u, 1u);
     return result;
 }
 

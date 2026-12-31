@@ -137,17 +137,17 @@ GT_FUNCTION(0x08A206E8u, MSystemBGM_getContext, Void, (Game &game, u32 target)) 
 // above 0 it is also passed to virtual +0x38 and the field is cleared.
 GT_FUNCTION(0x08A209A4u, stop_playback, Void, (Game &game, Ptr<Object_08A209A4> self, float time)) {
     GT_FRAME(0x20u);
-    const u32 pending = self->f18;
+    const u32 pending = self->pending;
     if (pending == 0u) return;
-    const Ptr<Object_08A209A4_owner> owner = self->f14;
-    Ptr<Object_08A209A4_vtable> vtable = owner->f0;
+    const Ptr<Object_08A209A4_owner> owner = self->owner;
+    Ptr<Object_08A209A4_vtable> vtable = owner->method_table;
     low_word_before(game, vtable);
-    call_address(game, vtable->f34, {owner, pending}, {time});
+    call_address(game, vtable->timed_method, {owner, pending}, {time});
     if (time <= 0.0f) {
-        vtable = owner->f0;
+        vtable = owner->method_table;
         low_word_before(game, vtable);
-        call_address(game, vtable->f38, {owner, pending});
-        self->f18 = 0u;
+        call_address(game, vtable->method, {owner, pending});
+        self->pending = 0u;
     }
 }
 
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A20D94u, MStreamPlayer_stop, Word, (Game &game, u32, u32 key, s3
     if (count > 0) {
         const Ptr<Object_08A20D94_object> object = arguments->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = object->f0->f54;
+        const u32 method = object->method_table->f54;
         low_word_before(game, method);
         time = call_pointer(game, method, {object}).f0;
     }
@@ -213,11 +213,11 @@ GT_FUNCTION(0x08A21D5Cu, replace_sound_from_argument, Void, (Game &game, u32, u3
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, holder, 4u);
     mSoundEffect_holder_from(game, &holder, object_reference);
-    const Ptr<Object_08A21D5C_source> source = handle->f0;
+    const Ptr<Object_08A21D5C_source> source = handle->source;
     if (source == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A21D5C_vtable> vtable = source->f0;
+    const Ptr<Object_08A21D5C_vtable> vtable = source->method_table;
     low_word_before(game, vtable);
-    call_address(game, vtable->fC, {frame.at(8u), source});
+    call_address(game, vtable->method, {frame.at(8u), source});
     const Ptr<mSoundEffect> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     replace_held_sound_2(game, object, word(game, frame.at(8u)));

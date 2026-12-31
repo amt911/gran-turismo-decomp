@@ -148,7 +148,7 @@ GT_FUNCTION(0x089996B8u, get_adjustment_value, Float, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x089999CCu, get_live_held_object, Word, (Game &game, Ptr<Object_089999CC> self)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_scroll_box_object_mutex);
-    const Ptr<Object_089999CC_result> node = self->f138;
+    const Ptr<Object_089999CC_result> node = self->node;
     const Ptr<Object_089999CC_result> found = node != 0u && node->f4 != 0u ? node : nullptr;
     gt_libc_page_heap_heap_unlock(game, &g_scroll_box_object_mutex);
     return found;
@@ -186,8 +186,8 @@ GT_FUNCTION(0x0899AAD0u, mScrollArea_enlist_class, Word, (Game &game, u32 initia
     for (s32 index = 5; index >= 0; --index) {
         const Ptr<Object_0899AAD0_entry> entry = method_08C8C380 + static_cast<u32>(index) * 8u;
         const u32 copy = frame.at(static_cast<u32>(index) * 8u);
-        const u32 low = entry->f0;
-        const u32 high = entry->f4;
+        const u32 low = entry->low;
+        const u32 high = entry->high;
         put(game, copy, low);
         put(game, copy + 4u, high);
         const Ptr<Object_08BF346C> slot = data_scroll_area_slots + static_cast<u32>(index) * 0x10u;

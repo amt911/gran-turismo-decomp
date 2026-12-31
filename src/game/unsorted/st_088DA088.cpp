@@ -20,7 +20,7 @@ using namespace structured;
 
 // call_member_virtual(self, argument): calls the virtual slot +0x48 of the object at self->+0x5CC, when there is one, with the argument.
 GT_FUNCTION(0x088DA088u, call_member_virtual, Void, (Game &game, Ptr<Object_088DA088> self, u32 argument)) {
-    const u32 inner = self->f5CC;
+    const u32 inner = self->inner;
     if (inner == 0u) return;
     call_slot(game, inner, 0x48u, {inner, argument});
 }
@@ -51,7 +51,7 @@ GT_FUNCTION(0x088DA3ECu, do_network_entries_match, Word, (Game &game, Ptr<Object
 
 // func_088DA4B8(self) -> 64-bit pair: the words at self->+0x130 + 0x20 and +0x24.
 GT_FUNCTION(0x088DA4B8u, func_088DA4B8, DoubleWord, (Game &game, Ptr<Object_088DA4B8> self)) {
-    const Ptr<Object_088DA4B8_inner> inner = self->f130;
+    const Ptr<Object_088DA4B8_inner> inner = self->inner;
     return pair(inner->f20, inner->f24);
 }
 
@@ -69,13 +69,13 @@ GT_FUNCTION(0x088DAF90u, find_element_index_by_key_2, Word, (Game &game, Ptr<Obj
 
 // func_088DB09C(self) -> 64-bit pair: the words at self->+0x130 + 0x40 and +0x44.
 GT_FUNCTION(0x088DB09Cu, func_088DB09C, DoubleWord, (Game &game, Ptr<Object_088DB09C> self)) {
-    const Ptr<Object_088DB09C_inner> inner = self->f130;
+    const Ptr<Object_088DB09C_inner> inner = self->inner;
     return pair(inner->f40, inner->f44);
 }
 
 // mark_present_slots_2(self): when self->+0x640 is set, tail-calls 0x088E6548(inner); otherwise answers the field (0).
 GT_FUNCTION(0x088DB958u, mark_present_slots_2, Word, (Game &game, Ptr<Object_088DB958> self)) {
-    const Ptr<Object_088DE24C_2> inner = self->f640;
+    const Ptr<Object_088DE24C_2> inner = self->inner;
     if (inner == 0u) return inner;
     return mark_present_slots(game, inner);
 }

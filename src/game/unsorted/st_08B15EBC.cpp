@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B1837Cu, read_file_info, Void, (Game &game, Ptr<Object_08B1837C>
     if (status != 0) {
         if (status < 0) {
             const u32 error = classify_status_code(game, status);
-            record->f0 = error;
+            record->error = error;
             return;
         }
         kind = 0u;
@@ -170,13 +170,13 @@ GT_FUNCTION(0x08B1837Cu, read_file_info, Void, (Game &game, Ptr<Object_08B1837C>
             size_high = word(game, frame.at(0xCu));
         }
     }
-    record->f4 = kind;
+    record->kind = kind;
     record->f8 = flag;
     record->f10 = value;
     record->f14 = 0u;
-    record->f18 = size_low;
-    record->f1C = size_high;
-    record->f0 = 0u;
+    record->size_low = size_low;
+    record->size_high = size_high;
+    record->error = 0u;
 }
 
 } // namespace gt::game

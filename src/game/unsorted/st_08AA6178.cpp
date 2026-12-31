@@ -52,8 +52,8 @@ GT_FUNCTION(0x08AA6178u, write_length_prefixed_string, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08AA6298u, read_uint64_2, Word, (Game &game, u32 self, Ptr<Object_08AA6298_1> out)) {
     GT_FRAME(0x10u);
     const u64 result = read_uint64(game, self);
-    out->f0 = static_cast<u32>(result);
-    out->f4 = static_cast<u32>(result >> 32);
+    out->low_word = static_cast<u32>(result);
+    out->high_word = static_cast<u32>(result >> 32);
     return self;
 }
 
@@ -62,19 +62,19 @@ GT_FUNCTION(0x08AA6298u, read_uint64_2, Word, (Game &game, u32 self, Ptr<Object_
 // copied count.
 GT_FUNCTION(0x08AA6CBCu, copy_bytes_to_new_buffer, Void, (Game &game, Ptr<u32> self, u32 reverse_flag, Ptr<Object_08AA6CBC_2> out, u32 limit, u32 width)) {
     const bool reverse = (reverse_flag & 0xFFu) != 0u;
-    const u32 room = limit - out->f0;
+    const u32 room = limit - out->write_cursor;
     const u32 count = width < room ? width : room;
     GT_FRAME(0x20u);
     store_new_sized_holder(game, self, count);
     if (count != 0u) {
         const Ptr<u8> destination = word(game, *self + 0x14u);
-        const Ptr<u8> source = out->f0;
+        const Ptr<u8> source = out->write_cursor;
         for (u32 i = 0u; i != count; ++i) {
             const u32 offset = reverse ? count - 1u - i : i;
             destination[offset] = source[i];
         }
     }
-    out->f0 = out->f0 + count;
+    out->write_cursor = out->write_cursor + count;
 }
 
 // When argument 0 is 1 and argument 1 is 0xFFFF, copies 17 words from the table 0x08CDF7D8..0x08CDF804 to 0x08CFF7D8 and
@@ -118,11 +118,11 @@ GT_FUNCTION(0x08AA97D4u, clear_all_containers, Void, (Game &game, Ptr<Object_08A
     GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_0896BF44> head = address_of(self->map);
     const Ptr<Object_08AA97D4_node> sentinel = self + 0xCu;
-    Ptr<Object_08AA97D4_node> node = pointer_cast<Object_08AA97D4_node>(self->map.string_tree.leftmost.f0);
+    Ptr<Object_08AA97D4_node> node = pointer_cast<Object_08AA97D4_node>(self->map.string_tree.leftmost.leftmost);
     if (node != sentinel) {
         do {
             const Ptr<Object_08AA97D4_object> object = node->f14;
-            if (object != 0u) (void)call_pointer(game, object->f0->f4, {object});
+            if (object != 0u) (void)call_pointer(game, object->method_table->f4, {object});
             node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
         } while (node != sentinel);
     }
@@ -131,11 +131,11 @@ GT_FUNCTION(0x08AA97D4u, clear_all_containers, Void, (Game &game, Ptr<Object_08A
     self->map.string_tree.rightmost.f0 = pointer_cast<Object_08B5F174>(sentinel);
     self->map.string_tree.parent.root = 0u;
     self->map.string_tree.entry.f0 = 0u;
-    self->map.string_tree.leftmost.f0 = pointer_cast<Object_08B5F174>(sentinel);
+    self->map.string_tree.leftmost.leftmost = pointer_cast<Object_08B5F174>(sentinel);
     erase_subtree_3(game, second, second->string_tree.parent.root);
     second->string_tree.rightmost.f0 = self + 0x24u;
     second->string_tree.entry.f0 = 0u;
-    second->string_tree.leftmost.f0 = self + 0x24u;
+    second->string_tree.leftmost.leftmost = self + 0x24u;
     second->string_tree.parent.root = 0u;
     const Ptr<u32> begin = pointer_cast<u32>(self->vector.begin);
     const u32 middle = self->vector.end;
@@ -157,11 +157,11 @@ GT_FUNCTION(0x08AA97D4u, clear_all_containers, Void, (Game &game, Ptr<Object_08A
 GT_FUNCTION(0x08AAC6BCu, stBool_get_value, Word, (Game &game, Ptr<stBool> self, u32, Ptr<Object_08AAC6BC_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    Ptr<s8> source = object->f1C;
+    Ptr<s8> source = object->source;
     if (source == 0u) {
-        const Ptr<Object_08AAC6BC_fallback> fallback = object->f18;
+        const Ptr<Object_08AAC6BC_fallback> fallback = object->fallback;
         if (fallback == 0u) gt_core_null_object_check(game);
-        source = fallback->fC;
+        source = fallback->source;
     }
     const s32 byte = *source;
     adhoc_new_bool_object(game, address_of(local_0), byte != 0 ? 1u : 0u);

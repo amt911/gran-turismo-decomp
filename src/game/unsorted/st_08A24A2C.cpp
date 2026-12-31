@@ -20,16 +20,16 @@ using namespace structured;
 
 // Forwards to 0x08A24584(a1, word at self+0x38) when the flag byte at self+0x41 is set; otherwise returns with v0 = 0.
 GT_FUNCTION(0x08A24A2Cu, serialize_records_if_flagged, Void, (Game &game, Ptr<Object_08A24A2C> self, u32 target)) {
-    const Ptr<Object_08A24A2C_member> member = address_of(self->f34);
+    const Ptr<Object_08A24A2C_member> member = address_of(self->serialize_data);
     const u32 flag = member->fD;
-    if (flag != 0u) serialize_record_arrays(game, target, member->f4);
+    if (flag != 0u) serialize_record_arrays(game, target, member->record_arrays);
 }
 
 // Forwards to 0x08A24584(a1, word at self+0x14) when the flag byte at self+0x1D is set; otherwise returns with v0 = 0.
 GT_FUNCTION(0x08A24AE4u, serialize_records_if_flagged_2, Void, (Game &game, Ptr<Object_08A24AE4> self, u32 target)) {
     const Ptr<Object_08A24AE4_member> member = address_of(self->f10);
-    const u32 flag = member->fD;
-    if (flag != 0u) serialize_record_arrays(game, target, member->f4);
+    const u32 flag = member->serialize_flag;
+    if (flag != 0u) serialize_record_arrays(game, target, member->record_arrays);
 }
 
 // Builds the string of an integer (0x08B2DE38 into a 0x100-byte buffer) at frame+4 via 0x08B85EB8, copies it to

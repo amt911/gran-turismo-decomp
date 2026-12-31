@@ -89,7 +89,7 @@ GT_FUNCTION(0x08946C70u, compute_wheel_intensity_and_angle, Void, (Game &game, P
         record->f70 = intensity;
         float angle = 0.0f;
         if (!(intensity == 0.0f)) angle = compute_arctangent2(game, -across, along);
-        record->f28 = angle;
+        record->angle = angle;
     }
 }
 
@@ -156,8 +156,8 @@ GT_FUNCTION(0x08949F44u, apply_requested_gear, Void, (Game &game, Ptr<Car> objec
 GT_FUNCTION(0x0894CD28u, create_element_array, Void, (Game &game, Ptr<World> container, u32 count)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0894CD28_block> block = static_cast<u32>(operator_new_array(game, count * 0x2100u + 8u));
-    const Ptr<Object_08BDFFB0> elements = address_of(block->f8);
-    block->f4 = count;
+    const Ptr<Object_08BDFFB0> elements = address_of(block->elements);
+    block->count = count;
     if (count != 0u) {
         for (u32 index = 0u; index != count; ++index) {
             const Ptr<Object_08BDFFB0> element = elements + index * 0x2100u;

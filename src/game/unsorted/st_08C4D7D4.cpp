@@ -131,14 +131,14 @@ GT_FUNCTION(0x08C4DA5Cu, set_value_from_int, Void, (Game &game, u32 cell, u32 va
         destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC42D4u);
         if (destination == 0u) destination = matched_data_892(game.rt, game.ctx, cell, 0x08B9E8D4u);
         if (destination != 0u) {
-            destination->f0 = value;
+            destination->low_word = value;
             return;
         }
         destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC415Cu);
         if (destination == 0u) destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC3FE4u);
         if (destination != 0u) {
-            destination->f0 = value;
-            destination->f4 = static_cast<u32>(signed_of(value) >> 31);
+            destination->low_word = value;
+            destination->high_word = static_cast<u32>(signed_of(value) >> 31);
             return;
         }
         destination = matched_data_892(game.rt, game.ctx, cell, 0x08B9CEBCu);
@@ -155,29 +155,29 @@ GT_FUNCTION(0x08C4DA5Cu, set_value_from_int, Void, (Game &game, u32 cell, u32 va
 GT_FUNCTION(0x08C4E244u, get_value_as_int, Word, (Game &game, u32 cell, Ptr<Object_08B19ED8_1> out)) {
     GT_FRAME(0x10u);
     if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08B9DDB0u)) {
-        out->f0 = static_cast<u32>(gt::trunc_word(*Ptr<float>{data}));
+        out->truncated_value = static_cast<u32>(gt::trunc_word(*Ptr<float>{data}));
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08C4D18Cu)) {
-        out->f0 = convert_double_to_int(game, Ptr<Object_08C4E244_data_v2>(data)->f0, Ptr<Object_08C4E244_data_v2>(data)->f4);
+        out->truncated_value = convert_double_to_int(game, Ptr<Object_08C4E244_data_v2>(data)->f0, Ptr<Object_08C4E244_data_v2>(data)->f4);
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC473Cu)) {
-        out->f0 = static_cast<u32>(*Ptr<s8>{data});
+        out->truncated_value = static_cast<u32>(*Ptr<s8>{data});
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC48B4u)) {
-        out->f0 = *Ptr<u8>{data};
+        out->truncated_value = *Ptr<u8>{data};
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC45C4u)) {
-        out->f0 = static_cast<u32>(*Ptr<s16>{data});
+        out->truncated_value = static_cast<u32>(*Ptr<s16>{data});
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC444Cu)) {
-        out->f0 = *Ptr<u16>{data};
+        out->truncated_value = *Ptr<u16>{data};
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC42D4u)) {
-        out->f0 = Ptr<Object_08C4E244_data_v9>(data)->f0;
+        out->truncated_value = Ptr<Object_08C4E244_data_v9>(data)->f0;
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08B9E8D4u)) {
-        out->f0 = Ptr<Object_08C4E244_data_v10>(data)->f0;
+        out->truncated_value = Ptr<Object_08C4E244_data_v10>(data)->f0;
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC415Cu)) {
-        out->f0 = Ptr<Object_08C4E244_data_v11>(data)->f0;
+        out->truncated_value = Ptr<Object_08C4E244_data_v11>(data)->f0;
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC3FE4u)) {
-        out->f0 = Ptr<Object_08C4E244_data_v12>(data)->f0;
+        out->truncated_value = Ptr<Object_08C4E244_data_v12>(data)->f0;
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08B9CEBCu)) {
-        out->f0 = *Ptr<u8>{data};
+        out->truncated_value = *Ptr<u8>{data};
     } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC4A2Cu)) {
-        out->f0 = static_cast<u32>(*Ptr<s8>{data});
+        out->truncated_value = static_cast<u32>(*Ptr<s8>{data});
     } else {
         return 0u;
     }
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08C54B74u, func_08C54B74, Word, (Game &game, Ptr<Object_08C54674> 
 
 // Calls 0x08C54CFC(a0, added_flags | the flags at a0+0x14).
 GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> object, u32 added_flags)) {
-    const u32 flags = object->f14;
+    const u32 flags = object->flags;
     return Ios_clear(game, pointer_cast<Object_08C54CFC>(object), flags | added_flags);
 }
 
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08C550E4u, construct_default_stream_object, Word, (Game &game, Ptr
     const Ptr<Object_08B6534C> part = address_of(object->part);
     IosBase_construct(game, part);
     const Ptr<Object_08C550E4_layout> layout = &g_stream_object_layout;
-    const u32 first_table = layout->f4;
+    const u32 first_table = layout->first_table;
     const u32 second_table = layout->fC;
     part->f74 = 0u;
     const u32 first_offset = word(game, first_table - 0xCu);

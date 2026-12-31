@@ -456,10 +456,10 @@ GT_FUNCTION(0x08C4CAD4u, func_08C4CAD4, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08C4CADCu, call_listed_handlers, Void, (Game &game)) {
     Ptr<Object_08C4CADC_node> node = g_listed_handler_list_head;
     while (node != 0u) {
-        const Ptr<Object_08C4CADC_table> table = node->f4;
-        const u32 function = table->f8;
+        const Ptr<Object_08C4CADC_table> table = node->table;
+        const u32 function = table->function;
         call_pointer(game, function, {0u});
-        node = node->f0;
+        node = node->next;
     }
 }
 
@@ -470,7 +470,7 @@ GT_FUNCTION(0x08C4CB24u, call_listed_handlers_2, Void, (Game &game)) {
         const Ptr<Object_08C4CB24_table> table = node->f4;
         const u32 function = table->f8;
         call_pointer(game, function, {0u});
-        node = node->f0;
+        node = node->next;
     }
 }
 
@@ -494,9 +494,9 @@ GT_FUNCTION(0x08C4CB8Cu, func_08C4CB8C, Word, (Game &game, u32, Ptr<Object_08C4C
 
 GT_FUNCTION(0x08C4CBC4u, func_08C4CBC4, DoubleWord, (Game &game, u32, Ptr<Object_08C4CBC4_1> target, Ptr<Object_08C4CBC4_2> source)) {
     const u32 low = source->f0;
-    const u32 high = source->f4;
-    target->f0 = low;
-    target->f4 = high;
+    const u32 high = source->high;
+    target->low = low;
+    target->high = high;
     return pair(low, high);
 }
 
@@ -545,7 +545,7 @@ GT_FUNCTION(0x08C4CCB4u, get_static_list_node_2, Word, (Game &game)) {
 // each level appends a separator object (0x08CB5288) when the output's word at -0xC is set, plus its +4 member through
 // 0x08B952A8, and the last level ends in a tail call. Nothing to do (the word at +8 is 0) leaves v0 alone.
 GT_FUNCTION(0x08C4CD2Cu, append_qualified_name, Void, (Game &game, Ptr<Object_08C4CD2C> self, Ptr<u32> out)) {
-    const Ptr<Object_08C4CD2C_level1> level1 = self->f8;
+    const Ptr<Object_08C4CD2C_level1> level1 = self->level1;
     if (level1 == 0u) return;
     GT_FRAME(0x20u);
     const auto flag = [&]() { return word(game, *out - 0xCu) != 0u; };
@@ -561,9 +561,9 @@ GT_FUNCTION(0x08C4CD2Cu, append_qualified_name, Void, (Game &game, Ptr<Object_08
     // A node is written only when the chain goes on below it; `self` is always written, by the tail call.
     const Ptr<Object_08C4CD2C_level2> level2 = level1->f8;
     if (level2 != 0u) {
-        const Ptr<Object_08C4CD2C_level3> level3 = level2->f8;
+        const Ptr<Object_08C4CD2C_level3> level3 = level2->level3;
         if (level3 != 0u) {
-            const Ptr<Object_08C4CD2C_level4> level4 = level3->f8;
+            const Ptr<Object_08C4CD2C_level4> level4 = level3->level4;
             if (level4 != 0u) {
                 const u32 deeper = level4->f8;
                 if (deeper != 0u) {
@@ -576,10 +576,10 @@ GT_FUNCTION(0x08C4CD2Cu, append_qualified_name, Void, (Game &game, Ptr<Object_08
         }
         emit(pointer_cast<Object_08C4CD2C_node_emit>(level1));
     }
-    Ptr<u8> tail = self->f4;
+    Ptr<u8> tail = self->tail;
     if (flag()) {
         append_chars(game, pointer_cast<Object_08B952A8>(out), text_08CB5288, 2u);
-        tail = self->f4;
+        tail = self->tail;
     }
     const u32 value = gt_libc_strlen(game, tail);
     frame.close();
@@ -671,8 +671,8 @@ GT_FUNCTION(0x08C4D0D0u, Class_08CD9298_replace_held_object, Word, (Game &game, 
     const u32 second = source->f4;
     object->low = first;
     object->high = second;
-    const Ptr<Object_08C4CF7C> previous = slot->f0;
-    slot->f0 = object;
+    const Ptr<Object_08C4CF7C> previous = slot->held_object;
+    slot->held_object = object;
     if (previous != 0) {
         const u32 table = previous->method_table;
         low_word_before(game, table);
@@ -732,7 +732,7 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
     if (matches(get_holding_thread_record)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
-            slot->f0 = value;
+            slot->low_word = value;
             return 1u;
         }
     }
@@ -740,8 +740,8 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             const u64 wide = float_to_double(game, value);
-            bits(slot->f0) = static_cast<u32>(wide);
-            slot->f4 = static_cast<u32>(wide >> 32);
+            bits(slot->low_word) = static_cast<u32>(wide);
+            slot->high_word = static_cast<u32>(wide >> 32);
             return 1u;
         }
     }
@@ -776,14 +776,14 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
     if (matches(get_signed_int_type)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
-            bits(slot->f0) = truncated_word(value);
+            bits(slot->low_word) = truncated_word(value);
             return 1u;
         }
     }
     if (matches(func_08B9E8D4)) {
         const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
-            bits(slot->f0) = unsigned_of(value);
+            bits(slot->low_word) = unsigned_of(value);
             return 1u;
         }
     }
@@ -791,8 +791,8 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             const u64 wide = convert_float_to_int64(game, value);
-            bits(slot->f0) = static_cast<u32>(wide);
-            slot->f4 = static_cast<u32>(wide >> 32);
+            bits(slot->low_word) = static_cast<u32>(wide);
+            slot->high_word = static_cast<u32>(wide >> 32);
             return 1u;
         }
     }
@@ -800,8 +800,8 @@ GT_FUNCTION(0x08C4D4ECu, store_float_by_type, Word, (Game &game, Ptr<Object_08B1
         const Ptr<Object_08C4D4EC_slot> slot = object->slot;
         if (slot != 0u) {
             const u64 wide = convert_float_to_uint64(game, value);
-            bits(slot->f0) = static_cast<u32>(wide);
-            slot->f4 = static_cast<u32>(wide >> 32);
+            bits(slot->low_word) = static_cast<u32>(wide);
+            slot->high_word = static_cast<u32>(wide >> 32);
             return 1u;
         }
     }
@@ -861,7 +861,7 @@ GT_FUNCTION(0x08C4EB54u, insert_unique_by_string, DoubleWord, (Game &game, Ptr<O
     bool below = false;      // the key sorts before the node the descent stopped on
     u32 key = 0u;
     if (node != 0u) {
-        key = key_holder->f0;
+        key = key_holder->key;
         for (;;) {
             const u32 key_size = word(game, key - 0xCu);
             put(game, frame.at(4u), key_size);
@@ -874,7 +874,7 @@ GT_FUNCTION(0x08C4EB54u, insert_unique_by_string, DoubleWord, (Game &game, Ptr<O
             const u32 compare = gt_libc_memcmp(game, key, node->entry.f0, limit);
             const u32 difference = compare != 0u ? compare : key_size - node_size;
             below = (difference >> 31u) != 0u;
-            const Ptr<Object_08B5F174> next = below ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
+            const Ptr<Object_08B5F174> next = below ? Ptr<Object_08B5F174>(node->leftmost.leftmost) : Ptr<Object_08B5F174>(node->rightmost.f0);
             if (next == 0u) break;
             node = next;
         }
@@ -883,7 +883,7 @@ GT_FUNCTION(0x08C4EB54u, insert_unique_by_string, DoubleWord, (Game &game, Ptr<O
     Ptr<Object_08B5F174> candidate = node;
     bool link_now = false;
     if (node == 0u || below) {
-        if (parent == tree->f4.leftmost.f0) {
+        if (parent == tree->f4.leftmost.leftmost) {
             link_now = true;
         } else {
             candidate = get_previous_tree_node(game, parent);
@@ -891,7 +891,7 @@ GT_FUNCTION(0x08C4EB54u, insert_unique_by_string, DoubleWord, (Game &game, Ptr<O
     }
     if (!link_now) {
         const Ptr<Object_08838DA8_1> candidate_key = candidate->entry.f0;
-        key = key_holder->f0;
+        key = key_holder->key;
         const u32 candidate_size = word(game, candidate_key - 0xCu);
         put(game, frame.at(0u), candidate_size);
         const u32 key_size = word(game, key - 0xCu);
@@ -938,8 +938,8 @@ GT_FUNCTION(0x08C4F060u, func_08C4F060, Word, (Game &)) {
 
 // TypeInfo_do_catch with other constants:
 GT_FUNCTION(0x08C4F068u, func_08C4F068, Word, (Game &game, Ptr<Object_08C4F068> self, Ptr<Object_08C4F068_1> object)) {
-    const u32 left = self->f8;
-    const u32 right = object->f8;
+    const u32 left = self->left_value;
+    const u32 right = object->right_value;
     return left == right ? 1u : 0u;
 }
 
@@ -996,7 +996,7 @@ GT_FUNCTION(0x08C4F218u, delete_arrays_in_range, Void, (Game &game, Ptr<Object_0
         Ptr<Object_08C4F218> cursor = value;
         const u32 end = range_end;
         while (cursor != end) {
-            const u32 answer = cursor->f0;
+            const u32 answer = cursor->answer;
             ++cursor;
             if (answer != 0u) operator_delete_array(game, answer);
         }
@@ -1055,7 +1055,7 @@ GT_FUNCTION(0x08C4F62Cu, Class_08CD9388_append_value_pair, Word, (Game &game, Pt
     GT_LOCAL(Object_08C4F48C_2, slot, 0u);
     *appended = 0u;
     const Ptr<Object_08C4F48C_1> current = array->f4;
-    const u32 end = array->f8;
+    const u32 end = array->end;
     slot.f0 = value;
     slot.f4 = value;
     if (current == end) {
@@ -1076,10 +1076,10 @@ GT_FUNCTION(0x08C4F62Cu, Class_08CD9388_append_value_pair, Word, (Game &game, Pt
 
 GT_FUNCTION(0x08C4F694u, is_equal_pair_vector, Word, (Game &game, Ptr<Object_08C4F694> left, Ptr<Object_08C4F694_1> right)) {
     // True when the two vectors of word pairs are equal.
-    const u32 left_end = left->fC;
-    const u32 right_end = right->fC;
-    Ptr<Object_08C4F694_a> a = left->f8;
-    Ptr<Object_08C4F694_b> b = right->f8;
+    const u32 left_end = left->end;
+    const u32 right_end = right->end;
+    Ptr<Object_08C4F694_a> a = left->begin;
+    Ptr<Object_08C4F694_b> b = right->begin;
     const s32 count = static_cast<s32>(left_end - a) >> 3;
     u32 equal = 0;
     if (count == static_cast<s32>(right_end - b) >> 3) {
@@ -1098,9 +1098,9 @@ GT_FUNCTION(0x08C4F694u, is_equal_pair_vector, Word, (Game &game, Ptr<Object_08C
 
 // Writes the inverted flag at +0x14 to flag_destination and passes a2 and self+8 on.
 GT_FUNCTION(0x08C4F94Cu, copy_ranges_inverted, Word, (Game &game, Ptr<Object_08C4F94C> self, Ptr<u8> flag_destination, Ptr<Object_08C4F79C> a2)) {
-    const u32 inverted = self->f14 ^ 1u;
+    const u32 inverted = self->inverted ^ 1u;
     *flag_destination = static_cast<u8>(inverted);
-    return assign_vector_2(game, a2, address_of(self->f8));
+    return assign_vector_2(game, a2, address_of(self->ranges));
 }
 
 GT_FUNCTION(0x08C4F968u, func_08C4F968, Word, (Game &game, Ptr<Object_08B38CF0> self)) {

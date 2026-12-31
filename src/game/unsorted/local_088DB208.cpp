@@ -31,7 +31,7 @@ GT_FUNCTION(0x088DB208u, get_entry_time_left, Word, (Game &game, Ptr<Object_0886
     const Ptr<Object_088DB208_entry> entry = offset + self;
     u32 difference = 0u;
     if ((storedLow | storedHigh) != 0u) {
-        const u32 factor = static_cast<u32>(entry->f78);
+        const u32 factor = static_cast<u32>(entry->time_factor);
         if (factor != 0xFFFFFFFFu) {
             low_word_before(game, 0xFFFFFFFFu);
             high_word_before(game, factor);
@@ -70,9 +70,9 @@ GT_FUNCTION(0x08A188E0u, store_red_index_and_color_bytes, Word, (Game &game, Ptr
     const u32 carry = low < baseLow ? 1u : 0u;
     const u32 high = baseHigh + (static_cast<s32>(offset) < 0 ? 0xFFFFFFFFu : 0u) + carry;
     object->f28C = static_cast<u32>(blueByte) & 0xFFu;
-    object->f280 = low;
-    object->f284 = high;
-    object->f288 = static_cast<u32>(greenByte) & 0xFFu;
+    object->red_index_low = low;
+    object->red_index_high = high;
+    object->green_byte = static_cast<u32>(greenByte) & 0xFFu;
     return static_cast<u32>(blueByte) & 0xFFu;
 }
 

@@ -111,10 +111,10 @@ GT_FUNCTION(0x08B020ECu, remove_unmarked_records, Void, (Game &game, Ptr<Object_
     local_4 = table_pointer;
     put(game, frame.at(0x1Cu), 0u);
     while (record != 0u) {
-        const u32 flags = record->f2;
-        if ((flags & 0x4000u) != 0u && s16(record->f2) >= 0) {
+        const u32 flags = record->flags;
+        if ((flags & 0x4000u) != 0u && s16(record->flags) >= 0) {
             put(game, frame.at(0x1Cu), record);
-            const u32 next = record->f4;
+            const u32 next = record->next_index;
             if (static_cast<s32>(next) >= 0) {
                 const Ptr<Object_08B020EC_base_pointer> base_pointer = word(game, frame.at(0x14u));
                 const Ptr<Object_08B020EC_base> base = base_pointer->f0;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B020ECu, remove_unmarked_records, Void, (Game &game, Ptr<Object_
         put(game, frame.at(0x14u), word(game, frame.at(0x24u)));
         put(game, frame.at(0x18u), word(game, frame.at(0x28u)));
         put(game, frame.at(0x1Cu), word(game, frame.at(0x2Cu)));
-        record->f4 = u16(ring->next);
+        record->next_index = u16(ring->next);
         const u32 table = word(game, object->node_array.max_count);
         const u32 ring_value = ring->next;
         const s32 ring_index = static_cast<s16>(static_cast<u32>(signed_of(record - table) >> 1) * 0xAAAAAAABu);
@@ -155,10 +155,10 @@ GT_FUNCTION(0x08B03448u, compute_closest_segment_parameters, Void, (Game &game, 
     local_0 = static_cast<u32>(pair);
     local_4 = static_cast<u32>(pair >> 32);
     subtract_vectors(game, point, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
-    const float first_len = func_08BBBEC4(game, address_of(first->f0), address_of(first->f0));
-    const float second_len = func_08BBBEC4(game, address_of(second->f0), address_of(second->f0));
-    const float first_point = func_08BBBEC4(game, address_of(first->f0), point);
-    const float second_point = func_08BBBEC4(game, address_of(second->f0), point);
+    const float first_len = func_08BBBEC4(game, address_of(first->first_vector), address_of(first->first_vector));
+    const float second_len = func_08BBBEC4(game, address_of(second->second_vector), address_of(second->second_vector));
+    const float first_point = func_08BBBEC4(game, address_of(first->first_vector), point);
+    const float second_point = func_08BBBEC4(game, address_of(second->second_vector), point);
     auto clamp01 = [](float value) { return value < 0.0f ? 0.0f : (value < 1.0f ? value : 1.0f); };
     if (first_len == 0.0f) {
         *out1 = 0.0f;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B03448u, compute_closest_segment_parameters, Void, (Game &game, 
         *out2 = 0.0f;
         return;
     }
-    const float cross = func_08BBBEC4(game, address_of(first->f0), address_of(second->f0));
+    const float cross = func_08BBBEC4(game, address_of(first->first_vector), address_of(second->second_vector));
     const float denominator = first_len * second_len - cross * cross;
     if (denominator == 0.0f) {
         *out1 = 0.0f;

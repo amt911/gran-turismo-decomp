@@ -21,9 +21,9 @@ GT_FUNCTION(0x08A7677Cu, forward_string_with_length, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     const Ptr<Object_08A7677C_owner> owner = self->owner;
     if (owner == 0u) return;
-    const Ptr<Object_08A7677C_table> table = owner->f0;
+    const Ptr<Object_08A7677C_table> table = owner->table;
     const u32 length = gt_libc_strlen(game, arg);
-    const u32 target = table->f108;
+    const u32 target = table->target;
     frame.close();
     call_address(game, target, {owner, arg, length});
 }

@@ -664,7 +664,7 @@ GT_FUNCTION(0x08BB8F14u, Class_08CC3B30_destroy, Word, (Game &game, Ptr<Object_0
                 const Ptr<Object_08BB8F14_vtable> vtable = word(game, header);
                 member -= 0x408u;
                 --left;
-                const u32 destroy = vtable->f0;
+                const u32 destroy = vtable->destroy;
                 low_word_before(game, vtable);
                 header -= 0x408u;
                 call_address(game, destroy, {member});
@@ -796,8 +796,8 @@ GT_FUNCTION(0x08BB9404u, func_08BB9404, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08BB940Cu, func_08BB940C, Word, (Game &game, u32, Ptr<Object_08BB940C_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -809,8 +809,8 @@ GT_FUNCTION(0x08BB9444u, func_08BB9444, Float, (Game &game, u32, Ptr<float> dest
 }
 
 GT_FUNCTION(0x08BB9450u, func_08BB9450, Word, (Game &game, u32, Ptr<Object_08BB9450_1> object)) {
-    const u32 count = object->f10 + 1u;
-    object->f10 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -955,8 +955,8 @@ GT_FUNCTION(0x08BB9BB0u, Class_08CC3C98_set_boxed_float, Word, (Game &game, u32,
         object->method_table = pointer_cast<Object_08BB9BB0_table>(methods_08CC3CC8);
         const u32 bits = source->f0;
         gt::bits(object->f4) = bits;
-        previous = slot->f0;
-        slot->f0 = object;
+        previous = slot->previous;
+        slot->previous = object;
         if (previous == 0u) return object;
         table = Ptr<Object_08BB9AA8>(previous)->method_table;
         destructor = Ptr<Object_08BB9BB0_table>(table)->f4;
@@ -1291,8 +1291,8 @@ GT_FUNCTION(0x08BBA7E4u, copy_records_returning_destination, Word, (Game &game, 
         dest->f0[1u] = w1;
         dest->f0[2u] = w2;
         dest->f0[3u] = w3;
-        dest->f10.f0 = w4;
-        dest->f10.f4 = w5;
+        dest->f10.x = w4;
+        dest->f10.y = w5;
         dest->f10.f8 = w6;
         dest->f1C = last;
     }
@@ -1330,19 +1330,19 @@ GT_FUNCTION(0x08BBAA74u, draw_nearby_objects_with_shadows, Void, (Game &game, Pt
     const Ptr<Vector3> direction = forward_to_active_object(game, actor);
     const Ptr<Object_08AF7FF8_1> value = self->f8->track;
     set_current_track(game, self->f8, value);
-    const Ptr<Object_08BBAA74_elements> list = self->fC;
-    const s32 count = static_cast<s32>(call_pointer(game, list->f0->f8, {list}).v0);
+    const Ptr<Object_08BBAA74_elements> list = self->list;
+    const s32 count = static_cast<s32>(call_pointer(game, list->vtable->f8, {list}).v0);
     if (count > 0) {
         put(game, frame.at(0x10Cu), position + 4u);
         put(game, frame.at(0x108u), position + 8u);
         for (s32 index = 0; index != count; ++index) {
-            const Ptr<Object_08BBAA74_elements> elements = self->fC;
-            call_pointer(game, elements->f0->fC, {elements, static_cast<u32>(index), frame.at(0x1Cu)});
+            const Ptr<Object_08BBAA74_elements> elements = self->list;
+            call_pointer(game, elements->vtable->fC, {elements, static_cast<u32>(index), frame.at(0x1Cu)});
             const Ptr<Object_088853F0_1> world = self->f8;
             const s32 element = s16_at(game, frame.at(0x1Cu));
             const Ptr<Vector3> point = word(game, frame.at(0x24u));
             const Ptr<Object_08BBAA74_row> row = address_of(world->entries->f0[element]);
-            const Ptr<Object_08BBAA74_record> record = world->records[row->f2C];
+            const Ptr<Object_08BBAA74_record> record = world->records[row->record_index];
             const float dx = point->x - *position;
             const float dy = point->y - float_at(game, word(game, frame.at(0x10Cu)));
             const float dz = point->z - float_at(game, word(game, frame.at(0x108u)));
@@ -1377,7 +1377,7 @@ GT_FUNCTION(0x08BBAA74u, draw_nearby_objects_with_shadows, Void, (Game &game, Pt
                 build_oblique_projection_matrix(game, frame.at(0xC0u), pointer_cast<Vector3>(&local_C), word(game, frame.at(0x28u)));
                 render::multiply_matrix(game, frame.at(0xC0u));
                 render::multiply_matrix(game, address_of(local_80));
-                render::translate(game, -record->f24, -record->f28, -record->f2C);
+                render::translate(game, -record->position_x, -record->f28, -record->f2C);
                 const u32 slot = (static_cast<u32>(s16_at(game, frame.at(0x1Cu))) << 1) + 1u;
                 run_track_entry_for_mode(game, self->f8, slot, value, 0u);
                 render::pop_matrix(game);
@@ -1442,10 +1442,10 @@ GT_FUNCTION(0x08BBAF7Cu, func_08BBAF7C, Word, (Game &game, u32 base, u32 index, 
 GT_FUNCTION(0x08BBAF84u, Class_08CC3F68_describe_group_entry, Word, (Game &game, Ptr<Object_08BBA578> self, u32 index, Ptr<Object_08BBAF7C_2> out)) {
     const u32 group = self->group_entries.f8;
     const Ptr<Object_08BBAF84_slot> slot = (group << 4) - (group << 2) + self;
-    const Ptr<Object_08BBAF84_entry> entry = slot->f1C + (index << 5);
-    const u16 count = entry->f1C;
+    const Ptr<Object_08BBAF84_entry> entry = slot->entry_array + (index << 5);
+    const u16 count = entry->count;
     out->f8 = entry + 0x10u;
-    out->f0 = count;
+    out->count = count;
     out->fC = 0u;
     out->f2 = 0u;
     out->f4 = entry;
@@ -1643,8 +1643,8 @@ GT_FUNCTION(0x08BBB654u, Class_08CC3FD8_destroy_and_delete, Void, (Game &game, P
 
 // Sets bit 15 of the halfword at +2.
 GT_FUNCTION(0x08BBB694u, func_08BBB694, Word, (Game &game, Ptr<Object_08BBB694> self)) {
-    const u32 flags = self->f2 | 0xFFFF8000u;
-    self->f2 = static_cast<u16>(flags);
+    const u32 flags = self->flags | 0xFFFF8000u;
+    self->flags = static_cast<u16>(flags);
     return flags;
 }
 
@@ -1697,7 +1697,7 @@ GT_FUNCTION(0x08BBB790u, call_on_each_element, DoubleWord, (Game &game, Ptr<Obje
         u32 current = begin;
         do {
             const Ptr<Object_08BBB790_slot> slot = current + half;
-            const u32 target = indirect != 0u ? word(game, slot->f0 + offset) : offset;
+            const u32 target = indirect != 0u ? word(game, slot->base_offset + offset) : offset;
             call_pointer(game, target, {slot});
             current += 4u;
         } while (current != end);
@@ -1733,10 +1733,10 @@ GT_FUNCTION(0x08BBB8F8u, func_08BBB8F8, Void, (Game &, u32 cursor, u32 last)) {
 GT_FUNCTION(0x08BBB908u, erase_word_vector_entries, Void, (Game &game, Ptr<Object_08BBB908> self, Ptr<u8> start, Ptr<u8> end)) {
     GT_FRAME(0x30u);
     const u32 masked = (end - start) & ~((1u << 2u) - 1u);
-    const u32 tail = self->f4 - end;
+    const u32 tail = self->end - end;
     gt_libc_memmove(game, start, end, tail);
-    func_08BBB8F8(game, tail + start, self->f4);
-    self->f4 -= masked;
+    func_08BBB8F8(game, tail + start, self->end);
+    self->end -= masked;
 }
 
 // 0x08BBB988 (a0 = a table holder, a1 = an index, a2 = the output record): the entry is index * 4 into the table's
@@ -1749,13 +1749,13 @@ GT_FUNCTION(0x08BBB988u, Class_08CC40C0_get_entry_record, Word, (Game &game, Ptr
     const Ptr<Object_08BBB988_entry> entry = word(game, holder + 4u) + (index << 2);
     const Ptr<Object_08BBB988_object> object = get_element_3(game, pointer_cast<Object_08B03BB4>(holder->f1C), static_cast<u32>(static_cast<s32>(static_cast<s16>(
                                                        entry->index))));
-    const u32 flags = object->fE2;
+    const u32 flags = object->flags;
     const u32 trimmed = static_cast<u32>(static_cast<s32>(static_cast<u32>(entry->f2) << 17) >> 17);
     out->f0 = static_cast<u16>(trimmed);
     out->f2 = 0u;
     out->f4 = object;
     out->f8 = object + 0x20u;
-    out->fC = (flags & 1u) != 0u ? object + 0xB0u : 0u;
+    out->flagged_pointer = (flags & 1u) != 0u ? object + 0xB0u : 0u;
     out->f10 = object + 0x38u;
     out->f14 = object + 0x50u;
     return (flags & 4u) == 0u || (entry->f2 & 0x8000u) != 0u ? 1u : 0u;
@@ -1818,7 +1818,7 @@ GT_FUNCTION(0x08BBBA44u, insert_halfword_pair, Void, (Game &game, Ptr<Object_08B
         middle->f2 = value->f2;
         middle->f0 = value->f0;
     }
-    const Ptr<Object_08BBB6E8> finish = copy_halfword_pair_range(game, position, vector->end, address_of(middle->f4));
+    const Ptr<Object_08BBB6E8> finish = copy_halfword_pair_range(game, position, vector->end, address_of(middle->pair_range));
     func_08BBB6E8(game, vector->begin, vector->end);
     if (vector->begin != 0u) gt_libc_free(game, vector->begin);
     vector->capacity = block + bytes;
@@ -1834,12 +1834,12 @@ GT_FUNCTION(0x08BBBBF0u, Class_08CC40C0_get_entry_record_2, Word, (Game &game, P
     GT_FRAME(0x10u);
     const Ptr<Object_08BBBBF0_entry> entry = get_element_3(game, pointer_cast<Object_08B03BB4>(self->f1C), static_cast<u32>(static_cast<s32>(static_cast<s16>(slot->index))));
     const u32 value = static_cast<u32>(static_cast<s32>(u32(slot->f2) << 17) >> 17);
-    out->fC = (entry->fE2 & 1u) != 0u ? entry + 0xB0u : 0u;
+    out->flagged_pointer = (entry->flags & 1u) != 0u ? entry + 0xB0u : 0u;
     out->f0 = value;
     out->f8 = entry + 0x20u;
     out->f2 = 0u;
-    out->f4 = entry;
-    const bool flagged = (entry->fE2 & 4u) != 0u;
+    out->entry = entry;
+    const bool flagged = (entry->flags & 4u) != 0u;
     return flagged && (slot->f2 & 0x8000u) == 0u ? 0u : 1u;
 }
 

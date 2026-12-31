@@ -264,7 +264,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
     local_10.w = 0.0f;
     copy_three_floats_2(game, self + 0xC18u, frame.at(0x50u));
     set_from_rotation_matrix(game, address_of(self->rotation), frame.at(0x50u));
-    self->f16E0 |= 3u;
+    self->flags |= 3u;
     // The position: three rows of slot 0xC4, the first axis' w forced to 1 and the second's to 0 for the lengths.
     if (s16_at(game, (fields + 0x1Au)) >= 0) {
         copy4(game, frame.at(0u), row_of(game, object, static_cast<u32>(s16_at(game, (fields + 0x1Au)))));
@@ -310,7 +310,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         tag_block->w = local_30.w;
         tag_block->y = local_30.y;
         tag_block->z = local_30.z;
-        self->f16E0 |= 0x40u;
+        self->flags |= 0x40u;
     }
     // +8: the first two components scaled by pi/180 into self + 0xC60 / 0xC68 (the raw ones stay on the frame).
     if (s16_at(game, (fields + 8u)) >= 0) {
@@ -322,7 +322,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         self->rotation.f60 = row->y * degrees;
         put_float(game, frame.at(0x58u), row->z);
         put_float(game, frame.at(0x5Cu), row->w);
-        self->f16E0 |= 0x2000u;
+        self->flags |= 0x2000u;
     }
     // +0x20: the second and third components clamped below at zero into self + 0xC7C / 0xC80, the first into +0xC6C/0xC70.
     if (s16_at(game, (fields + 0x20u)) >= 0) {
@@ -340,7 +340,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         self->rotation.f74 = 0.0f < y ? y : 0.0f;
         self->rotation.f78 = 0.0f < z ? z : 0.0f;
         self->rotation.f80 = w;
-        self->f16E0 |= 0x780u;
+        self->flags |= 0x780u;
     }
     // +0x22: the second component rounded into bits 10-13 of self + 0x16C0, the first into self + 0xC8C.
     if (s16_at(game, (fields + 0x22u)) >= 0) {
@@ -354,7 +354,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         self->rotation.f84 = x;
         self->rotation.fAB8 = insert_bits(self->rotation.fAB8, static_cast<u32>(rounded), 10u, 4u);
         put_float(game, frame.at(0x5Cu), row->w);
-        self->f16E0 |= 0x1800u;
+        self->flags |= 0x1800u;
     }
     // +0x24: four floats into self + 0xCD0.
     if (s16_at(game, (fields + 0x24u)) >= 0) {
@@ -364,7 +364,7 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         block->y = row->y;
         block->z = row->z;
         block->w = row->w;
-        self->f16E0 |= 0x4000u;
+        self->flags |= 0x4000u;
     }
     // Four wheels: indices +0xA and +0x12 of the record (two bytes further every wheel) are the wheel basis and its
     // reference point; copy_vector3 stores the basis at self + 0x1074 + 0x24i, the reference row stays on the frame.
@@ -392,8 +392,8 @@ GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Obj
         put_float(game, self + 0xDA8u + 0xB8u * wheel, x * degrees);
         put_float(game, frame.at(0x40u), angle);
     }
-    const u32 flags = self->f16E0 | 0x1Cu;
-    self->f16E0 = flags;
+    const u32 flags = self->flags | 0x1Cu;
+    self->flags = flags;
 }
 
 // 0x08BB43C8 (vector = a0, position = a1, value = a2): inserts *value (a counted pointer, `value` points at the slot holding
@@ -427,11 +427,11 @@ GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_0
         const Ptr<u32> fresh = allocate_pool_block(game, bytes);
         const Ptr<Object_08BB43C8_cursor> cursor = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(vector->begin), position, fresh);
         if (cursor != 0u) {
-            const Ptr<Object_08BB43C8_item> item = value->f0;
-            cursor->f0 = item;
-            if (item != 0u) item->f10 += 1u;
+            const Ptr<Object_08BB43C8_item> item = value->item;
+            cursor->item = item;
+            if (item != 0u) item->reference_count += 1u;
         }
-        const Ptr<Object_08BB24B0_1> new_end = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(position), end, address_of(cursor->f4));
+        const Ptr<Object_08BB24B0_1> new_end = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(position), end, address_of(cursor->end));
         release_range_2(game, vector->begin, end);
         const Ptr<u32> old = vector->begin;
         if (old != 0u) {
@@ -450,15 +450,15 @@ GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_0
         const Ptr<Object_08BB43C8_item> last = word(game, end - 4u);
         end->item = last;
         if (last != 0u) {
-            result = last->f10 + 1u;
-            last->f10 = result;
+            result = last->reference_count + 1u;
+            last->reference_count = result;
         }
         vector->end = end + 4u;
     }
-    const Ptr<Object_08BB43C8_item> item = value->f0;
+    const Ptr<Object_08BB43C8_item> item = value->item;
     if (item != 0u) {
-        result = item->f10 + 1u;
-        item->f10 = result;
+        result = item->reference_count + 1u;
+        item->reference_count = result;
     }
     const Ptr<Object_08BB24B0_1> new_end = vector->end;
     const u32 shifted = (new_end - 8u) - position;
@@ -481,8 +481,8 @@ GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_0
         }
     }
     if (item != 0u) {
-        result = item->f10 + 1u;
-        item->f10 = result;
+        result = item->reference_count + 1u;
+        item->reference_count = result;
     }
     const Ptr<Object_08BB43C8_item> previous = position->item;
     position->item = item;
@@ -558,7 +558,7 @@ GT_FUNCTION(0x08C518D4u, insert_string_tree_node_with_hint, Word, (Game &game, P
         if (tree->tree_header.entry.f0 != 0u && key_less(game, rightmost + 0x10u, value)) result = insert_at(0u, rightmost);
         else result = insert_unique();
     } else if (key_less(game, value, hint + 0x10u)) {
-        if (hint == tree->tree_header.leftmost.f0) {
+        if (hint == tree->tree_header.leftmost.leftmost) {
             result = insert_at(hint, hint);
         } else {
             const Ptr<Object_08B5F174> before = get_previous_tree_node(game, hint);

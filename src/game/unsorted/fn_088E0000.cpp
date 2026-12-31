@@ -396,14 +396,14 @@ GT_FUNCTION(0x088E1808u, poll_race_car_entries, Void, (Game &game, Ptr<Object_08
         record->f30 = 0xFFFFFFFFu;
         record->f34 = 0xFFFFFFFFu;
         record->f24 = field_118;
-        record->f28 = race;
+        record->race = race;
         record->f2C = 0u;
-        record->f0 = car->is_player;
+        record->is_player = car->is_player;
         record->f4 = race->lock.channel.node.f8.count;
-        record->f8 = car->linked_entry_id;
-        record->fC = car->linked_value;
+        record->linked_entry_id = car->linked_entry_id;
+        record->linked_value = car->linked_value;
         const u32 field_2c = car->f2C;
-        record->f10 = previous;
+        record->previous = previous;
         record->f14 = field_2c;
         record->f18 = car->f19;
         record->f20 = number;
@@ -454,7 +454,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
     put(game, frame.at(0xCu), 1u);
     u32 delta = 0x32u;
     if (step != 0u) {
-        delta = truncated_word(psp_mul(step->f0, float_of(0x453B8000u)));
+        delta = truncated_word(psp_mul(step->time_step, float_of(0x453B8000u)));
         put(game, frame.at(0xCu), step->fC);
     }
     if (race->race_session.channel.node.f4 != 0u) delta = (now_low - race->frame_time_low) * 3u;
@@ -504,7 +504,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
     // The physics substeps: each gives the world, the camera and the sound its time.
     const auto run_substeps = [&] {
         float seconds = float_of(0x3C888889u);
-        if (step != 0u) seconds = step->f0 / static_cast<float>(s32_at(game, frame.at(0xCu)));
+        if (step != 0u) seconds = step->time_step / static_cast<float>(s32_at(game, frame.at(0xCu)));
         for (s32 index = 0; index < s32_at(game, frame.at(0xCu)); ++index) {
             const s32 milliseconds = signed_of(truncated_word(psp_mul(psp_mul(seconds, static_cast<float>(index)), 1000.0f)));
             const u64 time = pair(now_low, now_high) + static_cast<u64>(static_cast<s64>(milliseconds));
@@ -545,7 +545,7 @@ GT_FUNCTION(0x088E1C04u, run_race_frame, Void, (Game &game, Ptr<Object_08865F04_
             const Ptr<Object_088E1C04_entry> entry = race->race_session.channel.node.f8.count + local_0;
             if (call_virtual(game, world, 0x78u, {world, index, entry}).v0 == 0u || word(game, race + 0x38u) != 0x384u) continue;
             for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, entry + 0x18u + offset, word(game, entry + offset));
-            entry->f30 = static_cast<u32>(get_elapsed_time_2(game, race));
+            entry->elapsed_time = static_cast<u32>(get_elapsed_time_2(game, race));
         }
     };
     const auto update_race = [&] {

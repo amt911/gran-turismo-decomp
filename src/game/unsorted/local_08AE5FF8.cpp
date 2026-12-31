@@ -57,11 +57,11 @@ GT_FUNCTION(0x08AE5FF8u, process_track_events, Word, (Game &game, u32 player, Pt
         ++events;
     }
     if (events >= 0x4000) {
-        if ((g_log_flags->f0 & 1u) == 0u) {
+        if ((g_log_flags->flags & 1u) == 0u) {
             track->stop_flag = 1u;
             return 1u;
         }
-        log_formatted_message(game, g_logger->f0, text_08C9145C, 0x9D4u, text_08C916D8);
+        log_formatted_message(game, g_logger->log_handle, text_08C9145C, 0x9D4u, text_08C916D8);
         low_word_before(game, 1u);
         track->stop_flag = 1u;
         return 1u;

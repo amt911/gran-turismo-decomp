@@ -169,7 +169,7 @@ GT_FUNCTION(0x088D81C4u, run_course_load_loop, Word, (Game &game, Ptr<Object_088
     const u32 stat = frame.at(0x48u);
     const u32 found = frame.at(0x90u);
     const Ptr<Object_088D5FDC> name = address_of(self->f4);
-    const Ptr<Object_088D81C4_pair_member> pair_member = address_of(self->f6B4);
+    const Ptr<Object_088D81C4_pair_member> pair_member = address_of(self->pair_member);
 
     for (;;) {
         wait_for_signal_locked(game, address_of(self->f6CC));
@@ -184,23 +184,23 @@ GT_FUNCTION(0x088D81C4u, run_course_load_loop, Word, (Game &game, Ptr<Object_088
 
             const u32 status = word(game, stat);
             const u32 size = word(game, stat + 0x10u);
-            const u32 old_control = pair_member->f4;
+            const u32 old_control = pair_member->control;
             pair_member->f0 = 0u;
             const u32 wanted = (status == 0u) ? size : 0u;
-            pair_member->f4 = 0u;
+            pair_member->control = 0u;
             release(game, old_control);
 
             if (wanted != 0u) {
                 const Ptr<Object_088D81C4_source> source = func_089624EC(game, self + 0x6A4u);
-                const Ptr<Object_08BBD3B4> holder = source->f0;
+                const Ptr<Object_08BBD3B4> holder = source->holder;
                 u32 value = 0u;
                 if (holder != 0u) {
                     const Ptr<Object_08ACD404_1> mutex = address_of(holder->lock);
                     RecursiveLock_acquire(game, mutex);
                     value = allocate_aligned_block_3(game, address_of(holder->allocator), wanted, 0x80u);
                     RecursiveLock_release(game, mutex);
-                    const Ptr<Object_088AFBA4_owner_v2> control = source->f4;
-                    const Ptr<Object_08BBD3B4> object = source->f0;
+                    const Ptr<Object_088AFBA4_owner_v2> control = source->control;
+                    const Ptr<Object_08BBD3B4> object = source->holder;
                     retain(game, control);
                     pair_frame[0] = value;
                     retain(game, control);
@@ -233,28 +233,28 @@ GT_FUNCTION(0x088D81C4u, run_course_load_loop, Word, (Game &game, Ptr<Object_088
                 }
 
                 const u32 next_control = pair_frame[1];
-                const u32 previous = pair_member->f4;
+                const u32 previous = pair_member->control;
                 pair_member->f0 = pair_frame[0];
                 if (next_control != previous) {
                     retain(game, next_control);
-                    const u32 displaced = pair_member->f4;
+                    const u32 displaced = pair_member->control;
                     release(game, displaced);
-                    pair_member->f4 = next_control;
+                    pair_member->control = next_control;
                 }
                 release(game, pair_frame[1]);
                 load_and_relocate_file(game, self->f18, path, pair_member->f0, wanted);
             }
 
             format_database_string_alternate(game, name, path, 0x40u);
-            const Ptr<Object_088DE24C_2> extra = self->f640;
+            const Ptr<Object_088DE24C_2> extra = self->extra;
             if (extra != 0u) {
-                set_current_record_words(game, extra, path, self->f6C0, self->f6C4);
+                set_current_record_words(game, extra, path, self->record_word_1, self->record_word_2);
             }
-            const Ptr<Object_088D81C4_screen> screen = self->f130;
-            const u32 low = self->f6C0;
-            const u32 high = self->f6C4;
-            screen->f20 = low;
-            screen->f24 = high;
+            const Ptr<Object_088D81C4_screen> screen = self->screen;
+            const u32 low = self->record_word_1;
+            const u32 high = self->record_word_2;
+            screen->low_word = low;
+            screen->high_word = high;
             load_resources_by_name(game, self->f14, path);
         }
         const u32 quit = u8_at(game, self + 0x6F8u);

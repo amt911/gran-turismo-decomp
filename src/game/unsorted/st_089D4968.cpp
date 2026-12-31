@@ -62,14 +62,14 @@ GT_FUNCTION(0x089D86E8u, mInterpolator_set_operation_type_name, Word, (Game &gam
 GT_FUNCTION(0x089DA210u, mInterpolator_setTension, Word, (Game &game, Ptr<Object_089DA210> self, u32 index, float value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089DA210_vtable> vtable = self->f0;
-    const u32 reversed = self->f8C;
-    const u32 entry_at = vtable->f1D4;
+    const u32 reversed = self->reverse_flag;
+    const u32 entry_at = vtable->entry_at_method;
     if (reversed != 0u) {
-        const u32 count = call_pointer(game, vtable->f1C8, {self, index}).v0;
+        const u32 count = call_pointer(game, vtable->count_method, {self, index}).v0;
         index = count - index - 1u;
     }
     const Ptr<Object_089DA210_result> entry = call_address(game, entry_at, {self, index}).v0;
-    entry->f18 = value;
+    entry->tension = value;
     return entry;
 }
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
             }
         }
     } else if (mode == 1u) {
-        const u32 source = holder->f0;
+        const u32 source = holder->prim_mode;
         if (source == 0u) gt_core_null_object_check(game);
         call_virtual(game, source, 0xCu, {address_of(local_10), source});
         const Ptr<Object_089DC10C_object_v2> object = local_C;

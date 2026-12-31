@@ -139,14 +139,14 @@ GT_FUNCTION(0x08BE8A4Cu, mFaceColorInterpolator_resize_elements, Word, (Game &ga
 GT_FUNCTION(0x08BEBECCu, Class_08CCDA98_set_bound_float_pair, Word, (Game &game, Ptr<Object_08BEBECC> self, Ptr<Object_08BEBECC_1> ref, Ptr<Object_08974C20_3> extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089761DC, local_0, 0u);
-    const u32 flags = self->f18;
+    const u32 flags = self->flags;
     const u32 object = ref->f0;
     const u32 field = self->f14;
     const Ptr<Object_08BEBECC_adjusted> adjusted = object + static_cast<u32>(signed_of(flags) >> 1);
     u32 function = field;
-    if ((flags & 1u) != 0u) function = word(game, adjusted->f0 + field);
+    if ((flags & 1u) != 0u) function = word(game, adjusted->method_table + field);
     const u32 result = call_pointer(game, function, {adjusted, object, field, flags}).v0;
-    const u32 second_flags = self->f28;
+    const u32 second_flags = self->second_flags;
     const Ptr<Object_08BEBECC_target> target = result + static_cast<u32>(signed_of(second_flags) >> 1);
     const u32 second_field = self->f24;
     u32 second = second_field;

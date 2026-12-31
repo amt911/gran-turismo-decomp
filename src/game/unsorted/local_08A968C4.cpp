@@ -31,9 +31,9 @@ GT_FUNCTION(0x08A968C4u, is_less_than_argument, Word, (Game &game, Ptr<Object_08
 // being passed through to it.
 GT_FUNCTION(0x08B76274u, heap_sort_entries, Word, (Game &game, Ptr<Object_08B76150> context, u32 compare, Ptr<Object_08B76274_2> record)) {
     GT_FRAME(0x20u);
-    const u32 count = record->f4;
+    const u32 count = record->count;
     const u32 half = count >> 1;
-    const Ptr<Object_08B76150_2> items = address_of(record->f8);
+    const Ptr<Object_08B76150_2> items = address_of(record->items);
     for (s32 root = signed_of(half - 1u); root >= 0; --root) {
         sift_down_heap(game, context, compare, items, static_cast<u32>(root), signed_of(count));
     }

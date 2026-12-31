@@ -36,12 +36,12 @@ GT_FUNCTION(0x08BA7D2Cu, erase_shared_holder_pair_range, Void, (Game &game, Ptr<
         Ptr<Object_08BA7D2C_2> source = from;
         for (s32 index = 0; index != count; ++index, ++source, ++destination) {
             destination->f0 = source->f0;
-            const u32 previous = destination->f4;
+            const u32 previous = destination->previous;
             const u32 block = source->f4;
             if (block == previous) continue;
             retain_block(game, block);
-            release_block(game, destination->f4);
-            destination->f4 = block;
+            release_block(game, destination->previous);
+            destination->previous = block;
         }
     }
     release_erased_pair_range(game, destination, vector->end, frame.at(0u));
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08BA7D2Cu, erase_shared_holder_pair_range, Void, (Game &game, Ptr<
 // Tail call to the virtual method at slot 0x80 of the object at *self with argument 1.
 GT_FUNCTION(0x08BADF04u, func_08BADF04, Word, (Game &game, Ptr<Object_08BADF04> self)) {
     const Ptr<Object_08BADF04_object> object = self->f0;
-    const u32 target = object->f80;
+    const u32 target = object->target;
     low_word_before(game, object);
     return call_address(game, target, {self, 1u}).v0;
 }

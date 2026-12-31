@@ -32,7 +32,7 @@ GT_FUNCTION(0x08C55DF0u, prepare_stream_for_input, Word, (Game &game, Ptr<u8> ou
     // The original's frame: 0x20 bytes (s0-s3 / ra spilled at sp + 0 .. 0x10, restored before every exit).
     GT_FRAME(0x20u);
 
-    u32 vtable = text->f0;  // a3, read before the store to `out`
+    u32 vtable = text->method_table;  // a3, read before the store to `out`
     *out = 0u;
     u32 bits = 0u;                // a1: eofbit (2) when the white-space run ended at end of file
     bool skip = false;
@@ -40,18 +40,18 @@ GT_FUNCTION(0x08C55DF0u, prepare_stream_for_input, Word, (Game &game, Ptr<u8> ou
         const u32 tie = word(game, text + word(game, vtable - 0xCu) + 0x70u);
         if (tie != 0u) {
             flush_stream(game, tie);
-            vtable = text->f0;
+            vtable = text->method_table;
         }
         if (noskipws == 0u) skip = (word(game, text + word(game, vtable - 0xCu) + 0xCu) & 0x1000u) != 0u;
     }
     if (skip) {
         const Ptr<Object_08C55DF0_buffer> buffer = word(game, text + word(game, vtable - 0xCu) + 0x78u);
         u32 character;
-        if (buffer->f8 < buffer->fC) {
-            character = buffer->f8->f0;
+        if (buffer->cursor < buffer->end) {
+            character = buffer->cursor->f0;
         } else {
             character = own_call_virtual(game, buffer, 0x24u);
-            vtable = text->f0;
+            vtable = text->method_table;
         }
         const u32 table = word(game, text + word(game, vtable - 0xCu) + 0x7Cu);
         if (table == 0u) {
@@ -63,23 +63,23 @@ GT_FUNCTION(0x08C55DF0u, prepare_stream_for_input, Word, (Game &game, Ptr<u8> ou
         } else if (is_space(game, table, character)) {
             for (;;) {
                 u32 next;
-                const Ptr<Object_08C55DF0_cursor> cursor = buffer->f8;
-                if (cursor < buffer->fC) {
+                const Ptr<Object_08C55DF0_cursor> cursor = buffer->cursor;
+                if (cursor < buffer->end) {
                     next = cursor->f0;
-                    buffer->f8 = cursor + 1u;
+                    buffer->cursor = cursor + 1u;
                 } else {
                     next = own_call_virtual(game, buffer, 0x28u);
                 }
                 u32 following = kEof;
                 if (next != kEof) {
-                    const Ptr<Object_08C55DF0_cursor> peek = buffer->f8;
-                    if (peek < buffer->fC) {
+                    const Ptr<Object_08C55DF0_cursor> peek = buffer->cursor;
+                    if (peek < buffer->end) {
                         following = peek->f0;
                     } else {
                         following = own_call_virtual(game, buffer, 0x24u);
                     }
                 }
-                vtable = text->f0;
+                vtable = text->method_table;
                 if (following == kEof) {
                     bits = 2u;
                     break;

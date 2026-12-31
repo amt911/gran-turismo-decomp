@@ -136,7 +136,7 @@ GT_FUNCTION(0x08ACAEB0u, load_file_into_buffer, Word, (Game &game, u32 self, Ptr
                 if (list->f4 < count) {
                     answer = 0x80001003u;
                 } else {
-                    answer = read_in_chunks(game, self, handle_slot.handle, list->f0, count, address_of(list->f8));
+                    answer = read_in_chunks(game, self, handle_slot.handle, list->buffer, count, address_of(list->f8));
                 }
             }
         }
@@ -193,30 +193,30 @@ GT_FUNCTION(0x08ACC458u, get_first_locked_word, Word, (Game &game, Ptr<Object_08
 // Under the lock at +0x60 of the object a0, sets up its request block at +0x98 (mode a1, values a2 and a3, and for mode 1
 // the 0x200 bytes at t0) and starts it through the virtual method at +0x1C.
 GT_FUNCTION(0x08ACC704u, start_message_dialog, Void, (Game &game, Ptr<Object_08ACB30C> self, u32 mode, u32 third, u32 fourth, Ptr<u8> source)) {
-    const Ptr<Object_08ACD404_1> lock = address_of(self->f60);
+    const Ptr<Object_08ACD404_1> lock = address_of(self->lock);
     const Ptr<Object_08ACC704_block> block = self + 0x98u;
     {
         GT_FRAME(0x30u);
         RecursiveLock_acquire(game, lock);
         run_while_flagged_and_take(game, self);
-        self->f60.node.f8.count = 0xFFFFFFFFu;
-        self->f60.node.f4 = 0u;
+        self->lock.node.f8.count = 0xFFFFFFFFu;
+        self->lock.node.f4 = 0u;
         // A 13-way jump table in the original: 0, 1, 1, 2, ... 0xB.
-        const u32 setting = g_language_setting->f0;
+        const u32 setting = g_language_setting->language_index;
         u32 selected = 0u;
         if (setting < 0xDu) selected = setting < 2u ? setting : setting - 1u;
         block->f4 = selected;
         func_08B2ED74(game, 9u, block + 0x8u);
         block->f0 = 0x2C4u;
-        block->fC = get_ranged_priority(game, 5u, 1u);
-        block->f10 = get_ranged_priority(game, 1u, 2u);
-        block->f14 = get_ranged_priority(game, 1u, 1u);
-        block->f18 = get_ranged_priority(game, 6u, 0u);
+        block->priority_5_1 = get_ranged_priority(game, 5u, 1u);
+        block->priority_1_2 = get_ranged_priority(game, 1u, 2u);
+        block->priority_1_1 = get_ranged_priority(game, 1u, 1u);
+        block->priority_6_0 = get_ranged_priority(game, 6u, 0u);
         block->f23C = third;
         block->f38 = fourth;
         block->f34 = mode;
         if (mode == 1u) {
-            libc_strncpy(game, address_of(block->f3C), source, 0x200u);
+            libc_strncpy(game, address_of(block->message_text), source, 0x200u);
             block->f23B = 0u;
         }
         block->f284 = 0u;

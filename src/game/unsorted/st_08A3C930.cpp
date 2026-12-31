@@ -72,19 +72,19 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
     if (object == 0u) gt_core_null_object_check(game);
     float value = func_08A3A320(game, object);
     if (argc == 3u) {
-        const Ptr<Object_08A3C930_arg2> arg2 = argv->f8;
+        const Ptr<Object_08A3C930_arg2> arg2 = argv->arg2;
         if (arg2 == 0u) gt_core_null_object_check(game);
-        value = call_pointer(game, arg2->f0->f54, {arg2}).f0;
+        value = call_pointer(game, arg2->method_table->f54, {arg2}).f0;
     }
     if (argc == 2u || argc == 3u) {
-        const Ptr<Object_08A3C930_arg1> arg1 = argv->f4;
+        const Ptr<Object_08A3C930_arg1> arg1 = argv->arg1;
         if (arg1 == 0u) gt_core_null_object_check(game);
-        flag = call_pointer(game, arg1->f0->f30, {arg1}).v0 & 0xFFu;
+        flag = call_pointer(game, arg1->method_table->f30, {arg1}).v0 & 0xFFu;
     }
     if (argc == 1u || argc == 2u || argc == 3u) {
         const Ptr<Object_08A3C930_text> text = argv->f0;
         if (text == 0u) gt_core_null_object_check(game);
-        const u32 method = text->f0->fC;
+        const u32 method = text->method_table->fC;
         call_address(game, method, {address_of(text_out), text});
         String_assign(game, &text_copy, &text_out);
         release_string_r395(game.rt, game.ctx, text_out, frame.at(0x1u));
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
 
             const u32 first_field = get_or_insert_value_by_text(game, &record, text_08CAEFF4);
             GT_LOCAL(u32, first_number, 0x10u);
-            new_long_holder_from_words(game, &first_number, 0u, entry->f4, 0u);
+            new_long_holder_from_words(game, &first_number, 0u, entry->first_number, 0u);
             if (first_field != address_of(first_number)) {
                 gt_core_holder_reset(game, first_field, first_number);
             }

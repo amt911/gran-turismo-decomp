@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A1E4B4u, run_load_request, Word, (Game &game, u32 first, u32 out
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x1Cu + i * 4u), object});
     }
-    const u32 switch_object = objects->fC;
+    const u32 switch_object = objects->switch_object;
     if (switch_object == 0u) gt_core_null_object_check(game);
     const u32 flag = call_virtual(game, switch_object, 0x3Cu, {switch_object}).v0 != 0u ? 1u : 0u;
 
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A1E4B4u, run_load_request, Word, (Game &game, u32 first, u32 out
     Ptr<Object_08A1CECC_3> names = 0u;
       // the `count == 6` test
     if (count == 6) {
-        const u32 array = objects->f14;
+        const u32 array = objects->array;
         put(game, frame.at(0x58u), objects + 0x14u);
         if (array != 0u) {
             // Copy every element's string into a block of 20-byte entries, ended by an empty one.

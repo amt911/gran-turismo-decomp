@@ -17,7 +17,7 @@ using namespace structured;
 // Calls 0x0896A35C with the second argument (a1) as its first argument and self (a0), self+4 and two zeros after it, then returns self.
 GT_FUNCTION(0x08BE9428u, mWidget_get_window_position, Word, (Game &game, Ptr<Object_08BE9428> self, u32 value)) {
     GT_FRAME(0x10u);
-    get_rectangle_by_mode(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
+    get_rectangle_by_mode(game, value, address_of(self->x), address_of(self->y), 0u, 0u);
     return self;
 }
 
@@ -34,9 +34,9 @@ GT_FUNCTION(0x08BFC0C4u, Class_08CCEC48_call_member_chain_with_floats, Word, (Ga
         GT_FRAME(0x20u);
         first_value = get_held_float(game, source);
         second_value = get_held_float(game, source + 4u);
-        const u32 adjust = self->f18;
-        const u32 base = holder->f0;
-        const u32 function = self->f14;
+        const u32 adjust = self->adjust;
+        const u32 base = holder->base;
+        const u32 function = self->function;
         const Ptr<Object_08BFC0C4_receiver> receiver = base + static_cast<u32>(signed_of(adjust) >> 1);
         u32 callee = function;
         if ((adjust & 1u) != 0u) {
@@ -45,8 +45,8 @@ GT_FUNCTION(0x08BFC0C4u, Class_08CCEC48_call_member_chain_with_floats, Word, (Ga
             low_word_before(game, entry);
         }
         object = call_address(game, callee, {receiver, adjust, function, callee}).v0;
-        const u32 second_adjust = self->f20;
-        const u32 second_function = self->f1C;
+        const u32 second_adjust = self->second_adjust;
+        const u32 second_function = self->second_function;
         second = object + static_cast<u32>(signed_of(second_adjust) >> 1);
         target = second_function;
         u32 slot = 0u;

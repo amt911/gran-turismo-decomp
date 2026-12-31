@@ -54,7 +54,7 @@ GT_FUNCTION(0x088EBAC8u, shut_down_member, Word, (Game &game, Ptr<Object_088EBAC
         own_call(game, 0x08B08754u, {self->f538, 0x088EE14Cu});
         own_call(game, self->f538->f0->fD4, {self->f538});
         if (self->f521 != 0u) {
-            own_call(game, self->f0->f10, {self});
+            own_call(game, self->method_table->f10, {self});
             own_call(game, 0x08B08544u, {self->f538, 0u, 0u});
             own_call(game, 0x08B0859Cu, {self->f538, 0u, 0u});
             own_call(game, 0x08B085F4u, {self->f538, 0u, 0u});
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C2B76Cu, copy_construct_elements_2, Word, (Game &game, u32 sourc
         if (dest != 0u) {
             own_call(game, 0x08A6972Cu, {dest, source});
             const u32 tail = word(game, source + 4u);
-            dest->f4 = tail;
+            dest->tail = tail;
             own_call(game, 0x08A76ABCu, {dest + 8u, source + 8u});
         }
         source += 0x0Cu;

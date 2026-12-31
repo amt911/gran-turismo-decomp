@@ -160,21 +160,21 @@ GT_FUNCTION(0x08BE427Cu, clear_node_list, Void, (Game &game, Ptr<Object_08BE427C
         Ptr<Object_08BE427C_element> element = pointer_cast<Object_08BE427C_element>(node->element.head);
         Ptr<Object_08BE427C_element> previous = 0u;
         while (element != 0u) {
-            const Ptr<Object_08BE427C_element> following = element->f4;
+            const Ptr<Object_08BE427C_element> following = element->next;
             put(game, frame.at(4u), element);
             put(game, frame.at(8u), previous);
             (void)unlink_list_node(game, address_of(node->element), frame.at(4u));
-            call_pointer(game, element->f0->f4, {element});
+            call_pointer(game, element->method_table->f4, {element});
             previous = element;
             element = following;
         }
         // Drop the owner's use count; the last user makes the owner run its virtual slot 0xC.
         const Ptr<Object_08BE427C_owner> owner = node->owner;
         if (owner != 0u) {
-            const u32 before = owner->f8;
-            owner->f8 = before - 1u;
+            const u32 before = owner->before;
+            owner->before = before - 1u;
             // a1 still holds the use count the ll read (1) when the owner's virtual runs.
-            if (before == 1u) (void)call_pointer(game, owner->f0->fC, {owner, before});
+            if (before == 1u) (void)call_pointer(game, owner->method_table->fC, {owner, before});
         }
         const u32 text = node->text;
         const u32 rep = text - 0xCu;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08BE427Cu, clear_node_list, Void, (Game &game, Ptr<Object_08BE427C
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null counted object (nothing incremented, v0 = 0).
 GT_FUNCTION(0x08BE43B0u, copy_and_add_ref, Void, (Game &game, Ptr<Object_08BE43B0> to, Ptr<Object_08BE43B0_1> from)) {
     to->f0 = from->f0;
-    const Ptr<Object_08BE43B0_counted> counted = from->f4;
+    const Ptr<Object_08BE43B0_counted> counted = from->counted;
     to->f4 = counted;
     if (counted == 0u) return;
     counted->f4 += 1u;
@@ -1177,7 +1177,7 @@ GT_FUNCTION(0x08BE58F0u, destroy_48_byte_elements, Void, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     do {
         const Ptr<Object_08BE58F0> current = element;
-        const u32 function = current->f0->f0;
+        const u32 function = current->method_table->f0;
         ++element;
         call_pointer(game, function, {current, last, a2});
     } while (last != element);

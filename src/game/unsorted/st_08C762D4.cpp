@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C78960u, Filebuf_setbuf, Word, (Game &game, Ptr<Object_08C78960>
     if (func_08B61534(game, address_of(buffer->f24)) == 0u) {
         if (area != 0u) {
             if (signed_of(size) > 0) {
-                buffer->f78 = area;
+                buffer->area = area;
                 buffer->f7C = size;
             }
         } else if (size == 0u) {

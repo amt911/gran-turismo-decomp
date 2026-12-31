@@ -21,8 +21,8 @@ GT_FUNCTION(0x08A5E338u, divide_unsigned_long, Word, (Game &game, Ptr<Object_08A
     if (first == 0u) gt_core_null_object_check(game);
     call_virtual(game, first, 0x50u, {first});
     const u32 second = range->f0;
-    const u32 low = owner->f18;
-    const u32 high = owner->f1C;
+    const u32 low = owner->low;
+    const u32 high = owner->high;
     if (second == 0u) gt_core_null_object_check(game);
     const GuestResult limits = call_virtual(game, second, 0x50u, {second});
     const u64 built = divide_unsigned_int64(game, low, high, limits.v0, limits.v1);
@@ -56,8 +56,8 @@ GT_FUNCTION(0x08A61C58u, append_owner_records, Word, (Game &game, Ptr<Object_08A
         }
         list->end = list->end + 0xCu;
     }
-    const u32 begin = owner->f24;
-    u32 slot = owner->f28;
+    const u32 begin = owner->begin;
+    u32 slot = owner->slot;
     if (slot == begin) return result;
     do {
         slot -= 4u;

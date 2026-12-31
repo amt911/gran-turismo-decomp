@@ -236,7 +236,7 @@ GT_FUNCTION(0x08B768A4u, push_interrupt_handler_record, Void, (Game &game, u32 a
         const u32 old_head = g_record_list_head;
         record->f14 = old_head;
         g_record_list_head = record;
-        g_lock_word->f0 = value;
+        g_lock_word->token = value;
         answer_2 = value;
     }
     platform::cpu_resume_intr(game, answer_2);

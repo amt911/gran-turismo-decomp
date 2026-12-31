@@ -29,14 +29,14 @@ GT_FUNCTION(0x088F13A4u, update_element_flag, Word, (Game &game, Ptr<Object_088F
     const u32 index = count - 1u;
     const Ptr<Object_08BB8758_result> table = owner->table;
     u32 kind = 0u;
-    if (index < 8u) kind = table->f24[index].f0;
+    if (index < 8u) kind = table->entries[index].f0;
     if (func_088EF910(game, owner->f18) == 0u) return self->count;
     const auto finish = [&](bool set) {
         const u32 flags = self->flags;
         self->flags = set ? flags | 2u : flags & ~2u;
         return u32(self->count);
     };
-    if (table->f6B == 0u) return finish(true);
+    if (table->remaining_count == 0u) return finish(true);
     const u32 object = get_entry_vehicle_2(game, owner->vehicle, value);
     if (object == 0u) return finish(false);
     const s32 total = static_cast<s32>(call_virtual(game, object, 0x8Cu, {object}).v0);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
     mMusic_holder_from(game, &music_holder, source_music);
     const Ptr<Object_08A3C544_object> object = music_holder;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08ABCA48> source = object->f14;
+    const Ptr<Object_08ABCA48> source = object->source;
     gt_core_holder_destroy(game, &music_holder);
     const u32 count = get_group_count(game, source);
     ArrayObject_make(game, list_holder, count);

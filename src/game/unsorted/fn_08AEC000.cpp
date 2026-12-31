@@ -43,9 +43,9 @@ GT_FUNCTION(0x08AEC61Cu, apply_pending_record_changes, Word, (Game &game)) {
         u32 offset = 0u;
         do {
             const Ptr<Object_08AEC61C_record> record = word(game, kTable + 0x4B0u) + offset;
-            const u32 flags = record->f4;
+            const u32 flags = record->flags;
             if (flags != 0u) {
-                const Ptr<u32> pending = address_of(record->f4);
+                const Ptr<u32> pending = address_of(record->flags);
                 const Ptr<u32> target = address_of(record->f38);
                 for (u32 bit = 1u; bit < 13u; ++bit) {
                     if (((flags >> bit) & 1u) != 0u) target[bit] = pending[bit];
@@ -135,8 +135,8 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
     const u32 source = word(game, frame.at(0x40u));
     // The report's fifth argument is the mode for an unknown one; a full table leaves the function's own there.
     const auto fail = [&](u32 line, u32 message, u32 detail) {
-        if ((g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C91F50, line, message, detail, arg24, arg28, arg3e);
+        if ((g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C91F50, line, message, detail, arg24, arg28, arg3e);
         }
         return 0xFFFFFFFFu;
     };
@@ -159,22 +159,22 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
     Ptr<Object_08AED688_entry> entry = g_channel_entry_base;
     Ptr<Object_08AED688_entry> found = 0u;
     for (u32 index = 0u; index < count; ++index) {
-        const u32 occupied = entry->f38;
+        const u32 occupied = entry->occupied;
         found = entry;
         ++entry;
         if (occupied == 0u) break;
         if (index + 1u == count) return fail(0x975u, text_08C92320, arg20);
     }
-    found->f8 = owner;
+    found->owner = owner;
     get_entry_fields(game, owner, 0u, 0u, 0u, 0u, address_of(found->fC), arg28, arg3e);
     found->f20 = arg20;
     found->f24 = arg24;
     found->f28 = arg28;
-    found->f38 = 0u;
-    found->f30 = word(game, frame.at(0u));
-    found->f32 = mode;
-    found->f35 = slot;
-    found->f36 = kind;
+    found->occupied = 0u;
+    found->frame_word0 = word(game, frame.at(0u));
+    found->mode = mode;
+    found->slot = slot;
+    found->kind = kind;
     found->f3E = arg3e;
     found->f42 = 0x1000u;
     found->f2C = 0xFFFFFFFFu;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
     found->f3D = 0u;
     found->f40 = 0x1000u;
     if (signed_of(source) < 0) {
-        found->f2084 = (found + 0x83u) & ~0x3Fu;
+        found->aligned_pointer = (found + 0x83u) & ~0x3Fu;
         found->f2088 = 0x2000u;
         found->f208C = 0xFFFFFFFFu;
     } else {
@@ -195,16 +195,16 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
         found->f208C = source;
         align_buffer_range(game, source, 0x40u, 0x40u);
         const u32 first = get_buffer_base(game, source);
-        found->f2084 = first;
+        found->aligned_pointer = first;
         const u32 second = get_buffer_size(game, source);
         found->f2088 = second;
     }
     found->f209C = 0u;
-    found->f2098 = word(game, frame.at(4u));
+    found->frame_word1 = word(game, frame.at(4u));
     found->f60A8 = 0u;
     found->f60AC = 0u;
     found->f60A4 = 0x1000u;
-    found->f38 = 1u;
+    found->occupied = 1u;
     found->f2090 = 0u;
     found->f2094 = 0u;
     found->f60A6 = 0u;
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08AEDAC4u, mark_available_record_active, Void, (Game &game, u32 in
 GT_FUNCTION(0x08AEDAF4u, process_available_records, Word, (Game &game, u32, u32, u32, u32, u32, u32, u32, u32)) {
     constexpr Ptr<Object_08AEDAF4_result> table = pointer_cast<Object_08AEDAF4_result>(&g_08D41AD0);
     GT_FRAME(0x10u);
-    const s32 count = static_cast<s32>(table->f47C);
+    const s32 count = static_cast<s32>(table->record_count);
     if (count <= 0) {
         return table;
     }
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08AEDAF4u, process_available_records, Word, (Game &game, u32, u32,
         if (found != 0u) {
             mark_available_record_active(game, current);
         }
-        limit = static_cast<s32>(table->f47C);
+        limit = static_cast<s32>(table->record_count);
     } while (static_cast<s32>(index) < limit);
     return 0u;
 }
@@ -287,12 +287,12 @@ GT_FUNCTION(0x08AEE608u, wait_for_disc_ready, Word, (Game &game)) {
     if ((platform::umd_get_drive_stat(game) & 0x20u) != 0u) {
         return 1u;
     }
-    if ((g_log_flags->f0 & 1u) != 0u)
-        log_formatted_message(game, g_logger->f0, text_08C91F50, 0xBCBu, text_08C924D4);
+    if ((g_log_flags->flags & 1u) != 0u)
+        log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0xBCBu, text_08C924D4);
     for (;;) {
         if ((platform::umd_get_drive_stat(game) & 0x20u) != 0u) {
-            if ((g_log_flags->f0 & 1u) != 0u)
-                log_formatted_message(game, g_logger->f0, text_08C91F50, 0xBD4u, text_08C924C4);
+            if ((g_log_flags->flags & 1u) != 0u)
+                log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0xBD4u, text_08C924C4);
             return 1u;
         }
         if (func_08AD9E64(game) != 0u) {
@@ -310,8 +310,8 @@ GT_FUNCTION(0x08AEE8C0u, close_file_with_error_log, Void, (Game &game, Ptr<Objec
     if (static_cast<s32>(value) < 0) return;
     const s32 result = platform::close(game, value);
     if (result >= 0) return;
-    if ((g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C91F50, 0xC0Cu, text_08C924F8, value);
+    if ((g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0xC0Cu, text_08C924F8, value);
     }
 }
 
@@ -320,33 +320,33 @@ GT_FUNCTION(0x08AEEB08u, run_file_request_worker, Word, (Game &game)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AEEB08_self> self = pointer_cast<Object_08AEEB08_self>(&g_08D41AD0);
     for (;;) {
-        platform::wait_semaphore(game, self->f4F0, 1, 0u);
+        platform::wait_semaphore(game, self->wait_semaphore_1, 1, 0u);
         if (self->f4E8 == 0u) break;
-        platform::wait_semaphore(game, self->f4F8, 1, 0u);
-        const u32 index = self->f50C;
-        const Ptr<Object_08AEEB08_base> base = self->f500;
+        platform::wait_semaphore(game, self->wait_semaphore_2, 1, 0u);
+        const u32 index = self->index;
+        const Ptr<Object_08AEEB08_base> base = self->base;
         const u32 size = self->f504;
         const Ptr<Object_08AEEB08_base> entry = (index << 5) + base;
         const s32 next = static_cast<s32>(index + 1u);
         for (u32 i = 0u; i < 8u; ++i) self->f514[i] = entry->f0[i];
         s32 wrapped = next;
         if (size != 0u) wrapped = (size == 0xFFFFFFFFu) ? 0 : next % static_cast<s32>(size);
-        const u32 pending = self->f510;
-        const u32 lock = self->f4F8;
-        self->f50C = static_cast<u32>(wrapped);
-        self->f510 = pending - 1u;
+        const u32 pending = self->pending;
+        const u32 lock = self->wait_semaphore_2;
+        self->index = static_cast<u32>(wrapped);
+        self->pending = pending - 1u;
         platform::signal_semaphore(game, lock, 1);
-        platform::signal_semaphore(game, self->f4F4, 1);
+        platform::signal_semaphore(game, self->signal_semaphore, 1);
         const s32 command = static_cast<s32>(self->f514[1u]);
         if (command == 1) {
-            close_file_with_error_log(game, self->f514[2u], self->f520.f0);
+            close_file_with_error_log(game, self->f514[2u], self->f520.handle);
         } else if (command == 0) {
-            open_file_with_retry(game, self->f514[2u], self->f520.f0, self->f524, address_of(self->f530));
+            open_file_with_retry(game, self->f514[2u], self->f520.handle, self->f524, address_of(self->state));
         } else if (command == 2) {
-            read_file_with_retry_2(game, self->f514[2u], address_of(self->f520), self->f524, self->f528, self->f52C, address_of(self->f530));
+            read_file_with_retry_2(game, self->f514[2u], address_of(self->f520), self->f524, self->f528, self->f52C, address_of(self->state));
         }
-        platform::wait_semaphore(game, self->f4F8, 1, 0u);
-        const u32 again = self->f4F8;
+        platform::wait_semaphore(game, self->wait_semaphore_2, 1, 0u);
+        const u32 again = self->wait_semaphore_2;
         const u32 slot = self->f514[0u];
         self->f514[0u] = 0xFFFFFFFFu;
         const u32 bit = 1u << (slot & 31u);
@@ -354,7 +354,7 @@ GT_FUNCTION(0x08AEEB08u, run_file_request_worker, Word, (Game &game)) {
         platform::signal_semaphore(game, again, 1);
         platform::set_event_flag(game, self->f4FC, bit);
     }
-    if ((g_log_flags->f0 & 4u) != 0u) {
+    if ((g_log_flags->flags & 4u) != 0u) {
         const u32 thread = platform::get_thread_stack_free_size(game, 0);
         print_formatted_message(game, text_08C92538, thread, u32(self->f4E4));
     }
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08AEEE1Cu, push_type_zero_request, Void, (Game &game, u32 a0, Ptr<
 // (+0x48) of 2 or 3 parts (+0x18), in mode 2 (+0x0, +0x14, -1, 0, 0, 0, x) for 4 parts of kind 1 or 2;
 // -1 otherwise.
 GT_FUNCTION(0x08AEF0FCu, claim_entry_for_source, Word, (Game &game, Ptr<Object_08AE70C0_4> self, u32 x)) {
-    const u32 kind = self->f48->f0;
+    const u32 kind = self->kind_record->f0;
     const auto parts = static_cast<s32>(self->f18);
     GT_FRAME(0x10u);
     if (kind == 1u && parts >= 2 && parts < 4)
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08AEFA5Cu, get_record_scaled_value, Float, (Game &game, u32 index)
         const u32 first = local_0.f0;
         const u32 second = local_4.f0;
         const Ptr<Object_08AEFA5C_entry> entry = &g_08D41AD0 + ((first << 5) + second) * 2u;
-        const float unscaled_value = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f3A4)))));
+        const float unscaled_value = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->unscaled_value)))));
         return hot::psp_mul(unscaled_value, g_record_value_scale);
     }
     return 0.0f;
@@ -455,10 +455,10 @@ GT_FUNCTION(0x08AEFABCu, get_record_scaled_value_2, Float, (Game &game, u32 inde
 // Index of the active entry with the given id.
 GT_FUNCTION(0x08AEFAD8u, find_active_entry_by_id, Word, (Game &game, u32 id)) {
     const Ptr<Object_08AEFAD8_manager> manager = pointer_cast<Object_08AEFAD8_manager>(&g_08D41AD0);
-    const s32 count = static_cast<s32>(manager->f47C);
+    const s32 count = static_cast<s32>(manager->entry_count);
     s32 found = -1;
     for (s32 i = 0; i < count; ++i) {
-        const Ptr<Object_08AEFAD8_entry> entry = static_cast<u32>(i) * 0x60B0u + manager->f478;
+        const Ptr<Object_08AEFAD8_entry> entry = static_cast<u32>(i) * 0x60B0u + manager->entries;
         if (entry->f38 != 0u && entry->f8 == id) {
             found = i;
             break;
@@ -480,8 +480,8 @@ GT_FUNCTION(0x08AEFB40u, apply_reverb_preset, Void, (Game &game, u32, u32 select
     constexpr Ptr<Object_08AEFB40_presets> presets = pointer_cast<Object_08AEFB40_presets>(&g_08D41AD0);
     sound::set_echo_type(game, selector - 1u);
     sound::switch_echo(game, 1u, 1u);
-    sound::set_echo_volume(game, presets->f4A0, presets->f4A4);
-    sound::set_echo_delay(game, presets->f4A8, presets->f4AC);
+    sound::set_echo_volume(game, presets->echo_volume_1, presets->echo_volume_2);
+    sound::set_echo_delay(game, presets->echo_delay_1, presets->echo_delay_2);
 }
 
 // set_clamped_reverb_volume(_, x, y): the two sizes (clamped to 0..128, in 32nds) kept at 0x08D41F70 / +0x4 and passed
@@ -504,9 +504,9 @@ GT_FUNCTION(0x08AEFC74u, set_reverb_param, Void, (Game &game, u32, u32 channel, 
     if (channel > 1u) {
         return;
     }
-    kPair->f0[channel] = static_cast<u32>(level < 0 ? 0 : std::min(level, 127));
+    kPair->channel_levels[channel] = static_cast<u32>(level < 0 ? 0 : std::min(level, 127));
     GT_FRAME(0x10u);
-    sound::set_echo_delay(game, kPair->f0[0u], kPair->f0[1u]);
+    sound::set_echo_delay(game, kPair->channel_levels[0u], kPair->channel_levels[1u]);
 }
 
 GT_FUNCTION(0x08AEFCF0u, try_add_use, Word, (Game &game, Ptr<Object_08AEFCF0> self)) {
@@ -537,13 +537,13 @@ GT_FUNCTION(0x08AEFD90u, get_active_record_3, Word, (Game &game, s32 index, u32 
         const s32 last = static_cast<s32>(g_active_record_count->count - 1u);
         if (!(last < index)) {
             const Ptr<Object_08AEFD90_result> record = g_active_record_block + (static_cast<u32>(index) << 6);
-            if ((record->fC & 1u) != 0u) {
+            if ((record->flags & 1u) != 0u) {
                 return record;
             }
         }
     }
-    if (report != 0u && (g_log_flags->f0 & 1u) != 0u)
-        log_formatted_message(game, g_logger->f0, text_08C91F50, 0xF1Fu, text_08C925B8, report, static_cast<u32>(index));
+    if (report != 0u && (g_log_flags->flags & 1u) != 0u)
+        log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0xF1Fu, text_08C925B8, report, static_cast<u32>(index));
     return 0u;
 }
 
@@ -580,7 +580,7 @@ GT_FUNCTION(0x08AEFFE0u, mix_voices_into_buffer, Word, (Game &game, Ptr<Object_0
     u32 fresh = fresh_arg;
     constexpr u32 kList = &g_channel_list_head;
     const auto next_voice = [&](Ptr<Object_08AEFFE0_voice> voice) {
-        const Ptr<Object_08AEFFE0_next> next = voice->f4;
+        const Ptr<Object_08AEFFE0_next> next = voice->next;
         return static_cast<s32>(next->f8) < 0 ? 0u : next.address;
     };
     if (next_voice(kList) == 0u) return fresh;
@@ -590,10 +590,10 @@ GT_FUNCTION(0x08AEFFE0u, mix_voices_into_buffer, Word, (Game &game, Ptr<Object_0
         return static_cast<u32>(std::min(std::max(value, -0x8000), 0x7FFF));
     };
     for (Ptr<Object_08AEFFE0_voice> voice = next_voice(kList); voice != 0u; voice = next_voice(voice)) {
-        const s32 channels = voice->f10;
+        const s32 channels = voice->channels;
         const s32 frame_bytes = channels != 2 ? 2 : 4;
-        mask |= 1u << (voice->f8 & 31u);
-        const s32 queued = static_cast<s32>(voice->f24);
+        mask |= 1u << (voice->bit_index & 31u);
+        const s32 queued = static_cast<s32>(voice->queued);
         s32 wanted = frames;
         if (voice->f11 != 0u) {
             const s32 rounded = static_cast<s32>(static_cast<u32>(queued) + static_cast<u32>(frame_bytes) - 1u);
@@ -610,7 +610,7 @@ GT_FUNCTION(0x08AEFFE0u, mix_voices_into_buffer, Word, (Game &game, Ptr<Object_0
             const s32 offset = static_cast<s32>(voice->f2C);
             const s32 available = static_cast<s32>(static_cast<u32>(size) - static_cast<u32>(offset));
             const s32 count = std::min(quotient(available, frame_bytes), wanted - done);
-            u32 from = voice->f1C + static_cast<u32>(offset);
+            u32 from = voice->base_offset + static_cast<u32>(offset);
             Ptr<Object_08AEC210> to = out + static_cast<u32>(done) * 4u;
             for (s32 i = 0; i < count && (channels == 1 || channels == 2); ++i, ++to) {
                 s32 in_left = s16_at(game, from);
@@ -621,19 +621,19 @@ GT_FUNCTION(0x08AEFFE0u, mix_voices_into_buffer, Word, (Game &game, Ptr<Object_0
                     in_right = (in_right * right) >> 12;
                 }
                 if (fresh != 0u) {
-                    to->f0 = static_cast<u32>(in_left);
-                    to->f2 = static_cast<u32>(in_right);
+                    to->left = static_cast<u32>(in_left);
+                    to->right = static_cast<u32>(in_right);
                 } else {
-                    to->f0 = clamp(to->f0 + in_left);
-                    to->f2 = clamp(to->f2 + in_right);
+                    to->left = clamp(to->left + in_left);
+                    to->right = clamp(to->right + in_right);
                 }
             }
             const s32 bytes = count * frame_bytes;
-            voice->f24 -= static_cast<u32>(bytes);
-            const u64 played = ((static_cast<u64>(voice->f34) << 32) | voice->f30) +
+            voice->queued -= static_cast<u32>(bytes);
+            const u64 played = ((static_cast<u64>(voice->played_high) << 32) | voice->played_low) +
                                static_cast<u64>(static_cast<s64>(count));
-            voice->f30 = static_cast<u32>(played);
-            voice->f34 = static_cast<u32>(played >> 32);
+            voice->played_low = static_cast<u32>(played);
+            voice->played_high = static_cast<u32>(played >> 32);
             const s32 moved = static_cast<s32>(static_cast<u32>(offset) + static_cast<u32>(bytes));
             voice->f2C = static_cast<u32>(remainder(moved, size));
             done += count;

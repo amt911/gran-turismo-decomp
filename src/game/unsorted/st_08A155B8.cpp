@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A155B8u, measure_distance_and_angle, Word, (Game &game, Ptr<Obje
 // (object, ...): tail-calls 0x08A0D048 with the arguments shifted up one register; the word behind the object's word
 // picks the order: zero passes (a1, a2, a3, t0, t1), non-zero (a1, t0, t1, a2, a3).
 GT_FUNCTION(0x08A17EBCu, get_rectangle_in_order, Void, (Game &game, Ptr<Object_08A17EBC> object, Ptr<Object_08966DA4> first, u32 second, u32 third, u32 fourth, u32 fifth)) {
-    const u32 flag = object->f0->f0;
+    const u32 flag = object->rectangle->f0;
     if (flag == 0u) {
         get_rectangle(game, first, second, third, fourth, fifth);
     } else {
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr
 GT_FUNCTION(0x08A1CDBCu, fill_info_block, Void, (Game &game, Ptr<Object_08A1CDBC> object)) {
     GT_FRAME(0x10u);
     gt_libc_memset(game, pointer_cast<u8>(object), 0u, 0x600u);
-    const u32 index = g_language_setting->f0;
+    const u32 index = g_language_setting->language_index;
     u32 kind = 0u;
     if (index < 0xDu) {
         const u32 entry = methods_08C8E464[index];

@@ -103,8 +103,8 @@ GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_0
 
     const u32 table = frame.at(8u);
     for (u32 offset = 0u; offset < 0x60u; offset += 4u) put(game, table + offset, word(game, data_hbool_member_entries + offset));
-    for (Ptr<Object_08A97FF8_entry> entry = table; word(game, entry->f0) != g_empty_symbol; ++entry) {
-        construct_record_with_method_pair(game, object, entry->f0, address_of(entry->f4));
+    for (Ptr<Object_08A97FF8_entry> entry = table; word(game, entry->symbol) != g_empty_symbol; ++entry) {
+        construct_record_with_method_pair(game, object, entry->symbol, address_of(entry->method_pair));
     }
     return g_empty_symbol;
 }
@@ -216,8 +216,8 @@ GT_FUNCTION(0x08A9C1C0u, run_function_with_receiver, Void, (Game &game, u32 dest
     }
     const Ptr<Object_08A9C1C0_list_owner> list_owner = receiver->list_owner;
     if (list_owner == 0u) gt_core_null_object_check(game);
-    const u32 list_begin = list_owner->f1C;
-    const u32 list_end = list_owner->f20;
+    const u32 list_begin = list_owner->list_begin;
+    const u32 list_end = list_owner->list_end;
     if ((signed_of(list_end - list_begin) >> 2) == 0) {
         return;
     }

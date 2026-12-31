@@ -348,45 +348,45 @@ GT_FUNCTION(0x08C095D0u, mIconBox_set_y_alignment, Void, (Game &game, Ptr<mIconB
 }
 
 GT_FUNCTION(0x08C095D8u, mIconBox_get_focus_active, Word, (Game &game, Ptr<mIconBox> self)) {
-    return self->f150 & 1u;
+    return self->flags & 1u;
 }
 
 GT_FUNCTION(0x08C095E4u, mIconBox_set_focus_active, Word, (Game &game, Ptr<mIconBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f150 & ~(1u << 0)) | (bit << 0);
-    self->f150 = value;
+    const u32 value = (self->flags & ~(1u << 0)) | (bit << 0);
+    self->flags = value;
     return value;
 }
 
 GT_FUNCTION(0x08C095F8u, mIconBox_get_repeat, Word, (Game &game, Ptr<mIconBox> self)) {
-    return (self->f150 >> 1) & 1u;
+    return (self->flags >> 1) & 1u;
 }
 
 GT_FUNCTION(0x08C09604u, mIconBox_set_repeat, Word, (Game &game, Ptr<mIconBox> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f150 & ~(1u << 1)) | (bit << 1);
-    self->f150 = value;
+    const u32 value = (self->flags & ~(1u << 1)) | (bit << 1);
+    self->flags = value;
     return value;
 }
 
 GT_FUNCTION(0x08C09618u, mIconBox_get_keep_scroll_point, Word, (Game &game, Ptr<mIconBox> self)) {
-    const u32 flags = self->f150;
+    const u32 flags = self->flags;
     return (flags >> 2u) & 0x1u;
 }
 
 GT_FUNCTION(0x08C09624u, mIconBox_set_keep_scroll_point, Word, (Game &game, Ptr<mIconBox> self, u32 enabled)) {
-    const u32 flags = (self->f150 & ~(1u << 2u)) | ((enabled & 1u) << 2u);
-    self->f150 = flags;
+    const u32 flags = (self->flags & ~(1u << 2u)) | ((enabled & 1u) << 2u);
+    self->flags = flags;
     return flags;
 }
 
 GT_FUNCTION(0x08C09638u, mIconBox_get_adjust_scale, Word, (Game &game, Ptr<mIconBox> self)) {
-    return (self->f150 >> 3) & 1u;
+    return (self->flags >> 3) & 1u;
 }
 
 GT_FUNCTION(0x08C09644u, mIconBox_set_adjust_scale, Word, (Game &game, Ptr<mIconBox> self, u32 enabled)) {
-    const u32 flags = (self->f150 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
-    self->f150 = flags;
+    const u32 flags = (self->flags & ~(1u << 3u)) | ((enabled & 1u) << 3u);
+    self->flags = flags;
     return flags;
 }
 
@@ -418,7 +418,7 @@ GT_FUNCTION(0x08C0968Cu, func_08C0968C, Word, (Game &game, u32 inner, Ptr<Object
 // has_matching_id with other constants:
 GT_FUNCTION(0x08C096B0u, has_matching_id_2, Word, (Game &game, Ptr<Object_08C096B0> self, Ptr<Object_08C096B0_1> other)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C096B0_table> table = other->f0;
+    const Ptr<Object_08C096B0_table> table = other->table;
     const u32 id = call_pointer(game, table->f114, {other}).v0;
     const u32 kept = self->f1C;
     return id == kept ? 1u : 0u;
@@ -444,7 +444,7 @@ GT_FUNCTION(0x08C09730u, Class_08CCF8F8_call_member_pointer, Word, (Game &game, 
     u32 function;
     if ((tagged & 1u) != 0u) {
         const u32 offset = ptmf->offset;
-        function = word(game, target_this->f0 + offset);
+        function = word(game, target_this->method_table + offset);
     } else {
         function = ptmf->offset;
     }
@@ -997,7 +997,7 @@ GT_FUNCTION(0x08C0B3E0u, func_08C0B3E0, Word, (Game &)) {
 GT_FUNCTION(0x08C0B3E8u, hMethodObject_set_held_object, Word, (Game &game, Ptr<hMethodObject> self, Ptr<Object_08C0B3E8_1> object)) {
     const Ptr<u32> member = address_of(self->held_object);
     if (member == object) return member;
-    return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), object->f0);
+    return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), object->held_object);
 }
 
 GT_FUNCTION(0x08C0B404u, func_08C0B404, Word, (Game &)) {
@@ -1165,13 +1165,13 @@ GT_FUNCTION(0x08C0BABCu, Class_08CCFC48_call_getter_then_float_method, Word, (Ga
         const Ptr<Object_08C0BABC_adjusted> adjusted = object + static_cast<u32>(static_cast<s32>(flags) >> 1);
         const u32 pointer = self->f14;
         u32 getter = pointer;
-        if ((flags & 1u) != 0u) getter = word(game, adjusted->f0 + pointer);
+        if ((flags & 1u) != 0u) getter = word(game, adjusted->base + pointer);
         value = call_pointer(game, getter, {adjusted, object, pointer}).v0;
         const u32 second_flags = self->second_flags;
         receiver = value + static_cast<u32>(static_cast<s32>(second_flags) >> 1);
         if ((second_flags & 1u) != 0u) {
-            const Ptr<Object_08C0BABC_slot> slot = receiver->f0 + self->slot_offset;
-            method = slot->f0;
+            const Ptr<Object_08C0BABC_slot> slot = receiver->base + self->slot_offset;
+            method = slot->method;
             low_word_before(game, slot);
         } else {
             method = self->slot_offset;

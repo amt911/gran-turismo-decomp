@@ -159,8 +159,8 @@ GT_FUNCTION(0x0890F10Cu, release_held_and_shared_block, Void, (Game &game, Ptr<O
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const Ptr<Object_0890F10C_table> table = block->f0;
-    call_address(game, table->fC, {block});
+    const Ptr<Object_0890F10C_table> table = block->table;
+    call_address(game, table->release_method, {block});
 }
 
 // Refreshes the entries of a list (a1) from a holder (a2), up to the smaller of both counts; a0 + 0x80 keeps the last value
@@ -183,8 +183,8 @@ GT_FUNCTION(0x0890F664u, refresh_entries_from_holder, Void, (Game &game, Ptr<Obj
             object = call_virtual(game, selected, 0xCu, {selected, 0u}).v0;
         }
         const u32 value = call_virtual(game, object, 0x24u, {object}).v0;
-        const u32 previous = self->f80[index];
-        self->f80[index] = value;
+        const u32 previous = self->previous[index];
+        self->previous[index] = value;
         call_virtual(game, object, 0x10u, {object, address_of(local_8)});
         set_second_vector3(game, list, index, &local_8);
         call_virtual(game, object, 0x14u, {object, address_of(local_14)});
@@ -203,14 +203,14 @@ GT_FUNCTION(0x0890F664u, refresh_entries_from_holder, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08910B8Cu, attach_object_once, Void, (Game &game, Ptr<Object_08910B8C> state, Ptr<Object_08910B8C_1> object, Ptr<Object_08898918_1> context)) {
     GT_FRAME(0x10u);
     if (object == 0u || context == 0u) return;
-    const u32 done = state->f0;
+    const u32 done = state->is_attached;
     if (done != 0u) {
         return;
     }
     relocate_moved_pointers(game, object);
     init_float_pairs_in_range(game, object, context);
-    state->f0 = 1u;
-    state->f8 = object;
+    state->is_attached = 1u;
+    state->attached_object = object;
     state->f4 = 0xFFFFFFFFu;
 }
 
@@ -226,9 +226,9 @@ GT_FUNCTION(0x08915DECu, relocate_moved_pointers, Void, (Game &game, Ptr<Object_
     if (first >= end) return;
     for (s32 index = first; index != end; ++index) {
         const Ptr<Object_08915DEC_slot> slot = address_of(self->f14[index]);
-        const Ptr<u32> moved = slot->f0 + delta;
-        slot->f0 = moved;
-        add_to_each_word(game, slot->f0, delta);
+        const Ptr<u32> moved = slot->address + delta;
+        slot->address = moved;
+        add_to_each_word(game, slot->address, delta);
     }
 }
 

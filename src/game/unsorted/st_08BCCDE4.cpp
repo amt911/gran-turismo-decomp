@@ -136,7 +136,7 @@ GT_FUNCTION(0x08BCF5D8u, deserialize_from_source_2, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B18A58, slot, 0u);
     construct_from_source_3(game, pointer_cast<Object_08B9BD70>(&slot), source);
-    deserialize_value_stream(game, self->f0, &slot);
+    deserialize_value_stream(game, self->record, &slot);
     release_active_handle(game, &slot);
 }
 
@@ -144,15 +144,15 @@ GT_FUNCTION(0x08BCF5D8u, deserialize_from_source_2, Void, (Game &game, Ptr<Objec
 // this = base + (flags >> 1), with base = the word at +0x28, then releases the holder and returns the word at +0x1C.
 GT_FUNCTION(0x08BD0364u, invoke_stored_method_2, Word, (Game &game, Ptr<Object_08BD0364> self)) {
     GT_FRAME(0x10u);
-    const u32 holder = self->f2C;
+    const u32 holder = self->holder;
     retain_block(game, holder);
-    const u32 flags = self->f34;
+    const u32 flags = self->flags;
     self->fE = 0u;
     self->f1C = 0u;
-    const u32 base = self->f28;
-    const u32 entry = self->f30;
+    const u32 base = self->base;
+    const u32 entry = self->entry;
     const Ptr<Object_08BD0364_this_ptr> this_ptr = base + static_cast<u32>(signed_of(flags) >> 1);
-    const u32 target = (flags & 1u) != 0u ? word(game, this_ptr->f0 + entry) : entry;
+    const u32 target = (flags & 1u) != 0u ? word(game, this_ptr->base + entry) : entry;
     call_address(game, target, {this_ptr, flags, base});
     const u32 result = self->f1C;
     release_block(game, holder);

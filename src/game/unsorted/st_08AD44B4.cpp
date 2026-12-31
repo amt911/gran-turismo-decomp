@@ -53,19 +53,19 @@ using namespace st_08AD44B4;
 // Refreshes the cached state of the object (a0) from the table record selected by the byte at +0x85 (object + 0x9C + 16 * byte);
 // nothing is written when the cached floats at +0xDC / +0xE0 and the bytes at +0xE4 / +0xE5 already match it.
 GT_FUNCTION(0x08AD44B4u, refresh_cached_record_state, Word, (Game &game, Ptr<Object_08AD44B4> self)) {
-    const Ptr<Object_08AD45C4_pair_value> record = self + self->f85 * 16u + 0x9Cu;
+    const Ptr<Object_08AD45C4_pair_value> record = self + self->record_index * 16u + 0x9Cu;
     const float wanted = static_cast<float>(signed_of(record->level));
-    const bool floats_match = self->fDC == wanted && self->fE0 == record->scale;
+    const bool floats_match = self->cached_wanted == wanted && self->cached_record_float == record->scale;
     const u32 flag = self->f84;
-    if (floats_match && u32(self->fE4) == record->f0 && u32(self->fE5) == flag) {
+    if (floats_match && u32(self->fE4) == record->f0 && u32(self->cached_flag) == flag) {
         return flag;
     }
-    self->fDC = wanted;
-    self->fE0 = record->scale;
+    self->cached_wanted = wanted;
+    self->cached_record_float = record->scale;
     const u32 state = record->f0;
     self->f80 = 0x08AD479Cu;
     self->fE4 = state;
-    self->fE5 = flag;
+    self->cached_flag = flag;
     return 0x08AD479Cu;
 }
 
@@ -80,23 +80,23 @@ GT_FUNCTION(0x08AD9A04u, push_queue_entry, Void, (Game &game, u32 index, u32 fir
         call_if_entry_enabled(game, first, second, third, fourth);
         return;
     }
-    if (!(signed_of(ring->f4) < s32_at(game, kTable + 0x1Cu))) {
-        if ((g_log_flags->f0 & 1u) != 0u)
-            log_formatted_message(game, g_logger->f0, text_08C9085C, 0x58Cu, text_08C90A34);
+    if (!(signed_of(ring->count) < s32_at(game, kTable + 0x1Cu))) {
+        if ((g_log_flags->flags & 1u) != 0u)
+            log_formatted_message(game, g_logger->log_handle, text_08C9085C, 0x58Cu, text_08C90A34);
         return;
     }
-    const Ptr<Object_08AD9A04_slot> slot = ring->f0 + ring->f8 * 16u;
+    const Ptr<Object_08AD9A04_slot> slot = ring->slots + ring->index * 16u;
     slot->fC = fourth;
     slot->f4 = second;
     slot->f0 = first;
     slot->f8 = third;
     call_enter_hook(game);
-    const s32 next = signed_of(ring->f8 + 1u);
+    const s32 next = signed_of(ring->index + 1u);
     const s32 limit = s32_at(game, kTable + 0x1Cu);
     const u32 wrapped = static_cast<u32>(remainder(next, limit));
-    const u32 used = ring->f4 + 1u;
-    ring->f4 = used;
-    ring->f8 = wrapped;
+    const u32 used = ring->count + 1u;
+    ring->count = used;
+    ring->index = wrapped;
     call_leave_hook(game);
 }
 
@@ -106,8 +106,8 @@ GT_FUNCTION(0x08AE2EB4u, release_and_clear_object, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AE2EB4_object> object = pointer_cast<Object_08AE2EB4_object>(&g_voice_system);
     if (object->f0 != 0u) {
-        call_hook_if_non_null(game, object->f24);
-        call_hook_if_non_null(game, object->f3C);
+        call_hook_if_non_null(game, object->first_hook);
+        call_hook_if_non_null(game, object->second_hook);
         gt_libc_memset(game, pointer_cast<u8>(object), 0u, 0x48u);
     }
 }

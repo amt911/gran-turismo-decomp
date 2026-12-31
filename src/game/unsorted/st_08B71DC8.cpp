@@ -128,9 +128,9 @@ GT_FUNCTION(0x08B760A8u, compare_entry_keys_2, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 column = func_08B75EDC(game, bit_field(self->f10, 3u, 8u), self);
-    read_encoded_value_3(game, bit_field(self->f10, 3u, 8u), column, address_of(left->f8), address_of(local_0));
-    read_encoded_value_3(game, bit_field(self->f10, 3u, 8u), column, address_of(right->f8), address_of(local_4));
+    const u32 column = func_08B75EDC(game, bit_field(self->encoding, 3u, 8u), self);
+    read_encoded_value_3(game, bit_field(self->encoding, 3u, 8u), column, address_of(left->f8), address_of(local_0));
+    read_encoded_value_3(game, bit_field(self->encoding, 3u, 8u), column, address_of(right->f8), address_of(local_4));
     const u32 left_key = local_0;
     const u32 right_key = local_4;
     if (right_key < left_key) {
@@ -176,12 +176,12 @@ GT_FUNCTION(0x08B77B1Cu, libc_atexit, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     u32 interrupts = platform::cpu_suspend_intr(game);
     const Ptr<Object_08B77B1C_record> record = get_current_thread_data(game);
-    Ptr<Object_08B77B1C_block> block = record->f148;
+    Ptr<Object_08B77B1C_block> block = record->block_pointer;
     if (block == 0u) {
-        block = address_of(record->f14C);
-        record->f148 = block;
+        block = address_of(record->inline_block);
+        record->block_pointer = block;
     }
-    u32 count = block->f4;
+    u32 count = block->count;
     if (signed_of(count) >= 0x20) {
         platform::cpu_resume_intr(game, interrupts);
         block = gt_libc_malloc_r(game, record, 0x10Cu);
@@ -189,15 +189,15 @@ GT_FUNCTION(0x08B77B1Cu, libc_atexit, Word, (Game &game, u32 value)) {
             return 0xFFFFFFFFu;
         }
         interrupts = platform::cpu_suspend_intr(game);
-        const Ptr<Object_08B77B1C_block> head = record->f148;
-        block->f4 = 0u;
+        const Ptr<Object_08B77B1C_block> head = record->block_pointer;
+        block->count = 0u;
         block->f0 = head;
         block->f108 = 0u;
-        record->f148 = block;
+        record->block_pointer = block;
         count = 0u;
     }
     block->f8[count] = value;
-    block->f4 = count + 1u;
+    block->count = count + 1u;
     platform::cpu_resume_intr(game, interrupts);
     return 0u;
 }

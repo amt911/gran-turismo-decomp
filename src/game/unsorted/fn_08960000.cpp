@@ -32,39 +32,39 @@ GT_FUNCTION(0x08960A48u, set_one_pole_filter, Void, (Game &game, Ptr<Object_0896
     const auto percent = static_cast<s32>(value);
     const float hundredth = std::bit_cast<float>(0x3C23D70Au);
     const auto amount = [&] { return percent <= 0 ? 0.0f : (percent < 101 ? static_cast<float>(percent) : 100.0f); };
-    filter->f0 = kind;
+    filter->kind = kind;
     if (kind == 2u) {
         const s32 inverse = percent < 0 ? 100 : (percent < 101 ? 100 - percent : 0);
         const float gain = hot::psp_mul(static_cast<float>(inverse), hundredth) + 1.0f;
         const float squared = hot::psp_mul(gain, gain);
-        filter->fC = gain;
+        filter->gain = gain;
         const float b = hot::psp_mul(squared - 1.0f, squared - 1.0f) / hot::psp_mul(squared, -4.0f);
-        filter->f4 = b;
+        filter->b = b;
         GT_FRAME(0x20u);
         const float root = sqrt_or_zero(game, -b);
-        filter->f8 = hot::psp_mul(-gain, root);
+        filter->negative_gain_root = hot::psp_mul(-gain, root);
         return;
     }
     if (kind == 3u) {
         const float a = hot::psp_mul(amount(), hundredth);
-        filter->f4 = 0.0f;
-        filter->fC = a;
-        filter->f8 = 1.0f - a;
+        filter->b = 0.0f;
+        filter->gain = a;
+        filter->negative_gain_root = 1.0f - a;
         return;
     }
     if (kind != 1u) {
-        filter->fC = 0.0f;
-        filter->f4 = 0.0f;
-        filter->f8 = 0.0f;
+        filter->gain = 0.0f;
+        filter->b = 0.0f;
+        filter->negative_gain_root = 0.0f;
         return;
     }
     const float floor = std::bit_cast<float>(0x3A83126Fu);
     const float scaled = hot::psp_mul(amount(), hundredth);
-    filter->fC = scaled < floor ? floor : scaled;
-    const float a = filter->fC;
+    filter->gain = scaled < floor ? floor : scaled;
+    const float a = filter->gain;
     const float b = (1.0f - a) / hot::psp_mul(a, -2.0f);
-    filter->f4 = b;
-    filter->f8 = hot::psp_mul(b, hot::psp_mul(b, -a));
+    filter->b = b;
+    filter->negative_gain_root = hot::psp_mul(b, hot::psp_mul(b, -a));
 }
 
 // For each of the four objects of get_indexed_state_member, a damped spring steps the value at +0xF8 (its speed at +0xFC) one frame towards a target
@@ -73,9 +73,9 @@ GT_FUNCTION(0x08960D4Cu, update_random_damped_springs, Void, (Game &game, Ptr<Ca
     GT_FRAME(0x50u);
     for (u32 i = 0u; i != 4u; ++i) {
         const Ptr<Object_08960D4C_a> part = get_indexed_state_member(game, self, i);
-        float magnitude = hot::psp_mul(part->f30, std::bit_cast<float>(0x3DCCCCCDu));
-        const float position = part->fF8;
-        const float speed = part->fFC;
+        float magnitude = hot::psp_mul(part->magnitude, std::bit_cast<float>(0x3DCCCCCDu));
+        const float position = part->position;
+        const float speed = part->speed;
         float level = 1.0f;
         if (magnitude < 0.0f) magnitude = -magnitude;
         if (!(2.0f < magnitude)) level = magnitude - 1.0f;
@@ -94,8 +94,8 @@ GT_FUNCTION(0x08960D4Cu, update_random_damped_springs, Void, (Game &game, Ptr<Ca
             new_position = -1.0f;
             new_speed = 0.0f;
         }
-        part->fFC = new_speed;
-        part->fF8 = new_position;
+        part->speed = new_speed;
+        part->position = new_position;
     }
 }
 
@@ -106,11 +106,11 @@ GT_FUNCTION(0x08960EF0u, set_normalized_vector_lengths, Void, (Game &game, Ptr<C
     GT_FRAME(0x30u);
     for (u32 i = 0; i < 4u; ++i) {
         const Ptr<Object_08960EF0_entry> entry = get_indexed_state_member(game, self, i);
-        const float y = entry->f30, x = entry->f2C;
+        const float y = entry->y, x = entry->x;
         const float length = sqrt_or_zero(game, hot::psp_mul(y, y) + hot::psp_mul(x, x));
         float value = hot::psp_mul(length, scale);
         if (1.0f < value) value = 1.0f;
-        entry->f4C = std::bit_cast<u32>(value);
+        entry->length = std::bit_cast<u32>(value);
     }
 }
 
@@ -148,11 +148,11 @@ GT_FUNCTION(0x08961010u, func_08961010, Void, (Game &game, Ptr<Object_08961010> 
 
 // Pops the last word of the stack, zero when empty.
 GT_FUNCTION(0x089612E4u, pop_last_word, Word, (Game &game, Ptr<Object_089612E4> self)) {
-    const u32 count = self->fC;
+    const u32 count = self->count;
     u32 value = 0u;
     if (count != 0u) {
-        const Ptr<u32> items = self->f0;
-        self->fC = count - 1u;
+        const Ptr<u32> items = self->items;
+        self->count = count - 1u;
         value = items[count - 1u];
     }
     return value;
@@ -206,16 +206,16 @@ GT_FUNCTION(0x0896167Cu, set_pending_reference, Word, (Game &game, Ptr<Object_08
     gt_libc_page_heap_heap_lock(game, heap_lock);
     const u32 value = src->f0;
     const Ptr<Object_0896167C_cur> old = self->f10;
-    self->fC = value;
-    const Ptr<Object_0896167C_cur> new_object = src->f4;
+    self->pending_value = value;
+    const Ptr<Object_0896167C_cur> new_object = src->new_reference;
     if (new_object != old) {
         if (new_object != 0u) {
-            new_object->f4 += 1u;
+            new_object->reference_count += 1u;
         }
         const Ptr<Object_0896167C_cur> cur = self->f10;
         if (cur != 0u) {
-            const u32 prev = cur->f4;
-            cur->f4 = prev - 1u;
+            const u32 prev = cur->reference_count;
+            cur->reference_count = prev - 1u;
             if (prev == 1u) {
                 call_pointer(game, cur->f0->f8, {cur});
                 const u32 prev2 = cur->f8;
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0896167Cu, set_pending_reference, Word, (Game &game, Ptr<Object_08
         }
         self->f10 = new_object;
     }
-    call_pointer(game, self->f0->fC, {self});
+    call_pointer(game, self->method_table->fC, {self});
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, heap_lock));
 }
@@ -258,18 +258,18 @@ GT_FUNCTION(0x08962520u, wait_for_heap_releases, Void, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         const Ptr<Object_08962520_first> first = holder->f0;
         if (first != 0u) {
-            const Ptr<Object_08ACD404_1> member = address_of(first->f6C);
+            const Ptr<Object_08ACD404_1> member = address_of(first->lock);
             RecursiveLock_acquire(game, member);
-            const u32 v = get_largest_free_block_size(game, address_of(first->f8));
-            if (v != first->f68) wait_releasing_lock(game, member);
+            const u32 v = get_largest_free_block_size(game, address_of(first->heap));
+            if (v != first->expected_free_size) wait_releasing_lock(game, member);
             RecursiveLock_release(game, member);
         }
         const Ptr<Object_08962520_second> second = holder->f8;
         if (second != 0u) {
-            const Ptr<Object_08ACD404_1> member = address_of(second->f40);
+            const Ptr<Object_08ACD404_1> member = address_of(second->lock);
             RecursiveLock_acquire(game, member);
             const u32 v = get_largest_aligned_free_size(game, address_of(second->f8), 0x80u);
-            if (v != second->f3C) wait_releasing_lock(game, member);
+            if (v != second->expected_free_size) wait_releasing_lock(game, member);
             tail = true;
             tail_arg = member;
         }
@@ -292,9 +292,9 @@ GT_FUNCTION(0x089625E0u, get_block_word, Word, (Game &game, Ptr<Object_089625E0>
 GT_FUNCTION(0x089628B0u, func_089628B0, Word, (Game &game, Ptr<Object_089628B0> self, u32 argument_value, u32 value)) {
     GT_FRAME(0x20u);
     copy_and_add_ref(game, pointer_cast<Object_08BE43B0>(self), argument_value);
-    const Ptr<Object_08BE3F0C> member = address_of(self->f8);
+    const Ptr<Object_08BE3F0C> member = address_of(self->block_list);
     initialize_block_lists(game, member, self->f0, value);
-    self->f8.lock.channel.waiters = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
+    self->block_list.lock.channel.waiters = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
     return RecursiveLock_reset(game, self + 0x40u);
 }
 

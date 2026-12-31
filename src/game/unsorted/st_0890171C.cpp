@@ -20,14 +20,14 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
     const float from_x = from->x, from_y = from->y, from_z = from->z;
     const float to_x = to->x, to_y = to->y, to_z = to->z;
     const float dx = to_x - from_x, dy = to_y - from_y, dz = to_z - from_z;
-    const s32 count = grid->f0;
+    const s32 count = grid->count;
     if (count <= 0) {
         return 0u;
     }
 
     const Ptr<Object_089012D4_node> triangles = mesh->triangles;
     const Ptr<Object_0890171C_a> vertices = mesh->vertices;
-    Ptr<u32> list = grid->f4;
+    Ptr<u32> list = grid->list;
     u32 best = 0xFFFFFFFFu;
     float best_t = float_of(0x7F7FFFFFu);
     float best_edge_ab = 0.0f, best_edge_bc = 0.0f, best_edge_ca = 0.0f;
@@ -38,8 +38,8 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
         const Ptr<Object_089012D4_node> triangle = triangles + index * 20u;
         const Ptr<Object_0890171C_a> a = vertices + triangle->vertex_index_a * 16u;
         const Ptr<Object_0890171C_a> b = vertices + triangle->vertex_index_b * 16u;
-        const float pax = a->f0 - from_x, pay = a->f4 - from_y, paz = a->f8 - from_z;
-        const float pbx = b->f0 - from_x, pby = b->f4 - from_y, pbz = b->f8 - from_z;
+        const float pax = a->f0 - from_x, pay = a->y - from_y, paz = a->z - from_z;
+        const float pbx = b->f0 - from_x, pby = b->y - from_y, pbz = b->z - from_z;
 
         // Which side of each edge the segment passes.
         const float ab_x = psp_mul(pay, pbz) - psp_mul(paz, pby);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
         if (0.0f < edge_ab) continue;
 
         const Ptr<Object_0890171C_a> c = vertices + triangle->vertex_index_c * 16u;
-        const float pcx = c->f0 - from_x, pcy = c->f4 - from_y, pcz = c->f8 - from_z;
+        const float pcx = c->f0 - from_x, pcy = c->y - from_y, pcz = c->z - from_z;
         const float ca_x = psp_mul(paz, pcy) - psp_mul(pay, pcz);
         const float ca_y = psp_mul(pax, pcz) - psp_mul(paz, pcx);
         const float ca_z = psp_mul(pay, pcx) - psp_mul(pax, pcy);
@@ -62,9 +62,9 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
         const float edge_bc = psp_mul(dx, bc_x) + psp_mul(dy, bc_y) + psp_mul(dz, bc_z);
         if (0.0f < edge_bc) continue;
 
-        const float ax = a->f0, ay = a->f4, az = a->f8;
-        const float abx = b->f0 - ax, aby = b->f4 - ay, abz = b->f8 - az;
-        const float acx = c->f0 - ax, acy = c->f4 - ay, acz = c->f8 - az;
+        const float ax = a->f0, ay = a->y, az = a->z;
+        const float abx = b->f0 - ax, aby = b->y - ay, abz = b->z - az;
+        const float acx = c->f0 - ax, acy = c->y - ay, acz = c->z - az;
         const float normal_x = psp_mul(aby, acz) - psp_mul(abz, acy);
         const float normal_y = psp_mul(abz, acx) - psp_mul(abx, acz);
         const float normal_z = psp_mul(abx, acy) - psp_mul(aby, acx);
@@ -151,8 +151,8 @@ GT_FUNCTION(0x0890171Cu, intersect_segment_with_cell, Word, (Game &game, Ptr<Obj
     hit->normal_z = unit_z;
     hit->normal_x = unit_x;
     hit->normal_y = unit_y;
-    const float dot = psp_mul(unit_x, a->f0) + psp_mul(unit_y, a->f4) +
-                      psp_mul(unit_z, a->f8);
+    const float dot = psp_mul(unit_x, a->f0) + psp_mul(unit_y, a->y) +
+                      psp_mul(unit_z, a->z);
     hit->hit_t = best_t;
     hit->plane_offset = -dot;
     return 1u;

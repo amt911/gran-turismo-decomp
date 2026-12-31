@@ -350,12 +350,12 @@ GT_FUNCTION(0x088D0CCCu, count_passing_vehicle_items, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     const Ptr<Object_088D0CCC_object> object = get_entry_vehicle(game, converter, object_index);
     u32 flag = 1u;
-    const u32 answer_2 = call_pointer(game, object->f0->f8C, {object}).v0;
+    const u32 answer_2 = call_pointer(game, object->method_table->f8C, {object}).v0;
     if (static_cast<s32>(answer_2) > 0) {  // blez: the signed count
         const u32 count = answer_2;
         for (u32 index = 0u; index != count; ++index) {
             // the vtable word is reloaded every iteration (the loop's back-branch delay slot)
-            const u32 answer = call_pointer(game, object->f0->f90, {object, index}).v0;
+            const u32 answer = call_pointer(game, object->method_table->f90, {object, index}).v0;
             if (answer != 0u) {
                 const u32 answer_3 = self->passing_vehicle_count + 1u;
                 self->passing_vehicle_count = answer_3;
@@ -371,7 +371,7 @@ GT_FUNCTION(0x088D0D78u, update_current_and_previous_value, Void, (Game &game, P
     GT_FRAME(0x10u);
     self->previous_value = self->current_value;
     const Ptr<Object_088D0D78_object> object = get_entry_vehicle(game, argument_value, object_index);
-    if (object != 0u) self->current_value = call_pointer(game, object->f0->f20, {object}).v0;
+    if (object != 0u) self->current_value = call_pointer(game, object->method_table->f20, {object}).v0;
 }
 
 // When *gate is set and self's measured value (+0x18, +0) reaches its limit (+0x1C, +0x20), converts up to four fixed-point values of
@@ -399,13 +399,13 @@ GT_FUNCTION(0x088D0DC4u, record_mark_crossing_times, Void, (Game &game, Ptr<Obje
         const u32 hit = get_turn_orientation_2(game, pointer_cast<Object_088FB144>(converter), scaled, self->previous_position, self->current_position);
         if (signed_of(hit) <= 0) continue;
         const Ptr<Object_088D0DC4_slot> slot = address_of(self->crossing_slots[index]);
-        if (slot->f0 != 0x481907FFu) continue;
+        if (slot->magic != 0x481907FFu) continue;
         const float second = self->previous_position;
         const float first = self->current_position;
         self->f5A = 1u;
         const float rescaled = get_crossing_ratio_3(game, converter, scaled, second, first);
         const u32 next = add_ticks_to_time(game, self, gate, rescaled);
-        slot->f0 = next;
+        slot->magic = next;
     }
 }
 
@@ -419,7 +419,7 @@ GT_FUNCTION(0x088D0F38u, call_nested_object_query, Word, (Game &game, Ptr<Object
         const Ptr<Object_088984E4> object = word(game, owner + 0x40u);
         if (object != 0u) {
             const Ptr<Object_088D0F38_inner> inner = call_pointer(game, object->method_table->f1C, {object, a1}).v0;
-            if (inner != 0u) result = call_pointer(game, inner->f0->f28, {inner}).v0;
+            if (inner != 0u) result = call_pointer(game, inner->method_table->f28, {inner}).v0;
         }
     }
     return result;
@@ -429,7 +429,7 @@ GT_FUNCTION(0x088D0F38u, call_nested_object_query, Word, (Game &game, Ptr<Object
 // `wrap` when the fraction has the other sign.
 GT_FUNCTION(0x088D0F98u, subtract_wrapped_positions, DoubleWord, (Game &game, Ptr<Object_088D0F98> a, Ptr<Object_088D0F98_1> b, float wrap_length)) {
     auto steps = static_cast<s32>(b->f0 - a->wrapped_steps);
-    float fraction = b->f4 - a->fraction;
+    float fraction = b->fraction - a->fraction;
     if (steps > 0) {
         if (!(0.0f <= fraction)) {
             fraction = fraction + wrap_length;
@@ -478,8 +478,8 @@ GT_FUNCTION(0x088D176Cu, copy_record_to_buffer, Word, (Game &game, Ptr<Object_08
         store(dest + offset + 0xCu, fourth);
     }
     const u32 tail_first = source->f1C0;
-    const u32 tail_second = source->f1C4;
-    const u32 tail_third = source->f1C8;
+    const u32 tail_second = source->tail_second;
+    const u32 tail_third = source->tail_third;
     if (unaligned) {
         store(address_of(dest->tail_first), tail_first);
         store(address_of(dest->f1C4), tail_second);
@@ -582,7 +582,7 @@ GT_FUNCTION(0x088D1A90u, reset_race_times_and_state, Void, (Game &game, Ptr<Obje
     self->f198 = 0u;
     self->f199 = 0u;
     for (u32 at = 412u; at <= 456u; at += 4u) put(game, self + at, 0u);
-    for (u32 i = 0u; i < 4u; ++i) self->crossing_slots[i].f0 = kNoTime;
+    for (u32 i = 0u; i < 4u; ++i) self->crossing_slots[i].magic = kNoTime;
 }
 
 // Raises vector->y by 3 and asks get_distance_along_track_3 about the vector (its pair of words starts as 0 and -1). When the answer is not negative, stores it
@@ -631,7 +631,7 @@ GT_FUNCTION(0x088D1BD0u, init_track_progress_state, Word, (Game &game, Ptr<Objec
     object->slot_index = made;
     const u32 from_third = get_time_in_minute_thousandths(game, third);
     object->position = from_third;
-    for (u32 i = 0u; i < 4u; ++i) object->crossing_slots[i].f0 = 0x481907FFu;
+    for (u32 i = 0u; i < 4u; ++i) object->crossing_slots[i].magic = 0x481907FFu;
     return 0x481907FFu;
 }
 
@@ -725,7 +725,7 @@ GT_FUNCTION(0x088D1F68u, add_if_enabled, Void, (Game &game, Ptr<Object_088D1858_
 // is_mask_bit_set(this, i) -> bit i of the mask at +8 for i 0..3, else 0.
 GT_FUNCTION(0x088D1F88u, is_mask_bit_set, Word, (Game &game, Ptr<Object_088D1F88> self, u32 value)) {
     const auto i = static_cast<s32>(value);
-    return (i >= 0 && i < 4) ? (self->f8[i >> 5] >> (i & 31)) & 1u : 0u;
+    return (i >= 0 && i < 4) ? (self->mask[i >> 5] >> (i & 31)) & 1u : 0u;
 }
 
 // set_mask_bit(this, bit, on): the bit set +0x8 — `on` sets bit (only 0..3), otherwise it is cleared.
@@ -742,7 +742,7 @@ GT_FUNCTION(0x088D1FBCu, set_mask_bit, Void, (Game &game, Ptr<Object_088D1858_2>
 // 0x088D201C (self = object): the word at +4 counts hundredths of a second; /100 and then /60 split it into minutes and a
 // remainder, and v0 returns minutes*1000 + (remainder*1000)/60.
 GT_FUNCTION(0x088D201Cu, get_time_in_minute_thousandths, Word, (Game &game, Ptr<Object_088D201C> self)) {
-    const u32 hundredths_of_second = self->f4;
+    const u32 hundredths_of_second = self->hundredths_of_second;
     const u32 hundredths = static_cast<u32>((static_cast<u64>(hundredths_of_second) * 0x51EB851Fu) >> 32) >> 4;
     const u32 minutes = static_cast<u32>((static_cast<u64>(hundredths) * 0x88888889u) >> 32) >> 5;
     const u32 remainder = hundredths - minutes * 60u;
@@ -807,7 +807,7 @@ GT_FUNCTION(0x088D2774u, get_extra_input_step, Word, (Game &game, Ptr<Object_088
 // list +0x2F8 and the slot get e (copy_three_words), and each listed car (get_sector_count count, get_entry_data)
 // its entry +0x80 + 4i into 12-byte records from +0x238.
 GT_FUNCTION(0x088D2808u, store_entry_with_sector_values, Void, (Game &game, Ptr<Object_088D2808> self, Ptr<Object_08865F04_2> list, Ptr<Object_088D2808_2> entry, u32 i)) {
-    const Ptr<Object_088D1D90> slots = address_of(self->f22C);
+    const Ptr<Object_088D1D90> slots = address_of(self->slots);
     if (!(i < slots->f4)) return;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088D1D90, local_0, 0u);
@@ -817,7 +817,7 @@ GT_FUNCTION(0x088D2808u, store_entry_with_sector_values, Void, (Game &game, Ptr<
     local_C.f4 = i;
     local_C.f8 = entry->f8;
     (void)copy_three_words(game, slots, &local_C);
-    Ptr<Object_088D1D90> record = address_of(self->f238);
+    Ptr<Object_088D1D90> record = address_of(self->record);
     for (u32 k = 0u; !(static_cast<s32>(get_sector_count(game, list)) < static_cast<s32>(k)); ++k, ++record) {
         const u32 car = entry->f0;
         const Ptr<Object_088D2808_table> table = get_entry_data(game, list, car);
@@ -909,7 +909,7 @@ GT_FUNCTION(0x088D2D08u, func_088D2D08, Float, (Game &game, u32 self, u32 value,
 // cast_down_to_floor_2 on the object that `self` points to first.
 GT_FUNCTION(0x088D2D10u, cast_down_to_course_floor, Word, (Game &game, Ptr<Object_088D2D10> self, Ptr<Object_088D2D10_1> object, Ptr<Vector3> vector)) {
     GT_FRAME(0x10u);
-    return cast_down_to_floor_2(game, self->f0, object, vector);
+    return cast_down_to_floor_2(game, self->course, object, vector);
 }
 
 // Wraps the angle f12 by whole turns.
@@ -981,7 +981,7 @@ GT_FUNCTION(0x088D3020u, apply_table_event, Void, (Game &game, Ptr<Object_088D2A
     const Ptr<Object_08865F04_2> object = self->header;
     const u32 flag = entry->f10;
     if (flag == 1u) put8(game, object->race_session.channel.head, flag);
-    if (entry->f8 != 2u) return;
+    if (entry->event_type != 2u) return;
     GT_FRAME(0x10u);
     if (RaceParameter_race_type(game, object + 4u) == 0u) return;
     Ptr<Object_088D3020_given>(get_slot_subobject(game, self->header, a))->f4C = 180u;

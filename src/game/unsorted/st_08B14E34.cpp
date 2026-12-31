@@ -75,22 +75,22 @@ GT_FUNCTION(0x08B16ECCu, store_result_record, Word, (Game &game, Ptr<Object_08B1
         to->f34 = from->f34;
         to->f38 = from->f38;
     };
-    if (target->f7C == 1u) {
+    if (target->kind == 1u) {
         reset_fields_and_records(game, frame.at(0u));
         put(game, frame.at(0x10u), 0xFFFFFFFFu);
         put(game, frame.at(0x14u), 0u);
-        copy_record(frame.at(0u), address_of(target->fA8));
+        copy_record(frame.at(0u), address_of(target->result_record));
         return 1u;
     }
-    const Ptr<Object_08B16ECC_vtable> vtable = provider->f0;
-    call_pointer(game, vtable->fAC, {address_of(local_40), provider, target});
+    const Ptr<Object_08B16ECC_vtable> vtable = provider->method_table;
+    call_pointer(game, vtable->method, {address_of(local_40), provider, target});
     copy_record(&local_40, frame.at(0u));
     const u32 first = word(game, frame.at(0u));
     if (first != 0u) {
-        target->fA8.f0 = first;
+        target->result_record.f0 = first;
         return 0u;
     }
-    copy_record(frame.at(0u), address_of(target->fA8));
+    copy_record(frame.at(0u), address_of(target->result_record));
     return 1u;
 }
 
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B18A58u, copy_handle_and_notify, Void, (Game &game, Ptr<Object_0
         return;
     }
     const Ptr<Object_08B18A58_vtable> vtable = object->method_table;
-    call_address(game, vtable->f18, {object, second});
+    call_address(game, vtable->method, {object, second});
 }
 
 // Returns the position after the first ':' in text (0x08B7C9E4(text, 0x3A)), or text itself when there is none.
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08B18AE4u, skip_past_colon, Word, (Game &game, Ptr<u8> text)) {
 // When a1 (the object) is non-null, tail-calls its virtual +0x1C with (object, word(a0 + 4)); otherwise returns with v0 untouched.
 GT_FUNCTION(0x08B18BCCu, invoke_with_stored_value, Void, (Game &game, Ptr<Object_08B18BCC> holder, u32 object, u32 a2)) {
     if (object == 0u) return;
-    call_slot(game, object, 0x1Cu, {object, holder->f4, a2});
+    call_slot(game, object, 0x1Cu, {object, holder->stored_value, a2});
 }
 
 } // namespace gt::game

@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B18C78u, pass_value_to_other, Word, (Game &game, Ptr<Object_08B1
     }
     const Ptr<Object_08B18C78_table> table = other->f0;
     const u32 field_4 = object->f4;
-    const u32 method = table->f18;
+    const u32 method = table->method;
     return call_pointer(game, method, {other, field_4}).v0;
 }
 
@@ -39,8 +39,8 @@ GT_FUNCTION(0x08B18C78u, pass_value_to_other, Word, (Game &game, Ptr<Object_08B1
 GT_FUNCTION(0x08B194E0u, fill_record_or_clear, Void, (Game &game, Ptr<Object_08B194E0> out, u32, u32 third, Ptr<Object_08B194E0_3> object, u32 fifth)) {
     GT_FRAME(0x10u);
     if (object != 0u) {
-        const Ptr<Object_08B194E0_table> table = object->f0;
-        call_address(game, table->f14, {out, object, third, fifth});
+        const Ptr<Object_08B194E0_table> table = object->table;
+        call_address(game, table->handler, {out, object, third, fifth});
     } else {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B19FF4u, release_queued_reference, Void, (Game &game, Ptr<Object
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B19FF4_slot> slot = address_of(object->slot);
-        const u32 handler = slot->f0;
+        const u32 handler = slot->handler;
         low_word_before(game, slot);
         if (handler != 0u) call_address(game, handler, {slot->f4});
     }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B1BC98u, func_08B1BC98, Void, (Game &game, Ptr<Object_08B1BC98> 
     const Ptr<Object_08ACD7F4_1> member = object + 0x98u;
     {
         GT_FRAME(0x10u);
-        LightMutex_create(game, address_of(object->f0));
+        LightMutex_create(game, address_of(object->mutex));
         reset_ring_state_2(game, object + 0x28u);
         func_08B1BC10(game, object + 0x78u);
         put(game, object + 0x84u, 0u);
@@ -117,10 +117,10 @@ GT_FUNCTION(0x08B1BCFCu, record_timed_sample, Word, (Game &game, Ptr<Object_08B1
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
-        record_interval(game, address_of(object->f98));
-        advance_three_slot_index(game, address_of(object->f78));
-        advance_five_slot_cursor(game, address_of(object->f28));
-        object->f90 += 1.0f;
+        record_interval(game, address_of(object->interval));
+        advance_three_slot_index(game, address_of(object->three_slot_index));
+        advance_five_slot_cursor(game, address_of(object->five_slot_cursor));
+        object->sample_counter += 1.0f;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, object));
 }

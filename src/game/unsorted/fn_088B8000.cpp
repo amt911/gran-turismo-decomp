@@ -500,7 +500,7 @@ GT_FUNCTION(0x088BB704u, evaluate_clamped_ramp, Float, (Game &game, Ptr<Object_0
 // the function-local static ±2.78 at 0x08CE30A4 (set on first use under the guard 0x08CE3058).
 GT_FUNCTION(0x088BB914u, compute_clamped_rate, Float, (Game &game, float first, float second, float rate, float gain)) {
     float difference = first - second;
-    if (g_clamped_rate_is_ready->f0 == 0u) {
+    if (g_clamped_rate_is_ready->is_initialized == 0u) {
         GT_FRAME(0x20u);
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_clamped_rate_is_ready))) != 0u) {
             bits(g_clamped_rate_limit) = 0x4031C71Du;

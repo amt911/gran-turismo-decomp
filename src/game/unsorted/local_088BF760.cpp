@@ -43,7 +43,7 @@ GT_FUNCTION(0x089C2024u, step_vector_toward_target, Void, (Game &game, Ptr<Vecto
     for (u32 offset = 0u; offset < 0xCu; offset += 4u) {
         step_value_toward_target(game, first + offset, second + offset, float_at(game, factors + offset), strength);
     }
-    const float factor = factors->fC;
+    const float factor = factors->factor;
     frame.close();
     step_value_toward_target(game, address_of(first->w), address_of(second->w), factor, strength);
 }

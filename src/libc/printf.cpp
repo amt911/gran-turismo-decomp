@@ -38,7 +38,7 @@ constexpr std::uint32_t kRoomLeft = 0x24u;
 
 // sink_init(sink): the base sink — its vtable, +0x1C cleared.
 GT_FUNCTION(0x08B36290u, gt_libc_sink_init, Void, (Game &game, Ptr<Object_08B36290> sink)) {
-    sink->f0 = kSinkVtable;
+    sink->vtable = kSinkVtable;
     sink->f1C = 0u;
 }
 
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B37314u, gt_libc_string_sink_init, Void, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(sink));
     sink->f20 = buffer;
-    sink->f0 = kStringSinkVtable;
+    sink->vtable = kStringSinkVtable;
 }
 
 // bounded_sink_init(sink, buffer, size): base constructor, then room, vtable and write pointer.
@@ -61,8 +61,8 @@ GT_FUNCTION(0x08B3749Cu, gt_libc_bounded_sink_init, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(sink));
     sink->f24 = size;
-    sink->f0 = kBoundedSinkVtable;
-    sink->f20 = buffer;
+    sink->vtable = kBoundedSinkVtable;
+    sink->buffer = buffer;
 }
 
 // string_sink_write(sink, data, length) -> length: appends without a bound.

@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AFBD74u, func_08AFBD74, Word, (Game &game)) {
 
 // True when the word at self is 0x53584453 (0xACB7BBAD negated) or 0x73484453 (0x8CB7BBAD negated).
 GT_FUNCTION(0x08AFC970u, has_known_tag, Word, (Game &game, Ptr<Object_08AFC970> self)) {
-    const u32 tag = self->f0;
+    const u32 tag = self->tag;
     const u32 first = (tag + 0xACB7BBADu) == 0u ? 1u : 0u;
     const u32 second = (tag + 0x8CB7BBADu) == 0u ? 1u : 0u;
     return first | second;

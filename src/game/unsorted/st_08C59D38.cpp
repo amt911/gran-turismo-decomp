@@ -88,12 +88,12 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 format
 // Calls 0x08C5942C(base, signed byte `separator`, groups, group_count, step, *slot + step), then stores its result minus
 // `base` at *slot and returns it.
 GT_FUNCTION(0x08C59E34u, group_digits_and_get_length, Word, (Game &game, Ptr<Object_08B659B4>, u32 groups, u32 group_count, u32 separator, Ptr<Object_08B659B4>, u32 base, Ptr<u8> step, Ptr<Object_08C59E34_7> slot)) {
-    const u32 source_length = slot->f0;
+    const u32 source_length = slot->source_length;
     const u32 signed_separator = static_cast<u32>(static_cast<s32>(static_cast<s8>(separator)));
     GT_FRAME(0x10u);
     const u32 output_end = insert_digit_separators(game, base, signed_separator, groups, group_count, step, source_length + step);
     const u32 output_length = output_end - base;
-    slot->f0 = output_length;
+    slot->source_length = output_length;
     return output_length;
 }
 
@@ -101,8 +101,8 @@ GT_FUNCTION(0x08C59E34u, group_digits_and_get_length, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08C5F858u, write_padded_number_set_length, Word, (Game &game, u32, u32 fill, u32 width, Ptr<Object_08B659B4> state, Ptr<u8> destination, Ptr<u8> source, Ptr<Object_08C5F858_6> length)) {
     const u32 fill_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill)));
     GT_FRAME(0x10u);
-    const u32 result = write_padded_number(game, state, fill_character, destination, source, width, length->f0, 1u);
-    length->f0 = width;
+    const u32 result = write_padded_number(game, state, fill_character, destination, source, width, length->length, 1u);
+    length->length = width;
     return result;
 }
 

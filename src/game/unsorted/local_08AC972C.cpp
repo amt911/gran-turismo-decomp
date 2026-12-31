@@ -29,8 +29,8 @@ GT_FUNCTION(0x08AC972Cu, Class_08CD6890_copy_indexed_type_fourteen_entry, Word, 
     visible.set(5u, destination);
     const Ptr<Object_08AC972C_begin> begin = address_of(table->f4->f30);
     visible.set(1u, begin);
-    Ptr<u32> cursor = begin->f0;
-    u32 end = begin->f4;
+    Ptr<u32> cursor = begin->cursor;
+    u32 end = begin->end;
     visible.set(4u, index);
     VariableFrame block(game, 0u);
     if (cursor != end) {
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08AC972Cu, Class_08CD6890_copy_indexed_type_fourteen_entry, Word, 
             ++cursor;
             visible.set(0u, cursor);
             if (element != 0u) {
-                const u32 inner = element->f10;
+                const u32 inner = element->inner;
                 visible.set(3u, inner);
                 const u32 count = collect_type_fourteen_entries(game, inner, 0u);
                 const u32 stop = count + running;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AC972Cu, Class_08CD6890_copy_indexed_type_fourteen_entry, Word, 
                         return 1u;
                     }
                 }
-                end = begin->f4;
+                end = begin->end;
                 running = stop;
                 visible.set(2u, running);
             }
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
     gt_libc_memset(game, pointer_cast<u8>(list), 0u, entry_size);
     const u32 header = self->send_count;
     visible.set(3u, list);
-    list->f0 = header;
+    list->header = header;
     Ptr<Object_08B3120C_cursor> cursor = address_of(list->f4);
     visible.set(0u, cursor);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C
     const u32 left = gt_libc_page_heap_heap_unlock(game, lock);
     if (collected == 0u) return left;
     const u32 size = entry_size - (self->send_count - collected) * 0x10u;
-    list->f0 = collected;
+    list->header = collected;
     return send_data_to_entries(game, self, pointer_cast<u8>(list), size, 4u, 1u, 1u);
 }
 

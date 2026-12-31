@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A4A350u, pdistd_DelayThread, Word, (Game &game, u32, u32 count, 
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_08A4A350_object> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        value = call_pointer(game, object->f0->f3C, {object}).v0;
+        value = call_pointer(game, object->method_table->f3C, {object}).v0;
     }
     frame.close();
     return sleep_microseconds(game, value);

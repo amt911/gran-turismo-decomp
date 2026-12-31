@@ -71,7 +71,7 @@ GT_FUNCTION(0x08978080u, MUpdateContext_Sync, Word, (Game &game, u32, s32 count,
         if (count > 0) {
             const Ptr<Object_08978080_object> object = slot->f0;
             if (object == 0u) gt_core_null_object_check(game);
-            const u32 method = object->f0->f54;
+            const u32 method = object->method_table->f54;
             low_word_before(game, method);
             amount = static_cast<u32>(gt::trunc_word(call_pointer(game, method, {object}).f0 * 60.0f));
         }
@@ -167,12 +167,12 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
     if (sector != sectors) direction = static_cast<u32>(sector) * static_cast<u32>(step);
 
     const Ptr<Object_0897C460_record> record = offset + origin;
-    if (record->f149 != signed_of(direction)) record->f148 = 5u;
+    if (record->direction != signed_of(direction)) record->f148 = 5u;
     const u32 advance = static_cast<u32>(gt::trunc_word(length / 10.0f));
     const s32 counter = static_cast<s8>(advance + record->f148 + 1u);
     record->f148 = static_cast<u32>(counter);
     if (counter < 10) {
-        record->f149 = direction;
+        record->direction = direction;
         return 0u;
     }
 
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
     push_event(game, origin, &local_4);
     gt_core_holder_destroy(game, &local_4);
     record->f148 = 0u;
-    record->f149 = direction;
+    record->direction = direction;
     return 1u;
 }
 
@@ -251,7 +251,7 @@ GT_FUNCTION(0x089893A4u, count_text_characters, Word, (Game &game, Ptr<Object_08
     u32 member;
     {
         GT_FRAME(0x10u);
-        member = self->f1E0;
+        member = self->text_object;
         if (member == 0u) gt_core_null_object_check(game);
     }
     return count_locked_string_characters(game, member);
@@ -263,7 +263,7 @@ GT_FUNCTION(0x089899A8u, mTextFace_set_text_color, Void, (Game &game, Ptr<mTextF
     GT_FRAME(0x10u);
     if (source != member) {
         Vector4_assign(game, member, source);
-        member->f10 = source->f10;
+        member->f10 = source->text_color;
     }
 }
 

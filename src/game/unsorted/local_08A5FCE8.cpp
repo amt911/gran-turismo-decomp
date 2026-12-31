@@ -100,10 +100,10 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 GT_FUNCTION(0x08A5FCE8u, add_boxed_value_to_word_field, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A5FCE8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A5FCE8_box> box = object->f0;
+    const Ptr<Object_08A5FCE8_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     hUInt_new_object_for_2(game, &local_0, apply_binary(Binary::Add, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -116,10 +116,10 @@ GT_FUNCTION(0x08A611C0u, adhoc_init_25D310_run, Word, (Game &game, u32 holder, u
 GT_FUNCTION(0x08A86748u, int_value_bitwise_xor, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86748_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A86748_box> box = object->f0;
+    const Ptr<Object_08A86748_box> box = object->box_object;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::Xor, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);

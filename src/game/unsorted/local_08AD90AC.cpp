@@ -42,14 +42,14 @@ GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> hos
     constexpr Ptr<u8> source_name = text_08C9085C;
     GT_FRAME(0x20u);
     const auto log_error = [&](u32 line, u32 message) {
-        if ((log_flags->f0 & 1u) != 0u) log_formatted_message(game, logger->f0, source_name, line, message);
+        if ((log_flags->flags & 1u) != 0u) log_formatted_message(game, logger->log_handle, source_name, line, message);
     };
 
     if (state->f0 != 0u) {
         log_error(0x266u, text_08C908BC);
         return;
     }
-    if ((log_flags->f0 & 4u) != 0u) print_formatted_message(game, text_08C908D8);
+    if ((log_flags->flags & 4u) != 0u) print_formatted_message(game, text_08C908D8);
     for (u32 offset = 4u; offset <= 0x28u; offset += 4u) put(game, state + offset, 0u);
     state->f0 = 0u;
 
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> hos
     u32 second_handle = 0u;
     if (first_handle != 0u) {
         second_handle = create_semaphore_block(game, text_08C9090C);
-        state->f28 = second_handle;
+        state->second_handle = second_handle;
     }
     if (second_handle == 0u) {
         log_error(0x273u, text_08C9091C);
@@ -68,10 +68,10 @@ GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> hos
     state->f8 = get_current_thread_id(game);
     state->f20 = 0x2000u;
     state->f14 = 0xFFFFFFFFu;
-    get_string_or_default_3(game, host, text_08C90934, address_of(state->fC), 0u);
-    get_string_or_default_3(game, host, text_08C90944, address_of(state->f1C), 0x20u);
+    get_string_or_default_3(game, host, text_08C90934, address_of(state->text_1), 0u);
+    get_string_or_default_3(game, host, text_08C90944, address_of(state->text_2), 0x20u);
 
-    const Ptr<Object_08AD90AC_block> block = allocate_aligned_block_2(game, state->f1C.count * 32u + 0x20u, 1u);
+    const Ptr<Object_08AD90AC_block> block = allocate_aligned_block_2(game, state->text_2.count * 32u + 0x20u, 1u);
     if (block == 0u) {
         log_error(0x284u, text_08C9098C);
         tear_down_modules(game, state);
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> hos
     u32 elements = block + 0x20u;
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_08AD90AC_header> header = address_of(state->f18->f0[i]);
-        header->f0 = elements;
-        const u32 capacity = state->f1C.count;
+        header->elements = elements;
+        const u32 capacity = state->text_2.count;
         header->fC = 0u;
         elements += capacity * 16u;
         header->f4 = 0u;
@@ -95,11 +95,11 @@ GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> hos
         return;
     }
     set_current_index(game, 1u);
-    const u32 flags = log_flags->f0;
+    const u32 flags = log_flags->flags;
     state->f0 = 1u;
     if ((flags & 4u) != 0u) {
         print_formatted_message(game, text_08C90978, u32(state->f10));
-        if ((log_flags->f0 & 4u) != 0u) print_formatted_message(game, text_08C90954);
+        if ((log_flags->flags & 4u) != 0u) print_formatted_message(game, text_08C90954);
     }
 }
 

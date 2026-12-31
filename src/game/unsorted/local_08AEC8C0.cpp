@@ -49,12 +49,12 @@ GT_FUNCTION(0x08AEC8C0u, open_voices, Word, (Game &game, u32 count, u32 first, u
     if (first != 2u && second != 2u) {
         const s32 opened = platform::atrac_reinit(game, first, second);
         if (opened < 0) {
-            if ((g_log_flags->f0 & 1u) != 0u)
-                log_formatted_message(game, g_logger->f0, text_08C91F50, 0x704u, text_08C92228, opened, first, second);
+            if ((g_log_flags->flags & 1u) != 0u)
+                log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0x704u, text_08C92228, opened, first, second);
             close_voices(game);
             return 0u;
         }
-        if ((g_log_flags->f0 & 4u) != 0u) print_formatted_message(game, text_08C9210C, first, second);
+        if ((g_log_flags->flags & 4u) != 0u) print_formatted_message(game, text_08C9210C, first, second);
     }
     put(game, kBlock + 0x480u, first);
     put(game, kBlock + 0x484u, second);
@@ -68,15 +68,15 @@ GT_FUNCTION(0x08AEC8C0u, open_voices, Word, (Game &game, u32 count, u32 first, u
     const s32 block_sema = platform::create_semaphore(game, text_08C9213C, 0u, 1, 1, 0u);
     put(game, kBlock + 0x474u, block_sema);
     if (block_sema < 0) {
-        if ((g_log_flags->f0 & 1u) != 0u)
-            log_formatted_message(game, g_logger->f0, text_08C91F50, 0x71Du, text_08C92208);
+        if ((g_log_flags->flags & 1u) != 0u)
+            log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0x71Du, text_08C92208);
         close_voices(game);
         return 0u;
     }
     const u32 slot = frame.at(0u);
     // Logs the failure of one voice, releases what it had created and closes the session.
     const auto fail = [&](bool logged, u32 line, u32 message) {
-        if (logged) log_formatted_message(game, g_logger->f0, text_08C91F50, line, message);
+        if (logged) log_formatted_message(game, g_logger->log_handle, text_08C91F50, line, message);
         if (s32_at(game, word(game, slot) + 0x14u) >= 0)
             platform::delete_thread(game, word(game, word(game, slot) + 0x14u));
         if (s32_at(game, word(game, slot) + 0x1Cu) >= 0)
@@ -85,11 +85,11 @@ GT_FUNCTION(0x08AEC8C0u, open_voices, Word, (Game &game, u32 count, u32 first, u
             platform::delete_semaphore(game, word(game, word(game, slot) + 0x18u));
         close_voices(game);
     };
-    const auto logging = [&]() { return (g_log_flags->f0 & 1u) != 0u; };
+    const auto logging = [&]() { return (g_log_flags->flags & 1u) != 0u; };
     for (s32 index = 0; index < s32_at(game, kBlock + 0x47Cu); ++index) {
         const Ptr<Object_08AEC8C0_record> record = word(game, kBlock + 0x478u) + static_cast<u32>(index) * kRecordSize;
         put(game, slot, record);
-        record->f4 = static_cast<u32>(index);
+        record->index = static_cast<u32>(index);
         record->f10 = 1u;
         record->f2C = 0xFFFFFFFFu;
         record->f18 = 0xFFFFFFFFu;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AEC8C0u, open_voices, Word, (Game &game, u32 count, u32 first, u
         }
         const Ptr<Object_08AEC8C0_current> current = word(game, slot);
         const s32 second_sema = platform::create_semaphore(game, text_08C92178, 0u, 1, 1, 0u);
-        current->f1C = second_sema;
+        current->second_semaphore = second_sema;
         if (second_sema < 0) {
             fail(logging(), 0x743u, text_08C921C8);
             return 0u;

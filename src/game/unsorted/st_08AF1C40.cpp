@@ -24,12 +24,12 @@ GT_FUNCTION(0x08AF1C40u, add_to_matching_buckets, Void, (Game &game, Ptr<Object_
     if (buckets <= 0) return;
     for (s32 bucket = 0; bucket != buckets; ++bucket) {
         const Ptr<Object_08AF1C40_entry> entry = address_of(self->entries[bucket]);
-        const u32 hit = entry->f10 & mask;
+        const u32 hit = entry->hash & mask;
         if (hit == 0u) {
             continue;
         }
         const Ptr<Object_08AF1C40_advanced> block = self->block;
-        const Ptr<Object_08AF1C40_list> list = entry->f8;
+        const Ptr<Object_08AF1C40_list> list = entry->list;
         if (block == 0u) {
             const Ptr<Object_08AF1C40_advanced> first_block = static_cast<u32>(gt_libc_malloc(game, 0x88u));
             self->entries[0u].f0 = first_block;
@@ -67,15 +67,15 @@ GT_FUNCTION(0x08AF1C40u, add_to_matching_buckets, Void, (Game &game, Ptr<Object_
         const Ptr<Object_08AF1C40_advanced> cursor = self->entries[0u].f0;
         Ptr<Object_08AF1C40_added> added = cursor - 8u;
         if (self->block == cursor) added = address_of(cursor->f80->f78);
-        const Ptr<Object_08AF1C40_header> header = address_of(list->f4);
-        const Ptr<Object_08AF1C40_added> tail = header->f4;
-        header->f4 = added;
+        const Ptr<Object_08AF1C40_header> header = address_of(list->header);
+        const Ptr<Object_08AF1C40_added> tail = header->tail;
+        header->tail = added;
         if (tail != 0u) {
-            tail->f0 = added;
+            tail->next = added;
         } else {
             put(game, list + 4u, added);
         }
-        added->f0 = 0u;
+        added->next = 0u;
         const u32 count = header->f8 + 1u;
         header->f8 = count;
     }

@@ -20,7 +20,7 @@ GT_FUNCTION(0x0893C91Cu, get_combined_record_offset, Float, (Game &game, Ptr<Car
     const Ptr<Object_0893C91C_row> row = base + scaled;
     const u32 offset = static_cast<u32>(index) * 0x74u + 0x360u;
     const Ptr<Object_0893C91C_record> record = base + offset;
-    const float first = -record->f10;
+    const float first = -record->subtracted_offset;
     const float second = row->f318 - row->f330;
     return (first - second) + record->fC;
 }

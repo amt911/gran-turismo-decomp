@@ -26,8 +26,8 @@ GT_FUNCTION(0x08AC12ACu, forward_with_pair_in_low_half, Word, (Game &game, Ptr<O
     const u32 flags = flag_argument & 0xFFu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AC0880_2, block, 0u);
-    const u32 low = source->f0;
-    const u32 high = source->f4;
+    const u32 low = source->low;
+    const u32 high = source->high;
     block.lower_second = high;
     block.lower_first = low;
     block.upper_first = 0u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AC12E4u, submit_unpaired_with_leading_pair, Word, (Game &game, P
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AC0F08_3, zero_pair, 0u);
     GT_LOCAL(Object_08AC0880_2, block, 8u);
-    const u32 low = source->f0;
+    const u32 low = source->low;
     const u32 high = source->f4;
     block.lower_first = low;
     block.lower_second = high;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AC2168u, create_shared_object, Word, (Game &game, Ptr<Object_08A
     block->child = object;
     block->method_table = methods_08CD65D8;
     block->f8 = 1u;
-    out->f4 = block;
+    out->block = block;
     ignore_variadic_arguments(game, out + 4u, object, object, 1u);
     return out;
 }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AC2BD8u, run_static_teardown, Void, (Game &game)) {
         GT_FRAME(0x10u);
         const Ptr<Object_08AC2BD8_record> record = g_08CFFCA8;
         if (record != 0u) {
-            const u32 callback = record->f0;
+            const u32 callback = record->callback;
             if (callback != 0u) call_address(game, callback, {record->f4});
         }
     }
@@ -88,8 +88,8 @@ GT_FUNCTION(0x08AC2BD8u, run_static_teardown, Void, (Game &game)) {
     }
     const Ptr<Object_08AC2BD8_third> third = g_08CFFCA0;
     if (third == 0u) return;
-    const Ptr<Object_08AC2BD8_table> table = third->f0;
-    call_address(game, table->f58, {third});
+    const Ptr<Object_08AC2BD8_table> table = third->method_table;
+    call_address(game, table->callback, {third});
 }
 
 // When the holder (a0) has a second word, marks it (byte +8) and tail calls virtual +0x30 of its object with that word and 1.
@@ -97,9 +97,9 @@ GT_FUNCTION(0x08AC2F5Cu, mark_holder_and_call_object, Void, (Game &game, Ptr<Obj
     const u32 field_4 = holder->f4;
     if (field_4 == 0u) return;
     const Ptr<Object_08AC2F5C_object> object = holder->f0;
-    holder->f8 = 1u;
-    const Ptr<Object_08AC2F5C_table> table = object->f0;
-    call_address(game, table->f30, {object, field_4, 1u});
+    holder->is_marked = 1u;
+    const Ptr<Object_08AC2F5C_table> table = object->method_table;
+    call_address(game, table->callback, {object, field_4, 1u});
 }
 
 // When the holder (a0) has a second word, tail calls virtual +0x3C of its object with that word.
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AC2FB8u, set_handle_speed, Void, (Game &game, Ptr<Object_08AC2FB
     if (field_4 == 0u) return;
     const Ptr<Object_08AC2FB8_object> object = holder->f0;
     const Ptr<Object_08AC2FB8_table> table = object->f0;
-    call_address(game, table->f3C, {object, field_4}, {speed});
+    call_address(game, table->callback, {object, field_4}, {speed});
 }
 
 // Clears the record (a1), brings the source (a0) to position a2 and reads into the record with platform::dread. Returns 1 and
@@ -167,9 +167,9 @@ GT_FUNCTION(0x08AC3FD4u, set_directory_from_id, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     u32 accepted = 0u;
     if (gt_libc_strlen(game, id) < 0x80u) {
-        initialize_record_3(game, address_of(object->fC94));
+        initialize_record_3(game, address_of(object->record));
         libc_strcpy(game, name, id);
-        accepted = set_path_and_check_directory(game, address_of(object->f9DC), name) != 0u ? 1u : 0u;
+        accepted = set_path_and_check_directory(game, address_of(object->directory), name) != 0u ? 1u : 0u;
     }
     return accepted;
 }

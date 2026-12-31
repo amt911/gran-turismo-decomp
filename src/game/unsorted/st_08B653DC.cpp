@@ -79,11 +79,11 @@ GT_FUNCTION(0x08B65608u, push_callback_node_2, Word, (Game &game, Ptr<Object_08B
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08B65608_result> node = static_cast<u32>(operator_new(game, 0x10u));
-    const Ptr<Object_08B65608_result> head = list->f18;
+    const Ptr<Object_08B65608_result> head = list->head;
     node->f4 = field_4;
     node->f0 = head;
     node->f8 = field_8;
-    list->f18 = node;
+    list->head = node;
     node->fC = 0u;
     return node;
 }

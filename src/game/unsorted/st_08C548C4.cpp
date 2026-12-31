@@ -88,13 +88,13 @@ GT_FUNCTION(0x08C5BA40u, expand_format_string, DoubleWord, (Game &game, u32 out,
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u8, local_C, 0xCu);
-    const u32 failed = state->f4;
-    const u32 first_stream = state->f0;
+    const u32 failed = state->failed;
+    const u32 first_stream = state->first_stream;
     put(game, frame.at(0x34u), extra);
     put(game, frame.at(0x30u), fill);
     put8(game, frame.at(0x14u), failed);
     put(game, frame.at(0x10u), first_stream);
-    const u32 facet = get_entry_for_locale_id(game, address_of(source->f6C));
+    const u32 facet = get_entry_for_locale_id(game, address_of(source->locale));
     while (cursor != end) {
         if (narrow_character_r427(game.rt, game.ctx, facet, *cursor) != '%') {
             if (u8_at(game, frame.at(0x14u)) == 0u) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C5BA40u, expand_format_string, DoubleWord, (Game &game, u32 out,
                 const Ptr<Object_08C5BA40_position> position = stream->f14;
                 u32 written;
                 if (position < stream->f18) {
-                    position->f0 = character;
+                    position->character = character;
                     stream->f14 = position + 1u;
                     written = character;
                 } else {

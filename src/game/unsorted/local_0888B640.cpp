@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A33BD4u, MTime_getBySecond, Word, (Game &game, u32 target, u32 s
     mTime_holder_from(game, &temporary, source);
     const Ptr<Object_08A33BD4_object> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
-    const u64 answer = get_total_seconds(game, address_of(object->f14));
+    const u64 answer = get_total_seconds(game, address_of(object->time));
     // a1 is passed on as the destructor of the temporary left it.
     const u32 leftover = call_address(game, 0x08A5B9ECu, {address_of(temporary)}).a1;
     new_long_holder_from_words(game, &value, leftover, static_cast<u32>(answer), static_cast<u32>(answer >> 32));
@@ -115,13 +115,13 @@ GT_FUNCTION(0x08B02FD4u, add_item_to_chain, Word, (Game &game, Ptr<Object_08AFD9
     const u32 inherited = other->slot_index;
     item->flags = flags | 0x4000u;
     item->slot_index = inherited;
-    item->link_index = link->f0;
+    item->link_index = link->link_index;
     // Items are 0xF0 bytes: / 16, then exactly / 15 by the inverse.
     const u32 units = static_cast<u32>(signed_of(item - list->record_array.begin) >> 4);
-    const u32 count = link->f2;
+    const u32 count = link->count;
     const u32 bumped = static_cast<u32>(signed_of(count << 18) >> 18) + 1u;
-    link->f0 = units * 0xEEEEEEEFu;
-    link->f2 = (count & ~0x3FFFu) | (bumped & 0x3FFFu);
+    link->link_index = units * 0xEEEEEEEFu;
+    link->count = (count & ~0x3FFFu) | (bumped & 0x3FFFu);
     return link;
 }
 

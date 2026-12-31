@@ -46,8 +46,8 @@ GT_FUNCTION(0x08ADDBE8u, decode_string_into_table, Void, (Game &game, Ptr<u32> t
             }
         }
         const Ptr<Object_08ADDBE8_record> record = kRecords + index * 2u;
-        const s32 destination = record->f0;
-        const s32 count = record->f1;
+        const s32 destination = record->destination;
+        const s32 count = record->count;
         if (destination >= 0) {
             const Ptr<u32> slot = address_of(table[destination]);
             put(game, slot - 4u, word(game, slot - 4u) | (1u << (count & 31)));

@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A4CE38u, set_first_colour, Void, (Game &game, Ptr<Object_08A4CE3
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08A4CE38> self = object;
-        self->f3C = pack_float_colour(game, red, green, blue, alpha);
+        self->first_colour = pack_float_colour(game, red, green, blue, alpha);
     }
 }
 
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A4CE60u, set_second_colour, Void, (Game &game, Ptr<Object_08A4CE
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08A4CE60> self = object;
-        self->f40 = pack_float_colour(game, red, green, blue, alpha);
+        self->second_colour = pack_float_colour(game, red, green, blue, alpha);
     }
 }
 
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A4CEB4u, set_third_colour, Void, (Game &game, Ptr<Object_08A4CEB
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08A4CEB4> self = object;
-        self->f44 = pack_float_colour(game, red, green, blue, alpha);
+        self->third_colour = pack_float_colour(game, red, green, blue, alpha);
     }
 }
 
@@ -173,12 +173,12 @@ GT_FUNCTION(0x08A4CF7Cu, end_drawing_level, Void, (Game &game, Ptr<Object_08A4CD
 
 // Updates the flag word (bits 9 and 11 off, 10 on) and clears two counters.
 GT_FUNCTION(0x08A4CFACu, reset_flags_and_counters, Word, (Game &game, Ptr<Object_08A4CFAC> self)) {
-    u32 flags = self->f58;
+    u32 flags = self->flags;
     self->f64 = 0u;
     flags &= ~0x200u;
     flags |= 0x400u;
     flags &= ~0x800u;
-    self->f58 = flags;
+    self->flags = flags;
     self->f68 = 0u;
     return flags;
 }
@@ -199,8 +199,8 @@ GT_FUNCTION(0x08A4D0E8u, print_text_lines, Void, (Game &game, Ptr<Object_08A4CDD
     auto &context = (&game)->ctx;
     context.fpr[20] = scale;
     // Both stay in memory: the line buffers lie right below, and the original reloads them after each line.
-    locals->f0 = static_cast<u32>(line_count);
-    locals->f4 = measure_flag;
+    locals->line_count = static_cast<u32>(line_count);
+    locals->measure_flag = measure_flag;
     if (line_count <= 0) {
         context.fpr[20] = locals->f50;
         return;
@@ -246,30 +246,30 @@ GT_FUNCTION(0x08A4D0E8u, print_text_lines, Void, (Game &game, Ptr<Object_08A4CDD
         } else if (alignment == 2u) {
             printer->f28 = room - width;
         }
-        if (locals->f4 == 0u) print_text_with_optional_value(game, printer, buffer, color, style_bits, 0u);
+        if (locals->measure_flag == 0u) print_text_with_optional_value(game, printer, buffer, color, style_bits, 0u);
         ++line;
         registers.set(5, line);
         advance_y_position(game, printer, scale);
-    } while (locals->f0 != line);
+    } while (locals->line_count != line);
     context.fpr[20] = locals->f50;
 }
 
 // 0x08A4D2D4: 0x08A50758(word(a0 + 0x78)).
 GT_FUNCTION(0x08A4D2D4u, replace_own_font_entry, Word, (Game &game, Ptr<Object_08A4D2D4> self, u32 key, u32 context)) {
     GT_FRAME(0x10u);
-    return replace_font_entry(game, self->f78, key, context);
+    return replace_font_entry(game, self->font_list, key, context);
 }
 
 GT_FUNCTION(0x08A4D2F0u, func_08A4D2F0, Void, (Game &game, Ptr<Object_08A4D2F0> self, Ptr<u8> name)) {
-    erase_by_name(game, self->f78, name);
+    erase_by_name(game, self->font_list, name);
 }
 
 GT_FUNCTION(0x08A4D2F8u, func_08A4D2F8, Word, (Game &game, Ptr<Object_08A4D2F8> self)) {
-    return flush_fonts(game, self->f78);
+    return flush_fonts(game, self->font_list);
 }
 
 GT_FUNCTION(0x08A4D300u, func_08A4D300, Word, (Game &game, Ptr<Object_08A4D300> self)) {
-    return signal_member_waiter_if_pending(game, self->f78);
+    return signal_member_waiter_if_pending(game, self->member);
 }
 
 // Static init/fini entry: registers only for (1, 0xFFFF).
@@ -378,10 +378,10 @@ GT_FUNCTION(0x08A4D57Cu, select_entry_with_scale, Void, (Game &game, Ptr<Object_
 
 // Sets two floats and clears flag bit 8.
 GT_FUNCTION(0x08A4D720u, func_08A4D720, Void, (Game &game, Ptr<Object_08A4D720> self, float value, float position_y)) {
-    const u32 flags = self->f58 & ~0x100u;
+    const u32 flags = self->flags & ~0x100u;
     self->f28 = value;
-    self->f58 = flags;
-    self->f2C = position_y;
+    self->flags = flags;
+    self->position_y = position_y;
 }
 
 // set_position_2(this, a, b): +0x28 = a, +0x2C = the float at +0x24 × 11.5 + b, clearing bit 8 of +0x58.
@@ -427,8 +427,8 @@ GT_FUNCTION(0x08A4DBA4u, reset_default_fields_returning_flags, Word, (Game &game
     const float one = 1.0f;
     const float width = 640.0f;
     const float height = 480.0f;
-    object->f3C = 0xFFFFFFFFu;
-    object->f44 = 0xFF000000u;
+    object->first_colour = 0xFFFFFFFFu;
+    object->third_colour = 0xFF000000u;
     object->f80 = one;
     object->f0 = zero;
     object->f4 = zero;
@@ -441,7 +441,7 @@ GT_FUNCTION(0x08A4DBA4u, reset_default_fields_returning_flags, Word, (Game &game
     object->f20 = one;
     object->f24 = one;
     for (u32 off = 0x28u; off <= 0x38u; off += 4u) put_float(game, object + off, zero);
-    object->f40 = 0xFF000000u;
+    object->second_colour = 0xFF000000u;
     for (u32 off = 0x5Cu; off <= 0x68u; off += 4u) put_float(game, object + off, zero);
     for (u32 off = 0x6Cu; off <= 0x78u; off += 4u) put(game, object + off, 0u);
     object->f7C = one;
@@ -449,12 +449,12 @@ GT_FUNCTION(0x08A4DBA4u, reset_default_fields_returning_flags, Word, (Game &game
     object->f94 = 0u;
     object->f98 = 0u;
     put8(game, object + 0x58u, 0u);
-    u32 flags = object->f58;
+    u32 flags = object->flags;
     flags &= ~(0x3u << 8u);
     flags |= 0x1C00u;
     flags &= ~(1u << 13u);
     flags &= ~(1u << 15u);
-    object->f58 = flags;
+    object->flags = flags;
     object->f50 = width;
     object->f4C = zero;
     object->f54 = height;
@@ -510,12 +510,12 @@ GT_FUNCTION(0x08A4DF6Cu, read_code_point_with_length, Word, (Game &game, Ptr<Obj
 
 // Orders two halfword ranges: -1 before, 1 after, 0 overlapping.
 GT_FUNCTION(0x08A4F4A8u, compare_halfword_ranges, Word, (Game &game, Ptr<Object_08A4F4A8> left, Ptr<Object_08A4F4A8_1> right)) {
-    const s32 left_end = static_cast<s32>(left->f2) - 1;
+    const s32 left_end = static_cast<s32>(left->end) - 1;
     const s32 right_start = static_cast<s32>(right->f0);
     s32 order = -1;
     if (!(left_end < right_start)) {
-        const s32 right_end = static_cast<s32>(right->f2) - 1;
-        const s32 left_start = static_cast<s32>(left->f0);
+        const s32 right_end = static_cast<s32>(right->end) - 1;
+        const s32 left_start = static_cast<s32>(left->start);
         order = right_end < left_start ? 1 : 0;
     }
     return static_cast<u32>(order);
@@ -554,9 +554,9 @@ GT_FUNCTION(0x08A4F6ECu, free_owned_arrays, Void, (Game &game, Ptr<Object_08A4F6
     u32 next;
     {
         GT_FRAME(0x10u);
-        const u32 first = self->fC;
+        const u32 first = self->first_array;
         if (first != 0u) operator_delete_array(game, first);
-        next = self->f8;
+        next = self->next;
     }
     if (next != 0u) gt_libc_free(game, next);
 }
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08A4FCBCu, func_08A4FCBC, Word, (Game &game, Ptr<Object_08A4FCBC> 
     self->f8 = 0u;
     self->fC = 0u;
     const u32 total = sum_range_lengths(game);
-    self->f10 = total;
+    self->total = total;
     self->f12 = 0u;
     return total;
 }

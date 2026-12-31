@@ -47,16 +47,16 @@ GT_FUNCTION(0x08B43370u, send_indexed_value_command, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B434D0u, handle_entry_claim_message, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B434D0_3> record, u32 tag)) {
     GT_FRAME(0x10u);
     if (tag != 0x0Cu) return;
-    const u32 index = record->f8;
+    const u32 index = record->index;
     const u32 doubled = index << 1;
     if (index >= 0x20u) return;
-    const s32 length = record->fA;
+    const s32 length = record->length;
     if (length < 0) return;
     const u32 entry = static_cast<u32>(s16_at(game, self + doubled + 0x948u));
     if (entry != 0u) return;
     set_table_entry(game, self, index & 0xFFFFu, static_cast<u32>(length));
     frame.close();
-    send_indexed_value_command(game, self, static_cast<u32>(s16(record->f8)), static_cast<u32>(record->fA));
+    send_indexed_value_command(game, self, static_cast<u32>(s16(record->index)), static_cast<u32>(record->length));
 }
 
 // With raw_index (short) below 0x20 and the table half at self + 0x948 + 2*raw_index equal to the virtual +0x90 answer: when the
@@ -96,10 +96,10 @@ GT_FUNCTION(0x08B44698u, remove_requested_entry, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(Object_08B3E788, local_8, 8u);
     const Ptr<Object_08B3EBF4> block = address_of(self->slot_map);
-    Ptr<Object_08B42618_1> entry = find_element_by_primary_key(game, block, request->f0);
+    Ptr<Object_08B42618_1> entry = find_element_by_primary_key(game, block, request->primary_key);
     if (entry == 0u) entry = find_record_by_key_2(game, block, request + 0x1Au);
     if (entry != 0u) {
-        const u32 key = request->f0;
+        const u32 key = request->primary_key;
         const Ptr<Object_08B42618_1> found = entry->next;
         if (found != key) {
             return 0u;

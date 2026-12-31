@@ -120,9 +120,9 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
     } else {
         constexpr Ptr<Object_089D1908_coefficient_table> coefficient_table = &g_list_scroll_coefficient_table;
         flags = self->style.f5C;
-        const u32 third = coefficient_table->f8;
-        const u32 first = coefficient_table->f0;
-        const u32 second = coefficient_table->f4;
+        const u32 third = coefficient_table->third_coefficient;
+        const u32 first = coefficient_table->first_coefficient;
+        const u32 second = coefficient_table->second_coefficient;
         put(game, frame.at(0x2Cu), first);
         put(game, frame.at(0x30u), second);
         put(game, frame.at(0x34u), third);
@@ -139,21 +139,21 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
             do {
                 if (is_item_index_valid(game, self, index) != 0u) {
                     const Ptr<Object_089D1908_node> node = get_active_array_element(game, self, index);
-                    u32 bits = node->f20;
+                    u32 bits = node->bits;
                     float width = self->style.f68;
                     float height = self->style.f6C;
                     bits = with_bit_field(bits, 0u, 19u, 1u);
-                    node->f20 = bits;
+                    node->bits = bits;
                     if (signed_of(self->style.fB0) < 0 && (self->style.f5C & 1u) != 0u) {
-                        if (mark_cursor != 0u && index == self->style.fA8) node->f20 = bits | 0x80000u;
+                        if (mark_cursor != 0u && index == self->style.fA8) node->bits = bits | 0x80000u;
                         const float grow_width = self->style.f48 - 1.0f;
                         const float grow_height = self->style.f4C - 1.0f;
                         const float weight = *coefficient;
                         width = psp_mul(width, psp_mul(grow_width, weight) + 1.0f);
                         height = psp_mul(height, psp_mul(weight, grow_height) + 1.0f);
                     }
-                    float node_width = node->f18;
-                    float node_height = node->f1C;
+                    float node_width = node->width;
+                    float node_height = node->height;
                     if (node_width <= 0.0f) node_width = self->style.f68;
                     if (node_height <= 0.0f) node_height = self->style.f6C;
                     if (!(width == node_width)) {
@@ -163,8 +163,8 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
                         node_height = ease_toward_target(game, self, height, node_height, height - self->style.f6C, ease_step);
                     }
                     ++fixed_count;
-                    node->f1C = node_height;
-                    node->f18 = node_width;
+                    node->height = node_height;
+                    node->width = node_width;
                     if (fixed_count == 1u) {
                         first_fixed = index;
                         above_cursor = psp_mul(row_pitch, static_cast<float>(signed_of(index)));
@@ -213,19 +213,19 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
     // +0x190 is the offset aimed at, +0x18C the one drawn, +0x194 the residual.
     if (self->style.fB4 == 0xFFFFFFFFu) {
         self->style.fB4 = 0xFFFFFFFEu;
-        self->style.fA0 = goal;
+        self->style.nextline_offset = goal;
         self->style.f9C = goal;
-        self->style.fA4 = residual;
+        self->style.type_spacing = residual;
     }
-    const float previous_goal = self->style.fA0;
+    const float previous_goal = self->style.nextline_offset;
     float offset = self->style.f9C;
     if (!(goal == previous_goal)) {
-        const float previous_residual = self->style.fA4;
-        self->style.fA0 = goal;
+        const float previous_residual = self->style.type_spacing;
+        self->style.nextline_offset = goal;
         offset = offset - (previous_residual - residual);
         self->style.f9C = offset;
     }
-    self->style.fA4 = residual;
+    self->style.type_spacing = residual;
     if (!(goal == offset)) {
         const float distance = offset - goal;
         if (page < distance) {
@@ -248,7 +248,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
     const u32 old_first = self->style.fC0;
     const u32 old_last = self->style.fC4;
     self->style.fC8 = old_first;
-    self->style.fCC.f0 = old_last;
+    self->style.fCC.begin = old_last;
     u32 row;
     u32 last_row;
     float margin;
@@ -320,10 +320,10 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
             const u32 selected = self->style.fA8;
             if (signed_of(row) < signed_of(selected - 1u) || signed_of(selected + 1u) < signed_of(row)) {
                 const Ptr<Object_089D1908_node> node = get_active_array_element(game, self, row);
-                float node_width = node->f18;
+                float node_width = node->width;
                 const float width = self->style.f68;
                 const float height = self->style.f6C;
-                float node_height = node->f1C;
+                float node_height = node->height;
                 if (node_width <= 0.0f) node_width = width;
                 if (node_height <= 0.0f) node_height = height;
                 if (!(node_width == width)) {
@@ -333,10 +333,10 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
                 if (!(node_height == height)) {
                     node_height = ease_toward_target(game, self, height, node_height, height - self->style.f6C, ease_step);
                 }
-                const u32 bits = node->f20;
-                node->f18 = node_width;
-                node->f20 = with_bit_field(bits, 0u, 19u, 1u);
-                node->f1C = node_height;
+                const u32 bits = node->bits;
+                node->width = node_width;
+                node->bits = with_bit_field(bits, 0u, 19u, 1u);
+                node->height = node_height;
             }
             if (self->style.f98 != 0u && row == self->style.fA8) {
                 const float base = get_rectangle_float_by_mode(game, self);
@@ -386,7 +386,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
         }
         ++row;
     }
-    u32 previous_last = self->style.fCC.f0;
+    u32 previous_last = self->style.fCC.begin;
     row = previous;
     while (signed_of(previous_last) >= signed_of(row)) {
         if (signed_of(row) < signed_of(self->style.fC0) || signed_of(self->style.fC4) < signed_of(row)) {
@@ -396,7 +396,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
                 if (get_record_flag_bit17(game, self, row) != 0u && get_record_flag_bit18(game, self, row) != 0u) {
                     append_row_zr920(game.rt, game.ctx, address_of(changed_list), row, frame.at(8u), frame.at(0xCu));
                 }
-                previous_last = self->style.fCC.f0;
+                previous_last = self->style.fCC.begin;
             }
         }
         ++row;

@@ -37,7 +37,7 @@ GT_FUNCTION(0x089F0B80u, func_089F0B80, Word, (Game &game, Ptr<Object_089F09F4> 
 // the ended flag in v0 and the first node in v1.
 GT_FUNCTION(0x08AE3568u, free_all_voices, DoubleWord, (Game &game, Ptr<Object_08AE3568> object, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE34A8> first = object->f18;
+    const Ptr<Object_08AE34A8> first = object->first_voice;
     const bool first_ended = signed_of(first->f8) < 0;
     if (first_ended || first == 0u) return pair(first_ended ? 1u : 0u, first);
     Ptr<Object_08AE34A8> node = first;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AE3568u, free_all_voices, DoubleWord, (Game &game, Ptr<Object_08
 // clears the words at +0x84..+0x90, calls 0x08B1AFB8(self+0x98), then tail-calls 0x08B1AFF4(self+0x98, 0, 0x411A, 0).
 GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> self)) {
     GT_FRAME(0x10u);
-    LightMutex_create(game, address_of(self->f0));
+    LightMutex_create(game, address_of(self->mutex));
     reset_ring_state_2(game, self + 0x28u);
     func_08B1BC10(game, self + 0x78u);
     put(game, self + 0x84u, 0u);
@@ -71,13 +71,13 @@ GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> 
 // at +0 and +4, the 0x08B88F44(record+0xC, source+8) copy, and the word at source+0xC into record+0x10.
 GT_FUNCTION(0x08C2BB2Cu, construct_record_2, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<u32> extra, Ptr<Object_08C2BB2C_2> source)) {
     GT_FRAME(0x10u);
-    Symbol_copy(game, address_of(record->f0), extra);
+    Symbol_copy(game, address_of(record->symbol), extra);
     const u32 first = source->f0;
     const u32 second = source->f4;
     record->f4 = first;
     record->f8 = second;
-    String_copy(game, record + 0xCu, address_of(source->f8));
-    const u32 tail_word = source->fC;
+    String_copy(game, record + 0xCu, address_of(source->string_value));
+    const u32 tail_word = source->tail_word;
     put(game, record + 0x10u, tail_word);
 }
 

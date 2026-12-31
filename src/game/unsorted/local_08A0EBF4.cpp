@@ -28,9 +28,9 @@ GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 
         mAdjustment_holder_from_2(game, &temporary, source);
         const Ptr<Object_08A0E918> object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
-        const float first = component(game, pointers->f0);
-        const float second = component(game, pointers->f4);
-        const float third = component(game, pointers->f8);
+        const float first = component(game, pointers->first_component);
+        const float second = component(game, pointers->second_component);
+        const float third = component(game, pointers->third_component);
         set_fade_window(game, object, first, second, third, 0.0f);
         gt_core_holder_destroy(game, &temporary);
         return;
@@ -40,10 +40,10 @@ GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 
         mAdjustment_holder_from_2(game, &temporary, source);
         const Ptr<Object_08A0E918> object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
-        const float first = component(game, pointers->f0);
-        const float second = component(game, pointers->f4);
-        const float third = component(game, pointers->f8);
-        const float fourth = component(game, pointers->fC);
+        const float first = component(game, pointers->first_component);
+        const float second = component(game, pointers->second_component);
+        const float third = component(game, pointers->third_component);
+        const float fourth = component(game, pointers->fourth_component);
         set_fade_window(game, object, first, second, third, fourth);
         gt_core_holder_destroy(game, &temporary);
         return;
