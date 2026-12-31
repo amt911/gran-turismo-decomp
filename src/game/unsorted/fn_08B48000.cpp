@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B48DCCu, UnitSystem_get_unit_of_temperature, Word, (Game &game, 
     switch (self->f14) {
     case 1u: return text_08CB56F4;
     case 2u: return text_08CB56E8;
-    case 0u: return data_08CB56F0;
+    case 0u: return data_temperature_unit_0;
     default: return text_08CB5694;
     }
 }
@@ -376,7 +376,7 @@ GT_FUNCTION(0x08B494D8u, apply_default_unit_system, Word, (Game &game, u32 objec
 }
 
 GT_FUNCTION(0x08B49504u, apply_default_units_on_init, Word, (Game &game, u32 initialise, u32 priority)) {
-    if (initialise == 1u && priority == 0xFFFFu) return apply_default_unit_system(game, &g_08D6950C);
+    if (initialise == 1u && priority == 0xFFFFu) return apply_default_unit_system(game, &g_unit_system);
     return 0xFFFFu;
 }
 
@@ -411,18 +411,18 @@ GT_FUNCTION(0x08B495F0u, func_08B495F0, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08B495F8u, run_static_initializer_3, Word, (Game &game, u32 initialise, u32 priority)) {
-    if (initialise == 1u && priority == 0xFFFFu) return func_08B495C8(game, pointer_cast<Object_08B495C8>(&g_08D69524));
+    if (initialise == 1u && priority == 0xFFFFu) return func_08B495C8(game, pointer_cast<Object_08B495C8>(&g_language_setting));
     return 0xFFFFu;
 }
 
 // get_language_code(i) -> the word 8 * i bytes into the table at 0x08D69528 for i < 14, else the default 0x08CB574C.
 GT_FUNCTION(0x08B49634u, get_language_code, Word, (Game &game, u32 index)) {
-    return index < 14u ? word(game, data_08D69528 + index * 8u) : text_08CB574C.address;
+    return index < 14u ? word(game, data_language_table + index * 8u) : text_08CB574C.address;
 }
 
 GT_FUNCTION(0x08B49660u, get_language_second_value, Word, (Game &game, u32 index)) {
     u32 value = 0xFFFFFFFFu;
-    if (index < 0xEu) value = word(game, data_08D69528 + (index << 3) + 0x4u);
+    if (index < 0xEu) value = word(game, data_language_table + (index << 3) + 0x4u);
     return value;
 }
 
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08B49688u, func_08B49688, Word, (Game &, u32 category)) {
 // otherwise x mod 10 of 1, 2, 3 gives 0x08CB575C, 0x08CB5760, 0x08CB5764 and any other remainder 0x08CB5758. For any
 // other n the result is 0x08C955B4. v0 = the result (the remainders are signed, from multiply-high by reciprocals).
 GT_FUNCTION(0x08B496C0u, get_ordinal_suffix, Word, (Game &, u32 n, s32 x)) {
-    constexpr u32 kDefault = data_08C955B4;
+    constexpr u32 kDefault = data_default_ordinal_suffix;
     if (n != 1u && n != 2u) {
         return kDefault;
     }

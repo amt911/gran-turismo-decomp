@@ -290,8 +290,8 @@ GT_FUNCTION(0x088E379Cu, destroy_scene_object, Void, (Game &game, Ptr<Object_088
 }
 
 GT_FUNCTION(0x08A76330u, parse_name_path, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_08A76330_1> source)) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
-    constexpr u32 kEmptyText = &g_08CF6FDC;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
+    constexpr u32 kEmptyText = &g_empty_symbol;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69654, quoted, 4u);      // copy of a quoted token
     GT_LOCAL(Object_08A69654, identifier, 8u);  // copy of an identifier token

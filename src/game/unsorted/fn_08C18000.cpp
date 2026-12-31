@@ -50,7 +50,7 @@ GT_FUNCTION(0x08C18CF4u, Class_08CD05C0_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08C18D28u, free_list_nodes_2, Void, (Game &game, Ptr<Object_08C18D28> sentinel)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     Ptr<Object_08C18D28_following> node = sentinel->f0;
     if (node == sentinel) return;
@@ -84,26 +84,26 @@ GT_FUNCTION(0x08C18E8Cu, func_08C18E8C, Word, (Game &)) {
 
 GT_FUNCTION(0x08C18E94u, func_08C18E94, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D770E8;
-        g_08D770E8 = node;
+        node->fC = g_node_list_head_8;
+        g_node_list_head_8 = node;
     }
-    return g_08D770E8;
+    return g_node_list_head_8;
 }
 
 GT_FUNCTION(0x08C18ECCu, get_static_map_2, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D770E0 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D770E0)) != 0u) {
+        if (g_static_map_2_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_static_map_2_is_ready)) != 0u) {
             g_08D770FC = &g_08D770F0;
             g_08D77100 = 0u;
             g_08D770F0 = 0u;
-            g_08D770F4 = 0u;
+            g_static_map_2_root = 0u;
             g_08D770F8 = &g_08D770F0;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D770E0));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_map_2_is_ready));
             (void)libc_atexit(game, 0x08A19ED4u);
         }
     }
-    return &g_08D770EC;
+    return &g_static_map_2_map;
 }
 
 GT_FUNCTION(0x08C18F4Cu, func_08C18F4C, Word, (Game &)) {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08C18F58u, func_08C18F58, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C18F60u, mEngineSound_empty_text, Word, (Game &)) {
-    return data_08C8E428;
+    return data_empty_text_15;
 }
 
 GT_FUNCTION(0x08C18F6Cu, mEngineSound_object_size, Word, (Game &)) {
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08C18F74u, mEngineSound_get_class, Word, (Game &game, Ptr<mEngineS
 }
 
 GT_FUNCTION(0x08C18F90u, mSoundEffect_empty_text, Word, (Game &)) {
-    return data_08C8E428;
+    return data_empty_text_15;
 }
 
 GT_FUNCTION(0x08C18F9Cu, mSoundEffect_object_size, Word, (Game &)) {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08C18FA4u, mSoundEffect_get_class, Word, (Game &game, Ptr<mSoundEf
 }
 
 GT_FUNCTION(0x08C18FC0u, mStreamPlayer_empty_text, Word, (Game &)) {
-    return data_08C8E428;
+    return data_empty_text_15;
 }
 
 GT_FUNCTION(0x08C18FCCu, mStreamPlayer_object_size, Word, (Game &)) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08C18FD4u, mStreamPlayer_get_class, Word, (Game &game, Ptr<mStream
 }
 
 GT_FUNCTION(0x08C18FF0u, mSaveDataUtilPSP_empty_text, Word, (Game &)) {
-    return data_08C8E428;
+    return data_empty_text_15;
 }
 
 GT_FUNCTION(0x08C18FFCu, mSaveDataUtilPSP_object_size, Word, (Game &)) {
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08C19004u, mSaveDataUtilPSP_get_class, Word, (Game &game, Ptr<mSav
 }
 
 GT_FUNCTION(0x08C19020u, mUsbPspCommPSP_empty_text, Word, (Game &)) {
-    return data_08C8E428;
+    return data_empty_text_15;
 }
 
 GT_FUNCTION(0x08C1902Cu, mUsbPspCommPSP_object_size, Word, (Game &)) {
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08C19034u, mUsbPspCommPSP_get_class, Word, (Game &game, Ptr<mUsbPs
 }
 
 GT_FUNCTION(0x08C19050u, mVoucher_empty_text, Word, (Game &)) {
-    return data_08C8E428;
+    return data_empty_text_15;
 }
 
 GT_FUNCTION(0x08C1905Cu, mVoucher_object_size, Word, (Game &)) {
@@ -562,7 +562,7 @@ GT_FUNCTION(0x08C19E0Cu, func_08C19E0C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08C19E14u, mCipher_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19E20u, mCipher_object_size, Word, (Game &)) {
@@ -576,7 +576,7 @@ GT_FUNCTION(0x08C19E28u, mCipher_get_class, Word, (Game &game, Ptr<mCipher> self
 }
 
 GT_FUNCTION(0x08C19E44u, mGameInputAnalog_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19E50u, mGameInputAnalog_object_size, Word, (Game &)) {
@@ -594,7 +594,7 @@ GT_FUNCTION(0x08C19E60u, mGameInputAnalog_get_class, Word, (Game &game, Ptr<mGam
 }
 
 GT_FUNCTION(0x08C19E7Cu, mGameInputButton_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19E88u, mGameInputButton_object_size, Word, (Game &)) {
@@ -612,7 +612,7 @@ GT_FUNCTION(0x08C19E98u, mGameInputButton_get_class, Word, (Game &game, Ptr<mGam
 }
 
 GT_FUNCTION(0x08C19EB4u, mGameInputData_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19EC0u, mGameInputData_object_size, Word, (Game &)) {
@@ -626,7 +626,7 @@ GT_FUNCTION(0x08C19EC8u, mGameInputData_get_class, Word, (Game &game, Ptr<mGameI
 }
 
 GT_FUNCTION(0x08C19EE4u, mGamePort_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19EF0u, mGamePort_object_size, Word, (Game &)) {
@@ -640,7 +640,7 @@ GT_FUNCTION(0x08C19EF8u, mGamePort_get_class, Word, (Game &game, Ptr<mGamePort> 
 }
 
 GT_FUNCTION(0x08C19F14u, mGpb_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19F20u, mGpb_object_size, Word, (Game &)) {
@@ -654,7 +654,7 @@ GT_FUNCTION(0x08C19F28u, mGpb_get_class, Word, (Game &game, Ptr<mGpb> self)) {
 }
 
 GT_FUNCTION(0x08C19F44u, mHttp3_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19F50u, mHttp3_object_size, Word, (Game &)) {
@@ -668,7 +668,7 @@ GT_FUNCTION(0x08C19F58u, mHttp3_get_class, Word, (Game &game, Ptr<mHttp3> self))
 }
 
 GT_FUNCTION(0x08C19F74u, mNetworkPlatform_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19F80u, mNetworkPlatform_object_size, Word, (Game &)) {
@@ -682,7 +682,7 @@ GT_FUNCTION(0x08C19F88u, mNetworkPlatform_get_class, Word, (Game &game, Ptr<mNet
 }
 
 GT_FUNCTION(0x08C19FA4u, mRandom_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19FB0u, mRandom_object_size, Word, (Game &)) {
@@ -696,7 +696,7 @@ GT_FUNCTION(0x08C19FB8u, mRandom_get_class, Word, (Game &game, Ptr<mRandom> self
 }
 
 GT_FUNCTION(0x08C19FD4u, mRecorder_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C19FE0u, mRecorder_object_size, Word, (Game &)) {
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08C19FE8u, mRecorder_get_class, Word, (Game &game, Ptr<mRecorder> 
 }
 
 GT_FUNCTION(0x08C1A004u, mTime_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C1A010u, mTime_object_size, Word, (Game &)) {
@@ -724,7 +724,7 @@ GT_FUNCTION(0x08C1A018u, mTime_get_class, Word, (Game &game, Ptr<mTime> self)) {
 }
 
 GT_FUNCTION(0x08C1A034u, mMonitor_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C1A040u, mMonitor_object_size, Word, (Game &)) {
@@ -738,7 +738,7 @@ GT_FUNCTION(0x08C1A048u, mMonitor_get_class, Word, (Game &game, Ptr<Object_08A3C
 }
 
 GT_FUNCTION(0x08C1A064u, mThread_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C1A070u, mThread_object_size, Word, (Game &)) {
@@ -752,7 +752,7 @@ GT_FUNCTION(0x08C1A078u, mThread_get_class, Word, (Game &game, Ptr<mThread> self
 }
 
 GT_FUNCTION(0x08C1A094u, mRText_empty_text, Word, (Game &)) {
-    return data_08C8E648;
+    return data_empty_text_16;
 }
 
 GT_FUNCTION(0x08C1A0A0u, mRText_object_size, Word, (Game &)) {
@@ -1041,17 +1041,17 @@ GT_FUNCTION(0x08C1A988u, create_or_destroy_network_instance, Word, (Game &game, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (destroy != 0) {
-        const u32 current = g_08D77154;
+        const u32 current = g_pdi_network_instance;
         if (current != 0) gt_core_object_release(game, current);
-        g_08D77154 = 0u;
+        g_pdi_network_instance = 0u;
     } else {
-        const u32 current = g_08D77154;
+        const u32 current = g_pdi_network_instance;
         if (current != 0) {
             return current;
         }
         const Ptr<mPDINetwork> created = allocate_memory(game, 0x14u, 4u);
         mPDINetwork_construct(game, created);
-        g_08D77154 = created;
+        g_pdi_network_instance = created;
         gt_core_object_retain(game, created);
         acquire_initialized_instance(game, address_of(local_0));
         const Ptr<Object_08A9BACC> thread = local_0;
@@ -1059,7 +1059,7 @@ GT_FUNCTION(0x08C1A988u, create_or_destroy_network_instance, Word, (Game &game, 
         append_node_locked(game, thread, 0x08C1A988u);
         gt_core_holder_destroy(game, &local_0);
     }
-    return g_08D77154;
+    return g_pdi_network_instance;
 }
 
 GT_FUNCTION(0x08C1AA40u, assign_network_instance, Word, (Game &game, u32 out)) {

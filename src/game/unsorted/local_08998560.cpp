@@ -29,7 +29,7 @@ u32 insert_bits(u32 target, u32 source, unsigned pos, unsigned size) {
 GT_FUNCTION(0x08998560u, mScrollClip_construct_2, Void, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x10u);
     mScrollable_construct_2(game, pointer_cast<mScrollable>(self));
-    self->method_table = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
+    self->method_table = pointer_cast<Object_089699D8_0>(methods_of_mScrollClip);
     // ins a0, zero, 0, 3 then ins a0, v1(=2), 3, 2
     const u32 flags = insert_bits(insert_bits(self->f12C, 0u, 0u, 3u), 2u, 3u, 2u);
     self->secondary_method_table = methods_08CCC078;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08998560u, mScrollClip_construct_2, Void, (Game &game, Ptr<Object_
         record->f4 = 0u;
         record->f8 = 0u;
     }
-    const Ptr<Object_08998560_global> global = &g_08C8C260;
+    const Ptr<Object_08998560_global> global = &g_scroll_clip_global;
     const u32 second = global->f4;
     const u32 first = global->f0;
     self->f174 = second;

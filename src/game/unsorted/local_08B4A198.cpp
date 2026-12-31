@@ -91,7 +91,7 @@ void destroy_members_bd_void(Game &game, u32 self, bool extra_call) {
     release_object(game, word(game, self + 0x140u));
     const u32 buffer = word(game, self + 0x54u);
     const u32 inner = buffer - 0xCu;
-    if (inner != data_08D75298) {
+    if (inner != data_shared_empty_cell) {
         const u32 users = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
         if (!(static_cast<s32>(users) > 0)) free_memory_3(game, inner);
     }

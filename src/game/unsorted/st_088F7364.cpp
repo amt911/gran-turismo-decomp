@@ -167,7 +167,7 @@ GT_FUNCTION(0x08AB4EE8u, hNumeric_register_members, Word, (Game &game, Ptr<Objec
     String_from_text(game, text, text_08CB3E70, frame.at(1u));
     call_pointer(game, method, {self, text});
     const u32 data = word(game, frame.at(4u));
-    if (data - 0xCu != &g_08D74FD0 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (data - 0xCu != &g_empty_string_sentinel && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, data - 0xCu);
     }
     const Ptr<Object_08808D54> handle = hObject_the_class(game);

@@ -23,7 +23,7 @@ namespace {
 // Drops one reference to the string whose characters are at `data` (header 12 bytes before; the empty one is never freed).
 static void release_string_822(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AABB68u, stUShort_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08AABE14 on the object held in the global at 0x08CFF834.
 GT_FUNCTION(0x08AABEF4u, stUShort_fill_class, Word, (Game &game)) {
-    return stUShort_register_members(game, g_08CFF834);
+    return stUShort_register_members(game, g_st_ushort_class_handle);
 }
 
 // Forwards to 0x08AABFE0 with (1, 0xFFFF).
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AAC030u, stUByte_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08AAC2DC on the object held in the global at 0x08CFF850.
 GT_FUNCTION(0x08AAC3BCu, stUByte_fill_class, Word, (Game &game)) {
-    return stUByte_register_members(game, g_08CFF850);
+    return stUByte_register_members(game, g_st_ubyte_class_handle);
 }
 
 // Forwards to 0x08AAC4A8 with (1, 0xFFFF).
@@ -108,12 +108,12 @@ GT_FUNCTION(0x08AAC4F8u, stBool_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08AAC7A8 on the object held in the global at 0x08CFF86C.
 GT_FUNCTION(0x08AAC888u, stBool_fill_class, Word, (Game &game)) {
-    return stBool_register_members(game, g_08CFF86C);
+    return stBool_register_members(game, g_st_bool_class_handle);
 }
 
 // Address of word slot `index` of the 26 at `slots`, or of the spare slot when out of range.
 GT_FUNCTION(0x08AAC938u, get_slot_or_spare, Word, (Game &, u32 slots, u32 index)) {
-    return index < 0x1Au ? slots + index * 4u : (&g_08CF6FDC).address;
+    return index < 0x1Au ? slots + index * 4u : (&g_empty_symbol).address;
 }
 
 // Evicts `key` from the 2048-entry cache at `table` (16 bytes: key, check = key+0x14, owner, holder) when the entry still
@@ -134,8 +134,8 @@ GT_FUNCTION(0x08AAD700u, evict_cache_entry, Void, (Game &game, u32 table, Ptr<Ob
     GT_LOCAL(u32, fresh, 0u);
     entry->f0 = 0u;
     entry->f4 = 0u;
-    assign_reference_2(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
-    func_08A5D414(game, &fresh, &g_08CF6ED8);
+    assign_reference_2(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_empty_symbol));
+    func_08A5D414(game, &fresh, &g_empty_holder);
     if (holder != address_of(fresh)) gt_core_holder_reset(game, holder, fresh);
     gt_core_holder_destroy(game, &fresh);
 }

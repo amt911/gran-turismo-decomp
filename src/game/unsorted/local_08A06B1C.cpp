@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 u32 release_record_then(Game &game, u32 owner, u32 argument_value, Frame &frame, u32 final_target) {
-    const u32 object = &g_08D74FD0;
+    const u32 object = &g_empty_string_sentinel;
     const u32 record = frame.at(0x20u);
     put(game, frame.at(0x8u), object + 0xCu);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);

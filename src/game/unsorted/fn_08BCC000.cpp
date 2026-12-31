@@ -426,9 +426,9 @@ GT_FUNCTION(0x08BCE37Cu, deserialize_value_stream, Word, (Game &game, Ptr<Object
     const Ptr<Object_08BC65F4> types = sp(0x98u);
     // The stream position, in memory because deserialize_typed_value advances it.
     const Ptr<Object_08BC65F4_1> position_at = sp(0x38u);
-    constexpr u32 kEmptyText = table_08D752A4;
-    constexpr u32 kEmptyRep = data_08D75298;
-    constexpr u32 kEmptyWideRep = &g_08D77498;
+    constexpr u32 kEmptyText = table_shared_text;
+    constexpr u32 kEmptyRep = data_shared_empty_cell;
+    constexpr u32 kEmptyWideRep = &g_empty_string_rep;
 
     const auto release_string = [&](Ptr<Object_088B0AA0> slot, u32 empty, u32 release, u32 scratch) {
         const Ptr<Object_08838DA8_1> text = slot->f0;

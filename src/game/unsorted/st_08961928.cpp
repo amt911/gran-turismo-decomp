@@ -29,7 +29,7 @@ GT_FUNCTION(0x08965A80u, mWidgetEvent_destroy, Word, (Game &game, Ptr<Object_089
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->method_table = methods_08CC6970;
+        self->method_table = methods_of_mWidgetEvent;
         const u32 member = self->member;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }

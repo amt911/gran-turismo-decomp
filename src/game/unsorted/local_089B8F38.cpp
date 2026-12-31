@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 void release_counted(Game &game, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == &g_08D74FD0) return;
+    if (pointer - 0xCu == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, pointer - 0xCu);
 }
@@ -39,7 +39,7 @@ GT_FUNCTION(0x089B8F38u, replace_node, Void, (Game &game, Ptr<Object_089B8F38> s
     if (node->parent_container != 0u) func_089B8BAC(game, pointer_cast<Object_089B8804>(node->parent_container), node);
     const Ptr<Object_08808D54> manager = self->f4;
     call_pointer(game, manager->method_table->f18C, {manager, holder});
-    lock_recursive_mutex(game, &g_08CF4C2C);
+    lock_recursive_mutex(game, &g_nested_lock_mutex);
     const Ptr<Object_08808D54> next = holder->prev_sibling;
     const Ptr<Object_08808D54> previous = holder->next_sibling;  // the asm tests this before the stores below
     if (next != 0u) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089B8F38u, replace_node, Void, (Game &game, Ptr<Object_089B8F38> s
     holder->prev_sibling = 0u;
     holder->next_sibling = 0u;
     set_reference_and_cached_word(game, holder, 0u);
-    unlock_mutex_2(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
+    unlock_mutex_2(game, pointer_cast<Object_08B34584>(&g_nested_lock_mutex));
     const Ptr<Object_08808D54> object = self->f4;
     const u32 described = func_08A7BCC0(game, holder);
     remove_registry_entry_by_key(game, object, described);

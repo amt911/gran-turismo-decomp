@@ -39,9 +39,9 @@ using namespace st_0881C3E8;
 // Constructor of an object with a 0x448-byte record at +0x14 and, at +0x18, the table entry built once behind a guard byte.
 static u32 construct_record_owner_004(Game &game, u32 object) {
     u32 result = 0u;
-    constexpr u32 vtable = methods_08CBE450;
-    constexpr u32 guard = &g_08D75128;
-    constexpr u32 entry = &g_08D75130;
+    constexpr u32 vtable = methods_of_mCarCollection;
+    constexpr u32 guard = &g_static_guard_flag_b;
+    constexpr u32 entry = &g_static_guard_storage_b;
     GT_FRAME(0x20u);
     SlotObject_construct(game, object);
     put(game, object, vtable);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
         owner->id_high = 0xFFFFFFFFu;
         holder = frame.at(8u);
         const u32 value = extra.index;
-        owner->entry_header[0u].fC = value;
+        owner->f0[0u].fC = value;
         adhoc_new_bool_object(game, holder, 0u);
     } else {
         const u32 verdict = get_color_owned_count(game, owner, 0u, low, high, extra.index);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
             owner->id_low = new_low;
             owner->id_high = new_high;
             const u32 value = extra.index;
-            owner->entry_header[0u].fC = value;
+            owner->f0[0u].fC = value;
             insert_ridden_car_entry(game, owner, value, id.code_low, id.code_high, extra.index);
             holder = frame.at(0u);
             adhoc_new_bool_object(game, holder, 1u);

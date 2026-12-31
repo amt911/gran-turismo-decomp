@@ -163,7 +163,7 @@ GT_FUNCTION(0x08BB0608u, Class_08CC2FC0_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const u32 text = self->text;
     self->method_table = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
-    if (text - 0xCu != data_08D75298) {
+    if (text - 0xCu != data_shared_empty_cell) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) free_memory_3(game, text - 0xCu);
     }
@@ -182,9 +182,9 @@ GT_FUNCTION(0x08BB0608u, Class_08CC2FC0_destroy, Word, (Game &game, Ptr<Object_0
 // One-time setup of the static block at 0x08D75F5C, guarded by the flag byte at 0x08D75F50; registers 0x088B276C with
 // 0x08B77B1C. Returns the block.
 GT_FUNCTION(0x08BB1544u, get_heap_state, Word, (Game &game)) {
-    const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
-    const Ptr<Object_08BB13D4> block = &g_08D75F5C;
-    const Ptr<Object_08BB1544_name> name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+    const Ptr<s8> guard = pointer_cast<s8>(&g_pool_state_is_ready);
+    const Ptr<Object_08BB13D4> block = &g_pool_state;
+    const Ptr<Object_08BB1544_name> name = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         block->f18 = 0x1001u;

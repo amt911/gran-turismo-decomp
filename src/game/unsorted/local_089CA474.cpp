@@ -102,7 +102,7 @@ u32 call_through(Game &game, u32 v0_before, u32 target, std::initializer_list<u3
 
 void release_cell(Game &game, u32 data, u32 flag_address) {
     const u32 cell = data - 0xCu;
-    if (cell == &g_08D74FD0) return;
+    if (cell == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, cell);
     }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const u32 empty = &g_08D74FD0;
+    const u32 empty = &g_empty_string_sentinel;
     local_C = empty + 0xCu;
     if (kind == 1u) {
         assign_chars(game, &local_C, text_08CA668C, 8u);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A24E54u, refresh_stream_name_strings, Void, (Game &game, Ptr<Obj
     }
     delete_held_objects(game, self);
     const Ptr<Object_08ABBB60> stream = self->holder;
-    const u32 empty = &g_08D74FD0;
+    const u32 empty = &g_empty_string_sentinel;
     local_14 = empty + 0xCu;
     local_10 = empty + 0xCu;
     GT_LOCAL(u32, text, 0x18u);

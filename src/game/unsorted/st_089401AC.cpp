@@ -47,7 +47,7 @@ GT_FUNCTION(0x089448D4u, get_level_table_override, Float, (Game &game, Ptr<Car> 
     const s32 level = signed_of(get_balance_and_limits(game, self, 2u, 0u, 0u));
     s32 above = 0;
     if (level >= 5) above = level < 51 ? level - 5 : 45;
-    return float_at(game, table_08CF2AB0 + static_cast<u32>(above / 5) * 4u);
+    return float_at(game, table_level_percentage_ramp + static_cast<u32>(above / 5) * 4u);
 }
 
 } // namespace gt::game
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08947C74u, add_to_level_capped, Void, (Game &game, Ptr<Car> self, 
     const float current = func_08947B98(game, self);
     add_to_feedback_level(game, self, amount);
     float sum = current + amount;
-    const float limit = g_08CF2EC4;
+    const float limit = g_feedback_level_limit;
     if (limit < sum) {
         amount = amount - (sum - limit);
         sum = limit;

@@ -31,7 +31,7 @@ GT_FUNCTION(0x08989258u, mTextFace_enlist_at_start, Word, (Game &game)) {
 
 // Tail call 0x08989B34 with the word at 0x08CF42F4; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0898A0C0u, mTextFace_fill_class, Word, (Game &game)) {
-    return mTextFace_register_members(game, g_08CF42F4);
+    return mTextFace_register_members(game, g_text_face_class);
 }
 
 // Tail call 0x0898DABC with (1, 0xFFFF).
@@ -41,7 +41,7 @@ GT_FUNCTION(0x0898DB4Cu, mTextBoxFace_enlist_at_start, Word, (Game &game)) {
 
 // Tail call 0x08990190 with the word at 0x08CF4370; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x089905C0u, mTextBoxFace_fill_class, Word, (Game &game)) {
-    return mTextBoxFace_register_members(game, g_08CF4370);
+    return mTextBoxFace_register_members(game, g_text_box_face_class);
 }
 
 // (self): constructor; calls 0x08994FD4(self), installs the vtables and fills the fields, including an array of 0x80
@@ -49,14 +49,14 @@ GT_FUNCTION(0x089905C0u, mTextBoxFace_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08990FFCu, mTextBoxFace_construct, Void, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x10u);
     mScrollRange_construct(game, pointer_cast<mScrollRange>(self));
-    self->method_table = methods_08CCC840;
+    self->method_table = methods_of_mTextBoxFace;
     self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
-    func_08A399C0(game, address_of(self->stream_holder), &g_08CF6ED8);
+    func_08A399C0(game, address_of(self->stream_holder), &g_empty_holder);
     const Ptr<Object_0897D5D0> sub = self + 0x130u;
     Class_08CCE158_construct_2(game, sub);
     self->begin_index.ring_index = 0u;
     self->end_index.ring_index = 0u;
-    for (u32 index = 0u; index != 0x80u; ++index) put(game, self + 0x228u + index * 4u, &g_08D74FDC);
+    for (u32 index = 0u; index != 0x80u; ++index) put(game, self + 0x228u + index * 4u, &g_empty_string_table);
     self->total_count = 0u;
     self->content_count = 0u;
     self->y_position = 0.0f;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08991738u, mSyncTimer_enlist_at_start, Word, (Game &game)) {
 
 // Tail call 0x08991794 with the word at 0x08CF4390; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0899185Cu, mSyncTimer_fill_class, Word, (Game &game)) {
-    return mSyncTimer_register_members(game, g_08CF4390);
+    return mSyncTimer_register_members(game, g_sync_timer_class);
 }
 
 } // namespace gt::game

@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B61A80u, scan_long_double_c_locale, Void, (Game &game, u32 text,
     }
     const u32 current_locale = set_name_if_known(game, 0u, 0u);
     const Ptr<u8> saved_locale = duplicate_string_2(game, current_locale);
-    set_name_if_known(game, 0u, table_08CB5B14);
+    set_name_if_known(game, 0u, table_c_locale_name);
     const Ptr<u32> error = get_thread_record(game);
     *error = 0u;
     const u32 matched = scan_string(game, text, text_08CB5B18, frame.at(0x0u));
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B61CDCu, parse_double_c_locale, Void, (Game &game, Ptr<u8> text,
     }
     const u32 current_locale = set_name_if_known(game, 0u, 0u);
     const Ptr<u8> saved_locale = duplicate_string_2(game, current_locale);
-    set_name_if_known(game, 0u, table_08CB5B14);
+    set_name_if_known(game, 0u, table_c_locale_name);
     const Ptr<u32> error = get_thread_record(game);
     *error = 0u;
     const u64 value = parse_double_current_thread(game, text, frame.at(0x0u));
@@ -231,9 +231,9 @@ GT_FUNCTION(0x08B61CDCu, parse_double_c_locale, Void, (Game &game, Ptr<u8> text,
 // Frees the block at a0: a block of the 512-byte pool at 0x08D6E1A0 has its bit cleared in the used mask with interrupts
 // suspended; any other goes to free() from 0x50 bytes before.
 GT_FUNCTION(0x08B61DF4u, free_pooled_block, Void, (Game &game, u32 block)) {
-    constexpr u32 pool_begin = data_08D6E1A0;
-    constexpr u32 pool_end = data_08D721A0;
-    constexpr Ptr<Object_08B61DF4_used_mask> used_mask = &g_08D6E194;
+    constexpr u32 pool_begin = data_exception_pool;
+    constexpr u32 pool_end = data_pool_end;
+    constexpr Ptr<Object_08B61DF4_used_mask> used_mask = &g_pool_used_mask;
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08B61DF4u, free_pooled_block, Void, (Game &game, u32 block)) {
             const u32 interrupts = platform::cpu_suspend_intr(game);
             const u32 used = used_mask->f0;
             used_mask->f0 = used & ~(1u << (slot & 31u));
-            g_08D6E198 = interrupts;
+            g_pool_interrupt_state = interrupts;
             platform::cpu_resume_intr(game, interrupts);
             return;
         }

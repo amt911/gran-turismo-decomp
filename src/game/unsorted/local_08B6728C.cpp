@@ -31,7 +31,7 @@ float finish_math_error(Game &game, u32 record, u32 code) {
 GT_FUNCTION(0x08B6728Cu, compute_float_remainder_checked, Float, (Game &game, float x, float y)) {
     GT_FRAME(0x50u);
     const float result = compute_float_remainder_2(game, x, y);
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     if (mode == 0xFFFFFFFFu) return result;
     if (func_08B6ECB0(game, y) != 0u) return result;
     if (func_08B6ECB0(game, x) != 0u) return result;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B6728Cu, compute_float_remainder_checked, Float, (Game &game, fl
 GT_FUNCTION(0x08B67418u, compute_natural_log_checked, Float, (Game &game, float x)) {
     GT_FRAME(0x50u);
     const float result = compute_natural_log(game, x);
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     if (mode == 0xFFFFFFFFu) return result;
     if (func_08B6ECB0(game, x) != 0u) return result;
     if (0.0f < x) return result;
@@ -87,8 +87,8 @@ GT_FUNCTION(0x08B67418u, compute_natural_log_checked, Float, (Game &game, float 
         put(game, record + 0x18u, g_08CB6608);
         put(game, record + 0x1Cu, g_08CB660C);
     } else {
-        put(game, record + 0x18u, g_08C96690);
-        put(game, record + 0x1Cu, g_08C96694 ^ 0x80000000u);
+        put(game, record + 0x18u, g_math_constant_low);
+        put(game, record + 0x1Cu, g_math_constant_high ^ 0x80000000u);
     }
     u32 code = 0u;
     if (x == 0.0f) {

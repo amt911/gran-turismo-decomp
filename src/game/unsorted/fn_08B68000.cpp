@@ -19,27 +19,27 @@ GT_FUNCTION(0x08B6A1ACu, compute_arccosine_2, Float, (Game &game, float x)) {
     const u32 bits = std::bit_cast<u32>(x);
     // `ins v1, zero, 31, 1`: the magnitude, with the sign bit cleared.
     const u32 magnitude = bits << 1u >> 1u;
-    const float one = g_08CB62F8;
+    const float one = g_arccosine_one;
     if (magnitude == 0x3F800000u) {
-        return static_cast<s32>(bits) > 0 ? 0.0f : g_08CB62C8;
+        return static_cast<s32>(bits) > 0 ? 0.0f : g_arccosine_fallback_value;
     }
     if (magnitude > 0x3F800000u) {
         // `sub.s f0, f12, f12` then `div.s f0, f0, f0`: the guest's invalid operation, kept as the FPU provides it.
         const float difference = x - x;
         return difference / difference;
     }
-    const float half = g_08CB6304;
-    const float c1 = g_08CB62D0;
-    const float c2 = g_08CB62D4;
-    const float c3 = g_08CB62E8;
-    const float c4 = g_08CB62D8;
-    const float c5 = g_08CB62EC;
-    const float c6 = g_08CB62DC;
-    const float c7 = g_08CB62F0;
-    const float c8 = g_08CB62E0;
-    const float c9 = g_08CB62F4;
-    const float c10 = g_08CB62E4;
-    const float tiny = g_08CB62FC;
+    const float half = g_arccosine_half;
+    const float c1 = g_arccosine_coeff_1;
+    const float c2 = g_arccosine_coeff_2;
+    const float c3 = g_arccosine_poly_c3;
+    const float c4 = g_arccosine_poly_c4;
+    const float c5 = g_arccosine_poly_c5;
+    const float c6 = g_arccosine_poly_c6;
+    const float c7 = g_arccosine_poly_c7;
+    const float c8 = g_arccosine_poly_c8;
+    const float c9 = g_arccosine_poly_c9;
+    const float c10 = g_arccosine_poly_c10;
+    const float tiny = g_arccosine_tiny;
     if (magnitude > 0x3EFFFFFFu) {
         // |x| in (0.49999997, 1): t = (1 - x) / 2 or (x + 1) / 2 on the sign, then the polynomial in t over the root.
         float t;
@@ -85,11 +85,11 @@ GT_FUNCTION(0x08B6A1ACu, compute_arccosine_2, Float, (Game &game, float x)) {
         scaled = root * scaled;
         scaled = scaled - tiny;
         float total = root + scaled;
-        total = total * g_08CB6308;
-        return total + g_08CB630C;
+        total = total * g_arccosine_total_scale;
+        return total + g_arccosine_total_addend;
     }
     if (magnitude <= 0x23000000u) {
-        return g_08CB62CC;
+        return g_arccosine_direct_return;
     }
     // |x| in (1.4e-18, 0.49999997]: the polynomial in x * x, then x - (tiny - x * (s * p / q)).
     const float square = x * x;
@@ -116,11 +116,11 @@ GT_FUNCTION(0x08B6A1ACu, compute_arccosine_2, Float, (Game &game, float x)) {
     quotient = x * quotient;
     float rest = tiny - quotient;
     rest = x - rest;
-    return g_08CB6300 - rest;
+    return g_arccosine_base - rest;
 }
 
 GT_FUNCTION(0x08B6AD94u, compute_float_remainder_2, Float, (Game &game, float x, float y)) {
-    constexpr u32 kSignedZeros = data_08C96218;
+    constexpr u32 kSignedZeros = data_signed_zeros;
     const u32 x_bits = bits_of(x);
     const u32 sign = x_bits & 0x80000000u;
     s32 hx = static_cast<s32>(x_bits ^ sign);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08B6AF7Cu, compute_natural_log, Float, (Game &game, float x)) {
     s32 scale = 0;
     if (value_bits <= 0x007FFFFFu) {  // subnormal: x *= two25, k -= 25
         scale = -25;
-        value = hot::psp_mul(x, g_08CB63BC);
+        value = hot::psp_mul(x, g_natural_log_input_scale);
         value_bits = bits_of(value);
     }
     const u32 mantissa = value_bits & 0x007FFFFFu;
@@ -220,71 +220,71 @@ GT_FUNCTION(0x08B6AF7Cu, compute_natural_log, Float, (Game &game, float x)) {
     // `(0x007fffff & (0x8000 + ix)) < 0xc000` compiled as `((mantissa + 0xF) & 0x7fffff) < 0x10`.
     const bool near_one = ((mantissa + 0xFu) & 0x007FFFFFu) < 0x10u;
 
-    const float f = reduced - g_08CB63C0;  // f12 = x - 1
+    const float f = reduced - g_natural_log_one;  // f12 = x - 1
     if (near_one) {
         if (f == 0.0f) {
             if (k == 0) {
                 return 0.0f;
             }
             const float dk = static_cast<float>(k);
-            const float high = hot::psp_mul(dk, g_08CB63C4);  // ln2_hi
-            const float low = hot::psp_mul(dk, g_08CB63C8);   // ln2_lo
+            const float high = hot::psp_mul(dk, g_natural_log_ln2_hi);  // ln2_hi
+            const float low = hot::psp_mul(dk, g_natural_log_ln2_lo);   // ln2_lo
             return high + low;
         }
-        const float third = hot::psp_mul(f, g_08CB63CC);  // f * (-1/3)
+        const float third = hot::psp_mul(f, g_natural_log_neg_third);  // f * (-1/3)
         const float square = hot::psp_mul(f, f);
-        const float poly = third + g_08CB63D0;       // + 0.5
+        const float poly = third + g_natural_log_half;       // + 0.5
         const float r = hot::psp_mul(square, poly);                      // R = f*f*(0.5 - f/3)
         if (k == 0) {
             return f - r;
         }
         const float dk = static_cast<float>(k);
-        const float low = hot::psp_mul(dk, g_08CB63D4);   // dk * (-ln2_lo)
-        const float high = hot::psp_mul(dk, g_08CB63C4);  // dk * ln2_hi
+        const float low = hot::psp_mul(dk, g_natural_log_low_neg);   // dk * (-ln2_lo)
+        const float high = hot::psp_mul(dk, g_natural_log_ln2_hi);  // dk * ln2_hi
         return high - ((r + low) - f);
     }
 
-    const float s = f / (g_08CB63D8 + f);  // f6 = f / (2 + f)
+    const float s = f / (g_natural_log_two + f);  // f6 = f / (2 + f)
     const float dk = static_cast<float>(k);               // f7
     const float z = hot::psp_mul(s, s);                        // f4
     const float w = hot::psp_mul(z, z);                        // f3
     // odd_terms = z*(Lg1 + w*(Lg3 + w*(Lg5 + w*Lg7))); even_terms = w*(Lg2 + w*(Lg4 + w*Lg6)).
-    float chain = hot::psp_mul(w, g_08CB63E8);  // w * Lg7
-    chain = chain + g_08CB63EC;            // + Lg5
+    float chain = hot::psp_mul(w, g_natural_log_lg7);  // w * Lg7
+    chain = chain + g_natural_log_lg5;            // + Lg5
     chain = hot::psp_mul(w, chain);
-    chain = chain + g_08CB63F0;            // + Lg3
+    chain = chain + g_natural_log_lg3;            // + Lg3
     chain = hot::psp_mul(w, chain);
-    chain = chain + g_08CB63F4;            // + Lg1
+    chain = chain + g_natural_log_lg1;            // + Lg1
     const float odd_terms = hot::psp_mul(z, chain);
-    float other = hot::psp_mul(w, g_08CB63DC);  // w * Lg6
-    other = other + g_08CB63E0;            // + Lg4
+    float other = hot::psp_mul(w, g_natural_log_lg6);  // w * Lg6
+    other = other + g_natural_log_lg4;            // + Lg4
     other = hot::psp_mul(w, other);
-    other = other + g_08CB63E4;            // + Lg2
+    other = other + g_natural_log_lg2;            // + Lg2
     const float even_terms = hot::psp_mul(w, other);
     const float r_sum = even_terms + odd_terms;  // f1 = R
 
     const u32 selector = (mantissa + 0xFFCF5C30u) | (0x35C288u - mantissa);
     if (static_cast<s32>(selector) > 0) {
-        const float hfsq = hot::psp_mul(f, hot::psp_mul(f, g_08CB63D0));  // f5 = f * (f * 0.5)
+        const float hfsq = hot::psp_mul(f, hot::psp_mul(f, g_natural_log_half));  // f5 = f * (f * 0.5)
         if (k == 0) {
             return f - (hfsq - hot::psp_mul(s, r_sum + hfsq));
         }
         float inner = r_sum + hfsq;
-        const float low = hot::psp_mul(dk, g_08CB63C8);   // dk * ln2_lo
+        const float low = hot::psp_mul(dk, g_natural_log_ln2_lo);   // dk * ln2_lo
         inner = hot::psp_mul(s, inner);
         inner = inner + low;
         inner = hfsq - inner;
-        const float high = hot::psp_mul(dk, g_08CB63C4);  // dk * ln2_hi
+        const float high = hot::psp_mul(dk, g_natural_log_ln2_hi);  // dk * ln2_hi
         inner = inner - f;
         return high - inner;
     }
     if (k != 0) {
         float inner = f - r_sum;
-        const float low = hot::psp_mul(dk, g_08CB63D4);   // dk * (-ln2_lo)
+        const float low = hot::psp_mul(dk, g_natural_log_low_neg);   // dk * (-ln2_lo)
         inner = hot::psp_mul(s, inner);
         inner = inner + low;
         inner = inner - f;
-        const float high = hot::psp_mul(dk, g_08CB63C4);  // dk * ln2_hi
+        const float high = hot::psp_mul(dk, g_natural_log_ln2_hi);  // dk * ln2_hi
         return high - inner;
     }
     return f - hot::psp_mul(s, f - r_sum);

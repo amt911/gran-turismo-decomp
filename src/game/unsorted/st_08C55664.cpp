@@ -117,7 +117,7 @@ GT_FUNCTION(0x08C5DC90u, Timepunct_construct_4, Word, (Game &game, Ptr<Object_08
     object->method_table = methods_08CDB7F0;
     object->string_table = second;
     const Ptr<Object_0880D054_2> made = func_08B5C274(game);
-    object->previous_object = made;
+    object->f10 = made;
     return initialize_string_table(game, object);
 }
 

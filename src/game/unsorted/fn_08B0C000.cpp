@@ -456,7 +456,7 @@ GT_FUNCTION(0x08B0D0C0u, func_08B0D0C0, Word, (Game &)) {
 // all answer nonzero (or the list is empty), else the first 0 answer.
 GT_FUNCTION(0x08B0D120u, check_all_list_items_nonzero, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B0D120_node> node = g_08D7734C;
+    Ptr<Object_08B0D120_node> node = g_item_list_head;
     while (node != 0u) {
         const Ptr<Object_08B0D120_item> item = node->f4;
         const u32 answer = call_pointer(game, item->f0->f3C, {item}).v0;
@@ -471,7 +471,7 @@ GT_FUNCTION(0x08B0D210u, clear_all_items, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 result = kHi0x08D7;
     {
-        Ptr<Object_08B0D210_head> head = g_08D7734C;
+        Ptr<Object_08B0D210_head> head = g_item_list_head;
         for (Ptr<Object_08B0D210_head> node = head; node != 0u; node = node->f0) {
             const Ptr<Object_08B0D210_object> object = node->f4;
             result = call_pointer(game, object->f0->f10, {object}).v0;
@@ -483,7 +483,7 @@ GT_FUNCTION(0x08B0D210u, clear_all_items, Word, (Game &game)) {
 // 0x08B0D414 (no arguments): the same walk as 0x08B0D120 over the list at 0x08D7734C, with the virtual at +0x1C.
 GT_FUNCTION(0x08B0D414u, func_08B0D414, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B0D414_node> node = g_08D7734C;
+    Ptr<Object_08B0D414_node> node = g_item_list_head;
     while (node != 0u) {
         const Ptr<Object_08B0D414_item> item = node->f4;
         const u32 answer = call_pointer(game, item->f0->f1C, {item}).v0;
@@ -497,7 +497,7 @@ GT_FUNCTION(0x08B0D46Cu, call_method_on_all_items_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     low_word_before(game, 0x08D70000u);
     u32 result = 0x08D70000u;
-    Ptr<Object_08B0D46C_node> node = g_08D7734C;
+    Ptr<Object_08B0D46C_node> node = g_item_list_head;
     while (node != 0u) {
         const Ptr<Object_08B0D46C_obj> obj = node->f4;
         const Ptr<Object_08B0D46C_vtable> vtable = obj->f0;
@@ -510,7 +510,7 @@ GT_FUNCTION(0x08B0D46Cu, call_method_on_all_items_2, Word, (Game &game)) {
 GT_FUNCTION(0x08B0D4B8u, find_first_nonzero_answer, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
-    for (Ptr<Object_08B0D4B8_node> node = g_08D7734C; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B0D4B8_node> node = g_item_list_head; node != 0u; node = node->f0) {
         const Ptr<Object_08B0D4B8_object> object = node->f4;
         if ((result = call_pointer(game, object->f0->f30, {object}).v0) != 0u) break;
     }
@@ -520,7 +520,7 @@ GT_FUNCTION(0x08B0D4B8u, find_first_nonzero_answer, Word, (Game &game)) {
 GT_FUNCTION(0x08B0D828u, call_method_on_all_items_3, Void, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        for (Ptr<Object_08B0D828_node> node = g_08D7734C; node != 0u; node = node->f0) {
+        for (Ptr<Object_08B0D828_node> node = g_item_list_head; node != 0u; node = node->f0) {
             const Ptr<Object_08B0D828_object> object = node->f4;
             call_pointer(game, object->f0->f20, {object});
         }
@@ -532,7 +532,7 @@ GT_FUNCTION(0x08B0D874u, clear_all_items_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
         result = ((0x08D7734Cu + 0x8000u) & 0xFFFF0000u);
-        for (Ptr<Object_08B0D874_node> node = g_08D7734C; node != 0u; node = node->f0) {
+        for (Ptr<Object_08B0D874_node> node = g_item_list_head; node != 0u; node = node->f0) {
             const Ptr<Object_08B0D874_object> object = node->f4;
             result = call_pointer(game, object->f0->f10, {object}).v0;
         }
@@ -544,7 +544,7 @@ GT_FUNCTION(0x08B0D874u, clear_all_items_2, Word, (Game &game)) {
 GT_FUNCTION(0x08B0D8C0u, end_all_items_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 result = ((0x08D7734Cu + 0x8000u) & 0xFFFF0000u);
-    for (Ptr<Object_08B0D8C0_next> node = g_08D7734C; node != 0u;) {
+    for (Ptr<Object_08B0D8C0_next> node = g_item_list_head; node != 0u;) {
         const Ptr<Object_08B0D8C0_object> object = node->f4;
         const Ptr<Object_08B0D8C0_table> table = object->f0;
         result = call_pointer(game, table->fC, {object}).v0;
@@ -558,7 +558,7 @@ GT_FUNCTION(0x08B0D8C0u, end_all_items_2, Word, (Game &game)) {
 GT_FUNCTION(0x08B0D90Cu, begin_all_patches, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 result = ((0x08D7734Cu + 0x8000u) & 0xFFFF0000u);
-    for (Ptr<Object_08B0D90C_next> node = g_08D7734C; node != 0u;) {
+    for (Ptr<Object_08B0D90C_next> node = g_item_list_head; node != 0u;) {
         const Ptr<Object_08B0D90C_object> object = node->f4;
         const Ptr<Object_08B0D90C_table> table = object->f0;
         result = call_pointer(game, table->f8, {object}).v0;
@@ -571,7 +571,7 @@ GT_FUNCTION(0x08B0D90Cu, begin_all_patches, Word, (Game &game)) {
 GT_FUNCTION(0x08B0D958u, post_process_all_patches, Word, (Game &game)) {
     GT_FRAME(0x10u);
     u32 result = 1u;
-    for (Ptr<Object_08B0D958_node> node = g_08D7734C; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B0D958_node> node = g_item_list_head; node != 0u; node = node->f0) {
         const Ptr<Object_08B0D958_object> object = node->f4;
         if ((result = call_pointer(game, object->f0->f50, {object}).v0) == 0u) break;
         result = 1u;
@@ -583,7 +583,7 @@ GT_FUNCTION(0x08B0D9B0u, check_all_slot_14, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
         u32 result = 1u;
-        for (Ptr<Object_08B0D9B0_node> node = g_08D7734C; node != 0u; node = node->f0) {
+        for (Ptr<Object_08B0D9B0_node> node = g_item_list_head; node != 0u; node = node->f0) {
             const Ptr<Object_08B0D9B0_object> object = node->f4;
             if (call_pointer(game, object->f0->f14, {object}).v0 == 0u) {
                 result = 0u;
@@ -598,7 +598,7 @@ GT_FUNCTION(0x08B0DA08u, check_all_slot_18, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
         u32 result = 1u;
-        for (Ptr<Object_08B0DA08_node> node = g_08D7734C; node != 0u; node = node->f0) {
+        for (Ptr<Object_08B0DA08_node> node = g_item_list_head; node != 0u; node = node->f0) {
             const Ptr<Object_08B0DA08_object> object = node->f4;
             if (call_pointer(game, object->f0->f18, {object}).v0 == 0u) {
                 result = 0u;
@@ -613,7 +613,7 @@ GT_FUNCTION(0x08B0DA08u, check_all_slot_18, Word, (Game &game)) {
 // answer that is zero ends the walk with v0 = 0, a null node ends it with v0 = 1 (and so does an empty list).
 GT_FUNCTION(0x08B0DA60u, are_all_patches_installed, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B0DA60_head> head = g_08D7734C;
+    const Ptr<Object_08B0DA60_head> head = g_item_list_head;
     if (head == 0u) return 1u;
     Ptr<Object_08B0DA60_head> node = head;
     for (;;) {

@@ -23,7 +23,7 @@ u32 first_accepting(Game &game, u32 argument_value) {
     u32 result = 0u;
     u32 node = g_08D74F44;
     if (node == 0u) {
-        return table_08D68B74;
+        return table_destroy_methods;
     }
     for (;;) {
         const u32 entry = word(game, node + 4u);

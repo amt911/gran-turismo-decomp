@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A19E50u, Class_08CD0658_destroy_and_free, Void, (Game &game, Ptr
     gt_core_holder_destroy(game, address_of(self->core_holder));
     const u32 buffer = self->string;
     const u32 body = buffer - 0xCu;
-    if (body != &g_08D74FD0) {
+    if (body != &g_empty_string_sentinel) {
         const s32 uses_left = signed_of(exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu));
         if (uses_left <= 0) String_free_block(game, body);
     }
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr
     String_from_text(game, name, text_08CAA224, frame.at(0x1u));
     call_address(game, handler, {self, name});
     const u32 text = word(game, name);
-    if (text - 0xCu != &g_08D74FD0) {
+    if (text - 0xCu != &g_empty_string_sentinel) {
         const s32 uses_left = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses_left <= 0) String_free_block(game, text - 0xCu);
     }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, value);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A1CA40u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A1CA40u);
     register_native_method(game, self, text_08CAA278, 0x08A1C704u);
     register_native_method(game, self, text_08CAA28C, 0x08A1C3B0u);
     return register_attribute_with_one_handler(game, self, text_08CAA2A0, 0x08A1C408u, 0u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A1C5CCu, mUsbPspCommPSP_register_members, Word, (Game &game, Ptr
 GT_FUNCTION(0x08A1CDBCu, fill_info_block, Void, (Game &game, Ptr<Object_08A1CDBC> object)) {
     GT_FRAME(0x10u);
     gt_libc_memset(game, pointer_cast<u8>(object), 0u, 0x600u);
-    const u32 index = g_08D69524->f0;
+    const u32 index = g_language_setting->f0;
     u32 kind = 0u;
     if (index < 0xDu) {
         const u32 entry = methods_08C8E464[index];
@@ -220,12 +220,12 @@ GT_FUNCTION(0x08A1F328u, MAX_LAPTIME1000_LoadTextureSetFromMemory, Void, (Game &
     place_all_textures(game, target, 0xFFFFFFFFu);
     GT_LOCAL(Object_08A5BAD8, name_one, 0x14u);
     GT_LOCAL(u32, scratch, 0x20u);
-    Holder_copy_2(game, address_of(name_one), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(name_one), &g_empty_holder);
     create_blob_holder_2(game, &scratch, pointer_cast<Object_0880D054_2>(target), local_8.f0, 0u);
     if (address_of(name_one) != address_of(scratch)) gt_core_holder_reset(game, &name_one, scratch);
     gt_core_holder_destroy(game, &scratch);
     GT_LOCAL(Object_08A5BAD8, name_two, 0x18u);
-    Holder_copy_2(game, address_of(name_two), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(name_two), &g_empty_holder);
     create_blob_holder_2(game, &scratch, word(game, frame.at(0xCu)), local_10.f0, 0u);
     if (address_of(name_two) != address_of(scratch)) gt_core_holder_reset(game, &name_two, scratch);
     gt_core_holder_destroy(game, &scratch);

@@ -41,7 +41,7 @@ GT_FUNCTION(0x0890B19Cu, sort_static_string_table, Void, (Game &game, u32 mode, 
     if (priority != 0xFFFFu) {
         return;
     }
-    const Ptr<Object_08BDA574> block = &g_08CDD7E8;
+    const Ptr<Object_08BDA574> block = &g_flag_bit_index_table;
     const Ptr<Object_08BDA4F0> member = address_of(block->f8);
     {
         GT_FRAME(0x10u);

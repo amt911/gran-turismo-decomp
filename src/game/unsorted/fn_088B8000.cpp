@@ -500,14 +500,14 @@ GT_FUNCTION(0x088BB704u, evaluate_clamped_ramp, Float, (Game &game, Ptr<Object_0
 // the function-local static ±2.78 at 0x08CE30A4 (set on first use under the guard 0x08CE3058).
 GT_FUNCTION(0x088BB914u, compute_clamped_rate, Float, (Game &game, float first, float second, float rate, float gain)) {
     float difference = first - second;
-    if (g_08CE3058->f0 == 0u) {
+    if (g_clamped_rate_is_ready->f0 == 0u) {
         GT_FRAME(0x20u);
-        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CE3058))) != 0u) {
-            bits(g_08CE30A4) = 0x4031C71Du;
-            (void)cxa_guard_release(game, &g_08CE3058);
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_clamped_rate_is_ready))) != 0u) {
+            bits(g_clamped_rate_limit) = 0x4031C71Du;
+            (void)cxa_guard_release(game, &g_clamped_rate_is_ready);
         }
     }
-    const float limit = g_08CE30A4;
+    const float limit = g_clamped_rate_limit;
     if (difference < -limit) difference = -limit;
     else if (limit < difference) difference = limit;
     float value = hot::psp_mul(difference, gain) + rate;
@@ -597,7 +597,7 @@ GT_FUNCTION(0x088BBED4u, find_nearest_point_id, Word, (Game &game, Ptr<Object_08
     put(game, query + 20u, 0u);
     u32 best = 6u;
     float nearest = std::bit_cast<float>(0x7F7FFFFFu);
-    for (Ptr<u32> entry = table_08C89DC4; entry != data_08C89DD0; ++entry) {
+    for (Ptr<u32> entry = table_nearest_point_ids; entry != data_nearest_point_table_end; ++entry) {
         const u32 id = *entry;
         if (call_pointer(game, self->method_table->f24, {self, id}).v0 != id) continue;
         put(game, query + 8u, id);

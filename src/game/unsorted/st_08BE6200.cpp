@@ -46,7 +46,7 @@ GT_FUNCTION(0x08BE73DCu, mKeyEvent_destroy, Word, (Game &game, Ptr<mKeyEvent> ob
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
-        object->method_table = methods_08CC9628;
+        object->method_table = methods_of_mKeyEvent;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08BE73DCu, mKeyEvent_destroy, Word, (Game &game, Ptr<mKeyEvent> ob
 // 0x08B856B0, storage freed when non-null), runs 0x08974124 and frees the object (0x48 bytes, 4).
 GT_FUNCTION(0x08BE764Cu, mScriptWatcher_destroy_and_free, Void, (Game &game, Ptr<mScriptWatcher> object)) {
     GT_FRAME(0x20u);
-    object->method_table = methods_08CCBA90;
+    object->method_table = methods_of_mScriptWatcher;
     gt_core_holder_destroy(game, object + 0x3Cu);
     gt_core_holder_destroy(game, address_of(object->holder));
     destroy_holder_range(game, object->watched_state.f0[0u], object->watched_state.f0[1u], frame.at(0u));
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BE8B34u, mKeyPressEvent_destroy, Word, (Game &game, Ptr<mKeyPres
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
-        object->method_table = methods_08CC9628;
+        object->method_table = methods_of_mKeyEvent;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08BE8BCCu, mKeyReleaseEvent_destroy, Word, (Game &game, Ptr<mKeyRe
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
-        object->method_table = methods_08CC9628;
+        object->method_table = methods_of_mKeyEvent;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));

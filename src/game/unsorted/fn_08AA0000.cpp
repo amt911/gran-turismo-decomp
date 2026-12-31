@@ -57,14 +57,14 @@ GT_FUNCTION(0x08AA0690u, query_named_global_with_keys, Word, (Game &game, u32 ev
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), name, frame.at(0x1u));
     const u32 found = forward_to_global_object(game, &local_8);
     const u32 text = local_8;
-    if (text - 0xCu != &g_08D74FD0) {
+    if (text - 0xCu != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, text - 0xCu);
     }
     u32 invoked = 0u;
     if (found != 0u) {
         acquire_initialized_instance(game, address_of(local_C));
-        Holder_copy(game, &local_10, &g_08CF6ED8);
+        Holder_copy(game, &local_10, &g_empty_holder);
         const u32 owner = local_C;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 handler = Ptr<Object_08AA0690_given>(get_third_member_after_lock_2(game, owner))->f0;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AA15C0u, adhoc_init_29CDAC_DumpBuiltinModule, Word, (Game &game,
     hStringStream_new_object_for(game, address_of(local_18), address_of(local_C));
     u32 text = local_C;
     u32 rep = text - 0xCu;
-    if (rep != &g_08D74FD0) {
+    if (rep != &g_empty_string_sentinel) {
         const s32 left = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (left <= 0) String_free_block(game, rep);
     }
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08AA15C0u, adhoc_init_29CDAC_DumpBuiltinModule, Word, (Game &game,
     destroy_symbol_vector(game, &local_20.f0[0]);
     text = word(game, frame.at(8));
     rep = text - 0xCu;
-    if (rep != &g_08D74FD0) {
+    if (rep != &g_empty_string_sentinel) {
         const s32 left = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (left <= 0) String_free_block(game, rep);
     }
@@ -521,7 +521,7 @@ GT_FUNCTION(0x08AA2D90u, assign_symbol_object, Word, (Game &game, u32 result, Pt
     const Ptr<u32> slot = sp + 4u;
     const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = pointer_cast<u8>(methods_08CB6B88);
+    object->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(object->symbol_value), source);
     put(game, sp, object);
     Holder_copy(game, slot, sp);
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08AA2D90u, assign_symbol_object, Word, (Game &game, u32 result, Pt
 // second answer and the index to 0x08AAB8A0, then ends the list with 0x08AAB540 and 0x08B88F44(self, list); it drains the
 // temporary list at sp+4 and returns self in v0.
 GT_FUNCTION(0x08AA2E28u, build_numbered_list_string, Word, (Game &game, u32 self, s32 count)) {
-    const u32 sentinel = &g_08D74FD0;
+    const u32 sentinel = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 4u);
     func_08AAB5DC(game, &slot);
@@ -573,7 +573,7 @@ GT_FUNCTION(0x08AA2F1Cu, assign_string_from_holder, Void, (Game &game, u32 resul
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, header);
     }

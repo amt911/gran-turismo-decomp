@@ -26,7 +26,7 @@ using namespace structured;
 
 // Returns the global object at 0x08CF46E0 by tail-calling 0x0899C558 with it; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0899C650u, mScriptEvent_fill_class, Word, (Game &game)) {
-    return mScriptEvent_register_members(game, g_08CF46E0);
+    return mScriptEvent_register_members(game, g_script_event_class);
 }
 
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0899E1A8u, mScaleBar_property_map, Word, (Game &game, Ptr<mScaleBa
 
 // Returns the global object at 0x08CF470C by tail-calling 0x0899E370 with it; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0899E65Cu, mScaleBar_fill_class, Word, (Game &game)) {
-    return mScaleBar_register_members(game, g_08CF470C);
+    return mScaleBar_register_members(game, g_scale_bar_class);
 }
 
 // Rebuilds the list of owner (a0) and walks it (rebuilding through 0x08A36C3C when 0x0899D044 and 0x0899D3CC accept it), then

@@ -26,7 +26,7 @@ GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C744
     u32 terminator;
     if (length == 1u) {
         const u32 only_byte = string->fC.buffer[0u];
-        terminator = g_08CDBE28;
+        terminator = g_text_terminator;
         area->buffer[0u] = only_byte;
         length = string->f0;
     } else {
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C744
             gt_libc_memcpy(game, area, address_of(string->fC.buffer[0u]), length);
             length = string->f0;
         }
-        terminator = g_08CDBE28;
+        terminator = g_text_terminator;
     }
     block->f0 = length;
     block->f8 = 0u;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08C75840u, reserve_string_capacity_2, Void, (Game &game, Ptr<Objec
     const u32 wanted = requested < length ? length : requested;
     const Ptr<Object_0880D054_2> block = clone_string_data(game, data - 0xCu, frame.at(0u), wanted - length);
     const Ptr<Object_08C75840_header> header = string->f0 - 0xCu;
-    if (header != &g_08D77498) {
+    if (header != &g_empty_string_rep) {
         if (signed_of(exchange_and_add(game, address_of(header->f8), 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, header);
         }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C758FCu, append_character_2, Word, (Game &game, Ptr<Object_08C75
     const Ptr<u8> block = string->f0;
     put(game, block - 4u, 0u);
     put(game, block - 0xCu, new_length);
-    block[new_length] = g_08CDBE28;
+    block[new_length] = g_text_terminator;
     return 0x08CE0000u;
 }
 

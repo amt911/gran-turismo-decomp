@@ -31,7 +31,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 holder, u32 scratch) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 data = word(game, holder);
     const u32 rep = data - 0x0Cu;
     if (rep == kEmptyString) return;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x089A4DB8u, load_localized_resource, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32, first_text, 0xCu);
     const u32 second_text = frame.at(8u);
 
-    const u32 number = get_language_code(game, g_08D69524->f0);
+    const u32 number = get_language_code(game, g_language_setting->f0);
     const Ptr<Object_089B3560_1> source = resolve_translation_lookup_target(game, self);
     get_directory(game, address_of(first_text), source);
     const u32 first = first_text;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x089A4DB8u, load_localized_resource, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x089A5994u, mRootWindow_destroy_2, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
 
-    self->method_table = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    self->method_table = pointer_cast<Object_089BC2CC_table>(methods_of_mRootWindow);
     self->secondary_method_table = methods_08CBAF78;
     destroy_holder_tree(game, address_of(self->tree), self->tree.root);
     destroy_weak_ref_tree(game, self + 0x154u, word(game, self + 0x15Cu));

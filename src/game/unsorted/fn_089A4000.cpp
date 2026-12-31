@@ -68,7 +68,7 @@ GT_FUNCTION(0x089A4648u, mRootWindow_register_members, Word, (Game &game, Ptr<Ob
     (void)call_pointer(game, handler, {object, slot});
     const u32 built = word(game, frame.at(4u));
     const u32 representation = built - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const u32 remaining = exchange_and_add(game, built - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, representation);
     }
@@ -77,8 +77,8 @@ GT_FUNCTION(0x089A4648u, mRootWindow_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x089A5D40u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x089A361Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x089A5D40u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x089A361Cu);
     register_native_method(game, object, text_08CA4DFC, 0x089A358Cu);
     register_native_method(game, object, text_08CA4E08, 0x089A3F54u);
     register_attribute(game, object, text_08CA4E1C, 0x089A3F54u, 0x089A358Cu);
@@ -185,8 +185,8 @@ GT_FUNCTION(0x089A4648u, mRootWindow_register_members, Word, (Game &game, Ptr<Ob
 }
 
 GT_FUNCTION(0x089A4C08u, func_089A4C08, Void, (Game &game)) {
-    const Ptr<Object_08B5F174> argument_value = g_08D76CA4;
-    StringTree_erase_subtree(game, &g_08D76C9C, argument_value);
+    const Ptr<Object_08B5F174> argument_value = g_root_window_map_root;
+    StringTree_erase_subtree(game, &g_root_window_property_map, argument_value);
 }
 
 GT_FUNCTION(0x089A4C58u, func_089A4C58, Word, (Game &game)) {
@@ -312,7 +312,7 @@ GT_FUNCTION(0x089A5D80u, mRootWindow_new_object_2, Word, (Game &game, u32 out)) 
 }
 
 GT_FUNCTION(0x089A6920u, mRootTransition_the_class, Word, (Game &game)) {
-    return g_08CF498C;
+    return g_root_transition_class;
 }
 
 GT_FUNCTION(0x089A692Cu, mRootTransition_holder_class, Word, (Game &game)) {
@@ -322,13 +322,13 @@ GT_FUNCTION(0x089A692Cu, mRootTransition_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x089A6934u, mRootTransition_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF498C = result;
+    g_root_transition_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089A6958u, mRootTransition_forget_class, Word, (Game &game)) {
-    g_08CF498C = 0u;
-    return ((data_08CFC98C) & 0xFFFF0000u);
+    g_root_transition_class = 0u;
+    return ((data_root_transition_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089A6964u, MRootTransition_start, Void, (Game &)) {
@@ -374,12 +374,12 @@ GT_FUNCTION(0x089A6A68u, func_089A6A68, Void, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089A6A70u, func_089A6A70, Word, (Game &game, Ptr<u32> target)) {
-    return Holder_copy(game, target, &g_08CF6ED8);
+    return Holder_copy(game, target, &g_empty_holder);
 }
 
 GT_FUNCTION(0x089A6A7Cu, func_089A6A7C, Void, (Game &game, Ptr<u32> first)) {
     (void)first;
-    Holder_copy(game, first, &g_08CF6ED8);
+    Holder_copy(game, first, &g_empty_holder);
 }
 
 GT_FUNCTION(0x089A6A88u, mRootTransition_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_089A6A88_1> source)) {
@@ -407,14 +407,14 @@ GT_FUNCTION(0x089A6A88u, mRootTransition_take_or_empty, Word, (Game &game, Ptr<u
 }
 
 GT_FUNCTION(0x089A6B34u, mRootTransition_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mRootTransition_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089A6B74u, mRootTransition_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 name)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mRootTransition_take_or_empty(game, self, name);
 }
@@ -425,7 +425,7 @@ GT_FUNCTION(0x089A6B74u, mRootTransition_holder_from_2, Word, (Game &game, Ptr<u
 GT_FUNCTION(0x089A6C20u, set_root_transition_held_value, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    gt_libc_page_heap_heap_lock(game, data_08CF4994);
+    gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
     local_0 = value;
     GT_LOCAL(u32, staged, 4u);
     func_089A32B4(game, address_of(staged), address_of(local_0));
@@ -433,7 +433,7 @@ GT_FUNCTION(0x089A6C20u, set_root_transition_held_value, Void, (Game &game, Ptr<
     gt_core_holder_destroy(game, &staged);
     const Ptr<Object_089A717C_result> holder = self->root_window;
     if (holder != 0u) holder->f134 = 0x64u;
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
 }
 
 // 0x089A6CBC (a0 = object, source = pointer stored on the frame): 0x08A76ACC constructor, the 0x08CBAF98 vtable, the
@@ -442,17 +442,17 @@ GT_FUNCTION(0x089A6C20u, set_root_transition_held_value, Void, (Game &game, Ptr<
 GT_FUNCTION(0x089A6CBCu, mRootTransition_construct_2, Word, (Game &game, Ptr<mRootTransition> self, u32 source)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBAF98;
+    self->method_table = methods_of_mRootTransition;
     put(game, frame.at(0u), source);
     func_089A32B4(game, self + 0x14u, frame.at(0u));
     self->second_state = 2u;
     self->first_state = 3u;
-    func_08A0FD28(game, self + 0x20u, &g_08CF6ED8);
-    func_08A0FD28(game, self + 0x24u, &g_08CF6ED8);
-    Holder_copy_2(game, self + 0x28u, &g_08CF6ED8);
-    Holder_copy_2(game, self + 0x2Cu, &g_08CF6ED8);
-    Holder_copy_2(game, self + 0x30u, &g_08CF6ED8);
-    const u32 result = Holder_copy_2(game, self + 0x34u, &g_08CF6ED8);
+    func_08A0FD28(game, self + 0x20u, &g_empty_holder);
+    func_08A0FD28(game, self + 0x24u, &g_empty_holder);
+    Holder_copy_2(game, self + 0x28u, &g_empty_holder);
+    Holder_copy_2(game, self + 0x2Cu, &g_empty_holder);
+    Holder_copy_2(game, self + 0x30u, &g_empty_holder);
+    const u32 result = Holder_copy_2(game, self + 0x34u, &g_empty_holder);
     self->current_state = 3u;
     return result;
 }
@@ -463,17 +463,17 @@ GT_FUNCTION(0x089A6CBCu, mRootTransition_construct_2, Word, (Game &game, Ptr<mRo
 GT_FUNCTION(0x089A6D70u, mRootTransition_construct, Void, (Game &game, Ptr<mRootTransition> self, u32 argument1)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBAF98;
+    self->method_table = methods_of_mRootTransition;
     put(game, frame.at(0u), argument1);
     func_089A32B4(game, self + 0x14u, frame.at(0u));
     self->first_state = 3u;
     self->second_state = 2u;
-    func_08A0FD28(game, self + 0x20u, &g_08CF6ED8);
-    func_08A0FD28(game, self + 0x24u, &g_08CF6ED8);
-    Holder_copy_2(game, self + 0x28u, &g_08CF6ED8);
-    Holder_copy_2(game, self + 0x2Cu, &g_08CF6ED8);
-    Holder_copy_2(game, self + 0x30u, &g_08CF6ED8);
-    Holder_copy_2(game, self + 0x34u, &g_08CF6ED8);
+    func_08A0FD28(game, self + 0x20u, &g_empty_holder);
+    func_08A0FD28(game, self + 0x24u, &g_empty_holder);
+    Holder_copy_2(game, self + 0x28u, &g_empty_holder);
+    Holder_copy_2(game, self + 0x2Cu, &g_empty_holder);
+    Holder_copy_2(game, self + 0x30u, &g_empty_holder);
+    Holder_copy_2(game, self + 0x34u, &g_empty_holder);
     self->current_state = 3u;
 }
 
@@ -495,17 +495,17 @@ GT_FUNCTION(0x089A6E24u, set_held_from_window_holder, Void, (Game &game, u32, u3
 
 GT_FUNCTION(0x089A6FCCu, mRootTransition_get_page_out, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, data_08CF4994);
+    gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
     func_08A0FD38(game, self, source + 0x20u);
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
     return self;
 }
 
 GT_FUNCTION(0x089A7024u, mRootTransition_get_page_in, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, data_08CF4994);
+    gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
     func_08A0FD38(game, self, source + 0x24u);
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
     return self;
 }
 
@@ -513,15 +513,15 @@ GT_FUNCTION(0x089A707Cu, mRootTransition_set_page_in, Word, (Game &game, u32 des
     u32 target = destination + 0x24u;
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, data_08CF4994);
+        gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
         if (target != source) gt_core_holder_reset(game, target, source->f0);
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_08CF4994));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_root_transition_lock));
 }
 
 // mRootTransition_root_window(this) -> the word at +0x14, read under the lock at 0x08CF4994.
 GT_FUNCTION(0x089A717Cu, mRootTransition_root_window, Word, (Game &game, Ptr<mRootTransition> self)) {
-    constexpr u32 kOwnerLock = data_08CF4994;
+    constexpr u32 kOwnerLock = data_root_transition_lock;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kOwnerLock);
     const Ptr<Object_089A717C_result> value = self->root_window;
@@ -544,10 +544,10 @@ GT_FUNCTION(0x089A758Cu, mRootTransition_set_page_out, Word, (Game &game, u32 de
     u32 target = destination + 0x20u;
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, data_08CF4994);
+        gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
         if (target != source) gt_core_holder_reset(game, target, source->f0);
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_08CF4994));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_root_transition_lock));
 }
 
 // mRootTransition_new_object_for_2(this, x): a new 60-byte object (allocate_memory(60, 4)) constructed by mRootTransition_construct(object, x), handed in

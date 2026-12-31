@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A205ACu, MSystemBGM_finalize, Word, (Game &game, u32 slot)) {
 }
 
 GT_FUNCTION(0x08A20814u, mStreamPlayer_the_class, Word, (Game &game)) {
-    return g_08CF6484;
+    return g_m_stream_player_class;
 }
 
 GT_FUNCTION(0x08A20820u, mStreamPlayer_holder_class, Word, (Game &game)) {
@@ -88,13 +88,13 @@ GT_FUNCTION(0x08A20820u, mStreamPlayer_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A20828u, mStreamPlayer_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF6484 = result;
+    g_m_stream_player_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A2084Cu, mStreamPlayer_forget_class, Word, (Game &game)) {
-    g_08CF6484 = 0u;
-    return ((data_08CFE484) & 0xFFFF0000u);
+    g_m_stream_player_class = 0u;
+    return ((data_stream_player_class_id) & 0xFFFF0000u);
 }
 
 // 0x08A20A2C (a0 = object): base constructor 0x08A76ACC(this), vtable 0x08CD0918 at +0, zeros at +0x14, +0x18, +0x1C;
@@ -102,21 +102,21 @@ GT_FUNCTION(0x08A2084Cu, mStreamPlayer_forget_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A20A2Cu, mStreamPlayer_construct_2, Word, (Game &game, Ptr<mStreamPlayer> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CD0918;
+    self->method_table = methods_of_mStreamPlayer;
     self->f1C = 0u;
-    self->source_object = 0u;
+    self->f14 = 0u;
     self->count = 0u;
-    return methods_08CD0918;
+    return methods_of_mStreamPlayer;
 }
 
 GT_FUNCTION(0x08A20A68u, mStreamPlayer_construct, Void, (Game &game, Ptr<mStreamPlayer> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->method_table = methods_08CD0918;
+        self->method_table = methods_of_mStreamPlayer;
     }
     self->f1C = 0u;
-    self->source_object = 0u;
+    self->f14 = 0u;
     self->count = 0u;
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A20AA4u, load_from_source, Word, (Game &game, Ptr<mStreamPlayer>
     GT_FRAME(0x10u);
     detach_and_stop_playback(game, self);
     const Ptr<Object_08A20858_object> result = find_first_accepting_object(game, source);
-    self->source_object = result;
+    self->f14 = result;
     return result != 0u ? 1u : 0u;
 }
 
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A20AE4u, mStreamPlayer_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF6470, text_08CAA7B8, 0x20u, 0x08A20828u, 0x08A211B0u, 0x08A2084Cu);
+        return ClassRecord_enlist(game, &g_stream_player_class_record, text_08CAA7B8, 0x20u, 0x08A20828u, 0x08A211B0u, 0x08A2084Cu);
     }
     return 0xFFFFu;
 }
@@ -188,14 +188,14 @@ GT_FUNCTION(0x08A20C1Cu, mStreamPlayer_take_or_empty, Word, (Game &game, Ptr<u32
 }
 
 GT_FUNCTION(0x08A20CC8u, mStreamPlayer_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mStreamPlayer_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x08A20D08u, mStreamPlayer_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mStreamPlayer_take_or_empty(game, self, argument_value);
 }
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08A20E80u, mStreamPlayer_new_into, Word, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x08A20FDCu, mStreamPlayer_destroy, Word, (Game &game, Ptr<mStreamPlayer> self)) {
-    self->method_table = methods_08CD0918;
+    self->method_table = methods_of_mStreamPlayer;
     {
         GT_FRAME(0x10u);
         detach_and_stop_playback(game, self);
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08A20FDCu, mStreamPlayer_destroy, Word, (Game &game, Ptr<mStreamPl
 // mStreamPlayer_destroy_and_free(this): vtable 0x08CD0918, detach_and_stop_playback(this), SlotObject_destroy(this), then free_memory(this, 32, 4)
 // (tail call).
 GT_FUNCTION(0x08A21010u, mStreamPlayer_destroy_and_free, Void, (Game &game, Ptr<mStreamPlayer> self)) {
-    self->method_table = methods_08CD0918;
+    self->method_table = methods_of_mStreamPlayer;
     {
         GT_FRAME(0x10u);
         (void)detach_and_stop_playback(game, self);
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08A211BCu, MStreamPlayer_start, Word, (Game &game, u32 destination
         gt_core_holder_destroy(game, &name);
         const u32 text = local_C;
         const u32 rep = text - 0xCu;
-        if (rep != &g_08D74FD0) {
+        if (rep != &g_empty_string_sentinel) {
             const s32 left = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
             if (left <= 0) String_free_block(game, rep);
         }
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08A211BCu, MStreamPlayer_start, Word, (Game &game, u32 destination
 }
 
 GT_FUNCTION(0x08A214C8u, mSoundEffect_the_class, Word, (Game &game)) {
-    return g_08CF64A0;
+    return g_m_sound_effect_class;
 }
 
 GT_FUNCTION(0x08A214D4u, mSoundEffect_holder_class, Word, (Game &game)) {
@@ -305,13 +305,13 @@ GT_FUNCTION(0x08A214D4u, mSoundEffect_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A214DCu, mSoundEffect_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF64A0 = result;
+    g_m_sound_effect_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A21500u, mSoundEffect_forget_class, Word, (Game &game)) {
-    g_08CF64A0 = 0u;
-    return ((data_08CFE4A0) & 0xFFFF0000u);
+    g_m_sound_effect_class = 0u;
+    return ((data_sound_effect_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A21594u, func_08A21594, Void, (Game &)) {
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08A21634u, mSoundEffect_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF648C, text_08CAA8BC, 0x20u, 0x08A214DCu, 0x08A21C3Cu, 0x08A21500u);
+        return ClassRecord_enlist(game, &g_sound_effect_class_record, text_08CAA8BC, 0x20u, 0x08A214DCu, 0x08A21C3Cu, 0x08A21500u);
     }
     return 0xFFFFu;
 }
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08A2176Cu, mSoundEffect_take_or_empty, Word, (Game &game, Ptr<u32>
 GT_FUNCTION(0x08A21858u, mSoundEffect_holder_from_2, Word, (Game &game, Ptr<u32> object, u32 second)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, object, &g_08CF6ED8);
+        Holder_copy(game, object, &g_empty_holder);
     }
     return mSoundEffect_take_or_empty(game, object, second);
 }
@@ -419,14 +419,14 @@ GT_FUNCTION(0x08A218E8u, mSoundEffect_new_into, Word, (Game &game, u32 out)) {
 // Constructor: vtable 0x08CD0808 at +0 (in the first call's delay slot), 0x08A2159C(this), then 0x08A780B0(this).
 GT_FUNCTION(0x08A21A4Cu, mSoundEffect_destroy_2, Word, (Game &game, Ptr<mSoundEffect> self)) {
     GT_FRAME(0x10u);
-    self->method_table = methods_08CD0808;
+    self->method_table = methods_of_mSoundEffect;
     release_held_sound_objects(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A21A80u, mSoundEffect_destroy, Word, (Game &game, Ptr<mSoundEffect> self)) {
-    self->method_table = methods_08CD0808;
+    self->method_table = methods_of_mSoundEffect;
     {
         GT_FRAME(0x10u);
         release_held_sound_objects(game, self);
@@ -457,7 +457,7 @@ GT_FUNCTION(0x08A21C48u, MSoundEffect_play, Void, (Game &game, u32, u32 self, s3
     }
     const u32 text = word(game, frame.at(8u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, header);
     }
@@ -465,7 +465,7 @@ GT_FUNCTION(0x08A21C48u, MSoundEffect_play, Void, (Game &game, u32, u32 self, s3
 }
 
 GT_FUNCTION(0x08A21E28u, mSoundContext_the_class, Word, (Game &game)) {
-    return g_08CF64BC;
+    return g_m_sound_context_class;
 }
 
 GT_FUNCTION(0x08A21E34u, mSoundContext_holder_class, Word, (Game &game)) {
@@ -475,13 +475,13 @@ GT_FUNCTION(0x08A21E34u, mSoundContext_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A21E3Cu, mSoundContext_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF64BC = result;
+    g_m_sound_context_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A21E60u, mSoundContext_forget_class, Word, (Game &game)) {
-    g_08CF64BC = 0u;
-    return ((data_08CFE4BC) & 0xFFFF0000u);
+    g_m_sound_context_class = 0u;
+    return ((data_sound_context_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A21E6Cu, mSoundContext_construct, Void, (Game &game, Ptr<mSoundContext> self)) {
@@ -489,7 +489,7 @@ GT_FUNCTION(0x08A21E6Cu, mSoundContext_construct, Void, (Game &game, Ptr<mSoundC
         GT_FRAME(0x10u);
         {
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-            self->method_table = methods_08CBE7F8;
+            self->method_table = methods_of_mSoundContext;
         }
     }
     get_global_instance(game, address_of(self->global_instance));
@@ -499,7 +499,7 @@ GT_FUNCTION(0x08A21E6Cu, mSoundContext_construct, Void, (Game &game, Ptr<mSoundC
 GT_FUNCTION(0x08A21EA0u, mSoundContext_construct_2, Void, (Game &game, Ptr<mSoundContext> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBE7F8;
+    self->method_table = methods_of_mSoundContext;
     frame.close();
     get_global_instance(game, address_of(self->global_instance));
 }
@@ -551,7 +551,7 @@ GT_FUNCTION(0x08A21FA4u, mSoundContext_take_or_empty, Word, (Game &game, Ptr<u32
 }
 
 GT_FUNCTION(0x08A22050u, mSoundContext_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mSoundContext_take_or_empty(game, out, source);
 }
 
@@ -594,7 +594,7 @@ GT_FUNCTION(0x08A22090u, mSoundContext_setStereoPanWidth, Word, (Game &game, u32
 GT_FUNCTION(0x08A22164u, mSoundContext_holder_from_2, Word, (Game &game, Ptr<u32> slot, u32 object)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, slot, &g_08CF6ED8);
+        Holder_copy(game, slot, &g_empty_holder);
     }
     return mSoundContext_take_or_empty(game, slot, object);
 }
@@ -627,14 +627,14 @@ GT_FUNCTION(0x08A22304u, mSoundContext_new_object_2, Void, (Game &game, Ptr<u32>
 GT_FUNCTION(0x08A22354u, mSoundContext_destroy_2, Word, (Game &game, Ptr<mSoundContext> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBE7F8;
+        self->method_table = methods_of_mSoundContext;
         func_08AB86A8(game);
     }
     return SlotObject_destroy(game, self + 0x0u);
 }
 
 GT_FUNCTION(0x08A2238Cu, mSoundContext_destroy, Word, (Game &game, Ptr<mSoundContext> self)) {
-    self->method_table = methods_08CBE7F8;
+    self->method_table = methods_of_mSoundContext;
     {
         GT_FRAME(0x10u);
         func_08AB86A8(game);
@@ -646,7 +646,7 @@ GT_FUNCTION(0x08A223C4u, mSoundContext_destroy_and_free, Void, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         {
-            self->method_table = methods_08CBE7F8;
+            self->method_table = methods_of_mSoundContext;
             func_08AB86A8(game);
             SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         }
@@ -716,14 +716,14 @@ GT_FUNCTION(0x08A23118u, mSoundContext_getOutputModeParameter, Void, (Game &game
     gt_core_holder_destroy(game, sp + 0x14);
     const u32 value = record->f24;
     field = word(game, word(game, sp + 0x1C) + 0x14) + 8;
-    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF64C4), value);
+    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_m_sound_context_output_mode_map), value);
     String_from_text(game, sp + 0xC, formatted, sp + 1);
     StringObject_make(game, sp + 0x10, sp + 0xC);
     text = word(game, sp + 0x10);
     if (field != sp + 0x10) gt_core_holder_reset(game, field, text);
     gt_core_holder_destroy(game, sp + 0x10);
     const u32 temporary = word(game, sp + 0xC);
-    if (temporary - 0xC != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, temporary - 4, 0xFFFFFFFFu)) <= 0)
+    if (temporary - 0xC != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, temporary - 4, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, temporary - 0xC);
     field = word(game, word(game, sp + 0x1C) + 0x14) + 0xC;
     adhoc_new_integer_object(game, sp + 8, record->f28);
@@ -741,7 +741,7 @@ GT_FUNCTION(0x08A23118u, mSoundContext_getOutputModeParameter, Void, (Game &game
 }
 
 GT_FUNCTION(0x08A2379Cu, mEngineSound_the_class, Word, (Game &game)) {
-    return g_08CF64E8;
+    return g_m_engine_sound_class;
 }
 
 GT_FUNCTION(0x08A238A0u, func_08A238A0, Void, (Game &game, Ptr<Object_08A23838> object)) {
@@ -755,13 +755,13 @@ GT_FUNCTION(0x08A2397Cu, mEngineSound_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A23984u, mEngineSound_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF64E8 = result;
+    g_m_engine_sound_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A239A8u, mEngineSound_forget_class, Word, (Game &game)) {
-    g_08CF64E8 = 0u;
-    return ((data_08CFE4E8) & 0xFFFF0000u);
+    g_m_engine_sound_class = 0u;
+    return ((data_engine_sound_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A239B4u, func_08A239B4, Float, (Game &game, Ptr<Object_08A239B4> self)) {
@@ -774,7 +774,7 @@ GT_FUNCTION(0x08A239C0u, mEngineSound_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF64D4, text_08CAAC94, 0x1Cu, 0x08A23984u, 0x08A242ECu, 0x08A239A8u);
+        return ClassRecord_enlist(game, &g_engine_sound_class_record, text_08CAAC94, 0x1Cu, 0x08A23984u, 0x08A242ECu, 0x08A239A8u);
     }
     return 0xFFFFu;
 }
@@ -902,7 +902,7 @@ GT_FUNCTION(0x08A23BE0u, mEngineSound_take_or_empty, Word, (Game &game, Ptr<u32>
 // ---- the `as class` casts ----
 // (a0 = the output holder, a1 = the source holder.)
 GT_FUNCTION(0x08A23C8Cu, mEngineSound_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    constexpr u32 kEmptyHolder = &g_08CF6ED8;
+    constexpr u32 kEmptyHolder = &g_empty_holder;
     GT_FRAME(0x10u);
     Holder_copy(game, out, kEmptyHolder);
     frame.close();
@@ -912,7 +912,7 @@ GT_FUNCTION(0x08A23C8Cu, mEngineSound_holder_from, Void, (Game &game, Ptr<u32> o
 GT_FUNCTION(0x08A23CCCu, mEngineSound_holder_from_2, Word, (Game &game, Ptr<u32> slot, u32 object)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, slot, &g_08CF6ED8);
+        Holder_copy(game, slot, &g_empty_holder);
     }
     return mEngineSound_take_or_empty(game, slot, object);
 }

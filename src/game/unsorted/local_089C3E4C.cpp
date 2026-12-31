@@ -25,7 +25,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 data, u32 allocator) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     if (data - 0xCu == kEmptyStringRep) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, data - 0xCu);
@@ -36,8 +36,8 @@ void release_string(Game &game, u32 data, u32 allocator) {
 
 // ---- 0x089C3E4C ----
 GT_FUNCTION(0x089C3E4Cu, parse_matrix_if_named, Void, (Game &game, Ptr<Object_089C3E4C> self, Ptr<Object_08970758_1> stream)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
-    constexpr u32 kDefaults = data_08C8CBDC;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
+    constexpr u32 kDefaults = data_default_matrix;
     GT_FRAME(0x70u);
     const u32 name_at = frame.at(8u);
     const u32 literal_at = frame.at(4u);

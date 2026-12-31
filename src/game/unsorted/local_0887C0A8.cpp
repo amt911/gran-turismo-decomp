@@ -59,7 +59,7 @@ GT_FUNCTION(0x0887C0A8u, update_input_state, Word, (Game &game, Ptr<Object_0887C
     // Three flag words: a shared bit forces the slot to 0x1C and marks +0x24; a slot only this side owns counts down
     // to zero and is then set to 9.
     for (u32 i = 0u; i < 3u; ++i) {
-        const u32 mask = word(game, data_08C8983C + 4u * i);
+        const u32 mask = word(game, data_input_state_masks + 4u * i);
         const u32 own = mask & flags;
         if ((shared & mask) != 0u) {
             self->f24 |= own;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0897B364u, mUpdateContext_construct_2, Word, (Game &game, Ptr<mUpd
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     const Ptr<Object_08BEDD64> link = address_of(self->list);
     const Ptr<Object_08978950_bits> slot = self + 0x74u;
-    self->method_table = pointer_cast<Object_08977674_0>(methods_08CBB740);
+    self->method_table = pointer_cast<Object_08977674_0>(methods_of_mUpdateContext);
     self->list.next = pointer_cast<Object_08BEDD64_next>(link);
     self->owner = argument_value;
     link->f4 = link;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0897B364u, mUpdateContext_construct_2, Word, (Game &game, Ptr<mUpd
     put8(game, self + 0x88u, 0u);
     put(game, self + 0x8Cu, 0u);
     put(game, self + 0x90u, 0u);
-    copy_words(game, self + 0x94u, &g_08C8BEAC, 0x50u + 8u);
+    copy_words(game, self + 0x94u, &g_update_context_table_b, 0x50u + 8u);
     copy_words(game, self + 0xECu, &g_08C8BE54, 0x50u + 8u);
     put16(game, self + 0x14Au, g_08C8BE50);
     put(game, self + 0x14Cu, g_08C8BE48);

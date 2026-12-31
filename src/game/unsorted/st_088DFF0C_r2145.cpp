@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A8964Cu, hFileStream_register_members, Word, (Game &game, Ptr<Ob
     const u32 base = head - 0xCu;
     // 0x08A719AC gets whatever the release left in the first two argument registers.
     Ptr<Object_08808D54> result = 0u;
-    if (base == &g_08D74FD0) {
+    if (base == &g_empty_string_sentinel) {
         result = hStream_the_class(game);
     } else if (signed_of(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, base);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A8964Cu, hFileStream_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, result);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A89528u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A89528u);
     return register_native_method(game, self, text_08CB1A4C, 0x08A89750u);
 }
 

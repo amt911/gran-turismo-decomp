@@ -1063,7 +1063,7 @@ GT_FUNCTION(0x088A3A8Cu, Class_08CC29A8_get_speed_kmh, Float, (Game &game, Ptr<O
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088A444C, local_0, 0u);
     get_velocity(game, object, &local_0);
-    const float x = float_of(local_0.x), y = float_of(local_0.z), z = float_of(local_0.down);
+    const float x = float_of(local_0.x), y = float_of(local_0.z), z = float_of(local_0.f8);
     const float sum = hot::psp_mul(x, x) + hot::psp_mul(y, y) + hot::psp_mul(z, z);
     return hot::psp_mul(std::sqrt(sum), std::bit_cast<float>(0x40666666u));
 }

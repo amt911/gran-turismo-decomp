@@ -29,10 +29,10 @@ using namespace structured;
 
 GT_FUNCTION(0x08C04484u, push_static_table_node, Word, (Game &game, Ptr<Object_08C04484> node)) {
     if (node != 0u) {
-        node->fC = g_08D76E00;
-        g_08D76E00 = node;
+        node->fC = g_static_table_node_list;
+        g_static_table_node_list = node;
     }
-    return g_08D76E00;
+    return g_static_table_node_list;
 }
 
 GT_FUNCTION(0x08C044A0u, init_static_table_global_node, Word, (Game &game, Ptr<Object_08C04484> self, u32 label, Ptr<Object_08C044A0_2> pair)) {
@@ -48,17 +48,17 @@ GT_FUNCTION(0x08C044A0u, init_static_table_global_node, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08C044BCu, get_static_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76DF8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76DF8)) != 0u) {
+        if (g_static_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_static_map_is_ready)) != 0u) {
             g_08D76E14 = &g_08D76E08;
             g_08D76E18 = 0u;
             g_08D76E08 = 0u;
-            g_08D76E0C = 0u;
+            g_static_map_property_root = 0u;
             g_08D76E10 = &g_08D76E08;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76DF8));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_map_is_ready));
             (void)libc_atexit(game, 0x089D7D04u);
         }
     }
-    return &g_08D76E04;
+    return &g_static_map_property_map;
 }
 
 GT_FUNCTION(0x08C0453Cu, mInterpolator_get_attribute_name, Word, (Game &, u32 self)) {
@@ -94,10 +94,10 @@ GT_FUNCTION(0x08C0456Cu, mInterpolator_get_ramain_time, Float, (Game &game, Ptr<
 
 GT_FUNCTION(0x08C0457Cu, push_minterpolator_global_node, Word, (Game &game, Ptr<Object_08C0457C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76E28;
-        g_08D76E28 = node;
+        node->fC = g_minterpolator_global_node_list;
+        g_minterpolator_global_node_list = node;
     }
-    return g_08D76E28;
+    return g_minterpolator_global_node_list;
 }
 
 // calls mInterpolator_call_member on the object that begins 0x38 bytes before `subobject`
@@ -256,17 +256,17 @@ GT_FUNCTION(0x08C04F5Cu, mInterpolator_destroy_from_part, Word, (Game &game, u32
 GT_FUNCTION(0x08C04F64u, get_minterpolator_property_map, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76E20 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76E20)) != 0u) {
+        if (g_minterpolator_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_minterpolator_property_map_is_ready)) != 0u) {
             g_08D76E3C = &g_08D76E30;
             g_08D76E40 = 0u;
             g_08D76E30 = 0u;
-            g_08D76E34 = 0u;
+            g_minterpolator_map_root = 0u;
             g_08D76E38 = &g_08D76E30;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76E20));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_minterpolator_property_map_is_ready));
             (void)libc_atexit(game, 0x089D8EA8u);
         }
     }
-    return &g_08D76E2C;
+    return &g_minterpolator_property_map;
 }
 
 GT_FUNCTION(0x08C04FE4u, func_08C04FE4, Word, (Game &game, u32 self)) {
@@ -417,10 +417,10 @@ GT_FUNCTION(0x08C06430u, mImageShape_set_shadow_dy, Void, (Game &game, Ptr<Objec
 
 GT_FUNCTION(0x08C06438u, push_free_node_three, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D76E50;
-        g_08D76E50 = node;
+        node->fC = g_free_node_three_list;
+        g_free_node_three_list = node;
     }
-    return g_08D76E50;
+    return g_free_node_three_list;
 }
 
 // calls mImageShape_call_member on the object that begins 0x38 bytes before `subobject`
@@ -594,17 +594,17 @@ GT_FUNCTION(0x08C07028u, Class_08CCF730_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08C07064u, get_m, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D76E48 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76E48)) != 0u) {
+        if (g_m_property_map_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_m_property_map_is_ready)) != 0u) {
             g_08D76E64 = &g_08D76E58;
             g_08D76E68 = 0u;
             g_08D76E58 = 0u;
-            g_08D76E5C = 0u;
+            g_m_map_root = 0u;
             g_08D76E60 = &g_08D76E58;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76E48));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_m_property_map_is_ready));
             (void)libc_atexit(game, 0x089DB73Cu);
         }
     }
-    return &g_08D76E54;
+    return &g_m_property_map;
 }
 
 GT_FUNCTION(0x08C070E4u, func_08C070E4, Word, (Game &game, u32 self)) {
@@ -641,10 +641,10 @@ GT_FUNCTION(0x08C07FE0u, mImageFace_set_tex_blur_y, Void, (Game &game, Ptr<mImag
 
 GT_FUNCTION(0x08C07FE8u, push_m, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
     if (node != 0u) {
-        node->fC = g_08D76E78;
-        g_08D76E78 = node;
+        node->fC = g_m_node_list;
+        g_m_node_list = node;
     }
-    return g_08D76E78;
+    return g_m_node_list;
 }
 
 } // namespace gt::game

@@ -24,7 +24,7 @@ GT_FUNCTION(0x08A0C9E0u, mButtonEvent_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08A0CDA4 with a0 = the word at 0x08CF602C; no arguments of its own.
 GT_FUNCTION(0x08A0CF74u, mButtonEvent_fill_class, Word, (Game &game)) {
-    return mButtonEvent_register_members(game, g_08CF602C);
+    return mButtonEvent_register_members(game, g_m_button_event_class);
 }
 
 // Constructor of self (a0): calls 0x08A02B98(self), installs the vtables at +0 and +0x38, sets bit 0 of self+0x110,
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A0CFC4u, mBox_construct, Void, (Game &game, Ptr<mBox> self)) {
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         mComposite_construct_2(game, pointer_cast<mComposite>(self));
     }
-    self->method_table = methods_08CBA830;
+    self->method_table = methods_of_mBox;
     self->secondary_method_table = methods_08CBAA88;
     self->flags |= 1u;
     self->f118 = 0u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A0D4A4u, mBox_enlist_at_start, Word, (Game &game)) {
 // 0x08A0298C(self).
 GT_FUNCTION(0x08A0DD40u, mBox_destroy_2, Word, (Game &game, Ptr<mBox> self)) {
     self->secondary_method_table = methods_08CBAA88;
-    self->method_table = methods_08CBA830;
+    self->method_table = methods_of_mBox;
     return mComposite_destroy_2(game, pointer_cast<mComposite>(self));
 }
 
@@ -62,13 +62,13 @@ GT_FUNCTION(0x08A0DD40u, mBox_destroy_2, Word, (Game &game, Ptr<mBox> self)) {
 // 0x08A0298C(self).
 GT_FUNCTION(0x08A0DD5Cu, mBox_destroy, Word, (Game &game, Ptr<mBox> self)) {
     self->secondary_method_table = methods_08CBAA88;
-    self->method_table = methods_08CBA830;
+    self->method_table = methods_of_mBox;
     return mComposite_destroy_2(game, pointer_cast<mComposite>(self));
 }
 
 // Tail call to 0x08A0DDC0 with a0 = the word at 0x08CF6058; no arguments of its own.
 GT_FUNCTION(0x08A0DF10u, mBox_fill_class, Word, (Game &game)) {
-    return mBox_register_members(game, g_08CF6058);
+    return mBox_register_members(game, g_m_box_class);
 }
 
 // If 0x08C14764() returns a pointer whose +0x14 word is nonzero, returns (v0 = that pointer); otherwise tail calls
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A0E8D0u, mAdjustment_construct, Void, (Game &game, Ptr<mAdjustme
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CC6BD0;
+    self->method_table = methods_of_mAdjustment;
     self->f18 = 1.0f;
     self->f1D = 0u;
     self->f14 = 0u;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A0EA30u, mAdjustment_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08A0EF38 with a0 = the word at 0x08CF6114; no arguments of its own.
 GT_FUNCTION(0x08A0F030u, mAdjustment_fill_class, Word, (Game &game)) {
-    return mAdjustment_register_members(game, g_08CF6114);
+    return mAdjustment_register_members(game, g_m_adjustment_class);
 }
 
 // Tail call to 0x08A0F5D4 with a0 = 1, a1 = 0xFFFF; takes no arguments.

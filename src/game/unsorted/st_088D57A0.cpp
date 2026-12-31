@@ -55,8 +55,8 @@ GT_FUNCTION(0x088D60B4u, get_string_by_record_ids, Word, (Game &game, Ptr<Object
     const Ptr<Object_088D5AA8_result> record = self->inner;
     const u32 high = __builtin_bswap32(record->course_code_high);
     const u32 low = __builtin_bswap32(record->course_code_low);
-    const u32 answer = copy_string_by_ids(game, low, high, table_08CE9BE8, 0x40u);
-    return answer == 0u ? 0u : table_08CE9BE8.address;
+    const u32 answer = copy_string_by_ids(game, low, high, table_record_id_string_buffer, 0x40u);
+    return answer == 0u ? 0u : table_record_id_string_buffer.address;
 }
 
 // (object, key): 0x088D4D88(object) gives a table; with no table v0 = key. Otherwise the key is searched among the first four

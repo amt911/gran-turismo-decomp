@@ -54,7 +54,7 @@ u32 vla_fill(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, u32, u32, u32)) 
     registers.set(0u, self);
     registers.set(1u, arg);
     call_enter_hook(game);
-    const u32 count = g_08D4069C;
+    const u32 count = g_entry_capacity;
     const u32 size = ((count << 2) + 0xFu) & ~0xFu;
     Frame buffer_frame(game, size);
     const u32 buffer = buffer_frame.at(0);
@@ -110,12 +110,12 @@ GT_FUNCTION(0x08A82E68u, hLong_assign_value, Word, (Game &game, Ptr<hLong> self,
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CBEF70, forwards a1 to the member at +0x14.
 GT_FUNCTION(0x08A87084u, hFunctionObject_construct_4, Word, (Game &game, u32 self, u32 first)) {
-    return ctor_member_tail(game, self, methods_08CBEF70, with_words<SlotObject_construct>, with_words<func_08A86D10>, first);
+    return ctor_member_tail(game, self, methods_of_hFunctionObject, with_words<SlotObject_construct>, with_words<func_08A86D10>, first);
 }
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CB7218, forwards a1 to the member at +0x14.
 GT_FUNCTION(0x08A89F10u, hException_construct_2, Word, (Game &game, u32 self, u32 first)) {
-    return ctor_member_tail(game, self, methods_08CB7218, with_words<SlotObject_construct>, with_words<String_copy>, first);
+    return ctor_member_tail(game, self, methods_of_hException, with_words<SlotObject_construct>, with_words<String_copy>, first);
 }
 
 // Constructor: builds the base at 0x08A5D5A0, sets vtable 0x08CD43D8, forwards a2 to the member at +0x14.

@@ -38,8 +38,8 @@ u32 teardown_block(Game &game) {
 
 GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> handle)) {
     constexpr u32 kBlock = &g_08D41AD0;
-    constexpr u32 kDebugFlags = &g_08CDFB3C;
-    constexpr u32 kDebugContext = &g_08CDFB40;
+    constexpr u32 kDebugFlags = &g_log_flags;
+    constexpr u32 kDebugContext = &g_logger;
     constexpr u32 kDebugFile = text_08C91F50;
     GT_FRAME(0x50u);
     // Setting slots in the frame.

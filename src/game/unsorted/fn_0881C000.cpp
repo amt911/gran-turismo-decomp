@@ -334,15 +334,15 @@ GT_FUNCTION(0x0881FAF8u, allocate_entry_array, Void, (Game &game, u32 count)) {
     GT_FRAME(0x10u);
     const u32 answer = count;
     const u32 byte_size = count << 4;
-    g_08CE2AD0 = answer;
+    g_entry_array_count = answer;
     const u32 answer_2 = static_cast<u32>(operator_new_array(game, byte_size));
-    g_08CE2ACC = answer_2;
+    g_entry_array = answer_2;
 }
 
 // 0x0881FB28 (index = index, a1 = source of four words): the four words go to entry `index` of the 16-byte table at
 // 0x08CE2ACC, the word from +0xC first; v0 = that word.
 GT_FUNCTION(0x0881FB28u, set_entry_at_index, Void, (Game &game, u32 index, Ptr<Object_0881FB28_1> source)) {
-    const Ptr<Object_0881FB28_dest> dest = g_08CE2ACC + (index << 4);
+    const Ptr<Object_0881FB28_dest> dest = g_entry_array + (index << 4);
     const u32 first = source->f0;
     const u32 fourth = source->fC;
     const u32 second = source->f4;
@@ -364,13 +364,13 @@ GT_FUNCTION(0x0881FB5Cu, compare_by_float_field, Word, (Game &game, Ptr<Object_0
 
 // free_entry_array(): operator_delete_array(the object at 0x08CE2ACC) when set; both words 0x08CE2ACC and 0x08CE2AD0 cleared.
 GT_FUNCTION(0x0881FC80u, free_entry_array, Void, (Game &game)) {
-    const u32 object = g_08CE2ACC;
+    const u32 object = g_entry_array;
     {
         GT_FRAME(0x10u);
         if (object != 0u) (void)operator_delete_array(game, object);
     }
-    g_08CE2AD0 = 0u;
-    g_08CE2ACC = 0u;
+    g_entry_array_count = 0u;
+    g_entry_array = 0u;
 }
 
 } // namespace gt::game

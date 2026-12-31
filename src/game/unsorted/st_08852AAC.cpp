@@ -72,7 +72,7 @@ static void fetch_attribute_710(Runtime &rt, AllegrexContext &ctx, u32 object, u
     call(rt, ctx, 0x08A69B3Cu, {name, name_text});
     const u32 node = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
     call(rt, ctx, 0x08A76ACCu, {node});
-    put(rt, node, methods_08CB6B88);
+    put(rt, node, methods_of_hSymbol);
     call(rt, ctx, 0x08A6972Cu, {node + 0x14u, name});
     put(rt, node_slot, node);
     call(rt, ctx, 0x08A76AB4u, {reference, node_slot});
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088546E4u, mCarParameter_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08854EB4 with the global word at 0x08CE2D20.
 GT_FUNCTION(0x088554CCu, mCarParameter_fill_class, Word, (Game &game)) {
-    return mCarParameter_register_members(game, g_08CE2D20);
+    return mCarParameter_register_members(game, g_mcarparameter_class);
 }
 
 // Puts into the holder value the text of the spec's power ("value unit", and with a true option in *a3 when a2 > 0 also the
@@ -113,7 +113,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 va
     GT_LOCAL(u32, power_slot, 0x10u);
     GT_LOCAL(u32, half_slot, 0x14u);
     GT_LOCAL(u8, buffer, 0x18u);
-    const Ptr<Object_08B48C30> unit_system = pointer_cast<Object_08B48C30>(&g_08D6950C);
+    const Ptr<Object_08B48C30> unit_system = pointer_cast<Object_08B48C30>(&g_unit_system);
 
     mCarParameter_holder_from(game, &spec_slot, script);
     const Ptr<Object_0881B068> owner = spec_slot;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 va
     // Release of the std::string: the shared empty one is left alone, the last reference destroys the block.
     const u32 characters = text;
     const u32 block = characters - 0xCu;
-    const u32 empty_block = &g_08D74FD0;
+    const u32 empty_block = &g_empty_string_sentinel;
     if (block != empty_block) {
         const s32 references = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, block);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08858758u, mCarObject_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08858AC4 with the global word at 0x08CE2D3C.
 GT_FUNCTION(0x08858BD4u, mCarObject_fill_class, Word, (Game &game)) {
-    return mCarObject_register_members(game, g_08CE2D3C);
+    return mCarObject_register_members(game, g_mcarobject_class);
 }
 
 } // namespace gt::game

@@ -46,7 +46,7 @@ using namespace gt::game::natives;
 // make such changes opt-in.
 
 constexpr u32 kLanguageToSystem = data_08C95494;       // 14 pairs (language, unit system), then (-1, 0)
-constexpr u32 kLanguageNames = data_08D69528;          // 14 pairs (name string, code), filled at startup
+constexpr u32 kLanguageNames = data_language_table;          // 14 pairs (name string, code), filled at startup
 constexpr u32 kLanguageCount = 14u;
 
 // The texts the units print as (.rodata).

@@ -31,7 +31,7 @@ namespace {
 // last use frees the header. `scratch` is the stack byte the deallocator takes.
 static void release_string_075(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -50,7 +50,7 @@ static void read_float_into_1E4_075(Game &game, u32 self, u32 source) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 table = word(game, source);
-    put(game, frame.at(0xCu), &g_08D74FDC);  // the empty string
+    put(game, frame.at(0xCu), &g_empty_string_table);  // the empty string
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(local_4));  // where the float goes
     put(game, frame.at(8u), methods_08CCD9F0);
@@ -99,13 +99,13 @@ GT_FUNCTION(0x089E0F48u, mImageFace_get_image_size, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089E1C08u, load_image_from_data_block, Void, (Game &game, Ptr<Object_089E1C08> self, u32 first, u32 second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089C4DE0, local_0, 0u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF55FC);
+    gt_libc_page_heap_heap_lock(game, &g_m_image_face_texture_mutex);
     load_object_from_data_block(game, &local_0, first, second);
     const u32 destination = self + 0x20Cu;
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0.f0);
     gt_core_holder_destroy(game, &local_0.f0);
     self->f224 = 1u;
-    gt_libc_page_heap_heap_unlock(game, &g_08CF55FC);
+    gt_libc_page_heap_heap_unlock(game, &g_m_image_face_texture_mutex);
 }
 
 // Property accessor (object, argument, mode, value): mode 0 stores into the holder `object` what 0x089DFA30 gives for the

@@ -95,7 +95,7 @@ u32 lookup_then_apply(Game &game, u32 self, u32 value, u32 kind) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): cxa_guard_acquire answering 0 (the `beqz` to 08874590, nothing built); the guard-set path is taken by some calls.
 GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> self)) {
     GT_FRAME(0x10u);
-    static_object_constructor(game, self, {methods_08CBFA98, 0x1Cu, 0x08874338u, &g_08D753C8, &g_08D753D0, methods_08CBFAC0});
+    static_object_constructor(game, self, {methods_08CBFA98, 0x1Cu, 0x08874338u, &g_guarded_object_is_ready, &g_guarded_object_methods, methods_08CBFAC0});
 }
 
 // construct_node_with_overrides(this): the shape above with vtable 0x08CC1460, a 0x1980-byte block (reset_records_for_constructed_object), guard 0x08D75E38, object 0x08D75E40 (vtable 0x08CC14C0); then set_four_override_values(this, 0) as a tail call.
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> 
 GT_FUNCTION(0x08884420u, construct_node_with_overrides, Void, (Game &game, Ptr<Object_0887E1B0> self)) {
     {
         GT_FRAME(0x20u);
-        static_object_constructor(game, self, {methods_08CC1460, 0x1980u, 0x08884314u, &g_08D75E38, &g_08D75E40, methods_08CC14C0});
+        static_object_constructor(game, self, {methods_08CC1460, 0x1980u, 0x08884314u, &g_override_node_is_ready, &g_override_node, methods_08CC14C0});
     }
     set_four_override_values(game, pointer_cast<Object_088824F8>(self), 0u);
 }

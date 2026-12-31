@@ -31,7 +31,7 @@ namespace {
 // the count goes down and the last use frees it.
 static void release_string_341(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 string = text - 0xCu;
-    if (string == &g_08D74FD0) return;
+    if (string == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {string, scratch});
 }
 
@@ -58,7 +58,7 @@ using namespace st_08970C6C;
 static u32 load_text_341(Game &game, u32 object, u32 reader, u32 kind) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 empty_text = &g_08D74FDC;
+    const u32 empty_text = &g_empty_string_table;
     if ((word(game, object + 0xE4u) & 0x20u) == 0u) {
         put(game, object + 0xE0u, with_bit_field(word(game, object + 0xE0u), 0xFu, 4u, 4u));
     }
@@ -82,7 +82,7 @@ static u32 load_flag_341(Game &game, u32 object, u32 reader, unsigned position) 
     GT_FRAME(0x30u);
     const u32 flag = frame.at(1u);
     const u32 vtable = word(game, reader);
-    put(game, frame.at(8u), &g_08D74FDC);
+    put(game, frame.at(8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), flag);
     put(game, frame.at(4u), methods_08CCD9C0);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089729F4u, mWidget_load_can_default, Word, (Game &game, Ptr<mWidge
 GT_FUNCTION(0x08972B68u, read_and_discard_string, Void, (Game &game, u32, Ptr<Object_08972B68_1> reader)) {
     GT_FRAME(0x30u);
     const u32 vtable = reader->f0;
-    put(game, frame.at(0xCu), &g_08D74FDC);
+    put(game, frame.at(0xCu), &g_empty_string_table);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), frame.at(4u));
     put(game, frame.at(8u), methods_08CCD978);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08972B68u, read_and_discard_string, Void, (Game &game, u32, Ptr<Ob
 GT_FUNCTION(0x089735A0u, mWidget_load_navigate_box, Word, (Game &game, Ptr<Object_08969064> owner, u32 reader)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08969064_1, value, 4u);
-    put(game, frame.at(0x18u), &g_08D74FDC);
+    put(game, frame.at(0x18u), &g_empty_string_table);
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), methods_08CCDA20);
     value.f0 = 0u;
@@ -275,8 +275,8 @@ GT_FUNCTION(0x08978950u, mUpdateContext_create_and_configure_handle, Word, (Game
         bits->f0 = fresh;
     }
     const u32 method = self->method_table->f110;
-    const u32 first_constant = gt::bits(g_08CDE764);
-    const u32 second_constant = gt::bits(g_08CDE760);
+    const u32 first_constant = gt::bits(g_default_width);
+    const u32 second_constant = gt::bits(g_default_height);
     // The address high half of the second constant is still in the second argument register at this call.
     const Ptr<Object_089A94B8> handle = call_pointer(game, method, {self, 0x08CE0000u}).v0;
     self->handle = handle;

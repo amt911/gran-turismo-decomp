@@ -50,7 +50,7 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
 
     const u32 record = word(game, handle);
     const u32 entry = record - 0xCu;
-    if (entry != &g_08D74FD0) {
+    if (entry != &g_empty_string_sentinel) {
         const u32 status = exchange_and_add(game, record - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) String_free_block(game, entry);
     }
@@ -65,7 +65,7 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, result);
 
-    register_method_by_symbol(game, object, &g_08CF6F14, site.slot_name);
+    register_method_by_symbol(game, object, &g_method_symbol, site.slot_name);
     register_attribute(game, object, site.first_name, site.first_arg, site.first_arg);
     returned = register_attribute(game, object, site.second_name, site.second_arg, site.second_arg);
     for (const TableCall &call : site.tables) {

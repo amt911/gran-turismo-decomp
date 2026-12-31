@@ -130,11 +130,11 @@ GT_FUNCTION(0x08B17178u, Class_08CD91A0_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B17240u, set_field_and_run_locked, Void, (Game &game, Ptr<Object_08B17240> self)) {
     {
         GT_FRAME(0x10u);
-        RecursiveLock_acquire(game, &g_08D61100);
+        RecursiveLock_acquire(game, &g_recursive_lock);
         self->f10 = data_08D51100;
         func_08B181E0(game, self);
     }
-    RecursiveLock_release(game, &g_08D61100);
+    RecursiveLock_release(game, &g_recursive_lock);
 }
 
 // Installs the vtables 0x08CD91C8 at +0 and 0x08CD7C98 at +0xA0, calls 0x08B1FD74(self + 0xA0), then tail-calls 0x08B11918(self).
@@ -142,8 +142,8 @@ GT_FUNCTION(0x08B17CBCu, Class_08CD91C8_destroy, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CD91C8;
-        self->record_link.method_table = methods_08CD7C98;
-        func_08B1FD74(game, address_of(self->record_link));
+        self->fA0.method_table = methods_08CD7C98;
+        func_08B1FD74(game, address_of(self->fA0));
     }
     destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }

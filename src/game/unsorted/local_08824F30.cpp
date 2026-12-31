@@ -42,7 +42,7 @@ u32 virtual_of_second(Game &game, u32 first, u32 second) {
 // Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls mRaceOperator_take_or_empty(a0, a1).
 GT_FUNCTION(0x08824F30u, mRaceOperator_holder_from_2, Word, (Game &game, Ptr<u32> object, u32 argument)) {
     GT_FRAME(0x10u);
-    (void)Holder_copy(game, object, &g_08CF6ED8);
+    (void)Holder_copy(game, object, &g_empty_holder);
     frame.close();
     return mRaceOperator_take_or_empty(game, object, argument);
 }

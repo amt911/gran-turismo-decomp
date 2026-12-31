@@ -83,7 +83,7 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
     const float target = mode == 3u ? float(state->throttle) : float(state->throttle_input);
     const float rate = apply_limiter_with_hysteresis(game, object, target);
     const float facing = static_cast<float>(static_cast<s16>(static_cast<u16>(u16(state->rpm_limit))));
-    float blend = g_08CF2EF4;
+    float blend = g_wheel_torque_blend;
     float side = hot::psp_mul(rate, facing);
     side = hot::psp_mul(side, std::bit_cast<float>(0x38DBC304u));
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
         blend = -kOne;
     }
     const float curvature = get_normalized_value_in_range(game, object);
-    const float eased = curvature + hot::psp_mul(kOne - curvature, g_08CF2EF0);
+    const float eased = curvature + hot::psp_mul(kOne - curvature, g_curvature_blend_ratio);
     if (eased < blend) blend = eased;
 
     const float drag = std::bit_cast<float>(0x3A832920u);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
         if (sideways < 0.0f) sideways = -sideways;
         inside[i] = sideways < dead_zone;  // a NaN is not inside
         const Ptr<Object_08948324_same> same = get_indexed_state_member(game, object, i);
-        const float limit = g_08CF2EEC;
+        const float limit = g_torque_limit_15;
         float slip = same->f98;
         if (slip < 0.0f) slip = -slip;
         float scaled = hot::psp_mul(hot::psp_mul(sideways, slip), drag);
@@ -130,12 +130,12 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
     Sides sides{{blend, blend}, {0.0f, 0.0f}};
     if (0.0f < blend) {
         // 0x08948560: blend above zero.
-        const float bound = hot::psp_mul(g_08CF2EE8, g_08CF2EE4);
+        const float bound = hot::psp_mul(g_torque_bound_scale, g_torque_bound_11);
         const float pressed = get_limited_lateral_acceleration(game, object);
-        float position = hot::psp_mul(pressed, g_08CF2EE0);
+        float position = hot::psp_mul(pressed, g_torque_press_step_2);
         const float released = func_089564D8(game, object);
-        position = position - hot::psp_mul(released, g_08CF2EDC);
-        const float band_width = g_08CF2ED8;
+        position = position - hot::psp_mul(released, g_torque_release_step_1);
+        const float band_width = g_torque_band_width_3;
         if (0.0f < position) {
             position = position - band_width;
             if (!(position < 0.0f)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::AboveZeroNear);
@@ -188,12 +188,12 @@ GT_FUNCTION(0x08948324u, update_front_wheel_torques, Void, (Game &game, Ptr<Car>
     }
 
     // 0x08948894: blend at or below zero.
-    const float bound = hot::psp_mul(g_08CF2EE8, g_08CF2ED4);
+    const float bound = hot::psp_mul(g_torque_bound_scale, g_torque_bound_13);
     const float pressed = get_limited_lateral_acceleration(game, object);
-    float position = hot::psp_mul(pressed, g_08CF2ED0);
+    float position = hot::psp_mul(pressed, g_torque_press_step_5);
     const float released = func_089564D8(game, object);
-    position = position - hot::psp_mul(released, g_08CF2ECC);
-    const float band_width = g_08CF2EC8;
+    position = position - hot::psp_mul(released, g_torque_release_step_4);
+    const float band_width = g_torque_band_width_6;
     if (0.0f < position) {
         position = position - band_width;
         if (!(position < 0.0f)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::BelowZeroNear);

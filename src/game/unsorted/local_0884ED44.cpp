@@ -37,7 +37,7 @@ namespace {
 // Releases a temporary string, whose refcounted header sits 12 bytes before the text; scratch is the address the deallocation is handed.
 // leftover is updated to what the last call made leaves in the second argument register.
 void drop_text(Game &game, u32 text, u32 scratch, u32 &leftover) {
-    if (text - 0xCu == &g_08D74FD0) return;
+    if (text - 0xCu == &g_empty_string_sentinel) return;
     const GuestResult left = call_address(game, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
     leftover = left.a1;
     if (static_cast<s32>(left.v0) <= 0) leftover = call_address(game, 0x08B8542Cu, {text - 0xCu, scratch}).a1;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08BD5394u, Class_08CC5488_destroy, Void, (Game &game, Ptr<Object_0
     self->method_table = methods_08CC5488;
     if (helper != 0u) reset_entries_if_held(game, helper);
     release_resources_2(game, address_of(self->resources));
-    release_block(game, self->shared_block);
+    release_block(game, self->f140);
     for (const u32 member : {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu}) {
         put(game, self + member, methods_08CC1730);
         func_08AF20E8(game, self + member);

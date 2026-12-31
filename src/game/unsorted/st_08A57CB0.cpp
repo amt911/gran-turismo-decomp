@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A5CCA8u, construct_with_format_args, Word, (Game &game, Ptr<u32>
     args[4] = sixth;
     args[5] = seventh;
     get_current_thread_object(game);
-    *self = pointer_cast<u32>(&g_08D74FDC);
+    *self = pointer_cast<u32>(&g_empty_string_table);
     Class_08CD48E0_construct_2(game, &block, self);
     sp = address_of(args[0]);
     func_08A9E20C(game, pointer_cast<Object_08A9E20C>(&block), value, address_of(args[0]));

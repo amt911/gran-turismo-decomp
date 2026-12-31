@@ -139,7 +139,7 @@ void erase_str(Game &game, u32 owner, u32 node, u32 self_address, u32 string_off
         const u32 string = word(game, node + string_offset);
         const u32 left = word(game, node + 8u);
         const u32 rep = string - 0xCu;
-        if (rep != &g_08D74FD0) {
+        if (rep != &g_empty_string_sentinel) {
             const u32 count = exchange_and_add(game, string - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) (void)String_free_block(game, rep);
         }

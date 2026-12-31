@@ -111,7 +111,7 @@ GT_FUNCTION(0x089E6B00u, get_item_count, Word, (Game &game, Ptr<Object_089699D8>
 
 // Calls 0x089E8CF4 on the object held in the global at 0x08CF564C.
 GT_FUNCTION(0x089E94F8u, mIconBox_fill_class, Word, (Game &game)) {
-    return mIconBox_register_members(game, g_08CF564C);
+    return mIconBox_register_members(game, g_m_icon_box_class);
 }
 
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089ECFE0u, mHScrollbar_construct_2, Word, (Game &game, Ptr<mHScrol
     GT_FRAME(0x10u);
     mScrollbar_construct(game, pointer_cast<mScrollbar>(object), 0u);
     object->secondary_method_table = methods_08CC8EA0;
-    object->method_table = methods_08CC8C48;
+    object->method_table = methods_of_mHScrollbar;
     return methods_08CC8EA0;
 }
 
@@ -130,7 +130,7 @@ GT_FUNCTION(0x089ED0B0u, mHScrollbar_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089ED3D4 on the object held in the global at 0x08CF579C.
 GT_FUNCTION(0x089ED4B4u, mHScrollbar_fill_class, Word, (Game &game)) {
-    return mHScrollbar_register_members(game, g_08CF579C);
+    return mHScrollbar_register_members(game, g_m_h_scrollbar_class);
 }
 
 // Calls 0x089ED584(1, 0xFFFF).
@@ -140,7 +140,7 @@ GT_FUNCTION(0x089ED5D4u, mHBox_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089ED8F8 on the object held in the global at 0x08CF57B8.
 GT_FUNCTION(0x089ED9D8u, mHBox_fill_class, Word, (Game &game)) {
-    return mHBox_register_members(game, g_08CF57B8);
+    return mHBox_register_members(game, g_m_h_box_class);
 }
 
 // Calls 0x089EDC38(1, 0xFFFF).

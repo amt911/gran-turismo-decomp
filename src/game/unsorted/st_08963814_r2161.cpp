@@ -28,7 +28,7 @@ GT_FUNCTION(0x0898564Cu, MTextSetting_load_clut, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(u32, text, 4u);
     const u32 text_object = frame.at(8u);
     const u32 data = frame.at(0xCu);
-    put(game, data, &g_08D74FDC);
+    put(game, data, &g_empty_string_table);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(text));
     put(game, text_object, methods_08CCD978);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x0898564Cu, MTextSetting_load_clut, Word, (Game &game, Ptr<Object_0
     const u32 payload = word(game, data);
     put(game, text_object, methods_08CCD990);
     const u32 owner = payload - 0xCu;
-    if (owner != &g_08D74FD0) {
+    if (owner != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, payload - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, owner);
         }

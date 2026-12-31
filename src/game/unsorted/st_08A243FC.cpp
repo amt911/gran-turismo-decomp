@@ -32,7 +32,7 @@ using namespace gt::game::structured;
 namespace {
 
 // The shared body of the empty string: it is never counted or freed.
-static constexpr u32 kEmptyStringBlock_087 = &g_08D74FD0;
+static constexpr u32 kEmptyStringBlock_087 = &g_empty_string_sentinel;
 
 // Drops one use of the string whose characters are at `text` and frees its block (12 bytes before) on the last one.
 static void release_string_087(Runtime &rt, AllegrexContext &ctx, u32 text, u32 pad) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 des
     low_word_before(game, method);
     const float velocity = call_pointer(game, method, {object}).f0;
 
-    const Ptr<Object_08B48EAC> unit_setting = pointer_cast<Object_08B48EAC>(&g_08D6950C);
+    const Ptr<Object_08B48EAC> unit_setting = pointer_cast<Object_08B48EAC>(&g_unit_system);
     const float scaled = velocity * float_of(0x3E8E38E4u);
     const u32 convert = unit_setting->f0;
     float shown = velocity;
@@ -112,8 +112,8 @@ GT_FUNCTION(0x08A25FACu, MUnit_GetUnitKeywordOfTorque, Void, (Game &game, u32 de
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, result, 8u);
-    const u32 language = g_08D69514;
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08CDEBC8[language], frame.at(1u));
+    const u32 language = g_language_id;
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_torque_unit_keywords[language], frame.at(1u));
     StringObject_make(game, &result, &text);
     if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
     gt_core_holder_destroy(game, &result);
@@ -306,8 +306,8 @@ GT_FUNCTION(0x08A2A724u, define_object_with_attribute, Word, (Game &game, Ptr<Ob
 
     const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 key = g_08CDEC44;
-    adhoc_new_integer_object(game, address_of(attribute), g_08CDEC48);
+    const u32 key = g_object_attribute_key;
+    adhoc_new_integer_object(game, address_of(attribute), g_adhoc_integer_attribute_value);
     call_named_method_with_argument(game, object, key, &attribute);
     gt_core_holder_destroy(game, &attribute);
 

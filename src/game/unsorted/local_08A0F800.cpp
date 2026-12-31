@@ -24,7 +24,7 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 GT_FUNCTION(0x08A0F800u, mActor_set_focus_leave_action_name, Word, (Game &game, Ptr<mActor> self, Ptr<Object_08A0F800_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
-    set_entries_and_count_2(game, &local_0, data_08C8E004);
+    set_entries_and_count_2(game, &local_0, data_focus_action_names);
     const u32 value = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
     self->flags = insert_bits(self->flags, value, 24u, 4u);
     return value;

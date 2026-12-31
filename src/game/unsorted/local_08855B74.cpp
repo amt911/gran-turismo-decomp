@@ -27,7 +27,7 @@ namespace {
 void release_string(Game &game, u32 holder) {
     const u32 text = word(game, holder);
     const u32 block = text - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, block);
 }

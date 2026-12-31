@@ -169,7 +169,7 @@ GT_FUNCTION(0x08AD04ACu, set_default_settings_3, Void, (Game &game, Ptr<Object_0
     self->f430 = 0u;
     copy_constant_string(game, &local_0, 0x20u);
     gt_libc_sprintf(game, self + 0x11u, text_08CB49E0, address_of(local_0));
-    const u32 first = unaligned_word(game, table_08CB4A00);
+    const u32 first = unaligned_word(game, table_default_settings);
     put_unaligned(game, self + 0x211u, first);
     const u32 fifth = g_08CB4A04;
     self->f215 = fifth;

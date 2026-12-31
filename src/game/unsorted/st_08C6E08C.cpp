@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     put(game, value_slot, value_out);
 
     // The numpunct cache of the stream's locale, built on first use.
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C6E08C_cache_entry> cache_entry = host->f6C->fC + index * 4u;
     Ptr<Object_08C6E08C_cache> cache = cache_entry->f0;
     put(game, frame.at(0x54u), 0u);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
 
     put(game, search_count_slot, base == 16u ? 0x16u : base);
     const bool reserve = cache->f10 != 0u;
-    put(game, text, table_08D774A4);  // the shared empty string
+    put(game, text, table_shared_empty_string);  // the shared empty string
     if (reserve) reserve_string_capacity_2(game, text, 0x20u);
     const u64 limit = divide_unsigned_int64(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, 0u);
     put(game, digits_slot, word(game, atoms_slot) + 4u);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
         put(game, total_low, 0u);
         put(game, total_high, 0u);
     } else {
-        put8(game, frame.at(0x48u), g_08CDBE28);
+        put8(game, frame.at(0x48u), g_text_terminator);
         put(game, overflow, 0u);
         put(game, total_low, 0u);
         put(game, total_high, 0u);
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
         const u32 size = word(game, data - 0xCu) + 1u;
         const u32 group = word(game, group_length);
         make_room_zr917(game.rt, game.ctx, text, size);
-        append_zr917(game, text, group, size, &g_08CDBE28);
+        append_zr917(game, text, group, size, &g_text_terminator);
         if (verify_digit_grouping(game, cache->f8, cache->fC, text) == 0u) {
             const Ptr<u32> failed_state = word(game, flags_slot);
             *failed_state |= 4u;
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     const u32 stopped_reader = word(game, reader_slot);
     put(game, frame.at(0xCu), character);
     put(game, frame.at(8u), stopped_reader);
-    if (data - 0xCu != &g_08D77498) {
+    if (data - 0xCu != &g_empty_string_rep) {
         if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, data - 0xCu);
     }

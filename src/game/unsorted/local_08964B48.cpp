@@ -24,7 +24,7 @@ u32 own_call_virtual(Game &game, u32 object, u32 offset, std::initializer_list<u
 
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
-    if (data - 0x0Cu == &g_08D74FD0) return;
+    if (data - 0x0Cu == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
     if (static_cast<s32>(references) <= 0) (void)String_free_block(game, data - 0x0Cu);

@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C37320u, Class_08CD5648_call_string_getter_chain, Void, (Game &g
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
     const u32 block = text - 0xCu;
-    if (block == &g_08D74FD0) {
+    if (block == &g_empty_string_sentinel) {
         return;
     }
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;

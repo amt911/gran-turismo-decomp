@@ -47,9 +47,9 @@ using namespace st_08B87440;
 GT_FUNCTION(0x08B87440u, stArray_destroy, Word, (Game &game, Ptr<stArray> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
+        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_of_stArray);
         gt_core_holder_destroy(game, address_of(object->holder));
-        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB7440);
+        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_of_stType);
     }
     return hModule_destroy_2(game, pointer_cast<hModule>(object));
 }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B8A7F8u, copy_halfword_range_2, Word, (Game &game, u32 first, u3
 
 // Returns the 64-bit constant stored at 0x08C88094.
 GT_FUNCTION(0x08B8C410u, get_constant_pair, DoubleWord, (Game &game)) {
-    return pair(method_08C88094[0u], g_08C88098);
+    return pair(method_08C88094[0u], g_constant_pair_second);
 }
 
 } // namespace gt::game

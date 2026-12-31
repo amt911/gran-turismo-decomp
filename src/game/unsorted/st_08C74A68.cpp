@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C75E68u, push_back_character_2, Word, (Game &game, Ptr<Object_08
     const Ptr<u8> buffer = self->f0;
     put(game, buffer - 4u, 0u);
     put(game, buffer - 0xCu, new_length);
-    buffer[new_length] = g_08CDBE28;
+    buffer[new_length] = g_text_terminator;
     return self;
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C76340u, replace_range_with_c_string, Word, (Game &game, Ptr<u32
 GT_FUNCTION(0x08C763A4u, construct_string_c_string_suffix, Word, (Game &game, Ptr<u32> self, u32 text, Ptr<u32> suffix)) {
     GT_FRAME(0x30u);
     const u32 text_length = gt_libc_strlen(game, text);
-    *self = table_08D774A4;
+    *self = table_shared_empty_string;
     const u32 suffix_length = word(game, *suffix - 0xCu);
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(self), text_length + suffix_length);
     func_08C75AF8(game, self, text, text_length);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C763A4u, construct_string_c_string_suffix, Word, (Game &game, Pt
 GT_FUNCTION(0x08C76488u, construct_string_character_suffix, Word, (Game &game, Ptr<u32> self, u32 raw_character, Ptr<u32> suffix)) {
     const u32 character = static_cast<u32>(static_cast<s8>(raw_character));
     GT_FRAME(0x30u);
-    *self = table_08D774A4;
+    *self = table_shared_empty_string;
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(self), word(game, *suffix - 0xCu) + 1u);
     func_08C7598C(game, self, 1u, character);
     append_string_object(game, pointer_cast<Object_08C75D90>(self), pointer_cast<Object_08C75D90_1>(suffix));

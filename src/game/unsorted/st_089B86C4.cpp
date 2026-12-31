@@ -40,13 +40,13 @@ namespace {
 // Releases a reference-counted string given its characters; the shared empty string at 0x08D74FD0 is never freed.
 static void release_string_069(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 // Reads one byte from `stream` through its virtual +8, with a temporary string in the caller's frame.
 static u32 read_byte_069(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 stream) {
     const u32 table = word(rt, stream);
-    put(rt, frame.at(8u), &g_08D74FDC);
+    put(rt, frame.at(8u), &g_empty_string_table);
     put(rt, frame.at(0xCu), 0xFFFFFFFFu);
     put(rt, frame.at(0x10u), frame.at(1u));
     put(rt, frame.at(4u), methods_08CCD9C0);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089B8A6Cu, remove_node_range, Word, (Game &game, Ptr<Object_089B88
         call_virtual(game, owner, 0x18Cu, {owner, node});
         if (node == last) break;
     }
-    lock_recursive_mutex(game, &g_08CF4C2C);
+    lock_recursive_mutex(game, &g_nested_lock_mutex);
     const Ptr<Object_08808D54> previous = first->prev_sibling;
     const Ptr<Object_08808D54> following = last->next_sibling;
     if (previous != 0u) {
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089B8A6Cu, remove_node_range, Word, (Game &game, Ptr<Object_089B88
         if (last == node) break;
         node = node->next_sibling;
     } while (node != 0u);
-    unlock_mutex_2(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
+    unlock_mutex_2(game, pointer_cast<Object_08B34584>(&g_nested_lock_mutex));
     while (true) {
         first->prev_sibling = 0u;
         const Ptr<Object_08808D54> next = first->next_sibling;
@@ -127,20 +127,20 @@ GT_FUNCTION(0x089B93ACu, mNodeGroup_enlist_class, Word, (Game &game, u32 initial
     GT_LOCAL(Object_08BFE5C8_2, local_8, 8u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF4C68, text_08CA5B00, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
-    func_0897D534(game, &g_08CF4C58, text_08CA5B00, 0x089B9D00u, 0x089B9CBCu);
+    ClassRecord_enlist(game, &g_node_group_class_record, text_08CA5B00, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
+    func_0897D534(game, &g_node_group_class_info, text_08CA5B00, 0x089B9D00u, 0x089B9CBCu);
 
     const u32 first_low = method_08C8C9E0[0u];
     const u32 first_high = g_08C8C9E4;
     local_8.f0 = first_low;
     local_8.f4 = first_high;
-    init_mnodegroup_global_node(game, &g_08CF4C94, text_08CA5B0C, &local_8);
+    init_mnodegroup_global_node(game, &g_node_group_global_node2, text_08CA5B0C, &local_8);
 
     const u32 second_low = method_08C8C9D8[0u];
     const u32 second_high = g_08C8C9DC;
     local_0.f0 = second_low;
     local_0.f4 = second_high;
-    return init_mnodegroup_global_node(game, &g_08CF4C84, text_08CA5B14, &local_0);
+    return init_mnodegroup_global_node(game, &g_node_group_global_node1, text_08CA5B14, &local_0);
 }
 
 // The first time (bit 5 of +0x60) it runs virtual +0x138 of self; then virtual +0x150(value) on every child of every node of
@@ -198,7 +198,7 @@ GT_FUNCTION(0x089BBF8Cu, mNode_dispatch_to_children, Void, (Game &game, Ptr<Obje
 // `stop`, argument 2) followed by the separator (argument 3), then the node's own name. Returns out.
 GT_FUNCTION(0x089BCE20u, build_node_path, Void, (Game &game, Ptr<u32> out, Ptr<Object_08808D54> node, Ptr<Object_08808D54> stop, Ptr<u8> separator)) {
     GT_FRAME(0x30u);
-    *out = pointer_cast<u32>(&g_08D74FDC);
+    *out = pointer_cast<u32>(&g_empty_string_table);
     const Ptr<Object_08808D54> child = node->parent;
     if (child != 0u && stop != child) {
         GT_LOCAL(u32, prefix, 4u);

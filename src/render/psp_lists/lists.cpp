@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B58D08u, set_draw_picture, Void, (Game &game, u32 picture, u32 p
     render_state->picture_row = row_width;
     render::write(address_command, width_command, format_command, region_start_command, region_end_command);
     const u32 flags = render_state->pending | Pending::ScreenOffset;
-    const float f0 = g_08CB6200, f1 = g_08CB6204;
+    const float f0 = g_draw_picture_f0, f1 = g_draw_picture_f1;
     render_state->f150 = f0;
     render_state->f160 = f1;
     render_state->pending = flags;
@@ -378,7 +378,7 @@ GT_FUNCTION(0x08B595C8u, write_screen_offset, Word, (Game &game, Ptr<render::Sta
     float y = self->f154;
     x = x + x_delta;
     y = y + y_delta;
-    const float scale = g_08CB6208;
+    const float scale = g_screen_offset_scale;
     const u32 base_y = self->screen_offset_y;
     x = hot::psp_mul(x, scale);
     y = hot::psp_mul(y, scale);

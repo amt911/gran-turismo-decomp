@@ -48,7 +48,7 @@ GT_FUNCTION(0x08918D88u, apply_shot_settings, Void, (Game &game, Ptr<Object_0891
     for (const auto &test : tests) {
         if ((source->flags & test[0]) != 0u) set(test[1]);
     }
-    const float global_scale = g_08C8A884;
+    const float global_scale = g_global_scale;
     working_value = hot::psp_mul(source->f1C, global_scale);
     destination->f80 = truncated(working_value);
     working_value = std::bit_cast<float>(0x3F800000u);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08918D88u, apply_shot_settings, Void, (Game &game, Ptr<Object_0891
 // byte +0x1E1 and it (/100 -> +0x3AC), byte +0x1E2 (/100 -> +0x3B0), 1 / (0.2778 * (byte +0x167 or 50)) -> +0x3B4, bytes +0x161 / +0x162
 // (/100 -> +0x3B8 / +0x3BC), and bytes +0x131 (pi/180 -> +0x3C8), +0x132 / +0x133 (0.01 -> +0x3C0 / +0x3C4).
 GT_FUNCTION(0x0895FE5Cu, load_scaled_table_values, Void, (Game &game, Ptr<World> self)) {
-    const Ptr<Object_0895FE5C_table> table = &g_08CDE508;
+    const Ptr<Object_0895FE5C_table> table = &g_settings_table;
     const auto as_float = [](u32 bits) { return static_cast<float>(static_cast<s32>(bits)); };
     float conversion_factor = std::bit_cast<float>(0x42C80000u); // 100
     float speed_kmh = std::bit_cast<float>(0x42480000u); // 50

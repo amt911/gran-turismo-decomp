@@ -33,8 +33,8 @@ GT_FUNCTION(0x08B862D8u, hException_destroy, Word, (Game &game, Ptr<hException> 
     GT_FRAME(0x20u);
     const u32 data = object->f14;
     const u32 representation = data - 0xCu;
-    object->method_table = methods_08CB7218;
-    if (representation != &g_08D74FD0) {
+    object->method_table = methods_of_hException;
+    if (representation != &g_empty_string_sentinel) {
         const s32 remaining = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B8782Cu, register_two_value_member, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08B88374u, mRootTransition_destroy, Word, (Game &game, Ptr<mRootTransition> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = methods_08CBAF98;
+        object->method_table = methods_of_mRootTransition;
         for (const u32 offset : {0x34u, 0x30u, 0x2Cu, 0x28u, 0x24u, 0x20u, 0x14u}) {
             gt_core_holder_destroy(game, object + offset);
         }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08B89054u, append_byte_string_in_place, Void, (Game &game, Ptr<Obj
         const Ptr<u8> representation = self->f0;
         put(game, representation - 4u, 0u);
         put(game, representation - 0xCu, total);
-        representation[total] = g_08CB7430;
+        representation[total] = g_narrow_string_terminator;
     }
 }
 

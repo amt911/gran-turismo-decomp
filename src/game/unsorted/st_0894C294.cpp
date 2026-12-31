@@ -159,7 +159,7 @@ GT_FUNCTION(0x0894F63Cu, update_current_entry_wheel_factors, Void, (Game &game, 
 GT_FUNCTION(0x0895064Cu, find_byte_in_table, Word, (Game &game, u32 value)) {
     const s32 wanted = static_cast<s8>(value);
     for (u32 index = 0u; index < 8u; ++index) {
-        if (s8_at(game, table_08CDE0A0 + index) == wanted) {
+        if (s8_at(game, table_byte_remap + index) == wanted) {
             return index;
         }
     }
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08958974u, update_feedback_offset, Void, (Game &game, Ptr<Car> obj
     if (motion->f8 == 0u) {
         return;
     }
-    const Ptr<Object_08958974_table> table = pointer_cast<Object_08958974_table>(&g_08CF34D0);
+    const Ptr<Object_08958974_table> table = pointer_cast<Object_08958974_table>(&g_feedback_settings);
     const float speed = state->speed;
     float gain = table->f60;
     float span = 0.0f;

@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C05DACu, Class_08CCF4A8_get_bound_string, Void, (Game &game, Ptr
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) {  // the shared empty string is not counted
+    if (header == &g_empty_string_sentinel) {  // the shared empty string is not counted
         return;
     }
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {

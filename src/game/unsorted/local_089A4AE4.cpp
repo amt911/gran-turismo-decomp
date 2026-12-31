@@ -22,7 +22,7 @@ namespace {
 // temporary's header (word - 0xC) is not the shared empty 0x08D74FD0, 0x08B60804(word - 4, -1) drops a reference and a
 // non-positive answer goes on to 0x08B8542C(word - 0xC, &byte). The v0/v1 of the consumer are also parked in the frame.
 void walk_list(Game &game, u32 self, u32 prepare, u32 head) {
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     GT_FRAME(0x50u);
     const u32 text = frame.at(0x4u);
     const u32 flag = frame.at(0x2u);

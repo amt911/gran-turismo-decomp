@@ -43,7 +43,7 @@ GT_FUNCTION(0x08ABBE00u, get_voice_from_holder, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08ABC318u, find_first_handler_result, Word, (Game &game, u32 self, u32 key_word)) {
     const u32 key = key_word & 0xFFu;
     GT_FRAME(0x10u);
-    Ptr<Object_08ABC318_node> node = g_08D7718C;
+    Ptr<Object_08ABC318_node> node = g_handlers_list_head;
     while (node != 0u) {
         const u32 object = node->f4;
         const u32 result = call_virtual(game, object, 0x24u, {object, self, key}).v0;
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08ABD79Cu, get_svn_revision, Word, (Game &game)) {
     Ptr<u8> cached = 0u;
     {
         GT_FRAME(0x10u);
-        Ptr<u8> object = g_08CFFADC;
+        Ptr<u8> object = g_svn_revision;
         if (object == 0u) {
-            object = get_string_or_default(game, text_08CB43D0, data_08CB43E4);
-            g_08CFFADC = object;
+            object = get_string_or_default(game, text_08CB43D0, data_svn_revision_default);
+            g_svn_revision = object;
             cached = object;
             if (object == 0u) {
                 return 0u;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08ABE778u, format_short_date_time, Void, (Game &game, u32 low, u32
     GT_LOCAL(u32, local_14, 0x14u);
     if ((low | high) == 0u) {
         frame.close();
-        libc_strncpy(game, buffer, table_08C906BC, size);
+        libc_strncpy(game, buffer, table_date_time_format, size);
         return;
     }
     const u64 both = convert_seconds_to_date_time(game, low, high);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08ABE778u, format_short_date_time, Void, (Game &game, u32 low, u32
     local_4 = time;
     local_10 = date;
     local_14 = time;
-    if (func_08B49688(game, g_08D69524->f0) != 0u)
+    if (func_08B49688(game, g_language_setting->f0) != 0u)
         { frame.close(); gt_libc_snprintf(game, buffer, size, text_08CB46A8, day, month, year, hour, minute); }
     else
         { frame.close(); gt_libc_snprintf(game, buffer, size, text_08CB468C, year, month, day, hour, minute); }
@@ -205,13 +205,13 @@ GT_FUNCTION(0x08AC0674u, create_and_open_object, Word, (Game &game, u32 self, u3
 
 // Forwards (a0, a1, a2) to 0x08AC2C8C with the global 0x08CFFB80 as its first argument.
 GT_FUNCTION(0x08AC0880u, forward_with_global_object, Word, (Game &game, u32 first, u32 second, Ptr<Object_08AC0880_2> third)) {
-    return func_08AC2C8C(game, &g_08CFFB80, first, second, third);
+    return func_08AC2C8C(game, &g_global_request_object, first, second, third);
 }
 
 // Forwards (a0, a1, a2, a3, fifth_word & 0xFF) to 0x08AC0F08 with the global 0x08CFFB80 as its first argument.
 GT_FUNCTION(0x08AC0A14u, submit_global_request, Word, (Game &game, u32 first, Ptr<Object_08AC04B4_4> second, u32 third, Ptr<Object_08AC0880_2> fourth, u32 fifth_word)) {
     const u32 fifth = fifth_word & 0xFFu;
-    return submit_request(game, &g_08CFFB80, first, second, third, fourth, fifth);
+    return submit_request(game, &g_global_request_object, first, second, third, fourth, fifth);
 }
 
 } // namespace gt::game

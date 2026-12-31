@@ -18,7 +18,7 @@ namespace {
 // Drops one reference to a string whose text starts at `text` (header 0xC bytes before); the shared empty string is left alone.
 void release_text(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
@@ -38,13 +38,13 @@ void parse_member(Game &game, u32 self, u32 source, Parse parse) {
     const u32 shortest = word(game, frame.at(wanted_length < name_length ? 0x10u : 0xCu));
     const u32 order = gt_libc_memcmp(game, name, wanted, shortest);
     const u32 difference = order != 0u ? order : name_length - wanted_length;
-    if (wanted - 0xCu != &g_08D74FD0) {
+    if (wanted - 0xCu != &g_empty_string_sentinel) {
         release_text(game, wanted);
         name = word(game, frame.at(8u));
     }
     release_text(game, name);
     if (difference != 0u) return;
-    put(game, frame.at(0x14u), &g_08D74FDC);
+    put(game, frame.at(0x14u), &g_empty_string_table);
     read_and_store_token(game, source, frame.at(0x14u));
     if (read_and_store_token(game, source, frame.at(0x14u)) == 0x101u) {
         const u32 target = word(game, self + 0xCu);

@@ -204,7 +204,7 @@ GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Obje
     self->f17C = 0u;
 
     GT_LOCAL(u32, first_holder, 8u);
-    Holder_copy_2(game, address_of(first_holder), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(first_holder), &g_empty_holder);
     const u32 first_object = first_holder;
     if (self + 0x180u != address_of(first_holder)) gt_core_holder_reset(game, self + 0x180u, first_object);
     gt_core_holder_destroy(game, &first_holder);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Obje
     if (target != 0u) mInterpolator_set_total_time(game, target, self->f188);
 
     GT_LOCAL(u32, second_holder, 4u);
-    func_089D8A68(game, address_of(second_holder), &g_08CF6ED8);
+    func_089D8A68(game, address_of(second_holder), &g_empty_holder);
     const u32 second_object = second_holder;
     if (self + 0x184u != address_of(second_holder)) gt_core_holder_reset(game, self + 0x184u, second_object);
     return gt_core_holder_destroy(game, &second_holder);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrol
     GT_LOCAL(u32, temporary, 0x14u);
     self->holder = 0u;
     self->second_child = 0u;
-    self->third_child = 0u;
+    self->f12C = 0u;
     self->second_widget = 0u;
     self->first_widget = 0u;
     Symbol_from_text(game, &name_a, text_08CA45A4);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrol
         if (node == skip) continue;
         if (self->second_child == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_a))) {
             self->second_child = node;
-            self->third_child = 0u;
+            self->f12C = 0u;
             func_08969160(game, &temporary);
             const Ptr<Object_08808D54> chosen = self->second_child;
             GT_LOCAL(Object_08A69B3C, field_name, 0u);
@@ -250,10 +250,10 @@ GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrol
             lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(chosen), address_of(temporary), address_of(field_name));
             Symbol_release(game, &field_name.symbol);
             const Ptr<Object_08808D54> text = temporary;
-            if (text != 0u) self->third_child = text;
+            if (text != 0u) self->f12C = text;
             gt_core_holder_destroy(game, &temporary);
-        } else if (self->third_child == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_b))) {
-            self->third_child = node;
+        } else if (self->f12C == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_b))) {
+            self->f12C = node;
         } else if (self->second_widget == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_c))) {
             self->second_widget = node;
         } else if (self->first_widget == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_d))) {

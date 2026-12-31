@@ -62,7 +62,7 @@ GT_FUNCTION(0x088BAE08u, decode_record_parameters, Void, (Game &game, Ptr<Object
     // A zero byte takes the default of the table at 0x08C89DC0.
     for (u32 i = 0u; i < 3u; ++i) {
         u32 value = record[i + 39u];
-        if (value == 0u) value = table_08C89DC0[i];
+        if (value == 0u) value = table_record_parameter_defaults[i];
         object->f88[i] = static_cast<float>(value);
     }
 

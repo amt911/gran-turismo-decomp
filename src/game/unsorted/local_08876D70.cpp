@@ -29,7 +29,7 @@ u32 sext(u32 value, unsigned bits) {
 
 void release_string(Game &game, u32 string, u32 frame_slot) {
     const u32 body = string - 0xCu;
-    if (body == data_08D75298) return;
+    if (body == data_shared_empty_cell) return;
     const u32 references = exchange_and_add(game, string - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) free_memory_3(game, body);
 }

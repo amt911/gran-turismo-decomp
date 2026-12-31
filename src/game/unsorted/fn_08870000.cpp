@@ -141,21 +141,21 @@ GT_FUNCTION(0x088711E8u, func_088711E8, Word, (Game &game, Ptr<Object_08870210> 
     const Ptr<Object_0886CBE8_1> object = static_cast<u32>(operator_new(game, 0xC0u));
     object->child = 0u;
     object->f84 = 0u;
-    object->text = table_08D752A4;
+    object->text = table_shared_text;
     object->f8C = 0u;
     object->angle = 0.0f;
     object->rate = 0.0f;
-    for (u32 index = 0u; index < 3u; ++index) object->pending_items[index].f8 = table_08D752A4;
+    for (u32 index = 0u; index < 3u; ++index) object->pending_items[index].f8 = table_shared_text;
     func_08B4E648(game, object);
     func_08B4E648(game, object + 0x40u);
     for (u32 index = 0u; index < 3u; ++index) object->pending_items[index].f0 = 0u;
     self->owner = object;
     u32 result = 0x08D70000u;
-    if (g_08D75360->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75360))) != 0u) {
-        g_08D75368 = methods_08CBF970;
-        result = static_cast<u32>(cxa_guard_release(game, &g_08D75360));
+    if (g_static_object_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_static_object_is_ready))) != 0u) {
+        g_static_object_methods = methods_08CBF970;
+        result = static_cast<u32>(cxa_guard_release(game, &g_static_object_is_ready));
     }
-    self->f10 = &g_08D75368;
+    self->f10 = &g_static_object_methods;
     return result;
 }
 
@@ -287,15 +287,15 @@ GT_FUNCTION(0x08871794u, func_08871794, Word, (Game &game, Ptr<Object_08871338> 
     third_entry->f14 = 0u;
     first_entry->f20 |= 4u;
     self->bound_holder = holder;
-    u32 result = static_cast<u32>(g_08D75370);
+    u32 result = static_cast<u32>(g_shared_object_is_ready);
     if (result == 0u) {
-        result = static_cast<u32>(cxa_guard_acquire(game, &g_08D75370));
+        result = static_cast<u32>(cxa_guard_acquire(game, &g_shared_object_is_ready));
         if (result != 0u) {
-            g_08D7537C = methods_08CBF9C8;
-            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75370)));
+            g_shared_object_methods = methods_08CBF9C8;
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_shared_object_is_ready)));
         }
     }
-    self->shared_object = &g_08D7537C;
+    self->shared_object = &g_shared_object_methods;
     return result;
 }
 
@@ -334,10 +334,10 @@ GT_FUNCTION(0x08872470u, func_08872470, Void, (Game &game, Ptr<Object_08872470> 
 // the function leaves through the `j` with v0 = out. The routes only reach the single call with the destination `out`.
 GT_FUNCTION(0x08872484u, Class_08CBFA00_build_view_matrix, Word, (Game &game, Ptr<Object_08872150> out, Ptr<Object_0886F0E0> obj)) {
     GT_FRAME(0x90u);
-    const u32 flags = obj->source_matrix->f100;
+    const u32 flags = obj->f5C->f100;
     if ((flags & 1u) != 0u && ((flags >> 1) & 1u) != 0u) {
         (void)Class_08CD72C0_build_look_at_from_fields(game, frame.at(0u), address_of(obj->view_matrix));
-        const u32 basis = obj->source_matrix + 0x130u;
+        const u32 basis = obj->f5C + 0x130u;
         (void)multiply_matrix4(game, frame.at(0x40u), frame.at(0u), basis);
         (void)copy_matrix4_vfpu(game, out, frame.at(0x40u));
     } else {
@@ -408,7 +408,7 @@ GT_FUNCTION(0x088725E4u, set_value_transition, Void, (Game &game, Ptr<Object_088
 
 // 0x088728B0: tail call copy_two_matrices(word(a0 + 0x5C), a0 + 0xC).
 GT_FUNCTION(0x088728B0u, func_088728B0, Void, (Game &game, Ptr<Object_0886F0E0> self)) {
-    copy_two_matrices(game, self->source_matrix, address_of(self->view_matrix));
+    copy_two_matrices(game, self->f5C, address_of(self->view_matrix));
 }
 
 GT_FUNCTION(0x08872940u, Class_08CBFA00_get_target_position, Word, (Game &game, Ptr<Object_08872150> output, Ptr<Object_08872940_1> self)) {
@@ -512,11 +512,11 @@ GT_FUNCTION(0x08873260u, set_item_flag_and_name, Void, (Game &game, Ptr<Object_0
     command->z = 0u;
     if (name == 0u || s8(*name) == 0) {
         const u32 local = frame.at(4u);
-        put(game, local, table_08D752A4);
+        put(game, local, table_shared_text);
         swap_string_data(game, local, self->pair_slot.f0 + 0x10Cu);
         const u32 value = word(game, local);
         const u32 inner = value - 0xCu;
-        if (inner != data_08D75298) {
+        if (inner != data_shared_empty_cell) {
             const u32 released = exchange_and_add(game, value - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(released) <= 0) free_memory_3(game, inner);
         }
@@ -584,9 +584,9 @@ GT_FUNCTION(0x08873634u, func_08873634, Word, (Game &game, Ptr<Object_08872150> 
     create_default_settings_2(game, address_of(obj->settings));
 
     const Ptr<Object_088725E4_packet> packet = address_of(obj->packet);
-    const Ptr<s8> table_flag = &g_08D75398;
-    const Ptr<u32> vt_b = &g_08D753AC;
-    const u32 name_a1 = table_08D752A4;
+    const Ptr<s8> table_flag = &g_table_flag_is_ready;
+    const Ptr<u32> vt_b = &g_shared_methods_table;
+    const u32 name_a1 = table_shared_text;
 
     obj->f14 = std::bit_cast<float>(0x40400000u);
     obj->f10 = 0u;

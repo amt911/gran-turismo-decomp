@@ -27,8 +27,8 @@ GT_FUNCTION(0x0884F734u, free_block_and_decrement_count, Word, (Game &game, u32 
         GT_FRAME(0x10u);
         gt_libc_free(game, block);
     }
-    const u32 count = g_08CE2CEC - 1u;
-    g_08CE2CEC = count;
+    const u32 count = g_setting_info_count - 1u;
+    g_setting_info_count = count;
     return count;
 }
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B29E88u, gt_game_crc32, Word, (Game &game, u32 initial, Ptr<u8> 
         do {
             const u32 byte = *Ptr<u8>{cursor};
             ++cursor;
-            crc = word(game, data_08CDA288 + ((byte ^ crc) & 0xFFu) * 4u) ^ (crc >> 8);
+            crc = word(game, data_crc32_byte_table + ((byte ^ crc) & 0xFFu) * 4u) ^ (crc >> 8);
         } while (end != cursor);
     }
     return ~crc;

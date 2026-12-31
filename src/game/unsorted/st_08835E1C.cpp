@@ -30,7 +30,7 @@ namespace {
 // Releases the string whose characters start at `characters` (header 0xC bytes before them), except the static empty one.
 static void release_string_011(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 header = characters - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -119,13 +119,13 @@ GT_FUNCTION(0x08836FD4u, access_value_by_name, Void, (Game &game, u32 out, u32, 
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0xCu);
         call_virtual(game, object, 0xCu, {text, object});
-        const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CE2BCC), word(game, text), 0xFFFFFFFFu);
+        const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_racesound_value_map), word(game, text), 0xFFFFFFFFu);
         const u32 characters = word(game, text);
         number->f0 = parsed;
         release_string_011(game.rt, game.ctx, characters, frame.at(1u));
         return;
     }
-    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CE2BCC), number->f0);
+    const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_racesound_value_map), number->f0);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), formatted, frame.at(2u));
@@ -146,13 +146,13 @@ GT_FUNCTION(0x0883728Cu, mRaceSound_setCameraSEVolume, Void, (Game &game, u32, s
     u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {address_of(first_text), object});
-    const u32 first = get_value_or_default(game, &g_08CE2BDC, first_text, 0xFFFFFFFFu);
+    const u32 first = get_value_or_default(game, &g_racesound_camera_se_volume_first_map, first_text, 0xFFFFFFFFu);
 
     const u32 second_text = frame.at(8u);
     object = args->f4;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {second_text, object});
-    const u32 second = get_value_or_default(game, &g_08CE2BD4, word(game, second_text), 0xFFFFFFFFu);
+    const u32 second = get_value_or_default(game, &g_racesound_camera_se_volume_second_map, word(game, second_text), 0xFFFFFFFFu);
 
     object = args->f8;
     if (object == 0u) gt_core_null_object_check(game);

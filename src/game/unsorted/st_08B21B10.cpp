@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B21B10u, construct_or_destroy_default_packet, Word, (Game &game,
             GT_FRAME(0x10u);
             reset_default_packet(game);
         }
-        return func_08B21928(game, table_08D68B74);
+        return func_08B21928(game, table_destroy_methods);
     }
     if (mode != 0u) {
         return 1u;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B21B10u, construct_or_destroy_default_packet, Word, (Game &game,
     {
         GT_FRAME(0x10u);
     }
-    return Class_08CD9518_destroy(game, table_08D68B74);
+    return Class_08CD9518_destroy(game, table_destroy_methods);
 }
 
 // (self): stores self+4 at self+0xF0, calls 0x08B21C64 with self, then stores the result at self+0xF4.
@@ -50,9 +50,9 @@ GT_FUNCTION(0x08B21C74u, cache_data_pointers, Void, (Game &game, Ptr<Object_08B2
 GT_FUNCTION(0x08B21CA4u, reset_default_packet, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        build_packet(game, pointer_cast<Object_08B215B8>(&g_08D68B7C), 0u, 0u, 0u, 0u);
+        build_packet(game, pointer_cast<Object_08B215B8>(&g_default_packet), 0u, 0u, 0u, 0u);
     }
-    cache_data_pointers(game, &g_08D68B7C);
+    cache_data_pointers(game, &g_default_packet);
 }
 
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),
@@ -100,19 +100,19 @@ GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> 
 GT_FUNCTION(0x08B23E50u, has_newer_path_match, Word, (Game &game, u32 value)) {
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, data_08D68C98);
+        gt_libc_page_heap_heap_lock(game, data_path_match_heap_lock);
         const u64 both = func_08B2E05C(game);
         const u32 answer_v0 = static_cast<u32>(both);
         const u32 answer_v1 = static_cast<u32>(both >> 32);
         u32 answer = 0u;
-        for (Ptr<Object_08B23E50_node> node = g_08D68C90; node != 0u; node = node->f8) {
+        for (Ptr<Object_08B23E50_node> node = g_path_match_node_head; node != 0u; node = node->f8) {
             const u32 answer_2 = is_newer_path_match(game, node->f0, value, answer_v0, answer_v1);
             if (answer_2 != 0u) {
                 answer = 1u;
                 break;
             }
         }
-        gt_libc_page_heap_heap_unlock(game, data_08D68C98);
+        gt_libc_page_heap_heap_unlock(game, data_path_match_heap_lock);
         return answer;
     }
 }

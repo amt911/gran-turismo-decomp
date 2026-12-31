@@ -96,7 +96,7 @@ GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Obj
     const u32 last = thousands - 10u * (thousands / 10u);
     std::array<float, 4> f;
     if (last != 0u) f = table_row(game, *list, last, 0x300u);
-    else f = record_floats(game, &g_08CE29F0);
+    else f = record_floats(game, &g_blank_display_record);
     set_texcoord_rect(game, window, 6u, f[0], f[1], f[2], f[3]);
     const u32 flags = self->f178->fE0 | 0x4000u;
     self->f178->fE0 = flags;

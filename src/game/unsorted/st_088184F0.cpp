@@ -49,7 +49,7 @@ static void destroy_with_member_302(Game &game, u32 object, u32 vtable) {
 
 // Destructor of the object in a0 (vtable 0x08CBE1F0): detaches the member at +0x18, then runs the base teardown.
 GT_FUNCTION(0x088184F0u, mCalendar_destroy_and_free, Void, (Game &game, Ptr<mCalendar> object)) {
-    destroy_with_member_302(game, object, methods_08CBE1F0);
+    destroy_with_member_302(game, object, methods_of_mCalendar);
 }
 
 // Builds a string into the holder a0: for a mode a1 below 3, the one made from 0x08CF6ED8; otherwise 0x08B1B2F4 of what the
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08818680u, MCalendar_dateToDay, Word, (Game &game, u32 destination
     GT_FRAME(0x30u);
     if (mode < 3) {
         GT_LOCAL(u32, temporary, 0u);
-        Holder_copy_2(game, address_of(temporary), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(temporary), &g_empty_holder);
         if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
         return gt_core_holder_destroy(game, &temporary);
     }
@@ -83,11 +83,11 @@ GT_FUNCTION(0x0881A7ACu, initialize_entry_table, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         object->id_high = 0xFFFFFFFFu;
-        object->entry_header[0u].f0 = count;
+        object->f0[0u].f0 = count;
         object->id_low = 0xFFFFFFFFu;
-        object->entry_header[0u].f4 = 0u;
-        object->entry_header[0u].f8 = 0u;
-        object->entry_header[0u].fC = 0u;
+        object->f0[0u].f4 = 0u;
+        object->f0[0u].f8 = 0u;
+        object->f0[0u].fC = 0u;
         gt_libc_memset(game, object + 0x34u, 0u, 0x190u);
         gt_libc_memset(game, address_of(object->f1C4), 0u, 0x190u);
         entries = allocate_aligned_with_retry(game, 0x10u, bytes);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0881B950u, add_unowned_colors_both_ways, Void, (Game &game, Ptr<Ob
 
 // Destructor of the object in a0 (vtable 0x08CBE450): same teardown as 0x088184F0.
 GT_FUNCTION(0x0881C378u, mCarCollection_destroy_and_free, Void, (Game &game, Ptr<Object_0881C378> object)) {
-    destroy_with_member_302(game, object, methods_08CBE450);
+    destroy_with_member_302(game, object, methods_of_mCarCollection);
 }
 
 // With a count a2 above 0, formats into the holder a0 the favourite of the object at *a3, picked by the number that the text
@@ -162,18 +162,18 @@ GT_FUNCTION(0x088209A0u, init_or_destroy_callback_globals, Word, (Game &game, u3
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            LightMutex_create(game, &g_08CE2AE0);
-            g_08CE2ADC = 0u;
-            g_08CE2AD8 = 0u;
+            LightMutex_create(game, &g_event_callback_mutex);
+            g_first_event_callback = 0u;
+            g_second_event_callback = 0u;
             return 0x08CE0000u;
         }
         if (mode != 0u || priority != 0xFFFFu) return 0xFFFFu;
-        for (Ptr<u32> slot = &g_08CE2AD8; slot <= &g_08CE2ADC; ++slot) {
+        for (Ptr<u32> slot = &g_second_event_callback; slot <= &g_first_event_callback; ++slot) {
             const u32 block = *slot;
             if (block != 0u) gt_core_object_release_weak(game, block);
         }
     }
-    return LightMutex_delete_mutex(game, &g_08CE2AE0);
+    return LightMutex_delete_mutex(game, &g_event_callback_mutex);
 }
 
 // Looks up the two objects for (a0, a1) and, when both exist, has 0x0899C764 build a value from them and a string made from
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08820D1Cu, post_event_to_callbacks, Void, (Game &game, u32 owner, 
     // The string's header is 12 bytes before its text; the shared empty one is not counted.
     const u32 text = word(game, name);
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 previous = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (previous <= 0) String_free_block(game, header);
     }

@@ -44,7 +44,7 @@ GT_FUNCTION(0x08936268u, get_selected_color_name, Word, (Game &game, Ptr<Object_
 // Calls virtual +4 of the object held in the global at 0x08CF298C (when there is one) and clears that global.
 GT_FUNCTION(0x089363BCu, destroy_global_object, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089363BC_global> global = pointer_cast<Object_089363BC_global>(&g_08CF298C);
+    const Ptr<Object_089363BC_global> global = pointer_cast<Object_089363BC_global>(&g_specdb_instance);
     const Ptr<Object_0883A3D4_result> object = global->f0;
     Ptr<Object_0883A3D4_result> result = object;
     if (object != 0u) {

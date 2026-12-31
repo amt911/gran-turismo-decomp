@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AA0528u, read_int_global_by_name, Void, (Game &game, Ptr<Object_
     const u32 handle = forward_to_global_object(game, &local_8);
     const u32 text = local_8;
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 remaining = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, header);
     }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08AA29A8u, func_08AA29A8, Word, (Game &game, Ptr<Object_08AA29A8> 
 GT_FUNCTION(0x08AA4330u, construct_with_fixed_string_2, Void, (Game &game, Ptr<Object_08AA4330> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 empty_rep = &g_08D74FD0;
+    const u32 empty_rep = &g_empty_string_sentinel;
     self->f4 = empty_rep + 0xCu;
     self->f0 = 0u;
     reserve_byte_string_capacity(game, address_of(self->f4), 0x80u);

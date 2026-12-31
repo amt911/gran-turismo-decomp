@@ -21,7 +21,7 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // that finds nothing stores a 0 byte at out and answers 0.
 GT_FUNCTION(0x08ABBE60u, find_effect_code_listener_entry, Word, (Game &game, Ptr<u8> out, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08ABBE60_node> node = g_08D7718C;
+    Ptr<Object_08ABBE60_node> node = g_handlers_list_head;
     u32 result = 0u;
     while (node != 0u) {
         const u32 object = node->f4;

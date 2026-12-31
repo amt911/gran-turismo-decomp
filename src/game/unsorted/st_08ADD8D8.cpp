@@ -30,15 +30,15 @@ using namespace st_08ADD8D8;
 // failure is reported through 0x08AD83B8.
 GT_FUNCTION(0x08ADDCD4u, get_available_entry, Word, (Game &game, s32 index, u32 report)) {
     GT_FRAME(0x10u);
-    constexpr Ptr<Object_08ADDCD4_table> table = pointer_cast<Object_08ADDCD4_table>(&g_08D40674);
+    constexpr Ptr<Object_08ADDCD4_table> table = pointer_cast<Object_08ADDCD4_table>(&g_settings_pool);
     if (index >= 0 && signed_of(table->f28 - 1u) >= index) {
         const Ptr<Object_08ADDF88> entry = table->f24 + static_cast<u32>(index) * 0x100u;
         if ((entry->flags & 1u) != 0u && (entry->node_flags[0u].f1 & 2u) == 0u && entry->stage <= 0) {
             return entry;
         }
     }
-    if (report != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
-        log_formatted_message(game, g_08CDFB44, text_08C90FE4, 0x5Bu, text_08C90FF0, report, static_cast<u32>(index));
+    if (report != 0u && (g_log_flags->f0 & 2u) != 0u) {
+        log_formatted_message(game, g_log_target, text_08C90FE4, 0x5Bu, text_08C90FF0, report, static_cast<u32>(index));
     }
     return 0u;
 }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AE2FE8u, release_active_record, Void, (Game &game, u32 self, u32
     GT_FRAME(0x10u);
     const Ptr<Object_08AE2FE8_after> node = get_active_record(game, self, 0u);
     if (node == 0u) return;
-    dispatch_message_by_code(game, self, &g_08CDFC6C);
+    dispatch_message_by_code(game, self, &g_active_record_release_message);
     const Ptr<Object_08AE2FE8_after> next = node->f0;
     node->fC = 0u;
     if (next != node) {
@@ -84,8 +84,8 @@ GT_FUNCTION(0x08AE2FE8u, release_active_record, Void, (Game &game, u32 self, u32
         previous->f0 = next;
         node->f0 = node;
     }
-    const Ptr<Object_08AE2FE8_after> head = g_08D40944;
-    node->f4 = pointer_cast<Object_08AE2FE8_after>(&g_08D40944);
+    const Ptr<Object_08AE2FE8_after> head = g_active_record_head;
+    node->f4 = pointer_cast<Object_08AE2FE8_after>(&g_active_record_head);
     head->f4 = node;
     const Ptr<Object_08AE2FE8_after> link = node->f4;
     node->f0 = head;
@@ -101,8 +101,8 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     const u32 counter = self->loop_count;
     if (signed_of(counter) < 0) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x275u, text_08C91508);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C9145C, 0x275u, text_08C91508);
         }
         return 1u;
     }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
         const s32 limit = slots->fEC;
         slot = limit < signed_of(answer);
         if (slot) {
-            const float share = psp_mul(slots->fF0, g_08CB6124);
+            const float share = psp_mul(slots->fF0, g_control_change_share);
             const u32 amount = static_cast<u32>(gt::trunc_word(share));
             const u32 total = self->clock;
             const Ptr<Object_08AE3708_current_entry> current_entry = self->current_entry;  // read again after the call
@@ -167,8 +167,8 @@ GT_FUNCTION(0x08AE417Cu, jump_to_position, Word, (Game &game, Ptr<Object_08AE367
         object->current_position = object->start_position + code;
         return 0u;
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x484u, text_08C91538, code);
+    if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C9145C, 0x484u, text_08C91538, code);
     }
     return 1u;
 }

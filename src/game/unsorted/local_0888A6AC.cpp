@@ -35,14 +35,14 @@ u32 make_block_120(Game &game, u32 out) {
     put(game, block + 0x11Cu, 0u);
     put(game, out, block);
     u32 answer = ((0x08D75E80u + 0x8000u) & 0xFFFF0000u);
-    if (g_08D75E70 == 0) {
-        answer = static_cast<u32>(cxa_guard_acquire(game, &g_08D75E70));
+    if (g_methods_table_is_ready == 0) {
+        answer = static_cast<u32>(cxa_guard_acquire(game, &g_methods_table_is_ready));
         if (answer != 0u) {
-            g_08D75E80 = methods_08CC1B18;
-            answer = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E70)));
+            g_methods_table = methods_08CC1B18;
+            answer = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_methods_table_is_ready)));
         }
     }
-    put(game, out + 4u, &g_08D75E80);
+    put(game, out + 4u, &g_methods_table);
     return answer;
 }
 

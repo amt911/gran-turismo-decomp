@@ -124,7 +124,7 @@ GT_FUNCTION(0x08BBD8CCu, Class_08CC4F20_release_counted_string, Void, (Game &gam
         return;
     }
     const u32 text = object->f0;
-    release_string_434(game.rt, game.ctx, text, &g_08D77498, 0x08C74884u, frame.at(0u));
+    release_string_434(game.rt, game.ctx, text, &g_empty_string_rep, 0x08C74884u, frame.at(0u));
     operator_delete(game, object);
 }
 
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08BBEB68u, Class_08CC4ED8_release_counted_string, Void, (Game &gam
         return;
     }
     const u32 text = object->f0;
-    release_string_434(game.rt, game.ctx, text, data_08D75298, 0x08B93554u, frame.at(0u));
+    release_string_434(game.rt, game.ctx, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
     operator_delete(game, object);
 }
 
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08BBF734u, destroy_named_list_range_2, Void, (Game &game, Ptr<Obje
         const u32 buffer = element->f4;
         if (buffer != 0u) gt_libc_free(game, buffer);
         const u32 text = element->f0;
-        release_string_434(game.rt, game.ctx, text, data_08D75298, 0x08B93554u, frame.at(0u));
+        release_string_434(game.rt, game.ctx, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
     }
 }
 

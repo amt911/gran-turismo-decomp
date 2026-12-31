@@ -70,7 +70,7 @@ GT_FUNCTION(0x08C77B74u, seek_to_position, Word, (Game &game, Ptr<Object_08C77B7
     u32 copied[6];
     for (unsigned i = 0u; i < 6u; ++i) copied[i] = word(game, frame.at(0x18u + i * 4u));
     const u32 field = object->f78;
-    const Ptr<u8> linked = object->buffer_base;
+    const Ptr<u8> linked = object->f94;
     pair->f0 = low;
     pair->f4 = high;
     object->f9C = linked;
@@ -78,8 +78,8 @@ GT_FUNCTION(0x08C77B74u, seek_to_position, Word, (Game &game, Ptr<Object_08C77B7
     object->fC = field;
     object->is_buffered = 0u;
     object->f82 = 0u;
-    object->buffer_end = linked;
-    object->begin = field;
+    object->fA0 = linked;
+    object->f4 = field;
     object->f8 = field;
     object->f14 = 0u;
     object->f10 = 0u;

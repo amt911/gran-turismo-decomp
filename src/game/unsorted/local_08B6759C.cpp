@@ -27,7 +27,7 @@ float apply_constant_mode(Game &game, float input) {
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     const float base = compute_base10_log(game, input);
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     if (mode == 0xFFFFFFFFu) return base;
     if (func_08B6ECB0(game, input) != 0u || !(input <= 0.0f)) return base;
     local_4 = text_08CB5E6C;
@@ -43,8 +43,8 @@ float apply_constant_mode(Game &game, float input) {
         local_18 = g_08CB6610;
         local_1C = g_08CB6614;
     } else {
-        local_18 = g_08C96690;
-        local_1C = g_08C96694 ^ 0x80000000u;
+        local_18 = g_math_constant_low;
+        local_1C = g_math_constant_high ^ 0x80000000u;
     }
     u32 code = 0u;
     if (input != 0.0f) {

@@ -23,7 +23,7 @@ GT_FUNCTION(0x08B3A6ACu, build_object_1_0_with_hook, Void, (Game &game, u32 firs
     {
         GT_FRAME(0x10u);
         func_08B3DF80(game);
-        hook = g_08D694EC;
+        hook = g_build_object_1_hook;
           // the upper half of the hook's address
     }
     if (hook != 0u) call_address(game, hook, {first, second, 0u});

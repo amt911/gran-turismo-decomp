@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
     const u32 aligned = (bytes + 3u) & ~3u;  // s0
     const Ptr<render::List> list = render_state->list;   // t3
     const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : aligned) >> 2);  // bytes
-    g_08D6CDE4 = list + 8u;
+    g_palette_copy_list = list + 8u;
     u32 offset = 3u;       // t0
     u32 closing = 2u;      // v0
     if (signed_of(count) > 0) {
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
     set_palette(game, second, 3u, 0x10u);
     PspLists_set_texture_size(game, 0u, 0x20u, 0x20u);
     PspLists_set_texture_offset(game, 0.0f, 0.0f);
-    const float scale = g_08CB6198;
+    const float scale = g_palette_copy_scale;
     const float aligned_byte_count = static_cast<float>(signed_of(aligned)), copy_count = static_cast<float>(signed_of(count));
     PspLists_set_texture_scale(game, hot::psp_mul(aligned_byte_count, scale), hot::psp_mul(copy_count, scale));
     for (const auto [state, value] : {std::pair<u32, u32>{9u, 0u}, {0xDu, 0u}, {8u, 0u}, {0x10u, 0u}, {0xEu, 0u}, {0xFu, 0xFFu}, {5u, 1u}, {6u, 1u}, {4u, 1u}, {3u, 1u}})
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
 // (top byte, low 24 bits) and the terminating 0xCC000000. v0 = 0xCC000000, v1 = the new write pointer.
 // Branches the routes do not take (checked against the asm by hand): none, the function is straight-line.
 GT_FUNCTION(0x08B54694u, PspLists_copy_palettes, Void, (Game &game, u32 from, u32 to)) {
-    const u32 copy_list = g_08D6CDE4;
+    const u32 copy_list = g_palette_copy_list;
     const u32 second = render::command(Command::CopyFromWidth, ((from >> 24) << 16) | 0x100u);
     const u32 fourth = render::command(Command::CopyToWidth, ((to >> 24) << 16) | 0x10u);
     const u32 fifth = render::base_of(copy_list);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B54760u, set_level_size_log2s, Void, (Game &game, u32 entry, u32
 // i = 0xC0..0xCA at +0x18 onwards, the byte at +0x15 = 0xFF and at +0xD = 1. v0 = -1, v1 = 1, f0 = the float.
 GT_FUNCTION(0x08B547B4u, construct_render_command_block, Void, (Game &game, Ptr<Object_08AF6D2C_1> self)) {
     const Ptr<Object_08B5596C_2> table = address_of(self->option_table);
-    const float constant = g_08CB619C;
+    const float constant = g_render_command_constant;
     self->fC = constant;
     self->list = 0u;
     self->f8 = constant;

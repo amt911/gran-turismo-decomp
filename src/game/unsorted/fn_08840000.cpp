@@ -144,25 +144,25 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
     gt_core_holder_destroy(game, &list);
     const u32 buffer = name;
     const u32 object = buffer - 0xCu;
-    if (object == &g_08D74FD0) return;
+    if (object == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, object);
 }
 
 GT_FUNCTION(0x08841738u, mReplayInfo_the_class, Word, (Game &game)) {
-    return g_08CE2C38;
+    return g_mreplayinfo_class;
 }
 
 GT_FUNCTION(0x08841744u, mReplayInfo_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2C38 = result;
+    g_mreplayinfo_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08841768u, mReplayInfo_forget_class, Word, (Game &game)) {
-    g_08CE2C38 = 0u;
-    return ((data_08CEAC38) & 0xFFFF0000u);
+    g_mreplayinfo_class = 0u;
+    return ((data_replay_info_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08841774u, mReplayInfo_holder_class, Word, (Game &game)) {
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08841784u, mReplayInfo_enlist_class, Word, (Game &game, u32 phase,
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C24, text_08C9C528, 0x1Cu, 0x08841744u, 0x08842CACu, 0x08841768u);
+        return ClassRecord_enlist(game, &g_replay_info_class_record, text_08C9C528, 0x1Cu, 0x08841744u, 0x08842CACu, 0x08841768u);
     }
     return 0xFFFFu;
 }
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08841808u, mReplayInfo_take_or_empty, Word, (Game &game, Ptr<u32> 
 GT_FUNCTION(0x088418F4u, mReplayInfo_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mReplayInfo_take_or_empty(game, self, argument_value);
 }
@@ -240,7 +240,7 @@ GT_FUNCTION(0x088418F4u, mReplayInfo_holder_from_2, Word, (Game &game, Ptr<u32> 
 // runs with self->+0x14 and both words are cleared; SlotObject_destroy(self); tail jump to free_memory(self, 0x1C, 4).
 GT_FUNCTION(0x08841A60u, mReplayInfo_destroy_and_free, Void, (Game &game, Ptr<mReplayInfo> self)) {
     GT_FRAME(0x10u);
-    self->method_table = methods_08CBD9A8;
+    self->method_table = methods_of_mReplayInfo;
     const u32 object = self->handle.f4;
     if (object != 0u) {
         call_virtual(game, object, 0u, {object, self->handle.f0});
@@ -469,7 +469,7 @@ GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u3
     const auto release = [&](u32 string_slot, u32 scratch) {
         const u32 data = word(game, frame.at(string_slot));
         const u32 header = data - 0xCu;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) String_free_block(game, header);
         }
@@ -547,13 +547,13 @@ GT_FUNCTION(0x08843230u, mReplayInfo_construct, Void, (Game &game, Ptr<mReplayIn
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBD9A8;
+    self->method_table = methods_of_mReplayInfo;
     const Ptr<Object_0888EC10> member = static_cast<u32>(operator_new(game, 0x8u));
     create_object_and_get_singleton(game, member);
     self->handle.f0 = member;
     const Ptr<Object_08843230_handle> handle = address_of(self->handle);
-    const Ptr<s8> guard = table_08D75180;
-    const Ptr<u32> object = table_08D75188;
+    const Ptr<s8> guard = table_replay_info_is_ready;
+    const Ptr<u32> object = table_replay_info_instance;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
@@ -593,19 +593,19 @@ GT_FUNCTION(0x08843370u, mReplayInfo_new_object_2, Word, (Game &game, Ptr<u32> s
 }
 
 GT_FUNCTION(0x088433C0u, mRaceBuildParameter_the_class, Word, (Game &game)) {
-    return g_08CE2C54;
+    return g_mracebuildparameter_class;
 }
 
 GT_FUNCTION(0x088433CCu, mRaceBuildParameter_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2C54 = result;
+    g_mracebuildparameter_class = result;
     return result;
 }
 
 GT_FUNCTION(0x088433F0u, mRaceBuildParameter_forget_class, Word, (Game &game)) {
-    g_08CE2C54 = 0u;
-    return ((data_08CEAC54) & 0xFFFF0000u);
+    g_mracebuildparameter_class = 0u;
+    return ((data_race_build_parameter_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x088433FCu, mRaceBuildParameter_holder_class, Word, (Game &game)) {
@@ -625,7 +625,7 @@ GT_FUNCTION(0x08843414u, mRaceBuildParameter_enlist_class, Word, (Game &game, u3
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2C40, text_08C9C78C, 0x1Cu, 0x088433CCu, 0x08844174u, 0x088433F0u);
+        return ClassRecord_enlist(game, &g_race_build_parameter_class_record, text_08C9C78C, 0x1Cu, 0x088433CCu, 0x08844174u, 0x088433F0u);
     }
     return 0xFFFFu;
 }
@@ -659,7 +659,7 @@ GT_FUNCTION(0x088434F4u, func_088434F4, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x088435A8u, mRaceBuildParameter_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mRaceBuildParameter_take_or_empty(game, out, source);
 }
 
@@ -702,7 +702,7 @@ GT_FUNCTION(0x08843924u, MRaceBuildParameter_setDefault, Word, (Game &game, u32,
 GT_FUNCTION(0x08843A60u, mRaceBuildParameter_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mRaceBuildParameter_take_or_empty(game, self, argument_value);
 }

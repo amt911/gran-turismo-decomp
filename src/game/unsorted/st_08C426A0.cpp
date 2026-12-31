@@ -149,7 +149,7 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
             const Ptr<Object_08AF6474_2> owner = context->bytecode;
             pick = signed_of(call_virtual(game, owner, 0x10u, {owner, selector}).v0);
         } else if (selector == 0x2710u) {
-            if (g_08D472B0 == 1u) {
+            if (g_script_mode == 1u) {
                 pick = 1;
             } else if (mode == 5u) {
                 pick = 2;
@@ -161,9 +161,9 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
                 pick = 2;
             }
         } else if (selector == 0x2712u) {
-            if (g_08D47268 == 0u) {
+            if (g_range_high == 0u) {
                 pick = 1;
-            } else if (g_08D47264 == 1u) {
+            } else if (g_range_low == 1u) {
                 pick = 2;
             }
         }
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
         // A switch on a computed level; the operands are three words and a scale.
         float level = 0.0f;
         u32 position = operand;
-        if (g_08CE0A0D != 0u) {
+        if (g_display_command_flag != 0u) {
             const Ptr<Object_08AF6474_2> owner = context->bytecode;
             Ptr<u32> values = 0u;
             if (owner != 0u) values = call_virtual(game, owner, 0x14u, {owner, extra}, {level}).v0;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_08
             }
             const u32 scale_at = at + 0xDu;
             const float scale = float_of(unaligned_word(game, scale_at));
-            const u32 table = g_08CE0A08;
+            const u32 table = g_size_on_screen_scale;
             const float factor = render::size_on_screen_with(game, values, table);
             level = psp_mul(psp_mul(factor, scale), 1000.0f);
             position = cursor->f0;

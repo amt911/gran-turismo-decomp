@@ -26,7 +26,7 @@ namespace {
 // Drops one reference of the string at `text` and frees its block (at text - 0xC) with the last one; the empty string stays.
 void drop_string(Game &game, u32 text) {
     const u32 block = text - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     const u32 left = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
     if (signed_of(left) <= 0) String_free_block(game, block);
 }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Pt
     if (node == list) {
         if (ready_holder(game, self) == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
-        Symbol_copy(game, &key, &g_08CF6F08);
+        Symbol_copy(game, &key, &g_hclass_key);
         const Ptr<Object_08A930E8_found> found = find_symbol_table_lower_bound(game, container, &key);
         Ptr<Object_08A930E8_found> placed = found;
         if (found == container + 4u || key < found->f10) {

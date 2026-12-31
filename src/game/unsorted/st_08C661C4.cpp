@@ -48,10 +48,10 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
     const Saved callers(rt, ctx, frame, {{21u, 0x144u}, {19u, 0x13Cu}, {31u, 0x14Cu}, {22u, 0x148u}, {20u, 0x140u},
                                          {18u, 0x138u}, {17u, 0x134u}, {16u, 0x130u}});
     put8(rt, self + 0x64u, 1u);
-    const u32 index = call(rt, ctx, 0x08B5C2B0u, {&g_08D77484});
+    const u32 index = call(rt, ctx, 0x08B5C2B0u, {&g_number_format_facet});
     const u32 holder = word(rt, source);
     u32 facet = 0u;
-    u32 empty = &g_08D77498;  // header of the shared empty string
+    u32 empty = &g_empty_string_rep;  // header of the shared empty string
     bool found = false;
     const bool in_range = index < word(rt, holder + 8u);
     if (in_range) facet = word(rt, word(rt, holder + 4u) + index * 4u);
@@ -104,9 +104,9 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, self + 0x25u, call_virtual(rt, ctx, facet, 0xCu, {facet}));
 
     const u32 ctype = call(rt, ctx, 0x08B64C80u, {source});
-    const u32 out_digits = word(rt, &g_08CE0E10);
+    const u32 out_digits = word(rt, &g_number_punctuation_source);
     widen_zr903(rt, ctx, ctype, out_digits, out_digits + 0x24u, self + 0x26u, frame.at(0x24u), frame.at(0x124u));
-    const u32 in_digits = word(rt, &g_08CE0E14);
+    const u32 in_digits = word(rt, &g_number_punctuation);
     widen_zr903(rt, ctx, ctype, in_digits, in_digits + 0x1Au, self + 0x4Au, frame.at(0x24u), frame.at(0x124u));
 }
 

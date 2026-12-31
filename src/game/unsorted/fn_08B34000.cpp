@@ -24,11 +24,11 @@ using namespace structured;
 // --- 0x08B34060: the same for the state at 0x08D69274, plus a registration call -----------------------------------------------
 GT_FUNCTION(0x08B34060u, register_memory_stick_callback_once, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    const s32 existing = static_cast<s32>(g_08D69274);
+    const s32 existing = static_cast<s32>(g_memory_stick_callback_handle);
     if (existing > 0) return;
     const u32 created = create_callback_on_owner_thread(game, text_08CB54F0, 0x08B34270u, 0u);
     put(game, frame.at(0u), created);
-    g_08D69274 = created;
+    g_memory_stick_callback_handle = created;
     platform::devctl(game, text_08CB54FC, 0x02415821u, frame.at(0u), 4, 0u, 0);
 }
 
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B3412Cu, func_08B3412C, Word, (Game &game)) {
 GT_FUNCTION(0x08B34158u, register_static_power_listener, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return register_power_listener(game, &g_08D69260, 0x08B3419Cu, 0u);
+    return register_power_listener(game, &g_power_listener_object, 0x08B3419Cu, 0u);
 }
 
 // For events in bits 16-19: counts them under a lock and flips the sign of the flag's copy.
@@ -50,9 +50,9 @@ GT_FUNCTION(0x08B3419Cu, handle_power_event_2, Void, (Game &game, u32 events)) {
     GT_LOCAL(Object_08B2C2C8, lock, 0u);
     func_08B34DA8(game, &lock);
     enter_critical_section(game, &lock);
-    const u32 count = g_08D69270 + 1u;
+    const u32 count = g_power_mode_event_count + 1u;
     const u32 previous = g_08CE0DA0;
-    g_08D69270 = count;
+    g_power_mode_event_count = count;
     g_08CE0DA0 = static_cast<s32>(previous) < 0 ? 0u - count : count;
     leave_critical_section(game, &lock);
     func_08B34DA0(game);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B3433Cu, get_memory_stick_capacity, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08B34490u, create_mutex_2, Word, (Game &game, Ptr<Object_08B34490> self)) {
     self->f24 = 0u;
     self->f20 = 0u;
-    return platform::create_lw_mutex(game, self, data_08C93B48, 0x200u, 0, 0u);
+    return platform::create_lw_mutex(game, self, data_mutex_name, 0x200u, 0, 0u);
 }
 
 // create_mutex_3(this): this[0x24] = this[0x20] = 0 and the import sceKernelCreateLwMutex(this, D_08C93B48, 0x200, 0, 0) as the tail call (its results are the stub's).
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B34490u, create_mutex_2, Word, (Game &game, Ptr<Object_08B34490>
 GT_FUNCTION(0x08B344B0u, create_mutex_3, Word, (Game &game, Ptr<Object_08ACD7F4_1> self)) {
     self->f24 = 0u;
     self->f20 = 0u;
-    return platform::create_lw_mutex(game, self, data_08C93B48, 0x200u, 0, 0u);
+    return platform::create_lw_mutex(game, self, data_mutex_name, 0x200u, 0, 0u);
 }
 
 GT_FUNCTION(0x08B344D0u, func_08B344D0, Word, (Game &game, u32 mutex)) {
@@ -377,7 +377,7 @@ GT_FUNCTION(0x08B34DC0u, is_headphone_connected, Word, (Game &game)) {
 // 08B35184: walks the global list at 0x08D69408; each node's array gets 08C7A938 per element, then the node's own call.
 // v0 is the last callee's answer, or the high half of the list address when the list is empty.
 GT_FUNCTION(0x08B35184u, free_all_memory_blocks, Word, (Game &game)) {
-    constexpr u32 kHead = &g_08D69408;
+    constexpr u32 kHead = &g_memory_block_list_head;
     u32 result = 0x08D70000u;
     {
         GT_FRAME(0x20u);
@@ -408,14 +408,14 @@ GT_FUNCTION(0x08B35214u, func_08B35214, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B35220u, func_08B35220, Void, (Game &game, u32 value, u32 a1)) {
-    g_08D694C4 = value;
-    g_08D694C0 = a1;
+    g_reserved_region_base = value;
+    g_reserved_region_size = a1;
 }
 
 GT_FUNCTION(0x08B35238u, clear_reserved_region, Void, (Game &game, u32 skip_reset)) {
     if (skip_reset != 0u) return;
-    g_08D694C4 = 0u;
-    g_08D694C0 = 0u;
+    g_reserved_region_base = 0u;
+    g_reserved_region_size = 0u;
 }
 
 // get_available_memory_size(): v0 = func_08C7A948() - 0x2800, or 0 when that value is below 0x2800 (unsigned).

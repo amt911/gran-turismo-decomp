@@ -114,7 +114,7 @@ GT_FUNCTION(0x0880D054u, Class_08CBCD10_copy_entry_data_by_path, Word, (Game &ga
     // Releases the temporary string: its header is 0xC below the characters, the use count 4 below; the empty one is static.
     const u32 characters = local_4;
     const u32 header = characters - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0880F1F4u, mRaceDisplayFace_setRemainMaxTime, Void, (Game &game, u
 GT_FUNCTION(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CB97A8;
+        self->method_table = methods_of_mRaceDisplayFace;
         self->second_method_table = methods_08CB99E0;
         const u32 holder = self->holder;
         if (holder != 0u) {
@@ -167,7 +167,7 @@ GT_FUNCTION(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceD
 GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRaceDisplayFace> self)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = methods_08CB97A8;
+    self->method_table = methods_of_mRaceDisplayFace;
     self->second_method_table = methods_08CB99E0;
     const Ptr<Object_0880FCD8_state> state = static_cast<u32>(operator_new(game, 0x2E0u));
     state->f0 = 0u;
@@ -192,8 +192,8 @@ GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRac
     state->f2C8 = 0u;
     Holder_make_empty(game, state + 0x2D8u);
     self->state = state;
-    init_static_holder_301(game.rt, game.ctx, &g_08D75108, &g_08D75110, methods_08CBCFE8, 0u);
-    self->holder = &g_08D75110;
+    init_static_holder_301(game.rt, game.ctx, &g_race_display_face_is_ready, &g_race_display_face_methods, methods_08CBCFE8, 0u);
+    self->holder = &g_race_display_face_methods;
 }
 
 // Packs the arguments (registers and four stack words) into a 0x20-byte record and hands it to 0x08818168.

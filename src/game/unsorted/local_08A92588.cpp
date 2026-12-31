@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A92588u, hClass_find_or_create_entry, Word, (Game &game, Ptr<Obj
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_14, 0x14u);
-    if (*key == g_08CF6F08) {
+    if (*key == g_hclass_key) {
         const Ptr<Object_08808D54> root = word(game, map + 0x38u);
         Ptr<Object_08808D54> chosen = 0u;
         if (root != 0u && root->f4 != 0u) chosen = root;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A92588u, hClass_find_or_create_entry, Word, (Game &game, Ptr<Obj
     func_08A7D708(game, map, out, key);
     const u32 existing = out->f0;
     if (existing != 0u) return existing;
-    if (*key == g_08CF6F14) return 0x08CF0000u;
+    if (*key == g_method_symbol) return 0x08CF0000u;
     const Ptr<Object_08808D54> node = word(game, map + 0x38u);
     if (node == 0u) return 0x08CF0000u;
     if (node->f4 == 0u) return 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A92588u, hClass_find_or_create_entry, Word, (Game &game, Ptr<Obj
 // of the flagged records, then ends in 0x08B7ADCC on the record chain.
 GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> arena)) {
     GT_FRAME(0x20u);
-    if (g_08CE0E60 == arena) return;
+    if (g_default_thread_data == arena) return;
     const Ptr<Object_08B7AE14_block> block = arena->block;
     if (block != 0u) {
         block->f4 = arena->f44;

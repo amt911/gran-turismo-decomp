@@ -26,7 +26,7 @@ using namespace structured;
 
 namespace {
 
-void release_cell(Game &game, u32 data, u32 flag, u32 empty_cell = &g_08D74FD0, u32 dispose = 0x08B8542Cu) {
+void release_cell(Game &game, u32 data, u32 flag, u32 empty_cell = &g_empty_string_sentinel, u32 dispose = 0x08B8542Cu) {
       // the delay slot of the beq
     if (data - 0xCu == empty_cell) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);

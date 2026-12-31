@@ -52,7 +52,7 @@ void guarded_static_object(Game &game, u32 guard, u32 object, u32 source, u32 si
 
 // func_XXXXXXXX (guarded static object): see guarded_static_object (guard, object, source, size, constructor, vtable, registrar).
 GT_FUNCTION(0x08B9FA50u, func_08B9FA50, Void, (Game &game)) {
-    guarded_static_object(game, data_08D75448, data_08D75B9C, text_08CA0184, 1004u, 0x08B9FA0Cu, methods_08CC0EF8, 0x08B9E3B8u);
+    guarded_static_object(game, data_static_object_record_1, data_08D75B9C, text_08CA0184, 1004u, 0x08B9FA0Cu, methods_08CC0EF8, 0x08B9E3B8u);
 }
 
 GT_FUNCTION(0x08BA1498u, func_08BA1498, Void, (Game &game)) {
@@ -68,15 +68,15 @@ GT_FUNCTION(0x08BA1678u, func_08BA1678, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BA1964u, func_08BA1964, Void, (Game &game)) {
-    guarded_static_object(game, data_08D75450, data_08D75C48, text_08CA01D4, 988u, 0x08BA1920u, methods_08CC0C90, 0x08B9E328u);
+    guarded_static_object(game, data_static_object_record_2, data_08D75C48, text_08CA01D4, 988u, 0x08BA1920u, methods_08CC0C90, 0x08B9E328u);
 }
 
 GT_FUNCTION(0x08BA1AB8u, func_08BA1AB8, Void, (Game &game)) {
-    guarded_static_object(game, data_08D75490, data_08D75C58, text_08CA01E4, 32u, 0x08BA1A74u, methods_08CC0750, 0x08B9E328u);
+    guarded_static_object(game, data_static_object_record_3, data_08D75C58, text_08CA01E4, 32u, 0x08BA1A74u, methods_08CC0750, 0x08B9E328u);
 }
 
 GT_FUNCTION(0x08BA1BA8u, func_08BA1BA8, Void, (Game &game)) {
-    guarded_static_object(game, data_08D75498, data_08D75C68, text_08CA01E8, 4u, 0x08BA1B64u, methods_08CC0550, 0x08B9E328u);
+    guarded_static_object(game, data_static_object_record_4, data_08D75C68, text_08CA01E8, 4u, 0x08BA1B64u, methods_08CC0550, 0x08B9E328u);
 }
 
 GT_FUNCTION(0x08BA1E24u, func_08BA1E24, Void, (Game &game)) {
@@ -104,19 +104,19 @@ GT_FUNCTION(0x08BA22D4u, func_08BA22D4, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BC53B0u, init_static_object_four, Void, (Game &game)) {
-    guarded_static_object(game, data_08D761E0, data_08D76720, text_08CA0E04, 4u, 0x08BC536Cu, methods_08CC4D68, 0x08BC5250u);
+    guarded_static_object(game, data_static_object_four_is_ready, data_static_object_four_storage, text_08CA0E04, 4u, 0x08BC536Cu, methods_08CC4D68, 0x08BC5250u);
 }
 
 GT_FUNCTION(0x08BC5480u, init_static_object_eight, Void, (Game &game)) {
-    guarded_static_object(game, data_08D761D8, data_08D76730, text_08CA0E08, 8u, 0x08BC543Cu, methods_08CC4DB8, 0x08BC5250u);
+    guarded_static_object(game, data_static_object_eight_is_ready, data_static_object_eight_storage, text_08CA0E08, 8u, 0x08BC543Cu, methods_08CC4DB8, 0x08BC5250u);
 }
 
 GT_FUNCTION(0x08BC5550u, init_static_object_once, Void, (Game &game)) {
-    guarded_static_object(game, data_08D761D0, data_08D76740, text_08CA0E10, 12u, 0x08BC550Cu, methods_08CC4E08, 0x08BC5250u);
+    guarded_static_object(game, data_static_object_once_is_ready, data_static_object_once_storage, text_08CA0E10, 12u, 0x08BC550Cu, methods_08CC4E08, 0x08BC5250u);
 }
 
 GT_FUNCTION(0x08BC5C54u, init_static_object_once_2, Void, (Game &game)) {
-    guarded_static_object(game, data_08D76200, data_08D7679C, text_08CA0E58, 16u, 0x08BC5C10u, methods_08CC49D8, 0x08BC5AE0u);
+    guarded_static_object(game, data_object_once_2_is_ready, data_object_once_2_storage, text_08CA0E58, 16u, 0x08BC5C10u, methods_08CC49D8, 0x08BC5AE0u);
 }
 
 GT_FUNCTION(0x08BCB55Cu, init_36byte_static_object, Void, (Game &game)) {

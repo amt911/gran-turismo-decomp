@@ -922,11 +922,11 @@ GT_FUNCTION(0x0886309Cu, release_screen_resources, Void, (Game &game, Ptr<Object
         }
         self->f3FEC[i].f0 = 0;
         // The shared empty object, made on first use.
-        if (g_08D75220 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75220)) != 0) {
-            g_08D7525C = methods_08CBF338;
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75220));
+        if (g_screen_resources_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_screen_resources_is_ready)) != 0) {
+            g_screen_resources_methods = methods_08CBF338;
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_screen_resources_is_ready));
         }
-        self->f3FEC[i].f4 = &g_08D7525C;
+        self->f3FEC[i].f4 = &g_screen_resources_methods;
     }
     virtual_call(pointer_cast<Object_0886309C_object_virtual_call>(self->f94), 0x10);
     virtual_call(pointer_cast<Object_0886309C_object_virtual_call>(self->f94), 0);
@@ -1065,7 +1065,7 @@ GT_FUNCTION(0x08863D58u, reset_and_share_held_members, Void, (Game &game, Ptr<Ob
         reset_held_members(game, self->state);
     }
     const Ptr<Object_0885F3C0> child = self->state;
-    copy_shared_members(game, child->source, address_of(child->shared_members));
+    copy_shared_members(game, child->f5AC, address_of(child->shared_members));
 }
 
 } // namespace gt::game

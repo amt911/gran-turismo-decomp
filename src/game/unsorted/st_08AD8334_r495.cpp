@@ -54,7 +54,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     GT_LOCAL(Object_08ADB33C_2, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     constexpr u32 kFile = text_08C90D44;
-    constexpr u32 kList = &g_08D40634;
+    constexpr u32 kList = &g_listed_record_list;
     constexpr u32 kLogFile = text_08C90DB0;
     constexpr u32 kLogAccept = text_08C90D94;
     constexpr u32 kLogBlock = text_08C90D7C;
@@ -69,23 +69,23 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
         node->next = node;
     };
     if ((self & 0xFu) != 0u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u)
-            log_formatted_message(game, g_08CDFB40->f0, kFile, 0x12Eu, kLogFile, self);
+        if ((g_log_flags->f0 & 1u) != 0u)
+            log_formatted_message(game, g_logger->f0, kFile, 0x12Eu, kLogFile, self);
         return 0xFFFFFFFFu;
     }
     if (check_sgxd_tag(game, address_of(self->f0)) == 0u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u)
-            log_formatted_message(game, g_08CDFB40->f0, kFile, 0x136u, kLogAccept, self);
+        if ((g_log_flags->f0 & 1u) != 0u)
+            log_formatted_message(game, g_logger->f0, kFile, 0x136u, kLogAccept, self);
         return 0xFFFFFFFFu;
     }
     call_enter_hook(game);
-    const Ptr<Object_08ADD2C4_1> head = g_08D40648;
+    const Ptr<Object_08ADD2C4_1> head = g_sgxd_bank_list_head;
     const Ptr<Object_08ADD2C4_1> block = signed_of(head->f8) >= 0 ? head : nullptr;
     if (block != 0u) unlink(block);
     call_leave_hook(game);
     if (block == 0u) {
-        if ((g_08CDFB3C->f0 & 2u) != 0u)
-            log_formatted_message(game, g_08CDFB44, kFile, 0x147u, kLogBlock);
+        if ((g_log_flags->f0 & 2u) != 0u)
+            log_formatted_message(game, g_log_target, kFile, 0x147u, kLogBlock);
         return 0xFFFFFFFFu;
     }
     block->fC = 1u;

@@ -73,7 +73,7 @@ static void assign_looked_up_string_009(Game &game, u32 value, u32 script_contex
     gt_core_holder_destroy(game, &holder);
     if (characters == 0u) {
         GT_LOCAL(u32, empty, 4u);
-        Holder_copy_2(game, address_of(empty), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(empty), &g_empty_holder);
         if (out != address_of(empty)) gt_core_holder_reset(game, out, empty);
         gt_core_holder_destroy(game, &empty);
         return;
@@ -87,7 +87,7 @@ static void assign_looked_up_string_009(Game &game, u32 value, u32 script_contex
     // Release the temporary string unless it is the shared empty one.
     const u32 data = text;
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, header);
     }

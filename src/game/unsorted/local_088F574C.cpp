@@ -30,10 +30,10 @@ using namespace structured;
 GT_FUNCTION(0x088F574Cu, init_suspension_records, Word, (Game &game)) {
     GT_FRAME(0x30u);
     const float scale = float_of(0x451F6000u);
-    for (u32 index = 0u; index != 4u; ++index) reset_and_cap_bytes(game, &g_08CDD6E4 + index * 0x28u, 0u);
-    Ptr<Object_0893A854_1> name = &g_08CDD6E4;
-    Ptr<Object_0893A854> record = &g_08CE9C88;
-    Ptr<Object_088F574C_table> table = &g_08CDD700;
+    for (u32 index = 0u; index != 4u; ++index) reset_and_cap_bytes(game, &g_suspension_records + index * 0x28u, 0u);
+    Ptr<Object_0893A854_1> name = &g_suspension_records;
+    Ptr<Object_0893A854> record = &g_suspension_record;
+    Ptr<Object_088F574C_table> table = &g_suspension_table;
     u32 attached = 0u;
     for (u32 step = 0u; step != 4u; ++step) {
         gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x84u);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08937918u, read_record_data_from_file, Word, (Game &game, Ptr<Obje
 // Destroys a panel object without freeing it: resets its two tables of functions, destroys the member at +0x10C and the elements of
 // the three vectors at +0x100, +0xF4 and +0xE8, frees their storage and ends with the base destructor. `self` is the panel.
 GT_FUNCTION(0x08A08B2Cu, mColorFace_destroy_2, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
-    self->method_table = methods_08CBC288;
+    self->method_table = methods_of_mColorFace;
     self->second_method_table = methods_08CBC4C0;
     GT_FRAME(0x20u);
     destroy_range_and_free(game, address_of(self->face_color));

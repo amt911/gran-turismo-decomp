@@ -21,17 +21,17 @@ void func_0882D758(Runtime &rt, AllegrexContext &ctx) {
     registers.set(2, self);              // s2 = self
     registers.set(1, 0x08CF0000u);       // s1: high half of 0x08CF6ED8
     call(rt, ctx, 0x08A2A154u, {self});
-    const u32 vtable = methods_08CBBBC0;
+    const u32 vtable = methods_of_mOrganizer;
     put(rt, self, vtable);
     give(ctx, vtable);
     const u32 member = call(rt, ctx, 0x08B62344u, {0x10u});
     registers.set(0, member);            // s0 = member
     call(rt, ctx, 0x08865D1Cu, {member});
-    call(rt, ctx, 0x08A21F8Cu, {member + 8u, &g_08CF6ED8});
-    call(rt, ctx, 0x08835AA8u, {member + 0xCu, &g_08CF6ED8});
+    call(rt, ctx, 0x08A21F8Cu, {member + 8u, &g_empty_holder});
+    call(rt, ctx, 0x08835AA8u, {member + 0xCu, &g_empty_holder});
     put(rt, self + 0x18u, member);
-    const u32 guard = &g_08D75160;
-    const u32 record = &g_08D75168;
+    const u32 guard = &g_organizer_is_ready;
+    const u32 record = &g_organizer_methods;
     registers.set(1, guard);             // s1 = guard
     registers.set(3, record);            // s3 = record
     registers.set(0, self + 0x18u);      // s0 = &member field

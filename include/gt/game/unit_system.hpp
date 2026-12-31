@@ -19,7 +19,7 @@
 namespace gt::game {
 
 // Where GT keeps the one UnitSystem (.bss).
-inline constexpr std::uint32_t kUnitSystemAddress = &g_08D6950C;
+inline constexpr std::uint32_t kUnitSystemAddress = &g_unit_system;
 
 struct UnitSystem : guest::Layout {
     // 0 = km/h, 1 = mph (anything else prints "VVV"): UnitSystem::get_unit_of_velocity (0x08B48BFC), read by

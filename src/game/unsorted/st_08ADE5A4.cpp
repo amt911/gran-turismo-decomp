@@ -73,7 +73,7 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
                                      {17u, 0x14u}, {16u, 0x10u}},
                                     {{21u, 0x44u}, {20u, 0x40u}});
     call_enter_hook(game);
-    Frame list(game, (g_08D4069C * 4u + 0xFu) & ~0xFu);
+    Frame list(game, (g_entry_capacity * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const s32 count = signed_of(copy_chain_to_array_2(game, entries));
     call_leave_hook(game);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
         if (duration <= elapsed) {
             entry->elapsed = 0.0f;
             entry->duration = 0.0f;
-            ratio = g_08CB6074;
+            ratio = g_active_entry_ratio;
         }
         const u32 start = entry->start_level;
         const s32 span = entry->target_level - static_cast<s16>(start);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08ADE8C4u, update_active_entries, Void, (Game &game, float dt)) {
                                     {{30u, 0x20u}, {31u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {19u, 0x1Cu}, {18u, 0x18u}},
                                     {{20u, 0x30u}});
     call_enter_hook(game);
-    constexpr Ptr<Object_08ADE8C4_table> table = pointer_cast<Object_08ADE8C4_table>(&g_08D40674);
+    constexpr Ptr<Object_08ADE8C4_table> table = pointer_cast<Object_08ADE8C4_table>(&g_settings_pool);
     Frame list(game, (table->f28 * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const s32 count = signed_of(copy_chain_to_array_2(game, entries));
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08ADFEA0u, set_flag_by_name, Void, (Game &game, Ptr<s8> key, u32 v
     Frame frame(game, 0x20u);
     const FrameRegisters_r496 saved(game.rt, game.ctx, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     call_enter_hook(game);
-    Frame list(game, (g_08D4069C * 4u + 0xFu) & ~0xFu);
+    Frame list(game, (g_entry_capacity * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const u32 count = collect_nodes_matching_name(game, entries, key, 0u);
     call_leave_hook(game);

@@ -63,7 +63,7 @@ void run_once_guard(Game &game) {
                 }
             }
         }
-        guard_word = g_08D6E124;
+        guard_word = g_global_object_handle;
         tail = guard_word == 0u;
     }
     if (tail) initialize_global_object(game);
@@ -118,7 +118,7 @@ u32 assign_string(Game &game, u32 self, u32 source) {
     u32 old_data = word(game, self);
     const u32 other_data = word(game, source);
     if (old_data - 0xCu != other_data - 0xCu) {
-        constexpr u32 kEmpty = &g_08D77498;
+        constexpr u32 kEmpty = &g_empty_string_rep;
         u32 new_data = 0u;
         if (static_cast<s32>(word(game, other_data - 0xCu + 8u)) < 0) {
             new_data = clone_string_data(game, other_data - 0xCu, frame.at(0u), 0u);
@@ -266,16 +266,16 @@ void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
 void construct_with_limits(Game &game, u32 self) {
     GT_FRAME(0x10u);
     mImageFace_construct_2(game, self);
-    put(game, self, methods_08CBF080);
-    constexpr u32 kEmptyData = &g_08D74FDC;
+    put(game, self, methods_of_mGraphFace);
+    constexpr u32 kEmptyData = &g_empty_string_table;
     put(game, self + 0x38u, methods_08CBF2BC);
     put_float(game, self + 0x234u, 2.0f);
     put(game, self + 0x22Cu, 1u);
     put(game, self + 0x23Cu, kEmptyData);
     put(game, self + 0x238u, kEmptyData);
     put(game, self + 0x230u, 0u);
-    func_089E4C14(game, self + 0x240u, &g_08CF6ED8);
-    func_089E4C14(game, self + 0x244u, &g_08CF6ED8);
+    func_089E4C14(game, self + 0x240u, &g_empty_holder);
+    func_089E4C14(game, self + 0x244u, &g_empty_holder);
     put_float(game, self + 0x254u, 1.0f);
     put_float(game, self + 0x258u, -1.0f);
     put(game, self + 0x248u, 0u);
@@ -295,7 +295,7 @@ void construct_with_limits(Game &game, u32 self) {
 // count * 0x58 bytes (0x08AD84B4; count at +0x28) into +0x24 and, when that succeeds, links the two list heads (+4 and +0x14 point at
 // themselves, -1 sentinels), fills the block (0x08AD8C18) and sets the ready word. Returns 1 on success, 0 otherwise.
 u32 init_pool_record(Game &game, u32 cursor) {
-    constexpr u32 kRecord = &g_08D405FC;
+    constexpr u32 kRecord = &g_entry_system_state;
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset <= 0x28u; offset += 4u) put(game, kRecord + offset, 0u);
     get_string_or_default_3(game, cursor, text_08C90B90, kRecord + 0x28u, 0x20u);

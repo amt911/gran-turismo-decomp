@@ -34,7 +34,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
 
     const u32 sentry = get_entry_for_locale_id(game, out + 0x6Cu);
     put(game, at(0x48u), sentry);
-    const u32 index = LocaleId_index_of(game, &g_08D77494);
+    const u32 index = LocaleId_index_of(game, &g_money_parse_facet);
     const u32 out_for_slots = word(game, at(0x4Cu));
     const u32 slots = word(game, word(game, out_for_slots + 0x6Cu) + 0xCu) + (index << 2u);
     u32 entry = word(game, slots);
@@ -106,7 +106,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
             ++scan;
         }
     }
-    put(game, at(8u), table_08D774A4);
+    put(game, at(8u), table_shared_empty_string);
     const u32 twice = count << 1u;
     (void)reserve_string_capacity_2(game, at(8u), twice);
     u32 limit = word(game, entry + 0x2Cu);
@@ -138,7 +138,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
             put8(game, buffer + word(game, buffer - 0xCu), word(game, at(0x34u)));
             put(game, buffer - 4u, 0u);
             put(game, buffer - 0xCu, needed);
-            put8(game, buffer + needed, g_08CDBE28);
+            put8(game, buffer + needed, g_text_terminator);
             if (remaining < 0) {
                 const u32 tail = word(game, at(0x44u));
                 (void)func_08C7598C(game, at(8u), 0u - static_cast<u32>(remaining),
@@ -159,7 +159,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     put(game, at(0x30u), low_flags);
     u32 total = width_now + buffer1_length;
     if ((out_flags & 0x200u) != 0u) total += word(game, entry + 0x18u);
-    put(game, at(0xCu), table_08D774A4);
+    put(game, at(0xCu), table_shared_empty_string);
     (void)reserve_string_capacity_2(game, at(0xCu), total << 1u);
     const u32 out_after = word(game, at(0x4Cu));
     const u32 flags_after = word(game, at(0x30u));
@@ -178,7 +178,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
         put8(game, buffer + word(game, buffer - 0xCu), byte);
         put(game, buffer - 4u, 0u);
         put(game, buffer - 0xCu, needed);
-        put8(game, buffer + needed, g_08CDBE28);
+        put8(game, buffer + needed, g_text_terminator);
     };
     for (u32 position = 0u; position != 4u; ++position) {
         const s32 code = s8_at(game, at(2u + position));
@@ -233,12 +233,12 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     put8(game, at(0x24u), mismatch);
     put8(game, at(0x1Cu), mismatch);
     put(game, at(0x18u), source_value);
-    if (second_buffer - 0xCu != &g_08D77498) {
+    if (second_buffer - 0xCu != &g_empty_string_rep) {
         if (static_cast<s32>(exchange_and_add(game, second_buffer - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, second_buffer - 0xCu);
     }
     const u32 first_buffer = word(game, at(8u));
-    if (first_buffer - 0xCu != &g_08D77498) {
+    if (first_buffer - 0xCu != &g_empty_string_rep) {
         if (static_cast<s32>(exchange_and_add(game, first_buffer - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, first_buffer - 0xCu);
     }

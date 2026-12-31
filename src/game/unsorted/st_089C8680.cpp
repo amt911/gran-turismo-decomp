@@ -42,7 +42,7 @@ namespace {
 // released. `scratch` is the stack byte the deallocation is given.
 static void release_string_071(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x089C8680u, set_string_by_key, Void, (Game &game, Ptr<Object_089C86
     const u32 end = block + 0x1Cu;
     const u32 key = local_10;
     if (entry == end || key < entry->entry.f0) {
-        constexpr u32 empty_header = &g_08D74FD0;
+        constexpr u32 empty_header = &g_empty_string_sentinel;
         local_4 = empty_header + 0xCu;
         local_8 = key;
         String_copy(game, frame.at(0xCu), &local_4);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     GT_LOCAL(Object_08A69B3C, first_name, 8u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
 
-    object->method_table = methods_08CBB888;
+    object->method_table = methods_of_mManager;
     const Ptr<Object_08B5F174> map_header = address_of(object->map.string_tree);
     object->map.string_tree.rightmost.f0 = map_header;
     object->map.string_tree.leftmost.f0 = map_header;
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     object->map.string_tree.entry.f8 = list;
     object->map.string_tree.entry.f4 = 0u;
     list->f4 = list;
-    func_08977AE4(game, address_of(object->holder), &g_08CF6ED8);
+    func_08977AE4(game, address_of(object->holder), &g_empty_holder);
 
     Symbol_from_text(game, &first_name, text_08CA63AC);
     const Ptr<hModule> first_block = allocate_memory(game, 0x38u, 4u);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     Holder_copy(game, object + 0x40u, address_of(local_4));
     Symbol_release(game, &second_name.symbol);
 
-    constexpr Ptr<Object_089C99DC_defaults> defaults = pointer_cast<Object_089C99DC_defaults>(&g_08C8CC74);
+    constexpr Ptr<Object_089C99DC_defaults> defaults = pointer_cast<Object_089C99DC_defaults>(&g_manager_defaults);
     const u32 last_default = defaults->f1C;
     u32 values[7];
     for (u32 i = 0u; i < 7u; ++i) values[i] = defaults->f0[i];
@@ -198,7 +198,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     object->ring.tail = second_map_header;
     object->ring.f14 = 0u;
     object->ring.f4 = 0u;
-    object->ring.child = 0u;
+    object->ring.f8 = 0u;
     object->ring.head = second_map_header;
     put(game, object + 0x7Cu, last_default);
     for (u32 i = 0u; i < 7u; ++i) put(game, object + 0x60u + i * 4u, values[i]);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     Ptr<Object_089C99DC_node> node = push_global_list_entry(game, 0u);
     if (node == 0u) return;
     // 0x0897D4AC leaves its guard's address in a0, which the first initialiser receives.
-    call_pointer(game, node->f4, {&g_08CF4098});
+    call_pointer(game, node->f4, {&g_global_list_guard});
     for (node = node->fC; node != 0u; node = node->fC) {
         call_pointer(game, node->f4, {});
     }
@@ -217,7 +217,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
 GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destination, u32 key, s32 mode, Ptr<Object_089CA118_3> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_089C9F24_1, made, 8u);
-    func_089B395C(game, address_of(made), &g_08CF6ED8);
+    func_089B395C(game, address_of(made), &g_empty_holder);
     GT_LOCAL(u32, handle_holder, 0xCu);
     if (mode > 0) {
         mManager_holder_from(game, &handle_holder, key);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destinatio
 // `end` (t0), if they are at most `limit` (a2) bytes. A character's byte length comes from the table at 0x08C9316C.
 GT_FUNCTION(0x089CC0E0u, copy_source_columns_to_destination, Void, (Game &game, Ptr<Object_089CBF70> source, Ptr<u8> destination, s32 limit, s32 start, u32 end)) {
     GT_FRAME(0x30u);
-    constexpr u32 character_lengths = table_08C9316C;
+    constexpr u32 character_lengths = table_utf8_character_lengths;
     *destination = 0u;
     copy_string_locked(game, frame.at(0x4u), source);
     const Ptr<u8> text = word(game, frame.at(0x4u));
@@ -282,8 +282,8 @@ GT_FUNCTION(0x089CC0E0u, copy_source_columns_to_destination, Void, (Game &game, 
 // attaches the one in `next` (a2) and `listener` to that, then stores `next` in the object.
 GT_FUNCTION(0x089CDA4Cu, replace_attached_object_2, Void, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> listener, Ptr<u32> next)) {
     GT_FRAME(0x40u);
-    constexpr u32 empty_holder = &g_08CF6ED8;
-    constexpr u32 mutex = &g_08CF5134;
+    constexpr u32 empty_holder = &g_empty_holder;
+    constexpr u32 mutex = &g_m_list_box_selection_mutex;
     GT_LOCAL(Object_08A5BAD8, previous, 4u);
     const Ptr<u32> slot = object + 0x154u;
     func_08969188(game, &previous.core, empty_holder);

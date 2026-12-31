@@ -28,10 +28,10 @@ namespace {
 
 // A channel is 0x40 bytes: +0 source, +4 length, +8 left volume, +0xC right volume, +0x10 loop start, +0x14 saved cursor,
 // +0x18 flags, +0x1C playing, +0x20 cursor, +0x30 decoder history, +0x34 gain (0..127), +0x38 fade length, +0x3C fade position.
-static constexpr u32 kSoundChannels_136 = table_08D73CD4;
-static constexpr u32 kPendingChannels_136 = table_08D73ED4;  // the parameters a channel takes when its fade ends
-static constexpr u32 kEncodedBlock_136 = &g_08D740E0;     // pointer to the 16-byte block given to the decoder
-static constexpr u32 kSampleBuffer_136 = &g_08D740E4;     // pointer to the 0x70 bytes of samples to mix
+static constexpr u32 kSoundChannels_136 = table_sound_channel_state;
+static constexpr u32 kPendingChannels_136 = table_sound_channel_requests;  // the parameters a channel takes when its fade ends
+static constexpr u32 kEncodedBlock_136 = &g_channel_data_1;     // pointer to the 16-byte block given to the decoder
+static constexpr u32 kSampleBuffer_136 = &g_channel_data_2;     // pointer to the 0x70 bytes of samples to mix
 
 static s32 clamp_sample_136(s32 sample) {
     if (sample > 0x7FFF) return 0x7FFF;
@@ -264,8 +264,8 @@ GT_FUNCTION(0x08B86254u, hException_destroy_and_free, Void, (Game &game, Ptr<hEx
     GT_FRAME(0x20u);
     const u32 text = object->f14;
     const u32 header = text - 0xCu;
-    object->method_table = methods_08CB7218;
-    if (header != &g_08D74FD0) {
+    object->method_table = methods_of_hException;
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }

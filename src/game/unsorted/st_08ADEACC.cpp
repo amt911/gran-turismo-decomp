@@ -23,10 +23,10 @@ GT_FUNCTION(0x08ADEACCu, get_table_word, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     if (index < 0x20u) {
-        return word(game, &g_08D40674 + index * 4u + 0x234u);
+        return word(game, &g_settings_pool + index * 4u + 0x234u);
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0x2D4u, text_08C9101C, index);
+    if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x2D4u, text_08C9101C, index);
     }
     return 0u;
 }
@@ -43,11 +43,11 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
                  {19u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     local_0 = first;
     local_4 = second;
-    const Ptr<Object_08AE740C> free = g_08D409A8;
+    const Ptr<Object_08AE740C> free = g_voice_group_free_head;
     const Ptr<Object_08AE740C> node = static_cast<s32>(free->f8) >= 0 ? free : nullptr;
     if (node == 0u) {
-        if ((g_08CDFB3C->f0 & 0x2u) != 0u)
-            log_formatted_message(game, g_08CDFB44, text_08C91908, 0x37Eu, text_08C919F0);
+        if ((g_log_flags->f0 & 0x2u) != 0u)
+            log_formatted_message(game, g_log_target, text_08C91908, 0x37Eu, text_08C919F0);
         return 0u;
     }
     const Ptr<s16> table = node + 0x38u;
@@ -87,8 +87,8 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
                 value = *scan;
             }
             if (value < 0) {
-                if ((g_08CDFB3C->f0 & 0x2u) != 0u)
-                    log_formatted_message(game, g_08CDFB44, text_08C91908, 0x39Eu, text_08C919DC);
+                if ((g_log_flags->f0 & 0x2u) != 0u)
+                    log_formatted_message(game, g_log_target, text_08C91908, 0x39Eu, text_08C919DC);
                 aborting = true;
             } else {
                 for (s32 i = 0; i < count; ++i)
@@ -107,16 +107,16 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
         }
         const Ptr<Object_08AE740C> previous = node->next;
         if (previous != node) {
-            previous->previous = node->previous;
-            const Ptr<Object_08AE740C> next = node->previous;
-            node->previous = node;
+            previous->f4 = node->f4;
+            const Ptr<Object_08AE740C> next = node->f4;
+            node->f4 = node;
             next->next = previous;
             node->next = node;
         }
-        const Ptr<Object_08AE740C> head = g_08D409A4;
-        node->previous = pointer_cast<Object_08AE740C>(&g_08D409A4);
-        head->previous = node;
-        const Ptr<Object_08AE740C> back = node->previous;
+        const Ptr<Object_08AE740C> head = g_voice_group_ring;
+        node->f4 = pointer_cast<Object_08AE740C>(&g_voice_group_ring);
+        head->f4 = node;
+        const Ptr<Object_08AE740C> back = node->f4;
         node->next = head;
         back->next = node;
         return 0u;
@@ -158,17 +158,17 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
     try_add_record_reference(game, reloaded_second);
     const Ptr<Object_08AE740C> current = node->next;
     if (current != node) {
-        current->previous = node->previous;
-        const Ptr<Object_08AE740C> next = node->previous;
-        node->previous = node;
+        current->f4 = node->f4;
+        const Ptr<Object_08AE740C> next = node->f4;
+        node->f4 = node;
         next->next = current;
         node->next = node;
     }
     const Ptr<Object_08AE740C> head = owner->f18.next;
-    node->previous = address_of(owner->f18);
-    head->previous = node;
+    node->f4 = address_of(owner->f18);
+    head->f4 = node;
     const u32 flags = owner->fC;
-    const Ptr<Object_08AE740C> back = node->previous;
+    const Ptr<Object_08AE740C> back = node->f4;
     node->next = head;
     owner->fC = flags | 0x2u;
     back->next = node;
@@ -283,8 +283,8 @@ GT_FUNCTION(0x08AE7618u, create_voice_group_from_record, Word,
 // For the four 12-byte entries of the source (from +0x1A) whose halfword +6 is set, adds
 // scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the matching float and stores its fractional part.
 GT_FUNCTION(0x08AE87F8u, accumulate_fractional_steps, Void, (Game &game, Ptr<Object_08AE87C4> source, Ptr<float> slot, float scale)) {
-    const float first_factor = g_08CB6140;
-    const float second_factor = g_08CB6144;
+    const float first_factor = g_fractional_step_first_factor;
+    const float second_factor = g_fractional_step_second_factor;
     Ptr<Object_08AE87F8_record> record = source + 0x1Au;
     for (s32 i = 3; i >= 0; --i) {
         if (record->f6 != 0) {

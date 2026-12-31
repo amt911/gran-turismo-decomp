@@ -14,7 +14,7 @@ namespace {
 
 u32 start_service(Game &game) {
     if (init_network_once(game) == 0u) return 0u;
-    step_module_load(game, &g_08D690FC);
+    step_module_load(game, &g_network_module_entry_102);
     if (platform::net_inet_init(game) < 0) return 0u;
     if (platform::net_apctl_init(game, 0x8000, 0x11) < 0) return 0u;
     const s32 id = platform::net_apctl_add_handler(game, 0x08B322C4u, 0u);

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08820794u, make_random_car_list_in_range, Void, (Game &game, u32 r
     const u32 high_object = value_at(1u);
     const float high_value = call_virtual(game, high_object, 0x54u, {high_object}).f0;
     Ptr<Object_08820794_low> low = find_table_index_by_value(game, low_value);
-    if (static_cast<s32>(low->fC + 1u) < static_cast<s32>(g_08CE2AD0)) ++low;
+    if (static_cast<s32>(low->fC + 1u) < static_cast<s32>(g_entry_array_count)) ++low;
     const Ptr<Object_08820794_high> high = find_table_index_by_value(game, high_value);
     if (low == 0u || high == 0u) return;
     const u32 count_object = value_at(2u);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08820794u, make_random_car_list_in_range, Void, (Game &game, u32 r
     GT_LOCAL(u32, text, 0u);
     for (u32 i = 0u; static_cast<s32>(count) > 0 && i != count; ++i) {
         const u32 pick = truncated_word(get_random_scaled_float(game, span));
-        const Ptr<Object_08820794_row> row = (pick + low->fC) * 16u + g_08CE2ACC;
+        const Ptr<Object_08820794_row> row = (pick + low->fC) * 16u + g_entry_array;
         const u32 limit = count_entries_for_database_id(game, row->f0, row->f4);
         // Called by address: the formatter is handed whatever this call leaves in a1.
         const GuestResult random = call_address(game, 0x08B1ECFCu, {}, {static_cast<float>(static_cast<s32>(limit))});
@@ -78,14 +78,14 @@ GT_FUNCTION(0x08820A54u, set_first_event_callback, Void, (Game &game, u32 event_
         GT_FRAME(0x10u);
         {
             u32 value = event_callback;
-            gt_libc_page_heap_heap_lock(game, &g_08CE2AE0);
+            gt_libc_page_heap_heap_lock(game, &g_event_callback_mutex);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = g_08CE2ADC;
+            const u32 old = g_first_event_callback;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            g_08CE2ADC = value;
+            g_first_event_callback = value;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CE2AE0);
+    gt_libc_page_heap_heap_unlock(game, &g_event_callback_mutex);
 }
 
 GT_FUNCTION(0x08820B68u, set_second_event_callback, Word, (Game &game, u32 event_callback)) {
@@ -93,14 +93,14 @@ GT_FUNCTION(0x08820B68u, set_second_event_callback, Word, (Game &game, u32 event
         GT_FRAME(0x10u);
         {
             u32 value = event_callback;
-            gt_libc_page_heap_heap_lock(game, &g_08CE2AE0);
+            gt_libc_page_heap_heap_lock(game, &g_event_callback_mutex);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = g_08CE2AD8;
+            const u32 old = g_second_event_callback;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            g_08CE2AD8 = value;
+            g_second_event_callback = value;
         }
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CE2AE0));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_event_callback_mutex));
 }
 
 // adhoc_init_01CC98_clearEventCallback(): set_event_callback(func_08B0979C(), 0, 0); set_first_event_callback(0); then a tail jump to set_second_event_callback(0).
@@ -336,14 +336,14 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
 
 GT_FUNCTION(0x0882214Cu, func_0882214C, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), g_08CE2B1C);
+    put(game, frame.at(0u), g_float_structure_class);
     func_08A53224(game, self, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08822184u, func_08822184, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), g_08CE2B18);
+    put(game, frame.at(0u), g_seven_member_structure_class);
     func_08A53224(game, self, frame.at(0u));
     return self;
 }
@@ -351,7 +351,7 @@ GT_FUNCTION(0x08822184u, func_08822184, Word, (Game &game, u32 self)) {
 // create_race_display_report(this) -> this, after func_08A53224(this, &(the word at 0x08CE2B14)) with the word copied to a frame.
 GT_FUNCTION(0x088221BCu, create_race_display_report, Void, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 value = g_08CE2B14;
+    const u32 value = g_race_display_report_class;
     put(game, frame.at(0u), value);
     func_08A53224(game, self, frame.at(0u));
 }
@@ -361,7 +361,7 @@ GT_FUNCTION(0x088221F4u, create_race_display_state, Void, (Game &game, u32 loade
     {
         u32 slot = frame.at(0x0u);
         const u32 self = loaded;
-        put(game, slot, g_08CE2B10);
+        put(game, slot, g_race_display_state_class);
         func_08A53224(game, self, slot);
     }
 }
@@ -383,11 +383,11 @@ GT_FUNCTION(0x08823BBCu, define_structure_with_attributes, Void, (Game &game, Pt
         u32 flags;
     };
     static constexpr Attribute kAttributes[] = {
-        {Kind::kTyped, 0xE4u, text_08C99994, 0xE0u, 0x38u, 0x3Cu, text_08C99748, methods_08CB7F98, 0x0u},
-        {Kind::kTyped, 0xDCu, text_08C999A0, 0xD8u, 0x30u, 0x34u, text_08C9977C, methods_08CB7840, 0x2u},
-        {Kind::kTyped, 0xD4u, text_08C999AC, 0xD0u, 0x28u, 0x2Cu, text_08C9977C, methods_08CB7840, 0x3u},
-        {Kind::kTyped, 0xCCu, text_08C999C0, 0xC8u, 0x20u, 0x24u, text_08C9977C, methods_08CB7840, 0x140u},
-        {Kind::kTyped, 0xC4u, text_08C999C8, 0xC0u, 0x18u, 0x1Cu, text_08C9977C, methods_08CB7840, 0x145u},
+        {Kind::kTyped, 0xE4u, text_08C99994, 0xE0u, 0x38u, 0x3Cu, text_08C99748, methods_of_stShort, 0x0u},
+        {Kind::kTyped, 0xDCu, text_08C999A0, 0xD8u, 0x30u, 0x34u, text_08C9977C, methods_of_stByte, 0x2u},
+        {Kind::kTyped, 0xD4u, text_08C999AC, 0xD0u, 0x28u, 0x2Cu, text_08C9977C, methods_of_stByte, 0x3u},
+        {Kind::kTyped, 0xCCu, text_08C999C0, 0xC8u, 0x20u, 0x24u, text_08C9977C, methods_of_stByte, 0x140u},
+        {Kind::kTyped, 0xC4u, text_08C999C8, 0xC0u, 0x18u, 0x1Cu, text_08C9977C, methods_of_stByte, 0x145u},
         {Kind::kValue, 0xBCu, text_08C999DC, 0xB8u, 0x0u, 0x0u, 0x0u, 0x0u, 0x8Cu},
         {Kind::kValue, 0xB4u, text_08C999F0, 0xB0u, 0x0u, 0x0u, 0x0u, 0x0u, 0x90u},
         {Kind::kValue, 0xACu, text_08C99A08, 0xA8u, 0x0u, 0x0u, 0x0u, 0x0u, 0x94u},
@@ -398,8 +398,8 @@ GT_FUNCTION(0x08823BBCu, define_structure_with_attributes, Void, (Game &game, Pt
         {Kind::kValue, 0x84u, text_08C99A70, 0x80u, 0x0u, 0x0u, 0x0u, 0x0u, 0xA8u},
         {Kind::kValue, 0x7Cu, text_08C99A84, 0x78u, 0x0u, 0x0u, 0x0u, 0x0u, 0xACu},
         {Kind::kValue, 0x74u, text_08C99A98, 0x70u, 0x0u, 0x0u, 0x0u, 0x0u, 0xB4u},
-        {Kind::kTyped, 0x6Cu, text_08C99AAC, 0x68u, 0x10u, 0x14u, text_08C99730, methods_08CB8110, 0xB0u},
-        {Kind::kTyped, 0x64u, text_08C99AC8, 0x60u, 0x8u, 0xCu, text_08C99748, methods_08CB7F98, 0x108u},
+        {Kind::kTyped, 0x6Cu, text_08C99AAC, 0x68u, 0x10u, 0x14u, text_08C99730, methods_of_stFloat, 0xB0u},
+        {Kind::kTyped, 0x64u, text_08C99AC8, 0x60u, 0x8u, 0xCu, text_08C99748, methods_of_stShort, 0x108u},
         {Kind::kBoxed, 0x5Cu, text_08C99AD8, 0x58u, 0x54u, 0x4u, 0x0u, 0x0u, 0xB8u},
         {Kind::kBoxed, 0x50u, text_08C99AEC, 0x4Cu, 0x48u, 0x0u, 0x0u, 0x0u, 0xE0u},
     };
@@ -447,7 +447,7 @@ GT_FUNCTION(0x08823BBCu, define_structure_with_attributes, Void, (Game &game, Pt
     const Ptr<Object_08808D54> owner = holder->f0;
     if (owner == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(handle));
-    g_08CE2B10 = *handle;
+    g_race_display_state_class = *handle;
     gt_core_holder_destroy(game, handle);
 }
 

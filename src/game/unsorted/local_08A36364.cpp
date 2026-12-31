@@ -16,7 +16,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStreamText = &g_08D74FD0;
+constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
 
 // Drops the reference held by a stream text object, releasing its representation when the last reference goes.
 void drop_string_reference(Game &game, u32 data) {

@@ -35,7 +35,7 @@ u32 sext(u32 value, unsigned bits) {
 // 0x08910838: sign-extended byte `index` (name) of row `row` (a0, 24 bytes each) of the table at 0x08CDD81C; f1 gets
 // its bit pattern and f0 its value as a float.
 GT_FUNCTION(0x08910838u, get_table_byte_as_float, Float, (Game &game, u32 row, u32 name)) {
-    const u32 value = sext(u8_at(game, data_08CDD81C + row * 24u + name), 8u);
+    const u32 value = sext(u8_at(game, data_decibel_gain_table + row * 24u + name), 8u);
     return static_cast<float>(static_cast<s32>(value));
 }
 

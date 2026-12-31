@@ -511,7 +511,7 @@ GT_FUNCTION(0x0890265Cu, get_distance_along_track, Float, (Game &game, Ptr<Objec
             const Ptr<Object_0890265C_following> following = records + next_offset;
             bool found = locate_point_in_quad(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(key), address_of(current->first_point), address_of(following->f0), current + 0xCu, following + 0xCu) != 0u;
             if (!found) {
-                found = locate_point_in_quad(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(key), address_of(current->second_point), address_of(following->fC), address_of(current->third_point), address_of(following->f18)) != 0u;
+                found = locate_point_in_quad(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(key), address_of(current->fC), address_of(following->fC), address_of(current->third_point), address_of(following->f18)) != 0u;
             }
             if (found) {
                 const float magnitude = std::fabs(local_0.z);
@@ -556,13 +556,13 @@ GT_FUNCTION(0x08902884u, get_point_beside_track, Void, (Game &game, Ptr<Vector3>
 
     // The current and the next point's vectors; the next one is also kept at sp + 0x6C for the last add.
     const u32 vec_current = frame.at(0x78u);
-    put_float(game, vec_current, current->second_point.f0);
-    put_float(game, vec_current + 4u, current->second_point.f4);
-    put_float(game, vec_current + 8u, current->second_point.f8);
+    put_float(game, vec_current, current->fC.f0);
+    put_float(game, vec_current + 4u, current->fC.f4);
+    put_float(game, vec_current + 8u, current->fC.f8);
     const u32 vec_next = frame.at(0x60u);
-    put_float(game, vec_next, next->second_point.f0);
-    put_float(game, vec_next + 4u, next->second_point.f4);
-    put_float(game, vec_next + 8u, next->second_point.f8);
+    put_float(game, vec_next, next->fC.f0);
+    put_float(game, vec_next + 4u, next->fC.f4);
+    put_float(game, vec_next + 8u, next->fC.f8);
     subtract_vector3(game, vec_next, vec_next, vec_current);
 
     // The difference goes to sp + 0x48 and to sp + 0x6C, is scaled by the ratio and offset by the current point.

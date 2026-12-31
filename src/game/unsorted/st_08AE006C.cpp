@@ -51,13 +51,13 @@ GT_FUNCTION(0x08AE1498u, set_float_levels_by_formatted_name, Void,
     message[5] = extra6;
     message[6] = extra7;
     gt_libc_vsprintf(game, address_of(buffer), format, address_of(message[0]));
-    const float lowest = g_08CB60DC;
+    const float lowest = g_float_levels_lowest;
     float level = lowest;
     if (volume < lowest) {
-        const float other = g_08CB60E0;
+        const float other = g_float_levels_other;
         level = volume < other ? other : volume;
     }
-    const float scaled = level * g_08CB60E4;
+    const float scaled = level * g_float_levels_scale;
     const u32 truncated = static_cast<u32>(gt::trunc_word(scaled));
     set_levels_by_name(game, &buffer, truncated, value);
 }
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AE1498u, set_float_levels_by_formatted_name, Void,
 // the record is returned. Otherwise, with a1 != 0 and bit 1 of 0x08CDFB3C set, the error is logged; v0 is 0.
 GT_FUNCTION(0x08AE2C98u, get_active_record, Word, (Game &game, s32 index, u32 complain)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE2C98_table> table = pointer_cast<Object_08AE2C98_table>(&g_08D40930);
+    const Ptr<Object_08AE2C98_table> table = pointer_cast<Object_08AE2C98_table>(&g_voice_system);
     if (index >= 0) {
         const s32 last = signed_of(table->f28 - 1u);
         if (!(last < index)) {
@@ -76,8 +76,8 @@ GT_FUNCTION(0x08AE2C98u, get_active_record, Word, (Game &game, s32 index, u32 co
             }
         }
     }
-    if (complain != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
-        log_formatted_message(game, g_08CDFB44, text_08C9145C, 0xC3u, text_08C91468);
+    if (complain != 0u && (g_log_flags->f0 & 2u) != 0u) {
+        log_formatted_message(game, g_log_target, text_08C9145C, 0xC3u, text_08C91468);
     }
     return 0u;
 }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AE3110u, read_byte_from_ring_buffer, Word, (Game &game, Ptr<Obje
 // Calls 0x08AE4120 on self with f12 = the float at 0x08CB6128 and adds its result to the word at self +0x4C.
 GT_FUNCTION(0x08AE4144u, add_scaled_time, Void, (Game &game, Ptr<Object_08AE3678> self, u32 time)) {
     GT_FRAME(0x10u);
-    const u32 result = scale_time_by_factor(game, self, time, g_08CB6128);
+    const u32 result = scale_time_by_factor(game, self, time, g_add_scaled_time_factor);
     self->clock += result;
 }
 

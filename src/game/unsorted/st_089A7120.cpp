@@ -74,7 +74,7 @@ GT_FUNCTION(0x089AC0A0u, draw_textured_quad, Word, (Game &game, u32 object, floa
     put_float(game, frame.at(8u), right);
     put_float(game, frame.at(0xCu), top);
     put_float(game, frame.at(0x14u), bottom);
-    return call_virtual(game, object, 0x10Cu, {object, g_08C8CC14, 4u, frame.at(0u), 0u, 0u}).v0;
+    return call_virtual(game, object, 0x10Cu, {object, g_quad_texture, 4u, frame.at(0u), 0u, 0u}).v0;
 }
 
 // Writes a text into `object` (a0) through 0x08B85EB8 from `source` (a1): when source+0xC0 is set and source+0xFC is non-zero,
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089ACBB4u, mRenderContext_get_cursor, Word, (Game &game, u32 objec
         String_from_text(game, object, text, frame.at(off));
         return object;
     }
-    String_from_text(game, object, table_08C8C74C, frame.at(0u));
+    String_from_text(game, object, table_render_context_text, frame.at(0u));
     return object;
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 s
 // Replaces `object`'s (a0) pointer at +0x40 with `value` (a1) under the lock 0x08CF4ACC: retains value (0x08A5BA08), releases
 // the old one (0x08A5B930), stores it, announces it (0x089AFE84) and tail-calls the unlock 0x08B3457C.
 GT_FUNCTION(0x089B0044u, replace_held_object_2, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_08808D54> value)) {
-    constexpr u32 kLock = data_08CF4ACC;
+    constexpr u32 kLock = data_state_lock;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     if (value != 0u) gt_core_object_retain_weak(game, value);

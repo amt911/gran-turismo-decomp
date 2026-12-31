@@ -119,7 +119,7 @@ GT_FUNCTION(0x088D31B0u, set_up_slot_from_table, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_088D31B0_object> object = get_slot_selected_object(game, self->header, index);
     if (object == 0u) return;
-    const Ptr<Object_088D31B0_entry> entry = data_08CDD244 + row * 24u;
+    const Ptr<Object_088D31B0_entry> entry = data_event_table + row * 24u;
     object->f10 = 0u;
     const u32 kind = entry->f4;
     if (kind == 1u) {

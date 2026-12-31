@@ -146,11 +146,11 @@ GT_FUNCTION(0x089E67FCu, mIconBox_destroy_2, Word, (Game &game, Ptr<mIconBox> se
     GT_FRAME(0x20u);
     visible.set(1u, self);
     const u32 text = self->text;
-    self->method_table = methods_08CC93B0;
+    self->method_table = methods_of_mIconBox;
     const u32 header = text - 0xCu;
     visible.set(0u, header);
     self->secondary_method_table = methods_08CC9608;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
     gt_core_holder_destroy(game, self + 0x190u);

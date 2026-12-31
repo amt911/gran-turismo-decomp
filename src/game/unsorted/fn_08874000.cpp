@@ -52,7 +52,7 @@ GT_FUNCTION(0x0887465Cu, func_0887465C, Void, (Game &game, Ptr<Object_0887465C> 
     self->f8 = 0u;
     const Ptr<Object_08B97374> first = static_cast<u32>(operator_new(game, 0x28u));
     first->method_table = pointer_cast<Object_08B977B8_table>(methods_08CBFC50);
-    const u32 shared_value = table_08D752A4;
+    const u32 shared_value = table_shared_text;
     first->f4 = 0u;
     first->f8 = 0u;
     first->fC = shared_value;
@@ -118,8 +118,8 @@ GT_FUNCTION(0x08874820u, set_source_from_spec, Word, (Game &game, Ptr<Object_088
         holder->method_table = pointer_cast<Object_08B977B8_table>(methods_08CBFC50);
         holder->f4 = 0u;
         holder->f8 = 0u;
-        holder->fC = table_08D752A4;
-        holder->f10 = table_08D752A4;
+        holder->fC = table_shared_text;
+        holder->f10 = table_shared_text;
         for (u32 i = 0u; i < 2u; ++i) {
             holder->f14[i].f0 = 0u;
             holder->f14[i].f4 = 0u;
@@ -320,7 +320,7 @@ GT_FUNCTION(0x08875130u, func_08875130, Word, (Game &game, Ptr<Object_08875130> 
 }
 
 GT_FUNCTION(0x08875508u, func_08875508, Word, (Game &)) {
-    return &g_08C891F0;
+    return &g_member_function_record;
 }
 
 GT_FUNCTION(0x08875514u, func_08875514, Word, (Game &, u32 self)) {
@@ -338,7 +338,7 @@ GT_FUNCTION(0x08875524u, func_08875524, Word, (Game &, Ptr<Object_08875524> self
 GT_FUNCTION(0x0887552Cu, is_text_either_match, Word, (Game &game, u32, Ptr<u8> text)) {
     GT_FRAME(0x10u);
     u32 result = 1u;
-    if (static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF84)) != 0u) result = gt_libc_strcmp(game, text, table_08C9FF8C) == 0u ? 1u : 0u;
+    if (static_cast<u32>(libc_strcasecmp(game, text, text_08C9FF84)) != 0u) result = gt_libc_strcmp(game, text, table_alternate_match_text) == 0u ? 1u : 0u;
     return result;
 }
 
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08875A18u, parse_float_list_for_owner, Void, (Game &game, Ptr<Obje
     }
     const u32 header = slot.f0;
     const u32 block = header - 0xCu;
-    if (block != data_08D75298) {
+    if (block != data_shared_empty_cell) {
         const s32 r = static_cast<s32>(exchange_and_add(game, header - 4u, 0xFFFFFFFFu));
         if (r <= 0) (void)free_memory_3(game, block);
     }
@@ -480,8 +480,8 @@ GT_FUNCTION(0x088763E8u, reset_five_shared_entries, Word, (Game &game, Ptr<Objec
         object->method_table = pointer_cast<Object_088756C8_kept_v1>(methods_08CBFD38);
         object->f4 = 0u;
         object->f8 = 0u;
-        object->fC = table_08D752A4;
-        object->f10 = table_08D752A4;
+        object->fC = table_shared_text;
+        object->f10 = table_shared_text;
         object->f14 = 0u;
         object->f18 = 0u;
         object->f1C = 0u;
@@ -490,7 +490,7 @@ GT_FUNCTION(0x088763E8u, reset_five_shared_entries, Word, (Game &game, Ptr<Objec
         put8(game, object + 0x25u, 0u);
         object->flags &= ~0x10000u;
         object->method_table = pointer_cast<Object_088756C8_kept_v1>(methods_08CBFCF8);
-        object->f30 = table_08D752A4;
+        object->f30 = table_shared_text;
         local_0 = object;
         const Ptr<Object_08B995F4> counter = static_cast<u32>(operator_new(game, 0x10u));
         counter->method_table = methods_08CBFD78;
@@ -670,7 +670,7 @@ GT_FUNCTION(0x08877724u, set_item_flag_and_string, Void, (Game &game, Ptr<Object
     if (found != 0u) set_item_flag_and_name(game, found, attached, second_key);
     const u32 holder = first_slot.f0;
     const u32 block = holder - 0xCu;
-    if (block != data_08D75298) {
+    if (block != data_shared_empty_cell) {
         const u32 status = exchange_and_add(game, holder - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) free_memory_3(game, block);
     }
@@ -690,7 +690,7 @@ GT_FUNCTION(0x088778A4u, set_item_enabled_and_path, Void, (Game &game, Ptr<Objec
     if (found != 0u) set_enabled_and_path(game, found, stored, second_key);
     const u32 holder = first_slot.f0;
     const u32 block = holder - 0xCu;
-    if (block != data_08D75298) {
+    if (block != data_shared_empty_cell) {
         const u32 status = exchange_and_add(game, holder - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) free_memory_3(game, block);
     }
@@ -708,7 +708,7 @@ GT_FUNCTION(0x08877CCCu, parse_and_apply_number, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08877CCC_answer> answer = func_0886AFA8(game, self->f0);
     func_0887CB3C(game, address_of(answer->f4), registered);
     const u32 node = scratch.f0 - 0xCu;
-    if (node == data_08D75298) {
+    if (node == data_shared_empty_cell) {
         return;
     }
     const s32 order = static_cast<s32>(exchange_and_add(game, scratch.f0 - 4u, 0xFFFFFFFFu));

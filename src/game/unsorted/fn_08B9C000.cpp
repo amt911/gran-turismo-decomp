@@ -1470,7 +1470,7 @@ GT_FUNCTION(0x08B9F90Cu, func_08B9F90C, Void, (Game &game, Ptr<u32> self)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): cxa_guard_acquire answering 0 (the beqz lands on the epilogue with v0 = 0; its delay slot
 // only sets v1 = the object's address).
 GT_FUNCTION(0x08B9F960u, init_static_object_once_3, Void, (Game &game)) {
-    constexpr Ptr<s8> guard = table_08D754A8;
+    constexpr Ptr<s8> guard = table_static_object_init_guard;
     constexpr Ptr<Object_08B9B0B4> object = &g_08D75B8C;
     {
         GT_FRAME(0x10u);

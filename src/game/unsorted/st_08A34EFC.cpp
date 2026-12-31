@@ -20,7 +20,7 @@ GT_FUNCTION(0x08A34EFCu, mSound_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08A35C30 with a0 = the pointer stored at 0x08CF66F4; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A35EE0u, mSound_fill_class, Word, (Game &game)) {
-    return mSound_register_members(game, g_08CF66F4);
+    return mSound_register_members(game, g_msound_class);
 }
 
 // Tail-calls 0x08A36DE8 with a0 = 1 and a1 = 0xFFFF.
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A36E38u, mRText_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08A37258 with a0 = the pointer stored at 0x08CF6710; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A37398u, mRText_fill_class, Word, (Game &game)) {
-    return mRText_register_members(game, g_08CF6710);
+    return mRText_register_members(game, g_mrtext_class);
 }
 
 // Tail-calls 0x08A37654 with a0 = 1 and a1 = 0xFFFF.
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A376A4u, mRecorder_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08A37998 with a0 = the pointer stored at 0x08CF672C; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A37AD8u, mRecorder_fill_class, Word, (Game &game)) {
-    return mRecorder_register_members(game, g_08CF672C);
+    return mRecorder_register_members(game, g_mrecorder_class);
 }
 
 // Tail-calls 0x08A37E34 with a0 = 1 and a1 = 0xFFFF.
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A37E84u, mRandom_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08A388AC with a0 = the pointer stored at 0x08CF6748; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A38A20u, mRandom_fill_class, Word, (Game &game)) {
-    return mRandom_register_members(game, g_08CF6748);
+    return mRandom_register_members(game, g_mrandom_class);
 }
 
 // Returns a float from the fields of the object in a0: 1.0 when field+0x18 <= field+0x14, otherwise

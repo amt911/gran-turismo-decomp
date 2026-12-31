@@ -115,7 +115,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     const auto atom = [&](u32 index) { return s8_at(game, end_slot[9] + index); };  // "-+xX0123..."
 
     // The numpunct cache of the stream's locale, built and installed on first use.
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     put(game, frame.at(0x54u), 0u);
     put(game, frame.at(0x50u), 0u);
     end_slot[10] = io + 0x6Cu;
@@ -195,14 +195,14 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
 
     // The digits, with the separator positions collected and an overflow guard.
     const u32 length = end_slot[8] == 16u ? 0x16u : end_slot[8];
-    put(game, grouping, table_08D774A4);  // the shared empty string
+    put(game, grouping, table_shared_empty_string);  // the shared empty string
     if (cache->f10 != 0u) reserve_string_capacity_2(game, grouping, 0x20u);
     end_slot[3] = end_slot[7] != 0u ? 0x80000000u : 0x7FFFFFFFu;
     const u32 base = end_slot[8];
     end_slot[1] = end_slot[9] + 4u;
     end_slot[13] = end_slot[3] / base;
     end_slot[2] = 0u;
-    if (!at_end) put8(game, frame.at(0x48u), g_08CDBE28);
+    if (!at_end) put8(game, frame.at(0x48u), g_text_terminator);
     end_slot[5] = 0u;
     end_slot[4] = 0u;
     while (!at_end) {
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
 
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 12u) != 0u) {
-        push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], &g_08CDBE28);
+        push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], &g_text_terminator);
         if (verify_digit_grouping(game, cache->f8, cache->fC, grouping) == 0u) add_state(4u);
     }
 
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     put(game, frame.at(8u), beg.buffer);
     // The string's destructor: the shared empty block is never released.
     const u32 data = word(game, grouping);
-    if (data - 12u != &g_08D77498 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (data - 12u != &g_empty_string_rep && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, data - 12u);
     }
     const u32 buffer = word(game, frame.at(8u));

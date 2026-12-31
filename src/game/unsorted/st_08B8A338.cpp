@@ -116,9 +116,9 @@ GT_FUNCTION(0x08B8E0D8u, stObject_destroy_and_free, Void, (Game &game, Ptr<stObj
     {
         GT_FRAME(0x10u);
         const u32 child = object->child;
-        object->method_table = methods_08CBEDF8;
+        object->method_table = methods_of_stObject;
         if (child != 0u) call_virtual(game, child, 4u, {child});
-        object->method_table = methods_08CB7440;
+        object->method_table = methods_of_stType;
         hModule_destroy_2(game, pointer_cast<hModule>(object));
     }
     free_memory(game, object);

@@ -24,7 +24,7 @@ u32 sext(u32 value, unsigned bits) {
 GT_FUNCTION(0x08ADE3A8u, collect_nodes_matching_name, Word, (Game &game, Ptr<u32> out, Ptr<s8> arg, u32 flag)) {
     GT_FRAME(0x20u);
     const u32 selector = has_wildcard_2(game, arg) != 0u ? 0x08AD8AF0u : 0x08AD8A84u;
-    const Ptr<Object_08ADE3A8_head> head = g_08D4067C;
+    const Ptr<Object_08ADE3A8_head> head = g_record_chain_head;
     Ptr<Object_08ADE3A8_head> node = static_cast<s32>(head->f8) < 0 ? nullptr : head;
     u32 count = 0u;
     Ptr<u32> dest = out;

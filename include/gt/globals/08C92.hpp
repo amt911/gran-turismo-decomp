@@ -78,8 +78,8 @@ GT_TABLE(u8, text_08C92710, 0x08C92710u);
 GT_TABLE(u8, text_08C9271C, 0x08C9271Cu);
 GT_TABLE(u8, data_08C92A5C, 0x08C92A5Cu);
 GT_TABLE(u8, table_08C92BC0, 0x08C92BC0u);
-GT_TABLE(u8, data_08C92CC0, 0x08C92CC0u);
-GT_TABLE(u8, data_08C92D20, 0x08C92D20u);
-GT_TABLE(u8, data_08C92F78, 0x08C92F78u);
+GT_TABLE(u8, data_name_table_12_names, 0x08C92CC0u);
+GT_TABLE(u8, data_name_table_75_names, 0x08C92D20u);
+GT_TABLE(u8, data_name_table_43_names, 0x08C92F78u);
 
 }  // namespace gt::game

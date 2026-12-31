@@ -38,7 +38,7 @@ struct ChildWalk {
 void release_string(Game &game, u32 slot, u32 scratch) {
     const u32 pointer = word(game, slot);
     const u32 block = pointer - 0xCu;
-    if (block == &g_08D74FD0) {
+    if (block == &g_empty_string_sentinel) {
         return;
     }
     if (signed_of(exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;

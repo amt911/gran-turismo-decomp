@@ -180,9 +180,9 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
 // *(member+8))), sets the vtable 0x08CB7440 and tail-calls hModule_destroy_2(self).
 GT_FUNCTION(0x08A55058u, stStructure_destroy_2, Word, (Game &game, Ptr<Object_08A52660> self)) {
     GT_FRAME(0x10u);
-    self->method_table = methods_08CB75B8;
+    self->method_table = methods_of_stStructure;
     destroy_structure_member_subtree(game, self + 0x38u, self->f40);
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     frame.close();
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A55058u, stStructure_destroy_2, Word, (Game &game, Ptr<Object_08
 // Holder_copy_6(a0, 0x08CF6ED8), then tail-calls stString_take_or_empty with the same two arguments.
 GT_FUNCTION(0x08A55338u, stString_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x10u);
-    Holder_copy_6(game, self, &g_08CF6ED8);
+    Holder_copy_6(game, self, &g_empty_holder);
     frame.close();
     return stString_take_or_empty(game, self, argument_value);
 }
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A55338u, stString_holder_from_2, Word, (Game &game, u32 self, u3
 // Holder_copy_6(a0, 0x08CF6ED8), then tail-calls stShort_take_or_empty with the same two arguments.
 GT_FUNCTION(0x08A55A70u, stShort_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x10u);
-    Holder_copy_6(game, self, &g_08CF6ED8);
+    Holder_copy_6(game, self, &g_empty_holder);
     frame.close();
     return stShort_take_or_empty(game, self, argument_value);
 }

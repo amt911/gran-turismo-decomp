@@ -57,7 +57,7 @@ GT_FUNCTION(0x088BE83Cu, update_speed_control_inputs, Void, (Game &game, Ptr<Obj
     } else {
         radius = object->f4.scale_object->f6C4;
     }
-    const float value = compute_clamped_rate(game, radius, a - g_08CE304C, 0.75f, b);
+    const float value = compute_clamped_rate(game, radius, a - g_speed_control_global_term, 0.75f, b);
     const u32 tag = record->action;
     const bool short_tag = tag - 3u < 2u;
     record->level = value;

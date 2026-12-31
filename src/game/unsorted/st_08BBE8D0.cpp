@@ -43,7 +43,7 @@ static u32 copy_records_143(Runtime &rt, AllegrexContext &ctx, u32 source, u32 e
 // Releases the counted string whose characters start at `data`, unless it is the static empty one.
 static void release_text_143(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 text = data - 0xCu;
-    if (text == data_08D75298) return;
+    if (text == data_shared_empty_cell) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {text, scratch});
 }
 

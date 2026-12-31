@@ -20,7 +20,7 @@ namespace {
 // Reinitialises the global list at 0x08D75F5C: walks and releases its nodes, resets its fields and frees the head node.
 void reset_global_list(Game &game) {
     GT_FRAME(0x20u);
-    const u32 head = &g_08D75F5C;
+    const u32 head = &g_pool_state;
     u32 cursor = word(game, head + 4u);
     while (cursor != word(game, head)) {
         const u32 previous = cursor - 4u;
@@ -28,7 +28,7 @@ void reset_global_list(Game &game) {
         cursor = previous;
     }
     erase_range_2(game, head, word(game, head), word(game, head + 4u));
-    put(game, head + 0xCu, &g_08D75F68);
+    put(game, head + 0xCu, &g_pool_list_sentinel);
     put(game, head + 0x10u, 0u);
     put(game, head + 0x1Cu, 0u);
     put(game, head + 0x20u, 0u);

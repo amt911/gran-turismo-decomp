@@ -40,7 +40,7 @@ u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
         const u32 begin = func_08817924(game);
         adhoc_new_integer_object(game, cell, sum ? end + begin : end - begin);
     } else {
-        Holder_copy_2(game, cell, &g_08CF6ED8);
+        Holder_copy_2(game, cell, &g_empty_holder);
     }
     if (out != cell) gt_core_holder_reset(game, out, word(game, cell));
     return gt_core_holder_destroy(game, cell);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088777E4u, set_child_flag_and_text_command, Void, (Game &game, Ptr
     const u32 second_key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
     const Ptr<Object_08872150> found = find_named_child_two(game, factory, text_08CA0074);
     if (found != 0u) set_flag_and_text_2(game, found, created, second_key);
-    release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);
+    release_cell(game, slot.f0, frame.at(0u), data_shared_empty_cell, 0x08B93554u);
 }
 
 // 0x088798D0 (a0 = a factory): the same temporary, 0x088756F0(factory, 0, key) and, when it answers, the found object's
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088798D0u, call_method_on_named_item, Void, (Game &game, Ptr<Objec
     const Ptr<u8> key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
     const u32 found = find_by_name_and_qualifier(game, factory, 0u, key);
     if (found != 0u) call_virtual(game, found, 0x1Cu, {found});
-    release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);
+    release_cell(game, slot.f0, frame.at(0u), data_shared_empty_cell, 0x08B93554u);
 }
 
 GT_FUNCTION(0x08AB1E50u, modulo_value_3, Word, (Game &game, Ptr<Object_08AB1E50> self, u32 out, u32, Ptr<Object_08AB1E50_3> object)) {

@@ -28,7 +28,7 @@ using namespace structured;
 GT_FUNCTION(0x08A9A5F8u, hArray_construct_7, Word, (Game &game, Ptr<hArray> self, Ptr<Object_08A5D7F0_1> source)) {
     GT_FRAME(0x30u);
     hObject_construct_2(game, pointer_cast<Object_0881C378>(self), source);
-    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     const u32 size = (source->f18 - source->begin) & ~3u;
     self->elements.f0[0u] = 0u;
     self->elements.f0[1u] = 0u;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A9A5F8u, hArray_construct_7, Word, (Game &game, Ptr<hArray> self
 // Drains queue number `index` (+0 entries of 0x10 bytes, +4 count, +0xC head): sends each entry's four words through 0x08AD98F0,
 // then, under the lock, drops it and advances the head modulo the capacity; returns the last head (or the count if empty).
 GT_FUNCTION(0x08AD9958u, drain_queue, Word, (Game &game, u32 index)) {
-    constexpr Ptr<Object_08AD9958_manager> manager = pointer_cast<Object_08AD9958_manager>(&g_08D405D0);
+    constexpr Ptr<Object_08AD9958_manager> manager = pointer_cast<Object_08AD9958_manager>(&g_sound_system_state);
     GT_FRAME(0x10u);
     const Ptr<Object_08AD9958_queue> queue = manager->f18 + index * 16u;
     s32 count = signed_of(queue->f4);

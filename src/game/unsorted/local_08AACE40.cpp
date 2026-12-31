@@ -23,7 +23,7 @@ namespace {
 
 // Drops one reference of the string whose characters start at `data` and frees it at the last one. The shared empty string stays.
 void release_string_r2277(Game &game, u32 data) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
     if (header == kEmptyString) return;
     if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -67,7 +67,7 @@ u32 map_node_r2277(Game &game, u32 map, u32 end_slot, u32 key, u32 hash_slot, u3
 // at +0x80. Any other mode creates a node per record, plus one for the string at 0x08CB3374 kept at +0x80, and files
 // each in the map at +0x68 (the end marker is self+0x6C).
 GT_FUNCTION(0x08AACE40u, register_or_release_records, Void, (Game &game, Ptr<Object_08AACE40> self, u32 mode)) {
-    constexpr u32 kRecordTable = data_08CDF80C;
+    constexpr u32 kRecordTable = data_record_table;
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);

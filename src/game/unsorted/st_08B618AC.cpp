@@ -228,16 +228,16 @@ GT_FUNCTION(0x08B61FC8u, destroy_exception_list, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B62100u, get_exception_globals, Word, (Game &game)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    s32 state = s32_at(game, &g_08CE0E04);
+    s32 state = s32_at(game, &g_library_state);
     if (state < 0) {
         initialize_library_once(game);
-        state = s32_at(game, &g_08CE0E04);
+        state = s32_at(game, &g_library_state);
     }
     if (state != 0) {
         gt_libc_malloc(game, 8u);
         func_08B6459C(game);
     }
-    return data_08D721A8;
+    return data_exception_globals;
 }
 
 // Returns 1 when the third and fifth arguments differ, else 6.

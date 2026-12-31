@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F3
         node = write_name_index_hinted_insert(game, map, found, entry);
         const u32 entry_string = word(game, entry);
         const u32 entry_rep = entry_string - 0xCu;
-        if (entry_rep != &g_08D74FD0 &&
+        if (entry_rep != &g_empty_string_sentinel &&
             signed_of(exchange_and_add(game, entry_string - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, entry_rep);
         }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F3
     write_variable_length_integer(game, holder, value->function);
     const u32 name_string = name[0];
     const u32 name_rep = name_string - 0xCu;
-    if (name_rep != &g_08D74FD0 &&
+    if (name_rep != &g_empty_string_sentinel &&
         signed_of(exchange_and_add(game, name_string - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, name_rep);
     }

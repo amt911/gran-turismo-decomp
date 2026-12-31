@@ -30,7 +30,7 @@ constexpr u32 kNameB = &g_08CE1290;
 // Frees the copy-on-write string whose characters pointer is at `slot`.
 void free_string(Game &game, u32 slot, u32 allocator) {
     const u32 chars = word(game, slot);
-    if (chars - 0xCu == data_08D75298) return;  // the shared empty rep
+    if (chars - 0xCu == data_shared_empty_cell) return;  // the shared empty rep
     if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
     call_address(game, 0x08B93554u, {chars - 0xCu, allocator});
 }

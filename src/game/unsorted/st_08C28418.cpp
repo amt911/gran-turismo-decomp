@@ -97,7 +97,7 @@ GT_FUNCTION(0x08C2BA70u, destroy_string_symbol_subtree, Void, (Game &game, u32 s
         const Ptr<Object_08C4F1B4> characters = node->entry.fC;
         const Ptr<Object_08B5F174> next = node->leftmost.f0;
         const u32 representation = characters - 0xCu;
-        if (representation != &g_08D74FD0) {
+        if (representation != &g_empty_string_sentinel) {
             const s32 uses_before = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (uses_before <= 0) String_free_block(game, representation);
         }

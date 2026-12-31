@@ -20,7 +20,7 @@ u32 get_char(Game &game, u32 source) {
 } // namespace
 
 GT_FUNCTION(0x089865DCu, skip_comments_and_directives, Word, (Game &game, Ptr<Object_08970758_1> source)) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     constexpr u32 kEndOfInput = 0xFFFFFFFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, string_slot, 4u);

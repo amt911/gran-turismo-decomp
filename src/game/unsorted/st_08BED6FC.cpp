@@ -46,7 +46,7 @@ static MemberCall_663 member_call_663(Runtime &rt, u32 object, u32 offset, u32 d
 }
 // Drops the reference of the string whose character pointer is in `holder` (the shared empty string is left alone).
 static void release_string_663(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 scratch) {
-    constexpr u32 empty_string = &g_08D74FD0;
+    constexpr u32 empty_string = &g_empty_string_sentinel;
     const u32 text = word(rt, holder);
     const u32 header = text - 0xCu;
     if (header == empty_string) {

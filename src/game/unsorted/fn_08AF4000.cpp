@@ -261,7 +261,7 @@ GT_FUNCTION(0x08AF487Cu, copy_global_matrix, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;
-        copy_matrix4_vfpu(game, self, &g_08D47080);
+        copy_matrix4_vfpu(game, self, &g_global_matrix);
         return self;
     }
 }
@@ -382,7 +382,7 @@ GT_FUNCTION(0x08AF4B4Cu, set_depth_planes, Void, (Game &game, Ptr<Object_08AF450
 GT_FUNCTION(0x08AF4BF8u, init_identity_matrix, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    const Ptr<Object_08AF4BF8_matrix> matrix = &g_08D47080;
+    const Ptr<Object_08AF4BF8_matrix> matrix = &g_global_matrix;
     matrix->f3C = 1.0f;
     matrix->f0 = 1.0f;
     for (const u32 offset : {0x10u, 0x20u, 0x30u, 0x4u}) put(game, matrix + offset, 0u);
@@ -406,7 +406,7 @@ GT_FUNCTION(0x08AF4DC4u, load_global_matrix, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;
-        copy_matrix4_vfpu(game, self, &g_08D47080);
+        copy_matrix4_vfpu(game, self, &g_global_matrix);
         return self;
     }
 }
@@ -461,7 +461,7 @@ GT_FUNCTION(0x08AF4F24u, func_08AF4F24, Void, (Game &game, Ptr<Object_08AF4E9C> 
 GT_FUNCTION(0x08AF4F90u, show_channel_picture, Void, (Game &game, Ptr<Object_08AF4E9C> self, u32 i)) {
     {
         GT_FRAME(0x10u);
-        (void)gt_libc_page_heap_heap_lock(game, &g_08D470C4);
+        (void)gt_libc_page_heap_heap_lock(game, &g_static_mutex);
         if (self->channel_shown[i] == 0u) {
             (void)render::show_screen(game, 0u);
         } else {
@@ -470,7 +470,7 @@ GT_FUNCTION(0x08AF4F90u, show_channel_picture, Void, (Game &game, Ptr<Object_08A
             self->f426 = static_cast<u8>(self->f427);
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08D470C4);
+    gt_libc_page_heap_heap_unlock(game, &g_static_mutex);
 }
 
 // compute_projected_ratio(a, b, c) -> |d / dot_product(...) * c+0x38 / s^2| from the frame render::transform_vector_with(0, &f, a,
@@ -1456,29 +1456,29 @@ GT_FUNCTION(0x08AF7A70u, advance_entries_by_kind, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08AF7C24u, is_value_in_range, Word, (Game &game, s32 high_side)) {
     const s32 low_side = static_cast<s32>(static_cast<u32>(high_side));
     u32 inside = 1u;
-    if (low_side < static_cast<s32>(g_08D47264)) inside = 0u;
-    else if (static_cast<s32>(g_08D47268) < high_side) inside = 0u;
+    if (low_side < static_cast<s32>(g_range_low)) inside = 0u;
+    else if (static_cast<s32>(g_range_high) < high_side) inside = 0u;
     return inside;
 }
 
 // True when the interval [a0, a1] touches the global range.
 GT_FUNCTION(0x08AF7C58u, does_interval_overlap_range, Word, (Game &game, s32 high_side, s32 low_side)) {
     u32 inside = 1u;
-    if (low_side < static_cast<s32>(g_08D47264)) inside = 0u;
-    else if (static_cast<s32>(g_08D47268) < high_side) inside = 0u;
+    if (low_side < static_cast<s32>(g_range_low)) inside = 0u;
+    else if (static_cast<s32>(g_range_high) < high_side) inside = 0u;
     return inside;
 }
 
 // bind_sprite_texture(i): draws sprite i of the table at 0x08D471C4 (16 bytes each, i offset by 0x08D471BC) with
 // the GU calls — unless an owner is set (0x08D471C0), which draws its own 152-byte entry (func_08AF6CE0).
 GT_FUNCTION(0x08AF7CC4u, bind_sprite_texture, Void, (Game &game, u32 sprite_index)) {
-    const u32 index = g_08D471BC + sprite_index;
-    if (const Ptr<Object_08AF7CC4_owner> owner = g_08D471C0; owner != 0u) {
+    const u32 index = g_sprite_index_base + sprite_index;
+    if (const Ptr<Object_08AF7CC4_owner> owner = g_sprite_owner; owner != 0u) {
         func_08AF6CE0(game, owner->f18 + index * 152u);
         return;
     }
     if (static_cast<s32>(index) >= 4) return;
-    const Ptr<Object_08AF7CC4_entry> entry = &g_08D471C4 + (index << 4);
+    const Ptr<Object_08AF7CC4_entry> entry = &g_sprite_entries + (index << 4);
     const u32 answer = entry->f0;
     if (answer == 0u) return;
     {
@@ -1497,7 +1497,7 @@ GT_FUNCTION(0x08AF7CC4u, bind_sprite_texture, Void, (Game &game, u32 sprite_inde
 
 // Sets the global vector at 0x08D47204.
 GT_FUNCTION(0x08AF7DF4u, func_08AF7DF4, Void, (Game &game, float x, float y, float z)) {
-    constexpr u32 kGlobalVec3 = &g_08D47204;
+    constexpr u32 kGlobalVec3 = &g_fog_colour_scale;
     put(game, kGlobalVec3 + 0x8u, std::bit_cast<u32>(z));
     put(game, kGlobalVec3, std::bit_cast<u32>(x));
     put(game, kGlobalVec3 + 0x4u, std::bit_cast<u32>(y));
@@ -1505,7 +1505,7 @@ GT_FUNCTION(0x08AF7DF4u, func_08AF7DF4, Void, (Game &game, float x, float y, flo
 
 // render::set_fog_colour with each part of the colour multiplied by the global scale.
 GT_FUNCTION(0x08AF7E0Cu, set_scaled_fog_colour, Void, (Game &game, float red, float green, float blue)) {
-    constexpr u32 kScaleBy = &g_08D47204;
+    constexpr u32 kScaleBy = &g_fog_colour_scale;
     const float scaled_blue = hot::psp_mul(float_at(game, kScaleBy + 0x8u), blue);
     const float scaled_red = hot::psp_mul(float_at(game, kScaleBy), red);
     const float scaled_green = hot::psp_mul(float_at(game, kScaleBy + 0x4u), green);
@@ -1554,23 +1554,23 @@ GT_FUNCTION(0x08AF7EA0u, func_08AF7EA0, Word, (Game &game, u32 value)) {
 }
 
 GT_FUNCTION(0x08AF7EACu, func_08AF7EAC, Void, (Game &game, float value)) {
-    gt::bits(g_08CE0A14) = std::bit_cast<u32>(value);
+    gt::bits(g_threshold_band) = std::bit_cast<u32>(value);
 }
 
 // Sets the word at 0x08D472B0 to 1.
 GT_FUNCTION(0x08AF7EB8u, func_08AF7EB8, Word, (Game &game)) {
-    g_08D472B0 = 1u;
+    g_script_mode = 1u;
     return 0x08D40000u;
 }
 
 GT_FUNCTION(0x08AF7EC8u, func_08AF7EC8, Word, (Game &game)) {
-    g_08D472B0 = 0u;
+    g_script_mode = 0u;
     return ((data_08D4F2B0) & 0xFFFF0000u);
 }
 
 // Is the global state equal to 1.
 GT_FUNCTION(0x08AF7ED4u, func_08AF7ED4, Word, (Game &game)) {
-    return g_08D472B0 == 1u ? 1u : 0u;
+    return g_script_mode == 1u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08AF7EE8u, func_08AF7EE8, Void, (Game &game, u32 value)) {
@@ -1584,21 +1584,21 @@ GT_FUNCTION(0x08AF7EF4u, func_08AF7EF4, Word, (Game &game, u32 value)) {
 }
 
 GT_FUNCTION(0x08AF7F00u, func_08AF7F00, Word, (Game &game, u32 value)) {
-    const u32 result = g_08CE0A08;
-    g_08CE0A08 = value;
+    const u32 result = g_size_on_screen_scale;
+    g_size_on_screen_scale = value;
     return result;
 }
 
 // Stores four floats into globals.
 GT_FUNCTION(0x08AF7F10u, set_band_parameters, Void, (Game &game, float first, float second, float third, float fourth)) {
-    g_08CE0A1C = first;
-    g_08D47270 = second;
-    g_08D4726C = third;
-    g_08CE0A18 = fourth;
+    g_band_scale_factor = first;
+    g_band_exponent = second;
+    g_band_ratio = third;
+    g_band_step_divisor = fourth;
 }
 
 GT_FUNCTION(0x08AF7F34u, func_08AF7F34, Void, (Game &game, u32 value)) {
-    g_08CE0A04 = value;
+    g_band_position_limit = value;
 }
 
 // Stores the byte value at 0x08CE0A0C.
@@ -1658,8 +1658,8 @@ GT_FUNCTION(0x08AF7FACu, func_08AF7FAC, Word, (Game &game)) {
 
 // Increments a global counter.
 GT_FUNCTION(0x08AF7FB8u, func_08AF7FB8, Word, (Game &game)) {
-    const u32 count = g_08D47294 + 1u;
-    g_08D47294 = count;
+    const u32 count = g_track_stamp + 1u;
+    g_track_stamp = count;
     return count;
 }
 

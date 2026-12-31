@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A08174u, func_08A08174, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x08A08228u, mColorFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy_7(game, out, &g_empty_holder);  // a holder that holds nothing
     mColorFace_take_or_empty(game, out, source);
 }
 
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A08228u, mColorFace_holder_from, Void, (Game &game, u32 out, u32
 GT_FUNCTION(0x08A08268u, mColorFace_holder_from_2, Word, (Game &game, u32 self, u32 other)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy_7(game, self, &g_08CF6ED8);
+        Holder_copy_7(game, self, &g_empty_holder);
     }
     return mColorFace_take_or_empty(game, self, other);
 }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A08C20u, mColorFace_construct_2, Void, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         (void)mWidget_construct_2(game, pointer_cast<mWidget>(self));
-        self->method_table = methods_08CBC288;
+        self->method_table = methods_of_mColorFace;
         self->second_method_table = methods_08CBC4C0;
         for (const u32 at : {240u, 236u, 252u, 248u, 232u, 244u, 256u, 264u, 260u}) put(game, self + at, 0u);
         (void)construct_with_default_record_2(game, address_of(self->face_color));
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     call_pointer(game, setup, {self, slot});
     const u32 data = word(game, slot);
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A08E58u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A08E58u);
     register_attribute(game, self, text_08CA9120, 0x08A083F0u, 0x08A082A8u);
     register_native_method(game, self, text_08CA9128, 0x08A083F0u);
     register_native_method(game, self, text_08CA9134, 0x08A082A8u);
@@ -705,19 +705,19 @@ GT_FUNCTION(0x08A0B240u, are_record_ranges_different, Word, (Game &game, u32 sel
 }
 
 GT_FUNCTION(0x08A0B9B8u, mCancelEvent_the_class, Word, (Game &game)) {
-    return g_08CF5FD8;
+    return g_m_cancel_event_class;
 }
 
 GT_FUNCTION(0x08A0B9C4u, mCancelEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF5FD8 = result;
+    g_m_cancel_event_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A0B9E8u, mCancelEvent_forget_class, Word, (Game &game)) {
-    g_08CF5FD8 = 0u;
-    return ((data_08CFDFD8) & 0xFFFF0000u);
+    g_m_cancel_event_class = 0u;
+    return ((data_cancel_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0B9F4u, mCancelEvent_holder_class, Word, (Game &game)) {
@@ -727,14 +727,14 @@ GT_FUNCTION(0x08A0B9F4u, mCancelEvent_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A0B9FCu, mCancelEvent_construct_2, Word, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
     mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
-    self->method_table = methods_08CC7070;
-    return methods_08CC7070;
+    self->method_table = methods_of_mCancelEvent;
+    return methods_of_mCancelEvent;
 }
 
 GT_FUNCTION(0x08A0BA2Cu, mCancelEvent_construct, Void, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
     mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
-    self->method_table = methods_08CC7070;
+    self->method_table = methods_of_mCancelEvent;
 }
 
 GT_FUNCTION(0x08A0BADCu, mCancelEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -743,7 +743,7 @@ GT_FUNCTION(0x08A0BADCu, mCancelEvent_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF5FC4, text_08CA9280, 0x24u, 0x08A0B9C4u, 0x08A0C054u, 0x08A0B9E8u);
+        return ClassRecord_enlist(game, &g_cancel_event_class_record, text_08CA9280, 0x24u, 0x08A0B9C4u, 0x08A0C054u, 0x08A0B9E8u);
     }
     return 0xFFFFu;
 }
@@ -789,7 +789,7 @@ GT_FUNCTION(0x08A0BB58u, mCancelEvent_take_or_empty, Word, (Game &game, u32 out,
 }
 
 GT_FUNCTION(0x08A0BC04u, mCancelEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_08965854(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_08965854(game, out, &g_empty_holder);  // a holder that holds nothing
     mCancelEvent_take_or_empty(game, out, source);
 }
 
@@ -797,7 +797,7 @@ GT_FUNCTION(0x08A0BC04u, mCancelEvent_holder_from, Void, (Game &game, u32 out, u
 GT_FUNCTION(0x08A0BD2Cu, mCancelEvent_holder_from_2, Word, (Game &game, u32 self, u32 other)) {
     {
         GT_FRAME(0x10u);
-        func_08965854(game, self, &g_08CF6ED8);
+        func_08965854(game, self, &g_empty_holder);
     }
     return mCancelEvent_take_or_empty(game, self, other);
 }
@@ -821,17 +821,17 @@ GT_FUNCTION(0x08A0BEB8u, assign_new_event, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08A0BF00u, func_08A0BF00, Word, (Game &game, Ptr<mCancelEvent> self)) {
-    self->method_table = methods_08CC7070;
+    self->method_table = methods_of_mCancelEvent;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08A0BF10u, mCancelEvent_destroy, Word, (Game &game, Ptr<mCancelEvent> self)) {
-    self->method_table = methods_08CC7070;
+    self->method_table = methods_of_mCancelEvent;
     return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08A0BF20u, mCancelEvent_destroy_and_free, Void, (Game &game, Ptr<mCancelEvent> self)) {
-    self->method_table = methods_08CC7070;
+    self->method_table = methods_of_mCancelEvent;
     GuestResult result;
     {
         GT_FRAME(0x10u);

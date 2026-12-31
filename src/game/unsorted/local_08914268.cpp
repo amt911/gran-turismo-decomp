@@ -152,7 +152,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         case 0:
         case 1:
             if (u8_at(game, self + 0x2Cu) != 0u) {
-                direction = &g_08CF1BFC;
+                direction = &g_direction_vector_table;
                 mode = 0u;
             } else {
                 mode = 1u;
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         put(game, direction_slot, direction);
 
         // Two scaled passes: the first drives the child at +0xD4, the second the one at +0xDC.
-        const Ptr<Object_08914268_row> row = data_08CE9FA8 + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
+        const Ptr<Object_08914268_row> row = data_decibel_gain_tables + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
         const float level_a = wave_a->level;
         const float level_b = float_at(game, self + 0x114u);
         const float level_c = self->f138.level;
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         // First body: the helper's per-index lookup, five children and the best of the owner's entries.
         object = word(game, owner_slot);
         call_virtual(game, object, 0x110u, {object, frame.at(0x60u)});
-        const Ptr<Object_08914268_row_v2> row = data_08CE9FA8 + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
+        const Ptr<Object_08914268_row_v2> row = data_decibel_gain_tables + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
         float blend = psp_mul(float_at(game, frame.at(0x90u)), row->f20);
         if (word(game, mode_slot) == 0u) blend = psp_mul(blend, self->blend_factor);
         put(game, frame.at(0x30u), 0u);
@@ -338,10 +338,10 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
         if (0.0f < float_at(game, frame.at(0x98u))) {
             const u32 message = word(game, mode_slot) != 0u ? text_08CA1A18.address : text_08CA1A10.address;
             fill_pointer_and_call_slot_two(game, word(game, helper_slot), self + 0x10Cu, message);
-            const u32 previous = g_08CF1BA0;
+            const u32 previous = g_helper_owner_toggle;
             const float amount = psp_mul(float_at(game, frame.at(0x98u)), row->f14);
             const float fade = previous == 0u ? 1.05f : 0.95f;
-            g_08CF1BA0 = previous ^ 1u;
+            g_helper_owner_toggle = previous ^ 1u;
             if (0.0f < amount) {
                 const u32 target = self->mutex.channel.reference;
                 if (target != 0u) start_child(game, target, amount, fade);
@@ -365,9 +365,9 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
     if (s8_at(game, self + 0x2Du) < 2) {
         // Second body: four groups of three entries, each entry drawing what its mask byte names.
         const u32 mode_128 = word(game, mode_slot) << 7;
-        const Ptr<Object_08914268_row_v3> row = data_08CE9FA8 + mode_128 - (word(game, mode_slot) << 5);
+        const Ptr<Object_08914268_row_v3> row = data_decibel_gain_tables + mode_128 - (word(game, mode_slot) << 5);
         const u32 mode_24 = (word(game, mode_slot) << 5) - (word(game, mode_slot) << 3);
-        const u32 snapshot = g_08CDD91C;
+        const u32 snapshot = g_object_update_snapshot;
         for (u32 group = 0; group != 4u; ++group) {
             const Ptr<Object_08911FAC_low> block = self + 0x800u + (group << 6);
             put(game, frame.at(0xFCu), &g_08CF1BA8 + 0xCu * group);
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
             put_float(game, block + 0x38u, limit);
 
             call_virtual(game, object_b, 0x40u, {object_b, frame.at(0x18u), frame.at(0x48u)});
-            const Ptr<Object_08ABB924> entry_base = &g_08CEA190 + call_virtual(game, object_c, 0xCu, {object_c}).v0 * 0x798u;
+            const Ptr<Object_08ABB924> entry_base = &g_road_attribute_sound_table + call_virtual(game, object_c, 0xCu, {object_c}).v0 * 0x798u;
             const float ax = float_at(game, frame.at(0x18u));
             const float ay = float_at(game, frame.at(0x1Cu));
             put_float(game, frame.at(0x64u), float_at(game, frame.at(0x20u)));
@@ -413,7 +413,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
             put(game, frame.at(0x60u), snapshot);
             put_float(game, frame.at(0x78u), call_virtual(game, object_b, 0x34u, {object_b}).f0);
             put_float(game, frame.at(0x7Cu), call_virtual(game, object_b, 0x38u, {object_b}).f0);
-            put(game, frame.at(0x5Cu), g_08CDD918);
+            put(game, frame.at(0x5Cu), g_frame_field_5c);
             put(game, frame.at(0x50u), block + 0x10u);
             put(game, frame.at(0x58u), block + 0x20u);
             put(game, frame.at(0x48u), block);
@@ -477,7 +477,7 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
                 if (child == 0u) continue;
                 const float span = __builtin_sqrtf(total);
                 const u32 index = mode_24 + entry->f280;
-                const float wide = float_at(game, data_08CE9FA8 + 4u * index);  // `index` already holds 24 * mode
+                const float wide = float_at(game, data_decibel_gain_tables + 4u * index);  // `index` already holds 24 * mode
                 const float scaled = psp_mul(psp_mul(entry->f1C, product),
                                              float_at(game, frame.at(0x4Cu + 8u * slot_index)));
                 const float sized = psp_mul(psp_mul(wide, span), entry->f18);

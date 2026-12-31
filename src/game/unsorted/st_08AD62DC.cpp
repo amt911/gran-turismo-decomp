@@ -25,7 +25,7 @@ namespace {
 
 // Shuts down the seven sub-modules, then releases the three allocations of the module state at 0x08D405D0 that are still set.
 static void tear_down_modules_613(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state = &g_08D405D0;
+    constexpr u32 state = &g_sound_system_state;
     for (const u32 shutdown : {0x08AEA0A4u, 0x08ADDF3Cu, 0x08AE2EB4u, 0x08AE687Cu, 0x08ADB4BCu, 0x08AD9FF0u, 0x08AEB3BCu}) call(rt, ctx, shutdown);
     const u32 second_handle = word(rt, state + 0x28u);
     if (second_handle != 0u) call(rt, ctx, 0x08AEB8C8u, {second_handle});
@@ -104,14 +104,14 @@ GT_FUNCTION(0x08AD690Cu, func_08AD690C, Word, (Game &game, Ptr<Object_08AD68C8> 
 
 // Shuts down the module whose state is at 0x08D405D0 and clears that state; logs an error when it was not running.
 GT_FUNCTION(0x08AD9404u, shut_down_module, Void, (Game &game)) {
-    constexpr Ptr<Object_08AD9404_state> state = pointer_cast<Object_08AD9404_state>(&g_08D405D0);
-    constexpr Ptr<Object_08AD9404_log_flags> log_flags = pointer_cast<Object_08AD9404_log_flags>(&g_08CDFB3C);
+    constexpr Ptr<Object_08AD9404_state> state = pointer_cast<Object_08AD9404_state>(&g_sound_system_state);
+    constexpr Ptr<Object_08AD9404_log_flags> log_flags = pointer_cast<Object_08AD9404_log_flags>(&g_log_flags);
     GT_FRAME(0x10u);
     const u32 running = state->f0;
     if (running == 0u) {
         const u32 flags = log_flags->f0;
           // the address half loaded in the branch's delay slot
-        if ((flags & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C9085C, 0x335u, text_08C909B8);
+        if ((flags & 1u) != 0u) log_formatted_message(game, g_logger->f0, text_08C9085C, 0x335u, text_08C909B8);
         return;
     }
     const u32 flags = log_flags->f0;
@@ -131,10 +131,10 @@ GT_FUNCTION(0x08AD9404u, shut_down_module, Void, (Game &game)) {
 
 // Per-frame update with a time step (f12): clamps it to [0, limit at 0x08CB6070] and runs the sub-module updates between two calls on the handle.
 GT_FUNCTION(0x08AD95ECu, update_submodules, Void, (Game &game, float step)) {
-    constexpr Ptr<Object_08AD95EC_state> state = pointer_cast<Object_08AD95EC_state>(&g_08D405D0);
+    constexpr Ptr<Object_08AD95EC_state> state = pointer_cast<Object_08AD95EC_state>(&g_sound_system_state);
     GT_FRAME(0x20u);
     wait_semaphore_if_present(game, state->f28);
-    const float limit = g_08CB6070;
+    const float limit = g_submodule_limit;
     float clamped = limit;  // also for a NaN step
     if (step < limit) clamped = step < 0.0f ? 0.0f : step;
     for (const u32 update : {0x08ADE5A4u, 0x08AE63E0u, 0x08AE9250u, 0x08AEB4CCu, 0x08ADE8C4u}) call_address(game, update, {}, {clamped});
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08AD95ECu, update_submodules, Void, (Game &game, float step)) {
 
 // Selects the current index (a0, below 3) of the module state and returns the previous one; logs and returns -1 for any other index.
 GT_FUNCTION(0x08AD97D8u, set_current_index, Word, (Game &game, u32 index)) {
-    constexpr Ptr<Object_08AD97D8_state> state = pointer_cast<Object_08AD97D8_state>(&g_08D405D0);
+    constexpr Ptr<Object_08AD97D8_state> state = pointer_cast<Object_08AD97D8_state>(&g_sound_system_state);
     GT_FRAME(0x10u);
     const u32 previous = state->f14;
     if (index < 3u) {
@@ -154,8 +154,8 @@ GT_FUNCTION(0x08AD97D8u, set_current_index, Word, (Game &game, u32 index)) {
         }
         return previous;
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C9085C, 0x43Cu, text_08C90A18, index);
+    if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C9085C, 0x43Cu, text_08C90A18, index);
     }
     return 0xFFFFFFFFu;
 }

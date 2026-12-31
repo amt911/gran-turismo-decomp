@@ -19,7 +19,7 @@ using namespace structured;
 
 // Forwards (context, x) to 0x08AD3A14 when the global context at 0x08D404CC is set, otherwise answers -1.
 GT_FUNCTION(0x08AD3C38u, find_global_entry_by_string, Word, (Game &game, Ptr<u8> text)) {
-    const Ptr<Object_08AD393C> context = g_08D404CC;
+    const Ptr<Object_08AD393C> context = g_global_record_table;
     if (context == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08AD3C38u, find_global_entry_by_string, Word, (Game &game, Ptr<u8>
 
 // Forwards x to 0x08AD3A14 with the global context at 0x08D404CC and passes the result to 0x08AD39E4; answers 0 without a context.
 GT_FUNCTION(0x08AD3C5Cu, find_global_table_by_name, Word, (Game &game, Ptr<u8> x)) {
-    const Ptr<Object_08AD393C> context = g_08D404CC;
+    const Ptr<Object_08AD393C> context = g_global_record_table;
     if (context == 0u) {
         return 0u;
     }
@@ -44,8 +44,8 @@ GT_FUNCTION(0x08AD3C5Cu, find_global_table_by_name, Word, (Game &game, Ptr<u8> x
 // 0x3C-byte block copied to the frame base, and stores the block's word at +0x20 into 0x08D404CC before calling 0x08AD3D7C.
 GT_FUNCTION(0x08AD3E70u, load_table_on_first_use, Void, (Game &game)) {
     GT_FRAME(0x490u);
-    const u32 count = g_08D404D0 + 1u;
-    g_08D404D0 = count;
+    const u32 count = g_shared_buffer_ref_count + 1u;
+    g_shared_buffer_ref_count = count;
     if (count != 1u) {
           // the lui result still in v0
         return;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08AD3E70u, load_table_on_first_use, Void, (Game &game)) {
     for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x440u + offset)));
     for (u32 offset = 0x30u; offset < 0x3Cu; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x440u + offset)));
     const Ptr<Object_08AD3D7C> value = word(game, frame.at(0x20u));
-    g_08D404CC = value;
+    g_global_record_table = value;
     relocate_table_pointers_2(game, value);
 }
 
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AD5940u, Class_08CD6EA0_unregister_and_reset, Void, (Game &game,
     {
         GT_FRAME(0x10u);
         self->is_registered = 0u;
-        remove_node_locked(game, &g_08D40598, address_of(self->registry_node));
+        remove_node_locked(game, &g_registered_global, address_of(self->registry_node));
     }
     Class_08CD6FC8_reset_both_records(game, pointer_cast<Object_08AD7CC0>(self));
 }

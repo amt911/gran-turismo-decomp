@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A84B28u, hLocalVariable_register_members, Word, (Game &game, Ptr
     call_address(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A84DF0u, hIterator_register_members, Word, (Game &game, Ptr<Obje
     call_address(game, method, {object, text});
     const u32 record = word(game, text);
     const u32 owner = record - 0xCu;
-    if (owner != &g_08D74FD0) {
+    if (owner != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, record - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, owner);
     }
@@ -191,12 +191,12 @@ GT_FUNCTION(0x08A86E70u, hFunctionObject_to_string, Word, (Game &game, Ptr<hFunc
     if (member == 0u) gt_core_null_object_check(game);
     const u32 rendered = func_08A5D454(game, member);
     const u32 with_member = append_c_string_3(game, beginning, rendered);
-    append_c_string_3(game, with_member, table_08CB191C);
+    append_c_string_3(game, with_member, table_function_object_member_text);
     const Ptr<u32> finished = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(object), finished);
     const u32 data = text;
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }

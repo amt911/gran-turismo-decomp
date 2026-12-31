@@ -90,7 +90,7 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
     const u32 first = frame.at(0x24u);
     const u32 second = frame.at(0x34u);
     mInterpolator_construct_2(game, pointer_cast<mInterpolator>(object));
-    object->method_table = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
+    object->method_table = pointer_cast<Object_089F78A4_0>(methods_of_mFaceColorInterpolator);
     object->f38 = methods_08CC7E24;
     object->records.begin = 0u;
     object->records.end = 0u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
 // which is handled by 0x08B855E0 with the object. Returns the object.
 GT_FUNCTION(0x089F9ED4u, construct_name_from_key, Void, (Game &game, Ptr<u32> object, u32 key)) {
     GT_FRAME(0x20u);
-    *object = pointer_cast<u32>(&g_08D74FDC);
+    *object = pointer_cast<u32>(&g_empty_string_table);
     Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(get_static_tree(game))->string_tree.leftmost.f0;
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(get_static_tree(game))->string_tree);
     while (node != end) {

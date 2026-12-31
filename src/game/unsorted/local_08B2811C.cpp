@@ -87,9 +87,9 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
     if (best < 3) return emit_literal(game, compressor, input, first);
 
     // The length symbol and its extra bits.
-    const u32 length_class = u8_at(game, data_08C93800 + static_cast<u32>(best) - 3u);
+    const u32 length_class = u8_at(game, data_length_class_table + static_cast<u32>(best) - 3u);
     const u32 symbol = length_class + 0x101u;
-    const u32 length_bits = table_08C937C0[length_class];
+    const u32 length_bits = table_lz77_length_codes[length_class];
     if (append_halfword(game, compressor, symbol) == 0u) return 0xFFFFFFFFu;
     count_literal_symbol(game, compressor, symbol);
     if (length_bits != 0u) {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
     s32 middle;
     while (true) {
         middle = static_cast<s8>((low + high) >> 1);
-        const Ptr<Object_08B2811C_range> range = data_08C93900 + static_cast<u32>(middle) * 2u;
+        const Ptr<Object_08B2811C_range> range = data_compression_ranges + static_cast<u32>(middle) * 2u;
         if (distance < u32(range->f0)) {
             high = middle;
         } else if (distance < u32(range->f2)) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
         }
     }
     const u32 distance_class = static_cast<u32>(middle) & 0xFFu;
-    const u32 distance_bits = table_08C937E0[distance_class];
+    const u32 distance_bits = table_lz77_distance_codes[distance_class];
     if (append_halfword(game, compressor, distance_class) == 0u) return 0xFFFFFFFFu;
     count_distance_code(game, compressor, distance_class);
     if (distance_bits != 0u) {

@@ -66,7 +66,7 @@ GT_FUNCTION(0x089C2CA8u, mMoveActor_property_map, Word, (Game &game, Ptr<mMoveAc
 
 // Jumps to 0x089C2D2C with the global object at 0x08CF4DA4.
 GT_FUNCTION(0x089C2FA0u, mMoveActor_fill_class, Word, (Game &game)) {
-    return mMoveActor_register_members(game, g_08CF4DA4);
+    return mMoveActor_register_members(game, g_move_actor_class);
 }
 
 // Jumps to 0x089C3754 with (1, 0xFFFF).
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089C37A4u, mMotionEvent_enlist_at_start, Word, (Game &game)) {
 
 // Jumps to 0x089C37B0 with the global object at 0x08CF4E40.
 GT_FUNCTION(0x089C38B0u, mMotionEvent_fill_class, Word, (Game &game)) {
-    return mMotionEvent_register_members(game, g_08CF4E40);
+    return mMotionEvent_register_members(game, g_motion_event_class);
 }
 
 // Runs the call sequence for mode (a1): 0 and 1 use 0x08B58874 / 0x08B584D0 / 0x08B58744, 2 uses 0x08B54FB8; both finish by

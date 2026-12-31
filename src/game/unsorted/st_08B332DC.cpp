@@ -19,7 +19,7 @@ using namespace structured;
 // Takes the lock 0x08D691D8 with 0x08B34D40, copies its words +0x10/+0x14 to the pair at `out` (a0), then tail-calls
 // 0x08B34D80 with the lock.
 GT_FUNCTION(0x08B332DCu, get_locked_word_pair, Void, (Game &game, Ptr<Object_08B332DC> out)) {
-    constexpr Ptr<Object_08B332DC_lock> lock = pointer_cast<Object_08B332DC_lock>(&g_08D691D8);
+    constexpr Ptr<Object_08B332DC_lock> lock = pointer_cast<Object_08B332DC_lock>(&g_controller_sampling_state);
     {
         GT_FRAME(0x10u);
         enter_critical_section(game, pointer_cast<Object_08B2C2C8>(lock));
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B332DCu, get_locked_word_pair, Void, (Game &game, Ptr<Object_08B
 // and 0x08B34DA8 for phase 1. Otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B338ECu, construct_or_destroy_static, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B34DA8(game, &g_08D69214);
+        if (priority == 0xFFFFu) func_08B34DA8(game, &g_tracked_file_table_lock);
         return;
     }
     if (phase != 0u) return;
@@ -46,9 +46,9 @@ GT_FUNCTION(0x08B338ECu, construct_or_destroy_static, Void, (Game &game, u32 pha
 // result is non-negative, else 0.
 GT_FUNCTION(0x08B33A7Cu, is_handle_in_table, Word, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
-    enter_critical_section(game, &g_08D69214);
+    enter_critical_section(game, &g_tracked_file_table_lock);
     const u32 found = find_key_position(game, object);
-    leave_critical_section(game, &g_08D69214);
+    leave_critical_section(game, &g_tracked_file_table_lock);
     return (~found) >> 31;
 }
 
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B34228u, store_negated_event_count, Void, (Game &game)) {
     GT_LOCAL(Object_08B2C2C8, local_0, 0u);
     func_08B34DA8(game, &local_0);
     enter_critical_section(game, &local_0);
-    const u32 negated = 0u - g_08D69270;
+    const u32 negated = 0u - g_power_mode_event_count;
     g_08CE0DA0 = negated;
     leave_critical_section(game, &local_0);
     func_08B34DA0(game);
@@ -75,15 +75,15 @@ GT_FUNCTION(0x08B34270u, notify_mode_handlers, Word, (Game &game, u32, u32 mode)
         if (mode == 1u) {
             func_08B34DA8(game, &local_0);
             enter_critical_section(game, &local_0);
-            const u32 count = g_08D69270 + 1u;
+            const u32 count = g_power_mode_event_count + 1u;
             g_08CE0DA0 = count;
-            g_08D69270 = count;
+            g_power_mode_event_count = count;
             leave_critical_section(game, &local_0);
             func_08B34DA0(game);
         } else if (mode == 2u || signed_of(mode) < 0) {
             store_negated_event_count(game);
         }
-        Ptr<Object_08B34270_node> node = g_08D77404;
+        Ptr<Object_08B34270_node> node = g_mode_handlers;
         while (node != 0u) {
             const Ptr<Object_08B34270_entry> entry = node->f4;
             const u32 handler = entry->f8;

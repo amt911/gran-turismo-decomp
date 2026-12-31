@@ -34,7 +34,7 @@ namespace {
 // is the second argument of the free.
 static void release_string_102(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -46,7 +46,7 @@ static u32 required_102(Runtime &rt, AllegrexContext &ctx, u32 object, u32 name)
 
 // Points the holder at `field` at what `routine` makes from the global handle 0x08CF6ED8, through the temporary holder `temporary`.
 static void reset_holder_102(Runtime &rt, AllegrexContext &ctx, u32 routine, u32 field, u32 temporary) {
-    call(rt, ctx, routine, {temporary, &g_08CF6ED8});
+    call(rt, ctx, routine, {temporary, &g_empty_holder});
     if (field != temporary) call(rt, ctx, guest::holder_reset, {field, word(rt, temporary)});
     call(rt, ctx, guest::holder_destroy, {temporary});
 }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
     gt_core_holder_destroy(game, &found);
 
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, table_08CF6F0C);
+    hModule_construct(game, object, table_module_definition);
     local_0 = object;
     GT_LOCAL(u32, made, 4u);
     Holder_copy(game, &made, address_of(local_0));
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
     const u32 child = required_102(game.rt, game.ctx, self->f38, text_08CB2570);
     set_attached_object(game, child, self->f34);
     const u32 first = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
-    lookup_named_value_by_key(game, first, self + 0x3Cu, table_08CF6F38);
+    lookup_named_value_by_key(game, first, self + 0x3Cu, table_builtin_module);
     const u32 second = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
     return lookup_named_value_by_key(game, second, self + 0x40u, table_08CF6FEC);
 }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
 GT_FUNCTION(0x08A9CD70u, build_relative_path, Void, (Game &game, u32 out, Ptr<Object_08A9BE00> source, Ptr<u32> slot)) {
     GT_FRAME(0x40u);
     if (word(game, *slot - 0xCu) == 0u) {
-        String_from_text(game, out, table_08C8FA68, frame.at(4u));
+        String_from_text(game, out, table_relative_path_default_text, frame.at(4u));
         return;
     }
 
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A9CEFCu, Class_08CD48C0_shut_down, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08A9FA9Cu, get_global_value_by_name, Void, (Game &game, Ptr<u32> out, u32 input)) {
     GT_FRAME(0x30u);
     if (input == 0u) {
-        Holder_copy_2(game, out, &g_08CF6ED8);
+        Holder_copy_2(game, out, &g_empty_holder);
         return;
     }
     GT_LOCAL(u32, owner, 4u);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08AA0AA4u, create_root_module, Void, (Game &game, Ptr<u32> out)) {
     GT_LOCAL(Object_08A7CE50_1, record, 0x14u);
 
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, &g_08CF6F04);
+    hModule_construct(game, object, &g_first_symbol_tag);
     local_8 = object;
     Holder_copy(game, out, address_of(local_8));
     build_builtin_module(game, pointer_cast<u32>(&record));
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08AA0AA4u, create_root_module, Void, (Game &game, Ptr<u32> out)) {
     const Ptr<Object_08808D54> named = required_102(game.rt, game.ctx, *out, text_08CB28AC);
     GT_LOCAL(u32, first_text, 0x10u);
     GT_LOCAL(u32, second_text, 0xCu);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_text), table_08CB28B4, frame.at(3u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_text), table_root_module_text, frame.at(3u));
     String_from_text(game, pointer_cast<Object_08B85EB8>(&second_text), text_08CB28B8, frame.at(2u));
     add_missing_entries_by_names(game, named, pointer_cast<Object_08A7E99C_1>(&record), address_of(first_text), address_of(second_text));
     release_string_102(game.rt, game.ctx, second_text, frame.at(1u));

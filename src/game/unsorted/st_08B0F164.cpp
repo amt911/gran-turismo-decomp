@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B105D0u, call_slots_18_and_c, Void, (Game &game, u32 self)) {
 // (self, other): locks self + 0x14 and other + 4, moves the pair (self + 0x4C, other + 0x3C) with 0x08B1FCD4, clears
 // other + 0xA4, releases the second lock, runs 0x08B10A7C(self, other) and tails the release of the first lock.
 GT_FUNCTION(0x08B10B38u, move_node_to_keyed_queue, Void, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> other)) {
-    const Ptr<Object_08ACD404_1> first_lock = address_of(self->lock);
+    const Ptr<Object_08ACD404_1> first_lock = address_of(self->f14);
     const Ptr<Object_08ACD404_1> second_lock = address_of(other->lock);
     {
         GT_FRAME(0x20u);
@@ -98,13 +98,13 @@ GT_FUNCTION(0x08B10B38u, move_node_to_keyed_queue, Void, (Game &game, Ptr<Object
 // returns 1 when any call returned nonzero, else 0.
 GT_FUNCTION(0x08B113B4u, poll_all_entries_for_any, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    RecursiveLock_acquire(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_list_lock);
     u32 any = 0u;
-    for (Ptr<Object_08B113B4_node> node = g_08D47460; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B113B4_node> node = g_second_global_list; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x30u, {object}).v0 != 0u) any = 1u;
     }
-    RecursiveLock_release(game, &g_08D47468);
+    RecursiveLock_release(game, &g_list_lock);
 }
 
 // Constructor of the object at `self`: resets it like 08B11918 (0x08CD7CA8, sub-objects, 0x08B64654 tail).

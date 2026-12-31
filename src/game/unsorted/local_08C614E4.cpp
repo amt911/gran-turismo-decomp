@@ -45,7 +45,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
     const auto release = [&](u32 slot, u32 frame_base) {
         const u32 data = word(game, slot);
         const u32 record = data - 0xCu;
-        if (record == &g_08D77498) return;
+        if (record == &g_empty_string_rep) return;
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
         func_08C74884(game, record);
     };
@@ -98,7 +98,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
     put(game, sp(0x38u), lower);
 
     // The second facet (key 0x08D721D4) and its cache state at +0x1C; the table its global at 0x08CE0E18 points to.
-    const u32 global = g_08CE0E18;
+    const u32 global = g_money_punctuation;
     const u32 cache = get_entry_for_locale_id(game, source);
     const u32 state = static_cast<u32>(s8_at(game, cache + 0x1Cu));
     if (state == 1u) {
@@ -125,7 +125,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
 } // namespace
 
 GT_FUNCTION(0x08C614E4u, fill_from_locale, Word, (Game &game, Ptr<Object_08C58EBC> self, Ptr<Object_08B64C80> source)) {
-    return locale_fill(game, self, source, &g_08D77494);
+    return locale_fill(game, self, source, &g_money_parse_facet);
 }
 
 } // namespace gt::game

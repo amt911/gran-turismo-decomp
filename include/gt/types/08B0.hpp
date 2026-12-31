@@ -608,7 +608,7 @@ GT_STRUCT(Object_08B057F0_1, 0x70) {
     GT_MEMBER(Object_08BAE2B0, second_vector, 0xc);
     GT_MEMBER(Object_08BAE2B0[6], vector_array, 0x18);
     GT_MEMBER(float, length, 0x60);
-    GT_MEMBER(float, scale, 0x64);
+    GT_MEMBER(float, f64, 0x64);
     GT_MEMBER(float, f68, 0x68);
     GT_MEMBER(u32, index, 0x6c);
 };

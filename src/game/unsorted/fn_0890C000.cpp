@@ -240,12 +240,12 @@ GT_FUNCTION(0x0890E900u, Class_08CC57B0_draw_nested_scene_slices, Word, (Game &g
         render::enable(game, 0x6Du);
         render::set_depth_written(game, 0u);
 
-        const u32 view = g_08CDD7F4;
+        const u32 view = g_nested_scene_view;
         for (u32 slice = 0u; slice < 3u; ++slice) {
             const u32 object = frame.at(0xF0u + 0xD4u * slice);
             for (u32 step = 0u; step != 2u; ++step) {
                 const Ptr<Object_0890E900_step_block> step_block = word(game, frame.at(0x408u));
-                const float table = float_at(game, data_08C8A5E4 + 4u * slice);
+                const float table = float_at(game, data_scene_slice_values + 4u * slice);
                 const float depth_word = step_block->f4;
                 const float margin = ratio - step_block->f8;
                 float value = psp_mul(range, (table + static_cast<float>(step)) - 1.0f);
@@ -259,8 +259,8 @@ GT_FUNCTION(0x0890E900u, Class_08CC57B0_draw_nested_scene_slices, Word, (Game &g
                     if (entry < 0.0f) continue;
                     put_float(game, frame.at(0x10u), -entry);
                     put(game, frame.at(0x8u), view);
-                    put(game, frame.at(0xCu), g_08CDD7F8);
-                    put(game, frame.at(0x14u), g_08CDD800);
+                    put(game, frame.at(0xCu), g_frame_field_0c);
+                    put(game, frame.at(0x14u), g_frame_field_14);
                     render::transform_vector(game, frame.at(0x18u), frame.at(0x8u));
                     const float second = float_at(game, frame.at(0x24u));
                     const float first = float_at(game, frame.at(0x20u));

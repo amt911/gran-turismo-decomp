@@ -69,7 +69,7 @@ GT_FUNCTION(0x0890AD68u, open_entry_by_key, Word, (Game &game, Ptr<Object_0890AD
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
     word_pointer->f0 = 0u;
-    const Ptr<Object_08AB7EC4> global = g_08CE9F68;
+    const Ptr<Object_08AB7EC4> global = g_entry_key;
     if (global == 0u) {
         return 0u;
     }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x0890AD68u, open_entry_by_key, Word, (Game &game, Ptr<Object_0890AD
     object->f0 = 0x1u;
     object->f4 = handle;
     object->f8 = 0x20u;
-    const u32 value = find_entry_tag_by_key(game, g_08CE9F68, third);
+    const u32 value = find_entry_tag_by_key(game, g_entry_key, third);
     word_pointer->f0 = value;
     return object;
 }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x089107A0u, store_clamped_level, Void, (Game &game, u32 self, u32 i
     } else if (value < 127.0f) {
         level = static_cast<u32>(static_cast<s32>(static_cast<s8>(gt::trunc_word(value))));
     }
-    const Ptr<u8> address = self * 24u + data_08CDD81C + index;
+    const Ptr<u8> address = self * 24u + data_decibel_gain_table + index;
     *address = level;
 }
 

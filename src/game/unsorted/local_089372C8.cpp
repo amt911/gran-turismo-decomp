@@ -29,7 +29,7 @@ GT_FUNCTION(0x089372C8u, find_largest_file_size, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(u32, local_180, 0x180u);
     GT_LOCAL(u8, scratch, 0x80u);
     u32 best = 0u;
-    for (Ptr<u32> entry = table_08CDDE0C; entry != data_08CDDE30; ++entry) {
+    for (Ptr<u32> entry = table_mode_names; entry != data_mode_names_end; ++entry) {
         libc_strcpy(game, address_of(scratch), name);
         append_c_string_at_end(game, &scratch, *entry);
         append_c_string_at_end(game, &scratch, second);

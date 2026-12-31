@@ -30,7 +30,7 @@ GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 rec
     String_assign(game, address_of(target->f230), &local_4);
     const u32 text = local_4;
     const u32 head = text - 0xCu;
-    const u32 empty_head = &g_08D74FD0;
+    const u32 empty_head = &g_empty_string_sentinel;
     if (head != empty_head) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, head);

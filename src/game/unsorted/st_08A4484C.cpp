@@ -32,7 +32,7 @@ namespace {
 // is left alone. `scratch` is a stack byte the free routine takes.
 static void release_string_091(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, filled + offset));
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, descriptor + offset, word(game, copy + offset));
     GT_LOCAL(Object_08A5BAD8, name, 0x20u);
-    Holder_copy_2(game, address_of(name), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(name), &g_empty_holder);
     if (word(game, descriptor) == 0u) {
         GT_LOCAL(u32, temporary, 0x28u);
         create_blob_holder_2(game, &temporary, word(game, descriptor + 0x20u), word(game, descriptor + 0x10u), 1u);

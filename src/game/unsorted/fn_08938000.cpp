@@ -632,7 +632,7 @@ GT_FUNCTION(0x0893A854u, build_curve_from_bytes, Void, (Game &game, Ptr<Object_0
     const u32 n = curve->count;
     for (u32 i = 0; i < n; ++i) {
         self->x_values[i] = std::bit_cast<u32>(hot::psp_mul(static_cast<float>(static_cast<s32>(curve->x_curve[i])), x));
-        self->y_values[i] = std::bit_cast<u32>(hot::psp_mul(static_cast<float>(static_cast<s32>(curve->y_curve[i])), y));
+        self->y_values[i] = std::bit_cast<u32>(hot::psp_mul(static_cast<float>(static_cast<s32>(curve->f8[i])), y));
     }
     check_three_conditions_and_clear(game, address_of(self->f20), n, pointer_cast<float>(self), self + 16u);
 }
@@ -658,7 +658,7 @@ GT_FUNCTION(0x0893A8D8u, build_two_sided_curve, Void, (Game &game, Ptr<Object_08
 // 0x0893AA4C: decodes the record at a0 (bytes from +0x10 and +0x0 and a few at +0x30) into the float table at 0x08CF2990 (values
 // scaled by constants, two of them products).
 GT_FUNCTION(0x0893AA4Cu, decode_record_to_floats, Void, (Game &game, Ptr<Object_0893AA4C> record)) {
-    constexpr u32 kTable = &g_08CF2990;
+    constexpr u32 kTable = &g_wheel_curve_table;
     const u32 byte_1 = static_cast<u32>(record->f11);
     const float value_2 = std::bit_cast<float>(0x41200000u);
     const float value_3 = std::bit_cast<float>(0x42C80000u);
@@ -822,7 +822,7 @@ GT_FUNCTION(0x0893B058u, compute_second_curve_limit, Float, (Game &game, Ptr<Car
         GT_FRAME(0x10u);
         pick = func_08946708(game);
     }
-    const Ptr<Object_0893B058_row> row = &g_08CF2990 + pick * 52u;
+    const Ptr<Object_0893B058_row> row = &g_wheel_curve_table + pick * 52u;
     const Ptr<CarState> state = self->state;
     const float scale = self->record->f13FC;
     float speed = state->speed;
@@ -862,7 +862,7 @@ GT_FUNCTION(0x0893B2F8u, compute_slip_factor, Float, (Game &game, Ptr<Car> self,
                 *grip = 1.0f;
                 return 0.0f;
             }
-            constexpr u32 kTable = &g_08CF2990;
+            constexpr u32 kTable = &g_wheel_curve_table;
             float speed = car->drive_torque;
             const float limit = float_at(game, kTable + 92u);
             if (speed < 0.0f) speed = -speed;
@@ -906,7 +906,7 @@ GT_FUNCTION(0x0893B494u, update_level_bytes, Void, (Game &game, Ptr<Object_0893B
     float level = magnitude + share;
     if (record->f5F9 != 1u) level = psp_mul(level, 0.5f);
     if (func_0893EB40(game, halved_object) != 0u) level = psp_mul(level, 0.5f);
-    const Ptr<Object_0893B494_table> table = &g_08CF2990;
+    const Ptr<Object_0893B494_table> table = &g_wheel_curve_table;
     const float full = float_of(0x42FE0000u);
     const auto half_sum = [](u32 value, u32 old) {
         const u32 sum = value + old;
@@ -987,15 +987,15 @@ GT_FUNCTION(0x0893B9C8u, keep_bytes_ordered, Void, (Game &game, Ptr<u8> high, Pt
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x0893BA0Cu, initialize_global_tables, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    constexpr u32 kBlock = &g_08CDDEF8;
-    constexpr u32 kOut = &g_08CF2A14;
-    keep_bytes_ordered(game, table_08CDDF03, table_08CDDF04);
+    constexpr u32 kBlock = &g_global_tables_block;
+    constexpr u32 kOut = &g_load_speed_factors;
+    keep_bytes_ordered(game, table_ordered_bytes_start, table_ordered_bytes_end);
     for (u32 row = 0u; row != 2u; ++row) {
         const Ptr<Object_0893BA0C_r> entry = kBlock + 0x10u + 0x10u * row;
         keep_bytes_ordered(game, address_of(entry->f2), address_of(entry->f3));
         keep_bytes_ordered(game, address_of(entry->fA), address_of(entry->fB));
     }
-    keep_bytes_ordered(game, table_08CDDF2D, table_08CDDF2F);
+    keep_bytes_ordered(game, table_ordered_bytes_start_2, table_ordered_bytes_end_2);
     if (u8_at(game, kBlock + 2u) == 0u) put8(game, kBlock + 2u, 1u);
     decode_record_to_floats(game, kBlock);
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);
@@ -1074,7 +1074,7 @@ GT_FUNCTION(0x0893BCDCu, compute_load_speed_factors, Word, (Game &game, Ptr<Whee
     if (factor < 0.0f) factor = 0.0f;
     else if (1.0f < factor) factor = 1.0f;
     float product = hot::psp_mul(low, factor);
-    const Ptr<Object_0893BCDC_result> table = &g_08CF2A14;
+    const Ptr<Object_0893BCDC_result> table = &g_load_speed_factors;
     product = hot::psp_mul(product, table->f0);
     *out1 = product;
     const float begin = table->f4;

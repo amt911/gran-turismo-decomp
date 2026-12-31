@@ -50,7 +50,7 @@ static void take_pair_884(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 tempo
 // Drops one use of a string (header 0xC bytes before its characters); the shared empty one is left alone.
 static void release_string_884(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
     const u32 header = characters - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B93554u, {header, allocator});
 }

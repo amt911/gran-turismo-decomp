@@ -96,19 +96,19 @@ GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Obj
 // holder to 0x08CF6244, then creates the 0x130-byte object, initialises it, stores it in the singleton and runs its vtable +8.
 GT_FUNCTION(0x08A17818u, create_pending_singleton, Void, (Game &game)) {
     GT_FRAME(0x30u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF6250);
+    gt_libc_page_heap_heap_lock(game, &g_pending_request_mutex);
     Ptr<Object_08A17818_list> list = get_static_ring(game);
-    if (list->f0 != list && g_08CF6240 == 0u) {
+    if (list->f0 != list && g_pending_singleton == 0u) {
         list = get_static_ring(game);
         const Ptr<Object_08A17818_holder> node = list->f0;
-        if (node + 8u != &g_08CF6244) {
-            String_assign(game, &g_08CF6244, address_of(node->f8));
-            if (node + 0xCu != &g_08CF6248) {
+        if (node + 8u != &g_pending_singleton_string) {
+            String_assign(game, &g_pending_singleton_string, address_of(node->f8));
+            if (node + 0xCu != &g_pending_listener) {
                 const u32 incoming = node->fC;
                 if (incoming != 0u) gt_core_object_retain_weak(game, incoming);
-                const u32 outgoing = g_08CF6248;
+                const u32 outgoing = g_pending_listener;
                 if (outgoing != 0u) gt_core_object_release_weak(game, outgoing);
-                g_08CF6248 = node->fC;
+                g_pending_listener = node->fC;
             }
         }
         list = get_static_ring(game);
@@ -117,11 +117,11 @@ GT_FUNCTION(0x08A17818u, create_pending_singleton, Void, (Game &game)) {
         const u32 stored = holder->fC;
         if (stored != 0u) gt_core_object_release_weak(game, stored);
         const u32 value = holder->f8;
-        if (value - 0xCu != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
+        if (value - 0xCu != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, value - 0xCu);
         }
         free_memory(game, holder);
-        const u32 previous = g_08CF6244;
+        const u32 previous = g_pending_singleton_string;
         const Ptr<Object_08C18CE4> allocated = static_cast<u32>(operator_new(game, 0x130u));
         Class_08CD7C08_construct(game, pointer_cast<Object_08B0DBF8>(allocated));
         allocated->method_table = methods_08CD05C0;
@@ -129,21 +129,21 @@ GT_FUNCTION(0x08A17818u, create_pending_singleton, Void, (Game &game)) {
             allocated->f30 = 0x08A17A0Cu;
             allocated->f34 = 0u;
             allocated->f68 = 1u;
-            g_08CF6240 = allocated;
+            g_pending_singleton = allocated;
             allocated->f10C = 1u;
             allocated->f128 = 0u;
             allocated->f124 = 0u;
             allocated->f120 = 0u;
-            put(game, g_08CF6240 + 0x7Cu, 0u);
-            put(game, g_08CF6240 + 0x74u, 0x08A17428u);
-            put(game, g_08CF6240 + 0x78u, 0u);
-            const u32 object = g_08CF6240;
+            put(game, g_pending_singleton + 0x7Cu, 0u);
+            put(game, g_pending_singleton + 0x74u, 0x08A17428u);
+            put(game, g_pending_singleton + 0x78u, 0u);
+            const u32 object = g_pending_singleton;
             call_virtual(game, object, 8u, {object});
         } else {
             call_virtual(game, allocated, 4u, {allocated});
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF6250);
+    gt_libc_page_heap_heap_unlock(game, &g_pending_request_mutex);
 }
 
 } // namespace gt::game

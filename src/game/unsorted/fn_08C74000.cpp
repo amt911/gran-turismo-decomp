@@ -76,14 +76,14 @@ GT_FUNCTION(0x08C74368u, func_08C74368, Word, (Game &, u32 first)) {
 
 // Sets the vtable pointer.
 GT_FUNCTION(0x08C74370u, func_08C74370, Word, (Game &game, Ptr<u32> destination)) {
-    *destination = table_08D774A4;
-    return table_08D774A4;
+    *destination = table_shared_empty_string;
+    return table_shared_empty_string;
 }
 
 // Sets the vtable pointer.
 GT_FUNCTION(0x08C74384u, func_08C74384, Word, (Game &game, Ptr<u32> destination)) {
-    *destination = table_08D774A4;
-    return table_08D774A4;
+    *destination = table_shared_empty_string;
+    return table_shared_empty_string;
 }
 
 GT_FUNCTION(0x08C74884u, func_08C74884, Void, (Game &game, u32 ptr)) {
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C74B68u, replace_with_gap, Word, (Game &game, Ptr<Object_08C74B6
         }
         const Ptr<Object_0880D054_2> old_text = self->f0;
         const u32 old_rep = old_text - 0xCu;
-        if (old_rep != &g_08D77498) {
+        if (old_rep != &g_empty_string_rep) {
             if (signed_of(exchange_and_add(game, old_text - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08C74884(game, old_rep);
             }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08C74B68u, replace_with_gap, Word, (Game &game, Ptr<Object_08C74B6
         self->f0 = address_of(block->fC);
         put(game, block + 0xCu - 4u, 0u);
         put(game, block + 0xCu - 0xCu, new_length);
-        put8(game, block + 0xCu + new_length, g_08CDBE28);
+        put8(game, block + 0xCu + new_length, g_text_terminator);
         result = block + 0xCu;
     } else {
         if (tail != 0u && inserted != count) {
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08C74B68u, replace_with_gap, Word, (Game &game, Ptr<Object_08C74B6
         const Ptr<Object_0880D054_2> text = self->f0;  // reloaded after the copy, as the asm does
         put(game, text - 4u, 0u);
         put(game, text - 0xCu, new_length);
-        put8(game, text + new_length, g_08CDBE28);
+        put8(game, text + new_length, g_text_terminator);
         result = text;
     }
     // Every exit passes the `lui $v1, 0x4D` before the fill byte (the asm's last write to v1): v1 = 0x08CDBE28 - 0x7E28.
@@ -268,8 +268,8 @@ GT_FUNCTION(0x08C75524u, mark_string_unshareable_2, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     u32 object = argument_value->f0;
     const u32 value = object - 0xCu;
-    if (value == &g_08D77498) {
-        return &g_08D77498;
+    if (value == &g_empty_string_rep) {
+        return &g_empty_string_rep;
     }
     if (static_cast<s32>(word(game, object - 0x4u)) > 0) {
         replace_with_gap(game, pointer_cast<Object_08C74B68>(argument_value), 0u, 0u, 0u);
@@ -338,7 +338,7 @@ GT_FUNCTION(0x08C75770u, release_string_data_2, Void, (Game &game, Ptr<Object_08
     {
         const u32 characters = self->f0;
         const u32 rep = characters - 0xCu;
-        if (rep != &g_08D77498) {
+        if (rep != &g_empty_string_rep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
     }
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08C757D8u, release_string_data_3, Void, (Game &game, Ptr<Object_08
     {
         const u32 characters = self->f0;
         const u32 rep = characters - 0xCu;
-        if (rep != &g_08D77498) {
+        if (rep != &g_empty_string_rep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
     }
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08C765E8u, construct_string_storage_from_range, Word, (Game &game,
     GT_FRAME(0x20u);
     const u32 length = end - begin;
     if (begin == end) {
-        return table_08D774A4;
+        return table_shared_empty_string;
     }
     const Ptr<Object_08C765E8_storage> storage = func_08C74398(game, length, 0u);
     const Ptr<Object_0880D054_2> chars = address_of(storage->fC);
@@ -410,7 +410,7 @@ GT_FUNCTION(0x08C765E8u, construct_string_storage_from_range, Word, (Game &game,
     else gt_libc_memcpy(game, chars, begin, length);
     storage->f0 = length;
     storage->f8 = 0u;
-    chars->buffer[length] = g_08CDBE28;
+    chars->buffer[length] = g_text_terminator;
     return chars;
 }
 

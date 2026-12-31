@@ -106,7 +106,7 @@ GT_FUNCTION(0x08C7452Cu, share_or_clone_string_data, Word, (Game &game, Ptr<Obje
         frame.close();
         return clone_string_data(game, self, selector, 0u);
     }
-    if (self != &g_08D77498) func_08B6085C(game, address_of(self->f8), 1u);
+    if (self != &g_empty_string_rep) func_08B6085C(game, address_of(self->f8), 1u);
     return self + 0xCu;
 }
 

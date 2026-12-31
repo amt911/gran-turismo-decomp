@@ -29,8 +29,8 @@ GT_FUNCTION(0x089106A4u, build_decibel_gain_tables, Void, (Game &game)) {
     const float byte_scale = std::bit_cast<float>(0x3D4CCCCDu);
     const float natural_log_ten = std::bit_cast<float>(0x40135D8Eu);
     for (u32 row = 0; row < 5; ++row) {
-        u32 source = data_08CDD81C + row * 0x18u;
-        Ptr<float> entry = data_08CE9FA8 + row * 0x60u;
+        u32 source = data_decibel_gain_table + row * 0x18u;
+        Ptr<float> entry = data_decibel_gain_tables + row * 0x60u;
         for (u32 column = 0; column < 0x18u; ++column) {
             const s32 value = static_cast<s32>(sext(*Ptr<u8>{source}, 8));
             ++source;

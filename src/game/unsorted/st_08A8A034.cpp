@@ -30,14 +30,14 @@ GT_FUNCTION(0x08A8A034u, set_exception_optional_message, Void, (Game &game, u32,
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, string_slot, 8u);
     GT_LOCAL(u32, scratch, 4u);
-    string_slot = &g_08D74FDC;
+    string_slot = &g_empty_string_table;
     if (selector == 1u) {
         const u32 pointer = pointer_address->f0;
         if (pointer == 0u) gt_core_null_object_check(game);
         call_virtual(game, pointer, 0xCu, {address_of(scratch), pointer});
         String_assign(game, &string_slot, &scratch);
         const u32 head = scratch;
-        if (head - 0xCu != &g_08D74FD0) {
+        if (head - 0xCu != &g_empty_string_sentinel) {
             if (static_cast<s32>(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) <= 0)
                 String_free_block(game, head - 0xCu);
         }
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A8A034u, set_exception_optional_message, Void, (Game &game, u32,
     func_08A89F54(game, holder, &string_slot);
     gt_core_holder_destroy(game, &local_C);
     const u32 head = string_slot;
-    if (head - 0xCu != &g_08D74FD0) {
+    if (head - 0xCu != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, head - 0xCu);
     }

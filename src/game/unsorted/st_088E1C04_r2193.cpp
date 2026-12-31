@@ -45,7 +45,7 @@ GT_FUNCTION(0x088F3140u, draw_particle, Void, (Game &game, Ptr<Object_088F2BA8> 
     put_float(game, corners + 0x24u, x - difference);
     put_float(game, corners + 0x28u, y - sum);
     put_float(game, corners + 0x2Cu, z);
-    draw_colored_vertices(game, system, corners, data_08C8A2A0 + frame_index * 32u, colour, colour, 4u);
+    draw_colored_vertices(game, system, corners, data_particle_corner_frames + frame_index * 32u, colour, colour, 4u);
 }
 
 } // namespace gt::game

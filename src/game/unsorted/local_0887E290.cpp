@@ -37,7 +37,7 @@ u64 total_over_list(Game &game, u32 slot) {
     GT_FRAME(0x10u);
     u32 low_total = 0u;
     u32 high_total = 0u;
-    for (u32 node = g_08D7734C; node != 0u;) {
+    for (u32 node = g_item_list_head; node != 0u;) {
         const u32 object = word(game, node + 4u);
         const GuestResult result = call_virtual(game, object, slot, {object});
         node = word(game, node);

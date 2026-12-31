@@ -46,22 +46,22 @@ u64 call_through_pair(Game &game, u32 source, Target target) {
 
 // Sets bit 6 of the word at self + 0x14C from the text at 0x08C8CCC4.
 GT_FUNCTION(0x089CD344u, set_magnify_type_from_name, Word, (Game &game, u32 self, u32 source)) {
-    return set_field_from_text(game, self, source, data_08C8CCC4, 0x14Cu, 6u, 1u);
+    return set_field_from_text(game, self, source, data_magnify_type_names, 0x14Cu, 6u, 1u);
 }
 
 // Sets bit 8 of the word at self + 0x1B0 from the text at 0x08C8D42C.
 GT_FUNCTION(0x089E04F8u, mImageFace_set_tex_wrap_name_y, Word, (Game &game, u32 self, u32 source)) {
-    return set_field_from_text(game, self, source, data_08C8D42C, 0x1B0u, 8u, 1u);
+    return set_field_from_text(game, self, source, data_tex_wrap_names, 0x1B0u, 8u, 1u);
 }
 
 // Sets bit 7 of the word at self + 0x1B0 from the text at 0x08C8D42C.
 GT_FUNCTION(0x089E05C8u, mImageFace_set_tex_wrap_name_x, Word, (Game &game, u32 self, u32 source)) {
-    return set_field_from_text(game, self, source, data_08C8D42C, 0x1B0u, 7u, 1u);
+    return set_field_from_text(game, self, source, data_tex_wrap_names, 0x1B0u, 7u, 1u);
 }
 
 // Sets bits 6-7 of the word at self + 0x1A0 from the text at 0x08C8DDAC.
 GT_FUNCTION(0x08A07468u, set_blend_func_from_name, Void, (Game &game, u32 self, u32 source)) {
-    set_field_from_text(game, self, source, data_08C8DDAC, 0x1A0u, 6u, 3u);
+    set_field_from_text(game, self, source, data_blend_func_names, 0x1A0u, 6u, 3u);
 }
 
 // put_formatted_signed_integer on a copy of the pair at `source`, with `fill` sign-extended from a byte.

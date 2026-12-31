@@ -33,7 +33,7 @@ u32 signed_remainder(s32 dividend, s32 divisor) {
 
 void own_release_block(Game &game, u32 value, u32 release_argument) {
     const u32 inner = value - 0xCu;
-    if (inner == &g_08D74FD0) return;
+    if (inner == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, inner);
 }
@@ -54,7 +54,7 @@ u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
         const u32 begin = func_08817924(game);
         adhoc_new_integer_object(game, cell, sum ? end + begin : end - begin);
     } else {
-        Holder_copy_2(game, cell, &g_08CF6ED8);
+        Holder_copy_2(game, cell, &g_empty_holder);
     }
     if (out != cell) gt_core_holder_reset(game, out, word(game, cell));
     return gt_core_holder_destroy(game, cell);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08818948u, MCalendar_gameDayToDay, Word, (Game &game, u32 out, s32
 GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32, Ptr<u8> which, Ptr<Object_08A1F520_2> holder)) {
     GT_FRAME(0x20u);
     if (which == 0u) {
-        func_08A4D2F0(game, g_08CF68E8, which);
+        func_08A4D2F0(game, g_game_global, which);
         return;
     }
     if (which != 1u) {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
     const Ptr<Object_08A1F520_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, object->f0->fC, {frame.at(4u), object});
-    func_08A4D2F0(game, g_08CF68E8, word(game, frame.at(4u)));
+    func_08A4D2F0(game, g_game_global, word(game, frame.at(4u)));
     own_release_block(game, word(game, frame.at(4u)), frame.at(0u));
 }
 
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A9FDA0u, assign_string_or_default_2, Word, (Game &game, u32 self
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    if (argument_value == 0u) argument_value = word(game, g_08CF6FDC + 4u);
+    if (argument_value == 0u) argument_value = word(game, g_empty_symbol + 4u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), argument_value, frame.at(1u));
     StringObject_make(game, &local_8, &local_4);
     Holder_copy_3(game, self, &local_8);

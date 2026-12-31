@@ -72,13 +72,13 @@ GT_FUNCTION(0x08AE2434u, set_clamped_category_levels, Void, (Game &game, u32 obj
 // 0x08CB611C and passes the truncated values to 0x08AE22E8 with the object (a0).
 GT_FUNCTION(0x08AE24B0u, set_category_levels_from_floats, Void, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32, float first, float second)) {
     GT_FRAME(0x10u);
-    const float highest = g_08CB6114;
-    const float lowest = g_08CB6118;
+    const float highest = g_category_levels_highest;
+    const float lowest = g_category_levels_lowest;
     if (!(first < highest)) first = highest;
     else if (first < lowest) first = lowest;
     if (!(second < highest)) second = highest;
     else if (second < lowest) second = lowest;
-    const float scale = g_08CB611C;
+    const float scale = g_category_levels_scale;
     const u32 second_scaled = static_cast<u32>(gt::trunc_word(psp_mul(second, scale)));
     const u32 first_scaled = static_cast<u32>(gt::trunc_word(psp_mul(first, scale)));
     set_category_levels(game, object, first_scaled, second_scaled);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AE3AECu, free_voices_for_message, Word, (Game &game, Ptr<Object_
 // Flags (byte +0x5A) entries of the list at 0x08D40938: every entry of a node whose head matches (id at *(a0+0x24), a1, a2),
 // and in other nodes the entries that match those three themselves.
 GT_FUNCTION(0x08AE4230u, flag_matching_entries, Void, (Game &game, Ptr<Object_08AE3678> query, u32 key, u32 extra)) {
-    const u32 first_node = g_08D40938;
+    const u32 first_node = g_voice_list;
     const Ptr<s16> id_address = query->id_pointer;
     Ptr<Object_08AE4230_node> node = live_node_838(game.rt, game.ctx, first_node);
     const u32 id = static_cast<u32>(*id_address);
@@ -198,8 +198,8 @@ GT_FUNCTION(0x08AE5D60u, process_next_stream_event, Word, (Game &game, u32 value
         read_stream_event(game, object, operand);
         break;
     default:
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x9AAu, text_08C918EC, code);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C9145C, 0x9AAu, text_08C918EC, code);
         }
         if (flag != 0u) object->stop_flag = 1u;
         call_pointer(game, object->handler, {object});

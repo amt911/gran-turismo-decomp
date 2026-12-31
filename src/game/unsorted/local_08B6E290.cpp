@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B6E290u, compute_floor, DoubleWord, (Game &game, u32 low, u32 hi
         if (unbiased < 0) {
             // |x| < 0.5: only the sign of x + 0.5 decides.
             u32 sum_high;
-            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_08CB68D8, g_08CB68DC});
+            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_floor_sum_addend_low, g_floor_sum_addend_high});
             if (static_cast<s32>(compare_doubles(game, sum_low, sum_high, 0u, 0u)) > 0) {
                 if (static_cast<s32>(high) >= 0) {
                     result_low = 0u;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B6E290u, compute_floor, DoubleWord, (Game &game, u32 low, u32 hi
             const u32 mask = 0x000FFFFFu >> static_cast<u32>(unbiased);
             if (((mask & high) | low) != 0u) {
                 u32 sum_high;
-                const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_08CB68D8, g_08CB68DC});
+                const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_floor_sum_addend_low, g_floor_sum_addend_high});
                 if (static_cast<s32>(compare_doubles(game, sum_low, sum_high, 0u, 0u)) > 0) {
                     if (static_cast<s32>(high) < 0) {
                         result_high = (high + (0x00100000u >> static_cast<u32>(unbiased))) & ~mask;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B6E290u, compute_floor, DoubleWord, (Game &game, u32 low, u32 hi
         const u32 mask = 0xFFFFFFFFu >> (exponent - 0x413u);
         if ((mask & low) != 0u) {
             u32 sum_high;
-            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_08CB68D8, g_08CB68DC});
+            const u32 sum_low = call_pair(game, 0x08B71328u, &sum_high, {low, high, g_floor_sum_addend_low, g_floor_sum_addend_high});
             if (static_cast<s32>(compare_doubles(game, sum_low, sum_high, 0u, 0u)) > 0) {
                 if (static_cast<s32>(high) < 0) {
                     if (unbiased == 0x14) {

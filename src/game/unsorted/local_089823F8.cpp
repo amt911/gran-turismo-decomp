@@ -28,7 +28,7 @@ void next_state(Runtime &rt, u32 self) {
 }
 
 void release_handle(Game &game, u32 handle, u32 scratch) {
-    constexpr u32 kEmptyHandle = &g_08D74FD0;
+    constexpr u32 kEmptyHandle = &g_empty_string_sentinel;
     const u32 object = handle - 0xCu;
     if (object == kEmptyHandle) return;
     if (static_cast<s32>(exchange_and_add(game, handle - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -55,7 +55,7 @@ void rest_timers(Runtime &rt, u32 self, float leg, float target) {
 } // namespace
 
 GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
-    constexpr u32 kFrameClock = &g_08CF68E8;
+    constexpr u32 kFrameClock = &g_game_global;
     GT_FRAME(0x40u);
     const s32 state = static_cast<s8>(u8_at(game, self + 0x206u));
     switch (static_cast<u32>(state) < 0x15u ? state : -1) {

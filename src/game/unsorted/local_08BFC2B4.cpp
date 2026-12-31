@@ -38,7 +38,7 @@ void adjusted_member_call_v0(Game &game, u32 self, u32 object_holder, u32 out) {
 
     const u32 string_data = word(game, tmp);
     const u32 string_header = string_data - 0xCu;
-    if (string_header != &g_08D74FD0) {
+    if (string_header != &g_empty_string_sentinel) {
         const u32 r = exchange_and_add(game, string_data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(r) <= 0) {
             String_free_block(game, string_header);

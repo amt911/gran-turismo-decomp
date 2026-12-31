@@ -34,8 +34,8 @@ namespace {
 
 static void release_key_text_r509(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);  // the shared empty string
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);  // the shared empty string
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08979C60u, invoke_tick_callbacks, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(u32, converted, 4u);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(Object_08A5BAD8, value, 0xCu);
-    Holder_copy_2(game, address_of(name), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(name), &g_empty_holder);
     Holder_make_empty(game, address_of(value));
     view_slot = func_08977260(game, pointer_cast<Object_08977260>(self));
     func_089AB244(game, &converted, address_of(view_slot));
@@ -208,7 +208,7 @@ GT_FUNCTION(0x089AFE84u, repoint_weak_reference_from_source, Void, (Game &game, 
 // +4 is set; if the live ones differ, the first is reported, 0x089B0044 gets the second, and the second is reported.
 GT_FUNCTION(0x089B00BCu, update_focus_and_notify, Void, (Game &game, Ptr<Object_08809BB0_1> owner)) {
     GT_FRAME(0x30u);
-    if (try_lock_mutex(game, data_08CF4A04) == 0u) return;
+    if (try_lock_mutex(game, data_outer_page_lock) == 0u) return;
     const Ptr<Object_089F5948_2> first = get_first_live_link(game, pointer_cast<Object_089AA48C>(owner));
     if (first != 0u) gt_core_object_retain_weak(game, first);
     const Ptr<Object_08808D54> second = get_focused_widget_locked(game, owner);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x089B00BCu, update_focus_and_notify, Void, (Game &game, Ptr<Object_
     }
     if (second != 0u) gt_core_object_release_weak(game, second);
     if (first != 0u) gt_core_object_release_weak(game, first);
-    gt_libc_page_heap_heap_unlock(game, data_08CF4A04);
+    gt_libc_page_heap_heap_unlock(game, data_outer_page_lock);
 }
 
 } // namespace gt::game

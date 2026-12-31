@@ -30,7 +30,7 @@ namespace {
 // after the last one; the shared empty string is left alone. `scratch` is a stack byte the free routine takes.
 static void release_string_zr456(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }

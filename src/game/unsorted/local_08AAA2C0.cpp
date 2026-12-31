@@ -21,7 +21,7 @@ namespace {
 void release_string(Game &game, u32 text_slot, u32 scratch) {
     const u32 text = word(game, text_slot);
     const u32 rep = text - 0xCu;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x68u);
         u32 scratch = frame.at(0x23u);
-        String_from_text(game, text_slot, g_08CDF804, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_15, scratch);
         const Ptr<Object_08AAA2C0_cell> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C312CC> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD53A8;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x60u);
         u32 scratch = frame.at(0x21u);
-        String_from_text(game, text_slot, g_08CDF7FC, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_14, scratch);
         const Ptr<Object_08AAA2C0_cell_v11> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C3140C> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD53E8;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x5Cu);
         u32 scratch = frame.at(0x20u);
-        String_from_text(game, text_slot, g_08CDF7F8, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_13, scratch);
         const Ptr<Object_08AAA2C0_cell_v12> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C31404> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD5408;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x58u);
         u32 scratch = frame.at(0x1Fu);
-        String_from_text(game, text_slot, g_08CDF7F4, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_12, scratch);
         const Ptr<Object_08AAA2C0_cell_v13> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C313FC> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD5428;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x54u);
         u32 scratch = frame.at(0x1Eu);
-        String_from_text(game, text_slot, g_08CDF7F0, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_11, scratch);
         const Ptr<Object_08AAA2C0_cell_v14> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C313F4> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD5448;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x40u);
         u32 scratch = frame.at(0x19u);
-        String_from_text(game, text_slot, g_08CDF7DC, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_10, scratch);
         const Ptr<Object_08AAA2C0_cell_v3> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C313EC> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD54E8;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x38u);
         u32 scratch = frame.at(0x17u);
-        String_from_text(game, text_slot, g_08CDF7D4, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_0f, scratch);
         const Ptr<Object_08AAA2C0_cell_v5> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C31FB4> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD5528;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x34u);
         u32 scratch = frame.at(0x16u);
-        String_from_text(game, text_slot, g_08CDF7D0, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_0e, scratch);
         const Ptr<Object_08AAA2C0_cell_v6> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C33268> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD5548;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x30u);
         u32 scratch = frame.at(0x15u);
-        String_from_text(game, text_slot, g_08CDF7CC, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_0d, scratch);
         const Ptr<Object_08AAA2C0_cell_v7> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C32AFC> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD5568;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x2Cu);
         u32 scratch = frame.at(0x14u);
-        String_from_text(game, text_slot, g_08CDF7C8, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_0c, scratch);
         const Ptr<Object_08AAA2C0_cell_v8> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C32D1C> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD5588;
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
     {
         u32 text_slot = frame.at(0x28u);
         u32 scratch = frame.at(0x13u);
-        String_from_text(game, text_slot, g_08CDF7C4, scratch);
+        String_from_text(game, text_slot, g_named_entry_kind_0b, scratch);
         const Ptr<Object_08AAA2C0_cell_v9> cell = find_or_insert_string_key(game, map, text_slot);
         const Ptr<Object_08C32FCC> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = methods_08CD55A8;
@@ -227,8 +227,8 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
         release_string(game, text_slot, scratch - 0x12u);
     }
     u32 index = 0u;
-    Ptr<u32> table = table_08CFF7D8;
-    if (g_08CDF7C0 != 0u) {
+    Ptr<u32> table = table_named_entries;
+    if (g_named_entry_count != 0u) {
         do {
             String_from_text(game, &local_24, *table, frame.at(0x12u));
             const Ptr<Object_08AAA2C0_cell_v10> cell = find_or_insert_string_key(game, map, pointer_cast<u32>(&local_24));
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08AAA2C0u, register_all_named_entries, Void, (Game &game, Ptr<Obje
             release_string(game, address_of(local_24), frame.at(0u));
             ++index;
             ++table;
-        } while (index < g_08CDF7C0);
+        } while (index < g_named_entry_count);
     }
 }
 

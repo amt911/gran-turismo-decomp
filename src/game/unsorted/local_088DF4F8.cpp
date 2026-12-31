@@ -72,17 +72,17 @@ GT_FUNCTION(0x08B27AE8u, write_compressed_symbols, Word, (Game &game, Ptr<Object
         if (!check_record(0x40u, index)) return 0u;
         if (index >= 0x101u) {
             Ptr<Object_08B28090_1> second = cursor + 2u;
-            const u32 flag = u8_at(game, table_08C937C0 + index - 0x101u);
+            const u32 flag = u8_at(game, table_lz77_length_codes + index - 0x101u);
             if (flag != 0u) {
-                if (write_bits_2(game, self, cursor->link, static_cast<u32>(s8_at(game, table_08C937C0 + index - 0x101u))) == 0u) return 0u;
+                if (write_bits_2(game, self, cursor->link, static_cast<u32>(s8_at(game, table_lz77_length_codes + index - 0x101u))) == 0u) return 0u;
                 second = cursor + 4u;
             }
             const u32 second_index = second->index;
             next = second + 2u;
             if (!check_record(0x48u, second_index)) return 0u;
-            const u32 second_flag = u8_at(game, table_08C937E0 + (second_index & 0xFFu));
+            const u32 second_flag = u8_at(game, table_lz77_distance_codes + (second_index & 0xFFu));
             if (second_flag != 0u) {
-                if (write_bits_2(game, self, second->link, static_cast<u32>(s8_at(game, table_08C937E0 + (second_index & 0xFFu)))) == 0u) return 0u;
+                if (write_bits_2(game, self, second->link, static_cast<u32>(s8_at(game, table_lz77_distance_codes + (second_index & 0xFFu)))) == 0u) return 0u;
                 next = second + 4u;
             }
         }

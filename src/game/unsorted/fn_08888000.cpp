@@ -576,7 +576,7 @@ GT_FUNCTION(0x0888A048u, func_0888A048, Word, (Game &game, Ptr<Object_0888A048> 
 // 20-byte result from it, whose five words are copied, and for_each_node_2 gets the two slots and that copy.
 // The return value is the last call's.
 GT_FUNCTION(0x0888A058u, build_request_for_each_node, Word, (Game &game, Ptr<Object_08889BB4> self, u32 first, u32 area, u32 last)) {
-    constexpr u32 kPair = &g_08C89A6C;
+    constexpr u32 kPair = &g_node_request_pair;
     GT_FRAME(0x90u);
     GT_LOCAL(Object_08BAA488_4, local_0, 0u);
     GT_LOCAL(Object_08BAA850_3, local_18, 0x18u);
@@ -619,7 +619,7 @@ GT_FUNCTION(0x0888A0F4u, dispatch_object_to_handler, Word, (Game &game, Ptr<Obje
         GT_FRAME(0xA0u);
         GT_LOCAL(Object_08BAA464_4, local_0, 0u);
         if (call_pointer(game, object->method_table->f78, {object, a}).v0 != 0u) {
-            const Ptr<Object_0888A0F4_origin> origin = &g_08C89A74;
+            const Ptr<Object_0888A0F4_origin> origin = &g_dispatch_origin;
             const Ptr<Object_0888A0F4_position> position = pointer_cast<Object_0888A0F4_position>(self->f0);
             put(game, frame.at(20u), 0u);
             put(game, frame.at(16u), position->f0);
@@ -735,15 +735,15 @@ GT_FUNCTION(0x0888A554u, create_default_object_pair, Word, (Game &game, Ptr<Obje
     object->f10 = 0u;
     object->f18 = 0xFFFFFFFFu;
     self->f0 = object;
-    const u32 flag = static_cast<u32>(g_08D75E78);
-    const Ptr<u32> slot = &g_08D75E84;
+    const u32 flag = static_cast<u32>(g_default_object_pair_is_ready);
+    const Ptr<u32> slot = &g_default_object_pair;
     if (flag != 0u) {
         result = flag;
     } else {
-        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_08D75E78)); result = registered;
+        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_default_object_pair_is_ready)); result = registered;
         if (registered != 0u) {
             *slot = methods_08CC1B48;
-            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E78)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_default_object_pair_is_ready)));
         }
     }
     self->f4 = slot;

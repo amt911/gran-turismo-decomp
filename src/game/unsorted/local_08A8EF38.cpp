@@ -22,7 +22,7 @@ namespace {
 // Drops one reference of the string whose character pointer is stored at `field`; the shared empty one is left alone.
 void release_string(Game &game, u32 field) {
     const u32 body = word(game, field) - 0xCu;
-    if (body == &g_08D74FD0) return;
+    if (body == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, word(game, field) - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, body);
 }

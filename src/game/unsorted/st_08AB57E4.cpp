@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     gt_core_holder_destroy(game, &text);
     const u32 block = record;
     const u32 inner = block - 0xCu;
-    if (inner == &g_08D74FD0) {
+    if (inner == &g_empty_string_sentinel) {
         return;
     }
     if (signed_of(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) > 0) return;

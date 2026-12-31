@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B28768u, compress_next_chunk, Word, (Game &game, Ptr<Object_08B2
         reset_match_table(game, self);
         pending = self->f56;
     }
-    const u32 mode_entry = table_08C93798[self->compression_mode];
+    const u32 mode_entry = table_compression_mode_entries[self->compression_mode];
     const Ptr<u8> buffer = self->buffer_start;
     const u32 end = buffer + self->buffer_length;
     self->budget = mode_entry;
@@ -567,12 +567,12 @@ GT_FUNCTION(0x08B29320u, get_64bit_value, DoubleWord, (Game &game, Ptr<Object_08
 
 GT_FUNCTION(0x08B2933Cu, func_08B2933C, Void, (Game &game, Ptr<Object_08B2933C> self, Ptr<u8>, u32 low, u32 high)) {
     self->counter_high = high;
-    self->counter_low = low;
+    self->f20 = low;
 }
 
 GT_FUNCTION(0x08B29348u, increment_64bit_counter, Void, (Game &game, Ptr<Object_08B2933C> self)) {
-    const u32 answer = self->counter_low + 1u;
-    self->counter_low = answer;
+    const u32 answer = self->f20 + 1u;
+    self->f20 = answer;
     if (answer != 0u) return;
     const u32 answer_2 = self->counter_high + 1u;
     self->counter_high = answer_2;
@@ -634,15 +634,15 @@ GT_FUNCTION(0x08B29930u, set_salsa20_key, Void, (Game &game, Ptr<Object_08B29930
     GT_LOCAL(u8[32], scratch, 0u);
     gt_libc_memset(game, &scratch[0], 0u, 0x20u);
     gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(&scratch[0]), name, length);
-    const u32 salt = g_08C95428;
-    const Ptr<Object_08B29930_finger> finger = &g_08C95418;
+    const u32 salt = g_salsa20_salt;
+    const Ptr<Object_08B29930_finger> finger = &g_salsa20_finger;
 
     if (length < 0x11u) {
         const u32 packed0 = ((scratch[0] & 0xFFu) | ((scratch[1] & 0xFFu) << 8) | ((scratch[2] & 0xFFu) << 16) | ((scratch[3] & 0xFFu) << 24));
         const u32 packed1 = ((scratch[4] & 0xFFu) | ((scratch[5] & 0xFFu) << 8) | ((scratch[6] & 0xFFu) << 16) | ((scratch[7] & 0xFFu) << 24));
         const u32 packed2 = ((scratch[8] & 0xFFu) | ((scratch[9] & 0xFFu) << 8) | ((scratch[10] & 0xFFu) << 16) | ((scratch[11] & 0xFFu) << 24));
         const u32 packed3 = ((scratch[12] & 0xFFu) | ((scratch[13] & 0xFFu) << 8) | ((scratch[14] & 0xFFu) << 16) | ((scratch[15] & 0xFFu) << 24));
-        const Ptr<Object_08B29930_constants> constants = &g_08C95408;
+        const Ptr<Object_08B29930_constants> constants = &g_salsa20_constants;
         output->f0 = salt ^ constants->f0;
         output->f14 = salt ^ constants->f4;
         output->f28 = salt ^ constants->f8;
@@ -687,7 +687,7 @@ GT_FUNCTION(0x08B29930u, set_salsa20_key, Void, (Game &game, Ptr<Object_08B29930
 // entry of the table at 0x08CD9688 indexed by (byte ^ lo) & 0xFF, after shifting the state right by 8 bits.
 // Returns v0 = lo and v1 = hi.
 GT_FUNCTION(0x08B29D9Cu, compute_crc64, DoubleWord, (Game &game, Ptr<u8> begin, u32 byte_count)) {
-    constexpr u32 kTable = data_08CD9688;
+    constexpr u32 kTable = data_crc64_table;
     const u32 end = begin + byte_count;
     u32 lo = 0u;
     u32 hi = 0u;
@@ -709,7 +709,7 @@ GT_FUNCTION(0x08B29D9Cu, compute_crc64, DoubleWord, (Game &game, Ptr<u8> begin, 
 // hash_word_crc32(value) -> the table-driven hash of its four bytes (low first), starting from 0:
 // h = table[(h ^ byte) & 0xFF] ^ (h >> 8), the CRC-32 update step without the initial inversion.
 GT_FUNCTION(0x08B29E40u, hash_word_crc32, Word, (Game &game, u32 value)) {
-    constexpr u32 kByteTable = data_08CDA288;
+    constexpr u32 kByteTable = data_crc32_byte_table;
     u32 hash = 0u;
     for (int i = 0; i < 4; ++i, value >>= 8)
         hash = word(game, kByteTable + (((hash ^ value) & 0xFFu) << 2)) ^ (hash >> 8);
@@ -1170,7 +1170,7 @@ GT_FUNCTION(0x08B2B288u, forward_request_to_accepting_object, Word, (Game &game,
 // call_listed_first_hook() / call_listed_objects_slot_8(): the virtual +0x8 of each object of the chains at 0x08D773F4 / 0x08D773EC.
 GT_FUNCTION(0x08B2B2E4u, call_listed_first_hook, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B2B2E4_node> node = g_08D773F4; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B2B2E4_node> node = g_hook_list_head; node != 0u; node = node->f0) {
         const Ptr<Object_08B2B2E4_object> object = node->f4;
         (void)call_pointer(game, object->f0->f8, {object});
     }
@@ -1179,7 +1179,7 @@ GT_FUNCTION(0x08B2B2E4u, call_listed_first_hook, Void, (Game &game)) {
 GT_FUNCTION(0x08B2B330u, call_listed_second_hook, Void, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        for (Ptr<Object_08B2B330_node> node = g_08D773F4; node != 0u; node = node->f0) {
+        for (Ptr<Object_08B2B330_node> node = g_hook_list_head; node != 0u; node = node->f0) {
             const Ptr<Object_08B2B330_object> object = node->f4;
             call_pointer(game, object->f0->fC, {object});
         }
@@ -1193,19 +1193,19 @@ GT_FUNCTION(0x08B2B3ECu, func_08B2B3EC, Word, (Game &game, u32 first)) {
 
 // -1 when the global is set, else 0.
 GT_FUNCTION(0x08B2B420u, func_08B2B420, Word, (Game &game)) {
-    const u32 flag = g_08D68CF4;
+    const u32 flag = g_locked_counter;
     return flag != 0u ? 0xFFFFFFFFu : 0u;
 }
 
 // 0x08B34888(0x08D68CC8), then the counter at 0x08D68CF4 grows by a0 and 0x08D68CC8 is tail-called through 0x08B34B24.
 GT_FUNCTION(0x08B2B490u, add_to_locked_counter, Void, (Game &game, u32 amount)) {
-    constexpr u32 kCounter = &g_08D68CF4;
+    constexpr u32 kCounter = &g_locked_counter;
     {
         GT_FRAME(0x10u);
-        RecursiveLock_acquire(game, &g_08D68CC8);
+        RecursiveLock_acquire(game, &g_locked_counter_lock);
     }
     put(game, kCounter, word(game, kCounter) + amount);
-    RecursiveLock_release(game, &g_08D68CC8);
+    RecursiveLock_release(game, &g_locked_counter_lock);
 }
 
 // allocate_aligned_with_retry(alignment, size) -> the block gt_libc_memalign(alignment, size) gives; while it gives none: delay_briefly() and, the first time, the

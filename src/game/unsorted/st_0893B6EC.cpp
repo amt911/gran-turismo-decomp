@@ -74,14 +74,14 @@ GT_FUNCTION(0x0893EEC4u, reset_and_build_power_table, Void, (Game &game, Ptr<Car
     record->f9 = 0u;
     record->f8 = 0u;
     if (forward_to_embedded_object(game, self) == 0u) return;
-    constexpr u32 kDone = &g_08CF2AAC;
+    constexpr u32 kDone = &g_power_table_done_marker;
     if (u8_at(game, kDone) != 0u) {  return; }
     const Ptr<CarRecord> owner = self->record;
     if (owner->vehicle_state.profile_type != 3u) {  return; }
     const Ptr<Object_0894BFA0> table = address_of(owner->engine);
     s32 count = table->f0.key_count + 1;
     if (count >= 13) count = 12;
-    g_08CDDF3C = static_cast<u32>(count);
+    g_slide_rate_table = static_cast<u32>(count);
     g_08CF2A7C = 0u;
     g_08CF2A4C = 0u;
     for (s32 i = 0; i < count - 1; ++i) {
@@ -92,8 +92,8 @@ GT_FUNCTION(0x0893EEC4u, reset_and_build_power_table, Void, (Game &game, Ptr<Car
         value = psp_mul(value, load);
         value = value / float_of(0x44330CCDu);
         value = psp_mul(value, float_of(0x3F3C49BAu));
-        put_float(game, data_08CF2A50 + offset, speed);
-        put_float(game, data_08CF2A80 + offset, value);
+        put_float(game, data_power_speed_table + offset, speed);
+        put_float(game, data_power_value_table + offset, value);
     }
     put8(game, kDone, 1u);
 }

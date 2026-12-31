@@ -105,8 +105,8 @@ GT_FUNCTION(0x088F7A88u, compute_arctangent_of_point, Float, (Game &game, float 
     if (x < 0.0f) octant |= 1u;
     if (y < 0.0f) octant |= 2u;
     const float angle = compute_arctangent_2(game, ratio);
-    const float scale = table_08CDD7A4[octant];
-    const float offset = table_08CDD7C4[octant];
+    const float scale = table_arctangent_scales[octant];
+    const float offset = table_arctangent_offsets[octant];
     return offset + psp_mul(angle, scale);
 }
 
@@ -163,7 +163,7 @@ GT_FUNCTION(0x088FB8F8u, copy_and_clip_segment, Word, (Game &game, Ptr<float> se
     GT_FRAME(0x20u);
     gt_libc_memmove(game, pointer_cast<u8>(first), first_source, 0xCu);
     gt_libc_memmove(game, pointer_cast<u8>(second), second_source, 0xCu);
-    return is_segment_in_bounds(game, self, address_of(first->f0), address_of(second->point), 0u);
+    return is_segment_in_bounds(game, self, address_of(first->f0), address_of(second->f0), 0u);
 }
 
 } // namespace gt::game

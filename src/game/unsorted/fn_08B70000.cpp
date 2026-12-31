@@ -74,11 +74,11 @@ GT_FUNCTION(0x08B71394u, multiply_doubles, DoubleWord, (Game &game, u32 first_lo
     if (class_a < 2u) return sign_of_product(&a);
     if (class_b < 2u) return sign_of_product(&b);
     if (class_a == 4u) {
-        if (class_b == 2u) return pack_double(game, &g_08C966B0);
+        if (class_b == 2u) return pack_double(game, &g_double_fallback_result);
         return sign_of_product(&a);
     }
     if (class_b == 4u) {
-        if (class_a == 2u) return pack_double(game, &g_08C966B0);
+        if (class_a == 2u) return pack_double(game, &g_double_fallback_result);
         return sign_of_product(&b);
     }
     if (class_a == 2u) return sign_of_product(&a);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08B71720u, divide_doubles, DoubleWord, (Game &game, u32 first_low,
     x.sign = x.sign ^ y.sign;
     if (x_class == 4u || x_class == 2u) {
         if (y_class != x_class) return pack_double(game, &x);
-        else return pack_double(game, &g_08C966B0);
+        else return pack_double(game, &g_double_fallback_result);
     }
     if (y_class == 4u) {
         x.low = 0u;
@@ -487,7 +487,7 @@ GT_FUNCTION(0x08B72A2Cu, find_enclosing_function, Word, (Game &game, u32 self)) 
 GT_FUNCTION(0x08B72A58u, fill_table_with_fours, Void, (Game &game)) {
     const u32 value = 4u;
     for (u32 i = 0; i < 306u; ++i) {
-        table_08D72BB4[i] = static_cast<u8>(value);
+        table_bytecode_kinds[i] = static_cast<u8>(value);
     }
 }
 
@@ -611,7 +611,7 @@ GT_FUNCTION(0x08B73ED0u, evaluate_bytecode, Word, (Game &game, Ptr<Object_08B73D
     // The value a table index stands for; an index past 306 or an entry whose type byte is not 4 is the report path.
     const auto record = [&game, table](s32 index, u32 &out) {
         if (index < 0 || index >= 0x133) return false;
-        if (u8_at(game, table_08D72BB4 + static_cast<u32>(index)) != 4u) return false;
+        if (u8_at(game, table_bytecode_kinds + static_cast<u32>(index)) != 4u) return false;
         out = word(game, table[index]);
         return true;
     };

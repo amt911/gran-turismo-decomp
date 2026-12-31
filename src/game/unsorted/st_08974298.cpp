@@ -17,7 +17,7 @@ using namespace structured;
 
 // Hands the object held in the global at 0x08CF3F7C to 0x08974180.
 GT_FUNCTION(0x08974298u, mWatcher_fill_class, Word, (Game &game)) {
-    return mWatcher_register_members(game, g_08CF3F7C);
+    return mWatcher_register_members(game, g_watcher_class);
 }
 
 // Calls 0x08974388 with 1 and 0xFFFF.
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089751CCu, Class_08CCDE00_forward_unless_container_flag_set, Word,
 
 // Hands the object held in the global at 0x08CF3FB8 to 0x089757A4.
 GT_FUNCTION(0x0897596Cu, mVectorInterpolator_fill_class, Word, (Game &game)) {
-    return mVectorInterpolator_register_members(game, g_08CF3FB8);
+    return mVectorInterpolator_register_members(game, g_vector_interpolator_class);
 }
 
 // Calls 0x08976870 with 1 and 0xFFFF.
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089768C0u, mVScrollbar_enlist_at_start, Word, (Game &game)) {
 
 // Hands the object held in the global at 0x08CF4028 to 0x08976BE4.
 GT_FUNCTION(0x08976CC4u, mVScrollbar_fill_class, Word, (Game &game)) {
-    return mVScrollbar_register_members(game, g_08CF4028);
+    return mVScrollbar_register_members(game, g_vscrollbar_class);
 }
 
 // Calls 0x08976D94 with 1 and 0xFFFF.
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08976DE4u, mVBox_enlist_at_start, Word, (Game &game)) {
 
 // Hands the object held in the global at 0x08CF4044 to 0x08977108.
 GT_FUNCTION(0x089771E8u, mVBox_fill_class, Word, (Game &game)) {
-    return mVBox_register_members(game, g_08CF4044);
+    return mVBox_register_members(game, g_vbox_class);
 }
 
 // Returns float `column` of row `row` (0x58 bytes per row) of the table at object+0x94.

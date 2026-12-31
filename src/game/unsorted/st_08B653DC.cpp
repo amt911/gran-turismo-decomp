@@ -123,15 +123,15 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
     }
     if (ix <= 0x4016CBE3) {  // |x| < 3 pi / 4: one quarter turn either way
         const bool near_half_pi = (static_cast<u32>(ix) & ~0xFu) == 0x3FC90FD0u;
-        const float pio2_1 = g_08CB6488;
+        const float pio2_1 = g_reduce_angle_pio2_1;
         if (hx > 0) {
             float z = x - pio2_1;
             float tail;
             if (near_half_pi) {
-                z = z - g_08CB6490;
-                tail = g_08CB6494;
+                z = z - g_reduce_angle_z_adjustment;
+                tail = g_reduce_angle_tail_2;
             } else {
-                tail = g_08CB648C;
+                tail = g_reduce_angle_tail_1;
             }
             const float head = z - tail;
             out->x = head;
@@ -141,10 +141,10 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
             float z = x + pio2_1;
             float tail;
             if (near_half_pi) {
-                z = z + g_08CB6490;
-                tail = g_08CB6494;
+                z = z + g_reduce_angle_z_adjustment;
+                tail = g_reduce_angle_tail_2;
             } else {
-                tail = g_08CB648C;
+                tail = g_reduce_angle_tail_1;
             }
             const float head = z + tail;
             out->x = head;
@@ -154,29 +154,29 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
     }
     if (ix <= 0x43490F80) {  // medium size
         const float magnitude = func_08B663A4(game, x);
-        const float inverse = g_08CB6498;
-        const float half = g_08CB649C;
+        const float inverse = g_reduce_angle_inverse;
+        const float half = g_reduce_angle_half;
         s32 turns = gt::trunc_word(magnitude * inverse + half);
         const float count = static_cast<float>(turns);
-        float rest = magnitude + count * g_08CB64A0;
-        float correction = count * g_08CB648C;
+        float rest = magnitude + count * g_reduce_angle_rest_per_count;
+        float correction = count * g_reduce_angle_tail_1;
         const bool refine = turns >= 0x20 ||
-            (static_cast<u32>(ix) & ~0xFFu) == word(game, data_08C96550 + static_cast<u32>(turns) * 4u - 4u);
+            (static_cast<u32>(ix) & ~0xFFu) == word(game, data_turn_angle_table + static_cast<u32>(turns) * 4u - 4u);
         const float first = rest - correction;
         out->x = first;
         const s32 exponent = ix >> 23;
         if (refine && exponent - signed_of(bit_field(bits_of(first), 23, 8)) >= 9) {
             // Too much cancellation: take more bits of pi / 2.
-            const float part = count * g_08CB6490;
-            const float part_tail = count * g_08CB6494;
+            const float part = count * g_reduce_angle_z_adjustment;
+            const float part_tail = count * g_reduce_angle_tail_2;
             const float previous = rest;
             rest = previous - part;
             correction = part_tail - ((previous - rest) - part);
             const float second = rest - correction;
             out->x = second;
             if (exponent - signed_of(bit_field(bits_of(second), 23, 8)) >= 0x1A) {
-                const float last = count * g_08CB64A4;
-                const float last_tail = count * g_08CB64A8;
+                const float last = count * g_reduce_angle_last_scale;
+                const float last_tail = count * g_reduce_last_tail_scale;
                 const float before = rest;
                 rest = before - last;
                 correction = last_tail - ((before - rest) - last);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08B6BAFCu, reduce_angle_by_half_pi, Word, (Game &game, Ptr<Object_
     if (ix <= 0x7F7FFFFF) {  // large: three 8-bit pieces for the kernel
         const s32 exponent = (ix >> 23) - 0x86;
         float z = float_of(static_cast<u32>(ix) - (static_cast<u32>(exponent) << 23));
-        const float two8 = g_08CB64AC;
+        const float two8 = g_reduce_angle_two8;
         for (u32 i = 0u; i < 2u; ++i) {
             const float piece = static_cast<float>(gt::trunc_word(z));
             z = z - piece;
@@ -233,8 +233,8 @@ GT_FUNCTION(0x08B6EE10u, copy_sign_double, DoubleWord, (Game &, u32 low, u32 c_h
 GT_FUNCTION(0x08B6EE80u, convert_int64_to_double, DoubleWord, (Game &game, u32 value, u32 other)) {
     GT_FRAME(0x20u);
     const u64 converted = convert_int_to_double(game, other);
-    const u32 scale_low = g_08CB6900;
-    const u32 scale_high = g_08CB6904;
+    const u32 scale_low = g_conversion_scale_low;
+    const u32 scale_high = g_conversion_scale_high;
     const u64 scaled = multiply_doubles(game, static_cast<u32>(converted), static_cast<u32>(converted >> 32), scale_low, scale_high);
     const u32 scaled_low = static_cast<u32>(scaled);
     const u32 scaled_high = static_cast<u32>(scaled >> 32);
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08B71CE0u, convert_int_to_double, DoubleWord, (Game &game, u32 val
     u32 magnitude = value;
     if (sign != 0u) {
         if (value == 0x80000000u) {
-            return pair(g_08CB6948, g_08CB694C);
+            return pair(g_int_to_double_low, g_int_to_double_high);
         }
         magnitude = 0u - value;
     }

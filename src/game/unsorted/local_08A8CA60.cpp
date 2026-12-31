@@ -34,7 +34,7 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 key = word(game, key_pointer);
-    const u32 current = g_08CF6FDC;
+    const u32 current = g_empty_symbol;
     const u32 head = self + head_offset;
     if (key == current) {
         const u32 first = word(game, head);

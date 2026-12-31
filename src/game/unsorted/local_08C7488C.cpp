@@ -19,7 +19,7 @@ namespace {
 // An empty range gives the shared empty representation; a null first with a different last is reported as an error.
 u32 string_from_range(Game &game, u32 first, u32 last) {
     GT_FRAME(0x20u);
-    if (first == last) return table_08D774A4;
+    if (first == last) return table_shared_empty_string;
     if (first == 0u && last != 0u) {
         func_08B5AADC(game, text_08CB5874);
         return 0u;
@@ -32,7 +32,7 @@ u32 string_from_range(Game &game, u32 first, u32 last) {
     } else {
         gt_libc_memcpy(game, data, first, length);
     }
-    const u32 terminator = g_08CDBE28;
+    const u32 terminator = g_text_terminator;
     put(game, representation, length);
     put(game, representation + 8u, 0u);
     put8(game, data + length, terminator);

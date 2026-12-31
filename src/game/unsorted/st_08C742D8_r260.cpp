@@ -140,7 +140,7 @@ void func_08C7598C(Runtime &rt, AllegrexContext &ctx) {
         data = word(rt, string);
         put(rt, data - 4u, 0u);
         put(rt, data - 0xCu, new_length);
-        put8(rt, data + new_length, u8_at(rt, &g_08CDBE28));
+        put8(rt, data + new_length, u8_at(rt, &g_text_terminator));
     }
     give(ctx, string);
 }
@@ -194,7 +194,7 @@ void func_08C75AF8(Runtime &rt, AllegrexContext &ctx) {
         data = word(rt, string);
         put(rt, data - 4u, 0u);
         put(rt, data - 0xCu, new_length);
-        put8(rt, data + new_length, u8_at(rt, &g_08CDBE28));
+        put8(rt, data + new_length, u8_at(rt, &g_text_terminator));
     }
     give(ctx, string);
 }

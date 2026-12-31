@@ -773,7 +773,7 @@ GT_FUNCTION(0x08B4E4FCu, rotate_about_axis, Word, (Game &game, u32 matrix, float
     vfpu::load_quad(game.rt, game.ctx, 13u, matrix + 0x10u);
     vfpu::load_quad(game.rt, game.ctx, 14u, matrix + 0x20u);
     vfpu::load_quad(game.rt, game.ctx, 15u, matrix + 0x30u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69C0);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_rotate_about_axis_constants);
     vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
     const u32 axis_x = std::bit_cast<u32>(value);
     vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
@@ -1120,7 +1120,7 @@ GT_FUNCTION(0x08B4EF9Cu, build_axis_angle_rotation, Word, (Game &game, u32 matri
     vfpu::constant(game.ctx, 96u, 1u, 15u);
     vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 40u, 0u, 1u);
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 72u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69D0);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_axis_angle_rotation_constants);
     vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
     const u32 axis_x = std::bit_cast<u32>(value);
     vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
@@ -1198,7 +1198,7 @@ GT_FUNCTION(0x08B4F0BCu, build_rotation_x, Word, (Game &game, u32 matrix, float 
     vfpu::constant(game.ctx, 96u, 1u, 15u);
     vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 36u, 0u, 1u);
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 68u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69E0);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_rotation_x_constants);
     vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
     vfpu::scale(game.ctx, 68u, 4u, 64u, 2u);
     vfpu::float_to_int(game.ctx, 17u, 68u, 68u, 0u, 2u);
@@ -1247,7 +1247,7 @@ GT_FUNCTION(0x08B4F22Cu, make_x_rotation_matrix, Word, (Game &game, u32 matrix, 
     vfpu::constant(game.ctx, 96u, 1u, 15u);
     vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 36u, 0u, 1u);
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 68u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB6A00);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_x_rotation_matrix_constants);
     vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
     vfpu::scale(game.ctx, 68u, 4u, 64u, 2u);
     vfpu::float_to_int(game.ctx, 17u, 68u, 68u, 0u, 2u);

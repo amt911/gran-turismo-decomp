@@ -46,7 +46,7 @@ GT_FUNCTION(0x08965984u, mWidgetEvent_construct, Void, (Game &game, Ptr<Object_0
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         mNodeEvent_construct(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    self->method_table = methods_08CC6970;
+    self->method_table = methods_of_mWidgetEvent;
     self->member = value;
     if (value != 0u) gt_core_object_retain_weak(game, value);
 }
@@ -59,10 +59,10 @@ GT_FUNCTION(0x089659E0u, mWidgetEvent_construct_2, Word, (Game &game, Ptr<Object
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         mNodeEvent_construct(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    self->method_table = methods_08CC6970;
+    self->method_table = methods_of_mWidgetEvent;
     self->member = value;
     if (value != 0u) return gt_core_object_retain_weak(game, value);
-    return methods_08CC6970;
+    return methods_of_mWidgetEvent;
 }
 
 // (object): a non-null object tail-calls 0x08A5BC54(object, 0x34, 4); a null one returns.

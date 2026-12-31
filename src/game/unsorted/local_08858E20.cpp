@@ -61,32 +61,32 @@ inline void register_table_a(Game &game, u32 self, u32 text, u32 begin, u32 end,
 
 // Class registration functions, variant a (10: the template func_08858E20 and 9 more).
 GT_FUNCTION(0x08858E20u, func_08858E20, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08C9E618, data_08CDC618, data_08CDC628, text_08C9E62C);
+    register_table_a(game, self, text_08C9E618, data_registered_table_a, data_registered_table_1, text_08C9E62C);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08859078u, func_08859078, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08C9E6B8, data_08CDC650, data_08CDC660, text_08C9E6CC);
+    register_table_a(game, self, text_08C9E6B8, data_registered_table_2, data_registered_table_3, text_08C9E6CC);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08859654u, func_08859654, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08C9EA08, data_08CDC8A8, data_08CDC8B8, text_08C9E9EC);
+    register_table_a(game, self, text_08C9EA08, data_registered_table_7, data_registered_table_8, text_08C9E9EC);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x0885AC98u, func_0885AC98, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08C9F174, data_08CDCD80, data_08CDCD90, text_08C9EFE8);
+    register_table_a(game, self, text_08C9F174, data_registered_table_24, data_registered_table_25, text_08C9EFE8);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x0885B274u, func_0885B274, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08C9F3F0, data_08CDCF68, data_08CDCF78, text_08C9EFE8);
+    register_table_a(game, self, text_08C9F3F0, data_registered_table_27, data_registered_table_28, text_08C9EFE8);
 }
 
 // Registers the class table on self for this range.
 GT_FUNCTION(0x08A2A824u, register_class_table_for_range, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_a(game, self, text_08CABD3C, data_08CDEC4C, data_08CDEC5C, text_08CABCEC);
+    register_table_a(game, self, text_08CABD3C, data_class_table_for_range, data_method_table_start, text_08CABCEC);
 }
 
 // Registers the class table on self for this range.

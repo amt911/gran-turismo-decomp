@@ -65,13 +65,13 @@ GT_FUNCTION(0x08954618u, get_effective_kind, Word, (Game &game, Ptr<Object_08954
 
 // func_08954670(this) -> kind_table[this->byte_2D].
 GT_FUNCTION(0x08954670u, func_08954670, Word, (Game &game, Ptr<Object_08954618> self)) {
-    constexpr u32 kKindTable = table_08CDE148;
+    constexpr u32 kKindTable = table_kind_table;
     return u8_at(game, kKindTable + self->kind);
 }
 
 // func_08954688(-, i) -> kind_table2[i].
 GT_FUNCTION(0x08954688u, func_08954688, Word, (Game &game, Ptr<Object_08954618>, u32 kind_index)) {
-    constexpr u32 kKindTable2 = table_08CDE130;
+    constexpr u32 kKindTable2 = table_kind_table_2;
     return u8_at(game, kKindTable2 + kind_index);
 }
 
@@ -105,8 +105,8 @@ GT_FUNCTION(0x08954870u, compute_wheel_offsets, Void, (Game &game, Ptr<Car> self
 // Converts the six 8-byte records at 0x08CDE160 into the six 0x1C-byte float records at 0x08CF334C, then the three bytes that follow them into
 // floats, with the inverse of a difference (0 when it is zero), four copies of words of the records, and a small table at 0x08CF340C.
 GT_FUNCTION(0x08954898u, convert_byte_records, Void, (Game &game)) {
-    const Ptr<Object_08954898_in> table = &g_08CDE160;
-    const Ptr<Object_08954898_out> out = &g_08CF334C;
+    const Ptr<Object_08954898_in> table = &g_byte_records_table;
+    const Ptr<Object_08954898_out> out = &g_speed_state_table;
     const float over_3_6 = std::bit_cast<float>(0x3E8E38E4u), milli = std::bit_cast<float>(0x3A83126Fu);
     const float radians_per_degree = std::bit_cast<float>(0x3C8EFA35u);
     for (u32 i = 0u; i != 6u; ++i) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08954898u, convert_byte_records, Void, (Game &game)) {
     out->fBC = first_word;
     out->fC0 = second_word;
     out->fC4 = third_word;
-    Ptr<float> point = table_08CF340C;
+    Ptr<float> point = table_converted_points;
     for (u32 i = 0u; i != 3u; ++i, ++point) {
         const float step = *point - float_at(game, point - 4u);
         const float three_steps = hot::psp_mul(step, 3.0f);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08954B78u, update_speed_state, Void, (Game &game, Ptr<Car> self)) 
     const Ptr<CarState> object = self->state;
     const Ptr<Object_08954B78_state_at_> state_at = object + 0x778u;
     const Ptr<u8> mask_at = object + 0x779u;
-    constexpr u32 kRows = &g_08CF334C;
+    constexpr u32 kRows = &g_speed_state_table;
     const float pedal = object->brake;
     const float value = object->speed;
     const bool pressed = 0.25f < pedal;
@@ -174,18 +174,18 @@ GT_FUNCTION(0x08954B78u, update_speed_state, Void, (Game &game, Ptr<Car> self)) 
     const u32 old = state_at->f0;
     const auto set_state = [&](u32 v) { state_at->f0 = static_cast<u8>(v); };
     switch (old) {
-    case 0u: if (g_08CF3384 <= value) set_state(2u); break;
+    case 0u: if (g_speed_state_0_threshold <= value) set_state(2u); break;
     case 2u:
         if (float_at(game, kRows + 0x70u) <= value) set_state(4u);
         else if (value < float_at(game, kRows + 0x3Cu)) set_state(0u);
         else if (pressed) set_state(3u);
         break;
-    case 3u: if (value < g_08CF33A4 || released) set_state(2u); break;
+    case 3u: if (value < g_speed_state_3_threshold || released) set_state(2u); break;
     case 4u:
-        if (value < g_08CF33C0) set_state(2u);
+        if (value < g_speed_state_threshold) set_state(2u);
         else if (pressed) set_state(5u);
         break;
-    case 5u: if (value < g_08CF33DC || released) set_state(4u); break;
+    case 5u: if (value < g_speed_state_5_threshold || released) set_state(4u); break;
     default: break;
     }
     const u32 state = state_at->f0;
@@ -227,8 +227,8 @@ GT_FUNCTION(0x08954B78u, update_speed_state, Void, (Game &game, Ptr<Car> self)) 
 GT_FUNCTION(0x08954E5Cu, get_normalized_first_value, Float, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> object = self->state;
     const float value = object->f778.f4;
-    const float origin = g_08CF3404;
-    const float scale = g_08CF3400;
+    const float origin = g_first_value_origin;
+    const float scale = g_first_value_scale;
     return hot::psp_mul(value - origin, scale);
 }
 
@@ -236,19 +236,19 @@ GT_FUNCTION(0x08954E80u, interpolate_second_value, Float, (Game &game, Ptr<Car> 
     // Piecewise-linear lookup of the car's value at +0x780 in a three-segment table.
     const Ptr<CarState> car = self->state;
     const float input = car->f778.f8;
-    if (g_08CF3414 <= input) {
+    if (g_second_value_high_bound <= input) {
         return 1.0f;
     }
-    if (input <= g_08CF3408) {
+    if (input <= g_second_value_low_bound) {
         return 0.0f;
     }
-    u32 key = data_08CF3410;
+    u32 key = data_interpolation_key;
     u32 segment = 2u;
     while (!(float_at(game, key) <= input)) {
         key -= 4u;
         if (--segment == 0u) break;
     }
-    const Ptr<Object_08954E80_row> row = (segment << 2) + &g_08CF334C;
+    const Ptr<Object_08954E80_row> row = (segment << 2) + &g_speed_state_table;
     const float start = row->fBC;
     const float slope = row->fD8;
     const float value = row->fCC;
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08954E80u, interpolate_second_value, Float, (Game &game, Ptr<Car> 
 // 0.2777778f; +0xC = byte 0xFB * 0.01f. v0 = byte 0xFB.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): byte 0xF8 equal to 0 and byte 0xF9 equal to 0 (the factor stays 1.0f: the `beqz` to 08954F60 / 08954F88); the compared tables have both non-zero.
 GT_FUNCTION(0x08954F2Cu, compute_derived_settings, Void, (Game &game)) {
-    constexpr Ptr<Object_08954F2C_table> table = pointer_cast<Object_08954F2C_table>(&g_08CDE508);
+    constexpr Ptr<Object_08954F2C_table> table = pointer_cast<Object_08954F2C_table>(&g_settings_table);
     constexpr Ptr<Vector4> target = &g_08CF3430;
     const float one = float_of(0x3F800000u);
     float first = one, second = one;
@@ -439,7 +439,7 @@ GT_FUNCTION(0x08955358u, get_velocity, Word, (Game &game, Ptr<Car> self, Ptr<Obj
     const Ptr<Object_08955358_result> v = address_of(self->state->velocity);
     out->x = bits(v->f0[0u]);
     out->z = bits(v->f0[2u]);
-    out->down = std::bit_cast<u32>(-v->f0[1u]);
+    out->f8 = std::bit_cast<u32>(-v->f0[1u]);
     return v;
 }
 
@@ -930,7 +930,7 @@ GT_FUNCTION(0x08957044u, update_shift_light, Void, (Game &game, Ptr<CarRecord> c
     const Ptr<float> out = address_of(car->f1478);
     const u32 band = static_cast<u32>(gear < 0 ? 0 : std::min(gear, 3));
     const u32 side = 0.0f < car->engine.multiplier_limit ? 1u : 0u;
-    const Ptr<Object_08957044_entry> entry = data_08CDE194 + (band * 2u + side) * 2u;
+    const Ptr<Object_08957044_entry> entry = data_shift_light_table + (band * 2u + side) * 2u;
     const float low = static_cast<float>(static_cast<s32>(entry->f0 * 10u));
     const float high = static_cast<float>(static_cast<s32>(entry->f1 * 10u));
     if (rpm < low) *out = 0.0f;
@@ -972,7 +972,7 @@ GT_FUNCTION(0x08957154u, update_shift_light_flag, Void, (Game &game, Ptr<Car> ca
 // when byte5 is 0); out[0x10] = 10.0f / byte6 (0.25f when byte6 is 0). v0 = the table address.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): byte 0 of the table equal to 0 (out[4] = out[8] = 0: `beqz` to 08957250), byte 5 equal to 0 (out[0xC] = 1.0f) and byte 6 equal to 0 (out[0x10] = 0.25f); the compared tables have all three non-zero.
 GT_FUNCTION(0x089571E0u, load_settings_ratios, Void, (Game &game, Ptr<Object_089571E0> out)) {
-    constexpr Ptr<Object_089571E0_table> table = pointer_cast<Object_089571E0_table>(&g_08CDE508);
+    constexpr Ptr<Object_089571E0_table> table = pointer_cast<Object_089571E0_table>(&g_settings_table);
     out->f0 = hot::psp_mul(static_cast<float>(static_cast<s32>(table->f0)), float_of(0x3DCCCCCDu));
     const u32 count = table->f0;
     if (count != 0u) {
@@ -1056,7 +1056,7 @@ GT_FUNCTION(0x08957C3Cu, update_speed_controlled_aid, Void, (Game &game, Ptr<Car
     Ptr<CarRecord> state = car->record;
     const u32 mode = state->aid_mode;
     if (mode == 0u) return;
-    float target[2] = {g_08C8B49C, g_08C8B4A0};
+    float target[2] = {g_speed_aid_target_first, g_speed_aid_target_second};
     const Ptr<CarState> constants = car->state;
     const Ptr<u8> latch = address_of(constants->aid_latch);
     const auto speed = [&] { return float(constants->speed); };

@@ -332,21 +332,21 @@ GT_FUNCTION(0x08BAA56Cu, call_method_on_each, Word, (Game &game, Ptr<Object_08BA
 // 0x08BAA61C
 GT_FUNCTION(0x08BAA61Cu, func_08BAA61C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D75E70 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75E70)) != 0u) {
-        g_08D75E80 = methods_08CC1B18;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E70));
+    if (g_methods_table_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_methods_table_is_ready)) != 0u) {
+        g_methods_table = methods_08CC1B18;
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_methods_table_is_ready));
     }
-    return &g_08D75E80;
+    return &g_methods_table;
 }
 
 // 0x08BAA694
 GT_FUNCTION(0x08BAA694u, func_08BAA694, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D75E78 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75E78)) != 0u) {
-        g_08D75E84 = methods_08CC1B48;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E78));
+    if (g_default_object_pair_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_default_object_pair_is_ready)) != 0u) {
+        g_default_object_pair = methods_08CC1B48;
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_default_object_pair_is_ready));
     }
-    return &g_08D75E84;
+    return &g_default_object_pair;
 }
 
 // call_method_on_each_with_args(out, begin, end, functor): for_each over the circular list that starts at *begin and ends at *end (the next element of e is *(e + 4)); each element e runs the
@@ -790,11 +790,11 @@ GT_FUNCTION(0x08BAB7E4u, Class_08CC1D18_destroy_and_delete, Void, (Game &game, P
 // 0x08BAB840
 GT_FUNCTION(0x08BAB840u, func_08BAB840, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (s8_at(game, &g_08D75E88) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75E88))) != 0u) {
-        g_08D75E90 = methods_08CC1D18;
-        cxa_guard_release(game, &g_08D75E88);
+    if (s8_at(game, &g_singleton_object_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_singleton_object_is_ready))) != 0u) {
+        g_singleton_object = methods_08CC1D18;
+        cxa_guard_release(game, &g_singleton_object_is_ready);
     }
-    return &g_08D75E90;
+    return &g_singleton_object;
 }
 
 GT_FUNCTION(0x08BAB8B8u, func_08BAB8B8, Word, (Game &game, Ptr<u32> self)) {

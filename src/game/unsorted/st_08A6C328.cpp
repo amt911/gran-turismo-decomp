@@ -22,7 +22,7 @@ namespace {
 // string at 0x08D74FD0 is left alone. `flag` is the stack byte handed to the deallocator.
 static void release_string_813(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, flag});
 }
 
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A6C334u, hString_enlist_at_start, Void, (Game &game)) {
 
 // Calls 0x08A6F010 with the word at 0x08CFF360.
 GT_FUNCTION(0x08A6F4CCu, hString_fill_class, Word, (Game &game)) {
-    return hString_register_members(game, g_08CFF360);
+    return hString_register_members(game, g_hstring_class);
 }
 
 // (target): 0x08A6C410 makes a holder, 0x08A6FA6C builds a second one from its value, and that one is stored in *target.
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A7024Cu, hStreamWriter_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A70820 with the word at 0x08CFF37C.
 GT_FUNCTION(0x08A70934u, hStreamWriter_fill_class, Word, (Game &game)) {
-    return hStreamWriter_register_members(game, g_08CFF37C);
+    return hStreamWriter_register_members(game, g_hstreamwriter_class);
 }
 
 // Calls 0x08A70C88 with (1, 0xFFFF).
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A70CD8u, hStreamReader_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A71844 with the word at 0x08CFF398.
 GT_FUNCTION(0x08A719A0u, hStreamReader_fill_class, Word, (Game &game)) {
-    return hStreamReader_register_members(game, g_08CFF398);
+    return hStreamReader_register_members(game, g_hstreamreader_class);
 }
 
 // (reader): reads a UTF-8 style variable-length number with 0x08C24C50: the leading 1 bits of the first byte say how many

@@ -25,8 +25,8 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = &g_08D74FD0;
-constexpr u32 kEmptyString = &g_08D74FDC;
+constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
+constexpr u32 kEmptyString = &g_empty_string_table;
 constexpr u32 kPropertyBase = methods_08CCD990;
 
 // Releases the string data at `data` unless it is the shared empty one.
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089A5F94u, mRootWindow_load_cursor_type, Void, (Game &game, Ptr<mR
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08B20920, local_8, 8u);
     visit_string(game, visitor, address_of(local_4), frame.at(16u), true);
-    set_entries_and_count_2(game, &local_8, data_08C8C55C);
+    set_entries_and_count_2(game, &local_8, data_cursor_type_names);
     const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_8), local_4, 0u);
     self->f120 = found;
     release_string(game, local_4);

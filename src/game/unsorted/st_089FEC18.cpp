@@ -38,7 +38,7 @@ GT_FUNCTION(0x089FEE90u, mCrossingEvent_enlist_at_start, Word, (Game &game)) {
 
 // Passes the word at 0x08CF5C44 to 0x089FEE9C.
 GT_FUNCTION(0x089FEF64u, mCrossingEvent_fill_class, Word, (Game &game)) {
-    return mCrossingEvent_register_members(game, g_08CF5C44);
+    return mCrossingEvent_register_members(game, g_m_crossing_event_class);
 }
 
 // Tail call of 0x089FF260(1, 0xFFFF).
@@ -50,8 +50,8 @@ GT_FUNCTION(0x089FF388u, mCompositeActor_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompositeActor> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = methods_08CC73A8;
-        object->secondary_method_table = methods_08CC7588;
+        object->method_table = methods_of_mCompositeActor;
+        object->f38 = methods_08CC7588;
         Class_08CCEF10_destroy(game, address_of(object->child_list));
     }
     return mActor_destroy_2(game, pointer_cast<mActor>(object));
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089FFF6Cu, mCompositeActor_property_map, Word, (Game &game, u32 ob
 
 // Passes the word at 0x08CF5C70 to 0x08A00010.
 GT_FUNCTION(0x08A001C8u, mCompositeActor_fill_class, Word, (Game &game)) {
-    return mCompositeActor_register_members(game, g_08CF5C70);
+    return mCompositeActor_register_members(game, g_m_composite_actor_class);
 }
 
 // Tail call of 0x08A00648(1, 0xFFFF).
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A027C8u, mComposite_property_map, Word, (Game &game, u32 object)
 
 // Passes the word at 0x08CF5CCC to 0x08A02D70.
 GT_FUNCTION(0x08A03070u, mComposite_fill_class, Word, (Game &game)) {
-    return mComposite_register_members(game, g_08CF5CCC);
+    return mComposite_register_members(game, g_m_composite_class);
 }
 
 } // namespace gt::game

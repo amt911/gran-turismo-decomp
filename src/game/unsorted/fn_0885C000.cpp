@@ -362,7 +362,7 @@ GT_FUNCTION(0x0885D56Cu, get_account_driver_parameter_2, Word, (Game &game, Ptr<
 // +0x58 and +0x128 (stride 0x30), with the flag bytes at +0x40 and the words at +0x44, and on two entries from +0xB8 with words at +0x118.
 GT_FUNCTION(0x0885D5E0u, initialize_record, Word, (Game &game, Ptr<Object_0885D5E0> object)) {
     GT_FRAME(0x30u);
-    for (u32 i = 0; i < 4u; ++i) object->f0[i] = table_08C9F588[i];
+    for (u32 i = 0; i < 4u; ++i) object->f0[i] = table_record_initial_data[i];
     CarParameter_clear(game, address_of(object->f50));
     CarParameter_clear(game, address_of(object->f120));
     object->f15 = 1u;
@@ -590,7 +590,7 @@ GT_FUNCTION(0x0885E2F0u, func_0885E2F0, Word, (Game &game, Ptr<Object_0885E2F0> 
 
 // Templates of their families (pending members; the other members are the batch 165 rows below).
 GT_FUNCTION(0x0885E2F8u, func_0885E2F8, Word, (Game &)) {
-    return &g_08CE2D90;
+    return &g_script_binding_record;
 }
 
 GT_FUNCTION(0x0885E304u, func_0885E304, Void, (Game &)) {
@@ -1291,7 +1291,7 @@ GT_FUNCTION(0x0885F3C8u, update_and_copy_four_fields, Void, (Game &game, Ptr<Obj
         func_0885F3C0(game, self->state);
     }
     const Ptr<Object_0885F3C0> child = self->state;
-    copy_four_fields(game, child->source, address_of(child->four_fields));
+    copy_four_fields(game, child->f5AC, address_of(child->four_fields));
 }
 
 // prepare_held_objects with other constants:

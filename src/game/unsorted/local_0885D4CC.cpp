@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B322A0u, terminate_network, Void, (Game &game)) {
         GT_FRAME(0x10u);
         platform::net_term(game);
     }
-    g_08D6916C = 0u;
+    g_network_initialized = 0u;
 }
 
 // Polls 08B2DE00 until it returns zero, waiting with 08B2E2B8(100000) between polls.

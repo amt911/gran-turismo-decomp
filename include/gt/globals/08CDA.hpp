@@ -5,7 +5,7 @@
 
 namespace gt::game {
 
-GT_TABLE(u8, data_08CDA288, 0x08CDA288u);
+GT_TABLE(u8, data_crc32_byte_table, 0x08CDA288u);
 GT_TABLE(u32, methods_08CDA690, 0x08CDA690u);
 GT_TABLE(u32, methods_08CDA6C0, 0x08CDA6C0u);
 GT_TABLE(u32, methods_08CDA6F0, 0x08CDA6F0u);

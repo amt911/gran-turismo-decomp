@@ -460,7 +460,7 @@ GT_STRUCT(Object_08B54810, 0x38) {
     GT_MEMBER(u32, pool_start, 0x0);
     GT_MEMBER(u32, pool_size, 0x4);
     GT_MEMBER(u32, age, 0x8);
-    GT_MEMBER(Object_08B54E98_record, free_list, 0x10);
+    GT_MEMBER(Object_08B54E98_record, f10, 0x10);
 };
 
 GT_STRUCT(Object_08B548E4_slot, 0x4) {

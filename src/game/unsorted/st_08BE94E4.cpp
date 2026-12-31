@@ -32,7 +32,7 @@ GT_FUNCTION(0x08BE9EECu, assign_string_value, Void, (Game &game, u32 entry, Ptr<
     assign_new_string(game, entry, address_of(local));
     const u32 object = local;
     const u32 node = object - 0xCu;
-    if (node != &g_08D74FD0) {
+    if (node != &g_empty_string_sentinel) {
         const u32 result = exchange_and_add(game, object - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(result) <= 0) String_free_block(game, node);
     }

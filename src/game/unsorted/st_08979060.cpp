@@ -44,8 +44,8 @@ static u32 entry_value_342(Runtime &rt, AllegrexContext &ctx, u32 entry) {
 static void release_text_342(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 data = word(rt, text);
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -135,7 +135,7 @@ GT_FUNCTION(0x0897999Cu, clear_tick_callbacks, Void, (Game &game, Ptr<Object_089
     GT_LOCAL(u32, temporary, 0u);
     u32 slot = self + 0x19Cu;
     for (u32 i = 0u; i != 4u; ++i, slot += 4u) {
-        Holder_copy_2(game, address_of(temporary), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(temporary), &g_empty_holder);
         if (slot != address_of(temporary)) gt_core_holder_reset(game, slot, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0897D76Cu, mTransform_construct, Void, (Game &game, Ptr<mTransform
     const u32 source = source_matrix;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CB8E48;
+    self->method_table = methods_of_mTransform;
     const Ptr<Object_0897D76C_matrix> matrix = address_of(self->matrix);
     for (u32 column = 0u; column < 3u; ++column) {
         for (u32 row = 0u; row < 3u; ++row) {
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0897E0ACu, mTransform_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x0897E00Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x0897E00Cu);
     register_native_method(game, object, text_08CA3358, 0x0897DC1Cu);
     register_native_method(game, object, text_08CA3360, 0x0897DCECu);
     register_native_method(game, object, text_08CA336C, 0x0897DDBCu);

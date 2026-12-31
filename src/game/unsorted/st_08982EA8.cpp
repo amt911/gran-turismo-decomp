@@ -53,11 +53,11 @@ GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTip
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
+    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_of_mToolTipFace);
     const Ptr<Object_0897D5D0> member = self + 0xF0u;
     self->members.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     Class_08CCE158_construct_2(game, member);
-    const u32 empty_header = &g_08D74FD0;
+    const u32 empty_header = &g_empty_string_sentinel;
     const u32 empty_text = empty_header + 0xCu;
     const Ptr<Object_089613A8> head = self + 0x1E4u;
     self->text = empty_text;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08983A18u, gather_source_values, Void, (Game &game, Ptr<Object_089
 // Copies the settings of the source record in a0 (floats, flag bytes, a mode) into the global target at 0x08CF68E8.
 GT_FUNCTION(0x08983E84u, apply_text_draw_settings, Void, (Game &game, Ptr<Object_0897D5D0> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A4CDD8> target = g_08CF68E8;
+    const Ptr<Object_08A4CDD8> target = g_game_global;
     select_entry_with_scale(game, target, source->style);
     const float field_C0 = source->scale_y;
     const float field_BC = source->scale_x;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x0898A0CCu, set_text_from_chars, Word, (Game &game, Ptr<Object_0896
     set_string_locked_2(game, owner, &temporary);
     const u32 text = temporary;
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -259,7 +259,7 @@ GT_FUNCTION(0x0898C538u, mTextFace_scale_y, Word, (Game &game, u32 result, u32 r
 // line count computed from the object's floats; returns how much the byte changed.
 GT_FUNCTION(0x0898DB58u, update_entry_line_count, Word, (Game &game, Ptr<mTextBoxFace> self, u32 index)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0898DB58_global> global = pointer_cast<Object_0898DB58_global>(&g_08CF68E8);
+    const Ptr<Object_0898DB58_global> global = pointer_cast<Object_0898DB58_global>(&g_game_global);
     const Ptr<Object_08A4CDD8> object = global->f0;
     const Ptr<s8> count_address = address_of(self->line_counts[index]);
     const u32 flags = object->flags;

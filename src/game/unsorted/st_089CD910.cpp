@@ -29,7 +29,7 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
     GT_FRAME(0x30u);
     const u32 first_vector = self + 0x160u;
     const u32 vectors_end = self + 0x178u;
-    put(game, self, methods_08CC9D60);
+    put(game, self, methods_of_mListBox);
     put(game, self + 0x38u, methods_08CC9FB8);
     gt_core_holder_destroy(game, self + 0x188u);
     gt_core_holder_destroy(game, self + 0x184u);
@@ -47,7 +47,7 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
     gt_core_holder_destroy(game, self + 0x154u);
     const u32 text = word(game, self + 0x150u);
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -60,9 +60,9 @@ static u32 construct_with_target_573(Game &game, u32 self, u32 owner, u32 target
     u32 result = 0u;
     GT_FRAME(0x30u);
     mWidgetEvent_construct(game, self, owner, target);
-    put(game, self, methods_08CC9628);
+    put(game, self, methods_of_mKeyEvent);
     put(game, self + 0x24u, target);
-    result = methods_08CC9628;
+    result = methods_of_mKeyEvent;
     if (target != 0u) result = gt_core_object_retain_weak(game, target);
     put_float(game, self + 0x38u, field_38);
     put(game, self + 0x28u, field_28);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089CDC0Cu, set_attached_object_from_key_2, Void, (Game &game, Ptr<
         gt_core_holder_destroy(game, &local_4);
         gt_core_holder_destroy(game, &local_C);
     } else {
-        func_08969188(game, &local_0, &g_08CF6ED8);
+        func_08969188(game, &local_0, &g_empty_holder);
         replace_attached_object_2(game, self, object, &local_0);
         gt_core_holder_destroy(game, &local_0);
     }
@@ -193,7 +193,7 @@ GT_FUNCTION(0x089D549Cu, mKeyPressEvent_dispatch_to_target, Word, (Game &game, P
 GT_FUNCTION(0x089D57ACu, mKeyPressEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_089D5E8C(game, out, &g_08CF6ED8);
+        func_089D5E8C(game, out, &g_empty_holder);
     }
     mKeyPressEvent_take_or_empty(game, out, source);
 }

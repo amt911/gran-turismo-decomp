@@ -23,7 +23,7 @@ namespace {
 // Drops one reference to the string whose characters start at `data` (header 0xC bytes before) and frees it on the last one; the shared empty string is left alone.
 static void release_string_802(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -39,12 +39,12 @@ using namespace st_08A40850;
 
 // Forwards the object held in the global at 0x08CF6828 to 0x08A4076C.
 GT_FUNCTION(0x08A40850u, mGameInputButton_fill_class, Word, (Game &game)) {
-    return mGameInputButton_register_members(game, g_08CF6828);
+    return mGameInputButton_register_members(game, g_mgameinputbutton_class);
 }
 
 // Forwards the object held in the global at 0x08CF6840 to 0x08A4085C.
 GT_FUNCTION(0x08A40940u, mGameInputAnalog_fill_class, Word, (Game &game)) {
-    return mGameInputAnalog_register_members(game, g_08CF6840);
+    return mGameInputAnalog_register_members(game, g_mgameinputanalog_class);
 }
 
 // Calls 0x08A40B58 with the fixed arguments (1, 0xFFFF).
@@ -54,12 +54,12 @@ GT_FUNCTION(0x08A40BECu, func_08A40BEC, Word, (Game &game)) {
 
 // Forwards the object held in the global at 0x08CF6878 to 0x08A42028.
 GT_FUNCTION(0x08A42210u, mDomNode_fill_class, Word, (Game &game)) {
-    return mDomNode_register_members(game, g_08CF6878);
+    return mDomNode_register_members(game, g_mdomnode_class);
 }
 
 // Forwards the object held in the global at 0x08CF6860 to 0x08A4221C.
 GT_FUNCTION(0x08A42364u, mDomNodeList_fill_class, Word, (Game &game)) {
-    return mDomNodeList_register_members(game, g_08CF6860);
+    return mDomNodeList_register_members(game, g_mdomnodelist_class);
 }
 
 // For a positive count (argument 2): builds a text from the object in *object_slot (argument 3) through its virtual +0xC,
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A43D84u, mCipher_enlist_at_start, Word, (Game &game)) {
 
 // Forwards the object held in the global at 0x08CF6894 to 0x08A442DC.
 GT_FUNCTION(0x08A443D4u, mCipher_fill_class, Word, (Game &game)) {
-    return mCipher_register_members(game, g_08CF6894);
+    return mCipher_register_members(game, g_mcipher_class);
 }
 
 // Writes `length` bytes from `source` at `offset` of the growable buffer (data +0x14, capacity +0x18). When they do not

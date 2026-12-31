@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AA48E0u, adhoc_init_2A0468_IsAbsolute, Void, (Game &game, u32 se
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
     const u32 representation = text - 0xCu;
-    if (representation == &g_08D74FD0) return;
+    if (representation == &g_empty_string_sentinel) return;
     const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) String_free_block(game, representation);
 }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AA49B8u, adhoc_init_2A0468_GetCurrentDir, Void, (Game &game, u32
     gt_core_holder_destroy(game, &second_slot);
     const u32 text = text_slot;
     const u32 representation = text - 0xCu;
-    if (representation == &g_08D74FD0) return;
+    if (representation == &g_empty_string_sentinel) return;
     const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) String_free_block(game, representation);
 }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AAB940u, append_long, Void, (Game &game, u32 self, u32, u32, u32
 // with the table at 0x08CDFA60 and returns a0.
 GT_FUNCTION(0x08AAE2D4u, get_type_name, Void, (Game &game, u32 result, Ptr<Object_08AAE2D4_1> object)) {
     GT_FRAME(0x20u);
-    const u32 name = table_08CDFA60[object->f14];
+    const u32 name = table_type_names[object->f14];
     String_from_text(game, result, name, frame.at(0u));
 }
 

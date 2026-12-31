@@ -28,8 +28,8 @@ namespace {
 // Drops the reference to the temporary string whose characters are at `data` (its header is 0xC bytes before them).
 static void release_text_364(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;  // the shared empty string
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;  // the shared empty string
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 
@@ -63,7 +63,7 @@ using namespace st_08A37928;
 GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRecorder> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD17F0;
+        self->method_table = methods_of_mRecorder;
         const Ptr<Object_08C1B394> member = self->f18;
         if (member != 0u) {
             const Ptr<u32> table = member->method_table;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRec
 GT_FUNCTION(0x08A37998u, mRecorder_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD1C4);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A37C7Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A37C7Cu);
     register_native_method(game, self, text_08CAD1D0, 0x08A37634u);
     register_native_method(game, self, text_08CAD1D8, 0x08A3763Cu);
     register_native_method(game, self, text_08CAD1E0, 0x08A37644u);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A37EE8u, assign_shared_instance, Word, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08A380F0u, mRandom_destroy, Word, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD16E0;
+        self->method_table = methods_of_mRandom;
         get_or_reset_shared_instance(game, 1u);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A380F0u, mRandom_destroy, Word, (Game &game, Ptr<mRandom> self))
 GT_FUNCTION(0x08A38128u, mRandom_destroy_and_free, Void, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD16E0;
+        self->method_table = methods_of_mRandom;
         get_or_reset_shared_instance(game, 1u);
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
 GT_FUNCTION(0x08A3972Cu, mProgress_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD378);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A3948Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A3948Cu);
     register_native_method(game, self, text_08CAD3C8, 0x08A392C8u);
     register_attribute(game, self, text_08CAD3D4, 0x08A394CCu, 0x08A394CCu);
     register_attribute(game, self, text_08CAD3DC, 0x08A395B4u, 0x08A395B4u);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A3972Cu, mProgress_register_members, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A39FA4u, mPipe_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD480);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A39D6Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A39D6Cu);
     register_native_method(game, self, text_08CAD4B4, 0x08A39C4Cu);
     register_native_method(game, self, text_08CAD4BC, 0x08A3A1F8u);
     register_native_method(game, self, text_08CAD4C0, 0x08A3A0F0u);

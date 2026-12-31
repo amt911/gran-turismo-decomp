@@ -51,18 +51,18 @@ GT_FUNCTION(0x08B2008Cu, func_08B2008C, Word, (Game &game, Ptr<Object_08B2008C> 
 }
 
 GT_FUNCTION(0x08B200F0u, get_instance_with_methods_08_2, Word, (Game &game)) {
-    const u32 value = static_cast<u32>(g_08D68B40);
+    const u32 value = static_cast<u32>(g_instance_08b_is_ready);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D68B40)) != 0u) {
-            if (true) put8(game, &g_08D68B4C, static_cast<u8>(1u));
-            else g_08D68B4C = 1u;
-            g_08D68B48 = methods_08CD94A8;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D68B40));
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_instance_08b_is_ready)) != 0u) {
+            if (true) put8(game, &g_instance_08b_init_flag, static_cast<u8>(1u));
+            else g_instance_08b_init_flag = 1u;
+            g_methods_instance_2 = methods_08CD94A8;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_instance_08b_is_ready));
             (void)libc_atexit(game, 0x08B20678u);
         }
     }
-    return &g_08D68B48;
+    return &g_methods_instance_2;
 }
 
 GT_FUNCTION(0x08B20190u, call_instance_second_method_2, Word, (Game &game)) {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B20480u, update_key_events, Void, (Game &game, Ptr<Object_08B204
 }
 
 GT_FUNCTION(0x08B20678u, func_08B20678, Word, (Game &game)) {
-    g_08D68B48 = methods_08CD94D0;
+    g_methods_instance_2 = methods_08CD94D0;
     return methods_08CD94D0;
 }
 
@@ -352,7 +352,7 @@ GT_FUNCTION(0x08B20D7Cu, Class_08CD94F8_destroy_and_free, Void, (Game &game, Ptr
 // get_table_entry_3(i) -> the 16-byte entry i of the table at 0x08D68B50 (entries 0 and 1), 0 for any other index — an
 // unsigned test (`sltiu`): a negative index is 0 too (a signed test returned an address; synthetic cases).
 GT_FUNCTION(0x08B212B4u, get_table_entry_3, Word, (Game &, u32 index)) {
-    return index < 2u ? (&g_08D68B50).address + (index << 4) : 0u;
+    return index < 2u ? (&g_two_entry_table).address + (index << 4) : 0u;
 }
 
 GT_FUNCTION(0x08B213F8u, func_08B213F8, Word, (Game &game)) {
@@ -515,8 +515,8 @@ GT_FUNCTION(0x08B218E0u, func_08B218E0, Void, (Game &)) {
 GT_FUNCTION(0x08B218E8u, func_08B218E8, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08B21928u, func_08B21928, Word, (Game &game, Ptr<u32> table_08D68B74)) {
-    *table_08D68B74 = methods_08CD9518;
+GT_FUNCTION(0x08B21928u, func_08B21928, Word, (Game &game, Ptr<u32> table_destroy_methods)) {
+    *table_destroy_methods = methods_08CD9518;
     return methods_08CD9518;
 }
 
@@ -524,7 +524,7 @@ GT_FUNCTION(0x08B21928u, func_08B21928, Word, (Game &game, Ptr<u32> table_08D68B
 GT_FUNCTION(0x08B21938u, find_value_in_chain, Word, (Game &game, Ptr<u8> key)) {
     const Ptr<u8> x = key != 0u ? key : text_08CB53BC;
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B21938_node> node = g_08D773F0; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B21938_node> node = g_value_chain_head; node != 0u; node = node->f0) {
         const u32 result = get_value_if_name_matches_2(game, node->f4, x);
         if (result != 0u) {
             return result;
@@ -549,8 +549,8 @@ GT_FUNCTION(0x08B219C0u, func_08B219C0, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CD9518;
 }
 
-GT_FUNCTION(0x08B219D0u, Class_08CD9518_destroy, Word, (Game &game, Ptr<u32> table_08D68B74)) {
-    *table_08D68B74 = methods_08CD9518;
+GT_FUNCTION(0x08B219D0u, Class_08CD9518_destroy, Word, (Game &game, Ptr<u32> table_destroy_methods)) {
+    *table_destroy_methods = methods_08CD9518;
     return methods_08CD9518;
 }
 
@@ -1014,11 +1014,11 @@ GT_FUNCTION(0x08B22D8Cu, call_inner_virtual_or_default, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08B22DB8u, func_08B22DB8, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return Class_08CD0E18_construct(game, &g_08D68C74, text_08CB53CC);
+        if (priority == 0xFFFFu) return Class_08CD0E18_construct(game, &g_remap_config, text_08CB53CC);
         return 0xFFFFu;
     }
     if (phase != 0u) return 1u;
-    if (priority == 0xFFFFu) return Class_08CD0E18_destroy(game, &g_08D68C74);
+    if (priority == 0xFFFFu) return Class_08CD0E18_destroy(game, &g_remap_config);
     return 0xFFFFu;
 }
 
@@ -1047,7 +1047,7 @@ GT_FUNCTION(0x08B22E94u, build_remapped_packet, Void, (Game &game, u32 out, Ptr<
     const u32 locals = frame.at(0x24u);
     const Ptr<Object_08B215B8_2> values = address_of(object->f4);
     const auto value_of = [&](Ptr<Object_08B215B8_2> list, u32 index) { return s32(list->f4[index]); };
-    const bool flag = get_system_config_member_value(game, pointer_cast<Object_08C19BEC>(&g_08D68C74)) != 0u;
+    const bool flag = get_system_config_member_value(game, pointer_cast<Object_08C19BEC>(&g_remap_config)) != 0u;
     Ptr<Object_08B215B8_2> used_values = values;
     if (Ptr<u32> command = params->f0; command != 0u) {
         const Ptr<Object_08B22E94_channel> channels = params->f8;
@@ -1323,7 +1323,7 @@ GT_FUNCTION(0x08B23BA8u, Class_08CD95E0_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CD95E0;
-        remove_node_locked(game, &g_08D68C8C, self + 0x2Cu);
+        remove_node_locked(game, &g_static_list_node, self + 0x2Cu);
         LightMutex_delete_mutex(game, self + 4u);
     }
     operator_delete(game, self);
@@ -1331,12 +1331,12 @@ GT_FUNCTION(0x08B23BA8u, Class_08CD95E0_destroy_and_free, Void, (Game &game, Ptr
 
 GT_FUNCTION(0x08B23F3Cu, construct_or_destroy_static_list_2, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return Class_08CD95F0_construct(game, pointer_cast<u32>(&g_08D68C8C));
+        if (priority == 0xFFFFu) return Class_08CD95F0_construct(game, pointer_cast<u32>(&g_static_list_node));
         return 0xFFFFu;
     }
     if (phase != 0u || priority != 0xFFFFu) return 0xFFFFu;
-    g_08D68C8C->method_table = methods_08CD95F0;
-    return destroy_class_base_with_light_mutex(game, &g_08D68C8C);
+    g_static_list_node->method_table = methods_08CD95F0;
+    return destroy_class_base_with_light_mutex(game, &g_static_list_node);
 }
 
 // 1 when the components of `prefix` are the leading components of `path`, else 0. Both must be non-null and `prefix` must start with '/'.

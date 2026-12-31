@@ -115,10 +115,10 @@ GT_FUNCTION(0x08B06978u, prepare_two_body_constraint, Void, (Game &game, Ptr<Obj
         scale_vector3_in_place(game, object + offset, frame.at(0u));
     }
 
-    const float length = object->scale;
+    const float length = object->f64;
     const u32 left_index = bit_field(object->index, 12u, 10u);
     const float left_parameter = object->length;
-    object->scale = psp_mul(inverse, length);
+    object->f64 = psp_mul(inverse, length);
     add_scaled_vector_pair(game, word(game, frame.at(0x40u)) + left_index * 24u, object, left_parameter);
     const u32 right_index = object->index >> 22;
     const float right_parameter = object->length;

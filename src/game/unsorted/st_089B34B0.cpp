@@ -41,7 +41,7 @@ namespace {
 // The empty string is static and left alone. `scratch` is the stack byte handed to the deallocator.
 static void release_string_348(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, child);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x089B4158u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x089B4158u);
     register_native_method(game, object, text_08CA56B4, 0x089B3DC0u);
     register_native_method(game, object, text_08CA56C0, 0x089B3880u);
     return register_native_method(game, object, text_08CA56D4, 0x089B3CE4u);
@@ -89,10 +89,10 @@ GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089B4098u, mProject_construct, Void, (Game &game, Ptr<Object_089B3448> object)) {
     GT_FRAME(0x10u);
     mComposite_construct_2(game, pointer_cast<mComposite>(object));
-    object->method_table = pointer_cast<Object_089B3448_0>(methods_08CBB320);
+    object->method_table = pointer_cast<Object_089B3448_0>(methods_of_mProject);
     object->second_method_table = methods_08CBB578;
-    object->string = &g_08D74FDC;
-    func_08A03794(game, object + 0x11Cu, &g_08CF6ED8);
+    object->string = &g_empty_string_table;
+    func_08A03794(game, object + 0x11Cu, &g_empty_holder);
     func_08B487AC(game, object + 0x120u);
     const u32 flags = object->flags | 8u;
     object->flags = flags;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x089B439Cu, load_and_set_held_object, Word, (Game &game, Ptr<Object
     GT_LOCAL(Object_089B396C_1, holder, 8u);
     const u32 reader = frame.at(0xCu);
     mComponent_new_object_2(game, address_of(holder));
-    put(game, frame.at(0x10u), &g_08D74FDC);
+    put(game, frame.at(0x10u), &g_empty_string_table);
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, reader, methods_08CCED90);
     put(game, frame.at(0x18u), address_of(holder));
@@ -166,7 +166,7 @@ GT_FUNCTION(0x089B6698u, mOptionMenu_construct, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     construct_box_base(game, pointer_cast<mBox>(object));
-    object->method_table = methods_08CCAC10;
+    object->method_table = methods_of_mOptionMenu;
     object->secondary_method_table = methods_08CCAE6C;
     const Ptr<Object_08B2068C> state = object + 0x138u;
     object->fader = 0u;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x089B7C80u, set_index_and_notify, Void, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x089B88A4u, init_or_destroy_static_lock, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if ((phase != 0u && phase != 1u) || priority != 0xFFFFu) return 0xFFFFu;
-    return call_address(game, phase == 1u ? 0x08B28DCCu : 0x08B28DC4u, {&g_08CF4C2C}).v0;
+    return call_address(game, phase == 1u ? 0x08B28DCCu : 0x08B28DC4u, {&g_nested_lock_mutex}).v0;
 }
 
 // Initialiser of the object: its virtual +0x108 receives a name string, a new child replaces the one at +0x38 and five
@@ -239,7 +239,7 @@ GT_FUNCTION(0x089B99E4u, mNodeGroup_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, child);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x089B98C8u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x089B98C8u);
     register_attribute_with_one_handler(game, object, text_08CA5B78, 0x089B9794u, 0u);
     register_attribute_with_one_handler(game, object, text_08CA5B80, 0x089B9700u, 0u);
     register_attribute_with_one_handler(game, object, text_08CA5B88, 0x089B9794u, 0u);

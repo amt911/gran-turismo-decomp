@@ -33,7 +33,7 @@ GT_FUNCTION(0x08BD32A8u, create_halfword_holder, Word, (Game &game, Ptr<Object_0
     if (block != 0u) {
         const u32 value = *source;
         block->method_table = methods_08CC5500;
-        block->kind = value;
+        block->f8 = value;
         block->owner = owner;
     }
     return block;

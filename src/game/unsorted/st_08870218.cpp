@@ -139,8 +139,8 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
     third_part->f4 = 1.0f;
     first_part->f20 |= 4u;
     self->bound_holder = block;
-    const Ptr<s8> guard = &g_08D75370;
-    const Ptr<u32> shared = &g_08D7537C;
+    const Ptr<s8> guard = &g_shared_object_is_ready;
+    const Ptr<u32> shared = &g_shared_object_methods;
     const s32 initialised = *guard;
     if (initialised != 0) {
     } else if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
@@ -243,7 +243,7 @@ GT_FUNCTION(0x088728C0u, apply_pending_view_matrices, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08873194u, set_enabled_and_path, Void, (Game &game, Ptr<Object_08872150> self, u32 enabled_word, Ptr<u8> source)) {
     const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x20u);
-    const u32 empty_string = data_08D75298;
+    const u32 empty_string = data_shared_empty_cell;
     const Ptr<Object_08872548> object = self->pair_slot.f0;
     object->options = with_bit_field(object->options, enabled, 1u, 1u);
     if (source != 0u && *source != 0u) {

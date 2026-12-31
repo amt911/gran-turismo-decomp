@@ -80,8 +80,8 @@ GT_FUNCTION(0x08866504u, func_08866504, Word, (Game &game)) {
 // mode 1 sets f0 = 1.0 and v0 = 0xFFFF, and for which 0xFFFF clears the slot at 0x08CE2E0C and the block at 0x08CE2DF4
 // (with 1.0 at +8, +0xC, +0x10); mode 0 with which 0xFFFF calls 0x08B59ADC(slot) and clears the slot. v0 = 0xFFFF else.
 GT_FUNCTION(0x088669F8u, init_or_release_static_state, Word, (Game &game, u32 mode, u32 which)) {
-    constexpr u32 kSlot = &g_08CE2E0C;
-    constexpr u32 kBlock = &g_08CE2DF4;
+    constexpr u32 kSlot = &g_owner_view_record;
+    constexpr u32 kBlock = &g_owner_view_x;
     GT_FRAME(0x10u);
     if (mode == 1u) {
         const float one = 1.0f;

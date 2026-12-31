@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B79E68u, get_current_thread_data, Word, (Game &game)) {
         const u32 token = platform::cpu_suspend_intr(game);
         const u32 key = thread->f37C;
         const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
-        Ptr<Object_08B79E68_chain> chain = &g_08D72D1C;
+        Ptr<Object_08B79E68_chain> chain = &g_thread_record_chain;
         do {
             const Ptr<Object_08B79E68_entry> entry = chain + offset;
             if (entry->f84 == key) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B79E68u, get_current_thread_data, Word, (Game &game)) {
         message = text_08CB5EBC;
     }
     platform::print(game, message);
-    return g_08CE0E60;
+    return g_default_thread_data;
 }
 
 // Formats (list, format, up to six variadic words) into a temporary, makes a string of it and appends that string to the
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08B96B54u, append_formatted_string_2, Void, (Game &game, Ptr<Objec
     // Drop one use of the temporary string; the shared empty body (0x08D75298) is never counted.
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
-    low_word_before(game, data_08D75298);
-    if (rep != data_08D75298 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    low_word_before(game, data_shared_empty_cell);
+    if (rep != data_shared_empty_cell && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         free_memory_3(game, rep);
     }
 }

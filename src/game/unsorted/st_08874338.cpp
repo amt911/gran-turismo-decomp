@@ -42,7 +42,7 @@ static void release_string_311(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 // Fills a new record: first vtable, two empty strings, four zero words and flag bytes, then the final vtable with bit 16 of
 // the flags cleared.
 static void init_record_311(Runtime &rt, u32 record, u32 base_vtable, u32 final_vtable) {
-    const u32 empty_text = table_08D752A4;
+    const u32 empty_text = table_shared_text;
     put(rt, record, base_vtable);
     put(rt, record + 4u, 0u);
     put(rt, record + 8u, 0u);
@@ -199,11 +199,11 @@ GT_FUNCTION(0x08875AD8u, run_script_commands, Word, (Game &game, u32 object, u32
             const u32 piece = get_next_token(game, reader, 1u);
             if (piece == 0u) break;
             append_c_string_at_end(game, line, piece);
-            append_c_string_at_end(game, line, data_08C9FFB0);
+            append_c_string_at_end(game, line, data_script_command_suffix);
             if (s8_at(game, reader + 0xCu) == ';') break;
         }
         if (s8_at(game, line) == 0) {
-            empty_header = data_08D75298;
+            empty_header = data_shared_empty_cell;
             result = 1u;
             break;
         }
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08875AD8u, run_script_commands, Word, (Game &game, u32 object, u32
                 outcome = Outcome::handled;
             }
         }
-        empty_header = g_08CB6054;
+        empty_header = g_empty_script_header;
         release_string_311(game.rt, game.ctx, text.f0, empty_header, frame.at(1u));
         if (outcome != Outcome::handled) {
             result = outcome == Outcome::stop ? 1u : 0u;
@@ -256,7 +256,7 @@ GT_FUNCTION(0x088762F8u, set_named_bits_from_list, Void, (Game &game, Ptr<Object
         }
     }
     const u32 data = reader.f0;
-    release_string_311(game.rt, game.ctx, data, data_08D75298, frame.at(0u));
+    release_string_311(game.rt, game.ctx, data, data_shared_empty_cell, frame.at(0u));
 }
 
 // Reads one number and two optional strings (an empty one becomes null) and passes them to 0x0886B1AC with the first word of
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08876BACu, parse_and_invoke_callback, Void, (Game &game, Ptr<Objec
     if (second_text != 0u && *second_text == 0) second_text = 0u;
     invoke_callback_with_bound_argument(game, self->f0, number, first_text, second_text);
     const u32 data = reader.f0;
-    release_string_311(game.rt, game.ctx, data, data_08D75298, frame.at(0u));
+    release_string_311(game.rt, game.ctx, data, data_shared_empty_cell, frame.at(0u));
 }
 
 // If the reader holds text and 0x088756F0 / 0x088757B0 find the entry on the object (a0), calls 0x088723DC on it with 0 or 4
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08876EC0u, set_named_child_mode, Void, (Game &game, Ptr<Object_088
         }
     }
     const u32 data = reader.f0;
-    release_string_311(game.rt, game.ctx, data, data_08D75298, frame.at(0u));
+    release_string_311(game.rt, game.ctx, data, data_shared_empty_cell, frame.at(0u));
 }
 
 // Reads a number and two 3-float vectors for the object (a0); with a long enough text the second vector goes from degrees to
@@ -320,7 +320,7 @@ GT_FUNCTION(0x08877090u, set_item_view_from_text, Void, (Game &game, Ptr<Object_
         }
     }
     const u32 data = reader.f0;
-    release_string_311(game.rt, game.ctx, data, data_08D75298, frame.at(0u));
+    release_string_311(game.rt, game.ctx, data, data_shared_empty_cell, frame.at(0u));
 }
 
 // Reads four floats for the object (a0) and, with a long enough text, sends the first, third and fourth to the object's entry
@@ -341,7 +341,7 @@ GT_FUNCTION(0x08877658u, set_item_three_values, Void, (Game &game, Ptr<Object_08
         }
     }
     const u32 data = reader.f0;
-    release_string_311(game.rt, game.ctx, data, data_08D75298, frame.at(0u));
+    release_string_311(game.rt, game.ctx, data, data_shared_empty_cell, frame.at(0u));
 }
 
 } // namespace gt::game

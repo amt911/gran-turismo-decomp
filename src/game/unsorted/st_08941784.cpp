@@ -46,7 +46,7 @@ GT_FUNCTION(0x0894D114u, initialize_parameters_and_tables, Void, (Game &game, Pt
         initialize_tables_and_settings(game, object);
         load_byte_tables_as_floats(game);
         load_float_triples(game);
-        build_parameters_from_record(game, &g_08CF35F0, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
+        build_parameters_from_record(game, &g_wheel_angle_limits, pointer_cast<Object_0895EEF8_1>(&g_wheel_angle_params), 0x4u, 0x2u);
         unpack_six_byte_records(game);
         convert_byte_records(game);
         load_percentage_tables(game);

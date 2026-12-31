@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C5518Cu, construct_from_source_record, Word, (Game &game, Ptr<Ob
 // 0x08B6543C and goes on in 0x08B64654.
 GT_FUNCTION(0x08C55490u, destroy_and_delete, Void, (Game &game, Ptr<Object_08C550E4> self)) {
     {
-        const Ptr<Object_08C55490_layout> layout = pointer_cast<Object_08C55490_layout>(&g_08CDB0E0);
+        const Ptr<Object_08C55490_layout> layout = pointer_cast<Object_08C55490_layout>(&g_stream_object_layout);
         const u32 member_table = layout->fC;
         const u32 main_table = layout->f4;
         GT_FRAME(0x10u);

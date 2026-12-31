@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
     const Ptr<Object_08C5086C> entries = address_of(self->list);  // the entry vector's begin pointer
-    g_08D694E4 = self->count;
+    g_element_bit_count = self->count;
     const s32 bits = static_cast<s32>(self->count);
     const s32 bytes = bits / 8 + 1;
     put(game, frame.at(0x18u), 0u);
@@ -233,8 +233,8 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
         // The map in order: one 16-byte node per key, linked at the entry's +0xC and holding the entry's index.
         Ptr<Object_08B3D4B8_tree_node> tree_node = word(game, frame.at(0x50u));
         if (tree_node != frame.at(0x48u)) {
-            const u32 default_word = g_08CB6180;
-            const u32 default_temp = g_08CB617C;
+            const u32 default_word = g_listener_table_default_word;
+            const u32 default_temp = g_listener_table_default_temp;
             for (;;) {
                 const Ptr<Object_08B3D4B8_object> object = static_cast<u32>(operator_new(game, 0x10u));
                 const Ptr<Object_08B3D4B8_held> value = tree_node->f1C;
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
                 }
             }
             // The chain backwards: one 16-byte node per collected object, linked at the entry's +0xC as well.
-            const u32 chain_default = g_08CB6180;
+            const u32 chain_default = g_listener_table_default_word;
             for (Ptr<Object_08C5060C> item = chain; item != 0u; item = item->next) {
                 const Ptr<Object_08B3D4B8_object_v2> object = static_cast<u32>(operator_new(game, 0x10u));
                 object->f4 = 0u;

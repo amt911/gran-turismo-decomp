@@ -30,7 +30,7 @@ float mul_first(float first, float second) { return std::isnan(first) ? first + 
 GT_FUNCTION(0x08958410u, get_value_by_record_kind, Float, (Game &game, Ptr<Car> self, u32 amount)) {
     GT_FRAME(0x10u);
     const u32 index = self->record->suspension_type;
-    const Ptr<Object_08958410_record> record = index * 24u + &g_08CF3440;
+    const Ptr<Object_08958410_record> record = index * 24u + &g_suspension_record_table;
     const u32 kind = record->f0;
     if (kind == 2u) {
         const Ptr<CarState> object = self->state;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08958410u, get_value_by_record_kind, Float, (Game &game, Ptr<Car> 
     }
     if (kind != 3u) return 0.0f;
     const Ptr<Object_08958410_result> result = get_indexed_state_member(game, self, amount);
-    const u32 flag = u8_at(game, result->fE9 + table_08CDE0E8);
+    const u32 flag = u8_at(game, result->fE9 + table_record_kind_map);
     return flag != 0u ? 0.0f : float(record->fC);
 }
 

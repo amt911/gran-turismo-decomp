@@ -48,22 +48,22 @@ GT_FUNCTION(0x088F90CCu, call_next_method_on_all_objects, Word, (Game &game, Ptr
 
 // Walks the global node list at 0x08D77184 and calls virtual slot 0x68 on each node's object at +4.
 GT_FUNCTION(0x08ABB16Cu, func_08ABB16C, Word, (Game &game)) {
-    return for_each_node(game, &g_08D77184, 0x08D70000u, 0x68u);
+    return for_each_node(game, &g_nodes_list_head, 0x08D70000u, 0x68u);
 }
 
 // Walks the global node list at 0x08D77184 and calls virtual slot 0x64 on each node's object at +4.
 GT_FUNCTION(0x08ABB1B8u, func_08ABB1B8, Word, (Game &game)) {
-    return for_each_node(game, &g_08D77184, 0x08D70000u, 0x64u);
+    return for_each_node(game, &g_nodes_list_head, 0x08D70000u, 0x64u);
 }
 
 // Walks the global node list at 0x08D7734C and calls virtual slot 0x8 on each node's object at +4.
 GT_FUNCTION(0x08B0D178u, call_method_on_all_items, Word, (Game &game)) {
-    return for_each_node(game, &g_08D7734C, 0x08D70000u, 0x8u);
+    return for_each_node(game, &g_item_list_head, 0x08D70000u, 0x8u);
 }
 
 // Walks the global node list at 0x08D7734C and calls virtual slot 0xC on each node's object at +4.
 GT_FUNCTION(0x08B0D1C4u, end_all_items, Word, (Game &game)) {
-    return for_each_node(game, &g_08D7734C, 0x08D70000u, 0xCu);
+    return for_each_node(game, &g_item_list_head, 0x08D70000u, 0xCu);
 }
 
 } // namespace gt::game

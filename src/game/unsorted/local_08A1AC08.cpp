@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A1AC08u, register_classes_and_methods, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x40u);
     static constexpr u32 (*builders[8])(Game &) = {mGameObjectManager_the_class, mEngineSound_the_class, mSoundContext_the_class, mSoundEffect_the_class,
                                                    mStreamPlayer_the_class, mSaveDataUtilPSP_the_class, mUsbPspCommPSP_the_class, mVoucher_the_class};
-    add_table_words(game, self, data_08CF63E0, data_08CF63E8, builders);
+    add_table_words(game, self, data_class_method_words_start, data_class_method_words_end, builders);
     add_value(game, self, frame.at(0x1Cu), with_words<register_nine_script_class_methods>);
     add_value(game, self, frame.at(0x18u), with_words<register_three_method_class>);
     add_value(game, self, frame.at(0x14u), with_words<register_handler_set_2>);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A2C2B4u, register_builtin_classes, Word, (Game &game, Ptr<Object
                                                     mGpb_the_class, mMusic_the_class, mPipe_the_class, mProgress_the_class, mRandom_the_class,
                                                     mSound_the_class, mTime_the_class, mXml_the_class, mMonitor_the_class, mThread_the_class,
                                                     mPDINetwork_the_class, mPDINetworkUserId_the_class, mNetworkPlatform_the_class, mRText_the_class};
-    add_table_words(game, self, data_08CF65A0, data_08CF65B8, builders);
+    add_table_words(game, self, data_builtin_class_words_start, data_builtin_class_words_end, builders);
     const u32 found = get_static_entry_2(game);
     call_chained_callbacks(game, found, self);
     register_thirty_script_methods(game, self);

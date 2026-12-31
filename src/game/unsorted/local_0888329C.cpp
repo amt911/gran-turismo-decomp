@@ -147,26 +147,26 @@ u32 release_counted(Game &game, u32 key_slot, u32 node) {
 }
 
 void pool_setup(Game &game) {
-    constexpr u32 state = &g_08D75F5C;
-    constexpr u32 guard = &g_08D75F50;
+    constexpr u32 state = &g_pool_state;
+    constexpr u32 guard = &g_pool_state_is_ready;
     if (s8_at(game, guard) != 0) return;
     if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, state + 0x18u, 0x1001u);
     put(game, state, 0u);
     put(game, state + 4u, 0u);
     put(game, state + 8u, 0u);
-    put(game, state + 0x14u, &g_08D75F68);
+    put(game, state + 0x14u, &g_pool_list_sentinel);
     put(game, state + 0x1Cu, 0u);
     put(game, state + 0x20u, 0u);
     put(game, state + 0x24u, 0u);
-    put(game, state + 0xCu, &g_08D75F68);
+    put(game, state + 0xCu, &g_pool_list_sentinel);
     put(game, state + 0x10u, 0u);
     cxa_guard_release(game, guard);
     libc_atexit(game, 0x088B8234u);
 }
 
 void pool_release(Runtime &rt, u32 block) {
-    constexpr u32 state = &g_08D75F5C;
+    constexpr u32 state = &g_pool_state;
     u32 at = word(rt, state + 0x14u);
     for (;;) {
         const bool below = at < block;

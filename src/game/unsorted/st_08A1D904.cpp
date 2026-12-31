@@ -26,12 +26,12 @@ using namespace st_08A1D904;
 
 // Tail call to 0x08A1D728 with a0 = the word at 0x08CF6460; no arguments of its own.
 GT_FUNCTION(0x08A1D904u, mSaveDataUtilPSP_fill_class, Word, (Game &game)) {
-    return mSaveDataUtilPSP_register_members(game, g_08CF6460);
+    return mSaveDataUtilPSP_register_members(game, g_m_save_data_util_psp_class);
 }
 
 // Tail call to 0x08A4D2F8 with a0 = the word at 0x08CF68E8; no arguments of its own.
 GT_FUNCTION(0x08A1EC0Cu, MAX_LAPTIME1000_ClearFontCache, Word, (Game &game)) {
-    return func_08A4D2F8(game, g_08CF68E8);
+    return func_08A4D2F8(game, g_game_global);
 }
 
 // Tail call to 0x08A20AE4 with a0 = 1, a1 = 0xFFFF; takes no arguments.
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A20B34u, mStreamPlayer_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08A21054 with a0 = the word at 0x08CF6484; no arguments of its own.
 GT_FUNCTION(0x08A211B0u, mStreamPlayer_fill_class, Word, (Game &game)) {
-    return mStreamPlayer_register_members(game, g_08CF6484);
+    return mStreamPlayer_register_members(game, g_m_stream_player_class);
 }
 
 // Constructor of self (a0): calls 0x08A76ACC(self), then stores vtable 0x08CD0808 at +0, 1.0f at +0x1C and 0 at
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A21550u, mSoundEffect_construct, Void, (Game &game, Ptr<mSoundEf
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
-    self->method_table = methods_08CD0808;
+    self->method_table = methods_of_mSoundEffect;
     self->second_sound = 0u;
     self->first_sound = 0u;
 }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A21684u, mSoundEffect_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08A21AF8 with a0 = the word at 0x08CF64A0; no arguments of its own.
 GT_FUNCTION(0x08A21C3Cu, mSoundEffect_fill_class, Word, (Game &game)) {
-    return mSoundEffect_register_members(game, g_08CF64A0);
+    return mSoundEffect_register_members(game, g_m_sound_effect_class);
 }
 
 // Tail call to 0x08A21EE4 with a0 = 1, a1 = 0xFFFF; takes no arguments.
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A21F78u, mSoundContext_enlist_at_start, Void, (Game &game)) {
 
 // Tail call to 0x08A22E38 with a0 = the word at 0x08CF64BC; no arguments of its own.
 GT_FUNCTION(0x08A2310Cu, mSoundContext_fill_class, Word, (Game &game)) {
-    return mSoundContext_register_members(game, g_08CF64BC);
+    return mSoundContext_register_members(game, g_m_sound_context_class);
 }
 
 // Tail call to 0x08A239C0 with a0 = 1, a1 = 0xFFFF; takes no arguments.

@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B32350u, terminate_network_2, Void, (Game &game)) {
     platform::net_apctl_term(game);
     platform::net_inet_term(game);
     frame.close();
-    unload_module_2(game, &g_08D690FC);
+    unload_module_2(game, &g_network_module_entry_102);
 }
 
 // Tail-calls construct_or_destroy_static_object with (0, 0xFFFF).

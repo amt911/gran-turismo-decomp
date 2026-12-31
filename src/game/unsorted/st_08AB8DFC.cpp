@@ -16,7 +16,7 @@ GT_FUNCTION(0x08AB9588u, notify_all_listed_objects_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     notify_all_second_list_objects(game);
     u32 result = 0x08D00000u;
-    for (Ptr<Object_08AB9588_node> node = g_08CFFA18; node != 0u; node = node->f4) {
+    for (Ptr<Object_08AB9588_node> node = g_listed_object_list_head; node != 0u; node = node->f4) {
         const u32 object = node->f0;
         result = call_virtual(game, object, 0x14u, {object}).v0;
     }

@@ -42,8 +42,8 @@ void keep(Game &game, u32 stack, Double value) {
 Double kept_value(Game &game, u32 stack) { return constant_at(game, stack + 0x38u); }
 bool equals_zero_test(Game &game, Double a) { return compare_double_zero_for_bool(game, a.low, a.high, 0u, 0u) != 0u; }
 void out_of_range(Game &game, u32 context, u32 stack) {
-    const u32 high = g_08C96694;
-    const u32 low = g_08C96690;
+    const u32 high = g_math_constant_high;
+    const u32 low = g_math_constant_low;
     put(game, stack + 0x3Cu, high);
     put(game, context, 0x22u);
     put(game, stack + 0x38u, low);
@@ -240,7 +240,7 @@ Double ten_to(Game &game, u32 table, u32 index) { return constant_at(game, table
 
 // Multiplies the estimate by 10^power for a positive power; false when it overflows.
 bool scale_up(Game &game, u32 stack, u32 power) {
-    if ((power & 0xFu) != 0u) keep(game, stack, multiply(game, ten_to(game, data_08C97640, power & 0xFu), kept_value(game, stack)));
+    if ((power & 0xFu) != 0u) keep(game, stack, multiply(game, ten_to(game, data_power_of_ten_entries, power & 0xFu), kept_value(game, stack)));
     const u32 rest = power & ~0xFu;
     if (rest == 0u) return true;
     if (static_cast<s32>(rest) >= 0x135) return false;
@@ -271,7 +271,7 @@ bool scale_up(Game &game, u32 stack, u32 power) {
 
 // Divides the estimate by 10^power; false when it underflows to zero.
 bool scale_down(Game &game, u32 stack, u32 power) {
-    if ((power & 0xFu) != 0u) keep(game, stack, divide(game, kept_value(game, stack), ten_to(game, data_08C97640, power & 0xFu)));
+    if ((power & 0xFu) != 0u) keep(game, stack, divide(game, kept_value(game, stack), ten_to(game, data_power_of_ten_entries, power & 0xFu)));
     const u32 rest = power & ~0xFu;
     if (rest == 0u) return true;
     s32 groups = static_cast<s32>(rest) >> 4;
@@ -496,7 +496,7 @@ void convert_decimal(Game &game, u32 context, const Decimal &number, u32 stack) 
     const Double first = unsigned_to_double(game, number.first);
     keep(game, stack, first);
     if (kept >= 10) {
-        const Double shifted = multiply(game, first, ten_to(game, data_08C97640, static_cast<u32>(kept) - 9u));
+        const Double shifted = multiply(game, first, ten_to(game, data_power_of_ten_entries, static_cast<u32>(kept) - 9u));
         const Double low_digits = unsigned_to_double(game, number.second);
         keep(game, stack, add(game, shifted, low_digits));
     }
@@ -505,19 +505,19 @@ void convert_decimal(Game &game, u32 context, const Decimal &number, u32 stack) 
         if (exponent == 0) return;
         if (exponent > 0) {
             if (exponent < 0x17) {
-                keep(game, stack, multiply(game, ten_to(game, data_08C97640, static_cast<u32>(exponent)), kept_value(game, stack)));
+                keep(game, stack, multiply(game, ten_to(game, data_power_of_ten_entries, static_cast<u32>(exponent)), kept_value(game, stack)));
                 return;
             }
             const s32 spare = 15 - total;
             if (spare + 0x16 >= exponent) {
-                const Double raised = multiply(game, ten_to(game, data_08C97640, static_cast<u32>(spare)), kept_value(game, stack));
+                const Double raised = multiply(game, ten_to(game, data_power_of_ten_entries, static_cast<u32>(spare)), kept_value(game, stack));
                 const u32 rest = word(game, stack + 0x30u) - static_cast<u32>(spare);
-                keep(game, stack, multiply(game, raised, ten_to(game, data_08C97640, rest)));
+                keep(game, stack, multiply(game, raised, ten_to(game, data_power_of_ten_entries, rest)));
                 return;
             }
         } else if (exponent >= -0x16) {
             const u32 index = static_cast<u32>(-exponent);
-            keep(game, stack, divide(game, kept_value(game, stack), ten_to(game, data_08C97640, index)));
+            keep(game, stack, divide(game, kept_value(game, stack), ten_to(game, data_power_of_ten_entries, index)));
             return;
         }
     }

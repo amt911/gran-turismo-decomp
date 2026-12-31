@@ -634,9 +634,9 @@ GT_FUNCTION(0x089DE688u, mImageShape_construct_2, Word, (Game &game, Ptr<mImageS
     constexpr u32 kOneFloat = 0x3F800000u;
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = methods_08CBC738;
+    self->method_table = methods_of_mImageShape;
     self->f38 = methods_08CBC970;
-    self->digit_count = g_08C8CC04;
+    self->digit_count = g_default_digit_count;
     for (u32 i = 0; i < 2u; ++i) {  // three words each, 0x0C stride, from +0xEC
         const Ptr<Object_089E8408_current> at = self + 0xECu + 0x0Cu * i;
         at->f0[0u] = 0u;
@@ -655,7 +655,7 @@ GT_FUNCTION(0x089DE688u, mImageShape_construct_2, Word, (Game &game, Ptr<mImageS
         at->f0[1u] = 0u;
         at->capacity[0u] = 0u;
     }
-    self->image_path = &g_08D74FDC;
+    self->image_path = &g_empty_string_table;
     func_089E4BB8(game, self + 0x138u);
     func_089E4BB8(game, self + 0x13Cu);
     // ins v0, zero, 2, 11: clear bits 2..12 of the word at +0x140, after or-ing 3 into it.
@@ -710,7 +710,7 @@ GT_FUNCTION(0x089DE9B0u, mImageShape_new_object_2, Word, (Game &game, u32 out)) 
 }
 
 GT_FUNCTION(0x089DF9E4u, mImageFace_the_class, Word, (Game &game)) {
-    return g_08CF5474;
+    return g_m_image_face_class;
 }
 
 GT_FUNCTION(0x089DF9F0u, mImageFace_holder_class, Word, (Game &game)) {
@@ -720,13 +720,13 @@ GT_FUNCTION(0x089DF9F0u, mImageFace_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x089DF9F8u, mImageFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF5474 = result;
+    g_m_image_face_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089DFA1Cu, mImageFace_forget_class, Word, (Game &game)) {
-    g_08CF5474 = 0u;
-    return ((data_08CFD474) & 0xFFFF0000u);
+    g_m_image_face_class = 0u;
+    return ((data_image_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089DFA28u, func_089DFA28, Word, (Game &, u32 self)) {

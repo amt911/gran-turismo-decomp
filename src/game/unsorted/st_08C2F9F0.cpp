@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C2F9F0u, destroy_list_nodes, Void, (Game &game, Ptr<Object_08C2F
 GT_FUNCTION(0x08C308D4u, create_counted_string_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     const u32 length = end - begin;
     GT_FRAME(0x20u);
-    Ptr<Object_0880D054_2> text = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
+    Ptr<Object_0880D054_2> text = pointer_cast<Object_0880D054_2>(&g_empty_string_table);
     if (begin != end) {
         const Ptr<Object_08C308D4_block> block = func_08B8543C(game, length, 0u);
         text = address_of(block->fC);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08C308D4u, create_counted_string_from_range, Word, (Game &game, Pt
         } else {
             gt_libc_memcpy(game, text, begin, length);
         }
-        const u32 terminator = g_08CB7430;
+        const u32 terminator = g_narrow_string_terminator;
         block->f0 = length;
         block->f8 = 0u;
         text->buffer[length] = terminator;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C32FCCu, Class_08CD55A8_read_value_into_holder, Word, (Game &gam
         return invoke_handler_and_return_self(game, target, holder);
     }
     const u32 kind = call_virtual(game, object, 0xECu, {object, holder, holder}).v0;
-    const u32 text_kind = g_08CDF7C4;
+    const u32 text_kind = g_named_entry_kind_0b;
     if (kind != text_kind) {
         return invoke_handler_and_return_self(game, target, holder);
     }

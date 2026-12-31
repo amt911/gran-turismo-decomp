@@ -689,13 +689,13 @@ GT_FUNCTION(0x08B931BCu, insert_pair_copies, Void, (Game &game, Ptr<Object_08B93
 GT_FUNCTION(0x08B934E0u, func_08B934E0, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        if (g_08D750F0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D750F0))) != 0u) {
-            g_08D752B0 = data_08CBF670;
-            g_08D752AC = data_08D752B4;
-            g_08D752A8->f0 = 0u;
-            cxa_guard_release(game, &g_08D750F0);
+        if (g_static_type_info_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_static_type_info_is_ready))) != 0u) {
+            g_08D752B0 = data_static_type_info_table;
+            g_08D752AC = data_shared_type_name;
+            g_static_type_info_record->f0 = 0u;
+            cxa_guard_release(game, &g_static_type_info_is_ready);
         }
-        return &g_08D752A8;
+        return &g_static_type_info_record;
     }
 }
 

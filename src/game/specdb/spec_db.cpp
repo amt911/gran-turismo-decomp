@@ -38,7 +38,7 @@ using namespace gt::game::natives;
 // Strings of the natives below (addresses in the game's read-only data).
 constexpr u32 kNoSuchCar = &g_08C8821C;       // "no such car" (12 bytes with its NUL)
 constexpr u32 kNoSuchCarColor = text_08C9C434;  // "no such car ..." (colour-name fallback)
-constexpr u32 kCatalogNone = table_08C9C45C;     // "---"
+constexpr u32 kCatalogNone = table_car_spec_defaults;     // "---"
 constexpr u32 kCatalogPlain = text_08C9C46C;    // "%d"
 constexpr u32 kCatalogKg = text_08C9C47C;       // "%d kg"
 constexpr u32 kCatalogMm = text_08C9C484;       // "%d mm"

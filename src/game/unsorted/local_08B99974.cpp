@@ -17,7 +17,7 @@ namespace {
 // When `base` is true it also calls the base destructor. Returns the last vtable written to the object.
 u32 destroy_handles(Game &game, u32 self, bool base) {
     GT_FRAME(0x30u);
-    const u32 empty = data_08D75298;
+    const u32 empty = data_shared_empty_cell;
     auto release = [&](u32 data) {
         const u32 header = data - 0xCu;
         if (header == empty) return;

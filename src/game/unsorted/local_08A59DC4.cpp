@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B218A4u, get_end_of_sized_block, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B5DF1Cu, get_once_initialized_object, Word, (Game &game)) {
     GT_FRAME(0x10u);
     run_once_initialization(game);
-    return &g_08D726D8;
+    return &g_once_initialized_object;
 }
 
 // Fills `count` float slots from `out` on with the float at `source`.

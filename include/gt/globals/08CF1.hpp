@@ -9,16 +9,16 @@
 
 namespace gt::game {
 
-GT_TABLE(u8, data_08CF1B10, 0x08CF1B10u);
-GT_GLOBAL(Object_0891179C_output, g_08CF1B14, 0x08CF1B14u);
-GT_GLOBAL(Object_088362AC_4, g_08CF1B30, 0x08CF1B30u);
-GT_GLOBAL(Object_088362AC_4, g_08CF1B4C, 0x08CF1B4Cu);
+GT_TABLE(u8, data_scale_entries, 0x08CF1B10u);
+GT_GLOBAL(Object_0891179C_output, g_sound_output, 0x08CF1B14u);
+GT_GLOBAL(Object_088362AC_4, g_muffler_hpf_settings, 0x08CF1B30u);
+GT_GLOBAL(Object_088362AC_4, g_muffler_lpf_settings, 0x08CF1B4Cu);
 GT_GLOBAL(Vector4, g_08CF1B58, 0x08CF1B58u);
-GT_GLOBAL(Object_088362AC_4, g_08CF1B68, 0x08CF1B68u);
-GT_GLOBAL(Object_088362AC_4, g_08CF1B84, 0x08CF1B84u);
+GT_GLOBAL(Object_088362AC_4, g_engine_hpf_settings, 0x08CF1B68u);
+GT_GLOBAL(Object_088362AC_4, g_engine_lpf_settings, 0x08CF1B84u);
 GT_GLOBAL(Vector4, g_08CF1B90, 0x08CF1B90u);
-GT_GLOBAL(u8, g_08CF1BA0, 0x08CF1BA0u);
-GT_GLOBAL(u8, g_08CF1BA1, 0x08CF1BA1u);
+GT_GLOBAL(u8, g_helper_owner_toggle, 0x08CF1BA0u);
+GT_GLOBAL(u8, g_sound_global_tables_is_ready, 0x08CF1BA1u);
 GT_GLOBAL(float, g_08CF1BA8, 0x08CF1BA8u);
 GT_GLOBAL(u32, g_08CF1BAC, 0x08CF1BACu);
 GT_GLOBAL(u32, g_08CF1BB0, 0x08CF1BB0u);
@@ -37,15 +37,15 @@ GT_GLOBAL(float, g_08CF1BE0, 0x08CF1BE0u);
 GT_GLOBAL(u32, g_08CF1BE4, 0x08CF1BE4u);
 GT_GLOBAL(float, g_08CF1BE8, 0x08CF1BE8u);
 GT_GLOBAL(float, g_08CF1BEC, 0x08CF1BECu);
-GT_GLOBAL(Vector3, g_08CF1BF0, 0x08CF1BF0u);
+GT_GLOBAL(Vector3, g_source_vector_table, 0x08CF1BF0u);
 GT_GLOBAL(float, g_08CF1BF4, 0x08CF1BF4u);
 GT_GLOBAL(float, g_08CF1BF8, 0x08CF1BF8u);
-GT_GLOBAL(Vector3, g_08CF1BFC, 0x08CF1BFCu);
+GT_GLOBAL(Vector3, g_direction_vector_table, 0x08CF1BFCu);
 GT_GLOBAL(float, g_08CF1C00, 0x08CF1C00u);
 GT_GLOBAL(u32, g_08CF1C04, 0x08CF1C04u);
-GT_GLOBAL(Object_08B84D4C, g_08CF1C08, 0x08CF1C08u);
-GT_GLOBAL(Object_08B84D4C, g_08CF1C1C, 0x08CF1C1Cu);
-GT_TABLE(u8, data_08CF1C30, 0x08CF1C30u);
-GT_TABLE(u8, data_08CF1E40, 0x08CF1E40u);
+GT_GLOBAL(Object_08B84D4C, g_static_class_80, 0x08CF1C08u);
+GT_GLOBAL(Object_08B84D4C, g_static_class_300, 0x08CF1C1Cu);
+GT_TABLE(u8, data_suspension_curve_table_b, 0x08CF1C30u);
+GT_TABLE(u8, data_suspension_curve_table_a, 0x08CF1E40u);
 
 }  // namespace gt::game

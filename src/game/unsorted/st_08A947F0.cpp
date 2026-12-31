@@ -107,17 +107,17 @@ GT_FUNCTION(0x08AA9D84u, register_named_entries, Void, (Game &game, Ptr<Object_0
         u32 byte;
     };
     const Registration registrations[] = {
-        {&g_08CDF804, methods_08CD53A8, 0x40u, 0x15u},
-        {&g_08CDF7FC, methods_08CD53E8, 0x3Cu, 0x14u},
-        {&g_08CDF7F8, methods_08CD5408, 0x38u, 0x13u},
-        {&g_08CDF7F4, methods_08CD5428, 0x34u, 0x12u},
-        {&g_08CDF7F0, methods_08CD5448, 0x30u, 0x11u},
-        {&g_08CDF7DC, methods_08CD54E8, 0x2Cu, 0x10u},
-        {&g_08CDF7D4, methods_08CD5528, 0x28u, 0x0Fu},
-        {&g_08CDF7D0, methods_08CD5548, 0x24u, 0x0Eu},
-        {&g_08CDF7CC, methods_08CD5568, 0x20u, 0x0Du},
-        {&g_08CDF7C8, methods_08CD55C8, 0x1Cu, 0x0Cu},
-        {&g_08CDF7C4, methods_08CD55A8, 0x18u, 0x0Bu},
+        {&g_named_entry_kind_15, methods_08CD53A8, 0x40u, 0x15u},
+        {&g_named_entry_kind_14, methods_08CD53E8, 0x3Cu, 0x14u},
+        {&g_named_entry_kind_13, methods_08CD5408, 0x38u, 0x13u},
+        {&g_named_entry_kind_12, methods_08CD5428, 0x34u, 0x12u},
+        {&g_named_entry_kind_11, methods_08CD5448, 0x30u, 0x11u},
+        {&g_named_entry_kind_10, methods_08CD54E8, 0x2Cu, 0x10u},
+        {&g_named_entry_kind_0f, methods_08CD5528, 0x28u, 0x0Fu},
+        {&g_named_entry_kind_0e, methods_08CD5548, 0x24u, 0x0Eu},
+        {&g_named_entry_kind_0d, methods_08CD5568, 0x20u, 0x0Du},
+        {&g_named_entry_kind_0c, methods_08CD55C8, 0x1Cu, 0x0Cu},
+        {&g_named_entry_kind_0b, methods_08CD55A8, 0x18u, 0x0Bu},
     };
     for (const Registration &entry : registrations) {
         const u32 slot = frame.at(entry.slot);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08AA9D84u, register_named_entries, Void, (Game &game, Ptr<Object_0
         value_slot->f0 = node;
         const u32 text = word(game, slot);
         const u32 representation = text - 0xCu;
-        if (representation != &g_08D74FD0) {
+        if (representation != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
             // the release gets its own stack byte, 0xB below the constructor's
             if (remaining <= 0) String_free_block(game, representation);

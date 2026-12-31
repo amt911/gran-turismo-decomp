@@ -65,7 +65,7 @@ u32 write_date_prefix(Game &game, u32 buffer, u32 time, u32 length) {
 bool copy_zone_name(Game &game, u32 buffer, u32 size, u32 time, u32 &length) {
     if (signed_of(word(game, time + 0x20u)) < 0) return true;
     func_08B7E8C8(game);
-    const u32 zone_names = &g_08CE1238;
+    const u32 zone_names = &g_timezone_names;
     const u32 name_length = gt_libc_strlen(game, word(game, zone_names + (word(game, time + 0x20u) << 2)));
     if (signed_of(name_length) <= 0) {
         func_08B7E8D0(game);

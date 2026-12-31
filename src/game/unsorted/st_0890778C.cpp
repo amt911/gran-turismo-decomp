@@ -166,7 +166,7 @@ GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> 
         const Ptr<Wheel> object = get_indexed_state_member(game, first, third);
         *out_a = 0.0f;
         *out_b = 1.0f;
-        const Ptr<Object_08915970_entry> entry = data_08CDD93C + kind * 4u;
+        const Ptr<Object_08915970_entry> entry = data_wheel_factor_table + kind * 4u;
         const u32 type = object->kind;
         const u32 allowed = entry->f0;
         const u32 bit = 1u << (type & 31u);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> 
             else if ((bit & 0x603Cu) != 0u) table_index = 1u;
         }
         const u32 offset = table_index * 4u + table_index * 128u;
-        const u32 base_a = data_08CF1E40;
+        const u32 base_a = data_suspension_curve_table_a;
         const float first_a = evaluate_curve_at(game, offset + 0x20u + base_a, object->f104);
         const float second_a = evaluate_curve_at(game, offset + 0x6Cu + base_a, object->f100);
         const float sum_a = sqrt_or_zero(game, second_a * second_a + first_a * first_a);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> 
             value_a += row_a->f78;
             *out_a = value_a;
         }
-        const u32 base_b = data_08CF1C30;
+        const u32 base_b = data_suspension_curve_table_b;
         const float first_b = evaluate_curve_at(game, offset + 0x20u + base_b, object->f104);
         const float second_b = evaluate_curve_at(game, offset + 0x6Cu + base_b, object->f100);
         const Ptr<Object_08915970_row_b> row_b = offset + base_b;

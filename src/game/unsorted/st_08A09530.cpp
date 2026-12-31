@@ -39,14 +39,14 @@ namespace {
 // Drops one reference of the reference-counted text whose characters start at `text`; the shared empty text is left alone.
 static void release_text_083(Runtime &rt, AllegrexContext &ctx, u32 text, u32 spare) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, spare});
 }
 
 // Builds a {tag, empty text, -1, target} record at `record`, hands it to virtual +8 of `stream`, then releases the record's text.
 static void read_record_083(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 record, u32 spare, u32 tag, u32 target, u32 third,
                             u32 fourth) {
-    put(rt, record + 4u, &g_08D74FDC);
+    put(rt, record + 4u, &g_empty_string_table);
     put(rt, record + 8u, 0xFFFFFFFFu);
     put(rt, record, tag);
     put(rt, record + 0xCu, target);
@@ -75,7 +75,7 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(Object_08A5BAD8, local_24, 0x24u);
-    const u32 lock = &g_08CF61B0;
+    const u32 lock = &g_m_actor_effect_mutex;
     gt_libc_page_heap_heap_lock(game, lock);
     if (word(game, object + member_offset) != 0u) {
         const u32 pair = frame.at(0x20u);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08A102D8u, mActor_destroy_and_free, Void, (Game &game, Ptr<mActor>
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
-        self->method_table = methods_08CB9110;
+        self->method_table = methods_of_mActor;
         self->second_method_table = methods_08CB92DC;
         if (owner != 0u) gt_core_object_release_weak(game, owner);
         gt_core_holder_destroy(game, self + 0x70u);

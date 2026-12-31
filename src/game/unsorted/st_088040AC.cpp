@@ -33,7 +33,7 @@ using namespace structured;
 GT_FUNCTION(0x088040ACu, register_exception_frames, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        func_08B7684C(game, 0x08C7C430u, &g_08CE1404);
+        func_08B7684C(game, 0x08C7C430u, &g_exception_frames);
     }
     const u32 flag = word(game, 0x08C7C42Cu);
     if (flag != 0u) return call_address(game, 0x08C7C42Cu, {0x08C7C42Cu}).v0;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08805B1Cu, create_teardown_thread_record, Void, (Game &game, Ptr<O
 // One-time setup of the entry at 0x08CE28D8 gated by the byte at 0x08CE28D0: while the byte is 0, 0x08B6441C(flag)
 // decides and, when it answers nonzero, 0x08AA3034(entry), 0x08B64494(flag) and 0x08B77B1C(0x08805CEC) run. Returns entry.
 GT_FUNCTION(0x08805CF4u, get_static_entry, Word, (Game &game)) {
-    const Ptr<s8> flag = table_08CE28D0;
+    const Ptr<s8> flag = table_static_entry_is_ready;
     const u32 entry = &g_08CE28D8;
     {
         GT_FRAME(0x10u);

@@ -33,7 +33,7 @@ namespace {
 // shared empty string is left alone. `scratch` is the byte the deallocation is given.
 static void release_string_340(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
     if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -124,14 +124,14 @@ GT_FUNCTION(0x0896429Cu, access_global_integer, Word, (Game &game, u32 out, u32 
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 0u);
-        adhoc_new_integer_object(game, address_of(holder), g_08CF38F4);
+        adhoc_new_integer_object(game, address_of(holder), g_global_integer_value);
         if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
     const u32 object = in->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    g_08CF38F4 = (result = call_virtual(game, object, 0x3Cu, {object}).v0);
+    g_global_integer_value = (result = call_virtual(game, object, 0x3Cu, {object}).v0);
     return result;
 }
 
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
 // 0x20 at +0xE4; the first time it also sets the nibble at bits 4-7 of +0xE0. Returns the new flags.
 GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidget> object, Ptr<Object_08970A94_1> reader)) {
     GT_FRAME(0x30u);
-    const u32 empty_text = &g_08D74FDC;
+    const u32 empty_text = &g_empty_string_table;
     if ((object->control_flags & 0x20u) == 0u) {
         object->fE0 = with_bit_field(object->fE0, 0xFu, 4u, 4u);
     }

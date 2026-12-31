@@ -21,9 +21,9 @@ namespace {
 // Frees the block whose data starts at `pointer` into the pool at 0x08D75F5C, setting the pool up on first use: the free
 // list is ordered by address, a header is {next, size in 8-byte units} and neighbours are joined.
 static void free_block_r329(Runtime &rt, AllegrexContext &ctx, u32 pointer) {
-    constexpr u32 kPool = &g_08D75F5C;
-    constexpr u32 kGuard = &g_08D75F50;
-    constexpr u32 kListHead = &g_08D75F68;
+    constexpr u32 kPool = &g_pool_state;
+    constexpr u32 kGuard = &g_pool_state_is_ready;
+    constexpr u32 kListHead = &g_pool_list_sentinel;
     give(ctx, 0x08D70000u);
     if (s8_at(rt, kGuard) == 0 && call(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
         put(rt, kPool + 0x18u, 0x1001u);

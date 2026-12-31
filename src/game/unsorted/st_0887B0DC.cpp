@@ -115,7 +115,7 @@ GT_FUNCTION(0x0887C4C4u, Class_08CBFE88_push_entry_if_unhandled, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         if ((result = call_virtual(game, object, 0x28u, {object, value}).v0) != 0u) return result;
-        member = owner->holder;
+        member = owner->f4;
     }
     return push_object_entry(game, member, object, value);
 }
@@ -128,9 +128,9 @@ GT_FUNCTION(0x0887C538u, Class_08CBFE88_destroy_and_free, Void, (Game &game, Ptr
         self->method_table = methods_08CBFE88;
         const Ptr<u32> next = self->instance;
         if (next != 0u) {
-            call_virtual(game, next, 0u, {next, self->holder});
+            call_virtual(game, next, 0u, {next, self->f4});
             self->instance = 0u;
-            self->holder = 0u;
+            self->f4 = 0u;
         }
         self->method_table = methods_08CBFEB0;
     }
@@ -147,7 +147,7 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     list->method_table = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     list->f4 = 0u;
     list->f8 = 0u;
-    for (u32 i = 0u; i < 2u; ++i) list->table_entries[i] = table_08D752A4;
+    for (u32 i = 0u; i < 2u; ++i) list->table_entries[i] = table_shared_text;
     for (u32 i = 0u; i < 2u; ++i) {
         list->slots[i].f0 = 0u;
         list->slots[i].f4 = 0u;

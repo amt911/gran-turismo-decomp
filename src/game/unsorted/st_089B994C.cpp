@@ -34,7 +34,7 @@ using namespace structured;
 GT_FUNCTION(0x089B994Cu, mNodeGroup_destroy, Word, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CCA7C8;
+        self->method_table = methods_of_mNodeGroup;
         self->secondary_method_table = methods_08CCA978;
         Class_08CCEF10_destroy(game, address_of(self->child_list));
     }
@@ -51,8 +51,8 @@ GT_FUNCTION(0x089BA75Cu, mNode_enlist_class, Word, (Game &game, u32 first, u32 s
     if (second != 0xFFFFu) {
         return 0xFFFFu;
     }
-    ClassRecord_enlist(game, &g_08CF4CD0, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
-    u32 result = func_0897D534(game, &g_08CF4CC0, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
+    ClassRecord_enlist(game, &g_node_class_record, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
+    u32 result = func_0897D534(game, &g_node_class_info, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
     struct Entry {
         u32 table;
         u32 slot;
@@ -79,8 +79,8 @@ GT_FUNCTION(0x089BA75Cu, mNode_enlist_class, Word, (Game &game, u32 first, u32 s
 // +0x60 (v0 = that word).
 GT_FUNCTION(0x089BB87Cu, mNode_construct_returning_flags, Word, (Game &game, Ptr<mNode> self)) {
     GT_FRAME(0x10u);
-    hModule_construct_2(game, pointer_cast<hModule>(self), &g_08CF6FDC);
-    self->method_table = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
+    hModule_construct_2(game, pointer_cast<hModule>(self), &g_empty_symbol);
+    self->method_table = pointer_cast<Object_0896BA38_0>(methods_of_mNode);
     self->second_method_table = methods_08CB90F4;
     self->second_weak_ref = 0u;
     self->first_weak_ref = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089BB87Cu, mNode_construct_returning_flags, Word, (Game &game, Ptr
 GT_FUNCTION(0x089BBB3Cu, mNode_destroy, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
+        self->method_table = pointer_cast<Object_0896BA38_0>(methods_of_mNode);
         self->second_method_table = methods_08CB90F4;
         Symbol_release(game, address_of(self->alias_name));
         const u32 first = self->first_weak_ref;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x089BBB3Cu, mNode_destroy, Word, (Game &game, Ptr<mNode> self)) {
 GT_FUNCTION(0x089BBBB0u, mNode_destroy_and_free, Void, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
+        self->method_table = pointer_cast<Object_0896BA38_0>(methods_of_mNode);
         self->second_method_table = methods_08CB90F4;
         Symbol_release(game, address_of(self->alias_name));
         const u32 first = self->first_weak_ref;
@@ -150,10 +150,10 @@ GT_FUNCTION(0x089BEA14u, set_audio_index, Word, (Game &game, Ptr<Object_089BEA14
 GT_FUNCTION(0x089BEC50u, mMovieFace_construct, Void, (Game &game, Ptr<Object_089BE884> self)) {
     GT_FRAME(0x10u);
     mImageFace_construct_2(game, pointer_cast<mImageFace>(self));
-    self->method_table = methods_08CCA568;
+    self->method_table = methods_of_mMovieFace;
     self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
     Class_08CD0658_construct_2(game, self + 0x22Cu);
-    func_089C15FC(game, self + 0x264u, &g_08CF6ED8);
+    func_089C15FC(game, self + 0x264u, &g_empty_holder);
     put(game, self + 0x2A8u, 0xFFFFFFFFu);
     put8(game, self + 0x2ACu, 0u);
     LightMutex_create(game, self + 0x2B0u);

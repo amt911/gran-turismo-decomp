@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x08B80874u, store_wide_char_checked, Word, (Game &game, Ptr<u32> self, Ptr<u16> second, Ptr<u8> name, u32 fourth, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     if (name == 0u) {
-        name = table_08C97584;
+        name = table_wide_char_name;
         second = 0u;
         fourth = 1u;
     }
@@ -36,14 +36,14 @@ GT_FUNCTION(0x08B80990u, compute_daylight_saving_times, Word, (Game &game, s32 y
     if (year < 1970) {
         return 0u;
     }
-    constexpr Ptr<Object_08B80990_rule> rules = pointer_cast<Object_08B80990_rule>(&g_08CE11FC);
-    constexpr Ptr<u32> rules_end = &g_08CE1234;  // the flag "first rule is earlier" follows the two rules
-    constexpr u32 month_lengths = data_08C97588;  // 12 words for a common year, then 12 for a leap year
+    constexpr Ptr<Object_08B80990_rule> rules = pointer_cast<Object_08B80990_rule>(&g_timezone_rules);
+    constexpr Ptr<u32> rules_end = &g_timezone_north_flag;  // the flag "first rule is earlier" follows the two rules
+    constexpr u32 month_lengths = data_month_lengths_table;  // 12 words for a common year, then 12 for a leap year
 
     // Days from 1970 to the start of the year.
     const u32 year_days = static_cast<u32>((year - 1969) / 4) + static_cast<u32>(year - 1970) * 365u -
                           static_cast<u32>((year - 1901) / 100) + static_cast<u32>((year - 1601) / 400);
-    g_08D72E20 = static_cast<u32>(year);
+    g_time_zone_rule_year = static_cast<u32>(year);
     const bool leap = (year & 3) == 0 && (year % 100 != 0 || year % 400 == 0);
 
     for (u32 rule = rules; rule != rules_end; rule += 0x1Cu) {

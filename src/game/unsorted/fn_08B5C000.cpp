@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B5C154u, check_category, Word, (Game &game, u32 category)) {
 // get_or_init_global_word() -> the word at 0x08D6E118, after func_08B5C218() has run when it was 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): the word nonzero (returns it at once; the routes always find it 0 and take the init call, so the early return is checked against the asm only).
 GT_FUNCTION(0x08B5C230u, get_or_init_global_word, Word, (Game &game)) {
-    constexpr u32 kLazyWord = &g_08D6E118;
+    constexpr u32 kLazyWord = &g_lazy_word;
     const u32 result = word(game, kLazyWord);
     if (result != 0u) return result;
     {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B5C2B0u, LocaleId_index_of, Word, (Game &game, Ptr<Object_08B5C2
     u32 id = p->f0;
     if (id == 0u) {
         GT_FRAME(0x10u);
-        id = exchange_and_add(game, &g_08D6E110, 1u) + 1u;
+        id = exchange_and_add(game, &g_locale_id_counter, 1u) + 1u;
         p->f0 = id;
     }
     return id - 1u;
@@ -224,8 +224,8 @@ void zero_words(Game &game, u32 base, u32 from, u32 to) {
 
 GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<Object_08B5D3DC> self, u32 first)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08B5D788_result> table_b = &g_08D72644;
-    const Ptr<Object_08B5D3DC_first> table_a = &g_08D7267C;
+    const Ptr<Object_08B5D788_result> table_b = &g_first_table;
+    const Ptr<Object_08B5D3DC_first> table_a = &g_second_table;
     self->f0 = first;
     self->facet_count = 14u;
     self->f10 = 0u;
@@ -235,20 +235,20 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
         table_b[index].f0 = 0u;
         table_a[index].f0 = 0u;
     }
-    self->f10 = pointer_cast<Object_08B5E2CC_table_object>(&g_08D726C0);
+    self->f10 = pointer_cast<Object_08B5E2CC_table_object>(&g_table_object);
     const Ptr<Object_08B5D788_defaults> defaults = func_08B5C274(game);
-    g_08D726C0 = &g_08D726B4;
-    g_08D726B4->f0 = defaults->f0;
-    g_08D726B5 = defaults->f1;
+    g_table_object = &g_table_text;
+    g_table_text->f0 = defaults->f0;
+    g_locale_default_f1 = defaults->f1;
     for (u32 offset = 4u; offset != 0x18u; offset += 4u) put(game, self->f10 + offset, 0u);
 
-    Ctype_construct(game, &g_08D72424, 0u, 0u, 1u);
-    install_facet(game, self, &g_08D721D4, pointer_cast<Object_08B5D3DC_2>(&g_08D72424));
-    Codecvt_construct_4(game, &g_08D723F0, 1u);
-    install_facet(game, self, &g_08D721C8, pointer_cast<Object_08B5D3DC_2>(&g_08D723F0));
+    Ctype_construct(game, &g_stream_ctype_facet, 0u, 0u, 1u);
+    install_facet(game, self, &g_locale_facet_2, pointer_cast<Object_08B5D3DC_2>(&g_stream_ctype_facet));
+    Codecvt_construct_4(game, &g_flag_codecvt_facet, 1u);
+    install_facet(game, self, &g_locale_facet_1, pointer_cast<Object_08B5D3DC_2>(&g_flag_codecvt_facet));
 
-    const Ptr<Object_08C595BC> slot_a = &g_08D7232C;
-    const Ptr<Object_08B60F40> slot_b = &g_08D7240C;
+    const Ptr<Object_08C595BC> slot_a = &g_word_locale_payload;
+    const Ptr<Object_08B60F40> slot_b = &g_word_object;
     slot_a->method_table = methods_08CDBAD8;
     slot_b->f4 = 1u;
     slot_b->inner = slot_a;
@@ -262,27 +262,27 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     slot_a->owns_buffers = 0u;
     slot_b->method_table = methods_08CDB798;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(slot_b));
-    install_facet(game, self, &g_08D77484, pointer_cast<Object_08B5D3DC_2>(slot_b));
+    install_facet(game, self, &g_number_format_facet, pointer_cast<Object_08B5D3DC_2>(slot_b));
 
     g_08D72408 = 1u;
-    g_08D72404->method_table = methods_08CDB958;
-    install_facet(game, self, &g_08D77480, pointer_cast<Object_08B5D3DC_2>(&g_08D72404));
+    g_plain_a_facet->method_table = methods_08CDB958;
+    install_facet(game, self, &g_locale_facet_plain_a, pointer_cast<Object_08B5D3DC_2>(&g_plain_a_facet));
     g_08D72400 = 1u;
-    g_08D723FC->method_table = methods_08CDB998;
-    install_facet(game, self, &g_08D7747C, pointer_cast<Object_08B5D3DC_2>(&g_08D723FC));
+    g_plain_b_facet->method_table = methods_08CDB998;
+    install_facet(game, self, &g_locale_facet_plain_b, pointer_cast<Object_08B5D3DC_2>(&g_plain_b_facet));
 
     const Ptr<Object_08C5A97C> entry_c = &g_08D72418;
     entry_c->f4 = 1u;
     entry_c->method_table = methods_08CDB7C0;
     const u32 made = get_or_init_global_word(game);
     entry_c->f8 = made;
-    install_facet(game, self, &g_08D77468, pointer_cast<Object_08B5D3DC_2>(entry_c));
+    install_facet(game, self, &g_locale_facet_entry_c, pointer_cast<Object_08B5D3DC_2>(entry_c));
 
-    const u32 bases[2] = {&g_08D722A4, &g_08D722E8};
-    const u32 holders[2] = {&g_08D723D8, &g_08D723E4};
+    const u32 bases[2] = {&g_byte_locale_payload, &g_second_locale_payload};
+    const u32 holders[2] = {&g_byte_object, &g_second_object};
     const u32 base_types[2] = {methods_08CDBAB8, methods_08CDBAC8};
     const u32 holder_types[2] = {methods_08CDB838, methods_08CDB800};
-    const u32 names[2] = {&g_08D77494, &g_08D77490};
+    const u32 names[2] = {&g_money_parse_facet, &g_money_format_facet};
     for (int which = 0; which < 2; ++which) {
         const Ptr<Object_08C58EBC> base = bases[which];
         const Ptr<Object_08B60910> holder = holders[which];
@@ -304,31 +304,31 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
     }
 
     g_08D723D4 = 1u;
-    g_08D723D0->method_table = methods_08CDB900;
-    install_facet(game, self, &g_08D7748C, pointer_cast<Object_08B5D3DC_2>(&g_08D723D0));
+    g_plain_c_facet->method_table = methods_08CDB900;
+    install_facet(game, self, &g_locale_facet_plain_c, pointer_cast<Object_08B5D3DC_2>(&g_plain_c_facet));
     g_08D723CC = 1u;
-    g_08D723C8->method_table = methods_08CDB918;
-    install_facet(game, self, &g_08D77488, pointer_cast<Object_08B5D3DC_2>(&g_08D723C8));
+    g_plain_d_facet->method_table = methods_08CDB918;
+    install_facet(game, self, &g_locale_facet_plain_d, pointer_cast<Object_08B5D3DC_2>(&g_plain_d_facet));
 
-    const Ptr<Object_08C5A260> big = &g_08D721DC;
+    const Ptr<Object_08C5A260> big = &g_wide_locale_object;
     big->f4 = 1u;
     big->method_table = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     zero_words(game, big, 0x8u, 0xC0u);
     big->fC4 = 0u;
-    Timepunct_construct_4(game, &g_08D723B4, big, 1u);
-    install_facet(game, self, &g_08D77478, pointer_cast<Object_08B5D3DC_2>(&g_08D723B4));
+    Timepunct_construct_4(game, &g_wide_timepunct_facet, big, 1u);
+    install_facet(game, self, &g_time_format_facet, pointer_cast<Object_08B5D3DC_2>(&g_wide_timepunct_facet));
 
     g_08D723B0 = 1u;
-    g_08D723AC->method_table = methods_08CDB9F8;
-    install_facet(game, self, &g_08D77470, pointer_cast<Object_08B5D3DC_2>(&g_08D723AC));
+    g_plain_e_facet->method_table = methods_08CDB9F8;
+    install_facet(game, self, &g_locale_facet_plain_e, pointer_cast<Object_08B5D3DC_2>(&g_plain_e_facet));
     g_08D723A8 = 1u;
-    g_08D723A4->method_table = methods_08CDB9C8;
-    install_facet(game, self, &g_08D77474, pointer_cast<Object_08B5D3DC_2>(&g_08D723A4));
-    Messages_construct_2(game, &g_08D72394, 1u);
-    install_facet(game, self, &g_08D7746C, pointer_cast<Object_08B5D3DC_2>(&g_08D72394));
+    g_plain_f_facet->method_table = methods_08CDB9C8;
+    install_facet(game, self, &g_locale_facet_plain_f, pointer_cast<Object_08B5D3DC_2>(&g_plain_f_facet));
+    Messages_construct_2(game, &g_locale_messages, 1u);
+    install_facet(game, self, &g_locale_facet_last_object, pointer_cast<Object_08B5D3DC_2>(&g_locale_messages));
 
     const struct { u32 name; u32 object; } registered[4] = {
-        {&g_08D77484, &g_08D7232C}, {&g_08D77494, &g_08D722A4}, {&g_08D77490, &g_08D722E8}, {&g_08D77478, &g_08D721DC},
+        {&g_number_format_facet, &g_word_locale_payload}, {&g_money_parse_facet, &g_byte_locale_payload}, {&g_money_format_facet, &g_second_locale_payload}, {&g_time_format_facet, &g_wide_locale_object},
     };
     Ptr<Object_08B5D788_result> last = 0u;
     for (const auto &entry : registered) {
@@ -349,12 +349,12 @@ GT_FUNCTION(0x08B5D788u, construct_global_locale_object, Word, (Game &game, Ptr<
 // of the last table slot written (0x08D72644 + 4 * the last key's index), v1 = 0x08D721DC.
 GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game, Ptr<Object_08B5D3DC> self, u32 value)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08B5D788_result> first_table = &g_08D72644;
-    const Ptr<Object_08B5D3DC_first> second_table = &g_08D7267C;
-    const Ptr<Object_08B5E2CC_table_object> table_object = pointer_cast<Object_08B5E2CC_table_object>(&g_08D726C0);
-    const Ptr<Object_08B5E2CC_table_text> table_text = &g_08D726B4;
-    const Ptr<Object_08B64CD0> stream = &g_08D72424;
-    const Ptr<Object_08B646D8> flag_object = &g_08D723F0;
+    const Ptr<Object_08B5D788_result> first_table = &g_first_table;
+    const Ptr<Object_08B5D3DC_first> second_table = &g_second_table;
+    const Ptr<Object_08B5E2CC_table_object> table_object = pointer_cast<Object_08B5E2CC_table_object>(&g_table_object);
+    const Ptr<Object_08B5E2CC_table_text> table_text = &g_table_text;
+    const Ptr<Object_08B64CD0> stream = &g_stream_ctype_facet;
+    const Ptr<Object_08B646D8> flag_object = &g_flag_codecvt_facet;
 
     self->f0 = value;
     self->facet_count = 0xEu;
@@ -376,14 +376,14 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
 
     // The stream-like object at 0x08D72424 (value = a2 = 0, a3 = 1).
     Ctype_construct(game, stream, 0u, 0u, 1u);
-    install_facet(game, self, &g_08D721D4, pointer_cast<Object_08B5D3DC_2>(stream));
+    install_facet(game, self, &g_locale_facet_2, pointer_cast<Object_08B5D3DC_2>(stream));
     // A flag-only object at 0x08D723F0 (value = 1).
     Codecvt_construct_4(game, flag_object, 1u);
-    install_facet(game, self, &g_08D721C8, pointer_cast<Object_08B5D3DC_2>(flag_object));
+    install_facet(game, self, &g_locale_facet_1, pointer_cast<Object_08B5D3DC_2>(flag_object));
 
     // 0x08D7240C: vtable 0x08CDB798, one-word payload at 0x08D7232C (vtable 0x08CDBAD8, flag 1, the rest cleared to +0x64).
-    const Ptr<Object_08C595BC> word_payload = &g_08D7232C;
-    const Ptr<Object_08B60F40> word_object = &g_08D7240C;
+    const Ptr<Object_08C595BC> word_payload = &g_word_locale_payload;
+    const Ptr<Object_08B60F40> word_object = &g_word_object;
     word_payload->method_table = methods_08CDBAD8;
     word_object->f4 = 1u;
     word_object->inner = word_payload;
@@ -400,29 +400,29 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     word_payload->owns_buffers = 0u;
     word_object->method_table = methods_08CDB798;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(word_object));
-    install_facet(game, self, &g_08D77484, pointer_cast<Object_08B5D3DC_2>(word_object));
+    install_facet(game, self, &g_number_format_facet, pointer_cast<Object_08B5D3DC_2>(word_object));
 
     // Two more {vtable, flag = 1} objects.
-    const Ptr<Object_08C59B3C> plain_a = &g_08D72404;
+    const Ptr<Object_08C59B3C> plain_a = &g_plain_a_facet;
     plain_a->f4 = 1u;
     plain_a->method_table = methods_08CDB958;
-    install_facet(game, self, &g_08D77480, pointer_cast<Object_08B5D3DC_2>(plain_a));
-    const Ptr<Object_08C59E90> plain_b = &g_08D723FC;
+    install_facet(game, self, &g_locale_facet_plain_a, pointer_cast<Object_08B5D3DC_2>(plain_a));
+    const Ptr<Object_08C59E90> plain_b = &g_plain_b_facet;
     plain_b->f4 = 1u;
     plain_b->method_table = methods_08CDB998;
-    install_facet(game, self, &g_08D7747C, pointer_cast<Object_08B5D3DC_2>(plain_b));
+    install_facet(game, self, &g_locale_facet_plain_b, pointer_cast<Object_08B5D3DC_2>(plain_b));
 
     // 0x08D72418: {vtable 0x08CDB7C0, flag 1, the shared word 0x08B5C230()}.
     const Ptr<Object_08C5A97C> shared_object = &g_08D72418;
     shared_object->f4 = 1u;
     shared_object->method_table = methods_08CDB7C0;
     shared_object->f8 = get_or_init_global_word(game);
-    install_facet(game, self, &g_08D77468, pointer_cast<Object_08B5D3DC_2>(shared_object));
+    install_facet(game, self, &g_locale_facet_entry_c, pointer_cast<Object_08B5D3DC_2>(shared_object));
 
     // 0x08D723D8: vtable 0x08CDB838, one-word payload at 0x08D722A4 (vtable 0x08CDBAB8, flag 1, bytes +0x10..+0x12 and
     // +0x43 and words +8..+0x34 cleared).
-    const Ptr<Object_08C58EBC> byte_payload = &g_08D722A4;
-    const Ptr<Object_08B60910> byte_object = &g_08D723D8;
+    const Ptr<Object_08C58EBC> byte_payload = &g_byte_locale_payload;
+    const Ptr<Object_08B60910> byte_object = &g_byte_object;
     byte_payload->method_table = methods_08CDBAB8;
     byte_object->f4 = 1u;
     byte_object->money_punctuation = byte_payload;
@@ -444,11 +444,11 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     byte_payload->f43 = 0u;
     byte_object->method_table = methods_08CDB838;
     initialize_money_punctuation(game, byte_object);
-    install_facet(game, self, &g_08D77494, pointer_cast<Object_08B5D3DC_2>(byte_object));
+    install_facet(game, self, &g_money_parse_facet, pointer_cast<Object_08B5D3DC_2>(byte_object));
 
     // 0x08D723E4: the same shape with 0x08CDB800 / 0x08D722E8 (vtable 0x08CDBAC8).
-    const Ptr<Object_08C5905C> second_payload = &g_08D722E8;
-    const Ptr<Object_08B60A94> second_object = &g_08D723E4;
+    const Ptr<Object_08C5905C> second_payload = &g_second_locale_payload;
+    const Ptr<Object_08B60A94> second_object = &g_second_object;
     second_payload->method_table = methods_08CDBAC8;
     second_object->f4 = 1u;
     second_object->inner = second_payload;
@@ -470,49 +470,49 @@ GT_FUNCTION(0x08B5E2CCu, construct_locale_registry_descriptor, Word, (Game &game
     second_payload->f43 = 0u;
     second_object->method_table = methods_08CDB800;
     initialize_international_money_punctuation(game, pointer_cast<Object_08B60C98>(second_object));
-    install_facet(game, self, &g_08D77490, pointer_cast<Object_08B5D3DC_2>(second_object));
+    install_facet(game, self, &g_money_format_facet, pointer_cast<Object_08B5D3DC_2>(second_object));
 
     // Two more {vtable, flag = 1} objects.
-    const Ptr<Object_08C592D4> plain_c = &g_08D723D0;
+    const Ptr<Object_08C592D4> plain_c = &g_plain_c_facet;
     plain_c->f4 = 1u;
     plain_c->method_table = methods_08CDB900;
-    install_facet(game, self, &g_08D7748C, pointer_cast<Object_08B5D3DC_2>(plain_c));
-    const Ptr<Object_08C593D8> plain_d = &g_08D723C8;
+    install_facet(game, self, &g_locale_facet_plain_c, pointer_cast<Object_08B5D3DC_2>(plain_c));
+    const Ptr<Object_08C593D8> plain_d = &g_plain_d_facet;
     plain_d->f4 = 1u;
     plain_d->method_table = methods_08CDB918;
-    install_facet(game, self, &g_08D77488, pointer_cast<Object_08B5D3DC_2>(plain_d));
+    install_facet(game, self, &g_locale_facet_plain_d, pointer_cast<Object_08B5D3DC_2>(plain_d));
 
     // 0x08D721DC: {vtable 0x08CDB7E0, flag 1, zeros to +0xC0, a zero byte at +0xC4}, then 0x08C5DC90(0x08D723B4, it, 1).
-    const Ptr<Object_08C5A260> wide_object = &g_08D721DC;
-    const Ptr<Object_08B610C0> wide_payload = &g_08D723B4;
+    const Ptr<Object_08C5A260> wide_object = &g_wide_locale_object;
+    const Ptr<Object_08B610C0> wide_payload = &g_wide_timepunct_facet;
     wide_object->f4 = 1u;
     wide_object->method_table = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     for (u32 offset = 8u; offset != 0xC4u; offset += 4u) put(game, wide_object + offset, 0u);
     wide_object->fC4 = 0u;
     Timepunct_construct_4(game, wide_payload, wide_object, 1u);
-    install_facet(game, self, &g_08D77478, pointer_cast<Object_08B5D3DC_2>(wide_payload));
+    install_facet(game, self, &g_time_format_facet, pointer_cast<Object_08B5D3DC_2>(wide_payload));
 
     // Two more {vtable, flag = 1} objects (their vtable and flag word are written here too) and the 0x08C5E298 one.
-    const Ptr<Object_08C5A530> plain_e = &g_08D723AC;
+    const Ptr<Object_08C5A530> plain_e = &g_plain_e_facet;
     plain_e->f4 = 1u;
     plain_e->method_table = methods_08CDB9F8;
-    install_facet(game, self, &g_08D77470, pointer_cast<Object_08B5D3DC_2>(plain_e));
-    const Ptr<Object_08C5A310> plain_f = &g_08D723A4;
+    install_facet(game, self, &g_locale_facet_plain_e, pointer_cast<Object_08B5D3DC_2>(plain_e));
+    const Ptr<Object_08C5A310> plain_f = &g_plain_f_facet;
     plain_f->f4 = 1u;
     plain_f->method_table = methods_08CDB9C8;
-    install_facet(game, self, &g_08D77474, pointer_cast<Object_08B5D3DC_2>(plain_f));
-    const Ptr<Object_08C5A5F4> last_object = &g_08D72394;
+    install_facet(game, self, &g_locale_facet_plain_f, pointer_cast<Object_08B5D3DC_2>(plain_f));
+    const Ptr<Object_08C5A5F4> last_object = &g_locale_messages;
     Messages_construct_2(game, last_object, 1u);
-    install_facet(game, self, &g_08D7746C, pointer_cast<Object_08B5D3DC_2>(last_object));
+    install_facet(game, self, &g_locale_facet_last_object, pointer_cast<Object_08B5D3DC_2>(last_object));
 
     // The four lookups: the index of each key from 0x08B5C2B0 picks the slot in this + 0xC that receives the object.
-    const u32 a = LocaleId_index_of(game, &g_08D77484);
+    const u32 a = LocaleId_index_of(game, &g_number_format_facet);
     self->second_table[a].f0 = pointer_cast<Object_08C5A260>(word_payload);
-    const u32 b = LocaleId_index_of(game, &g_08D77494);
+    const u32 b = LocaleId_index_of(game, &g_money_parse_facet);
     self->second_table[b].f0 = pointer_cast<Object_08C5A260>(byte_payload);
-    const u32 c = LocaleId_index_of(game, &g_08D77490);
+    const u32 c = LocaleId_index_of(game, &g_money_format_facet);
     self->second_table[c].f0 = pointer_cast<Object_08C5A260>(second_payload);
-    const u32 d = LocaleId_index_of(game, &g_08D77478);
+    const u32 d = LocaleId_index_of(game, &g_time_format_facet);
     const Ptr<Object_08B5D788_result> slot = self->second_table + 4u * d;
     slot->f0 = wide_object;
     return slot;
@@ -545,7 +545,7 @@ GT_FUNCTION(0x08B5EA98u, destroy_out_of_range_domain_base, Word, (Game &game, Pt
         const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
         self->method_table = methods_08CDAEC8;
-        if (rep != &g_08D77498) {
+        if (rep != &g_empty_string_rep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
         return func_08B640F4(game, address_of(self->method_table));
@@ -615,7 +615,7 @@ GT_FUNCTION(0x08B5ECB8u, LogicError_destroy, Word, (Game &game, Ptr<Object_08B5E
         const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
         self->method_table = methods_08CDAEC8;
-        if (rep != &g_08D77498) {
+        if (rep != &g_empty_string_rep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
         return func_08B640F4(game, address_of(self->method_table));
@@ -641,7 +641,7 @@ GT_FUNCTION(0x08B5EEA0u, destroy_range_overflow_error_base, Word, (Game &game, P
         const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
         self->method_table = methods_08CDAEE0;
-        if (rep != &g_08D77498) {
+        if (rep != &g_empty_string_rep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
         return func_08B640F4(game, address_of(self->method_table));
@@ -698,7 +698,7 @@ GT_FUNCTION(0x08B5F060u, RuntimeError_destroy, Word, (Game &game, Ptr<Object_08B
         self->method_table = methods_08CDAEE0;
         const u32 characters = self->characters;
         const u32 header = characters - 0xCu;
-        if (header != &g_08D77498) {
+        if (header != &g_empty_string_rep) {
             const u32 count = exchange_and_add(game, characters - 0x4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) func_08C74884(game, header);
         }
@@ -1055,7 +1055,7 @@ GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> 
     const auto window_empty = [&]() { return buffer->f8 >= buffer->fC; };
     u32 current = window_empty() ? read_advance() : u32(buffer->f8->f0);
     GT_LOCAL(u8, terminator, 0x10u);
-    terminator = static_cast<u8>(g_08CDBE28);
+    terminator = static_cast<u8>(g_text_terminator);
     u32 consumed = 0u;  // s5
     u32 finish = 0u;    // v1 at the shared exit 08B5F9A0
     // The delimiter: one byte consumed and counted, the window advanced or refilled through slot 0x28.

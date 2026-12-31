@@ -33,7 +33,7 @@ GT_FUNCTION(0x0899A300u, mScrollBox_construct, Void, (Game &game, Ptr<mScrollBox
     {
         GT_FRAME(0x10u);
         construct_scroll_box_base(game, object);
-        object->method_table = methods_08CCBBA8;
+        object->method_table = methods_of_mScrollBox;
         object->second_method_table = methods_08CCBE00;
         for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, object + offset, 0u);
     }
@@ -46,7 +46,7 @@ GT_FUNCTION(0x0899A490u, mScrollBox_destroy, Word, (Game &game, Ptr<mScrollBox> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->weak_slot.f0;
-        object->method_table = methods_08CCBBA8;
+        object->method_table = methods_of_mScrollBox;
         object->second_method_table = methods_08CCBE00;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0899A490u, mScrollBox_destroy, Word, (Game &game, Ptr<mScrollBox> 
 
 // Calls 0x0899A540 on the object whose pointer is stored at 0x08CF45E4.
 GT_FUNCTION(0x0899A654u, mScrollBox_fill_class, Word, (Game &game)) {
-    return mScrollBox_register_members(game, g_08CF45E4);
+    return mScrollBox_register_members(game, g_scroll_box_class);
 }
 
 // Passes the object to 0x08A0E050 unless the word at +0x14 of what 0x08BF3384 returns is set.
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0899B180u, mScrollArea_property_map, Word, (Game &game, Ptr<mScrol
 
 // Calls 0x0899B224 on the object whose pointer is stored at 0x08CF4648.
 GT_FUNCTION(0x0899B490u, mScrollArea_fill_class, Word, (Game &game)) {
-    return mScrollArea_register_members(game, g_08CF4648);
+    return mScrollArea_register_members(game, g_scroll_area_class);
 }
 
 // Calls 0x0899B8F0 with the fixed arguments (1, 0xFFFF).
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0899B940u, mScriptWatcher_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x0899C0C4 on the object whose pointer is stored at 0x08CF46C4.
 GT_FUNCTION(0x0899C204u, mScriptWatcher_fill_class, Word, (Game &game)) {
-    return mScriptWatcher_register_members(game, g_08CF46C4);
+    return mScriptWatcher_register_members(game, g_script_watcher_class);
 }
 
 // Calls 0x0899C254 with the fixed arguments (1, 0xFFFF).

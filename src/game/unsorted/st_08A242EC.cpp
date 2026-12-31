@@ -23,7 +23,7 @@ using namespace structured;
 
 // Tail call to 0x08A24038 with a0 = the word at 0x08CF64E8; takes no arguments.
 GT_FUNCTION(0x08A242ECu, mEngineSound_fill_class, Word, (Game &game)) {
-    return mEngineSound_register_members(game, g_08CF64E8);
+    return mEngineSound_register_members(game, g_m_engine_sound_class);
 }
 
 // Tail call to 0x08A24A2C with self = the word at self+0x14, target = the incoming target.

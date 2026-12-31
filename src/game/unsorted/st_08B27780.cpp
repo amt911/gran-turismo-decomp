@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B27780u, build_dynamic_huffman_trees, Void, (Game &game, Ptr<Obj
 
     const Ptr<Object_08B26C84> records = self->code_length_tree;
     s32 index = 0x12;
-    while (index >= 0 && records[u8_at(game, data_08CE0C64 + static_cast<u32>(index))].key == 0u) --index;
+    while (index >= 0 && records[u8_at(game, data_huffman_code_length_order + static_cast<u32>(index))].key == 0u) --index;
     const s32 count = index + 1;
     const bool raised = count < 4;
     self->code_length_count = raised ? 4u : static_cast<u32>(count);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B27C28u, write_dynamic_block, Word, (Game &game, Ptr<Object_08B2
     if (self->code_length_count != 0u) {
         s32 index = 0;
         do {
-            const Ptr<Object_08B26C84> record = u8_at(game, data_08CE0C64 + static_cast<u32>(index)) * 16u + self->code_length_tree;
+            const Ptr<Object_08B26C84> record = u8_at(game, data_huffman_code_length_order + static_cast<u32>(index)) * 16u + self->code_length_tree;
             const u32 value = record->code_length;
             const u32 passed = write_bits_2(game, self, value, 3u);
             ++index;

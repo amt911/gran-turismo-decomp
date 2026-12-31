@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B1AE1Cu, decode_utf8_character, Word, (Game &game, Ptr<Object_08
     const u32 advance = advance_word & 0xFFu;
     const Ptr<Object_08B1AE1C_text> text = cursor->f0;
     const u32 lead = text->f0;
-    const s32 length = table_08C9316C[lead];
+    const s32 length = table_utf8_character_lengths[lead];
     u32 code;
     if (length == 2) {
         code = ((lead & 0x1Fu) << 6) | (text->f1 & 0x3Fu);

@@ -20,7 +20,7 @@ namespace {
 
 // Builds the stream reader descriptor: its type, the static empty name (0x08D74FD0 + 0xC), no limit, and where the value goes.
 static void make_reader_r264(Runtime &rt, u32 reader, u32 type, u32 destination) {
-    put(rt, reader + 4u, &g_08D74FDC);
+    put(rt, reader + 4u, &g_empty_string_table);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader + 0xCu, destination);
     put(rt, reader, type);
@@ -32,7 +32,7 @@ static void destroy_reader_r264(Runtime &rt, AllegrexContext &ctx, u32 reader, u
     const u32 header = name - 0xCu;
     put(rt, reader, methods_08CCD990);
     give(ctx, methods_08CCD990);
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {name - 4u, 0xFFFFFFFFu}));
     if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }

@@ -33,16 +33,16 @@ GT_FUNCTION(0x08B1ED7Cu, seed_mersenne_twister, Word, (Game &game, Ptr<Object_08
 // unregisters the three entries 0x08D690FC, 0x08D69110 and 0x08D69124 through 0x08B2EE2C.
 // The last call is a tail call; the `lui` that builds the flag address leaves 0x08D70000 in v0 when it is clear.
 GT_FUNCTION(0x08B3252Cu, Class_08CDA730_shut_down_network, Word, (Game &game, Ptr<Object_08B31950> self)) {
-    const u32 enabled = g_08D6916C;
+    const u32 enabled = g_network_initialized;
     {
         GT_FRAME(0x10u);
         if (enabled == 0u) return 0x08D70000u;
         terminate_by_network_state(game, self);
         terminate_network(game);
-        unload_module_2(game, &g_08D690FC);
-        unload_module_2(game, &g_08D69110);
+        unload_module_2(game, &g_network_module_entry_102);
+        unload_module_2(game, &g_network_module_entry_101);
     }
-    return unload_module_2(game, &g_08D69124);
+    return unload_module_2(game, &g_network_module_entry_100);
 }
 
 } // namespace gt::game

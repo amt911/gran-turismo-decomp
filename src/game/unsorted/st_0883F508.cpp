@@ -83,7 +83,7 @@ GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 
 GT_FUNCTION(0x08843B60u, mRaceBuildParameter_destroy_and_free, Void, (Game &game, Ptr<mRaceBuildParameter> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBD898;
+        self->method_table = methods_of_mRaceBuildParameter;
         const u32 member = self->member.f4;
         if (member != 0u) {
             const Ptr<Object_088D43A8> other = self->member.f0;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08845F08u, mGameCondition_register_members, Word, (Game &game, Ptr
     call_address(game, virtual_call, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08845F08u, mGameCondition_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08846234u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08846234u);
     register_native_method(game, object, text_08C9CACC, 0x08845910u);
     register_attribute(game, object, text_08C9CAD8, 0x08845BA8u, 0x08845BA8u);
     register_attribute(game, object, text_08C9CAE4, 0x088467D4u, 0x088467D4u);
@@ -140,8 +140,8 @@ GT_FUNCTION(0x088464ECu, mGameCondition_failure_condition, Word, (Game &game, u3
         GT_LOCAL(u32, first, 0x10u);
         ArrayObject_make(game, &first, 2u);
         const u32 packed = bits->f0[0u];
-        const u32 sum = u8_at(game, data_08CBEC60 + (packed >> 24)) + u8_at(game, data_08CBEC60 + ((packed >> 16) & 0xFFu)) +
-                        u8_at(game, data_08CBEC60 + ((packed >> 8) & 0xFFu)) + u8_at(game, data_08CBEC60 + (packed & 0xFFu));
+        const u32 sum = u8_at(game, data_failure_condition_weights + (packed >> 24)) + u8_at(game, data_failure_condition_weights + ((packed >> 16) & 0xFFu)) +
+                        u8_at(game, data_failure_condition_weights + ((packed >> 8) & 0xFFu)) + u8_at(game, data_failure_condition_weights + (packed & 0xFFu));
         GT_LOCAL(u32, second, 0xCu);
         ArrayObject_make(game, &second, sum & 0xFFu);
         u32 used = 0u;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
 GT_FUNCTION(0x0884C590u, mCarThin_construct_2, Void, (Game &game, Ptr<mCarThin> self, u32, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBD348;
+    self->method_table = methods_of_mCarThin;
     self->f18 = arg2;
     self->f1C = arg3;
     self->f20 = arg4;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x0884C664u, mCarThin_construct_3, Void, (Game &game, Ptr<mCarThin> 
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = arg5;
-    self->method_table = methods_08CBD348;
+    self->method_table = methods_of_mCarThin;
     self->f18 = arg2;
     self->f1C = arg3;
     self->f20 = arg4;

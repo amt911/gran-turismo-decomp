@@ -589,7 +589,7 @@ GT_STRUCT(Object_0881AA94_1, 0x8) {
 
 GT_STRUCT(Object_0881A774, 0x444) {
     GT_STRUCT_BEGIN(Object_0881A774, 0x444)
-    GT_MEMBER(Object_0881A774_0[1], entry_header, 0x0);
+    GT_MEMBER(Object_0881A774_0[1], f0, 0x0);
     GT_MEMBER(u32, id_low, 0x10);
     GT_MEMBER(u32, id_high, 0x14);
     GT_MEMBER(Ptr<Object_0880D054_2>, entries, 0x30);

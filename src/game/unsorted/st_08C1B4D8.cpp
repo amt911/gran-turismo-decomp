@@ -156,7 +156,7 @@ GT_FUNCTION(0x08C1ED4Cu, insert_int_keyed_node, Word, (Game &game, Ptr<Object_08
 // Empties the list with sentinel `list`: destroys the holder at +8 of each node and frees the node (0xC bytes).
 GT_FUNCTION(0x08C1F510u, clear_thread_group_holder_list, Void, (Game &game, Ptr<Object_08C1F510> list)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08C1F510_next> node = list->head;
+    Ptr<Object_08C1F510_next> node = list->f0;
     if (node == list) return;
     Ptr<Object_08C1F510_next> next = node->f0;
     for (;;) {

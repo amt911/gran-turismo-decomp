@@ -111,12 +111,12 @@ GT_FUNCTION(0x08ADF794u, stop_listed_entries, Void, (Game &game, Ptr<u32> list, 
 
 // Pushes `node` on the list at 0x08D773DC, with +0x8 = first_value and +0xC = second_value.
 GT_FUNCTION(0x08B1A8E4u, push_node_with_values, Word, (Game &game, Ptr<Object_08B1A8E4> node, u32 first_value, u32 second_value)) {
-    return push_list_node(game, node, &g_08D773DC, first_value, second_value);
+    return push_list_node(game, node, &g_shutdown_callbacks, first_value, second_value);
 }
 
 // As push_node_with_values, on the list at 0x08D773F8.
 GT_FUNCTION(0x08B2DC78u, register_power_listener, Word, (Game &game, Ptr<Object_08B1A8E4> node, u32 first_value, u32 second_value)) {
-    return push_list_node(game, node, &g_08D773F8, first_value, second_value);
+    return push_list_node(game, node, &g_power_listeners, first_value, second_value);
 }
 
 // Copies twelve words from the object's data (word +8, at +0x64) to `out`.

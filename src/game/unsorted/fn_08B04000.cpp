@@ -270,10 +270,10 @@ GT_FUNCTION(0x08B062BCu, prepare_one_body_constraint, Void, (Game &game, Ptr<Obj
     scale_vector3_in_place(game, address_of(self->vector_array[2u]), frame.at(0u));
     put_float(game, frame.at(0u), scale);
     scale_vector3_in_place(game, address_of(self->vector_array[3u]), frame.at(0u));
-    const float scaled = psp_mul(scale, self->scale);
+    const float scaled = psp_mul(scale, self->f64);
     const u32 index = bit_field(self->index, 12u, 10u);
     const float length = self->length;
-    self->scale = scaled;
+    self->f64 = scaled;
     add_scaled_vector_pair(game, array + index * 24u, self, length);
 }
 
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B07FB4u, dump_record_coupling_matrix, Word, (Game &game, u32 rec
         Ptr<Object_08B07FB4_row> row = local_0;
         s32 rows = 0;
         do {
-            format_variadic_message(game, data_08CB4B1C);
+            format_variadic_message(game, data_coupling_matrix_format);
             Ptr<Object_08B07FB4_carried> column = local_0;
             s32 columns = 0;
             do {

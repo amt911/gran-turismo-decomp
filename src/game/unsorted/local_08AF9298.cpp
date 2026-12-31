@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B796C4u, libc_reent, Word, (Game &game)) {
     const Ptr<Object_08B796C4_block> block = thread_block(game);
     u32 thread = 0u;
     if (block != 0u) thread = block->f4;
-    return thread != 0u ? thread : g_08CE0E60;
+    return thread != 0u ? thread : g_default_thread_data;
 }
 
 // Variadic stub: only spills the arguments after the first into its own frame.

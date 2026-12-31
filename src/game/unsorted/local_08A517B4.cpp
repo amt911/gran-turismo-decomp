@@ -42,7 +42,7 @@ float unit_value(Game &game, float value) {
 // a scale, and two angles; the components come out of a clamp/inverse/atan2 chain (0x08B66FBC) with a +/-pi wrap.
 GT_FUNCTION(0x08A517B4u, extract_euler_angles, Void, (Game &game, Ptr<float> out, Ptr<float> table, u32 index)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A517B4_field> field = data_08C8E910 + index * 24u;
+    const Ptr<Object_08A517B4_field> field = data_euler_angle_fields + index * 24u;
 
     // The first angle, clamped and converted to a unit value, then through 0x08B662C4 (kept for the last component).
     const float kept = unit_value(game, table_entry(game, table, field + 3u));

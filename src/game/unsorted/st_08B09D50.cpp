@@ -23,7 +23,7 @@ using namespace structured;
 // (self, value): under the mutex 0x08D473C0, if the record at word(self)+0xD4 has byte +0x29 set and 0x08B096DC(record, value)
 // passes, 0x08B09264(record) runs and bytes +0x28 / +0x29 are cleared; returns 1 then, 0 otherwise.
 GT_FUNCTION(0x08B09D50u, clear_record_if_matching, Word, (Game &game, Ptr<Object_08B09D50> self, Ptr<Object_08838DA8_1> value)) {
-    constexpr u32 kMutex = &g_08D473C0;
+    constexpr u32 kMutex = &g_record_mutex;
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B09D50u, clear_record_if_matching, Word, (Game &game, Ptr<Object
 // (self, value): with value != 0, under the mutex 0x08D473C0, if the record at word(self)+0xD4 has byte +0x29 set and
 // 0x08B09530(record) returns value, clears byte +0x28 and answers 1; otherwise answers 0.
 GT_FUNCTION(0x08B09DE4u, clear_flag_if_value_matches, Void, (Game &game, Ptr<Object_08B09DE4> self, u32 value)) {
-    constexpr u32 kMutex = &g_08D473C0;
+    constexpr u32 kMutex = &g_record_mutex;
     if (value != 0u) {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B0A13Cu, pack_ring_bytes, Word, (Game &game, Ptr<Object_08B0A13C
 // (self, a1, key): resolves the key (word at 0x08CE0A24 when key is 0) through 0x08B0A458(self, key); 1 for key 1, and
 // for key 5 a record from self's fields is handed to the resolved object's virtual +0x10, whose non-zero answer gives 1.
 GT_FUNCTION(0x08B0A52Cu, check_keyed_object_record, Word, (Game &game, Ptr<Object_08B0980C> resolver, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
-    const u32 key = key_argument != 0u ? key_argument : g_08CE0A24;
+    const u32 key = key_argument != 0u ? key_argument : g_default_parameter;
     u32 answer = 0u;
     {
         GT_FRAME(0x30u);
@@ -108,11 +108,11 @@ GT_FUNCTION(0x08B0A52Cu, check_keyed_object_record, Word, (Game &game, Ptr<Objec
 // (self, mode): under the mutex 0x08D473E8, calls the virtuals of the object at word(word(self)+0x110): +0x14 for mode 2,
 // and for mode 5 +0x18 then +0x14 when the first answered 5; unlocks.
 GT_FUNCTION(0x08B0A79Cu, finalize_communicator, Word, (Game &game, Ptr<Object_08B0A79C> self, u32 mode_argument)) {
-    constexpr u32 kMutex = &g_08D473E8;
+    constexpr u32 kMutex = &g_session_mutex;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
-        const u32 mode = mode_argument == 0u ? g_08CE0A24 : mode_argument;
+        const u32 mode = mode_argument == 0u ? g_default_parameter : mode_argument;
         const u32 object = self->f0->f110;
         if (object != 0u) {
             if (mode == 2u) {
@@ -133,21 +133,21 @@ GT_FUNCTION(0x08B0AC14u, init_or_destroy_light_mutex_group, Word, (Game &game, u
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            LightMutex_create(game, &g_08D473E8);
-            LightMutex_create(game, &g_08D473C0);
-            func_08B09738(game, &g_08D4734C);
+            LightMutex_create(game, &g_session_mutex);
+            LightMutex_create(game, &g_record_mutex);
+            func_08B09738(game, &g_ring_buffer);
         }
-        return Class_08CD7B10_construct(game, pointer_cast<u32>(&g_08D47414));
+        return Class_08CD7B10_construct(game, pointer_cast<u32>(&g_global_list));
     } else if (which == 0u) {
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            g_08D47414->method_table = methods_08CD7B10;
-            destroy_class_base_with_light_mutex(game, &g_08D47414);
-            LightMutex_delete_mutex(game, data_08D47394);
-            LightMutex_delete_mutex(game, &g_08D473C0);
+            g_global_list->method_table = methods_08CD7B10;
+            destroy_class_base_with_light_mutex(game, &g_global_list);
+            LightMutex_delete_mutex(game, data_light_mutex);
+            LightMutex_delete_mutex(game, &g_record_mutex);
         }
-        return LightMutex_delete_mutex(game, &g_08D473E8);
+        return LightMutex_delete_mutex(game, &g_session_mutex);
     }
     return 1u;
 }

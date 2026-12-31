@@ -191,7 +191,7 @@ GT_FUNCTION(0x088C75C4u, relocate_and_rotate_records, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088C7C40u, init_or_destroy_static_table, Word, (Game &game, u32 mode, u32 selector)) {
     if (mode == 1u && selector == 0xFFFFu) {
         GT_FRAME(0x10u);
-        const Ptr<Object_088C7C40_table> table = pointer_cast<Object_088C7C40_table>(&g_08CE30D4);
+        const Ptr<Object_088C7C40_table> table = pointer_cast<Object_088C7C40_table>(&g_track_strip_table);
         table->f10 = 0xFFFFFFFFu;
         table->f18 = 0u;
         table->f4 = 0u;
@@ -199,14 +199,14 @@ GT_FUNCTION(0x088C7C40u, init_or_destroy_static_table, Word, (Game &game, u32 mo
         table->fC = 0xFFFFFFFFu;
         table->f14 = 0u;
         table->f0 = 0u;
-        LightMutex_create(game, &g_08CE30F0);
+        LightMutex_create(game, &g_static_table_mutex);
         // The original spins in empty delay loops here.
         table->fAC8 = 1u;
         table->fACC = 0u;
         table->fAC4 = 1u;
         return table;
     }
-    if (mode == 0u && selector == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CE30F0);
+    if (mode == 0u && selector == 0xFFFFu) return LightMutex_delete_mutex(game, &g_static_table_mutex);
     return 0xFFFFu;
 }
 

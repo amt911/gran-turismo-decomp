@@ -26,20 +26,20 @@ u32 teardown_chain(Game &game, u32 self) {
     GT_LOCAL(u32, rec_a, 8u);
     GT_LOCAL(u32, rec_b, 4u);
 
-    put(game, self, methods_08CCD480);
-    func_08AAE204(game, &rec_a, &g_08CF6ED8);
+    put(game, self, methods_of_hCompiler);
+    func_08AAE204(game, &rec_a, &g_empty_holder);
     const u32 left_rec_a = rec_a;  // a1, loaded in the beq delay slot
     if (self + 0x20u != address_of(rec_a)) gt_core_holder_reset(game, self + 0x20u, left_rec_a);
     gt_core_holder_destroy(game, &rec_a);  // a1 still holds it when the call above was skipped
 
-    func_08AAE204(game, &rec_b, &g_08CF6ED8);
+    func_08AAE204(game, &rec_b, &g_empty_holder);
     const u32 left_rec_b = rec_b;  // a1, loaded in the beq delay slot
     if (self + 0x24u != address_of(rec_b)) gt_core_holder_reset(game, self + 0x24u, left_rec_b);
     gt_core_holder_destroy(game, &rec_b);  // a1 still holds it when the call above was skipped
 
     const u32 list = word(game, self + 0x74u);
     const u32 node = list - 0xCu;
-    if (node != &g_08D74FD0) {
+    if (node != &g_empty_string_sentinel) {
         const u32 r = exchange_and_add(game, list - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(r) <= 0) String_free_block(game, node);
     }

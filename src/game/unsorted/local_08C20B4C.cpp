@@ -62,7 +62,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
         const u32 first = word(game, cursor);
         if (first != 0u && call_virtual(game, first, 0x18u, {first}).v0 != 0u) {
             put(game, frame.at(0x40u), get_item_count_minus_one(game, header));
-            Holder_copy(game, next, &g_08CF6ED8);
+            Holder_copy(game, next, &g_empty_holder);
             Holder_make_empty(game, name);
             u32 current = word(game, cursor);
             if (s32_at(game, frame.at(0x40u)) >= 2) {  // read back: the calls above may have written it

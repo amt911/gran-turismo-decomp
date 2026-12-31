@@ -28,7 +28,7 @@ u32 node_of(Game &game, u32 slot) {
 } // namespace
 
 GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key, Ptr<Object_08809BB0_1> value, Ptr<u32> holder)) {
-    constexpr u32 kMutex = &g_08CF5134;
+    constexpr u32 kMutex = &g_m_list_box_selection_mutex;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAD8, result, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9
         gt_core_holder_destroy(game, &temporary);
     }
 
-    func_08969188(game, &result.core, &g_08CF6ED8);
+    func_08969188(game, &result.core, &g_empty_holder);
     gt_libc_page_heap_heap_lock(game, kMutex);
     const Ptr<Object_089CF330_element> element = address_of(Ptr<Object_089CF330_given>(get_active_array_element(game, self, key))->fC);
     if (address_of(result) != element) gt_core_holder_reset(game, &result, element->f0);

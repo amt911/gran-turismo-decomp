@@ -20,12 +20,12 @@ inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scal
 
 // PspLists_set_size_scale(x): the float at 0x08CE0DD0 = x * K, K the float at 0x08CB6190.
 GT_FUNCTION(0x08B540E0u, PspLists_set_size_scale, Void, (Game &game, float scale)) {
-    const float size_scale = hot::psp_mul(scale, g_08CB6190);
-    g_08CE0DD0 = size_scale;
+    const float size_scale = hot::psp_mul(scale, g_size_scale_factor);
+    g_size_scale = size_scale;
 }
 
 GT_FUNCTION(0x08B540F8u, func_08B540F8, Float, (Game &game)) {
-    return g_08CE0DD0;
+    return g_size_scale;
 }
 
 // Distance between two points made from the 3-vector at `vector` by the two 4x4 matrices (VFPU), times `scale`.
@@ -55,9 +55,9 @@ GT_FUNCTION(0x08B54180u, get_projected_height_in_view, Float, (Game &game, u32 v
     const u32 half = static_cast<u32>(render_state->view_height);
     const u32 projection_matrix = render_state->matrices.projection;
     const u32 world_matrix = render_state->matrices.world;
-    vfpu::load_quad(game.rt, game.ctx, 0x00u, data_08CB6A40);
+    vfpu::load_quad(game.rt, game.ctx, 0x00u, data_projected_height_view_constants);
     const float count = static_cast<float>(static_cast<s32>(half));
-    const float scaled_height = hot::psp_mul(count, g_08CB6194);
+    const float scaled_height = hot::psp_mul(count, g_projected_height_scale);
     return compute_projected_distance(game, vector, world_matrix, projection_matrix, scaled_height);
 }
 
@@ -70,8 +70,8 @@ GT_FUNCTION(0x08B541B4u, compute_size_on_screen, Float, (Game &game, u32 self, u
         handle = render_state->matrices.world;
         result = get_matrix_by_selector(game, address_of(render_state->matrices), selector);
     }
-    const float size_scale = g_08CE0DD0;
-    vfpu::load_quad(game.rt, game.ctx, 0u, data_08CB6A50);
+    const float size_scale = g_size_scale;
+    vfpu::load_quad(game.rt, game.ctx, 0u, data_size_on_screen_constants);
     return compute_projected_distance(game, self, handle, result, size_scale);
 }
 
@@ -85,16 +85,16 @@ GT_FUNCTION(0x08B5420Cu, PspLists_size_on_screen_with, Float, (Game &game, u32 p
         handle = render_state->matrices.world;
         result = get_matrix_by_selector(game, address_of(render_state->matrices), projection);
     }
-    const float size_scale = g_08CE0DD0;
-    vfpu::load_quad(game.rt, game.ctx, 0u, data_08CB6A60);
+    const float size_scale = g_size_scale;
+    vfpu::load_quad(game.rt, game.ctx, 0u, data_list_size_with_constants);
     return compute_projected_distance(game, point, handle, result, size_scale);
 }
 
 // PspLists_size_on_screen with other constants:
 GT_FUNCTION(0x08B54264u, get_size_on_screen, Float, (Game &game, u32 vector)) {
-    vfpu::load_column(game.rt, game.ctx, 0u, 0u, data_08CB6A70);
+    vfpu::load_column(game.rt, game.ctx, 0u, 0u, data_screen_size_column_constants);
     const u32 projection_matrix = render_state->matrices.projection;
-    const float size_scale = g_08CE0DD0;
+    const float size_scale = g_size_scale;
     const u32 world_matrix = render_state->matrices.world;
     return compute_projected_distance(game, vector, world_matrix, projection_matrix, size_scale);
 }
@@ -102,9 +102,9 @@ GT_FUNCTION(0x08B54264u, get_size_on_screen, Float, (Game &game, u32 vector)) {
 // PspLists_size_on_screen: loads the vector at 0x08CB6A80 into VFPU C000 and tail-calls compute_projected_distance(a0, the words at
 // 0x08D6DDE0 / 0x08D6DDE4, f12 = the float at 0x08CE0DD0).
 GT_FUNCTION(0x08B54288u, PspLists_size_on_screen, Float, (Game &game, u32 point)) {
-    vfpu::load_column(game.rt, game.ctx, 0u, 0u, data_08CB6A80);
+    vfpu::load_column(game.rt, game.ctx, 0u, 0u, data_list_size_column_constants);
     const u32 projection_matrix = render_state->matrices.projection;
-    const float size_scale = g_08CE0DD0;
+    const float size_scale = g_size_scale;
     const u32 world_matrix = render_state->matrices.world;
     return compute_projected_distance(game, point, world_matrix, projection_matrix, size_scale);
 }

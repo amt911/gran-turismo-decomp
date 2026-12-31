@@ -24,7 +24,7 @@ namespace {
 
 // Releases a reference to a data block, destroying it when the count reaches zero.
 void release_cell(Game &game, u32 data) {
-    if (data - 0xCu == &g_08D74FD0) return;
+    if (data - 0xCu == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (signed_of(references) <= 0) String_free_block(game, data - 0xCu);
 }
@@ -48,7 +48,7 @@ void parse_floats(Game &game, u32 self, u32 stream, u32 count, u32 literal, u32 
     release_cell(game, literal_data);
     release_cell(game, word(game, text));
     if (difference != 0u) return;
-    put(game, cell, &g_08D74FDC);
+    put(game, cell, &g_empty_string_table);
     read_and_store_token(game, stream, cell);
     for (u32 i = 0u; i != count; ++i) put(game, frame.at(0x18u + 4u * i), word(game, defaults + 4u * i));
     u32 cursor = frame.at(0x18u);

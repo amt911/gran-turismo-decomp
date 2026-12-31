@@ -50,7 +50,7 @@ void release(Game &game, u32 control) {
 
 // ---- 0x08874C04 ----
 GT_FUNCTION(0x08874C04u, set_source_from_spec_2, Word, (Game &game, Ptr<Object_08874C04> self, Ptr<Object_0886AF24> loader, Ptr<u8> path)) {
-    constexpr u32 kEmptyText = data_08D75298;
+    constexpr u32 kEmptyText = data_shared_empty_cell;
     GT_FRAME(0x240u);
     GT_LOCAL(u32[2], holder, 0u);
     const u32 prefix = frame.at(8u);

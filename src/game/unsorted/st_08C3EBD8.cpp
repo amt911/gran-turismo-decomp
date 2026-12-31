@@ -41,24 +41,24 @@ static void build_static_206(Runtime &rt, AllegrexContext &ctx, u32 object, u32 
 // The chain of three function-local statics shared by 0x08C44B58 and 0x08C44CD8, each depending on the one before.
 static void init_statics_206(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    if (needs_construction_206(rt, ctx, &g_08D74F98)) {
-        if (needs_construction_206(rt, ctx, &g_08D74FA8)) {
-            if (needs_construction_206(rt, ctx, &g_08D74FC8)) {
-                build_static_206(rt, ctx, &g_08D7729C, data_08CD7988, data_08D772A8, &g_08D74FC8);
+    if (needs_construction_206(rt, ctx, &g_guard_8_is_ready)) {
+        if (needs_construction_206(rt, ctx, &g_linked_type_info_is_ready_b)) {
+            if (needs_construction_206(rt, ctx, &g_linked_type_info_is_ready_c)) {
+                build_static_206(rt, ctx, &g_linked_type_info_leaf, data_08CD7988, data_08D772A8, &g_linked_type_info_is_ready_c);
             }
-            put(rt, &g_08D772B8, &g_08D7729C);
-            call(rt, ctx, 0x08B64494u, {&g_08D74FA8});
+            put(rt, &g_linked_type_info_node, &g_linked_type_info_leaf);
+            call(rt, ctx, 0x08B64494u, {&g_linked_type_info_is_ready_b});
         }
-        if (needs_construction_206(rt, ctx, &g_08D74FA0)) {
-            build_static_206(rt, ctx, &g_08D772AC, data_08CD7988, &g_08D772B8, &g_08D74FA0);
+        if (needs_construction_206(rt, ctx, &g_linked_type_info_is_ready_a)) {
+            build_static_206(rt, ctx, &g_08D772AC, data_08CD7988, &g_linked_type_info_node, &g_linked_type_info_is_ready_a);
         }
-        put(rt, &g_08D772E4, &g_08D772AC);
-        call(rt, ctx, 0x08B64494u, {&g_08D74F98});
+        put(rt, &g_linked_type_info_node_3, &g_08D772AC);
+        call(rt, ctx, 0x08B64494u, {&g_guard_8_is_ready});
     }
-    if (needs_construction_206(rt, ctx, &g_08D74F90)) {
-        build_static_206(rt, ctx, &g_08D772D8, data_08CD7994, &g_08D772E4, &g_08D74F90);
+    if (needs_construction_206(rt, ctx, &g_guard_7_is_ready)) {
+        build_static_206(rt, ctx, &g_linked_type_info_leaf_3, data_08CD7994, &g_linked_type_info_node_3, &g_guard_7_is_ready);
     }
-    give(ctx, &g_08D772D8);
+    give(ctx, &g_linked_type_info_leaf_3);
 }
 
 // Copies one 0x54-byte vector element, word by word.

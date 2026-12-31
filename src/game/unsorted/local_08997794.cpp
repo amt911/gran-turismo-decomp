@@ -19,7 +19,7 @@ using namespace structured;
 // Walks the list given by push_registered_name_node(0) (next node at +0xC): converts each node's name into two temporary strings on the
 // frame, looks the name up in the tree at `self`, then releases both strings.
 GT_FUNCTION(0x08997794u, register_listed_names, Void, (Game &game, Ptr<Object_0896BF44> self)) {
-    constexpr u32 empty_string = &g_08D74FD0;
+    constexpr u32 empty_string = &g_empty_string_sentinel;
     GT_FRAME(0x50u);
     // Drops one reference of a string's cell (12 bytes before its text) and frees it at the last one.
     const auto release = [&](u32 text) {

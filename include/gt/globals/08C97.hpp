@@ -6,13 +6,13 @@
 namespace gt::game {
 
 GT_TABLE(u8, data_08C97144, 0x08C97144u);
-GT_TABLE(u8, table_08C97584, 0x08C97584u);
-GT_TABLE(u8, data_08C97588, 0x08C97588u);
-GT_TABLE(u32, table_08C975E8, 0x08C975E8u);
+GT_TABLE(u8, table_wide_char_name, 0x08C97584u);
+GT_TABLE(u8, data_month_lengths_table, 0x08C97588u);
+GT_TABLE(u32, table_leap_year_lengths, 0x08C975E8u);
 GT_TABLE(u8, data_08C975F0, 0x08C975F0u);
 GT_TABLE(u8, data_08C97618, 0x08C97618u);
-GT_TABLE(u8, data_08C97640, 0x08C97640u);
-GT_TABLE(u8, data_08C97708, 0x08C97708u);
+GT_TABLE(u8, data_power_of_ten_entries, 0x08C97640u);
+GT_TABLE(u8, data_power_of_five_multipliers, 0x08C97708u);
 GT_TABLE(u8, text_08C97718, 0x08C97718u);
 GT_TABLE(u8, text_08C9772C, 0x08C9772Cu);
 GT_TABLE(u8, text_08C97744, 0x08C97744u);

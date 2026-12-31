@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x08ACF390u, Class_08CD6B38_refresh_timer_and_report_seconds, Word, (Game &game, Ptr<Object_08ACEFD4> object)) {
     const Ptr<Object_08AF4E9C> tracker = object + 0xFCu;
     const Ptr<Object_08ACD7F4_1> timer = address_of(object->lock);
-    const Ptr<Object_08ACF390_slot> slot = &g_08D00414;
+    const Ptr<Object_08ACF390_slot> slot = &g_timer_slot;
     u32 token;
     {
         GT_FRAME(0x20u);

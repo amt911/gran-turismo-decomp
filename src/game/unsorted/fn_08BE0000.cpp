@@ -146,7 +146,7 @@ GT_FUNCTION(0x08BE1AD4u, Class_08CC68D0_destroy, Word, (Game &game, Ptr<Object_0
     const u32 first = object->f68;
     if (first != 0u) release_block(game, first);
     const u32 text = object->text.string_data;
-    if (text - 0xCu != data_08D75298) {
+    if (text - 0xCu != data_shared_empty_cell) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, text - 0xCu);
     }
     const u32 offsets[4] = {0x4Cu, 0x44u, 0x3Cu, 0x2Cu};
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08BE1DA4u, Class_08CC68D0_destroy_and_free, Void, (Game &game, Ptr
     self->method_table = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     release_block(game, self->f68);
     const u32 text = self->text.string_data;
-    if (text - 0xCu != data_08D75298) {
+    if (text - 0xCu != data_shared_empty_cell) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, text - 0xCu);
     }
     release_block(game, self->f4C);

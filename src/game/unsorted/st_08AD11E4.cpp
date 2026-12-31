@@ -46,8 +46,8 @@ GT_FUNCTION(0x08AD11E4u, compute_geometry_interpolation_ratio, Float, (Game &gam
 // Initialises the object (a0): resets its members, sets the float defaults and flags, allocates the 0x80 x 0x18 table at +0x29C
 // (vtable 0x08D77268, registered once through 0x08B6441C), builds the members at +0x2A4 and +0x40B0 and the float at +0x240.
 GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1528> self)) {
-    constexpr u32 kTable = &g_08D77268;
-    constexpr u32 kFlag = &g_08D77260;
+    constexpr u32 kTable = &g_voice_pool_object;
+    constexpr u32 kFlag = &g_voice_pool_object_is_ready;
     GT_FRAME(0x20u);
     const Ptr<Object_08AD31E0_member> member = address_of(self->member);
     reset_matrices(game, self);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1
 
 // Forwards (a0, a1) to 0x08AD3A8C(context, a0, a1, context) with the global context at 0x08D404CC; returns 0 when it is null.
 GT_FUNCTION(0x08AD3CB0u, get_record_from_global_table, Word, (Game &game, u32 first, u32 second)) {
-    const Ptr<Object_08AD393C> context = g_08D404CC;
+    const Ptr<Object_08AD393C> context = g_global_record_table;
     if (context == 0u) {
         return 0u;
     }

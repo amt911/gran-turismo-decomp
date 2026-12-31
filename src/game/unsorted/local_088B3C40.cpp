@@ -21,33 +21,33 @@ u32 guard_static_init(Game &game, u32 registered, u32 phase, u32 priority) {
         if (phase == 1u) {
             result = 0xFFFFu;
             if (priority == 0xFFFFu) {
-                const u32 low = g_08D75F48;
-                const u32 high = g_08D75F4C;
+                const u32 low = g_static_objects_low;
+                const u32 high = g_static_objects_high;
                 const u32 next_low = low + 1u;
                 const u32 carry = next_low < low ? 1u : 0u;
                 const u32 next_high = carry + high;
                 result = low;
-                g_08D75F48 = next_low;
-                g_08D75F4C = next_high;
+                g_static_objects_low = next_low;
+                g_static_objects_high = next_high;
                 if (next_low == phase && next_high == 0u) {
-                    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(g_08D75F50->f0)));
+                    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(g_pool_state_is_ready->f0)));
                     result = flag;
                     if (flag == 0u) {
-                        const u32 accepted = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F50)));
+                        const u32 accepted = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_pool_state_is_ready)));
                         result = accepted;
                         if (accepted != 0u) {
-                            constexpr u32 record = &g_08D75F5C;
+                            constexpr u32 record = &g_pool_state;
                             put(game, record + 0x18u, 0x1001u);
-                            put(game, record + 0xCu, &g_08D75F68);
+                            put(game, record + 0xCu, &g_pool_list_sentinel);
                             put(game, record + 0x10u, 0u);
                             put(game, record + 4u, 0u);
                             put(game, record + 8u, 0u);
-                            put(game, record + 0x14u, &g_08D75F68);
+                            put(game, record + 0x14u, &g_pool_list_sentinel);
                             put(game, record + 0x1Cu, 0u);
                             put(game, record + 0x20u, 0u);
                             put(game, record + 0x24u, 0u);
                             put(game, record, 0u);
-                            cxa_guard_release(game, &g_08D75F50);
+                            cxa_guard_release(game, &g_pool_state_is_ready);
                             frame.close();
                             return libc_atexit(game, registered);
                         }

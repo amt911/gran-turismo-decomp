@@ -33,7 +33,7 @@ using namespace gt::game::structured;
 namespace {
 
 // The shared body of every empty string (length, capacity, count; the text follows at +0xC).
-static constexpr u32 kEmptyStringRep_139 = data_08D75298;
+static constexpr u32 kEmptyStringRep_139 = data_shared_empty_cell;
 
 // Drops one use of the string whose text is at `data`; the last use frees its body. The empty body is never counted.
 static void release_string_139(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B953B4u, append_string_reserving_capacity, Void, (Game &game, Pt
         const u32 placed = string->text;
         put(game, placed - 4u, 0u);
         put(game, placed - 0xCu, total);
-        put8(game, placed + total, g_08CBF760);
+        put8(game, placed + total, g_counted_string_terminator);
     }
 }
 
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08B9A5C4u, insert_word_into_growing_vector, Void, (Game &game, Ptr
 
 // One-time initialiser behind the guard byte 0x08D75680: fills in the object of 0x08B9BCB8 and hands it to 0x08B18DFC.
 GT_FUNCTION(0x08B9E3B8u, register_static_object_once, Void, (Game &game)) {
-    const Ptr<s8> guard = table_08D75680;
+    const Ptr<s8> guard = table_static_object_registration_guard;
     {
         GT_FRAME(0x10u);
         if (*guard != 0) {
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08BA23ECu, Class_08CC02D8_create_default_settings_handle, Word, (G
 
 // Constructs the eight 0x74-byte records at a0, then the guarded static object 0x08D75DC0 (guard byte 0x08D75640).
 GT_FUNCTION(0x08BA3718u, construct_records_and_static_entry, Void, (Game &game, Ptr<Object_08BA3718> records)) {
-    const Ptr<s8> guard = table_08D75640;
+    const Ptr<s8> guard = table_static_entry_guard;
     {
         GT_FRAME(0x10u);
         for (u32 i = 0u; i < 8u; ++i) {

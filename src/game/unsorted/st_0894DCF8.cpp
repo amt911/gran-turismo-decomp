@@ -55,7 +55,7 @@ GT_FUNCTION(0x0894E738u, update_wheel_slip_strengths, Void, (Game &game, Ptr<Car
         if (angle < 0.0f) angle = -angle;
         if (half_pi < angle) angle = pi - angle;
         const float turn = angle / half_pi;
-        const u32 level = g_08CDE66F;
+        const u32 level = g_wheel_slip_strength_level;
         const float slip = source->f3C;
         const float gain = static_cast<float>(signed_of(level)) * per_step;
         const float length = sqrt_or_zero(game, turn * turn + slip * slip);

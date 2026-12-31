@@ -57,12 +57,12 @@ GT_FUNCTION(0x08947E60u, get_scaled_ratio_minus_one, Float, (Game &game, Ptr<Car
     const float response = get_normalized_value_in_range(game, self);
     const float scaled = mul_r285(arg, response);
     const s32 byte_at_5f8 = static_cast<s32>(record->gear);
-    if (!(g_08CDE05B < byte_at_5f8)) {
+    if (!(g_scaled_ratio_threshold < byte_at_5f8)) {
         return -1.0f;
     }
     if (1.0f < scaled) {
-        const bool low = byte_at_5f8 < g_08CDE05D;
-        const bool high = g_08CDE05C < byte_at_5f8;
+        const bool low = byte_at_5f8 < g_scaled_ratio_low_threshold;
+        const bool high = g_scaled_ratio_high_threshold < byte_at_5f8;
         return (low || high) ? 0.0f : scaled - 1.0f;
     }
     return scaled - 1.0f;

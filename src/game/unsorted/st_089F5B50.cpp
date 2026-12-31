@@ -30,7 +30,7 @@ GT_FUNCTION(0x089F5B50u, mFocusEnterEvent_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x089F5DFC with a0 = the word at 0x08CF59C8; v0 holds 0x08CF0000 on entry.
 GT_FUNCTION(0x089F5EF4u, mFocusEnterEvent_fill_class, Word, (Game &game)) {
-    return mFocusEnterEvent_register_members(game, g_08CF59C8);
+    return mFocusEnterEvent_register_members(game, g_m_focus_enter_event_class);
 }
 
 // Tail call to 0x089F63BC with a0 = 1 and a1 = 0xFFFF.
@@ -40,7 +40,7 @@ GT_FUNCTION(0x089F65E4u, mFadeActor_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x089F7298 with a0 = the word at 0x08CF59F4; v0 holds 0x08CF0000 on entry.
 GT_FUNCTION(0x089F7534u, mFadeActor_fill_class, Word, (Game &game)) {
-    return mFadeActor_register_members(game, g_08CF59F4);
+    return mFadeActor_register_members(game, g_m_fade_actor_class);
 }
 
 // Tail call to 0x089F7944 with a0 = 1 and a1 = 0xFFFF.
@@ -50,7 +50,7 @@ GT_FUNCTION(0x089F7B08u, mFaceColorInterpolator_enlist_at_start, Word, (Game &ga
 
 // Tail call to 0x089F8F9C with a0 = the word at 0x08CF5AB0; v0 holds 0x08CF0000 on entry.
 GT_FUNCTION(0x089F9164u, mFaceColorInterpolator_fill_class, Word, (Game &game)) {
-    return mFaceColorInterpolator_register_members(game, g_08CF5AB0);
+    return mFaceColorInterpolator_register_members(game, g_m_face_color_interpolator_class);
 }
 
 // Forwards to 0x08C0CA90(self + 0xA8, array + index * 64) for the 64-byte element `index` (a1) of the array at self +

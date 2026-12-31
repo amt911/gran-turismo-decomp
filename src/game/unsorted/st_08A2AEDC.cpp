@@ -38,7 +38,7 @@ static u32 script_object_088(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 // Drops one use of a shared string (its characters at `text`, its header 0xC before); the empty string is never freed.
 static void release_string_088(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Gam
 
     GT_LOCAL(u32, target, 4u);
     hByteData_holder_from(game, &target, arguments + 4u);
-    const Ptr<Object_08B2F44C> service = func_08B09A04(game, g_08CF6648);
+    const Ptr<Object_08B2F44C> service = func_08B09A04(game, g_pdi_network);
 
     const u32 first = arguments->f0;
     if (first == 0u) gt_core_null_object_check(game);

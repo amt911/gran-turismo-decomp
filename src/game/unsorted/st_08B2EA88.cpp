@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B2F808u, allocate_static_block, Word, (Game &game, u32 kind, u32
     GT_FRAME(0x10u);
     if (kind != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    g_08D69164->f0 = (result = allocate_memory_block(game, 0x1800u, 1u));
+    g_adhoc_matching_block->f0 = (result = allocate_memory_block(game, 0x1800u, 1u));
     return result;
 }
 

@@ -17,7 +17,7 @@ namespace {
 // Drops one use of the shared string whose characters start at `text`; the empty string (08D74FD0) is left alone.
 void release_text(Game &game, u32 text) {
     const u32 rep = text - 0xCu;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }

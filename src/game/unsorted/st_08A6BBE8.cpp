@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A6BBE8u, get_or_insert_value_by_text, Word, (Game &game, Ptr<u32
 
     const u32 characters = text;
     const u32 body = characters - 0xCu;
-    if (body != &g_08D74FD0) {  // not the shared empty string
+    if (body != &g_empty_string_sentinel) {  // not the shared empty string
         const s32 references = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, body);
     }

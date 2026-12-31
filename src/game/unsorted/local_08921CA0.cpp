@@ -88,11 +88,11 @@ GT_FUNCTION(0x08921DACu, update_first_view_record, Void, (Game &game, Ptr<Object
 }
 
 GT_FUNCTION(0x08A66604u, Class_08CD2D18_destroy, Word, (Game &game, Ptr<Object_08A61740> self)) {
-    return release_counted_buffer(game, self, methods_08CD2D18, 8u, &g_08D74FD0, 0x08B8542Cu, methods_08CD3638);
+    return release_counted_buffer(game, self, methods_08CD2D18, 8u, &g_empty_string_sentinel, 0x08B8542Cu, methods_08CD3638);
 }
 
 GT_FUNCTION(0x08A6732Cu, Class_08CD2EA8_destroy, Word, (Game &game, Ptr<Object_08A61800> self)) {
-    return release_counted_buffer(game, self, methods_08CD2EA8, 8u, &g_08D74FD0, 0x08B8542Cu, methods_08CD3638);
+    return release_counted_buffer(game, self, methods_08CD2EA8, 8u, &g_empty_string_sentinel, 0x08B8542Cu, methods_08CD3638);
 }
 
 GT_FUNCTION(0x08BBD66Cu, Class_08CC52D0_destroy_and_free, Void, (Game &game, Ptr<Object_08BBD5F8> self)) {
@@ -100,11 +100,11 @@ GT_FUNCTION(0x08BBD66Cu, Class_08CC52D0_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BC39C8u, Class_08CC4F50_destroy, Word, (Game &game, Ptr<Object_08BBE3D0> self)) {
-    return release_counted_buffer(game, self, methods_08CC4F50, 4u, &g_08D77498, 0x08C74884u, methods_08CBFF70);
+    return release_counted_buffer(game, self, methods_08CC4F50, 4u, &g_empty_string_rep, 0x08C74884u, methods_08CBFF70);
 }
 
 GT_FUNCTION(0x08BC3B48u, Class_08CC4F08_destroy, Word, (Game &game, Ptr<Object_08BBDC2C> self)) {
-    return release_counted_buffer(game, self, methods_08CC4F08, 4u, data_08D75298, 0x08B93554u, methods_08CBFF70);
+    return release_counted_buffer(game, self, methods_08CC4F08, 4u, data_shared_empty_cell, 0x08B93554u, methods_08CBFF70);
 }
 
 GT_FUNCTION(0x08BCF8E0u, Class_08CC53F8_destroy_and_free, Void, (Game &game, u32 self)) {

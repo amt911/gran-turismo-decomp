@@ -36,7 +36,7 @@ namespace {
 // is left alone; `scratch` is the stack byte the deallocation is given.
 static void release_string_100(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 scratch) {
     const u32 rep = chars - 0xCu;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {rep, scratch});
 }
 
@@ -78,21 +78,21 @@ GT_FUNCTION(0x08A8BD64u, hDouble_register_members, Word, (Game &game, Ptr<Object
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, created);
 
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A8BD1Cu);
-    register_value_member_with_pair(game, self, table_08CF6F24, 0x08A8AF5Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A8BD1Cu);
+    register_value_member_with_pair(game, self, table_member_registrations, 0x08A8AF5Cu);
     register_attribute(game, self, text_08CB1C60, 0x08A8A9C8u, 0x08A8A9C8u);
 
     for (u32 offset = 0u; offset < 0xF0u; offset += 4u) {
-        put(game, frame.at(8u + offset), word(game, data_08C8F648 + offset));
+        put(game, frame.at(8u + offset), word(game, data_hdouble_member_entries + offset));
     }
     u32 entry = frame.at(8u);
     Ptr<u32> entry_name = word(game, entry);
-    while (*entry_name != g_08CF6FDC) {
+    while (*entry_name != g_empty_symbol) {
         create_node_with_method_pair_3(game, self, entry_name, entry + 4u);
         entry += 0xCu;
         entry_name = word(game, entry);
     }
-    return g_08CF6FDC;
+    return g_empty_symbol;
 }
 
 // Takes the next stamp of the object's list (+0x50). If the second node in the chain at +0x30 is older than it, that node's
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A91F88u, Class_08CD43D8_build_description_text, Word, (Game &gam
     append_c_string_3(game, address_of(stream), text_08CB1EF4);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 chain = append_c_string_3(game, address_of(stream), name);
-    append_c_string_3(game, chain, table_08CB1F04);
+    append_c_string_3(game, chain, table_build_description_chain_text);
 
     const u32 member = object->f14;
     if (member == 0u) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A91F88u, Class_08CD43D8_build_description_text, Word, (Game &gam
         append_text_3(game, address_of(stream), address_of(part));
         release_string_100(game.rt, game.ctx, part, frame.at(1u));
     }
-    append_c_string_3(game, address_of(stream), table_08CB1F10);
+    append_c_string_3(game, address_of(stream), table_build_description_local_stream);
     const Ptr<u32> built = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(result), built);
     release_string_100(game.rt, game.ctx, stream, frame.at(0u));

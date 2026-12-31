@@ -23,7 +23,7 @@ using namespace gt::game::structured;
 // the shared empty string, otherwise it is built with 0x08C00AD4 and 0x08B88F44. Returns the result pointer.
 static void release_text_778(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 } // namespace st_089C4DCC
@@ -58,21 +58,21 @@ GT_FUNCTION(0x089C6760u, query_items_discarding_word, Word, (Game &game, Ptr<Obj
 
 // Tail-calls 0x089C7710 with the global pointer at 0x08CF4E90 as a0.
 GT_FUNCTION(0x089C79E4u, mManager_fill_class, Word, (Game &game)) {
-    return mManager_register_members(game, g_08CF4E90);
+    return mManager_register_members(game, g_manager_class);
 }
 
 // Tail-calls 0x089C84D8 with the global pointer at 0x08CF4E78 as a0.
 GT_FUNCTION(0x089C85A0u, mUpdateContextPSP_fill_class, Word, (Game &game)) {
-    return mUpdateContextPSP_register_members(game, g_08CF4E78);
+    return mUpdateContextPSP_register_members(game, g_update_context_psp_class);
 }
 
 // Tail-calls 0x089C85AC with the global pointer at 0x08CF4E60 as a0.
 GT_FUNCTION(0x089C8674u, mRenderContextPSP_fill_class, Word, (Game &game)) {
-    return mRenderContextPSP_register_members(game, g_08CF4E60);
+    return mRenderContextPSP_register_members(game, g_render_context_psp_class);
 }
 
 GT_FUNCTION(0x089C8B14u, load_file_as_string, Word, (Game &game, Ptr<Object_089C8B14> result, u32, Ptr<Object_089C8B14_2> name)) {
-    const u32 empty_text = &g_08D74FDC;
+    const u32 empty_text = &g_empty_string_table;
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_4, 4u);
     put(game, frame.at(8u), empty_text);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x089CA940u, mMBox_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x089CAEA0 with the global pointer at 0x08CF4EE4 as a0.
 GT_FUNCTION(0x089CAF80u, mMBox_fill_class, Word, (Game &game)) {
-    return mMBox_register_members(game, g_08CF4EE4);
+    return mMBox_register_members(game, g_mbox_class);
 }
 
 // Calls 0x08C021D0; when the word at result + 0x14 is zero, tail-calls 0x08A0E050 with a0 (self). Otherwise returns.

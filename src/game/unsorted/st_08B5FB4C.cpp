@@ -163,25 +163,25 @@ GT_FUNCTION(0x08B61A08u, get_remaining_file_size, Word, (Game &game, u32 self)) 
 // at 0x08D721B0 is set), clamps the signed word at 0x08CE0E04 to 0, and returns 0x08CE0000.
 GT_FUNCTION(0x08B62038u, initialize_library_once, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D721B0 == 0) {
+    if (g_library_init_state == 0) {
         const u32 handle = platform::cpu_suspend_intr(game);
-        const s32 counter = static_cast<s8>(g_08D721B1 + 1u);
-        g_08D721B1 = static_cast<u32>(counter);
+        const s32 counter = static_cast<s8>(g_library_init_counter + 1u);
+        g_library_init_counter = static_cast<u32>(counter);
         if (counter == 1) {
             platform::cpu_resume_intr(game, handle);
             func_08B6202C(game);
-            g_08D721B0 = static_cast<u32>(counter);
+            g_library_init_state = static_cast<u32>(counter);
         } else {
             platform::cpu_resume_intr(game, handle);
-            while (g_08D721B0 == 0) {
+            while (g_library_init_state == 0) {
                 platform::delay_thread(game, 0x64u);
-                if (g_08D721B0 != 0) break;
+                if (g_library_init_state != 0) break;
                 platform::delay_thread(game, 0x64u);
             }
         }
     }
-    const u32 value = g_08CE0E04;
-    g_08CE0E04 = signed_of(value) < 0 ? 0u : value;
+    const u32 value = g_library_state;
+    g_library_state = signed_of(value) < 0 ? 0u : value;
     return 0x08CE0000u;
 }
 

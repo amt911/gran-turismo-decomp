@@ -43,7 +43,7 @@ void release_held(Game &game, u32 self, u32 offset) {
 GT_FUNCTION(0x0880AE58u, mSpectatorDisplayFace_destroy_2, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBA3A0;
+        self->method_table = methods_of_mSpectatorDisplayFace;
         self->second_method_table = methods_08CBA5D8;
         release_held(game, self, 0xE8u);
     }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x0880AE58u, mSpectatorDisplayFace_destroy_2, Word, (Game &game, Ptr
 GT_FUNCTION(0x0880F55Cu, mRaceDisplayFace_destroy_2, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CB97A8;
+        self->method_table = methods_of_mRaceDisplayFace;
         self->second_method_table = methods_08CB99E0;
         release_held(game, self, 0xE8u);
     }
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08927AC0u, pass_scaled_amount_to_object, Word, (Game &game, Ptr<Ob
         GT_FRAME(0x20u);
         object = func_08927120(game, self);
     }
-    const s32 amount = trunc_w_s(hot::psp_mul(g_08C8A884, scale));
+    const s32 amount = trunc_w_s(hot::psp_mul(g_global_scale, scale));
     const u32 function = Ptr<Object_08927AC0_object>(object)->f0->f3C;
     return call_address(game, function, {object, static_cast<u32>(amount)}).v0;
 }

@@ -41,8 +41,8 @@ namespace {
 static void release_text_357(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 data = word(rt, text);
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A10268u, mActor_destroy, Word, (Game &game, Ptr<mActor> self)) {
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
-        self->method_table = methods_08CB9110;
+        self->method_table = methods_of_mActor;
         self->second_method_table = methods_08CB92DC;
         if (owner != 0u) gt_core_object_release_weak(game, owner);
         gt_core_holder_destroy(game, self + 0x70u);
@@ -108,8 +108,8 @@ GT_FUNCTION(0x08A11D04u, mActivateEvent_register_members, Word, (Game &game, Ptr
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = mWidgetEvent_the_class(game);
     replace_held_357(game.rt, game.ctx, self, handle);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A11C60u);
-    return register_value_member_with_pair(game, self, table_08CF6F24, 0x08A11A98u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A11C60u);
+    return register_value_member_with_pair(game, self, table_member_registrations, 0x08A11A98u);
 }
 
 // a2 > 0 enables it; a3 is a holder of the object asked. The yes/no answer goes to byte +0x1D of the string.
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A13FC8u, Class_08CD0418_construct_2, Word, (Game &game, Ptr<Obje
     func_08A128E0(game, self + 0x1E0u, 0u, 0u);
     func_08ACCC38(game);
     set_mode_and_value_pair(game, view, 0u);
-    return func_08ACF184(game, g_08CFFAAC, 1u);
+    return func_08ACF184(game, g_global_manager, 1u);
 }
 
 // Gives the object at a0+0x18 a value: 0 when the flag in flag_word (low byte) is set, otherwise the one 0x089C4FD4 reads
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A14778u, create_menu_object_manager, Void, (Game &game, u32 owne
     const Ptr<mMenuGameObjectManager> object = allocate_memory(game, 0x1B0u, 4u);
     mGameObjectManager_construct_2(game, pointer_cast<mGameObjectManager>(object));
     const Ptr<Object_08A1A8C0> member = address_of(object->embedded_object);
-    object->method_table = methods_08CD04B0;
+    object->method_table = methods_of_mMenuGameObjectManager;
     Class_08CD0698_construct_2(game, member);
     RecursiveLock_reset(game, object + 0xACu);
     RecursiveLock_reset(game, object + 0xD8u);
@@ -247,8 +247,8 @@ GT_FUNCTION(0x08A14778u, create_menu_object_manager, Void, (Game &game, u32 owne
     put(game, object + 0x104u, 0u);
     put(game, object + 0x108u, 0u);
     put8(game, object + 0x10Cu, 0u);
-    for (u32 offset = 0u; offset < 0x80u; offset += 4u) put_unaligned(game, name + offset, word(game, data_08C8E2B0 + offset));
-    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put_unaligned(game, code + offset, word(game, &g_08C8E290 + offset));
+    for (u32 offset = 0u; offset < 0x80u; offset += 4u) put_unaligned(game, name + offset, word(game, data_menu_object_manager_name + offset));
+    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put_unaligned(game, code + offset, word(game, &g_menu_object_manager_table + offset));
     gt_libc_memset(game, name, 0u, 0x80u);
     gt_libc_memset(game, code, 0u, 0x20u);
     libc_strncpy(game, name, text_08CA9A84, 0x80u);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08A14980u, mMenuGameObjectManager_register_members, Word, (Game &g
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = mGameObjectManager_the_class(game);
     replace_held_357(game.rt, game.ctx, self, handle);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A14940u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A14940u);
     register_native_method(game, self, text_08CA9AAC, 0x08A14FF0u);
     register_native_method(game, self, text_08CA9AB8, 0x08A146ECu);
     register_native_method(game, self, text_08CA9AC4, 0x08A14650u);

@@ -21,7 +21,7 @@ GT_FUNCTION(0x08C5D020u, func_08C5D020, Void, (Game &game, Ptr<Object_08B60EDC> 
     self->f8 = 0u;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
     self->method_table = methods_08CDB930;
-    if (gt_libc_strcmp(game, name, table_08CB57E4) == 0u) return;
+    if (gt_libc_strcmp(game, name, table_byname_text) == 0u) return;
     if (gt_libc_strcmp(game, name, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), name);
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> 
     self->f8 = 0u;
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
     self->method_table = methods_08CDB930;
-    if (gt_libc_strcmp(game, name, table_08CB57E4) == 0u) return;
+    if (gt_libc_strcmp(game, name, table_byname_text) == 0u) return;
     if (gt_libc_strcmp(game, name, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), name);
     initialize_number_punctuation(game, pointer_cast<Object_08B60DB8>(self));
@@ -353,7 +353,7 @@ GT_FUNCTION(0x08C5DB58u, Timepunct_construct, Word, (Game &game, Ptr<Object_08B6
     self->method_table = methods_08CDB7F0;
     self->string_table = 0u;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->previous_object = answer;
+    self->f10 = answer;
     return initialize_string_table(game, self);
 }
 
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08C5DBC0u, Timepunct_construct_2, Word, (Game &game, Ptr<Object_08
     self->method_table = methods_08CDB7F0;
     self->string_table = 0u;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->previous_object = answer;
+    self->f10 = answer;
     return initialize_string_table(game, self);
 }
 
@@ -378,7 +378,7 @@ GT_FUNCTION(0x08C5DC28u, Timepunct_construct_3, Word, (Game &game, Ptr<Object_08
     self->method_table = methods_08CDB7F0;
     self->string_table = value;
     const Ptr<Object_0880D054_2> answer = func_08B5C274(game);
-    self->previous_object = answer;
+    self->f10 = answer;
     return initialize_string_table(game, self);
 }
 
@@ -437,7 +437,7 @@ GT_FUNCTION(0x08C5E120u, MessagesByname_construct, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     Messages_construct(game, pointer_cast<Object_08C5A5F4>(self), name);
     self->method_table = methods_08CDBA48;
-    if ((result = gt_libc_strcmp(game, flag, table_08CB57E4)) != 0u) {
+    if ((result = gt_libc_strcmp(game, flag, table_byname_text)) != 0u) {
         if ((result = gt_libc_strcmp(game, flag, text_08CB57E8)) != 0u) {
             func_08B61BC8(game, address_of(self->f8));
             return func_08B61B90(game, self + 8u, flag);
@@ -451,7 +451,7 @@ GT_FUNCTION(0x08C5E1DCu, MessagesByname_construct_2, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     Messages_construct(game, pointer_cast<Object_08C5A5F4>(self), name);
     self->method_table = methods_08CDBA48;
-    if ((result = gt_libc_strcmp(game, flag, table_08CB57E4)) != 0u) {
+    if ((result = gt_libc_strcmp(game, flag, table_byname_text)) != 0u) {
         if ((result = gt_libc_strcmp(game, flag, text_08CB57E8)) != 0u) {
             func_08B61BC8(game, address_of(self->f8));
             return func_08B61B90(game, self + 8u, flag);

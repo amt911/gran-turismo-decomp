@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A29BECu, MSystemConfiguration_GetOSDUserName, Void, (Game &game,
     gt_core_holder_destroy(game, copied);
     const u32 data = word(game, text);
     const u32 block = data - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, block);
 }

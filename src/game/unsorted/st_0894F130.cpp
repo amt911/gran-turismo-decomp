@@ -47,7 +47,7 @@ GT_FUNCTION(0x0894F130u, invert_scaled_divisor, Float, (Game &, u32 divisor)) {
 GT_FUNCTION(0x0894F1A0u, get_follower_slot_value, Float, (Game &game, u32 follower_slot)) {
     u32 index = follower_slot - 1u;
     if (!(index < 10u)) index = 9u;
-    return table_08CF2F2C[index];
+    return table_inverse_divisors[index];
 }
 
 // Unpacks the byte record a1 into the float record a0. When 0x08945628 agrees and the low byte of keep_word is zero, the floats
@@ -132,13 +132,13 @@ GT_FUNCTION(0x089525A0u, save_and_clear_state, Void, (Game &game, Ptr<Car> car))
 GT_FUNCTION(0x08954AB8u, get_state_row_value, Float, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> object = self->state;
     const u32 state = u8_at(game, object + 0x778u);
-    return float_at(game, &g_08CF334C + state * 28u + 0x10u);
+    return float_at(game, &g_speed_state_table + state * 28u + 0x10u);
 }
 
 // Sets the state byte +0x778 (4, 2 or 0) of the object at self+8 from its float +0x6C4 and two thresholds, then copies
 // four words of that state's row in the table at 0x08CF334C to +0x77C..+0x788.
 GT_FUNCTION(0x08954AECu, init_state_from_speed, Void, (Game &game, Ptr<Car> self)) {
-    const Ptr<Object_08954AEC_table> table = pointer_cast<Object_08954AEC_table>(&g_08CF334C);
+    const Ptr<Object_08954AEC_table> table = pointer_cast<Object_08954AEC_table>(&g_speed_state_table);
     const Ptr<CarState> object = self->state;
     const Ptr<Object_08954AEC_record> record = object + 0x778u;
     const float upper_threshold = table->f70;

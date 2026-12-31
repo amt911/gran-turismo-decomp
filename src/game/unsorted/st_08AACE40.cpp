@@ -26,7 +26,7 @@ using namespace structured;
 // 0x08B8542C unless its block is 0x08D74FD0), releases the temporary and adds the tail (0x08BEED1C); finally takes the last
 // element (0x08AAE224), adds and releases it the same way. Returns dest.
 GT_FUNCTION(0x08AAECB0u, build_qualified_identifier, Void, (Game &game, Ptr<u32> dest, Ptr<Object_08AAE224_1> source)) {
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first_slot, 0x10u);
     GT_LOCAL(u32, tail_slot, 8u);
@@ -68,8 +68,8 @@ GT_FUNCTION(0x08AB47A0u, hRegexp_destroy_2, Word, (Game &game, Ptr<hRegexp> self
     GT_FRAME(0x20u);
     const u32 inner = self->string_data;
     const u32 sub = inner - 0xCu;
-    self->method_table = methods_08CD4A58;
-    if (sub != &g_08D74FD0) {
+    self->method_table = methods_of_hRegexp;
+    if (sub != &g_empty_string_sentinel) {
         const s32 result = static_cast<s32>(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
         if (result <= 0) String_free_block(game, sub);
     }

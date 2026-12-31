@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AD3A14u, find_entry_by_string, Word, (Game &game, Ptr<Object_08A
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD393C(context, a0); returns 0 without a context.
 GT_FUNCTION(0x08AD3B5Cu, get_global_record_by_index, Word, (Game &game, u32 value)) {
-    const Ptr<Object_08AD393C> context = g_08D404CC;
+    const Ptr<Object_08AD393C> context = g_global_record_table;
     if (context == 0u) {
         return 0u;
     }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AD3B5Cu, get_global_record_by_index, Word, (Game &game, u32 valu
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD3970(context, a0); returns -1 without a context.
 GT_FUNCTION(0x08AD3B80u, find_global_record_index, Word, (Game &game, Ptr<u8> value)) {
-    const Ptr<Object_08AD393C> context = g_08D404CC;
+    const Ptr<Object_08AD393C> context = g_global_record_table;
     if (context == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AD3B80u, find_global_record_index, Word, (Game &game, Ptr<u8> va
 
 // With the global context at 0x08D404CC loaded, tail-calls 0x08AD39E4(context, a0); returns 0 without a context.
 GT_FUNCTION(0x08AD3C14u, get_global_table_by_index, Word, (Game &game, u32 value)) {
-    const Ptr<Object_08AD393C> context = g_08D404CC;
+    const Ptr<Object_08AD393C> context = g_global_record_table;
     if (context == 0u) {
         return 0u;
     }

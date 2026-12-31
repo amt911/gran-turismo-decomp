@@ -165,8 +165,8 @@ GT_FUNCTION(0x08881248u, construct_member_and_static_handle, Void, (Game &game, 
     initialize_member_block(game, member);
     self->listener_handle.f0 = member;
     const Ptr<Object_08881248_handle> handle = address_of(self->listener_handle);
-    const Ptr<s8> guard = table_08D75E18;
-    const Ptr<u32> object = table_08D75E20;
+    const Ptr<s8> guard = table_member_block_is_ready;
+    const Ptr<u32> object = table_member_block_instance;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
@@ -232,8 +232,8 @@ GT_FUNCTION(0x088813A8u, submit_scaled_request_to_device, Void, (Game &game, Ptr
 // with each key; the matching entry's value comes back, or -1 when the table has none.
 GT_FUNCTION(0x0888195Cu, lookup_table_value_by_name, Word, (Game &game, Ptr<u8> needle)) {
     GT_FRAME(0x10u);
-    Ptr<u8> key = g_08C898D0;
-    Ptr<Object_0888195C_pair_value> pair_value = &g_08C898D8;
+    Ptr<u8> key = g_lookup_table_key;
+    Ptr<Object_0888195C_pair_value> pair_value = &g_lookup_table_pair_value;
     while (key != 0u) {
         if (static_cast<u32>(libc_strcasecmp(game, needle, key)) == 0u) {
             return word(game, pair_value - 4u);
@@ -403,7 +403,7 @@ GT_FUNCTION(0x08882030u, apply_named_settings, Void, (Game &game, Ptr<Object_088
     if (object == 0u) return;
 
     u32 names[7];
-    for (u32 i = 0u; i < 7u; ++i) names[i] = table_08C8994C[i];
+    for (u32 i = 0u; i < 7u; ++i) names[i] = table_setting_names[i];
     for (u32 i = 0u; i < 7u; ++i) put(game, frame.at(i * 4u), names[i]);
 
     const u32 kind = func_0886F8DC(game);
@@ -613,9 +613,9 @@ GT_FUNCTION(0x08883010u, get_named_point_transform, Word, (Game &game, Ptr<Objec
         if (found != 0u) member = found->f50;
     }
     // The three words of D_08C89980 (zero in this image) land at frame + 0 / + 4 / + 8.
-    bits(local_0.x) = g_08C89980;
-    bits(local_0.y) = g_08C89984;
-    bits(local_0.z) = g_08C89988;
+    bits(local_0.x) = g_named_point_x_bits;
+    bits(local_0.y) = g_named_point_y_bits;
+    bits(local_0.z) = g_named_point_z_bits;
     switch (state) {
     case 3u: (void)copy_vector3(game, &local_0, address_of(object->point_data.shapes[0u].f14)); break;
     case 4u: (void)copy_vector3(game, &local_0, address_of(object->point_data.shapes[2u].f14)); break;

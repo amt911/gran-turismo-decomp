@@ -156,9 +156,9 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
             upper_value = signed_of(get_scaled_gear_value_a(game, self, gear));
         }
         u32 total = get_scaled_entry_halfword(game, self, gear);
-        if (pedal < float_of(0x3D4CCCCDu)) total += g_08CDE236 * 100u;
-        if (float_of(0x3F4CCCCDu) < car->brake) total += g_08CDE237 * 100u;
-        if (0.25f < pedal) total -= g_08CDE235 * 100u;
+        if (pedal < float_of(0x3D4CCCCDu)) total += g_gear_low_pedal_bonus * 100u;
+        if (float_of(0x3F4CCCCDu) < car->brake) total += g_gear_high_brake_bonus * 100u;
+        if (0.25f < pedal) total -= g_gear_high_pedal_penalty * 100u;
         score = signed_of(total);
     }
 
@@ -245,7 +245,7 @@ GT_FUNCTION(0x0896275Cu, destroy_two_shared_pointer_members, Void, (Game &game, 
 // puts the value +0x18 had on entry, as an integer object, into the holder at argument 0.
 GT_FUNCTION(0x0896444Cu, exchange_manager_value, Word, (Game &game, u32 holder, s32 count, Ptr<Object_0896444C_2> reference)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0896444C_manager> manager = g_08CFFAAC;
+    const Ptr<Object_0896444C_manager> manager = g_global_manager;
     const u32 previous = manager->f18;
     if (count > 0) {
         const u32 object = reference->f0;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089644E4u, access_global_flag, Word, (Game &game, u32 holder, u32 
     GT_FRAME(0x20u);
     if (operation == 0u) {
         GT_LOCAL(u32, result, 0u);
-        adhoc_new_integer_object(game, address_of(result), g_08CF38F0 != 0u ? 1u : 0u);
+        adhoc_new_integer_object(game, address_of(result), g_global_flag != 0u ? 1u : 0u);
         if (holder != address_of(result)) gt_core_holder_reset(game, holder, result);
         return gt_core_holder_destroy(game, &result);
     }
@@ -274,7 +274,7 @@ GT_FUNCTION(0x089644E4u, access_global_flag, Word, (Game &game, u32 holder, u32 
     const u32 object = reference->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 flag = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u ? 1u : 0u;
-    g_08CF38F0 = flag;
+    g_global_flag = flag;
     return flag;
 }
 

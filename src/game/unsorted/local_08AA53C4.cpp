@@ -18,7 +18,7 @@ namespace {
 // last one; the shared empty string is left alone.
 void release_text(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 

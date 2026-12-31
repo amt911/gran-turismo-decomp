@@ -16,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 chars, u32 allocator_slot) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
     if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
@@ -27,7 +27,7 @@ void release(Game &game, u32 chars, u32 allocator_slot) {
 
 GT_FUNCTION(0x08987F4Cu, parse_byte_if_named, Void, (Game &game, Ptr<Object_08987F4C> self, Ptr<Object_08970758_1> lookup)) {
     constexpr u32 kText = text_08CA3960;
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0x40u);
     String_copy(game, frame.at(0x8u), address_of(self->f4));
     String_from_text(game, frame.at(0x4u), kText, frame.at(0x3u));

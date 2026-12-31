@@ -28,7 +28,7 @@ namespace {
 // Drops one reference of the string whose characters start at `data` (header 0xC bytes before, count at data - 4);
 // the shared empty string is left alone, and `scratch` is the stack byte handed to the deallocator.
 static void release_string_707(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 empty_header = &g_08D74FD0;
+    constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x088417D4u, mReplayInfo_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x088429A0 on the object held in the global at 0x08CE2C38.
 GT_FUNCTION(0x08842CACu, mReplayInfo_fill_class, Word, (Game &game)) {
-    return mReplayInfo_register_members(game, g_08CE2C38);
+    return mReplayInfo_register_members(game, g_mreplayinfo_class);
 }
 
 // Calls 0x08843414 with the fixed arguments 1 and 0xFFFF.
@@ -177,8 +177,8 @@ GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, made);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08844338u);
-    register_value_member_with_pair(game, self, table_08CF6F24, 0x0884340Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08844338u);
+    register_value_member_with_pair(game, self, table_member_registrations, 0x0884340Cu);
     register_native_method(game, self, text_08C9C820, 0x08843978u);
     register_native_method(game, self, text_08C9C82C, 0x08843924u);
     register_native_method(game, self, text_08C9C838, 0x088438D0u);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game
 
 // Registers (0x08843F8C) the class object held in the global at 0x08CE2C54.
 GT_FUNCTION(0x08844174u, mRaceBuildParameter_fill_class, Word, (Game &game)) {
-    return mRaceBuildParameter_register_members(game, g_08CE2C54);
+    return mRaceBuildParameter_register_members(game, g_mracebuildparameter_class);
 }
 
 } // namespace gt::game

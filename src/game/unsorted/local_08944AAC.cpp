@@ -291,8 +291,8 @@ GT_FUNCTION(0x08944AACu, compute_performance_ratings, Void, (Game &game, Ptr<Car
             lateral = divide_r3218(multiply_r3218(float_at(game, frame.at(0x94u)), carried), inertia);
         }
         const float spread = multiply_r3218(float_at(game, frame.at(0x88u)), carried);
-        const u32 initial_second = g_08C8B3B4;
-        const u32 initial_first = g_08C8B3B0;
+        const u32 initial_second = g_performance_rating_initial_second;
+        const u32 initial_first = g_performance_rating_initial_first;
         put(game, frame.at(0x44u), initial_second);
         put(game, frame.at(0x40u), initial_first);
 

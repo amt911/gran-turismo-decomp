@@ -70,7 +70,7 @@ GT_FUNCTION(0x08926AE0u, update_position_and_velocity, Void, (Game &game, Ptr<Ob
     }
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(offset), word(game, source + offset));
     subtract_vector4(game, frame.at(0u), frame.at(0u), previous);
-    const float scale = g_08CDDD68;
+    const float scale = g_frame_step;
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(0x10u + offset), word(game, frame.at(offset)));
       // the address half of the scale, which the callee may leave in place
     divide_vector4_by_scalar(game, frame.at(0x10u), scale);
@@ -264,8 +264,8 @@ GT_FUNCTION(0x0892BA30u, set_up_resources_from_value, Void, (Game &game, Ptr<Obj
 // Constructor of the object (a0): base construction, vtable, a new 0x9C-byte state block at +0x260 with its members, and at
 // +0x264 the address of a shared static that is set up on first use.
 GT_FUNCTION(0x0892BE4Cu, construct_input_object_with_shared_table, Void, (Game &game, Ptr<Object_0892B974> object)) {
-    const Ptr<s8> guard = pointer_cast<s8>(&g_08D76A18);
-    const Ptr<u32> shared = table_08D76A20;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_input_object_is_ready);
+    const Ptr<u32> shared = table_input_object_instance;
     GT_FRAME(0x20u);
     Class_08CD9560_construct_3(game, pointer_cast<Object_08B21A98>(object));
     object->method_table = methods_08CC6740;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08930338u, load_record_by_ids, Word, (Game &game, u32 name_low, u3
     const u32 found = func_0893656C(game, list, 0u, name_low, name_high);
     list = SpecDB_instance(game);
     const u32 key = func_08936578(game, list, 0u, name_low, name_high);
-    if (found != 0u || load_resource_by_key(game, g_08CF297C, key, frame.at(0u)) == 0u) {
+    if (found != 0u || load_resource_by_key(game, g_ring_slot_table, key, frame.at(0u)) == 0u) {
         return 0u;
     }
     out->f40 = word(game, frame.at(0x38u));

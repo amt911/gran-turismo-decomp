@@ -137,11 +137,11 @@ GT_FUNCTION(0x0884A6DCu, MRaceParameter_with_ghost, Word, (Game &game, u32 out, 
 }
 
 GT_FUNCTION(0x08BB9C24u, cast_by_type_key, Word, (Game &game, u32 self)) {
-    return type_key_cast(game, self, &g_08D76050, &g_08D76084);
+    return type_key_cast(game, self, &g_type_key_2_is_ready, &g_type_key_2);
 }
 
 GT_FUNCTION(0x08BB9E4Cu, cast_by_type_key_2, Word, (Game &game, u32 self)) {
-    return type_key_cast(game, self, &g_08D76048, &g_08D76078);
+    return type_key_cast(game, self, &g_type_key_is_ready, &g_type_key);
 }
 
 } // namespace gt::game

@@ -111,7 +111,7 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
     // Drop the string: the shared empty one is never released.
     const u32 text = word(game, string);
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -122,8 +122,8 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x089A79F4u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x089A6E24u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x089A79F4u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x089A6E24u);
     register_native_method(game, object, text_08CA4F9C, 0x089A7C00u);
     register_native_method(game, object, text_08CA4FAC, 0x089A8144u);
     register_native_method(game, object, text_08CA4FF0, 0x089A7EFCu);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x089A90B4u, draw_scaled_points, Void, (Game &game, Ptr<Object_08809
                 multiply_vector2_componentwise(game, entries + index * 8u, source + index * 8u, values);
             }
         }
-        call_virtual(game, object, 0x10Cu, {object, g_08C8CC10, count, entries, 0u, 0u});
+        call_virtual(game, object, 0x10Cu, {object, g_rounded_rect_texture, count, entries, 0u, 0u});
     }
     if (entries != 0u) operator_delete_array(game, entries);
 }

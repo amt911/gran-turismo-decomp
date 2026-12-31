@@ -17,7 +17,7 @@ using namespace structured;
 
 // Forwards the object held in the global at 0x08CF47C8 to 0x089A1AFC.
 GT_FUNCTION(0x089A1CC4u, mScalarInterpolator_fill_class, Word, (Game &game)) {
-    return mScalarInterpolator_register_members(game, g_08CF47C8);
+    return mScalarInterpolator_register_members(game, g_scalar_interpolator_class);
 }
 
 // Calls 0x089A2650 with the constants (1, 0xFFFF).
@@ -28,20 +28,20 @@ GT_FUNCTION(0x089A26A0u, mSBox_enlist_at_start, Word, (Game &game)) {
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
 GT_FUNCTION(0x089A29E4u, mSBox_destroy_2, Word, (Game &game, Ptr<mSBox> object)) {
     object->second_method_table = methods_08CBAD00;
-    object->method_table = methods_08CBAAA8;
+    object->method_table = methods_of_mSBox;
     return mBox_destroy_2(game, pointer_cast<mBox>(object));
 }
 
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
 GT_FUNCTION(0x089A2A00u, mSBox_destroy, Word, (Game &game, Ptr<mSBox> object)) {
     object->second_method_table = methods_08CBAD00;
-    object->method_table = methods_08CBAAA8;
+    object->method_table = methods_of_mSBox;
     return mBox_destroy_2(game, pointer_cast<mBox>(object));
 }
 
 // Forwards the object held in the global at 0x08CF4834 to 0x089A2A64.
 GT_FUNCTION(0x089A2B44u, mSBox_fill_class, Word, (Game &game)) {
-    return mSBox_register_members(game, g_08CF4834);
+    return mSBox_register_members(game, g_sbox_class);
 }
 
 // Calls 0x089A2C00 with the constants (1, 0xFFFF).
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089A2FC0u, mRootWindow_enlist_at_end, Word, (Game &game)) {
 
 // Forwards the object held in the global at 0x08CF4860 to 0x089A4648.
 GT_FUNCTION(0x089A4AD8u, mRootWindow_fill_class, Word, (Game &game)) {
-    return mRootWindow_register_members(game, g_08CF4860);
+    return mRootWindow_register_members(game, g_root_window_class);
 }
 
 // Runs 0x08A0E050 on the object unless field +0x14 of what 0x08BF6DC0 returns is set.
@@ -83,10 +83,10 @@ GT_FUNCTION(0x089A6A28u, mRootTransition_enlist_at_end, Word, (Game &game)) {
 GT_FUNCTION(0x089A6EF0u, set_first_state, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, data_08CF4994);
+        gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
         object->first_state = value;
     }
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
 }
 
 } // namespace gt::game

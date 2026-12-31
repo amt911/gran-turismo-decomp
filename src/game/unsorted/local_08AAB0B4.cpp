@@ -23,7 +23,7 @@ namespace {
 void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_
         const Ptr<Object_08C30F28> vector = address_of(self->vector);
         const Ptr<Object_08AA6178_1> begin = vector->begin;
         const u32 size = (vector->end - begin) >> 2u;
-        local_4 = &g_08D74FDC;
+        local_4 = &g_empty_string_table;
         if (count < size)
             erase_string_range(game, vector, begin + count * 4u, self->vector.end);
         else

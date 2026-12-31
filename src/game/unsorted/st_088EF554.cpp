@@ -77,7 +77,7 @@ GT_FUNCTION(0x088EF554u, set_clamped_field, Void, (Game &game, Ptr<Object_088EF5
           // the upper half of the limits' address, loaded in the delay slot
         return;
     }
-    const Ptr<Object_088EF554_limits> limits = data_08C89F6C + index * 8u;
+    const Ptr<Object_088EF554_limits> limits = data_clamped_field_limits + index * 8u;
     const s32 low = limits->f0;
     const s32 high = limits->f4;
     const s32 raised = value > low ? value : low;

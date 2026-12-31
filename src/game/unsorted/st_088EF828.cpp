@@ -33,7 +33,7 @@ using namespace st_088EF828;
 // Copies the 0x90-byte halfword table at 0x08CDD650 to a0 (16-byte word blocks when both are 4-aligned, else 8-byte
 // halfword blocks), then writes the halfword just past the table at a0 + 0x90 and returns it.
 GT_FUNCTION(0x088EF828u, copy_default_table, Word, (Game &game, u32 dst)) {
-    const Ptr<Object_088EF828_in> table = &g_08CDD650;
+    const Ptr<Object_088EF828_in> table = &g_default_block_table;
     const Ptr<u16> end = address_of(table->f90);
     u32 out = dst;
     if (((dst | table) & 3u) != 0u) {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> 
 // a1 = record: rotates its six floats at +0x18..+0x2C back by two, then tail-calls 0x088F2F90(owner, a1, 0x08C8A2A0 +
 // (index << 5), a2, a2, 4) with index as the new table base.
 GT_FUNCTION(0x088F3254u, rotate_corners_and_draw, Void, (Game &game, Ptr<Object_088F2BA8> owner, Ptr<Object_088F2F90_1> record, u32 material, u32 index)) {
-    const Ptr<Object_088F2F90_2> table = data_08C8A2A0 + (index << 5);
+    const Ptr<Object_088F2F90_2> table = data_particle_corner_frames + (index << 5);
     const float at_18 = record->f18;
     const float at_1c = record->f1C;
     const float at_20 = record->f20;

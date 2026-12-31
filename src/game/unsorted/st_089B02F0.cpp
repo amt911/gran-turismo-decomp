@@ -29,13 +29,13 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     self->delta_time = value;
-    if (try_lock_mutex(game, data_08CF4A7C) != 0u) {
+    if (try_lock_mutex(game, data_flag_lock) != 0u) {
         if (self->navigation_state.f24 != 0u) {
             self->navigation_state.f24 = 0u;
             const Ptr<Object_08968668> before = mRenderContext_getRootWindow(game, self);
-            gt_libc_page_heap_heap_lock(game, data_08CF4A54);
+            gt_libc_page_heap_heap_lock(game, data_stack_lock);
             assign_word_vector(game, self + 0x24u, address_of(self->navigation_state));
-            gt_libc_page_heap_heap_unlock(game, data_08CF4A54);
+            gt_libc_page_heap_heap_unlock(game, data_stack_lock);
             const Ptr<Object_08968668> after = mRenderContext_getRootWindow(game, self);
             if (before != after) {
                 const Ptr<Object_089771F4> owner = self->event_listener;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
                 update_focus_and_notify(game, self);
             }
         }
-        gt_libc_page_heap_heap_unlock(game, data_08CF4A7C);
+        gt_libc_page_heap_heap_unlock(game, data_flag_lock);
     }
     if (u8_at(game, self + 0x6Du) == 0u) {
         Ptr<u32> cursor = pointer_cast<u32>(self->navigation_state.records);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089B02F0u, mRenderContext_update, Word, (Game &game, Ptr<Object_08
 
 // Tail call of 0x089B25B4 on the global object at 0x08CF49D4.
 GT_FUNCTION(0x089B2E88u, mRenderContext_fill_class, Word, (Game &game)) {
-    return mRenderContext_register_members(game, g_08CF49D4);
+    return mRenderContext_register_members(game, g_render_context_class);
 }
 
 // 0x089B30F8 fills a zeroed four-float block from a1 (also given the output a0); the block is then copied to a0.
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089B3A18u, mProject_property_map, Word, (Game &game, Ptr<Object_08
 
 // Tail call of 0x089B3BB0 on the global object at 0x08CF4B8C.
 GT_FUNCTION(0x089B3CD8u, mProject_fill_class, Word, (Game &game)) {
-    return mProject_register_members(game, g_08CF4B8C);
+    return mProject_register_members(game, g_project_class);
 }
 
 // Tail call of 0x089B4840 with the arguments (1, 0xFFFF).
@@ -137,7 +137,7 @@ GT_FUNCTION(0x089B4890u, mProgressFace_enlist_at_start, Word, (Game &game)) {
 
 // Tail call of 0x089B4E2C on the global object at 0x08CF4BB8.
 GT_FUNCTION(0x089B4FB8u, mProgressFace_fill_class, Word, (Game &game)) {
-    return mProgressFace_register_members(game, g_08CF4BB8);
+    return mProgressFace_register_members(game, g_progress_face_class);
 }
 
 // Tail call of 0x089B50E4 with the arguments (1, 0xFFFF).
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089B527Cu, dispatch_children_by_flag, Void, (Game &game, Ptr<Objec
 
 // Tail call of 0x089B56F8 on the global object at 0x08CF4BD4.
 GT_FUNCTION(0x089B57D8u, mParallelActor_fill_class, Word, (Game &game)) {
-    return mParallelActor_register_members(game, g_08CF4BD4);
+    return mParallelActor_register_members(game, g_parallel_actor_class);
 }
 
 // Tail call of 0x089B5A3C with the arguments (1, 0xFFFF).

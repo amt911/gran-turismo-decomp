@@ -46,7 +46,7 @@ static void release_array_350(Runtime &rt, AllegrexContext &ctx, u32 array, u32 
 // The part 0x089CB164, 0x089CB2B4 and 0x089CB3F4 share: sets the two vtables, releases the four arrays and runs the
 // base destructor. `scratch` is four bytes of the caller's stack, one for each array.
 static void destroy_four_arrays_350(Runtime &rt, AllegrexContext &ctx, u32 object, u32 scratch) {
-    put(rt, object, methods_08CC9FD8);
+    put(rt, object, methods_of_mMBox);
     put(rt, object + 0x38u, methods_08CCA230);
     give(ctx, methods_08CCA230);
     release_array_350(rt, ctx, object + 0x150u, 0x08C01F00u, scratch + 3u, false);
@@ -204,9 +204,9 @@ GT_FUNCTION(0x089CB164u, mMBox_destroy_and_free, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089CBF78u, init_or_destroy_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     if (priority != 0xFFFFu) return 0xFFFFu;
     if (phase == 1u) {
-        return LightMutex_create(game, &g_08CF4F40);
+        return LightMutex_create(game, &g_string_mutex);
     } else if (phase == 0u) {
-        return LightMutex_delete_mutex(game, &g_08CF4F40);
+        return LightMutex_delete_mutex(game, &g_string_mutex);
     }
     return 0xFFFFu;
 }
@@ -234,21 +234,21 @@ GT_FUNCTION(0x089CD2C8u, mListBox_handle_item_key_event, Word, (Game &game, Ptr<
 GT_FUNCTION(0x089CD884u, construct_name_from_flag, Void, (Game &game, Ptr<u32> object, Ptr<Object_089CD884_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, name, 4u);
-    set_entries_and_count_2(game, &name, data_08C8CCC4);
+    set_entries_and_count_2(game, &name, data_magnify_type_names);
     const u32 resource = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
     if (resource != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
     } else {
-        *object = pointer_cast<u32>(&g_08D74FDC);
+        *object = pointer_cast<u32>(&g_empty_string_table);
     }
 }
 
 // Runs 0x089CDFC4 on a0 while holding the mutex at 0x08CF5134, and returns its result.
 GT_FUNCTION(0x089CDFF0u, count_elements_locked, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF5134);
+    gt_libc_page_heap_heap_lock(game, &g_m_list_box_selection_mutex);
     const u32 result = count_current_vector_elements(game, object);
-    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
+    gt_libc_page_heap_heap_unlock(game, &g_m_list_box_selection_mutex);
     return result;
 }
 

@@ -6,6 +6,6 @@
 
 namespace gt::game {
 
-GT_GLOBAL(Object_08B0DC34, g_08D63C88, 0x08D63C88u);
+GT_GLOBAL(Object_08B0DC34, g_record_array, 0x08D63C88u);
 
 }  // namespace gt::game

@@ -46,11 +46,11 @@ void init_node(Runtime &rt, u32 node, u32 vtable, u32 payload) {
 }
 
 u32 init_family(Game &game, u32 g, u32 tail, u32 x, u32 y, u32 y_vtable, u32 y_payload) {
-    constexpr u32 kP = &g_08D750F0;
-    constexpr u32 kA = &g_08D752A8;
+    constexpr u32 kP = &g_static_type_info_is_ready;
+    constexpr u32 kA = &g_static_type_info_record;
     if (once_begin(game, g)) {
         if (once_begin(game, kP)) {
-            init_node(game, kA, data_08CBF670, data_08D752B4);
+            init_node(game, kA, data_static_type_info_table, data_shared_type_name);
             cxa_guard_release(game, kP);
         }
         put(game, tail, kA);
@@ -107,10 +107,10 @@ GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1
     func_088710DC(game, node + 0x28u);
     Class_08CC16C0_construct_2(game, node + 0x3Cu);
     self->member_holder.f0 = node;
-    const Ptr<Object_08BA46C4> obj = pointer_cast<Object_08BA46C4>(&g_08D75E00);
-    if (once_begin(game, &g_08D75DF8)) {
+    const Ptr<Object_08BA46C4> obj = pointer_cast<Object_08BA46C4>(&g_argument_child);
+    if (once_begin(game, &g_argument_child_is_ready)) {
         obj->method_table = pointer_cast<Object_08BA46C4_0>(methods_08CC1198);
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75DF8));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_argument_child_is_ready));
     }
     self->member_holder.f4 = pointer_cast<Object_0887F458_inner>(obj);
     attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member_holder.f0 + 0x3Cu);
@@ -158,11 +158,11 @@ GT_FUNCTION(0x0892BD4Cu, construct_input_object_returning_minus_one, Word, (Game
     func_0892B758(game, address_of(node->f78));
     node->f90.f0 = 0u;
     node->f90.f4 = 0u;
-    const Ptr<u32> obj = table_08D76A20;
+    const Ptr<u32> obj = table_input_object_instance;
     self->member.f0 = node;
-    if (once_begin(game, &g_08D76A18)) {
+    if (once_begin(game, &g_input_object_is_ready)) {
         *obj = methods_08CC6768;
-        cxa_guard_release(game, &g_08D76A18);
+        cxa_guard_release(game, &g_input_object_is_ready);
     }
     const auto head = [&]() { return Ptr<Object_0892BB9C_record>(self->member.f0); };  // read again at each use, as the original
     const Ptr<Object_0892BB9C_record> first = head();
@@ -182,19 +182,19 @@ GT_FUNCTION(0x08A8C828u, walk_list_3, Void, (Game &game, Ptr<Object_08A8C5D0> se
 // 0x08B9363C: the family with its tail at 0x08D752C4 and the second node at 0x08D752B8.
 GT_FUNCTION(0x08B9363Cu, initialize_static_node_family, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, &g_08D75068, &g_08D752C4, &g_08D75060, &g_08D752B8, data_08CBF670, &g_08D752C4);
+    return init_family(game, &g_static_node_family_is_ready_b, &g_08D752C4, &g_static_node_family_is_ready_a, &g_08D752B8, data_static_type_info_table, &g_08D752C4);
 }
 
 // 0x08B95B58: the family with its tail at 0x08D7531C and the second node at 0x08D75310.
 GT_FUNCTION(0x08B95B58u, func_08B95B58, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, &g_08D750C8, &g_08D7531C, &g_08D750C0, &g_08D75310, data_08CBF92C, &g_08D7531C);
+    return init_family(game, &g_08D750C8, &g_08D7531C, &g_08D750C0, &g_08D75310, data_static_family_table, &g_08D7531C);
 }
 
 // 0x08B95D48: the family with its tail at 0x08D75344 and the second node at 0x08D75338.
 GT_FUNCTION(0x08B95D48u, func_08B95D48, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, &g_08D75098, &g_08D75344, &g_08D75090, &g_08D75338, data_08CBF934, &g_08D75344);
+    return init_family(game, &g_08D75098, &g_static_chain_node, &g_08D75090, &g_static_chain_zero_node, data_static_chain_family, &g_static_chain_node);
 }
 
 // 0x08B96C44: the family with its tail at 0x08D7538C and the second node at 0x08D75380.
@@ -206,13 +206,13 @@ GT_FUNCTION(0x08B96C44u, func_08B96C44, Word, (Game &game)) {
 // 0x08B980D0: the family with its tail at 0x08D753E0 and the second node at 0x08D753D4.
 GT_FUNCTION(0x08B980D0u, func_08B980D0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, data_08D750B8, table_08D753E0, data_08D750B0, data_08D753D4, data_08CBFCD0, table_08D753E0);
+    return init_family(game, data_08D750B8, table_08D753E0, data_08D750B0, data_08D753D4, data_static_pair_descriptor, table_08D753E0);
 }
 
 // 0x08BA4064: the family with its tail at 0x08D75DE0 and the second node at 0x08D75DD4.
 GT_FUNCTION(0x08BA4064u, init_family_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return init_family(game, data_08D750D8, table_08D75DE0, data_08D750D0, data_08D75DD4, data_08CC0FD8, table_08D75DE0);
+    return init_family(game, data_08D750D8, table_family_chain, data_08D750D0, data_08D75DD4, data_08CC0FD8, table_family_chain);
 }
 
 // 0x08BA6A68: the family with its tail at 0x08D75E64 and the second node at 0x08D75E58.

@@ -41,7 +41,7 @@ static void open_script_object(Game &game, Frame &frame, u32 object, u32 text) {
     String_from_text(game, slot, text, frame.at(1u));
     call_address(game, take_name, {object, slot});
     const u32 data = word(game, slot);
-    if (data - 0xCu != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (data - 0xCu != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, data - 0xCu);
     }
     const u32 handle = hObject_the_class(game);
@@ -57,8 +57,8 @@ static void open_script_object(Game &game, Frame &frame, u32 object, u32 text) {
 GT_FUNCTION(0x08818A04u, mCalendar_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08C98D6C);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x0881A6C4u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08818064u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x0881A6C4u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08818064u);
     register_attribute(game, object, text_08C98DD4, 0x0881A208u, 0x0881A208u);
     register_native_method(game, object, text_08C98DDC, 0x08818560u);
     register_native_method(game, object, text_08C98DE8, 0x088193E8u);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08818A04u, mCalendar_register_members, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08837BECu, mController_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08C9BAB4);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08837A2Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08837A2Cu);
     register_native_method(game, object, text_08C9BAC0, 0x08838990u);
     register_native_method(game, object, text_08C9BAC8, 0x088387DCu);
     register_native_method(game, object, text_08C9BAD4, 0x088381F8u);
@@ -94,8 +94,8 @@ GT_FUNCTION(0x08837BECu, mController_register_members, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08839D78u, mRaceSpec_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08C9BBF8);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x0883A344u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08839FDCu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x0883A344u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08839FDCu);
     register_native_method(game, object, text_08C9BC3C, 0x08839FDCu);
     register_attribute_with_one_handler(game, object, text_08C9BC48, 0x0883916Cu, 0u);
     register_attribute_with_one_handler(game, object, text_08C9BC50, 0x08839204u, 0u);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08839D78u, mRaceSpec_register_members, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x088429A0u, mReplayInfo_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08C9C584);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08843330u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08843330u);
     register_native_method(game, object, text_08C9C5A8, 0x08841AD0u);
     register_native_method(game, object, text_08C9C5B4, 0x08841BD4u);
     register_attribute_with_one_handler(game, object, text_08C9C5C4, 0x08841C70u, 0u);
@@ -145,8 +145,8 @@ GT_FUNCTION(0x088429A0u, mReplayInfo_register_members, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x0884CDB8u, mCarThin_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x30u);
     open_script_object(game, frame, object, text_08C9D094);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x0884CB58u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x0884D1C8u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x0884CB58u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x0884D1C8u);
     register_native_method(game, object, text_08C9D0CC, 0x0884D1E0u);
     register_native_method(game, object, text_08C9D0D8, 0x0884CF78u);
     register_native_method(game, object, text_08C9D0E4, 0x0884CF78u);
@@ -160,8 +160,8 @@ GT_FUNCTION(0x0884CDB8u, mCarThin_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x0884E9D4u, mCarDriverParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08C9D198);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x0884F47Cu);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x0884DB04u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x0884F47Cu);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x0884DB04u);
     register_native_method(game, object, text_08C9D1D8, 0x0884DA48u);
     register_native_method(game, object, text_08C9D1E4, 0x0884D9F0u);
     register_native_method(game, object, text_08C9D1F0, 0x0884D950u);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x0884E9D4u, mCarDriverParameter_register_members, Word, (Game &game
 GT_FUNCTION(0x089C7710u, mManager_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08CA63A0);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x089CA680u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x089CA680u);
     register_native_method(game, object, text_08CA64A8, 0x089C7EC0u);
     register_native_method(game, object, text_08CA64B8, 0x089C80DCu);
     register_native_method(game, object, text_08CA64CC, 0x089C80DCu);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089C7710u, mManager_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08A24038u, mEngineSound_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08CAACE0);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A25258u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A25258u);
     register_named_method(game, object, text_08CAAD4C, 0x08A243FCu);
     register_named_method(game, object, text_08CAAD58, 0x08A242F8u);
     register_native_method(game, object, text_08CAAD68, 0x08A23E10u);
@@ -244,8 +244,8 @@ GT_FUNCTION(0x08A24038u, mEngineSound_register_members, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08A33D28u, mTime_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08CACCEC);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08C1B03Cu);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A33140u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08C1B03Cu);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A33140u);
     register_attribute(game, object, text_08CACD5C, 0x08C1B288u, 0x08C1B008u);
     register_attribute(game, object, text_08CACD6C, 0x08C1B254u, 0x08C1AFD4u);
     register_attribute(game, object, text_08CACD74, 0x08C1B220u, 0x08C1AFA0u);
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08A33D28u, mTime_register_members, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08A35C30u, mSound_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08CACF04);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A36CECu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A36CECu);
     register_native_method(game, object, text_08CACF68, 0x08A3676Cu);
     register_native_method(game, object, text_08CACF70, 0x08A355FCu);
     register_native_method(game, object, text_08CACF78, 0x08A36608u);
@@ -292,7 +292,7 @@ GT_FUNCTION(0x08A35C30u, mSound_register_members, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08A3D1D0u, mMonitor_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08CAD754);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A3D0A4u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A3D0A4u);
     register_native_method(game, object, text_08CAD760, 0x08A3D018u);
     register_native_method(game, object, text_08CAD768, 0x08A3CFCCu);
     register_native_method(game, object, text_08CAD770, 0x08A3CF80u);
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08A3D1D0u, mMonitor_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08A42028u, mDomNode_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     open_script_object(game, frame, object, text_08CADBFC);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A43248u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A43248u);
     register_native_method(game, object, text_08CADC74, 0x08A41BA8u);
     register_native_method(game, object, text_08CADC84, 0x08A41CB0u);
     register_native_method(game, object, text_08CADC94, 0x08A41B28u);
@@ -326,8 +326,8 @@ GT_FUNCTION(0x08A42028u, mDomNode_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08A45188u, mBlob_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x30u);
     open_script_object(game, frame, object, text_08CADE28);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A4509Cu);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A449F8u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A4509Cu);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A449F8u);
     register_attribute_with_one_handler(game, object, text_08CADE5C, 0x08A44ADCu, 0u);
     register_native_method(game, object, text_08CADE64, 0x08A44B64u);
     register_native_method(game, object, text_08CADE6C, 0x08A45330u);

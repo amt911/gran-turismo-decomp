@@ -21,8 +21,8 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_717(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, data_08D75298);
-    if (header == data_08D75298) return;
+    give(ctx, data_shared_empty_cell);
+    if (header == data_shared_empty_cell) return;
     const u32 uses = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
     if (signed_of(uses) <= 0) call(rt, ctx, 0x08B93554u, {header, scratch});
 }

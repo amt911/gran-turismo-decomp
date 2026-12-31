@@ -18,8 +18,8 @@ namespace {
 
 constexpr u32 kDescriptions[71] = {
     text_08CA24C4, text_08CA24CC, text_08CA24D8, text_08CA24E4, text_08CA24F0, text_08CA24FC, text_08CA2510, text_08CA2520,
-    text_08CA2530, text_08CA2540, text_08CA2550, text_08CA2560, text_08CA2570, text_08CA2580, text_08CA2588, data_08CA2594,
-    data_08CA2598, text_08CA259C, text_08CA25A4, text_08CA25AC, text_08CA25B8, text_08CA25C0, text_08CA25C8, text_08CA25D8,
+    text_08CA2530, text_08CA2540, text_08CA2550, text_08CA2560, text_08CA2570, text_08CA2580, text_08CA2588, data_widget_property_3a8,
+    data_widget_property_398, text_08CA259C, text_08CA25A4, text_08CA25AC, text_08CA25B8, text_08CA25C0, text_08CA25C8, text_08CA25D8,
     text_08CA25E8, text_08CA25F8, text_08CA2608, text_08CA2618, text_08CA2620, text_08CA2628, text_08CA2634, text_08CA2644,
     text_08CA2654, text_08CA2664, text_08CA2674, text_08CA2684, text_08CA2694, text_08CA26A4, text_08CA26B4, text_08CA26C4,
     text_08CA26D0, text_08CA26DC, text_08CA26E8, text_08CA26F8, text_08CA2708, text_08CA2714, text_08CA2720, text_08CA2730,
@@ -48,20 +48,20 @@ constexpr u32 kDescriptions[71] = {
 GT_FUNCTION(0x089675C8u, mWidget_enlist_class, Word, (Game &game, u32 mode, u32 key)) {
     constexpr u32 kKey = 0xFFFFu;
     constexpr u32 kEntryCount = 71u;
-    constexpr u32 kFirstEntry = data_08CF3EE0;  // the entry structures, stepping down by 0x10
+    constexpr u32 kFirstEntry = data_widget_first_entry;  // the entry structures, stepping down by 0x10
     constexpr u32 kFirstPair = method_08C8B85C;   // the two-word payloads, stepping down by 8
     constexpr u32 kFirstSlot = 0x230u;        // where the payload is staged on this frame, stepping down by 8
-    constexpr u32 kRegistry = &g_08CF3A54;
+    constexpr u32 kRegistry = &g_widget_class_registry;
     {
         GT_FRAME(0x250u);
         if (mode == 1u) {
             if (key != kKey) {
                 return kKey;
             }
-            LightMutex_create(game, &g_08CF3F40);
-            LightMutex_create(game, &g_08CF3F18);
-            LightMutex_create(game, &g_08CF3EF0);
-            ClassRecord_enlist(game, &g_08CF3A64, text_08CA24BC, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
+            LightMutex_create(game, &g_widget_light_mutex);
+            LightMutex_create(game, &g_widget_focus_lock);
+            LightMutex_create(game, &g_widget_enlist_mutex);
+            ClassRecord_enlist(game, &g_widget_class_record, text_08CA24BC, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
             u32 result = func_0897D534(game, kRegistry, text_08CA24BC, 0x0896C068u, 0x0896BA78u);
             for (u32 index = 0u; index < kEntryCount; ++index) {
                 const Ptr<Object_089675C8_source> source = kFirstPair - 8u * index;
@@ -75,10 +75,10 @@ GT_FUNCTION(0x089675C8u, mWidget_enlist_class, Word, (Game &game, u32 mode, u32 
         if (mode != 0u || key != kKey) {
             return kKey;
         }
-        LightMutex_delete_mutex(game, &g_08CF3EF0);
-        LightMutex_delete_mutex(game, &g_08CF3F18);
+        LightMutex_delete_mutex(game, &g_widget_enlist_mutex);
+        LightMutex_delete_mutex(game, &g_widget_focus_lock);
     }
-    return LightMutex_delete_mutex(game, &g_08CF3F40);
+    return LightMutex_delete_mutex(game, &g_widget_light_mutex);
 }
 
 } // namespace gt::game

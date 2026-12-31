@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 
     gt_core_holder_destroy(game, &holder);
     const u32 characters = string;
     const u32 header = characters - 0xCu;
-    if (header == &g_08D74FD0) {  // the shared empty string is never released
+    if (header == &g_empty_string_sentinel) {  // the shared empty string is never released
         return;
     }
     if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
         GT_FRAME(0x20u);
         for (u32 index = 0u; index < 4u; ++index) {
             const u32 object = objects[index];
-            receiver = g_08CF6648;  // read before the null check
+            receiver = g_pdi_network;  // read before the null check
             if (object == 0u) gt_core_null_object_check(game);
             value = call_virtual(game, object, 0x3Cu, {object}).v0;
             if (index < 3u) set_timeout(game, receiver, index, value);

@@ -50,7 +50,7 @@ GT_FUNCTION(0x08C6E03Cu, NumGet_do_get_long_long, Word, (Game &game, Ptr<Object_
 // Builds in the string at `output` the result of formatting each NUL-separated piece of a pattern (made from [begin, end)) with `source`,
 // keeping the NULs between the pieces. The text buffers are taken from the stack. Returns `output`.
 GT_FUNCTION(0x08C6F004u, Collate_do_transform, Word, (Game &game, Ptr<Object_08C6F004> output, u32 source, Ptr<u8> begin, u32 end)) {
-    constexpr u32 kEmptyRep = &g_08D77498;
+    constexpr u32 kEmptyRep = &g_empty_string_rep;
     GT_FRAME(0x50u);
     const u32 base = frame.at(0u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x40u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u},
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C6F004u, Collate_do_transform, Word, (Game &game, Ptr<Object_08C
     construct_string_for_collation(game, base + 4u, begin, end, base + 2u);
     Ptr<u8> pattern = word(game, base + 4u);
     const u32 pattern_length = word(game, pattern - 0xCu);
-    const u32 fill = g_08CDBE28;
+    const u32 fill = g_text_terminator;
     output->f0 = kEmptyRep + 0xCu;
     const u32 pattern_end = pattern + pattern_length;
     u32 span = (end - begin) << 1;

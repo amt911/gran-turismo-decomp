@@ -76,8 +76,8 @@ GT_FUNCTION(0x08BB0DF4u, copy_words_except_value, Word, (Game &game, Ptr<u32> so
 // One-time setup of the static object at 0x08D75F9C guarded by byte 0x08D75F90: initialises its fields,
 // calls 0x08B64494(guard, 0x20), then 0x08B77B1C(0x088B82DC); returns the object address.
 GT_FUNCTION(0x08BB1F48u, get_size_class_pools, Word, (Game &game)) {
-    constexpr Ptr<u8> guard = table_08D75F90;
-    constexpr Ptr<Object_08BB3B64> object = pointer_cast<Object_08BB3B64>(&g_08D75F9C);
+    constexpr Ptr<u8> guard = table_size_class_pools_guard;
+    constexpr Ptr<Object_08BB3B64> object = pointer_cast<Object_08BB3B64>(&g_size_class_pools);
     GT_FRAME(0x10u);
     if (*guard == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {

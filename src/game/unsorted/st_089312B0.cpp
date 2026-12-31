@@ -100,7 +100,7 @@ GT_FUNCTION(0x08936944u, set_index_by_name, Void, (Game &game, Ptr<Object_089364
     GT_FRAME(0x30u);
     u32 candidate = 0xFFFFFFFFu;
     for (u32 index = 0u; index < 9u; ++index) {
-        const Ptr<u8> entry = table_08CDDE0C[index];
+        const Ptr<u8> entry = table_mode_names[index];
         if (gt_libc_strcmp(game, text_08CA1F38, entry) == 0u) candidate = index;
         if (gt_libc_strcmp(game, key, entry) == 0u) {
             self->index = index;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08937460u, load_string_table_files, Word, (Game &game, Ptr<Object_
     append_c_string_at_end(game, &local_0, text_08CA220C);
     const u32 first_size = load_gtst_record(game, self->first_extra, address_of(local_0));
     libc_strcpy(game, address_of(local_0), self + 0xCu);
-    append_c_string_at_end(game, &local_0, table_08CDDE0C[self->index]);
+    append_c_string_at_end(game, &local_0, table_mode_names[self->index]);
     const Ptr<Object_08937B28> second = static_cast<u32>(operator_new(game, 0xCu));
     Class_08CC67C8_construct_2(game, second);
     self->second_extra = second;

@@ -22,10 +22,10 @@ namespace {
 // above it a ramp between the two table bounds, subtracted from 1 when the mode word is non-zero (clamped at 0) or
 // added to 1 and capped at 2 otherwise. The curve lives in the float table at 0x08CF2F54.
 static float gain_curve_559(Runtime &rt, float extent, u32 limit_offset, u32 mode_offset, u32 high_offset) {
-    const float limit = float_at(rt, &g_08CF2F54 + limit_offset);
+    const float limit = float_at(rt, &g_yaw_ratio_target + limit_offset);
     if (!(limit < extent)) return 1.0f;
-    const float high = float_at(rt, &g_08CF2F54 + high_offset);
-    if (word(rt, &g_08CF2F54 + mode_offset) != 0u) {
+    const float high = float_at(rt, &g_yaw_ratio_target + high_offset);
+    if (word(rt, &g_yaw_ratio_target + mode_offset) != 0u) {
         const float ramp = 1.0f - (extent - limit) / (high - limit);
         return ramp < 0.0f ? 0.0f : ramp;
     }
@@ -126,8 +126,8 @@ GT_FUNCTION(0x089515C4u, classify_drivetrain, Void, (Game &game, Ptr<Object_0893
             *factor *= 0.36f;
             const u32 six = self->f158 == 6u ? 1u : 0u;
             *flag = six;
-            const float share = static_cast<float>(table_08CDE0E4[six]) / 100.0f;
-            const float mass = static_cast<float>(signed_of(table_08CDE0E0[six] * 10u)) * g;
+            const float share = static_cast<float>(table_drivetrain_shares[six]) / 100.0f;
+            const float mass = static_cast<float>(signed_of(table_drivetrain_masses[six] * 10u)) * g;
             *factor = share * *factor;
             *weight = mass;
             break;

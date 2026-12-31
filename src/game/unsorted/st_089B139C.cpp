@@ -114,7 +114,7 @@ GT_FUNCTION(0x089B49ACu, mProgressFace_set_progress, Word, (Game &game, u32 self
     GT_LOCAL(u32, temporary, 0u);
     const u32 member = self + 0x22Cu;
     const u32 first_word = record->f0;
-    if (first_word == 0u) func_08A39198(game, &temporary, &g_08CF6ED8);
+    if (first_word == 0u) func_08A39198(game, &temporary, &g_empty_holder);
     else mProgress_holder_from_2(game, &temporary, record);
     if (member != address_of(temporary)) gt_core_holder_reset(game, member, temporary);
     return gt_core_holder_destroy(game, &temporary);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x089B5DB4u, get_child_holder_at, Void, (Game &game, Ptr<u32> object
         put(game, frame.at(0u), found);
         func_08969188(game, object, frame.at(0u));
     } else {
-        func_08969188(game, object, &g_08CF6ED8);
+        func_08969188(game, object, &g_empty_holder);
     }
 }
 
@@ -187,7 +187,7 @@ GT_FUNCTION(0x089B5DB4u, get_child_holder_at, Void, (Game &game, Ptr<u32> object
 GT_FUNCTION(0x089B7124u, mOptionMenu_destroy_2, Word, (Game &game, Ptr<Object_0896F9DC> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CCAC10;
+        self->method_table = methods_of_mOptionMenu;
         self->secondary_method_table = methods_08CCAE6C;
         gt_core_holder_destroy(game, self + 0x134u);
         gt_core_holder_destroy(game, self + 0x130u);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x089B92E8u, mNodeGroup_construct_2, Word, (Game &game, Ptr<mNodeGro
     {
         GT_FRAME(0x10u);
         mNode_construct(game, pointer_cast<mNode>(self));
-        self->method_table = methods_08CCA7C8;
+        self->method_table = methods_of_mNodeGroup;
         self->secondary_method_table = methods_08CCA978;
     }
     return Class_08CCEF10_construct_2(game, address_of(self->child_list), pointer_cast<Object_08808D54>(self));
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089B932Cu, mNodeGroup_construct, Void, (Game &game, Ptr<mNodeGroup
     {
         GT_FRAME(0x10u);
         mNode_construct(game, pointer_cast<mNode>(self));
-        self->method_table = methods_08CCA7C8;
+        self->method_table = methods_of_mNodeGroup;
         self->secondary_method_table = methods_08CCA978;
     }
     Class_08CCEF10_construct_2(game, address_of(self->child_list), pointer_cast<Object_08808D54>(self));

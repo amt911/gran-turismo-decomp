@@ -67,7 +67,7 @@ GT_FUNCTION(0x08BEB7BCu, Class_08CCDB70_assign_string_from_getters, Void, (Game 
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
-    if (text - 0xCu != &g_08D74FD0) {
+    if (text - 0xCu != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, text - 0xCu);
     }

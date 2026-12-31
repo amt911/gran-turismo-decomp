@@ -67,16 +67,16 @@ static void register_block_016(Runtime &rt, AllegrexContext &ctx, u32 output, u3
     call(rt, ctx, 0x08A52AB8u, {handle, word(rt, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u});
     if (output != handle) call(rt, ctx, guest::holder_reset, {output, word(rt, handle)});
     call(rt, ctx, guest::holder_destroy, {handle});
-    const u32 count = word(rt, &g_08CE2CEC) + 1u;
-    put(rt, &g_08CE2CEC, count);
+    const u32 count = word(rt, &g_setting_info_count) + 1u;
+    put(rt, &g_setting_info_count, count);
     give(ctx, count);
 }
 
 // Drops one reference of the string whose characters are at `characters`; the shared empty string is left alone.
 static void release_string_016(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 header = characters - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }

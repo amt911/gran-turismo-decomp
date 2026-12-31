@@ -24,14 +24,14 @@ namespace {
 // then frees its storage if there is one.
 void reset_global_list(Game &game) {
     GT_FRAME(0x20u);
-    const u32 head = &g_08D75F5C;
+    const u32 head = &g_pool_state;
     u32 cursor = word(game, head + 4u);
     while (cursor != word(game, head)) {
         func_08BB1534(game);
         cursor -= 4u;
     }
     erase_range_2(game, head, word(game, head), word(game, head + 4u));
-    put(game, head + 0xCu, &g_08D75F68);
+    put(game, head + 0xCu, &g_pool_list_sentinel);
     put(game, head + 0x10u, 0u);
     put(game, head + 0x1Cu, 0u);
     put(game, head + 0x20u, 0u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, Ptr<Object_08A6DB54> 
     if (out != address_of(local_8)) gt_core_holder_reset(game, out, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 characters = local_4;
-    if (characters - 0xCu == &g_08D74FD0) return;
+    if (characters - 0xCu == &g_empty_string_sentinel) return;
     const u32 released = exchange_and_add(game, characters - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(released) <= 0) String_free_block(game, characters - 0xCu);
 }

@@ -36,13 +36,13 @@ GT_FUNCTION(0x088452D4u, mGadgetCondition_construct_3, Word, (Game &game, Ptr<mG
     u32 result = 0u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBD788;
+    self->method_table = methods_of_mGadgetCondition;
     const u32 node = static_cast<u32>(operator_new(game, 8u));
     Class_08CC1DA8_construct_2(game, node);
     copy_array_contents(game, node, argument_value);
     self->f14.f0 = node;
-    (void)(result = singleton_once(game, &g_08D751A0, &g_08D751A8, methods_08CBEC38));
-    self->f14.f4 = &g_08D751A8;
+    (void)(result = singleton_once(game, &g_gadget_condition_is_ready, &g_gadget_condition_methods, methods_08CBEC38));
+    self->f14.f4 = &g_gadget_condition_methods;
     return result;
 }
 

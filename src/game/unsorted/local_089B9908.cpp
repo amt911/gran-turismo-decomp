@@ -27,7 +27,7 @@ using namespace structured;
 
 // Sets the vtables of self, calls Class_08CCEF10_destroy on its member at +0x64, and tail-calls mNode_destroy_2(self).
 GT_FUNCTION(0x089B9908u, mNodeGroup_destroy_2, Word, (Game &game, Ptr<mNodeGroup> self)) {
-    self->method_table = methods_08CCA7C8;
+    self->method_table = methods_of_mNodeGroup;
     self->secondary_method_table = methods_08CCA978;
     GT_FRAME(0x10u);
     Class_08CCEF10_destroy(game, address_of(self->child_list));
@@ -38,18 +38,18 @@ GT_FUNCTION(0x089B9908u, mNodeGroup_destroy_2, Word, (Game &game, Ptr<mNodeGroup
 // Destroys the panel at self: sets its vtables, destroys six holders, releases three strings, and calls the base destructor.
 // Returns what mColorFace_destroy_2 leaves in v0.
 GT_FUNCTION(0x089E2430u, mImageFace_destroy_2, Word, (Game &game, Ptr<mImageFace> self)) {
-    self->method_table = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    self->method_table = pointer_cast<Object_08966878_0>(methods_of_mImageFace);
     self->secondary_method_table = methods_08CBC71C;
     GT_FRAME(0x20u);
     for (const u32 member : {544u, 540u, 536u, 532u, 528u, 524u}) gt_core_holder_destroy(game, self + member);
     const u32 data428 = self->shadow_path;
-    if (data428 - 12u != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data428 - 4u, 0xFFFFFFFFu)) <= 0)
+    if (data428 - 12u != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, data428 - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, data428 - 12u);
     const u32 data424 = self->emission_path;
-    if (data424 - 12u != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data424 - 4u, 0xFFFFFFFFu)) <= 0)
+    if (data424 - 12u != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, data424 - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, data424 - 12u);
     const u32 data420 = self->image_path;
-    if (data420 - 12u != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data420 - 4u, 0xFFFFFFFFu)) <= 0)
+    if (data420 - 12u != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, data420 - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, data420 - 12u);
     return mColorFace_destroy_2(game, pointer_cast<Object_089E1F4C>(self));
 }
@@ -70,9 +70,9 @@ GT_FUNCTION(0x08B11D20u, destroy_named_object_members, Void, (Game &game, Ptr<Ob
 // Sets the vtables of self, calls func_08B1FD74 on its member at +0xA0, and tail-calls destroy_base_object_and_members(self).
 GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     self->method_table = methods_08CD91C8;
-    self->record_link.method_table = methods_08CD7C98;
+    self->fA0.method_table = methods_08CD7C98;
     GT_FRAME(0x10u);
-    func_08B1FD74(game, address_of(self->record_link));
+    func_08B1FD74(game, address_of(self->fA0));
     frame.close();
     destroy_base_object_and_members(game, pointer_cast<Object_08B11830>(self));
 }

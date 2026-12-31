@@ -50,8 +50,8 @@ bool wait_stream_idle(Game &game, u32 player) {
 
 bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     constexpr u32 kPollMicroseconds = 0x2710u;
-    constexpr u32 kDebugFlags = &g_08CDFB3C;
-    constexpr u32 kLogger = &g_08CDFB40;
+    constexpr u32 kDebugFlags = &g_log_flags;
+    constexpr u32 kLogger = &g_logger;
     constexpr u32 kSourceName = text_08C91F50;
     const u32 available_out = locals;          // sp + 0x2040
     const u32 samples_out = locals + 0x04u;    // sp + 0x2044
@@ -225,7 +225,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
 
 GT_FUNCTION(0x08AED0ACu, run_stream_thread, Word, (Game &game, u32, Ptr<Object_08AED0AC_1> holder)) {
     constexpr u32 kPollMicroseconds = 0x2710u;
-    constexpr u32 kDebugFlags = &g_08CDFB3C;
+    constexpr u32 kDebugFlags = &g_log_flags;
     GT_FRAME(0x2090u);
     const u32 buffer = frame.at(0x3Fu) & ~63u;
     const Ptr<Object_08AEC6F8> player = holder->f0;
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08AED0ACu, run_stream_thread, Word, (Game &game, u32, Ptr<Object_0
     }
     if ((word(game, kDebugFlags) & 4u) != 0u) {
         const u32 value = platform::get_thread_stack_free_size(game, 0);
-        print_formatted_message(game, text_08C92260, value, static_cast<u32>(g_08D41F40));
+        print_formatted_message(game, text_08C92260, value, static_cast<u32>(g_stream_thread_message_value));
     }
     return 0u;
 }

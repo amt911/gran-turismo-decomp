@@ -1396,7 +1396,7 @@ GT_STRUCT(Object_08C2E3D8_2, 0x4) {
 
 GT_STRUCT(Object_08C2E724_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08C2E724_1, 0x4)
-    GT_MEMBER(u32, holder, 0x0);
+    GT_MEMBER(u32, f0, 0x0);
 };
 
 GT_STRUCT(Object_08C2E724_table, 0xc) {

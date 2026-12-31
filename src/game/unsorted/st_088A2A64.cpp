@@ -204,7 +204,7 @@ GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> 
 // and a static object, built on first use, in out[1]; then clears it.
 GT_FUNCTION(0x088A79ACu, create_car_parameter, Void, (Game &game, Ptr<Object_0881AFA0_1> out, u32 kind_word)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D75F28);
-    constexpr Ptr<Object_08BAE120> shared = pointer_cast<Object_08BAE120>(&g_08D75F30);
+    constexpr Ptr<Object_08BAE120> shared = pointer_cast<Object_08BAE120>(&g_car_parameter);
     const u32 kind = kind_word & 0xFFu;
     {
         GT_FRAME(0x10u);

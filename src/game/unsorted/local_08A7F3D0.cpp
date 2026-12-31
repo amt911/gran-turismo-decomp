@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 static void release_name(Game &game, u32 text) {
-    constexpr u32 empty_holder = &g_08D74FD0;
+    constexpr u32 empty_holder = &g_empty_string_sentinel;
     if (text - 0xCu == empty_holder) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, text - 0xCu);

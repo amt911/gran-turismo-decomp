@@ -62,19 +62,19 @@ void make_heap_8(Game &game, u32 first, u32 end, u32 sift) {
 } // namespace
 
 GT_FUNCTION(0x088AB254u, create_shared_instance, Void, (Game &game, Ptr<Object_088AA698> out)) {
-    new_with_static(game, out, 0x2E0u, 0x088AB1F0u, table_08D75F38, methods_08CC2EA8);
+    new_with_static(game, out, 0x2E0u, 0x088AB1F0u, table_shared_instance_is_ready, methods_08CC2EA8);
 }
 
 GT_FUNCTION(0x08AC42FCu, create_static_instance, Void, (Game &game, Ptr<Object_08AC3308> out)) {
-    new_with_static(game, out, 0xDACu, 0x08AC41F4u, &g_08D77198, methods_08CD6660);
+    new_with_static(game, out, 0xDACu, 0x08AC41F4u, &g_static_instance_is_ready, methods_08CD6660);
 }
 
 GT_FUNCTION(0x08ACC220u, make_object_static_pair_3, Void, (Game &game, u32 out)) {
-    new_with_static(game, out, 0xD4u, 0x08ACB73Cu, data_08D77240, methods_08CD6A70);
+    new_with_static(game, out, 0xD4u, 0x08ACB73Cu, data_static_pair_storage, methods_08CD6A70);
 }
 
 GT_FUNCTION(0x08ACCAB4u, create_dialog_state, Void, (Game &game, u32 out)) {
-    new_with_static(game, out, 0x35Cu, 0x08ACC2BCu, data_08D77250, methods_08CD6AF8);
+    new_with_static(game, out, 0x35Cu, 0x08ACC2BCu, data_dialog_state_storage, methods_08CD6AF8);
 }
 
 GT_FUNCTION(0x08B929A0u, make_heap, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> end)) {

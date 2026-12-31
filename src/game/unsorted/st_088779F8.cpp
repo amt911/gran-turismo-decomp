@@ -34,7 +34,7 @@ namespace {
 // dropped (0x08B60804) and the last one frees it (0x08B93554); `scratch` is the stack byte handed to the free.
 static void release_string_312(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B93554u, {header, scratch});
     }
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08879190u, set_bits_from_hex_string, Void, (Game &game, Ptr<Object
     GT_LOCAL(u32, local_8, 8u);
     const u32 reader = frame.at(0xCu);
     Tokenizer_start(game, reader, stream);
-    const u32 start = g_08C8981C;
-    const u32 length = g_08C89820;
+    const u32 start = g_bit_start;
+    const u32 length = g_bit_length;
     local_4 = start;
     local_8 = length;
     read_values_from_tokens(game, self, &local_4, reader, 2u);

@@ -47,8 +47,8 @@ void copy_record(Runtime &rt, u32 holder, u32 source_slot) {
 } // namespace
 
 GT_FUNCTION(0x088D63E8u, construct_from_source_slot, Void, (Game &game, Ptr<Object_088D63E8> holder, u32 source_slot)) {
-    constexpr u32 kGuard = &g_08D75FD8;
-    constexpr u32 kStatic = &g_08D75FE0;
+    constexpr u32 kGuard = &g_race_parameter_block_is_ready;
+    constexpr u32 kStatic = &g_race_parameter_block;
     constexpr u32 kStaticVtable = methods_08CC36F8;
     GT_FRAME(0x20u);
 

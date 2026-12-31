@@ -32,7 +32,7 @@ namespace {
 static void release_text_090(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 flag) {
     const u32 text = word(rt, slot);
     const u32 block = text - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {block, flag});
     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 0xCu);
     GT_LOCAL(u32, name, 8u);
-    name = &g_08D74FDC;  // the empty string
+    name = &g_empty_string_table;  // the empty string
     mMusic_holder_from(game, &holder, context);
 
     Ptr<Object_08A3A310> object = holder;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A3D494u, MLocale_getOrdinalSuffix, Void, (Game &game, u32 out, s
         if (value == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, value, 0x3Cu, {value, 0u}).v0;
     }
-    const u32 found = get_ordinal_suffix(game, g_08D69524->f0, key);
+    const u32 found = get_ordinal_suffix(game, g_language_setting->f0, key);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, result, 8u);
     String_from_text(game, &text, found, frame.at(1u));
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A4094Cu, set_resource_from_record, Void, (Game &game, Ptr<Object
         String_assign(game, address_of(object->f108), &text);
         release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
     } else {
-        String_assign(game, address_of(object->f108), &g_08CF6848);
+        String_assign(game, address_of(object->f108), &g_gameport_string);
     }
     refresh_input_state(game, object);
 }

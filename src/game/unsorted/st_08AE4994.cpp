@@ -38,7 +38,7 @@ using namespace st_08AE4994;
 // Returns 1 as soon as one child accepts it, 0 otherwise. a0 = object, a1 = value.
 GT_FUNCTION(0x08AE4994u, has_voice_with_key, Word, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
     GT_FRAME(0x20u);
-    const u32 head = g_08D40938;
+    const u32 head = g_voice_list;
     const s32 type = object->current_entry->f10->f12;
     for (Ptr<Object_08AE4994_node> node = node_or_end_112(game, head); node != 0u; node = node_or_end_112(game, node->f4)) {
         if (node->f10->f12 != type) continue;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08AE850Cu, set_flag_and_notify_voices_2, Word, (Game &game, Ptr<Ob
 // Returns what 0x08AEA178 returned.
 GT_FUNCTION(0x08AEA27Cu, parse_number_or_name, Word, (Game &game, Ptr<s8> source, Ptr<Object_08AEA27C_1> out, Ptr<u32> table, u32 fallback)) {
     GT_FRAME(0x40u);
-    const u32 length = copy_token_or_default(game, source, frame.at(0u), 0x20u, table_08C91D1C);
+    const u32 length = copy_token_or_default(game, source, frame.at(0u), 0x20u, table_script_default_token);
     u32 byte = u8_at(game, frame.at(0u));
     if (byte == 0u) {
         if (out != 0u) out->f0 = fallback;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08AEA27Cu, parse_number_or_name, Word, (Game &game, Ptr<s8> source
     u32 cursor = frame.at(0u);
     do {
         const s32 letter = static_cast<s8>(byte);
-        const u32 letter_class = u8_at(game, table_08C96BD9 + static_cast<u32>(letter));
+        const u32 letter_class = u8_at(game, table_character_classes + static_cast<u32>(letter));
         ++cursor;
         if ((letter_class & 4u) == 0u && letter != '-' && letter != '+' && letter != '.') {
             if (out != 0u) {

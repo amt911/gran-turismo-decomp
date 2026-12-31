@@ -147,39 +147,39 @@ u32 static_object_record_u32(Game &game, u32 guard, u32 object, u32 pointer, u32
 } // namespace
 
 GT_FUNCTION(0x08BC415Cu, func_08BC415C, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76168, data_08D764D0, data_08C8A47C, methods_08CC5118);
+    return static_object_record_u32(game, data_08D76168, data_08D764D0, data_static_type_descriptor, methods_08CC5118);
 }
 
 GT_FUNCTION(0x08BC42D4u, get_signed_int_type, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76170, data_08D76504, data_08C8A47C, methods_08CC50D0);
+    return static_object_record_u32(game, data_signed_int_type_is_ready, data_signed_int_type_storage, data_static_type_descriptor, methods_08CC50D0);
 }
 
 GT_FUNCTION(0x08BC444Cu, func_08BC444C, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76178, data_08D76538, data_08C8A47C, methods_08CC5088);
+    return static_object_record_u32(game, data_08D76178, data_08D76538, data_static_type_descriptor, methods_08CC5088);
 }
 
 GT_FUNCTION(0x08BC45C4u, get_signed_short_type, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76180, data_08D7656C, data_08C8A47C, methods_08CC5040);
+    return static_object_record_u32(game, data_signed_short_type_is_ready, data_signed_short_type_storage, data_static_type_descriptor, methods_08CC5040);
 }
 
 GT_FUNCTION(0x08BC473Cu, get_signed_char_type, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76188, data_08D765A0, data_08C8A47C, methods_08CC4FF8);
+    return static_object_record_u32(game, data_signed_char_type_is_ready, data_signed_char_type_storage, data_static_type_descriptor, methods_08CC4FF8);
 }
 
 GT_FUNCTION(0x08BC4A2Cu, func_08BC4A2C, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76198, data_08D76608, data_08C8A47C, methods_08CC4F68);
+    return static_object_record_u32(game, data_08D76198, data_08D76608, data_static_type_descriptor, methods_08CC4F68);
 }
 
 GT_FUNCTION(0x08BC4BA4u, func_08BC4BA4, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D761A0, data_08D7663C, data_08C8A47C, methods_08CC4F20);
+    return static_object_record_u32(game, data_08D761A0, data_08D7663C, data_static_type_descriptor, methods_08CC4F20);
 }
 
 GT_FUNCTION(0x08BC4D2Cu, func_08BC4D2C, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D761A8, data_08D76670, data_08C8A47C, methods_08CC4ED8);
+    return static_object_record_u32(game, data_08D761A8, data_08D76670, data_static_type_descriptor, methods_08CC4ED8);
 }
 
 GT_FUNCTION(0x08BC4EB4u, func_08BC4EB4, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D761C8, data_08D766A4, data_08C8A47C, methods_08CC4EA8);
+    return static_object_record_u32(game, data_08D761C8, data_08D766A4, data_static_type_descriptor, methods_08CC4EA8);
 }
 
 // func_XXXXXXXX (getter, then setter with the value): see getter_then_setter_value; the argument is the offset of the setter's tagged word.
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08C37144u, Class_08CD5690_transfer_value_via_accessors, Word, (Gam
 }
 
 GT_FUNCTION(0x08C4D18Cu, get_64_bit_value_type_tag, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D77370, data_08D773A4, data_08C93168, methods_08CD9298);
+    return static_object_record_u32(game, data_08D77370, data_08D773A4, data_list_node_type, methods_08CD9298);
 }
 
 } // namespace gt::game

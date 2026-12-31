@@ -85,7 +85,7 @@ static void erase_range_201(Game &game, u32 tree, u32 first, u32 last, u32 clear
         current = next;
         const u32 text = word(game, node + 0x10u);
         const u32 rep = text - 0xCu;
-        if (rep != &g_08D74FD0) {
+        if (rep != &g_empty_string_sentinel) {
             const s32 references = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
             if (references <= 0) String_free_block(game, rep);
         }
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C15FE4u, copy_44_byte_record_range, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08C19348u, make_filled_string, Word, (Game &game, u32 length, u32 fill_character)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill_character)));
     GT_FRAME(0x20u);
-    Ptr<u8> characters = pointer_cast<u8>(&g_08D74FDC);
+    Ptr<u8> characters = pointer_cast<u8>(&g_empty_string_table);
     if (length != 0u) {
         const Ptr<Object_08C19348_rep> rep = func_08B8543C(game, length, 0u);
         characters = address_of(rep->fC);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08C19348u, make_filled_string, Word, (Game &game, u32 length, u32 
         } else {
             rep->fC = fill;
         }
-        const u32 terminator = g_08CB7430;
+        const u32 terminator = g_narrow_string_terminator;
         rep->f0 = length;
         rep->f8 = 0u;
         characters[length] = terminator;

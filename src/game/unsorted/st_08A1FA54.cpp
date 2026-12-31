@@ -34,8 +34,8 @@ namespace {
 // Drops the script string whose characters start at `text` (header at text - 0xC); the shared empty string is left alone.
 static void release_text_r344(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 block = text - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (block == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {block, allocator});
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 desti
     const Ptr<Object_08A25C7C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float value = call_pointer(game, object->f0->f54, {object}).f0;
-    const float scaled = UnitSystem_get_torque_for_display(game, &g_08D6950C, value);
+    const float scaled = UnitSystem_get_torque_for_display(game, &g_unit_system, value);
     const u32 whole = static_cast<u32>(gt::trunc_word(scaled + 0.5f));
     adhoc_new_integer_object(game, address_of(local_0), whole);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
     const u32 object = handle_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     float value = call_slot(game, object, 0x54u, {object}).f0;
-    constexpr u32 kUnit = &g_08D6950C;
+    constexpr u32 kUnit = &g_unit_system;
     const u32 unit = word(game, kUnit);
     if (unit != 0u) value = UnitSystem_get_velocity_for_display(game, kUnit, value * float_of(0x3E8E38E4u));
     const u32 suffix = UnitSystem_get_unit_of_velocity(game, kUnit);

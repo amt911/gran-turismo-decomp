@@ -67,14 +67,14 @@ GT_FUNCTION(0x08A4EE1Cu, layout_next_character, Word, (Game &game, Ptr<Object_08
     const Ptr<Object_08A4EE1C_row> row = address_of(self->row);
     if ((self->flags & 0x300u) == 0x200u && row->f0 != 0u) {
         bool reset = false;
-        if (contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(row->f0)) == 0u && row->f4 != 0u) {
-            reset = contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(info->kind)) != 0u || info->f4 == 0u;
+        if (contains_halfword(game, table_halfword_entries, table_word_entries, address_of(row->f0)) == 0u && row->f4 != 0u) {
+            reset = contains_halfword(game, table_halfword_entries, table_word_entries, address_of(info->kind)) != 0u || info->f4 == 0u;
         } else {
-            const u32 found = contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(info->kind));
+            const u32 found = contains_halfword(game, table_halfword_entries, table_word_entries, address_of(info->kind));
             if (found == 0u && info->f4 != 0u) {
                 self->fA0 = 0.0f;
             } else {
-                reset = contains_halfword(game, table_08CDF4F0, &g_08CDF56C, address_of(row->f0)) != 0u;
+                reset = contains_halfword(game, table_word_entries, &g_character_range_count, address_of(row->f0)) != 0u;
             }
         }
         if (reset) update_and_draw_sprites(game, self, 0u, flag);
@@ -121,11 +121,11 @@ GT_FUNCTION(0x08A4EE1Cu, layout_next_character, Word, (Game &game, Ptr<Object_08
     const float step = psp_mul(cell, scale_x);
     const float next_x = step + self->f28;
     if (limit <= next_x && (mode & 0x300u) == 0x200u) {
-        if (contains_halfword(game, table_08CDF4A8, table_08CDF4F0, address_of(info->kind)) != 0u) {
+        if (contains_halfword(game, table_halfword_entries, table_word_entries, address_of(info->kind)) != 0u) {
             func_08A4EE08(game, self, flag);
         } else {
             local_4.f0 = self->next_index;
-            if (contains_word(game, table_08CDF4F0, &g_08CDF56C, &local_4.f0) != 0u) {
+            if (contains_word(game, table_word_entries, &g_character_range_count, &local_4.f0) != 0u) {
                 update_and_draw_sprites(game, self, 1u, flag);
             }
         }

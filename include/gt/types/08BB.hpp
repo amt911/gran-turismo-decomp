@@ -897,7 +897,7 @@ GT_STRUCT(Object_08BBA578, 0x90) {
     GT_MEMBER(Ptr<Object_08BBA578_0>, method_table, 0x0);
     GT_MEMBER(u32, method_table_2, 0x4);
     GT_MEMBER(u32, f8, 0x8);
-    GT_MEMBER(u32, node, 0xc);
+    GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(u32, helper, 0x10);
     GT_MEMBER(u8, f14, 0x14);
     GT_MEMBER(u32, method_table_3, 0x18);

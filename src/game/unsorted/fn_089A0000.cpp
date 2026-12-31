@@ -46,7 +46,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x089A06CCu, mScalarInterpolator_the_class, Word, (Game &game)) {
-    return g_08CF47C8;
+    return g_scalar_interpolator_class;
 }
 
 GT_FUNCTION(0x089A06D8u, mScalarInterpolator_holder_class, Word, (Game &game)) {
@@ -56,13 +56,13 @@ GT_FUNCTION(0x089A06D8u, mScalarInterpolator_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x089A06E0u, mScalarInterpolator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF47C8 = result;
+    g_scalar_interpolator_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089A0704u, mScalarInterpolator_forget_class, Word, (Game &game)) {
-    g_08CF47C8 = 0u;
-    return ((data_08CFC7C8) & 0xFFFF0000u);
+    g_scalar_interpolator_class = 0u;
+    return ((data_scalar_interpolator_class_id) & 0xFFFF0000u);
 }
 
 // mScalarInterpolator_release_references_and_clear(this) -> mActor_release_references(this), after which the word at +0xB4 is cleared.
@@ -120,34 +120,34 @@ GT_FUNCTION(0x089A07B0u, mScalarInterpolator_enlist_class, Word, (Game &game, u3
     GT_LOCAL(Object_08BF46AC_2, local_20, 0x20u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF47B4, text_08CA4A48, 0xB8u, 0x089A06E0u, 0x089A1CC4u, 0x089A0704u);
-    func_0897D534(game, &g_08CF47A4, text_08CA4A48, 0x089A16ACu, 0x089A1668u);
+    ClassRecord_enlist(game, &g_scalar_interpolator_class_record, text_08CA4A48, 0xB8u, 0x089A06E0u, 0x089A1CC4u, 0x089A0704u);
+    func_0897D534(game, &g_scalar_interpolator_alt_info, text_08CA4A48, 0x089A16ACu, 0x089A1668u);
     u32 first = method_08C8C510[0u];
     u32 second = g_08C8C514;
     local_20.f0 = first;
     local_20.f4 = second;
-    init_scalar_interpolator_member_node(game, &g_08CF4810, text_08CA4A5C, &local_20);
+    init_scalar_interpolator_member_node(game, &g_scalar_interpolator_member_node3, text_08CA4A5C, &local_20);
     first = method_08C8C508[0u];
     second = g_08C8C50C;
     local_18.f0 = first;
     local_18.f4 = second;
-    init_scalar_interpolator_member_node(game, &g_08CF4800, text_08CA4A68, &local_18);
+    init_scalar_interpolator_member_node(game, &g_scalar_interpolator_member_node2, text_08CA4A68, &local_18);
     first = method_08C8C500[0u];
     second = g_08C8C504;
     local_10.f0 = first;
     local_10.f4 = second;
-    init_scalar_interpolator_member_node(game, &g_08CF47F0, text_08CA4A74, &local_10);
+    init_scalar_interpolator_member_node(game, &g_scalar_interpolator_member_node1, text_08CA4A74, &local_10);
     func_0897D534(game, &g_08CF4794, text_08CA4A7C, 0x089A1608u, 0x089A15C4u);
     first = method_08C8C4F8[0u];
     second = g_08C8C4FC;
     local_8.f0 = first;
     local_8.f4 = second;
-    initialize_global_node_3(game, &g_08CF47E0, text_08CA4A5C, &local_8);
+    initialize_global_node_3(game, &g_scalar_interpolator_global_node2, text_08CA4A5C, &local_8);
     first = method_08C8C4F0[0u];
     second = g_08C8C4F4;
     local_0.f0 = first;
     local_0.f4 = second;
-    return initialize_global_node_3(game, &g_08CF47D0, text_08CA4A68, &local_0);
+    return initialize_global_node_3(game, &g_scalar_interpolator_global_node1, text_08CA4A68, &local_0);
 }
 
 // mVectorInterpolator_set_style_and_load_value with other constants:
@@ -244,12 +244,12 @@ GT_FUNCTION(0x089A0D00u, func_089A0D00, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089A0D08u, mScalarInterpolator_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_089D8A60(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089D8A60(game, out, &g_empty_holder);  // a holder that holds nothing
     mScalarInterpolator_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089A0D48u, mScalarInterpolator_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
-    func_089D8A60(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089D8A60(game, out, &g_empty_holder);  // a holder that holds nothing
     mScalarInterpolator_take_or_empty(game, out, source);
 }
 
@@ -289,7 +289,7 @@ GT_FUNCTION(0x089A0E24u, mScalarInterpolator_apply_interpolated_value, Void, (Ga
 
 GT_FUNCTION(0x089A1214u, mScalarInterpolator_destroy, Word, (Game &game, Ptr<mScalarInterpolator> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CCB3F0;
+    self->method_table = methods_of_mScalarInterpolator;
     self->second_method_table = methods_08CCB5DC;
     destroy_scalar_interpolator_elements(game, pointer_cast<Object_08BE5C0C>(self->records.begin), self->records.end, frame.at(0));
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->records.begin);
@@ -430,7 +430,7 @@ GT_FUNCTION(0x089A1F08u, mScalarInterpolator_new_object_2, Word, (Game &game, u3
 // shared, and String_free_block(cell - 0xC, sp) releases it. set_all_first_values(a0, $f12 = the float the value object left
 // at sp + 4) ends the function.
 GT_FUNCTION(0x089A22ECu, read_all_first_values, Word, (Game &game, Ptr<Object_089A0A40> self, Ptr<Object_089A22EC_1> argument_value)) {
-    constexpr u32 kEmptyHolder = &g_08D74FD0;
+    constexpr u32 kEmptyHolder = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     put(game, frame.at(0xCu), kEmptyHolder + 0xCu);
@@ -453,7 +453,7 @@ GT_FUNCTION(0x089A22ECu, read_all_first_values, Word, (Game &game, Ptr<Object_08
 }
 
 GT_FUNCTION(0x089A24E4u, mSBox_the_class, Word, (Game &game)) {
-    return g_08CF4834;
+    return g_sbox_class;
 }
 
 GT_FUNCTION(0x089A24F0u, mSBox_holder_class, Word, (Game &game)) {
@@ -463,20 +463,20 @@ GT_FUNCTION(0x089A24F0u, mSBox_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x089A24F8u, mSBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF4834 = result;
+    g_sbox_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089A251Cu, mSBox_forget_class, Word, (Game &game)) {
-    g_08CF4834 = 0u;
-    return ((data_08CFC834) & 0xFFFF0000u);
+    g_sbox_class = 0u;
+    return ((data_sbox_class_id) & 0xFFFF0000u);
 }
 
 // construct_box_base(this): the base constructor mBox_construct_2(this), then the vtables at +0x38 and +0x0;
 // mVectorInterpolator_release_references_and_clear_field(this) -> mActor_release_references(this), clearing +0xB4 after (as mScalarInterpolator_release_references_and_clear).
 GT_FUNCTION(0x089A2528u, construct_box_base, Void, (Game &game, Ptr<mBox> self)) {
     constexpr u32 kVtableAD00 = methods_08CBAD00;
-    constexpr u32 kVtableAAA8 = methods_08CBAAA8;
+    constexpr u32 kVtableAAA8 = methods_of_mSBox;
     {
         GT_FRAME(0x10u);
         (void)mBox_construct_2(game, self);
@@ -491,7 +491,7 @@ GT_FUNCTION(0x089A2564u, mSBox_construct, Void, (Game &game, Ptr<mSBox> value)) 
         const Ptr<mSBox> self = value;
         mBox_construct_2(game, pointer_cast<mBox>(self));
         self->second_method_table = methods_08CBAD00;
-        self->method_table = methods_08CBAAA8;
+        self->method_table = methods_of_mSBox;
     }
 }
 
@@ -520,7 +520,7 @@ GT_FUNCTION(0x089A2650u, mSBox_enlist_class, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF4820, text_08CA4B7C, 0x120u, 0x089A24F8u, 0x089A2B44u, 0x089A251Cu);
+        return ClassRecord_enlist(game, &g_sbox_class_record, text_08CA4B7C, 0x120u, 0x089A24F8u, 0x089A2B44u, 0x089A251Cu);
     }
     return 0xFFFFu;
 }
@@ -561,7 +561,7 @@ GT_FUNCTION(0x089A2764u, func_089A2764, Word, (Game &game, u32 target, u32 sourc
 GT_FUNCTION(0x089A2818u, mSBox_holder_from, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        func_08A0D868(game, self, &g_08CF6ED8);
+        func_08A0D868(game, self, &g_empty_holder);
     }
     return mSBox_take_or_empty(game, self, handle);
 }
@@ -570,7 +570,7 @@ GT_FUNCTION(0x089A2818u, mSBox_holder_from, Word, (Game &game, u32 self, u32 han
 GT_FUNCTION(0x089A2858u, mSBox_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        func_08A0D868(game, self, &g_08CF6ED8);
+        func_08A0D868(game, self, &g_empty_holder);
     }
     return mSBox_take_or_empty(game, self, handle);
 }
@@ -603,7 +603,7 @@ GT_FUNCTION(0x089A29A4u, mSBox_new_into, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x089A2A1Cu, mSBox_destroy_and_free, Void, (Game &game, Ptr<mSBox> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBAAA8;
+        self->method_table = methods_of_mSBox;
         self->second_method_table = methods_08CBAD00;
         mBox_destroy_2(game, pointer_cast<mBox>(self));
     }
@@ -611,7 +611,7 @@ GT_FUNCTION(0x089A2A1Cu, mSBox_destroy_and_free, Void, (Game &game, Ptr<mSBox> s
 }
 
 GT_FUNCTION(0x089A2B50u, mRootWindow_the_class, Word, (Game &game)) {
-    return g_08CF4860;
+    return g_root_window_class;
 }
 
 GT_FUNCTION(0x089A2B5Cu, mRootWindow_holder_class, Word, (Game &game)) {
@@ -621,13 +621,13 @@ GT_FUNCTION(0x089A2B5Cu, mRootWindow_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x089A2B64u, mRootWindow_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF4860 = result;
+    g_root_window_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089A2B88u, mRootWindow_forget_class, Word, (Game &game)) {
-    g_08CF4860 = 0u;
-    return ((data_08CFC860) & 0xFFFF0000u);
+    g_root_window_class = 0u;
+    return ((data_root_window_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089A2B94u, MRootWindow_fadein, Void, (Game &)) {
@@ -681,7 +681,7 @@ GT_FUNCTION(0x089A2FCCu, append_value_node, Word, (Game &game, Ptr<Object_089A2F
 // set_focused_widget(this, object): under kLinkLock, this's linked object (+0x144) is replaced — the old one
 // unflagged (mWidget_set_focus(old, 0)) and released, the new one flagged (1) and retained.
 GT_FUNCTION(0x089A301Cu, set_focused_widget, Void, (Game &game, Ptr<Object_08968668> self, Ptr<Object_08808D54> object)) {
-    constexpr u32 kLinkLock = &g_08CF4950;
+    constexpr u32 kLinkLock = &g_focused_widget_lock;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kLinkLock);
@@ -699,7 +699,7 @@ GT_FUNCTION(0x089A301Cu, set_focused_widget, Void, (Game &game, Ptr<Object_08968
 
 // reset_held_handle(this): the handle +0x150 is released (func_089F0AFC) and reset to a fresh func_089F09DC value.
 GT_FUNCTION(0x089A30D4u, reset_held_handle, Void, (Game &game, Ptr<Object_08968668> self)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     const Ptr<Object_089F0AF4> handle = self->held_handle;
     if (handle == 0u) return;
     GT_FRAME(0x20u);
@@ -712,7 +712,7 @@ GT_FUNCTION(0x089A30D4u, reset_held_handle, Void, (Game &game, Ptr<Object_089686
 
 // get_focused_widget(this) -> this->ptr144 when it and its +4 word are set, else NULL; under a lock.
 GT_FUNCTION(0x089A3130u, get_focused_widget, Word, (Game &game, Ptr<Object_08968668> self)) {
-    constexpr u32 kLinkLock = &g_08CF4950;
+    constexpr u32 kLinkLock = &g_focused_widget_lock;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kLinkLock);
     const Ptr<Object_08808D54> link = self->focused_widget;
@@ -740,7 +740,7 @@ GT_FUNCTION(0x089A324Cu, get_holder_object_flag, Word, (Game &game, u32, u32 sel
         if (object == 0u) gt_core_null_object_check(game);
         const u32 flag = call_pointer(game, object->f0->f3C, {object}).v0 != 0u ? 1u : 0u;
         result = flag;
-        g_08CF38F0 = flag;
+        g_global_flag = flag;
     }
     return result;
 }
@@ -830,7 +830,7 @@ GT_FUNCTION(0x089A34A0u, mRootWindow_take_or_empty, Word, (Game &game, u32 out, 
 }
 
 GT_FUNCTION(0x089A354Cu, mRootWindow_holder_from, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
-    func_089A274C(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089A274C(game, out, &g_empty_holder);  // a holder that holds nothing
     mRootWindow_take_or_empty(game, out, source);
 }
 

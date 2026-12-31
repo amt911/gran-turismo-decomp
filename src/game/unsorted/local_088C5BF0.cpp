@@ -52,7 +52,7 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
     const float half_time = hot::psp_mul(frame_time, 0.5f);
     owner->array = source->f18;
     u32 result = 0u;
-    for (u32 mode_address = data_08CDD1AC; mode_address != data_08CDD1B6; ++mode_address) {
+    for (u32 mode_address = data_track_line_mode_start; mode_address != data_track_line_mode_end; ++mode_address) {
         const u32 mode = *Ptr<u8>{mode_address};
         const Ptr<Object_088C544C_result> table = get_array_entry(game, owner, mode);
         if (table == 0u) continue;
@@ -247,12 +247,12 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
     }
     step_damped_value(game, object);
     if (func_0894E714(game) != 0u) {
-        const u32 kTable = &g_08CF2F0C;
+        const u32 kTable = &g_wheel_angle_state;
         const float half = 0.5f;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v2> item = get_indexed_state_member(game, object, lane);
             const float step = func_0895549C(game, object);
-            const u32 kind = table_08CDE0E8[item->fE9];
+            const u32 kind = table_record_kind_map[item->fE9];
             const bool direct = (kind ^ 1u) < 1u;
             const u32 pair_offset = static_cast<u32>(static_cast<s32>(lane) >> 1) << 2;
             const u32 mode = func_0894E714(game);
@@ -348,16 +348,16 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
             }
         }
     }
-    if (g_08CDE700 != 0u) {
-        const u32 kLimits = &g_08CF35F0;
+    if (g_wheel_angle_params != 0u) {
+        const u32 kLimits = &g_wheel_angle_limits;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v3> item = get_indexed_state_member(game, object, lane);
             const u32 pair = static_cast<u32>(static_cast<s32>(lane) >> 1);
             float wanted = hot::psp_mul(item->f74, record->angle_factor[pair]);
             const float input_base = record->base_angle[pair];
             func_08945ECC(game, object);
-            const float input = input_base + evaluate_curve_by_bisection(game, &g_08CF3614, 0.0f);
-            const float reduction = evaluate_curve_by_bisection(game, &g_08CF3630, input);
+            const float input = input_base + evaluate_curve_by_bisection(game, &g_wheel_angle_input_curve, 0.0f);
+            const float reduction = evaluate_curve_by_bisection(game, &g_wheel_angle_reduction_curve, input);
             // towards zero by the reduction, stopping there
             bool settled = false;
             if (0.0f <= wanted) {
@@ -368,7 +368,7 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
                 if (0.0f < wanted) { wanted = 0.0f; settled = true; }
             }
             if (!settled && wanted != 0.0f) {
-                const float factor = evaluate_curve_by_bisection(game, &g_08CF3644, input);
+                const float factor = evaluate_curve_by_bisection(game, &g_wheel_angle_factor_curve, input);
                 wanted = hot::psp_mul(wanted, factor);
                 const float bound = float_at(game, kLimits + 4u);
                 if (bound < wanted) wanted = bound;

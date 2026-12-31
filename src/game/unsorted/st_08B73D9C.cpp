@@ -69,9 +69,9 @@ GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key))
     if (key == 0u || *key == 0u) {
         return 0u;
     }
-    const Ptr<Object_08B76940_lock_word> lock_word = &g_08D72CEC;
+    const Ptr<Object_08B76940_lock_word> lock_word = &g_lock_word;
     const u32 token = platform::cpu_suspend_intr(game);
-    u32 slot = &g_08D72CF8;
+    u32 slot = &g_record_list_head;
     u32 node = Ptr<Object_08B76940_slot>(slot)->f0;
     lock_word->f0 = token;
     while (node != 0u) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key))
         slot = node + 0x14u;
         node = Ptr<Object_08B76940_next>(node)->f14.f0;
     }
-    slot = &g_08D72CF4;
+    slot = &g_frame_record_root;
     node = Ptr<Object_08B76940_slot_v2>(slot)->f0;
     while (node != 0u) {
         if ((Ptr<Object_08B76940_next_v2>(node)->f10 & 1u) != 0u) {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key))
 // Releases the object held in the global 0x08D72D08 through platform::free_partition_memory and clears the global.
 GT_FUNCTION(0x08B77A54u, free_heap_block_3, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B77A54_holder> holder = &g_08D72D08;
+    const Ptr<Object_08B77A54_holder> holder = &g_heap_block_holder;
     const u32 object = holder->f0;
     if (object == 0u) return;
     platform::free_partition_memory(game, object);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B7807Cu, flush_stream_2, Word, (Game &game, Ptr<Object_08B6197C_
             return status;
         }
     }
-    return for_each_live_record(game, g_08CE0E60, 0x08B7807Cu);
+    return for_each_live_record(game, g_default_thread_data, 0x08B7807Cu);
 }
 
 // Initializes the context (a0): its handler and counters, then registers the objects at +4, +8 and +0xC with 0x08B78360.
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08B78430u, initialize_standard_streams, Void, (Game &game, Ptr<Obj
 // a0 = where the error code goes; returns the reset record, or 0 with *a0 = 0xC.
 GT_FUNCTION(0x08B784B0u, allocate_stream_record, Word, (Game &game, Ptr<u32> error)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B784B0_global> global = pointer_cast<Object_08B784B0_global>(&g_08CE0E60);
+    const Ptr<Object_08B784B0_global> global = pointer_cast<Object_08B784B0_global>(&g_default_thread_data);
     Ptr<Object_08B35E30> context = global->f0;
     if (context->initialized == 0u) {
         initialize_standard_streams(game, context);

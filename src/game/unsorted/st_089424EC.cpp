@@ -36,7 +36,7 @@ GT_FUNCTION(0x0894499Cu, add_to_channel_level, Void, (Game &game, Ptr<Car> table
     const u32 index = static_cast<u32>(channel) - 1u;
     const Ptr<Object_0894499C_cell> cell = levels + index;
     const u32 level = static_cast<u32>(cell->f540);
-    const u32 rate = static_cast<u32>(s8_at(game, table_08CF2AE0 + index));
+    const u32 rate = static_cast<u32>(s8_at(game, table_channel_rates + index));
     const s32 sum = signed_of(level + rate * weight);
     s32 limit, floor;
     if (index == 1u) {
@@ -44,8 +44,8 @@ GT_FUNCTION(0x0894499Cu, add_to_channel_level, Void, (Game &game, Ptr<Car> table
         limit = signed_of(record->f17);
         floor = signed_of(record->channel_floor);
     } else {
-        limit = table_08CF2AE8[index];
-        floor = table_08CF2AF0[index];
+        limit = table_channel_upper_limits[index];
+        floor = table_channel_lower_limits[index];
     }
     const s32 larger = sum > floor ? sum : floor;
     cell->f540 = static_cast<u32>(limit < sum ? limit : larger);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08947918u, compute_first_pair_slip_factor, Float, (Game &game, Ptr
 // Adds `amount`, scaled by the global factor at 0x08CF2EC0, to the signed byte at +0x77D of the car's state, clamped to
 // -100..100.
 GT_FUNCTION(0x08947B50u, add_to_feedback_level, Void, (Game &game, Ptr<Car> car, float amount)) {
-    const float factor = g_08CF2EC0;
+    const float factor = g_feedback_level_factor;
     const Ptr<Object_0893F010_base> block = address_of(car->state->f778);
     const u32 previous = static_cast<u32>(s8_at(game, block + 5u));
     const u32 delta = static_cast<u32>(gt::trunc_word(psp_mul(factor, amount)));

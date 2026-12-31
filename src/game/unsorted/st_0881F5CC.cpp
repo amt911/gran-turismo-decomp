@@ -34,7 +34,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_006(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator_slot) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator_slot});
     }
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0881FDECu, register_module_class, Void, (Game &game, Ptr<Object_08
     object_slot = object;
     Holder_copy(game, &holder, address_of(object_slot));
     Symbol_release(game, &name.symbol);
-    Ptr<Object_0881FDEC_entry> entry = &g_08C87E34;
+    Ptr<Object_0881FDEC_entry> entry = &g_module_class_entry;
     if (entry->f0 != 0u) {
         do {
             const Ptr<Object_08808D54> target = holder;
@@ -147,15 +147,15 @@ GT_FUNCTION(0x08820404u, get_row_object_array, Void, (Game &game, u32 result, s3
     GT_LOCAL(u32, array, 4u);
     ArrayObject_make(game, &array, wanted);
     const u32 base = row->fC;
-    const s32 rows = s32_at(game, &g_08CE2AD0);
+    const s32 rows = s32_at(game, &g_entry_array_count);
     s32 first = signed_of(start + base);
     if (first < 0) first = 0;
     if (first >= rows) first = signed_of(static_cast<u32>(rows) - 1u);
     for (s32 i = 0; i < signed_of(wanted); ++i) {
-        const u32 total = g_08CE2AD0;
+        const u32 total = g_entry_array_count;
         u32 index = static_cast<u32>(i) + static_cast<u32>(first);
         if (signed_of(index) >= signed_of(total)) index = total - 1u;
-        const Ptr<Object_08820404_entry> table = g_08CE2ACC;
+        const Ptr<Object_08820404_entry> table = g_entry_array;
         const Ptr<Object_08820404_entry> entry = table + index * 16u;
         const u32 slot = word(game, array + 0x14u) + static_cast<u32>(i) * 4u;
         adhoc_new_long_object(game, &element, table, entry->f0, entry->f4);
@@ -186,15 +186,15 @@ GT_FUNCTION(0x088205BCu, make_random_car_list, Void, (Game &game, u32 result, s3
     GT_LOCAL(u32, array, 4u);
     ArrayObject_make(game, &array, wanted);
     const u32 base = row->fC;
-    const s32 rows = s32_at(game, &g_08CE2AD0);
+    const s32 rows = s32_at(game, &g_entry_array_count);
     s32 first = signed_of(start + base);
     if (first < 0) first = 0;
     if (first >= rows) first = signed_of(static_cast<u32>(rows) - 1u);
     for (s32 i = 0; i < signed_of(wanted); ++i) {
-        const u32 total = g_08CE2AD0;
+        const u32 total = g_entry_array_count;
         u32 index = static_cast<u32>(i) + static_cast<u32>(first);
         if (signed_of(index) >= signed_of(total)) index = total - 1u;
-        const Ptr<Object_088205BC_entry> entry = g_08CE2ACC + index * 16u;
+        const Ptr<Object_088205BC_entry> entry = g_entry_array + index * 16u;
         const u32 raw = count_entries_for_database_id(game, entry->f0, entry->f4);
         const float scaled = get_random_scaled_float(game, static_cast<float>(signed_of(raw)));
         const u32 number = static_cast<u32>(gt::trunc_word(scaled));
@@ -265,7 +265,7 @@ GT_FUNCTION(0x0882222Cu, register_structure_with_float, Void, (Game &game, Ptr<O
     Symbol_from_text(game, &name, text_08C99730);
     stType_construct_5(game, pointer_cast<Object_08A52660>(child), address_of(name));
     Symbol_release(game, &name.symbol);
-    child->method_table = methods_08CB8110;
+    child->method_table = methods_of_stFloat;
     child_slot = child;
     Holder_copy_6(game, address_of(child_holder), address_of(child_slot));
     define_member(game, list, &child_name.symbol, &child_holder, 4u, 0u);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x0882222Cu, register_structure_with_float, Void, (Game &game, Ptr<O
     const Ptr<Object_08808D54> owner = self->f0;
     if (owner == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&list_holder));
-    g_08CE2B1C = list_holder;
+    g_float_structure_class = list_holder;
     gt_core_holder_destroy(game, &list_holder);
 }
 

@@ -137,7 +137,7 @@ GT_FUNCTION(0x08BD4724u, Class_08CC54A8_apply_selected_track_entries, Void, (Gam
     GT_LOCAL(Object_08BD2EB4_1, local_0, 0u);
     const u32 code = func_08BD2DC4(game, target, static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, self + 0x14u)))));
     if (self->kind != 1u) {
-        const u32 index = self->entry_index;
+        const u32 index = self->fC;
         const Ptr<Object_08AF7FF8_1> holder = self->holder;
         if (signed_of(index) < 0) {
             run_all_track_entries(game, holder->header, holder, code);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08BD4724u, Class_08CC54A8_apply_selected_track_entries, Void, (Gam
     erase_8byte_element_range(game, pointer_cast<Object_08BD3210>(block), pointer_cast<Object_08BD319C>(block->begin), pointer_cast<Object_08BD3210_2>(block->end));
     put(game, frame.at(0x20u), get_object_direction(game, frame.at(4u), target, 0u));
     const Ptr<Object_088853F0_1> table = self->holder->header;
-    const u32 only = self->entry_index;
+    const u32 only = self->fC;
     if (signed_of(only) < 0) {
         u32 entry = table->entries;
         const Ptr<Object_08BD4724_end> end = entry + table->entry_count * 0x30u;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08BD48FCu, Class_08CC54A8_append_selected_entry_values, Word, (Gam
     const u32 key_byte = static_cast<u32>(s8_at(game, self + 0x14u));
     const Ptr<Object_08AF7FF8_1> holder = self->holder;
     const u32 key = func_08BD2DDC(game, argument_value, key_byte);
-    const u32 index = self->entry_index;
+    const u32 index = self->fC;
     const Ptr<Object_088853F0_1> object = holder->header;
     if (static_cast<s32>(index) >= 0) {
         if ((result = is_entry_allowed_for_kind(game, object, key, index)) == 0u) return result;

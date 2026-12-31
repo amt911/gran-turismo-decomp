@@ -75,10 +75,10 @@ GT_FUNCTION(0x08ABA064u, Class_08CD5FB8_construct_2, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x10u);
     self->method_table = methods_08CD5FB8;
     const Ptr<Object_08AB9F60_node> node = address_of(self->node);
-    const u32 previous = g_08D77180;
+    const u32 previous = g_pending_items_list_head;
     node->f4 = self;
     node->f0 = previous;
-    g_08D77180 = node;
+    g_pending_items_list_head = node;
     func_08C3C138(game, address_of(self->fC), self);
     self->fC.key[0u] = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;

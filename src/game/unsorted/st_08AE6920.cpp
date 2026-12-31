@@ -46,20 +46,20 @@ GT_FUNCTION(0x08AE91CCu, merge_voice_group_flags, Void, (Game &game, Ptr<Object_
 
 // index = record index: returns the signed byte at record+4 (record = table[index], 56 bytes each).
 GT_FUNCTION(0x08AE9EB8u, get_record_signed_byte, Word, (Game &game, u32 index)) {
-    const Ptr<Object_08AE9EB8_record> record = g_08D40A3C + index * 56u;
+    const Ptr<Object_08AE9EB8_record> record = g_level_record_table + index * 56u;
     return static_cast<u32>(record->f4);
 }
 
 // index = record index: returns the 64-bit field at record+0x28 (record = table[index], 56 bytes each).
 GT_FUNCTION(0x08AE9ED8u, get_record_long_value, DoubleWord, (Game &game, u32 index)) {
-    const Ptr<Object_08AE9ED8_record> record = g_08D40A3C + index * 56u;
+    const Ptr<Object_08AE9ED8_record> record = g_level_record_table + index * 56u;
     return pair(record->f28, record->f2C);
 }
 
 // When the global at 0x08D41AC4 is set: 0x08AD85C8 on the word at its +4, then clear the global and its +4 and +8 words.
 GT_FUNCTION(0x08AEA0A4u, release_global_buffer, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEA0A4_slot> slot = &g_08D41AC4;
+    const Ptr<Object_08AEA0A4_slot> slot = &g_global_buffer_slot;
     const u32 value = slot->f0;
     if (value != 0u) {
         call_hook_if_non_null(game, slot->f4);
@@ -72,13 +72,13 @@ GT_FUNCTION(0x08AEA0A4u, release_global_buffer, Void, (Game &game)) {
 // Calls platform::signal_semaphore(word at 0x08D41ADC, 1).
 GT_FUNCTION(0x08AEB798u, signal_global_semaphore, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return platform::signal_semaphore(game, g_08D41ADC, 1);
+    return platform::signal_semaphore(game, g_global_semaphore, 1);
 }
 
 // Calls platform::unlock_lw_mutex(0x08D41AE0, 1).
 GT_FUNCTION(0x08AEB7E4u, unlock_global_mutex, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return platform::unlock_lw_mutex(game, data_08D41AE0, 1);
+    return platform::unlock_lw_mutex(game, data_global_mutex, 1);
 }
 
 // For a non-null self whose first word is non-negative, platform::delete_semaphore runs on that word; then 0x08AD85C8 runs on self.

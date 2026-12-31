@@ -41,7 +41,7 @@ namespace {
 // string is left alone). `sink` is the stack byte that the deallocation takes.
 static void release_string_567(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sink) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, sink});
 }
@@ -61,7 +61,7 @@ using namespace st_0899CA9C;
 GT_FUNCTION(0x0899CA9Cu, mScriptEvent_destroy_2, Word, (Game &game, Ptr<mScriptEvent> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBCAB0;
+        self->method_table = methods_of_mScriptEvent;
         gt_core_holder_destroy(game, self + 0x28u);
         gt_core_holder_destroy(game, address_of(self->holder));
         const Ptr<Object_08B88858_result> held = self->f20;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x0899D908u, mScaleBar_construct, Void, (Game &game, Ptr<mScaleBar> 
     construct_box_base(game, pointer_cast<mBox>(self));
 
     const u32 flags = with_bit_field(self->flags | 3u, 0u, 2u, 5u);
-    self->method_table = methods_08CCB5F8;
+    self->method_table = methods_of_mScaleBar;
     self->secondary_method_table = methods_08CCB850;
     self->flags = flags;
     self->high_value = 100.0f;
@@ -237,7 +237,7 @@ GT_FUNCTION(0x089A5614u, load_and_cache_by_key, Word, (Game &game, Ptr<Object_08
 // three strings at +0x130, +0x12C and +0x128 and ends with the base destructor 0x089A29E4.
 GT_FUNCTION(0x089A5AB0u, mRootWindow_destroy, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
-    self->method_table = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    self->method_table = pointer_cast<Object_089BC2CC_table>(methods_of_mRootWindow);
     self->secondary_method_table = methods_08CBAF78;
     destroy_holder_tree(game, address_of(self->tree), self->tree.root);
     destroy_weak_ref_tree(game, self + 0x154u, word(game, self + 0x15Cu));
@@ -257,7 +257,7 @@ GT_FUNCTION(0x089A5AB0u, mRootWindow_destroy, Word, (Game &game, Ptr<Object_0896
 GT_FUNCTION(0x089A5DD0u, mRootWindow_construct_2, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
     construct_box_base(game, pointer_cast<mBox>(self));
-    self->method_table = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    self->method_table = pointer_cast<Object_089BC2CC_table>(methods_of_mRootWindow);
     self->secondary_method_table = methods_08CBAF78;
     self->mode = 0u;
     self->focus_flags = 0u;
@@ -266,10 +266,10 @@ GT_FUNCTION(0x089A5DD0u, mRootWindow_construct_2, Word, (Game &game, Ptr<Object_
     u32 mode = with_bit_field(word(game, self + 0x138u), 0u, 0u, 4u) | 0x10u;
     mode = with_bit_field(mode, 0u, 5u, 2u);
     put(game, self + 0x138u, mode);
-    self->f130 = &g_08D74FDC;
-    self->playback_name = &g_08D74FDC;
+    self->f130 = &g_empty_string_table;
+    self->playback_name = &g_empty_string_table;
     put(game, self + 0x134u, 0u);
-    const u32 flag = g_08CF38F0;
+    const u32 flag = g_global_flag;
     const Ptr<Object_08BF5ADC> ring = address_of(self->focus_list);
     self->focus_list.next = ring;
     mode = with_bit_field(with_bit_field(mode, flag, 7u, 1u) | 0x100u, 0u, 9u, 1u);
@@ -278,7 +278,7 @@ GT_FUNCTION(0x089A5DD0u, mRootWindow_construct_2, Word, (Game &game, Ptr<Object_
     self->focused_widget = 0u;
     self->tooltip_face = 0u;
     self->f14C = 0u;
-    func_089F09DC(game, address_of(self->held_handle), &g_08CF6ED8);
+    func_089F09DC(game, address_of(self->held_handle), &g_empty_holder);
 
     const Ptr<Object_08BF738C> tree = self + 0x154u;
     const Ptr<Object_08BF7980> other_tree = address_of(self->tree);

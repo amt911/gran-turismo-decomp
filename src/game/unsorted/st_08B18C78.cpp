@@ -87,12 +87,12 @@ GT_FUNCTION(0x08B19FF4u, release_queued_reference, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B1AB08u, request_shutdown, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, &g_08D689E4);
-        const u32 flag = g_08D68A2E;
-        g_08D68A2D = 1u;
+        gt_libc_page_heap_heap_lock(game, &g_shutdown_lock);
+        const u32 flag = g_shutdown_hold_flag;
+        g_shutdown_requested = 1u;
         if (flag == 0u) run_shutdown_callbacks(game);
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08D689E4));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_shutdown_lock));
 }
 
 // Resets the object's members and the words at +0x84..+0x90, then tail-calls 0x08B1AFF4(object+0x98, a1 as left, 0x411A, 0).

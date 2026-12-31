@@ -20,7 +20,7 @@ namespace {
 // Releases the text block whose data is at `data`, leaving the empty string in v0; a positive reference count
 // keeps it, otherwise the block header is freed.
 static void release_text(Game &game, u32 data) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
     low_word_before(game, kEmptyString);
     if (header == kEmptyString) return;
@@ -41,8 +41,8 @@ GT_FUNCTION(0x08A625E8u, Class_08CD2A48_read_symbols_and_names, Void, (Game &gam
     visible.set(3u, self + 0x18u);
     visible.set(4u, address_of(text));
     read_symbol_vector(game, address_of(self->symbols), stream);
-    visible.set(5u, &g_08D74FD0);
-    text = &g_08D74FDC;
+    visible.set(5u, &g_empty_string_sentinel);
+    text = &g_empty_string_table;
     GT_LOCAL(Object_08A69654, first, 8u);
     visible.set(0u, address_of(first));
     read_versioned_string(game, stream, &text);

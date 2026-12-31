@@ -41,8 +41,8 @@ u32 register_block_016(Game &game, u32 output, u32 handle, u32 list_address, u32
     make_record_object(game, handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (output != handle) gt_core_holder_reset(game, output, word(game, handle));
     gt_core_holder_destroy(game, handle);
-    const u32 count = g_08CE2CEC + 1u;
-    g_08CE2CEC = count;
+    const u32 count = g_setting_info_count + 1u;
+    g_setting_info_count = count;
     return count;
 }
 
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
     block->f8 = word_8;
     block->f10 = word_10;
     block->f14 = word_14;
-    return register_block_016(game, output, address_of(local_0), table_08CE2CF0, block);
+    return register_block_016(game, output, address_of(local_0), table_wing_setting_descriptor, block);
 }
 
 // update_node_tree(this, x): inherits the low flag bits from its owner (func_08965CE0) when bit 12 of +0xE0
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
     gt_core_holder_destroy(game, second_result);
     const u32 text = word(game, output_pointer);
     registers.set(0u, text - 0xCu);
-    if (text - 0xCu != &g_08D74FD0) {
+    if (text - 0xCu != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, text - 0xCu);
         }

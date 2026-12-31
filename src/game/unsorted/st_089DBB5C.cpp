@@ -40,7 +40,7 @@ using namespace st_089DBB5C;
 
 // Tail jump to 0x089DB7D0 with the word at 0x08CF5330.
 GT_FUNCTION(0x089DBB5Cu, mImageShape_fill_class, Word, (Game &game)) {
-    return mImageShape_register_members(game, g_08CF5330);
+    return mImageShape_register_members(game, g_m_image_shape_class);
 }
 
 // Tail jump to 0x089DFAD4 with arguments 1 and 0xFFFF.
@@ -59,13 +59,13 @@ GT_FUNCTION(0x089E0080u, mImageFace_enlist_at_end, Word, (Game &game)) {
 GT_FUNCTION(0x089E2210u, mImageFace_construct, Void, (Game &game, Ptr<mImageFace> self)) {
     GT_FRAME(0x10u);
     mColorFace_construct_2(game, pointer_cast<Object_089E1F4C>(self));
-    self->method_table = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    self->method_table = pointer_cast<Object_08966878_0>(methods_of_mImageFace);
     u32 flags = self->flags;
     flags = with_bit_field(flags, 0u, 3u, 3u);
     flags |= 0x46u;
     flags = with_bit_field(flags, 0u, 7u, 3u);
     self->secondary_method_table = methods_08CBC71C;
-    const u32 shared = &g_08D74FDC;
+    const u32 shared = &g_empty_string_table;
     self->shadow_path = shared;
     self->flags = flags;
     self->image_path = shared;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089E2210u, mImageFace_construct, Void, (Game &game, Ptr<mImageFace
     self->column_count = 1u;
     self->current_column = 0u;
     self->current_row = 0u;
-    for (u32 member = 0x20Cu; member <= 0x220u; member += 4u) func_089E4C14(game, self + member, &g_08CF6ED8);
+    for (u32 member = 0x20Cu; member <= 0x220u; member += 4u) func_089E4C14(game, self + member, &g_empty_holder);
     self->texture_bottom_2 = 1.0f;
     self->f224 = 1u;
     self->f228 = 0u;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x089E2210u, mImageFace_construct, Void, (Game &game, Ptr<mImageFace
 
 // Tail jump to 0x089E2860 with the word at 0x08CF5474.
 GT_FUNCTION(0x089E2DA4u, mImageFace_fill_class, Word, (Game &game)) {
-    return mImageFace_register_members(game, g_08CF5474);
+    return mImageFace_register_members(game, g_m_image_face_class);
 }
 
 // Tail jump to 0x089E519C with arguments 1 and 0xFFFF.

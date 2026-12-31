@@ -27,7 +27,7 @@ using namespace structured;
 // object (a0), after releasing the temporary std::string the reader left in the frame.
 GT_FUNCTION(0x089727C0u, mWidget_load_detach_parent, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089727C0_1> stream)) {
     GT_FRAME(0x30u);
-    const u32 empty_rep = &g_08D74FD0;
+    const u32 empty_rep = &g_empty_string_sentinel;
     VisibleRegisters visible(game);
     visible.set(0u, empty_rep);
     visible.set(2u, object);

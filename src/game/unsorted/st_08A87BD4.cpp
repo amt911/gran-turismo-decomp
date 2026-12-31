@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A88F54u, hFileStream_seek_and_reset_buffer, Word, (Game &game, P
 GT_FUNCTION(0x08A8A464u, hElementVariable_get_element_value, Word, (Game &game, Ptr<hElementVariable> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A8A464_child> child = self->element_value;
+    const Ptr<Object_08A8A464_child> child = self->f18;
     if (child == 0u) gt_core_null_object_check(game);
     call_virtual(game, child, 0x70u, {address_of(local_0), child, self + 0x1Cu});
     if (out != address_of(local_0)) {

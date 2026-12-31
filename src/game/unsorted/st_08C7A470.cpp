@@ -25,7 +25,7 @@ GT_FUNCTION(0x08C7A470u, construct_virtual_base_file_stream, Word, (Game &game, 
     IosBase_construct(game, pointer_cast<Object_08B6534C>(ios));
 
     // Construction vtables from the table of vtables, placed at the virtual-base offsets each of them names.
-    const Ptr<Object_08C7A470_vtables> vtables = &g_08CDC420;
+    const Ptr<Object_08C7A470_vtables> vtables = &g_file_stream_vtables;
     const u32 second = vtables->f8;
     const u32 first = vtables->f4;
     const u32 third = vtables->f10;

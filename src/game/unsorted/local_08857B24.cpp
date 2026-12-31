@@ -41,12 +41,12 @@ GT_FUNCTION(0x08857B24u, construct_argument_node_with_flag, Word, (Game &game, P
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->interface_objects[0u].begin = methods_08CBD238;
+    self->interface_objects[0u].begin = methods_of_mCarParameter;
     const Ptr<Object_0881AFA0_1> node = static_cast<u32>(operator_new(game, 8u));
     copy_mcar_parameter_object(game, node, argument_value, flag);
     self->interface_objects[1u].begin = pointer_cast<u32>(node);
-    (void)(result = singleton_once(game, &g_08D751E0, &g_08D751E8, methods_08CBF2D8));
-    self->interface_objects[1u].end = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
+    (void)(result = singleton_once(game, &g_08D751E0, &g_car_parameter_methods, methods_08CBF2D8));
+    self->interface_objects[1u].end = pointer_cast<Object_08B859C4_1>(&g_car_parameter_methods);
     return result;
 }
 

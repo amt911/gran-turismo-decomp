@@ -79,7 +79,7 @@ GT_FUNCTION(0x08933868u, is_second_id_unset, Word, (Game &game, Ptr<Object_08933
 
 // Takes the block held by the global at 0x08CF2968, clears the global and passes the block on to 0x08B64654.
 GT_FUNCTION(0x0893388Cu, func_0893388C, Void, (Game &game)) {
-    const Ptr<Object_0893388C_global> global = &g_08CF2968;
+    const Ptr<Object_0893388C_global> global = &g_session_object;
     const u32 block = global->f0;
     global->f0 = 0u;
       // the high half of the global's address

@@ -69,11 +69,11 @@ GT_FUNCTION(0x08995188u, mScrollRange_enlist_class, Word, (Game &game, u32 initi
     GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF44A8, text_08CA4210, 0x130u, 0x08994FA4u, 0x08995894u, 0x08994FC8u);
-    func_0897D534(game, &g_08CF4498, text_08CA4210, 0x08995A58u, 0x08995A14u);
-    call_with_constant_pair(game, method_08C8C1B4, frame.at(0x10u), data_08CF44E4, text_08CA4220);
-    call_with_constant_pair(game, method_08C8C1AC, frame.at(8u), data_08CF44D4, text_08CA422C);
-    return call_with_constant_pair(game, method_08C8C1A4, frame.at(0u), data_08CF44C4, text_08CA423C);
+    ClassRecord_enlist(game, &g_scroll_range_class_record, text_08CA4210, 0x130u, 0x08994FA4u, 0x08995894u, 0x08994FC8u);
+    func_0897D534(game, &g_scroll_range_registry_entry, text_08CA4210, 0x08995A58u, 0x08995A14u);
+    call_with_constant_pair(game, method_08C8C1B4, frame.at(0x10u), data_scroll_range_constant_3, text_08CA4220);
+    call_with_constant_pair(game, method_08C8C1AC, frame.at(8u), data_scroll_range_constant_2, text_08CA422C);
+    return call_with_constant_pair(game, method_08C8C1A4, frame.at(0u), data_scroll_range_constant_1, text_08CA423C);
 }
 
 } // namespace gt::game

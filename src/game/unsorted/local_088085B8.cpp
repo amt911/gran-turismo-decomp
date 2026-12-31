@@ -32,7 +32,7 @@ u32 send_value_636(Game &game, u32 handle, u32 value) {
     put(game, frame.at(0u), value);
     low_word_before(game, value);
     const s32 answer = platform::ioctl(game, handle, 0x03416102u, frame.at(0u), 4, 0u, 0);
-    if (answer < 0) g_08D68CF8 = 7u;
+    if (answer < 0) g_usb_send_state = 7u;
     return answer;
 }
 

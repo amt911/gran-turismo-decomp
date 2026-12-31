@@ -117,17 +117,17 @@ GT_FUNCTION(0x08A0F344u, mActor_dispatch_action_by_mode, Word, (Game &game, Ptr<
 
 // Builds, once, the table of 14 pairs from the (index, a, b) triples; returns the flag byte if already built, else 1.
 GT_FUNCTION(0x08B4956Cu, build_language_table, Word, (Game &game)) {
-    if (g_08D69598 != 0u) return 0x08D70000u;
-    Ptr<Object_08B4956C_triple> triple = &g_08C9550C;
+    if (g_language_table_is_ready != 0u) return 0x08D70000u;
+    Ptr<Object_08B4956C_triple> triple = &g_language_table_triple;
     for (u32 i = 0u; i != 14u; ++i, ++triple) {
         const u32 index = triple->f0;
         const u32 first = triple->f4;
         const u32 second = triple->f8;
-        const Ptr<Object_08B4956C_entry> entry = index * 8u + data_08D69528;
+        const Ptr<Object_08B4956C_entry> entry = index * 8u + data_language_table;
         entry->f4 = second;
         entry->f0 = first;
     }
-    g_08D69598 = 1u;
+    g_language_table_is_ready = 1u;
     return 1u;
 }
 

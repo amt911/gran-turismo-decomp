@@ -32,7 +32,7 @@ namespace {
 // The empty string at 0x08D74FD0 is never counted. `allocator` is the stack byte handed to the free routine.
 static void release_string_060(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const u32 uses = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
     if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
@@ -218,7 +218,7 @@ GT_FUNCTION(0x0898CC60u, mTextFace_line_height, Word, (Game &game, u32 destinati
 GT_FUNCTION(0x0898D6D8u, mTextFace_destroy, Word, (Game &game, Ptr<Object_08969B48> object)) {
     GT_FRAME(0x30u);
     const u32 title = object->text;
-    object->method_table = methods_08CBC030;
+    object->method_table = methods_of_mTextFace;
     object->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     release_string_060(game.rt, game.ctx, title, frame.at(3u));
     gt_core_holder_destroy(game, address_of(object->name_string));
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0898DDB8u, draw_log_lines, Void, (Game &game, Ptr<mTextBoxFace> lo
         } while (height < signed_of(log->content_count));
     }
     if (height <= 0) return;
-    const Ptr<Object_08A4CDD8> renderer = g_08CF68E8;
+    const Ptr<Object_08A4CDD8> renderer = g_game_global;
     const s32 space = signed_of(log->content_count - static_cast<u32>(height));
     const float line = renderer->line_height + 14.0f;
     const float y = psp_mul(psp_mul(line, renderer->y_scale), static_cast<float>(space)) + log->y_position;

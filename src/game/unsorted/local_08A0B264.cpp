@@ -24,7 +24,7 @@ namespace {
 // Drops one reference of the string whose characters start at `text`; the shared empty string is left alone.
 // False when it was that empty string.
 bool release_characters(Game &game, u32 text) {
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     const u32 rep = text - 0xCu;
     if (rep == kEmpty) return false;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A0B264u, Class_08CCE190_read_colour_attribute, Void, (Game &game
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_38, 0x38u);
     GT_LOCAL(u32, local_3C, 0x3Cu);
-    constexpr u32 kEmptyText = &g_08D74FDC;
+    constexpr u32 kEmptyText = &g_empty_string_table;
     GT_LOCAL(u32, token, 0x40u);
     const u32 values = frame.at(0x44u);
     if (attribute_is(game, self + 4u, text_08CA924C, frame.at(0x34u), frame.at(0x20u), frame.at(0x10u), address_of(local_3C), address_of(local_38))) {

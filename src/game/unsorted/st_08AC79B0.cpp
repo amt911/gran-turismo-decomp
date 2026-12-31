@@ -49,7 +49,7 @@ GT_FUNCTION(0x08ACBFF0u, request_infrastructure_status, Word, (Game &game, Ptr<O
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08ACB788_1, local_0, 0u);
     if (func_08B319A4(game) == 0u) {
-        const u32 locked = Class_08CDA730_switch_network_mode(game, &g_08D69170, 1u);
+        const u32 locked = Class_08CDA730_switch_network_mode(game, &g_network_manager, 1u);
         if (locked == 0u) return 0u;
     }
     if (initialize_record_from_global_table(game, self, pointer_cast<Object_08ACB910_1>(&local_0)) == 0u) {
@@ -144,15 +144,15 @@ GT_FUNCTION(0x08AD0C9Cu, Class_08CD6BF8_load_named_resources, Word, (Game &game,
 // answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
 GT_FUNCTION(0x08AD9E74u, get_active_entry, Word, (Game &game, u32 index, u32 complain)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AD9E74_table> table = pointer_cast<Object_08AD9E74_table>(&g_08D405FC);
+    const Ptr<Object_08AD9E74_table> table = pointer_cast<Object_08AD9E74_table>(&g_entry_system_state);
     if (signed_of(index) >= 0 && signed_of(table->f28 - 1u) >= signed_of(index)) {
         const Ptr<Object_08AD9E74_result> entry = table->f24 + index * 0x58u;
         if ((entry->fC & 0x1u) != 0u) {
             return entry;
         }
     }
-    if (complain != 0u && (g_08CDFB3C->f0 & 0x2u) != 0u) {
-        log_formatted_message(game, g_08CDFB44, text_08C90B68, 0x6Cu, text_08C90B74, complain, index);
+    if (complain != 0u && (g_log_flags->f0 & 0x2u) != 0u) {
+        log_formatted_message(game, g_log_target, text_08C90B68, 0x6Cu, text_08C90B74, complain, index);
     }
     return 0u;
 }

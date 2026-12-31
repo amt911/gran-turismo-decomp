@@ -23,7 +23,7 @@ static float magnitude_zr902(float value) { return value < 0.0f ? -value : value
 // Gain for an extent past the table's limit: 1 up to the limit, then a ramp towards the upper bound that goes down to 0
 // (mode word set) or up to 2 (mode word clear).
 static float gain_curve_zr902(Runtime &rt, float extent, u32 limit_offset, u32 mode_offset, u32 high_offset) {
-    const u32 table = &g_08CF2F54;
+    const u32 table = &g_yaw_ratio_target;
     const float limit = float_at(rt, table + limit_offset);
     if (!(limit < extent)) return 1.0f;
     const u32 falling = word(rt, table + mode_offset);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
     const Ptr<CarRecord> car = self->record;
     const Ptr<CarState> data = self->state;
     const u32 kind = car->vehicle_state.drivetrain_type;
-    bool limited = g_08CF2F54->f0 != 0u;
+    bool limited = g_yaw_ratio_target->f0 != 0u;
     const float scale = data->speed;
     if (kind == 0xBu) limited = true;
     local_0 = out_span;
@@ -83,8 +83,8 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
         float current = data->steering_range;
         const u32 boosted = is_feedback_switch_on(game, self);
         if (boosted != 0u) {
-            if (0.0f < current * input) current = current + psp_mul(input, g_08CF2F58);
-            else current = current + psp_mul(input, g_08CF2F5C);
+            if (0.0f < current * input) current = current + psp_mul(input, g_yaw_gain_positive);
+            else current = current + psp_mul(input, g_yaw_gain_negative);
         }
 
         const float sine = compute_tangent(game, current * 0.5f);
@@ -120,14 +120,14 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
                 const float extent = magnitude_zr902(scale * (limit_span - ratio) * 4.0f / total);
                 gain = gain_curve_zr902(game, extent, 0x1Cu, 0x18u, 0x20u);
             } else {
-                const u32 mode = g_08CF2F78;
+                const u32 mode = g_yaw_ratio_mode;
                 gain = limit_span / ratio;
                 if (mode != 0u) {
                     const float raw = magnitude_zr902(ratio * scale * 4.0f / total);
-                    const float low = g_08CF2F7C;
+                    const float low = g_yaw_ratio_low;
                     float curve = 0.0f;
                     if (!(raw < low)) {
-                        const float high = g_08CF2F80;
+                        const float high = g_yaw_ratio_high;
                         if (high < raw) curve = 1.0f;
                         else curve = (raw - low) / (high - low);
                     }

@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B3177Cu, update_matching_session, Void, (Game &game, Ptr<Object_
 // build_rotation_y(m, f12 = angle): m = the rotation by the angle about the second axis, built directly (the start of
 // rotate_about_y without its input matrix; coefficients at 0x08CB69F0), stored C030, C000, C010, C020.
 GT_FUNCTION(0x08B4F174u, build_rotation_y, Word, (Game &game, Ptr<Object_0886CBE8_1> matrix, float angle)) {
-    rotation_start(game, matrix, angle, data_08CB69F0, false);
+    rotation_start(game, matrix, angle, data_rotation_y_start_constants, false);
     binary_from_source(game, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
     vfpu::prefix(game.ctx, 0u, 0x4A001u);
     vfpu::unary(game.ctx, 0u, 0x00u, 0x04u, 4u);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08B4F174u, build_rotation_y, Word, (Game &game, Ptr<Object_0886CBE
     vfpu::store_quad(game.rt, game.ctx, 0u, matrix);
     vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x10u);
     vfpu::store_quad(game.rt, game.ctx, 2u, matrix + 0x20u);
-    return lui_of(data_08CB69F0);
+    return lui_of(data_rotation_y_start_constants);
 }
 
 } // namespace gt::game

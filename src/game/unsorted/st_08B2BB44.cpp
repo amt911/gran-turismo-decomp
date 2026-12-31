@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B2FF20u, Class_08CDA720_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CDA720;
-        g_08D69160 = 0u;
+        g_event_matcher = 0u;
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
         free_memory_block_2(game, address_of(self->memory_block));
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B2FF8Cu, Class_08CDA720_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CDA720;
-        g_08D69160 = 0u;
+        g_event_matcher = 0u;
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
         free_memory_block_2(game, address_of(self->memory_block));
@@ -108,17 +108,17 @@ GT_FUNCTION(0x08B30000u, init_adhoc_matching, Word, (Game &game, Ptr<Object_08B2
     if (func_08B2ED6C(game, 1u, object + 0x1Cu, 0x80u) != 0u) {
         return 0u;
     }
-    if (Class_08CDA730_get_mac_address(game, &g_08D69170, address_of(object->mac_address), 8u) == 0u) {
+    if (Class_08CDA730_get_mac_address(game, &g_network_manager, address_of(object->mac_address), 8u) == 0u) {
         return 0u;
     }
     const u32 first = raise_thread_priority(game);
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
-    free_memory_block_2(game, &g_08D69164);
+    free_memory_block_2(game, &g_adhoc_matching_block);
     const s32 status = platform::net_adhoc_matching_init(game, pool + 0x1000u);
     if (status < 0) {
         const u32 error = allocate_memory_block(game, 0x1800u, 1u);
-        g_08D69164->f0 = error;
+        g_adhoc_matching_block->f0 = error;
         gt_libc_page_heap_heap_unlock(game, lock);
         func_08B2E0A4(game, first);
         return 0u;

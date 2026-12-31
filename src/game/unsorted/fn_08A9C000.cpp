@@ -43,8 +43,8 @@ GT_FUNCTION(0x08A9C0A8u, create_module_2, Void, (Game &game, Ptr<Object_08A9C0A8
     const u32 queue = queue_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_089675A0> object = allocate_memory(game, 164u, 4u);
-    (void)hModule_construct_2(game, pointer_cast<hModule>(object), &g_08CF6FDC);
-    object->method_table = methods_08CB6FE0;
+    (void)hModule_construct_2(game, pointer_cast<hModule>(object), &g_empty_symbol);
+    object->method_table = methods_of_hClass;
     put(game, object + 56u, 0u);
     for (u32 offset = 60u; offset <= 160u; offset += 4u) put(game, object + offset, 0u);
     put(game, frame.at(0u), object);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A9C7B8u, load_code_from_file, Void, (Game &game, Ptr<u32> result
     GT_LOCAL(Object_08AA61D8, entry, 0x18u);
     GT_LOCAL(u8, slot, 0x10u);
 
-    func_08A90470(game, result, &g_08CF6ED8);
+    func_08A90470(game, result, &g_empty_holder);
     hFileStream_new_object_for(game, address_of(temp), frame.at(0x44u));
     const Ptr<Object_08A8917C> handle = temp;
     if (handle == 0u) gt_core_null_object_check(game);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08A9C998u, load_code_from_string, Word, (Game &game, u32, Ptr<Obje
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the key being found with a non-negative answer (0x08A9CBDC bgezl: node[0x14] = value, 0x08A9CC48) never happened (every case inserted a new node), gt_libc_memcmp never returned 0 (the length difference, 0x08A9CBD8, was never the answer) and the string data was never released by String_free_block (0x08A9CC38-0x08A9CC40: its reference count was never <= 0 at 0x08A9CC20-0x08A9CC24 bgtz, which was always taken). Read from the asm only: those three paths.
 GT_FUNCTION(0x08A9CB38u, set_value_by_key, Void, (Game &game, Ptr<Object_08A9CB38> self, Ptr<u32> key, Ptr<Object_08A5D460> value)) {
     GT_FRAME(0x50u);
-    constexpr u32 empty = &g_08D74FD0;
+    constexpr u32 empty = &g_empty_string_sentinel;
     const u32 holder = frame.at(0xCu);
     u32 loaded = self + 0x10u;
     gt_libc_page_heap_heap_lock(game, self + 0x4Cu);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08A9CB38u, set_value_by_key, Void, (Game &game, Ptr<Object_08A9CB3
 // 0x08A9CC80 (a0 = self, a1 = arg): fills the holders at self+0x4C and self+0x48 and drains the two temporary lists: each
 // non-sentinel head gets 0x08B60804(head-4, -1) and, when that is <= 0, 0x08B8542C(node, slot).
 GT_FUNCTION(0x08A9CC80u, set_resolved_path, Void, (Game &game, Ptr<Object_08A9CC80> self, u32 arg)) {
-    const u32 sentinel = &g_08D74FD0;
+    const u32 sentinel = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     const u32 holder_a = self + 0x4Cu;
     const Ptr<u32> holder_b = address_of(self->f48);
@@ -321,7 +321,7 @@ GT_FUNCTION(0x08A9D2D8u, require_script_file, Word, (Game &game, Ptr<Object_08A9
     GT_LOCAL(Object_08A9D2D8_slot_release_temp, extension, 0x3Cu);
     GT_LOCAL(Object_08A5BAD8, holder, 0x40u);
     GT_LOCAL(Object_08A9D2D8_slot_release_temp, candidate, 0x4Cu);
-    const u32 empty_rep = &g_08D74FD0;
+    const u32 empty_rep = &g_empty_string_sentinel;
     auto release_temp = [&](Ptr<Object_08A9D2D8_slot_release_temp> slot) {
         const u32 data = slot->f0;
         const u32 header = data - 0xCu;
@@ -384,7 +384,7 @@ GT_FUNCTION(0x08A9D2D8u, require_script_file, Word, (Game &game, Ptr<Object_08A9
         release_temp(&dot_suffix);
     }
 
-    func_08A90470(game, &holder.core, &g_08CF6ED8);
+    func_08A90470(game, &holder.core, &g_empty_holder);
 
     // With an extension, compare it with the text at 08CB2698; a non-zero answer skips the second name.
     u32 comparison = 0u;
@@ -453,7 +453,7 @@ GT_FUNCTION(0x08A9D8ACu, get_value_by_key_locked, Void, (Game &game, Ptr<u32> ke
     GT_FRAME(0x20u);
     const u32 lock = object + 0x4Cu;
     gt_libc_page_heap_heap_lock(game, lock);
-    Holder_copy(game, key, &g_08CF6ED8);
+    Holder_copy(game, key, &g_empty_holder);
     const Ptr<Object_08808D54> member = object->named_values;
     if (member == 0u) gt_core_null_object_check(game);
     lookup_named_value_by_key(game, pointer_cast<Object_08A7BFD0>(member), key, value);
@@ -480,7 +480,7 @@ GT_FUNCTION(0x08A9D93Cu, import_module_by_key, Word, (Game &game, Ptr<Object_08A
     u32 result = 1u;
     if (found.core != 0u) {
         const Ptr<Object_08808D54> object = checked(target->f0);
-        add_missing_entries_from_value(game, object, pointer_cast<Object_08A7E99C_1>(&found), &g_08CF6FA0, &g_08CF6FDC);
+        add_missing_entries_from_value(game, object, pointer_cast<Object_08A7E99C_1>(&found), &g_all_marker_symbol, &g_empty_symbol);
     } else {
         const Ptr<hModule> entry = allocate_memory(game, 0x38u, 4u);
         hModule_construct(game, entry, &name.name);
@@ -541,14 +541,14 @@ GT_FUNCTION(0x08A9DFECu, destroy_object_with_mutex_and_lists, Word, (Game &game,
     gt_core_holder_destroy(game, self + 0x74u);
     LightMutex_delete_mutex(game, self + 0x4Cu);
     const u32 first = word(game, self + 0x48u);
-    if (first - 0xCu != &g_08D74FD0) {
+    if (first - 0xCu != &g_empty_string_sentinel) {
         const u32 answer = exchange_and_add(game, first - 4u, 0xFFFFFFFFu);
           // set in the branch's delay slot, taken or not
         if (static_cast<s32>(answer) <= 0)
             String_free_block(game, first - 0xCu);
     }
     const u32 second = word(game, self + 0x44u);
-    if (second - 0xCu != &g_08D74FD0) {
+    if (second - 0xCu != &g_empty_string_sentinel) {
         const u32 answer_2 = exchange_and_add(game, second - 4u, 0xFFFFFFFFu);
           // set in the branch's delay slot, taken or not
         if (static_cast<s32>(answer_2) <= 0)
@@ -628,7 +628,7 @@ GT_FUNCTION(0x08A9E358u, append_byte_3, Word, (Game &game, Ptr<Object_08A9E358> 
     data[size] = byte;
     put(game, data - 4u, 0u);
     put(game, data - 0xCu, need);
-    data[need] = g_08CB7430;
+    data[need] = g_narrow_string_terminator;
     return self;
 }
 

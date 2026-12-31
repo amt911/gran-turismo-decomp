@@ -180,7 +180,7 @@ GT_FUNCTION(0x0889A100u, attach_node_entry, Void, (Game &game, Ptr<Object_0889A1
         node = self->f68;
         if (node == 0u) return;
         const Ptr<Object_08AF7FF8_1> entry = Ptr<Object_088853F0_1>(node)->track;
-        initialize_playback_state(game, entry->header, entry, &g_08C89A88, 0xEu);
+        initialize_playback_state(game, entry->header, entry, &g_playback_state, 0xEu);
         entry->bytecode = address_of(self->fB0C);
         const Ptr<Object_0890153C> current = Ptr<Object_088853F0_1>(node)->textures;
         if (current != 0u) return;

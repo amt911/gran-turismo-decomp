@@ -316,8 +316,8 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
         }
         GT_LOCAL(u32, low_holder, 0x30u);   // s7
         GT_LOCAL(u32, high_holder, 0x34u);  // fp
-        func_08A983D8(game, &low_holder, &g_08CF6ED8);
-        func_08A983D8(game, &high_holder, &g_08CF6ED8);
+        func_08A983D8(game, &low_holder, &g_empty_holder);
+        func_08A983D8(game, &high_holder, &g_empty_holder);
 
         // ---- 0x9E8: the cells of the new window that were already visible count down (get_item_short_value, set_item_short_value);
         // the ones outside the previous window are marked and placed.

@@ -22,7 +22,7 @@ namespace {
 // empty string 0x08D74FD0 is left alone. `scratch` is a stack byte handed to the deallocator.
 static void release_string_r294(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A6A6F0u, hSymbol_format_escaped_string, Word, (Game &game, Ptr<h
     u32 cursor = local_4;
     // The two-character escape of each byte 7..0xD (\a \b \t \n \v \f \r): the strings are stored in the order \a \b \f \n \r \t \v.
     static constexpr u32 kEscapes[7] = {text_08CB04D0, text_08CB04D4, text_08CB04E4, text_08CB04DC, text_08CB04E8, text_08CB04D8, text_08CB04E0};
-    String_from_text(game, pointer_cast<Object_08B85EB8>(out), table_08CB04CC, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(out), table_symbol_escape_text, frame.at(1u));
     for (; u32(*Ptr<u8>{cursor}) != 0u; ++cursor) {
         const s32 character = s8(*Ptr<u8>{cursor});
         const u32 escape = static_cast<u32>(character - 7);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A6A6F0u, hSymbol_format_escaped_string, Word, (Game &game, Ptr<h
             String_append_text(game, pointer_cast<Object_08BEED1C>(out), &local_8, formatted);
         }
     }
-    String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CB04CC, 1u);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_symbol_escape_text, 1u);
     release_string_r294(game.rt, game.ctx, local_4, frame.at(0u));
     return out;
 }

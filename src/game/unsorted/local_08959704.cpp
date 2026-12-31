@@ -80,7 +80,7 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
     if (count <= 0) return;
     // The sine/cosine pair of the source's heading (+0x10): this call writes it to (sp+4, sp).
     compute_sine_cosine(game, address_of(local_4), &local_0, source->f10);
-    const s32 budget = static_cast<s32>(g_08CDE1F6) * 300;
+    const s32 budget = static_cast<s32>(g_motion_budget_units) * 300;
     s32 steps = count;
     if (budget > 0) steps = std::min(count, budget);
     const float side = source->f14;
@@ -94,19 +94,19 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
         chunk = 1;
         chunk_float = 1.0f;
     }
-    const s32 segments = g_08CDE1FA != 0u ? static_cast<s32>(g_08CDE1FA) * 6 : chunk;
+    const s32 segments = g_motion_segment_override != 0u ? static_cast<s32>(g_motion_segment_override) * 6 : chunk;
     const float rate = ordered_mul(ordered_div(total_span, chunk_float), object->rate_factor);
     if (chunk <= 0) return;
     float spin = state->f1C;
     float scale = 1.0f;
     s32 index = 0;
     do {
-        const u32 counter = g_08CF3550;
+        const u32 counter = g_extrapolation_counter;
         float step_scale = rate;
         if (counter != 0u) {
             const bool ahead = index < static_cast<s32>(counter);
             step_scale = ordered_mul(scale, rate);
-            if (ahead) scale = ordered_sub(scale, g_08CF354C);
+            if (ahead) scale = ordered_sub(scale, g_motion_extrapolation_scale);
         }
         for (u32 k = 0u; k != 2u; ++k) {
             const float velocity = state->f14[k];

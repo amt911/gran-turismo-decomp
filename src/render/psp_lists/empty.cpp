@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B56FD8u, multiply_transposed_matrix, Word, (Game &game, Ptr<Obje
     const float m28 = mat->f28;
     const float m0c = mat->fC;
     const float m1c = mat->f1C;
-    const float constant = g_08CB61C0;
+    const float constant = g_transposed_matrix_constant;
     put_float(game, sp + 0x00u, m00);
     put_float(game, sp + 0x04u, m10);
     put_float(game, sp + 0x08u, m20);

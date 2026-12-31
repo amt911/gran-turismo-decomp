@@ -23,7 +23,7 @@ u32 counter_step(Game &game, u32 request, u32 value) {
         const u32 first_high_new = first_high + (first_low_new < first_low ? 1u : 0u);
         g_08D771C0 = first_low_new;
         g_08D771C4 = first_high_new;
-        if (first_low_new == 1u && first_high_new == 0u) Class_08CD69C8_construct(game, table_08D77204);
+        if (first_low_new == 1u && first_high_new == 0u) Class_08CD69C8_construct(game, table_screen_frame_callbacks);
         const u32 second_low = g_08D771B8;
         const u32 second_high = g_08D771BC;
         const u32 second_low_new = second_low + 1u;
@@ -32,7 +32,7 @@ u32 counter_step(Game &game, u32 request, u32 value) {
         g_08D771BC = second_high_new;
         if (second_low_new == 1u && second_high_new == 0u) {
             frame.close();
-            return Class_08CD69D8_construct(game, pointer_cast<u32>(&g_08D771D0));
+            return Class_08CD69D8_construct(game, pointer_cast<u32>(&g_screen_frame_entries));
         }
         return 1u;
     }
@@ -43,7 +43,7 @@ u32 counter_step(Game &game, u32 request, u32 value) {
         const u32 second_high_new = second_high - 1u + (second_low_new < second_low ? 1u : 0u);
         g_08D771B8 = second_low_new;
         g_08D771BC = second_high_new;
-        if ((second_low_new | second_high_new) == 0u) Class_08CD69D8_destroy(game, pointer_cast<u32>(&g_08D771D0));
+        if ((second_low_new | second_high_new) == 0u) Class_08CD69D8_destroy(game, pointer_cast<u32>(&g_screen_frame_entries));
         const u32 first_low = g_08D771C0;
         const u32 first_high = g_08D771C4;
         const u32 first_low_new = first_low - 1u;
@@ -52,7 +52,7 @@ u32 counter_step(Game &game, u32 request, u32 value) {
         g_08D771C4 = first_high_new;
         if ((first_low_new | first_high_new) == 0u) {
             frame.close();
-            return Class_08CD69C8_destroy(game, table_08D77204);
+            return Class_08CD69C8_destroy(game, table_screen_frame_callbacks);
         }
         return first_low_new;
     }

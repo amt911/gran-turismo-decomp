@@ -658,7 +658,7 @@ GT_FUNCTION(0x08C2E3D8u, Class_08CD4770_invoke_member_with_string, Void, (Game &
     gt_core_holder_destroy(game, &local_8);
     gt_core_holder_destroy(game, &local_4);
     const u32 text = word(game, frame.at(0xCu));
-    if (text - 0xCu != &g_08D74FD0) {
+    if (text - 0xCu != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, text - 0xCu);
     }
@@ -679,7 +679,7 @@ GT_FUNCTION(0x08C2E724u, insert_holder_backward, Void, (Game &game, Ptr<u32> fir
         hole = slot;
         slot -= 4u;
     }
-    if (hole != end) { frame.close(); gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole), end->holder); }
+    if (hole != end) { frame.close(); gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole), end->f0); }
 }
 
 // 0x08C2E994 (a0 = first, a1 = last, a2 = the second predicate argument, a3 = the predicate object): step first forward
@@ -916,7 +916,7 @@ GT_FUNCTION(0x08C2F948u, add_native_method_with_pair_3, Void, (Game &game, Ptr<O
 }
 
 GT_FUNCTION(0x08C2F990u, func_08C2F990, Word, (Game &)) {
-    return table_08C8FA68;
+    return table_relative_path_default_text;
 }
 
 GT_FUNCTION(0x08C2F99Cu, func_08C2F99C, Word, (Game &)) {

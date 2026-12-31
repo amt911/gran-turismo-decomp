@@ -266,7 +266,7 @@ GT_FUNCTION(0x0895C394u, step_drivetrain, Void, (Game &game, Ptr<Car> car)) {
         } else if (layout == 5u) {
             const Ptr<CarRecord> lsd_state = car->record;
             const u32 kind = lsd_state->vehicle_state.f1;
-            const u32 model = table_08CDE0C8[kind];
+            const u32 model = table_drivetrain_models[kind];
             const Ptr<CarState> lsd = car->state;
             float sense;
             if (model == 1u) {
@@ -280,16 +280,16 @@ GT_FUNCTION(0x0895C394u, step_drivetrain, Void, (Game &game, Ptr<Car> car)) {
             } else if (model == 3u) {
                 sense = hot::psp_mul(hot::psp_mul(lsd->speed, lsd->sensitivity), 4.0f);
                 sense = sense / sum_wheel_value_products(game, car);
-                sense = hot::psp_mul(lsd->wheel_sum_ratio, table_08CDE0B0[kind]) + hot::psp_mul(sense, table_08CDE0A8[kind]);
+                sense = hot::psp_mul(lsd->wheel_sum_ratio, table_drivetrain_wheel_weight[kind]) + hot::psp_mul(sense, table_drivetrain_sense_weight[kind]);
             } else {
                 sense = 0.0f;
             }
-            const bool one_way = hot::psp_mul(sense, lsd->steering_angle) < 0.0f && table_08CF2F84[kind] != 0u;
+            const bool one_way = hot::psp_mul(sense, lsd->steering_angle) < 0.0f && table_one_way_flags[kind] != 0u;
             if (sense < 0.0f) sense = -sense;
-            const float threshold = table_08CDE0C0[kind];
+            const float threshold = table_drivetrain_threshold[kind];
             float preload = 1.0f;
             if (!(sense <= threshold) && !one_way) {
-                const float floor = table_08CDE0B8[kind];
+                const float floor = table_drivetrain_floor[kind];
                 if (1.0f <= sense) {
                     preload = floor;
                 } else {
@@ -942,13 +942,13 @@ GT_FUNCTION(0x0895EC4Cu, update_wheel_wear, Void, (Game &game, Ptr<Car> self)) {
 // Forwards object with a constant table and the counts 4 and 2.
 GT_FUNCTION(0x0895F0C8u, func_0895F0C8, Word, (Game &game, Ptr<Object_0895EEF8> object)) {
     static_cast<void>(game.rt);
-    return build_parameters_from_record(game, object, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
+    return build_parameters_from_record(game, object, pointer_cast<Object_0895EEF8_1>(&g_wheel_angle_params), 0x4u, 0x2u);
 }
 
 // func_0895F0C8 with other constants:
 GT_FUNCTION(0x0895F0DCu, func_0895F0DC, Word, (Game &game, Ptr<Object_0895EEF8> object)) {
     static_cast<void>(game.rt);
-    return build_parameters_from_record(game, object, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
+    return build_parameters_from_record(game, object, pointer_cast<Object_0895EEF8_1>(&g_wheel_angle_params), 0x4u, 0x2u);
 }
 
 GT_FUNCTION(0x0895F0F0u, func_0895F0F0, Float, (Game &game, Ptr<Object_0895F0F0> self)) {
@@ -964,7 +964,7 @@ GT_FUNCTION(0x0895F0F8u, evaluate_scaled_curve, Float, (Game &game, Ptr<Object_0
 
 // init_static_global with other constants:
 GT_FUNCTION(0x0895F128u, run_static_initializer, Word, (Game &game, u32 initialise, u32 priority)) {
-    if (initialise == 1u && priority == 0xFFFFu) return func_0895F0C8(game, &g_08CF35F0);
+    if (initialise == 1u && priority == 0xFFFFu) return func_0895F0C8(game, &g_wheel_angle_limits);
     return 0xFFFFu;
 }
 
@@ -1288,7 +1288,7 @@ GT_FUNCTION(0x0895FFBCu, update_wheel_drive_brake_factors, Void, (Game &game, Pt
     const Ptr<CarRecord> axle_state = car->record;
     for (u32 axle = 0u; axle < 2u; ++axle) {
         float value = axle_state->brake_value[axle];
-        if (g_08CF2B28 == 0u) value = scale_grip_by_balance_level(game, car, axle, value);
+        if (g_balance_mode == 0u) value = scale_grip_by_balance_level(game, car, axle, value);
         grip_axle[axle] = hot::psp_mul(value, grip_axle[axle]);
     }
     if (active != 0u) {
@@ -1324,7 +1324,7 @@ GT_FUNCTION(0x0895FFBCu, update_wheel_drive_brake_factors, Void, (Game &game, Pt
             if ((g_08CDE70C != 0u || settings->throttle == 0.0f) && aids->f32 != 0u && armed) {
                 const float push = hot::psp_mul(brake_slip - aids->brake_slip_threshold, aids->brake_slip_gain);
                 if (0.0f < push) {
-                    if (g_08CDE70D != 0u) engaged |= 2u;
+                    if (g_wheel_drive_brake_flag != 0u) engaged |= 2u;
                     if (aids->brake_slip_flags[0u] != 0u) brake[lead] = push + brake[lead];
                     if (aids->brake_slip_flags[1u] != 0u) brake[lead + 2u] = push + brake[lead + 2u];
                 }
@@ -1359,7 +1359,7 @@ GT_FUNCTION(0x0895FFBCu, update_wheel_drive_brake_factors, Void, (Game &game, Pt
                     apply = false;
                 }
                 if (apply) {
-                    if (g_08CDE70D != 0u && g_08CF3650 == 0u) engaged |= 2u;
+                    if (g_wheel_drive_brake_flag != 0u && g_wheel_drive_brake_disabled == 0u) engaged |= 2u;
                     if (aids->brake_slip_flags[2u] != 0u) {
                         cut[other] = hot::psp_mul(cut[other], keep);
                         lock[other] = hot::psp_mul(lock[other], keep);
@@ -1371,8 +1371,8 @@ GT_FUNCTION(0x0895FFBCu, update_wheel_drive_brake_factors, Void, (Game &game, Pt
                 }
             }
         }
-        if ((engaged & 2u) != 0u && g_08CDE68C != 0u && !assisted) {
-            float keep = 1.0f - hot::psp_mul(brake_slip, g_08CF2F90);
+        if ((engaged & 2u) != 0u && g_tuning_tenths != 0u && !assisted) {
+            float keep = 1.0f - hot::psp_mul(brake_slip, g_brake_slip_factor);
             if (keep < 0.0f) keep = 0.0f;
             settings->throttle_input = hot::psp_mul(keep, settings->throttle_input);
         }
@@ -1397,7 +1397,7 @@ GT_FUNCTION(0x0895FFBCu, update_wheel_drive_brake_factors, Void, (Game &game, Pt
         float curve = state->brake_curve[index >> 1];
         float limit = hot::psp_mul(wheel->f58, state->brake_limit[index >> 1]);
         const float factor = wheel->f84;
-        if (g_08CF2B28 == 1u) limit = scale_grip_by_balance_level(game, car, index >> 1, limit);
+        if (g_balance_mode == 1u) limit = scale_grip_by_balance_level(game, car, index >> 1, limit);
         if (factor == 0.0f) continue;
         const float scale = hot::psp_mul(curve, wheel->f38);
         float slip = wheel->f3C;

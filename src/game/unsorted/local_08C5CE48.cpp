@@ -25,7 +25,7 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 raw_flag, u32 first
     put(game, self + 8u, 0u);
     call_address(game, base, {self, 0u, 0u});
     put(game, self, second_vtable);
-    if (gt_libc_strcmp(game, text, table_08CB57E4) == 0u) return;
+    if (gt_libc_strcmp(game, text, table_byname_text) == 0u) return;
     if (gt_libc_strcmp(game, text, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), text);
     call_address(game, base, {self, local_0, 0u});

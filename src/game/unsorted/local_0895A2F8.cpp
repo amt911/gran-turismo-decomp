@@ -49,9 +49,9 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
     constexpr float kPiOver30 = float_of(0x3DD67750u);  // 0.1047198
     constexpr float kRate = float_of(0x3C88AB7Cu);    // 1/60
     constexpr float kGravity = float_of(0x411CCCCDu); // 9.8
-    constexpr u32 kGain1 = data_08CF3570;            // the spring gains, written by 0x089594D8
-    constexpr u32 kGain2 = data_08CF3588;
-    constexpr u32 kTable = &g_08CDE1F4;            // the byte block the same function fills
+    constexpr u32 kGain1 = data_spring_gain_position;            // the spring gains, written by 0x089594D8
+    constexpr u32 kGain2 = data_spring_gain_rate;
+    constexpr u32 kTable = &g_recorded_pose_table;            // the byte block the same function fills
 
     // 0x0895A340: the first record and the two fields the state machine compares.
     Ptr<CarState> state = object->state;
@@ -388,7 +388,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
         float yaw_accel = angle_error * angle_gain - float_at(game, kGain2 + 0x14u) * yaw_rate;
         const float car_scale = car->f10[0u];
         if (u8_at(game, kTable + 0x23u) != 0u) {
-            const float limit = float_at(game, frame.at(0x10u)) * car_scale * car->inverse_first_inertia * g_08CF356C;
+            const float limit = float_at(game, frame.at(0x10u)) * car_scale * car->inverse_first_inertia * g_pose_limit_23;
             if (limit < yaw_accel) yaw_accel = limit;
             else if (yaw_accel < -limit) yaw_accel = -limit;
         }
@@ -422,7 +422,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
         }
 
         // 0x0895AF10: clamp the sideways offset.
-        const float offset_limit = g_08CF3568;
+        const float offset_limit = g_pose_offset_limit;
         if (offset_limit < side_offset) side_offset = offset_limit;
         else if (side_offset < -offset_limit) side_offset = -offset_limit;
 
@@ -434,17 +434,17 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
         float pull;
         if (!pose_valid) pull = spring - damping;
         else pull = side_speed * (-side_damping);
-        const float turning_part = turning * g_08CF3564;
+        const float turning_part = turning * g_pose_turning_factor;
         float side_accel = past_stop != 0u ? 0.0f : pull - turning_part;
         {
             const float total_per_mass = (float_at(game, frame.at(0x10u)) + float_at(game, frame.at(0x14u))) / car->mass;
             if (u8_at(game, kTable + 0x22u) != 0u) {
-                const float limit = total_per_mass * g_08CF3560;
+                const float limit = total_per_mass * g_pose_limit_22;
                 if (limit < side_accel) side_accel = limit;
                 else if (side_accel < -limit) side_accel = -limit;
             }
             // 0x0895AFD8: the ahead offset, clamped to its own limit.
-            const float reach = g_08CF355C;
+            const float reach = g_pose_reach;
             const float side_turn = side_accel * state->side_axis.z;
             const float next_side_speed = side_speed + side_accel * kRate;
             float clamped_ahead;
@@ -463,12 +463,12 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             const float power = ahead_accel * ahead_speed;
             if (0.0f < power) {
                 if (u8_at(game, kTable + 0x20u) != 0u) {
-                    const float limit = total_per_mass * g_08CF3558;
+                    const float limit = total_per_mass * g_pose_limit_20;
                     if (limit < ahead_accel) ahead_accel = limit;
                     else if (ahead_accel < -limit) ahead_accel = -limit;
                 }
             } else if (u8_at(game, kTable + 0x21u) != 0u) {
-                const float limit = total_per_mass * g_08CF3554;
+                const float limit = total_per_mass * g_pose_limit_21;
                 if (limit < ahead_accel) ahead_accel = limit;
                 else if (ahead_accel < -limit) ahead_accel = -limit;
             }

@@ -41,7 +41,7 @@ namespace {
 // frees it on the last one. The static empty string is never counted.
 static void release_string_105(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08AB9D48u, init_or_destroy_globals_2, Word, (Game &game, u32 initi
         GT_FRAME(0x10u);
         if (initialize == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            Class_08CD5F98_construct(game, &g_08CFFA10);
-            Class_08CD9340_construct_2(game, &g_08CFF9F0);
+            Class_08CD5F98_construct(game, &g_module_table);
+            Class_08CD9340_construct_2(game, &g_counter_object);
             Class_08CD5FA8_construct(game, pointer_cast<u32>(&g_08CFF9BC));
             last = 0x08C3C080u;
             object = pointer_cast<Object_08AB930C_1>(&g_08CFF988);
@@ -186,11 +186,11 @@ GT_FUNCTION(0x08AB9D48u, init_or_destroy_globals_2, Word, (Game &game, u32 initi
             destroy_class_base_with_light_mutex(game, &g_08CFF988);
             g_08CFF9BC->method_table = methods_08CD5FA8;
             destroy_class_base_with_light_mutex(game, &g_08CFF9BC);
-            Class_08CD9340_destroy(game, &g_08CFF9F0);
+            Class_08CD9340_destroy(game, &g_counter_object);
             low_word_before(game, methods_08CD5F98);
-            g_08CFFA10 = methods_08CD5F98;
+            g_module_table = methods_08CD5F98;
             last = 0x08B1FD74u;
-            object = pointer_cast<Object_08AB930C_1>(&g_08CFFA10);
+            object = pointer_cast<Object_08AB930C_1>(&g_module_table);
         }
     }
     return call_address(game, last, {object}).v0;
@@ -200,14 +200,14 @@ GT_FUNCTION(0x08AB9D48u, init_or_destroy_globals_2, Word, (Game &game, u32 initi
 // calls virtual +8 of every entry of that list.
 GT_FUNCTION(0x08ABA264u, register_pending_items, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08ABA264_pending> pending = g_08D77180; pending != 0u; pending = pending->f0) {
+    for (Ptr<Object_08ABA264_pending> pending = g_pending_items_list_head; pending != 0u; pending = pending->f0) {
         const Ptr<Object_08ABA264_item> item = pending->f4;
-        Ptr<Object_08ABA264_position> position = g_08CFFA24;
+        Ptr<Object_08ABA264_position> position = g_first_list_head;
         const u32 key = item->fC.key[0u];
         while (position != 0u && key >= position->f0->f18) position = position->f8;
-        insert_node_before_2(game, pointer_cast<Object_08B1FC10>(&g_08CFFA20), pointer_cast<Object_0886B5A4>(position), address_of(item->fC));
+        insert_node_before_2(game, pointer_cast<Object_08B1FC10>(&g_pending_item_list_head), pointer_cast<Object_0886B5A4>(position), address_of(item->fC));
     }
-    for (Ptr<Object_08ABA264_node> node = g_08CFFA24; node != 0u; node = node->f8) {
+    for (Ptr<Object_08ABA264_node> node = g_first_list_head; node != 0u; node = node->f8) {
         const u32 entry = node->f0;
         call_virtual(game, entry, 8u, {entry});
     }
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08ABD2E4u, Class_08CD6308_construct, Void, (Game &game, Ptr<Object
 // entries without a token get -1. Returns the number of tokens read.
 GT_FUNCTION(0x08ABD5ECu, parse_language_list, Word, (Game &game, Ptr<u32> array, s32 count)) {
     GT_FRAME(0xA0u);
-    const Ptr<u8> text = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_08CFFAC4));
+    const Ptr<u8> text = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_language_list_object));
     libc_strncpy(game, frame.at(0u), text, 0x80u);
     s32 found = 0;
     u32 input = frame.at(0u);

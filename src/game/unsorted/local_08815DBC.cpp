@@ -36,18 +36,18 @@ GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880
     GT_FRAME(0x30u);
 
     // The mode.
-    s32 mode = static_cast<s32>(p->display_mode);
+    s32 mode = static_cast<s32>(p->fA8);
     if (static_cast<s32>(s->mode) != mode) {
         if (mode == 1) {
             enter_race_display_mode_one(game, s, p);
-            mode = static_cast<s32>(p->display_mode);
+            mode = static_cast<s32>(p->fA8);
             if (static_cast<s32>(s->mode) != mode && mode >= 2) {
                 enter_race_display_high_mode(game, s, p);
-                mode = static_cast<s32>(p->display_mode);
+                mode = static_cast<s32>(p->fA8);
             }
         } else if (mode >= 2) {
             enter_race_display_high_mode(game, s, p);
-            mode = static_cast<s32>(p->display_mode);
+            mode = static_cast<s32>(p->fA8);
         }
     }
     s->mode = static_cast<u32>(mode);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08815DBCu, update_race_display, Void, (Game &game, Ptr<Object_0880
             mActor_restart(game, s->slots[index].f0);
         }
         s->previous_throttle = p->digit_count;
-        if (static_cast<s32>(p->display_mode) > 0) {
+        if (static_cast<s32>(p->fA8) > 0) {
             const u32 name = p->digit_count == 0u ? kNameThrottleZero : kNameThrottleSet;
             play_sound_by_key(game, name, 0x7FFFFFFFu, 0.0f, 1.0f, float(s->scale));
         }

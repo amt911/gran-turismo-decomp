@@ -31,8 +31,8 @@ namespace {
 // string is left alone, with its address as v0, which the destructor that may follow can hand back.
 static void release_string_581(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) {
-        give(ctx, &g_08D74FD0);
+    if (header == &g_empty_string_sentinel) {
+        give(ctx, &g_empty_string_sentinel);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
@@ -43,8 +43,8 @@ static void release_string_581(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 // Common start of the destructors: sets the vtable, runs 0x08A23A2C and releases the helper at +0x18 (given the word at +0x14)
 // through its first virtual function.
 static void release_helper_581(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    put(rt, self, methods_08CD06F8);
-    give(ctx, methods_08CD06F8);
+    put(rt, self, methods_of_mEngineSound);
+    give(ctx, methods_of_mEngineSound);
     call(rt, ctx, 0x08A23A2Cu, {self});
     const u32 helper = word(rt, self + 0x18u);
     if (helper != 0u) {
@@ -113,9 +113,9 @@ GT_FUNCTION(0x08A20858u, detach_and_stop_playback, Void, (Game &game, Ptr<mStrea
     {
         GT_FRAME(0x10u);
         count = self->count;
-        object = self->source_object;
+        object = self->f14;
         self->count = 0u;
-        self->source_object = 0u;
+        self->f14 = 0u;
         if (count == 0u) return;
         call_virtual(game, object, 0x34u, {object, count}, {0.0f});
         next = object->f0->f38;
@@ -146,17 +146,17 @@ GT_FUNCTION(0x08A2150Cu, mSoundEffect_construct_2, Word, (Game &game, Ptr<mSound
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
-    self->method_table = methods_08CD0808;
+    self->method_table = methods_of_mSoundEffect;
     self->second_sound = 0u;
     self->first_sound = 0u;
-    return methods_08CD0808;
+    return methods_of_mSoundEffect;
 }
 
 // (out, source): 0x08A76AB4 prepares `out` with the class at 0x08CF6ED8, then 0x08A2176C fills it from `source`.
 GT_FUNCTION(0x08A21818u, mSoundEffect_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_empty_holder);
     }
     mSoundEffect_take_or_empty(game, out, source);
 }
@@ -169,10 +169,10 @@ GT_FUNCTION(0x08A21EE4u, mSoundContext_enlist_class, Void, (Game &game, u32 mode
             return;
         }
         if (priority != 0xFFFFu) return;
-        ClassRecord_enlist(game, &g_08CF64A8, text_08CAAA50, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
-        func_08B2095C(game, &g_08CF64CC, data_08C8E518, 0xAu);
+        ClassRecord_enlist(game, &g_sound_context_class_record, text_08CAAA50, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
+        func_08B2095C(game, &g_m_sound_context_spu_effect_type_map, data_spu_effect_type_entries, 0xAu);
     }
-    func_08B2095C(game, &g_08CF64C4, data_08C8E4D8, 8u);
+    func_08B2095C(game, &g_m_sound_context_output_mode_map, data_sound_output_mode_entries, 8u);
 }
 
 // Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.

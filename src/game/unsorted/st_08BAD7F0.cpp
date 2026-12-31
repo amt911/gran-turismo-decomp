@@ -39,7 +39,7 @@ GT_FUNCTION(0x08BB0860u, Class_08CC2FC0_destroy_and_free, Void, (Game &game, Ptr
     const u32 holder = self->text;
     const u32 object = holder - 0xCu;
     self->method_table = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
-    if (object != data_08D75298) {
+    if (object != data_shared_empty_cell) {
         if (signed_of(exchange_and_add(game, holder - 4u, 0xFFFFFFFFu)) <= 0)
             free_memory_3(game, object);
     }

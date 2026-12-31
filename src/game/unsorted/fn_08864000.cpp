@@ -63,14 +63,14 @@ GT_FUNCTION(0x08864A40u, reset_entry_members_and_assign_holder, Void, (Game &gam
         reset_entry_members(game, self->state);
     }
     const Ptr<Object_0885F3C0> child = self->state;
-    assign_holder_2(game, child->source, address_of(child->holder));
+    assign_holder_2(game, child->f5AC, address_of(child->holder));
 }
 
 // 0x08864A74 (a0 = object): a teardown — 0x088D9B1C on the word at +0x5AC of the object's first word with a1 = 1,
 // then four calls on the object, then 0x0885F428 on it (a tail call).
 GT_FUNCTION(0x08864A74u, tear_down_state, Void, (Game &game, Ptr<Object_0885E4AC> self)) {
     GT_FRAME(0x10u);
-    process_reached_deadlines(game, self->state->source, 1u);
+    process_reached_deadlines(game, self->state->f5AC, 1u);
     func_0885E4AC(game, self);
     reset_entry_members_and_assign_holder(game, self);
     reset_and_share_held_members(game, self);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x088662A8u, serialize_record_with_car_parameter, Word, (Game &game,
     GT_LOCAL(Object_0881AFA0_1, sp, 0u);
     GT_LOCAL(Object_08866510_4, driver_parameter, 8u);
     gt_libc_memset(game, self, 0u, a1in);
-    gt_libc_page_heap_heap_lock(game, &g_08CE2DCC);
+    gt_libc_page_heap_heap_lock(game, &g_car_parameter_record_mutex);
     func_088666E8(game);
     const Ptr<u8> obj = serialize_record_2(game, a2in, pointer_cast<Object_08866830_1>(self));
     create_car_parameter(game, &sp, 0u);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x088662A8u, serialize_record_with_car_parameter, Word, (Game &game,
     Class_08CC1FF0_construct(game, &driver_parameter);
     CarDriverParameter_set_type(game, address_of(driver_parameter), 0xFFFFFFFFu);
     for (int n = 2; n > 0; --n) cursor = copy_record_out(game, pointer_cast<Object_088975D0>(&driver_parameter), cursor);
-    gt_libc_page_heap_heap_unlock(game, &g_08CE2DCC);
+    gt_libc_page_heap_heap_unlock(game, &g_car_parameter_record_mutex);
     release_held_object_2(game, &driver_parameter);
     return release_info_and_object(game, &sp);
 }
@@ -496,7 +496,7 @@ GT_FUNCTION(0x08866FBCu, Class_08CBF5E8_update_race_screen, Void, (Game &game, P
     const bool slow = func_08B2DC70(game) == 222u;
     const u32 factor = slow ? 2u : 1u;
     const u32 input = frame.at(0u);
-    put(game, g_08CFFAAC + 24u, factor);
+    put(game, g_global_manager + 24u, factor);
     put_float(game, input, hot::psp_mul(step, slow ? 2.0f : 1.0f));
     put(game, input + 12u, factor);
     put(game, input + 4u, 0u);
@@ -536,7 +536,7 @@ GT_FUNCTION(0x08867268u, Class_08CBF5E8_render_owner_view, Void, (Game &game, Pt
     GT_LOCAL(Object_08AFD06C, local_98, 0x98u);
     GT_LOCAL(Object_08AFD06C, local_B4, 0xB4u);
     GT_LOCAL(Object_08AFD06C, local_D0, 0xD0u);
-    constexpr u32 kRecord = &g_08CE2E0C;
+    constexpr u32 kRecord = &g_owner_view_record;
     record_current_time(game, owner);
     const Ptr<Object_08867D0C_1> source = address_of(self->area);
     bool work = false;
@@ -578,7 +578,7 @@ GT_FUNCTION(0x08867268u, Class_08CBF5E8_render_owner_view, Void, (Game &game, Pt
     self->current_view->fE0 = 0u;
     if (extra != 0u) {
         const Ptr<Object_08869D04_1> current = self->current_view;
-        func_08AF26C0(game, current->root, g_08CE2E00);
+        func_08AF26C0(game, current->root, g_owner_view_b);
     }
     const Ptr<Object_0888E77C_2> owner_object = self->f5AC->observer;
     const u32 found = call_virtual(game, owner_object + 0x1Cu, 0xCu, {owner_object + 0x1Cu, 0u, 0u}).v0;
@@ -602,11 +602,11 @@ GT_FUNCTION(0x08867268u, Class_08CBF5E8_render_owner_view, Void, (Game &game, Pt
     float b_value;
     float extra_value;
     if (extra != 0u) {
-        extra_value = g_08CE2E04;
-        x_value = g_08CE2DF4;
-        y_value = g_08CE2DF8;
-        a_value = g_08CE2DFC;
-        b_value = g_08CE2E00;
+        extra_value = g_owner_view_extra;
+        x_value = g_owner_view_x;
+        y_value = g_owner_view_y;
+        a_value = g_owner_view_a;
+        b_value = g_owner_view_b;
     } else {
         y_value = 0.0f;
         b_value = one;

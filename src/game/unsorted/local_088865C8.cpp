@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 static void construct_object_315(Game &game, u32 self) {
-    const u32 empty_list = table_08D752A4;
+    const u32 empty_list = table_shared_text;
 
     put(game, self + 0x50u, methods_08CC1798);
     put(game, self + 0x40u, 0u);

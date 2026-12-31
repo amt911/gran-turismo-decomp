@@ -454,7 +454,7 @@ GT_FUNCTION(0x08C4CAD4u, func_08C4CAD4, Word, (Game &game, u32 self)) {
 
 // call_listed_handlers(): the list whose head is the word 0x08D77358.
 GT_FUNCTION(0x08C4CADCu, call_listed_handlers, Void, (Game &game)) {
-    Ptr<Object_08C4CADC_node> node = g_08D77358;
+    Ptr<Object_08C4CADC_node> node = g_listed_handler_list_head;
     while (node != 0u) {
         const Ptr<Object_08C4CADC_table> table = node->f4;
         const u32 function = table->f8;
@@ -465,7 +465,7 @@ GT_FUNCTION(0x08C4CADCu, call_listed_handlers, Void, (Game &game)) {
 
 // call_listed_handlers_2(): the list whose head is the word 0x08D77354.
 GT_FUNCTION(0x08C4CB24u, call_listed_handlers_2, Void, (Game &game)) {
-    Ptr<Object_08C4CB24_node> node = g_08D77354;
+    Ptr<Object_08C4CB24_node> node = g_listed_handler_list_head_2;
     while (node != 0u) {
         const Ptr<Object_08C4CB24_table> table = node->f4;
         const u32 function = table->f8;
@@ -516,12 +516,12 @@ GT_FUNCTION(0x08C4CBD8u, get_static_type_record, Word, (Game &game)) {
 GT_FUNCTION(0x08C4CC3Cu, get_static_list_node, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D77368 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77368)) != 0u) {
-            g_08D77390 = data_08C93168;
+        if (g_static_list_node_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_static_list_node_is_ready)) != 0u) {
+            g_static_list_node_type = data_list_node_type;
             g_08D77394 = 0u;
             g_08D7738C = 0u;
             (void)append_to_global_list_2(game, pointer_cast<Object_08B18E40>(&g_08D7738C));
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77368));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_list_node_is_ready));
         }
     }
     return &g_08D7738C;
@@ -530,15 +530,15 @@ GT_FUNCTION(0x08C4CC3Cu, get_static_list_node, Word, (Game &game)) {
 GT_FUNCTION(0x08C4CCB4u, get_static_list_node_2, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D77360 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77360)) != 0u) {
-            g_08D7739C = data_08C93168;
+        if (g_static_list_node_2_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_static_list_node_2_is_ready)) != 0u) {
+            g_static_list_node_2_type = data_list_node_type;
             g_08D773A0 = 0u;
-            g_08D77398 = 0u;
-            (void)append_to_global_list_2(game, pointer_cast<Object_08B18E40>(&g_08D77398));
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77360));
+            g_static_list_node_2 = 0u;
+            (void)append_to_global_list_2(game, pointer_cast<Object_08B18E40>(&g_static_list_node_2));
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_list_node_2_is_ready));
         }
     }
-    return &g_08D77398;
+    return &g_static_list_node_2;
 }
 
 // 0x08C4CD2C (node = a0, out = a1): the chain at node + 8 is followed five nodes deep, the deepest one recursed first; then

@@ -59,8 +59,8 @@ GT_FUNCTION(0x08AEE744u, open_file_with_retry, Void, (Game &game, Ptr<Object_088
         }
         *handle_out = static_cast<u32>(answer);
         if (answer >= 0) return;
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xBFEu, text_08C924E4, path);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91F50, 0xBFEu, text_08C924E4, path);
         }
         wait_for_nonzero_word(game, stop);
         const u32 stop_now = stop->stop_flag;

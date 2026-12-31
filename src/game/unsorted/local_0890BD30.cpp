@@ -104,8 +104,8 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     self->root = holder;
 
     // 0x0890BD7C: this[4] = the static 0x08D769F0 behind the guard byte 0x08D769E8 (vtable 0x08CC56D8).
-    build_static_once(game, data_08D769E8, table_08D769F0, methods_08CC56D8);
-    self->table = table_08D769F0;
+    build_static_once(game, data_screen_component_guard_2, table_screen_component_methods, methods_08CC56D8);
+    self->table = table_screen_component_methods;
 
     // 0x0890BDC8: this[8] and this[0xC] zero; this[0x10] = a 0xC-byte table holder; this[0x14] = the static
     // 0x08D769F4 behind the same guard byte 0x08D769E0 (vtable 0x08CC5708).
@@ -114,8 +114,8 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08AF11A0> holder10 = allocate(game, 0xCu);
     construct_list_state_holder(game, holder10);
     self->channels = holder10;
-    build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
-    self->shared_table_1 = table_08D769F4;
+    build_static_once(game, data_08D769E0, table_screen_component_shared_methods, methods_08CC5708);
+    self->shared_table_1 = table_screen_component_shared_methods;
 
     // 0x0890BE38: this[0x18]/this[0x1C] zero, this[0x20] = a second 0xC-byte holder, then the guard expanded again
     // for this[0x24] = the static 0x08D769F4.
@@ -124,15 +124,15 @@ GT_FUNCTION(0x0890BD30u, construct_screen_component, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08AF11A0> holder20 = allocate(game, 0xCu);
     construct_list_state_holder(game, holder20);
     self->target_slot.f0 = holder20;
-    build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
-    self->shared_table_2 = table_08D769F4;
+    build_static_once(game, data_08D769E0, table_screen_component_shared_methods, methods_08CC5708);
+    self->shared_table_2 = table_screen_component_shared_methods;
 
     // 0x0890BE9C: this[0x28] = a third 0xC-byte holder, this[0x2C] = the static again through a third expansion.
     const Ptr<Object_08AF11A0> holder28 = allocate(game, 0xCu);
     construct_list_state_holder(game, holder28);
     self->secondary_channels = holder28;
-    build_static_once(game, data_08D769E0, table_08D769F4, methods_08CC5708);
-    self->shared_table_3 = table_08D769F4;
+    build_static_once(game, data_08D769E0, table_screen_component_shared_methods, methods_08CC5708);
+    self->shared_table_3 = table_screen_component_shared_methods;
 
     // 0x0890BEF0: the scalar members, then func_08AF11A0 on the table this[0x10] with handler 0x08CA1744.
     self->fE8 = 2u;

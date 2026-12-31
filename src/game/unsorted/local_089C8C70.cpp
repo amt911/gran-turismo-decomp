@@ -21,7 +21,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 slot, u32 allocator) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 chars = word(game, slot);
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
@@ -30,8 +30,8 @@ void release_string(Game &game, u32 slot, u32 allocator) {
 }
 
 void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
-    constexpr u32 kLockAddress = &g_08CF4E98;
-    constexpr u32 kLanguageIndex = &g_08D69524;
+    constexpr u32 kLockAddress = &g_entries_mutex;
+    constexpr u32 kLanguageIndex = &g_language_setting;
     constexpr u32 kKeyFormat = text_08CA6664;
     GT_FRAME(0xE0u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };

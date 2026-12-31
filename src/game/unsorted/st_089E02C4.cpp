@@ -23,7 +23,7 @@ static void release_text_r2133(gt::game::structured::Runtime &rt, gt::game::stru
                                gt::game::structured::u32 text, gt::game::structured::u32 scratch) {
     using namespace gt::game::structured;
     const u32 header = text - 12u;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 

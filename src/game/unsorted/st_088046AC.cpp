@@ -59,20 +59,20 @@ GT_FUNCTION(0x088046ACu, init_or_destroy_script_bindings, Void, (Game &game, u32
         u32 label;
     };
     static constexpr Binding bindings[] = {
-        {data_08CE1770, text_08C97760, text_08C97768}, {data_08CE1748, text_08C97760, text_08C97774},
-        {data_08CE1720, text_08C97784, text_08C97788}, {data_08CE16F8, text_08C977A0, text_08C977AC},
-        {data_08CE16D0, text_08C977A0, text_08C977C0}, {data_08CE16A8, text_08C977A0, text_08C977D4},
-        {data_08CE1680, text_08C977E8, text_08C977F4}, {data_08CE1658, text_08C977E8, text_08C9780C},
-        {data_08CE1630, text_08C977E8, text_08C97824}, {data_08CE1608, text_08C9783C, text_08C97860},
-        {data_08CE15E0, text_08C9786C, text_08C97870}, {data_08CE15B8, text_08C9786C, text_08C97880},
-        {data_08CE1590, 0u, text_08C97890},          {data_08CE1568, text_08C978A0, text_08C978A4},
-        {data_08CE1540, text_08C978B8, text_08C978C0}, {data_08CE1518, text_08C9786C, text_08C978D0},
-        {data_08CE14F0, text_08C978E0, text_08C978E4}, {data_08CE14C8, text_08C978F4, text_08C978FC},
-        {data_08CE14A0, text_08C97910, text_08C97918}, {data_08CE1478, text_08C97928, text_08C97930},
-        {data_08CE1450, text_08C9793C, text_08C97958},
+        {data_script_binding_entry_21, text_08C97760, text_08C97768}, {data_script_binding_entry_20, text_08C97760, text_08C97774},
+        {data_script_binding_entry_19, text_08C97784, text_08C97788}, {data_script_binding_entry_18, text_08C977A0, text_08C977AC},
+        {data_script_binding_entry_17, text_08C977A0, text_08C977C0}, {data_script_binding_entry_16, text_08C977A0, text_08C977D4},
+        {data_script_binding_entry_15, text_08C977E8, text_08C977F4}, {data_script_binding_entry_14, text_08C977E8, text_08C9780C},
+        {data_script_binding_entry_13, text_08C977E8, text_08C97824}, {data_script_binding_entry_12, text_08C9783C, text_08C97860},
+        {data_script_binding_entry_11, text_08C9786C, text_08C97870}, {data_script_binding_entry_10, text_08C9786C, text_08C97880},
+        {data_script_binding_entry_9, 0u, text_08C97890},          {data_script_binding_entry_8, text_08C978A0, text_08C978A4},
+        {data_script_binding_entry_7, text_08C978B8, text_08C978C0}, {data_script_binding_entry_6, text_08C9786C, text_08C978D0},
+        {data_script_binding_entry_5, text_08C978E0, text_08C978E4}, {data_script_binding_entry_4, text_08C978F4, text_08C978FC},
+        {data_script_binding_entry_3, text_08C97910, text_08C97918}, {data_script_binding_entry_2, text_08C97928, text_08C97930},
+        {data_script_binding_entry_1, text_08C9793C, text_08C97958},
     };
     constexpr u32 kCount = 21u;
-    constexpr u32 kOwner = &g_08D68A94;
+    constexpr u32 kOwner = &g_global_tree;
     if ((initialize != 1u && initialize != 0u) || priority != 0xFFFFu) {
         return;
     }
@@ -103,8 +103,8 @@ GT_FUNCTION(0x088046ACu, init_or_destroy_script_bindings, Void, (Game &game, u32
 // Takes a new item into the global holder 0x08CE28A0, then hands it one string per entry of the word array that
 // 0x08B36284 returns (0x08B36278 entries).
 GT_FUNCTION(0x08805578u, append_strings_to_global_instance, Void, (Game &game)) {
-    constexpr u32 kItemHolder = &g_08CE28A0;
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kItemHolder = &g_global_holder;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, temporary, 8u);
     acquire_initialized_instance(game, address_of(temporary));

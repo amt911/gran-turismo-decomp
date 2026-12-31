@@ -47,7 +47,7 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
     gt_core_holder_destroy(game, &made_slot);
     const u32 text = text_slot;
     const u32 block = text - 0xCu;
-    if (block != &g_08D74FD0) {
+    if (block != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, block);
         }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A6222Cu, copy_converted_string, Word, (Game &game, u32 self, Ptr
     String_copy(game, self, converted);
     const u32 text = temporary;
     const u32 block = text - 0xCu;
-    if (block != &g_08D74FD0) {
+    if (block != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, block);
         }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A6AC10u, hSymbol_copy_of_value, Word, (Game &game, Ptr<hSymbol> 
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = pointer_cast<u8>(methods_08CB6B88);
+    object->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(object->symbol_value), address_of(source->f14));
     local_0 = object;
     Holder_copy(game, &temporary, address_of(local_0));

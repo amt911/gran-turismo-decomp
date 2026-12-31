@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AC8A4Cu, func_08AC8A4C, Void, (Game &game)) {
 // Calls 0x08AD343C with 0x08D00000 and returns its result.
 GT_FUNCTION(0x08AC8D84u, Class_08CD67F0_remove_global_entry_by_name, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> key)) {
     GT_FRAME(0x10u);
-    return remove_entry_by_name(game, pointer_cast<Object_08AD343C>(&g_08D00000), key);
+    return remove_entry_by_name(game, pointer_cast<Object_08AD343C>(&g_named_entry_table), key);
 }
 
 // Tail-calls 0x08AC8E2C with (1, 0xFFFF).
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AC8F68u, func_08AC8F68, Void, (Game &game)) {
 // bytes +0xC / +0xD = 1, +4 = that word, +8 = the word at +0x10; v0 = 1 then, else 0.
 GT_FUNCTION(0x08AC8FDCu, Class_08CD67F0_load_sound_bank, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> key, u32 name)) {
     GT_FRAME(0x90u);
-    const Ptr<Object_08AD337C_result> object = add_entry_by_name(game, pointer_cast<Object_08AD3310>(&g_08D00000), key);
+    const Ptr<Object_08AD337C_result> object = add_entry_by_name(game, pointer_cast<Object_08AD3310>(&g_named_entry_table), key);
     if (object == 0u) {
         return 0u;
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AC8FDCu, Class_08CD67F0_load_sound_bank, Word, (Game &game, Ptr<
 // Frees 0x08B2B6F4(0x08D00178) with guest::free.
 GT_FUNCTION(0x08AC939Cu, Class_08CD6890_free_global_block, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 block = func_08B2B6F4(game, pointer_cast<Object_08AD68C8>(&g_08D00178));
+    const u32 block = func_08B2B6F4(game, pointer_cast<Object_08AD68C8>(&g_voice_pool));
     frame.close();
     gt_libc_free(game, block);
 }
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AC99F4u, add_record_if_absent, Word, (Game &game, u32 self, u32 
         initialize_and_clear_fields_2(game, record);
         record->key[1u] = self;
         record->key[2u] = value;
-        append_node_to_doubly_linked_list(game, &g_08D00114, record);
+        append_node_to_doubly_linked_list(game, &g_record_list, record);
     }
     return record;
 }

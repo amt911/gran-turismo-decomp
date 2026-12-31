@@ -22,7 +22,7 @@ using namespace structured;
 // Hands the object held by the global at 0x08CE2994 to 0x0880C3A8.
 GT_FUNCTION(0x0880C578u, mSceneFace_fill_class, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return mSceneFace_register_members(game, g_08CE2994);
+    return mSceneFace_register_members(game, g_scene_face_class);
 }
 
 // Calls 0x0880D6E8(1, 0xFFFF).
@@ -33,7 +33,7 @@ GT_FUNCTION(0x0880D738u, mPaintingBooth_enlist_at_start, Word, (Game &game)) {
 // Hands the object held by the global at 0x08CE29CC to 0x0880DA5C.
 GT_FUNCTION(0x0880DB3Cu, mPaintingBooth_fill_class, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return mPaintingBooth_register_members(game, g_08CE29CC);
+    return mPaintingBooth_register_members(game, g_painting_booth_class);
 }
 
 // (table, index < 10): sets flag 0x4000 at +0xE0 of the entry's object; then, if the float at +0x90 of the first object of its
@@ -77,14 +77,14 @@ GT_FUNCTION(0x0880DE34u, mRaceDisplayFace_enlist_at_start, Word, (Game &game)) {
 // Hands the object held by the global at 0x08CE29E8 to 0x0880FA20.
 GT_FUNCTION(0x0880FBF4u, mRaceDisplayFace_fill_class, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return mRaceDisplayFace_register_members(game, g_08CE29E8);
+    return mRaceDisplayFace_register_members(game, g_race_display_face_class);
 }
 
 // Returns the entry of the four-word table at 0x08CDC5FC selected by the object's byte at +4, or 0 when it is out of range.
 GT_FUNCTION(0x08817934u, get_entry_for_kind, Word, (Game &game, Ptr<Object_08817934> object)) {
     const u32 kind = object->f4;
     u32 value = 0u;
-    if (kind < 4u) value = table_08CDC5FC[kind];
+    if (kind < 4u) value = table_kind_entries[kind];
     return value;
 }
 
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08818168u, append_record_to_ring, Void, (Game &game, Ptr<Object_08
 // Hands the object held by the global at 0x08CE2A94 to 0x08818A04.
 GT_FUNCTION(0x08818C2Cu, mCalendar_fill_class, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return mCalendar_register_members(game, g_08CE2A94);
+    return mCalendar_register_members(game, g_mcalendar_class);
 }
 
 // Calls 0x0881AB64 with the object and its member at +0x1C4.

@@ -42,9 +42,9 @@ GT_FUNCTION(0x089CE0F8u, count_entries_with_extra, Word, (Game &game, Ptr<Object
 // The entry count (0x089CE0F8) of the object, read under the lock at 0x08CF5134.
 GT_FUNCTION(0x089CE124u, count_entries_locked, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF5134);
+    gt_libc_page_heap_heap_lock(game, &g_m_list_box_selection_mutex);
     const u32 count = count_entries_with_extra(game, object);
-    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
+    gt_libc_page_heap_heap_unlock(game, &g_m_list_box_selection_mutex);
     return count;
 }
 
@@ -216,7 +216,7 @@ GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Obje
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);
     }
@@ -225,7 +225,7 @@ GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x089D5E94u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x089D5E94u);
     register_attribute_with_one_handler(game, object, text_08CA6E38, 0x089D60F4u, 0u);
     register_attribute(game, object, text_08CA6E44, 0x089D6190u, 0x089D6190u);
     register_attribute(game, object, text_08CA6E4C, 0x089D6284u, 0x089D6284u);
@@ -237,10 +237,10 @@ GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x089D8CB0u, mInterpolator_destroy, Word, (Game &game, Ptr<mInterpolator> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->attribute_name;
-    object->method_table = methods_08CBCDE0;
+    object->method_table = methods_of_mInterpolator;
     const u32 header = data - 0xCu;
     object->method_table_2 = methods_08CBCFCC;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);
     }
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089DA370u, get_part_side, Word, (Game &game, Ptr<Object_089D83F4> 
 GT_FUNCTION(0x089DB454u, reload_image_from_name, Word, (Game &game, Ptr<mImageShape> object, u32 force_word)) {
     const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF5428);
+    gt_libc_page_heap_heap_lock(game, &g_m_image_shape_image_mutex);
     if (force != 0u || object->image_id == 0u) {
         const u32 text = object->image_path;
         const u32 length = word(game, text - 0xCu);
@@ -286,13 +286,13 @@ GT_FUNCTION(0x089DB454u, reload_image_from_name, Word, (Game &game, Ptr<mImageSh
             gt_core_holder_destroy(game, &built);
         } else {
             GT_LOCAL(u32, empty, 0u);
-            func_089E4C14(game, &empty, &g_08CF6ED8);
+            func_089E4C14(game, &empty, &g_empty_holder);
             if (target != address_of(empty)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), empty);
             gt_core_holder_destroy(game, &empty);
         }
     }
     object->reload_flag = 1u;
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF5428));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_m_image_shape_image_mutex));
 }
 
 } // namespace gt::game

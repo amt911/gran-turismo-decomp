@@ -43,7 +43,7 @@ GT_FUNCTION(0x08AF6FE0u, reset_record_state_2, Void, (Game &game, Ptr<Object_08A
 
 // Returns 0 when the float argument is above the threshold at 0x08CE0A14, 1 when above half of it, 2 when above a quarter, else 3.
 GT_FUNCTION(0x08AF826Cu, get_threshold_band, Word, (Game &game, float value)) {
-    const float threshold = g_08CE0A14;
+    const float threshold = g_threshold_band;
     if (threshold < value) {
         return 0u;
     }

@@ -35,13 +35,13 @@ GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination))
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 owner = func_08B099C8(game, g_08CF6648);
+    const u32 owner = func_08B099C8(game, g_pdi_network);
     if (owner != 0u) {
         func_08A31D60(game);
         get_network_platform_instance(game, &local_4);
         return assign_and_destroy_797(game, destination, address_of(local_4));
     }
-    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_empty_holder);
     return assign_and_destroy_797(game, destination, address_of(local_0));
 }
 

@@ -32,7 +32,7 @@ namespace {
 // string is left alone. `scratch` is the stack byte the deallocator is handed.
 static void release_string_103(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AA2178u, assign_symbol_from_holder, Void, (Game &game, u32 self,
     call_virtual(game, object, 0x5Cu, {address_of(source), object});
     const Ptr<hSymbol> made = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(made));
-    made->method_table = pointer_cast<u8>(methods_08CB6B88);
+    made->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(made->symbol_value), &source);
     local_0 = made;
     Holder_copy(game, &pointer, address_of(local_0));
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08AA6B80u, read_string_vector, Void, (Game &game, Ptr<Object_08AA6
     const Ptr<u32> begin = pointer_cast<u32>(self->f1C.begin);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     GT_LOCAL(u32, filler, 4u);
-    filler = &g_08D74FDC;
+    filler = &g_empty_string_table;
     if (count < size) {
         erase_string_range(game, strings, begin + count * 4u, self->f1C.end);
     } else {

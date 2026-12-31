@@ -51,7 +51,7 @@ GT_FUNCTION(0x08ADBD84u, lookup_entry_value_by_name, Word, (Game &game, Ptr<u8> 
     slots.close();
     VariableFrame frame(game, 0x30u);
     call_enter_hook(game);
-    const Ptr<u32> entries = frame.alloca_bytes(g_08D40630 * 4u, 0xFu, 4);
+    const Ptr<u32> entries = frame.alloca_bytes(g_entry_count * 4u, 0xFu, 4);
     const s32 total = signed_of(copy_chain_to_array(game, entries));
     call_leave_hook(game);
     for (s32 index = 0; index < total; ++index) {

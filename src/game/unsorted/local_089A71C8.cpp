@@ -40,7 +40,7 @@ GT_FUNCTION(0x089A71C8u, log_and_release_members, Void, (Game &game, Ptr<mRootTr
     const Ptr<Object_089A71C8_table> table = writer->f0;
     low_word_before(game, table);
     call_address(game, table->f160, {writer, context});
-    gt_libc_page_heap_heap_lock(game, data_08CF4994);
+    gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
 
     log_field(game, writer, object + 0x20u, text_08CA4F9C, frame.at(0x14u));
     const Ptr<Object_089A71C8_first> first = object->first_member;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x089A71C8u, log_and_release_members, Void, (Game &game, Ptr<mRootTr
     log_field(game, writer, object + 0x2Cu, text_08CA4FC4, frame.at(0x08u));
     log_field(game, writer, object + 0x30u, text_08CA4FD4, frame.at(0x04u));
     log_field(game, writer, object + 0x34u, text_08CA4FE4, frame.at(0x00u));
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
 }
 
 } // namespace gt::game

@@ -39,19 +39,19 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x0899C210u, mScriptEvent_the_class, Word, (Game &game)) {
-    return g_08CF46E0;
+    return g_script_event_class;
 }
 
 GT_FUNCTION(0x0899C21Cu, mScriptEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF46E0 = result;
+    g_script_event_class = result;
     return result;
 }
 
 GT_FUNCTION(0x0899C240u, mScriptEvent_forget_class, Word, (Game &game)) {
-    g_08CF46E0 = 0u;
-    return ((data_08CFC6E0) & 0xFFFF0000u);
+    g_script_event_class = 0u;
+    return ((data_script_event_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0899C24Cu, mScriptEvent_holder_class, Word, (Game &game)) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0899C254u, mScriptEvent_enlist_class, Word, (Game &game, u32 phase
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CF46CC, text_08CA47C4, 0x2Cu, 0x0899C21Cu, 0x0899C650u, 0x0899C240u);
+        return ClassRecord_enlist(game, &g_script_event_class_record, text_08CA47C4, 0x2Cu, 0x0899C21Cu, 0x0899C650u, 0x0899C240u);
     }
     return 0xFFFFu;
 }
@@ -116,12 +116,12 @@ GT_FUNCTION(0x0899C46Cu, func_0899C46C, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x0899C474u, mScriptEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_089BA130(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089BA130(game, out, &g_empty_holder);  // a holder that holds nothing
     mScriptEvent_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x0899C4B4u, mScriptEvent_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
-    func_089BA130(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089BA130(game, out, &g_empty_holder);  // a holder that holds nothing
     mScriptEvent_take_or_empty(game, out, source);
 }
 
@@ -130,7 +130,7 @@ GT_FUNCTION(0x0899C4B4u, mScriptEvent_holder_from_2, Void, (Game &game, u32 out,
 // members +0x134 / +0x130 / +0x12C, mSBox_destroy_2, 384 bytes); script values Class_08CD29A8_destroy_and_free /
 // Class_08CD2A48_destroy_and_free (28 bytes).
 GT_FUNCTION(0x0899C4F4u, mScriptEvent_destroy_and_free, Void, (Game &game, Ptr<mScriptEvent> self)) {
-    self->method_table = methods_08CBCAB0;
+    self->method_table = methods_of_mScriptEvent;
     {
         GT_FRAME(0x10u);
         (void)gt_core_holder_destroy(game, self + 0x28u);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x0899C97Cu, add_new_script_event_2, Void, (Game &game, u32 self, u3
 GT_FUNCTION(0x0899CAF0u, mScriptEvent_destroy, Word, (Game &game, Ptr<mScriptEvent> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBCAB0;
+        self->method_table = methods_of_mScriptEvent;
         gt_core_holder_destroy(game, self + 0x28u);
         gt_core_holder_destroy(game, address_of(self->holder));
         const Ptr<Object_08B88858_result> member = self->f20;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0899CAF0u, mScriptEvent_destroy, Word, (Game &game, Ptr<mScriptEve
 }
 
 GT_FUNCTION(0x0899D000u, mScaleBar_the_class, Word, (Game &game)) {
-    return g_08CF470C;
+    return g_scale_bar_class;
 }
 
 GT_FUNCTION(0x0899D00Cu, mScaleBar_holder_class, Word, (Game &game)) {
@@ -182,13 +182,13 @@ GT_FUNCTION(0x0899D00Cu, mScaleBar_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x0899D014u, mScaleBar_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF470C = result;
+    g_scale_bar_class = result;
     return result;
 }
 
 GT_FUNCTION(0x0899D038u, mScaleBar_forget_class, Word, (Game &game)) {
-    g_08CF470C = 0u;
-    return ((data_08CFC70C) & 0xFFFF0000u);
+    g_scale_bar_class = 0u;
+    return ((data_scale_bar_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0899D044u, func_0899D044, Word, (Game &game, Ptr<mScaleBar> self)) {
@@ -471,7 +471,7 @@ GT_FUNCTION(0x0899DCB4u, mScaleBar_take_or_empty, Word, (Game &game, u32 out, Pt
 }
 
 GT_FUNCTION(0x0899DD60u, mScaleBar_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_089A274C(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089A274C(game, out, &g_empty_holder);  // a holder that holds nothing
     mScaleBar_take_or_empty(game, out, source);
 }
 
@@ -479,7 +479,7 @@ GT_FUNCTION(0x0899DD60u, mScaleBar_holder_from, Void, (Game &game, u32 out, u32 
 GT_FUNCTION(0x0899DF28u, mScaleBar_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        func_089A274C(game, self, &g_08CF6ED8);
+        func_089A274C(game, self, &g_empty_holder);
     }
     return mScaleBar_take_or_empty(game, self, handle);
 }
@@ -516,8 +516,8 @@ GT_FUNCTION(0x0899E024u, mScaleBar_new_object_2, Void, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x0899E198u, func_0899E198, Void, (Game &game)) {
-    const Ptr<Object_08B5F174> argument_value = g_08D76C34;
-    StringTree_erase_subtree(game, &g_08D76C2C, argument_value);
+    const Ptr<Object_08B5F174> argument_value = g_scale_bar_map_root;
+    StringTree_erase_subtree(game, &g_scale_bar_property_map, argument_value);
 }
 
 GT_FUNCTION(0x0899E1E8u, func_0899E1E8, Word, (Game &game)) {
@@ -544,7 +544,7 @@ GT_FUNCTION(0x0899E22Cu, func_0899E22C, Void, (Game &game)) {
 GT_FUNCTION(0x0899E24Cu, mScaleBar_destroy_2, Word, (Game &game, Ptr<mScaleBar> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CCB5F8;
+        self->method_table = methods_of_mScaleBar;
         self->secondary_method_table = methods_08CCB850;
         gt_core_holder_destroy(game, self + 0x16Cu);
         gt_core_holder_destroy(game, self + 0x168u);
@@ -559,7 +559,7 @@ GT_FUNCTION(0x0899E24Cu, mScaleBar_destroy_2, Word, (Game &game, Ptr<mScaleBar> 
 GT_FUNCTION(0x0899E2A8u, mScaleBar_destroy, Word, (Game &game, Ptr<mScaleBar> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CCB5F8;
+        self->method_table = methods_of_mScaleBar;
         self->secondary_method_table = methods_08CCB850;
         gt_core_holder_destroy(game, self + 0x16Cu);
         gt_core_holder_destroy(game, self + 0x168u);
@@ -572,7 +572,7 @@ GT_FUNCTION(0x0899E2A8u, mScaleBar_destroy, Word, (Game &game, Ptr<mScaleBar> se
 // mScaleBar_destroy_and_free(this): deleting destructor — vtables 0x08CCB5F8 / 0x08CCB850, values +0x16C..+0x160, base
 // mSBox_destroy_2, 368 bytes.
 GT_FUNCTION(0x0899E304u, mScaleBar_destroy_and_free, Void, (Game &game, Ptr<mScaleBar> self)) {
-    self->method_table = methods_08CCB5F8;
+    self->method_table = methods_of_mScaleBar;
     self->secondary_method_table = methods_08CCB850;
     {
         GT_FRAME(0x10u);
@@ -592,7 +592,7 @@ GT_FUNCTION(0x0899E370u, mScaleBar_register_members, Word, (Game &game, Ptr<Obje
     String_from_text(game, text, text_08CA496C, frame.at(1u));
     call_address(game, set_name, {object, text});
     const u32 data = word(game, text);
-    if (data - 0xCu != &g_08D74FD0) {
+    if (data - 0xCu != &g_empty_string_sentinel) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, data - 0xCu);
     }
@@ -601,7 +601,7 @@ GT_FUNCTION(0x0899E370u, mScaleBar_register_members, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x0899E668u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x0899E668u);
     register_attribute(game, object, text_08CA48B8, 0x0899E6A8u, 0x0899E6A8u);
     register_attribute(game, object, text_08CA48DC, 0x0899E7A8u, 0x0899E7A8u);
     register_attribute(game, object, text_08CA4978, 0x0899E8A8u, 0x0899E8A8u);
@@ -719,7 +719,7 @@ GT_FUNCTION(0x0899EFFCu, mScaleBar_range, Word, (Game &game, u32 result, u32 sou
 
 // mScaleBar_destroy_tree_and_reset_holders(this): mNode_destroy_tree_if_mode_one(this), then the smart pointers +0x160..+0x16C reset.
 GT_FUNCTION(0x0899F658u, mScaleBar_destroy_tree_and_reset_holders, Void, (Game &game, Ptr<mScaleBar> self)) {
-    constexpr u32 kNullValue = &g_08CF6ED8;
+    constexpr u32 kNullValue = &g_empty_holder;
     {
         GT_FRAME(0x40u);
         (void)mNode_destroy_tree_if_mode_one(game, pointer_cast<Object_08969B48>(self));

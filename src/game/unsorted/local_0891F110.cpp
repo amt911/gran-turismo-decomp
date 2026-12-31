@@ -130,7 +130,7 @@ GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word,
     }
 
     // The blend of the two 28-byte table rows, then the seven results into the entity.
-    const Ptr<Object_0891C7C4_2> table = pointer_cast<Object_0891C7C4_2>(&g_08CF27B4);
+    const Ptr<Object_0891C7C4_2> table = pointer_cast<Object_0891C7C4_2>(&g_vehicle_relative_transform_table);
     interpolate_seven_floats(game, frame.at(0x20), self, table + previous * 28u, table + current * 28u, factor);
     self->f21C = float_at(game, frame.at(0x20));
     self->f220 = float_at(game, frame.at(0x24));

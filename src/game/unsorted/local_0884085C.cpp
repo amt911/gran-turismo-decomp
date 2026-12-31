@@ -30,7 +30,7 @@ void keep_temporary(Game &game, u32 target, u32 temporary) {
 void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }

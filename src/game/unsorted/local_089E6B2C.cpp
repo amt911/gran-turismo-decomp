@@ -30,7 +30,7 @@ namespace {
 
 void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
     const u32 body = buffer - 0xCu;
-    if (body == &g_08D74FD0) return;
+    if (body == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) String_free_block(game, body);
 }
@@ -41,7 +41,7 @@ void set_record_flag(Game &game, u32 self, u32 index, u32 flag_word, unsigned bi
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, &g_08CF575C);
+        gt_libc_page_heap_heap_lock(game, &g_m_icon_box_items_mutex);
         if (static_cast<s32>(index) >= 0) {
             const u32 count = get_item_count(game, self);
             const bool inside = static_cast<s32>(index) < static_cast<s32>(count);
@@ -51,7 +51,7 @@ void set_record_flag(Game &game, u32 self, u32 index, u32 flag_word, unsigned bi
             }
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_unlock(game, &g_m_icon_box_items_mutex);
 }
 
 // Like the string store of batch 197, with the value a flag: when the byte at +0x14 equals `skip_when_zero`'s sense the flag is
@@ -87,7 +87,7 @@ u32 share_counted_buffer(Game &game, u32 destination, u32 source) {
         put(game, destination, copy);
         return copy;
     }
-    if (body != &g_08D77498) {
+    if (body != &g_empty_string_rep) {
         func_08B6085C(game, buffer - 4u, 1u);
     }
     put(game, destination, buffer);

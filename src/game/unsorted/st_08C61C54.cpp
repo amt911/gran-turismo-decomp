@@ -80,7 +80,7 @@ static void push_back_r2282(Runtime &rt, AllegrexContext &ctx, u32 string, u32 b
     data = word(rt, string);
     put(rt, data - 4u, 0u);
     put(rt, data - 0xCu, grown);
-    put8(rt, data + grown, u8_at(rt, &g_08CDBE28));
+    put8(rt, data + grown, u8_at(rt, &g_text_terminator));
 }
 
 } // namespace
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
     // The cached money punctuation of the locale, built on first use.
     const Ptr<Object_08B64C80> locale = address_of(stream->f6C);
     put(game, ctype, get_entry_for_locale_id(game, locale));
-    const u32 facet_id = LocaleId_index_of(game, &g_08D77494);
+    const u32 facet_id = LocaleId_index_of(game, &g_money_parse_facet);
     const Ptr<Object_08C61C54_locale_body> locale_body = word(game, word(game, frame.at(0x58u)) + 0x6Cu);
     put(game, frame.at(0x68u), 0u);
     put(game, frame.at(0x6Cu), 0u);
@@ -158,9 +158,9 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
     if (has_mandatory_sign) put(game, mandatory_sign, 1u);
     const u32 grouped = facet->f10;
     if (!has_mandatory_sign) put(game, mandatory_sign, 0u);
-    groups.f0 = table_08D774A4;  // the empty string
+    groups.f0 = table_shared_empty_string;  // the empty string
     if (grouped != 0u) reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(&groups), 0x20u);
-    digits.f0 = table_08D774A4;
+    digits.f0 = table_shared_empty_string;
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(&digits), 0x20u);
 
     const u32 format = facet->f34;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
                 const s32 character = static_cast<s8>(peek_r2282(game.rt, game.ctx, first));
                 const u32 found = find_byte_in_memory(game, word(game, digit_atoms), static_cast<u32>(character), 10u);  // memchr
                 if (found != 0u) {
-                    const u32 digit = u8_at(game, g_08CE0E18 + (found - word(game, atoms)));
+                    const u32 digit = u8_at(game, g_money_punctuation + (found - word(game, atoms)));
                     push_back_r2282(game.rt, game.ctx, address_of(digits), digit);
                     put(game, count, word(game, count) + 1u);
                 } else if (facet->f11 == character && word(game, point_found) == 0u) {
