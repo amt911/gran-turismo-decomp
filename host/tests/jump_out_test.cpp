@@ -27,6 +27,7 @@ uint32_t jump_to = kPlace, went_on = 0u, longjmp_place = 0u, longjmp_code = 0u, 
 void longjmp(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const uint32_t block = ctx.gpr[4];
     longjmp_place = block, longjmp_code = ctx.gpr[5], longjmp_stack = ctx.gpr[29], longjmp_returns = ctx.gpr[31];
+    for (unsigned n = 0u; n < 8u; ++n) ctx.gpr[16u + n] = rt.memory().load32(block + 4u * n);
     ctx.gpr[29] = rt.memory().load32(block + 0x20u);
     ctx.gpr[31] = rt.memory().load32(block + 0x28u);
     ctx.gpr[2] = ctx.gpr[5];
@@ -35,6 +36,7 @@ void longjmp(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void deep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     Game game{rt, ctx};
     gt::GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[17] = 0xBADu, ctx.fpr[20] = 0.0f;  // recompiled code on the way uses the registers that its caller keeps
     gt::jump_out(game, frame, jump_to, 7u, 0x08900040u);
 }
 void original_jump(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
@@ -67,7 +69,9 @@ int main() {
     ctx.fpr[20] = 2.5f, ctx.fpr[31] = -1.0f;
     Game game{rt, ctx};
     const auto nothing_left = [&] {
-        return ctx.gpr[29] == kStack && gt::call_place.landing == nullptr && gt::call_place.depth == 0u && gt::call_place.registers == nullptr && !rt.stopped();
+        for (unsigned n = 16u; n < 24u; ++n)
+            if (ctx.gpr[n] != 0x100u + n) return false;
+        return ctx.gpr[30] == 0x130u && ctx.fpr[20] == 2.5f && ctx.gpr[29] == kStack && gt::call_place.landing == nullptr && gt::call_place.depth == 0u && gt::call_place.registers == nullptr && !rt.stopped();
     };
 
     bool ran = false;
@@ -89,6 +93,9 @@ int main() {
     check(longjmp_place == 0u, "and does not need the game's longjmp");
     check(gt::until_jump(game, kPlace, kReturns, through(kOriginalJump)) == 9u && went_on == 0u && nothing_left(), "the game's longjmp lands in the same place");
     check(longjmp_place == kPlace, "having run");
+    const std::initializer_list<uint32_t> own = {1u, 2u, 3u};  // what the original's function had in s0, s1 and s2 by then
+    check(gt::until_jump(game, kPlace, kReturns, through(kOriginalJump), own) == 9u && nothing_left(), "the block's registers are not the caller's");
+    check(memory.load32(kPlace) == 1u && memory.load32(kPlace + 8u) == 3u && memory.load32(kPlace + 0xCu) == 0x113u, "and the block has the function's own");
 
     // One inside another: each jump goes to its own.
     uint32_t inner = 77u;

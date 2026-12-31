@@ -76,7 +76,8 @@ GT_FUNCTION(0x08B17848u, inflate_memory, Word, (Game &game, u32 self, u32 output
     put(game, self + 0x1Cu, output + output_size);
     put(game, self + 0x14u, output);
     put(game, self + 0x18u, output);
-    until_jump(game, self + kMemoryJumpPlace, 0x08B178D4u, [&] { inflate_compressed_stream(game, self); });
+    until_jump(game, self + kMemoryJumpPlace, 0x08B178D4u, [&] { inflate_compressed_stream(game, self); },
+               {has_header & 0xFFu, output + output_size, output, input, input_size, self});
     RecursiveLock_release(game, &g_recursive_lock);
     return word(game, self + 0x1Cu) - word(game, self + 0x14u);
 }

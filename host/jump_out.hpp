@@ -13,8 +13,10 @@
 #include "direct_call.hpp"
 #include "guest_call.hpp"
 
+#include <array>
 #include <bit>
 #include <cstdint>
+#include <initializer_list>
 #include <utility>
 
 namespace gt {
@@ -45,16 +47,39 @@ private:
     Landing landing_;
 };
 
-// Runs `body`. 0 when it ends by itself, or the code that a jump_out to `place` inside it gives.
+// The registers that a function keeps for its caller, as they were: code that a jump leaves half way does not give them back.
+class CallersRegisters {
+public:
+    explicit CallersRegisters(const psprecomp::AllegrexContext &ctx) : fp_(ctx.gpr[30]) {
+        for (unsigned n = 0u; n < s_.size(); ++n) s_[n] = ctx.gpr[16u + n];
+        for (unsigned n = 0u; n < f_.size(); ++n) f_[n] = ctx.fpr[20u + n];
+    }
+    void give_back(psprecomp::AllegrexContext &ctx) const {
+        for (unsigned n = 0u; n < s_.size(); ++n) ctx.gpr[16u + n] = s_[n];
+        for (unsigned n = 0u; n < f_.size(); ++n) ctx.fpr[20u + n] = f_[n];
+        ctx.gpr[30] = fp_;
+    }
+
+private:
+    std::array<std::uint32_t, 8> s_{};
+    std::array<float, 12> f_{};
+    std::uint32_t fp_;
+};
+
+// Runs `body`. 0 when it ends by itself, or the code that a jump_out to `place` inside it gives. `own`: what the original's function had
+// in s0, s1... by then, for the block to be the same byte by byte.
 template <typename Body>
-std::uint32_t until_jump(Game &game, std::uint32_t place, std::uint32_t return_address, Body &&body) {
+std::uint32_t until_jump(Game &game, std::uint32_t place, std::uint32_t return_address, Body &&body, std::initializer_list<std::uint32_t> own = {}) {
+    const CallersRegisters callers(game.ctx);
     keep_registers(game, place, return_address);
+    for (std::uint32_t at = place; const std::uint32_t value : own) game.rt.memory().store32(at, value), at += 4u;
     after_direct_call(game);  // the original's call of setjmp takes its time
     try {
         const OpenLanding open(place, return_address, game.ctx.gpr[29]);
         std::forward<Body>(body)();
     } catch (const JumpedTo &jump) {
         if (jump.place != place) throw;
+        callers.give_back(game.ctx);
         return jump.code;
     }
     return 0u;
