@@ -28,7 +28,10 @@ inline constexpr u32 utility_netconf_shutdown_start = 0x08C7B1E8u;
 }  // namespace stub
 
 // sceUtilityLoadModule
-inline s32 utility_load_module(Game &game, u32 module) { return signed_of(call_address(game, stub::utility_load_module, {module}).v0); }
+inline s32 utility_load_module(Game &game, u32 module) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::utility_load_module, &host::utility_load_module, module);
+    return signed_of(call_address(game, stub::utility_load_module, {module}).v0);
+}
 
 // sceUtilityMsgDialogInitStart
 inline s32 utility_msg_dialog_init_start(Game &game, u32 parameters) {

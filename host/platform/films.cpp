@@ -3,6 +3,7 @@
 #include "platform/answers.hpp"
 #include "platform/console.hpp"
 #include "platform/films.hpp"
+#include "platform/scheduler.hpp"
 
 #include "atrac_decoder.hpp"
 #include "ge_gpu_backend.hpp"
@@ -220,6 +221,16 @@ void host::packets_brought(u32 ring, s32 packets) {
     now.used = std::min(now.packets, now.used + packets);
     now.write_at = (now.write_at + packets) % now.packets;
     store(ring, now);
+}
+
+// The game's own function brings the packets, and its answer is this one's.
+s32 host::mpeg_ringbuffer_put(u32 ring, u32 packets, u32 available) {
+    const RoomInRing room = room_in_ring(ring, static_cast<s32>(packets), static_cast<s32>(available));
+    if (room.packets == 0) return room.answer;
+    if (threads::in_handler()) return 0;
+    const s32 brought = static_cast<s32>(threads::call_game(threads::Handler::Film, room.function, {room.data, static_cast<u32>(room.packets), room.argument}));
+    packets_brought(ring, brought);
+    return std::max(0, brought);
 }
 
 // ---- A film

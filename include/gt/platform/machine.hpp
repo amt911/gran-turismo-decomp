@@ -47,6 +47,7 @@ inline s32 power_unregister_callback(Game &game, s32 slot) {
 
 // scePowerSetClockFrequency350 (the table of PPSSPP v1.19.3)
 inline s32 power_set_clock_frequency(Game &game, u32 pll, u32 cpu, u32 bus) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::power_set_clock_frequency, &host::power_set_clock_frequency, pll, cpu, bus);
     return signed_of(call_address(game, stub::power_set_clock_frequency, {pll, cpu, bus}).v0);
 }
 

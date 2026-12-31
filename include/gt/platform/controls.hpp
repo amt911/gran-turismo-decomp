@@ -21,6 +21,7 @@ inline s32 ctrl_set_sampling_mode(Game &game, u32 mode) {
 
 // sceCtrlReadBufferPositive
 inline s32 ctrl_read_buffer_positive(Game &game, u32 data, u32 count) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::ctrl_read_buffer_positive, &host::ctrl_read_buffer_positive, data, count);
     return signed_of(call_address(game, stub::ctrl_read_buffer_positive, {data, count}).v0);
 }
 

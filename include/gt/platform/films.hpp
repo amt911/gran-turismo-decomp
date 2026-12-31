@@ -148,6 +148,7 @@ inline s32 mpeg_malloc_avc_es_buf(Game &game, u32 mpeg) {
 
 // sceMpegRingbufferPut
 inline s32 mpeg_ringbuffer_put(Game &game, u32 ring, u32 packets, u32 available) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::mpeg_ringbuffer_put, &host::mpeg_ringbuffer_put, ring, packets, available);
     return signed_of(call_address(game, stub::mpeg_ringbuffer_put, {ring, packets, available}).v0);
 }
 

@@ -317,11 +317,9 @@ Two traps of writing it by hand (each cost a mismatch in a synthetic gate, batch
 `gt::call_guest(rt, ctx, address, {args…})` (`host/guest_call.hpp`) runs a recompiled — or already
 decompiled — guest function as a nested call and returns its `v0`. Rules:
 
-- **The callee may block** (switch PSP threads): under `--decomp on` every decompiled call from the
-  dispatcher runs on a **fiber** (`host/fiber.hpp`, its own native stack). `call_guest` suspends the
-  fiber when its thread blocks and resumes it when that thread returns to the fiber's private return
-  address (`0x100 + 8·id`). The report prints `fibers: N created, M suspensions`. Outside a fiber
-  (the harness's isolated diff runs) a switch still stops the runtime with a message.
+- **The callee may wait** for another thread of the game: it has simply not returned yet. Each of those threads
+  has a C++ stack of its own from its start to its end (`host/platform/turns.hpp`), and `host/platform/scheduler.hpp`
+  says who runs. In a case of the harness nobody else can run, and an answer that would wait breaks the case.
 - Arguments go in `a0-a3, t0-t3`; the callee's frame goes below the caller's `sp`. The caller keeps
   its own state in C++ and gets only `v0` back.
 - The harness still compares such functions. Every import goes through a gate in diff mode

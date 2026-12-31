@@ -24,6 +24,7 @@
 #include "gt/platform/sound.hpp"
 #include "gt/platform/threads.hpp"
 
+#include "game_thread.hpp"
 #include "game_window.hpp"
 #include "platform/answers.hpp"
 
@@ -58,34 +59,12 @@ void system_function(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.pc = ctx.gpr[31];
 }
 
-// ---- Two threads: at the end of the next call the other one is given its turn, and gives it back.
-constexpr u32 kOther = 0x08900000u, kCallerReturn = 0x08A00000u;
-psprecomp::AllegrexContext waiting;
+// ---- At the end of the next call another thread is given its turn, and gives it back.
 bool ready = false;
 psprecomp::Runtime *ends_the_game = nullptr;  // the next answer stops it
 
-void end_of_a_call(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    if (!std::exchange(ready, false)) return;
-    waiting = ctx;
-    psprecomp::set_runtime_thread_identity(2, "other");
-    ctx = {};
-    ctx.pc = kOther;
-}
-void other_thread(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    happened += 'o';
-    psprecomp::set_runtime_thread_identity(1, "caller");
-    ctx = waiting;
-}
-
-// Runs `body` as the dispatcher runs a decompiled function, until the thread is back at its caller.
-void on_a_fiber(psprecomp::Runtime &rt, void (*body)(Game &)) {
-    static void (*current)(Game &);
-    current = body;
-    psprecomp::AllegrexContext ctx{};
-    ctx.gpr[29] = 0x09F00000u, ctx.gpr[31] = kCallerReturn;
-    gt::fiber::run(rt, ctx, [](psprecomp::Runtime &r, psprecomp::AllegrexContext &c) { Game game{r, c}; current(game); }, 0x08900A00u);
-    for (int step = 0; step < 16 && ctx.pc != kCallerReturn && !rt.stopped(); ++step) rt.function_at(ctx.pc)(rt, ctx);
-    check(ctx.pc == kCallerReturn && ctx.gpr[29] == 0x09F00000u, "the thread is back at its caller");
+void end_of_a_call(psprecomp::Runtime &, psprecomp::AllegrexContext &) {
+    if (std::exchange(ready, false)) gt::turns::give(kOtherThread);
 }
 
 // Every kind of result and of argument, with what is left in the registers. The same whichever way the calls go.
@@ -173,17 +152,16 @@ int main() {
     check(!gt::system_calls_direct, "through the dispatcher until then: the gate has answers of its own");
 #ifdef GT_PLAIN_MEMORY
     runtime.memory().give(gt::GameWindow::kStacks, window.stacks());
-    gt::fiber::stacks_from(window.stacks());
+    gt::turns::stacks_from(window.stacks());
 #endif
-    runtime.register_function(kOther, &other_thread, "other_thread");
-    psprecomp::set_runtime_thread_identity(1, "caller");
+    other_thread([] { happened += 'o'; });
     psprecomp::set_runtime_starvation_hook(&end_of_a_call, 1u);
     static std::vector<u32> left;
     static std::vector<u32> heard;
     const auto calls = [&] {
         happened.clear(), left.clear(), heard.clear();
         ready = true;
-        on_a_fiber(runtime, [](Game &game) {
+        on_a_thread(runtime, [](Game &game) {
             platform::close(game, 9);  // the other thread is ready: it runs at the end of this call, before the caller goes on
             happened += 'c';
             left = left_by_the_calls(game);

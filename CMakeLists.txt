@@ -159,9 +159,12 @@ add_library(gt_platform OBJECT
     host/platform/saved_games.cpp
     host/platform/screen.cpp
     host/platform/songs.cpp
+    host/platform/scheduler.cpp
     host/platform/threads.cpp
+    host/platform/turns.cpp
     host/platform/user_memory.cpp
     host/platform/voices.cpp
+    host/platform/waits.cpp
     host/atrac_decoder.cpp
     host/audio_dump.cpp
     host/movie_decoder.cpp
@@ -192,7 +195,7 @@ add_library(gt_host_objs OBJECT
     host/probes.cpp
     host/direct_call.cpp
     host/guest_call.cpp
-    host/fiber.cpp
+   
     host/game_window.cpp
     host/kernel_isolation.cpp
     host/ge_trace.cpp
@@ -478,7 +481,7 @@ if(LibArchive_FOUND AND OpenSSL_FOUND)
     endif()
 endif()
 # mod_hooks.cpp's API table reaches mod_services.cpp, which calls guest code through gt::call_guest
-set(GT_MOD_CORE host/mod_hooks.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+set(GT_MOD_CORE host/mod_hooks.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/direct_call.cpp host/guest_call.cpp host/kernel_isolation.cpp)
 add_executable(mod_hooks_tests host/tests/mod_hooks_test.cpp ${GT_MOD_CORE})
 target_include_directories(mod_hooks_tests PRIVATE host include)
 target_link_libraries(mod_hooks_tests PRIVATE psprecomp_core)
@@ -539,8 +542,8 @@ foreach(answers absent_answers saves_folder utility_dialog)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
-foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_fonts platform_screen platform_sound platform_threads)
-    add_executable(${answers}_tests host/tests/${answers}_test.cpp $<TARGET_OBJECTS:gt_platform>)
+foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_fonts platform_screen platform_sound platform_threads platform_waits)
+    add_executable(${answers}_tests host/tests/${answers}_test.cpp host/direct_call.cpp host/guest_call.cpp $<TARGET_OBJECTS:gt_platform>)
     target_include_directories(${answers}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
@@ -563,7 +566,7 @@ add_test(NAME pad_record COMMAND pad_record_tests)
 # Every route file parses and waits for the game (no route that sleeps on vblank counts alone).
 file(GLOB GT_PAD_ROUTES ${CMAKE_SOURCE_DIR}/config/pad_routes/*.pad)
 add_test(NAME pad_routes COMMAND pad_sequence_tests ${GT_PAD_ROUTES})
-add_executable(guest_call_tests host/tests/guest_call_test.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+add_executable(guest_call_tests host/tests/guest_call_test.cpp host/guest_call.cpp host/kernel_isolation.cpp)
 target_include_directories(guest_call_tests PRIVATE host include)
 target_link_libraries(guest_call_tests PRIVATE psprecomp_core)
 add_test(NAME guest_call COMMAND guest_call_tests)
@@ -584,7 +587,7 @@ add_test(NAME guest_view COMMAND guest_view_tests)
 file(GLOB GT_RENDER_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/render/psp_lists/*.cpp")
 foreach(form checked plain)
     add_executable(render_names_${form}_tests host/tests/render_names_test.cpp ${GT_RENDER_SOURCES} host/game_window.cpp host/direct_call.cpp
-        host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+        host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
     target_include_directories(render_names_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(render_names_${form}_tests PRIVATE psprecomp_core)
     target_compile_definitions(render_names_${form}_tests PRIVATE GT_RENDER_TABLE="${CMAKE_SOURCE_DIR}/config/render.tsv"
@@ -592,7 +595,7 @@ foreach(form checked plain)
     add_test(NAME render_names_${form} COMMAND render_names_${form}_tests)
     # The same calls with lists and without them: the renderer has to get the same draws.
     add_executable(direct_draw_${form}_tests host/tests/direct_draw_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/gt_ge_exec.cpp
-        host/ge_state_revision.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+        host/ge_state_revision.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
     target_include_directories(direct_draw_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(direct_draw_${form}_tests PRIVATE psprecomp_core)
     add_test(NAME direct_draw_${form} COMMAND direct_draw_${form}_tests)
@@ -612,7 +615,7 @@ target_compile_options(typed_memory_checked_tests PRIVATE -UGT_PLAIN_MEMORY)
 target_compile_options(typed_memory_plain_tests PRIVATE ${GT_PLAIN_FLAGS} -UGT_POINTER_BASE)
 target_compile_options(typed_memory_based_tests PRIVATE ${GT_PLAIN_FLAGS} -DGT_POINTER_BASE)
 foreach(form checked plain)
-    add_executable(frame_pattern_${form}_tests host/tests/frame_pattern_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+    add_executable(frame_pattern_${form}_tests host/tests/frame_pattern_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/kernel_isolation.cpp)
     target_include_directories(frame_pattern_${form}_tests PRIVATE host include)
     target_link_libraries(frame_pattern_${form}_tests PRIVATE psprecomp_core)
     target_compile_options(frame_pattern_${form}_tests PRIVATE -UGT_FRAME_PATTERN ${GT_FRAME_PATTERN_FLAGS})
@@ -638,19 +641,19 @@ foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "
         set_tests_properties(typed_memory_wrong_${number} PROPERTIES PASS_REGULAR_EXPRESSION "${message}")
     endif()
 endforeach()
-add_executable(direct_call_tests host/tests/direct_call_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+add_executable(direct_call_tests host/tests/direct_call_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
 target_include_directories(direct_call_tests PRIVATE host include)
 target_link_libraries(direct_call_tests PRIVATE psprecomp_core)
 add_test(NAME direct_call COMMAND direct_call_tests)
-add_executable(platform_names_tests host/tests/platform_names_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+add_executable(platform_names_tests host/tests/platform_names_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
 target_include_directories(platform_names_tests PRIVATE host include)
 target_link_libraries(platform_names_tests PRIVATE psprecomp_core)
 add_test(NAME platform_names COMMAND platform_names_tests)
-add_executable(fiber_tests host/tests/fiber_test.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
-target_include_directories(fiber_tests PRIVATE host include)
-target_link_libraries(fiber_tests PRIVATE psprecomp_core)
-add_test(NAME fiber COMMAND fiber_tests)
-add_test(NAME fiber_placed COMMAND fiber_tests placed)
+add_executable(turns_tests host/tests/turns_test.cpp host/platform/turns.cpp)
+target_include_directories(turns_tests PRIVATE host include)
+target_link_libraries(turns_tests PRIVATE psprecomp_core)
+add_test(NAME turns COMMAND turns_tests)
+add_test(NAME turns_placed COMMAND turns_tests placed)
 
 # Branch coverage of chosen decompiled sources (tools.decomp_gate coverage): the listed files (relative to the
 # repository root) are compiled with LLVM source-based coverage and the executables link its runtime. Empty

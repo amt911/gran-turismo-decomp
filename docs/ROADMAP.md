@@ -1595,7 +1595,8 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
   - [ ] Sin interfaces de la PSP: el renderizado del juego llama a la API gráfica del sistema en vez de construir listas de
         la GE, y las bibliotecas de Sony (HLE) pasan a ser la capa de plataforma, como en un port de PC. Diseño:
         `docs/superpowers/specs/2026-12-28-platform-layer-design.md`. Hechos el sistema y el renderizador por su nombre, y el dibujo sin listas
-        con la tarjeta gráfica (2026-12-30; el hilo de dibujo tarda un 18 % menos). Quedan el sonido y los hilos.
+        con la tarjeta gráfica (2026-12-30; el hilo de dibujo tarda un 18 % menos), el sonido por su nombre y los hilos: cada uno tiene su propia pila de C++ y espera como una función cualquiera, por turnos y en el
+        orden de la PSP. Quedan los 22 cuerpos aparcados y la quinta parte de la memoria.
 - [ ] **Mods**: cambios sobre la fuente decompilada (lógica, coches, circuitos, UI) sin tocar el
       binario original; carga de datos modificados de `GT.VOL` con las herramientas de Nenkai.
 - [ ] Otras plataformas.
