@@ -686,7 +686,9 @@ bool run_to_sentinel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, bo
     // synthetic cases: generated inputs often spin (a loop over garbage), and 59k cases at 250 ms each would take hours
     const auto deadline = std::chrono::steady_clock::now() + (g_synth_mode ? kMaxSyntheticTime : kMaxIsolatedTime);
     for (std::uint64_t step = 0; ctx.pc != g_sentinel; ++step) {
-        if (terminal_here(ctx.pc) && !(own_entry && step == 0u)) reach_terminal(ctx);
+        // A run that has stopped enters nothing more: a `break` leaves its own address in pc, and 08B35530, which is nothing else, looked
+        // like a second entry there.
+        if (terminal_here(ctx.pc) && !(own_entry && step == 0u) && !rt.stopped()) reach_terminal(ctx);
         const Gate *gate = gate_at(ctx.pc);
         const bool replay_safe = allowed_in_case(gate);
         if (gate != nullptr && !replay_safe) {
