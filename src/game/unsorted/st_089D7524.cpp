@@ -109,7 +109,7 @@ GT_FUNCTION(0x089DB5CCu, set_color_2, Void, (Game &game, Ptr<mImageShape> self, 
     const Ptr<Object_08A0B050> member = address_of(self->color);
     if (member != other) {
         Vector4_assign(game, member, other);
-        member->color_index = other->f10;
+        member->color_index = other->color_index;
     }
 }
 

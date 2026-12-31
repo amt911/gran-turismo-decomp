@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B0C3D0u, func_08B0C3D0, Void, (Game &game)) {
 GT_FUNCTION(0x08B1029Cu, finish_and_fire_callbacks, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
     {
         GT_FRAME(0x10u);
-        if (self->lock.node.f8.f0 != 0u) func_08B0DF0C(game, self);
+        if (self->lock.node.f8.count != 0u) func_08B0DF0C(game, self);
     }
     return fire_and_clear_callbacks(game, self);
 }

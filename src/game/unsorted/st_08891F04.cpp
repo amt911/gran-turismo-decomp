@@ -29,7 +29,7 @@ GT_FUNCTION(0x088921E0u, load_entry_car_from_data, Word, (Game &game, u32 target
     const u32 table_slot = frame.at(0x4Cu);
     const u32 count_slot = frame.at(0x50u);
     put(game, header_slot, data);
-    const u32 entries = data->fDC;
+    const u32 entries = data->entry_offset;
     put(game, object_slot, target);
     const Ptr<Object_088921E0_entry> entry = __builtin_bswap32(entries) + entry_offset;
     put(game, table_slot, car_table);
@@ -44,14 +44,14 @@ GT_FUNCTION(0x088921E0u, load_entry_car_from_data, Word, (Game &game, u32 target
         apply_settings_if_same_car(game, found, pointer_cast<Object_088A4068_1>(&parameter));
     }
 
-    const Ptr<Object_088921E0_items> items = __builtin_bswap32(entry->f14);
+    const Ptr<Object_088921E0_items> items = __builtin_bswap32(entry->items);
     put(game, count_slot, entry + 0x10u);
     put(game, items_slot, items);
     Ptr<Object_088921E0_items> source = items;
-    for (s32 index = 0; index < signed_of(__builtin_bswap32(entry->f10)); ++index) {
+    for (s32 index = 0; index < signed_of(__builtin_bswap32(entry->item_count)); ++index) {
         const Ptr<Object_088981E0> part = func_088984C4(game, owner, context, static_cast<u32>(index));
         Class_08CC1FF0_construct(game, item);
-        const u32 item_word = source->f0;
+        const u32 item_word = source->item_word;
         CarParameter_car_code(game, address_of(parameter));
         assign_record(game, item, __builtin_bswap32(item_word));
         if (mode != 0u) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088921E0u, load_entry_car_from_data, Word, (Game &game, u32 target
         const Ptr<Object_088921E0_object> object = word(game, object_slot);
         const u32 flag = header->f68;
         const u32 entry_value = __builtin_bswap32(entry->fC);
-        load_slot_record_from_buffer(game, object->f8C, context, entry_value, flag != 0u ? 1u : 0u);
+        load_slot_record_from_buffer(game, object->slot_record_buffer, context, entry_value, flag != 0u ? 1u : 0u);
     }
 
     Ptr<Object_088921E0_record> record = word(game, items_slot);

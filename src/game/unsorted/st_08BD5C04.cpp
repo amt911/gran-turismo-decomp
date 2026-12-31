@@ -25,10 +25,10 @@ using namespace structured;
 GT_FUNCTION(0x08BD5C04u, apply_to_each_table_entry, Void, (Game &game, u32 owner, Ptr<Object_08BD5BEC_1> table_ref, u32 count)) {
     GT_FRAME(0x20u);
     func_08BD5BEC(game, owner, table_ref);
-    const Ptr<Object_08908EF0> first = table_ref->f0;
+    const Ptr<Object_08908EF0> first = table_ref->first_entry;
     if (first == 0u) return;
     for (u32 index = 0u; index < count; ++index) {
-        const Ptr<Object_08908EF0> table = table_ref->f0;
+        const Ptr<Object_08908EF0> table = table_ref->first_entry;
         func_08908EF0(game, table + index * 16u, owner);
     }
 }
@@ -48,13 +48,13 @@ GT_FUNCTION(0x08BDA4F0u, insert_pair_in_order, Void, (Game &game, Ptr<Object_08B
         const u32 answer = gt_libc_strcmp(game, key, current);
         if (static_cast<s32>(answer) >= 0) break;
         const u32 moved_value = word(game, pair + 4u);
-        hole->f0 = current;
-        hole->f4 = moved_value;
+        hole->low = current;
+        hole->high = moved_value;
         hole = pair;
         pair -= 8u;
     }
-    hole->f0 = key;
-    hole->f4 = value;
+    hole->low = key;
+    hole->high = value;
 }
 
 // If a1 is non-null: calls 0x08910D2C(object), then tail-calls 0x08B64654(object).

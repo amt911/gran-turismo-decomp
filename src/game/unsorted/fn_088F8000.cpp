@@ -354,7 +354,7 @@ GT_FUNCTION(0x088F8A9Cu, func_088F8A9C, Word, (Game &)) {
 // masked in the bit set +0x2C.
 GT_FUNCTION(0x088F8AA4u, count_slot_objects, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value)) {
     const auto i = static_cast<s32>(value);
-    if (0 <= i && i < 4 && ((static_cast<s32>(self->slot_mask[i >> 5].f0[0u]) >> (i & 31)) & 1) != 0) {
+    if (0 <= i && i < 4 && ((static_cast<s32>(self->slot_mask[i >> 5].bitmask[0u]) >> (i & 31)) & 1) != 0) {
         return 0u;
     }
     const Ptr<Object_08861CB0_1> entry = address_of(self->course_codes[i]);
@@ -366,7 +366,7 @@ GT_FUNCTION(0x088F8B18u, count_unmasked_slot_objects, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     u32 total = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        const u32 bits = self->slot_mask[0u].f0[0u];
+        const u32 bits = self->slot_mask[0u].bitmask[0u];
         if (((bits >> i) & 1u) == 0u) total += count_slot_objects(game, self, i);
     }
     return total;
@@ -376,7 +376,7 @@ GT_FUNCTION(0x088F8B18u, count_unmasked_slot_objects, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088F8CC0u, get_slot_object, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 pair_index, u32 word_index)) {
     const auto i = static_cast<s32>(pair_index);
     const u32 at = self + ((pair_index * 2u + word_index) << 2);
-    if (i >= 0 && i < 4 && ((self->slot_mask[static_cast<u32>(i) >> 5].f0[0u] >> (i & 31)) & 1u) != 0u) {
+    if (i >= 0 && i < 4 && ((self->slot_mask[static_cast<u32>(i) >> 5].bitmask[0u] >> (i & 31)) & 1u) != 0u) {
         return 0u;
     }
     return word(game, at + 4u);
@@ -387,7 +387,7 @@ GT_FUNCTION(0x088F8CC0u, get_slot_object, Word, (Game &game, Ptr<Object_08865F04
 GT_FUNCTION(0x088F8D0Cu, get_slot_entry_2, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value, u32 index)) {
     const auto i = static_cast<s32>(value);
     if (i >= 0 && i < 4 &&
-        ((self->slot_mask[i >> 5].f0[0u] >> (i & 31)) & 1u) != 0u) {
+        ((self->slot_mask[i >> 5].bitmask[0u] >> (i & 31)) & 1u) != 0u) {
         return 0u;
     }
     return word(game, (static_cast<u32>(i) * 2u + index) * 4u + self + 0x4u);
@@ -399,7 +399,7 @@ GT_FUNCTION(0x088F8D0Cu, get_slot_entry_2, Word, (Game &game, Ptr<Object_08865F0
 GT_FUNCTION(0x088F8D58u, get_selected_slot_object, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value)) {
     const auto i = static_cast<s32>(value);
     if (i >= 0 && i < 4) {
-        const u32 mask = self->slot_mask[i >> 5].f0[0u];
+        const u32 mask = self->slot_mask[i >> 5].bitmask[0u];
         if (((mask >> (i & 31)) & 1u) != 0u) {
             return 0u;
         }
@@ -413,7 +413,7 @@ GT_FUNCTION(0x088F8D58u, get_selected_slot_object, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x088F8DB4u, find_selected_slot_object, Word, (Game &game, Ptr<Object_08865F04_2> base, u32 index)) {
     const Ptr<Object_088F8A20_slot> table = address_of(base->slot_mask[0u]);
     if (static_cast<s32>(index) >= 0 && static_cast<s32>(index) < 4) {
-        const u32 bits = table->f0[static_cast<s32>(index) >> 5u];
+        const u32 bits = table->bitmask[static_cast<s32>(index) >> 5u];
         if ((static_cast<u32>(static_cast<s32>(bits) >> (index & 31u)) & 1u) != 0u) {
             return 0u;
         }
@@ -431,7 +431,7 @@ GT_FUNCTION(0x088F8DB4u, find_selected_slot_object, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x088F9350u, call_unmasked_slot_objects, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
     for (u32 i = 0; i < 4u; ++i) {
-        if (((self->slot_mask[i >> 5].f0[0u] >> (i & 31u)) & 1u) != 0u) continue;
+        if (((self->slot_mask[i >> 5].bitmask[0u] >> (i & 31u)) & 1u) != 0u) continue;
         const u32 entry = get_selected_slot_object(game, self, i);
         if (entry != 0u) call_slot(game, entry, 0x30u, {entry});
     }
@@ -459,10 +459,10 @@ GT_FUNCTION(0x088F9480u, set_slot_object, Void, (Game &game, Ptr<Object_08865F04
     const s32 signed_bit = static_cast<s32>(bit);
     const Ptr<Object_088F8A20_slot> at = address_of(self->slot_mask[signed_bit >> 5]);
     if (value != 0u) {
-        at->f0[0u] &= ~(1u << (bit & 31u));
+        at->bitmask[0u] &= ~(1u << (bit & 31u));
         return;
     }
-    if (signed_bit >= 0 && signed_bit < 4) at->f0[0u] |= (1u << (bit & 31u));
+    if (signed_bit >= 0 && signed_bit < 4) at->bitmask[0u] |= (1u << (bit & 31u));
     for (const u32 offset : {36u, 40u}) {
         const Ptr<s8> byte_at = bit + self + offset;
         if (static_cast<u32>(*byte_at) == index)
@@ -654,8 +654,8 @@ GT_FUNCTION(0x088F9C80u, find_signed_table_value, Word, (Game &game, Ptr<Object_
         return 0xFFFFFFFFu;
     }
     for (;;) {
-        if (static_cast<u32>(s16(record->f0[0u].f0[0u].f0)) == key) {
-            const u32 value = record->f0[0u].f0[0u].f2;
+        if (static_cast<u32>(s16(record->records[0u].pairs[0u].f0)) == key) {
+            const u32 value = record->records[0u].pairs[0u].f2;
             return static_cast<u32>(static_cast<s32>(value << 17) >> 17);
         }
         const Ptr<Object_08BBB6F8_1> next = record + 4u;
@@ -856,7 +856,7 @@ GT_FUNCTION(0x088FABD8u, intersect_line_3, Word, (Game &game, Ptr<Object_088FABD
     u32 result = 0u;
     if (const Ptr<Object_08900DE8> first = self->f4; first != 0u) result = intersect_line(game, first, destination, value, source);
     else if (const Ptr<Object_08903350> second = self->f0; second != 0u)
-        result = intersect_line_2(game, second, destination, value, address_of(source->f0));
+        result = intersect_line_2(game, second, destination, value, address_of(source->x));
     return result;
 }
 
@@ -864,7 +864,7 @@ GT_FUNCTION(0x088FAC2Cu, intersect_segment_3, Word, (Game &game, Ptr<Object_088F
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (const Ptr<Object_08900DE8> first = self->f4; first != 0u) result = intersect_segment(game, first, query, from, to);
-    else if (const Ptr<Object_08903350> second = self->f0; second != 0u) result = intersect_segment_2(game, second, query, address_of(from->f0), address_of(to->f0));
+    else if (const Ptr<Object_08903350> second = self->f0; second != 0u) result = intersect_segment_2(game, second, query, address_of(from->x), address_of(to->x));
     return result;
 }
 
@@ -876,7 +876,7 @@ GT_FUNCTION(0x088FAC80u, locate_point_on_track_pair, Void, (Game &game, Ptr<Obje
         (void)locate_point_on_track(game, out, second, object, position);
     } else if (const Ptr<Object_08903350> first = pair->f0; first != 0u) {
         GT_FRAME(0x10u);
-        (void)locate_point_on_track_2(game, out, first, address_of(object->f0), position);
+        (void)locate_point_on_track_2(game, out, first, address_of(object->point), position);
     } else {
         out->f0 = 0.0f;
         out->track_position = 0.0f;
@@ -902,17 +902,17 @@ GT_FUNCTION(0x088FAD1Cu, get_entry_index_range_2, Void, (Game &game, Ptr<Object_
     GT_LOCAL(Object_089032FC, local_10, 0x10u);
     const Ptr<Object_08900D94_1> pointer = source->f4;
     if (pointer != 0u) {
-        get_record_entry_range(game, &local_0, pointer, address_of(argument_value->f0));
-        target->cursor = local_0.f4;
-        target->begin = local_0.f0;
-        target->end = local_0.f8;
+        get_record_entry_range(game, &local_0, pointer, address_of(argument_value->index));
+        target->cursor = local_0.cursor;
+        target->begin = local_0.begin;
+        target->end = local_0.end;
     } else {
         const Ptr<Object_089032FC_1> other = source->f0;
         if (other != 0u) {
             get_entry_index_range(game, &local_10, other, argument_value);
-            target->cursor = local_10.f4;
-            target->begin = local_10.f0;
-            target->end = local_10.f8;
+            target->cursor = local_10.cursor;
+            target->begin = local_10.begin;
+            target->end = local_10.end;
         }
     }
 }
@@ -1167,21 +1167,21 @@ GT_FUNCTION(0x088FB5D8u, get_point_beside_track_3, Void, (Game &game, Ptr<Object
     GT_LOCAL(Object_08902884_2, local_8, 8u);
     const Ptr<Object_08900DE8> first = source->f4;
     if (first != 0u) {
-        local_8.f0 = values->f0;
-        local_8.f4 = values->f4;
-        get_point_beside_track(game, address_of(out->f0), first, &local_8);
+        local_8.lateral = values->lateral;
+        local_8.position = values->position;
+        get_point_beside_track(game, address_of(out->point), first, &local_8);
         return;
     }
     const Ptr<Object_08903350> second = source->f0;
     if (second != 0u) {
-        local_0.f0 = values->f0;
-        local_0.f4 = values->f4;
+        local_0.lateral = values->lateral;
+        local_0.position = values->position;
         get_point_beside_track_2(game, out, second, &local_0);
         return;
     }
-    out->f0.x = 0.0f;
-    out->f0.y = 0.0f;
-    out->f0.z = 0.0f;
+    out->point.x = 0.0f;
+    out->point.y = 0.0f;
+    out->point.z = 0.0f;
 }
 
 // get_second_table_span with other constants:
@@ -1320,13 +1320,13 @@ GT_FUNCTION(0x088FBBFCu, func_088FBBFC, Word, (Game &)) {
 
 // Field 0x0u of the object at +0x28.
 GT_FUNCTION(0x088FBC04u, func_088FBC04, Word, (Game &game, Ptr<Object_088FBC04> self)) {
-    const Ptr<Object_088FC6FC_result> object = pointer_cast<Object_088FC6FC_result>(self->slots.f18);
+    const Ptr<Object_088FC6FC_result> object = pointer_cast<Object_088FC6FC_result>(self->slots.source_slot);
     return object->previous_object;
 }
 
 // Field 0x0u of the object at +0x28.
 GT_FUNCTION(0x088FBC10u, func_088FBC10, Word, (Game &game, Ptr<Object_088FBC04> self)) {
-    const Ptr<Object_088FC6FC_result> object = pointer_cast<Object_088FC6FC_result>(self->slots.f18);
+    const Ptr<Object_088FC6FC_result> object = pointer_cast<Object_088FC6FC_result>(self->slots.source_slot);
     return object->previous_object;
 }
 
@@ -1344,7 +1344,7 @@ GT_FUNCTION(0x088FBC2Cu, func_088FBC2C, Word, (Game &game, Ptr<Object_088FBC1C> 
 
 // Field 0x0u of the object at +0x2C.
 GT_FUNCTION(0x088FBC34u, func_088FBC34, Word, (Game &game, Ptr<Object_088FBC04> self)) {
-    const Ptr<Object_088FBC34_object> object = pointer_cast<Object_088FBC34_object>(self->slots.f1C);
+    const Ptr<Object_088FBC34_object> object = pointer_cast<Object_088FBC34_object>(self->slots.selected_slot);
     return object->f0;
 }
 

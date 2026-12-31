@@ -64,11 +64,11 @@ GT_FUNCTION(0x08B19F60u, deactivate_and_release, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B19FB0u, set_flag_and_wake_waiters, Void, (Game &game, Ptr<Object_08B19FB0> object)) {
     {
         GT_FRAME(0x10u);
-        RecursiveLock_acquire(game, address_of(object->f0));
+        RecursiveLock_acquire(game, address_of(object->lock));
         put8(game, object + 0x2Cu, 1u);
-        move_pending_nodes_to_list(game, address_of(object->f0));
+        move_pending_nodes_to_list(game, address_of(object->lock));
     }
-    RecursiveLock_release(game, address_of(object->f0));
+    RecursiveLock_release(game, address_of(object->lock));
 }
 
 // Runs the handler at object+0x18, when set, with the word at +0x1C; then 0x08B19FEC on object+0x10.

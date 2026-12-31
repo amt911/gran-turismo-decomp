@@ -183,7 +183,7 @@ GT_FUNCTION(0x08BCBDF4u, Class_08CC4560_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08BCF9E4u, create_load_task_holding_block, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08961928_6, local_0, 0u);
-    const u32 block = pair->f4;
+    const u32 block = pair->block;
     const u32 value = pair->f0;
     local_0.body = block;
     local_0.block = value;

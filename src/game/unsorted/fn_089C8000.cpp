@@ -226,7 +226,7 @@ GT_FUNCTION(0x089C9834u, mManager_construct_2, Word, (Game &game, Ptr<mManager> 
     lists->string_tree.node_colour = 0u;
     lists->string_tree.parent.root = 0u;
     self->map.string_tree.entry.f8 = second_end;
-    self->map.string_tree.entry.f4 = 0u;
+    self->map.string_tree.entry.key = 0u;
     second_end->f4 = second_end;
     func_08977AE4(game, address_of(self->holder), &g_empty_holder);
 

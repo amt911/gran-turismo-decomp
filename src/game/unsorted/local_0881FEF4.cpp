@@ -136,7 +136,7 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
     // A 16-byte value through vtable +0xC (the value slot at 0x18 receives it, the object is its second argument), then
     // 0x08B88F44 converts it into the 0x14 slot and 0x08B10204 parses it into the 0x90 block of the frame.
     GT_LOCAL(u32, value_slot, 0x18u);
-    call_pointer(game, object->f0->fC, {address_of(value_slot), object});
+    call_pointer(game, object->method_table->fC, {address_of(value_slot), object});
     String_copy(game, pointer_cast<Object_08B88F44>(&local_14), &value_slot);
     request_file_with_zero_pair_2(game, frame.at(0x90u), local_14, 1u);
     // 0x3C bytes: twelve words in 16-byte chunks plus the three after them (the asm stores those three out of order).
@@ -161,7 +161,7 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
     Holder_copy_3(game, address_of(local_20), address_of(output->f4));
     const Ptr<Object_0881FEF4_first> first = local_1C;
     if (first == 0u) gt_core_null_object_check(game);
-    call_pointer(game, first->f0->f70, {address_of(local_10), first, address_of(local_20)});
+    call_pointer(game, first->method_table->f70, {address_of(local_10), first, address_of(local_20)});
     mDomNodeList_holder_from(game, &local_24.core, address_of(local_10));
     gt_core_holder_destroy(game, &local_10);
     const Ptr<Object_08A40BF8> counted = local_24.core;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
     Holder_copy_3(game, address_of(local_2C), output + 8u);
     const Ptr<Object_0881FEF4_third> third = local_28.core;
     if (third == 0u) gt_core_null_object_check(game);
-    call_pointer(game, third->f0->f70, {address_of(local_8), third, address_of(local_2C)});
+    call_pointer(game, third->method_table->f70, {address_of(local_8), third, address_of(local_2C)});
     mDomNodeList_holder_from(game, &local_C, address_of(local_8));
     gt_core_holder_reset(game, &local_24, local_C);
     gt_core_holder_destroy(game, &local_C);
@@ -194,17 +194,17 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
             build_attribute_map(game, pointer_cast<Object_08A419E0>(&local_38), entry);
             const Ptr<Object_0881FEF4_record> record = local_38;
             if (record == 0u) gt_core_null_object_check(game);
-            call_pointer(game, record->f0->f9C, {address_of(local_3C), record, address_of(local_30)});
+            call_pointer(game, record->method_table->f9C, {address_of(local_3C), record, address_of(local_30)});
             const Ptr<Object_0881FEF4_inner> inner = local_3C;
             if (inner == 0u) gt_core_null_object_check(game);
-            call_pointer(game, inner->f0->fC, {address_of(local_40), inner});
+            call_pointer(game, inner->method_table->fC, {address_of(local_40), inner});
             const u64 identifier = find_value_with_fallback(game, local_40);
             const Ptr<Object_0881FEF4_second> second = local_38;
             if (second == 0u) gt_core_null_object_check(game);
-            call_pointer(game, second->f0->f9C, {address_of(local_44), second, address_of(local_34)});
+            call_pointer(game, second->method_table->f9C, {address_of(local_44), second, address_of(local_34)});
             const Ptr<Object_0881FEF4_number> number = local_44;
             if (number == 0u) gt_core_null_object_check(game);
-            const float value = call_pointer(game, number->f0->f54, {number}).f0;
+            const float value = call_pointer(game, number->method_table->f54, {number}).f0;
             put(game, frame.at(0x48u), static_cast<u32>(identifier));
             put(game, frame.at(0x4Cu), static_cast<u32>(identifier >> 32));
             put_float(game, frame.at(0x50u), value);
@@ -378,7 +378,7 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
     }
     put_float(game, frame.at(0x2C0u), inward);
     put_float(game, frame.at(0x2C4u), limit);
-    const u32 draw = x->method_table->f10C;
+    const u32 draw = x->method_table->draw_method;
       // the `lui v0, 0x49` whose load of a1 sits in the `jalr`'s delay slot
     call_address(game, draw, {x, g_quad_texture, 0x4Au, out_base, 0u, mat_base});
 }

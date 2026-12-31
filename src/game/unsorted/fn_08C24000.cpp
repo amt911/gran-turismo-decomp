@@ -57,8 +57,8 @@ GT_FUNCTION(0x08C2441Cu, register_member_object, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C24358_2, local_0, 0u);
     GT_LOCAL(Object_08C24358_3, local_8, 8u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->high;
+    const u32 arg_lo = source->low;
     const u32 static_hi = g_08C8ED90;
     const u32 static_lo = method_08C8ED8C[0u];
     local_8.f4 = arg_hi;
@@ -1003,7 +1003,7 @@ GT_FUNCTION(0x08C27E30u, Class_08CD4108_advance_to_next_child, Word, (Game &game
     gt_core_holder_destroy(game, &created);
 
     value = word(game, self + 0x24u);
-    const Ptr<Object_08A5D460> target = Ptr<Object_08B5F174>(value)->entry.f4;
+    const Ptr<Object_08A5D460> target = Ptr<Object_08B5F174>(value)->entry.key;
     if (target == 0u) gt_core_null_object_check(game);
     value = holder;
     const Ptr<Object_08C27E30_table> table = target->method_table;

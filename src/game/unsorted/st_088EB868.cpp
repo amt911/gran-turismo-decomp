@@ -153,26 +153,26 @@ GT_FUNCTION(0x088ECF3Cu, process_flagged_index, Void, (Game &game, Ptr<Object_08
 // Services slot `index` (0x90 bytes each from +0x218) of the object if its id matches +0x51C: a slot marked at +0x88 goes
 // to virtual +0x78; one marked at +0x89 is given to the callback at +0x1F8 under the lock at +0x1C8 and unmarked.
 GT_FUNCTION(0x088ECFB0u, service_current_slot, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 index)) {
-    const Ptr<Object_088ECFB0_slot> slot = address_of(self->f218[index]);
+    const Ptr<Object_088ECFB0_slot> slot = address_of(self->slots[index]);
     const u32 lock = self + 0x1C8u;
     u32 method = 0u;
     bool dispatch = false;
     {
         GT_FRAME(0x10u);
-        const u32 current = self->f51C;
+        const u32 current = self->current_slot_index;
         const u32 id = slot->f84;
         if (current != id) {
             return;
         }
         if (slot->f88 != 0) {
-            const Ptr<Object_088ECFB0_table> table = self->f0;
+            const Ptr<Object_088ECFB0_table> table = self->table;
             method = table->f78;
             dispatch = true;
         } else {
             gt_libc_page_heap_heap_lock(game, lock);
             const s32 pending = slot->f89;
             if (pending != 0) {
-                const u32 callback = self->f1F8;
+                const u32 callback = self->callback;
                 if (callback != 0u) call_pointer(game, callback, {slot, self->f1FC});
                 slot->f89 = 0u;
             }

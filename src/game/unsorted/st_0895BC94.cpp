@@ -77,7 +77,7 @@ GT_FUNCTION(0x0895F14Cu, func_0895F14C, Word, (Game &game)) {
 // Reads the object at object[8]; answers 5 when its byte at +0x67A is 0x14, else 4. a0 = object.
 GT_FUNCTION(0x0895F158u, get_code_from_type_byte, Word, (Game &game, Ptr<Object_08955774> object)) {
     const Ptr<Object_08955774_q> inner = object->entity;
-    const u32 flag = inner->f67A;
+    const u32 flag = inner->state;
     return (flag ^ 0x14u) != 0u ? 5u : 4u;
 }
 

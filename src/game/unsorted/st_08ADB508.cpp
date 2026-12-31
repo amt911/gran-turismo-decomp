@@ -81,16 +81,16 @@ GT_FUNCTION(0x08ADF670u, stop_with_optional_fade, Word, (Game &game, Ptr<Object_
         }
     }
     const Ptr<Object_08ADF670_bits> bits = self + 0x8Au;
-    if (flag != 0u && (bits->f1 & 0x10u) == 0u) {
+    if (flag != 0u && (bits->node_flags & 0x10u) == 0u) {
         call_enter_hook(game);
         self->node_flags[0u].f0 = u8(self->node_flags[0u].f0) | 0x10u;
-        bits->f1 |= 0x10u;
+        bits->node_flags |= 0x10u;
         call_leave_hook(game);
     }
-    if ((bits->f1 & 2u) == 0u) {
+    if ((bits->node_flags & 2u) == 0u) {
         call_enter_hook(game);
         self->node_flags[0u].f0 = u8(self->node_flags[0u].f0) | 2u;
-        bits->f1 |= 2u;
+        bits->node_flags |= 2u;
         return call_leave_hook(game);
     } else {
         return 2u;  // the tested bit, left in v0

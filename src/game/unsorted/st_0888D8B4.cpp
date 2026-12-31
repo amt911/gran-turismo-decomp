@@ -34,7 +34,7 @@ GT_FUNCTION(0x0888D8B4u, Class_08CC1B78_dispatch_flagged_idle_entries, Void, (Ga
         const u32 key = keys[index];
         const Ptr<Object_0888D8B4_entry> entry = get_slot_subobject(game, self->entry_list, key);
         const Ptr<u32> flags = func_0889417C(game, self->fC);
-        const u32 busy = entry->f26;
+        const u32 busy = entry->busy;
         if (busy != 0u) {
             continue;
         }

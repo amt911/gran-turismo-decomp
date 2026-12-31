@@ -502,7 +502,7 @@ GT_FUNCTION(0x08A3E4F8u, mGpb_construct_3, Word, (Game &game, Ptr<mGpb> self, u3
         }
     }
     const Ptr<Object_08A3D710> member = inner->f0;
-    inner->f4 = pointer_cast<Object_08C1B6D0>(&g_m_gpb_methods);
+    inner->method_table = pointer_cast<Object_08C1B6D0>(&g_m_gpb_methods);
     frame.close();
     return func_08A3D710(game, member, arg);
 }
@@ -530,7 +530,7 @@ GT_FUNCTION(0x08A3E5BCu, mGpb_construct, Void, (Game &game, Ptr<mGpb> self)) {
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
-    handle->f4 = object;
+    handle->method_table = object;
 }
 
 GT_FUNCTION(0x08A3E66Cu, mGpb_new_object, Void, (Game &game, Ptr<u32> out)) {

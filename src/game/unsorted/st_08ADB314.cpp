@@ -109,9 +109,9 @@ GT_FUNCTION(0x08ADC8DCu, collect_entries_by_type, Word, (Game &game, u32 self, P
     const Ptr<Object_08ADC4E0_block> record = get_live_record(game, self, selector);
     u32 hits = 0u;
     if (record != 0u) {
-        const Ptr<Object_08ADC8DC_entries> entries = record->f3C;
+        const Ptr<Object_08ADC8DC_entries> entries = record->entries;
         if (entries != 0u) {
-            const s32 bound = signed_of(record->f40);
+            const s32 bound = signed_of(record->entry_count);
             if (bound > 0) {
                 u32 entry = entries;
                 Ptr<u32> out = output;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08ADC8DCu, collect_entries_by_type, Word, (Game &game, u32 self, P
                     const u32 shift = word(game, entry + 8u) >> 28;
                     if (((static_cast<s32>(mask) >> shift) & 1u) != 0u) {
                         ++hits;
-                        if (output != 0u) *out = record->f14 + word(game, entry + 0xCu);
+                        if (output != 0u) *out = record->string_base + word(game, entry + 0xCu);
                         ++out;
                     }
                     entry += 8u;
@@ -144,10 +144,10 @@ GT_FUNCTION(0x08ADCEC4u, get_row_cells, Word, (Game &game, u32 self, s32 index, 
     const Ptr<Object_08ADCDE8_found> record = get_live_record(game, self, text_08C90FD0);
     u32 answer = 0u;
     if (record != 0u) {
-        const Ptr<Object_08ADCDE8_table> table = record->f28;
-        if (table != 0u && index >= 0 && index <= signed_of(record->f30 - 1u)) {
-            *out = table->f8[index].f0;
-            answer = record->f14 + table->f8[index].f4;
+        const Ptr<Object_08ADCDE8_table> table = record->table;
+        if (table != 0u && index >= 0 && index <= signed_of(record->row_count - 1u)) {
+            *out = table->rows[index].f0;
+            answer = record->f14 + table->rows[index].f4;
         }
     }
     return answer;
@@ -158,8 +158,8 @@ GT_FUNCTION(0x08ADCEC4u, get_row_cells, Word, (Game &game, u32 self, s32 index, 
 GT_FUNCTION(0x08ADD674u, release_pending_counts, Void, (Game &game, Ptr<Object_08ADD674> self, Ptr<Object_08ADD674>, Ptr<Object_08ADD674>, Ptr<Object_08ADD674>)) {
     constexpr u32 kCounters = &g_pending_match_table;
     GT_FRAME(0x10u);
-    if (self->f78 != 0u) put(game, kCounters + 0x40u, word(game, kCounters + 0x40u) - 1u);
-    if (self->f70 != 0u) {
+    if (self->pending_count != 0u) put(game, kCounters + 0x40u, word(game, kCounters + 0x40u) - 1u);
+    if (self->child != 0u) {
         put(game, kCounters + 0x48u, word(game, kCounters + 0x48u) - 1u);
         find_matches_for_all_entries(game);
     }

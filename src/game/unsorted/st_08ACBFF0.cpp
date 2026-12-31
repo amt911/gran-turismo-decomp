@@ -100,7 +100,7 @@ GT_FUNCTION(0x08ACEA1Cu, start_element_tagged_worker, Void, (Game &game, Ptr<Obj
     const u32 answer = get_ranged_priority(game, 3u, 0u);
     const u32 id = func_08B2E134(game, answer);
     const u32 handle = create_tagged_thread_record(game, frame.at(8u), address_of(local_0[0]), id, 0u);
-    self->fD0 = handle;
+    self->worker_handle = handle;
 }
 
 // Constructor of the large record self (a0): stores vtable 0x08CD6B28 at word(self), sets up the sub-objects at +4, +0x18,

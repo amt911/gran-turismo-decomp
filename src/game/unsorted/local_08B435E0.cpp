@@ -28,13 +28,13 @@ GT_FUNCTION(0x08B435E0u, Class_08CDA9A0_release_record_ownership, Word, (Game &g
     const u32 id = sext(key, 16);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
-    const u32 count = table->f480;
+    const u32 count = table->capacity;
     Ptr<Object_08B435E0_object> object = 0u;
     if (count != 0u) {
         u32 index = 0u;
         do {
-            if (table->f400[index] != 0u && table->f200[index] == id) {
-                const Ptr<Object_08B435E0_slot> slot = static_cast<s32>(index) >= 0 ? u32(table->f0[index]) : 0u;
+            if (table->used_flags[index] != 0u && table->keys[index] == id) {
+                const Ptr<Object_08B435E0_slot> slot = static_cast<s32>(index) >= 0 ? u32(table->entries[index]) : 0u;
                 if (slot != 0u) object = slot->f0;
                 break;
             }
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B435E0u, Class_08CDA9A0_release_record_ownership, Word, (Game &g
     if (object != 0u) {
         const Ptr<Object_088EAB7C_vtable> vtable = self->method_table;
         const u32 wanted = sext(object->f16, 16);
-        const u32 method = vtable->f90;
+        const u32 method = vtable->ownership_check;
         if (wanted == call_pointer(game, method, {self}).v0) {
             const u32 value = sext(object->f0, 16);
             object->f16 = 0u;

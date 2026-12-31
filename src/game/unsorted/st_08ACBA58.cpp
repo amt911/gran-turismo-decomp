@@ -15,7 +15,7 @@ using namespace structured;
 
 // Returns 1 (in v0 and v1) when the object self points to has both bytes +0xA4 and +0xA5 clear; otherwise 0 in both.
 GT_FUNCTION(0x08ACBA58u, are_both_flags_clear, Word, (Game &game, Ptr<Object_08A2AA84> self)) {
-    const Ptr<Object_08ACBBA8> object = self->f0;
+    const Ptr<Object_08ACBBA8> object = self->netconf;
     u32 result = 1u;
     if (object->fA4 != 0u || object->fA5 != 0u) result = 0u;
     return result;

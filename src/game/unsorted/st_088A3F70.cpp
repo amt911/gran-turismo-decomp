@@ -39,11 +39,11 @@ GT_FUNCTION(0x088A3F70u, Class_08CC29A8_query_car_float_or_zero, Float, (Game &g
 
 // Appends value to the list of up to four words at +0x300 of a0 (count at +0x310). Returns whether there was room.
 GT_FUNCTION(0x088A3F98u, append_to_four_slot_list, Void, (Game &game, Ptr<Object_088A3654> list, u32 value)) {
-    const s32 count = signed_of(bits(list->sub_object.f190.f0.fC8[38u]));
+    const s32 count = signed_of(bits(list->sub_object.f190.matrix.fC8[38u]));
     const bool has_room = count < 4;
     if (!has_room) return;
-    bits(list->sub_object.f190.f0.fC8[count + 34u]) = value;
-    bits(list->sub_object.f190.f0.fC8[38u]) = static_cast<u32>(count) + 1u;
+    bits(list->sub_object.f190.matrix.fC8[count + 34u]) = value;
+    bits(list->sub_object.f190.matrix.fC8[38u]) = static_cast<u32>(count) + 1u;
 }
 
 // Runs 0x088A5F60 on the member at +8 of a0 and, when that is not 0, 0x088A3FF0 on a0. Returns the first result.
@@ -55,17 +55,17 @@ GT_FUNCTION(0x088A4068u, apply_settings_if_same_car, Void, (Game &game, Ptr<Obje
 
 // Copies a float to *torque_out and a halfword (as a word) to *halfword_out from the parameter block at +0x4C8 of *a0.
 GT_FUNCTION(0x088A5A6Cu, CarParameter_torque, Void, (Game &game, Ptr<Object_088A5A6C> holder, Ptr<float> torque_out, Ptr<u32> halfword_out)) {
-    const Ptr<Object_088A5A6C_float_block> float_block = holder->f0->f4C8;
-    *torque_out = float_block->f1B34;
-    const Ptr<Object_088A5A6C_root> root = holder->f0;
-    const Ptr<Object_088A5A6C_float_block> half_block = root->f4C8;
+    const Ptr<Object_088A5A6C_float_block> float_block = holder->root->float_block;
+    *torque_out = float_block->torque;
+    const Ptr<Object_088A5A6C_root> root = holder->root;
+    const Ptr<Object_088A5A6C_float_block> half_block = root->float_block;
     *halfword_out = half_block->f1B3A;
 }
 
 // The address of the 0x180-byte entry of *container selected by its signed byte at +8; the entries start at +0x38.
 GT_FUNCTION(0x088A65E8u, get_selected_parameter_block, Word, (Game &game, Ptr<Object_088A65E8> container)) {
-    const Ptr<Object_088A65E8_table> table = container->f0;
-    const s32 index = table->f8;
+    const Ptr<Object_088A65E8_table> table = container->table;
+    const s32 index = table->index;
     return table + 0x38u + static_cast<u32>(index) * 0x180u;
 }
 
@@ -96,8 +96,8 @@ GT_FUNCTION(0x088A70CCu, reset_car_parameter_record, Word, (Game &game, Ptr<Obje
 // Compares (0x088A76F8) the records that self and object point to.
 GT_FUNCTION(0x088A78B4u, compare_settings_records, Word, (Game &game, Ptr<Object_088A78B4> self, Ptr<Object_088A78B4_1> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088A76F8> left = self->f0;
-    const Ptr<Object_088A76F8_1> right = object->f0;
+    const Ptr<Object_088A76F8> left = self->left_record;
+    const Ptr<Object_088A76F8_1> right = object->right_record;
     return are_car_parameter_records_equal(game, left, right);
 }
 

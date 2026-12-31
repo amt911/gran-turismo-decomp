@@ -90,7 +90,7 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
         if (end != 0u) {
             const u32 high = word(game, end - 4u);
             const u32 low = word(game, end - 8u);
-            end->f4 = high;
+            end->weight = high;
             end->f0 = low;
             end = pointer_cast<Object_08C3EB40_1>(vector->end);
         }
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
         vector->end = end + 8u;
         const s32 moves = signed_of(to - position) >> 3;
         const u32 first_word = value->f0;
-        const u32 second_word = value->f4;
+        const u32 second_word = value->weight;
         u32 from = to;
         for (s32 i = 0; i < moves; ++i) {
             from -= 8u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
             result = low;
         }
         position->f0 = first_word;
-        position->f4 = second_word;
+        position->weight = second_word;
         return result;
     }
     const Ptr<Object_08BD319C> begin = pointer_cast<Object_08BD319C>(vector->begin);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
     }
     const Ptr<Object_08C3EBD8_slot> slot = copy_eight_byte_elements(game, old_begin, position, block);
     if (slot != 0u) {
-        const u32 high = value->f4;
+        const u32 high = value->weight;
         const u32 low = value->f0;
         slot->f4 = high;
         slot->f0 = low;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08C42424u, find_string_equal_range, DoubleWord, (Game &game, Ptr<O
                 count = half;
             } else {
                 const u32 lower = find_lower_bound_of_string_records(game, first, middle, key_address, name);
-                const u32 upper = find_upper_bound_by_string_3(game, middle + 8u, address_of(first->f0[count]), key_address, lower);
+                const u32 upper = find_upper_bound_by_string_3(game, middle + 8u, address_of(first->string_entries[count]), key_address, lower);
                 return pair(lower, upper);
             }
         } while (count > 0);
@@ -206,10 +206,10 @@ GT_FUNCTION(0x08C49038u, insertion_sort_indices_by_key, Void, (Game &game, Ptr<O
     const u32 column = order->f0;
     const Ptr<Object_08C49038_table> table = order->f4;
     if (end == first || first + 2u == end) return;
-    Ptr<Object_08C49038_cursor> cursor = address_of(first->f2);
+    Ptr<Object_08C49038_cursor> cursor = address_of(first->cursor);
     do {
         const s32 index = s16(cursor->f0[0u]);
-        const s32 front = first->f0[0u];
+        const s32 front = first->front_key[0u];
         const u32 records = table->f0;
         const float key = record_key_206(game, records, index, column);
         const float front_key = record_key_206(game, records, front, column);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08C49038u, insertion_sort_indices_by_key, Void, (Game &game, Ptr<O
         if (key < front_key) {
             cursor = next;
             gt_libc_memmove(game, next - bytes, pointer_cast<u8>(first), bytes);
-            first->f0[0u] = static_cast<u32>(index);
+            first->front_key[0u] = static_cast<u32>(index);
         } else {
             const Ptr<u16> hole = address_of(cursor->f0[0u]);
             ++cursor;

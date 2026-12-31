@@ -143,12 +143,12 @@ GT_FUNCTION(0x08909520u, find_best_entry, DoubleWord, (Game &game, Ptr<Object_08
     Ptr<Object_08908F70> answer = first;
     if (first == 0u) {
         flag = 0u;
-        if (static_cast<s32>(self->f10) > 0) {
+        if (static_cast<s32>(self->count) > 0) {
             float best = std::bit_cast<float>(0x7F7FFFFFu);
             Ptr<Object_08908F70> best_entry = 0u;
             u32 index = 0u;
             for (;;) {
-                const Ptr<Object_08908F70> entry = self->f14 + (index << 6u);
+                const Ptr<Object_08908F70> entry = self->entries + (index << 6u);
                 const u64 score = find_nearest_entry(game, entry, key);
                 bits(local_14) = static_cast<u32>(score >> 32);
                 index += 1u;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08909520u, find_best_entry, DoubleWord, (Game &game, Ptr<Object_08
                     best = value;
                     best_entry = entry;
                 }
-                if (static_cast<s32>(index) >= static_cast<s32>(self->f10)) break;
+                if (static_cast<s32>(index) >= static_cast<s32>(self->count)) break;
             }
             answer = best_entry;
         }
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08909C74u, func_08909C74, Word, (Game &game, Ptr<Object_08909C74> 
 // 0x08909C84 (a0 = object): v0 = (0x08909B60(a0) - word at +0x34) >> 4, logical — the number of 16-byte entries between two pointers.
 GT_FUNCTION(0x08909C84u, get_nearest_node_index, Word, (Game &game, Ptr<Object_08909B60> self, float x, float y, float z)) {
     GT_FRAME(0x10u);
-    return (find_nearest_grid_node(game, self, x, y, z) - self->f34) >> 4;
+    return (find_nearest_grid_node(game, self, x, y, z) - self->base_address) >> 4;
 }
 
 // relocate_block_pointers(header = a0): rebases the pointers of a block that was built at another address. delta = header - header[4]; header[4] = header;

@@ -36,9 +36,9 @@ GT_FUNCTION(0x0890835Cu, intersect_segment_with_triangles, Word, (Game &game, Pt
         for (s32 k = 0; k != count; ++k) {
             const u32 index = indices[k];
             const Ptr<Object_089012D4_node> record = records + index * 20u;
-            const Ptr<Object_0890835C_at0> at0 = vertices + record->f0 * 16u;
-            const Ptr<Object_0890835C_at0> at1 = vertices + record->f4 * 16u;
-            const Ptr<Object_0890835C_at0> at2 = vertices + record->f8 * 16u;
+            const Ptr<Object_0890835C_at0> at0 = vertices + record->vertex_index_a * 16u;
+            const Ptr<Object_0890835C_at0> at1 = vertices + record->vertex_index_b * 16u;
+            const Ptr<Object_0890835C_at0> at2 = vertices + record->vertex_index_c * 16u;
             const float v0x = at0->f0[0u], v0y = at0->f0[1u], v0z = at0->f0[2u];
             const float v1x = at1->f0[0u], v1y = at1->f0[1u], v1z = at1->f0[2u];
             const float v2x = at2->f0[0u], v2y = at2->f0[1u], v2z = at2->f0[2u];
@@ -92,9 +92,9 @@ GT_FUNCTION(0x0890835Cu, intersect_segment_with_triangles, Word, (Game &game, Pt
         }
         if (best_index >= 0) {
             const Ptr<Object_089012D4_node> record = records + static_cast<u32>(best_index) * 20u;
-            const Ptr<Object_0890835C_at0> at0 = vertices + record->f0 * 16u;
-            const Ptr<Object_0890835C_at0> at1 = vertices + record->f4 * 16u;
-            const Ptr<Object_0890835C_at0> at2 = vertices + record->f8 * 16u;
+            const Ptr<Object_0890835C_at0> at0 = vertices + record->vertex_index_a * 16u;
+            const Ptr<Object_0890835C_at0> at1 = vertices + record->vertex_index_b * 16u;
+            const Ptr<Object_0890835C_at0> at2 = vertices + record->vertex_index_c * 16u;
             bits(hit[12u]) = static_cast<u32>(best_index);
             *hit = point_x + direction_x * crossing_t;
             hit[1u] = point_y + direction_y * crossing_t;

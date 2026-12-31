@@ -39,8 +39,8 @@ GT_FUNCTION(0x08BB1180u, find_word, Word, (Game &game, u32 first, u32 last, Ptr<
 
 // The first element of 8 bytes in [first, last) whose word at the offset (word +4 of key) equals the first word of key, else last.
 GT_FUNCTION(0x08C3FC14u, find_by_word_at_offset, Word, (Game &game, u32 first, u32 last, Ptr<Object_08C3FC14_2> key)) {
-    const u32 wanted = key->f0;
-    const u32 offset = key->f4;
+    const u32 wanted = key->wanted_value;
+    const u32 offset = key->offset;
     return search_unrolled(first, last, 3u, [&](u32 element) { return word(game, element + offset) == wanted; });
 }
 

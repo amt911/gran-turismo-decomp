@@ -22,11 +22,11 @@ using namespace structured;
 GT_FUNCTION(0x08C50EA4u, Class_08CDA938_destroy, Word, (Game &game, Ptr<Object_08C50E40> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x14u}, {16u, 0x10u}});
-    self->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD93D8);
-    func_08C4F124(game, self->f8.f0, self->f8.f4);
-    const u32 owner = self->f8.f0;
+    self->method_table = pointer_cast<Object_08C50E40_0>(methods_08CD93D8);
+    func_08C4F124(game, self->block.f0, self->block.f4);
+    const u32 owner = self->block.f0;
     if (owner != 0u) gt_libc_free(game, owner);
-    self->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD9428);
+    self->method_table = pointer_cast<Object_08C50E40_0>(methods_08CD9428);
     return methods_08CD9428;
 }
 
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08C57034u, read_line_into_sink, Word, (Game &game, Ptr<Object_08C5
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        const u32 vtable = object->f0;
+        const u32 vtable = object->method_table;
         result = func_08C5477C(game, object + word(game, vtable - 0xCu), 0xAu);
     }
     return read_into_sink_until_delimiter(game, object, argument_1, result);

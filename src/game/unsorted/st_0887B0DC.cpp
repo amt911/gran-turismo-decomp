@@ -155,13 +155,13 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     put8(game, list + 0x24u, 0u);
     put8(game, list + 0x25u, 0u);
     list->flags = with_bit_field(list->flags, 0u, 16u, 1u);
-    self->slot.f0 = pointer_cast<Object_0887DF4C_first_target>(list);
+    self->slot.target = pointer_cast<Object_0887DF4C_first_target>(list);
     const Ptr<Object_08BA3C2C> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
     block->child = list;
     block->method_table = methods_08CC0FC8;
     block->f8 = 1u;
-    self->slot.f4 = pointer_cast<Object_08BA42D0_control>(block);
+    self->slot.control = pointer_cast<Object_08BA42D0_control>(block);
     ignore_variadic_arguments(game, self + 0x5Cu, list, list, 1u);
     self->f60 = value;
 }
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08880468u, Class_08CC12A0_set_listener, Word, (Game &game, Ptr<Obj
         Ptr<Object_088811F8> block = owner->listener_handle.f0;
         const Ptr<Object_08880468_old> old = word(game, block + slot);
         if (old != 0u) {
-            const Ptr<Object_08880468_old_table> old_table = old->f0;
+            const Ptr<Object_08880468_old_table> old_table = old->old_table;
             low_word_before(game, old_table);
             call_address(game, old_table->f2C, {old});
             block = owner->listener_handle.f0;
@@ -205,8 +205,8 @@ GT_FUNCTION(0x08880468u, Class_08CC12A0_set_listener, Word, (Game &game, Ptr<Obj
         if (added == 0u) {
             return block;
         }
-        const Ptr<Object_08880468_added_table> added_table = added->f0;
-        const u32 set_kind = added_table->f8;
+        const Ptr<Object_08880468_added_table> added_table = added->added_table;
+        const u32 set_kind = added_table->set_kind;
         const u32 kind_value = get_offset_table_value(game, kind);
         call_address(game, set_kind, {added, kind_value});
         current = word(game, owner->listener_handle.f0 + slot);
@@ -215,9 +215,9 @@ GT_FUNCTION(0x08880468u, Class_08CC12A0_set_listener, Word, (Game &game, Ptr<Obj
         current = word(game, block + slot);
         call_virtual(game, current, 0x18u, {current, name, block});
         current = word(game, owner->listener_handle.f0 + slot);
-        table = current->f0;
+        table = current->table;
         low_word_before(game, table);
-        table = table->f28;
+        table = table->next;
     }
     return call_address(game, table, {current}).v0;
 }

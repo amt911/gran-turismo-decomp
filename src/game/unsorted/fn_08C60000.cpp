@@ -25,9 +25,9 @@ GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self,
     const Ptr<Object_08C60DE8_right_stream> right_stream = right->f0;
     const u32 right_character = right->f4;
     const u32 index = LocaleId_index_of(game, &g_time_format_facet);
-    const Ptr<Object_08C5FBAC_locale> table = pointer_cast<Object_08C5FBAC_locale>(context->f6C.descriptor);
+    const Ptr<Object_08C5FBAC_locale> table = pointer_cast<Object_08C5FBAC_locale>(context->locale.descriptor);
     Ptr<Object_08C60DE8_entry> entry = 0u;
-    if (index < table->f8) entry = table->f4[index];
+    if (index < table->count) entry = table->entries[index];
     if (entry == 0u) {
         // 08B5A9FC is not meant to return (no facet). If it does, the code falls into the read of `right`, with the high word
         // of its result as the read position, and gives back `context` and `self`.
@@ -46,8 +46,8 @@ GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self,
     const u32 facet = entry->f8->f8;
     put(game, frame.at(0x14u), left_character);
     put(game, frame.at(0x10u), left_stream);
-    local_8.f4 = right_character;
-    local_8.f0 = right_stream;
+    local_8.last_cached = right_character;
+    local_8.last_buffer = right_stream;
     const u64 result = parse_time_by_format(game, self, frame.at(0x10u), &local_8, context, word(game, frame.at(0x30u)), extra_argument, facet);
     const u32 result_low = static_cast<u32>(result);
     const u32 result_high = static_cast<u32>(result >> 32);

@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B4173Cu, reply_for_requested_element, Void,
     }
     const Ptr<Object_08B4173C_table> table = address_of(object->table);
     const u32 key = static_cast<u32>(record->f8);
-    const u32 count = table->f480;
+    const u32 count = table->slot_count;
     put(game, frame.at(8u), 0u);
     put8(game, frame.at(0xAu), 1u);
     put(game, frame.at(0u), 0u);
@@ -99,9 +99,9 @@ GT_FUNCTION(0x08B4173Cu, reply_for_requested_element, Void,
     if (count != 0u) {
         u32 index = 0u;
         for (; index != count; ++index) {
-            if (table->f400[index] == 0u) continue;
-            if (table->f200[index] != key) continue;
-            const Ptr<Object_08B4173C_slot> slot = table->f0[index];
+            if (table->used_flags[index] == 0u) continue;
+            if (table->wanted_values[index] != key) continue;
+            const Ptr<Object_08B4173C_slot> slot = table->entries[index];
             if (slot == 0u) break;
             const Ptr<Object_08B4173C_entry> entry = slot->f0;
             if (entry == 0u) break;

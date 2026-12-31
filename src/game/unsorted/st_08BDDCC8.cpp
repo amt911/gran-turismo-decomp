@@ -41,20 +41,20 @@ GT_FUNCTION(0x08BDDCC8u, destroy_records_2, Void, (Game &game, Ptr<Object_08BDDC
 // flags bit 0 is clear, else the entry's pointer offset by +0xC), then stores vtable 0x08CC52E0; leaves 0x08CC52E0 in v0.
 GT_FUNCTION(0x08BE06B0u, Class_08CC68C0_destroy, Word, (Game &game, Ptr<Object_08BE06B0> self)) {
     GT_FRAME(0x10u);
-    const u32 flags = self->f10;
-    self->f0 = methods_08CC68C0;
+    const u32 flags = self->flags;
+    self->method_table = methods_08CC68C0;
     const u32 index = static_cast<u32>(signed_of(flags) >> 1);
-    const u32 base = self->f8;
+    const u32 base = self->base;
     const Ptr<Object_08BE06B0_entry> entry = base + index;
     if ((flags & 1u) == 0u) {
-        call_pointer(game, self->fC, {entry});
+        call_pointer(game, self->method_offset, {entry});
     } else {
         const u32 record = entry->f0;
-        const u32 offset = self->fC;
+        const u32 offset = self->method_offset;
         const u32 target = word(game, record + offset);
         call_pointer(game, target, {entry});
     }
-    self->f0 = methods_08CC52E0;
+    self->method_table = methods_08CC52E0;
     return methods_08CC52E0;
 }
 

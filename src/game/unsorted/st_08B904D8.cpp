@@ -25,20 +25,20 @@ GT_FUNCTION(0x08B92790u, sift_up_heap, Void, (Game &game, Ptr<Object_08B92790> b
     if (top < hole) {
         for (;;) {
             const Ptr<Object_08B92790> above = base + static_cast<u32>(parent) * 8u;
-            const float parent_key = above->f0;
+            const float parent_key = above->key;
             if (!(parent_key < key)) {
                 if (key < parent_key) {
                     break;
                 }
-                if (!(signed_of(above->f4) < tag)) {
+                if (!(signed_of(above->tag) < tag)) {
                     break;
                 }
             }
             const Ptr<Object_08B92790> slot = base + static_cast<u32>(hole) * 8u;
-            const u32 moved_tag = above->f4;
-            const u32 moved_key = bits(above->f0);
-            slot->f4 = moved_tag;
-            bits(slot->f0) = moved_key;
+            const u32 moved_tag = above->tag;
+            const u32 moved_key = bits(above->key);
+            slot->tag = moved_tag;
+            bits(slot->key) = moved_key;
             const bool more = top < parent;
             hole = parent;
             parent = signed_of(static_cast<u32>(parent) - 1u) / 2;
@@ -48,8 +48,8 @@ GT_FUNCTION(0x08B92790u, sift_up_heap, Void, (Game &game, Ptr<Object_08B92790> b
         }
     }
     const Ptr<Object_08B92790> slot = base + static_cast<u32>(hole) * 8u;
-    slot->f0 = key;
-    slot->f4 = static_cast<u32>(tag);
+    slot->key = key;
+    slot->tag = static_cast<u32>(tag);
 }
 
 // Heap adjust of (float key, signed tag) pairs: the hole at index `start` sinks through the larger children of the `length`
@@ -66,25 +66,25 @@ GT_FUNCTION(0x08B92850u, adjust_float_tag_heap, Void, (Game &game, Ptr<Object_08
         const u32 left = static_cast<u32>(right) - 1u;
         const Ptr<Object_08B92790> left_entry = base + left * 8u;
         const Ptr<Object_08B92790> right_entry = base + static_cast<u32>(right) * 8u;
-        const float left_key = left_entry->f0;
-        const float right_key = right_entry->f0;
+        const float left_key = left_entry->key;
+        const float right_key = right_entry->key;
         bool take_left = right_key < left_key;
-        if (!take_left && !(left_key < right_key)) take_left = signed_of(right_entry->f4) < signed_of(left_entry->f4);
+        if (!take_left && !(left_key < right_key)) take_left = signed_of(right_entry->tag) < signed_of(left_entry->tag);
         const u32 child = take_left ? left : static_cast<u32>(right);
         const Ptr<Object_08B92790> child_entry = take_left ? left_entry : right_entry;
-        const u32 moved_tag = child_entry->f4;
-        const u32 moved_key = bits(child_entry->f0);
-        base[hole].f4 = moved_tag;
-        bits(base[hole].f0) = moved_key;
+        const u32 moved_tag = child_entry->tag;
+        const u32 moved_key = bits(child_entry->key);
+        base[hole].tag = moved_tag;
+        bits(base[hole].key) = moved_key;
         hole = child;
         right = signed_of(child * 2u + 2u);
     }
     if (length == right) {
         const u32 last = static_cast<u32>(right) - 1u;
-        const u32 moved_tag = base[last].f4;
-        const u32 moved_key = bits(base[last].f0);
-        base[hole].f4 = moved_tag;
-        bits(base[hole].f0) = moved_key;
+        const u32 moved_tag = base[last].tag;
+        const u32 moved_key = bits(base[last].key);
+        base[hole].tag = moved_tag;
+        bits(base[hole].key) = moved_key;
         hole = last;
     }
     sift_up_heap(game, base, hole, start, frame.at(0u));
@@ -101,14 +101,14 @@ GT_FUNCTION(0x08B92E58u, partial_sort_float_tag_pairs, Void, (Game &game, Ptr<Ob
             const u32 count = static_cast<u32>(signed_of(middle - first) >> 3);
             for (Ptr<Object_08B929A0_1> cursor = middle; cursor < last; ++cursor) {
                 const float key = cursor->f0;
-                const float top_key = first->f0;
+                const float top_key = first->key;
                 bool smaller = key < top_key;
-                if (!smaller && !(top_key < key)) smaller = signed_of(cursor->f4) < signed_of(first->f4);
+                if (!smaller && !(top_key < key)) smaller = signed_of(cursor->f4) < signed_of(first->tag);
                 if (!smaller) continue;
                 local_0.tag = cursor->f4;
                 local_0.key = key;
-                const u32 top_low = bits(first->f0);
-                const u32 top_high = first->f4;
+                const u32 top_low = bits(first->key);
+                const u32 top_high = first->tag;
                 bits(cursor->f0) = top_low;
                 cursor->f4 = top_high;
                 adjust_float_tag_heap(game, pointer_cast<Object_08B92790>(first), 0u, count, &local_0);

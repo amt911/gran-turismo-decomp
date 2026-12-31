@@ -74,7 +74,7 @@ GT_FUNCTION(0x089099FCu, get_table_entry_by_index, Word, (Game &game, Ptr<Object
 // Whether bit `bit` (bit_index) of the word at *state is set.
 GT_FUNCTION(0x0890B014u, is_bit_set, Word, (Game &game, Ptr<Object_0890B014> state, u32 bit_index)) {
     const u32 mask = 1u << (bit_index & 31u);
-    const Ptr<Object_0890B014_word_address> word_address = state->f0;
+    const Ptr<Object_0890B014_word_address> word_address = state->word_address;
     return (word_address->f0 & mask) != 0u ? 1u : 0u;
 }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0890B014u, is_bit_set, Word, (Game &game, Ptr<Object_0890B014> sta
 GT_FUNCTION(0x0890B030u, set_bit_value, Void, (Game &game, Ptr<Object_0890B014> holder, u32 bit, u32 enable)) {
     const u32 mask = 1u << (bit & 31u);
     const bool on = (enable & 0xFFu) != 0u;
-    const Ptr<Object_0890B014_word_address> target = holder->f0;
+    const Ptr<Object_0890B014_word_address> target = holder->word_address;
     const u32 current = target->f0;
     target->f0 = on ? current | mask : current & ~mask;
 }

@@ -141,7 +141,7 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
     mGadgetCondition_holder_from(game, first, a1);
     const Ptr<Object_08893D4C> kept = func_08844634(game, checked(game, word(game, first), text_08C9C948));
     gt_core_holder_destroy(game, first);
-    const u32 source = record->f4;
+    const u32 source = record->source;
     for (u32 offset = 0xCu; offset < 0x2Cu; offset += 4u) put(game, frame.at(offset), 0u);
     const u32 source_object = checked(game, source, text_08C9C908);
     const u32 answer_2 = call_virtual(game, source_object, 0x3Cu, {source_object}).v0;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
         const float answer_4 = call_virtual(game, entry, 0x54u, {entry}).f0;
         put_float(game, floats + offset + 0x10u, answer_4);
     }
-    const u32 selector = checked(game, record->f0, text_08C9C908);
+    const u32 selector = checked(game, record->selector, text_08C9C908);
     const u32 slot = call_virtual(game, selector, 0x3Cu, {selector}).v0;
     set_element_at(game, kept, slot, floats);
     gt_core_holder_destroy(game, &third);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08845CB0u, mGameCondition_achieve_condition, Word, (Game &game, u3
     const Ptr<Object_08845CB0_destination> destination = func_0889414C(game, found);
     const u32 head = checked(game, word(game, word(game, temp10 + 0x14u)), text_08C9CA54);
     const u32 kind = call_virtual(game, head, 0x3Cu, {head}).v0;
-    destination->f0 = kind;
+    destination->kind = kind;
     const Ptr<Object_08845CB0_table> table = word(game, temp10 + 0x14u);
     if (table->f4.f0 != 0u && kind == 9u) {
         hArray_holder_from(game, &temp14, address_of(table->f4));

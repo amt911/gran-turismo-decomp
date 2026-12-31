@@ -32,13 +32,13 @@ GT_FUNCTION(0x08842804u, MReplayInfo_getResultOrder, Word, (Game &game, u32 text
     const Ptr<Object_08842804_table> table = func_0888EB9C(game, pointer_cast<Object_0888EB9C>(object));
     u32 index = func_0888EB74(game, object);
     if (static_cast<s32>(count) > 0) {
-        const Ptr<Object_08842804_subject> subject = holder->f0;
+        const Ptr<Object_08842804_subject> subject = holder->subject;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 loaded = subject->f0;
+        const u32 loaded = subject->result_order;
         index = call_pointer(game, word(game, loaded + 0x3Cu), {subject}).v0;
     }
     if (static_cast<s32>(index) < 0) index = 0u;
-    const u32 entry = byte_swap_word(table->f70[index]);
+    const u32 entry = byte_swap_word(table->result_orders[index]);
     const u32 value = static_cast<u32>(static_cast<s32>(entry) >> 16);
     adhoc_new_integer_object(game, frame.at(0u), value);
     const u32 line = word(game, frame.at(0u));

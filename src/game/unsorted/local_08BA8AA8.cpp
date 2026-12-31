@@ -61,9 +61,9 @@ GT_FUNCTION(0x08BA8AA8u, Class_08CC18E0_destroy, Word, (Game &game, Ptr<Object_0
     self->method_table = methods_08CC18E0;
     if (control != 0u) {
         if (release(game, control + 4u) == 1u) {
-            call_pointer(game, control->f0->f8, {control});
+            call_pointer(game, control->method_table->f8, {control});
             if (release(game, control + 8u) == 1u) {
-                call_pointer(game, control->f0->fC, {control});
+                call_pointer(game, control->method_table->fC, {control});
             }
         }
     }

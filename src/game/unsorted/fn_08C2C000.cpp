@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C2C56Cu, insert_record_copies_3, Void, (Game &game, Ptr<Object_0
     if (!(room < count)) {
         const u32 temp = frame.at(0xCu);
         GT_LOCAL(u32, temp_object, 0x14u);
-        Symbol_copy(game, temp, address_of(value->f0));
+        Symbol_copy(game, temp, address_of(value->symbol));
         put(game, frame.at(0x10u), value->f4);
         Holder_copy_3(game, address_of(temp_object), value + 8u);
         const u32 after = static_cast<u32>(signed_of(end - position) >> 2) * 0xAAAAAAABu;
@@ -672,7 +672,7 @@ GT_FUNCTION(0x08C2E724u, insert_holder_backward, Void, (Game &game, Ptr<u32> fir
     Ptr<u32> hole = first;       // s1
     u32 slot = first - 4u;  // s0
     for (;;) {
-        const Ptr<Object_08C2E724_table> table = object->f0;
+        const Ptr<Object_08C2E724_table> table = object->table;
         const u32 method = table->f8;
         if (call_pointer(game, method, {object, end, slot}).v0 == 0u) break;
         if (hole != slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole), word(game, slot));
@@ -690,12 +690,12 @@ GT_FUNCTION(0x08C2E994u, partition_holders, Word, (Game &game, u32 position, u32
     GT_LOCAL(u32, local_0, 0u);
     for (;;) {
         for (;;) {
-            if (call_pointer(game, predicate->f0->f8, {predicate, position, owner}).v0 == 0u) break;
+            if (call_pointer(game, predicate->table->f8, {predicate, position, owner}).v0 == 0u) break;
             position += 4u;
         }
         for (;;) {
             end -= 4u;
-            if (call_pointer(game, predicate->f0->f8, {predicate, owner, end}).v0 == 0u) break;
+            if (call_pointer(game, predicate->table->f8, {predicate, owner, end}).v0 == 0u) break;
         }
         if (position >= end) {
             return position;

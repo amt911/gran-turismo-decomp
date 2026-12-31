@@ -107,7 +107,7 @@ GT_FUNCTION(0x08928880u, copy_state_to_record, Void, (Game &game, Ptr<Object_089
     get_vector(game, handle, address_of(destination->vector));
     destination->flags = get_masked_flags(game, self);
     destination->f70 = self->f1FB0;
-    destination->f74 = call_pointer(game, object->f0->f8, {object}).v0;
+    destination->f74 = call_pointer(game, object->method_table->f8, {object}).v0;
     destination->lookup_result = query_looked_up_object(game, self);
     destination->divided_value = get_divided_record_value(game, self);
     destination->f80 = get_object_reach_distance(game, self);
@@ -635,7 +635,7 @@ GT_FUNCTION(0x08929620u, func_08929620, Word, (Game &game, Ptr<Object_08929620> 
 // Whether both bits 0x18 of the flags are set.
 GT_FUNCTION(0x0892962Cu, func_0892962C, Word, (Game &game, Ptr<Object_08929620> self)) {
     const Ptr<Object_08929620_inner> object = self->inner;
-    return (object->f2134 & 0x18u) == 0x18u ? 1u : 0u;
+    return (object->flags & 0x18u) == 0x18u ? 1u : 0u;
 }
 
 // Field 0x2130u of the object at +0x4.
@@ -647,26 +647,26 @@ GT_FUNCTION(0x08929644u, func_08929644, Word, (Game &game, Ptr<Object_08929620> 
 // Field 0x2134u of the object at +0x4.
 GT_FUNCTION(0x08929650u, func_08929650, Word, (Game &game, Ptr<Object_08929620> self)) {
     const Ptr<Object_08929620_inner> object = self->inner;
-    return object->f2134;
+    return object->flags;
 }
 
 // func_088A02E4 with other constants:
 GT_FUNCTION(0x0892965Cu, func_0892965C, Word, (Game &game, Ptr<Object_08929620> self)) {
     const Ptr<Object_08929620_inner> object = self->inner;
-    const u32 flags = object->f2134;
+    const u32 flags = object->flags;
     return (flags >> 1u) & 0x1u;
 }
 
 // Tests the two mode bits.
 GT_FUNCTION(0x0892966Cu, func_0892966C, Word, (Game &game, Ptr<Object_08929620> self)) {
     const Ptr<Object_08929620_inner> owner = self->inner;
-    return (owner->f2134 & 0x18u) == 0x8u ? 1u : 0u;
+    return (owner->flags & 0x18u) == 0x8u ? 1u : 0u;
 }
 
 // Tests the two mode bits.
 GT_FUNCTION(0x08929684u, func_08929684, Word, (Game &game, Ptr<Object_08929620> self)) {
     const Ptr<Object_08929620_inner> owner = self->inner;
-    return (owner->f2134 & 0x18u) == 0x10u ? 1u : 0u;
+    return (owner->flags & 0x18u) == 0x10u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x0892969Cu, Class_08CC6200_get_first_record_float, Float, (Game &game, Ptr<Object_089293E4> self)) {
@@ -1060,7 +1060,7 @@ GT_FUNCTION(0x0892A14Cu, find_owner_descriptor_entry, Word, (Game &game, Ptr<Obj
     const u32 end = owner->f4;
     Ptr<Object_0892A14C_result> found = 0u;
     for (Ptr<Object_0892A14C_result> entry = owner->f0; entry != end; ++entry)
-        if (entry->f0 == key) {
+        if (entry->key == key) {
             found = entry;
             break;
         }
@@ -1288,7 +1288,7 @@ GT_FUNCTION(0x0892A7F0u, Class_08CC62F8_build_record_and_apply_entry, Word, (Gam
     const u32 bits = get_bit_set_word(game, info, 0u);
     object->record_bits = (bits & 0x1FFu) | object->record_bits;
     const u32 scratch = frame.at(0xF0u);
-    const u32 key = source->f2;
+    const u32 key = source->key;
     build_packet_from_record(game, scratch, source);
     const u32 descriptor = frame.at(0u);
     Ptr<Object_0892A7F0_from> from = scratch;
@@ -1317,8 +1317,8 @@ GT_FUNCTION(0x0892A7F0u, Class_08CC62F8_build_record_and_apply_entry, Word, (Gam
     const Ptr<Object_0892A14C_result> entry = find_owner_descriptor_entry(game, owner, key);
     if (entry != 0u) {
         const u32 name = func_08B21C64(game, descriptor);
-        apply_changes_from_pairs(game, address_of(entry->f10), name, object);
-        apply_table_parameter_commands(game, address_of(entry->f4), frame.at(4u), object);
+        apply_changes_from_pairs(game, address_of(entry->change_pairs), name, object);
+        apply_table_parameter_commands(game, address_of(entry->parameter_commands), frame.at(4u), object);
     }
     const u32 flags = object->f7;
     if ((flags & 6u) == 6u) object->f7 = static_cast<u8>(flags & ~6u);
@@ -1436,17 +1436,17 @@ GT_FUNCTION(0x0892B180u, apply_parameter_commands, Word, (Game &game, Ptr<Object
     GT_FRAME(0x20u);
     const u32 source = func_08B21894(game, pointer_cast<Object_08B21894>(owner));
     const u32 flags_word = collect_bit_flags(game, list, source);
-    Ptr<Object_0892B0A0_cursor> cursor = list->f0;
-    if (cursor != list->f4) {
+    Ptr<Object_0892B0A0_cursor> cursor = list->begin;
+    if (cursor != list->end) {
         do {
             const u32 second_byte = cursor->f1;
-            const u32 command = cursor->f0;
+            const u32 command = cursor->command;
             const u32 amount = get_signed_entry(game, address_of(owner->f4), second_byte);
             apply_parameter_command(game, flags_word, table, parameters, command, amount, 0u);
             ++cursor;
-        } while (list->f4 != cursor);
+        } while (list->end != cursor);
     }
-    return list->f4;
+    return list->end;
 }
 
 // 0x0892B268 (a0 = vector of byte pairs (begin, end), a1, a2 = parameters): stores 0.1f at (a2 + 0x2C) + 4; when a pair of type 0x10
@@ -1751,7 +1751,7 @@ GT_FUNCTION(0x0892BCC0u, Class_08CC6740_process_queued_input_record, Word, (Game
         GT_FRAME(0x10u);
         push_record_to_queue(game, self);
         const Ptr<Object_0892BB9C_record> state = self->member.f0;
-        const Ptr<Object_0892991C> block = address_of(state->f4);
+        const Ptr<Object_0892991C> block = address_of(state->input);
         const Ptr<Object_0892BCC0_object> object = state->f0;
         if (object == 0u) {
             low_word_before(game, 0u); return 0u;
@@ -1777,7 +1777,7 @@ GT_FUNCTION(0x0892BF4Cu, func_0892BF4C, Void, (Game &game, Ptr<Object_0892BF4C> 
 // func_0892BF64(this): clears the byte at +0x0 and the words at +0x4..+0x10.
 GT_FUNCTION(0x0892BF64u, func_0892BF64, Void, (Game &game, Ptr<Object_088A3710_1> self)) {
     self->f10 = 0u;
-    self->f0 = 0u;
+    self->count = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
     self->fC = 0u;

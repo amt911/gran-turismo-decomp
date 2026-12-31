@@ -70,8 +70,8 @@ GT_FUNCTION(0x08909468u, find_first_entry_in_front, DoubleWord, (Game &game, Ptr
     GT_FRAME(0x40u);
     Ptr<Object_08908F70> found = 0u;
     float score = -1.0f;
-    for (s32 index = 0; index < signed_of(table->f10); ++index) {
-        const Ptr<Object_08908F70> entry = table->f14 + static_cast<u32>(index) * 0x40u;
+    for (s32 index = 0; index < signed_of(table->count); ++index) {
+        const Ptr<Object_08908F70> entry = table->entries + static_cast<u32>(index) * 0x40u;
         const float result = get_first_item_plane_distance(game, entry, key);
         if (0.0f <= result) {
             found = entry;

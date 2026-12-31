@@ -123,7 +123,7 @@ GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 de
     if (object == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
     const Ptr<Object_088313DC_entry> entry = get_entry_data(game, target, key);
-    adhoc_new_integer_object(game, address_of(made_holder), entry->f7C);
+    adhoc_new_integer_object(game, address_of(made_holder), entry->fastest_lap_time);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
     gt_core_holder_destroy(game, &made_holder);
 }
@@ -208,12 +208,12 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
     hArray_new_object(game, &list_holder);
     if (can_load_entry_resource(game, key, ids) != 0u) {
         for (Ptr<Object_0883976C_id> id = ids; id != ids_end; ++id) {
-            const u32 low = id->f0;
-            const u32 high = id->f4;
+            const u32 low = id->low;
+            const u32 high = id->high;
             if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) continue;
             const Ptr<Object_0883976C_list> list = list_holder;
             if (list == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_08B8A03C> elements = address_of(list->f14);
+            const Ptr<Object_08B8A03C> elements = address_of(list->elements);
             adhoc_new_long_object(game, &item_holder, 0u, low, high);
             Ptr<Object_08B859C4_1> end = elements->end;
             if (end == elements->capacity) {
@@ -304,11 +304,11 @@ GT_FUNCTION(0x0883D73Cu, MSpecDB_getCarVariationFlag, Void, (Game &game, u32 des
 GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 destination, u32 argc, Ptr<Object_0883E9A8_2> args)) {
     GT_FRAME(0x20u);
     if (signed_of(argc) <= 0) return;
-    const u32 checked = args->f0;
+    const u32 checked = args->checked;
     if (checked == 0u) gt_core_null_object_check(game);
     const u32 type = hString_the_class(game);
     const u32 matches = gt_game_isInstanceOf(game, checked, type);
-    const u32 object = args->f0;
+    const u32 object = args->checked;
     if (object == 0u) gt_core_null_object_check(game);
     if (matches == 0u) {
         GT_LOCAL(u32, made_holder, 8u);

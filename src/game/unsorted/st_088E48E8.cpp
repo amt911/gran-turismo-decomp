@@ -104,7 +104,7 @@ GT_FUNCTION(0x088E5C88u, clear_state_records, Void, (Game &game, Ptr<Object_088D
     }
     const Ptr<Object_088EB410> state = object->f0;
     const Ptr<Object_088E444C_table> table = state->method_table;
-    call_address(game, table->f14, {state});
+    call_address(game, table->clear_records, {state});
 }
 
 // When 0x088E511C(object) answers non-zero: runs 0x088E6548(object) and ends in virtual +0x6C of the state *object. a0 = object,
@@ -117,7 +117,7 @@ GT_FUNCTION(0x088E6648u, mark_slots_and_forward, Void, (Game &game, Ptr<Object_0
     }
     const Ptr<Object_088EB410> state = object->f0;
     const Ptr<Object_088E444C_table> table = state->method_table;
-    call_address(game, table->f6C, {state, a1, third, fourth});
+    call_address(game, table->mark_slots, {state, a1, third, fourth});
 }
 
 // Under the lock at +0xEC of the state *object, asks its virtual +0x50 for item number field_548, then passes the item's word +0x38 and
@@ -174,12 +174,12 @@ GT_FUNCTION(0x088E7894u, set_up_slot_with_speed, Void, (Game &game, Ptr<Object_0
         const Ptr<Object_08865F04_2> field_14C = word(game, state + 0x14Cu);
         const Ptr<Object_08891080_2> handle = word(game, state + 0x148u);  // read before 0x088F8D58 runs
         made = get_selected_slot_object(game, field_14C, first);
-        const u32 setup = handle->method_table->f30;  // read before 0x088DAF88 runs
+        const u32 setup = handle->method_table->race_entry_setup;  // read before 0x088DAF88 runs
         const Ptr<Object_0887ACD0_1> patch = func_088DAF88(game, object->owner);
         call_address(game, setup, {handle, first, second, third, 0u, 0u, made, patch});
         const Ptr<Object_0887B1F4_table_v2> handle_table = handle->method_table;
         low_word_before(game, handle_table);
-        call_address(game, handle_table->f44, {handle, first}, {speed * float_of(0x3E8E38E4u)});
+        call_address(game, handle_table->slot_speed_setup, {handle, first}, {speed * float_of(0x3E8E38E4u)});
         const Ptr<Object_088E7894_made_table> made_table = made->f0;
         call_pointer(game, made_table->f1C, {made, 1u, made_table});
     }
@@ -269,8 +269,8 @@ GT_FUNCTION(0x088E90F0u, Class_08CC3778_construct, Void, (Game &game, Ptr<Object
     RecursiveLock_reset(game, address_of(block->f0));
     block->f0.node.f0 = 0u;
     put8(game, block + 0x30u, 0u);
-    block->f0.node.f8.f0 = 0u;
-    block->f0.node.f8.f4 = 0u;
+    block->f0.node.f8.count = 0u;
+    block->f0.node.f8.interrupt_state = 0u;
     object->f2D0 = 0u;
     object->f2D4 = 0u;
     object->f2B4 = 1u;

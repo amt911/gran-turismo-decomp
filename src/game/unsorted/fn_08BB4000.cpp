@@ -27,7 +27,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
     } else if (node == end) {
         insert_left = 1u;
     } else {
-        const float key_at = key->f0->f8;
+        const float key_at = key->key_value->f8;
         const float node_at = float_at(game, node->entry.f0 + 8u);
         insert_left = key_at < node_at ? 1u : 0u;
     }
@@ -54,8 +54,8 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
     bool attach_key = true;
     bool final = false;
     for (;;) {
-        const Ptr<Object_08BB1544_name> holder = position->f0;
-        const u32 size = holder->f4[0u].f0;
+        const Ptr<Object_08BB1544_name> holder = position->next_block;
+        const u32 size = holder->entries[0u].f0;
         if (size < 4u) {
             if (holder != list->f14) {
                 position = holder;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
             }
             list->f1C = count + list->f1C;
             const Ptr<Object_08BB1544_name> allocated = local_0.f0;
-            allocated->f4[0u].f0 = count;
+            allocated->entries[0u].f0 = count;
             const u32 total = count + list->f20;
             list->f20 = total;
             Ptr<Object_08BB1544_name> where = 0u;
@@ -98,45 +98,45 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
                 where = list->f14;
                 u32 below_value = 0u;
                 for (;;) {
-                    const Ptr<Object_08BB1544_name> node_key = where->f0;
+                    const Ptr<Object_08BB1544_name> node_key = where->next_block;
                     if (!(where < allocated)) {
                         if (where < node_key) {
                             where = node_key;
                             continue;
                         }
                         if (allocated < node_key) {
-                            below_value = allocated->f4[0u].f0;
+                            below_value = allocated->entries[0u].f0;
                             break;
                         }
                         where = node_key;
                         continue;
                     }
                     if (allocated < node_key) {
-                        below_value = allocated->f4[0u].f0;
+                        below_value = allocated->entries[0u].f0;
                         break;
                     }
                     if (where < node_key) {
                         where = node_key;
                         continue;
                     }
-                    below_value = allocated->f4[0u].f0;
+                    below_value = allocated->entries[0u].f0;
                     break;
                 }
                 list->f20 = total - below_value;
-                const u32 first_link = allocated->f4[0u].f0;
-                const Ptr<Object_08BB1544_name> first_value = where->f0;
+                const u32 first_link = allocated->entries[0u].f0;
+                const Ptr<Object_08BB1544_name> first_value = where->next_block;
                 if (allocated + (first_link << 3) != first_value) {
-                    allocated->f0 = first_value;
+                    allocated->next_block = first_value;
                 } else {
-                    allocated->f4[0u].f0 = first_link + first_value->f4[0u].f0;
-                    allocated->f0 = first_value->f0;
+                    allocated->entries[0u].f0 = first_link + first_value->entries[0u].f0;
+                    allocated->next_block = first_value->next_block;
                 }
-                const u32 second_link = where->f4[0u].f0;
+                const u32 second_link = where->entries[0u].f0;
                 if (allocated != where + (second_link << 3)) {
-                    where->f0 = allocated;
+                    where->next_block = allocated;
                 } else {
-                    where->f4[0u].f0 = second_link + allocated->f4[0u].f0;
-                    where->f0 = allocated->f0;
+                    where->entries[0u].f0 = second_link + allocated->entries[0u].f0;
+                    where->next_block = allocated->next_block;
                 }
                 list->f14 = where;
             }
@@ -151,11 +151,11 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
         u32 tail_node = holder;
         if (size != 4u) {
             const u32 reduced = size - 4u;
-            holder->f4[0u].f0 = reduced;
+            holder->entries[0u].f0 = reduced;
             tail_node = holder + (reduced << 3);
             put(game, tail_node + 4u, 4u);
         } else {
-            position->f0 = holder->f0;
+            position->next_block = holder->next_block;
         }
         list->f14 = position;
         const u32 next = list->f20 + 4u;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
     }
     (void)final;
     if (attach_key) {
-        const Ptr<Object_08BB404C_key_value> key_value = key->f0;
+        const Ptr<Object_08BB404C_key_value> key_value = key->key_value;
         put(game, tail + 0x10u, key_value);
         if (key_value != 0u) key_value->f10 += 1u;
     }
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08BB4368u, insert_by_float_key, Void, (Game &game, Ptr<Object_08BB
     Ptr<Object_08B5F174> parent = address_of(tree->header);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->header.parent.root);
     if (node != 0u) {
-        const float key_value = key->f0->f8;
+        const float key_value = key->key_value->f8;
         for (;;) {
             const float node_value = float_at(game, node->entry.f0 + 8u);
             const Ptr<Object_08B5F174> next = key_value < node_value ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
@@ -229,16 +229,16 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
     }
     const u32 need = ((request + 7u) >> 3) + 1u;
     Ptr<Object_08BB1544_name> previous = state->f14;
-    Ptr<Object_08BB1544_name> block = previous->f0;
-    u32 size = block->f4[0u].f0;
+    Ptr<Object_08BB1544_name> block = previous->next_block;
+    u32 size = block->entries[0u].f0;
     for (;;) {
         if (!(size < need)) {
             u32 chosen = block;
             if (need == size) {
-                previous->f0 = block->f0;
+                previous->next_block = block->next_block;
             } else {
                 const u32 rest = size - need;
-                block->f4[0u].f0 = rest;
+                block->entries[0u].f0 = rest;
                 chosen = block + (rest << 3);
                 put(game, chosen + 4u, need);
             }
@@ -251,8 +251,8 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
         }
         if (state->f14 != block) {
             previous = block;
-            block = previous->f0;
-            size = block->f4[0u].f0;
+            block = previous->next_block;
+            size = block->entries[0u].f0;
             continue;
         }
         u32 units = state->f18;
@@ -277,14 +277,14 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
         }
         const Ptr<Object_08BB1544_name> fresh = local_0.f0;
         state->f1C = units + state->f1C;
-        fresh->f4[0u].f0 = units;
+        fresh->entries[0u].f0 = units;
         const u32 total = units + state->f20;
         state->f20 = total;
         if (fresh + 8u != 0u) {
             Ptr<Object_08BB1544_name> at = state->f14;
             for (;;) {
                 const bool below = at < fresh;
-                const Ptr<Object_08BB1544_name> next = at->f0;
+                const Ptr<Object_08BB1544_name> next = at->next_block;
                 if (below && fresh < next) break;
                 const bool ascending = at < next;
                 if (ascending) {
@@ -294,25 +294,25 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
                 if (below || fresh < next) break;
                 at = next;
             }
-            state->f20 = total - fresh->f4[0u].f0;
-            const u32 fresh_size = fresh->f4[0u].f0;
-            const Ptr<Object_08BB1544_name> after = at->f0;
+            state->f20 = total - fresh->entries[0u].f0;
+            const u32 fresh_size = fresh->entries[0u].f0;
+            const Ptr<Object_08BB1544_name> after = at->next_block;
             if (fresh + (fresh_size << 3) != after) {
-                fresh->f0 = after;
+                fresh->next_block = after;
             } else {
-                const u32 after_size = after->f4[0u].f0;
-                const Ptr<Object_08BB1544_name> after_next = after->f0;
-                fresh->f4[0u].f0 = fresh_size + after_size;
-                fresh->f0 = after_next;
+                const u32 after_size = after->entries[0u].f0;
+                const Ptr<Object_08BB1544_name> after_next = after->next_block;
+                fresh->entries[0u].f0 = fresh_size + after_size;
+                fresh->next_block = after_next;
             }
-            const u32 at_size = at->f4[0u].f0;
+            const u32 at_size = at->entries[0u].f0;
             if (fresh != at + (at_size << 3)) {
-                at->f0 = fresh;
+                at->next_block = fresh;
             } else {
-                const u32 merged = fresh->f4[0u].f0;
-                const Ptr<Object_08BB1544_name> merged_next = fresh->f0;
-                at->f4[0u].f0 = at_size + merged;
-                at->f0 = merged_next;
+                const u32 merged = fresh->entries[0u].f0;
+                const Ptr<Object_08BB1544_name> merged_next = fresh->next_block;
+                at->entries[0u].f0 = at_size + merged;
+                at->next_block = merged_next;
             }
             state->f14 = at;
         }
@@ -320,8 +320,8 @@ GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
         if (previous == 0u) {
             return 0u;
         }
-        block = previous->f0;
-        size = block->f4[0u].f0;
+        block = previous->next_block;
+        size = block->entries[0u].f0;
     }
 }
 

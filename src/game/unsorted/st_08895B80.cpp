@@ -43,7 +43,7 @@ GT_FUNCTION(0x08895B80u, attach_source_buffer, Void, (Game &game, Ptr<Object_088
     self->record_count = 0u;
     self->buffer_offset = 0u;
     clear_input_state(game, pointer_cast<Object_0892B440>(record));
-    clear_input_state(game, address_of(record->f20));
+    clear_input_state(game, address_of(record->input_state));
     record->f40 = 0u;
     self->repeat_count = 0u;
     self->is_done = 0u;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08895D88u, Class_08CC1F30_construct_2, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     const Ptr<Object_08894E24_sub> record = static_cast<u32>(operator_new(game, 0x44u));
     clear_input_state(game, pointer_cast<Object_0892B440>(record));
-    clear_input_state(game, address_of(record->f20));
+    clear_input_state(game, address_of(record->input_state));
     record->f40 = 0u;
     object->f1C = record;
     const Ptr<s8> guard = &g_08D75ED8;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08898918u, Class_08CC20A8_send_member_reference_requests, Word, (G
             for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, record + offset, 0u);
             fill_member_reference_record(game, subject, record);
             if (reference != 0u) {
-                const Ptr<Object_08898918_item> item = reference->f0;
+                const Ptr<Object_08898918_item> item = reference->item;
                 if (item != 0u) put(game, record + 4u, item->f4);
             }
             const Ptr<Object_0889867C_1> holder = word(game, self + 0x3Cu);
@@ -158,9 +158,9 @@ GT_FUNCTION(0x08898918u, Class_08CC20A8_send_member_reference_requests, Word, (G
     const u32 enabled = func_088B1330(game);
     if (enabled != 0u) {
         const Ptr<Object_08898918_object> object = func_088B1330(game);
-        const Ptr<Object_08898918_table> table = object->f0;
+        const Ptr<Object_08898918_table> table = object->table;
         const Ptr<Object_088C4D5C> target = word(game, self + 0x38u);
-        const u32 method = table->f10;
+        const u32 method = table->method;
         call_pointer(game, method, {object, target != 0u ? target + 8u : 0u});
     }
     put(game, record + 0x10u, 1u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08898918u, Class_08CC20A8_send_member_reference_requests, Word, (G
     put(game, record + 4u, target != 0u ? target + 8u : 0u);
     put(game, record + 8u, target != 0u ? target + 0xCu : 0u);
     if (reference != 0u) {
-        const Ptr<Object_08898918_item> item = reference->f0;
+        const Ptr<Object_08898918_item> item = reference->item;
         if (item != 0u) {
             for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, record + 0x14u + offset, word(game, item + 8u + offset));
         }
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08898C10u, Class_08CC20A8_send_entry_to_object, Word, (Game &game,
     if (listener == 0u || count <= 0) return listener;
     const Ptr<Object_08898C10_entry> entry = get_selected_slot_object(game, self, key);
     if (entry == 0u) return entry;
-    const Ptr<Object_0885C1D0_3> handler = address_of(entry->f20);
+    const Ptr<Object_0885C1D0_3> handler = address_of(entry->handler);
     if ((result = CarDriverParameter_type(game, handler)) != 1u) return result;
     const Ptr<Object_088984E4_2> attribute = func_088970E0(game, handler);
     const u32 found = is_key_result_one(game, self, key);
@@ -242,8 +242,8 @@ GT_FUNCTION(0x0889B394u, prepare_four_slots, Void, (Game &game, Ptr<Object_0889B
         slot->fD1 = 0u;
     }
     emit_record_groups_2(game, object, owner);
-    const Ptr<Object_0889B394_source> source = object->f58;
-    const Ptr<Object_0889B394_handle> handle = source != 0u ? Ptr<Object_0889B394_handle>(source->f10) : nullptr;
+    const Ptr<Object_0889B394_source> source = object->source;
+    const Ptr<Object_0889B394_handle> handle = source != 0u ? Ptr<Object_0889B394_handle>(source->handle) : nullptr;
     u32 slot = object + 0x70u;
     for (u32 index = 0u; index < 4u; ++index, slot += 0xD4u) {
         render::push_matrix(game);

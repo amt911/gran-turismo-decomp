@@ -167,7 +167,7 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
     block->method_table = methods_08CCEA88;
     block->offset = 0x08BF8A7Cu;
     block->tagged = 0u;
-    node->entry.f4 = block;
+    node->entry.key = block;
     put(game, record, methods_08CCEA78);
     put(game, frame.at(0x28u), object);
     func_089A931C(game, self, record);

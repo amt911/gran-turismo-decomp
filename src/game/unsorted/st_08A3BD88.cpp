@@ -182,16 +182,16 @@ GT_FUNCTION(0x08A4094Cu, set_resource_from_record, Void, (Game &game, Ptr<Object
     if (record == 0u) gt_core_null_object_check(game);
     const u32 key = func_08A6BFFC(game, record);
     const u32 found = find_value_in_chain(game, key);
-    object->f14 = found;
+    object->resource_id = found;
     if (found != 0u) {
         record = record_slot->f0;
         if (record == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 4u);
         call_virtual(game, record, 0xCu, {address_of(text), record});
-        String_assign(game, address_of(object->f108), &text);
+        String_assign(game, address_of(object->string), &text);
         release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
     } else {
-        String_assign(game, address_of(object->f108), &g_gameport_string);
+        String_assign(game, address_of(object->string), &g_gameport_string);
     }
     refresh_input_state(game, object);
 }

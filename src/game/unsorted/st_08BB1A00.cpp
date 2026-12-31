@@ -236,7 +236,7 @@ GT_FUNCTION(0x08BBD828u, invoke_if_name_matches_2, Word, (Game &game, Ptr<Object
     if (gt_libc_strcmp(game, name, text_08CA0DBC) != 0u) {
         return 0u;
     }
-    const Ptr<Object_08BBD828_source> source = self->f18;
+    const Ptr<Object_08BBD828_source> source = self->source;
     const u32 value = source->f48->f18;
     call_virtual(game, object, 0xCu, {object, value, 0u});
     return 1u;

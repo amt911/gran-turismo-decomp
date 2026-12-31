@@ -2,8 +2,9 @@
 
 import pytest
 
-from tools.field_names import Said, class_words, field_lines, model_lines, renames, said, struct_classes, touched
+from tools.field_names import Said, class_words, field_lines, model_lines, places_of, renames, said, struct_at, struct_classes, touched
 from tools.names import Name
+from tools.types import Class, Field, Types
 
 
 def of(kind, word="visible", owner="mWidget"):
@@ -108,12 +109,13 @@ def test_what_a_model_says_of_a_field_is_a_line_with_its_reason():
     ([("Object_1", "f10", "size", ""), ("Object_1", "f14", "size", "")], "two fields with one name"),
     ([("Object_1", "f10", "count", "")], "it has a field with that name"),
     ([("Object_1", "f10", "default", "")], "a word of C++"),
+    ([("Object_1", "f10", "errno", "")], "a word of C++"),
     ([("Object_1", "f10", "value", "")], "says nothing"),
     ([("Object_1", "f10", "second_word", "")], "says nothing"),
     ([("Object_1", "f10", "Speed", "")], "no name"),
     ([("Object_1", "f10", "f14", "")], "no name"),
     ([("Object_1", "f1C", "speed", "")], "no such field now"),
-    ([("Object_3", "f0", "speed", "")], "no function receives it nor gives it"),
+    ([("Object_3", "f0", "speed", "")], "no function has a pointer to it"),
     ([("Object_9", "f0", "speed", "")], "no such field now")])
 def test_what_gives_no_name(rows, why):
     lines, left = model_lines(rows, PLACES, HAS)
@@ -130,3 +132,22 @@ def test_where_the_compiler_misses_a_field_its_new_name_goes():
 def test_what_is_not_there_is_an_error():
     with pytest.raises(ValueError, match="x.cpp:1:3"):
         renames({"x.cpp": "a = self->f80;\n"}, "x.cpp:1:3: error: no member named 'f80' in 'gt::game::mWidget'\n", {("mWidget", "f80"): "visible"})
+
+
+def seen_types():
+    classes = {name: Class(name, 8, {at: Field(at, kind, f"f{at:X}") for at, kind in fields.items()}) for name, fields in {
+        "Taken": {0: "*Inside", 4: "u32"}, "Given": {0: "u32"}, "Held": {4: "*Inside_4"}, "Inside": {0: "u32", 4: "*Taken"}, "Inside_4": {0: "u32"}, "Alone": {0: "u32"}}.items()}
+    return Types(classes=classes, parameters={(0x08804010, 1): "Taken", (0x08804020, 0): "Taken"}, results={0x08804030: "Given"},
+                 lives={(0x08804040, "holder"): {0: "Held", 1: "Alone"}, (0x08804040, "taken"): {0: "Taken"}, (0x08804040, "two"): {0: None, 1: "Alone"}, (0x08804040, "in@8"): {0: "Alone"},
+                        (0x08804040, "later"): {1: "Alone"}})
+
+
+def test_a_struct_is_reached_by_a_parameter_a_result_a_variable_or_a_field_of_another():
+    """A variable stands for the first object that it holds: a line by hand means that one."""
+    places = places_of(seen_types())
+    assert places == {"Taken": "08804020.0", "Given": "08804030.result", "Held": "08804040.holder", "Inside": "08804020.0->0x0", "Inside_4": "08804040.holder->0x4"}
+    assert {struct_at(seen_types(), of) for of in places.values()} == set(places)
+
+
+def test_a_place_that_leads_nowhere_has_no_struct():
+    assert [struct_at(seen_types(), of) for of in ("08804010.0", "08804040.two", "08804040.later", "08804040.gone", "08804020.0->0x4", "08804020.0->0x8", "08804099.result")] == [None] * 7

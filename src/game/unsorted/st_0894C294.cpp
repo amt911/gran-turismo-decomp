@@ -226,7 +226,7 @@ GT_FUNCTION(0x08955AD0u, get_interpolated_wheel_vector, Word, (Game &game, Ptr<C
     const Ptr<Object_088A3EF0_result> other = get_indexed_state_member(game, object, index);
     const float rest = 1.0f - weight;
     out->x = weight * records->fC8[index].f0 + vector->f0 * rest;
-    out->y = weight * records->fC8[index].f4 + rest * other->fBC;
+    out->y = weight * records->fC8[index].f4 + rest * other->y;
     out->z = weight * records->fC8[index].f8 + rest * vector->f8;
     return other;
 }

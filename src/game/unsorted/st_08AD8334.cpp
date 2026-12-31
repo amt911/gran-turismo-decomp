@@ -19,18 +19,18 @@ GT_FUNCTION(0x08ADBFE0u, get_nested_table_entry, Word, (Game &game, u32 value, s
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_08ADBFE0_table> table = object->f34;
+    const Ptr<Object_08ADBFE0_table> table = object->table;
     if (table == 0u || row < 0) {
         return 0u;
     }
-    if (signed_of(object->f38 - 1u) < row) {
+    if (signed_of(object->entry_count - 1u) < row) {
         return 0u;
     }
-    const u32 offset = table->f8[row];
+    const u32 offset = table->offsets[row];
     if (offset == 0u) {
         return 0u;
     }
-    const u32 base = object->f14;
+    const u32 base = object->base_offset;
     const Ptr<Object_08ADBFE0_second> second = base + offset;
     if (column < 0) {
         return 0u;

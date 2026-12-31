@@ -56,7 +56,7 @@ GT_FUNCTION(0x0894D484u, place_entry_at_pose, Void, (Game &game, Ptr<World> list
     const Ptr<Car> object = found.v0;
     const float z = -position->z;
     const float y = position->y;
-    const float heading = rotation->f4;
+    const float heading = rotation->heading;
     const float x = position->x;
     reset_at_pose(game, object, found.a1, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u, x, z, y, heading);
     func_089559B8(game, object, 0.0f);

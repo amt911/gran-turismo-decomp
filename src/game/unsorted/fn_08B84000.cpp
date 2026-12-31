@@ -791,7 +791,7 @@ GT_FUNCTION(0x08B85CB8u, hClass_destroy, Word, (Game &game, Ptr<Object_089675A0>
     if (self + 0x3Cu != 0u && self + 0x3Cu != self + 0xA4u) {
         u32 slot = self + 0xA0u;
         for (u32 count = 0x1Au; count != 0u; --count) {
-            const u32 value = Ptr<Object_08A9223C_slot>(slot)->f0[0u];
+            const u32 value = Ptr<Object_08A9223C_slot>(slot)->reference[0u];
             if (value != 0u) gt_core_object_release_weak(game, value);
             slot -= 4u;
         }

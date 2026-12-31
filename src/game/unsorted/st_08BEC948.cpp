@@ -91,7 +91,7 @@ GT_FUNCTION(0x08C00EB8u, find_by_string_key, Word, (Game &game, Ptr<Object_08C00
     if (node != 0u) {
         const Ptr<Object_08838DA8_1> wanted = key->f0;
         while (node != 0u) {
-            const Ptr<Object_08838DA8_1> node_text = node->f10;
+            const Ptr<Object_08838DA8_1> node_text = node->node_text;
             const u32 node_length = word(game, node_text - 0xCu);
             const u32 wanted_length = word(game, wanted - 0xCu);
             local_4 = node_length;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08C00EB8u, find_by_string_key, Word, (Game &game, Ptr<Object_08C00
     if (best != header) {
         const Ptr<Object_08838DA8_1> wanted = key->f0;
         const u32 wanted_length = word(game, wanted - 0xCu);
-        const Ptr<Object_08838DA8_1> best_text = best->f10;
+        const Ptr<Object_08838DA8_1> best_text = best->node_text;
         const u32 node_length = word(game, best_text - 0xCu);
         local_0 = wanted_length;
         local_4 = node_length;

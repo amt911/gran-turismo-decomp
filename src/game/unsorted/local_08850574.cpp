@@ -38,7 +38,7 @@ GT_FUNCTION(0x08850574u, mCarParameter_slot, Word, (Game &game, u32 output, u32 
     GT_LOCAL(u32, local_8, 8u);
     if (signed_of(mode) > 0) {
         const Ptr<Object_088A5D30> converted = resolve_value(game, address_of(local_8), source);
-        const u32 subject = value_slot->f0;
+        const u32 subject = value_slot->slot;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
         return func_088A5D30(game, converted, value);
@@ -55,10 +55,10 @@ GT_FUNCTION(0x08850750u, adhoc_init_04B808_setSettingData, Void, (Game &game, u3
     GT_LOCAL(u32, local_4, 4u);
     if (signed_of(mode) <= 0) return;
     const Ptr<Object_088A7628> converted = resolve_value(game, address_of(local_4), source);
-    const u32 subject = value_slot->f0;
+    const u32 subject = value_slot->setting_data;
     if (subject == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A7628_1> field_dc = call_virtual(game, subject, 0xDCu, {subject, 0u}).v0;
-    const u32 again = value_slot->f0;
+    const u32 again = value_slot->setting_data;
     if (again == 0u) gt_core_null_object_check(game);
     call_virtual(game, again, 0xD8u, {again});
     const u32 number = set_setting_data(game, converted, field_dc);

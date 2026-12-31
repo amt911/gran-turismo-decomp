@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B089D4u, func_08B089D4, Word, (Game &)) {
 
 GT_FUNCTION(0x08B089DCu, func_08B089DC, Void, (Game &game, Ptr<Object_08B089DC> world)) {
     const Ptr<Object_08B089DC_inner> inner = world->inner;
-    inner->f1A8.f0 = 2u;
+    inner->lock.state = 2u;
 }
 
 GT_FUNCTION(0x08B089ECu, func_08B089EC, Word, (Game &game, Ptr<Object_08B089EC> self)) {
@@ -260,24 +260,24 @@ GT_FUNCTION(0x08B08AE0u, clear_network_game_information, Word, (Game &game, Ptr<
 // 0x08B08D84: store_byte_under_lock at +0x8.
 GT_FUNCTION(0x08B08D84u, set_byte_under_lock, Void, (Game &game, Ptr<Object_08B089DC> self, u32 value_word)) {
     const Ptr<Object_08B089DC_inner> object = self->inner;
-    const Ptr<Object_08B08D54_flag> lock = address_of(object->f1A8);
+    const Ptr<Object_08B08D54_flag> lock = address_of(object->lock);
     const u32 value = value_word & 0xFFu;
-    if (lock->f0 == 0u) {
-        lock->f0 = 1u;
+    if (lock->state == 0u) {
+        lock->state = 1u;
         object->f8 = value;
-        if (lock->f0 == 1u) lock->f0 = 0u;
+        if (lock->state == 1u) lock->state = 0u;
     }
 }
 
 // 0x08B08EB4: store_byte_under_lock at +0x9.
 GT_FUNCTION(0x08B08EB4u, set_second_byte_under_lock, Void, (Game &game, Ptr<Object_08B089DC> world, u32 value_word)) {
     const Ptr<Object_08B089DC_inner> object = world->inner;
-    const Ptr<Object_08B08D54_flag> lock = address_of(object->f1A8);
+    const Ptr<Object_08B08D54_flag> lock = address_of(object->lock);
     const u32 value = value_word & 0xFFu;
-    if (lock->f0 == 0u) {
-        lock->f0 = 1u;
+    if (lock->state == 0u) {
+        lock->state = 1u;
         object->f9 = value;
-        if (lock->f0 == 1u) lock->f0 = 0u;
+        if (lock->state == 1u) lock->state = 0u;
     }
 }
 
@@ -294,13 +294,13 @@ GT_FUNCTION(0x08B08FE4u, take_and_release_lock, Word, (Game &game, Ptr<Object_08
 
 GT_FUNCTION(0x08B090A8u, set_value_unless_skipped, Void, (Game &game, Ptr<Object_08B089DC> object, u32 skip_flag, u32 half)) {
     if (skip_flag != 0u) return;
-    const Ptr<Object_08B08D54_flag> lock = address_of(object->inner->f1A8);
-    if (lock->f0 != 0u) return;
-    lock->f0 = 1u;
+    const Ptr<Object_08B08D54_flag> lock = address_of(object->inner->lock);
+    if (lock->state != 0u) return;
+    lock->state = 1u;
     object->inner->f3C = half;
-    const Ptr<Object_08B08D54_flag> again = address_of(object->inner->f1A8);
-    if (again->f0 != 1u) return;
-    again->f0 = 0u;
+    const Ptr<Object_08B08D54_flag> again = address_of(object->inner->lock);
+    if (again->state != 1u) return;
+    again->state = 0u;
 }
 
 // set_byte_under_lock with other constants:
@@ -1202,20 +1202,20 @@ GT_FUNCTION(0x08B0B8CCu, load_gpb_file, Word, (Game &game, Ptr<Object_08A3D710> 
             forward_value_with_flag(game, reader, address_of(local_0[0]));
         }
         relocate_swapped_table(game, block, block);
-        self->f4 = block;
-        self->f0 = 0u;
+        self->block = block;
+        self->table = 0u;
     }
     close_and_release_file(game, reader);
-    if (self->f0 == 0u && self->f4 == 0u) {
+    if (self->table == 0u && self->block == 0u) {
         return Class_08CD7B80_destroy(game, reader);
     }
     if (self->f14 == 0u) {
         return Class_08CD7B80_destroy(game, reader);
     }
     for (u32 index = 0u;; ++index) {
-        const Ptr<Object_08B0B630_table> current = self->f0;
-        const u32 count = current != 0u ? current->fC
-                                        : __builtin_bswap32((self->f4->header[3u]));
+        const Ptr<Object_08B0B630_table> current = self->table;
+        const u32 count = current != 0u ? current->count
+                                        : __builtin_bswap32((self->block->header[3u]));
         if (!(signed_of(index) < signed_of(count))) break;
         const u32 callback = self->f14;
         call_pointer(game, callback, {self, index});

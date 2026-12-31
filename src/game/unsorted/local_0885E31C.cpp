@@ -54,8 +54,8 @@ GT_FUNCTION(0x0889D674u, release_owner_3, Void, (Game &game, u32 self)) {
 // truncates it to an int and returns it sign-extended from 16 bits.
 GT_FUNCTION(0x088B5DE0u, get_xz_heading_as_short, Word, (Game &game, Ptr<Object_088B5DE0> self)) {
     float answer_2 = 0.0f;
-    const float z_component = self->f8;
-    const float x_component = self->f0;
+    const float z_component = self->z_component;
+    const float x_component = self->x_component;
     {
         GT_FRAME(0x10u);
         const float negated_z = -z_component;
@@ -71,8 +71,8 @@ GT_FUNCTION(0x088B5DE0u, get_xz_heading_as_short, Word, (Game &game, Ptr<Object_
 // Same as 0x088B5DE0 with the floats at self+4 (f13) and self+0 (f12).
 GT_FUNCTION(0x088B5E24u, get_xy_heading_as_short, Word, (Game &game, Ptr<Object_088B5E24> self)) {
     float answer_2 = 0.0f;
-    const float z_component = self->f4;
-    const float x_component = self->f0;
+    const float z_component = self->z_component;
+    const float x_component = self->x_component;
     {
         GT_FRAME(0x10u);
         const float negated_z = -z_component;

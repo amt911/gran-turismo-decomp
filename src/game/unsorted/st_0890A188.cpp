@@ -123,7 +123,7 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
         task->f68 = found;
     }
 
-    const Ptr<Object_0890A188_user> user = user_holder->f0;
+    const Ptr<Object_0890A188_user> user = user_holder->user;
     hold_user_046(game.rt, game.ctx, user);
     put(game, frame.at(4u), task);
     hold_user_046(game.rt, game.ctx, user);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0890F10Cu, release_held_and_shared_block, Void, (Game &game, Ptr<O
     {
         GT_FRAME(0x10u);
         release_held_shared_block(game, pointer_cast<Object_0890EFC0>(self));
-        block = self->f4;
+        block = self->block;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;

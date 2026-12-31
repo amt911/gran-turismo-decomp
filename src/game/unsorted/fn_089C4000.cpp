@@ -131,7 +131,7 @@ GT_FUNCTION(0x089C41BCu, mUpdateContextPSP_configure_and_append_node, Void, (Gam
     {
         GT_FRAME(0x10u);
         (void)mUpdateContext_create_and_configure_handle(game, pointer_cast<mUpdateContext>(self));
-        self->f208.light_mutex.channel.node.f8.f4 = get_table_entry_3(game, 0u);
+        self->f208.light_mutex.channel.node.f8.interrupt_state = get_table_entry_3(game, 0u);
     }
     append_object_node_locked(game, address_of(self->f208), self + 576u);
 }
@@ -884,7 +884,7 @@ GT_FUNCTION(0x089C6A58u, mUpdateContextPSP_destroy, Word, (Game &game, Ptr<Objec
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != self + 0x4D0u) {
             const Ptr<Object_089C69FC_table> inner = member->method_table;
-            const u32 target = inner->f0;
+            const u32 target = inner->callback;
             low_word_before(game, inner); call_address(game, target, {member});
         }
         Class_08CD9588_destroy(game, address_of(self->f208));
@@ -984,10 +984,10 @@ GT_FUNCTION(0x089C7274u, lookup_entry_word_by_key, Word, (Game &game, Ptr<Object
 // its result +0x14 is the answer, or 0 when the result is the +0x18 slot.
 GT_FUNCTION(0x089C72A0u, find_manager_record_by_key, Word, (Game &game, Ptr<mManager> owner, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0896BF44> node = owner->map.string_tree.entry.f4;
+    const Ptr<Object_0896BF44> node = owner->map.string_tree.entry.key;
     if (node != 0u) {
         const u32 found = func_08C00C10(game, node, key);
-        if (found != owner->map.string_tree.entry.f4 + 4u) {
+        if (found != owner->map.string_tree.entry.key + 4u) {
             return found + 0x14u;
         }
     }

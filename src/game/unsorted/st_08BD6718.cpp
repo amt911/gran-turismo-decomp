@@ -254,10 +254,10 @@ GT_FUNCTION(0x08BE3DA8u, release_and_merge_block, Void, (Game &game, Ptr<Object_
     if (loaded == head_slot) return;
     node->head = head_slot;
     node->previous = 0u;
-    const Ptr<Object_08BE3BD0_1> head = head_slot->f0;
+    const Ptr<Object_08BE3BD0_1> head = head_slot->next;
     node->next = head;
     if (head != 0u) head->previous = node;
-    head_slot->f0 = node;
+    head_slot->next = node;
 }
 
 // a0 = self, a1 = value, a2 = mode. Under the lock at self+0xC, finds a block with 0x08BE3C80(self, value, mode); returns the
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08BE4120u, free_block_by_address, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        Ptr<Object_08BE3BD0_1> node = self->allocated_head.f0;
+        Ptr<Object_08BE3BD0_1> node = self->allocated_head.next;
         if (node != 0u) {
             for (;;) {
                 const u32 key = node->start;

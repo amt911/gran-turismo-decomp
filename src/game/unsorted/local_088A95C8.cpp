@@ -38,7 +38,7 @@ GT_FUNCTION(0x088A95C8u, Class_08CC2DF8_get_span_vector, Void, (Game &game, Ptr<
     if (!present) return;
     out->f8 = 0u;
     out->f4 = 0u;
-    out->f0 = span;
+    out->span = span;
 }
 
 // Branches the routes do not take (checked against the asm by hand): no object at +8 (0.0).

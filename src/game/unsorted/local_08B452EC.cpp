@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
     if (size < 0x18u) return;
     const Ptr<Object_08B3ED00> entry = get_element_at(game, word(game, sender_slot) + 0x154u, static_cast<u32>(descriptor->fA));
     if (entry == 0u) return;
-    const u32 bank = entry->f0;
+    const u32 bank = entry->bank;
     if (bank == 0u) return;
     const Ptr<Object_08B452EC_table> table = word(game, sender_slot) + 0x454u;
     const u32 used = table->f480;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
     if (descriptor->fE != 0u && !(size < bank + 0x18u)) stream = descriptor + 0x18u;
     put(game, frame.at(0x10u), stream);
     const u32 pool = word(game, sender_slot) + 0xCCu;
-    const u32 format = entry->f4;
+    const u32 format = entry->format;
     const u32 byte_8 = entry->f8;
     const u32 byte_9 = entry->f9;
     const Ptr<Object_08B3E280> voice = allocate_aligned_block_3(game, pool, 0x60u, 0x10u);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
     const u32 field_14 = descriptor->f14;
     voice->f18 = field_10;
     voice->f1C = field_14;
-    func_08B3E64C(game, voice, entry->fC, entry->f10, entry->f14);
+    func_08B3E64C(game, voice, entry->handler, entry->f10, entry->f14);
 
     const u32 key = static_cast<u32>(voice->voice_id);
     const Ptr<Object_08B452EC_node> node = allocate_aligned_block_3(game, pool, 0xCu, 0x10u);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sende
             }
         }
     }
-    if (voice->voice_group >= 0 && entry->fC != 0u) {
+    if (voice->voice_group >= 0 && entry->handler != 0u) {
         call_primary_handler(game, entry, static_cast<u32>(s16(descriptor->fC)), static_cast<u32>(voice->voice_id));
         leftover = later_argument(game, 1u);
     }

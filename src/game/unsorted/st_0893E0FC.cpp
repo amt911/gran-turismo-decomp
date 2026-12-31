@@ -219,9 +219,9 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
         if (push_mode == 2u) {
             const Ptr<Object_0893CF04_normal> geometry = func_0893C780(game, car, index);
             axis = vector;
-            store(vector, geometry->f18);
-            store(vector + 4u, neg_r3212(geometry->f20));
-            store(vector + 8u, geometry->f1C);
+            store(vector, geometry->x);
+            store(vector + 4u, neg_r3212(geometry->z));
+            store(vector + 8u, geometry->y);
         }
         float along = 0.0f;
         for (u32 offset = 0u; offset < 12u; offset += 4u) along = add_second_r3212(along, mul_first_r3212(float_at(game, axis + offset), float_at(game, up + offset)));

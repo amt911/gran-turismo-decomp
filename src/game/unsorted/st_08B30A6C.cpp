@@ -104,9 +104,9 @@ GT_FUNCTION(0x08B30A6Cu, handle_matching_message, Word, (Game &game, Ptr<Object_
             const u32 key_high = word(game, message + 0xCu);
             for (u32 index = 0u; index != 16u; ++index) {
                 const Ptr<Object_08B30660_slot> entry = address_of(self->slots[index]);
-                if (entry->f0 == key_low && entry->f4 == key_high) {
-                    entry->f0 = 0u;
-                    entry->f4 = 0u;
+                if (entry->key_low == key_low && entry->key_high == key_high) {
+                    entry->key_low = 0u;
+                    entry->key_high = 0u;
                     break;
                 }
             }
@@ -137,8 +137,8 @@ GT_FUNCTION(0x08B379E0u, clear_hash_table, Void, (Game &game, Ptr<Object_08B376F
                     node->method_table = methods_08CDA8F8;
                     const Ptr<Object_08C5068C> next = node->next;
                     if (owner != 0u) {
-                        const u32 uses = owner->f4 - 1u;
-                        owner->f4 = uses;
+                        const u32 uses = owner->use_count - 1u;
+                        owner->use_count = uses;
                         if (uses == 0u) call_virtual(game, owner, 4u, {owner});
                     }
                     operator_delete(game, node);
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08B3846Cu, clear_entries_2, Void, (Game &game, Ptr<Object_08B37B34
                     node->method_table = methods_08CDA8F8;
                     const Ptr<Object_08C5068C> next = node->next;
                     if (owner != 0u) {
-                        const u32 uses = owner->f4 - 1u;
-                        owner->f4 = uses;
+                        const u32 uses = owner->use_count - 1u;
+                        owner->use_count = uses;
                         if (uses == 0u) call_virtual(game, owner, 4u, {owner});
                     }
                     operator_delete(game, node);

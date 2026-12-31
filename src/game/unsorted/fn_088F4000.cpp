@@ -35,39 +35,39 @@ GT_FUNCTION(0x088F4088u, func_088F4088, Word, (Game &game, Ptr<Object_088F2BA8> 
 // The particle comes from the free list of self (or find_smallest_particle); its fields come from the random source at self+0x198.
 GT_FUNCTION(0x088F4160u, spawn_particle, Void, (Game &game, Ptr<Object_088F2BA8> self, Ptr<Object_088F4160_1> spec, u32 layer)) {
     GT_FRAME(0x40u);
-    const u32 type = table_particle_types[spec->f4];
+    const u32 type = table_particle_types[spec->particle_type_index];
     const u32 record = self + type * 0x38u;
     if (float_at(game, record + 0x4Cu) < float_of(0x3C23D70Au)) return;
     const Ptr<Object_088F4160_counter> counter = address_of(self->type_counters[type]);
     const u32 next = counter->f0 + 1u;
     counter->f0 = next;
     if (word(game, record + 0x74u) < next) counter->f0 = 0u;
-    const float strength = spec->f2C;
+    const float strength = spec->strength;
     if (strength <= float_of(0x3A83126Fu)) return;
     u32 slot;
     const u32 free_head = static_cast<u32>(s16(self->free_head));
     if (signed_of(free_head) >= 0) {
         slot = free_head;
-        const Ptr<Object_088F2D38_row> link = address_of(self->buffer->f0[slot]);
+        const Ptr<Object_088F2D38_row> link = address_of(self->buffer->rows[slot]);
         const u32 active = self->active_index;
-        self->free_head = static_cast<u32>(signed_of(link->f0 << 19) >> 19);
-        link->f0 = (link->f0 & ~0x1FFFu) | (active & 0x1FFFu);
+        self->free_head = static_cast<u32>(signed_of(link->next << 19) >> 19);
+        link->next = (link->next & ~0x1FFFu) | (active & 0x1FFFu);
         self->active_index = slot;
     } else {
         slot = find_smallest_particle(game, self);
     }
-    const Ptr<Object_088F2D38_row> particle = address_of(self->buffer->f0[slot]);
+    const Ptr<Object_088F2D38_row> particle = address_of(self->buffer->rows[slot]);
     const u32 random = self + 0x198u;
     const auto roll = [&] { return get_random_float_in_range(game, random, 0.0f, 1.0f); };
     u32 size_class = truncated_word(psp_mul(roll(), 8.0f));
     if (!(signed_of(size_class) < 8)) size_class = 7u;
     put8(game, particle + 2u, size_class & 0xFFu);
     const float scale = psp_mul(strength, table_size_class_scales[size_class]);
-    if ((spec->f2 & 1u) != 0u) put8(game, particle + 2u, (size_class & 0xFFu) | 0x20u);
+    if ((spec->flags & 1u) != 0u) put8(game, particle + 2u, (size_class & 0xFFu) | 0x20u);
     put8(game, particle + 2u, ((slot & 3u) << 6) | u8_at(game, particle + 2u));
     put8(game, particle + 3u, type);
     const float base = self->base;
-    const float blend = psp_mul(base + psp_mul(spec->f18, 1.0f - base), self->blend_scale);
+    const float blend = psp_mul(base + psp_mul(spec->blend, 1.0f - base), self->blend_scale);
     const auto channel = [&](u32 offset) {
         const float value = psp_mul(psp_mul(blend, float_at(game, record + offset)), 255.0f);
         const float limit = float_of(0x4F000000u);
@@ -77,16 +77,16 @@ GT_FUNCTION(0x088F4160u, spawn_particle, Void, (Game &game, Ptr<Object_088F2BA8>
     const u32 red = channel(0x40u);
     const u32 green = channel(0x44u);
     const u32 blue = channel(0x48u);
-    particle->f4 = (blue < 0x100u ? blue << 16 : 0x00FF0000u) | (green < 0x100u ? green << 8 : 0xFF00u) | (red < 0x100u ? red : 0xFFu);
-    particle->fC = scale;
+    particle->colour = (blue < 0x100u ? blue << 16 : 0x00FF0000u) | (green < 0x100u ? green << 8 : 0xFF00u) | (red < 0x100u ? red : 0xFFu);
+    particle->width = scale;
     // With two NaN operands the original keeps the first one, whichever order the host would take them in.
     const auto product = [](float first, float second) { return std::isnan(first) ? first + first : psp_mul(first, second); };
     const auto sum = [](float first, float second) { return std::isnan(first) ? first + first : first + second; };
     const float width = float_at(game, record + 0x50u);
-    particle->f8 = product(scale, width);
+    particle->size = product(scale, width);
     const float spin = psp_mul(roll() - float_of(0x3E4CCCCDu), float_of(0x3E99999Au)) + 1.0f;
-    particle->f18 = product(spin, float_at(game, record + 0x58u));
-    particle->f14 = psp_mul(roll(), 360.0f);
+    particle->vertical_speed = product(spin, float_at(game, record + 0x58u));
+    particle->angle = psp_mul(roll(), 360.0f);
     const float growth = psp_mul(1.0f - scale, float_at(game, record + 0x70u));
     particle->f10 = sum(scale, growth);
     const float roll_life = roll();
@@ -102,22 +102,22 @@ GT_FUNCTION(0x088F4160u, spawn_particle, Void, (Game &game, Ptr<Object_088F2BA8>
     particle->f1C = ticks;
     particle->f1F = truncated_word(psp_mul(roll(), 64.0f));
     const float wobble = psp_mul(psp_mul(roll() - 0.5f, float_of(0x3E4CCCCDu)) + 1.0f, 128.0f);
-    const u32 head = (particle->f0 & ~0xE000u) | ((layer & 7u) << 13);
+    const u32 head = (particle->next & ~0xE000u) | ((layer & 7u) << 13);
     particle->f1E = truncated_word(wobble);
-    const float x = spec->f8;
-    particle->f20 = x;
+    const float x = spec->x;
+    particle->x = x;
     bits(particle->f24) = spec->fC;
-    const float z = spec->f10;
-    particle->f28 = z;
-    const float normal_x = spec->f1C;
-    particle->f30 = normal_x;
-    const float normal_y = spec->f20;
-    particle->f34 = normal_y;
-    const float normal_z = spec->f24;
-    particle->f38 = normal_z;
-    const float distance = spec->f28;
-    particle->f0 = head;
-    particle->f3C = distance;
+    const float z = spec->z;
+    particle->z = z;
+    const float normal_x = spec->normal_x;
+    particle->normal_x = normal_x;
+    const float normal_y = spec->normal_y;
+    particle->normal_y = normal_y;
+    const float normal_z = spec->normal_z;
+    particle->normal_z = normal_z;
+    const float distance = spec->distance;
+    particle->next = head;
+    particle->distance = distance;
     const float planar = sum(product(normal_x, x), product(z, normal_z));
     particle->f2C = -sum(planar, distance) / normal_y;
 }
@@ -295,7 +295,7 @@ GT_FUNCTION(0x088F5B6Cu, set_source_and_find_entry_2, Void, (Game &game, Ptr<Obj
 
 GT_FUNCTION(0x088F5C8Cu, activate_free_node, Word, (Game &game, Ptr<Object_088F5AFC> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088F5BB8_2> group = self->free_node_list.f0;
+    const Ptr<Object_088F5BB8_2> group = self->free_node_list.head;
     if (group != 0u) {
         unlink_node(game, self, address_of(self->free_node_list), group);
         push_node_front(game, self, address_of(self->node_list), group);
@@ -329,7 +329,7 @@ GT_FUNCTION(0x088F5D00u, count_second_list_nodes, Word, (Game &game, Ptr<Object_
 // both lists (unlink_node on +0x4, push_node_front on +0x8).
 GT_FUNCTION(0x088F5DF0u, step_and_move_nodes, Void, (Game &game, Ptr<Object_088F5AFC> self, float dt)) {
     GT_FRAME(0x30u);
-    Ptr<Object_088F5BB8_2> node = self->node_list.f0;
+    Ptr<Object_088F5BB8_2> node = self->node_list.head;
     (void)set_value_and_angle(game, pointer_cast<Object_088F65E4>(&g_node_motion_state), 0.0f, 0.0f);
     while (node != 0u) {
         (void)run_state_update(game, node, &g_node_motion_state, dt);
@@ -348,7 +348,7 @@ GT_FUNCTION(0x088F5EA0u, update_child_cameras, Void, (Game &game, Ptr<Object_088
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     update_from_viewport(game, address_of(self->viewport), a1);
-    for (Ptr<Object_088F5BB8_2> child = self->node_list.f0; child != 0u; child = child->next)
+    for (Ptr<Object_088F5BB8_2> child = self->node_list.head; child != 0u; child = child->next)
         run_state_camera_handler(game, child, address_of(self->viewport), flag);
 }
 
@@ -384,14 +384,14 @@ GT_FUNCTION(0x088F5F08u, draw_child_nodes, Word, (Game &game, Ptr<Object_088F5AF
     render::push_matrix(game);
     render::load_identity(game);
     render::disable(game, 2u);
-    for (Ptr<Object_088F5BB8_2> node = self->node_list.f0; node != 0u; node = node->next) dispatch_first_draw_node(game, node, address_of(state));
+    for (Ptr<Object_088F5BB8_2> node = self->node_list.head; node != 0u; node = node->next) dispatch_first_draw_node(game, node, address_of(state));
     if (self->source != 0u && signed_of(self->entry_index) >= 0) {
         render::enable(game, 2u);
         const u32 index = self->entry_index;
         const Ptr<Object_088C7844_1> owner = self->source;
         const Ptr<Object_08AF6CE0> entries = owner->entries;
         func_08AF6CE0(game, entries + index * 0x98u);
-        for (Ptr<Object_088F5BB8_2> node = self->node_list.f0; node != 0u; node = node->next) dispatch_second_draw_node(game, node, address_of(state));
+        for (Ptr<Object_088F5BB8_2> node = self->node_list.head; node != 0u; node = node->next) dispatch_second_draw_node(game, node, address_of(state));
     }
     render::pop_matrix(game);
     render::disable(game, 0x8002u);

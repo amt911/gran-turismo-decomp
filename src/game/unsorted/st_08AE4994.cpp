@@ -39,7 +39,7 @@ using namespace st_08AE4994;
 GT_FUNCTION(0x08AE4994u, has_voice_with_key, Word, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
     GT_FRAME(0x20u);
     const u32 head = g_voice_list;
-    const s32 type = object->current_entry->f10->f12;
+    const s32 type = object->current_entry->slots->id;
     for (Ptr<Object_08AE4994_node> node = node_or_end_112(game, head); node != 0u; node = node_or_end_112(game, node->f4)) {
         if (node->f10->f12 != type) continue;
         for (Ptr<Object_08AE4994_child> child = node_or_end_112(game, node->f18); child != 0u;

@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
                 // In the map already: the pair_value joins the value object's vector.
                 local_8[0] = pair_value->f4;
                 local_8[1] = pair_value->f8;
-                push_pair(game, found->f1C + 8u, address_of(local_8[0]));
+                push_pair(game, found->listener_table + 8u, address_of(local_8[0]));
             } else {
                 const Ptr<Object_08C4F1B4> object = static_cast<u32>(operator_new(game, 0x18u));
                 object->method_table = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
@@ -289,15 +289,15 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
                     const Ptr<Object_08B3D4B8_reference> reference = g_08D694D8;
                     if (object == reference) continue;
                     if (object != 0u && reference != 0u) {
-                        const u32 mine = call_pointer(game, object->f0->f8, {object}).v0;
+                        const u32 mine = call_pointer(game, object->table->f8, {object}).v0;
                         const u32 theirs = call_pointer(game, reference->f0->f8, {reference}).v0;
                         if (mine == theirs) {
                             const u32 filtered =
-                                call_pointer(game, object->f0->fC, {object, reference}).v0;
+                                call_pointer(game, object->table->fC, {object, reference}).v0;
                             if (filtered != 0u) continue;
                         }
                     }
-                    if (call_pointer(game, object->f0->f18, {object}).v0 == 0u) continue;
+                    if (call_pointer(game, object->table->f18, {object}).v0 == 0u) continue;
 
                     // Every chain item whose object is that listener gets the bit too (the walk does not stop at the
                     // first match), and then a fresh chain item for the listener itself is always built.
@@ -305,17 +305,17 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
                         const Ptr<Object_08B380C4_object> held = probe->f4;
                         bool same = held == object;
                         if (!same && held != 0u && object != 0u) {
-                            const u32 mine = call_pointer(game, held->f0->f8, {held}).v0;
-                            const u32 theirs = call_pointer(game, object->f0->f8, {object}).v0;
+                            const u32 mine = call_pointer(game, held->table->f8, {held}).v0;
+                            const u32 theirs = call_pointer(game, object->table->f8, {object}).v0;
                             same = mine == theirs &&
-                                   call_pointer(game, held->f0->fC, {held, object}).v0 != 0u;
+                                   call_pointer(game, held->table->fC, {held, object}).v0 != 0u;
                         }
                         if (same) or_bit(game, probe->bit_set.f0, static_cast<s32>(item->f8));
                     }
                     const Ptr<Object_08C5060C> node = static_cast<u32>(operator_new(game, 0x14u));
                     node->method_table = methods_08CDA8F8;
                     node->f4 = object;
-                    if (object != 0u) object->f4 += 1u;
+                    if (object != 0u) object->reference_count += 1u;
                     const s32 chain_bytes = static_cast<s32>(self->count) / 8 + 1;
                     node->method_table = methods_08CDA8E8;
                     node->bit_set.f0 = 0u;
@@ -341,7 +341,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
                 if (object != item) {
                     const Ptr<Object_08B380C4_object> held = item->f4;
                     object->f4 = held;
-                    if (held != 0u) held->f4 += 1u;
+                    if (held != 0u) held->reference_count += 1u;
                 }
                 mark_reachable_from_set_bits(game, self, address_of(item->bit_set));
                 object->f8 = find_or_add_string(game, self, address_of(item->bit_set));

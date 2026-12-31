@@ -45,10 +45,10 @@ GT_FUNCTION(0x08852FC0u, mCarParameter_Gear1st, Word, (Game &game, u32 text, Ptr
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08852FC0_block> block = CarParameter_selected_block_address(game, container);
-        const u32 subject = holder->f0;
+        const u32 subject = holder->gear_1st;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
-        block->f10A = value;
+        block->gear_1st = value;
         return value;
     }
     GT_LOCAL(u32, handle, 4u);

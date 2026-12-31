@@ -25,14 +25,14 @@ GT_FUNCTION(0x088B1550u, send_two_flag_messages, Word, (Game &game, Ptr<Object_0
     if (object == 0u) {
         return 0x08CC0000u;
     }
-    u32 flags = record->f14;
+    u32 flags = record->flags;
     if (record->fC == 0u) flags |= 0x10u;
-    const u32 table = object->f0;
+    const u32 table = object->table;
     put8(game, first + 8u, flags);
     put(game, first + 4u, 4u);
     put(game, first, methods_08CC3060);
     call_virtual(game, object, 0x30u, {object, record->f0, first, table});
-    const u32 second_flags = record->f15;
+    const u32 second_flags = record->second_flags;
     put(game, second + 4u, 4u);
     put(game, second, methods_08CC3060);
     put8(game, second + 8u, second_flags);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x088B1C94u, test_points_against_swept_shape, Word, (Game &game, Ptr
         const float height = call_slot(game, owner, 8u, {owner, position}).f0;
 
         const float negated_z = -float_at(game, point + 8u);
-        const Ptr<Object_088B1C94_table> table = object->f0;
+        const Ptr<Object_088B1C94_table> table = object->method_table;
         const float y = float_at(game, point + 4u);
         put_float(game, query + 0x10u, height);
         const float x = float_at(game, point);
@@ -181,8 +181,8 @@ GT_FUNCTION(0x088B2238u, reseed_and_reset_items, Word, (Game &game, Ptr<Object_0
     reset_buffer_if_dirty(game, address_of(object->settings_buffer), 1u);
     const Ptr<Object_08BB0C98_1> end = object->list_head;
     const Ptr<Object_08BB0C98_1> begin = object->pointer_list.f0;
-    local_0.f0 = 0x088B4938u;
-    local_0.f4 = 0u;
+    local_0.function = 0x088B4938u;
+    local_0.adjust = 0u;
     return static_cast<u32>(call_method_on_each_2(game, address_of(begin->pointers[0u]), end, &local_0));
 }
 
@@ -194,16 +194,16 @@ GT_FUNCTION(0x088B3D14u, func_088B3D14, Word, (Game &game)) {
 // Forwards to virtual 0x20 of the member object at +0x38, with (member, object+4, value, object).
 GT_FUNCTION(0x088B43A8u, Class_08CC31B8_forward_value_to_member, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
     const Ptr<Object_088B43A8_member> member = object->member;
-    const Ptr<Object_088B43A8_table> table = member->f0;
-    const u32 target = table->f20;
+    const Ptr<Object_088B43A8_table> table = member->method_table;
+    const u32 target = table->target;
     return call_pointer(game, target, {member, object + 4u, value, object}).v0;
 }
 
 // Forwards to virtual 0x1C of the member object at +0x38, with (member, object+4, value, object).
 GT_FUNCTION(0x088B43C8u, Class_08CC31B8_forward_value_to_member_alternate, Word, (Game &game, Ptr<Object_088B4398> object, u32 value)) {
     const Ptr<Object_088B43A8_member> member = object->member;
-    const Ptr<Object_088B43A8_table> table = member->f0;
-    const u32 target = table->f1C;
+    const Ptr<Object_088B43A8_table> table = member->method_table;
+    const u32 target = table->alternate_target;
     return call_pointer(game, target, {member, object + 4u, value, object}).v0;
 }
 
@@ -222,7 +222,7 @@ GT_FUNCTION(0x088B5528u, func_088B5528, Word, (Game &game)) {
 GT_FUNCTION(0x088B66E8u, get_preceding_row_entry, Word, (Game &game, Ptr<Object_088B5DA4> table, Ptr<Object_088B66E8_1> record)) {
     const u32 row_index = u8_at(game, record);
     if (row_index == 0xFFu) {
-        return record->f0 != 0x1FFu ? table + 0x88u : table + 0x90u;
+        return record->key != 0x1FFu ? table + 0x88u : table + 0x90u;
     }
     u32 count = u8_at(game, record + 1u);
     const Ptr<Object_088B67DC_2> row = address_of(table->polygon_records[row_index]);

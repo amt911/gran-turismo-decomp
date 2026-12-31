@@ -142,9 +142,9 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
     const u32 made_block = word(game, frame.at(0x10u));
     const Ptr<Object_08BC728C_slot> slot = address_of(node->slot);
     if (made_block != 0u) count_up(game, made_block + 8u);
-    const u32 old = slot->f0;
+    const u32 old = slot->previous_value;
     if (old != 0u && count_down(game, old + 8u)) call_virtual(game, old, 0xCu, {old});
-    slot->f0 = made_block;
+    slot->previous_value = made_block;
     out->f0 = word(game, frame.at(0xCu));
     const u32 result_block = word(game, frame.at(0x10u));
     out->f4 = result_block;

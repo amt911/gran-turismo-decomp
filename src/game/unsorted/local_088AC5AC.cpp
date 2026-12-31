@@ -68,16 +68,16 @@ GT_FUNCTION(0x088AC5ACu, move_to_time, Void, (Game &game, Ptr<Object_088AB42C> s
         float fraction = 0.0f;
         if (span != 0.0f) fraction = (value - start) / span;
         self->pose.f0 = value;
-        scale_vector2(game, address_of(member->f0), fraction);
+        scale_vector2(game, address_of(member->x), fraction);
         const float x = multiply_component(fraction, self->extent_x);
         const float y = multiply_component(fraction, self->extent_y);
         self->extent_x = x;
         self->extent_y = y;
-        add_vector2(game, address_of(self->pose.f4), address_of(self->pose.f4), address_of(member->f0));
+        add_vector2(game, address_of(self->pose.x), address_of(self->pose.x), address_of(member->x));
         const float moved_x = add_component(self->pose.fC, self->extent_x);
-        const float moved_y = add_component(self->extent_y, self->pose.f10);
+        const float moved_y = add_component(self->extent_y, self->pose.angle);
         self->pose.fC = moved_x;
-        self->pose.f10 = moved_y;
+        self->pose.angle = moved_y;
     }
     return place_wheel_points_at_pose(game, self, address_of(self->pose), 1u);
 }
@@ -89,12 +89,12 @@ GT_FUNCTION(0x08ADFCECu, set_node_flag, Word, (Game &game, Ptr<Object_08ADDF88> 
     const Ptr<Object_08ADF670_bits> flags = self + 0x8Au;
     GT_FRAME(0x20u);
     const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    const u32 current = static_cast<u32>(s8(flags->f1)) & 4u;
+    const u32 current = static_cast<u32>(s8(flags->node_flags)) & 4u;
     if (current != wanted) {
         call_enter_hook(game);
         self->node_flags[0u].f0 = u8(self->node_flags[0u].f0) | 4u;
-        const u32 changed = (flags->f1 & ~4u) | wanted;
-        flags->f1 = changed;
+        const u32 changed = (flags->node_flags & ~4u) | wanted;
+        flags->node_flags = changed;
         call_leave_hook(game);
     }
     call_enter_hook(game);

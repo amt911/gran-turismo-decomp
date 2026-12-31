@@ -39,18 +39,18 @@ GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Obje
             destination->fC = source->fC;
             destination->f10 = source->f10;
             if (destination + 0x14u != source + 0x14u) {
-                const u32 old_buffer = destination->f14;
+                const u32 old_buffer = destination->buffer;
                 if (old_buffer != 0u) operator_delete_array(game, old_buffer);
                 const s32 length = static_cast<s32>(source->f18);
-                destination->f14 = 0u;
-                destination->f18 = static_cast<u32>(length);
+                destination->buffer = 0u;
+                destination->length = static_cast<u32>(length);
                 if (length > 0) {
-                    destination->f14 = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
+                    destination->buffer = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
                     copy_buffer(game, destination + 0x14u, destination + 0x18u, source + 0x14u);
                 }
             }
         }
-        destination = destination->f0;
+        destination = destination->next;
         source = source->f0;
     }
 
@@ -73,11 +73,11 @@ GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Obje
             node->rightmost.f0 = source->fC;
             put8(game, node + 8u, source->f8);
             node->entry.f8 = 0u;
-            node->entry.f4 = 0u;
+            node->entry.key = 0u;
             const s32 length = static_cast<s32>(source->f18);
             if (length > 0) {
                 node->entry.f8 = static_cast<u32>(length);
-                node->entry.f4 = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
+                node->entry.key = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
                 copy_buffer(game, node + 0x14u, node + 0x18u, source + 0x14u);
             } else {
                 node->entry.f8 = static_cast<u32>(length);

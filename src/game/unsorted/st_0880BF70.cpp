@@ -67,23 +67,23 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
     const u32 current = frame.at(0u);
     copy_input_state(game, current, state);
 
-    const s32 input = state->f4;
+    const s32 input = state->input;
     state->f40 = static_cast<u32>(input);
     if (input >= 16 || input <= -16) {
-        s32 predicted = input * 2 - state->f20.f4;
+        s32 predicted = input * 2 - state->input_state.f4;
         if (predicted > 0x1000) predicted = 0x1000;
         else if (predicted < -0x1000) predicted = -0x1000;
         state->f40 = static_cast<u32>(predicted);
     }
     const s32 position = s16_at(game, state + 0x40u);
 
-    const auto byte_differs = [&](u32 offset) { return u8_at(game, current + offset) != wanted->f0[offset]; };
+    const auto byte_differs = [&](u32 offset) { return u8_at(game, current + offset) != wanted->input_bytes[offset]; };
     const auto half_differs = [&](u32 offset) { return u16_at(game, current + offset) != u16_at(game, wanted + offset); };
     u32 changes = 0u;
     if (byte_differs(0u)) changes |= 0x800u;
     if (byte_differs(1u)) changes |= 0x1000u;
     if (byte_differs(2u)) changes |= 0x8u;
-    if (position != wanted->f4) changes |= 0x2u;
+    if (position != wanted->position) changes |= 0x2u;
     if (byte_differs(6u)) changes |= 0x10u;
     if (byte_differs(7u)) changes |= 0x20u;
     if (half_differs(8u)) changes |= 0x1u;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
     if (byte_differs(0x12u)) changes |= 0x200u;
     if (byte_differs(0x13u)) changes |= 0x400u;
     const s32 current_count = s8_at(game, current + 3u);
-    const s32 wanted_count = wanted->f3;
+    const s32 wanted_count = wanted->count;
     put16(game, current + 4u, static_cast<u32>(position));
     if (current_count != wanted_count) {
         changes |= 0x4000u;
@@ -116,11 +116,11 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
         // Each setter takes (object, current value, wanted value).
         const auto set_byte = [&](u32 bit, u32 offset) {
             if ((changes & bit) == 0u) return;
-            func_08BABC90(game, object, u8_at(game, current + offset), wanted->f0[offset]);
+            func_08BABC90(game, object, u8_at(game, current + offset), wanted->input_bytes[offset]);
         };
         const auto set_signed = [&](u32 bit, u32 offset) {
             if ((changes & bit) == 0u) return;
-            func_08BABCA0(game, object, static_cast<u32>(s8_at(game, current + offset)), static_cast<u32>(s8(wanted->f0[offset])));
+            func_08BABCA0(game, object, static_cast<u32>(s8_at(game, current + offset)), static_cast<u32>(s8(wanted->input_bytes[offset])));
         };
         const auto set_half = [&](u32 bit, u32 offset) {
             if ((changes & bit) == 0u) return;
@@ -141,11 +141,11 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
         set_signed(0x200u, 0x12u);
         set_signed(0x400u, 0x13u);
         if ((changes & 0x4000u) != 0u) {
-            const s32 count = wanted->f3;
+            const s32 count = wanted->count;
             write_gamma_coded_number(game, object, static_cast<u32>(count + 1));
             for (s32 i = 0; i < count; ++i) {
                 const u32 offset = 0x16u + static_cast<u32>(i);
-                func_08BABCA0(game, object, static_cast<u32>(s8_at(game, current + offset)), static_cast<u32>(s8(wanted->f0[offset])));
+                func_08BABCA0(game, object, static_cast<u32>(s8_at(game, current + offset)), static_cast<u32>(s8(wanted->input_bytes[offset])));
             }
         }
         const Ptr<u8> end = object->bit_stream.cursor;

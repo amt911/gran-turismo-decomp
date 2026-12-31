@@ -37,14 +37,14 @@ GT_FUNCTION(0x08861FD0u, commit_session_entries, Word, (Game &game, Ptr<Object_0
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0885F938_entry> record = address_of(owner->entries[i]);
         const Ptr<Object_08861FD0_target> target = base + 0x1578u + i * 0x1B0u;
-        if (record->f17 == 0u) continue;
+        if (record->is_active == 0u) continue;
         u32 key_low = 0xFFFFFFFFu;
         u32 key_high = 0xFFFFFFFFu;
         if (record->f1A != 0u) {
-            key_low = record->f30;
-            key_high = record->f34;
+            key_low = record->key_low;
+            key_high = record->key_high;
         }
-        initialize_entry(game, block, i, address_of(record->f6), carried, key_low, key_high, 1u);
+        initialize_entry(game, block, i, address_of(record->name), carried, key_low, key_high, 1u);
         put_unaligned(game, target + 8u, unaligned_word(game, record));
         const u32 first = record->f38;
         const u32 second = record->f3C;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08861FD0u, commit_session_entries, Word, (Game &game, Ptr<Object_0
         target->f4 = second;
         const Ptr<Object_08861FD0_object> object = func_0885E41C(game, self, i, first, second);
         object->fA = 0u;
-        object->f8 = i;
+        object->index = i;
     }
     const u32 value = func_0885E4B8(game, self);
     block->entry_count = value;

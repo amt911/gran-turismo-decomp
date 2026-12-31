@@ -35,7 +35,7 @@ u32 copy_constant(Game &game, u32 destination, u32 source) {
 GT_FUNCTION(0x08AB6654u, hBinaryReader_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CB40B4, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, text);

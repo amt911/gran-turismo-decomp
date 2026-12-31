@@ -214,8 +214,8 @@ GT_FUNCTION(0x08AF3000u, Class_08CD7168_build_view_matrix, Word, (Game &game, Pt
     const Ptr<u32> self = value;
     const Ptr<Object_08AF3000_1> object = handler_owner;
     GT_FRAME(0x50u);
-    Ptr<Object_08AF3000_handler> handler = object->f4;
-    if (handler == 0u) handler = object->f8;
+    Ptr<Object_08AF3000_handler> handler = object->handler;
+    if (handler == 0u) handler = object->fallback_handler;
     if (handler == 0u) {
         get_source_view_matrix(game, self, object);
     } else {

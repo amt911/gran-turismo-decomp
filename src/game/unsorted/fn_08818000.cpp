@@ -73,7 +73,7 @@ GT_FUNCTION(0x088187ACu, MCalendar_dayToWeekDay, Word, (Game &game, u32 out, u32
     if (count > 0) {
         const Ptr<Object_088187AC_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const s32 kind = static_cast<s32>(call_pointer(game, object->f0->f3C, {object}).v0);
+        const s32 kind = static_cast<s32>(call_pointer(game, object->method_table->f3C, {object}).v0);
         const s32 remainder = (kind - 5) % 7;
         adhoc_new_integer_object(game, address_of(local_4), static_cast<u32>(remainder));
         if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
@@ -94,9 +94,9 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
         gt_core_holder_destroy(game, &empty);
         return;
     }
-    const Ptr<Object_08818C38_source> source = holder->f0;
+    const Ptr<Object_08818C38_source> source = holder->source;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, source->f0->f3C, {source}).v0;
+    const u32 value = call_pointer(game, source->method_table->f3C, {source}).v0;
     const u32 result_string = frame.at(0x34u);
     const u32 packed = convert_days_to_date(game, value);
     put(game, frame.at(0x30u), packed);
@@ -105,10 +105,10 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
     Ptr<Object_08818C38_target> target = word(game, result_string);
     const auto append = [&](u32 name, u32 name_at, u32 text_at, u32 flag_at, u32 number_at, const auto &number, u32 release_at) {
         if (target == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08818C38_table> table = target->f0;
+        const Ptr<Object_08818C38_table> table = target->table;
         const u32 name_string = frame.at(name_at);
         const u32 text = frame.at(text_at);
-        const u32 method = table->fA0;
+        const u32 method = table->method;
         String_from_text(game, name_string, name, frame.at(flag_at));
         StringObject_make(game, text, name_string);
         const u32 part = number();
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
     if (third == 0u) gt_core_null_object_check(game);
     const GuestResult third_pair = call_virtual(game, third, 0x50u, {third});
 
-    const u32 text_holder = record->fC;
+    const u32 text_holder = record->text_holder;
     if (text_holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, text_holder, 0xCu, {frame.at(0x14u), text_holder});
     const u32 text_result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_mcalendar_run_course_event_map), word(game, frame.at(0x14u)), 0u);
@@ -183,12 +183,12 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
         fifth_value = call_virtual(game, fifth, 0x44u, {fifth}).v0;
     }
 
-    const u32 sixth = record->f18;
+    const u32 sixth = record->sixth_value;
     if (sixth == 0u) gt_core_null_object_check(game);
     const u32 sixth_value = call_virtual(game, sixth, 0x3Cu, {sixth}).v0;
 
     const Ptr<Object_08818210> name_id = word(game, frame.at(0x24u));
-    const u32 id_value = name_id->f0;
+    const u32 id_value = name_id->id_value;
     const u32 flags = word(game, frame.at(0x20u)) & 0xFFu;
     put(game, frame.at(0x0u), text_result);
     put(game, frame.at(0x4u), fourth_value.v0);
@@ -203,11 +203,11 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
 GT_FUNCTION(0x0881A5B4u, mCalendar_construct, Void, (Game &game, Ptr<mCalendar> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_of_mCalendar;
+    self->method_table = methods_of_mCalendar;
     const Ptr<Object_0881A5B4_member> member = static_cast<u32>(operator_new(game, 0x39E4u));
     Class_08CBE300_construct(game, address_of(member->f4));
-    const Ptr<Object_0881A5B4_slot> slot = address_of(self->f14);
-    slot->f0 = member;
+    const Ptr<Object_0881A5B4_slot> slot = address_of(self->slot);
+    slot->member = member;
     const Ptr<s8> guard = &g_calendar_is_ready;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
@@ -217,7 +217,7 @@ GT_FUNCTION(0x0881A5B4u, mCalendar_construct, Void, (Game &game, Ptr<mCalendar> 
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
-    slot->f4 = &g_calendar_methods;
+    slot->method_table = &g_calendar_methods;
 }
 
 // Holders made by a builder (build_and_assign): assign_new_calendar_object (mCalendar_new_object_for(local, 0)), adhoc_init_0049D4_load_map_and_array (load_map_and_array_from_xml(local,
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0881AA10u, func_0881AA10, Word, (Game &game, Ptr<Object_0881A880> 
 }
 
 GT_FUNCTION(0x0881AA7Cu, func_0881AA7C, Word, (Game &game, Ptr<Object_0881AA7C> resolved)) {
-    const u32 answer = resolved->f0;
+    const u32 answer = resolved->entry_count;
     const u32 value = answer << 5;
     return (answer << 1) + value + 0x30u;
 }
@@ -426,7 +426,7 @@ GT_FUNCTION(0x0881BE7Cu, initialize_car_collection_entry_table, Void, (Game &gam
     (void)gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_0881BE7C_object> object = x->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 result = call_pointer(game, object->f0->f4C, {object}).v0;
+    const u32 result = call_pointer(game, object->method_table->f4C, {object}).v0;
     (void)initialize_entry_table(game, value, result);
 }
 
@@ -443,7 +443,7 @@ GT_FUNCTION(0x0881BF1Cu, mCarCollection_holder_from_2, Word, (Game &game, Ptr<u3
 GT_FUNCTION(0x0881BF5Cu, parse_car_argument, Word, (Game &game, Ptr<s32> owner, u32 mode, Ptr<Object_0881BF5C_2> args, Ptr<Object_0881BF5C_3> out_code, Ptr<Object_0881BF5C_4> out_extra)) {
     GT_FRAME(0x2B0u);
     const auto checked_object = [&](Ptr<Object_0881BF5C_2> slot) {
-        const u32 object = slot->f0[0u];
+        const u32 object = slot->item[0u];
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };

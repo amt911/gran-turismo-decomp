@@ -78,10 +78,10 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
     }
     Ptr<Object_0881D2EC_first> first = array[index];
     if (first == 0u) gt_core_null_object_check(game);
-    call_pointer(game, first->f0->f3C, {first});
+    call_pointer(game, first->method_table->f3C, {first});
     Ptr<Object_0881D2EC_second> second = array[index + 1u];
     if (second == 0u) gt_core_null_object_check(game);
-    call_pointer(game, second->f0->f30, {second});
+    call_pointer(game, second->method_table->f30, {second});
     return func_0881AA10(game, handle, static_cast<u32>(count), first_output, second_output);
 }
 
@@ -248,7 +248,7 @@ GT_FUNCTION(0x0881F1DCu, mCarCollection_days, Word, (Game &game, u32 text, u32 s
         gt_core_holder_destroy(game, handle);
         const Ptr<Object_0881F1DC_subject> subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 loaded = subject->f0;
+        const u32 loaded = subject->days;
         const u32 value = call_pointer(game, word(game, loaded + 0x3Cu), {subject}).v0;
         object->f20 = value;
         return value;
@@ -285,7 +285,7 @@ GT_FUNCTION(0x0881F2D8u, mCarCollection_give_car_num, Word, (Game &game, u32 tex
         // `bnel`: with a subject the delay slot loads v1 = word(subject) and the error call is skipped; with none the
         // error call runs first and v1 is loaded afterwards, from address 0.
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 loaded = subject->f0;
+        const u32 loaded = subject->car_num;
         const u32 value = call_pointer(game, word(game, loaded + 0x3Cu), {subject}).v0;
         object->f24 = value;
         return value;
@@ -355,8 +355,8 @@ GT_FUNCTION(0x0881FB28u, set_entry_at_index, Void, (Game &game, u32 index, Ptr<O
 
 // Compares the floats at +8 of self and object: -1, 0 or 1.
 GT_FUNCTION(0x0881FB5Cu, compare_by_float_field, Word, (Game &game, Ptr<Object_0881FB5C> self, Ptr<Object_0881FB5C_1> object)) {
-    const float left = self->f8;
-    const float right = object->f8;
+    const float left = self->float_field;
+    const float right = object->float_field;
     s32 order = 0;
     if (!(left == right)) order = left < right ? -1 : 1;
     return static_cast<u32>(order);

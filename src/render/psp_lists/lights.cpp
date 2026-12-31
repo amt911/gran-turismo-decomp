@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B57598u, set_material_from_integers, Word, (Game &game, u32 mode
                           render::command(Command::MaterialAlpha, value >> 24));
     }
     case 0x08B576D8u: {
-        const float converted = static_cast<float>(signed_of(source->f0));
+        const float converted = static_cast<float>(signed_of(source->red));
         const u32 command = render::command(Command::MaterialShine, converted);
         append(command);
         return command;
@@ -523,7 +523,7 @@ GT_FUNCTION(0x08B57EDCu, pack_fixed_colour_channels, Word, (Game &, u32 red, u32
 // Calls 0x08B51F38 with s0 = the sign-extended low byte of a1; v0 = 1 unless the returned record is null, or its byte at +0xC
 // is set and its sign-extended byte at +4 differs from s0.
 GT_FUNCTION(0x08B57F14u, func_08B57F14, Word, (Game &game, Ptr<Object_08B57598_2> self)) {
-    return pack_fixed_colour_channels(game, self->f0, self->f4, self->f8, self->fC);
+    return pack_fixed_colour_channels(game, self->red, self->green, self->blue, self->alpha);
 }
 
 } // namespace gt::game

@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A56824u, set_record_value_2, Void, (Game &game, Ptr<Object_08A54
         const Ptr<Object_08A56358_result> object = self->object_ref;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A5623C_table> table = object->method_table;
-        const u32 target = table->f12C;
+        const u32 target = table->assign_method;
         frame.close();
         call_address(game, target, {object, self, second});
     }
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A580A4u, stRecord_byte_address, Word, (Game &game, Ptr<Object_08
             } else {
                 const Ptr<Object_08A54104_owner> object = self->data_buffer;
                 if (object == 0u) gt_core_null_object_check(game);
-                result = object->fC + count;
+                result = object->base_address + count;
             }
         }
     }

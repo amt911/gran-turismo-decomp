@@ -48,8 +48,8 @@ GT_FUNCTION(0x08B12ABCu, Class_08CD7D60_seek_windowed_stream, DoubleWord, (Game 
     }
     // window: +0 descriptor, +4 start in the file, +8 position, +0xC bytes left
     const Ptr<Object_08B1297C_state> window = stream->state;
-    const u32 current = window->f8;
-    const u32 end = current + window->fC;
+    const u32 current = window->current_offset;
+    const u32 end = current + window->length;
     u32 target = 0u;
     if (origin == 0u || origin == 1u || origin == 2u) {
         target = origin == 1u ? current + offset : origin == 2u ? end + offset : offset;
@@ -61,24 +61,24 @@ GT_FUNCTION(0x08B12ABCu, Class_08CD7D60_seek_windowed_stream, DoubleWord, (Game 
     u32 reached = 0u;
     bool done = false;
     if (signed_of(window->f10) > 0) {
-        const u32 start = window->f4;
-        const u64 result = seek_file_with_retry(game, window->f0, stream, target + start, 0u, 0u);
+        const u32 start = window->offset;
+        const u64 result = seek_file_with_retry(game, window->handle, stream, target + start, 0u, 0u);
         reached = static_cast<u32>(result);
         done = signed_of(static_cast<u32>(result >> 32)) >= 0;
         if (!done) reopen_file_at_next_offset(game, owner, stream);
     }
     if (!done) {
-        const u32 start = window->f4;
-        const u64 result = seek_file_with_retry(game, window->f0, stream, target + start, 0u, 0u);
+        const u32 start = window->offset;
+        const u64 result = seek_file_with_retry(game, window->handle, stream, target + start, 0u, 0u);
         reached = static_cast<u32>(result);
         if (signed_of(static_cast<u32>(result >> 32)) < 0) {
             stream->f4 = classify_status_code(game, reached);
             return failure;
         }
     }
-    const u32 position = reached - window->f4;
-    window->fC = end - position;
-    window->f8 = position;
+    const u32 position = reached - window->offset;
+    window->length = end - position;
+    window->current_offset = position;
     return pair(position, 0u);
 }
 

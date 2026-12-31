@@ -280,9 +280,9 @@ GT_FUNCTION(0x08962520u, wait_for_heap_releases, Void, (Game &game, Ptr<Object_0
 // get_block_word(this, a, b) -> get_block_word_locked(this + 8, a, b) under the lock +0x40.
 GT_FUNCTION(0x089625E0u, get_block_word, Word, (Game &game, Ptr<Object_089625E0> self, u32 value, u32 mode)) {
     GT_FRAME(0x20u);
-    (void)RecursiveLock_acquire(game, address_of(self->f40));
-    const u32 result = get_block_word_locked(game, address_of(self->f8), value, mode);
-    (void)RecursiveLock_release(game, address_of(self->f40));
+    (void)RecursiveLock_acquire(game, address_of(self->lock));
+    const u32 result = get_block_word_locked(game, address_of(self->block), value, mode);
+    (void)RecursiveLock_release(game, address_of(self->lock));
     return result;
 }
 

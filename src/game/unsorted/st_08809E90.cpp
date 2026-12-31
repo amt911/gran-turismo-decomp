@@ -44,7 +44,7 @@ GT_FUNCTION(0x0880B184u, initialize_from_option, Void, (Game &game, Ptr<Object_0
     const u32 second = self->fC[1u];
     build(&local_4, text_08C98408, second, 0x14u);
     build(&local_0, text_08C98410, second, 0x18u);
-    self->f8 = 1u;
+    self->is_enabled = 1u;
 }
 
 } // namespace gt::game

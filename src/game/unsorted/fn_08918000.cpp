@@ -102,7 +102,7 @@ GT_FUNCTION(0x08918370u, Class_08CC58E0_update_scene_with_step, Void, (Game &gam
 GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2> self)) {
     GT_FRAME(0x10u);
     self->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
-    self->name.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5AD0);
+    self->name.holder = pointer_cast<Object_08867DE8_2_0>(methods_08CC5AD0);
     self->element_refs[1u] = 0u;
     self->self_ref = self;  // the jal's delay slot
     const Ptr<Object_0891FC34_3> record = static_cast<u32>(operator_new(game, 0x21B0u));
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2
 // constructed by construct_scene_object becomes +0x8 and +0xC (its byte +0x2180 = 1); flags set.
 GT_FUNCTION(0x089187BCu, construct_large_object_member, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
     self->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
-    self->name.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5AD0);
+    self->name.holder = pointer_cast<Object_08867DE8_2_0>(methods_08CC5AD0);
     self->element_refs[1u] = 0u;
     self->self_ref = self;
     GT_FRAME(0x10u);
@@ -668,7 +668,7 @@ GT_FUNCTION(0x0891A2C0u, destroy_child_and_reset_tables, Word, (Game &game, Ptr<
         const Ptr<Object_0891A698> child = self->block;
         if (child != 0u) {
             const Ptr<Object_0891A2C0_vt> vt = child->method_table;
-            call_pointer(game, vt->f4, {child});
+            call_pointer(game, vt->destroy_method, {child});
             self->block = 0u;
         }
         const u32 table = pointer_cast<Object_08927350_2>(methods_08CC6130);
@@ -766,7 +766,7 @@ GT_FUNCTION(0x0891A5B8u, Class_08CC5BF0_destroy, Word, (Game &game, Ptr<Object_0
         const Ptr<Object_0891A698> member = self->child;
         self->method_table = methods_08CC5BF0;
         if (member != 0u) {
-            call_pointer(game, member->method_table->f4, {member});
+            call_pointer(game, member->method_table->destroy_method, {member});
             self->child = 0u;
         }
     }
@@ -779,7 +779,7 @@ GT_FUNCTION(0x0891A608u, Class_08CC5BF0_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_0891A698> member = self->child;
         self->method_table = methods_08CC5BF0;
         if (member != 0u) {
-            call_pointer(game, member->method_table->f4, {member});
+            call_pointer(game, member->method_table->destroy_method, {member});
             self->child = 0u;
         }
         func_08925FF8(game, address_of(self->method_table));
@@ -830,7 +830,7 @@ GT_FUNCTION(0x0891A724u, Class_08CC5C48_destroy, Word, (Game &game, Ptr<Object_0
         const Ptr<Object_0891A698> member = self->child;
         self->method_table = methods_08CC5C48;
         if (member != 0u) {
-            call_pointer(game, member->method_table->f4, {member});
+            call_pointer(game, member->method_table->destroy_method, {member});
             self->child = 0u;
         }
     }
@@ -843,7 +843,7 @@ GT_FUNCTION(0x0891A774u, Class_08CC5C48_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_0891A698> member = self->child;
         self->method_table = methods_08CC5C48;
         if (member != 0u) {
-            call_pointer(game, member->method_table->f4, {member});
+            call_pointer(game, member->method_table->destroy_method, {member});
             self->child = 0u;
         }
         func_08925FF8(game, address_of(self->method_table));
@@ -1469,9 +1469,9 @@ GT_FUNCTION(0x0891B7D0u, Class_08CC5CA0_update_orientation_and_position, Void, (
             const float numerator = slope + load_f(0x24Cu);
             const float height = load_f(0xA8u) - numerator / load_f(0x244u);
             world->rotation_w = 1.0f;
-            world->rotation_vector.f0[0u] = load_f(0xA4u);
-            world->rotation_vector.f0[2u] = load_f(0xACu);
-            world->rotation_vector.f0[1u] = height;
+            world->rotation_vector.position[0u] = load_f(0xA4u);
+            world->rotation_vector.position[2u] = load_f(0xACu);
+            world->rotation_vector.position[1u] = height;
             store_f(0xA8u, height);
         }
     }

@@ -56,8 +56,8 @@ GT_FUNCTION(0x08B00764u, func_08B00764, Word, (Game &game, Ptr<Object_08AFD524> 
 // index at +6, negative to end) clearing bit 0 of every node.
 GT_FUNCTION(0x08B00DF0u, clear_chain_low_bits, Void, (Game &game, Ptr<Object_08B00DF0> element, Ptr<Object_08AFD994_1> list)) {
     const Ptr<Object_089AFA10_2> nodes_at = list + 0x44u;
-    auto index = s32(element->fEC);
-    if (index < 0 || (element->fE2 & 4u) != 0u) return;
+    auto index = s32(element->index);
+    if (index < 0 || (element->flags & 4u) != 0u) return;
     Ptr<Object_08B01070> node = nodes_at->begin + static_cast<u32>(index) * 8u;
     while (node != 0u) {
         node->keep_flag = static_cast<u16>(node->keep_flag & ~1u);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08B018A4u, clear_entry_flag_and_list, Word, (Game &game, Ptr<Objec
         insert_halfword(game, container, cursor, frame.at(0u));
     } else {
         if (cursor != 0u) {
-            cursor->f0 = half;
+            cursor->index = half;
             container->end = container->end + 2u;
         } else {
             container->end = 0x2u;
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08B025D4u, release_record_2, Void, (Game &game, Ptr<Object_08AFD99
     if ((record->flags & 0x4000u) != 0u) {
         const Ptr<Object_08C470A4> table = self->node_array.f1C;
         const Ptr<Object_08B025D4_slot> slot = table + static_cast<u32>(static_cast<s32>(static_cast<s16>(record->slot_index))) * 6u;
-        const s32 entry = static_cast<s16>(slot->f0);
+        const s32 entry = static_cast<s16>(slot->entry_index);
         put8(game, frame.at(0x70u), self);
         const u32 p10 = word(game, frame.at(0x70u));
         const u32 p30 = local_30;
@@ -441,14 +441,14 @@ GT_FUNCTION(0x08B025D4u, release_record_2, Void, (Game &game, Ptr<Object_08AFD99
             }
         }
         const u32 chosen = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, frame.at(0x80u)))));
-        slot->f0 = static_cast<u16>(chosen);
-        if (static_cast<s32>(chosen) < 0) slot->f2 = static_cast<u16>(slot->f2 | 0x8000u);
+        slot->entry_index = static_cast<u16>(chosen);
+        if (static_cast<s32>(chosen) < 0) slot->flags = static_cast<u16>(slot->flags | 0x8000u);
     }
     set_entry_flag_and_unlist(game, self, index);
     const s32 link = static_cast<s16>(u16_at(game, self + 0x1Cu));
     const Ptr<Object_08B025D4_links> links = word(game, self + 0x24u);
     Ptr<Object_08B00DF0> node = 0u;
-    if (link >= 0) node = links->f0 + static_cast<u32>(link) * 0xF0u;
+    if (link >= 0) node = links->elements + static_cast<u32>(link) * 0xF0u;
     put(game, frame.at(0xA8u), node);
     put(game, frame.at(0xA4u), links);
     put(game, frame.at(0xA0u), local_50);
@@ -535,7 +535,7 @@ GT_FUNCTION(0x08B03170u, find_closest_facing_plane, Word, (Game &game, Ptr<Objec
     GT_LOCAL(Object_08C45D7C, local_0, 0u);
     u32 best_index = 0xFFFFFFFFu;
     float best = std::bit_cast<float>(0xFF7FFFFFu);
-    const u32 end = object + 0xE0u + (((object->f1FC >> 12) & 0xFu) << 4);
+    const u32 end = object + 0xE0u + (((object->packed_counts >> 12) & 0xFu) << 4);
     u32 cursor = object + 0xE0u;
     local_0.f0 = cursor;
     if (cursor != end) {

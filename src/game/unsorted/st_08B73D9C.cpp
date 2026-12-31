@@ -218,8 +218,8 @@ GT_FUNCTION(0x08B784B0u, allocate_stream_record, Word, (Game &game, Ptr<u32> err
         if (last >= 0) {
             Ptr<Object_08B784B0_result> record = records;
             for (s32 index = 0;; ++index) {
-                if (s16(record->fC) == 0) {
-                    record->fC = 1u;
+                if (s16(record->flags) == 0) {
+                    record->flags = 1u;
                     record->fE = 0xFFFFFFFFu;
                     record->f0 = 0u;
                     record->f8 = 0u;

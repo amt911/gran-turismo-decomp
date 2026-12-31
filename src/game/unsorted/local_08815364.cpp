@@ -70,7 +70,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     GT_LOCAL(u32, local_1D0, 0x1D0u);
     GT_LOCAL(u32, local_1D4, 0x1D4u);
     put(game, frame.at(0x1DCu), argument);
-    const Ptr<Object_08808D54> holder = self->fAC;
+    const Ptr<Object_08808D54> holder = self->holder;
     if (holder == 0u) return;
     if (hud->f22B0 == 0u || hud->fF == 0 || hud->fE != 0) {
         clear_enabled(game, holder);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     clear_enabled(game, self->fB8);
     clear_enabled(game, self->fBC);
 
-    const s32 count = hud->f4;
+    const s32 count = hud->count;
     local_1D0 = static_cast<u32>(count);
     if (count <= 0) {
         self->fE = 0u;
@@ -93,11 +93,11 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     put(game, frame.at(0x1D8u), 0xFFFFFFFFu);
     local_1D4 = 0u;
     for (s32 i = 0; i == 0 || i != s32_at(game, address_of(local_1D0)); i++) {
-        const u32 index = static_cast<u32>(hud->f558[i]);
+        const u32 index = static_cast<u32>(hud->indices[i]);
         if (index >= 4u) continue;
         const Ptr<Object_08808D54> component = self->fB0[index];
         if ((self->f2A8[index].f0 | self->f2A8[index].f4) == 0u) {
-            const u32 found = get_entry_car_parameter(game, self->f0, index);
+            const u32 found = get_entry_car_parameter(game, self->car_parameters, index);
             if (found != 0u) {
                 const u32 shown = build_handle(game, component, frame.at(0x04u), address_of(local_20), text_08C98C2C);
                 const u64 identifier = CarParameter_car_code(game, found);
@@ -157,8 +157,8 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
 
     if (self->fE == 1) {
         // Mode 1: the time since the stamp at +0x18 picks how the position at +0x2C8 moves; it wraps at 16 * handled.
-        const Ptr<Object_089D83F4> inner = pointer_cast<Object_089D83F4>(self->fC0->children.fC);
-        const u64 passed = platform::rtc_get_accumulative_time(game) - pair(self->f18, self->f1C);
+        const Ptr<Object_089D83F4> inner = pointer_cast<Object_089D83F4>(self->fC0->children.first_child);
+        const u64 passed = platform::rtc_get_accumulative_time(game) - pair(self->start_time_low, self->start_time_high);
         const u32 elapsed_raw = static_cast<u32>(divide_unsigned_int64(game, static_cast<u32>(passed), static_cast<u32>(passed >> 32), 0x3E8u, 0u));
         const float elapsed = static_cast<float>(elapsed_raw) / 1000.0f;
         s32 scale = 0;  // 16 * handled, read from the frame where each branch of the original does
@@ -169,12 +169,12 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
             mWidget_set_opacity(game, self->fC0, 1.0f);
             set_enabled(game, self->fCC);
             mActor_reset(game, inner);
-            position = self->f2C8;
+            position = self->position;
         } else if (elapsed < 2.0f) {
             scale = s32_at(game, address_of(local_1D4)) << 4;
             self->f2D0 = 0.05f;
             self->f2CC = 0.0f;
-            self->f2C8 = 0u;
+            self->position = 0u;
         } else if (elapsed < 5.0f) {
             const Ptr<Object_08808D54> panel = self->fC0;
             if (2.3f <= elapsed) {
@@ -185,28 +185,28 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
             if (self->f2CC < elapsed) {
                 play_sound_by_key(game, text_08C98C30, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
                 const float advance = self->f2D0;
-                const u32 next = self->f2C8 + 0x10u;
+                const u32 next = self->position + 0x10u;
                 self->f2CC = elapsed + advance;
-                self->f2C8 = next;
+                self->position = next;
                 self->f2D0 = advance + 0.0078125f;
                 scale = s32_at(game, address_of(local_1D4)) << 4;
                 position = next;
             } else {
                 scale = s32_at(game, address_of(local_1D4)) << 4;
-                position = self->f2C8;
+                position = self->position;
             }
         } else {
             scale = s32_at(game, address_of(local_1D4)) << 4;
-            self->f2C8 = static_cast<u32>(remainder(s16(self->f2C8), scale));
+            self->position = static_cast<u32>(remainder(s16(self->position), scale));
             call_virtual(game, inner, 0x1B0u, {inner});
-            position = self->f2C8;
+            position = self->position;
             self->f2CA = 4u;
             self->fE = 2u;
         }
         const s32 wrapped_position = remainder(static_cast<s16>(position), scale);
         local_24 = static_cast<float>(wrapped_position);
         set_bounds_2(game, self->fC0, 0u, &local_24, 0u, 0u);
-        set_enabled(game, self->fAC);
+        set_enabled(game, self->holder);
         return;
     }
 
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     if (self->fE != 0) {
         const Ptr<Object_08808D54> handle = build_handle(game, self->fC8, frame.at(0x1Cu), address_of(local_20), text_08C98C38);
         if (handle != 0u) {
-            const Ptr<Object_089D83F4> panel = pointer_cast<Object_089D83F4>(handle->children.fC);
+            const Ptr<Object_089D83F4> panel = pointer_cast<Object_089D83F4>(handle->children.first_child);
             call_virtual(game, panel, 0x1B8u, {panel});
             mWidget_set_opacity(game, handle, 1.0f);
         }
@@ -222,13 +222,13 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     if (s32_at(game, frame.at(0x1D8u)) < 0) {
         if (self->fE != 0) {
             play_sound_by_key(game, text_08C98778, 0x7FFFFFFFu, 0.0f, 1.0f, self->f2D4);
-            walk_action(game, self->fC8->children.fC);
-            walk_action(game, self->fCC->children.fC);
+            walk_action(game, self->fC8->children.first_child);
+            walk_action(game, self->fCC->children.first_child);
         }
-        if (s16(self->f2C8) < 0x1E0) {
-            const u32 next = static_cast<u32>(s16(self->f2C8)) + self->f2CA;
+        if (s16(self->position) < 0x1E0) {
+            const u32 next = static_cast<u32>(s16(self->position)) + self->f2CA;
             const s32 wrapped = static_cast<s16>(next);
-            self->f2C8 = static_cast<u32>(wrapped);
+            self->position = static_cast<u32>(wrapped);
             local_24 = static_cast<float>(wrapped);
             set_bounds_2(game, self->fC0, 0u, &local_24, 0u, 0u);
             const Ptr<Object_08808D54> panel = self->fC0;
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
             const Ptr<Object_08815364_shown_v2> shown = build_handle(game, self->fB0[chosen], frame.at(0x14u), address_of(local_20), text_08C98C00);
             const u32 panel = shown->f90;
             call_virtual(game, panel, 0x1B0u, {panel});
-            if (self->f2D8 != 0u) {
+            if (self->script_event_handle != 0u) {
                 ArrayObject_make(game, &local_20, 2u);
                 const u32 first_slot = word(game, local_20 + 0x14u);
                 adhoc_new_integer_object(game, address_of(local_10), 0u);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
                 adhoc_new_integer_object(game, address_of(local_C), static_cast<u32>(hud->f12));
                 if (second_slot != address_of(local_C)) gt_core_holder_reset(game, second_slot, local_C);
                 gt_core_holder_destroy(game, &local_C);
-                add_new_script_event_2(game, address_of(local_8), word(game, frame.at(0x1DCu)), self->f17C, address_of(self->f2D8), address_of(local_20));
+                add_new_script_event_2(game, address_of(local_8), word(game, frame.at(0x1DCu)), self->script_event_id, address_of(self->script_event_handle), address_of(local_20));
                 func_089A9324(game, word(game, frame.at(0x1DCu)), &local_8);
                 gt_core_holder_destroy(game, &local_8);
                 gt_core_holder_destroy(game, &local_20);
@@ -273,12 +273,12 @@ GT_FUNCTION(0x08815364u, update_panel_group, Void, (Game &game, Ptr<Object_08815
     }
 
     self->fE = 0u;
-    if (s16(self->f2C8) >= 0x1E0) {
+    if (s16(self->position) >= 0x1E0) {
         if (self->fC4 != 0u) clear_enabled(game, self->fC4);
         if (self->fC8 != 0u) clear_enabled(game, self->fC8);
         if (self->fCC != 0u) clear_enabled(game, self->fCC);
     }
-    set_enabled(game, self->fAC);
+    set_enabled(game, self->holder);
 }
 
 } // namespace gt::game

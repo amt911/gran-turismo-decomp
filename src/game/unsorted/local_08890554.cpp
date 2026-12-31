@@ -39,7 +39,7 @@ GT_FUNCTION(0x08890554u, unrelocate_file_pointers, Void, (Game &game, Ptr<Object
     for (s32 i = 0; i < static_cast<s32>(swapped(header->record_count)); ++i) {
         const Ptr<Object_08890554_record> record = records + static_cast<u32>(i) * 0x20u;
         const u32 entries = swapped(record->f14);
-        for (s32 j = 0; j < static_cast<s32>(swapped(record->f10)); ++j) {
+        for (s32 j = 0; j < static_cast<s32>(swapped(record->entry_count)); ++j) {
             unswap_sub(game, entries + static_cast<u32>(j) * 0x10u, delta);
             unswap_sub(game, entries + static_cast<u32>(j) * 0x10u + 0x4u, delta);
         }

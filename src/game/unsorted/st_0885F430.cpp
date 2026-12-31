@@ -20,7 +20,7 @@ using namespace structured;
 
 // Passes two members of the object (argument 0) as arguments 2 and 0 to 0x0890F1C0.
 GT_FUNCTION(0x0885F430u, func_0885F430, Void, (Game &game, Ptr<Object_0885F430> self, u32 owner)) {
-    read_file_into_shared_buffer(game, address_of(self->f4518), owner, self + 0x4508u);
+    read_file_into_shared_buffer(game, address_of(self->shared_buffer), owner, self + 0x4508u);
 }
 
 // Sets two flag bytes on the object reached through *self and its +0x5AC member; leaves *self in v0.
@@ -34,7 +34,7 @@ GT_FUNCTION(0x0885F444u, set_two_flags, Word, (Game &game, Ptr<Object_0885F444> 
 // Calls 0x0885FAA4(*self, index, -1); returns its result.
 GT_FUNCTION(0x0885FC2Cu, set_up_entry_by_index, Word, (Game &game, Ptr<Object_0885FC2C> self, u32 index)) {
     GT_FRAME(0x10u);
-    return set_up_entry_from_record(game, self->f0, index, 0xFFFFFFFFu);
+    return set_up_entry_from_record(game, self->record, index, 0xFFFFFFFFu);
 }
 
 // Calls 0x08860C80(*self, index, value, -1); returns its result.
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08861C2Cu, withdraw_entry_and_copy_car, Void, (Game &game, Ptr<Obj
     if (signed_of(index) < 0) return;
     GT_FRAME(0x10u);
     const Ptr<Object_08861C2C_found> found = get_entry_vehicle(game, self->owner->session, index);
-    if (found != 0u && source != 0u) CarParameter_deep_copy(game, source, address_of(found->f8));
+    if (found != 0u && source != 0u) CarParameter_deep_copy(game, source, address_of(found->car_parameters));
     const Ptr<Object_08865F04_2> table = self->owner->session;
     frame.close();
     withdraw_entry_and_linked(game, table, index);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08861C2Cu, withdraw_entry_and_copy_car, Void, (Game &game, Ptr<Obj
 
 // Sets byte +0x5C0 of the owner's +0x5AC member to 1; returns the owner.
 GT_FUNCTION(0x088622B8u, func_088622B8, Word, (Game &game, Ptr<Object_088622B8> self)) {
-    const Ptr<Object_0882A588_result> owner = self->f0;
+    const Ptr<Object_0882A588_result> owner = self->owner;
     owner->f5AC->f5C0 = 1u;
     return owner;
 }

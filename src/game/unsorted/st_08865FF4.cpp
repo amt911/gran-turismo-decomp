@@ -40,7 +40,7 @@ GT_FUNCTION(0x08865FF4u, update_race_action_state, Void, (Game &game, Ptr<Object
     u32 kind = 0u;
     if (uses_state != 0u) {
         const Ptr<Object_08865FF4_state> state = func_0892BB10(game, owner);
-        const u32 state_flags = state->f20;
+        const u32 state_flags = state->state_flags;
         const u32 changed = state_flags & (state_flags ^ self->last_state_flags);
         run = bit_field(changed, 7u, 1u) != 0u;
         const u32 state_value = state->f28;
@@ -99,14 +99,14 @@ GT_FUNCTION(0x08867D0Cu, draw_item_labels, Void, (Game &game, Ptr<Object_0885DD7
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_0, 0u);
     const Ptr<Object_08867D0C_table> table = get_voice_table_record(game, address_of(owner->session));
-    const s32 count = table->f263C;
+    const s32 count = table->count;
     for (s32 i = 0; i < count; ++i) {
         const Ptr<s8> cell = table + 0x230Cu + static_cast<u32>(i) * 0x80u;
-        const u32 key = table->f22F4[i];
-        const float amount = table->f22C4[i];
+        const u32 key = table->keys[i];
+        const float amount = table->amounts[i];
         const Ptr<Object_08867D0C_item> item = call_virtual(game, source, 0x1Cu, {source, key}).v0;
         if (item != 0u) {
-            const Ptr<Object_08867D0C_methods> methods = item->f0;
+            const Ptr<Object_08867D0C_methods> methods = item->method_table;
             low_word_before(game, methods);
             call_address(game, methods->f10, {item, address_of(local_0)});
             draw_text_at_world_point(game, owner, &local_0, cell, 50.0f, amount, 1.0f);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08869514u, update_menu_view_from_source, Void, (Game &game, Ptr<Ob
 // Jumps to 0x0886B9AC for the member at +0x4238 of the object in word +4 of self, with 0 and the constant at 0x08C9F654.
 GT_FUNCTION(0x08869D58u, func_08869D58, Word, (Game &game, Ptr<Object_08869D04> self)) {
     const Ptr<Object_0886A13C> object = self->f4;
-    return attach_entry_by_name(game, address_of(object->f4238), 0u, text_08C9F654);
+    return attach_entry_by_name(game, address_of(object->entry_table), 0u, text_08C9F654);
 }
 
 // a0 = this, a1 = text, flag_word = flag byte. With the flag, appends the text to the 128-entry ring (0x84 bytes each) of the object
@@ -196,27 +196,27 @@ GT_FUNCTION(0x08869D58u, func_08869D58, Word, (Game &game, Ptr<Object_08869D04> 
 GT_FUNCTION(0x0886A074u, queue_or_set_source_text, Void, (Game &game, Ptr<Object_0886A074> self, Ptr<u8> text, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     if (flag == 0u) {
-        const Ptr<Object_0886A074_member_owner> member_owner = self->f4;
-        set_held_slot_source(game, address_of(member_owner->f8), text);
+        const Ptr<Object_0886A074_member_owner> member_owner = self->member_owner;
+        set_held_slot_source(game, address_of(member_owner->held_slot_source), text);
         return;
     }
     u32 mutex = 0u;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_0886A074_member_owner> owner = self->f4;
+        const Ptr<Object_0886A074_member_owner> owner = self->member_owner;
         mutex = owner + 0x4210u;
-        const Ptr<Object_0886A074_ring> ring = address_of(owner->fC);
+        const Ptr<Object_0886A074_ring> ring = address_of(owner->ring);
         gt_libc_page_heap_heap_lock(game, mutex);
-        const u32 index = ring->f4200;
-        const u32 read_index = ring->f4202;
+        const u32 index = ring->write_index;
+        const u32 read_index = ring->read_index;
         const u32 offset = index * 0x84u;
         const Ptr<Object_0886A074_entry> entry = ring + offset;
         const u32 next = (index + 1u) & 0x7Fu;
         if (read_index != next) {
             entry->f4 = 1u;
-            libc_strncpy(game, address_of(entry->f5), text, 0x7Eu);
+            libc_strncpy(game, address_of(entry->text), text, 0x7Eu);
             entry->f0 = 0u;
-            ring->f4200 = next;
+            ring->write_index = next;
         }
     }
     gt_libc_page_heap_heap_unlock(game, mutex);
@@ -244,10 +244,10 @@ GT_FUNCTION(0x0886A658u, func_0886A658, Void, (Game &game, Ptr<Object_08869C6C> 
 // of each of the eight children at +0x24.
 GT_FUNCTION(0x0886A8B8u, set_value_and_notify_children, Word, (Game &game, Ptr<Object_0886A8B8> self, u32 index, u32 value)) {
     GT_FRAME(0x20u);
-    Ptr<Object_0886A8B8_result> result = address_of(self->f0[index]);
+    Ptr<Object_0886A8B8_result> result = address_of(self->results[index]);
     self->f10[index] = value;
     for (u32 i = 0u; i < 8u; ++i) {
-        const Ptr<Object_0886A8B8_result> child = self->f24[i];
+        const Ptr<Object_0886A8B8_result> child = self->children[i];
         result = child;
         if (child != 0u) {
             const Ptr<Object_0886A8B8_methods> methods = child->f0;
@@ -264,15 +264,15 @@ GT_FUNCTION(0x0886AA0Cu, remove_child, Void, (Game &game, Ptr<Object_0886AA0C> s
     if (index >= 8u) {
         return;
     }
-    const u32 child = self->f24[index];
+    const u32 child = self->children[index];
     if (child != 0u) {
         for (u32 channel = 0u; channel < 3u; ++channel) {
-            const u32 object = self->f24[index];
+            const u32 object = self->children[index];
             call_virtual(game, object, 0x14u, {object, channel, 0u});
         }
-        func_0887E1C8(game, self->f24[index], 0u);
+        func_0887E1C8(game, self->children[index], 0u);
     }
-    self->f24[index] = 0u;
+    self->children[index] = 0u;
 }
 
 // a0 = this, flag_word = flag byte: passes the three parts of the member at +0x1C to this's virtual +8, refreshes +4 and +0x64 from
@@ -281,14 +281,14 @@ GT_FUNCTION(0x0886ADECu, apply_member_parts, Void, (Game &game, Ptr<Object_0886A
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     for (u32 i = 0u; i < 3u; ++i) {
-        const Ptr<Object_0886ADEC_methods> methods = self->f0;
-        const Ptr<Object_0886AF70> member = self->f1C;
-        const u32 method = methods->f8;
+        const Ptr<Object_0886ADEC_methods> methods = self->method_table;
+        const Ptr<Object_0886AF70> member = self->member;
+        const u32 method = methods->method;
         const u32 part = func_0886AF70(game, member, i);
         call_address(game, method, {self, i, part});
     }
-    func_0886BD48(game, self->f1C, address_of(self->f4));
-    const Ptr<Object_0887D33C> object = func_0886B438(game, self->f1C);
+    func_0886BD48(game, self->member, address_of(self->f4));
+    const Ptr<Object_0887D33C> object = func_0886B438(game, self->member);
     forward_to_child(game, object, self + 0x64u);
     self->f20 = flag;
 }

@@ -68,15 +68,15 @@ GT_FUNCTION(0x0881D994u, populate_recently_rode_cars_list, Void, (Game &game, Pt
     hArray_new_object(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
         const Ptr<Object_0881ACA0_result> entry = func_0881ACA0(game, base, slot);
-        const u32 id = entry->f0;
+        const u32 id = entry->id;
         if (id == 0u) continue;
         const u64 code = SpecDB_car_code_32_to_64(game, id);
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
-        const u32 record = get_color_owned_count(game, base, 0u, code_low, code_high, entry->f2);
+        const u32 record = get_color_owned_count(game, base, 0u, code_low, code_high, entry->color_code);
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
-        func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->f2, record);
+        func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->color_code, record);
         push_holder_005(game.rt, game.ctx, target + 0x14u, address_of(item));
         gt_core_holder_destroy(game, &item);
     }
@@ -90,15 +90,15 @@ GT_FUNCTION(0x0881DB64u, list_newly_gained_cars, Void, (Game &game, Ptr<u32> obj
     hArray_new_object(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
         const Ptr<Object_0881ACB0_result> entry = func_0881ACB0(game, base, slot);
-        const u32 id = entry->f0;
+        const u32 id = entry->id;
         if (id == 0u) continue;
         const u64 code = SpecDB_car_code_32_to_64(game, id);
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
-        const u32 record = get_color_owned_count(game, base, 0u, code_low, code_high, entry->f2);
+        const u32 record = get_color_owned_count(game, base, 0u, code_low, code_high, entry->color_code);
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
-        func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->f2, record);
+        func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->color_code, record);
         push_holder_005(game.rt, game.ctx, target + 0x14u, address_of(item));
         gt_core_holder_destroy(game, &item);
     }
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
     GT_LOCAL(u32, item, 0u);
     GT_LOCAL(u32, list_holder, 8u);
     const u32 engine = engine_of_005(game.rt, game.ctx, frame.at(4u), reference);
-    const u32 name_object = name_pointer->f0;
+    const u32 name_object = name_pointer->name_object;
     if (name_object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
     const u32 code_low = both.v0;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
     const s32 count = signed_of(get_car_entry_count(game, code_low, code_high));
     const Ptr<Object_0881DF14_entries> entries = get_car_record(game, engine, 0u, code_low, code_high);
     for (s32 index = 0; index < count; ++index) {
-        if ((entries->f2[index] & 0xFu) == 0u) {
+        if ((entries->nibbles[index] & 0xFu) == 0u) {
             continue;
         }
         const u32 list = list_holder;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
     adhoc_new_integer_object(game, first_value, first_count.f0);
     move_holder_005(game.rt, game.ctx, first_member, first_value);
     const u32 members = word(game, result + 0x14u);
-    adhoc_new_integer_object(game, member_value, second_count.f0);
+    adhoc_new_integer_object(game, member_value, second_count.unowned_color_count);
     move_holder_005(game.rt, game.ctx, members + 4u, member_value);
     move_holder_005(game.rt, game.ctx, out, address_of(result));
 }

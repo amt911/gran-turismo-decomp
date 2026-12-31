@@ -76,7 +76,7 @@ GT_FUNCTION(0x08890068u, relocate_file_pointers, Word, (Game &game, Ptr<Object_0
         relocate_word(game, record + 4u, delta);
         relocate_word(game, record + 8u, delta);
         relocate_word(game, record + 0xCu, delta);
-        for (s32 entry = 0; entry < static_cast<s32>(__builtin_bswap32(record->f10)); ++entry) {
+        for (s32 entry = 0; entry < static_cast<s32>(__builtin_bswap32(record->entry_count)); ++entry) {
             relocate_word(game, entries + static_cast<u32>(entry) * 0x10u, delta);
             relocate_word(game, entries + static_cast<u32>(entry) * 0x10u + 4u, delta);
         }

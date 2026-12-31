@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x0888FE78u, get_entry_item_count, Word, (Game &game, u32 self, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0888FE78_owner> owner = func_0888F550(game, self);
-    const Ptr<Object_0888FE78_table> table = __builtin_bswap32(owner->fDC);
+    const Ptr<Object_0888FE78_table> table = __builtin_bswap32(owner->table);
     return __builtin_bswap32(table[index].f10);
 }
 
@@ -31,8 +31,8 @@ GT_FUNCTION(0x0888FE78u, get_entry_item_count, Word, (Game &game, u32 self, u32 
 GT_FUNCTION(0x0888FF7Cu, has_entry_with_id, Word, (Game &game, u32 self, u32 wanted)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0888FF7C_owner> owner = func_0888F550(game, self);
-    const s32 count = signed_of(__builtin_bswap32(owner->fD8));
-    const Ptr<Object_0888FF7C_table> table = __builtin_bswap32(owner->fDC);
+    const s32 count = signed_of(__builtin_bswap32(owner->entry_count));
+    const Ptr<Object_0888FF7C_table> table = __builtin_bswap32(owner->table);
     if (signed_of(wanted) < count && __builtin_bswap32(table[wanted].f0) == wanted) {
         return 1u;
     }
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08891574u, reset_ghost_data, Word, (Game &game, Ptr<Object_0889157
     u32 field_8C;
     {
         GT_FRAME(0x10u);
-        reset_object(game, address_of(holder->f0->f14));
-        const Ptr<Object_08891574_object> object = holder->f0;
+        reset_object(game, address_of(holder->ghost_object->f14));
+        const Ptr<Object_08891574_object> object = holder->ghost_object;
         field_8C = object->f8C;
     }
     return func_088DA7E8(game, field_8C);

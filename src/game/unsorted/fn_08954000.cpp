@@ -171,8 +171,8 @@ GT_FUNCTION(0x08954B78u, update_speed_state, Void, (Game &game, Ptr<Car> self)) 
     const float value = object->speed;
     const bool pressed = 0.25f < pedal;
     const bool released = pedal == 0.0f;
-    const u32 old = state_at->f0;
-    const auto set_state = [&](u32 v) { state_at->f0 = static_cast<u8>(v); };
+    const u32 old = state_at->speed_state;
+    const auto set_state = [&](u32 v) { state_at->speed_state = static_cast<u8>(v); };
     switch (old) {
     case 0u: if (g_speed_state_0_threshold <= value) set_state(2u); break;
     case 2u:
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08954B78u, update_speed_state, Void, (Game &game, Ptr<Car> self)) 
     case 5u: if (value < g_speed_state_5_threshold || released) set_state(4u); break;
     default: break;
     }
-    const u32 state = state_at->f0;
+    const u32 state = state_at->speed_state;
     if (state != old) *mask_at = 0x0Fu;
     if (*mask_at == 0u) return;
     const u32 row = (state << 5u) - (state << 2u) + kRows;
@@ -488,7 +488,7 @@ GT_FUNCTION(0x0895541Cu, func_0895541C, Word, (Game &game, Ptr<Car> self)) {
 GT_FUNCTION(0x08955428u, is_below_limit_or_flagged, Word, (Game &game, Ptr<Car> self)) {
     const Ptr<Object_088A9B54_answer_2> other = pointer_cast<Object_088A9B54_answer_2>(self->record);
     const Ptr<CarState> owner = self->state;
-    const auto left = static_cast<s32>(other->f270.rpm_offsets[0u]);
+    const auto left = static_cast<s32>(other->gears.rpm_offsets[0u]);
     const auto right = s32(owner->rpm_limit);
     return (left < right || owner->limiter_flag != 0u) ? 1u : 0u;
 }
@@ -905,20 +905,20 @@ GT_FUNCTION(0x08956EF4u, report_wheel_contacts, Void, (Game &game, Ptr<Car> self
     if (func_0894CCB8(game) != 0u && func_089557BC(game, self) != 0u) {
         const Ptr<Object_0893CF04_normal> contact = func_0893C780(game, self, 0u);
         notify(contact);
-        if (contact->f1C < 0.5f) {
-            contact->f1C = 1.0f;
-            contact->f20 = 0.0f;
-            contact->f18 = 0.0f;
+        if (contact->y < 0.5f) {
+            contact->y = 1.0f;
+            contact->z = 0.0f;
+            contact->x = 0.0f;
         }
         return;
     }
     for (u32 i = 0u; i < 4u; ++i) notify(func_0893C780(game, self, i));
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0893CF04_normal> contact = func_0893C780(game, self, i);
-        if (contact->f1C < 0.5f) {
-            contact->f20 = 0.0f;
-            contact->f18 = 0.0f;
-            contact->f1C = 1.0f;
+        if (contact->y < 0.5f) {
+            contact->z = 0.0f;
+            contact->x = 0.0f;
+            contact->y = 1.0f;
         }
     }
 }

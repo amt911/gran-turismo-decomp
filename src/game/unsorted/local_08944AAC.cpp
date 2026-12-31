@@ -81,7 +81,7 @@ GT_FUNCTION(0x08944AACu, compute_performance_ratings, Void, (Game &game, Ptr<Car
     put_float(game, frame.at(0x94u), add_r3218(object->roll_height, object->extra_travel));
     *out_first = clamp_unit_r3218(rating_first);
 
-    const Ptr<Object_0895FA54> record = address_of(context->f4);
+    const Ptr<Object_0895FA54> record = address_of(context->parameter_record);
     const Ptr<Object_0893EB08> state = address_of(object->vehicle_state);
     const Ptr<Object_0894BFA0> entries = address_of(object->engine);  // signed halfword count, then one word per entry
     put(game, frame.at(0x84u), record);

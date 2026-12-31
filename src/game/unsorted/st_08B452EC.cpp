@@ -22,7 +22,7 @@ GT_FUNCTION(0x08B8B33Cu, final_insertion_sort_records, Void, (Game &game, Ptr<Ob
         insertion_sort_by_halfword_vector(game, first, last);
         return;
     }
-    const Ptr<Object_08B8AFE8> threshold = address_of(first->f180);
+    const Ptr<Object_08B8AFE8> threshold = address_of(first->threshold_entry);
     insertion_sort_by_halfword_vector(game, first, threshold);
     if (threshold == last) return;
 

@@ -28,10 +28,10 @@ GT_FUNCTION(0x088BD574u, get_braking_distance, Float, (Game &game, Ptr<Object_08
     GT_LOCAL(Object_088C50B8, local_0, 0u);
     const Ptr<Object_088BC9A8> links = address_of(self->links);
     const Ptr<Object_088BBC70_inner> block = self->inner;
-    const u32 enabled = block->f13;
-    const float limit = block->f1C;
+    const u32 enabled = block->enabled;
+    const float limit = block->limit;
     if (enabled == 0u) return 0.0f;
-    if (links->scale_object->f6C4 <= limit) return 0.0f;
+    if (links->scale_object->limit <= limit) return 0.0f;
     const u32 flag = block->f10;
     const Ptr<Object_088BBC40_object> field_1C = self->f1C;
     const Ptr<Object_088BB664_1> field_18 = self->f18;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x088BD574u, get_braking_distance, Float, (Game &game, Ptr<Object_08
     const Ptr<Object_088984E4> head = self->head;
     const Ptr<Object_088BC31C_scale_object> linked = links->scale_object;
     const Ptr<Object_088BB4B8_1> field_14 = self->f14;
-    const float current = linked->f6C4;
+    const float current = linked->limit;
     const u32 answer = func_088B1A0C(game, head);
     const u32 mode = answer == 2u ? 1u : answer == 3u ? 2u : 0u;
     const float computed = compute_braking_distance(game, state, links, field_18, field_14, mode, current, limit);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x088B4F3Cu, apply_message, Word, (Game &game, Ptr<Object_088B4894> 
     if (state == 0u || object->tracking_state.last_object == 0u || object->tracking_state.source_object == 0u) {
         return 0u;
     }
-    const u32 kind = message->f4;
+    const u32 kind = message->kind;
     u32 handled = 0u;
     switch (kind) {
     case 1u:
@@ -184,49 +184,49 @@ GT_FUNCTION(0x088B4F3Cu, apply_message, Word, (Game &game, Ptr<Object_088B4894> 
         break;
     case 2u: {
         const u32 enable = message->f8;
-        u32 flags = state->f2;
+        u32 flags = state->flags;
         if (enable != 0u) {
             flags |= 4u;
         } else {
             flags = with_bit_field(flags, 0u, 2u, 1u);
         }
-        state->f2 = flags;
+        state->flags = flags;
         if (s8_at(game, word(game, object + 0xCu) + 3u) != 2) break;
         if (enable == 0u) {
-            state->f2 = with_bit_field(flags, 0u, 0u, 1u);
+            state->flags = with_bit_field(flags, 0u, 0u, 1u);
             break;
         }
         const u32 key = word(game, object + 0x14u);
         const Ptr<Object_088B4F3C_found> found = get_entry_data(game, word(game, object + 0x10u), key);
-        if (found->f18 == 0u) state->f2 |= 1u;
+        if (found->f18 == 0u) state->flags |= 1u;
         break;
     }
     case 3u: {
         const Ptr<Object_088B4894_value> mode_block = word(game, object + 0xCu);
         const u32 low = word(game, message + 8u);
-        const u32 high = message->fC;
+        const u32 high = message->high;
         handled = 1u;
-        if (mode_block->f3 != 2) break;
+        if (mode_block->mode != 2) break;
         u32 amount = 0u;
         if (high == 0u && low <= 0x36EE80u) amount = low * 3u;
-        state->f8 = 0u - amount;
+        state->negative_amount = 0u - amount;
         break;
     }
     case 4u: {
         const u32 added = message->f8;
-        state->f97 = added | state->f97;
+        state->accumulated_flags = added | state->accumulated_flags;
         handled = 1u;
         break;
     }
     case 5u: {
-        const u32 flags = state->f2 | 0x10u;
+        const u32 flags = state->flags | 0x10u;
         const s32 amount = s32_at(game, message + 8u);
-        state->f2 = flags;
+        state->flags = flags;
         if (amount >= 0) {
-            state->f2 = flags | 0x20u;
-            state->fA6 = static_cast<u32>(amount);
+            state->flags = flags | 0x20u;
+            state->amount = static_cast<u32>(amount);
         } else {
-            state->f2 = with_bit_field(flags, 0u, 5u, 1u);
+            state->flags = with_bit_field(flags, 0u, 5u, 1u);
         }
         handled = 1u;
         break;
@@ -234,21 +234,21 @@ GT_FUNCTION(0x088B4F3Cu, apply_message, Word, (Game &game, Ptr<Object_088B4894> 
     case 6u: {
         const s32 amount = s32_at(game, message + 8u);
         if (amount >= 0) {
-            state->fA7 = static_cast<u32>(amount < 0x50 ? amount : 0x50);
+            state->capped_amount = static_cast<u32>(amount < 0x50 ? amount : 0x50);
         } else {
-            state->fA7 = 0xFFFFFFFFu;
+            state->capped_amount = 0xFFFFFFFFu;
         }
         handled = 1u;
         break;
     }
     case 7u: {
-        const u32 flags = state->f2 | 0x40u;
+        const u32 flags = state->flags | 0x40u;
         const u32 enable = message->f8;
-        state->f2 = flags;
+        state->flags = flags;
         if (enable != 0u) {
-            state->f2 = flags | 0x80u;
+            state->flags = flags | 0x80u;
         } else {
-            state->f2 = with_bit_field(flags, 0u, 7u, 1u);
+            state->flags = with_bit_field(flags, 0u, 7u, 1u);
         }
         handled = 1u;
         break;
@@ -403,8 +403,8 @@ GT_FUNCTION(0x088BF1FCu, probe_offset_away_from_point, Float, (Game &game, Ptr<O
             put_float(game, frame.at(0x14u), radius);
         }
     }
-    output->f4 = dy;
-    output->f0 = dx;
+    output->y_component = dy;
+    output->x_component = dx;
     return radius;
 }
 

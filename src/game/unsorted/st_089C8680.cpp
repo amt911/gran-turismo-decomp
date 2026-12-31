@@ -167,7 +167,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     object->map.string_tree.parent.root = 0u;
     const Ptr<Object_08C00980> list = object + 0x30u;
     object->map.string_tree.entry.f8 = list;
-    object->map.string_tree.entry.f4 = 0u;
+    object->map.string_tree.entry.key = 0u;
     list->f4 = list;
     func_08977AE4(game, address_of(object->holder), &g_empty_holder);
 

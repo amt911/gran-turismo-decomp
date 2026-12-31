@@ -25,7 +25,7 @@ GT_FUNCTION(0x08852494u, mCarParameter_RearDamperF2R, Word, (Game &game, u32 tex
         const u32 container = func_08854678(game, owner);
         gt_core_holder_destroy(game, &handle);
         const Ptr<Object_08852494_object> object = CarParameter_selected_block_address(game, container);
-        const u32 subject = holder->f0;
+        const u32 subject = holder->rear_damper_f2r;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
         const u32 result = value;

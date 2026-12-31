@@ -697,8 +697,8 @@ GT_FUNCTION(0x08966CF0u, set_second_float_pair, Void, (Game &game, Ptr<Object_08
         self->pack_flags |= 4u;
         block = self->packing;
     }
-    if (!(y == block->fC)) {
-        block->fC = y;
+    if (!(y == block->y)) {
+        block->y = y;
         self->pack_flags |= 4u;
     }
 }
@@ -835,7 +835,7 @@ GT_FUNCTION(0x089671FCu, mWidget_get_pack_alignment_x, Float, (Game &game, Ptr<O
     float value = 0.5f;
     if (result != 0u) {
         result = self->packing;
-        value = result->f20;
+        value = result->pack_alignment_x;
     }
     return value;
 }
@@ -848,7 +848,7 @@ GT_FUNCTION(0x08967234u, mWidget_get_pack_alignment_y, Float, (Game &game, Ptr<O
     float value = 0.5f;
     if (result != 0u) {
         result = self->packing;
-        value = result->f24;
+        value = result->pack_alignment_y;
     }
     return value;
 }

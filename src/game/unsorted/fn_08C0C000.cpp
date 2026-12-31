@@ -112,7 +112,7 @@ GT_FUNCTION(0x08C0C284u, Class_08CCFC90_destroy, Word, (Game &game, Ptr<Object_0
 
 GT_FUNCTION(0x08C0C30Cu, func_08C0C30C, Word, (Game &game, Ptr<Object_08C0C30C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76F48;
+        node->next = g_08D76F48;
         g_08D76F48 = node;
     }
     return g_08D76F48;
@@ -129,13 +129,13 @@ GT_FUNCTION(0x08C0C330u, func_08C0C330, Void, (Game &game, Ptr<Object_08C0C30C> 
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     func_08C0C30C(game, self);
 }
 
 GT_FUNCTION(0x08C0C34Cu, func_08C0C34C, Word, (Game &game, Ptr<Object_08C0C34C> node)) {
     if (node != 0u) {
-        node->fC = g_08D76F4C;
+        node->next = g_08D76F4C;
         g_08D76F4C = node;
     }
     return g_08D76F4C;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08C0C368u, func_08C0C368, Word, (Game &game, Ptr<Object_08C0C34C> 
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08C0C34C(game, self);
 }
 
@@ -843,7 +843,7 @@ GT_FUNCTION(0x08C0F548u, Class_08CCFDC0_destroy_and_delete, Void, (Game &game, P
 
 GT_FUNCTION(0x08C0F5BCu, func_08C0F5BC, Word, (Game &game, Ptr<Object_08C0F5BC> node)) {
     if (node != 0u) {
-        node->fC = g_node_list_head_2;
+        node->next = g_node_list_head_2;
         g_node_list_head_2 = node;
     }
     return g_node_list_head_2;
@@ -860,7 +860,7 @@ GT_FUNCTION(0x08C0F5E0u, register_composite_class_property, Word, (Game &game, P
     self->f0 = value;
     self->f8 = second;
     self->f4 = first;
-    self->fC = 0u;
+    self->next = 0u;
     return func_08C0F5BC(game, self);
 }
 
@@ -944,8 +944,8 @@ GT_FUNCTION(0x08C0FDC0u, Class_08CCFEB0_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08C0FF04u, func_08C0FF04, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C0FF04_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->high;
+    const u32 arg_lo = source->low;
     const u32 static_hi = g_08C8DC1C;
     const u32 static_lo = method_08C8DC18[0u];
     put(game, frame.at(12u), arg_hi);

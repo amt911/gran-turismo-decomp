@@ -25,16 +25,16 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 GT_FUNCTION(0x088934C4u, swap_and_copy_buffers, Word, (Game &game, Ptr<Object_088934C4> self)) {
     GT_FRAME(0x10u);
     (void)own_call(game, 0x08B344ECu, {self + 4u});
-    const u32 old_first = u8(self->f0);
-    const u32 old_second = u8(self->f2);
-    const s32 planes = self->f3;
-    self->f2 = static_cast<u8>(old_first);
-    self->f0 = static_cast<u8>(old_second);
+    const u32 old_first = u8(self->first_index);
+    const u32 old_second = u8(self->second_index);
+    const s32 planes = self->plane_count;
+    self->second_index = static_cast<u8>(old_first);
+    self->first_index = static_cast<u8>(old_second);
     if (planes <= 0) {
     } else {
-        for (s32 plane = 0; plane < self->f3; ++plane) {  // the count is re-read: a copy can overwrite the header
-            const s32 source_index = self->f0;
-            const s32 target_index = self->f2;
+        for (s32 plane = 0; plane < self->plane_count; ++plane) {  // the count is re-read: a copy can overwrite the header
+            const s32 source_index = self->first_index;
+            const s32 target_index = self->second_index;
             const u32 row = self + 0x38u + static_cast<u32>(plane) * 1000u;
             const u32 source = row + static_cast<u32>(source_index) * 0x14Cu;
             const u32 target = row + static_cast<u32>(target_index) * 0x14Cu;
@@ -48,8 +48,8 @@ GT_FUNCTION(0x088934C4u, swap_and_copy_buffers, Word, (Game &game, Ptr<Object_08
             }
         }
     }
-    const s32 source_index = self->f0;
-    const s32 target_index = self->f2;
+    const s32 source_index = self->first_index;
+    const s32 target_index = self->second_index;
     const u32 source = self + 0xFD8u + static_cast<u32>(source_index) * 0x26D0u;
     const u32 target = self + 0xFD8u + static_cast<u32>(target_index) * 0x26D0u;
     for (u32 offset = 0; offset < 0x26D0u; offset += 0x10u) {
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088934C4u, swap_and_copy_buffers, Word, (Game &game, Ptr<Object_08
         }
     }
     frame.close();
-    return unlock_mutex_2(game, address_of(self->f4));
+    return unlock_mutex_2(game, address_of(self->mutex));
 }
 
 } // namespace gt::game

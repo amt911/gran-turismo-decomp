@@ -30,7 +30,7 @@ GT_FUNCTION(0x08850B84u, adhoc_init_04B808_buildGearRatioData, Word, (Game &game
     gt_core_holder_destroy(game, &holder_slot);
     build_gear_ratio_data(game, converted, address_of(local_8));
     const u32 count = local_8;
-    buffer->f0 = count;
+    buffer->count = count;
     if (signed_of(count) > 0) {
         u32 from = frame.at(0xCu);
         u32 to = buffer;

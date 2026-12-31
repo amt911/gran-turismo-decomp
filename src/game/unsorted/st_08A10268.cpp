@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A10268u, mActor_destroy, Word, (Game &game, Ptr<mActor> self)) {
 GT_FUNCTION(0x08A11D04u, mActivateEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, &text, text_08CA98D8, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08A14778u, create_menu_object_manager, Void, (Game &game, u32 owne
 GT_FUNCTION(0x08A14980u, mMenuGameObjectManager_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, &text, text_08CA9A6C, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));

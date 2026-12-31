@@ -45,18 +45,18 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
     Frame frame(game, 0xD0u);
     const float frame_time = owner->frame_time;
     if (source == 0u) { return 0u;  }
-    if (source->f0 != 0x4E4C4441u) { return 0u;  }
+    if (source->magic != 0x4E4C4441u) { return 0u;  }
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
     relocate_and_rotate_records(game, source, source);
-    owner->count = source->f14;
+    owner->count = source->count;
     const float half_time = hot::psp_mul(frame_time, 0.5f);
-    owner->array = source->f18;
+    owner->array = source->array;
     u32 result = 0u;
     for (u32 mode_address = data_track_line_mode_start; mode_address != data_track_line_mode_end; ++mode_address) {
         const u32 mode = *Ptr<u8>{mode_address};
         const Ptr<Object_088C544C_result> table = get_array_entry(game, owner, mode);
         if (table == 0u) continue;
-        const s32 count = static_cast<s32>(table->f0);
+        const s32 count = static_cast<s32>(table->count);
         if (count <= 0) {
             owner->array[mode] = 0u;
             continue;
@@ -69,9 +69,9 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
         bool wrapped = false;             // sp5C
         bool descending = false;          // sp60
         for (s32 index = 0; index < count; ++index) {
-            const Ptr<Object_088C5BF0_entry> entry = address_of(table->f40[index]);
-            float x = entry->f4;   // f23
-            float z = entry->f8;   // f22
+            const Ptr<Object_088C5BF0_entry> entry = address_of(table->entries[index]);
+            float x = entry->x;   // f23
+            float z = entry->z;   // f22
             put(game, frame.at(0x14u), 0u);
             if (index > 0) {
                 const float dx = x - previous_x;
@@ -89,10 +89,10 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
                 }
                 spacing = static_cast<float>(whole + 2);
             }
-            const u32 kind = entry->f0;
+            const u32 kind = entry->kind;
             const u32 stored_a = entry->f38;   // s2
             const u32 stored_b = entry->f3C;   // s3
-            if (kind != 0u) entry->f0 = entry->f18 > 0.0f ? 1u : 2u;
+            if (kind != 0u) entry->kind = entry->f18 > 0.0f ? 1u : 2u;
             float ref_z = z;      // f20
             float ref_x = x;      // f21
             if (probe != 0u && track && index >= 3 && !((count - 4) < index)) {
@@ -117,11 +117,11 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
                     if (best_index != -1) {
                         call_pointer(game, probe->f0->fC, {probe, static_cast<u32>(best_index), frame.at(0x30u)});
                         ref_x = float_at(game, frame.at(0x30u));
-                        entry->f4 = ref_x;
+                        entry->x = ref_x;
                         ref_z = -float_at(game, frame.at(0x38u));
-                        entry->f8 = ref_z;
+                        entry->z = ref_z;
                         put_float(game, frame.at(0x10u), float_at(game, frame.at(0x3Cu)) + kPi);
-                        entry->f24 = normalize_angle_2(game, frame.at(0x10u));
+                        entry->angle = normalize_angle_2(game, frame.at(0x10u));
                     }
                 }
             }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
             entry->f13 = 0u;
             put(game, frame.at(0x0u), stored_a);
             put(game, frame.at(0x4u), stored_b);
-            const u32 resolved = probe_surface_height_and_slopes(game, scene, frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u), frame.at(0x24u), frame.at(0x28u), frame.at(0x14u), entry->f4, entry->f8, spacing, entry->f24);
+            const u32 resolved = probe_surface_height_and_slopes(game, scene, frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u), frame.at(0x24u), frame.at(0x28u), frame.at(0x14u), entry->x, entry->z, spacing, entry->angle);
             if (resolved != 0u) {
                 spacing = float_at(game, frame.at(0x18u));
                 entry->fC = spacing;
@@ -167,24 +167,24 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
         // Second pass: segment lengths and turn angles between each entry and the next (the last wraps to the first).
         const s32 last = count - 1;
         for (s32 index = 0; index < count;) {
-            const Ptr<Object_088C5BF0_entry> entry = address_of(table->f40[index]);
+            const Ptr<Object_088C5BF0_entry> entry = address_of(table->entries[index]);
             const s32 next_index = index < last ? index + 1 : 0;
             ++index;
-            const Ptr<Object_088C5BF0_entry> next = address_of(table->f40[next_index]);
-            const float dx = next->f4 - entry->f4;
+            const Ptr<Object_088C5BF0_entry> next = address_of(table->entries[next_index]);
+            const float dx = next->x - entry->x;
             entry->f28 = 0u;
-            const float dz = next->f8 - entry->f8;
+            const float dz = next->z - entry->z;
             entry->f29 = 0u;
             entry->f2A = 0u;
             entry->f2B = 0u;
             const float length = sqrt_or_zero(game, hot::psp_mul(dx, dx) + hot::psp_mul(dz, dz));
-            const u32 kind = entry->f0;
-            entry->f2C = length;
+            const u32 kind = entry->kind;
+            entry->length = length;
             if (((kind - 1u) & 0xFFu) < 2u) {
                 float slope = entry->f18;
                 if (slope < 0.0f) slope = -slope;
-                float other = next->f24;
-                float own = entry->f24;
+                float other = next->angle;
+                float own = entry->angle;
                 float turn;
                 if (kind == 1u) {
                     if (other < own) own = own - std::bit_cast<float>(0x40C90FDBu);
@@ -194,20 +194,20 @@ GT_FUNCTION(0x088C5BF0u, prepare_track_line_tables, Word, (Game &game, Ptr<Objec
                     turn = other - own;
                 }
                 if (turn < 0.0f) turn = -turn;
-                entry->f2C = hot::psp_mul(slope, turn);
+                entry->length = hot::psp_mul(slope, turn);
             }
             const float rise = next->fC - entry->fC;
-            const float arc = entry->f2C;
-            entry->f30 = rise;
-            if (0.0f < arc) entry->f34 = compute_arctangent2(game, rise, arc);
+            const float arc = entry->length;
+            entry->rise = rise;
+            if (0.0f < arc) entry->slope_angle = compute_arctangent2(game, rise, arc);
         }
         {
             const u32 previous_of_first = static_cast<u32>(last);
-            Ptr<Object_088C5BF0_entry> entry = address_of(table->f40[0u]);
+            Ptr<Object_088C5BF0_entry> entry = address_of(table->entries[0u]);
             for (s32 index = 0; index < count; ++index, ++entry) {
                 const u32 before = index > 0 ? static_cast<u32>(index - 1) : previous_of_first;
-                const float before_value = table->f40[before].f34;
-                const float step = entry->f34 - before_value;
+                const float before_value = table->entries[before].slope_angle;
+                const float step = entry->slope_angle - before_value;
                 if (step < std::bit_cast<float>(0xBC8EFA35u)) entry->f28 = 1u;
             }
         }

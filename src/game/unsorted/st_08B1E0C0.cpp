@@ -23,8 +23,8 @@ GT_FUNCTION(0x08B1E0C0u, Class_08CD9360_construct, Word, (Game &game, Ptr<Object
     const Ptr<Object_08B1E0C0_node> node = address_of(self->node);
     self->method_table = methods_08CD9360;
     const u32 head = g_named_objects_list;
-    node->f4 = self;
-    self->node.f0 = head;
+    node->owner = self;
+    self->node.next = head;
     g_named_objects_list = node;
     self->fC = value;
     return head;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B1E2D4u, Class_08CD9370_construct_2, Void, (Game &game, Ptr<Obje
     self->method_table = methods_08CD9370;
     const u32 head = g_kind_items_list;
     node->f4 = self;
-    self->node.f0 = head;
+    self->node.next = head;
     g_kind_items_list = node;
     self->fC = value;
     self->f10 = 0u;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B1E304u, Class_08CD9370_construct_3, Word, (Game &game, Ptr<Obje
     self->method_table = methods_08CD9370;
     const u32 head = g_kind_items_list;
     node->f4 = self;
-    self->node.f0 = head;
+    self->node.next = head;
     g_kind_items_list = node;
     self->fC = value;
     self->f10 = 0u;
@@ -64,8 +64,8 @@ GT_FUNCTION(0x08B1E364u, Class_08CD9360_construct_2, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08B1E0C0_node> node = address_of(self->node);
     self->method_table = methods_08CD9360;
     const u32 head = g_named_objects_list;
-    node->f4 = self;
-    self->node.f0 = head;
+    node->owner = self;
+    self->node.next = head;
     g_named_objects_list = node;
     self->fC = value;
 }
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B1E9F0u, destroy_hregexp_member, Void, (Game &game, Ptr<Object_0
     Ptr<Object_08B1E9F0_object> object = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 buffer = self->f8;
+        const u32 buffer = self->buffer;
         if (buffer != 0u) operator_delete_array(game, buffer);
         object = self->f0;
         if (object != 0u) target = object->f0->f4;

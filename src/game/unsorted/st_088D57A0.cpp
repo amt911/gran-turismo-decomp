@@ -26,9 +26,9 @@ GT_FUNCTION(0x088D5FDCu, format_database_string, Void, (Game &game, Ptr<Object_0
     u32 result;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088D5FDC_record> record = self->f0;
-        const u32 high = __builtin_bswap32(record->f28);
-        const u32 low = __builtin_bswap32(record->f2C);
+        const Ptr<Object_088D5FDC_record> record = self->record;
+        const u32 high = __builtin_bswap32(record->high_word);
+        const u32 low = __builtin_bswap32(record->low_word);
         result = get_database_string_for_key(game, low, high);
     }
     gt_libc_snprintf(game, first, second, text_08CA0AAC, result);
@@ -40,9 +40,9 @@ GT_FUNCTION(0x088D6048u, format_database_string_alternate, Void, (Game &game, Pt
     u32 result;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088D5FDC_record> record = self->f0;
-        const u32 high = __builtin_bswap32(record->f28);
-        const u32 low = __builtin_bswap32(record->f2C);
+        const Ptr<Object_088D5FDC_record> record = self->record;
+        const u32 high = __builtin_bswap32(record->high_word);
+        const u32 low = __builtin_bswap32(record->low_word);
         result = get_database_string_for_key(game, low, high);
     }
     gt_libc_snprintf(game, first, second, text_08CA0AB4, result);

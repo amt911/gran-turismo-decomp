@@ -576,7 +576,7 @@ GT_FUNCTION(0x089F633Cu, mFadeActor_copy_from, Void, (Game &game, Ptr<mFadeActor
     if (source == 0) return;
     const u32 byte_99 = source->f99;
     const u32 word_80 = source->f80;
-    const Ptr<Object_089F633C_f1> word_84 = source->f84;
+    const Ptr<Object_089F633C_f1> word_84 = source->first_child;
     const u32 word_88 = source->f88;
     const u32 word_8C = source->f8C;
     const u32 word_90 = source->f90;

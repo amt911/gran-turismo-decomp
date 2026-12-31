@@ -28,7 +28,7 @@ GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game 
     Ptr<Object_08850958_object> object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_value(game, object);
-    hArray_holder_from(game, &local_8, address_of(argv->f4));
+    hArray_holder_from(game, &local_8, address_of(argv->array));
     const u32 shorts = frame.at(0x18u);
     put16(game, shorts, 0u);
     for (u32 index = 0u; index < 11u; ++index) {

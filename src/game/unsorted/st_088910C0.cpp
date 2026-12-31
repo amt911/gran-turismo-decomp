@@ -16,10 +16,10 @@ using namespace structured;
 
 // Calls 0x08890288(a0+8, word at a0, word at a0+4) inside a 0x10-byte frame and returns its result.
 GT_FUNCTION(0x088910C0u, attach_replay_buffer_2, Word, (Game &game, Ptr<Object_088910C0> self)) {
-    const u32 low = self->f0;
-    const u32 high = self->f4;
+    const u32 low = self->low;
+    const u32 high = self->high;
     GT_FRAME(0x10u);
-    return attach_replay_buffer(game, address_of(self->f8), low, high);
+    return attach_replay_buffer(game, address_of(self->replay_buffer), low, high);
 }
 
 // When 0x08891568 accepts (a0, flag_word), configures the sub-object at (*a0)+0x14: 0x08891D60(sub, 1),

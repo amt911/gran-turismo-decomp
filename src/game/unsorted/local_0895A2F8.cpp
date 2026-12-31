@@ -60,16 +60,16 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
     const Ptr<Object_08959704_2> second_sample = address_of(record->second_sample);
 
     if (record->state == 2u && record->count != 0u) {
-        const s32 since_first = static_cast<s32>(now - record->first_sample.f0);
+        const s32 since_first = static_cast<s32>(now - record->first_sample.sample_time);
         record->since_first = static_cast<u32>(since_first > 0 ? since_first : 0);
     }
     const u32 stop = record->stop;
     if (stop != 0xFFFFFFFFu) {
-        if (static_cast<s32>(stop) < static_cast<s32>(record->second_sample.f0)) {
+        if (static_cast<s32>(stop) < static_cast<s32>(record->second_sample.sample_time)) {
             record->stop = 0xFFFFFFFFu;
         }
     }
-    if (record->first_sample.f0 == 0xFFFFFFFFu) {
+    if (record->first_sample.sample_time == 0xFFFFFFFFu) {
         if (record->f74 == 0u) {
             return;
         }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
     // 0x0895A440: sample the pose track at the first record and clamp the time since the second record.
     s32 elapsed_ticks;
     {
-        extrapolate_motion_from_sample(game, state, frame.at(kPoseA), pointer_cast<Object_08959704_2>(first_sample), now - first_sample->f0);
+        extrapolate_motion_from_sample(game, state, frame.at(kPoseA), pointer_cast<Object_08959704_2>(first_sample), now - first_sample->sample_time);
         const u32 cap_count = u8_at(game, kTable + 2u);
         const u32 kind = u8_at(game, kTable + 4u);
         const s32 since_second = static_cast<s32>(now - record->second_timestamp);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             bool blend = started != 0xFFFFFFFFu;
             if (blend) {
                 const u32 current = record->f76;
-                const u32 reference = second_sample->f7;
+                const u32 reference = second_sample->animation_reference;
                 if (jump_too_far(current, reference)) {
                     blend = false;
                 } else {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
                         if (stop_index == 0xFFFFFFFFu) {
                             blend = !past_span;
                         } else {
-                            blend = static_cast<s32>(stop_index) < static_cast<s32>(record->second_sample.f0) && !past_span;
+                            blend = static_cast<s32>(stop_index) < static_cast<s32>(record->second_sample.sample_time) && !past_span;
                         }
                     }
                 }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             if (blend) {
                 // 0x0895A544: sample the second record's pose and blend the two by the time passed (0.5 or 1.0
                 // added for the two marked kinds, as 0x0895A5AC does).
-                extrapolate_motion_from_sample(game, state, frame.at(kPoseB), second_sample, now - second_sample->f0);
+                extrapolate_motion_from_sample(game, state, frame.at(kPoseB), second_sample, now - second_sample->sample_time);
                 float weight_a = static_cast<float>(elapsed_ticks) / static_cast<float>(50 * static_cast<s32>(u8_at(game, kTable + 5u)));
                 local_8 = weight_a;
                 const u32 blend_kind = u8_at(game, kTable + 4u);
@@ -313,8 +313,8 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
         const float dy = target_y - y;
         const float state_distance = sqrt_or_zero(game, dx * dx + dy * dy);
         const Ptr<Object_0895A0D8_1> sample = address_of(record->first_sample);
-        const float ex = target_y - sample->f8[1u];
-        const float ey = target_x - sample->f8[0u];
+        const float ex = target_y - sample->position[1u];
+        const float ey = target_x - sample->position[0u];
         const float sample_distance = sqrt_or_zero(game, ey * ey + ex * ex);
 
         // 0x0895AB10: unless some time has passed, or the target is close to the state or no farther from it than
@@ -328,10 +328,10 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             const u32 second = state->second_wheel_surface;
             put(game, frame.at(0x90u), first);
             put(game, frame.at(0x94u), second);
-            place_at_pose(game, object, selector, first, second, 0u, sample->f8[0u], sample->f8[1u], z, sample->f10);
+            place_at_pose(game, object, selector, first, second, 0u, sample->position[0u], sample->position[1u], z, sample->f10);
             const Ptr<Object_0895A2F8_entry_v3> entry = func_0893C780(game, object, 0u);
             if (entry->f2C != 0u) {
-                place_at_pose(game, object, 0u, first, second, 0u, sample->f8[0u], sample->f8[1u], 100.0f + z, sample->f10);
+                place_at_pose(game, object, 0u, first, second, 0u, sample->position[0u], sample->position[1u], 100.0f + z, sample->f10);
             }
             // 0x0895ABC0: the same velocity update as 0x0895A744, with the sample's own float +0x1C.
             const float normal_z = state->ground_normal.f0[2u];
@@ -339,7 +339,7 @@ GT_FUNCTION(0x0895A2F8u, follow_recorded_pose_samples, Void, (Game &game, Ptr<Ca
             state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
             const float along_normal = state->ground_normal.f0[0u] * state->velocity.f0[0u] + state->ground_normal.f0[1u] * state->velocity.f0[1u];
             const float scaled = normal_z * along_normal;
-            state->body_yaw_rate = sample->f1C;
+            state->body_yaw_rate = sample->body_yaw_rate;
             if (0.5f <= normal_z) state->velocity.f0[2u] = -scaled / (normal_z * normal_z);
             save_interpolation_snapshot(game, object);
             advance_and_wrap_angles(game, object);

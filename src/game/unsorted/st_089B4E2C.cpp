@@ -63,7 +63,7 @@ using namespace st_089B4E2C;
 // and handlers and two pairs of constant ranges are registered on it.
 GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08CA57CC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     const u32 data = word(game, frame.at(4u));

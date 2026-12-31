@@ -34,20 +34,20 @@ GT_FUNCTION(0x08B388D4u, report_pattern_error, Word, (Game &game, u32 value)) {
 // out = {start rounded up, remaining length rounded down to step}. Returns out.
 GT_FUNCTION(0x08B3A410u, align_range_to_step, Void, (Game &game, Ptr<Object_08B3A410> out, Ptr<Object_08B2B918_1> range, u32 step)) {
     if (step < 2u) {
-        const u32 length = range->f4;
-        const u32 start = range->f0;
-        out->f4 = length;
+        const u32 length = range->length;
+        const u32 start = range->start;
+        out->length = length;
         out->f0 = start;
     } else {
-        const u32 start = range->f0;
-        const u32 length = range->f4;
+        const u32 start = range->start;
+        const u32 length = range->length;
         const u32 aligned = step * ((step + start - 1u) / step);
         const u32 skipped = aligned - start;
         u32 left = length - skipped;
         if (length < skipped) left = 0u;
         out->f0 = aligned;
         left = step * (left / step);
-        out->f4 = left;
+        out->length = left;
     }
 }
 

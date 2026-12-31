@@ -236,7 +236,7 @@ GT_FUNCTION(0x0894CCC4u, Class_08CC6818_construct, Void, (Game &game, Ptr<World>
     {
         GT_FRAME(0x10u);
         (void)clear_world_record_members(game, address_of(self->wheel_record));
-        (void)func_08946698(game, address_of(self->parameters_and_tables.f0));
+        (void)func_08946698(game, address_of(self->parameters_and_tables.is_loaded));
     }
     self->fC = 1u;
     self->mode = 0u;
@@ -477,7 +477,7 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
             constants->f733 = word(game, frame.at(0u));
         };
         if (controller == 0u) {
-            apply_input_record(game, car, &input.f0[0]);
+            apply_input_record(game, car, &input.input_record[0]);
         } else {
             const u32 mode = vcall(controller, 8u, {controller, index}).v0;
             if (mode == 0u) {
@@ -488,7 +488,7 @@ GT_FUNCTION(0x0894DD9Cu, step_car_physics, Word, (Game &game, Ptr<World> world))
                     clamp_input_values(game, address_of(input));
                     vcall(world->manager, 0x10u, {world->manager, index, frame.at(4u)});
                     gear_request();
-                    apply_input_record(game, car, &input.f0[0]);
+                    apply_input_record(game, car, &input.input_record[0]);
                 }
             } else if (mode == 1u) {
                 vcall(world->manager, 0x10u, {world->manager, index, frame.at(4u)});
@@ -659,7 +659,7 @@ GT_FUNCTION(0x0894E614u, Class_08CC6818_construct_2, Word, (Game &game, Ptr<Worl
     self->recorder = 0u;
     self->handler = 0u;
     clear_world_record_members(game, address_of(self->wheel_record));
-    func_08946698(game, address_of(self->parameters_and_tables.f0));
+    func_08946698(game, address_of(self->parameters_and_tables.is_loaded));
     self->fC = 1u;
     self->mode = 0u;
     self->car_slot_count = 0u;

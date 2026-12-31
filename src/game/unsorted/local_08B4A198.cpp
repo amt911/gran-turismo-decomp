@@ -132,7 +132,7 @@ GT_FUNCTION(0x08BD045Cu, Class_08CC53A0_destroy, Word, (Game &game, Ptr<Object_0
     release_object(game, self->f84);
     self->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC53C0);
     release_object(game, self->f2C);
-    release_object_second_count(game, self->inner_object.f4.f0);
+    release_object_second_count(game, self->inner_object.next.f0);
     self->method_table = pointer_cast<Object_08BCF828_table>(methods_08CC3000);
     return methods_08CC3000;
 }

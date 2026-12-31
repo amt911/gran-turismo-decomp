@@ -86,7 +86,7 @@ GT_FUNCTION(0x08877964u, parse_and_set_fourth_flag, Void, (Game &game, Ptr<Objec
     Tokenizer_start(game, &text, source);
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = parse_text_or_one(game, self, name);
-    set_flag_bit(game, self->f0, 3u, (found ^ 1u) & 0xFFu);
+    set_flag_bit(game, self->target, 3u, (found ^ 1u) & 0xFFu);
     release_string(game, text.f0, frame.at(0u));
 }
 
@@ -96,7 +96,7 @@ GT_FUNCTION(0x088781B4u, parse_and_set_fifth_flag, Void, (Game &game, Ptr<Object
     Tokenizer_start(game, &text, source);
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = parse_text_or_one(game, self, name);
-    set_flag_bit(game, self->f0, 4u, (found ^ 1u) & 0xFFu);
+    set_flag_bit(game, self->target, 4u, (found ^ 1u) & 0xFFu);
     release_string(game, text.f0, frame.at(0u));
 }
 

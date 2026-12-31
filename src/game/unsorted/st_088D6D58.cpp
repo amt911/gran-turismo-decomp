@@ -38,7 +38,7 @@ GT_FUNCTION(0x088D6ECCu, stamp_entry_end_time, Void, (Game &game, Ptr<Object_088
         return;
     }
     set_mask_bit(game, pointer_cast<Object_088D1858_2>(object->race_session.channel.head), index, 0u);
-    const Ptr<Object_088E7E94> record = address_of(object->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> record = address_of(object->slot_table->entries[index]);
     acquire_lock_and_set_object(game, object, 1u, 0u);
     const u32 flag = record->pending_flag;
     if (flag != 0u && record->entry_type == 1u) {
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088DA964u, clear_slot_flags_and_object, Word, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         if ((result = func_088D9F80(game, object)) == 0u) return result;
-        clear_flag_pair_if_set(game, address_of(object->slot_table->f0[index]));
+        clear_flag_pair_if_set(game, address_of(object->slot_table->entries[index]));
         found = (result = get_selected_slot_object(game, word(game, object + 0x14Cu), index));
         if (found == 0u) return result;
     }
@@ -167,7 +167,7 @@ GT_FUNCTION(0x088DBE80u, handle_pending_session_result, Void, (Game &game, Ptr<O
     } else {
         const Ptr<Object_0888B208> hook = word(game, object + 0x134u);
         if (hook != 0u) {
-            call_virtual(game, hook, 0x3Cu, {hook, address_of(local_0), local_0.f0, local_0.f4});
+            call_virtual(game, hook, 0x3Cu, {hook, address_of(local_0), local_0.low, local_0.high});
         }
     }
     func_088E4910(game, object->race_session.channel.node.f4);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x088DCBD4u, forward_event_to_listener, Void, (Game &game, u32 first
     if (node == 0u) return;
     if (second == 0xFFFFFFFFu) {
         const Ptr<Object_088DB0AC_table> table = node->method_table;
-        call_address(game, table->f1C, {node, first});
+        call_address(game, table->event_callback, {node, first});
         return;
     }
     const u32 flag = fourth != 0u ? 1u : 0u;

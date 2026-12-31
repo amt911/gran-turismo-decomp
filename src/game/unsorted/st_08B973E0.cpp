@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B973E0u, Class_08CBFAF0_get_cached_or_virtual_value, Word, (Game
     const u32 cached = self->cached_value;
     if (cached != 0u) return cached;
     const Ptr<Object_08B973E0_table> table = self->method_table;
-    const u32 method = table->f20;
+    const u32 method = table->cached_method;
     return call_pointer(game, method, {self}).v0;
 }
 
@@ -63,8 +63,8 @@ GT_FUNCTION(0x08B99268u, create_object_from_member_handles, Void, (Game &game, P
     first->child = inner;
     local_C = first;
     ignore_variadic_arguments(game, address_of(local_C), inner, inner, 1u);
-    const u32 holder = self->f4;
-    const Ptr<Object_08874C04_entry> pointer = self->f0;
+    const u32 holder = self->holder;
+    const Ptr<Object_08874C04_entry> pointer = self->entry;
     put(game, frame.at(0x14u), holder);
     put(game, frame.at(0x10u), pointer);
     retain_block(game, holder);

@@ -29,7 +29,7 @@ using namespace structured;
 GT_FUNCTION(0x08938088u, compare_entry_text, Word, (Game &game, Ptr<Object_08937DE8> self, Ptr<Object_08838DA8_1> text, u32 middle_index, u32 wanted)) {
     const u32 index = middle_index << 3;
     const Ptr<Object_08937E20_member> table = self->name_table;
-    const u32 count = table->f4;
+    const u32 count = table->count;
     const u32 offset = word(game, table + index + 0x10u);
     const Ptr<Object_08938088_entry> entry = table + 0x10u + (count << 3) + offset;
     const u32 length = entry->f0 - 1u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08938088u, compare_entry_text, Word, (Game &game, Ptr<Object_08937
 GT_FUNCTION(0x089380D8u, find_sorted_name_index, Word, (Game &game, Ptr<Object_08937DE8> self, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, key);
-    s32 high = static_cast<s32>(self->name_table->f4);
+    s32 high = static_cast<s32>(self->name_table->count);
     s32 low = -1;
     u32 result = 0xFFFFFFFFu;
     if (high > 0) {
@@ -355,7 +355,7 @@ GT_FUNCTION(0x089396F8u, decode_packed_record, Void, (Game &game, Ptr<Object_089
 // with the key (a1). Returns the index whose answer equals the key, or -1 when none does.
 GT_FUNCTION(0x08939920u, find_entry_index_by_key_2, Word, (Game &game, Ptr<Object_08938E50> object, u32 key)) {
     GT_FRAME(0x20u);
-    s32 high = static_cast<s32>(object->f4->f14);
+    s32 high = static_cast<s32>(object->f4->entry_index);
     s32 low = -1;
     u32 result = 0xFFFFFFFFu;
     if (high > 0) {
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08939BC0u, allocate_buffer_if_kind_one, Void, (Game &game, Ptr<Obj
     const Ptr<Object_08939F4C> base = address_of(self->base);
     const u32 mode = object->f8;
     if (mode != 1u) return;
-    const u32 kind = object->fC & 0xFu;
+    const u32 kind = object->kind & 0xFu;
     if (kind != mode) return;
     allocate_entry_buffer(game, base, object->f18, 0xAu);
 }
@@ -419,7 +419,7 @@ GT_FUNCTION(0x08939BF4u, load_gtst_into_buffer, Word, (Game &game, Ptr<Object_08
     for (u32 offset = 0; offset < 0x3Cu; offset += 4u) put(game, stack + 0x40u + offset, word(game, stack + offset));
     const Ptr<Object_08938F18_member> loaded = load_file_if_fits(game, obj, owner, output, limit);
     obj->f4 = loaded;
-    if (loaded->f0 != 0x54535447u) {  // the bytes "GTST"
+    if (loaded->magic != 0x54535447u) {  // the bytes "GTST"
         return 0u;
     }
     set_section_pointers(game, obj);
@@ -867,7 +867,7 @@ GT_FUNCTION(0x0893B2F8u, compute_slip_factor, Float, (Game &game, Ptr<Car> self,
             const float limit = float_at(game, kTable + 92u);
             if (speed < 0.0f) speed = -speed;
             if (limit < speed) speed = limit;
-            const Ptr<Object_0893EB08> gears = address_of(setup->f270);
+            const Ptr<Object_0893EB08> gears = address_of(setup->gears);
             float ratio = hot::psp_mul(speed, gears->gear_ratios[car->gear]) /
                           hot::psp_mul(limit, gears->gear_ratios[1u]);
             if (ratio < 0.0f) ratio = -ratio;
@@ -1043,17 +1043,17 @@ GT_FUNCTION(0x0893BB3Cu, update_wheel_tyre_forces, Void, (Game &game, Ptr<Car> s
             clear();
             continue;
         }
-        const Ptr<Object_0893BB3C_tyre> tyre = get_slot_by_row_and_column(game, setup, i, wheel->fE9);
+        const Ptr<Object_0893BB3C_tyre> tyre = get_slot_by_row_and_column(game, setup, i, wheel->column_index);
         const Ptr<Object_0893BB3C_velocity> velocity = get_indexed_member(game, self, i);
-        const float ax = wheel->f2C, az = wheel->f30;
+        const float ax = wheel->first_scale, az = wheel->second_scale;
         float lateral = hot::psp_mul(velocity->f10, ax) + hot::psp_mul(velocity->fC, az);
         if (lateral < 0.0f) lateral = -lateral;
         wheel->f104 = hot::psp_mul(lateral, tyre->f25C);
         const float along = hot::psp_mul(velocity->f10, az) - hot::psp_mul(velocity->fC, ax);
-        float slip = along - wheel->f34;
+        float slip = along - wheel->reference;
         if (along < 0.0f) slip = -slip;
         wheel->f100 = hot::psp_mul(slip, float_at(game, tyre + (slip < 0.0f ? 596u : 600u)));
-        const float heat = wheel->f40 - tyre->f264;
+        const float heat = wheel->heat - tyre->f264;
         wheel->f108 = 0.0f < heat ? hot::psp_mul(heat, tyre->f260) : 0.0f;
     }
 }
@@ -1166,13 +1166,13 @@ GT_FUNCTION(0x0893BE1Cu, update_wheel_spring_blend, Void, (Game &game, Ptr<Car> 
         if (0.0f < fE0) {
             float part = 0.0f;
             if (record->f10C != 0u) part = fE0 / 19600.0f;
-            const float scaled_f40 = hot::psp_mul(record->f40, 0.072f);
+            const float scaled_f40 = hot::psp_mul(record->heat, 0.072f);
             if (0.4f < scaled_f40) part = part + hot::psp_mul(scaled_f40 - 0.2f, 0.2f);
             if (1.0f < part) part = 1.0f;
             fE0_sum = fE0_sum + part;
         }
         if (!first_pair) continue;
-        const u32 kind = record->fE9;
+        const u32 kind = record->column_index;
         if (kind != 1u && kind != 0xAu && kind != 0xBu && kind != 0x15u) continue;
         const float load = record->f54;
         const float speed = state->speed;

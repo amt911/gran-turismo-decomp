@@ -177,10 +177,10 @@ GT_FUNCTION(0x088CFCD4u, has_positive_turn_orientation, Word, (Game &game, Ptr<O
 
 // Calls 0x088D04FC(object + 0x98, object + 0x88), then tail-calls 0x088D04F0(object + 0x88).
 GT_FUNCTION(0x088D0674u, transfer_and_reset_record, Void, (Game &game, Ptr<Object_088D0590> self)) {
-    const Ptr<Object_088D04F0> second = address_of(self->f88);
+    const Ptr<Object_088D04F0> second = address_of(self->source_record);
     {
         GT_FRAME(0x10u);
-        func_088D04FC(game, address_of(self->f98), second);
+        func_088D04FC(game, address_of(self->transfer_record), second);
     }
     func_088D04F0(game, second);
 }

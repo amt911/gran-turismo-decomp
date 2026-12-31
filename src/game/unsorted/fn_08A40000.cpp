@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A40324u, mGamePort_construct_2, Word, (Game &game, Ptr<mGamePort
 GT_FUNCTION(0x08A40524u, mGameInputData_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 hook = table->f108;
+    const u32 hook = table->registration_method;
     String_from_text(game, frame.at(4u), text_08CADA84, frame.at(1u));
     call_address(game, hook, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
@@ -189,8 +189,8 @@ GT_FUNCTION(0x08A40B4Cu, mDomNodeList_forget_class, Word, (Game &game)) {
 
 // func_08A40BF8(this) -> the number of words between +0x14 and +0x18 (a vector's size).
 GT_FUNCTION(0x08A40BF8u, func_08A40BF8, Word, (Game &game, Ptr<Object_08A40BF8> self)) {
-    const Ptr<u32> inner = self->f14;
-    return static_cast<u32>(static_cast<s32>(self->f18 - inner) >> 2);
+    const Ptr<u32> inner = self->begin;
+    return static_cast<u32>(static_cast<s32>(self->end - inner) >> 2);
 }
 
 GT_FUNCTION(0x08A40C0Cu, func_08A40C0C, Word, (Game &game, Ptr<u32> target, u32 source)) {
@@ -397,9 +397,9 @@ GT_FUNCTION(0x08A411A8u, mDomNodeList_set_item, Word, (Game &game, Ptr<mDomNodeL
 GT_FUNCTION(0x08A41258u, get_item_or_default, Void, (Game &game, u32 out, Ptr<Object_08A40BF8> source, u32 index)) {
     constexpr u32 kLookupTable = &g_empty_holder;
     const auto i = static_cast<s32>(index);
-    const Ptr<u32> begin = source->f14;
+    const Ptr<u32> begin = source->begin;
     GT_FRAME(0x10u);
-    if (i >= 0 && i < (static_cast<s32>(source->f18 - begin) >> 2))
+    if (i >= 0 && i < (static_cast<s32>(source->end - begin) >> 2))
         (void)func_08A40C24(game, out, begin + (index << 2));
     else
         (void)func_08A40C14(game, out, kLookupTable);
@@ -517,7 +517,7 @@ GT_FUNCTION(0x08A41B28u, MDomNode_getAttributeMap, Void, (Game &game, u32 out, u
 // Builds a child through the object's virtual factory from a string and installs it with its callbacks.
 GT_FUNCTION(0x08A4221Cu, mDomNodeList_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
-    const u32 factory = self->method_table->f108;
+    const u32 factory = self->method_table->registration_method;
     String_from_text(game, frame.at(0x4u), text_08CADBCC, frame.at(0x1u));
     call_pointer(game, factory, {self, frame.at(0x4u)});
     const u32 text = word(game, frame.at(0x4u));
@@ -548,7 +548,7 @@ GT_FUNCTION(0x08A42370u, serialize_items_to_xml, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    self->f0 = sentinel + 0xCu;
+    self->string = sentinel + 0xCu;
     u32 index = 0u;
     for (;;) {
         const u32 count = func_08A40BF8(game, source);

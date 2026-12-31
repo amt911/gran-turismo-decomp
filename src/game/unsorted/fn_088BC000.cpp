@@ -77,7 +77,7 @@ GT_FUNCTION(0x088BC31Cu, get_state_dependent_value, Float, (Game &game, Ptr<Obje
     }
     if (state == 4u && record->f14 != 0u) {
         const Ptr<Object_088BC31C_scale_object> scale_object = relative->scale_object;
-        const float limit = scale_object->f6C4;
+        const float limit = scale_object->limit;
         return limit < float_of(0x41055556u) ? float_of(0x40A00000u) : float_of(0x41200000u);
     }
     const u32 mode = record->mode;
@@ -88,20 +88,20 @@ GT_FUNCTION(0x088BC31Cu, get_state_dependent_value, Float, (Game &game, Ptr<Obje
         const s32 flag = object->state_flag;
         const Ptr<Object_088BC31C_scale_object> scale_object = relative->scale_object;
         frame.close();
-        return flag != 0 ? evaluate_ramp(game, object, scale_object->f6C4)
-                         : evaluate_clamped_ramp(game, object, scale_object->f6C4);
+        return flag != 0 ? evaluate_ramp(game, object, scale_object->limit)
+                         : evaluate_clamped_ramp(game, object, scale_object->limit);
     }
     if (record->f6D != 0u) {
         const s32 flag = object->state_flag;
         const Ptr<Object_088BC31C_scale_object> scale_object = relative->scale_object;
         frame.close();
-        return flag != 0 ? evaluate_ramp(game, object, scale_object->f6C4)
-                         : evaluate_clamped_ramp(game, object, scale_object->f6C4);
+        return flag != 0 ? evaluate_ramp(game, object, scale_object->limit)
+                         : evaluate_clamped_ramp(game, object, scale_object->limit);
     }
     const s32 flag = object->state_flag;
     const Ptr<Object_088BC31C_scale_object> scale_object = relative->scale_object;
-    float result = flag != 0 ? evaluate_ramp(game, object, scale_object->f6C4)
-                             : evaluate_clamped_ramp(game, object, scale_object->f6C4);
+    float result = flag != 0 ? evaluate_ramp(game, object, scale_object->limit)
+                             : evaluate_clamped_ramp(game, object, scale_object->limit);
     const s32 gate = signed_of(record->distance);
     const s32 remaining = gate < 0x7531 ? (gate > 0 ? gate : 0) : 0x7530;
     if (record->fE == 0u) {
@@ -137,10 +137,10 @@ GT_FUNCTION(0x088BC56Cu, func_088BC56C, Float, (Game &game, Ptr<Object_088BBA00_
 GT_FUNCTION(0x088BC9A8u, are_vector_magnitudes_small, Word, (Game &game, Ptr<Object_088BC9A8> inner)) {
     const Ptr<Object_088BC31C_scale_object> object = inner->scale_object;
     GT_FRAME(0x20u);
-    const float x = object->f6F4, y = object->f6F8;
-    const float z = object->f6F0;
-    const float a = object->f6CC, b = object->f6D0;
-    const float c = object->f6D4;
+    const float x = object->vector_x, y = object->vector_y;
+    const float z = object->vector_z;
+    const float a = object->second_x, b = object->second_y;
+    const float c = object->second_z;
     const float second = hot::psp_mul(a, a) + hot::psp_mul(b, b) + hot::psp_mul(c, c);
     const float squared_magnitude = hot::psp_mul(y, y) + hot::psp_mul(x, x) + hot::psp_mul(z, z);
     const float answer_2 = sqrt_or_zero(game, squared_magnitude);
@@ -166,14 +166,14 @@ GT_FUNCTION(0x088BCB80u, compute_distance_fade, Float, (Game &game, Ptr<Object_0
     const float reference = std::bit_cast<float>(0x3FB1C71Du);
     const float offset_distance = distance + std::bit_cast<float>(0x3E0E38E4u);
     float value = offset_distance;
-    const u32 flags = block->f5F8;
-    float limit = block->f6C4;
+    const u32 flags = block->flags;
+    float limit = block->limit;
     if (flags == 0u) limit = -limit;
-    const float scale = block->f580;
-    const float bias = block->f57C + scale;
+    const float scale = block->scale;
+    const float bias = block->bias + scale;
     float fade = one;
     if (!(bias <= zero)) {
-        const float base = block->f6AC;
+        const float base = block->base;
         const float factor = object->car_record->vehicle_state.gear_speeds[flags];
         value = limit - value;
         fade = (base + hot::psp_mul(scale, factor)) / hot::psp_mul(bias, factor) - value / reference;
@@ -259,10 +259,10 @@ GT_FUNCTION(0x088BCE94u, compute_speed_control_input, Float, (Game &game, Ptr<Ob
     const u32 next = skip_marked_records_forward(game, &iterator.count, from);
     const Ptr<Object_088BCE94_point> point = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), next);
     const Ptr<Object_088BC000_result> target = pointer_cast<Object_088BC000_result>(follower->f4.scale_object);
-    const float dy = float_of(point->f8) - float(target->y);
-    const float dx = float_of(point->f4) - float(target->x);
+    const float dy = float_of(point->y) - float(target->y);
+    const float dx = float_of(point->x) - float(target->x);
     float distance = sqrt_or_zero(game, dx * dx + dy * dy);
-    const s32 level = static_cast<s8>(point->f1);
+    const s32 level = static_cast<s8>(point->level);
     float scale = static_cast<float>(level) * 0.01f;
     scale = scale + 1.0f;
     const float scale_squared = scale * scale;
@@ -446,8 +446,8 @@ GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Objec
     Ptr<Object_088BC31C_scale_object> world = links->scale_object;
     if (((state->action - 3u) & 0xFFu) < 2u) {
         state->state_kind = 2u;
-    } else if (flag != 0u && reach < float(world->f6C4)) {
-        const s32 kind = world->f3;
+    } else if (flag != 0u && reach < float(world->limit)) {
+        const s32 kind = world->category;
         const float record_scale = float_of(record->record_scale);
         float factor = float_of(record->record_factor);
         if (kind == 0) factor = 1.0f;
@@ -457,7 +457,7 @@ GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Objec
             world = links->scale_object;
         }
         const float scale = factor * record_scale;
-        const float measure = float(world->f6C4);
+        const float measure = float(world->limit);
         const Ptr<Object_088BD288> holder = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), point_index);
         const Ptr<Object_088BB4B8_1> ahead = self->settings;
         const u32 phase = func_088B1A0C(game, self->f0);
@@ -465,7 +465,7 @@ GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Objec
         if (phase != 2u) phase_mode = (phase ^ 3u) != 0u ? 0u : 2u;
         float amount = compute_braking_distance(game, holder, links, record, ahead, phase_mode, measure, reach);
         world = links->scale_object;
-        if (world->f3 != 2 && world->fE == 0u) amount = amount + float(world->f6C4);
+        if (world->category != 2 && world->fE == 0u) amount = amount + float(world->limit);
         const u32 target = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), point_index);
         const float base_limit = scale_by_percent_adjustment(game, target, amount);
         float limit;  // how far from the point is still inside
@@ -478,7 +478,7 @@ GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Objec
             }
         }
         world = links->scale_object;
-        if (world->f3 == 2) {
+        if (world->category == 2) {
             const float boost_step = func_088C4A30(game);
             const float boost_count = static_cast<float>(static_cast<s32>(state->boost_count));
             limit = limit + boost_step * boost_count;
@@ -490,7 +490,7 @@ GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Objec
                 if (holder_index != -1) {
                     const Ptr<Object_088BEC3C_holder> other = func_088B29FC(game, self->f0, static_cast<u32>(holder_index));
                     if (other != 0u) {
-                        const Ptr<Object_088BEC3C_inner> inner = other->f28;
+                        const Ptr<Object_088BEC3C_inner> inner = other->inner;
                         if (!(float_of(inner->f44) <= 0.0f)) limit = limit + 8.0f;
                     }
                 }
@@ -504,15 +504,15 @@ GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Objec
         }
         // squared distance in the x-z plane from the world position to the point
         const Ptr<Object_088BEC3C_p1> point_for_x = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), point_index);
-        const float point_x = float_of(point_for_x->f4);
+        const float point_x = float_of(point_for_x->x);
         world = links->scale_object;
-        const float dx = point_x - float(world->f10);
+        const float dx = point_x - float(world->x_coordinate);
         const Ptr<Object_088BEC3C_p2> point_for_z = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), point_index);
         world = links->scale_object;
-        const float point_z = float_of(point_for_z->f8);
+        const float point_z = float_of(point_for_z->z);
         const float dx_squared = dx * dx;
         const float limit_squared = limit * limit;
-        const float dz = point_z - float(world->f14);
+        const float dz = point_z - float(world->z_coordinate);
         const float distance_squared = dx_squared + dz * dz;
         if (!(limit_squared < distance_squared)) {
             state->action = state->action != 0u ? 4u : 3u;
@@ -540,8 +540,8 @@ GT_FUNCTION(0x088BEC3Cu, compute_path_speed_limit, Float, (Game &game, Ptr<Objec
         } else {
             // the multiplier and 1, as a weighted mean
             world = links->scale_object;
-            const float one_weight = float(world->f580);
-            const float multiplier_weight = float(world->f57C);
+            const float one_weight = float(world->scale);
+            const float multiplier_weight = float(world->bias);
             const float total_weight = multiplier_weight + one_weight;
             if (total_weight == 0.0f) {
                 result = blend * multiplier;
@@ -569,17 +569,17 @@ GT_FUNCTION(0x088BF3BCu, apply_lateral_offset, Void, (Game &game, Ptr<Object_088
         const float blend = state->blend;
         if (!(blend == sum)) {
             probe_offset_away_from_point(game, self, byte_at(address_of(state->selected_index)), byte_at(address_of(state->index)), key, &local_10, sum);
-            const float x0 = local_8.f0;
-            const float y0 = local_8.f4;
-            const float x1 = local_10.f0;
-            const float y1 = local_10.f4;
+            const float x0 = local_8.x_component;
+            const float y0 = local_8.y_component;
+            const float x1 = local_10.x_component;
+            const float y1 = local_10.y_component;
             const float weight = state->blend;
-            local_8.f0 = x0 + hot::psp_mul(x1 - x0, weight);
-            local_8.f4 = hot::psp_mul(y1 - y0, weight) + y0;
+            local_8.x_component = x0 + hot::psp_mul(x1 - x0, weight);
+            local_8.y_component = hot::psp_mul(y1 - y0, weight) + y0;
         }
-        compute_sine_cosine(game, address_of(local_0), &local_4, self->f4.scale_object->f704);
-        const float projected = hot::psp_mul(local_8.f0, local_4) +
-                                hot::psp_mul(local_8.f4, local_0);
+        compute_sine_cosine(game, address_of(local_0), &local_4, self->f4.scale_object->angle);
+        const float projected = hot::psp_mul(local_8.x_component, local_4) +
+                                hot::psp_mul(local_8.y_component, local_0);
         params = self->settings;
         float gain = params->gain;
         if (((byte_at(address_of(state->phase)) - 3u) & 0xFFu) < 2u) gain = params->alternate_gain;
@@ -694,7 +694,7 @@ GT_FUNCTION(0x088BFA4Cu, update_level_and_select_entry, Void, (Game &game, Ptr<O
         }
         if (run) {
             const float limit = float_of(0x41055556u);
-            if (object->scale_object->f6C4 < limit) {
+            if (object->scale_object->limit < limit) {
                 countdown = unit->level_count;
                 state = 0u;
                 const u32 next = countdown + 1u;
@@ -732,7 +732,7 @@ GT_FUNCTION(0x088BFA4Cu, update_level_and_select_entry, Void, (Game &game, Ptr<O
             float gap = 0.0f;
             bool close = true;
             if (found != 0u) {
-                const Ptr<Object_088BFA4C_inner> inner = found->fC;
+                const Ptr<Object_088BFA4C_inner> inner = found->inner;
                 gap = inner->f6B4 - object->scale_object->f6B4;
                 close = !(gap < float_of(0xC09CCCCDu));
             }
@@ -855,8 +855,8 @@ GT_FUNCTION(0x088BFE70u, steer_position_around_obstacles, Word, (Game &game, Ptr
                 weight = inner->blend;
             } else {
                 // the distance to the target decides how much weight is left
-                const float offset_y = position->y - float_of(target.f4);
-                const float offset_x = position->x - float_of(target.f0);
+                const float offset_y = position->y - float_of(target.y_coordinate);
+                const float offset_x = position->x - float_of(target.x_coordinate);
                 const float distance_squared = hot::psp_mul(offset_x, offset_x) + hot::psp_mul(offset_y, offset_y);
                 const float distance = sqrt_or_zero(game, distance_squared);
                 const Ptr<Object_088BB4B8_1> stop = self->settings;
@@ -876,8 +876,8 @@ GT_FUNCTION(0x088BFE70u, steer_position_around_obstacles, Word, (Game &game, Ptr
         // steer the position toward the second call's target by the remaining weight
         const float x = position->x;
         const float y = position->y;
-        position->x = hot::psp_mul(float_of(target.f0) - x, weight) + x;
-        position->y = hot::psp_mul(float_of(target.f4) - y, weight) + y;
+        position->x = hot::psp_mul(float_of(target.x_coordinate) - x, weight) + x;
+        position->y = hot::psp_mul(float_of(target.y_coordinate) - y, weight) + y;
     }
 
     // the point to pull the position back toward: the position as it is now, unless an obstacle moves it below
@@ -904,8 +904,8 @@ GT_FUNCTION(0x088BFE70u, steer_position_around_obstacles, Word, (Game &game, Ptr
         if (get_state_sign(game, tracked) != 0u) {
             if (tracked->f198 != 0u) {
                 transform_point_by_matrix(game, &target, tracked);
-                const float obstacle_y = float_of(target.f4);
-                const float obstacle_x = float_of(target.f0);
+                const float obstacle_y = float_of(target.y_coordinate);
+                const float obstacle_x = float_of(target.x_coordinate);
                 const float relative_x = obstacle_x - point.x;
                 const float relative_y = -obstacle_y - point.y;
                 const float distance_squared = hot::psp_mul(relative_x, relative_x) + hot::psp_mul(relative_y, relative_y);

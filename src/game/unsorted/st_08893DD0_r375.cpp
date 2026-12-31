@@ -33,8 +33,8 @@ GT_FUNCTION(0x088A40B0u, gather_allowed_action_values, Void, (Game &game, Ptr<Ob
     for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(game, values + offset, 0xFFFFFFFFu);
     const u32 keys[5] = {5u, 6u, 4u, 1u, 2u};
     for (unsigned index = 0; index < 5u; ++index) {
-        if (is_action_allowed(game, self->f18, keys[index]) == 1u) {
-            const u32 value = get_balance_and_limits(game, self->f18, keys[index], 0u, 0u);
+        if (is_action_allowed(game, self->car, keys[index]) == 1u) {
+            const u32 value = get_balance_and_limits(game, self->car, keys[index], 0u, 0u);
             put(game, values + 4u * index, value);
         }
     }
@@ -52,11 +52,11 @@ using namespace st_08893DD0_r375;
 // address after the copied rows. holder is the holder object, out the destination buffer.
 GT_FUNCTION(0x08893DD0u, write_array_to_buffer, Word, (Game &game, Ptr<Object_08893DD0> holder, Ptr<Object_08893DD0_1> out)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08893DD0_result> rows = address_of(out->f4);
-    out->f0 = holder->f0->f4;
-    const Ptr<Object_08893DD0_container> container = holder->f0;  // read again: the store above may have changed it
-    gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(rows), container->f8, container->f4 * 32u);
-    const u32 row_count = holder->f0->f4;
+    const Ptr<Object_08893DD0_result> rows = address_of(out->rows);
+    out->count = holder->container->count;
+    const Ptr<Object_08893DD0_container> container = holder->container;  // read again: the store above may have changed it
+    gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(rows), container->f8, container->count * 32u);
+    const u32 row_count = holder->container->count;
     return rows + row_count * 32u;
 }
 
@@ -100,8 +100,8 @@ GT_FUNCTION(0x088972BCu, load_from_buffer, Word, (Game &game, Ptr<Object_0886651
 GT_FUNCTION(0x088A76F8u, are_car_parameter_records_equal, Word, (Game &game, Ptr<Object_088A76F8> left, Ptr<Object_088A76F8_1> right)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    const u32 left_id = left->f4;
-    const u32 right_id = right->f4;
+    const u32 left_id = left->id;
+    const u32 right_id = right->id;
     put(game, frame.at(0u), right_id);
     if (left_id != right_id) return 0u;
     for (u32 offset = 8u; offset <= 0xBu; ++offset) {
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088A76F8u, are_car_parameter_records_equal, Word, (Game &game, Ptr
         const u32 offset = 0x38u + index * 0x180u;
         if ((result = is_record_equal(game, left + offset, right + offset)) == 0u) return result;
     }
-    if ((result = are_blocks_equal(game, address_of(left->fC), address_of(right->fC))) == 0u) return result;
+    if ((result = are_blocks_equal(game, address_of(left->block), address_of(right->block))) == 0u) return result;
     for (u32 offset = 0x2Cu; offset <= 0x2Fu; ++offset) {
         if (left->f0[offset] != right->f0[offset]) return 0u;
     }

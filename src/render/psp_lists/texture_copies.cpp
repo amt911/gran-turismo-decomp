@@ -87,8 +87,8 @@ GT_FUNCTION(0x08B54728u, func_08B54728, Word, (Game &game, Ptr<Object_08B54720> 
 GT_FUNCTION(0x08B54730u, set_buffer_size_log2, Void, (Game &game, Ptr<Object_08B52308> self, u32 buffer, u32 width, u32 height)) {
     const u32 low = 32u - static_cast<u32>(std::countl_zero(width - 1u));
     const u32 high = 32u - static_cast<u32>(std::countl_zero(height - 1u));
-    self->f48[buffer].f7 = static_cast<u8>(high);
-    self->f48[buffer].f6 = static_cast<u8>(low);
+    self->buffers[buffer].f7 = static_cast<u8>(high);
+    self->buffers[buffer].f6 = static_cast<u8>(low);
 }
 
 // set_level_size_log2s(table, a, b): for entries 0 to 7 (8 bytes each) the bytes +78 and +79 take the bit lengths of a - 1 and b - 1

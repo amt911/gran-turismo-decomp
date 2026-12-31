@@ -525,8 +525,8 @@ GT_FUNCTION(0x089EDC38u, mGraphFace_enlist_class, Void, (Game &game, u32 phase, 
         const auto add = [&](Ptr<Object_089EDC38_pair_value_add> pair_value, Ptr<Object_08C0AAC4_2> slot, Ptr<Object_08C0AAA0> object, u32 text) {
             const u32 high = pair_value->f4;
             const u32 low = pair_value->f0;
-            slot->f0 = low;
-            slot->f4 = high;
+            slot->low = low;
+            slot->high = high;
             init_m(game, object, text, slot);
         };
         add(pointer_cast<Object_089EDC38_pair_value_add>(method_08C8D838), sp + 0x38, &g_08CF585C, text_08CA7E20);
@@ -546,16 +546,16 @@ GT_FUNCTION(0x089EDC38u, mGraphFace_enlist_class, Void, (Game &game, u32 phase, 
 // +0xA6C, n = word +0x264) times (float +0x258 - 1); the result is 1 for each whole width the target passes plus the fraction of
 // the one it falls in.
 GT_FUNCTION(0x089EDF44u, get_segment_position, Float, (Game &game, Ptr<Object_089E0570_1> object)) {
-    const s32 count = static_cast<s32>(object->f264);
+    const s32 count = static_cast<s32>(object->scale);
     const s32 widths = count - 1;
     float sum = 0.0f;
-    for (s32 index = 0; index < widths; ++index) sum = sum + object->fA6C[index];
+    for (s32 index = 0; index < widths; ++index) sum = sum + object->widths[index];
     const float mean = sum / static_cast<float>(count);
-    const float target = hot::psp_mul(mean, object->f258 - 1.0f);
+    const float target = hot::psp_mul(mean, object->scale_override - 1.0f);
     float result = 1.0f;
     float lower = 0.0f;
     for (s32 index = 0; index < widths; ++index) {
-        const float width = object->fA6C[index];
+        const float width = object->widths[index];
         const float upper = width + lower;
         if (target < upper) {
             result = result + (target - lower) / width;
@@ -653,7 +653,7 @@ GT_FUNCTION(0x089EE1E0u, load_point_data, Word, (Game &game, u32, u32 a1, s32 in
         checked = local_4;
     }
     if (checked == 0u) gt_core_null_object_check(game);
-    compute_segment_lengths(game, object, checked->f264);
+    compute_segment_lengths(game, object, checked->point_count);
     return gt_core_holder_destroy(game, &local_4);
 }
 
@@ -719,7 +719,7 @@ GT_FUNCTION(0x089EE49Cu, draw_series_by_style, Word, (Game &game, Ptr<Object_089
     const u32 temporary = frame.at(0x2Cu);
     GT_LOCAL(float, scratch, 8u);
 
-    const u32 method = object->method_table->f108;  // the first call's delay slot
+    const u32 method = object->method_table->callback;  // the first call's delay slot
     const u32 context_arg = func_08A06E94(game, pointer_cast<Object_08A06E94>(self), 0u);
     low_word_before(game, context_arg); call_address(game, method, {object, context_arg});
 
@@ -754,15 +754,15 @@ GT_FUNCTION(0x089EE49Cu, draw_series_by_style, Word, (Game &game, Ptr<Object_089
         ++slot;
     } while (index != 3u);
 
-    float scale = static_cast<float>(static_cast<s32>(self->f264));
-    if (self->f262 != 0u) scale = self->f258;
-    if (self->f230 == 1u) scale = get_segment_position(game, self);
+    float scale = static_cast<float>(static_cast<s32>(self->scale));
+    if (self->use_scale_override != 0u) scale = self->scale_override;
+    if (self->scale_mode == 1u) scale = get_segment_position(game, self);
     call_virtual(game, object, 0x110u, {object, (self->f1A0 >> 6) & 3u});
 
     const u32 point = frame.at(0x24u);
-    switch (self->f22C) {
+    switch (self->style) {
     case 0: {
-            const float level = self->f234;
+            const float level = self->level;
             const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
             const float first = scratch;
@@ -770,11 +770,11 @@ GT_FUNCTION(0x089EE49Cu, draw_series_by_style, Word, (Game &game, Ptr<Object_089
             const float second = scratch;
             put_float(game, point, first);
             put_float(game, frame.at(0x28u), second);
-            draw_line_strips(game, object, address_of(self->f268), count, point, temporary, level);
+            draw_line_strips(game, object, address_of(self->line_strips), count, point, temporary, level);
             break;
         }
     case 1: {
-            const float level = self->f234;
+            const float level = self->level;
             const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
             const float first = scratch;
@@ -782,18 +782,18 @@ GT_FUNCTION(0x089EE49Cu, draw_series_by_style, Word, (Game &game, Ptr<Object_089
             const float second = scratch;
             put_float(game, frame.at(0x1Cu), first);
             put_float(game, frame.at(0x20u), second);
-            draw_line_segments(game, object, address_of(self->f268), count, frame.at(0x1Cu), temporary, level);
+            draw_line_segments(game, object, address_of(self->line_strips), count, frame.at(0x1Cu), temporary, level);
             break;
         }
     case 2: {
-            const float level = self->f234;
+            const float level = self->level;
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
             const float first = scratch;
             get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
             const float second = scratch;
             put_float(game, frame.at(0x14u), first);
             put_float(game, frame.at(0x18u), second);
-            draw_thick_polyline(game, object, address_of(self->f268), frame.at(0x14u), temporary, scale, level, self->f248, self->f24C, self->f250, self->f254);
+            draw_thick_polyline(game, object, address_of(self->line_strips), frame.at(0x14u), temporary, scale, level, self->f248, self->f24C, self->f250, self->f254);
             break;
         }
     case 3: {
@@ -805,7 +805,7 @@ GT_FUNCTION(0x089EE49Cu, draw_series_by_style, Word, (Game &game, Ptr<Object_089
             const float second = scratch;
             put_float(game, frame.at(0x0Cu), first);
             put_float(game, frame.at(0x10u), second);
-            draw_scaled_points(game, object, address_of(self->f268), count, frame.at(0x0Cu));
+            draw_scaled_points(game, object, address_of(self->line_strips), count, frame.at(0x0Cu));
             break;
         }
     default: break;
@@ -898,7 +898,7 @@ GT_FUNCTION(0x089EF234u, func_089EF234, Word, (Game &game)) {
 GT_FUNCTION(0x089EF278u, mGraphFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
-    const u32 set_name = self->method_table->f108;
+    const u32 set_name = self->method_table->registration_method;
     String_from_text(game, text, text_08CA7EB4, frame.at(1u));
     call_address(game, set_name, {self, text});
     const u32 data = word(game, text);

@@ -97,17 +97,17 @@ GT_FUNCTION(0x088C66E4u, advance_position_by_angle_error, Float, (Game &game, Pt
 // lower one to a3. Returns 1 below the first key, 2 at or above the last, 3 when found, 0 otherwise.
 GT_FUNCTION(0x088C6B34u, find_key_interval, Word, (Game &game, Ptr<Object_088C6B34> table, u32 start, Ptr<Object_088C6B34_2> upper_out, Ptr<Object_088C6B34_3> lower_out, float value)) {
     GT_FRAME(0x40u);
-    const u32 count = table->f0;
+    const u32 count = table->count;
     const Ptr<Object_088C6B34_first_record> first_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), 0u);
     if (value < first_record->f14) {
-        lower_out->f0 = count - 1u;
+        lower_out->index = count - 1u;
         upper_out->f0 = 0u;
         return 1u;
     }
     const u32 final_index = count - 1u;
     const Ptr<Object_088C6B34_final_record> final_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), final_index);
     if (final_record->f14 <= value) {
-        lower_out->f0 = final_index;
+        lower_out->index = final_index;
         upper_out->f0 = 0u;
         return 2u;
     }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088C6B34u, find_key_interval, Word, (Game &game, Ptr<Object_088C6B
                 if (!(value < lower_record->f14)) {
                     const Ptr<Object_088C6B34_upper_record> upper_record = func_088C50C4(game, pointer_cast<Object_088C50C4>(table), upper);
                     if (!(upper_record->f14 <= value)) {
-                        lower_out->f0 = lower;
+                        lower_out->index = lower;
                         upper_out->f0 = upper;
                         return 3u;
                     }
@@ -148,11 +148,11 @@ GT_FUNCTION(0x088C75C4u, relocate_and_rotate_records, Void, (Game &game, Ptr<Obj
     if (applied != 0u) {
         return;
     }
-    const Ptr<u32> base = object->f18;
-    u32 count = object->f14;
+    const Ptr<u32> base = object->array;
+    u32 count = object->count;
     object->f4 = amount;
     Ptr<u32> slot = base + amount;
-    object->f18 = slot;
+    object->array = slot;
     if (count == 0u) {
         return;
     }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x088C75C4u, relocate_and_rotate_records, Void, (Game &game, Ptr<Obj
                     ++record;
                 } while (records != done);
             }
-            count = object->f14;
+            count = object->count;
         }
         ++index;
         ++slot;
@@ -302,7 +302,7 @@ GT_FUNCTION(0x088CB668u, compute_placement_position, Void, (Game &game, Ptr<Obje
     put(game, request, 3u);
     put(game, request + 0xCu, 0u);
     put(game, request + 0x14u, 0u);
-    const u32 state_method = state->f0->f1C;
+    const u32 state_method = state->method_table->f1C;
     const float lift = float_at(game, frame.at(0x4u));
     const u32 inner = call_pointer(game, state_method, {state, variant, kind, state}).v0;
     call_virtual(game, inner, 0x8u, {inner, self->state, request});

@@ -35,7 +35,7 @@ GT_FUNCTION(0x08ABC5B0u, query_held_object_with_value, Word, (Game &game, Ptr<Ob
 // Calls slot +0x28 on the first word of self; a null self returns untouched and a zero first word returns with v0 = 0.
 GT_FUNCTION(0x08ABCC1Cu, stop_handle_immediately, Void, (Game &game, Ptr<Object_08ABCC1C> self)) {
     if (self == 0u) return;
-    const Ptr<Object_08ABCC1C_child> child = self->f0;
+    const Ptr<Object_08ABCC1C_child> child = self->child;
     if (child == 0u) return;
     const Ptr<Object_08ABCC1C_table> table = child->f0;
     call_address(game, table->f28, {child, self});
@@ -87,12 +87,12 @@ GT_FUNCTION(0x08ABF30Cu, Class_08CD6390_construct_2, Void, (Game &game, Ptr<Obje
     for (u32 row = 0u; row < 0x10u; ++row) {
         for (u32 column = 0u; column < 4u; ++column) put(game, table + 0x10u * row + 4u * column, 0u);
     }
-    const Ptr<Object_08ACD7F4_1> tail = address_of(table->f100);
+    const Ptr<Object_08ACD7F4_1> tail = address_of(table->tail);
     LightMutex_create(game, tail);
     construct_empty(game, self + 0x144u);
-    self->pools.f100.channel.first_node = 0u;
+    self->pools.tail.channel.first_node = 0u;
     gt_libc_page_heap_heap_lock(game, tail);
-    for (u32 row = 0u; row < 0x10u; ++row) table->f0[row].f0 = value;
+    for (u32 row = 0u; row < 0x10u; ++row) table->slots[row].capacity = value;
     frame.close();
     gt_libc_page_heap_heap_unlock(game, tail);
 }
@@ -117,8 +117,8 @@ GT_FUNCTION(0x08ABF7ECu, unlink_node_2, Void, (Game &game, Ptr<Object_08ABF6E0> 
     } else {
         header->f8 = word(game, node + 0x18u);
     }
-    nodes->f18[index].f0 = 0u;
-    nodes->f18[index].f4 = 0u;
+    nodes->nodes[index].f0 = 0u;
+    nodes->nodes[index].f4 = 0u;
 }
 
 // Tail-calls 0x08B221B4 with the pointer at self+0x58, or returns 0 when it is null.

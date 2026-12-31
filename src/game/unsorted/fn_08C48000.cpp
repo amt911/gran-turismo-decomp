@@ -108,8 +108,8 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, Ptr<Object_08C48CDC> 
         return offset < 0 ? static_cast<u32>(offset) : word(game, frame.at(0x14u));
     };
     Ptr<Object_08C46DA4> node = first_c;
-    if (self->fC != 0u) {
-        forward_with_short_argument(game, self->fC, index_of(first_c), self, second_b);
+    if (self->member_slot != 0u) {
+        forward_with_short_argument(game, self->member_slot, index_of(first_c), self, second_b);
     }
     const Ptr<Object_08AFD524> current = word(game, frame.at(0x18u));  // read again after the call above
     put(game, frame.at(0x1Cu), current);  // the step call's delay slot
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, Ptr<Object_08C48CDC> 
             node = next;
         }
     }
-    const u32 end_index = self->f8 == 0u ? 0xFFFFFFFFu : base_of(self->f8);
+    const u32 end_index = self->index == 0u ? 0xFFFFFFFFu : base_of(self->index);
     forward_with_short_argument(game, node, end_index, self, node);
 }
 
@@ -644,8 +644,8 @@ GT_FUNCTION(0x08C4B014u, fill_halfword_pair_range, Void, (Game &game, Ptr<Object
     while (dest != end) {
         const u32 answer = source->f0;
         const u32 value = source->f2;
-        dest->f0 = answer;
-        dest->f2 = value;
+        dest->first_half = answer;
+        dest->second_half = value;
         ++dest;
     }
 }

@@ -39,8 +39,8 @@ GT_FUNCTION(0x088C8330u, draw_textured_strips, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x10u);
     if (self->f4 == 0u) return 0u;
     if (self->f8 == 0u) return 0u;
-    if (self->f0 == 0u) return 0u;
-    const u32 index = self->fC;
+    if (self->table == 0u) return 0u;
+    const u32 index = self->index;
     if (static_cast<s32>(index) < 0) return index;
     render::leave_switches(game, 0x481u);
     render::enable(game, 0x6Fu);
@@ -64,15 +64,15 @@ GT_FUNCTION(0x088C8330u, draw_textured_strips, Word, (Game &game, Ptr<Object_088
     render::flush_texture(game);
     render::set_blend(game, 0x400u, 0x302u, 0x303u);
     render::enable(game, 2u);
-    const u32 current = self->fC;
-    const Ptr<Object_088C8330_table> table = self->f0;
+    const u32 current = self->index;
+    const Ptr<Object_088C8330_table> table = self->table;
     const u32 entries = table->f18;
     const u32 entry = (((current << 2) + (current << 4)) - current) << 3;
     func_08AF6CE0(game, entries + entry);
     float value = self->fC4;
     if (0.0f <= value) {
-        draw_sprite_quad(game, self, address_of(self->f44), 1u);
-        draw_sprite_quad(game, self, address_of(self->f84), 0u);
+        draw_sprite_quad(game, self, address_of(self->quad_one), 1u);
+        draw_sprite_quad(game, self, address_of(self->quad_zero), 0u);
         value = self->fC4;
     }
     if (0.0f <= value && self->f148 < 0.0f) {
@@ -410,10 +410,10 @@ GT_FUNCTION(0x088C98F0u, copy_vector_as_point_2, Void, (Game &game, Ptr<Vector3>
     const float y = source->y;
     const float z = source->z;
     const float w_component = 1.0f;
-    dest->fC = bits_of(w_component);
-    dest->f0 = bits_of(x);
-    dest->f4 = bits_of(y);
-    dest->f8 = bits_of(z);
+    dest->w_component = bits_of(w_component);
+    dest->x_component = bits_of(x);
+    dest->y_component = bits_of(y);
+    dest->z_component = bits_of(z);
 }
 
 // Graphics pass of the object (self) with context: sets up the render state, draws each of its stages with two images and,
@@ -421,13 +421,13 @@ GT_FUNCTION(0x088C98F0u, copy_vector_as_point_2, Void, (Game &game, Ptr<Vector3>
 GT_FUNCTION(0x088C9F48u, draw_stage_sprites, Word, (Game &game, Ptr<Object_088C9918> self, u32 context)) {
     GT_FRAME(0x30u);
     if (self->fC == 0u || self->f10 == 0u) return 0u;
-    const u32 ready = self->f14;
+    const u32 ready = self->ready_count;
     if (ready == 0u) return 0u;
-    const Ptr<Object_088C9F48_first_owner> resources = self->f18;
+    const Ptr<Object_088C9F48_first_owner> resources = self->resources;
     if (resources == 0u) return ready;
-    const s32 first_image = signed_of(self->f1C);
+    const s32 first_image = signed_of(self->first_image);
     if (first_image < 0) return static_cast<u32>(first_image);
-    const s32 second_image = signed_of(self->f20);
+    const s32 second_image = signed_of(self->second_image);
     if (second_image < 0) return static_cast<u32>(second_image);
     if (func_08AF6D14(game, pointer_cast<Object_08AF6D14>(resources)) == 0u) return 0u;
 
@@ -453,25 +453,25 @@ GT_FUNCTION(0x088C9F48u, draw_stage_sprites, Word, (Game &game, Ptr<Object_088C9
     render::set_blend(game, 0x400u, 0x302u, 0x303u);
     render::enable(game, 2u);
 
-    for (s32 index = 0; index < signed_of(self->f28); ++index) {
+    for (s32 index = 0; index < signed_of(self->row_count); ++index) {
         const u32 stage = self + static_cast<u32>(index) * 0x108u;
-        const u32 first = self->f1C;
-        const Ptr<Object_088C9F48_first_owner> first_owner = self->f18;
+        const u32 first = self->first_image;
+        const Ptr<Object_088C9F48_first_owner> first_owner = self->resources;
         const Ptr<Object_08AF6CE0> first_array = first_owner->f18;
         func_08AF6CE0(game, first_array + first * 152u);
-        draw_sprite_quad_2(game, self, address_of(self->f60[index]), 0u);
+        draw_sprite_quad_2(game, self, address_of(self->sprite_quads[index]), 0u);
         draw_sprite_quad_2(game, self, stage + 0xA0u, 1u);
-        const u32 second = self->f20;
-        const Ptr<Object_088C9F48_first_owner> second_owner = self->f18;
+        const u32 second = self->second_image;
+        const Ptr<Object_088C9F48_first_owner> second_owner = self->resources;
         const Ptr<Object_08AF6CE0> second_array = second_owner->f18;
         func_08AF6CE0(game, second_array + second * 152u);
         draw_sprite_quad_2(game, self, stage + 0xE0u, 0u);
         draw_sprite_quad_2(game, self, stage + 0x120u, 1u);
     }
 
-    const s32 extra_index = self->f24;
+    const s32 extra_index = self->extra_index;
     if (extra_index >= 0) {
-        const Ptr<Object_08AF6CE0> array = self->f18->f18;
+        const Ptr<Object_08AF6CE0> array = self->resources->f18;
         func_08AF6CE0(game, array + static_cast<u32>(extra_index) * 152u);
         render::set_blend(game, 0x400u, 0x302u, 1u);
         draw_quad_rows(game, self, context);
@@ -953,7 +953,7 @@ GT_FUNCTION(0x088CBEB0u, wrap_angles_and_steps, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088CB668_state> source = self->state;
-        period = call_pointer(game, source->f0->f14, {source}).f0;
+        period = call_pointer(game, source->method_table->f14, {source}).f0;
     }
     for (const u32 offset : {1504u, 1508u, 1512u}) {
         float angle = float_at(game, self + offset);

@@ -62,7 +62,7 @@ void build_slot_table(Game &game, u32 self, u32 first, u32 slots, u32 count_word
 GT_FUNCTION(0x0881A8C0u, get_color_owned_count, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 offset)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0881A8C0_record> record = get_car_record(game, first, second, third, fourth);
-    return record->f2[offset] & 0xFu;
+    return record->color_counts[offset] & 0xFu;
 }
 
 // With a child at this + 0x18, tail-calls 0x0893AD80(child) with the same output pointers; without one, writes zero
@@ -92,13 +92,13 @@ GT_FUNCTION(0x088AA698u, destroy_both_members, Void, (Game &game, Ptr<Object_088
 // tail-calls 0x08B28D34 on self + 0x20.
 GT_FUNCTION(0x088B07B8u, init_list_and_lock, Void, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
-    RecursiveLock_reset(game, address_of(self->f20));
+    RecursiveLock_reset(game, address_of(self->lock));
 }
 
 // Same list-head setup as 0x088B07B8 and the same tail call on self + 0x20.
 GT_FUNCTION(0x088B07E8u, init_list_and_lock_2, Word, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
-    return RecursiveLock_reset(game, address_of(self->f20));
+    return RecursiveLock_reset(game, address_of(self->lock));
 }
 
 // Bounds-checks index against the signed +8 count and index >= 0, then returns the low word of the accumulator

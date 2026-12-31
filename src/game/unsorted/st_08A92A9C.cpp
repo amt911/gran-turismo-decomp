@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A92A9Cu, hClass_insert_entries_from_head_node, Void, (Game &game
 GT_FUNCTION(0x08A92DF8u, hClass_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(0x4u);
-    const u32 virtual_call = object->method_table->f108;
+    const u32 virtual_call = object->method_table->registration_method;
     String_from_text(game, text, text_08CB1FDC, frame.at(0x1u));
     call_address(game, virtual_call, {object, text});
     const u32 data = word(game, text);

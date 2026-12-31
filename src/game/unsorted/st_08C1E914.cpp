@@ -104,7 +104,7 @@ GT_FUNCTION(0x08C22B54u, Class_08CD2D40_concatenate_element_strings, Void, (Game
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
-    const s32 count = signed_of(self->count.f0);
+    const s32 count = signed_of(self->count.count);
     local_10 = &g_empty_string_table;
     if (count > 0) {
         s32 index = 0;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C22B54u, Class_08CD2D40_concatenate_element_strings, Void, (Game
                 release_string_202(game.rt, game.ctx, local_C, frame.at(2u));
                 release_string_202(game.rt, game.ctx, local_8, frame.at(1u));
             }
-        } while (index < signed_of(self->count.f0));
+        } while (index < signed_of(self->count.count));
     }
     StringObject_make(game, &local_4.holder, &local_10);
     func_08A61584(game, target, &local_4);

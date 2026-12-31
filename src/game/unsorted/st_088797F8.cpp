@@ -47,27 +47,27 @@ GT_FUNCTION(0x088797F8u, set_node_floats_from_text, Void, (Game &game, Ptr<Objec
 // and +0x14 again, and clears +0x366.
 GT_FUNCTION(0x0887C3ACu, flush_queued_entries, Word, (Game &game, Ptr<Object_0887C3AC> object)) {
     GT_FRAME(0x20u);
-    if (object->f364 > 0) {
+    if (object->entry_count > 0) {
         u32 entry = object + 0xCu;
-        for (s32 done = 0; done < object->f364; ++done) {
-            const Ptr<Object_0887C3AC_owner> owner = object->f0;
+        for (s32 done = 0; done < object->entry_count; ++done) {
+            const Ptr<Object_0887C3AC_owner> owner = object->owner;
             const u32 target = owner->f0->f20;
             call_pointer(game, target, {owner, entry});
             entry += 0xCu;
         }
     }
-    const s32 span_count = object->f366;
-    object->f364 = 0u;
+    const s32 span_count = object->span_count;
+    object->entry_count = 0u;
     u32 returned = static_cast<u32>(span_count);
     if (span_count > 0) {
         u32 record = object;
         u32 span = object + 0x12Cu;
-        for (s32 done = 0; done < object->f366; ++done) {
+        for (s32 done = 0; done < object->span_count; ++done) {
             const u32 first = word(game, record + 0x128u);
             const u32 result = call_virtual(game, first, 0x10u, {first}).v0;
             const u32 second = word(game, record + 0x128u);
             call_virtual(game, second, 0x14u, {second, word(game, record + 0x124u)});
-            const Ptr<Object_0887C3AC_owner> owner = object->f0;
+            const Ptr<Object_0887C3AC_owner> owner = object->owner;
             call_virtual(game, owner, 0x24u, {owner, word(game, record + 0x128u), span});
             span += 0xCu;
             const u32 third = word(game, record + 0x128u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0887C3ACu, flush_queued_entries, Word, (Game &game, Ptr<Object_088
         }
         returned = 0u;  // the failed `done < count` test
     }
-    object->f366 = 0u;
+    object->span_count = 0u;
     return returned;
 }
 

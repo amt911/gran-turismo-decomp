@@ -34,11 +34,11 @@ GT_FUNCTION(0x08AAE288u, Class_08CD5618_clear_tree, Void, (Game &game, Ptr<Objec
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const Ptr<Object_08C2AE10> head = address_of(self->tree);
     const u32 tail = self + 0x28u;
-    destroy_class_list_subtree(game, head, head->f8);
+    destroy_class_list_subtree(game, head, head->subtree);
     head->f10 = tail;
     head->f14 = 0u;
     head->fC = tail;
-    head->f8 = 0u;
+    head->subtree = 0u;
 }
 
 // Takes the object at source + 0xC (null when that is null or its word(+4) is 0), stores it in a stack slot and passes

@@ -67,8 +67,8 @@ GT_FUNCTION(0x08C5068Cu, Class_08CDA8F8_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_08B379E0_owner> owner = self->owner;
         self->method_table = methods_08CDA8F8;
         if (owner != 0u) {
-            const u32 count = owner->f4 - 1u;
-            owner->f4 = count;
+            const u32 count = owner->use_count - 1u;
+            owner->use_count = count;
             if (count == 0u) call_virtual(game, owner, 4u, {owner});
         }
     }
@@ -83,8 +83,8 @@ GT_FUNCTION(0x08C506E8u, Class_08CDA8E8_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_08B380C4_object> owner = self->f4;
         self->method_table = methods_08CDA8F8;
         if (owner != 0u) {
-            const u32 count = owner->f4 - 1u;
-            owner->f4 = count;
+            const u32 count = owner->reference_count - 1u;
+            owner->reference_count = count;
             if (count == 0u) call_virtual(game, owner, 4u, {owner});
         }
     }
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08C50D0Cu, Class_08CDA908_destroy_2, Word, (Game &game, Ptr<Object
     const Ptr<Object_08B379E0_owner> owner = self->owner;
     self->method_table = methods_08CDA8F8;
     if (owner == 0u) return methods_08CDA8F8;
-    const u32 count = owner->f4 - 1u;
-    owner->f4 = count;
+    const u32 count = owner->use_count - 1u;
+    owner->use_count = count;
     if (count != 0u) return count;
     const u32 destructor = owner->f0->f4;
     low_word_before(game, owner->f0);
@@ -143,8 +143,8 @@ GT_FUNCTION(0x08C50D4Cu, Class_08CDA908_destroy_and_free_2, Void, (Game &game, P
         const Ptr<Object_08B379E0_owner> owner = self->owner;
         self->method_table = methods_08CDA8F8;
         if (owner != 0u) {
-            const u32 count = owner->f4 - 1u;
-            owner->f4 = count;
+            const u32 count = owner->use_count - 1u;
+            owner->use_count = count;
             if (count == 0u) call_virtual(game, owner, 4u, {owner});
         }
     }

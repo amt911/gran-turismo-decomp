@@ -86,7 +86,7 @@ GT_FUNCTION(0x088DC1F0u, ensure_pending_object_ready, Word, (Game &game, Ptr<Obj
                 func_088E49D0(game, released, value);
                 object->race_session.channel.node.f4 = 0u;
             } else {
-                set_callbacks_and_contexts(game, object->race_session.channel.node.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->lock.channel.node.f8.f0);
+                set_callbacks_and_contexts(game, object->race_session.channel.node.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->lock.channel.node.f8.count);
                 func_088E4B34(game, object->race_session.channel.node.f4, 0x088DC128u, object);
                 const Ptr<Object_08891080_2> owner = word(game, object + 0x148u);
                 const Ptr<Object_088DE24C_2> finished = object->race_session.channel.node.f4;

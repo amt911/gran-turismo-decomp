@@ -36,7 +36,7 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
     for (Ptr<Object_088676F0_begin> item = begin; item != end; ++item) {
         const s32 remaining = (signed_of(end - begin) >> 3) - processed;
         const float value = item->f0;
-        const u32 payload = item->f4;
+        const u32 payload = item->payload;
         float weight = (std::fabs(value) - 100.0f) * -0.01f + 1.0f;
         if (weight < 0.0f) {
             weight = 0.0f;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
         if (remaining >= 4) weight = 0.0f;
         const float current = self->voice_weights[payload];
         self->voice_weights[payload] = current + (weight - current) * 0.08f;
-        voices->f0 += 1u;
+        voices->voice_count += 1u;
         const float level = self->voice_weights[payload];
         ++processed;
         if (level <= 0.0f) continue;
@@ -56,8 +56,8 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
         const u32 object = get_slot_selected_object(game, self->f5AC, payload);
         if (object == 0u) continue;
         const u32 slot = counter->f0;
-        base->f22C4[slot] = self->voice_weights[payload];
-        base->f22F4[slot] = payload;
+        base->slot_voice_weights[slot] = self->voice_weights[payload];
+        base->slot_payloads[slot] = payload;
         const u32 opening = call_virtual(game, object, 0x50u, {object}).v0;
         set_long_text(game, base, counter->f0, opening);
         const u32 closing = call_virtual(game, object, 0x54u, {object}).v0;

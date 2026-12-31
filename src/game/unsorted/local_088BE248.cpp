@@ -65,7 +65,7 @@ GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_
     init_static_float(game, data_steering_angle_init_2, &g_08CE30B4, 0x3F060A92u);
     const Ptr<Object_088BC9A8> pair = address_of(self->f4);
     const Ptr<Object_088BB57C> extra = self->state;
-    const float lean = pair->scale_object->f6C4;
+    const float lean = pair->scale_object->limit;
     s32 sign = 1;
     float value = 0.0f;
     bool skip_all = false; // |lean| small: the result is the clamp of 0
@@ -86,7 +86,7 @@ GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_
                 const u32 kind = u8_at(game, second + stride_280(i) + 0x159u);
                 const Ptr<Object_088BE248_r> entry = get_slot_by_row_and_column(game, pair->car_record, i, kind);
                 ++entries;
-                average_fB8 = average_fB8 + entry->fB8;
+                average_fB8 = average_fB8 + entry->steering_angle;
             }
             if (entries != 0u) average_fB8 = average_fB8 / static_cast<float>(static_cast<s32>(entries));
             const Ptr<Object_088BC31C_scale_object> second = pair->scale_object;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_
             if (amount != 0.0f) {
                 value = amount + offset;
             } else {
-                const float second_y = second->f6D0, second_x = second->f6CC;
+                const float second_y = second->second_y, second_x = second->second_x;
                 const float input_x = input->x, input_y = input->y;
                 const float second_squared = hot::psp_mul(second_x, second_x) + hot::psp_mul(second_y, second_y);
                 const float input_squared = hot::psp_mul(input_x, input_x) + hot::psp_mul(input_y, input_y);
@@ -119,15 +119,15 @@ GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_
                 const Ptr<Object_088BC31C_scale_object> after_length = pair->scale_object;
                 float minus_sine;
                 if (second_length < float_of(0x3FB1C71Du)) {
-                    compute_sine_cosine(game, stack + 8u, stack + 0xCu, after_length->f704);
+                    compute_sine_cosine(game, stack + 8u, stack + 0xCu, after_length->angle);
                     const float sine = float_at(game, stack + 8u);
                     const float cosine = float_at(game, stack + 0xCu);
                     minus_sine = -sine;
                     put_float(game, stack + 4u, cosine);
                     put_float(game, stack, minus_sine);
                 } else {
-                    const float minus_x = -after_length->f6CC;
-                    const float y = after_length->f6D0;
+                    const float minus_x = -after_length->second_x;
+                    const float y = after_length->second_y;
                     const float angle = compute_arctangent2(game, minus_x, y);
                     compute_sine_cosine(game, stack, stack + 4u, angle);
                     minus_sine = -float_at(game, stack);
@@ -138,16 +138,16 @@ GT_FUNCTION(0x088BE248u, compute_steering_angle, Float, (Game &game, Ptr<Object_
                 const Ptr<Object_088BC31C_scale_object> current = pair->scale_object;
                 const float minus_twice_length = hot::psp_mul(second_length, float_of(0xC0000000u));
                 const float x_part = hot::psp_mul(raw_x, float_at(game, stack + 4u));
-                const float lean_now = current->f6C4;
+                const float lean_now = current->limit;
                 const float across = x_part - y_part;
                 float rate = hot::psp_mul(across, minus_twice_length) / input_squared;
                 if (lean_now < 0.0f) rate = -rate;
                 const Ptr<Object_088BB4B8_1> switch_object = self->settings;
                 const Ptr<Object_088BB664_1> gain_object = self->point;
-                const float threshold = current->f6F8;
+                const float threshold = current->vector_y;
                 float gain = gain_object->gain;
                 if (switch_object->f2 != 0u) {
-                    const float difference = current->f6B0 - average_fB8;
+                    const float difference = current->steering_angle - average_fB8;
                     float share = -difference / average_fB8;
                     bool check_direction = true;
                     if (1.0f < share) {

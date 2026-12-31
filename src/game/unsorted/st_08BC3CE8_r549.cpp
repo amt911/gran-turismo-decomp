@@ -182,11 +182,11 @@ GT_FUNCTION(0x08BD837Cu, replace_keyed_entry_object, Void, (Game &game, Ptr<Obje
     const u32 fresh = word(game, frame.at(4u));
     const Ptr<Object_08BC728C_slot> slot = address_of(node->slot);
     if (fresh != 0u) count_up(game, fresh + 8u);
-    const u32 previous = slot->f0;
+    const u32 previous = slot->previous_value;
     if (previous != 0u && count_down(game, previous + 8u)) {
         call_virtual(game, previous, 0xCu, {previous, 1u});
     }
-    slot->f0 = fresh;
+    slot->previous_value = fresh;
     const u32 result_block = word(game, frame.at(4u));
     out->f0 = local_0;
     out->f4 = result_block;

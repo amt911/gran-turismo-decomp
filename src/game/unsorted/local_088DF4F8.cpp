@@ -22,7 +22,7 @@ GT_FUNCTION(0x088DF4F8u, run_slot_setup_task, Word, (Game &game, Ptr<Object_088D
     GT_FRAME(0x20u);
     const u32 index = record->f0;
     const Ptr<Object_08865F04_2> session = record->f4;
-    const Ptr<Object_088E7E94> slot = address_of(session->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> slot = address_of(session->slot_table->entries[index]);
     const Ptr<Object_08ACD7F4_1> queue = session + 0xF0u;
     while (slot->busy_flag != 0u) {
         const u32 status = query_exit_game_flag(game);

@@ -344,11 +344,11 @@ GT_FUNCTION(0x08946698u, func_08946698, Void, (Game &game, Ptr<u8> self)) {
 // 4, v or 0 for -1), and the byte +0x0 = 1.
 GT_FUNCTION(0x089466A0u, load_parameters_once, Void, (Game &game, Ptr<Object_089426C4_5> self, u32 value_or_none, u32 force)) {
     const u32 value = value_or_none == 0xFFFFFFFFu ? 0u : value_or_none;
-    if ((force & 255u) == 0u && self->f0 != 0u) return;
+    if ((force & 255u) == 0u && self->is_loaded != 0u) return;
     GT_FRAME(0x10u);
-    (void)load_settings_ratios(game, address_of(self->f29C));
-    (void)convert_raw_parameter_tables(game, address_of(self->f4), value);
-    self->f0 = 1u;
+    (void)load_settings_ratios(game, address_of(self->settings_ratios));
+    (void)convert_raw_parameter_tables(game, address_of(self->parameter_record), value);
+    self->is_loaded = 1u;
 }
 
 GT_FUNCTION(0x08946708u, func_08946708, Word, (Game &)) {
@@ -538,7 +538,7 @@ GT_FUNCTION(0x08946D80u, update_drive_and_slope_forces, Void, (Game &game, Ptr<C
         for (u32 i = 0u; i < 4u; ++i) {
             const Ptr<Object_08946D80_wheel> wheel = get_indexed_state_member(game, self, i);
             const Ptr<Object_0893CF04_normal> normal = func_0893C780(game, self, i);
-            const float nz = normal->f20, ny = normal->f1C, nx = normal->f18;
+            const float nz = normal->z, ny = normal->y, nx = normal->x;
             const float term = hot::psp_mul(hot::psp_mul(nx, ny), car->forward.x) + hot::psp_mul(hot::psp_mul(-nz, ny), car->forward.y) +
                                hot::psp_mul(hot::psp_mul(ny, ny) - 1.0f, car->forward.z);
             wheel->fA0 = term;
@@ -669,7 +669,7 @@ GT_FUNCTION(0x08946EC0u, compute_wheel_drive_forces, Void, (Game &game, Ptr<Car>
         const u32 axle = index >> 1;
         const Ptr<Object_0893BB3C_wheel> wheel = wheel_of(index);
         const Ptr<Object_08946EC0_contact> contact = get_indexed_member(game, car, index);
-        const u32 slot = u8_at(game, state + axle * 24u + wheel->fE9 + 0x1318u);
+        const u32 slot = u8_at(game, state + axle * 24u + wheel->column_index + 0x1318u);
         contact->f20 = slot % 3u;
         const Ptr<Object_0894268C_result> tyre = address_of(state->tyres[slot]);
         contact->f21 = (u32(tyre->f251) << 1) | u32(tyre->f250);
@@ -677,7 +677,7 @@ GT_FUNCTION(0x08946EC0u, compute_wheel_drive_forces, Void, (Game &game, Ptr<Car>
         const float shaped = func_08946C58(game, state, index, force);
         force = hot::psp_mul(force, evaluate_curve_at(game, address_of(tyre->f224), shaped));
         const Ptr<Object_08946EC0_geometry> geometry = func_0893C780(game, car, index);
-        if ((geometry->f2F & 0x40u) != 0u) force = hot::psp_mul(force, car->world->parameters_and_tables.f4.f144);
+        if ((geometry->f2F & 0x40u) != 0u) force = hot::psp_mul(force, car->world->parameters_and_tables.parameter_record.f144);
         if (grip_scaled) force = hot::psp_mul(force, wheel->f5C);
         if (use_side) force = hot::psp_mul(force, wheel->fA8);
         force = hot::psp_mul(force, state->f1350[axle]);
@@ -696,7 +696,7 @@ GT_FUNCTION(0x08946EC0u, compute_wheel_drive_forces, Void, (Game &game, Ptr<Car>
         const float shift = hot::psp_mul(camber, hot::psp_mul(state->vehicle_state.fB8[axle], 0.5f));
         contact->f14 = even ? contact->f14 - shift : shift + contact->f14;
         const float curve = evaluate_curve_at(game, address_of(state->steering_curve[axle]), steer);
-        wheel->f58 = hot::psp_mul(curve, hot::psp_mul(force, tyre->f8[wheel->fE9]));
+        wheel->f58 = hot::psp_mul(curve, hot::psp_mul(force, tyre->f8[wheel->column_index]));
     }
 }
 

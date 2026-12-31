@@ -89,10 +89,10 @@ GT_FUNCTION(0x0888B980u, Class_08CC1B78_post_message_nineteen, Word, (Game &game
 GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0889B810> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0xA0u);
-    const Ptr<Object_0889B810_holder> holder = self->f58;
+    const Ptr<Object_0889B810_holder> holder = self->holder;
     put(game, frame.at(0x50u), flag);
     if (holder == 0u) return;
-    const Ptr<Object_0889B810_list> list = holder->f10;
+    const Ptr<Object_0889B810_list> list = holder->list;
     if (list == 0u) return;
     const Ptr<Object_088853F0_1> objects = self->fB88;
     if (objects == 0u) return;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0
     put(game, record + 4u, owner);
     put(game, record + 8u, 0u);
     owner->bytecode = record;
-    s32 count = list->f38;
+    s32 count = list->count;
     // The flag is read back from the frame: the calls above can write over it.
     const Ptr<Object_0889B810> flag_slot = count > 0 ? Ptr<Object_0889B810>(self + word(game, frame.at(0x50u)) * 4u) : self;
     u32 offset = 0u;
@@ -125,10 +125,10 @@ GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0
         const Ptr<Vector3> entry = entries + (static_cast<u32>(index) & 3u) * 0x10u;
         const float height = entry->x;
         if (height <= 0.0f) continue;
-        const Ptr<Object_0889B810_element> element = list->f3C + offset;
+        const Ptr<Object_0889B810_element> element = list->elements + offset;
         render::push_matrix(game);
-        render::translate(game, element->f0, element->f4, element->f8);
-        const float raw = compute_arccosine_checked(game, element->f10);
+        render::translate(game, element->position_x, element->position_y, element->position_z);
+        const float raw = compute_arccosine_checked(game, element->cosine);
         const float angle = psp_mul(raw, 180.0f) / float_of(0x40490FDBu) - 90.0f;
         const float other = compute_arctangent2_checked(game, element->fC, element->f14);
         render::rotate_y(game, psp_mul(other, 180.0f) / float_of(0x40490FDBu));
@@ -148,7 +148,7 @@ GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0
         run_one_or_all_track_entries(game, self->fB88, flag_slot->fB8C, 0u, 0u);
         render::enable(game, 0x6Du);
         render::pop_matrix(game);
-        count = list->f38;
+        count = list->count;
     }
     owner->bytecode = 0u;
     put(game, record, methods_08CC2260);

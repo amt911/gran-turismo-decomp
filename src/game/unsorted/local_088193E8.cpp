@@ -56,7 +56,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088193E8_vtable> vtable = Ptr<Object_088193E8_object_v2>(object)->f0;
-    const u32 key = call_pointer(game, vtable->f3C, {object}).v0;
+    const u32 key = call_pointer(game, vtable->key_method, {object}).v0;
     const Ptr<Object_08817934> entry = get_record_at_index(game, owner, key);
     bool found = entry != 0u;
     if (found) found = get_entry_for_kind(game, entry) != 0u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         own_release_block(game, temp, sp + 0x8u);
     }
 
-    const u32 kind = entry->f4;
+    const u32 kind = entry->kind;
     if (kind == 1u) {
         record = record_checked(game, sp);
         {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             }
         }
         record = record_checked(game, sp);
-        const u32 label = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_mcalendar_garage_event_map), entry->f5);
+        const u32 label = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_mcalendar_garage_event_map), entry->label_key);
         {
             u32 temp = sp + 0x7Cu;
             Ptr<u32> slot = sp + 0x80u;
@@ -245,7 +245,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         record = record_checked(game, sp);
         {
             Ptr<u32> slot = sp + 0x60u;
-            u32 value = entry->f5;
+            u32 value = entry->label_key;
             adhoc_new_integer_object(game, slot, value);
             {
                 const Ptr<Object_08B8A03C> vec = address_of(record->interface_objects[1u]);
@@ -434,7 +434,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             }
         }
         record = *record_slot;
-        const u32 subtype = entry->f5;
+        const u32 subtype = entry->label_key;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 label = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_mcalendar_run_course_event_map), subtype);
         {
@@ -500,7 +500,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         if (subtype == 3u) {
             const Ptr<u32> temp = sp + 0x98u;
-            adhoc_new_integer_object(game, temp, entry->f1C);
+            adhoc_new_integer_object(game, temp, entry->integer_value);
             Ptr<Object_0881B068> item = *temp;
             if (item == 0u) gt_core_null_object_check(game);
             call_pointer(game, word(game, item->interface_objects[0u].begin + 0xCu), {sp + 0x9Cu, item});
@@ -532,7 +532,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             gt_core_holder_destroy(game, temp);
             // falls to the common tail below
         } else {
-            format_time(game, entry->f1C, sp + 0x11Cu, 0x80u);
+            format_time(game, entry->integer_value, sp + 0x11Cu, 0x80u);
             record = record_checked(game, sp);
             {
                 u32 text = sp + 0x11Cu;

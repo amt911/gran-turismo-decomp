@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A206E8u, MSystemBGM_getContext, Void, (Game &game, u32 target)) 
         func_08A94CC4(game, &local_4, &g_empty_holder);
         move_holder_359(game.rt, game.ctx, target, address_of(local_4));
     }
-    release_text_359(game.rt, game.ctx, cell.f0, frame.at(0u));
+    release_text_359(game.rt, game.ctx, cell.text, frame.at(0u));
 }
 
 // With something pending at +0x18, passes it to virtual +0x34 of the object at +0x14; when the float argument is not

@@ -136,7 +136,7 @@ GT_FUNCTION(0x0882BD10u, MOrganizer_setSceneQualityInRaceNoCrowd, Void, (Game &g
     const Ptr<Object_0882BD10_owner> owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, address_of(holder), context));
     gt_core_holder_destroy(game, &holder);
     const u32 value = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
-    owner->f638 = with_bit_field(owner->f638, value, 1u, 1u);
+    owner->scene_quality_bits = with_bit_field(owner->scene_quality_bits, value, 1u, 1u);
 }
 
 // Script native (out, context, argc, args): out = integer object of 0x0885E65C(context's object, value of args[0]).
@@ -223,7 +223,7 @@ GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game,
     GT_LOCAL(u32, item, 0u);
     for (u32 i = 0u; i < 3u; ++i) {
         const Ptr<Object_0882EE14_body> body = array;
-        const u32 element = body->f14 + i * 4u;
+        const u32 element = body->camera_subject_positions + i * 4u;
         adhoc_new_float_object(game, address_of(item), float_at(game, values + i * 4u));
         if (element != address_of(item)) gt_core_holder_reset(game, element, item);
         gt_core_holder_destroy(game, &item);

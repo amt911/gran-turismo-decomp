@@ -445,17 +445,17 @@ GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08
     }
 
     const Ptr<Object_08BB43C8> vector_now = word(game, frame.at(0x58));
-    const Ptr<Object_08BB24B0_1> end = vector_now->f4;
-    const u32 capacity = vector_now->f8;
+    const Ptr<Object_08BB24B0_1> end = vector_now->end;
+    const u32 capacity = vector_now->capacity;
     if (end != capacity) {
         Ptr<Object_08BB24B0_1> slot = end;
         if (slot != 0u) {
             const Ptr<Object_08BB43C8_item> object = word(game, word(game, frame.at(0x54)));
-            slot->f0 = object;
+            slot->item = object;
             if (object != 0u) retain(game, object);
-            slot = vector_now->f4;
+            slot = vector_now->end;
         }
-        vector_now->f4 = slot + 4u;
+        vector_now->end = slot + 4u;
     } else {
         insert_counted_pointer(game, vector_now, end, word(game, frame.at(0x54)));
     }

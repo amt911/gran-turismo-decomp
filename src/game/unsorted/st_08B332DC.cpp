@@ -25,8 +25,8 @@ GT_FUNCTION(0x08B332DCu, get_locked_word_pair, Void, (Game &game, Ptr<Object_08B
         enter_critical_section(game, pointer_cast<Object_08B2C2C8>(lock));
         const u32 low = lock->f10;
         const u32 high = lock->f14;
-        out->f0 = low;
-        out->f4 = high;
+        out->low = low;
+        out->high = high;
     }
     leave_critical_section(game, pointer_cast<Object_08B2C2C8>(lock));
 }

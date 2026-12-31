@@ -565,7 +565,7 @@ GT_FUNCTION(0x08AA2F1Cu, assign_string_from_holder, Void, (Game &game, u32 resul
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 holder = holder_pointer->f0;
+    const u32 holder = holder_pointer->string;
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {address_of(local_4), holder});
     StringObject_make(game, &local_8, &local_4);

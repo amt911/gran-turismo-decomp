@@ -22,7 +22,7 @@ using namespace structured;
 // kind message[0] when kind < 0x16; v1 = (kind < 0x16), v0 = 0 without a node, the entry address for a kind >= 0x16, else the call's.
 GT_FUNCTION(0x08AE85E8u, dispatch_record_message, Word, (Game &game, u32 self, Ptr<Object_08AE4568_1> message)) {
     GT_FRAME(0x10u);
-    const u32 kind = message->f0;
+    const u32 kind = message->kind;
     const u32 node = get_active_record_2(game, self, text_08C91A1C);
     const Ptr<u32> entry = methods_08CDFDBC + kind * 4u;
     if (node == 0u) {

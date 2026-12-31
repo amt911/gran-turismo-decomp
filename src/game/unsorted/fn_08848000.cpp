@@ -137,7 +137,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
         gt_core_holder_destroy(game, &holder);
     };
 
-    Ptr<Object_08838DC4> node = object->f0;
+    Ptr<Object_08838DC4> node = object->node;
     if (node == 0u) gt_core_null_object_check(game);
     if (gt_game_isInstanceOf(game, node, mRaceSpec_the_class(game)) != 0u) {
         GT_LOCAL(u32, local, 8u);
@@ -149,12 +149,12 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
         fill_block(block);
         return;
     }
-    node = object->f0;
+    node = object->node;
     if (node == 0u) gt_core_null_object_check(game);
     if (gt_game_isInstanceOf(game, node, hString_the_class(game)) != 0u) {
         // The virtual at vtable + 0x0C writes into frame + 0x10; the value at +0x0C of `object` is refcounted down.
         const u32 slot = frame.at(0x10u);
-        node = object->f0;
+        node = object->node;
         if (node == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0884865C_vtable> vtable = node->method_table;
         call_pointer(game, vtable->fC, {slot, node});
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
     // The third variant: the block is the object at frame + 0x0C itself.
     const Ptr<Object_08838E68> block = holder;
     if (block == 0u) gt_core_null_object_check(game);
-    node = object->f0;
+    node = object->node;
     if (node == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0884865C_vtable> vtable = node->method_table;
     const GuestResult both = call_pointer(game, vtable->f50, {node});
@@ -346,7 +346,7 @@ GT_FUNCTION(0x0884BBBCu, MRaceParameter_accumulation, Word, (Game &game, u32 out
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088D4CF8> parameter = func_08846E50(game, object);
         gt_core_holder_destroy(game, &holder);
-        const u32 argument_object = value->f0;
+        const u32 argument_object = value->accumulation;
         if (argument_object == 0u) gt_core_null_object_check(game);
         const GuestResult answer = call_virtual(game, argument_object, 0x3Cu, {argument_object});
         return RaceParameter_set_accumulation(game, parameter, answer.v0 != 0u ? 1u : 0u);

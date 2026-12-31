@@ -46,7 +46,7 @@ GT_FUNCTION(0x08872548u, copy_state_from_source, Word, (Game &game, Ptr<Object_0
     float_before(game, scalar);
     const Ptr<Object_08872548_table> table = source->method_table;
     low_word_before(game, table);
-    const u32 method = table->f18;
+    const u32 method = table->method;
     high_word_before(game, method);
     low_word_before(game, table);
     const GuestResult result = call_address(game, method, {source});
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08BDB970u, insertion_sort_int64_range, Void, (Game &game, Ptr<Obje
         return;
     }
     GT_FRAME(0x10u);
-    Ptr<Object_08BDB970_cursor> cursor = address_of(first->f80);
+    Ptr<Object_08BDB970_cursor> cursor = address_of(first->cursor);
     u32 leftover = call_address(game, 0x08BDB8A0u, {first, cursor}).a1;
     while (last != cursor) {
         const Ptr<Object_08BDB970_cursor> element = cursor;

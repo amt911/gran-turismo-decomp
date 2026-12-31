@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B4115Cu, Class_08CDA9A0_submit_slot_record, Word, (Game &game, P
     const u32 kind = func_08B08A58(game, pointer_cast<Object_08B08A58>(slot));
     const Ptr<Object_088EAB7C_vtable> table = object->method_table;
     object->slot_kind = kind;
-    const u32 handler = table->f34;
+    const u32 handler = table->submit_record;
     const u32 name = func_08B08998(game, record, type);
     u32 accepted = 0u;
     if (call_address(game, handler, {object, name}).v0 != 0u) {
@@ -202,11 +202,11 @@ GT_FUNCTION(0x08B415E4u, Class_08CDA9A0_get_value_by_id, Word, (Game &game, Ptr<
     const Ptr<Object_08B41560_table> table = object + 0x454u;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 count = table->f480;
+    const u32 count = table->capacity;
     const u32 slot = find_slot_by_id_127(game, table, count, id);
     Ptr<Object_08B415E4_record> record = 0u;
     if (slot != count) {
-        const Ptr<Object_08B415E4_entry> entry = table->f0[slot];
+        const Ptr<Object_08B415E4_entry> entry = table->entries[slot];
         if (entry != 0u) record = entry->f0;
     }
     u32 result = 0u;
@@ -316,36 +316,36 @@ GT_FUNCTION(0x08B41AF4u, remove_entry_by_id, Word, (Game &game, Ptr<Object_08B08
     const Ptr<Object_08B2C2E0> pool = address_of(object->allocator);
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 slots = table->f480;
+    const u32 slots = table->slot_count;
     const u32 start = id != 0xFFFFFFFFu ? find_slot_by_id_127(game, table, slots, id) : find_first_slot_127(game, table, slots);
-    Ptr<Object_08B41AF4_entry> entry = start != slots ? u32(table->f0[start]) : 0u;
+    Ptr<Object_08B41AF4_entry> entry = start != slots ? u32(table->entries[start]) : 0u;
     Ptr<Object_08B3E5F8> record = entry != 0u ? Ptr<Object_08B3E5F8>(entry->f0) : nullptr;
     if (record == 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
         return 0u;
     }
     while (true) {
-        const s32 pending = record->f28;
+        const s32 pending = record->pending;
         if (pending >= 0) {
             const Ptr<Object_08B3ED24> holder = get_element_at(game, object + 0x154u, static_cast<u32>(pending));
-            if (holder != 0u && holder->f10 != 0u) {
-                const u32 channel = static_cast<u32>(record->f16);
+            if (holder != 0u && holder->handler != 0u) {
+                const u32 channel = static_cast<u32>(record->channel);
                 call_channel_handler(game, holder, channel, static_cast<u32>(record->f0));
             }
         }
-        const u32 count = table->f480;
+        const u32 count = table->slot_count;
         const u32 record_id = static_cast<u32>(record->f0);
         const u32 slot = find_slot_by_id_127(game, table, count, record_id);
         if (slot != count) {
-            const u32 used = table->f484 - 1u;
-            table->f0[slot] = 0u;
-            table->f400[slot] = 0u;
-            table->f484 = used;
+            const u32 used = table->used_count - 1u;
+            table->entries[slot] = 0u;
+            table->used_flags[slot] = 0u;
+            table->used_count = used;
             Ptr<Object_08B41AF4_previous> previous = 0u;
             for (s32 before = signed_of(slot) - 1; before >= 0; --before) {
                 const u32 index = static_cast<u32>(before);
-                if (before >= signed_of(count) || table->f400[index] == 0u) continue;
-                previous = table->f0[index];
+                if (before >= signed_of(count) || table->used_flags[index] == 0u) continue;
+                previous = table->entries[index];
                 if (previous != 0u) break;
             }
             const Ptr<Object_08B41AF4_next> next = next_entry_127(game, table, slot + 1u, count);
@@ -378,11 +378,11 @@ GT_FUNCTION(0x08B41E58u, remove_unflagged_group_entries, Void, (Game &game, Ptr<
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B4173C_table> table = address_of(object->table);
-    const u32 count = table->f480;
+    const u32 count = table->slot_count;
     u32 result = 1u;
     const u32 slot = find_first_slot_127(game, table, count);
     if (slot != count) {
-        for (Ptr<Object_08B41E58_entry> entry = table->f0[slot]; entry != 0u; entry = entry->f8) {
+        for (Ptr<Object_08B41E58_entry> entry = table->entries[slot]; entry != 0u; entry = entry->f8) {
             const Ptr<Object_08B41E58_record> record = entry->f0;
             if (record == 0u || record->f16 != group || record->f8 != 0u) continue;
             const u32 id = static_cast<u32>(record->f0);

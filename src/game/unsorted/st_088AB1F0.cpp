@@ -42,8 +42,8 @@ GT_FUNCTION(0x088AB1F0u, reset_object_with_light_mutex, Void, (Game &game, Ptr<O
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     object->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
-    LightMutex_create(game, address_of(object->f20));
-    object->f20.channel.waiters = 0xFFFFFFFFu;
+    LightMutex_create(game, address_of(object->light_mutex));
+    object->light_mutex.channel.waiters = 0xFFFFFFFFu;
     object->f2DC = 0u;
     for (u32 offset = 0x4Cu; offset <= 0x58u; offset += 4u) put(game, object + offset, 0u);
 }
@@ -54,8 +54,8 @@ GT_FUNCTION(0x088AB1F0u, reset_object_with_light_mutex, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x088AFB3Cu, find_first_unlinked_node, Word, (Game &game, Ptr<Object_08869D10_1> object)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const Ptr<Object_08B5F174> sentinel = address_of(object->fC);
-    Ptr<Object_08B5F174> node = object->fC.leftmost.f0;
+    const Ptr<Object_08B5F174> sentinel = address_of(object->list_sentinel);
+    Ptr<Object_08B5F174> node = object->list_sentinel.leftmost.f0;
     Ptr<Object_08B5F174> result = sentinel;
     if (node != sentinel) {
         for (;;) {
@@ -90,11 +90,11 @@ GT_FUNCTION(0x088B0418u, Class_08CC2FC0_construct, Void, (Game &game, Ptr<Object
     self->block = 0u;
     self->f34 = 0u;
     self->f38 = first->f0;
-    const Ptr<Object_088B0418_first_block> first_block = first->f4;
+    const Ptr<Object_088B0418_first_block> first_block = first->first_block;
     self->first_block = first_block;
     if (first_block != 0u) count_up(game, first_block + 4u);
     self->f48 = second->f0;
-    const Ptr<Object_088B0418_second_block> second_block = second->f4;
+    const Ptr<Object_088B0418_second_block> second_block = second->second_block;
     self->second_block = second_block;
     if (second_block != 0u) count_up(game, second_block + 4u);
     self->text = table_shared_text;
@@ -109,15 +109,15 @@ GT_FUNCTION(0x088B0754u, clear_tree_under_lock, Void, (Game &game, Ptr<Object_08
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-        const Ptr<Object_08B9355C> base = address_of(self->f8);
-        RecursiveLock_acquire(game, address_of(self->f20));
+        const Ptr<Object_08B9355C> base = address_of(self->base);
+        RecursiveLock_acquire(game, address_of(self->lock));
         erase_tree_releasing_shared_holders(game, base, base->f8);
         base->f10 = self + 0xCu;
         base->f14 = 0u;
         base->fC = self + 0xCu;
         base->f8 = 0u;
     }
-    RecursiveLock_release(game, address_of(self->f20));
+    RecursiveLock_release(game, address_of(self->lock));
 }
 
 // Replaces the shared text of the object a0 with the shared empty text, or builds it from a1 (0x088B04F4 / 0x08B957D8, releasing the
@@ -181,8 +181,8 @@ GT_FUNCTION(0x088B1658u, send_kind_six_message, Word, (Game &game, Ptr<Object_08
     put(game, frame.at(4u), 6u);
     put(game, frame.at(8u), value);
     const Ptr<Object_088B1658_object> object = self->f0;
-    const u32 holder = self->f4;
-    const u32 method = object->f0->f30;
+    const u32 holder = self->holder;
+    const u32 method = object->method_table->f30;
     return call_pointer(game, method, {object, holder, frame.at(0u), object, self}).v0;
 }
 

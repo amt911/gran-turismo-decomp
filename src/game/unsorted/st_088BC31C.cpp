@@ -45,7 +45,7 @@ GT_FUNCTION(0x088BD6BCu, blend_directional_curve_value, Float, (Game &game, Ptr<
     GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_088BC31C_scale_object> inner = holder->scale_object;
     float weight = record->weight;
-    const bool halve = inner != 0u && inner->f578 != 0;
+    const bool halve = inner != 0u && inner->halve_flag != 0;
     const Ptr<CarRecord> table_object = holder->car_record;
     if (table_object->halve_flag != 0 || halve) weight = psp_mul(weight + 0.5f, 0.5f);
     const u32 direction = static_cast<u32>(object->slot);

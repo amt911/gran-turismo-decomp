@@ -104,17 +104,17 @@ GT_FUNCTION(0x08B12CA8u, Class_08CD7D60_close_and_free_handle, Word, (Game &game
 GT_FUNCTION(0x08B15090u, open_link_file, Word, (Game &game, u32 self, Ptr<Object_08B1065C_1> out)) {
     GT_FRAME(0xA0u);
     const Ptr<Object_08B1065C_object> link = out->f8;
-    const u32 link_owner = link->f50;
-    const u32 kind = link->f7C;
+    const u32 link_owner = link->link_owner;
+    const u32 kind = link->kind;
     const Ptr<u8> aux = func_08B17A98(game, link_owner);
     s32 code = -1;
     if (kind == 0u) {
         call_virtual(game, self, 0xACu, {frame.at(0x40u), self, link});
         for (u32 i = 0u; i < 15u; ++i) put(game, frame.at(i * 4u), word(game, frame.at(0x40u + i * 4u)));
-        for (u32 i = 0u; i < 15u; ++i) link->fA8[i] = word(game, frame.at(i * 4u));
-        if (link->fA8[0u] == 0u) code = static_cast<s32>(open_tracked_file(game, aux, 1u, 0u));
+        for (u32 i = 0u; i < 15u; ++i) link->args[i] = word(game, frame.at(i * 4u));
+        if (link->args[0u] == 0u) code = static_cast<s32>(open_tracked_file(game, aux, 1u, 0u));
     } else if (kind == 1u) {
-        const u32 flags = link->f94;
+        const u32 flags = link->flags;
         u32 mode = (flags & 0x2u) != 0u ? 3u : 2u;
         if ((flags & 0x1u) != 0u) mode |= 0x200u;
         if ((flags & 0x4u) != 0u) mode |= 0x400u;

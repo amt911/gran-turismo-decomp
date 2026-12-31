@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AD3E70u, load_table_on_first_use, Void, (Game &game)) {
 
 // Calls the callback's function pointer at +0xC with its argument at +0x10 and the callback itself, when the pointer is set.
 GT_FUNCTION(0x08AD4050u, invoke_callback_with_argument, Void, (Game &game, Ptr<Object_08AD4050> callback)) {
-    const u32 function = callback->fC;
+    const u32 function = callback->function;
     if (function != 0u) call_address(game, function, {callback->f10, callback});
 }
 

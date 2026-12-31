@@ -133,9 +133,9 @@ GT_FUNCTION(0x08B615E0u, open_stream_into_slot, Word, (Game &game, Ptr<Object_08
     const Ptr<Object_08B77F84_2> object = get_file_open_mode(game, key);
     if (object != 0u && func_08B61534(game, pointer_cast<u32>(slot)) == 0u) {
         const Ptr<Object_08B6197C_1> handle = open_stream_for_current_thread(game, source, object);
-        slot->f0 = handle;
+        slot->handle = handle;
         if (handle != 0u) {
-            slot->f4 = 1u;
+            slot->is_open = 1u;
             return slot;
         }
     }

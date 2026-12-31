@@ -40,16 +40,16 @@ GT_FUNCTION(0x0881C89Cu, count_cars_per_maker, Void, (Game &game, Ptr<Object_088
     const bool first_only = (count_once & 0xFFu) != 0u;
     GT_LOCAL(u32, key_slot, 0x18u);
     GT_LOCAL(u32, text_slot, 0xCu);
-    const s32 count = static_cast<s32>(table->f0);
+    const s32 count = static_cast<s32>(table->count);
     hMap_new_object(game, pointer_cast<u32>(self));
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
-            const Ptr<Object_0881C89C_record> records = table->f30;
+            const Ptr<Object_0881C89C_record> records = table->records;
             const Ptr<Object_0881C89C_record> record = records + 0x22u * static_cast<u32>(index);
             u32 weight = 0u;
             bool any = false;
             for (u32 byte = 0u; byte != 0x20u; ++byte) {
-                const u32 nibble = record->f2[byte] & 0xFu;
+                const u32 nibble = record->nibbles[byte] & 0xFu;
                 if (static_cast<s32>(nibble) > 0) {
                     weight += nibble;
                     any = true;
@@ -71,18 +71,18 @@ GT_FUNCTION(0x0881C89Cu, count_cars_per_maker, Void, (Game &game, Ptr<Object_088
                 if (old <= 0) (void)String_free_block(game, chars - 0xCu);
             }
             Ptr<Object_0881C89C_object> object = holder_object(game, self, kHolderText);
-            Ptr<Object_0881C89C_table_of> table_of = object->f0;
+            Ptr<Object_0881C89C_table_of> table_of = object->table;
             if (call_pointer(game, table_of->f98, {object, address_of(key_slot)}).v0 != 0u) {
                 object = holder_object(game, self, kHolderText);
-                table_of = object->f0;
+                table_of = object->table;
                 call_pointer(game, table_of->f9C, {address_of(local_8), object, address_of(key_slot)});
                 const Ptr<Object_0881C89C_value> value = holder_object(game, address_of(local_8), kValueText);
-                const u32 value_number = call_pointer(game, value->f0->f3C, {value}).v0;
+                const u32 value_number = call_pointer(game, value->method_table->f3C, {value}).v0;
                 gt_core_holder_destroy(game, &local_8);
                 weight += value_number;
             }
             object = holder_object(game, self, kHolderText);
-            const u32 store = object->f0->fA0;
+            const u32 store = object->table->fA0;
             adhoc_new_integer_object(game, address_of(local_4), weight);
             call_pointer(game, store, {object, address_of(key_slot), address_of(local_4)});
             gt_core_holder_destroy(game, &local_4);

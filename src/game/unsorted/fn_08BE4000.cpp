@@ -76,7 +76,7 @@ GT_FUNCTION(0x08BE4008u, delete_all_block_nodes, Void, (Game &game, Ptr<Object_0
         node = self->f8;
     } else {
         for (;;) {
-            const Ptr<Object_08BE3F0C_head> next = node->f8;
+            const Ptr<Object_08BE3F0C_head> next = node->next;
             operator_delete(game, node);
             node = next;
             if (next == 0u) break;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08BE4008u, delete_all_block_nodes, Void, (Game &game, Ptr<Object_0
     self->free_head = 0u;
     if (node != 0u) {
         for (;;) {
-            const Ptr<Object_08BE3F0C_head> next = node->f8;
+            const Ptr<Object_08BE3F0C_head> next = node->next;
             operator_delete(game, node);
             node = next;
             if (next == 0u) break;
@@ -151,32 +151,32 @@ GT_FUNCTION(0x08BE427Cu, clear_node_list, Void, (Game &game, Ptr<Object_08BE427C
     constexpr u32 kEmptyText = data_shared_empty_cell;
     GT_FRAME(0x60u);
 
-    Ptr<Object_08BE427C> node = sentinel->f0;
+    Ptr<Object_08BE427C> node = sentinel->next;
     if (node == sentinel) return;
     for (;;) {
-        const Ptr<Object_08BE427C> next = node->f0;
+        const Ptr<Object_08BE427C> next = node->next;
 
         // Destroy the node's elements.
-        Ptr<Object_08BE427C_element> element = pointer_cast<Object_08BE427C_element>(node->f18.head);
+        Ptr<Object_08BE427C_element> element = pointer_cast<Object_08BE427C_element>(node->element.head);
         Ptr<Object_08BE427C_element> previous = 0u;
         while (element != 0u) {
             const Ptr<Object_08BE427C_element> following = element->f4;
             put(game, frame.at(4u), element);
             put(game, frame.at(8u), previous);
-            (void)unlink_list_node(game, address_of(node->f18), frame.at(4u));
+            (void)unlink_list_node(game, address_of(node->element), frame.at(4u));
             call_pointer(game, element->f0->f4, {element});
             previous = element;
             element = following;
         }
         // Drop the owner's use count; the last user makes the owner run its virtual slot 0xC.
-        const Ptr<Object_08BE427C_owner> owner = node->f10;
+        const Ptr<Object_08BE427C_owner> owner = node->owner;
         if (owner != 0u) {
             const u32 before = owner->f8;
             owner->f8 = before - 1u;
             // a1 still holds the use count the ll read (1) when the owner's virtual runs.
             if (before == 1u) (void)call_pointer(game, owner->f0->fC, {owner, before});
         }
-        const u32 text = node->f8;
+        const u32 text = node->text;
         const u32 rep = text - 0xCu;
         if (rep != kEmptyText) {
             const s32 count = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));

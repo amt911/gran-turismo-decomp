@@ -43,9 +43,9 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     gt_core_holder_destroy(game, &reader);
 
     GT_LOCAL(u32, target, 0x40u);
-    local_34.f0 = 0u;
-    local_38.f0 = 0u;
-    local_3C.f0 = 0u;
+    local_34.half = 0u;
+    local_38.byte1 = 0u;
+    local_3C.byte2 = 0u;
     get_date_parts_from_days(game, source, &local_34, &local_38, &local_3C);
     hMap_new_object(game, &target);
 
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         const u32 text = frame.at(entry.text);
         const u32 name = frame.at(entry.name);
         const u32 integer = frame.at(entry.integer);
-        const u32 setter = object->f0->fA0;
+        const u32 setter = object->method_table->fA0;
         String_from_text(game, text, entry.format, frame.at(entry.text_pad));
         StringObject_make(game, name, text);
         adhoc_new_integer_object(game, integer, word(game, frame.at(entry.number)));
@@ -116,8 +116,8 @@ GT_FUNCTION(0x0881B324u, serialize_header_and_entries, Void, (Game &game, Ptr<Ob
             }
         }
     }
-    const Ptr<Object_0880D054_2> entries = address_of(destination->f30);
-    gt_libc_memcpy(game, entries, source->f30, source->f0 * 34u);
+    const Ptr<Object_0880D054_2> entries = address_of(destination->entries);
+    gt_libc_memcpy(game, entries, source->entries, source->entry_count * 34u);
 }
 
 // Records `key` in `self` if 0x0881A8C0 counts fewer than 10: writes the key to the slot 0x0881A880 gives, increments the slot's byte
@@ -132,9 +132,9 @@ GT_FUNCTION(0x0881B758u, add_owned_car, Word, (Game &game, Ptr<Object_0881A880> 
     }
     const Ptr<u16> entry = get_entry_by_code(game, self, 0u, key, tag);
     const Ptr<Object_0881B758_slot> slot = entry + base;
-    const u32 amount = slot->f2;
+    const u32 amount = slot->amount;
     *entry = key;
-    slot->f2 = amount + 1u;
+    slot->amount = amount + 1u;
     if (duplicates == 0u) self->unique_owned_count += 1u;
     self->owned_count += 1u;
     return 1u;

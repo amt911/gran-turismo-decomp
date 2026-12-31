@@ -65,16 +65,16 @@ GT_FUNCTION(0x0897851Cu, reset_two_holder_lists, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08978574u, count_ring_links, Word, (Game &game, Ptr<Object_089771F4> self)) {
     const Ptr<Object_089613A8> first_head = self + 0x18Cu;
     u32 first = 0u;
-    Ptr<Object_089613A8> node = address_of(first_head->next->f0);
+    Ptr<Object_089613A8> node = address_of(first_head->next->list_node);
     while (node != first_head) {
-        node = address_of(node->next->f0);
+        node = address_of(node->next->list_node);
         first += 1u;
     }
     const Ptr<Object_089613A8> second_head = self + 0x184u;
     u32 second = 0u;
-    node = address_of(second_head->next->f0);
+    node = address_of(second_head->next->list_node);
     while (node != second_head) {
-        node = address_of(node->next->f0);
+        node = address_of(node->next->list_node);
         second += 1u;
     }
     return second + first;
@@ -101,15 +101,15 @@ GT_FUNCTION(0x089785BCu, clear_bit_2, Void, (Game &game, Ptr<Object_089771F4> se
     };
     if (static_cast<s32>(index) >= 0) {
         const u32 base = self->signal_waiter.node.f4;
-        const u32 count = self->signal_waiter.node.f8.f4 + ((self->signal_waiter.node.f8.f0 - self->signal_waiter.node.f0) << 3u) - base;
+        const u32 count = self->signal_waiter.node.f8.interrupt_state + ((self->signal_waiter.node.f8.count - self->signal_waiter.node.f0) << 3u) - base;
         if (static_cast<s32>(index) < static_cast<s32>(count)) {
             const u32 bit = base + index;
             (void)(clear_bit(bit, self->signal_waiter.node.f0, bit + 0x1Fu));
         }
     } else {
         if (index == 0xFFFFFFFFu) {
-            const u32 count = self->signal_waiter.node.f8.f4;
-            (void)(clear_bit(count - 1u, self->signal_waiter.node.f8.f0, count + 0x1Eu));
+            const u32 count = self->signal_waiter.node.f8.interrupt_state;
+            (void)(clear_bit(count - 1u, self->signal_waiter.node.f8.count, count + 0x1Eu));
         }
     }
 }
@@ -145,8 +145,8 @@ GT_FUNCTION(0x0897876Cu, dispatch_matching_events, Void, (Game &game, Ptr<Object
     move_matching_nodes(game, address_of(self->event_list), key, list);
     gt_libc_page_heap_heap_unlock(game, self + 0x20u);
     for (Ptr<Object_0897876C_node> node = word(game, list); node != list; node = node->f0) {
-        const Ptr<Object_0897876C_end_word> end_word = self->signal_waiter.node.f8.f0;
-        const u32 end_bit = self->signal_waiter.node.f8.f4;
+        const Ptr<Object_0897876C_end_word> end_word = self->signal_waiter.node.f8.count;
+        const u32 end_bit = self->signal_waiter.node.f8.interrupt_state;
         if (self->signal_waiter.node.f0 == end_word && self->signal_waiter.node.f4 == end_bit) continue;
         const s32 last = signed_of(end_bit) - 1;
         u32 address = end_word + static_cast<u32>(((last < 0 ? last + 31 : last) >> 5) * 4);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08979D50u, mUpdateContext_register_members, Word, (Game &game, Ptr
     GT_LOCAL(Object_08BEE500_2, local_38, 0x38u);
 
     const u32 name_text = frame.at(4u);
-    const u32 lookup_method = self->method_table->f108;
+    const u32 lookup_method = self->method_table->registration_method;
     String_from_text(game, name_text, text_08CA2F94, frame.at(1u));
     call_address(game, lookup_method, {self, name_text});
     const u32 text = word(game, name_text);
@@ -504,32 +504,32 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     const Ptr<Object_0897B800_bits> stack = self + 0x74u;
     const Ptr<Object_0897B800_bits> begin_word = stack;       // +0
-    const Ptr<Object_0897BC08_begin_bit> begin_bit = address_of(stack->f4);   // +4
-    const Ptr<Object_0897BC08_end_word> end_word = address_of(stack->f8);    // +8
-    const Ptr<Object_0897BC08_end_bit> end_bit = address_of(stack->fC);   // +0xC
-    const Ptr<Object_0897BC08_limit> limit = address_of(stack->f10);    // +0x10
+    const Ptr<Object_0897BC08_begin_bit> begin_bit = address_of(stack->begin_bit);   // +4
+    const Ptr<Object_0897BC08_end_word> end_word = address_of(stack->end_word);    // +8
+    const Ptr<Object_0897BC08_end_bit> end_bit = address_of(stack->end_bit);   // +0xC
+    const Ptr<Object_0897BC08_limit> limit = address_of(stack->limit);    // +0x10
 
     u32 state = mKeyEvent_the_class(game);
     destroy_nodes_of_class_locked(game, self, state);
 
     const Ptr<u32> old_end = end_word->f0;
     if (old_end != limit->f0) {
-        const u32 bit = self->signal_waiter.node.f8.f4;
-        const u32 at = self->signal_waiter.node.f8.f0;
+        const u32 bit = self->signal_waiter.node.f8.interrupt_state;
+        const u32 at = self->signal_waiter.node.f8.count;
         const u32 next = bit + 1u;
-        self->signal_waiter.node.f8.f4 = next;
+        self->signal_waiter.node.f8.interrupt_state = next;
         if (next == 0x20u) {
-            self->signal_waiter.node.f8.f4 = 0u;
-            self->signal_waiter.node.f8.f0 = at + 4u;
+            self->signal_waiter.node.f8.interrupt_state = 0u;
+            self->signal_waiter.node.f8.count = at + 4u;
         }
         Ptr<Object_0897876C_end_word>(at)->f0[0u] |= (1u << (bit & 31u));
     } else {
-        const u32 size = ((self->signal_waiter.node.f8.f0 - self->signal_waiter.node.f0) << 3) + self->signal_waiter.node.f8.f4 - begin_bit->f0;
+        const u32 size = ((self->signal_waiter.node.f8.count - self->signal_waiter.node.f0) << 3) + self->signal_waiter.node.f8.interrupt_state - begin_bit->f0;
         const u32 old_bit = end_bit->f0;
         const u32 capacity = size == 0u ? 0x3Fu : (size << 1) + 0x1Fu;
         const u32 bytes = (capacity >> 5) << 2;
         const Ptr<Object_0897BC08_begin_now> storage = allocate_memory(game, bytes, 4u);
-        const Ptr<Object_0897BC08_begin_now> source = begin_word->f0;
+        const Ptr<Object_0897BC08_begin_now> source = begin_word->begin_word;
         const u32 source_bit = begin_bit->f0;
         const s32 count = static_cast<s32>(((old_end - source) << 3) + old_bit - source_bit);
         u32 current = storage->f0[0u];
@@ -601,14 +601,14 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
                 }
             }
         }
-        const Ptr<Object_0897BC08_begin_now> old_storage = begin_word->f0;
+        const Ptr<Object_0897BC08_begin_now> old_storage = begin_word->begin_word;
         end_bit->f0 = to_bit;
         end_word->f0 = to;
         if (old_storage != 0u) {
             free_memory(game, old_storage);
         }
         limit->f0 = storage + bytes;
-        begin_word->f0 = storage;
+        begin_word->begin_word = storage;
         begin_bit->f0 = 0u;
     }
 
@@ -643,7 +643,7 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
     state = mKeyEvent_the_class(game);
     destroy_nodes_of_class_locked(game, self, state);
     const Ptr<u32> end_now = end_word->f0;
-    const Ptr<Object_0897BC08_begin_now> begin_now = begin_word->f0;
+    const Ptr<Object_0897BC08_begin_now> begin_now = begin_word->begin_word;
     if (begin_now != end_now || begin_bit->f0 != end_bit->f0) return;
     if (static_cast<s32>(count_ring_links(game, self)) <= 0) return;
     frame.close();

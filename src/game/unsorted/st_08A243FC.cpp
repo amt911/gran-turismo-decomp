@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A25A9Cu, MUnit_GetVelocityForDisplay, Void, (Game &game, u32 des
 
     const Ptr<Object_08B48EAC> unit_setting = pointer_cast<Object_08B48EAC>(&g_unit_system);
     const float scaled = velocity * float_of(0x3E8E38E4u);
-    const u32 convert = unit_setting->f0;
+    const u32 convert = unit_setting->unit_mode;
     float shown = velocity;
     if (convert != 0u) shown = UnitSystem_get_velocity_for_display(game, unit_setting, scaled);
 

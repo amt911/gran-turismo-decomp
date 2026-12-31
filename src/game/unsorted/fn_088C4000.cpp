@@ -134,9 +134,9 @@ GT_FUNCTION(0x088C4D5Cu, fill_member_reference_record, Void, (Game &game, Ptr<Ob
         member_result = get_first_header_float(game, pointer_cast<Object_088FB028>(member));
     }
     x->f10 = self + 4u;
-    x->f0 = std::bit_cast<u32>(member_result);
+    x->member_result = std::bit_cast<u32>(member_result);
     x->fC = self + 8u;
-    x->f8 = self;
+    x->self = self;
 }
 
 // Class_08CC32D0_get_query_track_distance(this, query) -> get_distance_along_track_3(+0x10, query + 8, location) for the query's location; an
@@ -147,8 +147,8 @@ GT_FUNCTION(0x088C4DBCu, Class_08CC32D0_get_query_track_distance, Float, (Game &
     GT_LOCAL(Object_088FBA1C_2, local_0, 0u);
     GT_LOCAL(Vector3, local_8, 8u);
     GT_LOCAL(Object_088D2D10_1, local_14, 0x14u);
-    u32 low = query->f0;
-    u32 high = query->f4;
+    u32 low = query->low;
+    u32 high = query->high;
     if (static_cast<s32>(high) <= 0) {
         local_14.f34 = 0xFFFFFFFFu;
         local_14.f30 = 0u;
@@ -255,7 +255,7 @@ GT_FUNCTION(0x088C50B8u, func_088C50B8, Void, (Game &game, Ptr<Object_088C50B8> 
 }
 
 GT_FUNCTION(0x088C50C4u, func_088C50C4, Word, (Game &game, Ptr<Object_088C50C4> self, u32 index)) {
-    return self->f4 + (index << 6);
+    return self->base_offset + (index << 6);
 }
 
 // find_key_index_near(table, start = a1; f12 = x, f13 = w): a search in the table whose count is table[0] and whose rows (64 bytes each, base
@@ -322,7 +322,7 @@ GT_FUNCTION(0x088C5324u, skip_marked_records_forward, Word, (Game &game, Ptr<u32
     GT_FRAME(0x10u);
     auto marker = [&](s32 index) {
         const Ptr<Object_088C5324_entry> entry = func_088C50C4(game, pointer_cast<Object_088C50C4>(self), static_cast<u32>(index));
-        return s32(entry->f2);
+        return s32(entry->skip_count);
     };
     auto wrap = [](s32 index, s32 count) { return index < count ? index : index - count; };
     const s32 first = marker(i);
@@ -382,8 +382,8 @@ GT_FUNCTION(0x088C55A0u, get_row_value_offset_four, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x088C5658u, get_element_pair, Word, (Game &game, Ptr<Object_088C541C> self, u32 index, Ptr<Object_088C5658_2> destination)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    destination->f0 = func_088C547C(game, self, index);
-    destination->f4 = (result = func_088C5494(game, self, index));
+    destination->first_element = func_088C547C(game, self, index);
+    destination->second_element = (result = func_088C5494(game, self, index));
     return result;
 }
 
@@ -483,7 +483,7 @@ GT_FUNCTION(0x088C582Cu, func_088C582C, Word, (Game &game, Ptr<Object_0889867C_1
 
 GT_FUNCTION(0x088C6304u, initialize_track_line, Word, (Game &game, Ptr<Object_088C544C> self, Ptr<Object_088C6304_1> source)) {
     GT_FRAME(0x10u);
-    self->lane_object = source->f8;
+    self->lane_object = source->lane_object;
     const float kept_f0 = source->f0;
     self->frame_time = kept_f0;
     const u32 result = prepare_track_line_tables(game, self, source->f4, source->fC, source->f10);
@@ -700,7 +700,7 @@ GT_FUNCTION(0x088C686Cu, sample_path_at_distance, Word, (Game &game, u32, Ptr<Ob
 // which is not; count+1 steps without one answer 0. v0 = the type, or the tail callee's answer.
 GT_FUNCTION(0x088C6CB8u, find_cyclic_key_interval, Word, (Game &game, Ptr<Object_088C6B34> self, u32 start, Ptr<Object_088C6B34_2> low_out, Ptr<Object_088C6B34_3> high_out, float value)) {
     GT_FRAME(0x40u);
-    const u32 count = self->f0;
+    const u32 count = self->count;
     if (static_cast<s32>(count) < 2) {
         frame.close();
         return find_key_interval(game, self, start, low_out, high_out, value);
@@ -711,13 +711,13 @@ GT_FUNCTION(0x088C6CB8u, find_cyclic_key_interval, Word, (Game &game, Ptr<Object
     if (!(second_last->f14 <= last_value)) {
         const Ptr<Object_088C6CB8_first> first = func_088C50C4(game, pointer_cast<Object_088C50C4>(self), 0u);
         if (value < first->f14) {
-            high_out->f0 = count - 1u;
+            high_out->index = count - 1u;
             low_out->f0 = 0u;
             return 1u;
         }
         const Ptr<Object_088C6CB8_wrap_element> wrap_element = func_088C50C4(game, pointer_cast<Object_088C50C4>(self), count - 2u);
         if (wrap_element->f14 <= value) {
-            high_out->f0 = count - 2u;
+            high_out->index = count - 2u;
             low_out->f0 = 0u;
             return 2u;
         }
@@ -741,7 +741,7 @@ GT_FUNCTION(0x088C6CB8u, find_cyclic_key_interval, Word, (Game &game, Ptr<Object
                 if (!(value < before->f14)) {
                     const Ptr<Object_088C6CB8_current> current = func_088C50C4(game, pointer_cast<Object_088C50C4>(self), wrapped);
                     if (!(current->f14 <= value)) {  // bc1fl: taken when the compare is false
-                        high_out->f0 = previous;
+                        high_out->index = previous;
                         low_out->f0 = wrapped;
                         return 3u;
                     }

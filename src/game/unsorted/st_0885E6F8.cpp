@@ -36,8 +36,8 @@ GT_FUNCTION(0x0885E7B8u, Organizer_disable_sounding_race, Void, (Game &game, Ptr
 // Returns the 64-bit value at +0x6C0 of the member at +0x5AC of the held object (argument 0 is the holder).
 GT_FUNCTION(0x0885E9D8u, func_0885E9D8, DoubleWord, (Game &game, Ptr<Object_0885E9D8> self)) {
     const Ptr<Object_0885E9D8_member> member = self->f0->f5AC;
-    const u32 low = member->f6C0;
-    return pair(low, member->f6C4);
+    const u32 low = member->low_value;
+    return pair(low, member->high_value);
 }
 
 // Sets the halfword entry `index` of the table at +0x3E84 to `value`, only if the entry is still -1.
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0885EA04u, set_entry_if_unset, Void, (Game &game, Ptr<Object_0885E
 // Calls 0x088DA2F4 on the member at +0x5AC of the held object, with argument 1 and two -1 values.
 GT_FUNCTION(0x0885EA48u, func_0885EA48, Word, (Game &game, Ptr<Object_0885EA48> self)) {
     const Ptr<Object_0885EA48_object> object = self->f0;
-    return set_timeout_deadline(game, object->f5AC, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
+    return set_timeout_deadline(game, object->timeout_handle, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
 }
 
 // Sets the flag byte at +0x5BD of the member at +0x5AC of the held object (argument 0 is the holder).
@@ -68,21 +68,21 @@ GT_FUNCTION(0x0885EC8Cu, func_0885EC8C, Void, (Game &game, Ptr<Object_0885E4D0> 
 // Passes the byte argument 1 to 0x088D6918 on the member at +0x5AC of the held object, if there is one.
 GT_FUNCTION(0x0885F004u, pass_one_to_member, Void, (Game &game, Ptr<Object_0885F004> self, u32)) {
     const Ptr<Object_0885F004_object> object = self->f0;
-    const u32 member = object->f5AC;
+    const u32 member = object->member;
     if (member != 0u) func_088D6918(game);
 }
 
 // Calls 0x088D6984 on the member at +0x5AC of the held object, if there is one.
 GT_FUNCTION(0x0885F028u, forward_to_optional_member, Void, (Game &game, Ptr<Object_0885F028> self)) {
     const Ptr<Object_0885F028_object> object = self->f0;
-    const u32 member = object->f5AC;
+    const u32 member = object->member;
     if (member != 0u) func_088D6984(game);
 }
 
 // Calls 0x088D6994 on the member at +0x5AC of the held object, if there is one.
 GT_FUNCTION(0x0885F048u, forward_to_optional_member_alternate, Void, (Game &game, Ptr<Object_0885F048> self)) {
     const Ptr<Object_0885F048_object> object = self->f0;
-    const u32 member = object->f5AC;
+    const u32 member = object->member;
     if (member != 0u) func_088D6994(game);
 }
 

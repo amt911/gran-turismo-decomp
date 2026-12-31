@@ -564,7 +564,7 @@ GT_STRUCT(Object_08A54104_member, 0x14) {
 
 GT_STRUCT(Object_08A54104_owner, 0x10) {
     GT_STRUCT_BEGIN(Object_08A54104_owner, 0x10)
-    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, base_address, 0xc);
 };
 
 GT_STRUCT(Object_08A543C8_1, 0x28) {
@@ -846,11 +846,11 @@ GT_STRUCT(Object_08A56018, 0x18) {
 GT_STRUCT(Object_08A5623C_table, 0x16c) {
     GT_STRUCT_BEGIN(Object_08A5623C_table, 0x16c)
     GT_MEMBER(u32, fEC, 0xec);
-    GT_MEMBER(u32, f10C, 0x10c);
+    GT_MEMBER(u32, fallback_method, 0x10c);
     GT_MEMBER(u32, f120, 0x120);
     GT_MEMBER(u32, f128, 0x128);
-    GT_MEMBER(u32, f12C, 0x12c);
-    GT_MEMBER(u32, f144, 0x144);
+    GT_MEMBER(u32, assign_method, 0x12c);
+    GT_MEMBER(u32, set_member_method, 0x144);
     GT_MEMBER(u32, f150, 0x150);
     GT_MEMBER(u32, f168, 0x168);
 };

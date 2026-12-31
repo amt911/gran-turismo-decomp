@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AA2178u, assign_symbol_from_holder, Void, (Game &game, u32 self,
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, source, 4u);
-    const u32 object = holder->f0;
+    const u32 object = holder->symbol;
     GT_LOCAL(u32, pointer, 8u);
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x5Cu, {address_of(source), object});
@@ -197,8 +197,8 @@ GT_FUNCTION(0x08AA6B80u, read_string_vector, Void, (Game &game, Ptr<Object_08AA6
     do {
         const Ptr<u32> entries = pointer_cast<u32>(self->f1C.begin);
         func_08AA6908(game, &text, self);
-        String_assign(game, entries + index * 4u, &text.f0);
-        const u32 text_data = text.f0;
+        String_assign(game, entries + index * 4u, &text.string);
+        const u32 text_data = text.string;
         ++index;
         release_string_103(game.rt, game.ctx, text_data, frame.at(0u));
     } while (count != index);
@@ -237,12 +237,12 @@ GT_FUNCTION(0x08AA71CCu, append_object_bytes, Void, (Game &game, u32 reversed, P
 // it when missing. A first-lookup hit returns its stamp; otherwise the entry gets the table's stamp (+0x34), returned.
 GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_08AA9BEC> self, Ptr<u32> key)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_0896BF44> map = address_of(self->f20);
+    const Ptr<Object_0896BF44> map = address_of(self->key_stamp_map);
     const u32 end = self + 0x24u;
     const Ptr<Object_08A5D460> stamp = map->string_tree.entry.f0;
     const Ptr<Object_08BEE8B8_result> found = find_key_stamp_map_entry(game, map, key);
     if (end != found) {
-        return found->f14;
+        return found->key_stamp;
     }
     const Ptr<Object_08B5F174> node = get_lower_bound(game, map, key);
     const u32 copy = frame.at(0xCu);
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
         const s32 difference = signed_of(gt_libc_memcmp(game, key_data, node->entry.f0, compared));
         if (difference != 0) order = difference;
         if (order >= 0) {
-            node->entry.f4 = stamp;
+            node->entry.key = stamp;
             return stamp;
         }
     }
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
     put(game, frame.at(0x10u), 0u);
     const Ptr<Object_08B5F174> inserted = insert_at_hint(game, map, node, copy);
     release_string_103(game.rt, game.ctx, word(game, copy), frame.at(0u));
-    inserted->entry.f4 = stamp;
+    inserted->entry.key = stamp;
     return stamp;
 }
 

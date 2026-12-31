@@ -82,7 +82,7 @@ GT_FUNCTION(0x08988F44u, mTextFace_draw_text, Word, (Game &game, Ptr<Object_0896
     low_word_before(game, x->method_table);
     const Ptr<Object_08988F44_answer> answer = x->method_table;
     low_word_before(game, answer);
-    return call_address(game, answer->f114, {x}).v0;
+    return call_address(game, answer->draw_callback, {x}).v0;
 }
 
 GT_FUNCTION(0x08988FBCu, mTextFace_call_member, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08988FBC_1> pointer, u32 argument_value)) {

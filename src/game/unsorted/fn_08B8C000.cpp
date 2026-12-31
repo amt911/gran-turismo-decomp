@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B8C39Cu, Class_08CBE908_destroy_holders_and_free, Void, (Game &g
     {
         GT_FRAME(0x10u);
         gt_core_holder_destroy(game, object + 0xCu);
-        gt_core_holder_destroy(game, address_of(object->f8));
+        gt_core_holder_destroy(game, address_of(object->holder));
         release_owner_2(game, object);
     }
     operator_delete(game, object);

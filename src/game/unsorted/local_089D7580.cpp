@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BE6C50u, fill_40_byte_record_copies, Void, (Game &game, Ptr<Obje
             dest->f1C = field_1c;
             const float field_20 = source->element[0u].f20;
             const float field_24 = source->element[0u].f24;
-            dest->f0 = methods_08CCE6E0;
+            dest->method_table = methods_08CCE6E0;
             dest->f20 = field_20;
             dest->f24 = field_24;
         }

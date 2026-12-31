@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 cou
 // and registers its members.
 GT_FUNCTION(0x08A32BF4u, mXml_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08CACBA8, frame.at(1u));
     call_pointer(game, method, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
@@ -309,7 +309,7 @@ GT_FUNCTION(0x08A3B330u, set_data_and_holders, Void, (Game &game, Ptr<Object_08A
         const u32 link = object->f18;
         if (link == 0u) return;
         if (first_slot != first_source) gt_core_holder_reset(game, first_slot, first_source->holder);
-        if (second_slot != second_source) gt_core_holder_reset(game, second_slot, second_source->f0);
+        if (second_slot != second_source) gt_core_holder_reset(game, second_slot, second_source->holder);
         pass_count_and_data_to_link(game, link, count, data);
     }
 }

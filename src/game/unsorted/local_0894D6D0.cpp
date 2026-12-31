@@ -349,7 +349,7 @@ GT_FUNCTION(0x08C30F28u, fill_insert_strings, Void, (Game &game, Ptr<Object_08C3
     const u32 middle = copy_string_range(game, vector->begin, position, block);
     construct_string_copies(game, middle, count, value);
     const Ptr<u32> finish = copy_string_range(game, position, vector->end, middle + count * 4u);
-    release_string_range_2(game, address_of(vector->begin->f0), vector->end);
+    release_string_range_2(game, address_of(vector->begin->string), vector->end);
     const Ptr<Object_08AA6178_1> begin = vector->begin;
     if (begin != 0u) {
         free_memory(game, begin);

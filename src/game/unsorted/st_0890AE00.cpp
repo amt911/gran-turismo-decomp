@@ -42,7 +42,7 @@ GT_FUNCTION(0x0890B19Cu, sort_static_string_table, Void, (Game &game, u32 mode, 
         return;
     }
     const Ptr<Object_08BDA574> block = &g_flag_bit_index_table;
-    const Ptr<Object_08BDA4F0> member = address_of(block->f8);
+    const Ptr<Object_08BDA4F0> member = address_of(block->pairs);
     {
         GT_FRAME(0x10u);
         introsort_by_string(game, pointer_cast<Object_08BDABCC>(block), member, 0u);
@@ -168,11 +168,11 @@ GT_FUNCTION(0x08911594u, average_sample_history, Void, (Game &game, Ptr<Object_0
         top = 0x7F;
     }
     history->sample_count = stored;
-    sum->f0 = 0.0f;
-    sum->f4 = 0u;
-    sum->f8 = 0u;
+    sum->x = 0.0f;
+    sum->y = 0u;
+    sum->z = 0u;
     for (s32 index = top; index >= 0; --index) {
-        add_vector3(game, address_of(sum->f0), address_of(sum->f0), address_of(history->sample_vector[index].f0));
+        add_vector3(game, address_of(sum->x), address_of(sum->x), address_of(history->sample_vector[index].f0));
         if (index < 0x7F) {
             const u32 x = bits(history->sample_vector[index].f0);
             const u32 y = history->sample_vector[index].f4;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08911594u, average_sample_history, Void, (Game &game, Ptr<Object_0
             history->sample_history[index].f8 = z;
         }
     }
-    scale_vector3(game, address_of(sum->f0), 1.0f / static_cast<float>(count));
+    scale_vector3(game, address_of(sum->x), 1.0f / static_cast<float>(count));
 }
 
 // Calls 0x08911D88(self, a1, a2), then tail-calls virtual +8 of the object *a1 with (object, 0, a2) when there is one.
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08911F48u, fill_pointer_and_call_slot_two, Void, (Game &game, Ptr<
     }
     const Ptr<Object_08911D88_answer> object = holder->answer;
     if (object == 0u) return;
-    const u32 method = object->f0->f8;
+    const u32 method = object->method_table->f8;
     call_address(game, method, {object, 0u, extra});
 }
 
@@ -246,7 +246,7 @@ GT_FUNCTION(0x089167E8u, smooth_value_toward_target, Word, (Game &game, Ptr<Obje
 // Resets the object in a0: 0x0890B2F4 on its member at +4, then clears the byte +0x14 and the word +0x10.
 GT_FUNCTION(0x08916A50u, reset_to_default_settings, Void, (Game &game, Ptr<Object_08916A50> object)) {
     GT_FRAME(0x10u);
-    create_default_settings_2(game, address_of(object->f4));
+    create_default_settings_2(game, address_of(object->settings));
     object->f14 = 0u;
     object->f10 = 0u;
 }

@@ -328,9 +328,9 @@ GT_FUNCTION(0x08999370u, mScrollClip_load_edge_scroll_x, Word, (Game &game, Ptr<
             }
         }
     }
-    const u32 flags = self->f12C;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f12C = ((flags & ~(1u << 0u)) | ((value & 1u) << 0u));
+    self->flags = ((flags & ~(1u << 0u)) | ((value & 1u) << 0u));
     return (flags & ~(1u << 0u)) | ((value & 1u) << 0u);
 }
 
@@ -441,9 +441,9 @@ GT_FUNCTION(0x089D3EF0u, mListBox_load_linear_interpolate, Word, (Game &game, Pt
             }
         }
     }
-    const u32 flags = self->f14C;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f14C = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
+    self->flags = ((flags & ~(1u << 5u)) | ((value & 1u) << 5u));
     return (flags & ~(1u << 5u)) | ((value & 1u) << 5u);
 }
 
@@ -469,9 +469,9 @@ GT_FUNCTION(0x089D3FACu, mListBox_load_adjust_scale, Word, (Game &game, Ptr<mLis
             }
         }
     }
-    const u32 flags = self->f14C;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f14C = ((flags & ~(1u << 4u)) | ((value & 1u) << 4u));
+    self->flags = ((flags & ~(1u << 4u)) | ((value & 1u) << 4u));
     return (flags & ~(1u << 4u)) | ((value & 1u) << 4u);
 }
 
@@ -497,9 +497,9 @@ GT_FUNCTION(0x089D41E0u, mListBox_load_repeat, Word, (Game &game, Ptr<mListBox> 
             }
         }
     }
-    const u32 flags = self->f14C;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f14C = ((flags & ~(1u << 1u)) | ((value & 1u) << 1u));
+    self->flags = ((flags & ~(1u << 1u)) | ((value & 1u) << 1u));
     return (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
@@ -525,9 +525,9 @@ GT_FUNCTION(0x089D44ECu, mListBox_load_keep_alignment, Word, (Game &game, Ptr<mL
             }
         }
     }
-    const u32 flags = self->f14C;
+    const u32 flags = self->flags;
     const u32 value = u8_at(game, frame.at(1u));
-    self->f14C = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
+    self->flags = ((flags & ~(1u << 3u)) | ((value & 1u) << 3u));
     return (flags & ~(1u << 3u)) | ((value & 1u) << 3u);
 }
 

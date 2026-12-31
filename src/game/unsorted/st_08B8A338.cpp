@@ -148,24 +148,24 @@ GT_FUNCTION(0x08B92A3Cu, insert_record_unguarded, Void, (Game &game, Ptr<Object_
     const u32 tag = object->tag;
     for (;;) {
         const Ptr<Object_08B92A3C> previous = hole - 8u;
-        const float previous_key = previous->f0;
+        const float previous_key = previous->key;
         u32 previous_tag;
         if (key < previous_key) {
-            previous_tag = previous->f4;
+            previous_tag = previous->tag;
         } else {
             if (previous_key < key) break;
-            previous_tag = previous->f4;
+            previous_tag = previous->tag;
             if (signed_of(tag) >= signed_of(previous_tag)) {
                 break;
             }
         }
-        const u32 previous_bits = bits(previous->f0);
-        hole->f4 = previous_tag;
-        bits(hole->f0) = previous_bits;
+        const u32 previous_bits = bits(previous->key);
+        hole->tag = previous_tag;
+        bits(hole->key) = previous_bits;
         hole = previous;
     }
-    hole->f0 = key;
-    hole->f4 = tag;
+    hole->key = key;
+    hole->tag = tag;
 }
 
 // Quicksort partition of the (float key, signed tag) records in [a0, a1) around the pivot record at object. Returns the cut.
@@ -205,11 +205,11 @@ GT_FUNCTION(0x08B92C28u, insertion_sort_float_tag_records, Void, (Game &game, Pt
     if (first == end) return;
     for (u32 next = first + 8u; next != end; next += 8u) {
         const float key = float_at(game, next);
-        const float first_key = first->f0;
+        const float first_key = first->key;
         const u32 tag = word(game, next + 4u);
         bool to_front = key < first_key;
         if (!to_front && !(first_key < key)) {
-            to_front = signed_of(tag) < signed_of(first->f4);
+            to_front = signed_of(tag) < signed_of(first->tag);
         }
         if (to_front) {
             const s32 count = signed_of(next - first) >> 3;
@@ -221,8 +221,8 @@ GT_FUNCTION(0x08B92C28u, insertion_sort_float_tag_records, Void, (Game &game, Pt
                 put(game, source + 8u, low);
                 put(game, source + 12u, high);
             }
-            first->f4 = tag;
-            first->f0 = key;
+            first->tag = tag;
+            first->key = key;
         } else {
             local_0.tag = tag;
             local_0.key = key;
@@ -238,11 +238,11 @@ GT_FUNCTION(0x08B92D1Cu, final_insertion_sort, Void, (Game &game, Ptr<Object_08B
         GT_FRAME(0x20u);
         GT_LOCAL(Object_08B92A3C_1, local_0, 0u);
         if ((signed_of(end - first) >> 3) >= 17) {
-            const Ptr<Object_08B92A3C> middle = address_of(first->f80);
+            const Ptr<Object_08B92A3C> middle = address_of(first->middle_entry);
             insertion_sort_float_tag_records(game, first, middle);
             for (Ptr<Object_08B92A3C> next = middle; next != end; ++next) {
-                const u32 high = next->f4;
-                const u32 low = bits(next->f0);
+                const u32 high = next->tag;
+                const u32 low = bits(next->key);
                 bits(local_0.key) = low;
                 local_0.tag = high;
                 insert_record_unguarded(game, next, &local_0);
@@ -267,10 +267,10 @@ GT_FUNCTION(0x08B92DB0u, sort_float_tag_heap, Void, (Game &game, Ptr<Object_08B9
         last -= 8u;
         const u32 tag = Ptr<Object_08B929A0_1>(last)->f4;
         const float key = Ptr<Object_08B929A0_1>(last)->f0;
-        const u32 top_low = bits(first->f0);
+        const u32 top_low = bits(first->key);
         local_0.tag = tag;
         local_0.key = key;
-        const u32 top_high = first->f4;
+        const u32 top_high = first->tag;
         bits(Ptr<Object_08B929A0_1>(last)->f0) = top_low;
         Ptr<Object_08B929A0_1>(last)->f4 = top_high;
         bytes -= 8;
@@ -304,8 +304,8 @@ GT_FUNCTION(0x08B92F48u, introsort_float_tag_pairs, Void, (Game &game, Ptr<Objec
                     if (record_less_430(game, first, final)) pivot = first;
                     else pivot = record_less_430(game, middle, final) ? final : middle;
                 }
-                const u32 high = Ptr<Object_08B929A0>(pivot)->f4;
-                const u32 low = bits(Ptr<Object_08B929A0>(pivot)->f0);
+                const u32 high = Ptr<Object_08B929A0>(pivot)->tag;
+                const u32 low = bits(Ptr<Object_08B929A0>(pivot)->key);
                 put(game, frame.at(4u), high);
                 put(game, frame.at(0u), low);
                 const Ptr<Object_08B929A0_1> cut = partition_around_pivot(game, pointer_cast<Object_08B92AA4>(first), last, frame.at(0u));

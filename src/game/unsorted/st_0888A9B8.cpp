@@ -70,7 +70,7 @@ GT_FUNCTION(0x0888A9B8u, initialize_entry, Word, (Game &game, Ptr<Object_0888A9B
         block->f4 = 0u;
         for (u32 i = 0u; i < 100u; ++i) {
             colour = current_colour();
-            block->f1C[i] = colour;
+            block->colours[i] = colour;
         }
     }
     return colour;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x0888E81Cu, Class_08CC1B78_dispatch_qualifying_pair, Word, (Game &g
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_20, 0x20u);
     const Ptr<Object_0888E81C_record> record = func_0889417C(game, object->fC);
-    const u32 flags = record->f0;
+    const u32 flags = record->flags;
     const Ptr<Object_088D1858_2> enabled_byte = pointer_cast<Object_088D1858_2>(object->entry_list->race_session.channel.head);
     if ((flags & 0x18u) == 0u) {
         return 0u;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0888E81Cu, Class_08CC1B78_dispatch_qualifying_pair, Word, (Game &g
         if (entry->f27 != 0u) continue;
         if (entry->f26 != 0u) continue;
         if (enabled_byte->entries[0u].f0 == 0u) continue;
-        if ((record->f0 & 8u) == 0u) {
+        if ((record->flags & 8u) == 0u) {
             ++collected;  // counted without storing the id
             continue;
         }
@@ -158,11 +158,11 @@ GT_FUNCTION(0x0888E81Cu, Class_08CC1B78_dispatch_qualifying_pair, Word, (Game &g
         local_20 = position;
         const Ptr<Object_0888E81C_other> other = get_slot_subobject(game, object->entry_list, which != 0u ? first : second);
         const u32 difference = frame.at(0xCu);
-        const Ptr<Object_0888E81C_other_position> other_position = address_of(other->f1BC);
-        const u32 x = other_position->f0;
+        const Ptr<Object_0888E81C_other_position> other_position = address_of(other->position);
+        const u32 x = other_position->x;
         put(game, frame.at(0x24u), other_position);
         put(game, difference, x);
-        const u32 y = other_position->f4;
+        const u32 y = other_position->y;
         const Ptr<float> own_position = word(game, frame.at(0x20u));
         put(game, difference + 4u, y);
         put(game, difference + 8u, other_position->f8);
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08890330u, assign_record_item, Void, (Game &game, u32 value, u32 r
         const Ptr<Object_08890330_record> record = find_entry_by_id(game, object, key);
         if (record == 0u) return false;
         if (item >= signed_of(get_entry_item_count(game, object, key))) return false;
-        const Ptr<Object_08890330_items> items = swapped_028(record->f14);
+        const Ptr<Object_08890330_items> items = swapped_028(record->items);
         const u32 id = items[item].f0;
         CarParameter_car_code(game, address_of(selection));
         assign_record(game, target, swapped_028(id));
@@ -279,14 +279,14 @@ GT_FUNCTION(0x08890D80u, update_replay_header_for_entry, Void, (Game &game, Ptr<
     GT_FRAME(0x20u);
     load_secondary_entry_fields(game, object);
     const Ptr<Object_08890D80_structure> structure = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
-    structure->f64 = swapped_028(option & 0xFFu);
+    structure->option_flag = swapped_028(option & 0xFFu);
     structure->fE0 = swapped_028(value);
     const u64 stamp = get_local_time_seconds(game);
-    structure->f18 = swapped_028(static_cast<u32>(stamp >> 32));
-    structure->f1C = swapped_028(static_cast<u32>(stamp));
+    structure->stamp_high = swapped_028(static_cast<u32>(stamp >> 32));
+    structure->stamp_low = swapped_028(static_cast<u32>(stamp));
     relocate_file_pointers(game, pointer_cast<Object_0888F53C>(object));
     const Ptr<Object_08890D80_header> header = get_entry_address_for_stream_record(game, object, 0u);
-    const u32 stored_destination = header->fC;
+    const u32 stored_destination = header->stored_destination;
     const Ptr<Object_08890D80_record> record = get_entry_data(game, group, item);
     const u32 record_word_7C = record->f7C;
     const Ptr<Object_08890D80_destination> destination = swapped_028(stored_destination);
@@ -294,10 +294,10 @@ GT_FUNCTION(0x08890D80u, update_replay_header_for_entry, Void, (Game &game, Ptr<
     for (u32 i = 0u; i < 16u; ++i) destination->f80[i] = record->f80[i];
     // +0x7C is read again after the store to +0x78: the two may overlap.
     const u32 first_reversed = swapped_028(record->f7C);
-    structure->f78[0u] = first_reversed;
+    structure->first_reversed[0u] = first_reversed;
     const u32 second_reversed = swapped_028(record->f7C);
     structure->f70[0u] = 0xFFFFu;
-    structure->f88[0u] = second_reversed;
+    structure->second_reversed[0u] = second_reversed;
 }
 
 } // namespace gt::game

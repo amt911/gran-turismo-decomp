@@ -27,7 +27,7 @@ GT_FUNCTION(0x08843E7Cu, mRaceBuildParameter_hostMigration, Word, (Game &game, u
     GT_FRAME(0x20u);
     const Ptr<Object_08843404> object = produce(game, 0x088435A8u, frame.at(0u), text_08C9C7CC);
     const Ptr<Object_08843E7C_entry> entry = func_08843404(game, object);
-    adhoc_new_bool_object(game, frame.at(4u), entry->f80);
+    adhoc_new_bool_object(game, frame.at(4u), entry->host_migration);
     {
         u32 temporary = frame.at(4u);
         u32 object_address = frame.at(0u);

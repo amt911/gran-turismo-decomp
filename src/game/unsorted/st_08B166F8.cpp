@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B166F8u, enqueue_joined_path_request, Word, (Game &game, Ptr<Obj
     } else {
         func_08B17A20(game, node);
     }
-    node->request.node.f8.f0 = self;
+    node->request.node.f8.count = self;
     const u32 prefix_length = gt_libc_strlen(game, word(game, self + 0xA0u));
     const u32 text_length = gt_libc_strlen(game, text);
     const u32 length = prefix_length + 2u + text_length;

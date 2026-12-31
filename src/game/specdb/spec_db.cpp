@@ -183,7 +183,7 @@ GT_FUNCTION(0x08840F04u, MSpecDB_canRun, Void, (Game &game, u32 result, u32 argc
     const u64 car = get_code_from_value(game, pointer_cast<Object_0883B848>(argv));
     u32 allowed = 1u;
     if (is_record_flag_set(game, text_08C9C4F8, 0u, static_cast<u32>(car), static_cast<u32>(car >> 32)) != 0u) {
-        const u64 course = get_int64_value(game, address_of(argv->f4));
+        const u64 course = get_int64_value(game, address_of(argv->course));
         const u32 condition = SpecDB_get_course_condition(game, static_cast<u32>(course), static_cast<u32>(course >> 32));
         allowed = condition - 2u < 2u ? 0u : 1u;
     }

@@ -229,7 +229,7 @@ GT_FUNCTION(0x08C54E74u, copy_stream_format, Word, (Game &game, Ptr<Object_08B65
     }
 
     const Ptr<Object_08B6534C_node> holder = source->f18;
-    if (holder != 0u) func_08B6085C(game, address_of(holder->fC), 1u);
+    if (holder != 0u) func_08B6085C(game, address_of(holder->reference_count), 1u);
     invoke_event_callbacks(game, self, 0u);
     const Ptr<Object_08B6543C_member> old_records = self->records;
     if (old_records != inline_records) {
@@ -652,13 +652,13 @@ GT_FUNCTION(0x08C56DDCu, read_into_sink_until_delimiter, Word, (Game &game, Ptr<
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
     if (local_0 == 0u) {
         if (self->f4 == 0u) {
-            const Ptr<Object_08C56DDC_sub> sub = self + word(game, self->f0 - 0xCu);
+            const Ptr<Object_08C56DDC_sub> sub = self + word(game, self->method_table - 0xCu);
             Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | 4u);
         }
         return self;
     }
 
-    const Ptr<Object_08C56DDC_reader> reader = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);
+    const Ptr<Object_08C56DDC_reader> reader = word(game, self + word(game, self->method_table - 0xCu) + 0x78u);
     u32 character;
     if (reader->f8 < reader->fC) {
         character = reader->f8->f0;
@@ -711,10 +711,10 @@ GT_FUNCTION(0x08C56DDCu, read_into_sink_until_delimiter, Word, (Game &game, Ptr<
     }
 
     if (self->f4 == 0u) {
-        const Ptr<Object_08C56DDC_sub_v2> sub = self + word(game, self->f0 - 0xCu);
+        const Ptr<Object_08C56DDC_sub_v2> sub = self + word(game, self->method_table - 0xCu);
         Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | flags | 4u);
     } else if (flags != 0u) {
-        const Ptr<Object_08C56DDC_sub_v3> sub = self + word(game, self->f0 - 0xCu);
+        const Ptr<Object_08C56DDC_sub_v3> sub = self + word(game, self->method_table - 0xCu);
         Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | flags);
     }
     return self;
@@ -724,7 +724,7 @@ GT_FUNCTION(0x08C572C8u, read_until_newline, Word, (Game &game, Ptr<Object_08C57
     u32 adjusted;
     {
         GT_FRAME(0x10u);
-        adjusted = func_08C5477C(game, self + word(game, self->f0 - 0xCu), 0x0000000Au);
+        adjusted = func_08C5477C(game, self + word(game, self->method_table - 0xCu), 0x0000000Au);
     }
     return read_until_delimiter(game, self, second, third, adjusted);
 }

@@ -63,31 +63,31 @@ GT_FUNCTION(0x088213BCu, register_five_methods, Void, (Game &game, Ptr<Object_08
 // 0x0885ED58(holder->4, id, k, answer). Returns the count when it is <= 0, else the last loop test (0).
 GT_FUNCTION(0x0885D110u, apply_entry_parameters, Word, (Game &game, Ptr<Object_0885D110> holder)) {
     GT_FRAME(0x30u);
-    Ptr<Object_0885D110_list> list = holder->f0;
-    const s32 count = list->f4;
+    Ptr<Object_0885D110_list> list = holder->parameter_list;
+    const s32 count = list->count;
     if (count <= 0) {
         return static_cast<u32>(count);
     }
     u32 offset = 0u;
     s32 index = 0;
     do {
-        const Ptr<Object_0885D4CC> record = list->f0 + offset;
+        const Ptr<Object_0885D4CC> record = list->records + offset;
         if (record->is_enabled != 0u) {
             const u32 id = record->id;
             if (id != 0xFFFFFFFFu) {
-                const Ptr<Object_0885E4D0> target = holder->f4;
+                const Ptr<Object_0885E4D0> target = holder->target;
                 const Ptr<Object_0881AFA0_1> value = func_0885D54C(game, record);
                 func_0885EC80(game, target, id, value);
                 for (u32 k = 0u; k != 2u; ++k) {
                     const Ptr<Object_0885ED58_3> answer = get_account_driver_parameter_2(game, record, k);
-                    if (answer != 0u) set_entry_driver_parameter(game, holder->f4, id, k, answer);
+                    if (answer != 0u) set_entry_driver_parameter(game, holder->target, id, k, answer);
                 }
-                list = holder->f0;
+                list = holder->parameter_list;
             }
         }
         ++index;
         offset += 0x188u;
-    } while (index < list->f4);
+    } while (index < list->count);
     return 0u;
 }
 
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0886E088u, remove_child_and_reset_transition, Void, (Game &game, P
         }
     }
     // A call, not tail_call: the three float arguments have to be set too.
-    set_first_value_transition(game, self->f70, 0.0f, 0.0f, 0.0f);
+    set_first_value_transition(game, self->child, 0.0f, 0.0f, 0.0f);
 }
 
 } // namespace gt::game

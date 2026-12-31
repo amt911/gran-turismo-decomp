@@ -24,26 +24,26 @@ GT_FUNCTION(0x0888D088u, check_limit_then_call_virtual, Word, (Game &game, Ptr<O
     GT_FRAME(0x30u);
     const Ptr<Object_0888D088_entry> entry = func_0889410C(game, self->fC);
     put16(game, frame.at(0u), key);
-    const u32 kind = entry->f0;
+    const u32 kind = entry->kind;
     bool use_seventieth = false;
     if (kind == 1u) {
-        u32 bound = entry->fC;
-        if (bound == 0u) bound = entry->f8;
-        if (bound == 0u) bound = entry->f4;
+        u32 bound = entry->bound;
+        if (bound == 0u) bound = entry->second_fallback_bound;
+        if (bound == 0u) bound = entry->first_fallback_bound;
         use_seventieth = bound != 0u && bound < limit;
     } else if (kind == 2u) {
         const u32 count = find_position_of_id(game, self->entry_list, key) + 1u;
-        u32 bound = entry->fC;
-        if (bound == 0u) bound = entry->f8;
-        if (bound == 0u) bound = entry->f4;
+        u32 bound = entry->bound;
+        if (bound == 0u) bound = entry->second_fallback_bound;
+        if (bound == 0u) bound = entry->first_fallback_bound;
         use_seventieth = static_cast<s32>(bound) > 0 && static_cast<s32>(bound) < static_cast<s32>(count);
     } else if (kind == 4u) {
         const Ptr<Object_088CEA34> inner = pointer_cast<Object_088CEA34>(self->entry_list->race_session.channel.owner_thread);
         u32 count = 0u;
         if (inner != 0u) count = func_088CEF68(game, inner);
-        u32 bound = entry->fC;
-        if (bound == 0u) bound = entry->f8;
-        if (bound == 0u) bound = entry->f4;
+        u32 bound = entry->bound;
+        if (bound == 0u) bound = entry->second_fallback_bound;
+        if (bound == 0u) bound = entry->first_fallback_bound;
         use_seventieth = static_cast<s32>(bound) > 0 && static_cast<s32>(count) < static_cast<s32>(bound);
     }
     const Ptr<Object_0888D088_table> table = self->method_table;

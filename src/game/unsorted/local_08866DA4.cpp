@@ -100,16 +100,16 @@ GT_FUNCTION(0x088937A8u, get_race_session_record, Word, (Game &game, Ptr<Object_
 // Reallocates the object's (+0) buffer to `count` cleared entries of 32 bytes.
 GT_FUNCTION(0x08893BACu, reallocate_cleared_entries, Word, (Game &game, Ptr<Object_08893BAC> self, u32 count)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> old = self->f0->f8;
+    const Ptr<u8> old = self->f0->buffer;
     if (old != 0u) {
         gt_libc_free(game, old);
-        self->f0->f8 = 0u;
+        self->f0->buffer = 0u;
     }
     self->f0->f0 = count;
     if (count != 0u) {
         const Ptr<Object_08893BAC_result> object = self->f0;
-        object->f8 = allocate_aligned_with_retry(game, 16u, count << 5);
-        gt_libc_memset(game, self->f0->f8, 0u, count << 5);
+        object->buffer = allocate_aligned_with_retry(game, 16u, count << 5);
+        gt_libc_memset(game, self->f0->buffer, 0u, count << 5);
     }
     const Ptr<Object_08893BAC_result> object = self->f0;
     object->f4 = 0u;
@@ -133,9 +133,9 @@ GT_FUNCTION(0x088940F4u, func_088940F4, Word, (Game &game, Ptr<Object_088940E4> 
 
 // Re-bases a moved block: its self pointer +4 and the inner pointers +0x10 / +0x14 move by the same delta.
 GT_FUNCTION(0x0889D610u, relocate_block, Word, (Game &game, Ptr<Object_0889D610> block)) {
-    const u32 delta = block - block->f4;
+    const u32 delta = block - block->base;
     const u32 first = block->f10;
-    block->f4 = block;
+    block->base = block;
     GT_FRAME(0x10u);
     if (first != 0u) {
         block->f10 = first + delta;
@@ -187,8 +187,8 @@ GT_FUNCTION(0x088D9C70u, get_time_milliseconds, DoubleWord, (Game &game, Ptr<Obj
 // Clears +4 and +8, then adds each 268-byte record of the array +0xC (count +0x10) to the list at +8.
 GT_FUNCTION(0x088F5BD8u, reset_node_lists, Word, (Game &game, Ptr<Object_088F5AFC> self)) {
     const s32 count = signed_of(self->count);
-    self->node_list.f0 = 0u;
-    self->free_node_list.f0 = 0u;
+    self->node_list.head = 0u;
+    self->free_node_list.head = 0u;
     if (count <= 0) return static_cast<u32>(count);
     GT_FRAME(0x20u);
     s32 i = 0;
@@ -326,8 +326,8 @@ GT_FUNCTION(0x08AD1D20u, func_08AD1D20, Word, (Game &game, Ptr<Object_08AD1D20> 
 
 // Relocates a loaded sound bank: the base +4, its two tables and their entries' non-null pointers move by the same delta.
 GT_FUNCTION(0x08AD35C8u, relocate_sound_bank, Word, (Game &game, Ptr<Object_08AD35C8> bank)) {
-    const u32 delta = bank - bank->f4;
-    bank->f4 = bank;
+    const u32 delta = bank - bank->base_address;
+    bank->base_address = bank;
     if (delta == 0u) return bank;
     Ptr<Object_08AD35C8_entries> left = 0u;
     for (u32 table = bank; table != bank + 16u; table += 8u) {
@@ -451,7 +451,7 @@ GT_FUNCTION(0x08B2B918u, init_range_state, Word, (Game &game, Ptr<Object_08B2B91
     GT_LOCAL(Object_08B3A410, local_0, 0u);
     align_range_to_step(game, &local_0, value, 4u);
     const Ptr<Object_08B2BEE0_1> start = local_0.f0;
-    const u32 length = local_0.f4;
+    const u32 length = local_0.length;
     self->allocator.channel.first_node = 0u;
     self->allocator.channel.tail = length;
     self->allocator.channel.id = start + length;

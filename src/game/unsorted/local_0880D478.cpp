@@ -51,25 +51,25 @@ GT_FUNCTION(0x0880D478u, mSceneFace_replace_current_object, Word, (Game &game, P
         const Ptr<Object_0880B5E8> block = operator_new(game, 0x210u);
         visible.set(1u, block);
         construct_with_source(game, block, source);
-        const Ptr<Object_0880B5E8> current = pointer_cast<Object_0880B5E8>(self->fE8.f0);
+        const Ptr<Object_0880B5E8> current = pointer_cast<Object_0880B5E8>(self->fE8.locked_member);
         visible.set(0u, self + 0xE8u);
         if (block != current) {
-            const Ptr<Object_0880BE34_owner> holder = pointer_cast<Object_0880BE34_owner>(self->fE8.f4);
+            const Ptr<Object_0880BE34_owner> holder = pointer_cast<Object_0880BE34_owner>(self->fE8.held_value);
             if (holder != 0u) {
                 call_virtual(game, holder, 0u, {holder, current});
-                self->fE8.f4 = 0u;
-                self->fE8.f0 = 0u;
+                self->fE8.held_value = 0u;
+                self->fE8.locked_member = 0u;
             }
-            self->fE8.f0 = pointer_cast<Object_0880C020>(block);
+            self->fE8.locked_member = pointer_cast<Object_0880C020>(block);
             visible.set(1u, &g_scene_face_is_ready);
             if (g_scene_face_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scene_face_is_ready)) != 0u) {
                 g_scene_face_methods = methods_08CBCD90;
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scene_face_is_ready));
             }
-            self->fE8.f4 = &g_scene_face_methods;
+            self->fE8.held_value = &g_scene_face_methods;
         }
     }
-    return set_up_children_and_store_value(game, pointer_cast<Object_0880B5E8>(self->fE8.f0), value);
+    return set_up_children_and_store_value(game, pointer_cast<Object_0880B5E8>(self->fE8.locked_member), value);
 }
 
 // Builds a three-word block at `out` out of the initializer 0x08BC50AC's v0 and `second`.

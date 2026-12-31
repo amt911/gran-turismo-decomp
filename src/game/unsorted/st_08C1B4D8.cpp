@@ -216,7 +216,7 @@ GT_FUNCTION(0x08C213F0u, Class_08CD36C0_get_current_location, Word, (Game &game,
         gt_core_null_object_check(game);
         owner = object->owner;
     }
-    const s32 index = (signed_of(end - record->f1C) >> 2) - 1;
+    const s32 index = (signed_of(end - record->slots) >> 2) - 1;
     out->f0 = find_nonzero_key_backward(game, owner, static_cast<u32>(index));
     out->f4 = object->owner;
     out->f8 = object->output;

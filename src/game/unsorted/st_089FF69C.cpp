@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A0268Cu, mComposite_set_mask_path, Word, (Game &game, Ptr<Object
         if (word(game, current - 0xCu) == 0u) {
             return 0u;
         }
-        const u32 field_108 = self->f108;
+        const u32 field_108 = self->mask_path_id;
         if (field_108 != 0u) {
             return field_108;
         }

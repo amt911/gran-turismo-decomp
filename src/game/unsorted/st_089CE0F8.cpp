@@ -176,7 +176,7 @@ GT_FUNCTION(0x089D2EC4u, mListBox_update_notify, Word, (Game &game, u32 destinat
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
     set_update_notify(game, value, &string);
-    gt_core_holder_destroy(game, &string.f0);
+    gt_core_holder_destroy(game, &string.holder);
     return gt_core_holder_destroy(game, &source);
 }
 
@@ -211,7 +211,7 @@ GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destina
 GT_FUNCTION(0x089D64B8u, mKeyEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CA6E2C, frame.at(0x1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
@@ -253,9 +253,9 @@ GT_FUNCTION(0x089DA370u, get_part_side, Word, (Game &game, Ptr<Object_089D83F4> 
     GT_FRAME(0x10u);
     const Ptr<Object_089D842C_table> table = object->method_table;
     const u32 reversed = object->delay_flag;
-    const u32 getter = table->f1D0;
+    const u32 getter = table->lookup_method;
     if (reversed != 0u) {
-        const u32 count = call_pointer(game, table->f1C8, {object, index}).v0;
+        const u32 count = call_pointer(game, table->part_lookup_method, {object, index}).v0;
         index = count - index - 1u;
     }
     const Ptr<Object_089DA370_item> item = call_address(game, getter, {object, index}).v0;

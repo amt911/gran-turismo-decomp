@@ -103,9 +103,9 @@ GT_FUNCTION(0x08B509ECu, build_look_at_matrix, Void, (Game &game, Ptr<Object_088
     m->rotation_w = one;
     const float neg_z = float_neg(eye_z);
     len_sq = std::sqrt(len_sq);
-    m->rotation_vector.f0[0u] = 0.0f;
-    m->rotation_vector.f0[1u] = 0.0f;
-    m->rotation_vector.f0[2u] = 0.0f;
+    m->rotation_vector.position[0u] = 0.0f;
+    m->rotation_vector.position[1u] = 0.0f;
+    m->rotation_vector.position[2u] = 0.0f;
     m->m03 = 0.0f;
     m->m13 = 0.0f;
     m->m23 = 0.0f;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B509ECu, build_look_at_matrix, Void, (Game &game, Ptr<Object_088
     side_sq = add_pick(side_sq, side_sq_y, false);
     m->m02 = neg_dx;
     side_sq = add_pick(side_sq, side_sq_z, true);
-    m->row_1.f8 = neg_dy;
+    m->row_1.up_z = neg_dy;
     side_sq = std::sqrt(side_sq);
     m->m22 = neg_dz;
     put(game, t + 0xCu, 0u);
@@ -164,10 +164,10 @@ GT_FUNCTION(0x08B509ECu, build_look_at_matrix, Void, (Game &game, Ptr<Object_088
     h = sub_pick(h, dx, true);
     g = sub_pick(g, dy, true);
     e = sub_pick(e, dz, true);
-    m->row_1.f0 = d;
+    m->row_1.up_x = d;
     m->m21 = h;
     m->m01 = g;
-    m->row_1.f4 = e;
+    m->row_1.up_y = e;
     m->m20 = up_y;
     func_08B4E9D4(game, m, t);
 }

@@ -395,11 +395,11 @@ GT_FUNCTION(0x08A7D24Cu, clear_entries_and_evict_cache, Void, (Game &game, Ptr<O
     Ptr<Object_08B5F174> node = collection->tree.leftmost.f0;
     if (node != sentinel) {
         do {
-            Ptr<Object_08A5D460> payload = node->entry.f4;
+            Ptr<Object_08A5D460> payload = node->entry.key;
             if (payload == 0u) (void)gt_core_null_object_check(game);
             const u32 payload_key = func_08A5D444(game, payload);
             evict_cache_entry(game, &g_symbol_registry, pointer_cast<Object_08AAD700_1>(self), payload_key);
-            payload = node->entry.f4;
+            payload = node->entry.key;
             if (payload == 0u) (void)gt_core_null_object_check(game);
             clear_key_if_linked_to(game, payload, self);
             node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
@@ -510,7 +510,7 @@ GT_FUNCTION(0x08A7D5FCu, find_value_through_cache, Word, (Game &game, Ptr<Object
         const Ptr<Object_089BA6E8_2> map = self + 32u;
         if (map->member_list.key != 0u) {
             if (const Ptr<Object_08B5F174> it = find_registry_cached_node(game, map, key); it != self + 36u && out != it + 20u)
-                (void)gt_core_holder_reset(game, out, it->entry.f4);
+                (void)gt_core_holder_reset(game, out, it->entry.key);
         }
         (void)store_cache_entry(game, kRegistry, self, pointer_cast<Object_08A6A23C_1>(key), out);
     }
@@ -603,7 +603,7 @@ GT_FUNCTION(0x08A7D710u, evaluate_symbol_path, Void, (Game &game, u32 result, Pt
         Ptr<Object_0897783C_object> item = *out;
         for (s32 index = 1;;) {
             if (item == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_08A7D710_table> table = item->f0;
+            const Ptr<Object_08A7D710_table> table = item->method_table;
             const u32 method = table->f1C;
             Holder_make_empty(game, address_of(local_4));
             call_address(game, method, {item, scratch, address_of(local_4)});
@@ -727,10 +727,10 @@ GT_FUNCTION(0x08A7DE18u, remove_registry_entry_by_key, Void, (Game &game, Ptr<Ob
         (void)gt_libc_page_heap_heap_lock(game, kRegistryLock);
         if (map->member_list.key != 0u) {
             if (const Ptr<Object_08B5F174> it = find_registry_erase_node(game, map, key); it != header) {
-                Ptr<Object_08A5D460> value = it->entry.f4;
+                Ptr<Object_08A5D460> value = it->entry.key;
                 if (value == 0u) (void)gt_core_null_object_check(game);
                 (void)evict_cache_entry(game, kRegistry, pointer_cast<Object_08AAD700_1>(self), func_08A5D444(game, value));
-                value = it->entry.f4;
+                value = it->entry.key;
                 if (value == 0u) (void)gt_core_null_object_check(game);
                 (void)clear_key_if_linked_to(game, value, self);
                 const Ptr<Object_08A7DE18_node> node = unlink_tree_node_and_rebalance(game, it, header);

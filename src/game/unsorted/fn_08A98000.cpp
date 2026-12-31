@@ -348,7 +348,7 @@ GT_FUNCTION(0x08A99728u, copy_array_slice_to_record, Void, (Game &game, Ptr<u32>
     do {
         const Ptr<Object_0897783C_object> table = *holder;
         const Ptr<Object_0881AFA0_1> destination = pointer_cast<Object_0881AFA0_1>(record->interface_objects[1u].begin);
-        const Ptr<u8> source = table->f14 + (index << 2);
+        const Ptr<u8> source = table->source_data + (index << 2);
         const Ptr<Object_08A99728_target> target = offset + destination;
         ++index;
         offset += 4u;
@@ -443,8 +443,8 @@ GT_FUNCTION(0x08A99AB4u, hArray_construct_6, Word, (Game &game, Ptr<hArray> self
 // the arithmetic (end - begin) >> 2 of the words at +0x18 / +0x14, searched with key (a2, a3) and bounds (0, count).
 GT_FUNCTION(0x08A99FFCu, find_index_by_key_value, Word, (Game &game, u32 self, Ptr<Object_08A986F4> container, u32 key_low, u32 key_high)) {
     GT_FRAME(0x10u);
-    const u32 end = container->f18;
-    const Ptr<u32> begin = container->f14;
+    const u32 end = container->end;
+    const Ptr<u32> begin = container->begin;
     const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     const u32 found = find_index_by_key_2(game, container, container, key_low, key_high, 0u, count);
     adhoc_new_integer_object(game, self, found);
@@ -693,7 +693,7 @@ GT_FUNCTION(0x08A9B404u, hArray_register_members, Word, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08C2F7AC_2, local_18, 0x18u);
     GT_LOCAL(Object_08C2F948_2, local_20, 0x20u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->method_table->f108;
+    const u32 set_name = object->method_table->registration_method;
     String_from_text(game, name, text_08CB2428, frame.at(1u));
     call_address(game, set_name, {object, name});
     const u32 text = word(game, name);

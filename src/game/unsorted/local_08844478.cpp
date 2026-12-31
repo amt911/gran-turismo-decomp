@@ -236,7 +236,7 @@ GT_FUNCTION(0x0884F5BCu, mCarDriverParameter_construct_2, Void, (Game &game, Ptr
     self->method_table = methods_of_mCarDriverParameter;
     const Ptr<Object_08866510_4> member = static_cast<u32>(operator_new(game, 0x30u));
     copy_mcar_driver_parameter(game, member, argument_value);
-    self->handle.f0 = member;
+    self->handle.member = member;
     {
         const Ptr<u32> object = &g_car_driver_parameter_methods;
         const u32 guard_byte = sext(u8_at(game, &g_car_driver_parameter_is_ready), 8u);

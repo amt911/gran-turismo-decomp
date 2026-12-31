@@ -113,16 +113,16 @@ GT_FUNCTION(0x0883BBD8u, MSpecDB_getCarLabel, Void, (Game &game, u32 result, u32
 GT_FUNCTION(0x0883E534u, MSpecDB_getCourseLabel, Void, (Game &game, u32 result, u32 argc, Ptr<Object_0883E534_2> argv)) {
     if (signed_of(argc) <= 0) return;
     GT_FRAME(0x130u);
-    const Ptr<u32> course = argv->f0;
+    const Ptr<u32> course = argv->course;
     if (course == 0u) call_address(game, kNullObjectCheck, {});
     const u32 string_class = call_address(game, kStringClass, {}).v0;
     if (gt_game_isInstanceOf(game, course, string_class) != 0u) {
-        if (argv != result) call_address(game, kHolderReset, {result, argv->f0});
+        if (argv != result) call_address(game, kHolderReset, {result, argv->course});
         return;
     }
     GT_LOCAL(u8, buffer, 0xCu);
     fill_label(game, address_of(buffer), kNoSuchCourse, 15u);
-    const Ptr<u32> target = argv->f0;
+    const Ptr<u32> target = argv->course;
     if (target == 0u) call_address(game, kNullObjectCheck, {});
     const GuestResult code = to_ulong(game, target);
     copy_string_by_ids(game, code.v0, code.v1, &buffer, kLabelBytes);

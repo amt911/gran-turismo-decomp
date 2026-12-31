@@ -119,8 +119,8 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     put(game, frame.at(0x54u), 0u);
     put(game, frame.at(0x50u), 0u);
     end_slot[10] = io + 0x6Cu;
-    const Ptr<Object_08C699FC_cache_slot> cache_slot = io->f6C->fC + index * 4u;
-    Ptr<Object_08C699FC_cache> cache = cache_slot->f0;
+    const Ptr<Object_08C699FC_cache_slot> cache_slot = io->cache_table->fC + index * 4u;
+    Ptr<Object_08C699FC_cache> cache = cache_slot->cache;
     if (cache == 0u) {
         const Ptr<Object_08C595BC> created = operator_new(game, 0x68u);
         const u32 locale = end_slot[10];
@@ -138,10 +138,10 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
         created->owns_buffers = 0u;
         func_08C661C4(game, created, locale);
         install_slot_entry(game, word(game, end_slot[10]), pointer_cast<Object_08B5C2F8_1>(created), index);
-        cache = cache_slot->f0;
+        cache = cache_slot->cache;
     }
 
-    const u32 basefield = io->fC & 0x4Au;
+    const u32 basefield = io->format_flags & 0x4Au;
     end_slot[9] = cache + 0x4Au;
     end_slot[8] = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
 
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
             is_sign = c == atom(1u);
             if (!is_sign) end_slot[7] = 0u;
         }
-        if (is_sign && !(cache->f10 != 0u && c == cache->f25) && c != cache->f24) {
+        if (is_sign && !(cache->sign_flag != 0u && c == cache->alternate_sign_char) && c != cache->sign_char) {
             at_end = advance_zr916(game.rt, game.ctx, beg, end, address_of(end_slot[0]), c);
         }
     } else {
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     // Leading zeros and the 0x / 0X prefix.
     end_slot[6] = 0u;
     while (!at_end) {
-        if ((cache->f10 != 0u && c == cache->f25) || c == cache->f24) break;
+        if ((cache->sign_flag != 0u && c == cache->alternate_sign_char) || c == cache->sign_char) break;
         if (c == atom(4u) && (end_slot[6] == 0u || end_slot[8] == 10u)) {
             end_slot[6] = 1u;
         } else if (end_slot[6] == 0u) {
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     // The digits, with the separator positions collected and an overflow guard.
     const u32 length = end_slot[8] == 16u ? 0x16u : end_slot[8];
     put(game, grouping, table_shared_empty_string);  // the shared empty string
-    if (cache->f10 != 0u) reserve_string_capacity_2(game, grouping, 0x20u);
+    if (cache->sign_flag != 0u) reserve_string_capacity_2(game, grouping, 0x20u);
     end_slot[3] = end_slot[7] != 0u ? 0x80000000u : 0x7FFFFFFFu;
     const u32 base = end_slot[8];
     end_slot[1] = end_slot[9] + 4u;
@@ -206,14 +206,14 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     end_slot[5] = 0u;
     end_slot[4] = 0u;
     while (!at_end) {
-        if (cache->f10 != 0u && c == cache->f25) {
+        if (cache->sign_flag != 0u && c == cache->alternate_sign_char) {
             if (end_slot[5] == 0u) {
                 add_state(4u);
                 break;
             }
             push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], frame.at(0x48u));
             end_slot[5] = 0u;
-        } else if (c == cache->f24) {
+        } else if (c == cache->sign_char) {
             break;
         } else {
             const u32 found = find_byte_in_memory(game, end_slot[1], static_cast<u32>(c), length);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 12u) != 0u) {
         push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], &g_text_terminator);
-        if (verify_digit_grouping(game, cache->f8, cache->fC, grouping) == 0u) add_state(4u);
+        if (verify_digit_grouping(game, cache->grouping_first, cache->fC, grouping) == 0u) add_state(4u);
     }
 
     if ((word(game, end_slot[11]) & 4u) != 0u || end_slot[4] != 0u ||

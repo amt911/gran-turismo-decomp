@@ -70,9 +70,9 @@ GT_FUNCTION(0x08C3BDF8u, Class_08CD5E80_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> list = self + 0x14u;
     self->method_table = methods_08CD5E80;
-    const u32 list_end = list->f4;
-    destroy_holders_3(game, list->f0, list_end, frame.at(0u));
-    const Ptr<u32> begin = list->f0;
+    const u32 list_end = list->end;
+    destroy_holders_3(game, list->begin, list_end, frame.at(0u));
+    const Ptr<u32> begin = list->begin;
     if (begin != 0u) free_memory(game, begin);
     self->method_table = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(self->member_holder));

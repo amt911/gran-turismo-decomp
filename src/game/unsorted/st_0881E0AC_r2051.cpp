@@ -32,12 +32,12 @@ GT_FUNCTION(0x0881F5CCu, list_filtered_cars, Word, (Game &game, Ptr<Object_0881F
     GT_LOCAL(u32, array, 4u);
     const u32 entry = frame.at(8u);
     const u32 saved_result = frame.at(0x20u);
-    const u32 capacity = table->f8;
+    const u32 capacity = table->capacity;
     put(game, saved_result, result);
     put(game, frame.at(0x1Cu), capacity);
     put(game, frame.at(0x24u), want_named);
     ArrayObject_make(game, &array, capacity);
-    const u32 rows = table->f0;
+    const u32 rows = table->row_count;
     local_18 = 0u;
     put(game, frame.at(0x14u), rows);
     if (signed_of(rows) > 0) {
@@ -45,10 +45,10 @@ GT_FUNCTION(0x0881F5CCu, list_filtered_cars, Word, (Game &game, Ptr<Object_0881F
         u32 row_offset = 0u;
         while (true) {
             for (u32 column = 0u; column != 0x20u; ++column) {
-                const Ptr<Object_0881F5CC_row_at_> row_at = table->f30 + row_offset;
-                const u32 kind = row_at->f2[column] & 0xFu;
+                const Ptr<Object_0881F5CC_row_at_> row_at = table->row_array + row_offset;
+                const u32 kind = row_at->kinds[column] & 0xFu;
                 if (kind == 0u) continue;
-                const u32 id = row_at->f0;
+                const u32 id = row_at->id;
                 bool pass = true;
                 if (word(game, frame.at(0x24u)) != 0u) {
                     const u32 name = get_record_byte_by_key(game, id, 0u);

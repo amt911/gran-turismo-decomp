@@ -105,11 +105,11 @@ GT_FUNCTION(0x08C3DB68u, allocate_slot, Word, (Game &game, Ptr<Object_08C3DB68> 
         return 0u;
     }
     const Ptr<Object_08AD230C> slot = pool + static_cast<u32>(index) * 124u + 0xCu;
-    const u32 next_free = slot->f8;
+    const u32 next_free = slot->next_free;
     const u32 old_head = pool->f2;
     pool->f4 = next_free;
-    slot->f4 = old_head;
-    slot->f8 = 0xFFFFu;
+    slot->previous_head = old_head;
+    slot->next_free = 0xFFFFu;
     slot->f6 = 0xFFFFu;
     if (pool->f0 < 0) pool->f0 = static_cast<u32>(index);
     const s32 head = s16(pool->f2);
@@ -174,8 +174,8 @@ GT_FUNCTION(0x08C3FD78u, find_record_by_two_words, Word, (Game &game, u32 first,
     if (first == 0u) {
         return 0u;
     }
-    local_0.f4 = field_4;
-    local_0.f0 = field_0;
+    local_0.offset = field_4;
+    local_0.wanted_value = field_0;
     if ((result = find_by_word_at_offset(game, first, end, &local_0)) == end) return 0u;
     return result;
 }
@@ -184,15 +184,15 @@ GT_FUNCTION(0x08C3FD78u, find_record_by_two_words, Word, (Game &game, u32 first,
 // table (+0xC) and a provider (+4), t1 is a mode. Returns 0 at the end of the stream, else 1.
 GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08AF9CB0>, Ptr<Object_08C41D90_1> out, u32 context, Ptr<Object_08AF9CB0_3> object, Ptr<Object_08AF9CB0_1> cursor, u32 mode)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08C41D90_pair_skip_pair> start = cursor->f0;
+    const Ptr<Object_08C41D90_pair_skip_pair> start = cursor->start;
     const Ptr<s32> table = object->fC;
     const u32 opcode = start->f0;
-    cursor->f0 = start + 1u;
+    cursor->start = start + 1u;
     u32 result = 1u;
     // The end of a command with an index pair: the signed half at `pair` is a further jump past it.
     const auto skip_pair = [&](Ptr<Object_08C41D90_pair_skip_pair> pair) {
-        cursor->f0 = pair;
-        cursor->f0 = pair + 2u + signed_packed_half_670(game, pair);
+        cursor->start = pair;
+        cursor->start = pair + 2u + signed_packed_half_670(game, pair);
     };
     switch (opcode) {
     case 0u:
@@ -201,20 +201,20 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
     case 3u:
     case 59u: {
         const u32 value = start->f1;
-        cursor->f0 = start + (opcode == 3u ? 2u : 3u);
+        cursor->start = start + (opcode == 3u ? 2u : 3u);
         out->f4 = value;
         break;
     }
     case 4u:
     case 60u: {
         const u32 value = packed_half_670(game, start + 1u);
-        cursor->f0 = start + (opcode == 4u ? 3u : 5u);
+        cursor->start = start + (opcode == 4u ? 3u : 5u);
         out->f4 = value;
         break;
     }
     case 62u: {
         const u32 value = signed_packed_half_670(game, start + 1u);
-        cursor->f0 = start + 3u;
+        cursor->start = start + 3u;
         out->f0 = value;
         break;
     }
@@ -222,13 +222,13 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
         out->f0 = 0xFFFFFFFFu;
         break;
     case 11u:
-        cursor->f0 = start + 4u + start->f1 * 12u;
+        cursor->start = start + 4u + start->f1 * 12u;
         break;
     case 9u:
-        cursor->f0 = start + 2u + start->f1;
+        cursor->start = start + 2u + start->f1;
         break;
     case 10u:
-        cursor->f0 = start + 3u + signed_packed_half_670(game, start + 1u);
+        cursor->start = start + 3u + signed_packed_half_670(game, start + 1u);
         break;
     case 8u: {  // three words of payload and a float key choose one of a list of index pairs
         u32 position = start + 1u;
@@ -243,16 +243,16 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
             }
             const float key = float_of(unaligned_word(game, start + 0xDu));
             const float scale = render::size_on_screen_with(game, payload, g_size_on_screen_scale);
-            position = cursor->f0;
+            position = cursor->start;
             ratio = psp_mul(key, scale) * 1000.0f;
         }
         position += 0x10u;
-        cursor->f0 = position;
+        cursor->start = position;
         const u32 provider = object->f4;
         s32 index;
         if (provider != 0u) {
             index = signed_of(call_virtual(game, provider, 0x18u, {provider}, {ratio}).v0);
-            position = cursor->f0;
+            position = cursor->start;
         } else {
             index = signed_of(get_threshold_band(game, ratio));
         }
@@ -263,9 +263,9 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
     }
     case 5u: {  // the values 0x2710-0x2712 select a case by the game state
         const s32 value = signed_of(signed_packed_half_670(game, start + 1u));
-        cursor->f0 = start + 3u;
+        cursor->start = start + 3u;
         const s32 limit = static_cast<s32>(start->f3);
-        cursor->f0 = start + 4u;
+        cursor->start = start + 4u;
         s32 chosen = 0;
         if (value == 0x2710) {
             if (g_script_mode == 1u) {
@@ -289,52 +289,52 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
         if (chosen < limit) {
             skip_pair(start + 4u + static_cast<u32>(chosen) * 2u);
         } else {
-            cursor->f0 = start + 4u + static_cast<u32>(limit) * 2u;
+            cursor->start = start + 4u + static_cast<u32>(limit) * 2u;
         }
         break;
     }
     case 54u: {  // the case table gives the case
         const u32 field = packed_half_670(game, start + 1u);
-        cursor->f0 = start + 3u;
+        cursor->start = start + 3u;
         const s32 chosen = table[field];
         const s32 limit = static_cast<s32>(start->f3);
-        cursor->f0 = start + 4u;
+        cursor->start = start + 4u;
         if (chosen < limit && chosen >= 0) {
             skip_pair(start + 4u + static_cast<u32>(chosen) * 2u);
         } else {
-            cursor->f0 = start + 4u + static_cast<u32>(limit) * 2u;
+            cursor->start = start + 4u + static_cast<u32>(limit) * 2u;
         }
         break;
     }
     case 16u:
     case 17u:
-        cursor->f0 = start + 0x41u;
+        cursor->start = start + 0x41u;
         break;
     case 18u:
     case 19u:
-        cursor->f0 = start + 0xDu;
+        cursor->start = start + 0xDu;
         break;
     case 68u:
-        cursor->f0 = start + 0x19u;
+        cursor->start = start + 0x19u;
         break;
     case 2u: case 7u: case 29u: case 45u: case 46u: case 47u:
     case 49u: case 50u: case 51u: case 52u: case 53u: case 65u:
-        cursor->f0 = start + 3u;
+        cursor->start = start + 3u;
         break;
     case 6u: case 13u: case 26u: case 34u: case 69u:
-        cursor->f0 = start + 2u;
+        cursor->start = start + 2u;
         break;
     case 21u: case 22u: case 23u: case 43u: case 66u: case 67u:
-        cursor->f0 = start + 5u;
+        cursor->start = start + 5u;
         break;
     case 20u: case 55u: case 56u:
-        cursor->f0 = start + 0x11u;
+        cursor->start = start + 0x11u;
         break;
     case 37u: case 57u: case 58u:
-        cursor->f0 = start + 9u;
+        cursor->start = start + 9u;
         break;
     case 72u:
-        cursor->f0 = start + 4u;
+        cursor->start = start + 4u;
         break;
     default:  // the opcode byte alone
         break;

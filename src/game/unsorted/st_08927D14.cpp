@@ -182,10 +182,10 @@ GT_FUNCTION(0x0892B974u, Class_08CC6740_destroy_and_free, Void, (Game &game, Ptr
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         self->method_table = methods_08CC6740;
-        const u32 held = member->f4;
+        const u32 held = member->held;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, member->f0});
-            member->f4 = 0u;
+            member->held = 0u;
             member->f0 = 0u;
         }
         func_08B22550(game, pointer_cast<Object_08B21A98>(self));
@@ -201,10 +201,10 @@ GT_FUNCTION(0x0892BC00u, destroy_object_with_held_child, Word, (Game &game, Ptr<
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         self->method_table = methods_08CC6740;
-        const u32 held = member->f4;
+        const u32 held = member->held;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, member->f0});
-            member->f4 = 0u;
+            member->held = 0u;
             member->f0 = 0u;
         }
     }
@@ -256,7 +256,7 @@ GT_FUNCTION(0x089304D0u, fill_random_entry_picks, Word, (Game &game, Ptr<Object_
         return 0u;
     }
     GT_LOCAL(Object_08B1ED60, scratch, 0u);
-    scratch.f0 = flag;
+    scratch.random_state = flag;
     if (count <= 0) {
         return 1u;
     }

@@ -42,7 +42,7 @@ GT_FUNCTION(0x08881E10u, submit_source_with_optional_copy, Void, (Game &game, Pt
     const u32 accepted = call_virtual(game, holder, 0x20u, {holder}).v0;
     const u32 target = self + 0x54u;
     if (accepted == 0u) return;
-    const Ptr<Object_08899E34> block = address_of(self->holder->f28);
+    const Ptr<Object_08899E34> block = address_of(self->holder->block);
     const u32 first_mode = bit_field(self->state_flags, 1, 1);
     apply_source_texture_and_colour(game, block, source, target, first_mode, 1u, 0u, 1u);
     if ((flag & 0xFFu) == 0u) return;
@@ -83,23 +83,23 @@ GT_FUNCTION(0x0888062Cu, forward_item_to_hook, Word, (Game &game, Ptr<Object_088
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08886E88, local_0, 0u);
     const Ptr<Object_0888062C_object> object = self->fC;
-    const u32 flags = object->f38;
-    const Ptr<Object_0886AF24> target = self->f8;
+    const u32 flags = object->flags;
+    const Ptr<Object_0886AF24> target = self->target;
     if (bit_field(flags, 1, 1) != 0u) {
         if ((returned = func_0886B120(game, pointer_cast<Object_0886B120>(target))) != 0u) return returned;
         if ((returned = func_0886BAEC(game, pointer_cast<Object_0886B120>(target))) != 0u) return returned;
-        object->f38 = with_bit_field(object->f38, 0u, 1, 1);
+        object->flags = with_bit_field(object->flags, 0u, 1, 1);
     }
     const Ptr<Object_0888062C_object> table = self->fC;
-    const u32 hook = table->f30;
+    const u32 hook = table->hook;
     if (hook == 0u) return table;
     if ((returned = is_record_accepted(game, hook)) == 0u) return returned;
     const u32 result = call_virtual(game, item, 0x24u, {item}).v0;
-    const Ptr<Object_08887054_1> found = func_0886B038(game, self->f8, 0u);
+    const Ptr<Object_08887054_1> found = func_0886B038(game, self->target, 0u);
     if (result == 0u || found == 0u) return found;
     Class_08CC1860_construct_2(game, &local_0, found);
     const Ptr<Object_0888062C_object> owner = self->fC;
-    const u32 receiver = owner->f30;
+    const u32 receiver = owner->hook;
     call_virtual(game, receiver, 0xCu, {receiver, result, owner + 0x20u, address_of(local_0)});
     local_0.method_table = methods_08CBF428;
     return methods_08CBF428;
@@ -156,15 +156,15 @@ GT_FUNCTION(0x08884DF4u, set_flag_bit_2, Void, (Game &game, Ptr<Object_088737EC>
     const u32 set = set_word & 0xFFu;
     const u32 mask = 1u << (static_cast<u32>(index) & 31u);
     const Ptr<Object_08884DA0_base> bitmap = self + 0x198u;
-    const Ptr<Object_08884DF4_address> address = address_of(bitmap->f0[index >> 5]);
+    const Ptr<Object_08884DF4_address> address = address_of(bitmap->flag_bitmaps[index >> 5]);
     if (set == 0u) {
-        const u32 cleared = address->f0 & ~mask;
-        address->f0 = cleared;
+        const u32 cleared = address->flags & ~mask;
+        address->flags = cleared;
         return;
     }
     if (index < 0 || index >= 0x400) return;
-    const u32 updated = address->f0 | mask;
-    address->f0 = updated;
+    const u32 updated = address->flags | mask;
+    address->flags = updated;
 }
 
 // Stores `source` at self+0x40; when it is not null, creates the object at +0x44 from it, wires it up, refreshes self and
@@ -211,8 +211,8 @@ GT_FUNCTION(0x08885790u, get_transformed_point, Void, (Game &game, Ptr<Object_08
         }
         const Ptr<Object_08885790_position> position = address_of(entry->position);
         const u32 x = word(game, entry + 4u);
-        const u32 z = position->f8;
-        const u32 y = position->f4;
+        const u32 z = position->position_z;
+        const u32 y = position->position_y;
         const Ptr<Object_08884B98_object> filter = bits(self->f48.f0);
         point.x = x;
         point.y = y;
@@ -242,9 +242,9 @@ GT_FUNCTION(0x08885994u, swap_in_ready_back_buffer, Void, (Game &game, Ptr<Objec
         if (active == 0u) return;
         const Ptr<Object_08885994_back> back = state->back_buffers[1u - u8_at(game, state + 0x25u)].f0;
         if (back == 0u) return;
-        const u32 ready = back->f18 & 1u;
+        const u32 ready = back->is_ready & 1u;
         if (ready == 0u) return;
-        const u32 drop_only = bit_field(back->f18, 1, 1);
+        const u32 drop_only = bit_field(back->is_ready, 1, 1);
         if (drop_only != 0u) {
             const u32 entry = state + (1u - u8_at(game, state + 0x25u)) * 8u + 0x10u;
             const u32 held = word(game, entry + 8u);
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08885994u, swap_in_ready_back_buffer, Void, (Game &game, Ptr<Objec
             put8(game, state + 0x25u, 1u - u8_at(game, state + 0x25u));
             state = self->second_node.f8[0u];
             const Ptr<Object_08885994_front> front = state->back_buffers[u8_at(game, state + 0x25u)].f0;
-            const Ptr<Object_088853F0_1> source = front != 0u ? Ptr<Object_088853F0_1>(front->f8) : nullptr;
+            const Ptr<Object_088853F0_1> source = front != 0u ? Ptr<Object_088853F0_1>(front->source) : nullptr;
             set_source_object_3(game, self, source);
         }
         state = self->second_node.f8[0u];
@@ -281,7 +281,7 @@ GT_FUNCTION(0x0888654Cu, refresh_from_query_result, Void, (Game &game, Ptr<Objec
         field_4 = self->f4;
         result = call_virtual(game, query, 0x24u, {query}).v0;
         if (field_8 == 0u || field_4 == 0u || result == 0u) return;
-        target = self->fC;
+        target = self->target;
     }
     refresh_from_entity_records(game, target, result, field_8, field_4);
 }
@@ -294,12 +294,12 @@ GT_FUNCTION(0x088875CCu, release_object_and_block, Void, (Game &game, Ptr<Object
         GT_FRAME(0x10u);
         const u32 object = self->f0;
         if (object != 0u) call_virtual(game, object, 8u, {object});
-        block = self->f4;
+        block = self->block;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
-        const Ptr<Object_088875CC_table> table = block->f0;
-        destroy = table->fC;
+        const Ptr<Object_088875CC_table> table = block->method_table;
+        destroy = table->destroy_method;
     }
     call_address(game, destroy, {block});
 }
@@ -308,20 +308,20 @@ GT_FUNCTION(0x088875CCu, release_object_and_block, Void, (Game &game, Ptr<Object
 // vector (8-byte elements) of the list's current 12-byte record. a0 = self, a1 = context.
 GT_FUNCTION(0x088881C8u, forward_event_to_slot_objects, Void, (Game &game, Ptr<Object_088881C8> self, Ptr<Object_088881C8_1> context)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088881C8_list> list = address_of(self->f4C);
+    const Ptr<Object_088881C8_list> list = address_of(self->list);
     store_accepted_value(game, pointer_cast<Object_08B1BF1C>(list), context->f10);
-    const s32 current = list->f8;
+    const s32 current = list->current_index;
     if (current < 0) return;
     const Ptr<Object_088881C8_record> record = self + 0x20u + static_cast<u32>(current) * 12u;
-    const Ptr<Object_088881C8_elements> elements = address_of(record->f8);
-    Ptr<Object_088881C8_begin> begin = record->f8.f0;
-    u32 end = elements->f4;
+    const Ptr<Object_088881C8_elements> elements = address_of(record->elements);
+    Ptr<Object_088881C8_begin> begin = record->elements.begin;
+    u32 end = elements->end;
     for (s32 index = 0; index < (signed_of(end - begin) >> 3); ++index) {
         const u32 object = begin[index].f0;
         if (object != 0u) {
             call_virtual(game, object, 0x20u, {object, context});
-            end = elements->f4;
-            begin = elements->f0;
+            end = elements->end;
+            begin = elements->begin;
         }
     }
       // the failed `index < count` test

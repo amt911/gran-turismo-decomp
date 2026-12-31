@@ -64,10 +64,10 @@ GT_FUNCTION(0x088B0818u, set_shared_value_by_key, Void, (Game &game, Ptr<Object_
             release_counted(game, word(game, frame.at(0x18u)));
             release_string(game, word(game, frame.at(0x10u)), frame.at(1u));
         }
-        const Ptr<Object_088AFB3C_next> control = pair_value->f4;
+        const Ptr<Object_088AFB3C_next> control = pair_value->control;
         const Ptr<Object_08A5D460> object = pair_value->f0;
         if (control != 0u) own_count_up(game, control + 8u);
-        node->entry.f4 = object;
+        node->entry.key = object;
         if (control != 0u) own_count_up(game, control + 8u);
         release_counted(game, node->entry.f8);
         node->entry.f8 = control;

@@ -151,7 +151,7 @@ GT_FUNCTION(0x089128E8u, switch_to_strongest_entry, Void, (Game &game, Ptr<Objec
         const float scaled = psp_mul(self->f18[best], scale);
         call_virtual(game, object, 0x44u, {object}, {scaled});
     }
-    const Ptr<Object_08911ED8_table> methods = object->f0;
+    const Ptr<Object_08911ED8_table> methods = object->method_table;
     call_address(game, methods->f50, {object});
 }
 

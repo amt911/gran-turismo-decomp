@@ -79,19 +79,19 @@ GT_FUNCTION(0x08BC1F40u, Class_08CC5270_destroy, Word, (Game &game, Ptr<Object_0
 // held block at owner+0x38 is handed on: its table's first entry is tail-called with the block and the released pointer, else
 // the owner is passed to 0x08B64654.
 GT_FUNCTION(0x08BC26B0u, Class_08CC4310_destroy, Void, (Game &game, Ptr<Object_088FC794> self)) {
-    Ptr<Object_088FC794_object> owner = pointer_cast<Object_088FC794_object>(self->owner.f0);
+    Ptr<Object_088FC794_object> owner = pointer_cast<Object_088FC794_object>(self->owner.user);
     Ptr<Object_08BC26B0_block> block = 0u;
     u32 released = 0u;
     {
         GT_FRAME(0x10u);
-        self->f0 = methods_08CC4310;
-        RecursiveLock_acquire(game, address_of(owner->f0));
-        if (owner->f0.node.f0 != 0u && u8_at(game, owner + 0x30u) == 0u) {
+        self->method_table = methods_08CC4310;
+        RecursiveLock_acquire(game, address_of(owner->lock));
+        if (owner->lock.node.f0 != 0u && u8_at(game, owner + 0x30u) == 0u) {
             put8(game, owner + 0x30u, 1u);
-            wait_releasing_lock(game, address_of(owner->f0));
+            wait_releasing_lock(game, address_of(owner->lock));
             put8(game, owner + 0x30u, 0u);
         }
-        RecursiveLock_release(game, address_of(owner->f0));
+        RecursiveLock_release(game, address_of(owner->lock));
         free_ring_nodes(game, address_of(self->ring_list));
         release_block(game, self->f53C);
         const u32 pair = self->f528.f4;
@@ -111,31 +111,31 @@ GT_FUNCTION(0x08BC26B0u, Class_08CC4310_destroy, Void, (Game &game, Ptr<Object_0
         release_block(game, self->f1C);
         release_block(game, self->second_block);
         release_block(game, self->first_block);
-        owner = pointer_cast<Object_088FC794_object>(self->owner.f0);
-        RecursiveLock_acquire(game, address_of(owner->f0));
-        if (owner->f0.node.f0 != 0u) {
-            const u32 uses = owner->f0.node.f0 - 1u;
-            owner->f0.node.f0 = uses;
+        owner = pointer_cast<Object_088FC794_object>(self->owner.user);
+        RecursiveLock_acquire(game, address_of(owner->lock));
+        if (owner->lock.node.f0 != 0u) {
+            const u32 uses = owner->lock.node.f0 - 1u;
+            owner->lock.node.f0 = uses;
             if (uses == 0u) {
-                const u32 held = owner->f0.node.f8.f0;
+                const u32 held = owner->lock.node.f8.count;
                 if (held != 0u) {
-                    block = owner->f0.node.f8.f4;
+                    block = owner->lock.node.f8.interrupt_state;
                     released = held;
-                    owner->f0.node.f8.f0 = 0u;
-                    owner->f0.node.f8.f4 = 0u;
+                    owner->lock.node.f8.count = 0u;
+                    owner->lock.node.f8.interrupt_state = 0u;
                 }
-                if (u8_at(game, owner + 0x30u) != 0u) pulse_first_waiter(game, address_of(owner->f0));
+                if (u8_at(game, owner + 0x30u) != 0u) pulse_first_waiter(game, address_of(owner->lock));
             }
-            RecursiveLock_release(game, address_of(owner->f0));
+            RecursiveLock_release(game, address_of(owner->lock));
             if (released != 0u) call_virtual(game, released, 8u, {released});
             if (block == 0u) return;
         } else {
-            RecursiveLock_release(game, address_of(owner->f0));
-            const Ptr<Object_08BC26B0_block> held = owner->f0.node.f8.f4;
+            RecursiveLock_release(game, address_of(owner->lock));
+            const Ptr<Object_08BC26B0_block> held = owner->lock.node.f8.interrupt_state;
             if (held != 0u) {
-                call_virtual(game, held, 0u, {held, owner->f0.node.f8.f0});
-                owner->f0.node.f8.f4 = 0u;
-                owner->f0.node.f8.f0 = 0u;
+                call_virtual(game, held, 0u, {held, owner->lock.node.f8.count});
+                owner->lock.node.f8.interrupt_state = 0u;
+                owner->lock.node.f8.count = 0u;
             }
             func_08B28BE0(game);
         }
@@ -157,14 +157,14 @@ GT_FUNCTION(0x08BC3AC0u, Class_08CC4F20_replace_with_new_holder, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BBE3D0> object = static_cast<u32>(operator_new(game, 0x8u));
-        object->f0 = pointer_cast<Object_08BC3AC0_vtable>(methods_08CC4F50);
+        object->method_table = pointer_cast<Object_08BC3AC0_vtable>(methods_08CC4F50);
         share_counted_buffer_3(game, object + 4u, source);
         previous = slot->f0;
         slot->f0 = object;
         result = previous;
     }
     if (previous == 0u) return result;
-    const Ptr<Object_08BC3AC0_vtable> vtable = previous->f0;
+    const Ptr<Object_08BC3AC0_vtable> vtable = previous->method_table;
     low_word_before(game, vtable);
     return call_address(game, vtable->f4, {previous}).v0;
 }

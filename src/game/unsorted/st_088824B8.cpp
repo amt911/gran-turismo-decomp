@@ -39,8 +39,8 @@ GT_FUNCTION(0x088854A8u, get_nested_byte_word_pair, DoubleWord, (Game &game, Ptr
     const Ptr<Object_088854A8_holder> holder = self->fC->f40;
     if (holder != 0u) {
         const Ptr<Object_088854A8_object> object = holder->f30;
-        high = object->f14;
-        low = object->f13;
+        high = object->high;
+        low = object->low;
     }
     return pair(low, high);
 }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08889D4Cu, append_list_node, Word, (Game &game, Ptr<Object_08889BB
     const Ptr<Object_08889D4C_1> tail = word(game, list + 4u);
     if (tail != 0u) {
         put(game, list + 4u, node);
-        tail->f4 = node;
+        tail->next = node;
     } else {
         put(game, list + 4u, node);
         list->head = node;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08889D4Cu, append_list_node, Word, (Game &game, Ptr<Object_08889BB
 
 // Tail-calls 0x0888A0F4(node + 8, first, node, second) with the node that `self` points to first.
 GT_FUNCTION(0x0888A23Cu, func_0888A23C, Word, (Game &game, Ptr<Object_0888A23C> self, u32 first, u32, u32 second)) {
-    const Ptr<Object_08867D0C_1> node = self->f0;
+    const Ptr<Object_08867D0C_1> node = self->node;
     return dispatch_object_to_handler(game, address_of(node->f8), first, node, second);
 }
 

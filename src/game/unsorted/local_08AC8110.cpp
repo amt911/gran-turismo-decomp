@@ -125,56 +125,56 @@ GT_FUNCTION(0x08AC8110u, run_atrac_stream_loop, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u32[2], local_14, 0x14u);
     const u32 source = self + 0x34u;
     const u32 buffer = self + 0x640u;
-    const Ptr<Object_08ACD404_1> mutex = address_of(self->f8);
+    const Ptr<Object_08ACD404_1> mutex = address_of(self->lock);
     const u32 file = self + 0x438u;
-    const Ptr<Object_08AC6FE0> decoder = address_of(self->f5BC);
+    const Ptr<Object_08AC6FE0> decoder = address_of(self->decoder);
     for (;;) {
         const u32 opened = func_08B0C99C(game, file, source, 0u, 0u);
         if (static_cast<s32>(opened) < 0) break;
         local_14[0] = buffer;
         local_14[1] = 0x20000u;  // the read size; the asm sets it in the delay slot of the test of `opened`
         u32 position = forward_value_with_flag(game, file, address_of(local_14[0]));
-        if (static_cast<s32>(position) < 0) self->f566 = 0u;
+        if (static_cast<s32>(position) < 0) self->is_running = 0u;
         u32 blocks = 0u;
-        if (self->f566 != 0u) {
+        if (self->is_running != 0u) {
             if (set_atrac_data(game, decoder, buffer, 0x20000u) != 0u) {
                 blocks = decoder->f30;
                 const u32 a = decoder->f3C;
                 const u32 b = decoder->f40;
                 const u32 c = decoder->f44;
-                self->f5AC = a;
-                self->f5B0 = b;
-                self->f5B4 = c;
+                self->a = a;
+                self->b = b;
+                self->c = c;
                 self->f5A8 = 0u;
                 self->f5B8 = 0u;
             } else {
-                self->f566 = 0u;
+                self->is_running = 0u;
             }
         }
-        if (static_cast<s32>(self->f598) < 0 && self->f566 != 0u) {
+        if (static_cast<s32>(self->position) < 0 && self->is_running != 0u) {
             RecursiveLock_acquire(game, mutex);
-            self->f5A0 = blocks << 11;
+            self->block_bytes = blocks << 11;
             const u32 handle = allocate_channel_slot(game, 0xFFFFFFFFu, blocks, self + 0x26680u, blocks << 11);
-            self->f598 = handle;
+            self->position = handle;
             self->f568 = 1u;
             const u32 thread = start_thread(game, frame.at(0x24u), 0x08AC7E54u, self);
-            self->f574 = thread;
+            self->second_thread = thread;
             RecursiveLock_release(game, mutex);
         }
         u32 finished = 0u;
-        if (self->f566 != 0u) {
+        if (self->is_running != 0u) {
             self->f567 = 1u;
             const u32 thread = start_thread(game, frame.at(0x1Cu), 0x08AC7D2Cu, self);
-            self->f570 = thread;
+            self->first_thread = thread;
         }
-        while (self->f566 != 0u && finished == 0u) {
+        while (self->is_running != 0u && finished == 0u) {
             finished = is_decode_finished(game, decoder);
             if (is_remaining_frame_count_low(game, decoder) == 0u) {
                 sleep_microseconds(game, 0x4E20u);
                 continue;
             }
             if (get_stream_data_info(game, decoder, &local_0, &local_4, &local_8) == 0u) {
-                self->f566 = 0u;
+                self->is_running = 0u;
                 break;
             }
             u32 length = local_4.f0;
@@ -182,8 +182,8 @@ GT_FUNCTION(0x08AC8110u, run_atrac_stream_loop, Word, (Game &game, Ptr<Object_08
             const u32 offset = local_8.f0;
             if (position != offset) {
                 const u64 seek = seek_file(game, file, 0u, offset, 0u);
-                if (static_cast<s32>(static_cast<u32>(seek >> 32)) < 0) self->f566 = 0u;
-                if (self->f566 == 0u) break;
+                if (static_cast<s32>(static_cast<u32>(seek >> 32)) < 0) self->is_running = 0u;
+                if (self->is_running == 0u) break;
                 length = local_4.f0;
                 position = offset;
             }
@@ -191,33 +191,33 @@ GT_FUNCTION(0x08AC8110u, run_atrac_stream_loop, Word, (Game &game, Ptr<Object_08
             local_C[1] = length;
             const u32 read = forward_value_with_flag(game, file, address_of(local_C[0]));
             position += read;
-            if (read != local_4.f0) self->f566 = 0u;
-            if (self->f566 == 0u) break;
-            if (add_stream_data(game, decoder, read) == 0u) self->f566 = 0u;
-            if (self->f566 == 0u) break;
+            if (read != local_4.f0) self->is_running = 0u;
+            if (self->is_running == 0u) break;
+            if (add_stream_data(game, decoder, read) == 0u) self->is_running = 0u;
+            if (self->is_running == 0u) break;
         }
-        const u32 reader = self->f570;
+        const u32 reader = self->first_thread;
         self->f567 = 0u;
         if (reader != 0u) {
             wait_for_matching_entry_signal(game, reader);
-            self->f570 = 0u;
+            self->first_thread = 0u;
         }
         release_atrac_id(game, decoder);
         close_and_release_file(game, file);
         RecursiveLock_acquire(game, mutex);
         u32 again = 0u;
-        if (self->f566 != 0u) again = self->f564;
+        if (self->is_running != 0u) again = self->loop_flag;
         RecursiveLock_release(game, mutex);
         if (again == 0u) break;
     }
     wait_while_busy_3(game, self);
     RecursiveLock_acquire(game, mutex);
-    const u32 player_thread = self->f574;
+    const u32 player_thread = self->second_thread;
     self->f568 = 0u;
-    self->f574 = 0u;
+    self->second_thread = 0u;
     RecursiveLock_release(game, mutex);
     if (player_thread != 0u) (void)wait_for_matching_entry_signal(game, player_thread);
-    stop_and_free_channel(game, self->f598, 1u);
+    stop_and_free_channel(game, self->position, 1u);
     self->f569 = 1u;
     return 1u;
 }
@@ -288,8 +288,8 @@ GT_FUNCTION(0x08BE476Cu, make_shared_pool_object, Void, (Game &game, Ptr<Object_
     if (holder == 0u && object != 0u) {
         clear_node_list(game, object + 0x98u);
         func_08B28BE0(game);
-        Class_08CDA710_destroy(game, address_of(object->f8));
-        const Ptr<Object_08BE476C_counted> counted = object->f4;
+        Class_08CDA710_destroy(game, address_of(object->member));
+        const Ptr<Object_08BE476C_counted> counted = object->counted;
         if (counted != 0u) release(game, counted);
         operator_delete(game, object);
     }

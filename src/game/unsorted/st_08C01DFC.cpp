@@ -264,9 +264,9 @@ GT_FUNCTION(0x08C13880u, insert_float_into_vector, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08C18DDCu, destroy_and_free_node_2, Void, (Game &game, u32, Ptr<Object_08C18DDC_1> object)) {
     GT_FRAME(0x20u);
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
-    const u32 owned = object->fC;
+    const u32 owned = object->key;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    release_string_441(game.rt, game.ctx, object->f8, frame.at(0u));
+    release_string_441(game.rt, game.ctx, object->string, frame.at(0u));
     free_memory(game, object);
 }
 

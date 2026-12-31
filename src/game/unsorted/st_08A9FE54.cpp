@@ -26,8 +26,8 @@ GT_FUNCTION(0x08AA1EACu, read_word_pair_big_endian, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AA1DE8_1, local_0, 0u);
     read_uint64_big_endian(game, self, &local_0);
-    const u32 low = local_0.f0;
-    const u32 high = local_0.f4;
+    const u32 low = local_0.low;
+    const u32 high = local_0.high;
     out->f0 = low;
     out->f4 = high;
 }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08AA72CCu, append_packed_value, Void, (Game &game, u32 kind, Ptr<u
             size = 4u;
             u32 bits = 0u;
             const Ptr<Object_0897783C_object> floating = *holder;
-            if (floating != 0u) bits = bits_of(call_pointer(game, floating->f0->f54, {floating}).f0);
+            if (floating != 0u) bits = bits_of(call_pointer(game, floating->method_table->f54, {floating}).f0);
             low = bits;
             high = 0u;
             break;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08AA72CCu, append_packed_value, Void, (Game &game, u32 kind, Ptr<u
             u32 value_high = 0u;
             const Ptr<Object_0897783C_object> wide = *holder;
             if (wide != 0u) {
-                const u32 target = wide->f0->f58;
+                const u32 target = wide->method_table->f58;
                 const GuestResult both_2 = call_pointer(game, target, {wide, target});
                 value_low = both_2.v0;
                 value_high = both_2.v1;

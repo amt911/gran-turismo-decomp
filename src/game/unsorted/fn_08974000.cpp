@@ -1185,7 +1185,7 @@ GT_FUNCTION(0x0897783Cu, push_event, Void, (Game &game, Ptr<Object_089771F4> sel
         GT_FRAME(0x20u);
         const Ptr<Object_0897783C_object> object = *holder;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        if (call_pointer(game, object->f0->f10C, {object}).v0 == 0u) return;
+        if (call_pointer(game, object->method_table->f10C, {object}).v0 == 0u) return;
         const Ptr<u8> id = g_next_event_id;
         g_next_event_id = id + 1u;
         put(game, *holder + 0x14u, id);

@@ -17,13 +17,13 @@ GT_FUNCTION(0x08890CC8u, load_secondary_entry_fields, Void, (Game &game, Ptr<u32
     GT_FRAME(0x20u);
     const Ptr<Object_08890CC8_table> table = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
     for (u32 index = 0u;; ++index) {
-        const u32 count = __builtin_bswap32(table->fE8);
+        const u32 count = __builtin_bswap32(table->entry_count);
         if (!(signed_of(index) < signed_of(count))) break;
         const u32 record = get_secondary_entry_data(game, self, index);
         const Ptr<Object_08890CC8_entry> entry = get_secondary_entry_address(game, self, index);
         entry->f4 = __builtin_bswap32(get_fourth_word(game, record));
         entry->fC = __builtin_bswap32(get_third_word(game, record));
-        entry->f10 = __builtin_bswap32(get_seventh_word(game, record));
+        entry->seventh_word = __builtin_bswap32(get_seventh_word(game, record));
     }
 }
 

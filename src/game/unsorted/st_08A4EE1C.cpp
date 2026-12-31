@@ -22,7 +22,7 @@ using namespace structured;
 // Address of an element in the table at a0+8: index is the halfword at a1+2, element size the halfword at a0+0x12.
 GT_FUNCTION(0x08A4F750u, get_indexed_table_element_address, Word, (Game &game, Ptr<Object_08A4F73C> table, Ptr<Object_08A4F750_1> key)) {
     const u32 base = table->base;
-    const u32 index = key->f2;
+    const u32 index = key->index;
     const u32 size = table->size;
     return base + index * size;
 }

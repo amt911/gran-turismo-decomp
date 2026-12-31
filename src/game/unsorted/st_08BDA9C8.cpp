@@ -254,8 +254,8 @@ GT_FUNCTION(0x08BDFB18u, assign_16byte_record_range, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDD878_1> record = first; record != last; ++record) {
         const u32 key = source->f0;
-        record->f0 = key;
-        assign_28byte_record_vector(game, address_of(record->f4), address_of(source->f4));
+        record->key = key;
+        assign_28byte_record_vector(game, address_of(record->record_vector), address_of(source->f4));
     }
 }
 

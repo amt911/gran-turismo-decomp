@@ -129,7 +129,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
 // record if missing) and assigns *a2 to the holder at +0x14 of the record.
 GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key, Ptr<Object_089A54A0_2> output)) {
     GT_FRAME(0x40u);
-    const u32 wanted = output->f0;
+    const u32 wanted = output->key;
     if (wanted == 0u) {
         return wanted;
     }
@@ -164,7 +164,7 @@ GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A
         result = gt_core_holder_destroy(game, &fallback.core_holder);
     }
     const Ptr<u32> target = record + 0x14u;
-    if (output != target) return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), output->f0);
+    if (output != target) return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), output->key);
     return result;
 }
 

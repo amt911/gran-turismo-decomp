@@ -629,8 +629,8 @@ GT_FUNCTION(0x08AFD0ECu, set_up_transformed_sources, Void, (Game &game, Ptr<Obje
 // get_cell(grid, column, row) -> &cells[column + row × width]: cells of 28 bytes at +0x0, the u16
 // width at +0x4.
 GT_FUNCTION(0x08AFD45Cu, get_cell, Word, (Game &game, Ptr<Object_08AFD45C> grid, u32 column, u32 chosen)) {
-    const u32 index = column + grid->f4 * chosen;
-    return grid->f0 + index * 28u;
+    const u32 index = column + grid->column_count * chosen;
+    return grid->cells + index * 28u;
 }
 
 // make_cell_material_lists(this, x): clamp_step_for_cell_material_lists(x, this), then render::make_material_list on each of the +0x4 x +0x6 28-byte cells
@@ -638,9 +638,9 @@ GT_FUNCTION(0x08AFD45Cu, get_cell, Word, (Game &game, Ptr<Object_08AFD45C> grid,
 GT_FUNCTION(0x08AFD484u, make_cell_material_lists, Void, (Game &game, Ptr<Object_08AFD45C> self, Ptr<Object_08AF7460_1> limits)) {
     GT_FRAME(0x10u);
     (void)clamp_step_for_cell_material_lists(game, limits, self);
-    if (self->f0 == 0u) return;
-    for (s32 i = 0; i < static_cast<s32>(self->f4 * self->f6); ++i)
-        render::make_material_list(game, self->f0 + static_cast<u32>(i) * 28u);
+    if (self->cells == 0u) return;
+    for (s32 i = 0; i < static_cast<s32>(self->column_count * self->row_count); ++i)
+        render::make_material_list(game, self->cells + static_cast<u32>(i) * 28u);
 }
 
 // lower_limit_to_next_index(this, n): the half at +0xE6 = n + 1 when n + 1 is below it (signed); v0 = that comparison.
@@ -1101,7 +1101,7 @@ GT_FUNCTION(0x08AFFECCu, align_to_plane, Void, (Game &game, Ptr<Object_08AFD524>
     while (index < u32(self->collision_shape->element_count)) {
         const Ptr<Object_08B03124> entry = find_lowest_entry(game, self->collision_shape + 0x80u + 0x200u * index);
         const Ptr<Object_08AFFECC_previous> previous = word(game, frame.at(0x0Cu));
-        if (previous == 0u || entry->f4 < previous->f4) {
+        if (previous == 0u || entry->distance < previous->f4) {
             put(game, frame.at(0x0Cu), entry);
         }
         ++index;

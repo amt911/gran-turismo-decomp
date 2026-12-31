@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A8EF38u, emit_symbol_access, Word, (Game &game, Ptr<Object_08A19
         const bool fewer_than_two = static_cast<u32>(signed_of(end - begin) >> 2) < 2u;
         u32 kind = fewer_than_two ? 3u : 8u;
         const Ptr<Object_08A8EF38_control> control = self->control;
-        if (control->f8 != 0u && !fewer_than_two) {
+        if (control->enabled != 0u && !fewer_than_two) {
             resolve_symbol_path(game, pointer_cast<Object_08A8CE2C>(&local_80), self, pointer_cast<Object_08A8CE2C_2>(list));
             const Ptr<Object_08A8EF38_node> node = local_80;
             if (node != 0u) kind = node->f14;

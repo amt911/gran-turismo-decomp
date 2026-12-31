@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AAAB6Cu, write_name_index, Void, (Game &game, Ptr<Object_08AA8F3
         }
     }
 
-    const Ptr<Object_08A5D460> value = node->entry.f4;
+    const Ptr<Object_08A5D460> value = node->entry.key;
     write_variable_length_integer(game, holder, value->function);
     const u32 name_string = name[0];
     const u32 name_rep = name_string - 0xCu;

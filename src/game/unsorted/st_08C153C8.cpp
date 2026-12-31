@@ -287,10 +287,10 @@ GT_FUNCTION(0x08C1E634u, Class_08CD22B8_fetch_next_element, Word, (Game &game, P
         const Ptr<Object_08C1E594_object> object = self->f8;
         const u32 second_slot = elements->f14 + 4u;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08C1E594_table> table = object->f0;
+        const Ptr<Object_08C1E594_table> table = object->table;
         const u32 index = word(game, self + 0x10u);
         GT_LOCAL(u32, value, 4u);
-        const u32 method = table->f84;
+        const u32 method = table->fetch_next_method;
         call_address(game, method, {address_of(value), object, index});
         if (second_slot != address_of(value)) gt_core_holder_reset(game, second_slot, value);
         gt_core_holder_destroy(game, &value);

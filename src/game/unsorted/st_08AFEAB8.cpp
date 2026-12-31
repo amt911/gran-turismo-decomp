@@ -58,9 +58,9 @@ GT_FUNCTION(0x08AFEAB8u, update_position, Void, (Game &game, Ptr<Object_08AFD67C
     GT_LOCAL(u32[4], local_0, 0u);
     GT_LOCAL(u32[3], local_10, 0x10u);
     const Ptr<Object_08AFD67C_vector> position = address_of(self->pool->f24);
-    local_10[0] = position->f0;
-    local_10[1] = position->f4;
-    local_10[2] = position->f8;
+    local_10[0] = position->x;
+    local_10[1] = position->y;
+    local_10[2] = position->z;
     const u64 sampled = func_08BAE278(game, state, address_of(local_10[0]));
     const u32 sampled_low = static_cast<u32>(sampled);
     const u32 sampled_high = static_cast<u32>(sampled >> 32);

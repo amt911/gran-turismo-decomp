@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B400F0u, Class_08CDA9A0_get_adjusted_time, DoubleWord, (Game &ga
     const Ptr<Object_08B46270> object = self->owner;
     const Ptr<Object_08B400F0_table> table = object->method_table;
     high_word_before(game, table);
-    const GuestResult result = call_pointer(game, table->f1C, {object});
+    const GuestResult result = call_pointer(game, table->adjusted_time_getter, {object});
     const u32 add_low = self->timestamps[4u];
     const u32 add_high = self->timestamps[5u];
     return pair(result.v0, result.v1) + pair(add_low, add_high);

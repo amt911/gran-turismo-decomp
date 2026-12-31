@@ -51,7 +51,7 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(Object_08A69B3C, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(Object_08A69B3C, local_1C, 0x1Cu);
-    u32 type = table->f0;
+    u32 type = table->type;
     if (type == 2u) {
         return;
     }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
         const u32 field4 = entry->f4;
         const u32 field8 = entry->f8;
         if (type == 1u) {
-            const Ptr<Object_0881B068> owner = self->f0;
+            const Ptr<Object_0881B068> owner = self->owner;
             if (owner == 0u) gt_core_null_object_check(game);
             Symbol_from_text(game, &local_1C, field4);
             const Ptr<stLong> object = allocate_memory(game, 0x38u, 4u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
             gt_core_holder_destroy(game, &local_18);
             Symbol_release(game, &local_1C.symbol);
         } else if (type == 0u) {
-            const Ptr<Object_0881B068> owner = self->f0;
+            const Ptr<Object_0881B068> owner = self->owner;
             if (owner == 0u) gt_core_null_object_check(game);
             Symbol_from_text(game, &local_14, field4);
             const Ptr<stInt> object = allocate_memory(game, 0x38u, 4u);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
         }
         // The next type is read after this entry's calls.
         ++entry;
-        type = entry->f0;
+        type = entry->type;
         if (type == 2u) break;
     }
 }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088541F0u, define_seven_structures, Void, (Game &game, Ptr<Object_
         (void)Holder_copy_6(game, address_of(handle), frame.at(entry.object_slot));
         Symbol_release(game, frame.at(entry.symbol_slot));
         define_static_members(game, pointer_cast<Object_08854000>(&handle), entry.methods);
-        const Ptr<Object_08808D54> owner = holder->f0;
+        const Ptr<Object_08808D54> owner = holder->owner;
         if (owner == 0u) gt_core_null_object_check(game);
         define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&handle));
         put(game, entry.global, handle);
@@ -350,7 +350,7 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
     } else {
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088554D8_table> table = Ptr<Object_088554D8_object>(object)->f0;
-        call_pointer(game, table->fC, {frame.at(0x8u), object});
+        call_pointer(game, table->method, {frame.at(0x8u), object});
         low = static_cast<u32>(both_2 = get_specdb_slot_34_value(game, word(game, frame.at(0x8u))));
         high = static_cast<u32>(both_2 >> 32);
         const u32 data = word(game, frame.at(0x8u));
@@ -415,7 +415,7 @@ GT_FUNCTION(0x088563A0u, MCarParameter_color, Void, (Game &game, u32 out, Ptr<Ob
     }
     const Ptr<Object_088563A0_object> object = holder->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const auto index = static_cast<s32>(call_pointer(game, object->f0->f3C, {object}).v0);
+    const auto index = static_cast<s32>(call_pointer(game, object->method_table->f3C, {object}).v0);
     const auto size = static_cast<s32>(CarParameter_color_max(game, list));
     if (index >= 0 && index < size) (void)CarParameter_set_color(game, list, static_cast<u32>(index));
 }
@@ -432,7 +432,7 @@ GT_FUNCTION(0x088565D8u, MCarParameter_quality_flag, Word, (Game &game, u32 outp
         if (object == 0u) gt_core_null_object_check(game);
         const u32 handle = func_08854678(game, object);
         gt_core_holder_destroy(game, &temporary);
-        const u32 target = value->f0;
+        const u32 target = value->target;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 flag = call_virtual(game, target, 0x3Cu, {target}).v0;
         return CarParameter_set_quality_flag(game, handle, flag);
@@ -470,8 +470,8 @@ GT_FUNCTION(0x08856AD8u, MCarParameter_getTorqueString, Void, (Game &game, u32 r
     if (argc > 0) {
         const Ptr<Object_08856AD8_object> object = argv->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08856AD8_table> table = object->f0;
-        const u32 method = table->f3C;
+        const Ptr<Object_08856AD8_table> table = object->method_table;
+        const u32 method = table->method;
         long_form = call_pointer(game, method, {object}).v0 != 0u;
     }
     const float value = local_10;
@@ -518,9 +518,9 @@ GT_FUNCTION(0x088571F8u, MCarParameter_quicktune_tcs, Void, (Game &game, u32 out
     const Ptr<Object_0881B068> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 list = func_08854678(game, object);
-    const Ptr<Object_088571F8_held> held = holder->f0;
+    const Ptr<Object_088571F8_held> held = holder->held_object;
     if (held == 0u) (void)gt_core_null_object_check(game);
-    (void)CarParameter_set_quicktune_tcs(game, list, call_pointer(game, held->f0->f3C, {held}).v0);
+    (void)CarParameter_set_quicktune_tcs(game, list, call_pointer(game, held->method_table->f3C, {held}).v0);
     gt_core_holder_destroy(game, &local_0);
 }
 

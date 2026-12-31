@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B18A98u, release_active_handle, Word, (Game &game, Ptr<Object_08
         const Ptr<Object_08B18A58_object> object = self->target_object;
         GT_FRAME(0x10u);
         low_word_before(game, object);
-        result = call_address(game, object->f0->f1C, {object, self->f4}).v0;
+        result = call_address(game, object->method_table->f1C, {object, self->f4}).v0;
     }
     self->f8 = 0u;
     self->f4 = 0u;
@@ -759,10 +759,10 @@ GT_FUNCTION(0x08B1A128u, func_08B1A128, Word, (Game &game, Ptr<Object_08B1A128> 
 // Lock/unlock pair around a flag byte: 0x08B34888(a0), byte +0x2D = 1, 0x08B34CA0(a0), then tail call 0x08B34B24(a0).
 GT_FUNCTION(0x08B1A130u, set_second_flag_and_wake_waiters, Void, (Game &game, Ptr<Object_08B19FB0> self)) {
     GT_FRAME(0x10u);
-    RecursiveLock_acquire(game, address_of(self->f0));
+    RecursiveLock_acquire(game, address_of(self->lock));
     put8(game, self + 0x2Du, 1u);
-    move_pending_nodes_to_list(game, address_of(self->f0));
-    RecursiveLock_release(game, address_of(self->f0));
+    move_pending_nodes_to_list(game, address_of(self->lock));
+    RecursiveLock_release(game, address_of(self->lock));
 }
 
 GT_FUNCTION(0x08B1A16Cu, func_08B1A16C, Void, (Game &game, Ptr<Object_08B19FEC> self)) {
@@ -852,7 +852,7 @@ GT_FUNCTION(0x08B1A4F4u, Class_08CD9310_construct_2, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         block = static_cast<u32>(operator_new(game, 0x30u));
-        RecursiveLock_reset(game, address_of(Ptr<Object_08B1A088>(block)->f0));
+        RecursiveLock_reset(game, address_of(Ptr<Object_08B1A088>(block)->lock));
         put8(game, block + 0x2Cu, 1u);
         put8(game, block + 0x2Du, 0u);
         self->f0 = block;
@@ -1019,7 +1019,7 @@ GT_FUNCTION(0x08B1ABB0u, count_utf8_characters, Word, (Game &game, Ptr<u8> curso
 // Continuation bytes are taken while the lead byte has more 1 bits (not checked to be 10xxxxxx);
 // a stray continuation byte as lead gives its low 6 bits.
 GT_FUNCTION(0x08B1AC1Cu, read_utf8_code_point, Word, (Game &game, Ptr<Object_08A4DF6C> cursor)) {
-    u32 p = cursor->f0;
+    u32 p = cursor->cursor;
     u32 code = *Ptr<u8>{p};
     ++p;
     if ((code & 0x80u) != 0u) {
@@ -1040,7 +1040,7 @@ GT_FUNCTION(0x08B1AC1Cu, read_utf8_code_point, Word, (Game &game, Ptr<Object_08A
             code &= ~mask;
         }
     }
-    cursor->f0 = p;
+    cursor->cursor = p;
     return code;
 }
 
@@ -1215,7 +1215,7 @@ GT_FUNCTION(0x08B1B668u, get_total_seconds, DoubleWord, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x10u);
         first = func_08B1B40C(game, self);
-        second = func_08B1B60C(game, address_of(self->f4));
+        second = func_08B1B60C(game, address_of(self->time));
     }
     return convert_day_time_to_seconds(game, first, second);
 }

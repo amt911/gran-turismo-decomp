@@ -60,7 +60,7 @@ GT_FUNCTION(0x08876C7Cu, start_transition_command, Void, (Game &game, Ptr<Object
     const u64 second = func_08B77BF4(game, Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&values)));
     const float start = double_to_float(game, static_cast<u32>(first), static_cast<u32>(first >> 32));
     const float seconds = double_to_float(game, static_cast<u32>(second), static_cast<u32>(second >> 32));
-    start_value_transition(game, object->f0, start, seconds * 60.0f, 0.0f);
+    start_value_transition(game, object->target, start, seconds * 60.0f, 0.0f);
     release_string_024(game.rt, game.ctx, values.f0, frame.at(0u));
 }
 
@@ -123,13 +123,13 @@ GT_FUNCTION(0x08877FB0u, set_target_direction, Void, (Game &game, Ptr<Object_088
         bits(copy.z) = word(game, vector + 8u);
         const float length_squared = get_squared_length_vector3(game, &copy);
         scale_vector3(game, &copy.x, 1.0f / std::sqrt(length_squared));
-        const u32 target = self->f0;
+        const u32 target = self->target;
         put(game, vector, bits(copy.x));
         put(game, vector + 4u, bits(copy.y));
         put(game, vector + 8u, bits(copy.z));
         const Ptr<Object_08877FB0_found> found = func_0886AFA8(game, target);
         if (kind == 0u) {
-            copy_three_words_to_member(game, address_of(found->f4), vector);
+            copy_three_words_to_member(game, address_of(found->direction), vector);
         } else {
             func_0887C930(game);
         }

@@ -27,7 +27,7 @@ void set_up_cell(Game &game, u32 window, u32 owner, u32 index, const std::array<
 // x, a and b are fractions that set the cell sizes.
 GT_FUNCTION(0x0880E6ECu, layout_five_window_cells, Void, (Game &game, Ptr<Object_0880E6EC> owner, float x, float a, float b)) {
     GT_FRAME(0x30u);
-    const Ptr<mImageShape> window = owner->f24;
+    const Ptr<mImageShape> window = owner->five_window;
     if (window == 0u) return;
     if (get_vertex_count(game, window) != 0xAu) {
         window->digit_count = 6u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0880E6ECu, layout_five_window_cells, Void, (Game &game, Ptr<Object
 // x / d and y / d set the cell sizes.
 GT_FUNCTION(0x0880EB34u, layout_ratio_window_cells, Void, (Game &game, Ptr<Object_0880E6EC> owner, float x, float y, float d)) {
     GT_FRAME(0x30u);
-    const Ptr<mImageShape> window = owner->f38;
+    const Ptr<mImageShape> window = owner->ratio_window;
     if (window == 0u) return;
     const float ratio_y = y / d;
     const float ratio_x = x / d;

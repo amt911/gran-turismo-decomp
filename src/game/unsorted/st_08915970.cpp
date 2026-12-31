@@ -111,7 +111,7 @@ GT_FUNCTION(0x089185DCu, Class_08CC58E0_destroy_and_free, Void, (Game &game, Ptr
             operator_delete(game, sub);
             object->element_refs[0u] = 0u;
         }
-        object->name.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
+        object->name.holder = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
         object->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
         object->element_refs[1u] = 0u;
     }
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08918998u, Class_08CC58E0_destroy, Word, (Game &game, Ptr<Object_0
         object->element_refs[0u] = 0u;
     }
     object->method_table = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
-    object->name.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
+    object->name.holder = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
     object->element_refs[1u] = 0u;
     return methods_08CC5A98;
 }

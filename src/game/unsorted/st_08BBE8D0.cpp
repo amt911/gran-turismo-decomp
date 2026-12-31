@@ -176,7 +176,7 @@ GT_FUNCTION(0x08BBFE68u, destroy_and_free_entry, Word, (Game &game, u32, Ptr<Obj
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     const Ptr<Object_08BBD5F8> first_node = object->list.head;
     destroy_nodes_143(game.rt, game.ctx, object + 0x18u, first_node, frame.at(4u), frame.at(0x20u));
-    const Ptr<Object_08BBEA18_owner> block = object->slot.f0;
+    const Ptr<Object_08BBEA18_owner> block = object->slot.previous_value;
     if (block != 0u && count_down(game, block + 8u)) call_virtual(game, block, 0xCu, {block});
     const Ptr<Object_08838DA8_1> data = object->name;
     release_text_143(game.rt, game.ctx, data, frame.at(0u));

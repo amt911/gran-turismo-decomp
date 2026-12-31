@@ -164,39 +164,39 @@ GT_FUNCTION(0x088A3BD0u, get_car_state_values, Void, (Game &game, Ptr<Object_088
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_0893C320_4, local_C, 0xCu);
-    const Ptr<Car> source = self->f18;
+    const Ptr<Car> source = self->car;
     if (source == 0u) {
         return;
     }
     get_scaled_record_values(game, source, &local_0, &local_4, &local_8, &local_C);
     if (floats_out != 0u) {
-        const s32 head = signed_of(get_truncated_value_with_jitter(game, self->f18));
+        const s32 head = signed_of(get_truncated_value_with_jitter(game, self->car));
         const s32 third = s32_at(game, address_of(local_C));
         const s32 second = s32_at(game, address_of(local_8));
-        floats_out->f0 = static_cast<float>(head);
+        floats_out->head = static_cast<float>(head);
         floats_out->f4 = static_cast<float>(second);
         floats_out->f8 = static_cast<float>(third);
-        const float field_0C = func_08955334(game, self->f18);
+        const float field_0C = func_08955334(game, self->car);
         const s32 first = s32_at(game, address_of(local_4));
         floats_out->fC = field_0C;
         floats_out->f10 = static_cast<float>(first);
-        floats_out->f14 = func_0895596C(game, self->f18);
-        floats_out->f18 = func_08955960(game, self->f18);
-        floats_out->f1C = func_08955978(game, self->f18);
-        floats_out->f20 = get_input_value(game, self->f18, 0u);
-        floats_out->f24 = blend_fourth_progress_value(game, self->f18, 0.0f);
-        floats_out->f28 = func_089564FC(game, self->f18);
-        floats_out->f2C = func_08955984(game, self->f18);
+        floats_out->f14 = func_0895596C(game, self->car);
+        floats_out->f18 = func_08955960(game, self->car);
+        floats_out->f1C = func_08955978(game, self->car);
+        floats_out->input_value = get_input_value(game, self->car, 0u);
+        floats_out->progress_value = blend_fourth_progress_value(game, self->car, 0.0f);
+        floats_out->f28 = func_089564FC(game, self->car);
+        floats_out->f2C = func_08955984(game, self->car);
     }
     if (words_out != 0u) {
         const u32 head = local_0.f0;
-        words_out->f28 = head;
+        words_out->head = head;
         // The getter of each word, in the order of the words.
         static constexpr u32 getters[] = {0x0895534Cu, 0x08955540u, 0x089554C8u, 0x08955760u, 0x0895541Cu,
                                           0x0895589Cu, 0x0895587Cu, 0x08955888u, 0x08955894u, 0x08955208u};
         u32 slot = words_out;
         for (const u32 getter : getters) {
-            put(game, slot, call_address(game, getter, {self->f18}).v0);
+            put(game, slot, call_address(game, getter, {self->car}).v0);
             slot += 4u;
         }
     }
@@ -208,8 +208,8 @@ GT_FUNCTION(0x088A5160u, Class_08CC29A8_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x30u);
     self->method_table[0u] = methods_08CC29A8;
     Class_08CC29A8_reset_and_detach_car(game, self);
-    self->sub_object.f190.f0.fC8[40u] = float_of(methods_08CC2C30);
-    self->sub_object.f190.f0.fC8[41u] = float_of(methods_08CC2C4C);
+    self->sub_object.f190.matrix.fC8[40u] = float_of(methods_08CC2C30);
+    self->sub_object.f190.matrix.fC8[41u] = float_of(methods_08CC2C4C);
     release_loaded_model(game, self + 0x318u);
     func_08BAE078(game, word(game, self + 0x338u), word(game, self + 0x33Cu));
     const u32 buffer = word(game, self + 0x338u);
@@ -217,13 +217,13 @@ GT_FUNCTION(0x088A5160u, Class_08CC29A8_destroy, Word, (Game &game, Ptr<Object_0
     func_08BAC238(game, word(game, self + 0x32Cu), word(game, self + 0x330u));
     const u32 other_buffer = word(game, self + 0x32Cu);
     if (other_buffer != 0u) gt_libc_free(game, other_buffer);
-    self->sub_object.f190.f0.fC8[41u] = float_of(methods_08CC2A98);
-    self->sub_object.f190.f0.fC8[40u] = float_of(methods_08CC2AB0);
-    const Ptr<Object_088A48C8_owned> listener = bits(self->sub_object.f190.f0.fB8[3u]);
+    self->sub_object.f190.matrix.fC8[41u] = float_of(methods_08CC2A98);
+    self->sub_object.f190.matrix.fC8[40u] = float_of(methods_08CC2AB0);
+    const Ptr<Object_088A48C8_owned> listener = bits(self->sub_object.f190.matrix.fB8[3u]);
     if (listener != 0u) {
-        call_virtual(game, listener, 0u, {listener, bits(self->sub_object.f190.f0.fB8[2u])});
-        self->sub_object.f190.f0.fB8[3u] = 0.0f;
-        self->sub_object.f190.f0.fB8[2u] = 0.0f;
+        call_virtual(game, listener, 0u, {listener, bits(self->sub_object.f190.matrix.fB8[2u])});
+        self->sub_object.f190.matrix.fB8[3u] = 0.0f;
+        self->sub_object.f190.matrix.fB8[2u] = 0.0f;
     }
     self->sub_object.method_table = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
     self->sub_object.secondary_method_table = methods_08CC2DDC;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x088A5C18u, get_gear_ratio_info, Void, (Game &game, Ptr<Object_088A
     s32 index = 0;
     do {
         const u32 step = static_cast<u32>(index);
-        const float speed = data->f54[step];
+        const float speed = data->speed[step];
         table->f4[step] = static_cast<u32>(gt::trunc_word(speed * 3.6f));
         table->f1C[step] = data->f4[step];
         table->f34[step] = data->f18[step];

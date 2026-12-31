@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BACB64u, Class_08CC23B8_destroy_sub_object, Void, (Game &game, P
     if (owner != 0u) {
         const Ptr<Object_0889A5BC_nested> holder = sub->nested_owner;
         if (holder != 0u) {
-            const Ptr<Object_0889A5BC_inner> other = holder->f8;
+            const Ptr<Object_0889A5BC_inner> other = holder->inner;
             if (other != 0u && owner->group == other->f48) owner->group = 0u;
         }
     }
@@ -121,8 +121,8 @@ GT_FUNCTION(0x08BACB64u, Class_08CC23B8_destroy_sub_object, Void, (Game &game, P
     func_08AF86DC(game, address_of(sub->fB14.method_table));
     sub->fB0C.method_table = methods_08CC2288;
     func_08AF86DC(game, address_of(sub->fB0C.method_table));
-    func_08BAC238(game, sub->list.f0, sub->list.f4);
-    const u32 table = sub->list.f0;
+    func_08BAC238(game, sub->list.begin, sub->list.end);
+    const u32 table = sub->list.begin;
     if (table != 0u) gt_libc_free(game, table);
     release_resources_2(game, address_of(sub->second_node));
     release_holder(game, word(game, sub + 0x5Cu));
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08BACB64u, Class_08CC23B8_destroy_sub_object, Void, (Game &game, P
     release_resources_2(game, address_of(sub->f28));
     release_holder(game, sub->f24);
     release_holder(game, word(game, sub + 0x1Cu));
-    release_holder(game, sub->second_record.f0);
-    release_holder(game, sub->first_record.f0);
+    release_holder(game, sub->second_record.holder);
+    release_holder(game, sub->first_record.holder);
     release_holder(game, sub->counted_node);
     operator_delete(game, sub);
 }

@@ -39,10 +39,10 @@ GT_FUNCTION(0x08937D90u, get_string_by_index, Word, (Game &game, Ptr<Object_0893
 // (after the entries, past a 2-byte header), or 0 when the key is not there.
 GT_FUNCTION(0x08938018u, find_string_by_key, Word, (Game &game, Ptr<Object_08937DE8> self, u32 key)) {
     const Ptr<Object_08937E20_member> table = self->name_table;
-    const s32 count = signed_of(table->f4);
+    const s32 count = signed_of(table->count);
     for (s32 index = 0; index < count; ++index) {
-        if (table->f10[index].f4 == key) {
-            const u32 offset = table->f10[index].f0;
+        if (table->entries[index].f4 == key) {
+            const u32 offset = table->entries[index].f0;
             return table + 0x10u + static_cast<u32>(count) * 8u + offset + 2u;
         }
     }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08939A50u, count_consecutive_matching_entries, Word, (Game &game, 
     for (;;) {
         const u32 next = index + 1u;
         if (get_entry_first_word(game, self, next) != wanted) break;
-        if (!(index < self->f4->f14)) break;
+        if (!(index < self->f4->entry_index)) break;
         index = next;
         ++length;
     }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08939D50u, load_gtst_if_empty, Void, (Game &game, Ptr<Object_08938
     if (self->f4 == 0u) {
         const Ptr<Object_08938F18_member> block = load_file_data(game, self, attribute);
         self->f4 = block;
-        if (block != 0u && block->f0 == 0x54535447u) {
+        if (block != 0u && block->magic == 0x54535447u) {
             set_section_pointers(game, self);
             allocate_buffer_if_kind_one(game, self);
             return;

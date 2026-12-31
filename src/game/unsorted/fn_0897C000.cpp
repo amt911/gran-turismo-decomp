@@ -490,7 +490,7 @@ GT_FUNCTION(0x0897D5D0u, dispatch_value_for_key, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08BEE8B8_result> found = find_in_map(game, map, key);
     u32 result = 0u;
     if (found != map + 4u) {
-        call_pointer(game, self->method_table->f10, {self, found->f14, a});
+        call_pointer(game, self->method_table->f10, {self, found->key_stamp, a});
         result = 1u;
     }
     return result;
@@ -544,14 +544,14 @@ GT_FUNCTION(0x0897D6F8u, mTransform_forget_class, Word, (Game &game)) {
 // scale_matrix_2d(sx in $f12, sy in $f13, matrix): scales the 2D part of the matrix at +0x14
 // (+0x14/+0x18 by sx, +0x20/+0x24 by sy).
 GT_FUNCTION(0x0897D704u, scale_matrix_2d, Void, (Game &game, Ptr<Object_0897D704> m, float sx, float sy)) {
-    const float m14 = sx * m->matrix.f0;
-    const float m18 = sx * m->matrix.f4;
-    const float m24 = sy * m->matrix.f10;
-    const float m20 = sy * m->matrix.fC;
-    m->matrix.f0 = m14;
-    m->matrix.f10 = m24;
-    m->matrix.fC = m20;
-    m->matrix.f4 = m18;
+    const float m14 = sx * m->matrix.m00;
+    const float m18 = sx * m->matrix.m01;
+    const float m24 = sy * m->matrix.m11;
+    const float m20 = sy * m->matrix.m10;
+    m->matrix.m00 = m14;
+    m->matrix.m11 = m24;
+    m->matrix.m10 = m20;
+    m->matrix.m01 = m18;
 }
 
 // set_identity(this): the 3x3 matrix at +0x14 (rows of 12 bytes) = identity.
@@ -605,13 +605,13 @@ GT_FUNCTION(0x0897D8D0u, mTransform_construct_2, Void, (Game &game, Ptr<mTransfo
     object->method_table = methods_of_mTransform;
     object->matrix.f0 = identity_value;
     block->f20 = identity_value;
-    block->fC = 0u;
+    block->m02 = 0u;
     block->f18 = 0u;
     block->f4 = 0u;
     block->f10 = identity_value;
-    block->f1C = 0u;
-    block->f8 = 0u;
-    block->f14 = 0u;
+    block->m12 = 0u;
+    block->m01 = 0u;
+    block->m10 = 0u;
 }
 
 GT_FUNCTION(0x0897D9B8u, func_0897D9B8, Word, (Game &game, Ptr<u32> target, u32 source)) {
@@ -639,13 +639,13 @@ GT_FUNCTION(0x0897D9D8u, mTransform_construct_4, Word, (Game &game, Ptr<mTransfo
     object->method_table = methods_of_mTransform;
     object->matrix.f0 = one;
     block->f20 = one;
-    block->fC = 0u;
+    block->m02 = 0u;
     block->f18 = 0u;
     block->f4 = 0u;
     block->f10 = one;
-    block->f1C = 0u;
-    block->f8 = 0u;
-    block->f14 = 0u;
+    block->m12 = 0u;
+    block->m01 = 0u;
+    block->m10 = 0u;
     return methods_of_mTransform;
 }
 
@@ -924,7 +924,7 @@ GT_FUNCTION(0x0897EBCCu, mToolTipFace_register_members, Word, (Game &game, Ptr<O
     const u32 scratch = frame.at(1u);
 
     // The helper object: the virtual +0x108 (looked up before the helper is built) runs on it.
-    const u32 method = self->method_table->f108;
+    const u32 method = self->method_table->registration_method;
     String_from_text(game, helper, text_08CA3400, scratch);
     call_pointer(game, method, {self, helper});
 

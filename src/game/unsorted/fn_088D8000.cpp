@@ -276,7 +276,7 @@ GT_FUNCTION(0x088DA2F4u, set_timeout_deadline, Word, (Game &game, Ptr<Object_088
 // is_slot_flag_set(this, i) -> is_effective_flag_set(&slot[i]) (no range check).
 GT_FUNCTION(0x088DA424u, is_slot_flag_set, Word, (Game &game, Ptr<Object_08865F04_2> owner, u32 index)) {
     GT_FRAME(0x10u);
-    return is_effective_flag_set(game, address_of(owner->slot_table->f0[index]));
+    return is_effective_flag_set(game, address_of(owner->slot_table->entries[index]));
 }
 
 // Forwarders: func_088DA458(this) -> get_string_by_record_ids(this + 4); func_089CBFDC(this) -> String_assign(this
@@ -305,7 +305,7 @@ GT_FUNCTION(0x088DA4DCu, get_slot_mode, Word, (Game &game, Ptr<Object_08865F04_2
             count = static_cast<s32>(func_088D9F80(game, self));
         }
         if (i < count) {
-            return get_effective_mode(game, address_of(self->slot_table->f0[i]));
+            return get_effective_mode(game, address_of(self->slot_table->entries[i]));
         }
     }
     return 9u;
@@ -360,7 +360,7 @@ GT_FUNCTION(0x088DA6E0u, run_first_slot_routine_with_zero, Word, (Game &game, Pt
 }
 
 GT_FUNCTION(0x088DA704u, run_first_slot_routine_with_one, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 i)) {
-    set_first_slot_routine_flag(game, address_of(self->slot_table->f0[i]), 1u);
+    set_first_slot_routine_flag(game, address_of(self->slot_table->entries[i]), 1u);
 }
 
 // run_first_slot_routine_with_one with other constants:
@@ -371,16 +371,16 @@ GT_FUNCTION(0x088DA728u, run_second_slot_routine_with_one, Word, (Game &game, Pt
 // run_second_slot_routine_with_zero / run_first_slot_routine_with_one(this, i) -> set_second_slot_routine_flag (entry, 0) / set_first_slot_routine_flag (entry, 1) for entry
 // i of the table at +0xC0.
 GT_FUNCTION(0x088DA74Cu, run_second_slot_routine_with_zero, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 i)) {
-    set_second_slot_routine_flag(game, address_of(self->slot_table->f0[i]), 0u);
+    set_second_slot_routine_flag(game, address_of(self->slot_table->entries[i]), 0u);
 }
 
 GT_FUNCTION(0x088DA770u, func_088DA770, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 second, Ptr<Object_08862C90> first)) {
-    self->lock.channel.node.f8.f0 = first;
+    self->lock.channel.node.f8.count = first;
     put(game, self + 280u, second);
 }
 
 GT_FUNCTION(0x088DA77Cu, func_088DA77C, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 second, Ptr<Object_08862C90> first)) {
-    self->lock.channel.node.f8.f4 = first;
+    self->lock.channel.node.f8.interrupt_state = first;
     self->lock.channel.node.f0 = second;
 }
 
@@ -437,12 +437,12 @@ GT_FUNCTION(0x088DA8DCu, activate_selected_slot_object, Word, (Game &game, Ptr<O
     func_088F8938(game, object);
     call_virtual(game, object, 0x10u, {object, 0u});
     frame.close();
-    return call_address(game, object->f0->f1C, {object, 0u}).v0;
+    return call_address(game, object->method_table->f1C, {object, 0u}).v0;
 }
 
 // set_slot_mirrored_word(this, i, x): set_mirrored_word on entry i of the 760-byte array +0xC0 with x (tail call).
 GT_FUNCTION(0x088DAA40u, set_slot_mirrored_word, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 value)) {
-    set_mirrored_word(game, address_of(self->slot_table->f0[index]), value);
+    set_mirrored_word(game, address_of(self->slot_table->entries[index]), value);
 }
 
 GT_FUNCTION(0x088DAA84u, func_088DAA84, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
@@ -763,7 +763,7 @@ GT_FUNCTION(0x088DB5D4u, is_type_one_slot_flagged, Word, (Game &game, Ptr<Object
         GT_FRAME(0x10u);
         const auto count = static_cast<s32>(func_088D9F80(game, self));
         if (i < count) {
-            const Ptr<Object_088E7E94> slot_at = address_of(self->slot_table->f0[i]);
+            const Ptr<Object_088E7E94> slot_at = address_of(self->slot_table->entries[i]);
             if (slot_at->linked_object != 0u && slot_at->entry_type == 1u)
                 result = is_effective_flag_set(game, slot_at) != 0u ? 1u : 0u;
         }
@@ -779,7 +779,7 @@ GT_FUNCTION(0x088DB67Cu, get_race_entry_by_index, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     const auto count = static_cast<s32>(func_088D9F80(game, self));
     if (i >= count) return 0u;
-    return check_entry_active_conditions(game, address_of(self->slot_table->f0[index]));
+    return check_entry_active_conditions(game, address_of(self->slot_table->entries[index]));
 }
 
 // query_slot_by_index(this, i) -> func_088E7F14(&slot[i]), or -1 when i is out of range.
@@ -792,7 +792,7 @@ GT_FUNCTION(0x088DB6E4u, query_slot_by_index, Word, (Game &game, Ptr<Object_0886
             count = static_cast<s32>(func_088D9F80(game, self));
         }
         if (i < count) {
-            return func_088E7F14(game, address_of(self->slot_table->f0[i]));
+            return func_088E7F14(game, address_of(self->slot_table->entries[i]));
         }
     }
     return 0xFFFFFFFFu;
@@ -806,7 +806,7 @@ GT_FUNCTION(0x088DB758u, link_and_get_slot_part, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         const auto count = static_cast<s32>(func_088D9F80(game, self));
         if (i < count) {
-            link = address_of(self->slot_table->f0[i].f2E8);
+            link = address_of(self->slot_table->entries[i].f2E8);
             (void)func_088E70B0(game, link, static_cast<u32>(i), self, self->f5CC);
         }
     }
@@ -838,7 +838,7 @@ GT_FUNCTION(0x088DB8DCu, notify_flagged_slots, Void, (Game &game, Ptr<Object_088
     for (s32 i = 0;; ++i) {
         const auto count = static_cast<s32>(func_088D9F80(game, self));
         if (!(i < count)) return;
-        const Ptr<Object_088E7E94> entry = address_of(self->slot_table->f0[i]);
+        const Ptr<Object_088E7E94> entry = address_of(self->slot_table->entries[i]);
         if (is_effective_flag_set(game, entry) != 0u) {
             const Ptr<Object_08891080_2> object = word(game, self + 328u);
             call_pointer(game, object->method_table->f38, {object, static_cast<u32>(i)});

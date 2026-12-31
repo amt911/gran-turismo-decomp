@@ -39,18 +39,18 @@ GT_FUNCTION(0x08B93D94u, find_node_by_string, Word, (Game &game, Ptr<Object_08B9
     if (node != 0u) {
         const Ptr<Object_08838DA8_1> key = key_reference->f0;
         do {
-            const u32 node_length = word(game, node->f10 - 0xCu);
+            const u32 node_length = word(game, node->string - 0xCu);
             local_4 = node_length;
             const u32 key_length = word(game, key - 0xCu);
             local_0 = key_length;
             const u32 shorter = key_length < node_length ? key_length : node_length;
-            u32 order = gt_libc_memcmp(game, node->f10, key, shorter);
+            u32 order = gt_libc_memcmp(game, node->string, key, shorter);
             if (order == 0u) order = node_length - key_length;
             if (signed_of(order) < 0) {
-                node = node->fC;
+                node = node->second_child;
             } else {
                 found = node;
-                node = node->f8;
+                node = node->first_child;
             }
         } while (node != 0u);
     }
@@ -59,11 +59,11 @@ GT_FUNCTION(0x08B93D94u, find_node_by_string, Word, (Game &game, Ptr<Object_08B9
         const Ptr<Object_08838DA8_1> key = key_reference->f0;
         const u32 key_length = word(game, key - 0xCu);
         local_0 = key_length;
-        const Ptr<Object_08838DA8_1> text = found->f10;
+        const Ptr<Object_08838DA8_1> text = found->string;
         const u32 node_length = word(game, text - 0xCu);
         local_4 = node_length;
         const u32 shorter = node_length < key_length ? node_length : key_length;
-        u32 order = gt_libc_memcmp(game, key, found->f10, shorter);
+        u32 order = gt_libc_memcmp(game, key, found->string, shorter);
         if (order == 0u) order = key_length - node_length;
         if (signed_of(order) >= 0) result = found;
     }

@@ -255,7 +255,7 @@ GT_FUNCTION(0x08968A98u, find_next_window, Word, (Game &game, Ptr<Object_08808D5
 // node's virtual +0x19C allows, the same for each child (+0xF4, next func_08968A38), recursively.
 GT_FUNCTION(0x08968B00u, visit_tree_attachments_second, Void, (Game &game, Ptr<Object_08809BB0_1> x, Ptr<Object_08808D54> node)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->children.fC); item != 0u; item = item->next)
+    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->children.first_child); item != 0u; item = item->next)
         (void)call_slot(game, item, 448u, {item, x});
     if (call_pointer(game, node->method_table->f19C, {node}).v0 == 0u) return;
     for (Ptr<Object_08808D54> child = node->child_list.fC; child != 0u; child = func_08968A38(game, child))
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08968B00u, visit_tree_attachments_second, Void, (Game &game, Ptr<O
 // virtual +0x19C holds, the same for each child (+0xF4, next func_08968A38), recursively.
 GT_FUNCTION(0x08968B9Cu, visit_tree_attachments_first, Void, (Game &game, Ptr<Object_08809BB0_1> x, Ptr<Object_08808D54> node)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->children.fC); item != 0u; item = item->next)
+    for (Ptr<Object_089D83F4> item = pointer_cast<Object_089D83F4>(node->children.first_child); item != 0u; item = item->next)
         (void)call_slot(game, item, 0x1BCu, {item, x});
     const u32 answer = call_pointer(game, node->method_table->f19C, {node}).v0;
     if (answer == 0u) return;
@@ -364,9 +364,9 @@ GT_FUNCTION(0x08968E70u, find_unflagged_ancestor, Word, (Game &game, Ptr<Object_
 
 // mWidget_set_center(this, const float v[2]): +0xA4 = v[0], +0xA8 = v[1], setting bit 20 of +0xE0.
 GT_FUNCTION(0x08968ED8u, mWidget_set_center, Word, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08968ED8_1> object)) {
-    self->center_x = object->f0;
+    self->center_x = object->center_x;
     const u32 flags = self->flags | 0x100000u;
-    const u32 second = object->f4;
+    const u32 second = object->center_y;
     self->flags = flags;
     self->center_y = second;
     return 0x100000u;
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08968EFCu, mWidget_set_skew, Void, (Game &game, Ptr<mWidget> self,
 
 // mWidget_set_scale(this, const float v[2]): +0xB4/+0xB8 = v and flag 0x100000 set (+0xE0).
 GT_FUNCTION(0x08968F20u, mWidget_set_scale, Void, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08968F20_1> v)) {
-    self->scale_x = v->f0;
+    self->scale_x = v->scale_x;
     const u32 flags = self->flags | 0x100000u;
     self->flags = flags;
     self->scale_y = v->f4;
@@ -623,7 +623,7 @@ GT_FUNCTION(0x0896A540u, mWidget_update_layout_and_children, Word, (Game &game, 
         }
     }
     u32 result = reapply_current_size(game, self);
-    Ptr<Object_089D83F4> child = pointer_cast<Object_089D83F4>(self->children.fC);
+    Ptr<Object_089D83F4> child = pointer_cast<Object_089D83F4>(self->children.first_child);
     while (child != 0u) {
         result = call_pointer(game, child->method_table->f12C, {child}).v0;
         child = child->next;
@@ -670,22 +670,22 @@ GT_FUNCTION(0x0896A8F8u, update_block_size, Void, (Game &game, Ptr<Object_08965B
         (void)get_rectangle_by_mode(game, self, 0u, 0u, &local_0, &local_4);
         Ptr<Object_08966CF0_block> block = self->packing;
         const float w = local_0;
-        if (!(block->f18 == w)) {
-            block->f18 = w;
+        if (!(block->block_width == w)) {
+            block->block_width = w;
             self->pack_flags |= 8u;
             block = self->packing;
         }
         const float h = local_4;
-        if (!(block->f1C == h)) {
-            block->f1C = h;
+        if (!(block->block_height == h)) {
+            block->block_height = h;
             self->pack_flags |= 8u;
             block = self->packing;
         }
-        const u32 flags = block->f30;
+        const u32 flags = block->flags;
         const u32 want = (self->state_flags >> 14) & 1u;
         // v0 ends as the wanted bit, or as the flag word stored when it changes
         if (want != ((flags >> 12) & 1u)) {
-            block->f30 = (flags & ~0x1000u) | (want << 12);
+            block->flags = (flags & ~0x1000u) | (want << 12);
             const u32 answer_2 = self->pack_flags | 4u;
             self->pack_flags = answer_2;
         }

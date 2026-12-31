@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A905B4u, find_nonzero_key_backward, Word, (Game &game, Ptr<Objec
     do {
         const Ptr<Object_08A61DD4_object> owner = self->code_object;
         if (owner == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A905B4_node> node = word(game, owner->f1C + offset);
+        const Ptr<Object_08A905B4_node> node = word(game, owner->slots + offset);
         offset -= 4u;
         value = node->f4 >> 8;
         if (steps == count) break;

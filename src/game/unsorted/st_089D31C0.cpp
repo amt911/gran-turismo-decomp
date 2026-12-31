@@ -62,7 +62,7 @@ GT_FUNCTION(0x089D43F8u, mListBox_load_navigate_sound, Void, (Game &game, Ptr<mL
     const u32 written = word(game, frame.at(0xCu));
     put(game, stream, methods_08CCD990);
     release_text_073(game.rt, game.ctx, written, frame.at(1u));
-    String_assign(game, address_of(object->f150), &text);
+    String_assign(game, address_of(object->navigate_sound), &text);
     release_text_073(game.rt, game.ctx, text, frame.at(0u));
 }
 

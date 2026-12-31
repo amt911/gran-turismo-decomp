@@ -90,7 +90,7 @@ GT_FUNCTION(0x08869A10u, destroy_duplicate, Word, (Game &game, Ptr<Object_088697
 // Whether 0x0886B010 returns nonzero for the member at +0x4238 of the object held at a0+4.
 GT_FUNCTION(0x08869E84u, is_member_check_true_at, Word, (Game &game, Ptr<Object_08869D04> self, u32 index)) {
     GT_FRAME(0x10u);
-    const u32 result = func_0886B010(game, address_of(self->f4->f4238), index);
+    const u32 result = func_0886B010(game, address_of(self->f4->entry_table), index);
     return result != 0u ? 1u : 0u;
 }
 
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08869F34u, func_08869F34, Word, (Game &game, Ptr<Object_08869F34> 
 
 // Forwards to 0x0886B4FC on the member at +0x4238 of the object held at holder+4, with `second` cut to a halfword.
 GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, Ptr<Object_08869D04> holder, u32 first, u32 second)) {
-    const Ptr<Object_0886AF24> member = address_of(holder->f4->f4238);
+    const Ptr<Object_0886AF24> member = address_of(holder->f4->entry_table);
     func_0886B4FC(game, member, first, second & 0xFFFFu);
 }
 
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0886A9C0u, get_child_checked, Word, (Game &game, Ptr<Object_0886A9
 GT_FUNCTION(0x0886AFC8u, set_entry_data_unless_locked, Void, (Game &game, Ptr<Object_0886AF24> self, u32 index, u32 block_data, u32 second)) {
     const u32 offset = index * 4u;
     Ptr<Object_0886AF24_inner> table = self->inner;
-    if (table->f68 != 0u) {
+    if (table->is_locked != 0u) {
         return;
     }
     put(game, table + offset + 0x50u, block_data);

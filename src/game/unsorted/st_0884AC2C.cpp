@@ -126,12 +126,12 @@ GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 outp
     const u32 converted = func_0884D3D8(game, object);
     gt_core_holder_destroy(game, &holder);
     if (mode > 0) {
-        const u32 subject = source->f0;
+        const u32 subject = source->region;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x10u);
         call_virtual(game, subject, 0xCu, {text, subject});
         const Ptr<Object_0884EFAC_record> record = func_08896FB0(game, converted);
-        libc_strncpy(game, address_of(record->f80), word(game, text), 8u);
+        libc_strncpy(game, address_of(record->region_name), word(game, text), 8u);
         release_string_016(game.rt, game.ctx, word(game, text), frame.at(1u));
     } else {
         const u32 record = func_08896FB0(game, converted);

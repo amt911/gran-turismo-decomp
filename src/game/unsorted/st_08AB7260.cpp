@@ -90,8 +90,8 @@ GT_FUNCTION(0x08AB91D8u, reset_record_from_object, Void, (Game &game, Ptr<Object
             }
         }
     }
-    const u32 handler = record->f1C;
-    if (handler != 0u) call_address(game, handler, {record->f20, object});
+    const u32 handler = record->handler;
+    if (handler != 0u) call_address(game, handler, {record->handler_arg, object});
 }
 
 // (container): drains the container's work list (node at +0x44, lock at +0x14) while byte +0x4C is set: takes a node off
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08ABAC94u, run_work_list_loop, Word, (Game &game, Ptr<Object_08ABA
             if (node != 0u) {
                 const Ptr<Object_08ABA404> next = node->next;
                 container->f14.node.f4 = next;
-                if (next == 0u) container->f14.node.f8.f0 = 0u;
+                if (next == 0u) container->f14.node.f8.count = 0u;
             }
             RecursiveLock_release(game, base);
             if (node == 0u) break;

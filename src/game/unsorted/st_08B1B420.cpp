@@ -51,34 +51,34 @@ GT_FUNCTION(0x08B1C1A4u, find_key_value_with_fallback, Word, (Game &game, Ptr<u3
 // Links: +0x10 previous, +0x14 next.
 GT_FUNCTION(0x08B1DE24u, insert_node_sorted_by_name, Void, (Game &game, Ptr<Object_08B1DE24> node)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1DE24_list> list = node->f8;
+    const Ptr<Object_08B1DE24_list> list = node->list;
     Ptr<Object_08B1DE24> next = list->fC;
     Ptr<Object_08B1DE24> previous = 0u;
     if (next == 0u) {
         list->fC = node;
     } else {
         for (;;) {
-            if (signed_of(static_cast<u32>(libc_strcasecmp(game, node->f4, next->f4))) <= 0) {
+            if (signed_of(static_cast<u32>(libc_strcasecmp(game, node->name, next->name))) <= 0) {
                 if (previous == 0u) {
-                    const Ptr<Object_08B1DE24_list> owner = node->f8;
+                    const Ptr<Object_08B1DE24_list> owner = node->list;
                     owner->fC = node;
                 } else {
-                    previous->f14 = node;
+                    previous->next = node;
                 }
                 break;
             }
-            const Ptr<Object_08B1DE24> following = next->f14;
+            const Ptr<Object_08B1DE24> following = next->next;
             previous = next;
             if (following == 0u) {
                 next = 0u;
-                previous->f14 = node;
+                previous->next = node;
                 break;
             }
             next = following;
         }
     }
-    node->f14 = next;
-    node->f10 = previous;
+    node->next = next;
+    node->prev = previous;
 }
 
 // Takes an item from the object's source (+0xC) or, unless the byte at 0x08D68AE0 is set, from its virtual +0xC,
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u3
             object->f10 = table;
             object->f14 = 0u;
             object->f4 = 0u;
-            object->f8 = 0u;
+            object->subtree = 0u;
             object->fC = table;
             return object;
         }
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u3
         if (priority != 0xFFFFu) {
             return 0xFFFFu;
         }
-        destroy_string_tree_subtree(game, object, object->f8);
+        destroy_string_tree_subtree(game, object, object->subtree);
     }
     return LightMutex_delete_mutex(game, &g_string_tree_mutex);
 }
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08B1F7B4u, remove_node_if_present_locked, Word, (Game &game, u32 o
 GT_FUNCTION(0x08B20A78u, build_packet_from_record, Void, (Game &game, u32 object, Ptr<Object_0892A7F0_2> record)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B215B8_3, local_0, 0u);
-    const u32 kind = record->f2;
+    const u32 kind = record->key;
     const u32 index = kind - 1u;
     const u32 grouped = kind - 0x10u;
     u32 slot = 0u;
@@ -237,10 +237,10 @@ GT_FUNCTION(0x08B21B8Cu, Class_08CD9538_construct, Void, (Game &game, Ptr<Object
     func_08C4FB18(game, object + 0x34u, object);
     Class_08CD95B0_construct(game, object + 0x40u);
     const u32 table = pointer_cast<Object_08B1EB50_old_table>(&g_default_packet);
-    object->mutex.channel.node.f8.f0 = table;
+    object->mutex.channel.node.f8.count = table;
     put(game, object + 0x6Cu, 0u);
     object->mutex.channel.node.f4 = table;
-    object->mutex.channel.node.f8.f4 = 0u;
+    object->mutex.channel.node.f8.interrupt_state = 0u;
     put(game, object + 0x68u, 0u);
 }
 

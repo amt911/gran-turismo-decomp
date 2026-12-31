@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C79828u, Ifstream_destroy, Void, (Game &game, Ptr<Object_08C7982
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC314;
         self->fAC.method_table = methods_08CDC328;
-        Filebuf_destroy(game, address_of(self->f8));
+        Filebuf_destroy(game, address_of(self->filebuf));
         const Ptr<Object_08C79828_word_table> word_table = &g_ifstream_table;
         const u32 base = word_table->f4;
         const u32 second = word_table->f8;

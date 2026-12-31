@@ -366,7 +366,7 @@ GT_FUNCTION(0x08AC8DC8u, Class_08CD67F0_relocate_bank_if_valid, Word, (Game &gam
     if (block == 0u) {
         return 0x58470000u;
     }
-    const u32 magic = block->f0;
+    const u32 magic = block->magic;
     if (magic == 0x58475345u) return relocate_sound_bank(game, block);
     return 0x58475345u;
 }
@@ -524,7 +524,7 @@ GT_FUNCTION(0x08AC9158u, Class_08CD67F0_allocate_pooled_block, Word, (Game &game
     gt_libc_page_heap_heap_unlock(game, &g_request_payload_lock);
     Ptr<Object_08AC8BAC> result = 0;
     if (block != 0) {
-        block->f0 = owner;
+        block->owner = owner;
         result = block;
     }
     return result;
@@ -758,7 +758,7 @@ GT_FUNCTION(0x08AC99A4u, find_node_by_key_pair, Word, (Game &game, u32 first, u3
 // item (func_08AD37F8's key, its bank entry's +0x10); 0 when n is out of range.
 GT_FUNCTION(0x08AC9A8Cu, Class_08CD6890_allocate_voice_for_sample, Word, (Game &game, Ptr<Object_08AC9294> self, Ptr<Object_08AC9A8C_1> object, u32 n)) {
     const Ptr<Object_08AD37F8> item = object->f4;
-    if (!(static_cast<s32>(n) < static_cast<s32>(item->f18))) {
+    if (!(static_cast<s32>(n) < static_cast<s32>(item->count))) {
         return 0u;
     }
     GT_FRAME(0x20u);
@@ -772,7 +772,7 @@ GT_FUNCTION(0x08AC9A8Cu, Class_08CD6890_allocate_voice_for_sample, Word, (Game &
     voice->owner = self;
     const u32 key = func_08AD37F8(game, item, n);
     voice->key = key;
-    voice->f4 = word(game, item->f30[key >> 24] + 16u);
+    voice->f4 = word(game, item->table[key >> 24] + 16u);
     return voice + 40u;
 }
 
@@ -815,7 +815,7 @@ GT_FUNCTION(0x08ACA378u, get_entry_by_index, Word, (Game &game, Ptr<Object_08ACA
         scaled = index << 6;
         const u32 entry = self + ((index << 2) + scaled);
         if (out != 0u) {
-            out->f0 = entry;
+            out->entry = entry;
             result = 0u;
         }
     }
@@ -957,35 +957,35 @@ GT_FUNCTION(0x08ACAC0Cu, list_object_matching_files, Word, (Game &game, Ptr<Obje
 }
 
 GT_FUNCTION(0x08ACADA0u, func_08ACADA0, Word, (Game &game, Ptr<Object_08A1B3C4> self, Ptr<Object_08ACAD3C_1> handle)) {
-    return check_handle_is_current(game, self->f0, handle);
+    return check_handle_is_current(game, self->module_id, handle);
 }
 
 GT_FUNCTION(0x08ACAFCCu, func_08ACAFCC, Word, (Game &game, Ptr<Object_08A1B388> self, Ptr<u32> object)) {
-    return load_module_if_object_valid(game, self->f0, object);
+    return load_module_if_object_valid(game, self->module_id, object);
 }
 
 GT_FUNCTION(0x08ACAFD4u, func_08ACAFD4, Word, (Game &game, Ptr<Object_08A1B390> self, Ptr<u32> object)) {
-    return unload_module_if_valid(game, self->f0, object);
+    return unload_module_if_valid(game, self->module_id, object);
 }
 
 GT_FUNCTION(0x08ACAFDCu, func_08ACAFDC, Word, (Game &game, Ptr<Object_08A1B398> self, Ptr<Object_08ACA460> object)) {
-    return open_object_2(game, self->f0, object);
+    return open_object_2(game, self->module_id, object);
 }
 
 GT_FUNCTION(0x08ACAFE4u, func_08ACAFE4, Word, (Game &game, Ptr<Object_08A1B3A0> self, Ptr<Object_08ACA584_1> object)) {
-    return func_08ACA584(game, self->f0, object);
+    return func_08ACA584(game, self->module_id, object);
 }
 
 GT_FUNCTION(0x08ACAFECu, func_08ACAFEC, Word, (Game &game, Ptr<Object_08A1B3A8> self, Ptr<Object_08ACA5D4_1> object)) {
-    return func_08ACA5D4(game, self->f0, object);
+    return func_08ACA5D4(game, self->module_id, object);
 }
 
 GT_FUNCTION(0x08ACAFF4u, func_08ACAFF4, Word, (Game &game, Ptr<Object_08A1B3B0> self, Ptr<Object_08ACA624_1> object)) {
-    return is_count_below_limit_checked(game, self->f0, object);
+    return is_count_below_limit_checked(game, self->module_id, object);
 }
 
 GT_FUNCTION(0x08ACAFFCu, func_08ACAFFC, Word, (Game &game, Ptr<Object_08A1B3B8> self, Ptr<Object_08ACA674_1> a1, Ptr<Object_08A1B3B8_1> list)) {
-    return load_file_into_buffer(game, self->f0, a1, list);
+    return load_file_into_buffer(game, self->module_id, a1, list);
 }
 
 // 08ACB048: a three-word output (call result, then a 0x08D771B0 pointer); a name byte decides whether 08B64494 runs.
@@ -1055,7 +1055,7 @@ GT_FUNCTION(0x08ACB3B4u, Class_08CD6970_update_savedata_utility, Word, (Game &ga
         RecursiveLock_acquire(game, lock);
         const u32 state = platform::utility_savedata_get_status(game);
         if (u8_at(game, self + 0x8Cu) != 0u && state - 1u >= 4u) {
-            const u32 value = platform::utility_savedata_init_start(game, self->recursive_lock.node.f8.f0);
+            const u32 value = platform::utility_savedata_init_start(game, self->recursive_lock.node.f8.count);
             self->recursive_lock.node.f4 = value;
             if (value == 0u) put8(game, self + 0x8Du, 1u);
             put8(game, self + 0x8Cu, 0u);
@@ -1200,7 +1200,7 @@ GT_FUNCTION(0x08ACBACCu, Class_08CD6A18_update_netconf_dialog, Word, (Game &game
 
 // 0x08ACBBA8 (self = object): lock object + 0xA8, platform::utility_netconf_shutdown_start asks for a value, unlock; v0 = the negation of its sign bit.
 GT_FUNCTION(0x08ACBBA8u, start_netconf_shutdown, Word, (Game &game, Ptr<Object_08ACBBA8> self)) {
-    const Ptr<Object_08ACD404_1> handle = address_of(self->fA8);
+    const Ptr<Object_08ACD404_1> handle = address_of(self->shutdown_lock);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, handle);
     const u32 value = platform::utility_netconf_shutdown_start(game);
@@ -1214,7 +1214,7 @@ GT_FUNCTION(0x08ACBBA8u, start_netconf_shutdown, Word, (Game &game, Ptr<Object_0
 // 0x08ACBBF4 (self = pointer to the object): 0x08ACBBA8(*self); v0 = its result.
 GT_FUNCTION(0x08ACBBF4u, shutdown_netconf, Word, (Game &game, Ptr<Object_08A2AA84> self)) {
     GT_FRAME(0x10u);
-    return start_netconf_shutdown(game, self->f0);
+    return start_netconf_shutdown(game, self->netconf);
 }
 
 // 0x08ACBC78 (a0 = object, a1 = an argument passed on): the object's state block (*object + 0xA8) is locked, *object

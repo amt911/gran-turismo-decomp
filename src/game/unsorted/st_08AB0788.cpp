@@ -59,7 +59,7 @@ GT_FUNCTION(0x08AB0788u, raise_halfword_to_power, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08AB4248u, hRegexp_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CB3DA8, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 header = word(game, text) - 0xCu;

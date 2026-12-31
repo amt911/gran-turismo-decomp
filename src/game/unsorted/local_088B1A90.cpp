@@ -46,7 +46,7 @@ GT_FUNCTION(0x088B1A90u, release_child_and_reset, Word, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
     const Ptr<Object_088B1A90_child> child = word(game, self + 0x330u);
     if (child != 0u) {
-        const Ptr<Object_088B1A90_table> table = child->f0;
+        const Ptr<Object_088B1A90_table> table = child->method_table;
         const u32 method = table->f2C;
         low_word_before(game, table);
         high_word_before(game, method);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088B1A90u, release_child_and_reset, Word, (Game &game, Ptr<Object_
     const u64 end = call_method_on_each_block(game, items, items + (count << 10u), frame.at(0x4u));
     const u32 low = static_cast<u32>(end);
     const u32 high = static_cast<u32>(end >> 32u);
-    const u32 pointer_count = self->pointer_list.f4;
+    const u32 pointer_count = self->pointer_list.size;
     const Ptr<Object_08BB0C98_1> pointers = self->pointer_list.f0;
     put(game, frame.at(0xCu), low);
     put(game, frame.at(0x10u), high);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x088B1A90u, release_child_and_reset, Word, (Game &game, Ptr<Object_
     clear_pool_pointer_array(game, address_of(pointers->pointers[0u]), pointers + (pointer_count << 2u), &local_0);
     const u32 bits = self->bitmap.f4;
     const Ptr<Object_08BB0C98_1> first = self->pointer_list.f0;
-    const Ptr<Object_088B1A90_map> map = pointer_cast<Object_088B1A90_map>(self->bitmap.f0);
+    const Ptr<Object_088B1A90_map> map = pointer_cast<Object_088B1A90_map>(self->bitmap.slots);
     self->list_head = first;
     const u64 cleared = gt_libc_memset(game, pointer_cast<u8>(map), 0u, ((bits + 0x1Fu) >> 5u) << 2u);
     put8(game, self + 0x328u, 0u);

@@ -26,7 +26,7 @@ u32 ins(u32 base, u32 value, unsigned pos, unsigned size) {
 // 0x16E4 * pi/180 when that is not zero; v0 = the 0x4000 bit at the end.
 GT_FUNCTION(0x08882558u, apply_staged_values, Void, (Game &game, Ptr<Object_088819D0> object)) {
     const Ptr<Object_08882558_flags_address> flags_address = address_of(object->flags);
-    const u32 flags = flags_address->f0;
+    const u32 flags = flags_address->flags;
 
     if ((flags & 1u) != 0u) {
         for (u32 i = 0u; i < 3u; ++i) put(game, object + 0x140u + i * 4u, object->fC18[i]);

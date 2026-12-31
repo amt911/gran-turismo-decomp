@@ -34,17 +34,17 @@ GT_FUNCTION(0x088B0638u, get_shared_value_by_key, Void, (Game &game, Ptr<Object_
     Ptr<Object_088B0638_counted> counted = 0u;
     bool alive = false;
     if (container + 0xCu != node) {
-        counted = node->f18;
+        counted = node->counted_value;
         alive = counted != 0u && counted->f4 != 0u;
     }
     if (alive) {
-        pair->f4 = counted;
+        pair->counted = counted;
         // read again: the store above may overlap the count
         if (counted->f4 != 0u) count_up(game, counted + 4u);
         pair->f0 = node->f14;
     } else {
         pair->f0 = 0u;
-        pair->f4 = 0u;
+        pair->counted = 0u;
     }
 
     const u32 data = key_slot.string_data;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x088B1F60u, initialize_from_source_record, Word, (Game &game, Ptr<O
     u32 result = 0u;
     GT_FRAME(0xC0u);
 
-    const Ptr<Object_088B1C94> entry = source->f0;
+    const Ptr<Object_088B1C94> entry = source->source_entry;
     object->element = entry;
     const bool accepted = entry != 0u && call_virtual(game, entry, 8u, {entry}).v0 != 0u;
     put8(game, object + 0x328u, accepted ? 1u : 0u);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x088B1F60u, initialize_from_source_record, Word, (Game &game, Ptr<O
     object->fC = source->f4;
     const Ptr<Object_088BADB4_1> made = func_088BA61C(game);
     unpack_parameters_with_override(game, address_of(object->matrix), made, 1u);
-    for (u32 i = 0u; i != 4u; ++i) object->entry_indices[i] = source->f14[i];
+    for (u32 i = 0u; i != 4u; ++i) object->entry_indices[i] = source->entry_indices[i];
 
     const u32 first_value = source->fC;
     const u32 old_low = object->factor_low;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x088B260Cu, redraw_pending_text_timed, Word, (Game &game, Ptr<Objec
     put(game, frame.at(0x24u), static_cast<u32>(before >> 32));
 
     const Ptr<Object_088B1C94> element = object->element;
-    const u32 method = element->f0->f14;
+    const u32 method = element->method_table->f14;
     call_address(game, method, {element, element});
     redraw_ascii_characters(game, object);
 
@@ -241,15 +241,15 @@ GT_FUNCTION(0x088B32FCu, Class_08CC30A0_destroy, Word, (Game &game, Ptr<Object_0
     if (buffer != 0u) operator_delete_array(game, buffer);
     object->settings_buffer.size = 0u;
 
-    buffer = pointer_cast<Object_08BB0C98_1>(object->bitmap.f0);
+    buffer = pointer_cast<Object_08BB0C98_1>(object->bitmap.slots);
     object->settings_buffer.f0 = 0u;
     if (buffer != 0u) operator_delete_array(game, buffer);
     object->bitmap.f4 = 0u;
 
     buffer = object->pointer_list.f0;
-    object->bitmap.f0 = 0u;
+    object->bitmap.slots = 0u;
     if (buffer != 0u) operator_delete_array(game, buffer);
-    object->pointer_list.f4 = 0u;
+    object->pointer_list.size = 0u;
 
     const Ptr<Object_088B4740> array = pointer_cast<Object_088B4740>(object->element_pool.elements);
     object->pointer_list.f0 = 0u;

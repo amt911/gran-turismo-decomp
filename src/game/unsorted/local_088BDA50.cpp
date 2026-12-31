@@ -49,7 +49,7 @@ GT_FUNCTION(0x088BDA50u, get_min_neighbor_key_value, Float, (Game &game, Ptr<Obj
     s32 found = count;  // the blez on the count leaves a1 = count
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_088BDA50_key> key = func_088C50C4(game, pointer_cast<Object_088C50C4>(&keys), static_cast<u32>(index));
-        if (phase < key->f14) {
+        if (phase < key->phase_threshold) {
             found = index;
             break;
         }
@@ -60,8 +60,8 @@ GT_FUNCTION(0x088BDA50u, get_min_neighbor_key_value, Float, (Game &game, Ptr<Obj
     s32 next = low + 1;
     if (!(next < count)) next -= count;
     const u32 high = skip_marked_records_forward(game, &keys.count, static_cast<u32>(next));
-    const Ptr<Object_088BDA50_holder_block> holder_block = holder->f0;
-    const float step = holder_block->f1360;
+    const Ptr<Object_088BDA50_holder_block> holder_block = holder->holder_block;
+    const float step = holder_block->step;
     const u32 low_key = func_088C50C4(game, pointer_cast<Object_088C50C4>(&keys), static_cast<u32>(low));
     const float near_answer = own_call_float(game, 0x088BD8F8u, {low_key, first, holder, second}, {step});
     const u32 high_key = func_088C50C4(game, pointer_cast<Object_088C50C4>(&keys), high);

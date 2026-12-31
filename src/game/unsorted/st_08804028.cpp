@@ -127,14 +127,14 @@ GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 
     if (entry == 0u) gt_core_null_object_check(game);
     Ptr<Object_08806558_record> record = entry->f1C;
     if (record == 0u) {
-        entry = entry->f18;
+        entry = entry->next;
         if (entry == 0u) gt_core_null_object_check(game);
-        record = entry->fC;
+        record = entry->record;
     }
     gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_08806558_table_entry> table_entry = data_rank_table + index * 4u;
     const u32 value = table_entry->f0;
-    record->f0 = index;
+    record->index = index;
     record->f4 = value;
 }
 
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08808CC8u, create_object_for_owner_2, Word, (Game &game, u32 owner
 // registers its handlers.
 GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    const u32 handler = self->method_table->f108;
+    const u32 handler = self->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08C98334, frame.at(1u));
     call_pointer(game, handler, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
@@ -219,7 +219,7 @@ GT_FUNCTION(0x0880B41Cu, mSpectatorDisplayFace_construct, Void, (Game &game, Ptr
         *global = methods_08CBCBD0;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    self->inner_object.f4 = global;
+    self->inner_object.method_table = global;
 }
 
 // (self, value): runs 0x0886923C and 0x088692E8 on the member at +0x30, then stores value at +0x200.

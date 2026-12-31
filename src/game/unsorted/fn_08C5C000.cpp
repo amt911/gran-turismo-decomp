@@ -493,21 +493,21 @@ GT_FUNCTION(0x08C5FAA8u, func_08C5FAA8, Word, (Game &game, Ptr<Object_08C5A97C> 
 }
 
 GT_FUNCTION(0x08C5FAFCu, CollateByname_destroy, Word, (Game &game, Ptr<Object_08C5F8A8> self)) {
-    self->f0 = methods_08CDB7C0;
+    self->method_table = methods_08CDB7C0;
     {
         GT_FRAME(0x10u);
         func_08B61BC8(game, address_of(self->f8));
     }
-    return func_08B5C280(game, address_of(self->f0));
+    return func_08B5C280(game, address_of(self->method_table));
 }
 
 GT_FUNCTION(0x08C5FB50u, CollateByname_destroy_and_free, Void, (Game &game, Ptr<Object_08C5F8A8> self)) {
     {
         GT_FRAME(0x10u);
         {
-            self->f0 = methods_08CDB7C0;
+            self->method_table = methods_08CDB7C0;
             func_08B61BC8(game, address_of(self->f8));
-            func_08B5C280(game, address_of(self->f0));
+            func_08B5C280(game, address_of(self->method_table));
         }
     }
     operator_delete(game, self);

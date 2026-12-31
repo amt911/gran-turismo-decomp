@@ -94,9 +94,9 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
     GT_LOCAL(u32, temporary, 0x14u);
     GT_LOCAL(u32, rebuilt, 8u);
     GT_LOCAL(u32, empty, 4u);
-    Ptr<Object_0884125C_source> source = source_pointer->f0;
+    Ptr<Object_0884125C_source> source = source_pointer->source;
     if (source == 0u) gt_core_null_object_check(game);
-    call_pointer(game, source->f0->fC, {address_of(name), source});
+    call_pointer(game, source->method_table->fC, {address_of(name), source});
     const u32 entries = SpecDB_get_car_label_count(game);
     ArrayObject_make(game, &list, entries);
     Ptr<Object_0884125C_holder> holder = list;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
                 if (lookup == 0u) {
                     if (current == 0u) gt_core_null_object_check(game);
                     adhoc_new_long_object(game, &rebuilt, match, low, high);
-                    const u32 slot = current->f14 + found * 4u;
+                    const u32 slot = current->car_codes + found * 4u;
                     ++found;
                     if (slot != address_of(rebuilt)) gt_core_holder_reset(game, slot, rebuilt);
                     gt_core_holder_destroy(game, &rebuilt);
@@ -131,11 +131,11 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
     Holder_make_empty(game, address_of(empty));
     const Ptr<Object_0884125C_member> member = address_of(holder->f14);
     const u32 first = holder->f14.f0;
-    const s32 size = static_cast<s32>(member->f4 - first) >> 2;
+    const s32 size = static_cast<s32>(member->end - first) >> 2;
     if (found < static_cast<u32>(size)) {
-        erase_holder_range(game, pointer_cast<Object_089E8408_current>(member), first + (found << 2), holder->f14.f4);
+        erase_holder_range(game, pointer_cast<Object_089E8408_current>(member), first + (found << 2), holder->f14.end);
     } else {
-        const Ptr<u32> limit = holder->f14.f4;
+        const Ptr<u32> limit = holder->f14.end;
         fill_insert_holder_copies(game, pointer_cast<Object_089E8408_current>(member), limit, found - static_cast<u32>(size), &empty);
     }
     gt_core_holder_destroy(game, &empty);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08841D04u, mReplayInfo_gtb_version, Word, (Game &game, u32 target,
     value = func_0884177C(game, value);
     gt_core_holder_destroy(game, temporary);
     const Ptr<Object_08841D04_object> object = func_0888EB9C(game, value);
-    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->f10));
+    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->gtb_version));
     {
         u32 temporary = frame.at(0u);
         if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08841D9Cu, mReplayInfo_spec_version, Word, (Game &game, u32 target
     value = func_0884177C(game, value);
     gt_core_holder_destroy(game, temporary);
     const Ptr<Object_08841D9C_object> object = func_0888EB9C(game, value);
-    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->f14));
+    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->spec_version));
     {
         u32 temporary = frame.at(0u);
         if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08841E34u, mReplayInfo_onelap, Word, (Game &game, u32 target, u32 
     value = func_0884177C(game, value);
     gt_core_holder_destroy(game, temporary);
     const Ptr<Object_08841E34_object> object = func_0888EB9C(game, value);
-    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->f68));
+    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->onelap));
     {
         u32 temporary = frame.at(0u);
         if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
@@ -340,7 +340,7 @@ GT_FUNCTION(0x08841F80u, mReplayInfo_entry_num, Word, (Game &game, u32 target, u
     value = func_0884177C(game, value);
     gt_core_holder_destroy(game, temporary);
     const Ptr<Object_08841F80_object> object = func_0888EB9C(game, value);
-    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->fD8));
+    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->entry_num));
     {
         u32 temporary = frame.at(0u);
         if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
@@ -357,7 +357,7 @@ GT_FUNCTION(0x088420B0u, mReplayInfo_race_complete, Word, (Game &game, u32 targe
     value = func_0884177C(game, value);
     gt_core_holder_destroy(game, temporary);
     const Ptr<Object_088420B0_object> object = func_0888EB9C(game, value);
-    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->f64));
+    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->race_complete));
     {
         u32 temporary = frame.at(0u);
         if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
@@ -379,9 +379,9 @@ GT_FUNCTION(0x08842604u, MReplayInfo_getTotalTime, Word, (Game &game, u32 text, 
     u32 index = func_0888EB74(game, object);
     u32 loaded = index;
     if (static_cast<s32>(count) > 0) {
-        const Ptr<Object_08842604_subject> subject = holder->f0;
+        const Ptr<Object_08842604_subject> subject = holder->subject;
         if (subject == 0u) gt_core_null_object_check(game);
-        loaded = subject->f0;
+        loaded = subject->total_time;
         index = call_pointer(game, word(game, loaded + 0x3Cu), {subject}).v0;
     }
     if (static_cast<s32>(index) < 0) index = 0u;  // max index, 0
@@ -407,13 +407,13 @@ GT_FUNCTION(0x08842704u, MReplayInfo_getBestTime, Word, (Game &game, u32 text, u
     const Ptr<Object_08842704_table> table = func_0888EB9C(game, pointer_cast<Object_0888EB9C>(object));
     u32 index = func_0888EB74(game, object);
     if (static_cast<s32>(count) > 0) {
-        const Ptr<Object_08842704_subject> subject = holder->f0;
+        const Ptr<Object_08842704_subject> subject = holder->subject;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 value = subject->f0;
+        const u32 value = subject->best_time;
         index = call_pointer(game, word(game, value + 0x3Cu), {subject}).v0;
     }
     if (static_cast<s32>(index) < 0) index = 0u;
-    const u32 entry = table->f88[index];
+    const u32 entry = table->best_times[index];
     const u32 swapped = (entry << 24) | ((entry & 0xFF00u) << 8) | ((entry >> 8) & 0xFF00u) | (entry >> 24);
     adhoc_new_integer_object(game, buffer, swapped);
     if (text != buffer) gt_core_holder_reset(game, text, word(game, buffer));
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08842908u, MReplayInfo_getScore, Word, (Game &game, u32 target, u3
     value = func_0884177C(game, value);
     gt_core_holder_destroy(game, temporary);
     const Ptr<Object_08842908_object> object = func_0888EB9C(game, value);
-    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->f6C));
+    adhoc_new_integer_object(game, frame.at(0u), __builtin_bswap32(object->score));
     {
         u32 temporary = frame.at(0u);
         if (target != temporary) gt_core_holder_reset(game, target, word(game, temporary));
@@ -486,8 +486,8 @@ GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u3
         hMap_new_object(game, frame.at(0x40u));
 
         Ptr<Object_08842CB8_target_object> target_object = object();
-        Ptr<Object_08842CB8_table_of_methods> table_of_methods = target_object->f0;
-        u32 method = table_of_methods->fA0;
+        Ptr<Object_08842CB8_table_of_methods> table_of_methods = target_object->method_table;
+        u32 method = table_of_methods->method;
         String_from_text(game, &local_30, text_08C9C710, frame.at(7u));
         StringObject_make(game, &local_34, pointer_cast<u32>(&local_30));
         hUInt_new_object_for_2(game, &local_2C, __builtin_bswap32(record->f0));
@@ -497,8 +497,8 @@ GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u3
         release(0x30u, 3u);
 
         target_object = object();
-        table_of_methods = target_object->f0;
-        method = table_of_methods->fA0;
+        table_of_methods = target_object->method_table;
+        method = table_of_methods->method;
         String_from_text(game, &local_24, text_08C9C718, frame.at(6u));
         StringObject_make(game, &local_28, pointer_cast<u32>(&local_24));
         hUInt_new_object_for_2(game, &local_20, __builtin_bswap32(record->f4));
@@ -508,8 +508,8 @@ GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u3
         release(0x24u, 2u);
 
         target_object = object();
-        table_of_methods = target_object->f0;
-        method = table_of_methods->fA0;
+        table_of_methods = target_object->method_table;
+        method = table_of_methods->method;
         String_from_text(game, &local_18, text_08C9C724, frame.at(5u));
         StringObject_make(game, &local_1C, pointer_cast<u32>(&local_18));
         hUInt_new_object_for_2(game, &local_14, __builtin_bswap32(record->fC));
@@ -519,8 +519,8 @@ GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u3
         release(0x18u, 1u);
 
         target_object = object();
-        table_of_methods = target_object->f0;
-        method = table_of_methods->fA0;
+        table_of_methods = target_object->method_table;
+        method = table_of_methods->method;
         String_from_text(game, &local_C, text_08C9C734, frame.at(4u));
         StringObject_make(game, &local_10, pointer_cast<u32>(&local_C));
         hUInt_new_object_for_2(game, &local_8, __builtin_bswap32(record->f10));
@@ -671,7 +671,7 @@ GT_FUNCTION(0x08843680u, mRaceBuildParameter_topologyType, Word, (Game &game, u3
     const Ptr<Object_08843404> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08843680_record> record = func_08843404(game, handle);
-    adhoc_new_integer_object(game, address_of(local_4), record->f84);
+    adhoc_new_integer_object(game, address_of(local_4), record->topology_type);
     if (slot != address_of(local_4)) gt_core_holder_reset(game, slot, local_4);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_0);
@@ -715,7 +715,7 @@ GT_FUNCTION(0x08843DF4u, mRaceBuildParameter_vehiclePacketInterval, Word, (Game 
     const Ptr<Object_08843404> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08843DF4_record> record = func_08843404(game, handle);
-    adhoc_new_integer_object(game, address_of(local_4), record->f7C);
+    adhoc_new_integer_object(game, address_of(local_4), record->vehicle_packet_interval);
     if (slot != address_of(local_4)) gt_core_holder_reset(game, slot, local_4);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_0);

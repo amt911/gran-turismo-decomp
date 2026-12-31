@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B1064Cu, func_08B1064C, Word, (Game &game, u32, Ptr<Object_08B10
 GT_FUNCTION(0x08B1065Cu, set_singleton_if_flagged, Void, (Game &game, u32, Ptr<Object_08B1065C_1> x)) {
     const Ptr<Object_08B1065C_object> object = x->f8;
     x->fC = 0u;
-    u32 tested = object->fA8[2u] & 1u;
+    u32 tested = object->args[2u] & 1u;
     if (tested != 0u) tested = x->f14;
     if (tested == 0u) {
         return;
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08B10930u, func_08B10930, Word, (Game &game, u32, Ptr<Object_08B10
 }
 
 GT_FUNCTION(0x08B1093Cu, func_08B1093C, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1093C_1> request)) {
-    request->fA8 = 2u;
+    request->error = 2u;
     return 0u;
 }
 
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08B10A40u, process_pending_and_call_virtual, Void, (Game &game, Pt
         if (word(game, self + 0xA8u) != 0u) process_child_pending_pointer(game, self);
     }
     const Ptr<Object_08B0E358_table> object = self->method_table;
-    call_address(game, object->f20, {self});
+    call_address(game, object->callback, {self});
 }
 
 // enqueue_request(this, request *r): under this's lock (+0x14) and r's (+0x4), r's state +0xA4 is cleared and
@@ -346,10 +346,10 @@ GT_FUNCTION(0x08B10C24u, insert_by_key_locked, Word, (Game &game, Ptr<Object_08B
 // +0x40 of a0 and +0x3C of a1 go through 0x08B1FCD4.
 GT_FUNCTION(0x08B10C74u, remove_node_locked_2, Void, (Game &game, Ptr<Object_08B10C74> self, Ptr<Object_08AC0248_1> other)) {
     GT_FRAME(0x10u);
-    RecursiveLock_acquire(game, address_of(self->f14));
+    RecursiveLock_acquire(game, address_of(self->lock));
     remove_node_if_present(game, self + 0x40u, other + 0x3Cu);
     frame.close();
-    RecursiveLock_release(game, address_of(self->f14));
+    RecursiveLock_release(game, address_of(self->lock));
 }
 
 // 0x08B10DC4(self, other): runs the lock at self + 0x14, refills the two lists at self + 0x40 and self + 0x4C from
@@ -361,10 +361,10 @@ GT_FUNCTION(0x08B10DC4u, move_to_second_list, Void, (Game &game, Ptr<Object_08B1
         const Ptr<Object_0886B5A4> list = other + 0x3Cu;
         RecursiveLock_acquire(game, address_of(self->f14));
         remove_node_if_present(game, self + 0x40u, list);
-        RecursiveLock_acquire(game, address_of(other->f4));
+        RecursiveLock_acquire(game, address_of(other->lock));
         put(game, other + 0xA4u, 1u);
         append_node_to_doubly_linked_list(game, self + 0x4Cu, list);
-        RecursiveLock_release(game, address_of(other->f4));
+        RecursiveLock_release(game, address_of(other->lock));
         signal_waiter_locked(game, self + 0x64u);
     }
     RecursiveLock_release(game, address_of(self->f14));
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08B114CCu, dispatch_request, Word, (Game &game, Ptr<Object_08B10A7
     frame.close();
     const Ptr<Object_08B0E358_table> table = request->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f24, {request}).v0;
+    return call_address(game, table->method, {request}).v0;
 }
 
 // Hands a request over under both locks.
@@ -636,7 +636,7 @@ GT_FUNCTION(0x08B11E3Cu, clear_two_buffers, Word, (Game &game, Ptr<Object_08B0CE
 }
 
 GT_FUNCTION(0x08B11E78u, func_08B11E78, DoubleWord, (Game &game, Ptr<Object_08B0CE24> self)) {
-    return pair(self->mutex.channel.node.f4, self->mutex.channel.node.f8.f0);
+    return pair(self->mutex.channel.node.f4, self->mutex.channel.node.f8.count);
 }
 
 GT_FUNCTION(0x08B11E84u, Class_08CD7D60_is_under_base_path, Word, (Game &game, Ptr<Object_08B0CE24> self, u32 path)) {
@@ -872,11 +872,11 @@ GT_FUNCTION(0x08B12854u, Class_08CD7D60_fetch_request_result, Word, (Game &game,
     (void)call_slot(game, self, 160u, {returned, self, request});
     for (u32 i = 0u; i < 64u; i += 4u) put(game, status + i, word(game, returned + i));
     if (const u32 error = word(game, status); error != 0u) {
-        request->fA8 = error;
+        request->error = error;
         return 0u;
     }
     if (const u32 kind = word(game, status + 4u); kind != 1u && kind != 2u) {
-        request->fA8 = 10u;
+        request->error = 10u;
         return 0u;
     }
     for (u32 i = 0u; i < 60u; i += 4u) put(game, request + 168u + i, word(game, status + i));
@@ -918,8 +918,8 @@ GT_FUNCTION(0x08B13038u, get_entry_by_packed_offset, Word, (Game &game, Ptr<Obje
     const u32 table = pointer_cast<Object_08B0E358_table>(table_08C92BC0);
     const auto byte_at = [&game](Ptr<u8> address) -> u32 { return static_cast<u32>(*address); };
     if (index == 0u) {
-        const u32 high = byte_at(table + byte_at(address_of(base->f1))) << 8;
-        const u32 low = byte_at(table + byte_at(address_of(base->f0)));
+        const u32 high = byte_at(table + byte_at(address_of(base->offset_high))) << 8;
+        const u32 low = byte_at(table + byte_at(address_of(base->offset_low)));
         const u32 value = low | high;
         const u32 x = (value >> 1) & 0x7FFu;
         return base + (((x << 4) - (x << 2) + 7u) >> 3);
@@ -985,7 +985,7 @@ GT_FUNCTION(0x08B13388u, Class_08CD7D60_open_volume_and_load_tables, Word, (Game
     put(game, self + 0x238u, 0xFFFFFFFFu);
     const u32 magic = word(game, self + 0x208u);
     const u32 sector = allocate_rounded_to_64(game, 0x800u, 1u);
-    const u32 base = word(game, self + 0x230u) + self->mutex.channel.node.f8.f4;
+    const u32 base = word(game, self + 0x230u) + self->mutex.channel.node.f8.interrupt_state;
     put(game, self + 0x23Cu, sector);
     put(game, self + 0x244u, base << 11);
     put(game, self + 0x240u, base);
@@ -1013,8 +1013,8 @@ GT_FUNCTION(0x08B13388u, Class_08CD7D60_open_volume_and_load_tables, Word, (Game
 
     const u32 work = allocate_rounded_to_64(game, 0xC000u, 1u);
     put(game, self + 0x24Cu, work);
-    local_0.f0 = work;
-    local_0.f4 = 0xC000u;
+    local_0.start = work;
+    local_0.length = 0xC000u;
     init_range_state(game, self + 0x280u, &local_0);
 
     const u32 bits = word(game, self + 0x228u);
@@ -1193,11 +1193,11 @@ GT_FUNCTION(0x08B13B84u, Class_08CD7D60_find_entry_by_path, Word, (Game &game, P
         u32 chain = step;
         bool next_piece = false;
         while (!next_piece) {
-            const u32 old_class = class_of(address_of(node->f0));
+            const u32 old_class = class_of(address_of(node->offset_low));
             node = binary_search_folded_name_table(game, self, node, cursor, length);
             if (node == 0u) return done(0u);
             if ((old_class & 1u) != 0u) {
-                const u32 node_class = class_of(address_of(node->f0));
+                const u32 node_class = class_of(address_of(node->offset_low));
                 const Ptr<u8> chained = skip_length_prefixed_entry(game, node);
                 node = get_or_load_cached_block(game, self, class_of(chained) | (node_class << 8), chain);
                 ++chain;
@@ -1205,7 +1205,7 @@ GT_FUNCTION(0x08B13B84u, Class_08CD7D60_find_entry_by_path, Word, (Game &game, P
             }
             const Ptr<u8> chained = skip_length_prefixed_entry(game, node);
             put(game, frame.at(0u), chained);
-            const u32 bits = class_of(address_of(node->f0));
+            const u32 bits = class_of(address_of(node->offset_low));
             if (s8(*end) != 0) {
                 if ((bits & 1u) == 0u) return done(0u);
                 node = get_or_load_cached_block(game, self, class_of(chained) | ((bits >> 2) << 8), step);

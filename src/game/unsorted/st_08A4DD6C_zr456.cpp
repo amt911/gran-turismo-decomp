@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
         return;
     }
     const Ptr<Object_08A8EF38_control> holder = self->control;
-    if (holder->f8 != 0u && code < 7u && ((1u << code) & 0x77u) != 0u) {
+    if (holder->enabled != 0u && code < 7u && ((1u << code) & 0x77u) != 0u) {
         Ptr<Object_08A8FA4C_entry_tree> entry_tree = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
         if (entry_tree == 0u) {
             gt_core_null_object_check(game);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
                     gt_core_null_object_check(game);
                     entry = iterator;
                 }
-                if (code != current->f14) {
+                if (code != current->key_code) {
                     if (entry == 0u) gt_core_null_object_check(game);
                     build_qualified_identifier(game, &local_24, entry);
                     entry = iterator;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
                         entry = iterator;
                         if (entry == 0u) gt_core_null_object_check(game);
                     }
-                    String_copy(game, pointer_cast<Object_08B88F44>(&local_10), address_of(entry->f18));
+                    String_copy(game, pointer_cast<Object_08B88F44>(&local_10), address_of(entry->key_string));
                     if (iterator == 0u) gt_core_null_object_check(game);
                     release_string_zr456(game.rt, game.ctx, local_10, frame.at(8u));
                     release_string_zr456(game.rt, game.ctx, local_24, frame.at(7u));
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
                     entry = iterator;
                     if (entry == 0u) gt_core_null_object_check(game);
                 }
-                String_copy(game, pointer_cast<Object_08B88F44>(&local_24), address_of(entry->f18));
+                String_copy(game, pointer_cast<Object_08B88F44>(&local_24), address_of(entry->key_string));
                 const u32 checked = iterator;
                 if (checked == 0u) gt_core_null_object_check(game);
                 release_string_zr456(game.rt, game.ctx, local_24, frame.at(6u));

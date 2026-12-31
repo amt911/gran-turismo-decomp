@@ -79,20 +79,20 @@ GT_FUNCTION(0x088AFBA4u, drive_thread_handler_and_frame_slots, Word, (Game &game
         const Ptr<Object_08AC0248_1> record = pointer_cast<Object_08AC0248_1>(self->pending_entry.f0);
         const Ptr<Object_088AFBA4_slot> slot = record + 8u;
         const Ptr<Object_088AFBA4_resolved> resolved = func_089624EC(game, self->voice_data.end);
-        const Ptr<Object_08BBD3B4> payload = resolved->f0;
+        const Ptr<Object_08BBD3B4> payload = resolved->payload;
         if (payload == 0u) {
             put(game, frame.at(0x08u), 0u);
             local_C.f0 = 0u;
             slot->f0 = 0u;
-            assign_shared_pointer_retain_release(game, address_of(slot->f4), &local_C);
+            assign_shared_pointer_retain_release(game, address_of(slot->shared_pointer), &local_C);
         } else {
             const Ptr<Object_08909FC8> program = self->program;  // read before the lock call, which may change it
             const Ptr<Object_08ACD404_1> payload_lock = address_of(payload->lock);
             RecursiveLock_acquire(game, payload_lock);
             const u32 copied = allocate_aligned_block_3(game, address_of(payload->allocator), program, 0x80u);
             RecursiveLock_release(game, payload_lock);
-            const Ptr<Object_088AFBA4_owner_v2> owner = resolved->f4;
-            const Ptr<Object_08BBD3B4> parent = resolved->f0;
+            const Ptr<Object_088AFBA4_owner_v2> owner = resolved->owner;
+            const Ptr<Object_08BBD3B4> parent = resolved->payload;
             retain_block(game, owner);
             put(game, frame.at(0x08u), copied);
             retain_block(game, owner);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x088AFBA4u, drive_thread_handler_and_frame_slots, Word, (Game &game
             ignore_variadic_arguments(game, address_of(local_C), copied, copied);
             release_block(game, owner);
             slot->f0 = word(game, frame.at(0x08u));
-            assign_shared_pointer_retain_release(game, address_of(slot->f4), &local_C);
+            assign_shared_pointer_retain_release(game, address_of(slot->shared_pointer), &local_C);
         }
     }
     release_block(game, local_C.f0);
@@ -148,17 +148,17 @@ GT_FUNCTION(0x088AFBA4u, drive_thread_handler_and_frame_slots, Word, (Game &game
     {
         const Ptr<Object_088AFBA4_slot2> slot2 = self->pending_entry.f0 + 0x10u;
         const Ptr<Object_088AFBA4_resolved2> resolved2 = func_089624F4(game, self->voice_data.end);
-        const Ptr<Object_089625E0> payload2 = resolved2->f0;
+        const Ptr<Object_089625E0> payload2 = resolved2->payload;
         if (payload2 == 0u) {
             local_0 = 0u;
             put(game, frame.at(0x04u), 0u);
             slot2->f0 = 0u;
-            assign_shared_pointer_retain_release(game, address_of(slot2->f4), frame.at(0x04u));
+            assign_shared_pointer_retain_release(game, address_of(slot2->shared_pointer), frame.at(0x04u));
         } else {
             const u32 stack = self->stack;
             const u32 copied = get_block_word(game, payload2, stack, 0x80u);
-            const u32 owner = resolved2->f4;
-            const Ptr<Object_089625E0> parent = resolved2->f0;
+            const u32 owner = resolved2->owner;
+            const Ptr<Object_089625E0> parent = resolved2->payload;
             local_0 = copied;
             retain_block(game, owner);
             retain_block(game, owner);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x088AFBA4u, drive_thread_handler_and_frame_slots, Word, (Game &game
             ignore_variadic_arguments(game, frame.at(0x04u), copied, copied);
             release_block(game, owner);
             slot2->f0 = local_0;
-            assign_shared_pointer_retain_release(game, address_of(slot2->f4), frame.at(0x04u));
+            assign_shared_pointer_retain_release(game, address_of(slot2->shared_pointer), frame.at(0x04u));
         }
     }
     release_block(game, word(game, frame.at(0x04u)));

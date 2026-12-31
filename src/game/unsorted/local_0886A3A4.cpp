@@ -17,13 +17,13 @@ using namespace structured;
 GT_FUNCTION(0x0886A3A4u, set_shared_pair, Word, (Game &game, Ptr<Object_0886A3A4> self, Ptr<Object_0886A3A4_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0886BB40_1, local_0, 0u);
-    const Ptr<Object_0886A3A4_base> base = self->f4;
-    const u32 control = source->f4;
-    local_0.f4 = control;
+    const Ptr<Object_0886A3A4_base> base = self->base;
+    const u32 control = source->control;
+    local_0.control = control;
     local_0.f0 = source->f0;
     retain_block(game, control);
-    const u32 result = set_held_shared_pair(game, address_of(base->f4238), &local_0);
-    const u32 held = local_0.f4;
+    const u32 result = set_held_shared_pair(game, address_of(base->held_shared_pair), &local_0);
+    const u32 held = local_0.control;
     if (held == 0u) return result;
     if (!count_down(game, held + 4u)) return 1u;
     call_virtual(game, held, 8u, {held});

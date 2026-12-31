@@ -38,7 +38,7 @@ GT_FUNCTION(0x08965A80u, mWidgetEvent_destroy, Word, (Game &game, Ptr<Object_089
 
 // Tail-calls the virtual +0x20C of `self`; v0 holds the vtable on entry to the callee, as the original leaves it.
 GT_FUNCTION(0x089660A0u, func_089660A0, Word, (Game &game, Ptr<Object_089660A0> self, u32 a1)) {
-    const Ptr<Object_089660A0_table> table = self->f0;
+    const Ptr<Object_089660A0_table> table = self->method_table;
     low_word_before(game, table);
     return call_address(game, table->f20C, {self, a1}).v0;
 }

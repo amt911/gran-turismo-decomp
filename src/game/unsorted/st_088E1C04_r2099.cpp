@@ -30,7 +30,7 @@ GT_FUNCTION(0x088EB234u, Class_08CC38B8_send_pending_object, Word, (Game &game, 
     const Ptr<Object_08B08450> target = self->manager;
     const Ptr<Object_08B089DC> pending = self->pending_object;
     const Ptr<Object_088EAB7C_vtable> table = target->method_table;
-    const u32 send = table->f5C;
+    const u32 send = table->send_pending;
     const u32 data = func_08B08AC0(game, pending);
     const u32 size = func_088D4808(game);
     call_address(game, send, {target, data, size});

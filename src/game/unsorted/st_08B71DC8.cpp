@@ -79,8 +79,8 @@ GT_FUNCTION(0x08B71DC8u, convert_double_to_int, Word, (Game &game, u32 low, u32 
 // Unpacks the float at `source` into `out`: +0 class (0 NaN with bit 20 set, 1 NaN without it, 2 zero, 3 finite,
 // 4 infinity), +4 sign, +8 unbiased exponent, +0xC mantissa (denormals are normalised).
 GT_FUNCTION(0x08B71F2Cu, unpack_float, Void, (Game &game, Ptr<Object_08B71F2C> source, Ptr<Object_08B71F2C_1> out)) {
-    const u32 bits = source->f0;
-    out->f4 = bits >> 31;
+    const u32 bits = source->bits;
+    out->sign = bits >> 31;
     const u32 exponent_field = bit_field(bits, 23u, 8u);
     const u32 fraction = with_bit_field(bits, 0u, 23u, 9u);
     if (exponent_field == 0u) {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B71F2Cu, unpack_float, Void, (Game &game, Ptr<Object_08B71F2C> s
         }
         u32 mantissa = fraction << 7;
         s32 exponent = -126;
-        out->f8 = static_cast<u32>(exponent);
+        out->exponent = static_cast<u32>(exponent);
         out->f0 = 3u;
         if (0x3FFFFFFFu < mantissa) {
         } else {
@@ -98,14 +98,14 @@ GT_FUNCTION(0x08B71F2Cu, unpack_float, Void, (Game &game, Ptr<Object_08B71F2C> s
                 mantissa <<= 1;
                 --exponent;
             } while (!(0x3FFFFFFFu < mantissa));
-            out->f8 = static_cast<u32>(exponent);
+            out->exponent = static_cast<u32>(exponent);
         }
-        out->fC = mantissa;
+        out->mantissa = mantissa;
         return;
     }
     if (exponent_field != 0xFFu) {
-        out->fC = fraction << 7 | 0x40000000u;
-        out->f8 = exponent_field - 127u;
+        out->mantissa = fraction << 7 | 0x40000000u;
+        out->exponent = exponent_field - 127u;
         out->f0 = 3u;
         return;
     }
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B71F2Cu, unpack_float, Void, (Game &game, Ptr<Object_08B71F2C> s
     } else {
         out->f0 = 0u;
     }
-    out->fC = fraction;
+    out->mantissa = fraction;
 }
 
 // Compares the keys that 0x08B75DA0 reads from two entries (`left` + 8, `right` + 8) under the sequence selected by
@@ -232,11 +232,11 @@ GT_FUNCTION(0x08B77F84u, open_stream_on_descriptor, Word, (Game &game, Ptr<u32> 
 GT_FUNCTION(0x08B7865Cu, open_file_stream, Word, (Game &game, Ptr<Object_08B7865C> object, u32 path, Ptr<Object_08B77F84_2> name)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 flags = parse_open_mode(game, address_of(object->f0), name, &local_0);
+    const u32 flags = parse_open_mode(game, address_of(object->error_number), name, &local_0);
     if (flags == 0u) {
         return 0u;
     }
-    const Ptr<Object_08B6197C_1> entry = allocate_stream_record(game, address_of(object->f0));
+    const Ptr<Object_08B6197C_1> entry = allocate_stream_record(game, address_of(object->error_number));
     if (entry == 0u) {
         return 0u;
     }
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08B7865Cu, open_file_stream, Word, (Game &game, Ptr<Object_08B7865
     entry->f2C = 0x08B7B898u;
     entry->flags = flags;
     entry->handle = entry;
-    if ((flags & 0x100u) != 0u) seek_stream_reentrant(game, address_of(object->f0), entry, 0u, 2u);
+    if ((flags & 0x100u) != 0u) seek_stream_reentrant(game, address_of(object->error_number), entry, 0u, 2u);
     return entry;
 }
 

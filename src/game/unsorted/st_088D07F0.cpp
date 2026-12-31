@@ -252,7 +252,7 @@ GT_FUNCTION(0x088D4D24u, clear_delay_start_seconds, Word, (Game &game, Ptr<Objec
     Ptr<Object_08847958_result> address = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
         address = holder->inner + i;
-        address->f58 = 0u;
+        address->delay_start_seconds = 0u;
     }
     return address;
 }

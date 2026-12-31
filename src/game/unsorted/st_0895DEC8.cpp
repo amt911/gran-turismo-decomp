@@ -234,7 +234,7 @@ GT_FUNCTION(0x0896275Cu, destroy_two_shared_pointer_members, Void, (Game &game, 
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
-        const Ptr<Object_0896275C_table> table = block->f0;
+        const Ptr<Object_0896275C_table> table = block->table;
         destroy = table->fC;
         last_block = block;
     }

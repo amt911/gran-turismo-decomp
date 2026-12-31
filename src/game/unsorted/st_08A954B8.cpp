@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A97ACCu, hBool_converted, Word, (Game &game, Ptr<hBool> value, u
 GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x90u);
     const u32 text = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CB2310, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A986F4u, find_index_by_key_2, Word, (Game &game, Ptr<Object_08A9
     GT_FRAME(0x30u);
     while (first != last) {
         const u32 middle = first + static_cast<u32>(signed_of(last - first) / 2);
-        const u32 item = table->f14[middle];
+        const u32 item = table->begin[middle];
         if (item == 0u) gt_core_null_object_check(game);
         const GuestResult item_key = call_virtual(game, item, 0x50u, {item});
         const u32 low = item_key.v0;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08A9C1C0u, run_function_with_receiver, Void, (Game &game, u32 dest
     if (receiver == 0u) {
         return;
     }
-    const Ptr<Object_08A9C1C0_list_owner> list_owner = receiver->f30;
+    const Ptr<Object_08A9C1C0_list_owner> list_owner = receiver->list_owner;
     if (list_owner == 0u) gt_core_null_object_check(game);
     const u32 list_begin = list_owner->f1C;
     const u32 list_end = list_owner->f20;

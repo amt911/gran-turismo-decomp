@@ -29,8 +29,8 @@ GT_FUNCTION(0x08B62884u, ClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<
         return 0u;
     }
     out->f4 = 6u;
-    out->fC = 8u;
-    out->f0 = base;
+    out->previous = 8u;
+    out->base = base;
     return 1u;
 }
 

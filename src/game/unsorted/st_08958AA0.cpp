@@ -143,13 +143,13 @@ GT_FUNCTION(0x0895EB5Cu, update_surface_coefficients, Word, (Game &game, Ptr<Car
         const Ptr<Object_0895EB5C_element> element = get_indexed_state_member(game, object, slot);
         float coefficient = 1.0f;
         if (element->fED != 0u) {
-            const float entry = table->f74[element->fE9];
+            const float entry = table->surface_coefficients[element->fE9];
             if (entry < 1.0f) {
                 coefficient = entry;
                 found = 1u;
             }
         } else {
-            const float product = psp_mul(element->fA4, table->f138);
+            const float product = psp_mul(element->fA4, table->surface_multiplier);
             if (0.0f < product) {
                 coefficient = 1.0f - product;
                 found = 1u;

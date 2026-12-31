@@ -434,7 +434,7 @@ GT_FUNCTION(0x08B7A2C8u, open_file_storing_errno, Word, (Game &game, Ptr<Object_
     const u32 result = open_path_translate_flags(game, path, flags, mode);
     if (result == 0xFFFFFFFFu) {
         const u32 error = g_stored_errno;
-        if (error != 0u) errno_out->f0 = error;
+        if (error != 0u) errno_out->error_number = error;
     }
     return result;
 }

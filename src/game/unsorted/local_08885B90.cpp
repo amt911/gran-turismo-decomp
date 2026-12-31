@@ -39,7 +39,7 @@ GT_FUNCTION(0x08885B90u, destroy_owned_strings_and_shared, Word, (Game &game, Pt
     for (const u32 offset : {0x190u, 0x194u}) {
         const Ptr<Object_08885B90_owned> owned = word(game, self + offset);
         if (owned != 0u) {
-            const Ptr<Object_08885B90_vtable> vtable = owned->f0;
+            const Ptr<Object_08885B90_vtable> vtable = owned->method_table;
             call_pointer(game, vtable->f2C, {owned});
             put(game, self + offset, 0u);
         }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08885B90u, destroy_owned_strings_and_shared, Word, (Game &game, Pt
         call_pointer(game, vtable->f8, {shared});
         if (own_count_down(game, shared + 8u)) {
             const Ptr<Object_08885B90_again> again = shared->method_table;
-            call_pointer(game, again->fC, {shared});
+            call_pointer(game, again->callback, {shared});
         }
     }
     self->f48.f8[0u] = methods_08CC1798;

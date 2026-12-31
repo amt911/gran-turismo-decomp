@@ -76,7 +76,7 @@ using namespace st_08C4F32C;
 // the [low, high] ranges of the vector at +8, the flag inverted when in none; 0 when there is no value.
 GT_FUNCTION(0x08C4F70Cu, is_code_point_accepted, Word, (Game &game, Ptr<Object_08C4F70C> filter, Ptr<Object_08C4F70C_1> subject)) {
     GT_FRAME(0x10u);
-    if (subject->f14.f0 == subject->f4) {
+    if (subject->f14.cursor == subject->f4) {
         return 0u;
     }
     const s32 value = signed_of(read_utf8_code_point(game, address_of(subject->f14)));
@@ -179,13 +179,13 @@ GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C5136
         if (value_flag != position_flag) {
             before = position_flag ? 1u : 0u;
         } else {
-            const s32 length = signed_of(value->f4.f4);
+            const s32 length = signed_of(value->string_data.f4);
             const s32 other_length = signed_of(position->entry.f8);
             if (length < other_length) {
                 before = 1u;
             } else if (!(other_length < length) && length > 0) {
-                const Ptr<u8> data = value->f4.f0;
-                const Ptr<Object_08A5D460> other_data = position->entry.f4;
+                const Ptr<u8> data = value->string_data.f0;
+                const Ptr<Object_08A5D460> other_data = position->entry.key;
                 for (s32 index = 0; index != length; ++index) {
                     const u32 byte = data[index];
                     const u32 other_byte = u8_at(game, other_data + index);
@@ -199,9 +199,9 @@ GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C5136
     const Ptr<Object_08C34990_part> payload = address_of(node->entry);
     if (payload != 0u) {
         const u32 flag = value->f0;
-        const u32 length = value->f4.f4;
+        const u32 length = value->string_data.f4;
         put8(game, node + 0x10u, flag);
-        node->entry.f4 = 0u;
+        node->entry.key = 0u;
         node->entry.f8 = length;
         copy_string_data_208(game.rt, game.ctx, node + 0x14u, value + 4u, length);
         payload->fC = value->fC;

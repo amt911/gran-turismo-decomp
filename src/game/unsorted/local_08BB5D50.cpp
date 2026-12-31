@@ -229,9 +229,9 @@ GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08B
     Ptr<Object_08BB3B64> record = pool->pool;
     const bool cached = record != 0u && record->f10 == 4u;
     if (!cached) {
-        const Ptr<Object_08BB5D50_found> found = find_upper_bound(game, pointer_cast<u32>(pool->map.f0), pool->map.f4, frame.at(4u), 0x08BB1B40u);
+        const Ptr<Object_08BB5D50_found> found = find_upper_bound(game, pointer_cast<u32>(pool->map.begin), pool->map.end, frame.at(4u), 0x08BB1B40u);
         record = 0u;
-        if (pool->map.f4 != found) {  // a record of that class is already in the array
+        if (pool->map.end != found) {  // a record of that class is already in the array
             record = found->f0;
             if (record->f10 != 4u) record = 0u;
         }

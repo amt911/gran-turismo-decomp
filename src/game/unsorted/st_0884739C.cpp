@@ -81,7 +81,7 @@ GT_FUNCTION(0x08899410u, Class_08CC2220_get_child_float, Float, (Game &game, Ptr
     if (object == 0u) {
         return 0.0f;
     }
-    const Ptr<Object_08899410_table> table = object->f0;
+    const Ptr<Object_08899410_table> table = object->table;
     low_word_before(game, table);
     return call_address(game, table->f10, {object, value}).f0;
 }
@@ -91,13 +91,13 @@ GT_FUNCTION(0x0889B624u, release_shared_block, Void, (Game &game, Ptr<Object_088
     Ptr<Object_0889B624_block> block = 0u;
     {
         GT_FRAME(0x10u);
-        block = self->f4;
+        block = self->block;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const Ptr<Object_0889B624_table> table = block->f0;
-    call_address(game, table->fC, {block});
+    const Ptr<Object_0889B624_table> table = block->table;
+    call_address(game, table->release_method, {block});
 }
 
 } // namespace gt::game

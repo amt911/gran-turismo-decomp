@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A8C4F8u, add_to_counter_and_peak, Word, (Game &game, Ptr<Object_
 // 08A8C72C: walks the list at +0x34 and, per element, calls two helpers; then frees the tail node's block.
 GT_FUNCTION(0x08A8C72Cu, apply_entries_and_free_list, Void, (Game &game, Ptr<Object_08A8C5D0> self, u32 arg)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A8C72C_s5> list_member = address_of(self->f34);
+    const Ptr<Object_08A8C72C_s5> list_member = address_of(self->list);
     const Ptr<Object_08A8C72C_list> list = list_member->f4 + 0xCu;
     u32 i = 0u;
     // v0/v1 are kept as the original leaves them before each call: some callees pass them through untouched.
@@ -477,7 +477,7 @@ GT_FUNCTION(0x08A8DFC8u, pop_stack_item, Void, (Game &game, Ptr<Object_08A8BFE8>
                 tail = 0x08A8C688u;
             } else {
                 const Ptr<Object_08A8DFC8_owner> owner = self->owner;
-                const u32 base = owner->f8;
+                const u32 base = owner->stack_top;
                 const u32 first = func_08A8BFE8(game, self);
                 argument_value = func_08A67DE4(game, base, first);
                 tail = 0x08A8C628u;
@@ -497,8 +497,8 @@ GT_FUNCTION(0x08A8E090u, pop_and_free_top_node, Word, (Game &game, Ptr<Object_08
     func_08B5C094(game, node);
     free_memory(game, node);
     const Ptr<Object_08A8DFC8_owner> counter = self->owner;
-    const u32 value = counter->f8 - 1u;
-    counter->f8 = value;
+    const u32 value = counter->stack_top - 1u;
+    counter->stack_top = value;
     return value;
 }
 
@@ -508,9 +508,9 @@ GT_FUNCTION(0x08A8E1A4u, push_record_and_count, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     push_new_record(game, self, 0u);
     const Ptr<Object_08A8E1A4_block> block = allocate_memory(game, 0xCu, 4u);
-    if (block + 8u != 0u) block->f8 = self->f50;
-    ListNode_hook(game, pointer_cast<Object_089613A8>(block), address_of(self->f54));
-    const Ptr<Object_08A8E1A4_holder> holder = self->f54.fC;
+    if (block + 8u != 0u) block->f8 = self->last;
+    ListNode_hook(game, pointer_cast<Object_089613A8>(block), address_of(self->list_node));
+    const Ptr<Object_08A8E1A4_holder> holder = self->list_node.fC;
     const u32 count = holder->f8 + 1u;
     holder->f8 = count;
     return count;
@@ -606,7 +606,7 @@ GT_FUNCTION(0x08A8E20Cu, reset_per_object_nodes_and_lists, Word, (Game &game, Pt
     record->fC = record + 4u;
     record->f18 = 0;
     record->f1C = 0;
-    record->f20 = 0;
+    record->key = 0;
 
     const Ptr<Object_08C2ABE4> records = address_of(self->f44);
     record_slot = record;
@@ -677,7 +677,7 @@ GT_FUNCTION(0x08A8E640u, hCompiler_construct_2, Word, (Game &game, Ptr<Object_08
     made->tree.f10 = made + 0x28u;
     made->tree.f14 = 0u;
     made->tree.f4 = 0u;
-    made->tree.f8 = 0u;
+    made->tree.subtree = 0u;
     made->tree.fC = made + 0x28u;
     made->f44 = 0u;
     made->elements.f0 = 0u;
@@ -743,7 +743,7 @@ GT_FUNCTION(0x08A8E85Cu, hCompiler_construct, Void, (Game &game, Ptr<Object_08A8
     made->tree.f10 = made + 0x28u;
     made->tree.f14 = 0u;
     made->tree.f4 = 0u;
-    made->tree.f8 = 0u;
+    made->tree.subtree = 0u;
     made->tree.fC = made + 0x28u;
     made->f44 = 0u;
     made->elements.f0 = 0u;

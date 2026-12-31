@@ -36,11 +36,11 @@ GT_FUNCTION(0x088173ACu, rebuild_marker_sprites, Word, (Game &game, Ptr<Object_0
     u32 result = 0u;
     GT_FRAME(0x60u);
     GT_LOCAL(float, local_0, 0u);
-    const Ptr<Object_088173AC_flag_owner> handle = self->f4;
-    const s32 count = data->f4;
+    const Ptr<Object_088173AC_flag_owner> handle = self->handle;
+    const s32 count = data->count;
     const u32 bytes = static_cast<u32>(count) << 2;
-    handle->fE0 &= ~(1u << 14);
-    const Ptr<Object_089DADCC> device = self->f0;
+    handle->flags &= ~(1u << 14);
+    const Ptr<Object_089DADCC> device = self->device;
     device->fE8 = 7u;
     put(game, frame.at(0x10u), mode);
     (void)own_call(game, 0x089DE054u, {device, bytes});
@@ -53,25 +53,25 @@ GT_FUNCTION(0x088173ACu, rebuild_marker_sprites, Word, (Game &game, Ptr<Object_0
         const s32 entry = *Ptr<s16>{cursor};
         const u32 index = i << 2;
         cursor -= 2u;
-        const s32 kind = data->f0[entry];
+        const s32 kind = data->kinds[entry];
         float marker = kind == 1 ? 16.0f : 0.0f;
-        float point_y = data->f2288[entry].f4;
-        const float first = data->f2288[entry].f0;
+        float point_y = data->points[entry].f4;
+        const float first = data->points[entry].f0;
         put_float(game, frame.at(8u), point_y);
         put_float(game, frame.at(4u), first);
         transform_point2_copy(game, frame.at(4u), &g_minimap_transform, frame.at(4u));
         if (entry == static_cast<s32>(word(game, frame.at(0x10u)))) {
             marker = 0.0f;
-            const Ptr<Object_088173AC_flag_owner> flag_owner = self->f4;  // `lw v1, 0(fp)` again
-            const u32 flags = flag_owner->fE0;
+            const Ptr<Object_088173AC_flag_owner> flag_owner = self->handle;  // `lw v1, 0(fp)` again
+            const u32 flags = flag_owner->flags;
             const u32 bit = kind == 1 ? 1u : 0u;
-            flag_owner->fE0 = (flags & ~(1u << 14)) | (bit << 14);
+            flag_owner->flags = (flags & ~(1u << 14)) | (bit << 14);
             point_y = float_at(game, frame.at(4u)) - 20.0f;
             local_0 = point_y;
-            set_bounds_2(game, pointer_cast<Object_08808D54>(self->f4), &local_0, 0u, 0u, 0u);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(self->handle), &local_0, 0u, 0u, 0u);
             point_y = float_at(game, frame.at(8u)) - 20.0f;
             local_0 = point_y;
-            set_bounds_2(game, pointer_cast<Object_08808D54>(self->f4), 0u, &local_0, 0u, 0u);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(self->handle), 0u, &local_0, 0u, 0u);
         }
         const float x = float_at(game, frame.at(4u)) - 8.0f;
         const float y = float_at(game, frame.at(8u)) - 8.0f;

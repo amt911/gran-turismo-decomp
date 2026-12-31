@@ -222,16 +222,16 @@ GT_FUNCTION(0x08BD48FCu, Class_08CC54A8_append_selected_entry_values, Word, (Gam
 // Releases the holder at self+0x10, then stores the base vtable 0x08CBF488 at self and returns it.
 GT_FUNCTION(0x08BD5108u, Class_08CC5570_destroy, Word, (Game &game, Ptr<Object_08BD3608> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BD5108_holder> holder = self->f10;
+    const Ptr<Object_08BD5108_holder> holder = self->holder;
     self->f0 = methods_08CC5570;
     RecursiveLock_acquire(game, address_of(holder->f0));
     if (holder->f0.node.f0 == 0u) {
         RecursiveLock_release(game, address_of(holder->f0));
-        const u32 held = holder->f0.node.f8.f4;
+        const u32 held = holder->f0.node.f8.interrupt_state;
         if (held != 0u) {
-            call_virtual(game, held, 0u, {held, holder->f0.node.f8.f0});
-            holder->f0.node.f8.f4 = 0u;
-            holder->f0.node.f8.f0 = 0u;
+            call_virtual(game, held, 0u, {held, holder->f0.node.f8.count});
+            holder->f0.node.f8.interrupt_state = 0u;
+            holder->f0.node.f8.count = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, holder);
@@ -240,12 +240,12 @@ GT_FUNCTION(0x08BD5108u, Class_08CC5570_destroy, Word, (Game &game, Ptr<Object_0
         u32 second = 0u;
         holder->f0.node.f0 -= 1u;
         if (holder->f0.node.f0 == 0u) {
-            const u32 held = holder->f0.node.f8.f0;
+            const u32 held = holder->f0.node.f8.count;
             if (held != 0u) {
-                second = holder->f0.node.f8.f4;
+                second = holder->f0.node.f8.interrupt_state;
                 first = held;
-                holder->f0.node.f8.f0 = 0u;
-                holder->f0.node.f8.f4 = 0u;
+                holder->f0.node.f8.count = 0u;
+                holder->f0.node.f8.interrupt_state = 0u;
             }
             if (u8_at(game, holder + 0x30u) != 0u) pulse_first_waiter(game, address_of(holder->f0));
         }
@@ -280,15 +280,15 @@ GT_FUNCTION(0x08BD5B0Cu, func_08BD5B0C, Void, (Game &game, u32 owner, Ptr<Object
 }
 
 GT_FUNCTION(0x08BD5B24u, func_08BD5B24, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5B24_1> table)) {
-    const Ptr<Object_08908F00> current = table->f0;
+    const Ptr<Object_08908F00> current = table->entries;
     const Ptr<Object_08908F00> sum = current + relocation_offset;
-    if (current != 0u) table->f0 = sum;
+    if (current != 0u) table->entries = sum;
 }
 
 GT_FUNCTION(0x08BD5B3Cu, func_08BD5B3C, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5B3C_1> object)) {
-    const Ptr<Object_08BD5B54_1> current = object->f0;
+    const Ptr<Object_08BD5B54_1> current = object->array;
     const Ptr<Object_08BD5B54_1> sum = current + relocation_offset;
-    if (current != 0u) object->f0 = sum;
+    if (current != 0u) object->array = sum;
 }
 
 GT_FUNCTION(0x08BD5B54u, func_08BD5B54, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5B54_1> object)) {
@@ -298,9 +298,9 @@ GT_FUNCTION(0x08BD5B54u, func_08BD5B54, Void, (Game &game, u32 relocation_offset
 }
 
 GT_FUNCTION(0x08BD5BECu, func_08BD5BEC, Void, (Game &game, u32 owner, Ptr<Object_08BD5BEC_1> table_ref)) {
-    const Ptr<Object_08908EF0> current = table_ref->f0;
+    const Ptr<Object_08908EF0> current = table_ref->first_entry;
     const Ptr<Object_08908EF0> sum = current + owner;
-    if (current != 0u) table_ref->f0 = sum;
+    if (current != 0u) table_ref->first_entry = sum;
 }
 
 GT_FUNCTION(0x08BD5D0Cu, bind_callbacks, Word, (Game &game, Ptr<Object_08BD0B30> self)) {
@@ -396,10 +396,10 @@ GT_FUNCTION(0x08BD7468u, lock_request_shared_pointer, Void, (Game &game, Ptr<Obj
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
-            const u32 uses = control->f4;
+            const u32 uses = control->use_count;
             if (uses == 0u) break;
-            if (control->f4 == uses) {
-                control->f4 = uses + 1u;
+            if (control->use_count == uses) {
+                control->use_count = uses + 1u;
                 break;
             }
         }
@@ -415,10 +415,10 @@ GT_FUNCTION(0x08BD7828u, lock_state_machine_shared_pointer, Void, (Game &game, P
     out->f4 = control;
     if (control != 0u) {
         for (;;) {
-            const u32 uses = control->f4;
+            const u32 uses = control->use_count;
             if (uses == 0u) break;
-            if (control->f4 == uses) {
-                control->f4 = uses + 1u;
+            if (control->use_count == uses) {
+                control->use_count = uses + 1u;
                 break;
             }
         }

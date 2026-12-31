@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A7E6E0u, set_entry_value, Void, (Game &game, Ptr<Object_08808D54
     const Ptr<Object_08A7E6E0_found> found = find_symbol_table_lower_bound(game, table, key);
     if (found != self + 0x24u && found->f10 == *key) {
         const u32 payload = found + 0x14u;
-        if (value != payload) gt_core_holder_reset(game, payload, value->f0);
+        if (value != payload) gt_core_holder_reset(game, payload, value->reference);
     } else {
         Symbol_copy(game, &local_0, key);
         func_08A5D424(game, &local_4, value);

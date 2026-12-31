@@ -41,7 +41,7 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     }
     const u32 negated = 0u - value;
     const s32 magnitude = signed_of(value) >= signed_of(negated) ? signed_of(value) : signed_of(negated);
-    const Ptr<Object_0880E0F8> text = address_of(self->f224);
+    const Ptr<Object_0880E0F8> text = address_of(self->text);
     if (get_vertex_count(game, object) != 0x18u) {
         object->digit_count = 6u;
         resize_vertices(game, object, 0x18u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     const Ptr<Vector4> blank = &g_blank_display_record;
     if (magnitude > 0x481907FE) {
         // Too large to draw: every quad is blanked.
-        set_color_2(game, object, self->f23C);
+        set_color_2(game, object, self->color);
         for (u32 slot = 0u; slot != 0xEu; slot += 2u) {
             const Ptr<Object_0880E0F8_row> atlas = text->row_table;
             const u32 rows = glyph_rows(game, atlas);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     Ptr<Vector4> record = blank;
     if (digit != 0) {
         const Ptr<Object_0880E0F8_row> atlas = text->row_table;
-        record = address_of(atlas->f300[static_cast<u32>(digit) - (glyph_rows(game, atlas) - 1u)]);
+        record = address_of(atlas->digit_glyphs[static_cast<u32>(digit) - (glyph_rows(game, atlas) - 1u)]);
     }
     set_quad(game, object, 0xCu, record);
 
@@ -118,7 +118,7 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     record = blank;
     if (tens != 0) {
         const Ptr<Object_0880E0F8_row> atlas = text->row_table;
-        record = address_of(atlas->f300[static_cast<u32>(tens) - (glyph_rows(game, atlas) - 1u)]);
+        record = address_of(atlas->digit_glyphs[static_cast<u32>(tens) - (glyph_rows(game, atlas) - 1u)]);
     }
     set_quad(game, object, 0x10u, record);
     const Ptr<Object_0880E0F8_row> atlas = text->row_table;
@@ -128,11 +128,11 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
     const u32 expected = local_0;  // the calls may have changed it
     u32 table;
     if (signed_of(value) < 0) {
-        table = self->f23C + 0x40u;
+        table = self->color + 0x40u;
     } else if (value != expected) {
-        table = self->f23C;
+        table = self->color;
     } else {
-        table = self->f23C + 0x60u;
+        table = self->color + 0x60u;
     }
     frame.close();
     return set_color_2(game, object, table);

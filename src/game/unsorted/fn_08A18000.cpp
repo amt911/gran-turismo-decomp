@@ -261,9 +261,9 @@ GT_FUNCTION(0x08A197F8u, Class_08CD0658_invoke_member_pointer, Word, (Game &game
 // build_file_path(this, a, b) -> join_path_parts(this, a, b, the string +0x4, 0 or 0x08C8E34C by the byte +0x34) when
 // the string has a representation (word -12 of it), else 0.
 GT_FUNCTION(0x08A19A9Cu, build_file_path, Void, (Game &game, Ptr<Object_08A19728> self, u32 out, u32 limit)) {
-    const u32 text = self->f4;
+    const u32 text = self->text;
     if (word(game, text - 12u) == 0u) return;
-    const u32 extra = self->f34 == 0u ? data_default_file_path_extra.address : 0u;
+    const u32 extra = self->use_default_extra == 0u ? data_default_file_path_extra.address : 0u;
     GT_FRAME(0x10u);
     join_path_parts(game, self, out, limit, text, extra);
 }
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08A19A9Cu, build_file_path, Void, (Game &game, Ptr<Object_08A19728
 // flags, scale, the holder +0x24 and the tail fields.
 GT_FUNCTION(0x08A19AE4u, assign_screen_descriptor, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08A13784_1> source)) {
     GT_FRAME(0x10u);
-    (void)String_assign(game, address_of(self->f4), address_of(source->f4));
+    (void)String_assign(game, address_of(self->f4), address_of(source->name));
     for (const u32 at : {8u, 12u}) put(game, self + at, word(game, source + at));
     for (const u32 at : {20u, 21u, 22u}) put8(game, self + at, source->f0[at]);
     put(game, self + 32u, word(game, source + 32u));
@@ -584,7 +584,7 @@ GT_FUNCTION(0x08A1B3B8u, func_08A1B3B8, Word, (Game &game, Ptr<Object_08A1B3B8> 
 }
 
 GT_FUNCTION(0x08A1B3C4u, func_08A1B3C4, Word, (Game &game, Ptr<Object_08A1B3C4> self)) {
-    return func_08ACADA0(game, self, self->f8);
+    return func_08ACADA0(game, self, self->handle);
 }
 
 GT_FUNCTION(0x08A1B3CCu, func_08A1B3CC, Word, (Game &game, Ptr<Object_08A1B3CC> self)) {

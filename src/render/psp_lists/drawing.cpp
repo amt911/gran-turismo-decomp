@@ -387,12 +387,12 @@ GT_FUNCTION(0x08B556C0u, PspLists_draw_line, Void, (Game &game, Ptr<Vector3> fro
     const Ptr<Object_08B552EC_end> first = end - 0x20u;
     const Ptr<Object_08B556C0_second> second = end - 0x10u;
     state->vertices_top = first;
-    first->f0 = color;
-    first->f4 = from->x;
-    first->f8 = from->y;
+    first->color = color;
+    first->x = from->x;
+    first->y = from->y;
     const float from_z = from->z;
     second->f0 = color;
-    first->fC = from_z;
+    first->z = from_z;
     second->f4 = to->x;
     second->f8 = to->y;
     second->fC = to->z;
@@ -405,10 +405,10 @@ GT_FUNCTION(0x08B557B0u, PspLists_fill_rectangle_in_space, Word, (Game &game, fl
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B5A878, local_0, 0u);
     GT_LOCAL(Object_08B5A878_1, local_8, 8u);
-    local_0.f0 = left;
-    local_0.f4 = top;
-    local_8.f0 = right;
-    local_8.f4 = bottom;
+    local_0.x = left;
+    local_0.y = top;
+    local_8.x = right;
+    local_8.y = bottom;
     return draw_flat_rectangle(game, &local_0, &local_8);
 }
 

@@ -66,7 +66,7 @@ GT_FUNCTION(0x0883E6B0u, MSpecDB_getCourseCodeList, Word, (Game &game, u32 targe
         const Ptr<Object_0883E6B0_entries> entries = list;
         if (entries == 0u) gt_core_null_object_check(game);
         adhoc_new_long_object(game, &holder, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
-        const u32 entry = entries->f14 + static_cast<u32>(index) * 4u;
+        const u32 entry = entries->elements + static_cast<u32>(index) * 4u;
         if (entry != address_of(holder)) gt_core_holder_reset(game, entry, holder);
         gt_core_holder_destroy(game, &holder);
     }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 targ
     const u32 name = frame.at(8u);
     GT_LOCAL(Object_08838DA8, lookup, 0x10u);
     Class_08CC67A8_construct(game, &lookup);
-    const u32 source = slot->f0;
+    const u32 source = slot->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {name, source});
     if (apply_id_found_by_name(game, &lookup, word(game, name)) != 0u) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u3
     const u32 name = frame.at(8u);
     GT_LOCAL(Object_08838DA8, lookup, 0x10u);
     Class_08CC67A8_construct(game, &lookup);
-    const u32 source = slot->f0;
+    const u32 source = slot->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {name, source});
     if (apply_id_found_by_name(game, &lookup, word(game, name)) != 0u) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x0883F2E8u, MSpecDB_getPrizeInRaceSet, Void, (Game &game, u32 targe
     const u32 name = frame.at(8u);
     GT_LOCAL(Object_08838DA8, lookup, 0x10u);
     Class_08CC67A8_construct(game, &lookup);
-    const u32 source = slots->f0;
+    const u32 source = slots->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {name, source});
     if (apply_id_found_by_name(game, &lookup, word(game, name)) != 0u) {
@@ -192,7 +192,7 @@ GT_FUNCTION(0x0883FF50u, MSpecDB_getMakerLabelList, Word, (Game &game, u32 targe
         if (entries == 0u) gt_core_null_object_check(game);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&name), text, allocator);
         StringObject_make(game, &item, &name);
-        const u32 entry = entries->f14 + index * 4u;
+        const u32 entry = entries->labels + index * 4u;
         if (entry != address_of(item)) gt_core_holder_reset(game, entry, item);
         gt_core_holder_destroy(game, &item);
         release_string_013(game.rt, game.ctx, name, scratch);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x088400B4u, MSpecDB_getMakerLabelListPair, Word, (Game &game, u32 t
         gt_core_holder_destroy(game, &number);
         const Ptr<Object_088400B4_entries> entries = list;
         if (entries == 0u) gt_core_null_object_check(game);
-        const u32 entry = entries->f14 + index * 4u;
+        const u32 entry = entries->labels + index * 4u;
         if (entry != address_of(pair)) gt_core_holder_reset(game, entry, pair);
         gt_core_holder_destroy(game, &pair);
     }

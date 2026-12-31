@@ -411,7 +411,7 @@ GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Ob
     set_slot_r2188(game, read, kState_r2188, state);
     set_slot_r2188(game, read, kOutput_r2188, output);
     read.buffer = input->f0;
-    const Ptr<Object_08B64C80> locale = address_of(stream->f6C);
+    const Ptr<Object_08B64C80> locale = address_of(stream->locale);
     read.next = input->f4;
 
     const u32 ctype = get_entry_for_locale_id(game, locale);

@@ -132,8 +132,8 @@ GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
 
 // Atomically clears the flag at (*arg0)+0x1A8 when it is 2; any other value is left alone. Returns v0 = 1 either way.
 GT_FUNCTION(0x08B08D54u, clear_state_if_two, Void, (Game &game, Ptr<Object_08B089DC> self)) {
-    const Ptr<Object_08B08D54_flag> flag = address_of(self->inner->f1A8);
-    if (flag->f0 == 2u) flag->f0 = 0u;
+    const Ptr<Object_08B08D54_flag> flag = address_of(self->inner->lock);
+    if (flag->state == 2u) flag->state = 0u;
 }
 
 } // namespace gt::game

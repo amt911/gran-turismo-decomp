@@ -163,7 +163,7 @@ GT_FUNCTION(0x08959C9Cu, record_entry_event, Void, (Game &game, Ptr<Car> owner, 
         return;
     }
     const Ptr<Object_089593B8> record = get_indexed_entry_block(game, owner->world, owner->state->slot_state[0u]);
-    const u32 previous_id = record->first_sample.f0;
+    const u32 previous_id = record->first_sample.sample_time;
     const u32 packet_id = packet->f0;
     if (previous_id == packet_id) {
         return;
@@ -184,8 +184,8 @@ GT_FUNCTION(0x08959C9Cu, record_entry_event, Void, (Game &game, Ptr<Car> owner, 
         record->state = 2u;
         return;
     }
-    const s32 first = signed_of(record->first_sample.f0);
-    const s32 limit = signed_of(record->second_sample.f0);
+    const s32 first = signed_of(record->first_sample.sample_time);
+    const s32 limit = signed_of(record->second_sample.sample_time);
     const s32 available = signed_of(record->second_timestamp);
     const s32 previous = signed_of(record->start_time);
     if (first < limit && available > 0 && previous > 0 && first > 0 && limit > 0)

@@ -121,7 +121,7 @@ GT_FUNCTION(0x089F9ED4u, construct_name_from_key, Void, (Game &game, Ptr<u32> ob
     Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(get_static_tree(game))->string_tree.leftmost.f0;
     const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(get_static_tree(game))->string_tree);
     while (node != end) {
-        if (key == node->entry.f4) {
+        if (key == node->entry.key) {
             String_assign(game, object, node + 0x10u);
             break;
         }

@@ -111,21 +111,21 @@ GT_FUNCTION(0x08AE3708u, advance_control_change_slot, Word, (Game &game, Ptr<Obj
         return 1u;
     }
     const Ptr<Object_08AE3708_current_entry> entry = self->current_entry;
-    const Ptr<Object_08AE3708_slots> slots = entry->f10;
-    const s32 index = slots->fEA;
+    const Ptr<Object_08AE3708_slots> slots = entry->slots;
+    const s32 index = slots->index;
     bool slot = true;
     u32 cursor = counter;
     if (index >= 0) {
         const u32 answer = get_entry_value_2(game, static_cast<u32>(index));
-        const s32 limit = slots->fEC;
+        const s32 limit = slots->limit;
         slot = limit < signed_of(answer);
         if (slot) {
-            const float share = psp_mul(slots->fF0, g_control_change_share);
+            const float share = psp_mul(slots->share, g_control_change_share);
             const u32 amount = static_cast<u32>(gt::trunc_word(share));
             const u32 total = self->clock;
             const Ptr<Object_08AE3708_current_entry> current_entry = self->current_entry;  // read again after the call
             self->clock = total - amount;
-            current_entry->fC |= 0x100u;
+            current_entry->flags |= 0x100u;
             cursor = self->loop_count;
         }
     }

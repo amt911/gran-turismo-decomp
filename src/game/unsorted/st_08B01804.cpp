@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B04B40u, visit_linked_element_nodes, Word, (Game &game, Ptr<Obje
     const u32 sp = frame.at(0u);
     const Ptr<Object_08B047D0_1> record = get_element_2(game, pointer_cast<Object_08B03B98>(holder), first_arg);
     visit_element_nodes(game, holder->f0, record, second_arg);
-    if ((record->fE2 & 0x4000u) == 0u) {
+    if ((record->flags & 0x4000u) == 0u) {
         return 0u;
     }
     const Ptr<Object_08B03CE4> list = holder->f0;

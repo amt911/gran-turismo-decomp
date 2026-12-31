@@ -51,8 +51,8 @@ GT_FUNCTION(0x08BA8C48u, Class_08CC1918_destroy, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08BA7990_element> element = self->element;
     self->method_table = methods_08CC18E0;
     if (element != 0u) {
-        const u32 count = element->f4;
-        element->f4 = count - 1u;
+        const u32 count = element->count;
+        element->count = count - 1u;
         if (count == 1u) {
             call_pointer(game, element->f0->f8, {element});
             const u32 other = element->f8;
@@ -490,7 +490,7 @@ GT_FUNCTION(0x08BAAFC8u, copy_record_range_conditional_alignment, Word, (Game &g
                 if (from == cursor + 0xA0u) break;
             }
             store_word(to, word(game, from));
-            output->fA4 = methods_08CC3528;
+            output->method_table = methods_08CC3528;
             output->fA8 = cursor->fA8;
         }
         ++cursor;
@@ -874,7 +874,7 @@ GT_FUNCTION(0x08BABA0Cu, Class_08CC1D78_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BABA50u, func_08BABA50, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D75EA8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75EA8)) != 0u) {
-        g_08D75EB0->f0 = methods_08CC1D78;
+        g_08D75EB0->method_table = methods_08CC1D78;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75EA8));
     }
     return &g_08D75EB0;
@@ -1023,12 +1023,12 @@ GT_FUNCTION(0x08BABEF4u, func_08BABEF4, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08BABF40u, Class_08CC2020_destroy, Word, (Game &game, Ptr<Object_08BABEFC> self)) {
-    self->f0 = methods_08CC2020;
+    self->method_table = methods_08CC2020;
     {
         GT_FRAME(0x10u);
-        release_held_object_2(game, address_of(self->f20));
+        release_held_object_2(game, address_of(self->held_object));
     }
-    self->f0 = methods_08CC3E60;
+    self->method_table = methods_08CC3E60;
     return methods_08CC3E60;
 }
 

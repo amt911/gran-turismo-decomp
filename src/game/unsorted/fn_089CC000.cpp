@@ -683,7 +683,7 @@ GT_FUNCTION(0x089CFE68u, set_item_count_2, Void, (Game &game, Ptr<Object_0896E9F
         block->method_table = pointer_cast<Object_08C27E30_table>(methods_08CCF278);
         block->function = 0x08C02440u;
         block->adjustment = 0u;
-        entry->entry.f4 = block;
+        entry->entry.key = block;
         local_20 = methods_08CCF268;
         put(game, frame.at(0x3Cu), self);
         func_089A9314(game, word(game, frame.at(0x44u)), address_of(local_20));

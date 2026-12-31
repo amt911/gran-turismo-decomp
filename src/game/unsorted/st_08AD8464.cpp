@@ -37,15 +37,15 @@ GT_FUNCTION(0x08ADA644u, align_buffer_range, Word, (Game &game, u32 index, u32 s
     GT_FRAME(0x10u);
     const Ptr<Object_08ADA094_source> record = get_active_entry(game, index, text_08C90C4C);
     if (record == 0u) return record;
-    const u32 offset = record->f1C;
+    const u32 offset = record->offset;
     u32 aligned = offset;
     if (static_cast<s32>(step) > 0) aligned = static_cast<u32>(quotient(static_cast<s32>(offset + step - 1u), static_cast<s32>(step))) * step;
-    u32 base = record->f20 - (aligned - offset);
+    u32 base = record->available - (aligned - offset);
     if (static_cast<s32>(round) > 0) base = static_cast<u32>(quotient(static_cast<s32>(base), static_cast<s32>(round))) * round;
-    record->f34 = round;
+    record->rounding = round;
     record->f28 = aligned;
-    record->f2C = base;
-    record->f30 = step;
+    record->length = base;
+    record->hook = step;
     return base;
 }
 

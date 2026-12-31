@@ -610,7 +610,7 @@ GT_FUNCTION(0x08AB5AF0u, hBinaryWriter_destroy_and_free, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08AB5B2Cu, hBinaryWriter_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x80u);
     const u32 name = frame.at(4u);
-    const u32 set_name = object->method_table->f108;
+    const u32 set_name = object->method_table->registration_method;
     String_from_text(game, name, text_08CB3F4C, frame.at(1u));
     call_address(game, set_name, {object, name});
 

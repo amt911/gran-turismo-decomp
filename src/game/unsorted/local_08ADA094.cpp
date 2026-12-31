@@ -90,15 +90,15 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
             return unwind();
         }
         const Ptr<Object_08ADA094_source> source = get_active_entry(game, owner, 0u);
-        const u32 available = source->f20;
-        const u32 length = source->f2C;
+        const u32 available = source->available;
+        const u32 length = source->length;
         const u32 base = source->f28;
-        const u32 hook = source->f30;
+        const u32 hook = source->hook;
         const u32 remaining = length - bytes;
-        source->f20 = available - bytes;
+        source->available = available - bytes;
         spare = base + remaining;
-        source->f2C = remaining;
-        if (hook != 0u || source->f34 != 0u)
+        source->length = remaining;
+        if (hook != 0u || source->rounding != 0u)
             align_buffer_range(game, owner, found->f30, found->f34);
     } else if (spare == 0u) {
         filled = allocate_aligned_block_2(game, bytes, 0u);

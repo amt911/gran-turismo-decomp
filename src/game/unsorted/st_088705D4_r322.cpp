@@ -23,8 +23,8 @@ using namespace structured;
 GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, Ptr<Object_088705D4> self, Ptr<Object_088705D4_1> object)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_80, 0x80u);
-    const Ptr<Object_0886CBE8_1> record = self->fC;
-    const Ptr<Object_0886AF24> owner = self->f8;
+    const Ptr<Object_0886CBE8_1> record = self->record;
+    const Ptr<Object_0886AF24> owner = self->owner;
     local_80 = self + 0xCu;
     const u32 values = frame.at(0u);
     for (u32 i = 0u; i < 3u; ++i) {
@@ -33,7 +33,7 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
         const u32 name = record->pending_items[i].f8;
         float value = record->pending_items[i].f4;
         if (invoke_method_by_dotted_path(game, owner, values, name) != 0u) value = value + float_at(game, values + 0x30u + 4u * i);
-        record->rotation_vector.f0[i] = value;
+        record->rotation_vector.position[i] = value;
         record->pending_items[i].f0 = 0u;
     }
     const u32 text = record->text;
@@ -51,9 +51,9 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
                 put(game, frame.at(8u), z);
                 put(game, frame.at(0xCu), w);
                 put(game, frame.at(0u), x);
-                bits(record->rotation_vector.f0[0u]) = x;
-                bits(record->rotation_vector.f0[1u]) = word(game, frame.at(4u));
-                bits(record->rotation_vector.f0[2u]) = word(game, frame.at(8u));
+                bits(record->rotation_vector.position[0u]) = x;
+                bits(record->rotation_vector.position[1u]) = word(game, frame.at(4u));
+                bits(record->rotation_vector.position[2u]) = word(game, frame.at(8u));
                 bits(record->rotation_w) = word(game, frame.at(0xCu));
                 func_08B4E9D4(game, record, record + 0x40u);
             } else {
@@ -61,13 +61,13 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
             }
         }
     }
-    const u32 method = object->f0->f1C;
+    const u32 method = object->method_table->f1C;
     low_word_before(game, method);
     const float step = call_pointer(game, method, {object}).f0;
-    const float factor = get_value_unless_flagged(game, pointer_cast<Object_0886B0F8>(self->f8));
+    const float factor = get_value_unless_flagged(game, pointer_cast<Object_0886B0F8>(self->owner));
     const float amount = psp_mul(step, factor);
     const Ptr<Object_088705D4_holder> holder = local_80;
-    const Ptr<Object_0886CBE8_1> current = holder->f0;
+    const Ptr<Object_0886CBE8_1> current = holder->current;
     const float rate = current->rate;
     float angle = current->angle;
     if (!(rate == 0.0f)) {
@@ -87,18 +87,18 @@ GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, 
         }
     }
     if (angle == 0.0f) return holder;
-    const u32 x = bits(current->rotation_vector.f0[0u]);
-    const u32 y = bits(current->rotation_vector.f0[1u]);
-    const u32 z = bits(current->rotation_vector.f0[2u]);
+    const u32 x = bits(current->rotation_vector.position[0u]);
+    const u32 y = bits(current->rotation_vector.position[1u]);
+    const u32 z = bits(current->rotation_vector.position[2u]);
     const u32 w = bits(current->rotation_w);
     put(game, frame.at(0u), x);
     put(game, frame.at(4u), y);
     put(game, frame.at(8u), z);
     put(game, frame.at(0xCu), w);
     const u32 result = build_rotation_y(game, current, current->angle * float_of(0x3C8EFA35u));
-    bits(current->rotation_vector.f0[0u]) = word(game, frame.at(0u));
-    bits(current->rotation_vector.f0[1u]) = word(game, frame.at(4u));
-    bits(current->rotation_vector.f0[2u]) = word(game, frame.at(8u));
+    bits(current->rotation_vector.position[0u]) = word(game, frame.at(0u));
+    bits(current->rotation_vector.position[1u]) = word(game, frame.at(4u));
+    bits(current->rotation_vector.position[2u]) = word(game, frame.at(8u));
     bits(current->rotation_w) = word(game, frame.at(0xCu));
     return result;
 }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08884BD8u, update_held_object_value, Void, (Game &game, Ptr<Object
     if (owner != 0u) {
         if (call_virtual(game, owner, 0x14u, {owner}).v0 != 0u) {
             const Ptr<Object_08884B98_object> owner_again = bits(self->f48.f0);
-            const u32 method = owner_again->f0->f50;
+            const u32 method = owner_again->method_table->f50;
             low_word_before(game, method);
             value = call_pointer(game, method, {owner_again, arg}).f0;
             loaded = false;

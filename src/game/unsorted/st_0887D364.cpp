@@ -23,7 +23,7 @@ using namespace structured;
 
 // Tail-calls the virtual method at slot 0x24 of the child stored at this+0x50, with the child as its argument; returns when there is no child.
 GT_FUNCTION(0x0887D364u, forward_to_child_alternate, Void, (Game &game, Ptr<Object_0887D364> self, u32 a1)) {
-    const Ptr<Object_0887D364_child> child = self->f50;
+    const Ptr<Object_0887D364_child> child = self->child;
     if (child == 0u) return;
     const u32 method = child->f0->f24;
     call_address(game, method, {child, a1});
@@ -35,12 +35,12 @@ GT_FUNCTION(0x0887E430u, Class_08CC1020_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = methods_08CC1020;
-        const Ptr<Object_0887E430_handle> handle = object->f74;
+        object->method_table = methods_08CC1020;
+        const Ptr<Object_0887E430_handle> handle = object->handle;
         if (handle != 0u) {
-            const Ptr<u32> vtable = handle->f0;
+            const Ptr<u32> vtable = handle->method_table;
             call_pointer(game, *vtable, {handle, object->f70});
-            object->f74 = 0u;
+            object->handle = 0u;
             object->f70 = 0u;
         }
     }
@@ -53,12 +53,12 @@ GT_FUNCTION(0x0887E630u, Class_08CC0FE8_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = methods_08CC0FE8;
-        const Ptr<Object_0887E630_handle> handle = object->f74;
+        object->method_table = methods_08CC0FE8;
+        const Ptr<Object_0887E630_handle> handle = object->handle;
         if (handle != 0u) {
-            const Ptr<u32> vtable = handle->f0;
+            const Ptr<u32> vtable = handle->method_table;
             call_pointer(game, *vtable, {handle, object->f70});
-            object->f74 = 0u;
+            object->handle = 0u;
             object->f70 = 0u;
         }
     }
@@ -72,11 +72,11 @@ GT_FUNCTION(0x0887E690u, Class_08CC1058_destroy, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->method_table = methods_08CC1058;
-        const Ptr<Object_0887E360_allocator> handle = pointer_cast<Object_0887E360_allocator>(object->allocator.f4);
+        const Ptr<Object_0887E360_allocator> handle = pointer_cast<Object_0887E360_allocator>(object->allocator.method_table);
         if (handle != 0u) {
-            const Ptr<u32> vtable = handle->f0;
+            const Ptr<u32> vtable = handle->vtable;
             call_pointer(game, *vtable, {handle, object->allocator.f0});
-            object->allocator.f4 = 0u;
+            object->allocator.method_table = 0u;
             object->allocator.f0 = 0u;
         }
     }
@@ -89,12 +89,12 @@ GT_FUNCTION(0x0887E7C0u, Class_08CC1090_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = methods_08CC1090;
-        const Ptr<Object_0887E7C0_handle> handle = object->f74;
+        object->method_table = methods_08CC1090;
+        const Ptr<Object_0887E7C0_handle> handle = object->handle;
         if (handle != 0u) {
-            const Ptr<u32> vtable = handle->f0;
+            const Ptr<u32> vtable = handle->method_table;
             call_pointer(game, *vtable, {handle, object->f70});
-            object->f74 = 0u;
+            object->handle = 0u;
             object->f70 = 0u;
         }
     }
@@ -196,11 +196,11 @@ GT_FUNCTION(0x0887EC04u, parse_flag_tokens, Void, (Game &game, Ptr<Object_0887E1
             const u32 answer_2 = static_cast<u32>(libc_strcasecmp(game, frame.at(0x0u), text_08CA039C));
             if (answer_2 == 0u) self->high_flag_byte = 1u;
         }
-        const s32 end = terminator->f0;
+        const s32 end = terminator->end;
         if (end == 0) {
             return;
         }
-        cursor = address_of(terminator->f1);
+        cursor = address_of(terminator->cursor);
     }
 }
 
@@ -216,10 +216,10 @@ GT_FUNCTION(0x0887ED48u, Class_08CC1130_destroy_and_free, Void, (Game &game, Ptr
         remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         remove_child(game, pointer_cast<Object_0886AA0C>(self), 4u);
         remove_child(game, pointer_cast<Object_0886AA0C>(self), 3u);
-        const Ptr<Object_08BA46C4> object = pointer_cast<Object_08BA46C4>(self->member_holder.f4);
+        const Ptr<Object_08BA46C4> object = pointer_cast<Object_08BA46C4>(self->member_holder.inner);
         if (object != 0u) {
             call_pointer(game, object->method_table->f0, {object, self->member_holder.f0});
-            self->member_holder.f4 = 0u;
+            self->member_holder.inner = 0u;
             self->member_holder.f0 = 0u;
         }
         self->secondary_method_table = methods_08CC1180;

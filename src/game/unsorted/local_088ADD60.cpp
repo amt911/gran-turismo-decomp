@@ -100,13 +100,13 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
         return 0u;
     }
     // The +0x2C/+0x30 gap vector and its squared length, then the +8/+0xC direction stepped towards it.
-    fs(0x50u, other->f2C.f0);
-    fs(0x54u, other->f2C.f4);
-    subtract_vector2(game, &local_50, &local_50, address_of(receiver->f2C.f0));
+    fs(0x50u, other->f2C.x);
+    fs(0x54u, other->f2C.y);
+    subtract_vector2(game, &local_50, &local_50, address_of(receiver->f2C.x));
     const float span = func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_50));
-    fs(0x58u, other->pose.f4);
-    fs(0x5Cu, other->pose.f8);
-    subtract_vector2(game, &local_58, &local_58, address_of(receiver->pose.f4));
+    fs(0x58u, other->pose.x);
+    fs(0x5Cu, other->pose.y);
+    subtract_vector2(game, &local_58, &local_58, address_of(receiver->pose.x));
     const float direction_x = f(0x58u);
     const float direction_y = f(0x5Cu);
     fs(0x60u, direction_x);
@@ -131,14 +131,14 @@ GT_FUNCTION(0x088ADD60u, test_body_contact, Word, (Game &game, Ptr<Object_088AB4
         return 0u;
     }
     // The +0x1C/+0x20 gap rotated by the two angle pairs of both objects.
-    fs(0x68u, other->wheel_pose.f4);
-    fs(0x6Cu, other->wheel_pose.f8);
-    subtract_vector2(game, &local_68, &local_68, address_of(receiver->wheel_pose.f4));
-    const float turn_x = fpu_sub(other->pose.f10, receiver->pose.f10);
-    const float turn_y = fpu_sub(other->wheel_pose.f10, receiver->wheel_pose.f10);
-    compute_sine_and_cosine(game, frame.at(0x00u), &local_4, -receiver->pose.f10);
+    fs(0x68u, other->wheel_pose.x);
+    fs(0x6Cu, other->wheel_pose.y);
+    subtract_vector2(game, &local_68, &local_68, address_of(receiver->wheel_pose.x));
+    const float turn_x = fpu_sub(other->pose.angle, receiver->pose.angle);
+    const float turn_y = fpu_sub(other->wheel_pose.angle, receiver->wheel_pose.angle);
+    compute_sine_and_cosine(game, frame.at(0x00u), &local_4, -receiver->pose.angle);
     bits(local_A0.f10) = 0xFFFFFFFFu;
-    compute_sine_and_cosine(game, &local_8, &local_C, -receiver->wheel_pose.f10);
+    compute_sine_and_cosine(game, &local_8, &local_C, -receiver->wheel_pose.angle);
     {
         const float dir_x = f(0x58u), dir_y = f(0x5Cu);
         const float d_x = f(0x68u), d_y = f(0x6Cu);

@@ -39,12 +39,12 @@ GT_FUNCTION(0x08B70F28u, float_to_double, DoubleWord, (Game &game, float value))
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B71F2C, input, 0u);
     GT_LOCAL(Object_08B71F2C_1, parts, 4u);
-    input.f0 = std::bit_cast<u32>(value);
+    input.bits = std::bit_cast<u32>(value);
     (void)unpack_float(game, &input, &parts);
-    const u32 fourth = parts.fC;
+    const u32 fourth = parts.mantissa;
     const u32 first = parts.f0;
-    const u32 second = parts.f4;
-    const u32 third = parts.f8;
+    const u32 second = parts.sign;
+    const u32 third = parts.exponent;
     const u64 packed = pack_double_from_fields(game, first, second, third, 0u, fourth << 30, fourth >> 2);
     return pair(static_cast<u32>(packed), static_cast<u32>(packed >> 32));
 }
@@ -504,7 +504,7 @@ GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B635
     const Ptr<Object_08B7394C_record> record = find_frame_record(game, index - 1u, address_of(self->frame_record));
     if (record == 0u) return 5u;
     const Ptr<Object_08B7394C_base> base = (record + 4u) - record->f4;
-    out->f9AC = self->f4E0;
+    out->clock = self->f4E0;
     Ptr<u8> cursor = address_of(base->f9);
     Ptr<u8> scan = cursor + gt_libc_strlen(game, cursor);
     if (base->f9 == 0x65u && cursor[1u] == 0x68u) {  // "eh": a word follows the text
@@ -515,7 +515,7 @@ GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B635
         ++scan;
     }
     const Ptr<u8> after_first = read_unsigned_varint_2(game, scan, out + 0x9B8u);
-    const Ptr<Object_08B7394C_second> second = read_signed_varint_2(game, after_first, address_of(out->f9B4));
+    const Ptr<Object_08B7394C_second> second = read_signed_varint_2(game, after_first, address_of(out->operand));
     u32 data;
     if (base->f8 == 1u) {
         out->f9BC = second->f0;
@@ -543,7 +543,7 @@ GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B635
             data += 1u;
             command = *cursor;
         } else if (command == 0x52u) {  // 'R'
-            out->f9C0 = *Ptr<u8>{data};
+            out->mode = *Ptr<u8>{data};
             ++cursor;
             data += 1u;
             command = *cursor;
@@ -562,7 +562,7 @@ GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B635
     if (data == 0u) return 3u;
     run_timed_bytecode(game, pointer_cast<Object_08B73410>(Ptr<u8>(data)), base->f0 + base + 4u, self, out);
     // The mode byte chooses the length of the block at record + 8.
-    const u32 mode = out->f9C0;
+    const u32 mode = out->mode;
     u32 size;
     if (mode == 0xFFu) {
         size = 0u;

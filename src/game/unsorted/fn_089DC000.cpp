@@ -221,18 +221,18 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_24, 0x24u);
     GT_LOCAL(u32, local_28, 0x28u);
-    const u32 variant = ((self->f140 ^ 0x200u) >> 9) & 1u;
+    const u32 variant = ((self->flags ^ 0x200u) >> 9) & 1u;
     const u32 values = frame.at(0x60u);  // the four floats an element is built from
     Ptr<Object_089DCE68_object> object = holder->list;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 total = call_virtual(game, object, 0x7Cu, {object}).v0;
     if (total == 0u) {
         {
-            const u32 begin = self->fEC[variant + 4u].f0[0u];
-            const u32 end = self->fEC[variant + 4u].f0[1u];
-            self->fEC[variant + 4u].f0[0u] = 0u;
-            self->fEC[variant + 4u].f0[1u] = 0u;
-            self->fEC[variant + 4u].capacity[0u] = 0u;
+            const u32 begin = self->vectors[variant + 4u].f0[0u];
+            const u32 end = self->vectors[variant + 4u].f0[1u];
+            self->vectors[variant + 4u].f0[0u] = 0u;
+            self->vectors[variant + 4u].f0[1u] = 0u;
+            self->vectors[variant + 4u].capacity[0u] = 0u;
               // the asm's v0 is still the vector at this call
             func_08C06684(game, begin, end);
             if (begin != 0u) gt_libc_free(game, begin);
@@ -268,15 +268,15 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
         for (u32 slot = 0x40u; slot <= 0x4Cu; slot += 4u) put_float(game, frame.at(slot), 1.0f);
         {
             u32 fill = frame.at(0x40u);
-            const u32 begin = self->fEC[variant + 4u].f0[0u];
-            const u32 end = self->fEC[variant + 4u].f0[1u];
+            const u32 begin = self->vectors[variant + 4u].f0[0u];
+            const u32 end = self->vectors[variant + 4u].f0[1u];
             const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
             // the helpers take the std::vector object, which starts at +0xC of the sequence object's vector block
-            const Ptr<Object_089E8408_current> object = address_of(self->fEC[variant + 4u]);
+            const Ptr<Object_089E8408_current> object = address_of(self->vectors[variant + 4u]);
             if (1u < size) erase_vector_range_2(game, object, begin + (1u << 4), end);
             else fill_insert_vec4(game, object, end, 1u - size, fill);
         }
-        Vector4_assign(game, self->fEC[variant + 4u].f0[0u], values);
+        Vector4_assign(game, self->vectors[variant + 4u].f0[0u], values);
         return;
     }
     // One element per count: the fill value (8 floats, all 1.0f) is at sp+0x50.
@@ -284,11 +284,11 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
     for (u32 slot = 0x50u; slot <= 0x6Cu; slot += 4u) put_float(game, frame.at(slot), 1.0f);
     {
         u32 fill = frame.at(0x50u);
-        const u32 begin = self->fEC[variant + 4u].f0[0u];
-        const u32 end = self->fEC[variant + 4u].f0[1u];
+        const u32 begin = self->vectors[variant + 4u].f0[0u];
+        const u32 end = self->vectors[variant + 4u].f0[1u];
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
         // the helpers take the std::vector object, which starts at +0xC of the sequence object's vector block
-        const Ptr<Object_089E8408_current> object = address_of(self->fEC[variant + 4u]);
+        const Ptr<Object_089E8408_current> object = address_of(self->vectors[variant + 4u]);
         if (total < size) erase_vector_range_2(game, object, begin + (total << 4), end);
         else fill_insert_vec4(game, object, end, total - size, fill);
     }
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE
                 }
             }
         }
-        Vector4_assign(game, self->fEC[variant + 4u].f0[0u] + (index << 4), values);
+        Vector4_assign(game, self->vectors[variant + 4u].f0[0u] + (index << 4), values);
         ++index;
         gt_core_holder_destroy(game, &local_28);
     } while (index != total);
@@ -547,7 +547,7 @@ GT_FUNCTION(0x089DE054u, resize_vertices, Void, (Game &game, Ptr<mImageShape> ef
         const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
         const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
         const auto size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
-        if (n < size) erase_float_pairs(game, vector, address_of(begin->f0[n]), pointer_cast<Object_08BF1080_2>(end));
+        if (n < size) erase_float_pairs(game, vector, address_of(begin->float_pairs[n]), pointer_cast<Object_08BF1080_2>(end));
         else fill_insert_float_pairs(game, vector, pointer_cast<Object_08BF0DA0>(end), n - size, &local_0);
     }
 }
@@ -564,7 +564,7 @@ GT_FUNCTION(0x089DE1BCu, resize_texture_coords, Void, (Game &game, Ptr<mImageSha
         const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
         const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
         const auto size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
-        if (n < size) erase_float_pairs(game, vector, address_of(begin->f0[n]), pointer_cast<Object_08BF1080_2>(end));
+        if (n < size) erase_float_pairs(game, vector, address_of(begin->float_pairs[n]), pointer_cast<Object_08BF1080_2>(end));
         else fill_insert_float_pairs(game, vector, pointer_cast<Object_08BF0DA0>(end), n - size, &local_0);
     }
 }
@@ -600,7 +600,7 @@ GT_FUNCTION(0x089DE324u, set_texture_coords_from_list, Void, (Game &game, Ptr<Ob
     const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
     const u32 elements = static_cast<u32>(static_cast<s32>(vector->f0[1u] - begin) >> 3);
     if (count < elements) {
-        erase_float_pairs(game, vector, address_of(begin->f0[count]), vector->f0[1u]);
+        erase_float_pairs(game, vector, address_of(begin->float_pairs[count]), vector->f0[1u]);
     } else {
         fill_insert_float_pairs(game, vector, vector->f0[1u], count - elements, frame.at(0x10u));
     }

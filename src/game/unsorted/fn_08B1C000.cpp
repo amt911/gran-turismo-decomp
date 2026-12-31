@@ -476,8 +476,8 @@ GT_FUNCTION(0x08B1D080u, find_entry_index_by_64bit_key, Word, (Game &game, Ptr<O
     s32 mid = high >> 1;
     while (low < high) {
         const Ptr<Object_08B1D080_entry> entry = address_of(entries->f0[mid]);
-        const u32 entry_low = entry->f0;
-        const u32 entry_high = entry->f4;
+        const u32 entry_low = entry->entry_low;
+        const u32 entry_high = entry->entry_high;
         if (entry_low == key_low && entry_high == key_high) {
             return static_cast<u32>(mid);
         }
@@ -815,8 +815,8 @@ GT_FUNCTION(0x08B1DF7Cu, insert_pending_nodes_sorted, Void, (Game &game)) {
     g_pending_node_list = 0u;
     GT_FRAME(0x10u);
     while (node != 0u) {
-        const Ptr<Object_08B1DE24> next = node->f14;
-        node->f14 = 0u;
+        const Ptr<Object_08B1DE24> next = node->next;
+        node->next = 0u;
         (void)insert_node_sorted_by_name(game, node);
         node = next;
     }
@@ -921,12 +921,12 @@ GT_FUNCTION(0x08B1E2B4u, has_object_named, Word, (Game &game, Ptr<u8> name)) {
 GT_FUNCTION(0x08B1E43Cu, clear_global_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C4E874> record = pointer_cast<Object_08C4E874>(&g_string_tree);
-    destroy_string_tree_subtree(game, record, record->f8);
+    destroy_string_tree_subtree(game, record, record->subtree);
     const u32 list = &g_string_tree_end;
     record->f10 = list;
     record->f14 = 0u;
     record->fC = list;
-    record->f8 = 0u;
+    record->subtree = 0u;
     return list;
 }
 
@@ -941,7 +941,7 @@ GT_FUNCTION(0x08B1E528u, get_value_by_name, Word, (Game &game, u32 self)) {
     const Ptr<Object_08B5F174> found = find_node_by_string_2(game, &g_string_tree, pointer_cast<Object_08C4E950_1>(&local_4));
     const u32 data = local_4;
     const u32 representation = data - 0xCu;
-    const Ptr<Object_08A5D460> result = found != &g_string_tree_end ? u32(found->entry.f4) : 0u;
+    const Ptr<Object_08A5D460> result = found != &g_string_tree_end ? u32(found->entry.key) : 0u;
     if (representation != &g_empty_string_rep) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) func_08C74884(game, representation);
@@ -972,7 +972,7 @@ GT_FUNCTION(0x08B1E97Cu, construct_hregexp_member, Void, (Game &game, Ptr<Object
     self->fD = 1u;
     self->f0 = 0u;
     self->f4 = 0u;
-    self->f8 = 0u;
+    self->buffer = 0u;
     self->fC = 0u;
 }
 
@@ -1044,7 +1044,7 @@ GT_FUNCTION(0x08B1ED2Cu, init_static_magic_value_2, Word, (Game &game, u32 initi
         result = 0x12340000u;
         if (priority == 0xFFFFu) {
             result = 0x12345678u;
-            g_08D68B2C->f0 = 0x12345678u;
+            g_08D68B2C->random_state = 0x12345678u;
         }
     }
     return result;
@@ -1052,8 +1052,8 @@ GT_FUNCTION(0x08B1ED2Cu, init_static_magic_value_2, Word, (Game &game, u32 initi
 
 // step_random_state(unsigned *state) -> hash(*state = *state * 17 + 17): a pseudo-random step.
 GT_FUNCTION(0x08B1ED60u, step_random_state, Word, (Game &game, Ptr<Object_08B1ED60> self)) {
-    const u32 next = self->f0 * 17u + 17u;
-    self->f0 = next;
+    const u32 next = self->random_state * 17u + 17u;
+    self->random_state = next;
     return hash_word_crc32(game, next);
 }
 

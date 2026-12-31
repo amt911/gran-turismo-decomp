@@ -85,7 +85,7 @@ GT_FUNCTION(0x088B243Cu, redraw_ascii_characters, Void, (Game &game, Ptr<Object_
 // hidden (hidden_flag, byte) skips the on-screen updates and quiet (t0, byte) skips the last view notification.
 GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 kind, u32 hidden_flag, u32 quiet_flag)) {
     Frame frame(game, 0xA0u);
-    const Ptr<Object_088E7E94> car = address_of(self->slot_table->f0[index]);
+    const Ptr<Object_088E7E94> car = address_of(self->slot_table->entries[index]);
     const u32 is_one_at = frame.at(0x50u);
     const u32 entry_at = frame.at(0x54u);
     const u32 hidden_at = frame.at(0x58u);
@@ -143,10 +143,10 @@ GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F
     const Ptr<Object_08891080_2> view = word(game, self + 0x148u);
     const s32 other = screen->other_slots[index];
     const Ptr<Object_0887B1F4_table_v2> view_table = view->method_table;
-    const u32 other_state = cars->f0[other].is_player;
+    const u32 other_state = cars->entries[other].is_player;
     const u32 pick = is_entry_value_below_minus_one(game, self, index);
     const u32 other_is_one = other_state == 1u ? 1u : 0u;
-    call_address(game, view_table->f30, {view, index, info, info_2, other_is_one, pick, word(game, entry_at), self->list_table});
+    call_address(game, view_table->race_entry_setup, {view, index, info, info_2, other_is_one, pick, word(game, entry_at), self->list_table});
 
     if (mode != 12u && laps > 0) {
         const Ptr<Object_08865F04_2> board = word(game, self + 0x14Cu);

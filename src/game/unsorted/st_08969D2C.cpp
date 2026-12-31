@@ -159,11 +159,11 @@ GT_FUNCTION(0x0896A860u, get_size, Void, (Game &game, Ptr<Object_08965BE0> objec
         if (mWidget_get_packing(game, object) != 0u) {
             if (width != 0u) {
                 const Ptr<Object_08966CF0_block> size = object->packing;
-                *width = size->f0;
+                *width = size->width;
             }
             if (height != 0u) {
                 const Ptr<Object_08966CF0_block> size = object->packing;
-                *height = size->f4;
+                *height = size->height;
             }
             return;
         }

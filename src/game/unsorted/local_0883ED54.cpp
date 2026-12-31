@@ -52,7 +52,7 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
     GT_LOCAL(u32, picks_ref, 8u);
     const u32 pick_count = call_checked_slot(game, argv->f4, 0x3Cu, {argv->f4}).low;
     call_keep(game, 0x08A98C1Cu, {address_of(picks_ref), pick_count});
-    const u32 source = argv->f0;
+    const u32 source = argv->source;
     const s32 size = static_cast<s32>(call_checked_slot(game, source, 0x7Cu, {source}).low);
     const Ptr<Object_0883ED54_cursor> pairs = call_keep(game, 0x08B6461Cu, {static_cast<u32>(size) << 3});
     u32 kept = 0u;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
     Ptr<Object_0883ED54_cursor> cursor = pairs;
     for (s32 index = 0; index < size; ++index) {
         GT_LOCAL(u32, element_ref, 0xCu);
-        const u32 list = argv->f0;
+        const u32 list = argv->source;
         call_checked_slot(game, list, 0x84u, {address_of(element_ref), list, static_cast<u32>(index)});
         u32 element = element_ref;
         if (element == 0u) call_keep(game, 0x08A5BB7Cu, {kNullText});
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
             call_checked_slot(game, element, 0x0Cu, {address_of(text_ref), element});
             key = {0xFFFFFFFFu, 0xFFFFFFFFu};
             if (word(game, text_ref - 0xCu) != 0u) {
-                const u32 owner = argv->f0;
+                const u32 owner = argv->source;
                 const u32 owner_text_ref = frame.at(0x14u);
                 call_checked_slot(game, owner, 0x0Cu, {owner_text_ref, owner});
                 key = call_pair(game, 0x08930170u, {word(game, owner_text_ref)});
@@ -84,8 +84,8 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
             release_string(game, address_of(text_ref), frame.at(0u));
         }
         if (key.low != 0xFFFFFFFFu || key.high != 0xFFFFFFFFu) {
-            cursor->f0 = key.low;
-            cursor->f4 = key.high;
+            cursor->low = key.low;
+            cursor->high = key.high;
             ++cursor;
             ++kept;
         }
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 resu
     if (drawn != 0u) {
         for (s32 index = 0; index < static_cast<s32>(count); ++index) {
             const Ptr<Object_0883ED54_array> array = picks_ref;
-            const u32 slot = array->f14 + 4u * static_cast<u32>(index);
+            const u32 slot = array->elements + 4u * static_cast<u32>(index);
             GT_LOCAL(u32, object_ref, 4u);
             call_keep(game, 0x0884CC18u, {address_of(object_ref), 0u, chosen[index].f0,
                        chosen[index].f4, weights[index]});

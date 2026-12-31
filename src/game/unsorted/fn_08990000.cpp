@@ -94,7 +94,7 @@ GT_FUNCTION(0x08990144u, MTextBoxFace_clear, Word, (Game &game, u32, u32 source)
 GT_FUNCTION(0x08990190u, mTextBoxFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
-    const u32 virtual_target = self->method_table->f108;
+    const u32 virtual_target = self->method_table->registration_method;
     String_from_text(game, slot, text_08CA3CB8, frame.at(1u));
     call_address(game, virtual_target, {self, slot});
     const u32 data = word(game, frame.at(4u));
@@ -1138,9 +1138,9 @@ GT_FUNCTION(0x089936C4u, mScrollbar_layout_children, Void, (Game &game, Ptr<Obje
     }
     const Ptr<Object_08993668_result> kind = get_valid_node(game, self);
     if (kind == 0u) return;
-    if (self->row_heights.f8 != 0u) (void)mWidget_set_active(game, self->row_heights.f8, kind->f1D);
-    if (self->row_heights.end != 0u) (void)mWidget_set_active(game, pointer_cast<Object_08808D54>(self->row_heights.end), kind->f1C);
-    const float height_ratio = kind->f18, width_ratio = kind->f14;
+    if (self->row_heights.f8 != 0u) (void)mWidget_set_active(game, self->row_heights.f8, kind->other_row_active);
+    if (self->row_heights.end != 0u) (void)mWidget_set_active(game, pointer_cast<Object_08808D54>(self->row_heights.end), kind->end_active);
+    const float height_ratio = kind->height_ratio, width_ratio = kind->width_ratio;
     const u32 mode = self->column_widths.f8;
     bool finish = mode == 0u;
     if (mode == 1u) finish = height_ratio < 1.0f;

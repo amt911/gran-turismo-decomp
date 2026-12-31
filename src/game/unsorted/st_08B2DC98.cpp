@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B4665Cu, receive_stream_messages, Void, (Game &game, Ptr<Object_
             return;
         }
         const Ptr<Object_08B400F0_table> vtable = self->method_table;
-        const u32 handler = vtable->fB0;
+        const u32 handler = vtable->stream_message_handler;
         low_word_before(game, vtable);
         call_address(game, handler, {self, address_of(header), message, size, message, remaining});
         length = size_word;

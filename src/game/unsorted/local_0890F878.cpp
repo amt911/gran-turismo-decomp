@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AAD678u, func_08AAD678, Void, (Game &game, Ptr<Object_08AACE40> 
     self->f68.header.node_colour = 0u;
     self->f68.header.parent.root = 0u;
     self->f68.header.leftmost.f0 = address_of(self->f68.header);
-    self->f68.header.entry.f4 = 0u;
+    self->f68.header.entry.key = 0u;
     LightMutex_create(game, self + 0x84u);
     frame.close();
     register_or_release_records(game, self, 1u);

@@ -128,7 +128,7 @@ GT_FUNCTION(0x08ACAEB0u, load_file_into_buffer, Word, (Game &game, u32 self, Ptr
     if (signed_of(answer) >= 0) {
         answer = open_drm_file(game, self, found, &handle_slot);
         if (signed_of(answer) >= 0) {
-            const u32 handle = handle_slot.f0;
+            const u32 handle = handle_slot.handle;
             count_slot = 0u;
             answer = get_file_size(game, self, handle, &count_slot);
             if (signed_of(answer) >= 0) {
@@ -136,11 +136,11 @@ GT_FUNCTION(0x08ACAEB0u, load_file_into_buffer, Word, (Game &game, u32 self, Ptr
                 if (list->f4 < count) {
                     answer = 0x80001003u;
                 } else {
-                    answer = read_in_chunks(game, self, handle_slot.f0, list->f0, count, address_of(list->f8));
+                    answer = read_in_chunks(game, self, handle_slot.handle, list->f0, count, address_of(list->f8));
                 }
             }
         }
-        const u32 handle = handle_slot.f0;
+        const u32 handle = handle_slot.handle;
         if (signed_of(handle) >= 0) platform::close(game, handle);
     }
     return answer;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08ACC704u, start_message_dialog, Void, (Game &game, Ptr<Object_08A
         GT_FRAME(0x30u);
         RecursiveLock_acquire(game, lock);
         run_while_flagged_and_take(game, self);
-        self->f60.node.f8.f0 = 0xFFFFFFFFu;
+        self->f60.node.f8.count = 0xFFFFFFFFu;
         self->f60.node.f4 = 0u;
         // A 13-way jump table in the original: 0, 1, 1, 2, ... 0xB.
         const u32 setting = g_language_setting->f0;

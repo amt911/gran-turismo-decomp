@@ -137,7 +137,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
         if (owner == 0u) gt_core_null_object_check(game);
         const u64 pair = CarParameter_car_code(game, resolved);
         adhoc_new_long_object(game, &local_0, 0u, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
-        const u32 destination = owner->f14 + slot;
+        const u32 destination = owner->destination_base + slot;
         if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
         gt_core_holder_destroy(game, &local_0);
     }

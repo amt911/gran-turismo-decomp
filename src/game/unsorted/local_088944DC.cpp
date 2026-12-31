@@ -47,7 +47,7 @@ GT_FUNCTION(0x088944DCu, Class_08CC1DD8_construct_2, Word, (Game &game, Ptr<Obje
         obj->f1C = 0u;
         self->f0 = obj;
         guarded_static(game, data_singleton_guard, &g_condition_handle, methods_08CC1DD8);
-        self->f4 = &g_condition_handle;
+        self->condition_handle = &g_condition_handle;
     }
     return clear_block(game, pointer_cast<Object_0889406C>(self));
 }

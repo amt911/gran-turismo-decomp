@@ -49,12 +49,12 @@ GT_FUNCTION(0x0887D3BCu, release_shared_blocks, Word, (Game &game, Ptr<Object_08
     self->f50 = 0u;
     self->block = 0u;
     release_block(game, block);
-    const Ptr<Object_08BA3B84> table = pointer_cast<Object_08BA3B84>(self->slot.f0);
+    const Ptr<Object_08BA3B84> table = pointer_cast<Object_08BA3B84>(self->slot.target);
     const u32 offset = u8_at(game, table + 0x25u) * 8u + 0x10u;
     const Ptr<Object_0887D3BC_entry> entry = table + offset;
-    const u32 held = entry->f8;
+    const u32 held = entry->held;
     entry->f4 = 0u;
-    entry->f8 = 0u;
+    entry->held = 0u;
     if (!release_until_destroy(game, held)) return held == 0u ? offset : 1u;
     frame.close();
     return tail_destroy(game, held);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0887D3BCu, release_shared_blocks, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
     release_shared_blocks(game, self);
-    release_block(game, self->slot.f4);
+    release_block(game, self->slot.control);
     const Ptr<Object_0887D3BC_block> second = self->block;
     if (!release_until_destroy(game, second)) return;
     frame.close();

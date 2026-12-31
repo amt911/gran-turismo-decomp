@@ -154,7 +154,7 @@ GT_FUNCTION(0x0880C2D4u, MSceneFace_setClearColorBuffer, Void, (Game &game, u32 
         const u32 truth = to_int(game, flag);
         const Ptr<Object_0880C2D4_scene_object> scene_object = word(game, frame.at(4u));
         if (scene_object == 0u) check_null_object(game);
-        set_clear_color_buffer(game, scene_object->fE8, truth != 0u ? 1u : 0u);
+        set_clear_color_buffer(game, scene_object->member, truth != 0u ? 1u : 0u);
         destroy_holder(game, frame.at(4u));
         done = 1u;
     }
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08806384u, adhoc_init_0032F8_InitializeGameRecord, Void, (Game &ga
     if (record == 0u) check_null_object(game);
     Ptr<Object_08805D9C> data = record->f1C;
     if (data == 0u) {
-        const Ptr<Object_08806384_holder> holder = record->f18;
+        const Ptr<Object_08806384_holder> holder = record->holder;
         if (holder == 0u) check_null_object(game);
         data = holder->fC;
     }

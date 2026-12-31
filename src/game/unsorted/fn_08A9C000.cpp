@@ -245,7 +245,7 @@ GT_FUNCTION(0x08A9CB38u, set_value_by_key, Void, (Game &game, Ptr<Object_08A9CB3
         const u32 order = gt_libc_memcmp(game, text, node->entry.f0, shorter);
         loaded = order != 0u ? order : difference;
         if (signed_of(loaded) >= 0) {
-            node->entry.f4 = value;  // the delay slot of the bgezl, only when taken
+            node->entry.key = value;  // the delay slot of the bgezl, only when taken
             inserted = false;
         }
     }
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08A9CB38u, set_value_by_key, Void, (Game &game, Ptr<Object_08A9CB3
             // the delay slot of the bgtz
             if (signed_of(count) <= 0) (void)String_free_block(game, data - 0xCu);
         }
-        fresh->entry.f4 = value;
+        fresh->entry.key = value;
     }
     gt_libc_page_heap_heap_unlock(game, self + 0x4Cu);
 }
@@ -560,7 +560,7 @@ GT_FUNCTION(0x08A9DFECu, destroy_object_with_mutex_and_lists, Word, (Game &game,
     gt_core_holder_destroy(game, address_of(self->core_holder));
     destroy_list_nodes(game, self + 0x2Cu);
     free_list_nodes_3(game, address_of(self->list_head));
-    destroy_string_subtree(game, address_of(self->string_tree), self->string_tree.f8);
+    destroy_string_subtree(game, address_of(self->string_tree), self->string_tree.subtree);
     return func_08A5BB5C(game, address_of(self->method_table));
 }
 

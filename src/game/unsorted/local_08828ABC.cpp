@@ -25,7 +25,7 @@ GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u
     mRaceOperator_holder_from(game, &holder, source);
     const Ptr<Object_08828ABC_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0885BBB0> store = object->f14;
+    const Ptr<Object_0885BBB0> store = object->store;
     gt_core_holder_destroy(game, &holder);
     if (signed_of(argc) > 0) {
         const u32 argument = args->f0;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x0889E534u, Class_08CC2460_apply_blended_slot_values, Word, (Game &
     const Ptr<Object_0888233C_1> first_slot = first_index < 0 ? nullptr : address_of(owner->slots[first_index]);
     const Ptr<Object_0888233C_1> second_slot = second_index < 0 ? nullptr : address_of(owner->slots[second_index]);
     const Ptr<Object_0886FA90> block = address_of(owner->block);
-    const float weight = source->f20;
+    const float weight = source->weight;
     const u32 blended = frame.at(0u);
     reset_blend_from_source(game, blended, first_slot, second_slot, weight);
 
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0889E534u, Class_08CC2460_apply_blended_slot_values, Word, (Game &
     // Virtual slot 0 of each entry; v0 holds the table and v1 the method when the callee starts.
     const auto destroy = [&](Ptr<Object_0889E534_entry_destroy> entry) {
         const Ptr<Object_0889E534_table> table = entry->f0;
-        const u32 method = table->f0;
+        const u32 method = table->method;
         low_word_before(game, table);
         high_word_before(game, method);
         return call_address(game, method, {entry}).v0;

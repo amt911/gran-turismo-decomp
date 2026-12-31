@@ -22,7 +22,7 @@ using namespace structured;
 
 // Address of a record: table block (word at `table`) + 1000 * index + (signed byte at the block) * 0x14C + 0x38.
 GT_FUNCTION(0x088936F8u, get_race_display_record, Word, (Game &game, Ptr<Object_088936F8> table, u32 index)) {
-    const Ptr<s8> block = table->f0;
+    const Ptr<s8> block = table->display_record_block;
     const u32 tag = static_cast<u32>(*block);
     return index * 1000u + tag * 0x14Cu + block + 0x38u;
 }

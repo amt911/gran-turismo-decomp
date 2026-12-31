@@ -240,12 +240,12 @@ GT_FUNCTION(0x08AE8874u, apply_curve_modulations, Void, (Game &game, Ptr<u16> se
     for (u32 index = 0u; index < 4u; ++index) {
         const u32 record = records + index * 12u;
         const Ptr<Object_08AE87F8_record> fields = record + 0x1Au;  // the record's four signed halfwords: key, row, sum, weight
-        const s32 weight = fields->f6;
+        const s32 weight = fields->weight;
         if (weight == 0) continue;
         const float scaled = hot::psp_mul(values[index], g_curve_modulation_scale);
-        const s32 key = fields->f0;
-        const s32 sum = signed_of(static_cast<u32>(fields->f4) + truncated_word(scaled));
-        const s32 row = fields->f2;
+        const s32 key = fields->key;
+        const s32 sum = signed_of(static_cast<u32>(fields->sum) + truncated_word(scaled));
+        const s32 row = fields->row;
         const Ptr<Object_08AE8874_entry> entry = data_curve_modulation_table + static_cast<u32>((row * 129 + (sum >> 5)) * 2);
         const s32 low = entry->f0;
         const s32 high = entry->f2;
@@ -281,9 +281,9 @@ GT_FUNCTION(0x08AE8874u, apply_curve_modulations, Void, (Game &game, Ptr<u16> se
 GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE8FAC> owner, float scale)) {
     constexpr u32 kTimeScale = &g_voice_group_time_scale;
     GT_FRAME(0x70u);
-    const Ptr<Object_08AE8EAC> head = owner->f1C;
-    const Ptr<Object_08AE8FAC_table> table = address_of(owner->f10->f70);
-    const u32 mask_a = owner->f98;
+    const Ptr<Object_08AE8EAC> head = owner->head;
+    const Ptr<Object_08AE8FAC_table> table = address_of(owner->source->f70);
+    const u32 mask_a = owner->mask;
     Ptr<Object_08AE8EAC> node = static_cast<s32>(head->f8) < 0 ? nullptr : head;
     put(game, frame.at(0x20u), owner->f9C);
     if (node == 0u) return;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08AE8FACu, update_voice_groups, Void, (Game &game, Ptr<Object_08AE
         if ((flags & 0x11u) != 1u) {
             release_voice_group(game, pointer_cast<Object_08AE740C>(node));
         } else {
-            owner->fC |= (flags & 0x160u);
+            owner->flags |= (flags & 0x160u);
             float time = scale;
             if ((u16_at(game, record + 2u) & 0x400u) != 0u) {
                 const float steps = static_cast<float>(s16_at(game, record + 0x14u));
@@ -341,9 +341,9 @@ GT_FUNCTION(0x08AE9250u, update_live_voice_volumes, Void, (Game &game, float vol
     const float factor = g_live_voice_volume_factor;
     GT_FRAME(0x20u);
     for (Ptr<Object_08AE8FAC> node = head; node != 0u; node = live(node->f4)) {
-        const u32 flags = node->fC;
-        const Ptr<Object_08AE9250_sound> sound = node->f10 + 112u;
-        node->fC = flags & 0xFFFFFE9Fu;
+        const u32 flags = node->flags;
+        const Ptr<Object_08AE9250_sound> sound = node->source + 112u;
+        node->flags = flags & 0xFFFFFE9Fu;
         if ((flags & 4u) != 0u) {
             (void)merge_voice_group_flags(game, node);
             continue;
@@ -352,10 +352,10 @@ GT_FUNCTION(0x08AE9250u, update_live_voice_volumes, Void, (Game &game, float vol
         if ((sound->f2 & 1024u) != 0u)
             level = hot::psp_mul(volume, hot::psp_mul(static_cast<float>(sound->f14), factor));
         (void)update_voice_groups(game, node, level);
-        const Ptr<Object_08AE8EAC> next_sound = node->f1C;
-        node->f98 = 0u;
+        const Ptr<Object_08AE8EAC> next_sound = node->head;
+        node->mask = 0u;
         node->f9C = 0u;
-        if (live(pointer_cast<Object_08AE9250_node_live>(next_sound)) == 0u) node->fC &= ~2u;
+        if (live(pointer_cast<Object_08AE9250_node_live>(next_sound)) == 0u) node->flags &= ~2u;
     }
 }
 

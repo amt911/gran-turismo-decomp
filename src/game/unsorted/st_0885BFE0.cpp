@@ -40,7 +40,7 @@ GT_FUNCTION(0x0885D010u, set_up_race_locked, Word, (Game &game, Ptr<Object_0885B
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_0885CF00_table> vtable = self->table;
     u32 result;
-    if (vtable->f17 != 0u) result = set_up_replay_race(game, self);
+    if (vtable->use_replay_race != 0u) result = set_up_replay_race(game, self);
     else result = submit_pending_drivers(game, self);
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;
@@ -51,11 +51,11 @@ GT_FUNCTION(0x0885D010u, set_up_race_locked, Word, (Game &game, Ptr<Object_0885B
 GT_FUNCTION(0x0885D950u, assign_keyed_slot, Word, (Game &game, Ptr<Object_0885D950> self, u32 value, Ptr<Object_0885C1D0_3> extra)) {
     GT_FRAME(0x10u);
     for (u32 index = 0u; index < 2u; ++index) {
-        const Ptr<Object_0885D950_slot_address> slot_address = address_of(self->f118[index]);
-        const u32 slot = slot_address->f0;
+        const Ptr<Object_0885D950_slot_address> slot_address = address_of(self->slot_addresses[index]);
+        const u32 slot = slot_address->slot_index;
         if (slot == 0xFFFFFFFFu || slot == value) {
-            assign_from(game, address_of(self->fB8[index]), extra);
-            slot_address->f0 = value;
+            assign_from(game, address_of(self->slot_values[index]), extra);
+            slot_address->slot_index = value;
             return 1u;
         }
     }

@@ -100,7 +100,7 @@ GT_FUNCTION(0x08995794u, mScrollRange_register_members, Word, (Game &game, Ptr<O
     GT_FRAME(0x20u);
     const u32 string = frame.at(0x4u);
     const Ptr<Object_0880FA20_table> vtable = self->method_table;
-    const u32 method = vtable->f108;
+    const u32 method = vtable->registration_method;
     String_from_text(game, string, text_08CA4294, frame.at(0x1u));
     call_address(game, method, {self, string});
 

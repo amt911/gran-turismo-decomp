@@ -41,7 +41,7 @@ GT_FUNCTION(0x088E8A44u, set_mode, Void, (Game &game, Ptr<Object_088E7E94> self,
     const bool marks = mode - 4u < 2u;
     if (self->is_player == 0u) {
         const Ptr<Object_088E82AC_mirror> record = pointer_cast<Object_088E82AC_mirror>(self->attached_vector);
-        if (record != 0u && self->entry_type == 1u) record->f38 = mode;
+        if (record != 0u && self->entry_type == 1u) record->mode = mode;
     }
     self->mode = mode;
     if (marks) {
@@ -99,12 +99,12 @@ GT_FUNCTION(0x088EE010u, tick_countdown_and_send, Word, (Game &game, Ptr<Object_
     u32 left = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 counter = self->f518;
+        const u32 counter = self->counter;
         if (counter == 0u) {
             const u32 mutex = self + 0x1C8u;
-            const u32 pending = self->f548;
+            const u32 pending = self->pending_value;
             if (pending != 0xFFFFFFFFu && pending == self->f54C) {
-                const u32 selector = self->f124;
+                const u32 selector = self->selector;
                 if (selector != 0u) {
                     call_virtual(game, self, 0x64u, {self, self->f120, selector});
                 }
@@ -115,23 +115,23 @@ GT_FUNCTION(0x088EE010u, tick_countdown_and_send, Word, (Game &game, Ptr<Object_
                 self->f528 = 0u;
             }
             if (self->f529 != 0u) {
-                const u32 handler = self->f1F0;
+                const u32 handler = self->handler;
                 if (handler != 0u) {
                     call_pointer(game, handler, {static_cast<u32>(self->f178), self->f1F4});
                 }
                 self->f529 = 0u;
             }
             gt_libc_page_heap_heap_unlock(game, mutex);
-            self->f518 = 0x3Cu;
+            self->counter = 0x3Cu;
             return 0x3Cu;
         }
         left = counter - 1u;
-        self->f518 = left;
+        self->counter = left;
         if (signed_of(left) < 4) {
             process_flagged_index(game, self, static_cast<u32>(signed_of(left) % 4));
-            service_current_slot(game, self, static_cast<u32>(signed_of(self->f518) % 4));
+            service_current_slot(game, self, static_cast<u32>(signed_of(self->counter) % 4));
         }
-        const u32 odd = self->f518 & 1u;
+        const u32 odd = self->counter & 1u;
         if (odd == 0u) return odd;
     }
     if (signed_of(left) < 4) {
@@ -153,15 +153,15 @@ GT_FUNCTION(0x088EE154u, push_ring_value, Word, (Game &game, Ptr<Object_088EC56C
         }
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Object_088ECA38_kept_v1> ring = self->ring;
-        const u32 closed = ring->f1A;
+        const u32 closed = ring->closed;
         if (closed != 0u) {
         } else {
-            const u32 index = ring->f19;
-            const u32 limit = ring->f18;
+            const u32 index = ring->index;
+            const u32 limit = ring->limit;
             const u32 next = (index + 1u) & 3u;
             if (next != limit) {
-                ring->f10[index] = value;
-                ring->f19 = next;
+                ring->ring_values[index] = value;
+                ring->index = next;
             }
         }
     }

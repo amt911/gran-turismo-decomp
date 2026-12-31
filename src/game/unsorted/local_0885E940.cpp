@@ -54,7 +54,7 @@ GT_FUNCTION(0x08870870u, set_angle_and_store_euler_degrees, Void, (Game &game, P
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x10u + offset)));
     scale_vector4(game, frame.at(0u), float_of(0x42652EE0u));
     const Ptr<Object_08870870_object> object = self->fC;
-    object->f90 = word(game, frame.at(4u));
+    object->frame_word = word(game, frame.at(4u));
 }
 
 // When flag 0x200 of the word at self+0x60 is set: stores the result of 0x08A0F8C8(self) at self+0x78, then runs 0x089C1A1C with

@@ -49,10 +49,10 @@ void release_shared_string(Game &game, u32 text, u32 frame_base) {
 GT_FUNCTION(0x0886F450u, clear_two_strings, Void, (Game &game, Ptr<Object_0886F450> self)) {
     GT_FRAME(0x30u);
     put(game, frame.at(8u), table_shared_text);
-    swap_string_data(game, frame.at(8u), address_of(self->f70->f130));
+    swap_string_data(game, frame.at(8u), address_of(self->owner->f130));
     release_shared_string(game, word(game, frame.at(8u)), frame.at(1u));
     put(game, frame.at(4u), table_shared_text);
-    swap_string_data(game, frame.at(4u), self->f70 + 0x134u);
+    swap_string_data(game, frame.at(4u), self->owner + 0x134u);
     release_shared_string(game, word(game, frame.at(4u)), frame.at(0u));
 }
 
@@ -64,20 +64,20 @@ GT_FUNCTION(0x0889D984u, create_locked_list, Word, (Game &game, Ptr<Object_0889D
     u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_0889D984_object> object = static_cast<u32>(operator_new(game, 0x34u));
-    LightMutex_create(game, address_of(object->f0));
-    object->f0.channel.f4 = count;
-    object->f0.channel.waiters = 0u;
-    object->f0.channel.head = 0u;  // the lock call's delay slot: before the lock
+    LightMutex_create(game, address_of(object->mutex));
+    object->mutex.channel.f4 = count;
+    object->mutex.channel.waiters = 0u;
+    object->mutex.channel.head = 0u;  // the lock call's delay slot: before the lock
     gt_libc_page_heap_heap_lock(game, object);
-    const u32 entries = object->f0.channel.f4;
+    const u32 entries = object->mutex.channel.f4;
     if (entries != 0u) {
         const u32 allocated = static_cast<u32>(operator_new_array(game, entries << 3u));
-        object->f0.channel.waiters = allocated;
+        object->mutex.channel.waiters = allocated;
     }
     gt_libc_page_heap_heap_unlock(game, object);
     out->f0 = object;
     (void)(result = singleton_once(game, &g_locked_callback_list_is_ready, &g_locked_callback_list, methods_08CC23F0));
-    out->f4 = &g_locked_callback_list;
+    out->locked_callback_list = &g_locked_callback_list;
     return result;
 }
 

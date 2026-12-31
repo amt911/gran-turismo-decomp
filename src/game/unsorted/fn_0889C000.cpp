@@ -23,10 +23,10 @@ using namespace structured;
 // True when flag bit 0 is set, or the two points at +0x60 and +0x6C are equal.
 GT_FUNCTION(0x0889D240u, is_flagged_or_points_equal, Word, (Game &game, Ptr<Object_0889D240> self)) {
     u32 result = 1u;
-    if ((self->f0 & 1u) == 0u) {
-        if (!(self->f60 == self->f6C) ||
-            !(self->f64 == self->f70) ||
-            !(self->f68 == self->f74))
+    if ((self->flags & 1u) == 0u) {
+        if (!(self->point_x == self->other_point_x) ||
+            !(self->point_y == self->other_point_y) ||
+            !(self->point_z == self->other_point_z))
             result = 0u;
     }
     return result;
@@ -52,13 +52,13 @@ GT_FUNCTION(0x0889D2A8u, get_kind_category, Word, (Game &game, Ptr<Object_0889D2
 
 // Copies an RGB triple from a0+0x64 into a1 with alpha 0.
 GT_FUNCTION(0x0889D30Cu, get_color, Word, (Game &game, Ptr<Object_0889D30C> self, Ptr<Object_0889D30C_1> out)) {
-    const u8 red = self->f64;
-    out->f0 = red;
-    const u8 green = self->f65;
-    out->f1 = green;
-    const u8 blue = self->f66;
+    const u8 red = self->red;
+    out->red = red;
+    const u8 green = self->green;
+    out->green = green;
+    const u8 blue = self->blue;
     out->f3 = 0u;
-    out->f2 = blue;
+    out->blue = blue;
     return out;
 }
 
@@ -75,75 +75,75 @@ GT_FUNCTION(0x0889D338u, relocate_moved_object_pointers, Void, (Game &game, Ptr<
     };
     for (const u32 offset : {0x1Cu, 0x24u, 0x2Cu, 0x34u, 0x3Cu, 0x44u, 0x4Cu}) relocate(object, offset);
 
-    Ptr<Object_0889D338_node> node = object->f50;
+    Ptr<Object_0889D338_node> node = object->node;
     if (node != 0u) {
         if (!(node < threshold)) {
-            object->f50 = delta + node;
+            object->node = delta + node;
             node = delta + node;
         }
-        Ptr<Object_0889D338_chain> inner = node->fEC;
+        Ptr<Object_0889D338_chain> inner = node->inner_chain;
         if (inner != 0u) {
             if (!(inner < threshold)) {
-                node->fEC = delta + inner;
-                node = object->f50;
+                node->inner_chain = delta + inner;
+                node = object->node;
             }
-            Ptr<Object_0889D338_chain> chain = node->fEC;
+            Ptr<Object_0889D338_chain> chain = node->inner_chain;
             for (const u32 offset : {0x08u, 0x10u, 0x18u}) {
                 const u32 value = word(game, chain + offset);
                 if (!(value < threshold)) {
                     put(game, chain + offset, delta + value);
-                    node = object->f50;
-                    chain = node->fEC;
+                    node = object->node;
+                    chain = node->inner_chain;
                 }
             }
-            const u32 last = chain->f20;
-            if (!(last < threshold)) chain->f20 = delta + last;
+            const u32 last = chain->last;
+            if (!(last < threshold)) chain->last = delta + last;
         }
     }
 
     relocate(object, 0x54u);
     relocate(object, 0x60u);
 
-    const Ptr<Object_0889D338_slot> table = object->f9C;
+    const Ptr<Object_0889D338_slot> table = object->slot_table;
     if (table != 0u && !(table < threshold)) {
-        object->f9C = delta + table;
+        object->slot_table = delta + table;
         // The count is read again after every entry: a relocated word can be the count itself.
-        bool more = signed_of(object->f98) > 0;
+        bool more = signed_of(object->count) > 0;
         for (u32 i = 0u; more; ++i) {
-            const Ptr<Object_0889D338_slot> slot = object->f9C + i * 4u;
+            const Ptr<Object_0889D338_slot> slot = object->slot_table + i * 4u;
             const u32 value = slot->f0;
             if (!(value < threshold)) slot->f0 = delta + value;
-            const Ptr<Object_0889D338_entry> entry = object->f9C[i].f0;
+            const Ptr<Object_0889D338_entry> entry = object->slot_table[i].f0;
             const u32 field = entry->f4;
             if (!(field < threshold)) entry->f4 = delta + field;
-            more = static_cast<s32>(i + 1u) < signed_of(object->f98);
+            more = static_cast<s32>(i + 1u) < signed_of(object->count);
         }
     }
 
-    const Ptr<Object_0889D338_cursor> list = object->fA0;
+    const Ptr<Object_0889D338_cursor> list = object->cursor_list;
     if (list != 0u) {
         // Unlike +0x9C, a list below the threshold is not moved but is still walked.
-        if (!(list < threshold)) object->fA0 = delta + list;
-        Ptr<Object_0889D338_cursor> cursor = object->fA0;
-        const Ptr<Object_0889D338_head> head = cursor->f4;
+        if (!(list < threshold)) object->cursor_list = delta + list;
+        Ptr<Object_0889D338_cursor> cursor = object->cursor_list;
+        const Ptr<Object_0889D338_head> head = cursor->head;
         if (!(head < threshold)) {
-            cursor->f4 = delta + head;
-            cursor = object->fA0;
-            bool more = signed_of(cursor->f0) > 0;
+            cursor->head = delta + head;
+            cursor = object->cursor_list;
+            bool more = signed_of(cursor->count) > 0;
             for (u32 i = 0u; more; ++i) {
-                const Ptr<Object_0889D338_head> slot = cursor->f4 + i * 4u;
+                const Ptr<Object_0889D338_head> slot = cursor->head + i * 4u;
                 const u32 value = slot->f0;
                 if (!(value < threshold)) {
                     slot->f0 = delta + value;
-                    cursor = object->fA0;
+                    cursor = object->cursor_list;
                 }
-                const Ptr<Object_0889D338_entry_v2> entry = cursor->f4[i].f0;
+                const Ptr<Object_0889D338_entry_v2> entry = cursor->head[i].f0;
                 const u32 field = entry->f4;
                 if (!(field < threshold)) {
                     entry->f4 = delta + field;
-                    cursor = object->fA0;
+                    cursor = object->cursor_list;
                 }
-                more = static_cast<s32>(i + 1u) < signed_of(cursor->f0);
+                more = static_cast<s32>(i + 1u) < signed_of(cursor->count);
             }
         }
     }
@@ -153,13 +153,13 @@ GT_FUNCTION(0x0889D338u, relocate_moved_object_pointers, Void, (Game &game, Ptr<
 // +0x28 of the object holder points at — the count at +0x30 is re-read after each call and the array base too — then
 // 0x08B3457C on it (a tail call).
 GT_FUNCTION(0x0889D6B8u, invoke_callbacks_locked, Word, (Game &game, Ptr<Object_0889D6B8> holder, u32 argument_value)) {
-    const Ptr<Object_0889D6B8_self> self = holder->f0;
+    const Ptr<Object_0889D6B8_self> self = holder->self;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
-    for (u32 index = 0u; index < self->f30; ++index) {
-        const Ptr<Object_0889D6B8_slot> slot = self->f28 + (index << 3u);
-        const u32 handler_argument = slot->f0;
-        const u32 handler = slot->f4;
+    for (u32 index = 0u; index < self->slot_count; ++index) {
+        const Ptr<Object_0889D6B8_slot> slot = self->slots + (index << 3u);
+        const u32 handler_argument = slot->handler_argument;
+        const u32 handler = slot->handler;
         low_word_before(game, slot); call_address(game, handler, {handler_argument, argument_value});
     }
     frame.close();
@@ -174,11 +174,11 @@ GT_FUNCTION(0x0889D8A0u, append_callback_pair, Void, (Game &game, Ptr<Object_088
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, object);
     }
-    const u32 count = object->f0.channel.head;
-    const u32 capacity = object->f0.channel.f4;
+    const u32 count = object->channel.channel.head;
+    const u32 capacity = object->channel.channel.f4;
     if (count < capacity) {
-        object->f0.channel.head = count + 1u;
-        const Ptr<Object_0889D8A0_slot> slot = object->f0.channel.waiters + (count << 3);
+        object->channel.channel.head = count + 1u;
+        const Ptr<Object_0889D8A0_slot> slot = object->channel.channel.waiters + (count << 3);
         slot->f4 = b;
         slot->f0 = a;
     }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0889DD0Cu, func_0889DD0C, Word, (Game &, u32 self)) {
 // held at +0x28 is set.
 GT_FUNCTION(0x0889DD14u, Class_08CC2420_test_member_null_and_flag, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
     u32 result = 0u;
-    if (self->f24.f0->f0.node.f0 == 0u) {
+    if (self->f24.user->lock.node.f0 == 0u) {
         GT_FRAME(0x10u);
         result = func_08899E34(game, address_of(self->f28)) != 0u ? 1u : 0u;
     }
@@ -292,10 +292,10 @@ GT_FUNCTION(0x0889DDE8u, Class_08CC2420_get_vector, Void, (Game &game, Ptr<Objec
     const float y = source->y;
     const float z = source->z;
     const float w = source->w;
-    dest->f0 = bits_of(x);
-    dest->f4 = bits_of(y);
-    dest->f8 = bits_of(z);
-    dest->fC = bits_of(w);
+    dest->x = bits_of(x);
+    dest->y = bits_of(y);
+    dest->z = bits_of(z);
+    dest->w = bits_of(w);
 }
 
 GT_FUNCTION(0x0889DE10u, func_0889DE10, Void, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_0889DDE8_1> dest)) {
@@ -364,7 +364,7 @@ GT_FUNCTION(0x0889F3A8u, capture_values_from_source, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x70u);
     read_values_and_flags(game, self, source);
     const auto get = [&](u32 slot) { return call_virtual(game, source, slot, {source}); };
-    const auto get_table = [&](u32 slot) { return call_virtual(game, source, slot, {source, source->f0}); };
+    const auto get_table = [&](u32 slot) { return call_virtual(game, source, slot, {source, source->vtable}); };
     const auto method = [&](u32 object, u32 slot, std::initializer_list<u32> arguments) {
         return call_virtual(game, object, slot, arguments);
     };
@@ -470,7 +470,7 @@ GT_FUNCTION(0x0889F3A8u, capture_values_from_source, Void, (Game &game, Ptr<Obje
     }
     put8(game, self + 0xAC0u, get(0x100u).v0);
     method(source, 0x8Cu, {source, self + 0xA0u});
-    method(source, 0x110u, {source, self + 0xA78u, source->f0});
+    method(source, 0x110u, {source, self + 0xA78u, source->vtable});
     if (extended == 0u) return;
     insert(address_of(self->fAC0), get(0x108u).v0, 8u, 24u);
     self->fAC4 = get_table(0x10Cu).v0;
@@ -506,15 +506,15 @@ GT_FUNCTION(0x0889FCB4u, Class_08CC2590_is_either_flag_bit1_set, Word, (Game &ga
 
 // Gives the negated view axis in a1 and the position (with a zero middle) in a2.
 GT_FUNCTION(0x0889FCE8u, Class_08CC2590_get_view_axis_and_position, Void, (Game &game, Ptr<Object_0889FC80> self, Ptr<Object_0889FCE8_1> axis, Ptr<Object_0889FCE8_2> position)) {
-    axis->f0 = self->left_object->f98 ^ 0x80000000u;
-    axis->f4 = self->left_object->f9C ^ 0x80000000u;
-    axis->f8 = self->left_object->f90 ^ 0x80000000u;
+    axis->x = self->left_object->f98 ^ 0x80000000u;
+    axis->y = self->left_object->f9C ^ 0x80000000u;
+    axis->z = self->left_object->f90 ^ 0x80000000u;
     const u32 x = self->left_object->f98;
-    position->f4 = 0u;
-    position->f0 = x;
+    position->y = 0u;
+    position->x = x;
     const Ptr<Object_088A09DC_1> object = self->left_object;
     const u32 z = object->view_z;
-    position->f8 = z;
+    position->z = z;
 }
 
 // Bit field of a word in the object at self+0x8.
@@ -753,12 +753,12 @@ GT_FUNCTION(0x0889FFDCu, Class_08CC2590_get_blended_six_floats, Void, (Game &gam
     const float sum_3 = (std::isnan(first_3) ? std::bit_cast<float>(std::bit_cast<u32>(first_3) | 0x00400000u) : first_3 + second_3);
     const float sum_4 = (std::isnan(first_4) ? std::bit_cast<float>(std::bit_cast<u32>(first_4) | 0x00400000u) : first_4 + second_4);
     const float sum_5 = (std::isnan(first_5) ? std::bit_cast<float>(std::bit_cast<u32>(first_5) | 0x00400000u) : first_5 + second_5);
-    out->f0 = sum_0;
-    out->f14 = sum_5;
-    out->f4 = sum_1;
-    out->f8 = sum_2;
-    out->fC = sum_3;
-    out->f10 = sum_4;
+    out->sum_0 = sum_0;
+    out->sum_5 = sum_5;
+    out->sum_1 = sum_1;
+    out->sum_2 = sum_2;
+    out->sum_3 = sum_3;
+    out->sum_4 = sum_4;
 }
 
 } // namespace gt::game

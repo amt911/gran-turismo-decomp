@@ -163,7 +163,7 @@ GT_FUNCTION(0x089D9080u, mInterpolator_register_members, Word, (Game &game, Ptr<
     GT_LOCAL(Object_08C0491C_2, local_40, 0x40u);
     GT_LOCAL(Object_08C05354_2, local_48, 0x48u);
     GT_LOCAL(Object_08C0491C_2, local_50, 0x50u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, &local_4, text_08CA72D4, frame.at(0x1u));
     call_pointer(game, method, {object, address_of(local_4)});
     release_name(game, address_of(local_4), frame.at(0x0u));

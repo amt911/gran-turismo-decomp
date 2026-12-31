@@ -88,10 +88,10 @@ GT_FUNCTION(0x08C339E8u, insert_text_node_3, Word, (Game &game, Ptr<Object_08C33
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> header = address_of(tree->f4);
+    const Ptr<Object_08B5F174> header = address_of(tree->header);
     bool insert_left = true;
     if (left == 0u && parent != header) {
-        const Ptr<Object_08838DA8_1> text = holder->f0;
+        const Ptr<Object_08838DA8_1> text = holder->text;
         const Ptr<Object_08838DA8_1> parent_text = parent->entry.f0;
         const u32 length = word(game, text - 0xCu);
         const u32 parent_length = word(game, parent_text - 0xCu);
@@ -105,11 +105,11 @@ GT_FUNCTION(0x08C339E8u, insert_text_node_3, Word, (Game &game, Ptr<Object_08C33
     const Ptr<Object_08B5F174> made = allocate_memory(game, 0x18u, 4u);
     const Ptr<Object_08C339E8_part> part = made + 0x10u;
     if (part != 0u) {
-        String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
+        String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->text));
         part->f4 = holder->f4;
     }
     tree_insert_and_rebalance(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);
-    tree->f4.entry.f0 += 1u;
+    tree->header.entry.f0 += 1u;
     return made;
 }
 
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C34990u, insert_node_by_key_and_text, Word, (Game &game, Ptr<Obj
     bool insert_left = true;
     if (left == 0u && parent != header) {
         const u32 key = holder->key;
-        const Ptr<Object_08A5D460> parent_key = parent->entry.f4;
+        const Ptr<Object_08A5D460> parent_key = parent->entry.key;
         if (key >= parent_key) {
             if (parent_key < key) {
                 insert_left = false;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08C34990u, insert_node_by_key_and_text, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08C34990_part> part = address_of(made->entry);
     if (part != 0u) {
         String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->text));
-        part->f4 = holder->key;
+        part->key = holder->key;
         part->f8 = holder->f8;
     }
     tree_insert_and_rebalance(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);

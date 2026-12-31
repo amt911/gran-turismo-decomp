@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A87558u, hFunctionObject_register_members, Word, (Game &game, Pt
     GT_LOCAL(Object_08C2A53C_2, local_10, 0x10u);
     const u32 text = frame.at(0x4u);
     const Ptr<Object_0880FA20_table> table = object->method_table;
-    const u32 method = table->f108;
+    const u32 method = table->registration_method;
     String_from_text(game, text, text_08CB194C, frame.at(0x1u));
     call_address(game, method, {object, text});
     release_text_099(game.rt, game.ctx, word(game, text), frame.at(0x0u));

@@ -397,7 +397,7 @@ GT_FUNCTION(0x089BD8ECu, load_external_node, Void, (Game &game, Ptr<Object_08968
 GT_FUNCTION(0x089BE4BCu, mNode_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x60u);
     const u32 name = frame.at(0x4u);
-    const u32 name_method = object->method_table->f108;
+    const u32 name_method = object->method_table->registration_method;
     String_from_text(game, name, text_08CA5CB0, frame.at(0x1u));
     call_address(game, name_method, {object, name});
     const u32 text = word(game, name);
@@ -667,7 +667,7 @@ GT_FUNCTION(0x089BEF60u, mMovieFace_draw_movie_frame, Word, (Game &game, Ptr<Obj
     bits(local_10.x) = 0u;
     bits(local_10.y) = 0u;
     high_word_before(game, table);
-    call_pointer(game, table->f114, {other});
+    call_pointer(game, table->draw_callback, {other});
     draw_rectangles_in_columns(game, other, &local_20, &local_10);
     call_virtual(game, other, 0x114u, {other});
     clear_state_fields(game, other);

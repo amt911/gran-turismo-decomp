@@ -59,7 +59,7 @@ using namespace st_089B34B0;
 GT_FUNCTION(0x089B34B0u, set_flag_on_list_nodes, Void, (Game &game, Ptr<Object_089B34B0> object, u32 flag_word)) {
     GT_FRAME(0x10u);
     const u32 flag = flag_word & 0xFFu;
-    for (Ptr<Object_08BFD1D0> node = object->fF4; node != 0u; node = node->f54) {
+    for (Ptr<Object_08BFD1D0> node = object->fF4; node != 0u; node = node->next) {
         func_08BFD1D0(game, node, flag);
     }
 }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B34B0u, set_flag_on_list_nodes, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, name, text_08CA567C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
@@ -116,7 +116,7 @@ GT_FUNCTION(0x089B439Cu, load_and_set_held_object, Word, (Game &game, Ptr<Object
     release_string_348(game.rt, game.ctx, text, frame.at(0u));
     set_and_define_held_object(game, owner, &holder);
     func_08966040(game, pointer_cast<Object_08966040>(owner), 2u);
-    const Ptr<Object_089B439C_first> first = holder.f0;
+    const Ptr<Object_089B439C_first> first = holder.held_object;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089B439C_vtable> vtable = first->f0;
     low_word_before(game, vtable);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089B439Cu, load_and_set_held_object, Word, (Game &game, Ptr<Object
     if (second == 0u) gt_core_null_object_check(game);
     register_children_by_path(game, second, address_of(holder));
     gt_core_holder_destroy(game, &second_holder);
-    return gt_core_holder_destroy(game, &holder.f0);
+    return gt_core_holder_destroy(game, &holder.held_object);
 }
 
 // (output string, object, container): joins the object's name plus a separator with the string at +0x130 of the
@@ -230,7 +230,7 @@ GT_FUNCTION(0x089B88A4u, init_or_destroy_static_lock, Word, (Game &game, u32 pha
 GT_FUNCTION(0x089B99E4u, mNodeGroup_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
-    const u32 method = object->method_table->f108;
+    const u32 method = object->method_table->registration_method;
     String_from_text(game, name, text_08CA5B6C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
@@ -254,14 +254,14 @@ GT_FUNCTION(0x089BA9E4u, set_weak_references_recursive, Void, (Game &game, Ptr<O
     Ptr<Object_089BA9E4_list> list = node->list;
     Ptr<Object_089BA9E4_other_list> other_list = other->f44;
     while (list != 0u) {
-        Ptr<Object_089BA708> child = list->fC;
+        Ptr<Object_089BA708> child = list->first_child;
         Ptr<Object_089BA9E4_1> other_child = other_list->fC;
         while (child != 0u) {
             set_weak_references_recursive(game, child, other_child);
             child = child->next_child;
             other_child = other_child->f54;
         }
-        list = list->f18;
+        list = list->next;
         other_list = other_list->f18;
     }
 }

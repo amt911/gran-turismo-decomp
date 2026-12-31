@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C28918u, insert_string_pair_node, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08B5F2B8_1> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {
         Holder_copy_3(game, node + 0x10u, pointer_cast<u32>(value));
-        Holder_copy_3(game, node + 0x14u, address_of(value->f4));
+        Holder_copy_3(game, node + 0x14u, address_of(value->holder));
     }
     tree_insert_and_rebalance(game, left, node, parent, header);
     map->tree_header.entry.f0 += 1u;

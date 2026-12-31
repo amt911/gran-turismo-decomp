@@ -740,13 +740,13 @@ GT_FUNCTION(0x08AD5624u, is_handle_flag_set, Word, (Game &game, Ptr<Object_08AD5
 // stop_and_forget_slot(this, flag): stop_active_slot(the handle at +0x10, !flag) and forgets the handle (-1).
 GT_FUNCTION(0x08AD5658u, stop_and_forget_slot, Word, (Game &game, Ptr<Object_08AD5658> self, u32 flag)) {
     const u32 inverted = (flag & 0xFFu) ^ 1u;
-    const u32 handle = self->f10;
+    const u32 handle = self->handle;
     if (static_cast<s32>(handle) < 0) return handle;
     {
         GT_FRAME(0x10u);
         (void)stop_active_slot(game, handle, inverted);
     }
-    self->f10 = 0xFFFFFFFFu;
+    self->handle = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 
@@ -783,7 +783,7 @@ GT_FUNCTION(0x08AD572Cu, play_requested_sound, Void, (Game &game, Ptr<Object_08A
 
 // Picks the handler by the counter at +0x10 and the float at +0x1C.
 GT_FUNCTION(0x08AD57F8u, dispatch_by_counter_and_float, Void, (Game &game, Ptr<Object_08AD57F8> self, Ptr<Object_08AC960C_1>, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
-    const u32 count = self->f10;
+    const u32 count = self->count;
     u32 handler = 0x08AD572Cu;
     if (static_cast<s32>(count) >= 0) {
         handler = self->f1C == 0.0f ? 0x08AD5658u : 0x08AD56ACu;
@@ -943,7 +943,7 @@ GT_FUNCTION(0x08AD5ED8u, call_virtual_30_if_object, Word, (Game &game, Ptr<Objec
     u32 result = 0u;
     if (object != 0u) {
         GT_FRAME(0x10u);
-        result = call_pointer(game, object->f0->f30, {object, x}).v0;
+        result = call_pointer(game, object->method_table->f30, {object, x}).v0;
     }
     return result;
 }
@@ -1370,7 +1370,7 @@ GT_FUNCTION(0x08AD7354u, func_08AD7354, Void, (Game &game, Ptr<Object_08AD733C> 
 
 // Scales the second float argument by the field at +0x14 and forwards.
 GT_FUNCTION(0x08AD7460u, func_08AD7460, Word, (Game &game, Ptr<Object_08AD735C> self, float gain, float angle, float divisor, float level)) {
-    const float angle_scale = self->f14;
+    const float angle_scale = self->angle_scale;
     const float scaled_angle = hot::psp_mul(angle_scale, angle);
     return compute_high_shelf_coefficients(game, self, gain, scaled_angle, divisor, level);
 }
@@ -1388,17 +1388,17 @@ GT_FUNCTION(0x08AD746Cu, compute_first_order_lowpass, Word, (Game &game, Ptr<Obj
     const float inverse = 1.0f / denominator;
     scale = hot::psp_mul(scale, inverse);
     const float side = hot::psp_mul(first, scale);
-    out->f10 = hot::psp_mul(inverse, 0.0f);
-    out->f4 = side;
-    out->f8 = hot::psp_mul(scale, 0.0f);
-    out->fC = hot::psp_mul(difference, inverse);
-    out->f0 = side;
+    out->fifth_coefficient = hot::psp_mul(inverse, 0.0f);
+    out->second_coefficient = side;
+    out->third_coefficient = hot::psp_mul(scale, 0.0f);
+    out->fourth_coefficient = hot::psp_mul(difference, inverse);
+    out->first_coefficient = side;
     return result;
 }
 
 // Calls 0x08AD746C with `second` multiplied by the object's factor at f14.
 GT_FUNCTION(0x08AD74F8u, func_08AD74F8, Word, (Game &game, Ptr<Object_08AD746C> out, float scale, float second)) {
-    const float factor = out->f14;
+    const float factor = out->factor;
     const float scaled_second = hot::psp_mul(factor, second);
     return compute_first_order_lowpass(game, out, scale, scaled_second);
 }
@@ -1417,17 +1417,17 @@ GT_FUNCTION(0x08AD7504u, compute_first_order_highpass, Word, (Game &game, Ptr<Ob
     const float negated = -side;
     const float inverse = 1.0f / denominator;
     scale = hot::psp_mul(scale, inverse);
-    out->f10 = hot::psp_mul(inverse, 0.0f);
-    out->f0 = hot::psp_mul(side, scale);
-    out->f4 = hot::psp_mul(negated, scale);
-    out->f8 = hot::psp_mul(scale, 0.0f);
-    out->fC = hot::psp_mul(difference, inverse);
+    out->fifth_coefficient = hot::psp_mul(inverse, 0.0f);
+    out->first_coefficient = hot::psp_mul(side, scale);
+    out->second_coefficient = hot::psp_mul(negated, scale);
+    out->third_coefficient = hot::psp_mul(scale, 0.0f);
+    out->fourth_coefficient = hot::psp_mul(difference, inverse);
     return result;
 }
 
 // Calls 0x08AD7504 with `second` multiplied by the object's factor at f14.
 GT_FUNCTION(0x08AD759Cu, func_08AD759C, Word, (Game &game, Ptr<Object_08AD7504> out, float scale, float second)) {
-    const float factor = out->f14;
+    const float factor = out->factor;
     const float scaled_second = hot::psp_mul(factor, second);
     return compute_first_order_highpass(game, out, scale, scaled_second);
 }
@@ -1448,17 +1448,17 @@ GT_FUNCTION(0x08AD75A8u, compute_lowpass_biquad, Word, (Game &game, Ptr<Object_0
     const float inverse = 1.0f / sum;
     scale = hot::psp_mul(scale, inverse);
     const float edge = hot::psp_mul(half_complement, scale);
-    out->f10 = hot::psp_mul(difference, inverse);
-    out->f4 = hot::psp_mul(complement, scale);
-    out->f8 = edge;
-    out->fC = hot::psp_mul(doubled, inverse);
-    out->f0 = edge;
+    out->fifth_coefficient = hot::psp_mul(difference, inverse);
+    out->second_coefficient = hot::psp_mul(complement, scale);
+    out->third_coefficient = edge;
+    out->fourth_coefficient = hot::psp_mul(doubled, inverse);
+    out->first_coefficient = edge;
     return result;
 }
 
 // Calls 0x08AD75A8 with `angle` multiplied by the object's factor at f14.
 GT_FUNCTION(0x08AD7658u, func_08AD7658, Word, (Game &game, Ptr<Object_08AD75A8> out, float scale, float angle, float divisor)) {
-    const float factor = out->f14;
+    const float factor = out->factor;
     const float scaled_angle = hot::psp_mul(factor, angle);
     return compute_lowpass_biquad(game, out, scale, scaled_angle, divisor);
 }
@@ -1479,17 +1479,17 @@ GT_FUNCTION(0x08AD7664u, compute_highpass_biquad, Word, (Game &game, Ptr<Object_
     const float inverse = 1.0f / sum;
     scale = hot::psp_mul(scale, inverse);
     const float edge = hot::psp_mul(half_sum, scale);
-    out->f10 = hot::psp_mul(difference, inverse);
-    out->f4 = hot::psp_mul(negated_sum, scale);
-    out->f8 = edge;
-    out->fC = hot::psp_mul(doubled, inverse);
-    out->f0 = edge;
+    out->fifth_coefficient = hot::psp_mul(difference, inverse);
+    out->second_coefficient = hot::psp_mul(negated_sum, scale);
+    out->third_coefficient = edge;
+    out->fourth_coefficient = hot::psp_mul(doubled, inverse);
+    out->first_coefficient = edge;
     return result;
 }
 
 // Calls 0x08AD7664 with `angle` multiplied by the object's factor at f14.
 GT_FUNCTION(0x08AD7724u, func_08AD7724, Word, (Game &game, Ptr<Object_08AD7664> out, float scale, float angle, float divisor)) {
-    const float factor = out->f14;
+    const float factor = out->factor;
     const float scaled_angle = hot::psp_mul(factor, angle);
     return compute_highpass_biquad(game, out, scale, scaled_angle, divisor);
 }
@@ -1506,17 +1506,17 @@ GT_FUNCTION(0x08AD7730u, compute_bandpass_coefficients, Word, (Game &game, Ptr<O
     const float negated = -ratio;
     const float inverse = 1.0f / sum;
     scale = hot::psp_mul(scale, inverse);
-    out->f10 = hot::psp_mul(difference, inverse);
-    out->f0 = hot::psp_mul(ratio, scale);
-    out->f4 = hot::psp_mul(scale, 0.0f);
-    out->f8 = hot::psp_mul(negated, scale);
-    out->fC = hot::psp_mul(doubled, inverse);
+    out->fifth_coefficient = hot::psp_mul(difference, inverse);
+    out->first_coefficient = hot::psp_mul(ratio, scale);
+    out->second_coefficient = hot::psp_mul(scale, 0.0f);
+    out->third_coefficient = hot::psp_mul(negated, scale);
+    out->fourth_coefficient = hot::psp_mul(doubled, inverse);
     return result;
 }
 
 // Calls 0x08AD7730 with `angle` multiplied by the object's factor at f14.
 GT_FUNCTION(0x08AD77E4u, func_08AD77E4, Word, (Game &game, Ptr<Object_08AD7730> out, float scale, float angle, float divisor)) {
-    const float factor = out->f14;
+    const float factor = out->factor;
     const float scaled_angle = hot::psp_mul(factor, angle);
     return compute_bandpass_coefficients(game, out, scale, scaled_angle, divisor);
 }
@@ -1540,17 +1540,17 @@ GT_FUNCTION(0x08AD7938u, compute_notch_coefficients, Word, (Game &game, Ptr<Obje
     const float difference = 1.0f - ratio;
     const float inverse = 1.0f / sum;
     scale = hot::psp_mul(scale, inverse);
-    out->f10 = hot::psp_mul(difference, inverse);
-    out->f4 = hot::psp_mul(doubled, scale);
-    out->f8 = scale;
-    out->fC = hot::psp_mul(doubled, inverse);
-    out->f0 = scale;
+    out->fifth_coefficient = hot::psp_mul(difference, inverse);
+    out->second_coefficient = hot::psp_mul(doubled, scale);
+    out->third_coefficient = scale;
+    out->fourth_coefficient = hot::psp_mul(doubled, inverse);
+    out->first_coefficient = scale;
     return result;
 }
 
 // Calls 0x08AD7938 with `second` multiplied by the object's factor at f14.
 GT_FUNCTION(0x08AD79DCu, func_08AD79DC, Word, (Game &game, Ptr<Object_08AD7938> out, float scale, float second, float divisor)) {
-    const float factor = out->f14;
+    const float factor = out->factor;
     const float scaled_second = hot::psp_mul(factor, second);
     return compute_notch_coefficients(game, out, scale, scaled_second, divisor);
 }
@@ -1567,31 +1567,31 @@ GT_FUNCTION(0x08AD79E8u, compute_allpass_coefficients, Word, (Game &game, Ptr<Ob
     const float difference = 1.0f - ratio;
     const float inverse = 1.0f / sum;
     scale = hot::psp_mul(scale, inverse);
-    out->f10 = hot::psp_mul(difference, inverse);
-    out->f0 = hot::psp_mul(difference, scale);
-    out->f4 = hot::psp_mul(doubled, scale);
-    out->f8 = hot::psp_mul(sum, scale);
-    out->fC = hot::psp_mul(doubled, inverse);
+    out->fifth_coefficient = hot::psp_mul(difference, inverse);
+    out->first_coefficient = hot::psp_mul(difference, scale);
+    out->second_coefficient = hot::psp_mul(doubled, scale);
+    out->third_coefficient = hot::psp_mul(sum, scale);
+    out->fourth_coefficient = hot::psp_mul(doubled, inverse);
     return result;
 }
 
 // Calls 0x08AD79E8 with `angle` multiplied by the object's factor at f14.
 GT_FUNCTION(0x08AD7A94u, func_08AD7A94, Word, (Game &game, Ptr<Object_08AD79E8> out, float scale, float angle, float divisor)) {
-    const float factor = out->f14;
+    const float factor = out->factor;
     const float scaled_angle = hot::psp_mul(factor, angle);
     return compute_allpass_coefficients(game, out, scale, scaled_angle, divisor);
 }
 
 // Scales the angle by the float at self+0x14 and tail-calls 0x08AD7AA0.
 GT_FUNCTION(0x08AD7B84u, func_08AD7B84, Word, (Game &game, Ptr<Object_08AD7AA0> self, float gain, float angle, float divisor, float ratio)) {
-    const float angle_scale = self->f14;
+    const float angle_scale = self->angle_scale;
     const float scaled_angle = hot::psp_mul(angle_scale, angle);
     return compute_peaking_coefficients(game, self, gain, scaled_angle, divisor, ratio);
 }
 
 // Scales the angle by the float at self+0x14 and tail-calls 0x08AD7B90.
 GT_FUNCTION(0x08AD7C94u, func_08AD7C94, Word, (Game &game, Ptr<Object_08AD7B90> self, float gain, float angle, float divisor, float level)) {
-    const float angle_scale = self->f14;
+    const float angle_scale = self->angle_scale;
     const float scaled_angle = hot::psp_mul(angle_scale, angle);
     return compute_low_shelf_coefficients(game, self, gain, scaled_angle, divisor, level);
 }
@@ -1634,8 +1634,8 @@ GT_FUNCTION(0x08AD7E18u, Class_08CD6FC8_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08AD7EB0u, compute_crossfade_amplitude, Void, (Game &game, Ptr<Object_08AD7E28> object, u32 side, s32 value)) {
     const Ptr<Object_08AD7E28_entry> own = object + side * 16u + 4u;
     const Ptr<Object_08AD7EB0_other_side> other_side = object + (1u - side) * 16u;
-    const s32 own_index = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(own->f5)))));
-    const s32 other_index = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(other_side->f4.f5)))));
+    const s32 own_index = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(own->next_index)))));
+    const s32 other_index = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(other_side->f4.next_index)))));
     const Ptr<Object_08AD7E28_record> table = object->record_table;
     const Ptr<Object_08AD7E28_record> other_record = table + (static_cast<u32>(other_index) << 4);
     const Ptr<Object_08AD7E28_record> record = table + (static_cast<u32>(own_index) << 4);
@@ -1644,15 +1644,15 @@ GT_FUNCTION(0x08AD7EB0u, compute_crossfade_amplitude, Void, (Game &game, Ptr<Obj
     if (!(other_index < 0)) {
         bool have_ratio = false;
         float ratio = 0.0f;
-        const s32 own_start = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(record->f2))));
+        const s32 own_start = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(record->start_level))));
         if (value < own_start) {
-            const s32 other_end = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(other_record->f4))));
+            const s32 other_end = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(other_record->end_level))));
             ratio = static_cast<float>(value - other_end) / static_cast<float>(own_start - other_end);
             have_ratio = true;
         } else {
-            const s32 own_end = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(record->f4))));
+            const s32 own_end = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(record->end_level))));
             if (own_end < value) {
-                const s32 other_start = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(other_record->f2))));
+                const s32 other_start = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(other_record->start_level))));
                 ratio = static_cast<float>(other_start - value) / static_cast<float>(other_start - own_end);
                 have_ratio = true;
             }
@@ -1666,7 +1666,7 @@ GT_FUNCTION(0x08AD7EB0u, compute_crossfade_amplitude, Void, (Game &game, Ptr<Obj
         }
     }
     const float scale = object->scale;
-    const float level = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(record->f6)))));
+    const float level = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(record->level)))));
     // sine of the angle by its Taylor polynomial
     const float squared = hot::psp_mul(angle, angle);
     const float ninth = hot::psp_mul(squared, std::bit_cast<float>(0x362E9C4Au)) - std::bit_cast<float>(0x394FB221u);

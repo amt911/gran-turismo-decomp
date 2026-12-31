@@ -231,7 +231,7 @@ GT_FUNCTION(0x08B33F44u, read_file_at_offset, Word, (Game &game, Ptr<u8> source,
 GT_FUNCTION(0x08B38B40u, parse_repeat_bounds, Word, (Game &game, Ptr<Object_08B388FC> reader, Ptr<Object_08B38B40_1> first_out, Ptr<Object_08B38B40_2> second_out)) {
     GT_FRAME(0x10u);
     first_out->f0 = 0u;
-    second_out->f0 = 0u;
+    second_out->count = 0u;
     u32 status = 0xEu;
     if (read_optional_number(game, reader, pointer_cast<Object_08B38A84_1>(first_out)) != 0u) {
         const u32 token = read_next_non_space_char(game, reader);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08B38B40u, parse_repeat_bounds, Word, (Game &game, Ptr<Object_08B3
             if (token == 0x2Cu) {
                 proceed = read_optional_number(game, reader, pointer_cast<Object_08B38A84_1>(second_out)) != 0u;
             } else {
-                second_out->f0 = first_out->f0;
+                second_out->count = first_out->f0;
                 step_back_utf8_char(game, reader);
             }
             if (proceed && read_next_non_space_char(game, reader) == 0x7Du) status = 5u;

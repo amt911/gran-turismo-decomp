@@ -21,10 +21,10 @@ GT_FUNCTION(0x08908F70u, find_nearest_entry, DoubleWord, (Game &game, Ptr<Object
     GT_FRAME(0x40u);
     float best = float_of(0x7F7FFFFFu);
     u32 best_entry = 0u;
-    const u32 count = self->f4;
+    const u32 count = self->entry_count;
     if (static_cast<s32>(count) > 0) {
-        for (u32 i = 0u; static_cast<s32>(i) < static_cast<s32>(self->f4); ++i) {
-            const u32 entry = self->f24 + (i << 4);
+        for (u32 i = 0u; static_cast<s32>(i) < static_cast<s32>(self->entry_count); ++i) {
+            const u32 entry = self->entry_base + (i << 4);
             const float score = get_min_squared_distance(game, entry, other);
             if (score < best) {
                 best = score;

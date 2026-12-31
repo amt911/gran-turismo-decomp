@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B3A778u, merge_range_into_list, Void, (Game &game, Ptr<Object_08
         free_circular_list(game, list_b);
 
         // --- 0x08B3B880: the next destination node (`lw v1,0x0(v1)` of 0x34($sp), compared with the header).
-        dest_node = dest_node->f0.next;
+        dest_node = dest_node->list_node.next;
         put(game, dest_slot, dest_node);
         if (dest_node == destination) break;
     }

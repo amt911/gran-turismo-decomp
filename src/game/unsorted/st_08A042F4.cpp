@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A051A4u, get_current_first_color, Word, (Game &game, Ptr<mColorI
 
 // Runs the virtual +0x1B8 of `object` with -1 as its argument.
 GT_FUNCTION(0x08A06E9Cu, func_08A06E9C, Word, (Game &game, Ptr<mColorFace> object)) {
-    const Ptr<Object_08A06E9C_vtable> vtable = object->f0;
+    const Ptr<Object_08A06E9C_vtable> vtable = object->method_table;
     low_word_before(game, vtable);
     return call_address(game, vtable->f1B8, {object, 0xFFFFFFFFu}).v0;
 }

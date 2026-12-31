@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AB3034u, hTextReader_register_members, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->method_table;
-    const u32 method = table->f108;  // read before the formatting call
+    const u32 method = table->registration_method;  // read before the formatting call
     String_from_text(game, text, text_08CB3BD8, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_r23(game.rt, game.ctx, word(game, text), frame.at(0u));
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08ABA0BCu, construct_with_value_2, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08AB9F60_node> node = address_of(object->node);
     const u32 old_head = word(game, kHead);
     object->node.f4 = object;
-    object->node.f0 = old_head;
+    object->node.next = old_head;
     put(game, kHead, node);
     func_08C3C138(game, address_of(object->fC), object);
     object->fC.key[0u] = value;

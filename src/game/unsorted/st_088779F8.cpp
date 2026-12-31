@@ -178,7 +178,7 @@ GT_FUNCTION(0x08879190u, set_bits_from_hex_string, Void, (Game &game, Ptr<Object
     const Ptr<s8> digits = Tokenizer_next_word(game, reader);
 
     if (s32_at(game, frame.at(0x14u)) >= 2) {
-        const u32 object = func_0886B2F4(game, self->f0);
+        const u32 object = func_0886B2F4(game, self->object_id);
         if (object != 0u && compare_object_tag_string(game, object, text_08CA008C) != 0u) {
             const Ptr<Object_088852C4> target = get_child(game, object, 2u);
             if (s32_at(game, address_of(local_4)) < 0) {
@@ -293,19 +293,19 @@ GT_FUNCTION(0x0887A28Cu, add_item_from_text, Void, (Game &game, Ptr<Object_0887A
     const u32 first = Tokenizer_next_word(game, reader);
     const Ptr<u8> second = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
-        const Ptr<Object_0886AF24> owner = self->f0;
+        const Ptr<Object_0886AF24> owner = self->owner;
         const Ptr<Object_0887F704> block = static_cast<u32>(operator_new(game, 0x7Cu));
         construct_pair_holder_2(game, block, second, owner);
         const Ptr<Object_0887A28C_part> part = get_child(game, pointer_cast<Object_0886A9A0>(block), 3u);
         if (part != 0u) {
-            const u32 flags = part->f10;
+            const u32 flags = part->flags;
             part->fC = 0x24u;
-            part->f10 = with_bit_field(flags | 3u, 0u, 2u, 1u);
+            part->flags = with_bit_field(flags | 3u, 0u, 2u, 1u);
         }
-        build_source_text_string(game, &local_4, self->f0, first);
+        build_source_text_string(game, &local_4, self->owner, first);
         set_member_source_from_text(game, block, local_4.text);
         apply_member_parts(game, pointer_cast<Object_0886ADEC>(block), 1u);
-        func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->f0), block);
+        func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->owner), block);
         const u32 described = local_4.text;
         release_string_312(game.rt, game.ctx, described, frame.at(1u));
     }

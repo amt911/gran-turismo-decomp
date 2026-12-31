@@ -106,8 +106,8 @@ GT_FUNCTION(0x08C1ED14u, lower_bound_current_thread_map, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08C1FB10u, Class_08CD3038_pop_excess_stack_entries, Word, (Game &game, Ptr<Object_08A618AC> object, Ptr<Object_08A615B4> stack)) {
     GT_FRAME(0x20u);
     func_08A615B4(game, stack, 0u);
-    func_08A615BC(game, stack, object->fC.f0);
-    const u32 kept = object->kept_count.f0;
+    func_08A615BC(game, stack, object->fC.count);
+    const u32 kept = object->kept_count.count;
     for (;;) {
         const u32 top = stack->stack_top;
         const s32 entries = signed_of(top - stack->stack_base) >> 2;

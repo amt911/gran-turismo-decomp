@@ -85,7 +85,7 @@ GT_FUNCTION(0x08927BE4u, skip_to_usable_entry, Word, (Game &game, Ptr<Object_089
     GT_FRAME(0x20u);
     const u32 start = list->current_index;
     u32 index = start;
-    if (list->records[start].f0 == 0u) {
+    if (list->records[start].entry_index == 0u) {
         s32 count = signed_of(list->count);
         for (s32 step = 0; step < count; ++step) {
             const Ptr<Object_089274C8_record> entry = list->records + index * 8u;
@@ -256,7 +256,7 @@ GT_FUNCTION(0x0892BA30u, set_up_resources_from_value, Void, (Game &game, Ptr<Obj
     const Ptr<u8> source = func_0892B714(game, value);
     object->f2C = find_value_in_chain(game, source);
     const Ptr<Object_0892BA30_current> state = object->state;
-    state->f0 = call_virtual(game, factory, 0x14u, {factory, value}).v0;
+    state->resource = call_virtual(game, factory, 0x14u, {factory, value}).v0;
     const Ptr<Object_0892BA30_current> current = object->state;
     current->f98 = value;
 }
@@ -270,7 +270,7 @@ GT_FUNCTION(0x0892BE4Cu, construct_input_object_with_shared_table, Void, (Game &
     Class_08CD9560_construct_3(game, pointer_cast<Object_08B21A98>(object));
     object->method_table = methods_08CC6740;
     const Ptr<Object_0892BB9C_record> state = static_cast<u32>(operator_new(game, 0x9Cu));
-    reset_input_and_fields(game, address_of(state->f4));
+    reset_input_and_fields(game, address_of(state->input));
     func_0892B758(game, address_of(state->f78));
     state->f90.f0 = 0u;
     state->f90.f4 = 0u;
@@ -280,7 +280,7 @@ GT_FUNCTION(0x0892BE4Cu, construct_input_object_with_shared_table, Void, (Game &
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     const Ptr<Object_0892BB9C_record> block = object->member.f0;
-    object->member.f4 = shared;
+    object->member.held = shared;
     block->f0 = 0u;
     clear_input_record(game, object->member.f0 + 4u);
     initialize_halfword_header(game, object->member.f0 + 0x40u);

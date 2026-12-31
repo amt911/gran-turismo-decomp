@@ -125,7 +125,7 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 va
 
     bool detailed = false;
     if (count > 0) {
-        const u32 option = option_holder->f0;
+        const u32 option = option_holder->option;
         if (option == 0u) gt_core_null_object_check(game);
         detailed = call_virtual(game, option, 0x3Cu, {option}, {power}).v0 != 0u;
         power = float_of(power_slot);

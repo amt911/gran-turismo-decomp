@@ -118,7 +118,7 @@ GT_FUNCTION(0x08BE27C4u, step_load_task, Word, (Game &game, Ptr<Object_08AC032C>
         start_keyed_request(game, self, 0u, self->key, 1u, 0u);
         const Ptr<Object_08AC0448_vtable> table = self->method_table;
         self->state = 0x4Au;
-        call_pointer(game, table->fC, {self, shared});
+        call_pointer(game, table->method, {self, shared});
         const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->request);
         left = call_virtual(game, owner, 8u, {owner}).v0;
     }

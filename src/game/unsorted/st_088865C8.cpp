@@ -141,7 +141,7 @@ GT_FUNCTION(0x08886E04u, reload_source_from_text, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08889628u, Class_08CC19B0_refill_slot_item_list, Void, (Game &game, Ptr<Object_08888640> self, Ptr<Object_08889244_1> source, u32 a2)) {
     GT_FRAME(0x40u);
     Class_08CC1950_refresh_entries_from_source(game, pointer_cast<Object_088884F0>(self), source, a2);
-    const Ptr<Object_08B1BE48> source_count = source->f10;
+    const Ptr<Object_08B1BE48> source_count = source->source_count;
     if (source_count == 0u) return;
 
     const Ptr<Object_08B1C2BC> slots = address_of(self->slots);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08889628u, Class_08CC19B0_refill_slot_item_list, Void, (Game &game
     if (signed_of(total) <= 0) return;
     for (u32 index = 0u; index != total; ++index) {
         const Ptr<Object_08889628_item> item = func_088884C4(game, pointer_cast<Object_088884C4>(self), index);
-        const u32 block = item->f4;
+        const u32 block = item->block;
         const u32 value = item->f0;
         retain_block(game, block);
         const Ptr<Object_08BA8D90> element = list->begin + index * 8u;
@@ -184,22 +184,22 @@ GT_FUNCTION(0x08889628u, Class_08CC19B0_refill_slot_item_list, Void, (Game &game
 // Selects the slot for the word at +0x10 of a1, then calls virtual +0x34 (with a1) on every non-null item of that slot's
 // list in the object (a0).
 GT_FUNCTION(0x088898DCu, forward_event_to_slot_items, Void, (Game &game, Ptr<Object_088881C8> self, Ptr<Object_088881C8_1> source)) {
-    const Ptr<Object_088898DC_slots> slots = address_of(self->f40);
+    const Ptr<Object_088898DC_slots> slots = address_of(self->slots);
     GT_FRAME(0x10u);
     store_accepted_value(game, pointer_cast<Object_08B1BF1C>(slots), source->f10);
-    const s32 slot = slots->f8;
+    const s32 slot = slots->slot;
     if (slot < 0) {
         return;
     }
     const Ptr<Object_088898DC_list> list = self + static_cast<u32>(slot) * 12u + 0x1Cu;
-    Ptr<Object_088898DC_begin> begin = list->f0;
-    u32 end = list->f4.f0;
+    Ptr<Object_088898DC_begin> begin = list->begin;
+    u32 end = list->end_record.f0;
     for (s32 index = 0; index < (signed_of(end - begin) >> 3); ++index) {
         const u32 item = begin[index].f0;
         if (item == 0u) continue;
         call_virtual(game, item, 0x34u, {item, source});
-        end = list->f4.f0;
-        begin = list->f0;
+        end = list->end_record.f0;
+        begin = list->begin;
     }
 }
 
@@ -228,7 +228,7 @@ GT_FUNCTION(0x0888B88Cu, Class_08CC1B78_use_item_or_post_request, Word, (Game &g
         return call_virtual(game, self, 0x70u, {self, self->entry_list + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
     }
     const Ptr<Object_0888B88C_uses> uses = address_of(self->record_table->counters[index]);
-    uses->f0 += 1u;
+    uses->use_count += 1u;
     const Ptr<Object_08865F04_4> receiver = self->callback_target;
     put(game, frame.at(8u), 0x21u);
     put(game, frame.at(0x10u), index);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x0888ED2Cu, create_object_and_get_static, Word, (Game &game, Ptr<Ob
     } else {
         result = 0x08D70000u;
     }
-    out->f4 = shared;
+    out->shared = shared;
     return result;
 }
 

@@ -223,7 +223,7 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     GT_LOCAL(u32[2], local_48, 0x48u);
     const u32 slot = frame.at(4u);
     const Ptr<Object_0880FA20_table> vtable = self->method_table;
-    const u32 setup = vtable->f108;
+    const u32 setup = vtable->registration_method;
     String_from_text(game, slot, text_08CA90C0, frame.at(1u));
     call_pointer(game, setup, {self, slot});
     const u32 data = word(game, slot);
@@ -285,11 +285,11 @@ GT_FUNCTION(0x08A09510u, register_static_push_node_names, Void, (Game &game)) {
 GT_FUNCTION(0x08A09648u, remove_grid_row, Void, (Game &game, Ptr<Object_08A09648> self, u32 index)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32[3], local_4, 4u);
-    const s32 outer = (static_cast<s32>(self->fE8.f4 - self->fE8.f0) >> 2) + 1;
+    const s32 outer = (static_cast<s32>(self->fE8.end - self->fE8.start) >> 2) + 1;
     const s32 inner = (static_cast<s32>(self->fF8 - self->fF4) >> 2) + 1;
     put(game, frame.at(0x20u), static_cast<u32>(outer));
-    erase_word_element(game, address_of(self->fE8), self->fE8.f0 + index * 4u);
-    const s32 rows = (static_cast<s32>(self->fE8.f4 - self->fE8.f0) >> 2) + 1;
+    erase_word_element(game, address_of(self->fE8), self->fE8.start + index * 4u);
+    const s32 rows = (static_cast<s32>(self->fE8.end - self->fE8.start) >> 2) + 1;
     local_4[0] = 0u;
     local_4[1] = 0u;
     local_4[2] = 0u;
@@ -505,8 +505,8 @@ GT_FUNCTION(0x08A09DD0u, remove_grid_column, Void, (Game &game, Ptr<Object_08A09
     GT_LOCAL(u32[3], local_4, 4u);
     const Ptr<Object_08C12584> columns = address_of(self->fF4);
     const s32 outer = (static_cast<s32>(self->fEC - self->fE8) >> 2) + 1;
-    erase_word_element(game, columns, columns->f0 + index * 4u);
-    const s32 inner = (static_cast<s32>(self->fF4.f4 - self->fF4.f0) >> 2) + 1;
+    erase_word_element(game, columns, columns->start + index * 4u);
+    const s32 inner = (static_cast<s32>(self->fF4.end - self->fF4.start) >> 2) + 1;
     local_4[0] = 0u;
     local_4[1] = 0u;
     local_4[2] = 0u;

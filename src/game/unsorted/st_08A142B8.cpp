@@ -95,12 +95,12 @@ GT_FUNCTION(0x08A17A28u, cancel_entry_by_key, Void, (Game &game, u32 key)) {
                 Ptr<Object_08C18DDC_1> node = second->f0;
                 const u32 head = get_static_ring(game);
                 while (node != head) {
-                    if (node->fC == key) {
+                    if (node->key == key) {
                         const u32 holder = get_static_ring(game);
                         destroy_and_free_node_2(game, holder, node);
                         break;
                     }
-                    node = node->f0;
+                    node = node->next;
                 }
             }
         }

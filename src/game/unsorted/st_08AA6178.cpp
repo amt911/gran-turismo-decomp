@@ -38,8 +38,8 @@ using namespace st_08AA6178;
 GT_FUNCTION(0x08AA6178u, write_length_prefixed_string, Word, (Game &game, Ptr<Object_08AA5D2C> self, Ptr<Object_08AA6178_1> slot)) {
     {
         GT_FRAME(0x10u);
-        write_variable_length_integer_2(game, self, word(game, slot->f0 - 0xCu));
-        const u32 object = slot->f0;
+        write_variable_length_integer_2(game, self, word(game, slot->string - 0xCu));
+        const u32 object = slot->string;
         const u32 offset = word(game, object - 0xCu);
         if (offset == 0u) return offset;
         frame.close();
@@ -98,8 +98,8 @@ GT_FUNCTION(0x08AA961Cu, Class_08CD5358_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     const Ptr<Object_08AA961C_list> list = self + 0x38u;
     self->method_table = methods_08CD5358;
-    release_string_range_2(game, list->f0, list->f4);
-    const Ptr<u32> begin = list->f0;
+    release_string_range_2(game, list->begin, list->end);
+    const Ptr<u32> begin = list->begin;
     if (begin != 0u) free_memory(game, begin);
     const Ptr<Object_0896BF44> part = address_of(self->f20);
     erase_subtree_3(game, part, part->string_tree.parent.root);

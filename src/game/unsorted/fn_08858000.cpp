@@ -39,7 +39,7 @@ GT_FUNCTION(0x08858090u, set_car_from_arguments, Void, (Game &game, u32 out, Ptr
     if (!(signed_of(count) < 2)) {
         const Ptr<Object_08858090_object> object = list->f4;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        named = call_pointer(game, object->f0->f30, {object}).v0;
+        named = call_pointer(game, object->method_table->f30, {object}).v0;
     }
     GT_LOCAL(u32, holder, 0xCu);
     mCarParameter_holder_from(game, &holder, key);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08858090u, set_car_from_arguments, Void, (Game &game, u32 out, Ptr
     reset_car_parameter(game, object, named);
     gt_core_holder_destroy(game, &holder);
     if (signed_of(count) <= 0) return;
-    const u32 first = list->f0;
+    const u32 first = list->car_code;
     if (first == 0u) {
         GT_LOCAL(u32, made, 8u);
         adhoc_new_bool_object(game, address_of(made), 0u);
@@ -394,7 +394,7 @@ GT_FUNCTION(0x0885A6BCu, define_module_integer_constants, Word, (Game &game, Ptr
         call_named_method_with_argument(game, head, object, sp + 8u);
         gt_core_holder_destroy(game, sp + 8u);
     } while (cursor != data_integer_constants_end_1);
-    const Ptr<Object_08808D54> owned = owner->f0;
+    const Ptr<Object_08808D54> owned = owner->owned_object;
     if (owned == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owned, sp + 0xCu);
     return gt_core_holder_destroy(game, sp + 0xCu);
@@ -425,7 +425,7 @@ GT_FUNCTION(0x0885AEF0u, define_module_integer_constants_2, Word, (Game &game, P
         call_named_method_with_argument(game, head, object, sp + 8u);
         gt_core_holder_destroy(game, sp + 8u);
     } while (cursor != data_integer_constants_end_2);
-    const Ptr<Object_08808D54> owned = owner->f0;
+    const Ptr<Object_08808D54> owned = owner->owned_object;
     if (owned == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owned, sp + 0xCu);
     return gt_core_holder_destroy(game, sp + 0xCu);
@@ -434,15 +434,15 @@ GT_FUNCTION(0x0885AEF0u, define_module_integer_constants_2, Word, (Game &game, P
 // 0x0885BBB0 (store = holder, value = a word): v0 = *store; the word goes to *(v0 + 0xC).
 GT_FUNCTION(0x0885BBB0u, RaceOperator_set_window_max, Word, (Game &game, Ptr<Object_0885BBB0> store, u32 value)) {
     const Ptr<Object_0885BBB0_result> object = store->f0;
-    object->fC = value;
+    object->window_max = value;
     return object;
 }
 
 // Stores the two words of the id at +0x28 and +0x2C of the object found at +0, and returns that object.
 GT_FUNCTION(0x0885BBC8u, RaceOperator_set_personal_id, Word, (Game &game, Ptr<Object_0885BBC8> self, u32, u32 id_low, u32 id_high)) {
-    const Ptr<Object_0885BBC8_result> holder = self->f0;
-    holder->f28 = id_low;
-    holder->f2C = id_high;
+    const Ptr<Object_0885BBC8_result> holder = self->holder;
+    holder->id_low = id_low;
+    holder->id_high = id_high;
     return holder;
 }
 
@@ -452,7 +452,7 @@ GT_FUNCTION(0x0885BBE8u, func_0885BBE8, Void, (Game &game, Ptr<Object_0885BBE8> 
 
 // Templates of their families (pending members; the other members are the batch 152 rows below).
 GT_FUNCTION(0x0885BC9Cu, RaceOperator_with_ghost, Word, (Game &game, Ptr<Object_0885BC9C> self)) {
-    const u32 value = self->f0;
+    const u32 value = self->with_ghost;
     return u8_at(game, value + 24u);
 }
 
@@ -461,14 +461,14 @@ GT_FUNCTION(0x0885BC9Cu, RaceOperator_with_ghost, Word, (Game &game, Ptr<Object_
 // words +0x38 and +0x3C to 0x0885EBC4(holder's word +4, count, those two), answering 1.
 GT_FUNCTION(0x0885BCC0u, forward_series, Word, (Game &game, Ptr<Object_0885BCC0> holder)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0885BCC0_base> base = holder->f0;
-    const u32 count = base->f30;
-    const u32 current = base->f34;
+    const Ptr<Object_0885BCC0_base> base = holder->base;
+    const u32 count = base->count;
+    const u32 current = base->current;
     u32 answer = 0u;
     if (count != 0u && static_cast<s32>(current) < static_cast<s32>(count)) {
-        base->f34 = current + 0x1u;
-        const Ptr<Object_0885BCC0_base> reloaded = holder->f0;
-        const u32 entry = (reloaded->f34 << 3) + reloaded;
+        base->current = current + 0x1u;
+        const Ptr<Object_0885BCC0_base> reloaded = holder->base;
+        const u32 entry = (reloaded->current << 3) + reloaded;
         func_0885EBC4(game, holder->f4, count, word(game, entry + 0x38u), word(game, entry + 0x3Cu));
         answer = 1u;
     }
@@ -512,9 +512,9 @@ GT_FUNCTION(0x0885BEE0u, RaceOperator_set_race_build_parameter, Word, (Game &gam
         return result;
     }
     const Ptr<Object_0885BEE0_result> header = object->f0;
-    const Ptr<Object_0885BEE0_end> end = address_of(source->f80);
+    const Ptr<Object_0885BEE0_end> end = address_of(source->end);
     u32 from = source;
-    Ptr<Object_08844478_1> to = header->f88;
+    Ptr<Object_08844478_1> to = header->extra;
     do {
         const u32 w0 = word(game, from);
         const u32 w1 = word(game, from + 4u);
@@ -527,8 +527,8 @@ GT_FUNCTION(0x0885BEE0u, RaceOperator_set_race_build_parameter, Word, (Game &gam
         put(game, to - 8u, w2);
         put(game, to - 4u, w3);
     } while (from != end);
-    const u32 last_lo = end->f0;
-    const u32 last_hi = end->f4;
+    const u32 last_lo = end->last_lo;
+    const u32 last_hi = end->last_hi;
     to->f4 = last_hi;
     to->f0 = last_lo;
     object->f0->f19 = 1u;  // word(operation) again: the copy can have written over it
@@ -536,7 +536,7 @@ GT_FUNCTION(0x0885BEE0u, RaceOperator_set_race_build_parameter, Word, (Game &gam
 }
 
 GT_FUNCTION(0x0885BF50u, RaceOperator_race_build_parameter, Word, (Game &game, Ptr<Object_0885BEE0> self)) {
-    return self->f0->f88;
+    return self->f0->extra;
 }
 
 } // namespace gt::game

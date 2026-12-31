@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C18F6Cu, mEngineSound_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C18F74u, mEngineSound_get_class, Word, (Game &game, Ptr<mEngineSound> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return mEngineSound_the_class(game);
     return value;
 }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08C18FFCu, mSaveDataUtilPSP_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C19004u, mSaveDataUtilPSP_get_class, Word, (Game &game, Ptr<mSaveDataUtilPSP> self)) {
-    const u32 value = self->fC;
+    const u32 value = self->class_id;
     if (value == 0u) return mSaveDataUtilPSP_the_class(game);
     return value;
 }
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08C19338u, func_08C19338, Void, (Game &game, Ptr<Object_08C1926C> 
 
 GT_FUNCTION(0x08C193ECu, assign_filled_string, Void, (Game &game, Ptr<Object_08C193EC> self, u32 length, u32 byte_argument, u32)) {
     const u32 result = make_filled_string(game, length, static_cast<u32>(static_cast<s32>(static_cast<s8>(byte_argument))));
-    self->f0 = result;
+    self->text = result;
 }
 
 GT_FUNCTION(0x08C19420u, func_08C19420, Word, (Game &game, Ptr<u32> self)) {
@@ -1450,7 +1450,7 @@ GT_FUNCTION(0x08C1BE44u, insert_string_keyed_node, Word, (Game &game, Ptr<Object
     const Ptr<Object_08B5F2B8_1> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {
         String_copy(game, node + 0x10u, key);
-        func_08A40C44(game, address_of(node->f14), key + 4u);
+        func_08A40C44(game, address_of(node->key), key + 4u);
     }
     tree_insert_and_rebalance(game, left, node, pointer_cast<Object_08B5F2B8_1>(hint), header);
     map->f14 += 1u;

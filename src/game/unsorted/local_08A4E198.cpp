@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08
     put(game, cursor, text);
 
     u32 current = read_code_point_with_length(game, cursor, &local_0);
-    u32 position = local_0.f0;
+    u32 position = local_0.position;
     const auto layout = [&] { return u32(self->f20); };
     const auto flag = [&] { return u32(self->f24); };
     const auto read_code = [&] { return read_code_point_with_length(game, cursor, &length); };
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08
 
     while (current != 0u) {
         u32 next = read_code();
-        position += length.f0;
+        position += length.position;
         put(game, layout() + 0x70u, next);
 
         if (current != 0x25u && current != 0x23u) {
@@ -63,12 +63,12 @@ GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08
             spill_glyph(game, scratch, glyph, address_of(local_1A), false);
             next = read_code();
             put(game, layout() + 0x70u, next);
-            position += length.f0;
+            position += length.position;
             if (layout_character_or_ellipsis(game, layout(), &local_1A, flag()) != 0u) return 0xFFFFFFFFu;
         } else if (next == 0x43u) {  // 'C'
             set_colour();
             next = read_code();
-            position += length.f0;
+            position += length.position;
             put(game, layout() + 0x70u, next);
         } else if (next == 0x5Bu) {  // '['
             const Ptr<u8> bracket = word(game, cursor);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08
                 set_colour();
                 put(game, cursor, word(game, cursor) + 1u);
                 next = read_code();
-                position += 2u + length.f0;
+                position += 2u + length.position;
                 put(game, layout() + 0x70u, next);
             } else {
                 const u64 glyph = parse_three_digits(game, self, cursor);
@@ -86,13 +86,13 @@ GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08
                 put(game, cursor, word(game, cursor) + 1u);
                 next = read_code();
                 put(game, layout() + 0x70u, next);
-                position = plus_one + length.f0;
+                position = plus_one + length.position;
                 if (layout_character_or_ellipsis(game, layout(), &local_1A, flag()) != 0u) return 0xFFFFFFFFu;
             }
         } else if (next == 0x25u) {  // "%%" / "#%"
             next = read_code();
             put(game, layout() + 0x70u, next);
-            position += length.f0;
+            position += length.position;
             const Ptr<Object_08A4F3CC> owner = layout();
             const u64 glyph = convert_character_code(game, current);
             spill_glyph(game, scratch, glyph, address_of(local_E), false);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08
             if (layout_character_or_ellipsis(game, owner, &local_8, flag()) != 0u) return 0xFFFFFFFFu;
         }
 
-        local_0.f0 = length.f0;
+        local_0.position = length.position;
         current = next;
     }
     put(game, layout() + 0x70u, 0u);

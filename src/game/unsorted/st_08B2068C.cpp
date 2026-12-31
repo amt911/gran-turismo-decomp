@@ -96,10 +96,10 @@ GT_FUNCTION(0x08B21BF8u, Class_08CD9538_construct_2, Word, (Game &game, Ptr<Obje
     self->mutex.channel.f4 = 0u;
     func_08C4FB18(game, self + 0x34u, self);
     Class_08CD95B0_construct(game, self + 0x40u);
-    self->mutex.channel.node.f8.f0 = &g_default_packet;
+    self->mutex.channel.node.f8.count = &g_default_packet;
     put(game, self + 0x6Cu, 0u);
     self->mutex.channel.node.f4 = &g_default_packet;
-    self->mutex.channel.node.f8.f4 = 0u;
+    self->mutex.channel.node.f8.interrupt_state = 0u;
     put(game, self + 0x68u, 0u);
     return &g_default_packet;
 }

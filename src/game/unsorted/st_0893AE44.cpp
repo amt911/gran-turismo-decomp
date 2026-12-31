@@ -98,11 +98,11 @@ GT_FUNCTION(0x089416B8u, get_inverse_percentage, Float, (Game &, u32 percentage)
 // nonzero flag they become the first value times factor and the second times factor. Returns the byte.
 GT_FUNCTION(0x08941978u, set_values_from_record_byte, Void, (Game &game, Ptr<Object_0893D6A4> object, Ptr<Object_08941978_1> record, u32 limited, float factor)) {
     const u32 flag = limited & 0xFFu;
-    const u32 count = record->f3;
+    const u32 count = record->count;
     const float first = static_cast<float>(static_cast<s32>(count)) * 0.25f;
     object->accel_divisor[1u] = first;
     const float scaled = first * factor;
-    const float second = static_cast<float>(static_cast<s32>(record->f3)) * 0.25f * float_of(0x411CCCCDu);
+    const float second = static_cast<float>(static_cast<s32>(record->count)) * 0.25f * float_of(0x411CCCCDu);
     object->maximum = second;
     if (flag != 0u) {
         object->maximum = factor * second;
