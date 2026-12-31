@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tools import function_list as fl
-from tools.function_list import Entry, Text, complete, never_returning, read_list, write_list
+from tools.function_list import Entry, Text, complete, never_returning, outside_text, read_list, write_list
 from tools.progress import load_functions
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,6 +63,13 @@ def test_a_thunk_that_adjusts_this_is_not_the_function_behind_it():
     assert sizes(complete(skipped, {BASE: 24})) == {BASE: 24}
 
 
+def test_several_thunks_to_one_destructor_are_a_function_each():
+    # 08BB8090: three entries, one for each secondary base, and the destructor at 08BB80A8 behind them
+    push, pop = 0x27BDFFE0, 0x27BD0020
+    text = Text([j(BASE + 0x18), 0x2484FFF4, j(BASE + 0x18), 0x2484FFF8, j(BASE + 0x18), 0x2484FFFC, push, NOP, JR, pop], BASE)
+    assert sizes(complete(text, {BASE: 8})) == {BASE: 8, BASE + 8: 8, BASE + 0x10: 8, BASE + 0x18: 16}
+
+
 def test_vfpu_arithmetic_names_no_saved_register():
     # 08AD4890 (vzero.q C110 and the like) was read as the end of 08AD47E4: the VFPU fields were taken for s0-s7
     vzero, vmov, vadd = 0xD0068085, 0xD0308089, 0x60728580
@@ -86,6 +93,13 @@ def test_the_body_of_a_loop_is_not_a_function():
     body = [NOP, NOP]
     text = Text([j(BASE + 0x10), NOP, *body, beq(-3), NOP, JR, NOP], BASE)
     assert sizes(complete(text, {BASE: 8, BASE + 0x10: 16})) == {BASE: 8, BASE + 0x10: 16}
+
+
+def test_what_runs_before_and_after_the_program_counts_too():
+    # .init calls the constructors of the globals and .fini their destructors: code of its own, outside .text
+    section = lambda flags, start, size: (0, 1, flags, start, 0, size)
+    sections = [(b".init", section(6, 0, 36)), (b".text", section(6, 0x28, 0x100)), (b".fini", section(6, 0x128, 28)), (b".data", section(3, 0x200, 8))]
+    assert outside_text(sections) == {0: Entry(36, ".init"), 0x128: Entry(28, ".fini")}
 
 
 def test_never_returning_works_out_the_callers_of_a_call_that_never_returns():
@@ -113,6 +127,28 @@ def test_the_cases_of_a_jump_table_are_part_of_the_function():
     found = complete(text, {BASE: 0x18})
     assert sizes(found) == {BASE: 0x28, BASE + 0x28: 8}
     assert found[BASE + 0x28].evidence == "pointer"
+
+
+def test_a_register_set_by_an_allegrex_instruction_is_set():
+    # 08892684, behind the thunk 08892678: `wsbw s7, v0; sll v1, s7, 2`. It was read as a use of the thunk's s7
+    wsbw, ext, sll, use = 0x7C02B8E0, 0x7C700380, 0x00171880, 0x02002821  # ext s0, v1, 14, 1; addu a1, s0, zero
+    for writes, reads in ((wsbw, sll), (ext, use)):
+        text = Text([j(BASE + 0x100), NOP, writes, reads, JR, NOP], BASE)
+        assert sizes(complete(text, {BASE: 8})) == {BASE: 8, BASE + 8: 16}
+
+
+def test_an_instruction_that_puts_bits_in_a_register_reads_it_too():
+    ins = 0x7C700384  # ins s0, v1: the other bits of s0 are the function's before it
+    text = Text([JR, NOP, ins, JR, NOP], BASE)
+    assert sizes(complete(text, {BASE: 8})) == {BASE: 20}
+
+
+def test_the_table_of_the_next_function_is_not_part_of_this_one():
+    # 08B1DA9C and 08B1DB70: their tables follow each other, and `sltiu v0, v1, 2` says where the first one ends
+    lui, low, load, jr_a0, bound = 0x3C030000, 0x24639000, 0x8C640000, 0x00800008, 0x2C620002
+    text = Text([bound, lui | 1, low, load, jr_a0, NOP, JR, NOP, JR, RET1, JR, NOP, JR, RET1], BASE,
+                pointers={0x9000: BASE + 0x18, 0x9004: BASE + 0x20, 0x9008: BASE + 0x30}, high={BASE + 4: 0}, low={BASE + 8: 0})
+    assert sizes(complete(text, {BASE: 0x20})) == {BASE: 0x28, BASE + 0x28: 8, BASE + 0x30: 8}
 
 
 def test_a_call_that_never_returns_ends_the_function():

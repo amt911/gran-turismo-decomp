@@ -1,6 +1,7 @@
 # What Ghidra's function list lacks (tools/function_list.py writes this file; do not edit it). ADDRESS<TAB>SIZE<TAB>why, runtime
 # addresses: a function it does not have, and why it is one; the right size of one it has ("size"); 0 for what is no function.
 # made for a list of 23208 functions
+08804000	36	.init
 08804220	708	code after a function's end
 088044E4	48	pointer
 0880451C	68	size
@@ -135,7 +136,8 @@
 0880FA20	468	code after a function's end
 0880FBF4	12	code after a function's end
 0880FC00	216	code after a function's end
-08815DBC	5160	size
+088162F4	3816	code after a function's end
+088171DC	8	pointer
 088171E4	440	called
 0881739C	8	code after a function's end
 088173A4	8	pointer
@@ -853,7 +855,7 @@
 08892140	152	tail jump
 088921D8	8	size
 0889245C	12	code after a function's end
-08892678	636	size
+08892684	624	tail jump
 088928F4	8	size
 088928FC	140	code after a function's end
 08892988	8	code after a function's end
@@ -2010,7 +2012,7 @@
 089335E0	16	code after a function's end
 08933844	36	code after a function's end
 08933868	36	code after a function's end
-089348D0	1384	size
+08934BB0	648	code after a function's end
 08934EC8	16	code after a function's end
 08934ED8	144	code after a function's end
 08934F68	16	code after a function's end
@@ -6132,7 +6134,7 @@
 08AD9778	12	code after a function's end
 08AD97A4	40	code after a function's end
 08AD9B14	260	code after a function's end
-08AD9CD4	136	size
+08AD9D18	68	code after a function's end
 08AD9DE8	20	code after a function's end
 08AD9DFC	12	code after a function's end
 08AD9E4C	12	code after a function's end
@@ -6864,7 +6866,7 @@
 08B1D748	92	code after a function's end
 08B1D7A4	12	pointer
 08B1D7B0	12	pointer
-08B1DA9C	540	size
+08B1DB70	328	code after a function's end
 08B1DCB8	92	code after a function's end
 08B1DD14	12	pointer
 08B1DD20	12	pointer
@@ -7055,7 +7057,10 @@
 08B2F164	12	pointer
 08B2F170	12	pointer
 08B2F848	12	pointer
-08B30A6C	1304	size
+08B30D64	60	code after a function's end
+08B30DA0	12	code after a function's end
+08B30DAC	460	code after a function's end
+08B30F78	12	code after a function's end
 08B315F4	12	code after a function's end
 08B31600	380	tail jump
 08B3177C	360	size
@@ -7159,7 +7164,8 @@
 08B3E174	52	pointer
 08B3E274	12	pointer
 08B3E304	8	code after a function's end
-08B3E30C	336	code after a function's end
+08B3E30C	8	code after a function's end
+08B3E314	328	code after a function's end
 08B3E70C	8	code after a function's end
 08B3E734	8	code after a function's end
 08B3E8F8	8	code after a function's end
@@ -7193,7 +7199,8 @@
 08B41560	132	pointer
 08B41AD0	36	code after a function's end
 08B447B0	36	code after a function's end
-08B45EB8	952	code after a function's end
+08B45EB8	16	code after a function's end
+08B45EC8	936	pointer
 08B46374	88	pointer
 08B463CC	8	code after a function's end
 08B464D0	8	pointer
@@ -7452,7 +7459,9 @@
 08B57860	136	tail jump
 08B578E8	80	tail jump
 08B57938	48	tail jump
-08B57AB8	648	size
+08B57AB8	316	size
+08B57BF4	12	code after a function's end
+08B57C00	320	code after a function's end
 08B57E10	48	code after a function's end
 08B57E7C	32	code after a function's end
 08B57E9C	64	code after a function's end
@@ -9566,14 +9575,20 @@
 08BB8068	16	pointer
 08BB8078	8	pointer
 08BB8080	16	pointer
-08BB8090	76	pointer
+08BB8090	8	pointer
+08BB8098	8	pointer
+08BB80A0	8	pointer
+08BB80A8	52	pointer
 08BB80DC	8	pointer
 08BB80E4	8	pointer
 08BB80EC	8	pointer
 08BB80F4	8	pointer
 08BB80FC	8	pointer
 08BB8104	8	pointer
-08BB810C	76	pointer
+08BB810C	8	pointer
+08BB8114	8	pointer
+08BB811C	8	pointer
+08BB8124	52	pointer
 08BB8158	16	pointer
 08BB8168	16	pointer
 08BB8178	8	pointer
@@ -9780,8 +9795,12 @@
 08BBB008	104	pointer
 08BBB144	8	pointer
 08BBB14C	44	pointer
-08BBB450	240	pointer
-08BBB540	232	pointer
+08BBB450	8	pointer
+08BBB458	8	pointer
+08BBB460	224	pointer
+08BBB540	8	pointer
+08BBB548	8	pointer
+08BBB550	216	pointer
 08BBB628	8	pointer
 08BBB630	28	pointer
 08BBB64C	8	pointer
@@ -9949,8 +9968,12 @@
 08BBD288	84	pointer
 08BBD51C	36	pointer
 08BBD540	36	pointer
-08BBD588	56	pointer
-08BBD5C0	56	pointer
+08BBD588	8	pointer
+08BBD590	8	pointer
+08BBD598	40	pointer
+08BBD5C0	8	pointer
+08BBD5C8	8	pointer
+08BBD5D0	40	pointer
 08BBD5F8	116	pointer
 08BBD6E4	16	pointer
 08BBD6F4	16	pointer
@@ -9961,10 +9984,18 @@
 08BBD9CC	8	pointer
 08BBD9D4	100	pointer
 08BBFF84	268	code after a function's end
-08BC1048	296	pointer
-08BC2214	232	pointer
-08BC22FC	236	pointer
-08BC23E8	292	pointer
+08BC1048	8	pointer
+08BC1050	8	pointer
+08BC1058	280	pointer
+08BC2214	8	pointer
+08BC221C	8	pointer
+08BC2224	216	pointer
+08BC22FC	8	pointer
+08BC2304	8	pointer
+08BC230C	220	pointer
+08BC23E8	8	pointer
+08BC23F0	8	pointer
+08BC23F8	276	pointer
 08BC250C	16	pointer
 08BC251C	16	pointer
 08BC252C	16	pointer
@@ -10179,10 +10210,14 @@
 08BD2AB4	8	pointer
 08BD2ABC	8	pointer
 08BD2AC4	8	pointer
-08BD2ACC	56	pointer
+08BD2ACC	8	pointer
+08BD2AD4	8	pointer
+08BD2ADC	40	pointer
 08BD2B04	8	pointer
 08BD2B0C	8	pointer
-08BD2B80	56	pointer
+08BD2B80	8	pointer
+08BD2B88	8	pointer
+08BD2B90	40	pointer
 08BD2BB8	16	pointer
 08BD2BC8	16	pointer
 08BD2CB8	36	size
@@ -13546,3 +13581,4 @@
 08C7A470	536	size
 08C7A688	136	size
 08C7A730	172	size
+08C7A7DC	28	.fini
