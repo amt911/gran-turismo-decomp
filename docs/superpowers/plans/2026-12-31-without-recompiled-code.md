@@ -39,7 +39,7 @@ does not change: it needs the original.
 - [x] Test: a registered address runs our function; an import's address answers and returns to `ra`; an address with nothing stops the run with both addresses.
 - [x] `GT_RECOMPILED` (default ON). OFF: no `gt_generated`, `GT_WITHOUT_RECOMPILED` defined, `gt_native` and `gt_play` linked with the file of ours.
 - [x] `--decomp off` and `diff` refused there. Test of both messages.
-- [ ] The boot, the garage, a race and the saved game reach the same screens as the other build. Memory, pictures and saves are compared with `tools/both_forms.sh`.
+- [x] The boot, the garage, a race and the saved game reach the same screens as the other build. Memory, pictures and saves are compared with `tools/both_forms.sh`.
 - [ ] Fault on purpose: one function taken out of its file: the run stops and names it.
 
 ### Task 3: every route
