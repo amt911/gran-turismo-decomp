@@ -22,12 +22,13 @@ u32 extract_number(Game &game, const Places &frame, u32 places, u32 copy, u32 st
         const u32 state = stream_state(game, stream);
         const u32 facet = word(game, state + kFacet);
         high_word_before(game, kNothingYet);
-        if (facet == 0u) func_08B5A9FC(game);  // throws std::bad_cast
-        put(game, begin, word(game, state + kBuffer));
+        if (facet == 0u) return void(func_08B5A9FC(game));  // throws std::bad_cast
+        const u32 buffer = word(game, state + kBuffer), methods = word(game, facet);
+        put(game, begin, buffer);
         put(game, end + 4u, kNothingYet);
         put(game, begin + 4u, kNothingYet);
         put(game, end, 0u);
-        const GuestResult reached = call_virtual(game, facet, method, {facet, begin, end, state, errors, value});
+        const GuestResult reached = call_pointer(game, word(game, methods + method), {facet, begin, end, state, errors, value});
         put(game, first, reached.v0);
         put(game, first + 4u, reached.v1);
         put(game, copy, reached.v0);

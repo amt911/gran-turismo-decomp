@@ -114,7 +114,8 @@ GT_FUNCTION(0x08C56804u, putback_character, Word, (Game &game, Ptr<Object_08C568
             }
             const u32 result = call_pointer(game, stream->f0->f2C, {stream, static_cast<u32>(value) & 0xFFu}).v0;
             if (result == 0xFFFFFFFFu) {
-                Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
+                const Ptr<Object_08C56804_mark> failed = object + word(game, object->f0 - 0xCu);  // the call may have changed it
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(failed), failed->f14 | 1u);
                 return object;
             }
         } else {

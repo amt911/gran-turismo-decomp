@@ -15,14 +15,13 @@ namespace {
 
 constexpr u32 kFlushesAlways = 0x2000u, kNothing = 0xFFFFFFFFu;
 
-// The end of the sentry at `sentry`: a stream that keeps nothing back writes now, unless an exception is on its way.
+// The end of the sentry at `sentry`: a stream that keeps nothing back writes now, unless an exception is on its way. What it calls may change the stream.
 void close_sentry(Game &game, u32 sentry) {
-    const u32 stream = word(game, sentry + 4u);
-    const Ptr<Object_08C71D00_head_v2> state = stream_state(game, stream);
-    if ((state->fC & kFlushesAlways) == 0u || has_uncaught_exception(game) != 0u) return;
-    const u32 buffer = state->f78;
+    const auto state = [&] { return stream_state(game, word(game, sentry + 4u)); };
+    if ((Ptr<Object_08C71D00_head_v2>(state())->fC & kFlushesAlways) == 0u || has_uncaught_exception(game) != 0u) return;
+    const u32 buffer = Ptr<Object_08C71D00_head_v2>(state())->f78;
     if (buffer == 0u || call_virtual(game, buffer, 0x18u, {buffer}).v0 != kNothing) return;
-    const Ptr<Object_08C71D00_state_object> failed = stream_state(game, stream);
+    const Ptr<Object_08C71D00_state_object> failed = state();
     Ios_clear(game, pointer_cast<Object_08C54CFC>(failed), failed->f14 | kStreamIsBad);
 }
 
@@ -36,7 +35,7 @@ u32 insert_number(Game &game, u32 stream, u32 method, std::initializer_list<u32>
         catching(game, [&] {
             const Ptr<Object_08C71D00_ios> state = stream_state(game, stream);
             const u32 facet = state->f80;
-            if (facet == 0u) func_08B5A9FC(game);  // throws std::bad_cast
+            if (facet == 0u) return void(func_08B5A9FC(game));  // throws std::bad_cast
             const u32 buffer = state->f78;
             if (state->f75 == 0u) {
                 state->f74 = func_08C5477C(game, state, ' ');

@@ -50,7 +50,10 @@ GT_FUNCTION(0x08B62498u, throw_exception, Void, (Game &game, u32 object, u32 typ
     put(game, header + kLanguage, kGnuLow);
     put(game, header + kLanguage + 4u, kGnuHigh);
     // The unwinder takes the first one; the others are what the original has in those registers by then, which the gate compares.
-    if (!exceptions_in_cpp) return throw_call(frame, game.ctx, kUnwinderRaise, 0x08B624FCu, {exception, type, destructor, header, object});
+    if (!exceptions_in_cpp) {
+        game.ctx.gpr[16] = exception;
+        return throw_call(frame, game.ctx, kUnwinderRaise, 0x08B624FCu, {exception, type, destructor, header, object});
+    }
     raise(game, exception);
     begin_catch(game, exception);
     func_08B6459C(game);
