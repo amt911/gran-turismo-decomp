@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A12834u, destroy_holder_and_continue_base, Word, (Game &game, Pt
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
 GT_FUNCTION(0x08A20FA8u, mStreamPlayer_destroy_2, Word, (Game &game, Ptr<mStreamPlayer> self)) {
     GT_FRAME(0x10u);
-    self->method_table = methods_08CD0918;
+    self->method_table = methods_of_mStreamPlayer;
     detach_and_stop_playback(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A20FA8u, mStreamPlayer_destroy_2, Word, (Game &game, Ptr<mStream
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
 GT_FUNCTION(0x08A450DCu, mBlob_destroy_2, Word, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
-    self->method_table = pointer_cast<Object_0880D054_2>(methods_08CBE340);
+    self->method_table = pointer_cast<Object_0880D054_2>(methods_of_mBlob);
     free_owned_buffer(game, self);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));

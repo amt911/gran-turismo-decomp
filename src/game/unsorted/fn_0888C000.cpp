@@ -395,8 +395,8 @@ GT_FUNCTION(0x0888EC10u, create_object_and_get_singleton, Void, (Game &game, Ptr
     object->f1D0 = 0xFFFFFFFFu;
     object->f1D4 = 0u;
     out->f0 = object;
-    constexpr u32 kGuard = &g_08D75E88;
-    constexpr u32 kSingleton = &g_08D75E90;
+    constexpr u32 kGuard = &g_singleton_object_is_ready;
+    constexpr u32 kSingleton = &g_singleton_object;
     const bool build = u8_at(game, kGuard) == 0u && static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u;
     if (build) {
         put(game, kSingleton, methods_08CC1D18);

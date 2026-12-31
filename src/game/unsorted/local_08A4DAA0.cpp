@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AE16ECu, set_unflagged_levels, Void, (Game &game, u32 level, flo
     visible.set(0u, level);
     call_enter_hook(game);
     VariableFrame buffer(game, 0u);
-    const Ptr<u32> entries = buffer.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = buffer.alloca_bytes(g_entry_capacity * 4u, 0xFu, 4u);
     const u32 count = collect_unflagged_nodes(game, entries, 0u);
     visible.set(1u, count);
     call_leave_hook(game);
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08AEDA20u, get_available_record, Word, (Game &game, u32 index, u32
         const Ptr<Object_08AEDA20_result> record = word(game, kBlock + 0x478u) + index * 0x60B0u;
         if (record != 0u && record->in_use == 0u) return record;
     }
-    if (complain != 0u && (g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
+    if (complain != 0u && (g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
     }
     return 0u;
 }

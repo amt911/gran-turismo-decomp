@@ -29,8 +29,8 @@ namespace {
 // empty string 0x08D74FD0 is left alone. `scratch` is a stack byte handed to the deallocator.
 static void release_string_594(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) {
-        give(ctx, &g_08D74FD0);
+    if (header == &g_empty_string_sentinel) {
+        give(ctx, &g_empty_string_sentinel);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
@@ -68,7 +68,7 @@ static u32 init_groups_594(Game &game, u32 object, u32 first, u32 second_group_s
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A6B4A0u, hStringStream_destroy, Word, (Game &game, Ptr<hStringStream> object)) {
     GT_FRAME(0x20u);
-    object->method_table = methods_08CD2338;
+    object->method_table = methods_of_hStringStream;
     clear_buffer(game, object);
     release_string_594(game.rt, game.ctx, object->buffer, frame.at(0u));
     return func_08A72308(game, pointer_cast<hStream>(object));
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A6B4A0u, hStringStream_destroy, Word, (Game &game, Ptr<hStringSt
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A6B518u, hStringStream_destroy_2, Word, (Game &game, Ptr<hStringStream> object)) {
     GT_FRAME(0x20u);
-    object->method_table = methods_08CD2338;
+    object->method_table = methods_of_hStringStream;
     clear_buffer(game, object);
     release_string_594(game.rt, game.ctx, object->buffer, frame.at(0u));
     return func_08A72308(game, pointer_cast<hStream>(object));
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A6B518u, hStringStream_destroy_2, Word, (Game &game, Ptr<hString
 GT_FUNCTION(0x08A6B590u, hStringStream_construct, Void, (Game &game, Ptr<hStringStream> object, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     hStream_construct(game, pointer_cast<Object_08A719F0>(object));
-    object->method_table = methods_08CD2338;
+    object->method_table = methods_of_hStringStream;
     String_copy(game, object + 0x1Cu, value);
     object->is_reading = 0u;
     object->position = 0u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A7043Cu, hStreamWriter_forward_if_not_handled, Word, (Game &game
 GT_FUNCTION(0x08A70A48u, hStreamWriter_destroy_2, Word, (Game &game, Ptr<hStreamWriter> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f18;
-    object->method_table = methods_08CCD860;
+    object->method_table = methods_of_hStreamWriter;
     release_string_594(game.rt, game.ctx, data, frame.at(0u));
     gt_core_holder_destroy(game, address_of(object->f14));
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A74B34u, Class_08CD3A58_build_state_description, Word, (Game &ga
     const u32 separated = append_c_string_3(game, after_item, text_08CB0CAC);
     const u32 state_text = func_08A5D454(game, pointer_cast<Object_08A5D454>(state));
     const u32 after_state = append_c_string_3(game, separated, state_text);
-    append_c_string_3(game, after_state, table_08CB0CB0);
+    append_c_string_3(game, after_state, table_state_description_text);
     const Ptr<u32> result = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(out), result);
     release_string_594(game.rt, game.ctx, stream, frame.at(0u));

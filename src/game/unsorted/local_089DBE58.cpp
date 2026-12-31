@@ -31,11 +31,11 @@ void destroy_range(Game &game, u32 first, u32 last, u32 destroy, u32 marker) {
 } // namespace
 
 GT_FUNCTION(0x089DBE58u, mImageShape_destroy_2, Word, (Game &game, Ptr<mImageShape> self)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kDestroyFirst = 0x08C06684u;
     constexpr u32 kDestroyOther = 0x08BF0BF0u;
     GT_FRAME(0x30u);
-    self->method_table = methods_08CBC738;
+    self->method_table = methods_of_mImageShape;
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);

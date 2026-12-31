@@ -112,22 +112,22 @@ GT_FUNCTION(0x08BBE2D0u, get_data_if_type_matches, Word, (Game &game, u32 holder
 
 // The gate of the static 0x08D76394 (guard 0x08D76380): *holder + 8 when the object *holder gives is that static, else 0.
 GT_FUNCTION(0x08BC9F18u, func_08BC9F18, Word, (Game &game, u32 holder)) {
-    return gate_result(game, holder, &g_08D76380, &g_08D76394, 8u);
+    return gate_result(game, holder, &g_three_words_d_is_ready, &g_08D76394, 8u);
 }
 
 // The gate of the static 0x08D763A0 (guard 0x08D76378): *holder + 8 when the object *holder gives is that static, else 0.
 GT_FUNCTION(0x08BCA078u, func_08BCA078, Word, (Game &game, u32 holder)) {
-    return gate_result(game, holder, &g_08D76378, &g_08D763A0, 8u);
+    return gate_result(game, holder, &g_three_words_c_is_ready, &g_08D763A0, 8u);
 }
 
 // The gate of the static 0x08D763AC (guard 0x08D76370): *holder + 4 when the object *holder gives is that static, else 0.
 GT_FUNCTION(0x08BCA1D8u, func_08BCA1D8, Word, (Game &game, u32 holder)) {
-    return gate_result(game, holder, &g_08D76370, &g_08D763AC, 4u);
+    return gate_result(game, holder, &g_three_words_b_is_ready, &g_08D763AC, 4u);
 }
 
 // The gate of the static 0x08D763B8 (guard 0x08D76368): *holder + 4 when the object *holder gives is that static, else 0.
 GT_FUNCTION(0x08BCA338u, func_08BCA338, Word, (Game &game, u32 holder)) {
-    return gate_result(game, holder, &g_08D76368, &g_08D763B8, 4u);
+    return gate_result(game, holder, &g_three_words_a_is_ready, &g_08D763B8, 4u);
 }
 
 // The gate of the static 0x08D763C4 (guard 0x08D76360): *holder + 4 when the object *holder gives is that static, else 0.

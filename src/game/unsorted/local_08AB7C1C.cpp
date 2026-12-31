@@ -106,19 +106,19 @@ GT_FUNCTION(0x08AD12B4u, pack_direction_to_bytes, Void, (Game &game, Ptr<Object_
 // Clamps two floats to a range, scales them to integers and passes them on.
 GT_FUNCTION(0x08AE0180u, set_xy_from_floats, Word, (Game &game, u32 owner, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
     GT_FRAME(0x10u);
-    float clamped_x = g_08CB6078;
+    float clamped_x = g_xy_clamp_high;
     if (x < clamped_x) {
-        const float low = g_08CB607C;
+        const float low = g_xy_clamp_low;
         if (x < low) clamped_x = low;
         else clamped_x = x;
     }
-    float clamped_y = g_08CB6078;
+    float clamped_y = g_xy_clamp_high;
     if (y < clamped_y) {
-        const float low = g_08CB607C;
+        const float low = g_xy_clamp_low;
         if (y < low) clamped_y = low;
         else clamped_y = y;
     }
-    const float scale = g_08CB6080;
+    const float scale = g_xy_scale;
     const u32 second = truncate_word(hot::psp_mul(clamped_y, scale));
     const u32 first = truncate_word(hot::psp_mul(clamped_x, scale));
     return set_clamped_xy(game, owner, first, second);
@@ -126,19 +126,19 @@ GT_FUNCTION(0x08AE0180u, set_xy_from_floats, Word, (Game &game, u32 owner, u32, 
 
 GT_FUNCTION(0x08AE1FC4u, set_value_pair_from_floats, Word, (Game &game, float x, float y)) {
     GT_FRAME(0x10u);
-    float clamped_x = g_08CB6108;
+    float clamped_x = g_value_pair_clamp_high;
     if (x < clamped_x) {
-        const float low = g_08CB610C;
+        const float low = g_value_pair_clamp_low;
         if (x < low) clamped_x = low;
         else clamped_x = x;
     }
-    float clamped_y = g_08CB6108;
+    float clamped_y = g_value_pair_clamp_high;
     if (y < clamped_y) {
-        const float low = g_08CB610C;
+        const float low = g_value_pair_clamp_low;
         if (y < low) clamped_y = low;
         else clamped_y = y;
     }
-    const float scale = g_08CB6110;
+    const float scale = g_value_pair_scale;
     const u32 second = truncate_word(hot::psp_mul(clamped_y, scale));
     const u32 first = truncate_word(hot::psp_mul(clamped_x, scale));
     return set_clamped_value_pair(game, first, second);

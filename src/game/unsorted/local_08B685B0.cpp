@@ -55,38 +55,38 @@ GT_FUNCTION(0x08B685B0u, compute_power_2, DoubleWord, (Game &game, u32 x_low, u3
         };
         const auto negated = [](const Dbl &a) { return Dbl{a.lo, a.hi ^ 0x80000000u}; };
 
-        const Dbl one = load(&g_08CB66C8);
-        const Dbl inf = load(&g_08CB66D0);
-        const Dbl ivln2_h = load(&g_08CB66D8);
-        const Dbl ivln2_l = load(&g_08CB66E0);
-        const Dbl neg_quarter = load(&g_08CB66E8);
-        const Dbl third = load(&g_08CB66F0);
-        const Dbl half = load(&g_08CB66F8);
-        const Dbl neg_ivln2 = load(&g_08CB6700);
-        const Dbl two53 = load(&g_08CB6708);
-        const Dbl L6 = load(&g_08CB6710);
-        const Dbl L5 = load(&g_08CB6718);
-        const Dbl L4 = load(&g_08CB6720);
-        const Dbl L3 = load(&g_08CB6728);
-        const Dbl L2 = load(&g_08CB6730);
-        const Dbl L1 = load(&g_08CB6738);
-        const Dbl three = load(&g_08CB6740);
-        const Dbl cp_h = load(&g_08CB6748);
-        const Dbl cp_l = load(&g_08CB6750);
-        const Dbl cp = load(&g_08CB6758);
-        const Dbl neg_one = load(&g_08CB6760);
-        const Dbl huge = load(&g_08CB6768);
-        const Dbl ovt = load(&g_08CB6770);
-        const Dbl tiny = load(&g_08CB6778);
-        const Dbl lg2_h = load(&g_08CB6780);
-        const Dbl lg2 = load(&g_08CB6788);
-        const Dbl lg2_l = load(&g_08CB6790);
-        const Dbl P5 = load(&g_08CB6798);
-        const Dbl P4_abs = load(&g_08CB67A0);  // the table holds |P4|; the original subtracts it
-        const Dbl P3 = load(&g_08CB67A8);
-        const Dbl P2_abs = load(&g_08CB67B0);  // and |P2| likewise
-        const Dbl P1 = load(&g_08CB67B8);
-        const Dbl two = load(&g_08CB67C0);
+        const Dbl one = load(&g_power_one);
+        const Dbl inf = load(&g_power_inf);
+        const Dbl ivln2_h = load(&g_power_ivln2_high);
+        const Dbl ivln2_l = load(&g_power_ivln2_low);
+        const Dbl neg_quarter = load(&g_power_neg_quarter);
+        const Dbl third = load(&g_power_third);
+        const Dbl half = load(&g_power_half);
+        const Dbl neg_ivln2 = load(&g_power_neg_ivln2);
+        const Dbl two53 = load(&g_power_two53);
+        const Dbl L6 = load(&g_power_l6);
+        const Dbl L5 = load(&g_power_l5);
+        const Dbl L4 = load(&g_power_l4);
+        const Dbl L3 = load(&g_power_l3);
+        const Dbl L2 = load(&g_power_l2);
+        const Dbl L1 = load(&g_power_l1);
+        const Dbl three = load(&g_power_three);
+        const Dbl cp_h = load(&g_power_cp_h);
+        const Dbl cp_l = load(&g_power_cp_l);
+        const Dbl cp = load(&g_power_cp);
+        const Dbl neg_one = load(&g_power_neg_one);
+        const Dbl huge = load(&g_power_huge);
+        const Dbl ovt = load(&g_power_ovt);
+        const Dbl tiny = load(&g_power_tiny);
+        const Dbl lg2_h = load(&g_power_lg2_h);
+        const Dbl lg2 = load(&g_power_lg2);
+        const Dbl lg2_l = load(&g_power_lg2_l);
+        const Dbl P5 = load(&g_power_p5);
+        const Dbl P4_abs = load(&g_power_p4_abs);  // the table holds |P4|; the original subtracts it
+        const Dbl P3 = load(&g_power_p3);
+        const Dbl P2_abs = load(&g_power_p2_abs);  // and |P2| likewise
+        const Dbl P1 = load(&g_power_p1);
+        const Dbl two = load(&g_power_two);
         const Dbl zero{0u, 0u};
 
         u32 yisint = 0;
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B685B0u, compute_power_2, DoubleWord, (Game &game, u32 x_low, u3
                         }
                     }
                     const Dbl normalized{scaled.lo, interval};
-                    const Dbl base = load(data_08C96068 + 8u * index);
+                    const Dbl base = load(data_power_base_values + 8u * index);
                     const Dbl numerator = sub(normalized, base);
                     const Dbl reciprocal = divd(one, add(normalized, base));
                     const Dbl quotient = mul(numerator, reciprocal);
@@ -296,8 +296,8 @@ GT_FUNCTION(0x08B685B0u, compute_power_2, DoubleWord, (Game &game, u32 x_low, u3
                     const Dbl sum_top{0u, sum.hi};
                     const Dbl scaled_sum_high = mul(cp_h, sum_top);
                     const Dbl sum_rest = sub(low_product, sub(sum_top, high_product));
-                    const Dbl base_log_high = load(data_08C96048 + 8u * index);
-                    const Dbl scaled_sum_low = add(add(mul(cp_l, sum_top), mul(sum_rest, cp)), load(data_08C96058 + 8u * index));
+                    const Dbl base_log_high = load(data_power_base_log_high + 8u * index);
+                    const Dbl scaled_sum_low = add(add(mul(cp_l, sum_top), mul(sum_rest, cp)), load(data_power_scaled_sum_low + 8u * index));
                     const Dbl exponent_as_double = from_int(exponent);
                     const Dbl log = add(add(add(scaled_sum_high, scaled_sum_low), base_log_high), exponent_as_double);
                     const Dbl log_top{0u, log.hi};

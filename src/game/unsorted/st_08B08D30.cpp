@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B093A4u, map_mode_to_kind, DoubleWord, (Game &, u32, u32 mode)) 
 // Calls 0x08B3453C on the string at 0x08D473E8 and returns the low byte of its result.
 GT_FUNCTION(0x08B0976Cu, try_lock_global_mutex, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return try_lock_mutex(game, &g_08D473E8) & 0xFFu;
+    return try_lock_mutex(game, &g_session_mutex) & 0xFFu;
 }
 
 // Returns slot `index` (a1) at +0xC4 of the object at *a0 when index < 4, otherwise 1.
@@ -46,13 +46,13 @@ GT_FUNCTION(0x08B09A7Cu, clear_flag_if_active, Word, (Game &game, Ptr<Object_08B
     {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        gt_libc_page_heap_heap_lock(game, &g_08D473C0);
+        gt_libc_page_heap_heap_lock(game, &g_record_mutex);
         const Ptr<Object_08B09A7C_sub> sub = address_of(object->f0->fD4);
         if (sub->f29 != 0u) {
             if (sub->f28 != 0u) sub->f28 = 0u;
         }
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08D473C0));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_record_mutex));
 }
 
 } // namespace gt::game

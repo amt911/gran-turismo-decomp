@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
     }
 
     // The item with the two names is cached per key in the holder at format + 0x6C.
-    const u32 key = LocaleId_index_of(game, &g_08D77484);
+    const u32 key = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C699FC_cache_slot> entry = format->f6C->fC + key * 4u;
     Ptr<Object_08C699FC_cache> item = entry->f0;
     if (item == 0u) {

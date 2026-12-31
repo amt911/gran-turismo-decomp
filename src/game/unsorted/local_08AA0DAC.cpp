@@ -30,7 +30,7 @@ u32 owner_of(Game &game, u32 self) {
 }
 
 void release_string(Game &game, u32 slot, u32 scratch) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 data = word(game, slot);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
 
     acquire_initialized_instance(game, address_of(text_a));
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, table_08CF6F38);
+    hModule_construct(game, object, table_builtin_module);
     put(game, frame.at(8u), object);
     Holder_copy(game, self, frame.at(8u));
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
         if (data == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, out, 0x34u);
         copy_second_value_locked(game, &out, data);
-        define_converted_value(game, owner, table_08CF6FF0, address_of(out));
+        define_converted_value(game, owner, table_module_value, address_of(out));
         gt_core_holder_destroy(game, &out);
     }
     // two strings built from the literal at 0x08CB294C (1 byte at sp+5) and released, then registered
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
     }
     {
         GT_LOCAL(Object_08B85EB8, built, 0x20u);
-        String_from_text(game, &built, table_08CB2970, frame.at(1u));
+        String_from_text(game, &built, table_builtin_module_text, frame.at(1u));
         StringObject_make(game, &text_b, pointer_cast<u32>(&built));
         release_string(game, address_of(built), frame.at(0u));
         const Ptr<Object_08808D54> owner = owner_of(game, self);
@@ -107,8 +107,8 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
     }
 
     // the once-only table (a function-local static: guard byte, acquire, fill, release)
-    constexpr u32 kGuard = &g_08CFF708;
-    constexpr u32 kTable = &g_08CFF710;
+    constexpr u32 kGuard = &g_builtin_module_guard;
+    constexpr u32 kTable = &g_builtin_module_table;
     static const u32 kProviders[] = {
         0x08A98330u, 0x08A97338u, 0x08A95A28u, 0x08A94454u, 0x08A9219Cu, 0x08A8A7F4u, 0x08A898C8u, 0x08A87684u, 0x08A86D80u, 0x08A85448u,
         0x08A82A5Cu, 0x08A80ED0u, 0x08A7BC7Cu, 0x08A76A94u, 0x08AB3D48u, 0x08A72CB4u, 0x08A6BF34u, 0x08A6ACA8u, 0x08A69514u, 0x08A61578u,

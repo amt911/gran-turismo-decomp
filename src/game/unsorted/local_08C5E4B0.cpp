@@ -65,7 +65,7 @@ u64 script_native(Game &game, const NativeShape &shape, u32 context, u32 input, 
     u32 limit_byte = word(game, limit + 4u);
 
     put(game, slot_output, output);
-    const u32 index = LocaleId_index_of(game, &g_08D77478);
+    const u32 index = LocaleId_index_of(game, &g_time_format_facet);
     const u32 holder = word(game, object + 0x6Cu);
     const u32 entries = word(game, holder + 8u);
     put(game, slot_value, 0u);

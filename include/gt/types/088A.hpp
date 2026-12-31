@@ -660,7 +660,7 @@ GT_STRUCT(Object_088A444C, 0xc) {
     GT_STRUCT_BEGIN(Object_088A444C, 0xc)
     GT_MEMBER(u32, x, 0x0);
     GT_MEMBER(u32, z, 0x4);
-    GT_MEMBER(u32, down, 0x8);
+    GT_MEMBER(u32, f8, 0x8);
 };
 
 GT_STRUCT(Object_088A444C_1, 0x1c) {

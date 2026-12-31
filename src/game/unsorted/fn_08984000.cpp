@@ -40,7 +40,7 @@ GT_FUNCTION(0x089841A4u, set_second_float_element, Void, (Game &game, Ptr<Object
 }
 
 GT_FUNCTION(0x089841D0u, parse_block_with_handler, Void, (Game &game, Ptr<Object_089841D0> self, Ptr<Object_08970758_1> source)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kEndOfInput = 0xFFFFFFFFu;
     constexpr u32 kCloseBrace = 0x7Du;
     GT_FRAME(0x30u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089841D0u, parse_block_with_handler, Void, (Game &game, Ptr<Object
 
 GT_FUNCTION(0x089842C4u, func_089842C4, Void, (Game &game)) {
     const Ptr<Object_08B5F174> argument_value = g_08D76AF4;
-    StringTree_erase_subtree(game, &g_08D76AEC, argument_value);
+    StringTree_erase_subtree(game, &g_empty_string_tree_list, argument_value);
 }
 
 GT_FUNCTION(0x08984314u, func_08984314, Word, (Game &game)) {
@@ -336,7 +336,7 @@ GT_FUNCTION(0x08985E1Cu, write_quoted_string, Word, (Game &game, Ptr<Object_0898
 // Class_08CCE1A8_construct_2(this, holder): constructor — base Class_08CCFA30_construct, vtable 0x08CCE1A8, an empty string +0x30,
 // +0x34 cleared.
 GT_FUNCTION(0x08985F2Cu, Class_08CCE1A8_construct_2, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08985EE8_1> holder)) {
-    constexpr u32 kEmptyString = &g_08D74FDC;
+    constexpr u32 kEmptyString = &g_empty_string_table;
     {
         GT_FRAME(0x10u);
         (void)Class_08CCFA30_construct(game, pointer_cast<Object_089EC798>(self), holder);
@@ -352,7 +352,7 @@ GT_FUNCTION(0x08985F70u, release_inner_string_block, Void, (Game &game, Ptr<Obje
     const u32 inner = self->name;
     const u32 block = inner - 0xCu;
     self->method_table = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
-    if (block != &g_08D74FD0) {
+    if (block != &g_empty_string_sentinel) {
         const s32 status = static_cast<s32>(exchange_and_add(game, inner - 4u, 0xFFFFFFFFu));
         if (status <= 0) String_free_block(game, block);
     }
@@ -390,7 +390,7 @@ GT_FUNCTION(0x08987A74u, read_and_store_token, Word, (Game &game, Ptr<Object_089
 
 // The two list walkers: a node-removal loop over the sentinel at 0x08D74FD0.
 GT_FUNCTION(0x08987BE0u, read_integer_token, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08987BE0_1> out)) {
-    const u32 head = &g_08D74FD0;
+    const u32 head = &g_empty_string_sentinel;
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     u32 result = 0u;
@@ -413,7 +413,7 @@ GT_FUNCTION(0x08987BE0u, read_integer_token, Word, (Game &game, Ptr<Object_08970
 }
 
 GT_FUNCTION(0x08987C7Cu, read_float_token, Word, (Game &game, Ptr<Object_08970758_1> stream, Ptr<u32> out)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kNumberToken = 0x101u;
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
@@ -436,7 +436,7 @@ GT_FUNCTION(0x08987C7Cu, read_float_token, Word, (Game &game, Ptr<Object_0897075
 }
 
 GT_FUNCTION(0x08987D24u, read_string_token, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<u32> arg)) {
-    const u32 head = &g_08D74FD0;
+    const u32 head = &g_empty_string_sentinel;
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     put(game, sp + 4u, head + 0xCu);

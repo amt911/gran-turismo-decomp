@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A04F44u, get_current_second_color, Word, (Game &game, Ptr<mColor
 GT_FUNCTION(0x08A05104u, mColorInterpolator_holder_from, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_089D8A60(game, out, &g_08CF6ED8);
+        func_089D8A60(game, out, &g_empty_holder);
     }
     mColorInterpolator_take_or_empty(game, out, source);
 }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A06E9Cu, func_08A06E9C, Word, (Game &game, Ptr<mColorFace> objec
 // +0xF4 and +0xE8, then runs 0x0896BC0C on the object.
 GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x20u);
-    object->method_table = methods_08CBC288;
+    object->method_table = methods_of_mColorFace;
     object->second_method_table = methods_08CBC4C0;
     destroy_range_and_free(game, address_of(object->face_color));
 
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1
 GT_FUNCTION(0x08A08D14u, mColorFace_construct, Void, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(object));
-    object->method_table = methods_08CBC288;
+    object->method_table = methods_of_mColorFace;
     object->second_method_table = methods_08CBC4C0;
     object->fE8.storage_end = 0.0f;
     object->fE8.end = 0u;
@@ -194,12 +194,12 @@ GT_FUNCTION(0x08A0D51Cu, set_bounds, Word, (Game &game, Ptr<mVBox> object, u32 f
 GT_FUNCTION(0x08A0E888u, mAdjustment_construct_2, Word, (Game &game, Ptr<mAdjustment> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = methods_08CC6BD0;
+    object->method_table = methods_of_mAdjustment;
     object->f18 = 1.0f;
     object->f1D = 0u;
     object->f14 = 0u;
     object->f1C = 0u;
-    return methods_08CC6BD0;
+    return methods_of_mAdjustment;
 }
 
 } // namespace gt::game

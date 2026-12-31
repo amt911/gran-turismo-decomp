@@ -83,15 +83,15 @@ GT_FUNCTION(0x08B0F920u, request_file_with_empty_ranges, Void, (Game &game, u32 
 // 0x08D47498 and clears the byte at 0x08D47495.
 GT_FUNCTION(0x08B106F0u, poll_list_keep_last_answer, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B106F0_next> node = g_08D47460; node != 0u;) {
+    for (Ptr<Object_08B106F0_next> node = g_second_global_list; node != 0u;) {
         const u32 object = node->f0;
         const Ptr<Object_08B106F0_next> next = node->f8;
         const u32 answer = call_virtual(game, object, 0x34u, {object, node}).v0;
-        const u32 kept = g_08D47498;
-        g_08D47498 = answer != 0u ? answer : kept;
+        const u32 kept = g_kept_answer;
+        g_kept_answer = answer != 0u ? answer : kept;
         node = next;
     }
-    g_08D47495 = 0u;
+    g_callback_thread_active = 0u;
     return 0x08D40000u;
 }
 
@@ -134,10 +134,10 @@ GT_FUNCTION(0x08B1094Cu, open_request_stream, Word, (Game &game, u32, Ptr<Object
 // `selector` (a0) zero answers the greatest one; else the first non-zero one whose virtual +0x1C accepts the selector.
 GT_FUNCTION(0x08B11148u, get_greatest_or_selected_value, DoubleWord, (Game &game, u32 selector)) {
     GT_FRAME(0x30u);
-    RecursiveLock_acquire(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_list_lock);
     u32 best_low = 0u;
     u32 best_high = 0u;
-    for (Ptr<Object_08B11148_node> node = g_08D47460; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B11148_node> node = g_second_global_list; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         const GuestResult both = call_virtual(game, object, 0x24u, {object});
         const u32 low = both.v0;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B11148u, get_greatest_or_selected_value, DoubleWord, (Game &game
             best_high = high;
         }
     }
-    RecursiveLock_release(game, &g_08D47468);
+    RecursiveLock_release(game, &g_list_lock);
     return pair(best_low, best_high);
 }
 
@@ -245,9 +245,9 @@ GT_FUNCTION(0x08B14864u, Class_08CD7D60_queue_file_read_request, Word, (Game &ga
         return result;
     }
     set_singleton_if_flagged(game, self, request);
-    gt_libc_page_heap_heap_lock(game, &g_08D477F0);
+    gt_libc_page_heap_heap_lock(game, &g_file_request_mutex);
     const Ptr<Object_08B14864_cell> cell = pop_free_node(game, &g_08D477D4);
-    gt_libc_page_heap_heap_unlock(game, &g_08D477F0);
+    gt_libc_page_heap_heap_unlock(game, &g_file_request_mutex);
     cell->f0 = result;
     u32 offset = index * 64u;
     if (s32_at(game, address_of(slot)) < 0) offset += word(game, self + 0x254u);

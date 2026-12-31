@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A506B8u, select_entry_by_name, Void, (Game &game, Ptr<Object_08A
 
 // Shuts down the global object at word(0x08CF68E8): releases its +0x6C, closes ids 0x8002 and 2, then tail-calls 0x08B58874(0x6D).
 GT_FUNCTION(0x08A50CB0u, end_drawing, Void, (Game &game)) {
-    const Ptr<Object_08A50CB0_global> global = g_08CF68E8;
+    const Ptr<Object_08A50CB0_global> global = g_game_global;
     GT_FRAME(0x10u);
     const u32 resource = global->f6C;
     if (resource != 0u) render::pop_matrix(game);
@@ -64,11 +64,11 @@ GT_FUNCTION(0x08A50CB0u, end_drawing, Void, (Game &game)) {
 // Answers 0xFFFF, or with priority a1 0xFFFF tail-calls 0x08B28DCC (phase a0 = 1) or 0x08B28DC4 (phase 0) on 0x08CF6D34.
 GT_FUNCTION(0x08A50F70u, create_or_delete_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08CF6D34);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_font_lock);
         return 0xFFFFu;
     }
     if (phase != 0u) return 0xFFFFu;
-    if (priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CF6D34);
+    if (priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_font_lock);
     return 0xFFFFu;
 }
 
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A50F70u, create_or_delete_mutex, Word, (Game &game, u32 phase, u
 // (+0x28) and starts the worker (0x08B2E7DC) stored at +0x2C. v0 is the last call's (the failed allocation's or the
 // start call's).
 GT_FUNCTION(0x08A511E0u, open_font_and_start_worker, Void, (Game &game, Ptr<Object_08A50EC0> self, u32 source)) {
-    constexpr u32 kLock = &g_08CF6D34;
+    constexpr u32 kLock = &g_font_lock;
     constexpr u32 kName = text_08CAF38C;
     constexpr u32 kWorkerEntry = 0x08A5176Cu;
     GT_FRAME(0x1F0u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A511E0u, open_font_and_start_worker, Void, (Game &game, Ptr<Obje
 
     gt_libc_memset(game, descriptor, 0u, 0xA8u);
     gt_libc_page_heap_heap_lock(game, kLock);
-    if (g_08D69524->f0 == 0xBu) {
+    if (g_language_setting->f0 == 0xBu) {
         const u32 made = platform::font_open_user_file(game, source, kName, 0u, address_of(status));
         self->made_font = made;
         if (status != 0u) self->made_font = 0u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A511E0u, open_font_and_start_worker, Void, (Game &game, Ptr<Obje
     self->width_byte = width_byte;
     const u32 height_byte = self->height;
     self->f18 = word(game, frame.at(0xDCu));
-    self->height_byte = height_byte;
+    self->f17 = height_byte;
     self->f1A = 0u;
 
     u32 stride = self->width;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08A511E0u, open_font_and_start_worker, Void, (Game &game, Ptr<Obje
 // pending entry calls platform::font_get_char_info on the handle then platform::font_get_char_glyph_image_clip on the row descriptor, marking it done and stepping the
 // cursor back; after the walk it unlocks, calls 0x08B28C44(a0 + 0x30) and repeats until byte +0x5C is set. Answers that byte.
 GT_FUNCTION(0x08A5159Cu, run_glyph_render_loop, Word, (Game &game, Ptr<Object_08A5159C> self)) {
-    constexpr u32 kLock = &g_08CF6D34;
+    constexpr u32 kLock = &g_font_lock;
     Frame frame(game, 0x80u);
     put8(game, self + 0x5Cu, 0u);
     u32 done = 0u;
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08A5356Cu, stStructure_has_member, Word, (Game &game, Ptr<stStruct
 // text, stores a new weak handle at +0x38, installs three handlers and copies the pairs at 0x08C8E9C0 / 0x08C8E9B8 into
 // 0x08C1DCAC(object, 0x08CAF5B4, ...). v0 is the last call's.
 GT_FUNCTION(0x08A53D4Cu, stStructure_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(4u);
@@ -294,8 +294,8 @@ GT_FUNCTION(0x08A53D4Cu, stStructure_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A54FA4u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A53C58u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A54FA4u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A53C58u);
     register_native_method(game, object, text_08CAF5AC, 0x08A53814u);
     put(game, frame.at(0x10u), method_08C8E9C0[0u]);
     put(game, frame.at(0x14u), g_08C8E9C4);

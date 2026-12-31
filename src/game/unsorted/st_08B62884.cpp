@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B62884u, ClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<
 // to the table). v0 = that item.
 GT_FUNCTION(0x08B64C80u, get_entry_for_locale_id, Word, (Game &game, Ptr<Object_08B64C80> object)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D721D4);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_2);
     const Ptr<Object_08B64C80_descriptor> descriptor = object->descriptor;
     const Ptr<u32> table = descriptor->f4;
     return table[index];
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B64F08u, Ctype_destroy_and_free, Void, (Game &game, Ptr<Object_0
 // Calls 0x08B60804(0x08D72B98, 1) and returns its result plus 4.
 GT_FUNCTION(0x08B655C4u, reserve_next_index, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return exchange_and_add(game, &g_08D72B98, 1u) + 4u;
+    return exchange_and_add(game, &g_next_index_counter, 1u) + 4u;
 }
 
 // (a0, high_word): returns the pair v0 = a0, v1 = a3 = high_word & 0x7FFFFFFF.

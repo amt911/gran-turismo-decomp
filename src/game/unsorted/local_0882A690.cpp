@@ -32,7 +32,7 @@ template <typename First, typename Second>
 u32 call_then_tail(Game &game, u32 object, u32 argument, First first, Second second) {
     {
         GT_FRAME(0x10u);
-        first(game, object, &g_08CF6ED8);
+        first(game, object, &g_empty_holder);
     }
     return second(game, object, argument);
 }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0897F474u, set_tooltip_text_from_source, Word, (Game &game, u32, u
     set_localized_text(game, first, frame.at(4u));
     const u32 temporary = word(game, frame.at(4u));
     const u32 head = temporary - 0xCu;
-    if (head != &g_08D74FD0) {
+    if (head != &g_empty_string_sentinel) {
         const u32 remaining = exchange_and_add(game, temporary - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, head);
     }

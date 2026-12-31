@@ -103,7 +103,7 @@ GT_FUNCTION(0x0886E4D8u, Class_08CBF770_load_fser_record_for_object, Void, (Game
                 func_08AC26DC(game);
                 const u32 held = local_18.text;
                 const u32 header = held - 0xCu;
-                if (header != data_08D75298) {
+                if (header != data_shared_empty_cell) {
                     const u32 count = exchange_and_add(game, held - 4u, 0xFFFFFFFFu);
                     if (signed_of(count) <= 0) free_memory_3(game, header);
                 }

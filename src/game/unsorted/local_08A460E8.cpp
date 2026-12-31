@@ -57,22 +57,22 @@ inline void register_table_b(Game &game, u32 self, u32 text, u32 begin, u32 end,
 
 // Registers the first name/value table into the object at self.
 GT_FUNCTION(0x08A460E8u, register_first_name_value_table, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CAE1A4, data_08CDEE98, data_08CDEEB8, text_08CAE040);
+    register_table_b(game, self, text_08CAE1A4, data_first_name_value_table, data_second_name_value_table, text_08CAE040);
 }
 
 // Registers the second name/value table into the object at self.
 GT_FUNCTION(0x08A46214u, register_second_name_value_table, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CAE1D8, data_08CDEEB8, data_08CDEED0, text_08CAE040);
+    register_table_b(game, self, text_08CAE1D8, data_second_name_value_table, data_name_value_table_end, text_08CAE040);
 }
 
 // Registers a name/value table into the object at self.
 GT_FUNCTION(0x08A46340u, func_08A46340, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CAE234, data_08CDEED0, &g_08CDEF40, text_08CAE240);
+    register_table_b(game, self, text_08CAE234, data_name_value_table_end, &g_constant_table_entries, text_08CAE240);
 }
 
 // Registers a name/value table into the object at self.
 GT_FUNCTION(0x08A4691Cu, func_08A4691C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CAE680, data_08CDF038, data_08CDF190, text_08CAE370);
+    register_table_b(game, self, text_08CAE680, data_four_constant_table_end, data_08CDF190, text_08CAE370);
 }
 
 // Registers a name/value table into the object at self.
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A46A48u, func_08A46A48, Void, (Game &game, Ptr<Object_08858E20> 
 
 // Registers a name/value table into the object at self.
 GT_FUNCTION(0x08A46CA0u, func_08A46CA0, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CAEA64, data_08CDF3F8, table_08CDF4A8, text_08CAEA70);
+    register_table_b(game, self, text_08CAEA64, data_08CDF3F8, table_halfword_entries, text_08CAEA70);
 }
 
 } // namespace gt::game

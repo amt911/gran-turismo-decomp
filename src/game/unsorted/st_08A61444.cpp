@@ -47,9 +47,9 @@ GT_FUNCTION(0x08A619FCu, hThread_enlist_class, Word, (Game &game, u32 selector, 
         GT_FRAME(0x10u);
         if (selector != 1u) return 1u;
         if (mode != 0xFFFFu) return 0xFFFFu;
-        ClassRecord_enlist(game, &g_08CFF1E0, text_08CB0214, 0x5Cu, 0x08A615E4u, 0x08A62170u, 0x08A61608u);
+        ClassRecord_enlist(game, &g_h_thread_class_record, text_08CB0214, 0x5Cu, 0x08A615E4u, 0x08A62170u, 0x08A61608u);
     }
-    return push_node_with_values(game, &g_08CFF1FC, 0x08A61614u, 0u);
+    return push_node_with_values(game, &g_h_thread_node, 0x08A61614u, 0u);
 }
 
 // Appends a 12-byte node {vtable 0x08CD3660, value a1, this[0x3C][0x1C]} to the vector at this+0x24 (0x08C22ED8
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A62D08u, append_shared_node, Word, (Game &game, Ptr<Object_08A61
 GT_FUNCTION(0x08A6397Cu, hThread_destroy_2, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
-    self->method_table = methods_08CCB980;
+    self->method_table = methods_of_hThread;
     while ((signed_of(vector->end - self->f24.begin) >> 2) != 0) {
         const u32 object = word(game, vector->end - 4u);
         call_virtual(game, object, 0xCu, {object, self});
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A64008u, run_function_to_completion, Void, (Game &game, u32 out,
         if (state == 2u) {
             Holder_make_empty(game, address_of(local_0));
             assign_member_holder_from_argument(game, machine, &local_0);
-            gt_core_holder_destroy(game, &local_0.holder);
+            gt_core_holder_destroy(game, &local_0.f0);
             continue;
         }
         if (state == 1u || state == 0u) break;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A64668u, Class_08CD2CF0_construct_2, Word, (Game &game, Ptr<Obje
 // 0x08A64D64 builds, 0x08B64494 takes the guard, 0x08B77B1C registers destructor 0x08A64E14); returns 0x08CFF288.
 GT_FUNCTION(0x08A64D88u, get_once_initialized_static_object, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = table_08CFF270;
+    const Ptr<s8> once_flag = table_once_static_object_is_ready;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF288);
     if (*once_flag == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, once_flag)) == 0u) {

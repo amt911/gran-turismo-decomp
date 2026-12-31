@@ -30,12 +30,12 @@ using namespace st_08AF7C8C;
 // Stores the record (a1, a2, a3, t0) at 0x08D471C4 + index * 16 (index = a0) and clears the word at 0x08D471C0.
 // v0 = 0x08D40000 (the upper half of that address).
 GT_FUNCTION(0x08AF7C8Cu, set_sprite_entry, Word, (Game &game, u32 index, u32 field_0, u32 field_4, u32 field_8, u32 field_c)) {
-    const Ptr<Object_08AF7C8C_entry> entry = &g_08D471C4 + index * 16u;
+    const Ptr<Object_08AF7C8C_entry> entry = &g_sprite_entries + index * 16u;
     entry->fC = field_c;
     entry->f0 = field_0;
     entry->f4 = field_4;
     entry->f8 = field_8;
-    g_08D471C0 = 0u;
+    g_sprite_owner = 0u;
     return 0x08D40000u;
 }
 
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
         block->length = sample;
         const float result = sum_products_minus_offset(game, block, left, right, scale, cap, weight);
         const u32 packed = block->index;
-        block->scale = result;
+        block->f64 = result;
         const u32 low_field = with_bit_field(packed, 0xFFFu, 0u, 12u);
         const u32 middle_field = with_bit_field(low_field, word(game, frame.at(0xA8u)), 12u, 10u);
         block->index = with_bit_field(middle_field, word(game, frame.at(0xACu)), 22u, 10u);

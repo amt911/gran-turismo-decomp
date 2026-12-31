@@ -37,10 +37,10 @@ GT_FUNCTION(0x08B0B1F8u, relocate_swapped_table, Word, (Game &game, Ptr<Object_0
 // Initialises self (arg 0) with vtable 0x08CD7B98 and links its node at self+4 at the head of the list at 0x08D7734C.
 GT_FUNCTION(0x08B0D800u, construct_and_register_2, Void, (Game &game, Ptr<Object_08B0CE8C> self)) {
     self->method_table = pointer_cast<Object_08B0D01C_table>(methods_08CD7B98);
-    const u32 next = g_08D7734C;
+    const u32 next = g_item_list_head;
     self->self_ref = self;
     self->next = next;
-    g_08D7734C = self + 4u;
+    g_item_list_head = self + 4u;
 }
 
 // Sets up the fields of the object at self (arg 0): +0x54, +0x6C, +0x74, +0x78 and +0x70.

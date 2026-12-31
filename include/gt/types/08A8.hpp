@@ -619,7 +619,7 @@ GT_STRUCT(Object_08A84CD0_0, 0xc4) {
 
 GT_STRUCT(Object_08A84CD0_1, 0x14) {
     GT_STRUCT_BEGIN(Object_08A84CD0_1, 0x14)
-    GT_MEMBER(Ptr<Object_08A84CD0_1_0>, method_table, 0x0);
+    GT_MEMBER(Ptr<Object_08A84CD0_1_0>, f0, 0x0);
     GT_MEMBER(u32, f4, 0x4);
 };
 
@@ -2194,7 +2194,7 @@ GT_STRUCT(hElementVariable, 0x20) {
     GT_STRUCT_BEGIN(hElementVariable, 0x20)
     GT_MEMBER(u32, method_table, 0x0);
     GT_MEMBER(u32, class_id, 0xc);
-    GT_MEMBER(u32, element_value, 0x18);
+    GT_MEMBER(u32, f18, 0x18);
 };
 
 GT_STRUCT(hException, 0x18) {

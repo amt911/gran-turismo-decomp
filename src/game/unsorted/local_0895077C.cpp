@@ -244,7 +244,7 @@ GT_FUNCTION(0x0895077Cu, build_drivetrain_parameters, Void, (Game &game, Ptr<Obj
         const s32 floor_limit = static_cast<s32>(start + 0x1F4u);
         for (u32 j = 0; j + 2u <= count; ++j) {  // n - 1 iterations: the original tests a3 = j + 2 < n after each
             B->rpm_offsets[j + 1u] = height;
-            const bool flagged = g_08CDE666 != 0u;
+            const bool flagged = g_drivetrain_flag != 0u;
             float numerator = height_scaled * B->gear_ratios[j + 2u];
             numerator = numerator / B->gear_ratios[j + 1u];
             numerator = (numerator * k_sixty) / k_two_pi;

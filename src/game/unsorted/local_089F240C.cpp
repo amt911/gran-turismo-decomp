@@ -66,12 +66,12 @@ GT_FUNCTION(0x08A5ED84u, bitwise_or_value, Word, (Game &game, Ptr<Object_08A5ED8
 // object: vtable +0x1C with (object, a0) first; when that is non-zero, vtable +0x20 with the object, and the walk stops at that
 // node. The root is closed again (0x08B34B24). Returns the stop value in v0 and the last v1 of the second call in v1.
 GT_FUNCTION(0x08B11080u, find_first_result_for_query, DoubleWord, (Game &game, u32 query)) {
-    constexpr Ptr<Object_08ACD404_1> root = &g_08D47468;
+    constexpr Ptr<Object_08ACD404_1> root = &g_list_lock;
     GT_FRAME(0x20u);
     RecursiveLock_acquire(game, root);
     u32 found = 0u;
     u32 last_high = 0u;
-    Ptr<Object_08B11080_node> node = g_08D47460;
+    Ptr<Object_08B11080_node> node = g_second_global_list;
     while (node != 0u) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x1Cu, {object, query}).v0 != 0u) {

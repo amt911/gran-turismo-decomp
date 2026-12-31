@@ -227,7 +227,7 @@ GT_FUNCTION(0x088CC7B0u, draw_four_colored_trails, Word, (Game &game, Ptr<Object
 // 0x08CC3508) is uploaded (func_08AF1DC8).
 GT_FUNCTION(0x088CC828u, Class_08CC34D8_update_light_enables_and_upload, Void, (Game &game, Ptr<Object_088CB414> self, Ptr<Object_088CC828_1> source, u32 a, u32 b)) {
     constexpr Ptr<u8> kGuard = table_08CE9B90;
-    constexpr u32 kTable = &g_08CE9BB8;
+    constexpr u32 kTable = &g_light_enables_method_table;
     self->f10 = source->f1C;
     {
         GT_FRAME(0x20u);
@@ -251,13 +251,13 @@ GT_FUNCTION(0x088CC828u, Class_08CC34D8_update_light_enables_and_upload, Void, (
 }
 
 GT_FUNCTION(0x088CC95Cu, func_088CC95C, Word, (Game &game)) {
-    g_08CE9BA0->method_table = methods_08CBF518;
+    g_driving_line_display_object->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 
 GT_FUNCTION(0x088CC970u, func_088CC970, Word, (Game &game)) {
-    g_08CE9BB8 = methods_08CC1730;
-    return func_08AF20E8(game, &g_08CE9BB8);
+    g_light_enables_method_table = methods_08CC1730;
+    return func_08AF20E8(game, &g_light_enables_method_table);
 }
 
 // Fills entry index (40 bytes each) of object with a placement for mode and descriptor
@@ -348,7 +348,7 @@ GT_FUNCTION(0x088CCBCCu, build_entry_placements, Void, (Game &game, Ptr<Object_0
     const float period = period_result.f0;
     const GuestResult base_result = call_virtual(game, source, 0x50u, {source, period_result.a1});
     const float base = base_result.f0;
-    const float scale = self->scale;
+    const float scale = self->f608;
     self->index = 0x23u;
     self->count = 0u;
     self->f5E0 = base + psp_mul(scale, 35.0f);
@@ -360,7 +360,7 @@ GT_FUNCTION(0x088CCBCCu, build_entry_placements, Void, (Game &game, Ptr<Object_0
     self->f5F8 = 0u;
     self->f5FC = 0u;
     call_virtual(game, target, 0x10u, {target, frame.at(0u)});
-    float value = base - psp_mul(self->scale, 0.0f);
+    float value = base - psp_mul(self->f608, 0.0f);
     float element = float_at(game, frame.at(4u));
     while (period <= value) value = value - period;
     while (value < 0.0f) value = value + period;
@@ -374,7 +374,7 @@ GT_FUNCTION(0x088CCBCCu, build_entry_placements, Void, (Game &game, Ptr<Object_0
     self->f5F4 = 0u;
     Ptr<Object_088CCBCC_cursor> cursor = address_of(self->cursor);
     for (u32 index = 1u; index != 0x24u; ++index) {
-        const float offset = psp_mul(self->scale, static_cast<float>(signed_of(index)));
+        const float offset = psp_mul(self->f608, static_cast<float>(signed_of(index)));
         value = base + offset;
         while (period <= value) value = value - period;
         // f0 at the call: the offset, or the 0.0 the test for a negative value loaded.
@@ -1121,10 +1121,10 @@ GT_FUNCTION(0x088CE970u, func_088CE970, Word, (Game &game, Ptr<Object_08867D0C_1
 GT_FUNCTION(0x088CE978u, Class_08CC3660_get_next_global_id, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 id = g_08CE9BC8;
+    const u32 id = g_next_global_id;
     local_4 = 0u;
     const u64 result = pair(id, local_4);
-    g_08CE9BC8 = id + 1u;
+    g_next_global_id = id + 1u;
     return result;
 }
 
@@ -1324,7 +1324,7 @@ GT_FUNCTION(0x088CEE6Cu, reset_all_fields, Void, (Game &game, Ptr<Object_088CEA3
         (void)clear_six_words_2(game, self);
         self->short_divisor = float_of(0x3F800000u);
         for (const u32 offset : {320u, 324u, 328u, 332u, 336u, 340u, 344u}) put(game, self + offset, 0u);
-        (void)decode_parameter_record(game, self, &g_08CDD21C);
+        (void)decode_parameter_record(game, self, &g_parameter_record);
     }
     self->measure_threshold = 0u;
     self->expected_result = 0u;

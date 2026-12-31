@@ -54,25 +54,25 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
         if (found != 0u) {
             call_enter_hook(game);
             unlink_node_r25(game, found);
-            link_node_r25(game, found, &g_08D40610);
+            link_node_r25(game, found, &g_block_entry_list);
             call_leave_hook(game);
         }
         return 0xFFFFFFFFu;
     };
 
     if (handle >= 0 && signed_of(get_buffer_size(game, owner)) < size) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u)
-            log_formatted_message(game, g_08CDFB40->f0, text_08C90B68, 0xB0u, text_08C90C18);
+        if ((g_log_flags->f0 & 1u) != 0u)
+            log_formatted_message(game, g_logger->f0, text_08C90B68, 0xB0u, text_08C90C18);
         return unwind();
     }
     call_enter_hook(game);
-    const Ptr<Object_08ADA094_candidate> candidate = g_08D40614;
+    const Ptr<Object_08ADA094_candidate> candidate = g_block_entry_candidate;
     if (signed_of(candidate->f8) >= 0) found = candidate;
     if (found != 0u) unlink_node_r25(game, found);
     call_leave_hook(game);
     if (found == 0u) {
-        if ((g_08CDFB3C->f0 & 2u) != 0u)
-            log_formatted_message(game, g_08CDFB44, text_08C90B68, 0xC2u, text_08C90BFC, spare, bytes);
+        if ((g_log_flags->f0 & 2u) != 0u)
+            log_formatted_message(game, g_log_target, text_08C90B68, 0xC2u, text_08C90BFC, spare, bytes);
         return unwind();
     }
     if (handle >= 0) {
@@ -80,13 +80,13 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
         const s32 state = signed_of(get_filled_size(game, owner));
         taken = true;
         if (state > 0) {
-            if ((g_08CDFB3C->f0 & 1u) != 0u)
-                log_formatted_message(game, g_08CDFB40->f0, text_08C90B68, 0xD7u, text_08C90BA0);
+            if ((g_log_flags->f0 & 1u) != 0u)
+                log_formatted_message(game, g_logger->f0, text_08C90B68, 0xD7u, text_08C90BA0);
             return unwind();
         }
         if (signed_of(get_buffer_size(game, owner)) < size) {
-            if ((g_08CDFB3C->f0 & 1u) != 0u)
-                log_formatted_message(game, g_08CDFB40->f0, text_08C90B68, 0xDFu, text_08C90BC0, bytes);
+            if ((g_log_flags->f0 & 1u) != 0u)
+                log_formatted_message(game, g_logger->f0, text_08C90B68, 0xDFu, text_08C90BC0, bytes);
             return unwind();
         }
         const Ptr<Object_08ADA094_source> source = get_active_entry(game, owner, 0u);
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
         filled = allocate_aligned_block_2(game, bytes, 0u);
         spare = filled;
         if (filled == 0u) {
-            if ((g_08CDFB3C->f0 & 2u) != 0u)
-                log_formatted_message(game, g_08CDFB44, text_08C90B68, 0xF9u, text_08C90BE0, bytes);
+            if ((g_log_flags->f0 & 2u) != 0u)
+                log_formatted_message(game, g_log_target, text_08C90B68, 0xF9u, text_08C90BE0, bytes);
             return unwind();
         }
     }
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
     found->f50 = 0xFFFFFFFFu;
     call_enter_hook(game);
     unlink_node_r25(game, found);
-    link_node_r25(game, found, &g_08D40600);
+    link_node_r25(game, found, &g_entry_list);
     call_leave_hook(game);
     return found->f8;
 }

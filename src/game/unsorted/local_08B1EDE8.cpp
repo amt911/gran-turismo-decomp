@@ -22,8 +22,8 @@ GT_FUNCTION(0x08B1EDE8u, regenerate_twister_state, Void, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 seed0 = g_08C93344;
-    const u32 seed1 = g_08C93348;
+    const u32 seed0 = g_twister_seed0;
+    const u32 seed1 = g_twister_seed1;
     local_0 = seed0;
     local_4 = seed1;
     for (u32 k = 0; k < 0xE3u; ++k) {

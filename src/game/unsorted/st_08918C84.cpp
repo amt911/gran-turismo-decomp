@@ -218,15 +218,15 @@ GT_FUNCTION(0x089202E4u, get_steering_value, Float, (Game &game, Ptr<Object_0892
     if (call_virtual(game, pad, 0x28u, {pad, 0x1Cu}).v0 != 0u) self->f10 = 1u;
     if (call_virtual(game, pad, 0x28u, {pad, 0x19u}).v0 != 0u) self->f10 = 0u;
     if (self->f10 != 0u) steering = self->fC;
-    if (g_08CF28A0 != 0u) steering = 0.0f;
+    if (g_zero_steering_flag != 0u) steering = 0.0f;
     return steering;
 }
 
 // Reads the pad that 0x089260EC gives for +8 of the object and passes on to 0x089202A0 its virtual +0x10, -pi/3, the signed
 // pi/3 of its buttons 8 / 0x10, and its virtual +0x14. The pi/3 constant at 0x08CF2898 is set up on first use.
 GT_FUNCTION(0x0892052Cu, Class_08CC5F60_get_pad_dead_zone_value, Float, (Game &game, Ptr<Object_0892020C> self)) {
-    constexpr Ptr<s8> guard = table_08CF2890;
-    constexpr Ptr<float> limit = table_08CF2898;
+    constexpr Ptr<s8> guard = table_pad_dead_zone_guard;
+    constexpr Ptr<float> limit = table_pad_dead_zone_limit;
     float first_axis, negative_limit, turn = 0.0f, second_axis;
     {
         GT_FRAME(0x20u);

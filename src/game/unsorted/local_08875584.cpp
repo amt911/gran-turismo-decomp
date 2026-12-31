@@ -121,15 +121,15 @@ GT_FUNCTION(0x08931014u, get_specdb_slot_34_value, DoubleWord, (Game &game, Ptr<
 // Makes `object` the pending one, first shutting down the previous one if its flag byte is set.
 GT_FUNCTION(0x08A2DDE4u, set_pending_object, Void, (Game &game, u32 object)) {
     GT_FRAME(0x20u);
-    const u32 pending = g_08CF6648;
-    if (pending != 0u && g_08CF664C != 0u) {
+    const u32 pending = g_pdi_network;
+    if (pending != 0u && g_pdi_network_is_constructed != 0u) {
         release_member_and_clear_current(game, pending);
         operator_delete(game, pending);
-        g_08CF6648 = 0u;
-        g_08CF664C = 0u;
+        g_pdi_network = 0u;
+        g_pdi_network_is_constructed = 0u;
     }
-    g_08CF6648 = object;
-    g_08CF664C = 0u;
+    g_pdi_network = object;
+    g_pdi_network_is_constructed = 0u;
 }
 
 // set_normalized_directory_path(get_current_thread_object(), object).

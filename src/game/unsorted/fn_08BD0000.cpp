@@ -388,7 +388,7 @@ GT_FUNCTION(0x08BD3554u, Class_08CC54A8_visit_entry_if_active, Void, (Game &game
     if (active == 0u) return;
     context->f7334 = static_cast<u32>(s8_at(game, self + 0x15u));
     const u32 flags = self->flags;
-    const u32 value = self->entry_index;
+    const u32 value = self->fC;
     const Ptr<Object_08AF7FF8_1> data = self->holder;
     const u32 bit = (flags >> 17) & 1u;
     if (static_cast<s32>(value) < 0) {

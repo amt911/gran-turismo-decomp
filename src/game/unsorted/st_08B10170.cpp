@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B10170u, build_file_record_with_empty_ranges, Void, (Game &game,
 // word is cleared to 0 in every case. A non-zero state leaves 2 in v0 unless the callee changes it.
 GT_FUNCTION(0x08B324CCu, terminate_by_network_state, Void, (Game &game, Ptr<Object_08B31950> self)) {
     GT_FRAME(0x10u);
-    const u32 state = g_08D69168;
+    const u32 state = g_network_mode;
     if (state != 0u) {
         if (state == 1u) {
             terminate_network_2(game);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B324CCu, terminate_by_network_state, Void, (Game &game, Ptr<Obje
             terminate_adhoc(game, self);
         }
     }
-    g_08D69168 = 0u;
+    g_network_mode = 0u;
 }
 
 } // namespace gt::game

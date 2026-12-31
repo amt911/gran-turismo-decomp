@@ -2981,7 +2981,7 @@ GT_STRUCT(Object_0889D984_object, 0x118) {
 GT_STRUCT(Object_0889DB2C, 0x48) {
     GT_STRUCT_BEGIN(Object_0889DB2C, 0x48)
     GT_MEMBER(Ptr<Object_08B8EB80_table>, method_table, 0x0);
-    GT_MEMBER(Object_0889C2C0_5, record, 0x24);
+    GT_MEMBER(Object_0889C2C0_5, f24, 0x24);
     GT_MEMBER(Object_08899E34, f28, 0x28);
     GT_MEMBER(Object_0891126C, view, 0x30);
     GT_MEMBER(Vector4, vector, 0x38);

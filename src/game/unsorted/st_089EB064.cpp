@@ -36,7 +36,7 @@ namespace {
 // Drops one reference to the counted text whose characters are at `text` (the shared empty text 0x08D74FD0 is never freed).
 static void release_text_078(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 block = text - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, scratch});
 }
 
@@ -44,7 +44,7 @@ static void release_text_078(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sc
 static void read_through_078(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 reader, u32 reader_table, u32 output,
                              u32 scratch) {
     const u32 table = word(rt, stream);
-    put(rt, reader + 4u, &g_08D74FDC);
+    put(rt, reader + 4u, &g_empty_string_table);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader + 0xCu, output);
     put(rt, reader, reader_table);
@@ -74,7 +74,7 @@ using namespace st_089EB064;
 // `self` (a0), hands each cell's object to 0x08A009CC with `target` (a1) and serves the pending request at +0x1D8.
 GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
-    constexpr u32 lock = &g_08CF575C;
+    constexpr u32 lock = &g_m_icon_box_items_mutex;
     {
         GT_FRAME(0x30u);
         mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), target);
@@ -228,11 +228,11 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
 GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);
-    func_089E4C14(game, &first, &g_08CF6ED8);
+    func_089E4C14(game, &first, &g_empty_holder);
     if (self + 0x240u != address_of(first)) gt_core_holder_reset(game, self + 0x240u, first);
     gt_core_holder_destroy(game, &first);
     GT_LOCAL(u32, second, 0u);
-    func_089E4C14(game, &second, &g_08CF6ED8);
+    func_089E4C14(game, &second, &g_empty_holder);
     if (self + 0x244u != address_of(second)) gt_core_holder_reset(game, self + 0x244u, second);
     gt_core_holder_destroy(game, &second);
     mImageFace_copy_from(game, pointer_cast<Object_089E1F4C>(self), source);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x089F0304u, read_path, Void, (Game &game, Ptr<Object_089F0054> self
     GT_FRAME(0x40u);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(u32, result, 4u);
-    name = &g_08D74FDC;
+    name = &g_empty_string_table;
     read_through_078(game.rt, game.ctx, stream, frame.at(0xCu), methods_08CCD9D8, address_of(name), frame.at(2u));
     copy_string_2(game, address_of(result), stream, &name);
     func_089F0054(game, self, &result);
@@ -294,7 +294,7 @@ GT_FUNCTION(0x089F12C4u, mFunctionEvent_construct, Void, (Game &game, Ptr<mFunct
     const Ptr<Object_089F1120_range> vector = self + 0x20u;
     const u32 bytes = count * 4u;
     mEvent_construct(game, pointer_cast<Object_089FD978>(self));
-    self->method_table = methods_08CBA5F8;
+    self->method_table = methods_of_mFunctionEvent;
     Holder_copy_3(game, self + 0x1Cu, parent);
     self->begin = 0u;
     vector->f4 = 0u;

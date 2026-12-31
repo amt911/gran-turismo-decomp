@@ -34,7 +34,7 @@ constexpr u32 kStringFromText = 0x08C74A68u;     // (string, text, allocator)
 constexpr u32 kErrorFromString = 0x08B5B4F4u;    // (exception, string)
 constexpr u32 kAtomicAdd = 0x08B60804u;          // (address, delta) -> the value before
 constexpr u32 kFreeStringRep = 0x08C74884u;      // (rep, allocator)
-constexpr u32 kEmptyStringRep = &g_08D77498;     // the shared empty string's header: never released
+constexpr u32 kEmptyStringRep = &g_empty_string_rep;     // the shared empty string's header: never released
 
 void func_08B5A960(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);

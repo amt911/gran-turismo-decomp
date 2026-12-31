@@ -26,7 +26,7 @@ using namespace st_089AA708;
 // Updates self's position channels (x at +0x74, y at +0x80, z at +0x8C) toward the targets at +0xE4/+0xE8/+0xEC with a step from dt,
 // under the mutex 0x08CF4A2C; +0xC0, +0xFC, +0xFD, +0xFA must be set and +0x6D clear. z moves only once x and y arrived, then +0xFB is set.
 GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Object_089A8920> self, float dt)) {
-    const u32 lock = data_08CF4A2C;
+    const u32 lock = data_position_pair_lock;
     {
         GT_FRAME(0x30u);
         add_seconds_as_ticks(game, self, dt);

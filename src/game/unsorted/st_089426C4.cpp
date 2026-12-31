@@ -37,9 +37,9 @@ using namespace st_089426C4;
 // Builds a car's physics state (argument 0) from its parameter record (argument 1): geometry, suspension, engine and gear
 // data, then finds the top speed. Argument 3 is handed to the sub-builders, t1 is the engine data, t2 goes to the torque helpers.
 GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRecord> self, Ptr<Object_0893C2C0> rec, u32, u32 option, u32, Ptr<Object_089426C4_5> engine_data, u32 torque_mode)) {
-    constexpr Ptr<Object_089426C4_settings> settings = pointer_cast<Object_089426C4_settings>(&g_08CDE508);
-    constexpr Ptr<u8> axle_shares = table_08CDE050;
-    constexpr Ptr<u8> slip_override = table_08CDE04C;
+    constexpr Ptr<Object_089426C4_settings> settings = pointer_cast<Object_089426C4_settings>(&g_settings_table);
+    constexpr Ptr<u8> axle_shares = table_axle_shares;
+    constexpr Ptr<u8> slip_override = table_slip_overrides;
 
     GT_FRAME(0x1C0u);
     GT_LOCAL(float, local_0, 0u);

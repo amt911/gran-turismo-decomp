@@ -128,7 +128,7 @@ GT_FUNCTION(0x0886C3A4u, lookup_named_entry_value, Word, (Game &game, Ptr<Object
     const Ptr<Object_08B93D94_result> found = find_node_by_string(game, address_of(block->f0[0u]), sp + 4u);
     const u32 text = word(game, sp + 4u);
     const u32 header = text - 0xCu;
-    if (header != data_08D75298) {
+    if (header != data_shared_empty_cell) {
         const u32 references = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) free_memory_3(game, header);
     }
@@ -218,7 +218,7 @@ GT_FUNCTION(0x0886D3ACu, set_string_entry_by_key, Void, (Game &game, Ptr<Object_
     Ptr<Object_08B5F174> element = candidate;
     if (base + 0x1C8u == candidate || s32_at(game, address_of(local_120)) < signed_of(candidate->entry.f0)) {
         const u32 new_key = local_120.key;
-        const u32 empty = data_08D75298;  // the shared empty cell
+        const u32 empty = data_shared_empty_cell;  // the shared empty cell
         put(game, frame.at(0x4u), empty + 0xCu);
         put(game, frame.at(0x10u), new_key);
         copy_construct_string(game, frame.at(0x14u), frame.at(0x4u));
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0886D3ACu, set_string_entry_by_key, Void, (Game &game, Ptr<Object_
     if (s32_at(game, address_of(local_C)) < 0) {
         const u32 second_code = local_8.f0;
         if (static_cast<s32>(second_code) < 0) {
-            set_string_map_value(game, writer, text_08C9F764, table_08C8913C);
+            set_string_map_value(game, writer, text_08C9F764, table_string_map);
         } else {
             const u32 answer = func_0892C880(game, second_code);
             set_string_map_value(game, writer, text_08C9F764, answer);
@@ -405,7 +405,7 @@ GT_FUNCTION(0x0886F51Cu, set_texts_and_parameters, Void, (Game &game, Ptr<Object
     self->f70->f13C = value;
     const u32 text_length = gt_libc_strlen(game, text);
     assign_chars_2(game, address_of(self->f70->f130), text, text_length);
-    const Ptr<u8> tag = tag_in != 0u ? tag_in : table_08C89158;
+    const Ptr<u8> tag = tag_in != 0u ? tag_in : table_default_tag;
     const Ptr<Object_089F09EC_1> member = self->f70 + 0x134u;
     const u32 tag_length = gt_libc_strlen(game, tag);
     frame.close();
@@ -425,8 +425,8 @@ GT_FUNCTION(0x0886F710u, construct_indexed_member, Void, (Game &game, Ptr<Object
         Class_08CBF868_construct_2(game, object + 0x64u);
         object->method_table = methods_08CD71E8;
         object->f84 = 1.0f;
-        object->first_string = table_08D752A4;
-        object->second_string = table_08D752A4;
+        object->first_string = table_shared_text;
+        object->second_string = table_shared_text;
         object->f78 = 0u;
         object->f7C = 0u;
         object->f80 = 0.0f;

@@ -14,10 +14,10 @@ namespace {
 // The guarded sceSas effect calls: setter(core, first, second), unless the state is 0 or the lock query (state 1) answers 1.
 void sas_effect_setter(Game &game, u32 setter, u32 first, u32 second) {
     GT_FRAME(0x10u);
-    const u32 state = g_08D740F8;
+    const u32 state = g_sound_library_state;
     if (state == 0u) return;
-    if (state == 1u && platform::sas_get_outputmode(game, data_08D74100) == 1) return;
-    call_address(game, setter, {data_08D74100, first, second});
+    if (state == 1u && platform::sas_get_outputmode(game, data_sound_library_core) == 1) return;
+    call_address(game, setter, {data_sound_library_core, first, second});
 }
 
 }  // namespace
@@ -36,10 +36,10 @@ GT_FUNCTION(0x08B844D0u, SoundLibrary_set_echo_volume, Void, (Game &game, u32 le
 // state is 1 and platform::sas_get_outputmode answers 1.
 GT_FUNCTION(0x08B84564u, SoundLibrary_set_echo_type, Void, (Game &game, u32 type)) {
     GT_FRAME(0x10u);
-    const u32 state = g_08D740F8;
+    const u32 state = g_sound_library_state;
     if (state == 0u) return;
-    if (state == 1u && platform::sas_get_outputmode(game, data_08D74100) == 1) return;
-    platform::sas_rev_type(game, data_08D74100, type);
+    if (state == 1u && platform::sas_get_outputmode(game, data_sound_library_core) == 1) return;
+    platform::sas_rev_type(game, data_sound_library_core, type);
 }
 
 // __sceSasRevParam(core, first, second) behind the guard.

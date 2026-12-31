@@ -63,7 +63,7 @@ s32 character_of(u32 read) { return static_cast<s8>(static_cast<u8>(read)); }
 // The locale's numpunct cache, built and installed on first use.
 u32 numpunct_cache(Game &game, u32 io) {
     const u32 locale = io + 0x6Cu;
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const u32 slot = word(game, word(game, locale) + 0x0Cu) + 4u * index;
     if (word(game, slot) != 0u) return word(game, slot);
     const u32 cache = static_cast<u32>(operator_new(game, 0x68u));
@@ -98,7 +98,7 @@ void string_append(Game &game, u32 string, u32 character) {
     put8(game, data + length, character);
     put(game, data - 0x04u, 0u);
     put(game, data - 0x0Cu, size + 1u);
-    put8(game, data + size + 1u, g_08CDBE28);
+    put8(game, data + size + 1u, g_text_terminator);
 }
 
 } // namespace
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08C6AC7Cu, extract_unsigned_short, DoubleWord, (Game &game, Ptr<Ob
 
     const u32 loaded_base = word(game, base_slot);
     const u32 digit_count = loaded_base == 16u ? 22u : loaded_base;
-    put(game, grouping, table_08D774A4);  // the empty string
+    put(game, grouping, table_shared_empty_string);  // the empty string
     if (use_grouping) reserve_string_capacity_2(game, grouping, 32u);
     s32 separator_count = 0;  // digits since the last separator
     bool overflow = false;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08C6AC7Cu, extract_unsigned_short, DoubleWord, (Game &game, Ptr<Ob
 
     // The string's destructor.
     const u32 data = word(game, grouping);
-    if (data - 0x0Cu != &g_08D77498) {
+    if (data - 0x0Cu != &g_empty_string_rep) {
         const s32 left = static_cast<s32>(exchange_and_add(game, data - 0x04u, 0xFFFFFFFFu));
         if (left <= 0) func_08C74884(game, data - 0x0Cu);
     }

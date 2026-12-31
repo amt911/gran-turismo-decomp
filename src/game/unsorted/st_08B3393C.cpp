@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B3558Cu, func_08B3558C, Word, (Game &game)) {
 GT_FUNCTION(0x08B38160u, build_state_graph, Void, (Game &game, Ptr<Object_08B37B34> builder, Ptr<Object_08B38160_1> node, u32 from, u32 to)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B38160_term> term = node->f4;
-    const Ptr<Object_08B380C4_3> empty_label = pointer_cast<Object_08B380C4_3>(&g_08D694D4);
+    const Ptr<Object_08B380C4_3> empty_label = pointer_cast<Object_08B380C4_3>(&g_empty_label);
     switch (term->f8) {
     case 0:
         push_bucket_node(game, builder, from, to, address_of(term->fC));

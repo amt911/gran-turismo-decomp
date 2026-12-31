@@ -25,7 +25,7 @@ namespace {
 // Releases the tagged text resource at `data`: the empty text sentinel is left alone, otherwise the count at data-4 is
 // queried and when not positive the header at data-0xC is passed to free_memory_3.
 static void release_text_514(Game &game, u32 data) {
-    constexpr u32 kEmptyText = data_08D75298;
+    constexpr u32 kEmptyText = data_shared_empty_cell;
     const u32 header = data - 0xCu;
     low_word_before(game, kEmptyText);
     if (header == kEmptyText) return;

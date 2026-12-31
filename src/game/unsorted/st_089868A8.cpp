@@ -31,7 +31,7 @@ static void append_zr925(Runtime &rt, AllegrexContext &ctx, u32 text, u32 charac
     data = word(rt, text);
     put(rt, data - 12u, new_size);
     put(rt, data - 4u, 0u);
-    put8(rt, data + new_size, u8_at(rt, &g_08CB7430));
+    put8(rt, data + new_size, u8_at(rt, &g_narrow_string_terminator));
 }
 
 static bool is_digit_zr925(u32 character) { return character - '0' < 10u; }

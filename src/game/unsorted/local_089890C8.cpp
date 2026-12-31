@@ -161,7 +161,7 @@ const StaticRow kRows089F63BC[] = {{data_08CF5A6C, text_08CA8378, method_08C8D9D
 } // namespace
 
 GT_FUNCTION(0x089890C8u, mTextFace_enlist_class, Word, (Game &game, u32 argument0, u32 argument1)) {
-    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, data_08CF42D0, text_08CA3970, 0x200u, 0x08988EECu,
+    static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, data_text_face_static_init, text_08CA3970, 0x200u, 0x08988EECu,
                                  0x0898A0C0u, 0x08988F10u, 0x0898AB10u, 0x0898AACCu, 0x08BEFD08u, kRows089890C8, 5u};
     return static_init(game, argument0, argument1, init);
 }

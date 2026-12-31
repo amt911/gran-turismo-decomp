@@ -35,7 +35,7 @@ u32 apply_member_string(Game &game, u32 out, u32 source, u32 mode, u32 holder, v
     gt_core_holder_destroy(game, &target_slot);
     const u32 data = string_slot;
     const u32 representation = data - 0xCu;
-    constexpr u32 empty_representation = &g_08D74FD0;
+    constexpr u32 empty_representation = &g_empty_string_sentinel;
     if (representation != empty_representation) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);

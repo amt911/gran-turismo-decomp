@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A2055Cu, MSystemBGM_initialize, Word, (Game &game, u32 target)) 
 GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A983D8(game, &local_0, &g_08CF6ED8);
+    func_08A983D8(game, &local_0, &g_empty_holder);
     return move_holder_359(game, target, address_of(local_0));
 }
 

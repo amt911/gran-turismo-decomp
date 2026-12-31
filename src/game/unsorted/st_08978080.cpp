@@ -179,10 +179,10 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
     get_locked_float_pair(game, asked, &local_8, &local_C);
     const float first = float_of(local_8.x);
     const float second = float_of(local_C.y);
-    const u32 entry = table_08CDE768[direction];
+    const u32 entry = table_direction_key_entries[direction];
     const Ptr<mKeyPressEvent> block = allocate_memory(game, 0x40u, 4u);
     construct_key_event(game, pointer_cast<mKeyEvent>(block), asked, record_object, entry, offset, 0u, first, second);
-    block->method_table = methods_08CC9758;
+    block->method_table = methods_of_mKeyPressEvent;
     block->f3C = 0u;
     local_0 = block;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
@@ -197,29 +197,29 @@ GT_FUNCTION(0x0897C460u, push_held_direction_key_event, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x0897D930u, mTransform_construct_3, Word, (Game &game, Ptr<mTransform> self, u32 source)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CB8E48;
+    self->method_table = methods_of_mTransform;
     for (u32 column = 0u; column < 3u; ++column) {
         for (u32 row = 0u; row < 3u; ++row) {
             const u32 offset = row * 0xCu + column * 4u;
             put(game, self + 0x14u + offset, word(game, source + offset));
         }
     }
-    return methods_08CB8E48;
+    return methods_of_mTransform;
 }
 
 // Under the lock 0x08CF4100, assigns to a0 the string made from the owner a1 and releases the temporary string. Returns a0.
 GT_FUNCTION(0x0897F134u, get_text_locked, Void, (Game &game, u32 self, Ptr<mToolTipFace> owner)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF4100);
+    gt_libc_page_heap_heap_lock(game, &g_tooltip_text_mutex);
     String_copy(game, frame.at(4u), owner->text_node + 8u);
     String_from_text(game, self, word(game, frame.at(4u)), frame.at(1u));
     const u32 data = word(game, frame.at(4u));
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (previous <= 0) String_free_block(game, representation);
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF4100);
+    gt_libc_page_heap_heap_unlock(game, &g_tooltip_text_mutex);
 }
 
 // Constructor of a0: base constructor 0x089ECAE0, its vtable, an empty string at +0x30 and zero at +0x34.
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08985EE8u, Class_08CCE1A8_construct, Word, (Game &game, Ptr<Object
     GT_FRAME(0x10u);
     Class_08CCFA30_construct(game, pointer_cast<Object_089EC798>(self), holder);
     self->method_table = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
-    self->name = &g_08D74FDC;
+    self->name = &g_empty_string_table;
     self->token = 0u;
     return methods_08CCE1A8;
 }
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08986058u, Class_08CCE1A8_destroy_and_free, Void, (Game &game, Ptr
     const u32 data = self->name;
     const u32 representation = data - 0xCu;
     self->method_table = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (previous <= 0) String_free_block(game, representation);
     }

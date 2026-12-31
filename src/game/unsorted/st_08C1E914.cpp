@@ -40,7 +40,7 @@ static u32 member_target_202(Runtime &rt, u32 base, u32 function, u32 encoded, u
 // Drops one use of the string whose characters start at data (header 0xC bytes below); the shared empty string is left alone.
 static void release_string_202(Runtime &rt, AllegrexContext &ctx, u32 data, u32 tag) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, tag});
 }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C22B54u, Class_08CD2D40_concatenate_element_strings, Void, (Game
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
     const s32 count = signed_of(self->count.f0);
-    local_10 = &g_08D74FDC;
+    local_10 = &g_empty_string_table;
     if (count > 0) {
         s32 index = 0;
         do {
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C23080u, Class_08CD2BD8_push_key_scope_with_default_name, Word, 
     GT_LOCAL(Object_08A7FD4C_1, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     func_08A5D438(game, &local_4.f0);
-    Holder_copy(game, &local_8, &g_08CF6ED8);
+    Holder_copy(game, &local_8, &g_empty_holder);
     const Ptr<Object_08808D54> converted = func_08A61624(game, key);
     resolve_or_create_path_2(game, converted, &local_4, address_of(self->symbol));
     const Ptr<Object_08C23080_object> object = local_4.f0;

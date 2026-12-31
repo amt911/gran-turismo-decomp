@@ -48,9 +48,9 @@ u32 indexed_store(Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra,
         }
         return slot;
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
+    if ((g_log_flags->f0 & 1u) != 0u) {
         // owner = the global's pointer; t0 = index (the fifth argument).
-        return log_formatted_message(game, g_08CDFB40->f0, flagged_table, flagged_b, flagged_c, index);
+        return log_formatted_message(game, g_logger->f0, flagged_table, flagged_b, flagged_c, index);
     }
     return flagged_zero_result;
 }
@@ -68,7 +68,7 @@ u32 fill_from_record(Game &game, u32 self, u32 src) {
         hObject_construct_2(game, self, src);
         const u32 data_size = word(game, src + 0x1Cu);
         const u32 x = word(game, src + 0x20u);
-        put(game, self, methods_08CBE0E0);
+        put(game, self, methods_of_hByteData);
         put(game, self + 0x14u, 0u);
         put(game, self + 0x18u, data_size);
         put(game, self + 0x1Cu, data_size);

@@ -56,7 +56,7 @@ void report_holder(Game &game, u32 out, u32 object_holder, u32 slot, Report repo
 } // namespace
 
 GT_FUNCTION(0x0880BD5Cu, mSceneFace_destroy_2, Word, (Game &game, Ptr<mSceneFace> self)) {
-    return release_held_then_base(game, self, methods_08CBA148, 0xE8u, methods_08CBA380, 0x0896BC0Cu);
+    return release_held_then_base(game, self, methods_of_mSceneFace, 0xE8u, methods_08CBA380, 0x0896BC0Cu);
 }
 
 // 0x08AA22BC (a0 = out, holder = a holder): slot 0x54 of the holder's object answers a float, reported through

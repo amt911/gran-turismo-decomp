@@ -52,7 +52,7 @@ GT_FUNCTION(0x08C07B50u, Class_08CCF658_get_bound_string, Void, (Game &game, Ptr
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
-    if (block - 0xCu != &g_08D74FD0) {
+    if (block - 0xCu != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, block - 0xCu);
     }
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C13080u, Class_08CD0158_call_color_getter_chain, Word, (Game &ga
 GT_FUNCTION(0x08C15DB8u, mMenuGameObjectManager_destroy_and_free, Void, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD04B0;
+        self->method_table = methods_of_mMenuGameObjectManager;
         self->embedded_object_pointer = 0u;
         func_08B28BE0(game);
         func_08B28BE0(game);

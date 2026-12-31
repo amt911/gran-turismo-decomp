@@ -41,7 +41,7 @@ static u32 checked_object_061(Runtime &rt, AllegrexContext &ctx, u32 object, u32
 // Drops one use of a string: `data` points at its characters, the header lies 0xC before and the use count 4 before.
 static void release_string_061(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;  // the shared empty string
+    if (header == &g_empty_string_sentinel) return;  // the shared empty string
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, flag});
 }
 
@@ -62,7 +62,7 @@ static void call_with_constant_pair_061(Runtime &rt, AllegrexContext &ctx, u32 t
     put(rt, copy, low);
     put(rt, copy + 4u, high);
     give(ctx, table);
-    call(rt, ctx, 0x08BF0A6Cu, {object, name, copy, &g_08CF4498, low, high});
+    call(rt, ctx, 0x08BF0A6Cu, {object, name, copy, &g_scroll_range_registry_entry, low, high});
 }
 
 // sum = from * (1 - t) + to * t for pairs of floats; `left` and `right` are the blocks holding the two scaled pairs.
@@ -214,11 +214,11 @@ GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 cont
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
 GT_FUNCTION(0x08990720u, mTextBoxFace_destroy_and_free, Void, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
-    self->method_table = methods_08CCC840;
+    self->method_table = methods_of_mTextBoxFace;
     self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
     const Ptr<u32> holder = address_of(self->stream_holder);
     GT_LOCAL(u32, empty, 4u);
-    func_08A399C0(game, &empty, &g_08CF6ED8);
+    func_08A399C0(game, &empty, &g_empty_holder);
     if (holder != address_of(empty)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), empty);
     gt_core_holder_destroy(game, &empty);
     const Ptr<u32> strings = self + 0x228u;

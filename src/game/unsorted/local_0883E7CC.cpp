@@ -19,7 +19,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = &g_08D74FD0;
+constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
 
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;

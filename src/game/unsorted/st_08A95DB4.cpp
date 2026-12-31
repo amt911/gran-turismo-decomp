@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A95DB4u, hByte_enlist_at_start, Word, (Game &game)) {
 
 // Fetches the object stored at 0x08CFF680 and tail-calls 0x08A96EC0 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A97060u, hByte_fill_class, Word, (Game &game)) {
-    return hByte_register_members(game, g_08CFF680);
+    return hByte_register_members(game, g_byte_class_handle);
 }
 
 // Registration entry for one script binding: calls 0x08A97684 with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A976D4u, hBool_enlist_at_start, Word, (Game &game)) {
 
 // Fetches the object stored at 0x08CFF6A4 and tail-calls 0x08A97FF8 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A98188u, hBool_fill_class, Word, (Game &game)) {
-    return hBool_register_members(game, g_08CFF6A4);
+    return hBool_register_members(game, g_bool_class_handle);
 }
 
 // Registration entry for one script binding: calls 0x08A98374 with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A9AFD4u, hArray_set_element, Word, (Game &game, Ptr<hArray> self
 
 // Fetches the object stored at 0x08CFF6C4 and tail-calls 0x08A9B404 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A9B73Cu, hArray_fill_class, Word, (Game &game)) {
-    return hArray_register_members(game, g_08CFF6C4);
+    return hArray_register_members(game, g_array_class_handle);
 }
 
 // Registration entry for one script binding: calls 0x08A9B7AC with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A9B7FCu, hAny_enlist_at_start, Word, (Game &game)) {
 
 // Fetches the object stored at 0x08CFF6E0 and tail-calls 0x08A9B808 with it; leaves 0x08D00000 in v0.
 GT_FUNCTION(0x08A9B8D0u, hAny_fill_class, Word, (Game &game)) {
-    return hAny_register_members(game, g_08CFF6E0);
+    return hAny_register_members(game, g_any_class_handle);
 }
 
 // Constructor of the object at `self` (a0): base init 0x08A5B828, vtable 0x08CD48C0, self-linked list heads at +0x10 and
@@ -118,11 +118,11 @@ GT_FUNCTION(0x08A9DBE0u, Class_08CD48C0_construct_2, Void, (Game &game, Ptr<Obje
     self->list_head.head = pointer_cast<Object_08A9CEFC_end>(pair);
     tail->f0 = tail;
     tail->f4 = tail;
-    Holder_copy(game, address_of(self->core_holder), &g_08CF6ED8);
-    Holder_copy(game, self + 0x38u, &g_08CF6ED8);
-    Holder_copy(game, self + 0x3Cu, &g_08CF6ED8);
-    Holder_copy(game, self + 0x40u, &g_08CF6ED8);
-    const u32 table_ref = &g_08D74FDC;
+    Holder_copy(game, address_of(self->core_holder), &g_empty_holder);
+    Holder_copy(game, self + 0x38u, &g_empty_holder);
+    Holder_copy(game, self + 0x3Cu, &g_empty_holder);
+    Holder_copy(game, self + 0x40u, &g_empty_holder);
+    const u32 table_ref = &g_empty_string_table;
     put(game, self + 0x48u, table_ref);
     put(game, self + 0x44u, table_ref);
     LightMutex_create(game, address_of(self->mutex));

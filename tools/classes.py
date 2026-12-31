@@ -252,11 +252,12 @@ def builders(sources: Iterable[str], classes: Mapping[int, GameClass]) -> dict[i
     """The constructors and destructors: they put a method table at the start of the object they receive. Both also put the ones of the parents, so
     the class is the lowest of those."""
     parents, out = {c.name: c.parent for c in classes.values()}, {}
+    by_table = {f"{address:08X}": c.name for address, c in classes.items()} | {f"of_{c.name}": c.name for c in classes.values()}  # config/global_names.tsv
     for text in sources:
         for address, first, body in _DEFINITION.findall(text):
             objects = "|".join([first, *re.findall(rf"\bPtr<[\w:]+> (\w+) = {first};", body)])
-            put = re.findall(rf"\b(?:{objects})->f0 = (?:pointer_cast<[\w:]+>\()?methods_(\w{{8}})|\b\w+\(game, (?:{objects}), methods_(\w{{8}})", body)
-            names = {classes[table].name for one, other in put if (table := int(one or other, 16)) in classes}
+            put = re.findall(rf"\b(?:{objects})->f0 = (?:pointer_cast<[\w:]+>\()?methods_(\w+)|\b\w+\(game, (?:{objects}), methods_(\w+)", body)
+            names = {name for one, other in put if (name := by_table.get(one or other)) is not None}
             if (lowest := next((name for name in names if names <= set(_line(name, parents))), None)) is not None:
                 out[int(address, 16)] = lowest
     return out

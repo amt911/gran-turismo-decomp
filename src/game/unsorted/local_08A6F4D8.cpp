@@ -36,7 +36,7 @@ inline void append_copy(Game &game, u32 self, u32 copy_cell, u32 source_cell) {
 
 // Drops a reference to the string whose characters start at `data` (header 0xC bytes before); the shared empty one is left alone.
 inline void release_cell(Game &game, u32 data) {
-    if (data - 0xCu == &g_08D74FD0) return;
+    if (data - 0xCu == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) String_free_block(game, data - 0xCu);
 }

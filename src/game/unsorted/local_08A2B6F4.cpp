@@ -33,7 +33,7 @@ u32 assign_and_destroy(Game &game, u32 target, u32 slot) {
 // Drops one use of the string whose characters are at `data`; the shared empty string is left alone.
 void release_string(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u8, local_20, 0x20u);
     GT_LOCAL(u8, local_28, 0x28u);
-    const u32 found = get_adhoc_parameters(game, &g_08D69170, frame.at(0x1Cu));
+    const u32 found = get_adhoc_parameters(game, &g_network_manager, frame.at(0x1Cu));
     if (found == 0u) return found;
 
     GT_LOCAL(u32, key, 0x18u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
     call_virtual(game, object, 0xCu, {address_of(original), object});
     String_copy(game, pointer_cast<Object_08B88F44>(&text), &original);
 
-    for (const u32 pattern : {data_08CB07C4.address, data_08CB07C8.address}) {
+    for (const u32 pattern : {data_adhoc_pattern_1.address, data_adhoc_pattern_2.address}) {
         u32 position = find_last_substring(game, &text, pattern, 0xFFFFFFFFu, 1u);
         if (position == 0xFFFFFFFFu) continue;
         const u32 length = word(game, text.f0 - 0xCu);

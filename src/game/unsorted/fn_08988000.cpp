@@ -30,7 +30,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08988ED8u, mTextFace_the_class, Word, (Game &game)) {
-    return g_08CF42F4;
+    return g_text_face_class;
 }
 
 GT_FUNCTION(0x08988EE4u, mTextFace_holder_class, Word, (Game &game)) {
@@ -40,13 +40,13 @@ GT_FUNCTION(0x08988EE4u, mTextFace_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08988EECu, mTextFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF42F4 = result;
+    g_text_face_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08988F10u, mTextFace_forget_class, Word, (Game &game)) {
-    g_08CF42F4 = 0u;
-    return ((data_08CFC2F4) & 0xFFFF0000u);
+    g_text_face_class = 0u;
+    return ((data_text_face_class_id) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08988F1Cu, func_08988F1C, Word, (Game &game, Ptr<Object_08969B48> self)) {
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08989620u, mTextFace_take_or_empty, Word, (Game &game, u32 out, Pt
 }
 
 GT_FUNCTION(0x089896CCu, mTextFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy_7(game, out, &g_empty_holder);  // a holder that holds nothing
     mTextFace_take_or_empty(game, out, source);
 }
 
@@ -271,7 +271,7 @@ GT_FUNCTION(0x089897D0u, MTextFace_TransientReset, Word, (Game &game, u32, u32 s
 GT_FUNCTION(0x089898DCu, mTextFace_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy_7(game, self, &g_08CF6ED8);
+        Holder_copy_7(game, self, &g_empty_holder);
     }
     return mTextFace_take_or_empty(game, self, argument_value);
 }
@@ -283,7 +283,7 @@ GT_FUNCTION(0x0898A188u, mTextFace_destroy_tree_and_set_default_text, Word, (Gam
         (void)mNode_destroy_tree_if_mode_one(game, self);
     }
     const u32 value = u8_at(game, self + 0x1E8u);
-    if (value == 1u) return set_text_from_chars(game, self, table_08C8C0C4);
+    if (value == 1u) return set_text_from_chars(game, self, table_text_face_default_text);
     return 1u;
 }
 
@@ -293,13 +293,13 @@ GT_FUNCTION(0x0898A1D4u, mTextFace_reset_and_restore_text, Word, (Game &game, Pt
         (void)mWidget_destroy_tree_and_reset_value(game, self);
     }
     const u32 value = u8_at(game, self + 0x1E8u);
-    if (value == 2u) return set_text_from_chars(game, self, table_08C8C0C4);
+    if (value == 2u) return set_text_from_chars(game, self, table_text_face_default_text);
     return 2u;
 }
 
 GT_FUNCTION(0x0898AA7Cu, func_0898AA7C, Void, (Game &game)) {
     const Ptr<Object_08B5F174> argument_value = g_08D76B1C;
-    StringTree_erase_subtree(game, &g_08D76B14, argument_value);
+    StringTree_erase_subtree(game, &g_empty_container_second, argument_value);
 }
 
 GT_FUNCTION(0x0898AACCu, clear_name_tree, Word, (Game &game)) {

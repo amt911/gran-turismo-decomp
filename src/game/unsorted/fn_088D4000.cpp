@@ -86,7 +86,7 @@ GT_FUNCTION(0x088D414Cu, get_start_pose_by_kind, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(Object_088D2F9C, built, 0xD8u);
     set_start_grid_pose(game, &built, obj, arg2, timing);
     copy_contact_record(game, &standard, pointer_cast<Object_088D2FC8>(&built));
-    const u32 type = word(game, data_08CDD244 + 24u * kind);
+    const u32 type = word(game, data_event_table + 24u * kind);
     const u32 m = kind == 7u ? 0u : arg2;
     Ptr<Object_088D2FC8> record = 0u;
     bool built_any = true;
@@ -845,11 +845,11 @@ GT_FUNCTION(0x088D65DCu, Class_08CC36F8_construct, Void, (Game &game, Ptr<Object
             const Ptr<Object_088D5AA8_result> object = static_cast<u32>(operator_new(game, 280u));
             (void)func_088EF524(game, address_of(object->f82));
             out->inner = object;
-            if (g_08D75FD8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75FD8))) != 0u) {
-                g_08D75FE0 = methods_08CC36F8;
-                (void)cxa_guard_release(game, &g_08D75FD8);
+            if (g_race_parameter_block_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_race_parameter_block_is_ready))) != 0u) {
+                g_race_parameter_block = methods_08CC36F8;
+                (void)cxa_guard_release(game, &g_race_parameter_block_is_ready);
             }
-            out->owner = pointer_cast<Object_08BB8500>(&g_08D75FE0);
+            out->owner = pointer_cast<Object_08BB8500>(&g_race_parameter_block);
         }
     }
     set_default_2(game, out);

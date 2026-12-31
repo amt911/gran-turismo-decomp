@@ -34,7 +34,7 @@ namespace {
 // Releases the reference-counted string whose characters start at `data` (header of 0xC bytes before them); the shared empty
 // one is left alone and v0 keeps its address.
 static void release_string_082(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 empty_string = &g_08D74FD0;
+    constexpr u32 empty_string = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
     give(ctx, empty_string);
     if (header != empty_string) {
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A06244u, mColorInterpolator_register_members, Word, (Game &game,
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, parent);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A066F0u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A066F0u);
     register_attribute(game, self, text_08CA8E2C, 0x08A05528u, 0x08A05528u);
     u32 result = register_attribute(game, self, text_08CA8E38, 0x08A056D8u, 0x08A056D8u);
     struct Member {
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A065A0u, mColorInterpolator_construct, Void, (Game &game, Ptr<mC
     GT_LOCAL(Object_089D76A8, temporary, 0x10u);
     constexpr u32 temporary_table = methods_08CCFF88;
     mInterpolator_construct_2(game, pointer_cast<mInterpolator>(self));
-    self->method_table = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
+    self->method_table = pointer_cast<Object_08A04C14_0>(methods_of_mColorInterpolator);
     self->second_method_table = methods_08CC738C;
     block->begin = 0u;
     block->end = 0u;

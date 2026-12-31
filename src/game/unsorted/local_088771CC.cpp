@@ -57,7 +57,7 @@ void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u
 // 0x08CCD9C0 and a temporary string that points at the byte), drops the string, and when the byte is non-zero calls
 // `target(self, argument)`.
 u32 forward_stream_flag(Game &game, u32 self, u32 stream, u32 target, u32 argument) {
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     Frame frame(game, 0x30u);
     const u32 vtable = word(game, stream);
     put(game, frame.at(8u), kEmptyStreamText + 0xCu);
@@ -128,7 +128,7 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
 // second word is positive, hands the float it came with to the object 0x088757B0 finds for 0x08CA0074 (0x08AF4470); the string
 // it read is dropped.
 GT_FUNCTION(0x088771CCu, apply_float_from_value_pair, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
-    constexpr u32 kEmptyNotifierText = data_08D75298;
+    constexpr u32 kEmptyNotifierText = data_shared_empty_cell;
     {
         Frame frame(game, 0x40u);
         const u32 text = frame.at(4u);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08C2F54Cu, create_method_node_2, Void, (Game &game, Ptr<Object_088
 // delay slot) instead of letting gt_libc_memset(chars, character, count) fill it, and the byte at 0x08CDBE28 terminates it.
 // count == 0 returns the shared empty string at 0x08D77498 + 0xC and allocates nothing. v0 = the characters.
 GT_FUNCTION(0x08C746F0u, create_filled_string_2, Word, (Game &game, u32 count, u32 fill_byte)) {
-    const u32 empty_text = table_08D774A4;
+    const u32 empty_text = table_shared_empty_string;
     const u32 character = sext(fill_byte, 8);
     GT_FRAME(0x20u);
     if (count == 0u) {
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08C746F0u, create_filled_string_2, Word, (Game &game, u32 count, u
     else (void)gt_libc_memset(game, chars, character, count);
     block->f0 = count;
     block->f8 = 0u;
-    chars[count] = g_08CDBE28;
+    chars[count] = g_text_terminator;
     return chars;
 }
 

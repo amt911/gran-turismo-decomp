@@ -28,7 +28,7 @@ static u32 member_function_r423(Runtime &rt, u32 receiver, u32 adjust, u32 funct
 // Releases the string whose text is at `text`: its header lies 0xC before it, and the shared empty string is never released.
 static void release_string_r423(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, header);
 }

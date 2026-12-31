@@ -21,7 +21,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 chars, u32 scratch) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
     const s32 before = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
@@ -33,9 +33,9 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 GT_FUNCTION(0x089912E8u, mTextBoxFace_destroy, Word, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 4u);
-    self->method_table = methods_08CCC840;
+    self->method_table = methods_of_mTextBoxFace;
     self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
-    func_08A399C0(game, &ref, &g_08CF6ED8);
+    func_08A399C0(game, &ref, &g_empty_holder);
     if (self + 0x12Cu != address_of(ref)) gt_core_holder_reset(game, self + 0x12Cu, ref);
     gt_core_holder_destroy(game, &ref);
 

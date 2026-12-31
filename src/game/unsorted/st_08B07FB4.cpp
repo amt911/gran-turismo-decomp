@@ -97,17 +97,17 @@ GT_FUNCTION(0x08B09660u, copy_string_to_16_bytes, Void, (Game &game, Ptr<u8> sel
 // equals a1 (key), runs 0x08B09298(a2, record) and answers 1; otherwise (or after) releases the lock and answers 0.
 GT_FUNCTION(0x08B09B5Cu, copy_record_if_key_matches, Word, (Game &game, Ptr<Object_08B09B5C> object, u32 key, Ptr<Object_088D4768_1> extra)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, &g_08D473C0);
+    gt_libc_page_heap_heap_lock(game, &g_record_mutex);
     const Ptr<Object_08B09B5C_record> record = address_of(object->f0->fD4);
     if (record->f29 != 0u) {
         const u32 answered = func_08B09530(game, address_of(record->f0));
         if (answered == key) {
             copy_ten_words(game, extra, record);
-            gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
+            gt_libc_page_heap_heap_unlock(game, &g_record_mutex);
             return 1u;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
+    gt_libc_page_heap_heap_unlock(game, &g_record_mutex);
     return 0u;
 }
 

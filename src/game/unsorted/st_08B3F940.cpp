@@ -35,11 +35,11 @@ GT_FUNCTION(0x08B3FA3Cu, func_08B3FA3C, Void, (Game &game, Ptr<Object_08B3FA3C> 
 // While the word at 0x08D69500 is non-zero: calls 0x08B40148 on self, then 0x08B2E2B8(0x3E80). v0 ends as that word.
 GT_FUNCTION(0x08B40860u, wait_until_flag_clears, Word, (Game &game, Ptr<Object_08B40148> self)) {
     GT_FRAME(0x10u);
-    u32 pending = g_08D69500;
+    u32 pending = g_global_thread_object;
     while (pending != 0u) {
         func_08B40148(game, self);
         sleep_microseconds(game, 0x3E80u);
-        pending = g_08D69500;
+        pending = g_global_thread_object;
     }
     return pending;
 }

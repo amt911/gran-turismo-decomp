@@ -17,7 +17,7 @@ namespace {
 
 void release_shared_string(Game &game, u32 object, u32 scratch) {
     const u32 block = object - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, object - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, block);
 }
@@ -31,7 +31,7 @@ void release_shared_string(Game &game, u32 object, u32 scratch) {
 GT_FUNCTION(0x089EF980u, mGraphFace_destroy, Word, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    self->method_table = methods_08CBF080;
+    self->method_table = methods_of_mGraphFace;
     self->secondary_method_table = methods_08CBF2BC;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);

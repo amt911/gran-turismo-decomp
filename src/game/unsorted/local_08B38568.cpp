@@ -33,7 +33,7 @@ void string_push_back(Game &game, u32 out, u32 character) {
         size = word(game, data - 0xCu);
     }
     put8(game, data + size, static_cast<u8>(character));
-    const u32 terminator = g_08CDBE28;
+    const u32 terminator = g_text_terminator;
     const u32 base = word(game, out);
     put(game, base - 0xCu, grown);
     put(game, base - 4u, 0u);
@@ -264,10 +264,10 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
 
     const Ptr<Object_08B5C4B0_descriptor> descriptor = record->f0;
     const Ptr<Object_08B5C4B0_entry> names = descriptor->f10;
-    out->f0 = pointer_cast<u8>(table_08D774A4);  // the shared empty string's data (its header starts at 0x08D77498)
+    out->f0 = pointer_cast<u8>(table_shared_empty_string);  // the shared empty string's data (its header starts at 0x08D77498)
     const Ptr<u8> first = names->f0[0u];
     if (first == 0u) {
-        func_08C74FAC(game, out, 0u, g_08D77498, 1u, 0x2Au);
+        func_08C74FAC(game, out, 0u, g_empty_string_rep, 1u, 0x2Au);
         return out;
     }
     bool differing = false;
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
         return out;
     }
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(out), 0x80u);
-    const Ptr<Object_08B5C4B0_static_names> static_names = g_08C95ED8;
+    const Ptr<Object_08B5C4B0_static_names> static_names = g_static_names;
     {
         const u32 name = static_names->f0;
         const u32 length = gt_libc_strlen(game, name);
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
     }
     for (u32 offset = 4u; offset != 0x18u; offset += 4u) {
         string_push_back(game, out, 0x3Bu);  // ';'
-        const u32 name = word(game, g_08C95ED8 + offset);
+        const u32 name = word(game, g_static_names + offset);
         const u32 length = gt_libc_strlen(game, name);
         func_08C75AF8(game, out, name, length);
         string_push_back(game, out, 0x3Du);  // '='

@@ -95,8 +95,8 @@ GT_FUNCTION(0x08AAB9D8u, append_rtext_path, Word, (Game &game, u32 self, float s
 GT_FUNCTION(0x08AC4658u, Class_08CD66B8_terminate_mp3_resources, Void, (Game &game)) {
     GT_FRAME(0x10u);
     platform::mp3_term_resource(game);
-    unload_module_2(game, &g_08CFFCB8);
-    const u32 found = func_08B2B6F4(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4));
+    unload_module_2(game, &g_mp3_module_entry);
+    const u32 found = func_08B2B6F4(game, pointer_cast<Object_08AD68C8>(&g_mp3_pool));
     frame.close();
     gt_libc_free(game, found);
 }

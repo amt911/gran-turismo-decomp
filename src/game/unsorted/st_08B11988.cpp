@@ -38,10 +38,10 @@ GT_FUNCTION(0x08B11988u, Class_08CD7CA8_destroy, Void, (Game &game, Ptr<Object_0
 // tail-calls 0x08B28DC4 on it. Otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B154D4u, init_or_delete_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08D47840);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_aligned_read_mutex);
         return 0xFFFFu;
     }
-    if (phase == 0u && priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08D47840);
+    if (phase == 0u && priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_aligned_read_mutex);
     return 0xFFFFu;
 }
 

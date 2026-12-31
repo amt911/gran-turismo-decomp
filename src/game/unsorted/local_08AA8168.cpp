@@ -18,8 +18,8 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringData = &g_08D74FDC;
-constexpr u32 kStringObject = &g_08D74FD0;
+constexpr u32 kEmptyStringData = &g_empty_string_table;
+constexpr u32 kStringObject = &g_empty_string_sentinel;
 constexpr u32 kTypeCharacters = text_08CB2FFC;
 
 s32 signed_byte(Game &game, u32 address) { return s8_at(game, address); }

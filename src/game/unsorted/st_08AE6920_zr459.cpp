@@ -42,11 +42,11 @@ GT_FUNCTION(0x08AE6B34u, release_record_and_fades, Void, (Game &game, u32 object
     GT_FRAME(0x10u);
     const Ptr<Object_08AE6B34_head> node = get_active_record_2(game, object, 0u);
     if (node == 0u) return;
-    dispatch_record_message(game, object, &g_08CDFDB8);
+    dispatch_record_message(game, object, &g_record_release_message);
     release_all_fade_nodes(game, address_of(node->f28));
     const Ptr<Object_08AE6B34_head> next = node->f0;
     node->fC = 0u;
-    constexpr u32 kSentinel = &g_08D4098C;
+    constexpr u32 kSentinel = &g_slot_pool;
     if (next != node) {
         next->f4 = node->f4;
         const Ptr<Object_08AE6B34_head> previous = node->f4;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AE6B34u, release_record_and_fades, Void, (Game &game, u32 object
 // Stores context at +0x14 and value at +0x10 of record a0 (56 bytes each) in the array at *(0x08D40A3C).
 GT_FUNCTION(0x08AE9E94u, set_record_callback, Void, (Game &game, u32 index, u32 value, u32 context)) {
     const u32 offset = (index * 8u - index) * 8u;
-    const Ptr<Object_08AE9E94_record> record = g_08D40A3C + offset;
+    const Ptr<Object_08AE9E94_record> record = g_level_record_table + offset;
     record->f14 = context;
     record->f10 = value;
 }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08A
         const u32 kind = node->f0;
         if (kind == 1u || kind == 2u) {
             const u32 amount = word(game, node + (kind == 2u ? 4u : 8u));
-            const u32 base = scope->member_offset;
+            const u32 base = scope->f2C;
             const u32 high = scope->f38 < 0 ? 0xFFFFFFFFu : u32(scope->high);
             const u32 sum = amount + base;
             u32 handle;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08A
         apply_panned_volumes(game, self, scope);
         return;
     case 5u:
-        table_08D41EF4[handle] = scope;
+        table_channel_scopes[handle] = scope;
         set_record_clamped_value(game, self->handle, scope);
         return;
     default:

@@ -23,9 +23,9 @@ using namespace structured;
 // Pool allocator wrapper: initialises the pool once, hands out 2 units (growing the pool when no node fits), puts them back,
 // then builds the 0x338-byte object at out+4 through 0x08B62344 / 0x08B301C(object, a1, a2). a0 = out, a1, a2 = constructor args.
 GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Object_088984E4> out, u32 argument1, Ptr<Object_08865F04_2> argument2)) {
-    constexpr u32 kState = &g_08D75F5C;
-    constexpr u32 kOnce = &g_08D75F50;
-    constexpr u32 kSentinel = &g_08D75F68;
+    constexpr u32 kState = &g_pool_state;
+    constexpr u32 kOnce = &g_pool_state_is_ready;
+    constexpr u32 kSentinel = &g_pool_list_sentinel;
     constexpr u32 kUnitBytes = 8u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);

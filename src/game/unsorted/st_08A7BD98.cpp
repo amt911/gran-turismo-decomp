@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A7C194u, require_script_in_object, Word, (Game &game, u32 first,
 
 // Forwards to 0x08A7EF54 with the global object at 0x08CFF448.
 GT_FUNCTION(0x08A7F134u, hModule_fill_class, Word, (Game &game)) {
-    return hModule_register_members(game, g_08CFF448);
+    return hModule_register_members(game, g_module_class_handle);
 }
 
 // Forwards to 0x08A8040C with the arguments (1, 0xFFFF).
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A809A8u, is_not_equal_to, Word, (Game &game, u32 self, u32 slot)
 
 // Forwards to 0x08A80D88 with the global object at 0x08CFF490.
 GT_FUNCTION(0x08A80EC4u, hMethodObject_fill_class, Word, (Game &game)) {
-    return hMethodObject_register_members(game, g_08CFF490);
+    return hMethodObject_register_members(game, g_method_object_class_handle);
 }
 
 // Forwards to 0x08A80F28 with the arguments (1, 0xFFFF).

@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C2D8E0u, Class_08CD4658_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C306D0u, stUShort_destroy_and_free, Void, (Game &game, Ptr<stUShort> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CB7440;
+        self->method_table = methods_of_stType;
         hModule_destroy_2(game, pointer_cast<hModule>(self));
     }
     free_memory(game, self);

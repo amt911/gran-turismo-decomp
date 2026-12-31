@@ -852,7 +852,7 @@ GT_STRUCT(Object_08A4E6F4_placed_v2, 0x8) {
 GT_STRUCT(Object_08A4EE1C_1, 0x6) {
     GT_STRUCT_BEGIN(Object_08A4EE1C_1, 0x6)
     GT_MEMBER(u16, kind, 0x0);
-    GT_MEMBER(u16, answer, 0x2);
+    GT_MEMBER(u16, f2, 0x2);
     GT_MEMBER(u16, f4, 0x4);
 };
 

@@ -23,7 +23,7 @@ namespace {
 u32 release_reference_destructor(Game &game, u32 self) {
     {
         GT_FRAME(0x10u);
-        put(game, self, methods_08CBB740);
+        put(game, self, methods_of_mUpdateContext);
         for (u32 step = 0u; step < 4u; ++step) {
             gt_core_holder_destroy(game, self + 0x1A8u - step * 4u);
         }

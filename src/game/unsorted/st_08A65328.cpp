@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A6576Cu, Class_08CD2A48_construct_2, Void, (Game &game, Ptr<Obje
 // takes the flag and registers destructor 0x08A6619C. Returns 0x08CFF298.
 GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = table_08CFF260;
+    const Ptr<s8> once_flag = table_once_flag_3_is_ready;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF298);
     if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
         Class_08CD2C28_construct_2(game, object);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A66110u, func_08A66110, Word, (Game &game)) {
 // takes the flag and registers destructor 0x08A66290. Returns 0x08CFF2A0.
 GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = table_08CFF258;
+    const Ptr<s8> once_flag = table_once_flag_2_is_ready;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2A0);
     if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
         Class_08CD2C50_construct_2(game, object);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A6872Cu, func_08A6872C, Word, (Game &game, u32 first, u32 second
 // takes the flag and registers destructor 0x08A68CC8. Returns 0x08CFF2E8.
 GT_FUNCTION(0x08A68C3Cu, func_08A68C3C, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = table_08CFF210;
+    const Ptr<s8> once_flag = table_once_flag_1_is_ready;
     const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF2E8);
     if (*once_flag == 0 && static_cast<u32>(cxa_guard_acquire(game, once_flag)) != 0u) {
         Class_08CD3610_construct_2(game, object);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A68E00u, write_line, Void, (Game &game, Ptr<Object_08A68D78> sel
 GT_FUNCTION(0x08A68F54u, hTextWriter_holder_from, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A7026C(game, out, &g_08CF6ED8);
+        func_08A7026C(game, out, &g_empty_holder);
     }
     hTextWriter_take_or_empty(game, out, source);
 }

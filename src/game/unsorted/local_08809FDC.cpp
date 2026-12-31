@@ -32,7 +32,7 @@ u32 release_held_then_base(Game &game, u32 self, u32 first_vtable, u32 offset, u
 } // namespace
 
 GT_FUNCTION(0x08809FDCu, mRenderControl_destroy_2, Word, (Game &game, Ptr<mRenderControl> self)) {
-    return release_held_then_base(game, self, methods_08CB9C78, 0x118u, methods_08CB9ED0, 0x08A0298Cu);
+    return release_held_then_base(game, self, methods_of_mRenderControl, 0x118u, methods_08CB9ED0, 0x08A0298Cu);
 }
 
 } // namespace gt::game

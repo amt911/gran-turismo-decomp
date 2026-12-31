@@ -34,7 +34,7 @@ inline u32 int_argument(Game &game, u32 arguments, u32 index) { return to_int(ga
 // The empty string that everybody shares is not counted.
 inline void release_string(Game &game, u32 text) {
     constexpr u32 kHead = 0xCu;  // length, capacity, count, then the characters
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     if (text - kHead == kEmpty) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, text - kHead);

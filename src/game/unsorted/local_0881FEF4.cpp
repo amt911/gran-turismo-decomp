@@ -89,7 +89,7 @@ void spin(u32 start) {
 void release_slot(Game &game, u32 slot, u32 extra) {
     const u32 value = word(game, slot);
     const u32 block = value - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, block);
 }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0881FEF4u, load_entries_from_xml, Void, (Game &game, u32, u32 mode
     for (u32 index = 0u; index != 15u; ++index)
         put(game, frame.at(0x48u) + index * 4u, word(game, frame.at(0x90u) + index * 4u));
     if (word(game, frame.at(0x48u)) != 0u) {
-        func_08A40C14(game, &local_1C, &g_08CF6ED8);
+        func_08A40C14(game, &local_1C, &g_empty_holder);
     } else {
         mXml_new_object(game, &local_38);
         const Ptr<Object_08A32350> scene = local_38;
@@ -269,13 +269,13 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
 
     // The two static guards: 0x08CF5F70 has no initializer, 0x08CF5F68 fills the eight sin/cos pairs at
     // 0x08CF5F7C and stores the table pointer 0x08CF5F78. The steps apart, the delay loops.
-    if (g_08CF5F70->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CF5F70))) != 0u) {
+    if (g_rounded_gradient_border_guard_2->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_gradient_border_guard_2))) != 0u) {
         spin(7u);
-        cxa_guard_release(game, &g_08CF5F70);
+        cxa_guard_release(game, &g_rounded_gradient_border_guard_2);
     }
-    if (g_08CF5F68->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CF5F68))) != 0u) {
+    if (g_rounded_gradient_border_guard_1->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_gradient_border_guard_1))) != 0u) {
         float angle = 0.0f;
-        for (Ptr<Object_08A076B4_slot> slot = &g_08CF5F7C; slot != data_08CF5FBC; ++slot) {
+        for (Ptr<Object_08A076B4_slot> slot = &g_circle_slot_array; slot != data_gradient_border_slots_end; ++slot) {
             const float sampled = angle;  // f12 for both calls: the step is added after it is loaded
             const float first = compute_sine_2(game, sampled);
             angle = fadd(sampled, std::bit_cast<float>(0x3E490FD8u));  // pi / 16, in the delay slot
@@ -283,8 +283,8 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
             slot->f0 = second;
             slot->f4 = first;
         }
-        g_08CF5F78 = &g_08CF5F7C;
-        cxa_guard_release(game, &g_08CF5F68);
+        g_circle_slot_base = &g_circle_slot_array;
+        cxa_guard_release(game, &g_rounded_gradient_border_guard_1);
     }
     spin(0x49u);
 
@@ -309,7 +309,7 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
 
     const u32 out_base = frame.at(0x78u);   // the vertices, nine quads per arc
     const u32 mat_base = frame.at(0x2D0u);  // the quad pairs, 18 per arc
-    Ptr<Object_08A076B4_table> table = &g_08CDEB50;                // the per-arc sin/cos pair
+    Ptr<Object_08A076B4_table> table = &g_arc_sin_cos_table;                // the per-arc sin/cos pair
     u32 centre = frame.at(0x08u);           // the per-arc centre, two floats
     u32 step = 0u;                          // [sp+0x770]: 0x12 per arc
     u32 seam_at = frame.at(0x100u);         // [sp+0x77C]: the seam quad's second pair
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
             Vector4_assign(game, quad_a, block_a);
             const float pitch = table->f0;
             const float yaw = table->f4;
-            const Ptr<Object_08A076B4_circle> circle = g_08CF5F78 + sample;
+            const Ptr<Object_08A076B4_circle> circle = g_circle_slot_base + sample;
             const float sin = circle->f0;
             const float cos = circle->f4;
             const float base_x = float_at(game, centre);
@@ -380,7 +380,7 @@ GT_FUNCTION(0x08A076B4u, draw_rounded_gradient_border, Void, (Game &game, Ptr<Ob
     put_float(game, frame.at(0x2C4u), limit);
     const u32 draw = x->method_table->f10C;
       // the `lui v0, 0x49` whose load of a1 sits in the `jalr`'s delay slot
-    call_address(game, draw, {x, g_08C8CC14, 0x4Au, out_base, 0u, mat_base});
+    call_address(game, draw, {x, g_quad_texture, 0x4Au, out_base, 0u, mat_base});
 }
 
 // 0x08A8D574 (owner = a0, vector = a1, mode = a2): the work append_and_resolve_path hands over after it appended one item to the
@@ -417,13 +417,13 @@ GT_FUNCTION(0x08A8D574u, resolve_or_create_path, Word, (Game &game, Ptr<Object_0
     GT_LOCAL(Object_08A5BAD8, temporary, 0x3Cu);
     GT_LOCAL(Object_08A5BAD8, key, 0x44u);
     GT_LOCAL(Object_08A5BAD8, result, 0x40u);
-    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&temporary), &g_08CF6ED8);
-    if (probe_first_item(game, address_of(local_38), vector, &g_08CF6F04)) {
+    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&temporary), &g_empty_holder);
+    if (probe_first_item(game, address_of(local_38), vector, &g_first_symbol_tag)) {
         {
-            Ptr<Object_08A8D574_source> source = address_of(owner->source);
+            Ptr<Object_08A8D574_source> source = address_of(owner->f24);
             if (address_of(temporary) != source) (void)gt_core_holder_reset(game, &temporary, source->f0);
         }
-    } else if (probe_first_item(game, address_of(local_34), vector, &g_08CF6F18)) {
+    } else if (probe_first_item(game, address_of(local_34), vector, &g_second_symbol_tag)) {
         {
             Ptr<Object_08A8D308_2> source = address_of(owner->path);
             if (address_of(temporary) != source) (void)gt_core_holder_reset(game, &temporary, source->f0);
@@ -459,7 +459,7 @@ GT_FUNCTION(0x08A8D574u, resolve_or_create_path, Word, (Game &game, Ptr<Object_0
         }
         gt_core_holder_destroy(game, &key.core);
     }
-    func_08AAE204(game, &result.core, &g_08CF6ED8);
+    func_08AAE204(game, &result.core, &g_empty_holder);
     if (temporary.core != 0u) {
         for (u32 index = 1u; index < get_item_count_minus_one(game, pointer_cast<Object_08A759BC>(vector)); ++index) {
             const Ptr<Object_08A8D574_held> held = temporary.core;

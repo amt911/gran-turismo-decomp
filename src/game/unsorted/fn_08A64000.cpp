@@ -1213,7 +1213,7 @@ GT_FUNCTION(0x08A6658Cu, func_08A6658C, Word, (Game &game, Ptr<Object_08A619C8> 
         const u32 link = self->symbol;
         const u32 node = link - 0xCu;
         self->method_table = methods_08CD2D18;
-        if (node != &g_08D74FD0) {
+        if (node != &g_empty_string_sentinel) {
             const s32 status = static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu));
             if (status <= 0) String_free_block(game, node);
         }
@@ -1634,7 +1634,7 @@ GT_FUNCTION(0x08A672B4u, func_08A672B4, Word, (Game &game, Ptr<Object_08A619C8> 
         const u32 link = self->symbol;
         const u32 node = link - 0xCu;
         self->method_table = methods_08CD2EA8;
-        if (node != &g_08D74FD0) {
+        if (node != &g_empty_string_sentinel) {
             const s32 status = static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu));
             if (status <= 0) String_free_block(game, node);
         }

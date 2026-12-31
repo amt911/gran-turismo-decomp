@@ -65,10 +65,10 @@ GT_FUNCTION(0x08B10204u, request_file_with_zero_pair_2, Void, (Game &game, u32 t
 GT_FUNCTION(0x08B10300u, start_callback_thread, Void, (Game &game)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0x0u), 0x08B106F0u);
-    g_08D47495 = 1u;
+    g_callback_thread_active = 1u;
     put(game, frame.at(0x4u), 0u);
     const u32 id = create_thread_record_with_empty_callback(game, frame.at(0x0u), 0u, 0u);
-    g_08D4749C = id;
+    g_callback_thread_id = id;
 }
 
 // ---- 0x08B10348 ----
@@ -76,14 +76,14 @@ GT_FUNCTION(0x08B10300u, start_callback_thread, Void, (Game &game)) {
 // return the word at 0x08D47498.
 GT_FUNCTION(0x08B10348u, release_global_and_get_value, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    destroy_and_delete_global_thread(game, g_08D4749C);
-    g_08D4749C = 0u;
-    return g_08D47498;
+    destroy_and_delete_global_thread(game, g_callback_thread_id);
+    g_callback_thread_id = 0u;
+    return g_kept_answer;
 }
 
 // func_0895DC6C with other constants:
 GT_FUNCTION(0x08B10380u, func_08B10380, DoubleWord, (Game &game)) {
-    return pair(g_08D47495, ((data_08D4F495) & 0xFFFF0000u));
+    return pair(g_callback_thread_active, ((data_08D4F495) & 0xFFFF0000u));
 }
 
 GT_FUNCTION(0x08B1038Cu, func_08B1038C, Void, (Game &)) {
@@ -205,16 +205,16 @@ GT_FUNCTION(0x08B1065Cu, set_singleton_if_flagged, Void, (Game &game, u32, Ptr<O
 // — 1.0 when the list was empty (the division sits in a branch-likely delay slot and is skipped then).
 GT_FUNCTION(0x08B10754u, get_list_mean_value, Float, (Game &game)) {
     GT_FRAME(0x20u);
-    RecursiveLock_acquire(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_list_lock);
     float weight = 0.0f;
     float sum = 0.0f;
-    for (Ptr<Object_08B10754_node> node = g_08D47460; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B10754_node> node = g_second_global_list; node != 0u; node = node->f8) {
         const Ptr<Object_08B10754_object> object = node->f0;
         weight = weight + 1.0f;
         const float measured = call_pointer(game, object->f0->f38, {object}).f0;
         sum = sum + measured;
     }
-    RecursiveLock_release(game, &g_08D47468);
+    RecursiveLock_release(game, &g_list_lock);
     return weight == 0.0f ? 1.0f : sum / weight;
 }
 
@@ -333,7 +333,7 @@ GT_FUNCTION(0x08B10BB4u, enqueue_request, Void, (Game &game, Ptr<Object_08B0CE24
 
 // 0x08B10C24 (a0 = object, a1): 0x08B34888(object + 0x14); 0x08B10A7C(object, a1); tail call 0x08B34B24(object + 0x14).
 GT_FUNCTION(0x08B10C24u, insert_by_key_locked, Word, (Game &game, Ptr<Object_08B10A7C> self, Ptr<Object_08AC0248_1> value)) {
-    const Ptr<Object_08ACD404_1> member = address_of(self->lock);
+    const Ptr<Object_08ACD404_1> member = address_of(self->f14);
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, member);
@@ -371,9 +371,9 @@ GT_FUNCTION(0x08B10DC4u, move_to_second_list, Void, (Game &game, Ptr<Object_08B1
 }
 
 GT_FUNCTION(0x08B10EF0u, initialize_threads_once, Void, (Game &game)) {
-    constexpr u32 kOneShotFlag = &g_08D47494;
-    constexpr u32 kFirstList = &g_08D77350;
-    constexpr u32 kSecondList = &g_08D47460;
+    constexpr u32 kOneShotFlag = &g_global_lists_is_ready;
+    constexpr u32 kFirstList = &g_global_list_head;
+    constexpr u32 kSecondList = &g_second_global_list;
     const u32 flag = u8_at(game, kOneShotFlag);
     if (flag != 0u) {
         delay_briefly(game);
@@ -396,15 +396,15 @@ GT_FUNCTION(0x08B10EF0u, initialize_threads_once, Void, (Game &game)) {
 // 0x08D47460 (next at +8, word at +0) running call_slots_18_and_c, then the list at 0x08D77350 (next at +0, word at +4)
 // running remove_from_global_list, then shutdown_global_waiters, and clears the flag.
 GT_FUNCTION(0x08B10FE8u, shut_down_global_lists, Void, (Game &game)) {
-    if (g_08D47494 == 0u) {
+    if (g_global_lists_is_ready == 0u) {
         delay_briefly(game);
         return;
     }
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B10FE8_node> node = g_08D47460; node != 0u; node = node->f8) call_slots_18_and_c(game, node->f0);
-    for (Ptr<Object_08B10FE8_node_v2> node = g_08D77350; node != 0u; node = node->f0) remove_from_global_list(game, node->f4);
+    for (Ptr<Object_08B10FE8_node> node = g_second_global_list; node != 0u; node = node->f8) call_slots_18_and_c(game, node->f0);
+    for (Ptr<Object_08B10FE8_node_v2> node = g_global_list_head; node != 0u; node = node->f0) remove_from_global_list(game, node->f4);
     shutdown_global_waiters(game);
-    g_08D47494 = 0u;
+    g_global_lists_is_ready = 0u;
 }
 
 // Walks the list at 0x08D47460 under the lock 0x08D47468 (0x08B34888 takes it, 0x08B34B24 releases it). Each entry's
@@ -412,9 +412,9 @@ GT_FUNCTION(0x08B10FE8u, shut_down_global_lists, Void, (Game &game)) {
 // called with (obj, self, a1), and that result is returned. Returns 0 when no entry takes the call.
 GT_FUNCTION(0x08B112FCu, dispatch_to_accepting_entry, Word, (Game &game, u32 self, u32 arg)) {
     GT_FRAME(0x20u);
-    RecursiveLock_acquire(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_list_lock);
     u32 result = 0u;
-    Ptr<Object_08B112FC_entry> entry = g_08D47460;
+    Ptr<Object_08B112FC_entry> entry = g_second_global_list;
     while (entry != 0u) {
         const Ptr<Object_08B112FC_obj> obj = entry->f0;
         if (call_pointer(game, obj->f0->f1C, {obj, self}).v0 != 0u) {
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08B112FCu, dispatch_to_accepting_entry, Word, (Game &game, u32 sel
         }
         entry = entry->f8;
     }
-    RecursiveLock_release(game, &g_08D47468);
+    RecursiveLock_release(game, &g_list_lock);
     return result;
 }
 
@@ -742,7 +742,7 @@ GT_FUNCTION(0x08B121BCu, Class_08CD7D60_send_kind_nine_message, Word, (Game &gam
 GT_FUNCTION(0x08B122C4u, get_directory_size, DoubleWord, (Game &game, Ptr<u8> path)) {
     constexpr u32 kModeMask = 0xF000u;
     constexpr u32 kModeDirectory = 0x1000u;
-    constexpr u32 kDot = table_08CB4B58;
+    constexpr u32 kDot = table_dot_name;
     constexpr u32 kDotDot = text_08CB4B5C;
     constexpr u32 kModeFile = 0x2000u;
     GT_FRAME(0x1B0u);
@@ -810,15 +810,15 @@ GT_FUNCTION(0x08B125A8u, Class_08CD7D60_reset_index_locked, Word, (Game &game, P
     return 1u;
 }
 
-// base constructor, then the node at +0x4F0 goes to the head of the list g_08D77350
+// base constructor, then the node at +0x4F0 goes to the head of the list g_global_list_head
 GT_FUNCTION(0x08B125F0u, func_08B125F0, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> first, u32 second, u32 third)) {
     GT_FRAME(0x10u);
     construct_base_named_object(game, self, first, second, third);
-    const u32 old_head = g_08D77350;
+    const u32 old_head = g_global_list_head;
     const Ptr<Object_08B125F0_result> node = address_of(self->f4F0);
     node->f4 = self;
     node->f0 = old_head;
-    g_08D77350 = node;
+    g_global_list_head = node;
     return node;
 }
 

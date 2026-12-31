@@ -16,8 +16,8 @@ using namespace structured;
 namespace {
 
 bool start_objects(Game &game) {
-    constexpr u32 kLogFlag = &g_08CDFB3C;
-    constexpr u32 kLogger = &g_08CDFB40;
+    constexpr u32 kLogFlag = &g_log_flags;
+    constexpr u32 kLogger = &g_logger;
     constexpr u32 kSourceFile = text_08C91F50;
     constexpr u32 kState = &g_08D41AD0;
     const auto log = [&](u32 line, u32 message) {
@@ -66,10 +66,10 @@ bool start_objects(Game &game) {
 } // namespace
 
 GT_FUNCTION(0x08AEE144u, initialize_file_request_worker, Word, (Game &game, Ptr<s8> owner, u32 count)) {
-    constexpr u32 kTables = &g_08D41FB0;
+    constexpr u32 kTables = &g_file_request_tables;
     constexpr u32 kState = &g_08D41AD0;
-    constexpr u32 kLogFlag = &g_08CDFB3C;
-    constexpr u32 kLogger = &g_08CDFB40;
+    constexpr u32 kLogFlag = &g_log_flags;
+    constexpr u32 kLogger = &g_logger;
     constexpr u32 kSourceFile = text_08C91F50;
     GT_FRAME(0x10u);
     get_string_or_default_3(game, owner, text_08C92378, kTables, 0x10u);

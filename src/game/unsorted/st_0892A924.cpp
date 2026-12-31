@@ -74,7 +74,7 @@ GT_FUNCTION(0x0892BB9Cu, Class_08CC6740_flush_record_pending_item, Void, (Game &
     const Ptr<Object_0892BB9C_record> record = object->member.f0;
     const s32 kind = signed_of(record->f98);
     if (kind < 0) return;
-    if (u8_at(game, data_08CF2948 + static_cast<u32>(kind)) == 0u) {
+    if (u8_at(game, data_pending_item_flag_offset + static_cast<u32>(kind)) == 0u) {
         record->f5E = 0u;
         put16(game, object->member.f0 + 0x60u, 0u);
     }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0892BC60u, Class_08CC6740_destroy, Word, (Game &game, Ptr<Object_0
 
 // Tail call to 0x08B20968 on the object at 0x08CF2958 with the argument.
 GT_FUNCTION(0x0892C8B8u, func_0892C8B8, Word, (Game &game, u32 key)) {
-    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF2958), key);
+    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_tuner_id_entry_list), key);
 }
 
 // Tail call to 0x0892C974(1, 0xFFFF).

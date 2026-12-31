@@ -44,7 +44,7 @@ GT_FUNCTION(0x0887BF80u, normalize_with_dead_zone, Float, (Game &, u32 value, u3
 
 // Forwards to 0x0886A948 with the first word of what the object holds at +4.
 GT_FUNCTION(0x0887C5C8u, func_0887C5C8, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
-    const Ptr<Object_0887C2BC> holder = self->holder;
+    const Ptr<Object_0887C2BC> holder = self->f4;
     return func_0886A948(game, holder->owner);
 }
 
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08880980u, Class_08CC12A0_destroy, Word, (Game &game, Ptr<Object_0
 // Index of the first of the 14 words of the table at 0x08C89898 for which 0x08B7B8C4(a0, word) answers 0, or -1.
 GT_FUNCTION(0x088818A0u, find_string_index_in_table, Word, (Game &game, Ptr<u8> key)) {
     GT_FRAME(0x60u);
-    for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, data_08C89898 + offset));
+    for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, data_string_index_table + offset));
     for (u32 index = 0u; index < 14u; ++index) {
         if (static_cast<u32>(libc_strcasecmp(game, key, word(game, frame.at(index * 4u)))) == 0u) {
             return index;

@@ -6,14 +6,14 @@
 namespace gt::game {
 
 GT_TABLE(u32, methods_08CCD174, 0x08CCD174u);
-GT_TABLE(u32, methods_08CCD190, 0x08CCD190u);
-GT_TABLE(u32, methods_08CCD338, 0x08CCD338u);
-GT_TABLE(u32, methods_08CCD480, 0x08CCD480u);
+GT_TABLE(u32, methods_of_mRenderContextPSP, 0x08CCD190u);
+GT_TABLE(u32, methods_of_mUpdateContextPSP, 0x08CCD338u);
+GT_TABLE(u32, methods_of_hCompiler, 0x08CCD480u);
 GT_TABLE(u32, methods_08CCD598, 0x08CCD598u);
 GT_TABLE(u32, methods_08CCD5D8, 0x08CCD5D8u);
-GT_TABLE(u32, methods_08CCD618, 0x08CCD618u);
-GT_TABLE(u32, methods_08CCD748, 0x08CCD748u);
-GT_TABLE(u32, methods_08CCD860, 0x08CCD860u);
+GT_TABLE(u32, methods_of_hStream, 0x08CCD618u);
+GT_TABLE(u32, methods_of_hStreamReader, 0x08CCD748u);
+GT_TABLE(u32, methods_of_hStreamWriter, 0x08CCD860u);
 GT_TABLE(u32, methods_08CCD978, 0x08CCD978u);
 GT_TABLE(u32, methods_08CCD990, 0x08CCD990u);
 GT_TABLE(u32, methods_08CCD9A8, 0x08CCD9A8u);
@@ -42,7 +42,7 @@ GT_TABLE(u32, methods_08CCDE20, 0x08CCDE20u);
 GT_TABLE(u32, methods_08CCDE38, 0x08CCDE38u);
 GT_TABLE(u32, methods_08CCDE50, 0x08CCDE50u);
 GT_TABLE(u32, methods_08CCDE98, 0x08CCDE98u);
-GT_TABLE(u32, methods_08CCDEE0, 0x08CCDEE0u);
+GT_TABLE(u32, methods_of_hTextWriter, 0x08CCDEE0u);
 GT_TABLE(u32, methods_08CCDFF8, 0x08CCDFF8u);
 
 }  // namespace gt::game

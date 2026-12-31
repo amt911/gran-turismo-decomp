@@ -58,7 +58,7 @@ GT_FUNCTION(0x08941784u, solve_curve_coefficients, Void, (Game &game, Ptr<float>
 
 // Fills ten floats at 0x08CF2AB0 with i * 0.01f for i = 5, 10, ..., 45 and 1.0f for 50.
 GT_FUNCTION(0x08944304u, fill_percentage_ramp_table, Void, (Game &game)) {
-    constexpr Ptr<float> table = table_08CF2AB0;
+    constexpr Ptr<float> table = table_level_percentage_ramp;
     u32 i = 5u;
     do {
         const float as_float = static_cast<float>(static_cast<s32>(i));
@@ -90,22 +90,22 @@ GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Obj
     constexpr float kNegTenThousand = -10000.0f;
 
     u32 result = 0x08CF0000u;
-    if (g_08CF35EE != 0u) {
-        self->f30 = static_cast<float>(g_08CDE6FE) * kThousandth;
-        self->f34 = static_cast<float>(g_08CDE6FC) * kThousandth;
-        self->f38 = static_cast<float>(g_08CDE6FA) * kThousandth;
-        self->f3C = static_cast<float>(g_08CDE6F8) * kThousandth;
-        self->f40 = static_cast<float>(g_08CDE6F6) * kThousandth;
-        self->f44 = static_cast<float>(g_08CDE6F4) * kThousandth;
-        self->f48 = static_cast<float>(g_08CDE6F2) * kThousandth;
-        self->f4C = static_cast<float>(g_08CDE6F0) * kThousandth * tiny;
-        self->low_value = static_cast<float>(g_08CDE6EF) * kNegHundredth;
-        self->scaling_reduction = static_cast<float>(g_08CDE6EE) * kHundredth;
-        self->slip_start = static_cast<float>(g_08CDE6ED) * kHundredth;
-        const u32 level = g_08CF35ED;
+    if (g_parameters_loaded != 0u) {
+        self->f30 = static_cast<float>(g_f30_thousandths) * kThousandth;
+        self->f34 = static_cast<float>(g_f34_thousandths) * kThousandth;
+        self->f38 = static_cast<float>(g_f38_thousandths) * kThousandth;
+        self->f3C = static_cast<float>(g_f3c_thousandths) * kThousandth;
+        self->f40 = static_cast<float>(g_f40_thousandths) * kThousandth;
+        self->f44 = static_cast<float>(g_f44_thousandths) * kThousandth;
+        self->f48 = static_cast<float>(g_f48_thousandths) * kThousandth;
+        self->f4C = static_cast<float>(g_f4c_thousandths) * kThousandth * tiny;
+        self->low_value = static_cast<float>(g_low_value_hundredths) * kNegHundredth;
+        self->scaling_reduction = static_cast<float>(g_scaling_reduction_hundredths) * kHundredth;
+        self->slip_start = static_cast<float>(g_slip_start_hundredths) * kHundredth;
+        const u32 level = g_parameter_level;
         self->slip_end = 1.0f;
         self->base_factor = static_cast<float>(level) * kHundredth;
-        result = g_08CDE6EC;
+        result = g_parameter_load_result;
         self->f69 = 1u;
         self->end_factor = static_cast<float>(result) * kHundredth;
     }
@@ -145,10 +145,10 @@ GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Obj
         self->reduction_factor = 0.0f;
     }
     self->upper_slip_threshold = static_cast<float>(record->f5) * kTenThousand;
-    self->base_value = static_cast<float>(record->f6) * kHundredth;
+    self->fC = static_cast<float>(record->f6) * kHundredth;
     self->lower_slip_threshold = static_cast<float>(record->f7) * kTenThousand;
     self->base_value_2 = static_cast<float>(record->f8) * kHundredth;
-    const Ptr<Object_0895E6A8_table> table = pointer_cast<Object_0895E6A8_table>(&g_08CDE508);
+    const Ptr<Object_0895E6A8_table> table = pointer_cast<Object_0895E6A8_table>(&g_settings_table);
     self->f24 = static_cast<float>(table->f10A) / 100.0f;
     self->f68 = 1u;
     self->f28 = static_cast<float>(table->f10E) / 100.0f;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A1E0BCu, run_delete_request, Word, (Game &game, u32 context, u32
                 gt_core_holder_destroy(game, &list);
                 libc_strncpy(game, address_of(records[i].f0), local_18, 0x14u);
                 const u32 string = local_18;
-                if (string - 0xCu != &g_08D74FD0) {
+                if (string - 0xCu != &g_empty_string_sentinel) {
                     if (signed_of(exchange_and_add(game, string - 4u, 0xFFFFFFFFu)) <= 0) {
                         String_free_block(game, string - 0xCu);
                     }
@@ -211,13 +211,13 @@ GT_FUNCTION(0x08A1E0BCu, run_delete_request, Word, (Game &game, u32 context, u32
         composed = run_named_request(game, catalog, word(game, frame.at(0x40u)), frame.at(0x1Cu), records);
         operator_delete(game, records);
         const u32 second = word(game, frame.at(0x14u));
-        if (second - 0xCu != &g_08D74FD0) {
+        if (second - 0xCu != &g_empty_string_sentinel) {
             if (signed_of(exchange_and_add(game, second - 4u, 0xFFFFFFFFu)) <= 0) {
                 String_free_block(game, second - 0xCu);
             }
         }
         const u32 first = word(game, frame.at(0x10u));
-        if (first - 0xCu != &g_08D74FD0) {
+        if (first - 0xCu != &g_empty_string_sentinel) {
             if (signed_of(exchange_and_add(game, first - 4u, 0xFFFFFFFFu)) <= 0) {
                 String_free_block(game, first - 0xCu);
             }

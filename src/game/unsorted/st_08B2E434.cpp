@@ -29,20 +29,20 @@ GT_FUNCTION(0x08B2E434u, register_thread_stack_range, Void, (Game &game)) {
     platform::refer_thread_status(game, handle, record);
     const u32 other = platform::cpu_suspend_intr(game);
     const u32 position = ~find_range_index(game, word(game, first_key));
-    const u32 count = g_08D68D88->f0;
+    const u32 count = g_thread_stack_range_count->f0;
     if (signed_of(position) < signed_of(count)) {
         for (u32 i = count; signed_of(position) < signed_of(i); --i) {
-            const Ptr<Object_08B2E434_from> from = &g_08D68DC0 + (i - 1u) * 12u;
+            const Ptr<Object_08B2E434_from> from = &g_thread_stack_range_table + (i - 1u) * 12u;
             from->fC = from->f0;
             from->f10 = from->f4;
             from->f14 = from->f8;
         }
     }
-    const Ptr<Object_08B2E434_row> row = &g_08D68DC0 + position * 12u;
+    const Ptr<Object_08B2E434_row> row = &g_thread_stack_range_table + position * 12u;
     const u32 second = word(game, first_key);
     const u32 third = word(game, second_key);
     row->f8 = third + second;
-    g_08D68D88->f0 = count + 1u;
+    g_thread_stack_range_count->f0 = count + 1u;
     row->f0 = handle;
     row->f4 = second;
     platform::cpu_resume_intr(game, other);
@@ -55,10 +55,10 @@ GT_FUNCTION(0x08B2ECF0u, init_static_module_entries, Word, (Game &game, u32 mode
     if (priority != 0xFFFFu) return 0xFFFFu;
     {
         GT_FRAME(0x10u);
-        init_module_entry(game, &g_08D69124, 2u, 0x100u);
-        init_module_entry(game, &g_08D69110, 2u, 0x101u);
+        init_module_entry(game, &g_network_module_entry_100, 2u, 0x100u);
+        init_module_entry(game, &g_network_module_entry_101, 2u, 0x101u);
     }
-    return init_module_entry(game, &g_08D690FC, 2u, 0x102u);
+    return init_module_entry(game, &g_network_module_entry_102, 2u, 0x102u);
 }
 
 // Under the lock at self+0x8FC, builds a 0x18-byte descriptor on the stack (0xE, 0, 0, 0, 4, self+0x12A8) and

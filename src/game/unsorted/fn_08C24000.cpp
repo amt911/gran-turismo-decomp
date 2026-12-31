@@ -441,7 +441,7 @@ GT_FUNCTION(0x08C252FCu, copy_assign_symbol_vector, Void, (Game &game, Ptr<u32> 
 }
 
 GT_FUNCTION(0x08C258E4u, hObject_empty_text, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C258F0u, hObject_object_size, Word, (Game &)) {
@@ -455,7 +455,7 @@ GT_FUNCTION(0x08C258F8u, hObject_get_class, Word, (Game &game, Ptr<Object_0881C3
 }
 
 GT_FUNCTION(0x08C25914u, hByteStream_empty_text, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C25920u, hByteStream_object_size, Word, (Game &)) {
@@ -473,7 +473,7 @@ GT_FUNCTION(0x08C25930u, hByteStream_get_class, Word, (Game &game, Ptr<hByteStre
 }
 
 GT_FUNCTION(0x08C2594Cu, func_08C2594C, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C25958u, func_08C25958, Word, (Game &)) {
@@ -481,7 +481,7 @@ GT_FUNCTION(0x08C25958u, func_08C25958, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C25960u, func_08C25960, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C2596Cu, func_08C2596C, Word, (Game &)) {
@@ -489,7 +489,7 @@ GT_FUNCTION(0x08C2596Cu, func_08C2596C, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C25974u, func_08C25974, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C25980u, func_08C25980, Word, (Game &)) {
@@ -497,7 +497,7 @@ GT_FUNCTION(0x08C25980u, func_08C25980, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C25988u, func_08C25988, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C25994u, func_08C25994, Word, (Game &)) {
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08C25994u, func_08C25994, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C2599Cu, func_08C2599C, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C259A8u, func_08C259A8, Word, (Game &)) {
@@ -513,7 +513,7 @@ GT_FUNCTION(0x08C259A8u, func_08C259A8, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C259B0u, func_08C259B0, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C259BCu, func_08C259BC, Word, (Game &)) {
@@ -521,7 +521,7 @@ GT_FUNCTION(0x08C259BCu, func_08C259BC, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C259C4u, func_08C259C4, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C259D0u, func_08C259D0, Word, (Game &)) {
@@ -529,7 +529,7 @@ GT_FUNCTION(0x08C259D0u, func_08C259D0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C259D8u, func_08C259D8, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C259E4u, func_08C259E4, Word, (Game &)) {
@@ -537,7 +537,7 @@ GT_FUNCTION(0x08C259E4u, func_08C259E4, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C259ECu, func_08C259EC, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C259F8u, func_08C259F8, Word, (Game &)) {
@@ -545,7 +545,7 @@ GT_FUNCTION(0x08C259F8u, func_08C259F8, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C25A00u, func_08C25A00, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C25A0Cu, func_08C25A0C, Word, (Game &)) {
@@ -553,7 +553,7 @@ GT_FUNCTION(0x08C25A0Cu, func_08C25A0C, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C25A14u, func_08C25A14, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C25A20u, func_08C25A20, Word, (Game &)) {
@@ -561,7 +561,7 @@ GT_FUNCTION(0x08C25A20u, func_08C25A20, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08C25A28u, func_08C25A28, Word, (Game &)) {
-    return data_08C8F030;
+    return data_empty_text_18;
 }
 
 GT_FUNCTION(0x08C25A34u, func_08C25A34, Word, (Game &)) {
@@ -995,7 +995,7 @@ GT_FUNCTION(0x08C27E30u, Class_08CD4108_advance_to_next_child, Word, (Game &game
     const u32 map = Ptr<Object_08C27E30_value>(value)->f14;
     const Ptr<hSymbol> entry = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(entry));
-    entry->method_table = pointer_cast<u8>(methods_08CB6B88);
+    entry->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(entry->symbol_value), child + 0x10u);
     local_0 = entry;
     Holder_copy(game, &created, address_of(local_0));

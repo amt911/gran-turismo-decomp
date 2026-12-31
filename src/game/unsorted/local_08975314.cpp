@@ -24,7 +24,7 @@ namespace {
 // Gives back one reference to a string's characters; the shared empty string is never counted.
 void release_string(Game &game, u32 data) {
     const u32 block = data - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, block);
 }
 
@@ -63,7 +63,7 @@ void scan_block(Game &game, u32 self, u32 stream, u32 first, u32 second) {
     }
     release_string(game, word(game, copy_a));
     if (!equal) return;
-    put(game, cell, &g_08D74FDC);
+    put(game, cell, &g_empty_string_table);
     read_and_store_token(game, stream, cell);
     while (true) {
         const u32 item = read_and_store_token(game, stream, cell);

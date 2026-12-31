@@ -96,12 +96,12 @@ GT_FUNCTION(0x08B21BF8u, Class_08CD9538_construct_2, Word, (Game &game, Ptr<Obje
     self->mutex.channel.f4 = 0u;
     func_08C4FB18(game, self + 0x34u, self);
     Class_08CD95B0_construct(game, self + 0x40u);
-    self->mutex.channel.node.f8.f0 = &g_08D68B7C;
+    self->mutex.channel.node.f8.f0 = &g_default_packet;
     put(game, self + 0x6Cu, 0u);
-    self->mutex.channel.node.f4 = &g_08D68B7C;
+    self->mutex.channel.node.f4 = &g_default_packet;
     self->mutex.channel.node.f8.f4 = 0u;
     put(game, self + 0x68u, 0u);
-    return &g_08D68B7C;
+    return &g_default_packet;
 }
 
 // Installs both vtables, releases the part at +0x2C, then tail-calls 0x08B28DC4 on +0x4.
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08B23D28u, func_08B23D28, Word, (Game &game, Ptr<Object_08B23BA8> 
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CD95E0;
-        remove_node_locked(game, &g_08D68C8C, self + 0x2Cu);
+        remove_node_locked(game, &g_static_list_node, self + 0x2Cu);
     }
     return LightMutex_delete_mutex(game, self + 4u);
 }

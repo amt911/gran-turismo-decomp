@@ -870,7 +870,7 @@ GT_STRUCT(Object_08B38C00, 0x24) {
     GT_MEMBER(Ptr<Object_08B38C00_0>, method_table, 0x0);
     GT_MEMBER(u32, reference_count, 0x4);
     GT_MEMBER(u16, f8, 0x8);
-    GT_MEMBER(u32, method, 0xc);
+    GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(Ptr<Object_08C4F1B4>, buffer, 0x10);
     GT_MEMBER(Object_08B39804, f14, 0x14);
     GT_MEMBER(Object_08B39804, f1C, 0x1c);
@@ -1312,7 +1312,7 @@ GT_STRUCT(Object_08B3E280, 0x60) {
     GT_MEMBER(s16, voice_group, 0x28);
     GT_MEMBER(u32, f2C, 0x2c);
     GT_MEMBER(u32, f30, 0x30);
-    GT_MEMBER(u8, name, 0x34);
+    GT_MEMBER(u8, f34, 0x34);
     GT_MEMBER(u32, f54, 0x54);
     GT_MEMBER(Ptr<u8>, f58, 0x58);
     GT_MEMBER(u32, heap, 0x5c);

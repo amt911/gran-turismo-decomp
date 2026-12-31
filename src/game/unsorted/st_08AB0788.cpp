@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB4248u, hRegexp_register_members, Word, (Game &game, Ptr<Object
     String_from_text(game, text, text_08CB3DA8, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 header = word(game, text) - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 header_hold = header;
         if (signed_of(exchange_and_add(game, word(game, text) - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, header_hold);
@@ -74,10 +74,10 @@ GT_FUNCTION(0x08AB4248u, hRegexp_register_members, Word, (Game &game, Ptr<Object
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08AB4910u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08AB45B4u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08AB4910u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08AB45B4u);
     register_native_method(game, object, text_08CB3DB0, 0x08AB44C0u);
-    register_value_member_with_pair(game, object, table_08CF6F34, 0x08AB44C0u);
+    register_value_member_with_pair(game, object, table_attribute_methods, 0x08AB44C0u);
     register_native_method(game, object, text_08CB3DB8, 0x08AB43B4u);
     return register_attribute_with_one_handler(game, object, text_08CB3DC0, 0x08AB4000u, 0u);
 }

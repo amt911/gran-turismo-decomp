@@ -27,7 +27,7 @@ namespace {
 
 // Releases a library string by its text pointer: the header is 0xC below, the use count 4 below; the shared empty one stays.
 static void release_string_013(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = &g_08D74FD0;
+    constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;

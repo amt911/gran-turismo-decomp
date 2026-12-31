@@ -34,7 +34,7 @@ GT_FUNCTION(0x08ABCBECu, forward_flag_to_object, Void, (Game &game, Ptr<Object_0
 // Tail-calls the virtual +0x40 of the global object at 0x08CFFAAC with the low byte of the argument.
 GT_FUNCTION(0x08ABCE94u, forward_byte_to_global_object, Word, (Game &game, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
-    const Ptr<Object_08ABCE94_object> object = g_08CFFAAC;
+    const Ptr<Object_08ABCE94_object> object = g_global_manager;
     const Ptr<Object_08ABCE94_table> table = object->f0;
     low_word_before(game, table);
     return call_address(game, table->f40, {object, value}).v0;

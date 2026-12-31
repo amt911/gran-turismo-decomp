@@ -1029,8 +1029,8 @@ GT_FUNCTION(0x088AB2F0u, Class_08CC2EA8_construct, Word, (Game &game, Ptr<Object
     reset_object_with_light_mutex(game, obj);
     self->f0 = obj;
     u32 result = 0x08D70000u;
-    const Ptr<s8> guard = table_08D75F38;
-    const Ptr<u32> slot = table_08D75F40;
+    const Ptr<s8> guard = table_shared_instance_is_ready;
+    const Ptr<u32> slot = table_shared_instance_object;
     if (*guard == 0) {
         const u32 answer = static_cast<u32>(cxa_guard_acquire(game, guard));
         result = answer;
@@ -1064,39 +1064,39 @@ GT_FUNCTION(0x088AB3B0u, func_088AB3B0, Float, (Game &game)) {
 // Copies one global float to its neighbour.
 GT_FUNCTION(0x088AB3BCu, func_088AB3BC, Word, (Game &game)) {
     const float value = g_08CDD110;
-    g_08CDD10C = value;
+    g_impulse_bend = value;
     return 0x08CE0000u;
 }
 
 // func_088AB3BC with other constants:
 GT_FUNCTION(0x088AB3D0u, func_088AB3D0, Word, (Game &game)) {
     const float value = g_08CE301C;
-    g_08CDD10C = value;
+    g_impulse_bend = value;
     return 0x08CE0000u;
 }
 
 GT_FUNCTION(0x088AB3E4u, func_088AB3E4, Void, (Game &game, float value)) {
-    bits(g_08CDD108) = std::bit_cast<u32>(value);
+    bits(g_impulse_restitution) = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x088AB3F0u, func_088AB3F0, Float, (Game &game)) {
-    return g_08CDD108;
+    return g_impulse_restitution;
 }
 
 GT_FUNCTION(0x088AB3FCu, func_088AB3FC, Void, (Game &game, float value)) {
-    bits(g_08CDD104) = std::bit_cast<u32>(value);
+    bits(g_box_corner_scale) = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x088AB408u, func_088AB408, Float, (Game &game)) {
-    return g_08CDD104;
+    return g_box_corner_scale;
 }
 
 GT_FUNCTION(0x088AB414u, func_088AB414, Void, (Game &game, float value)) {
-    bits(g_08CDD100) = std::bit_cast<u32>(value);
+    bits(g_projection_gain) = std::bit_cast<u32>(value);
 }
 
 GT_FUNCTION(0x088AB420u, func_088AB420, Float, (Game &game)) {
-    return g_08CDD100;
+    return g_projection_gain;
 }
 
 GT_FUNCTION(0x088AB42Cu, func_088AB42C, Word, (Game &game, Ptr<Object_088AB42C> self)) {
@@ -1137,19 +1137,19 @@ GT_FUNCTION(0x088AB4A4u, is_pair_flag_set, Word, (Game &game, Ptr<Object_088AB4A
     if (owner == 0u) {
         if (self->f43A != 0u) {
             bit = self->f3E8;
-            table = table_08C89D08;
+            table = table_pair_flags_2;
         } else if (self->f43B != 0u) {
             bit = self->f3DC;
-            table = table_08C89CF8;
+            table = table_pair_flags;
         } else {
             hit = false;
         }
     } else if (self->f439 != 0u && owner == self->f3D4) {
         bit = self->f3CC;
-        table = table_08C89CF8;
+        table = table_pair_flags;
     } else if (owner->f439 != 0u && owner->f3D4 == self) {
         bit = owner->f3D0;
-        table = table_08C89D08;
+        table = table_pair_flags_2;
     } else {
         hit = false;
     }

@@ -16,7 +16,7 @@ namespace {
 
 void release_counted_map(Game &game, u32 text, u32 slot) {
     const u32 header = text - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     const s32 count = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
     if (count <= 0) free_memory_3(game, header);
 }
@@ -52,7 +52,7 @@ GT_FUNCTION(0x0886C44Cu, set_string_map_value, Void, (Game &game, Ptr<Object_088
     }
     if (insert) {
         const u32 pair_value = frame.at(0x18u);
-        put(game, frame.at(8u), table_08D752A4);
+        put(game, frame.at(8u), table_shared_text);
         copy_construct_string(game, pair_value, pointer_cast<Object_088B0AA0>(&key));
         copy_construct_string(game, frame.at(0x1Cu), frame.at(8u));
         node = insert_string_key_with_hint(game, map, found, pair_value);

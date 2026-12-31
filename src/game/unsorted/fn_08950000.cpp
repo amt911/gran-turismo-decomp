@@ -21,8 +21,8 @@ using namespace structured;
 // The pair at +0x750 of the car state moves towards +0x534 / +0x538: a linear interpolation by the factors at 0x08CDE09C / 0x08CDE098.
 GT_FUNCTION(0x089503E0u, smooth_pedal_inputs, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> state = car->state;
-    const float first_weight = g_08CDE09C;
-    const float second_weight = g_08CDE098;
+    const float first_weight = g_pedal_first_weight;
+    const float second_weight = g_pedal_second_weight;
     const float first = hot::psp_mul(state->throttle_input, first_weight) + hot::psp_mul(state->smoothed_first_pedal, 1.0f - first_weight);
     state->smoothed_first_pedal = first;
     const float second = hot::psp_mul(state->brake, second_weight) + hot::psp_mul(state->smoothed_brake, 1.0f - second_weight);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x089503E0u, smooth_pedal_inputs, Void, (Game &game, Ptr<Car> car)) 
 GT_FUNCTION(0x089506D8u, remap_two_bytes, Void, (Game &game, Ptr<Object_089506D8> self)) {
     for (u32 i = 0; i != 0x2u; ++i) {
         u32 value = self->f168[i];
-        if (value < 0x8u) value = table_08CDE0A0[value];
+        if (value < 0x8u) value = table_byte_remap[value];
         self->f168[i] = static_cast<u8>(value);
     }
 }
@@ -80,15 +80,15 @@ GT_FUNCTION(0x08951304u, build_power_and_gear_info, Void, (Game &game, Ptr<Objec
 // end sentinel 0x08CDE0DE, v1 = the last array pointer and f0 = the last value written.
 GT_FUNCTION(0x089513D8u, load_percentage_tables, Void, (Game &game)) {
     const float hundred = std::bit_cast<float>(0x42C80000u);
-    const u32 end = data_08CDE0DE;
-    Ptr<u8> source_a = table_08CDE0DC;
-    Ptr<u8> source_b = table_08CDE0D8;
+    const u32 end = data_percentage_tables_end;
+    Ptr<u8> source_a = table_percentage_source_a;
+    Ptr<u8> source_b = table_percentage_source_b;
     Ptr<u8> source_c = text_08CDE0D4;
     Ptr<u8> source_d = text_08CDE0D0;
-    Ptr<float> out_a = table_08CDE0C0;
-    Ptr<float> out_b = table_08CDE0B8;
-    Ptr<float> out_c = table_08CDE0B0;
-    Ptr<float> out_d = table_08CDE0A8;
+    Ptr<float> out_a = table_drivetrain_threshold;
+    Ptr<float> out_b = table_drivetrain_floor;
+    Ptr<float> out_c = table_drivetrain_wheel_weight;
+    Ptr<float> out_d = table_drivetrain_sense_weight;
     do {
         const float a = static_cast<float>(static_cast<s32>(*source_a)) / hundred;
         const float b = static_cast<float>(static_cast<s32>(*source_b)) / hundred;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
         out->f98[index] = static_cast<float>(in->f50[index]) * kRadians;
     }
 
-    constexpr u32 kTable = data_08CDE230;
+    constexpr u32 kTable = data_tuning_config_table;
     out->fA0 = u8_at(game, kTable + 0xDu);
     out->fA4 = static_cast<float>(u8_at(game, kTable + 0x1CFu) * 15u) * kRadians;
     out->fA8 = in->f10 != 0u ? 1u : 0u;
@@ -307,8 +307,8 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
 // percentage/degree conversions from the same block, two tables filled through 0x08951944 and four tacho/pedal helpers.
 GT_FUNCTION(0x08951F24u, rebuild_tuning_globals, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    constexpr u32 kConfig = data_08CDE230;
-    constexpr u32 kFactors = data_08CDE10C;
+    constexpr u32 kConfig = data_tuning_config_table;
+    constexpr u32 kFactors = data_tuning_factor_table;
     const float seconds = float_of(0x42700000u);    // 120.0
     const float hundred = float_of(0x42C80000u);    // 100.0
     const float one = float_of(0x3F800000u);        // 1.0
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08951F24u, rebuild_tuning_globals, Void, (Game &game)) {
     const float floor_speed = float_of(0x4031C71Du);
     const float speed_a = static_cast<float>(u8_at(game, kConfig + 0x1C2u) * 10u) * per_tenth;
     const float speed_b = static_cast<float>(u8_at(game, kConfig + 0x1C3u) * 10u) * per_tenth;
-    g_08CDE108 = static_cast<float>(u8_at(game, kConfig + 0x00u)) * percent;
+    g_config_00_percent = static_cast<float>(u8_at(game, kConfig + 0x00u)) * percent;
     g_08CF3014 = static_cast<float>(u8_at(game, kConfig + 0x1C1u)) * percent;
     g_08CF2FEC = float_of(0x3DE3C879u);  // 0.1111
     g_08CF2FF0 = float_of(0x3E2AD65Bu);  // 0.1666
@@ -339,41 +339,41 @@ GT_FUNCTION(0x08951F24u, rebuild_tuning_globals, Void, (Game &game)) {
     g_08CF2FF8 = word(game, kFactors + 0x0Cu);
     g_08CF2FFC = word(game, kFactors + 0x10u);
     g_08CF3000 = word(game, kFactors + 0x14u);
-    g_08CF3018 = speed_a < floor_speed ? floor_speed : speed_a;
-    g_08CF3010 = speed_b < floor_speed ? floor_speed : speed_b;
+    g_speed_a_clamped = speed_a < floor_speed ? floor_speed : speed_a;
+    g_speed_b_clamped = speed_b < floor_speed ? floor_speed : speed_b;
 
     // A heading in radians (0 leaves a quarter turn there) and three more angles, the first at +0x1C7.
     const float heading = static_cast<float>(u8_at(game, kConfig + 0x1C6u)) * degrees;
     g_08CF3008 = static_cast<float>(u8_at(game, kConfig + 0x1C4u)) * percent;
-    g_08CF3004 = heading == 0.0f ? float_of(0x3F490FDBu) : heading;
+    g_heading_angle = heading == 0.0f ? float_of(0x3F490FDBu) : heading;
     g_08CF300C = static_cast<float>(u8_at(game, kConfig + 0x1C7u)) * degrees;
-    g_08CF2F90 = static_cast<float>(g_08CDE68C) * tenth;
+    g_brake_slip_factor = static_cast<float>(g_tuning_tenths) * tenth;
     g_08CF2F88 = static_cast<float>(g_08CDE689) * tenth;
     g_08CF2F8C = static_cast<float>(g_08CDE688) * tenth;
-    decode_parameter_block(game, &g_08CF323C, &g_08CDE24C);
-    decode_parameter_block(game, &g_08CF312C, &g_08CDE2A0);
-    decode_parameter_block(game, &g_08CF301C, &g_08CDE2F4);
+    decode_parameter_block(game, &g_parameter_block_3, &g_decoded_parameter_block_1);
+    decode_parameter_block(game, &g_parameter_block_2, &g_decoded_parameter_block_2);
+    decode_parameter_block(game, &g_parameter_block_1, &g_decoded_parameter_block_3);
 
-    g_08CDE12C = static_cast<float>(u8_at(game, kConfig + 0x1D0u)) * degrees;
-    g_08CDE128 = static_cast<float>(u8_at(game, kConfig + 0x1D1u)) * degrees;
-    g_08CDE124 = static_cast<float>(u8_at(game, kConfig + 0x1D2u)) * degrees;
+    g_config_1d0_degrees = static_cast<float>(u8_at(game, kConfig + 0x1D0u)) * degrees;
+    g_config_1d1_degrees = static_cast<float>(u8_at(game, kConfig + 0x1D1u)) * degrees;
+    g_config_1d2_degrees = static_cast<float>(u8_at(game, kConfig + 0x1D2u)) * degrees;
     // Two gears' ratio: 900 / (60 * byte * 8192), or the tiny constant when the byte is 0.
     const u32 teeth_5 = u8_at(game, kConfig + 0x1D5u);
-    g_08CDE104 = teeth_5 == 0u
+    g_teeth_5_is_zero = teeth_5 == 0u
                                    ? float_of(0x39000000u)
                                    : float_of(0x44610000u) / (static_cast<float>(teeth_5 * 60u) * float_of(0x46000000u));
     const u32 teeth_6 = u8_at(game, kConfig + 0x1D6u);
-    g_08CDE100 = teeth_6 == 0u
+    g_teeth_6_is_zero = teeth_6 == 0u
                                    ? float_of(0x39000000u)
                                    : float_of(0x44610000u) / (static_cast<float>(teeth_6 * 60u) * float_of(0x46000000u));
 
     g_08CF2F94 = static_cast<float>(u8_at(game, kConfig + 0x1DDu)) * float_of(0x393702D3u);
     g_08CF2F98 = static_cast<u8>(u8_at(game, kConfig + 0x1DCu));
-    set_one_pole_filter(game, &g_08CF2FDC, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
-    set_one_pole_filter(game, &g_08CF2FCC, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
-    set_one_pole_filter(game, &g_08CF2FBC, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
-    set_one_pole_filter(game, &g_08CF2FAC, u8_at(game, kConfig + 0x1E0u), u8_at(game, kConfig + 0x1E1u));
-    set_one_pole_filter(game, &g_08CF2F9C, u8_at(game, kConfig + 0x1E4u), u8_at(game, kConfig + 0x1E5u));
+    set_one_pole_filter(game, &g_one_pole_filter_0e, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
+    set_one_pole_filter(game, &g_one_pole_filter_10, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
+    set_one_pole_filter(game, &g_one_pole_filter_12, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
+    set_one_pole_filter(game, &g_one_pole_filter_2, u8_at(game, kConfig + 0x1E0u), u8_at(game, kConfig + 0x1E1u));
+    set_one_pole_filter(game, &g_one_pole_filter_1, u8_at(game, kConfig + 0x1E4u), u8_at(game, kConfig + 0x1E5u));
 }
 
 // func_089588F0 with other constants:

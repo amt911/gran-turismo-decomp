@@ -27,7 +27,7 @@ u32 holder_slot(Game &game, u32 holder) {
 }
 
 void release_text(Game &game, u32 text, u32 flag) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 characters = word(game, text);
     const u32 rep = characters - 0xCu;
     if (rep == kEmptyStringRep) return;

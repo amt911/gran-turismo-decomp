@@ -482,11 +482,11 @@ GT_FUNCTION(0x08B2D234u, get_total_free_size, Word, (Game &game, Ptr<Object_08B2
 }
 
 GT_FUNCTION(0x08B2D2B4u, func_08B2D2B4, Word, (Game &game)) {
-    return g_08D68D40->f0;
+    return g_usb_event_state->f0;
 }
 
 GT_FUNCTION(0x08B2D2C0u, func_08B2D2C0, Word, (Game &game)) {
-    return g_08D68CF8;
+    return g_usb_send_state;
 }
 
 // 0x08B2D2CC (stream_handle): platform::ioctl(stream_handle, 0x03416102, &out = 0, 4, 0, 0); a negative answer sets the word at 0x08D68CF8 to 7.
@@ -495,7 +495,7 @@ GT_FUNCTION(0x08B2D2CCu, send_value_zero, Word, (Game &game, u32 stream_handle))
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
     const s32 result = platform::ioctl(game, stream_handle, 0x03416102u, frame.at(0u), 4, 0u, 0);
-    if (result < 0) g_08D68CF8 = 7u;
+    if (result < 0) g_usb_send_state = 7u;
     return result;
 }
 
@@ -503,16 +503,16 @@ GT_FUNCTION(0x08B2D2CCu, send_value_zero, Word, (Game &game, u32 stream_handle))
 // unwinds through 0x08B2D45C (which reads that word, not its own arguments). v0 = the last status read (s0).
 GT_FUNCTION(0x08B2D4E0u, start_usb_device, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    g_08D68CFC->f0 = 0u;
+    g_usb_device_state->f0 = 0u;
     u32 status = platform::usb_start(game, text_08CB541C, 0u, 0u);
     if (static_cast<s32>(status) >= 0) {
-        g_08D68CFC->f0 = 1u;
-        status = platform::usb_start(game, text_08CB5400, 0x40u, &g_08D68D00);
+        g_usb_device_state->f0 = 1u;
+        status = platform::usb_start(game, text_08CB5400, 0x40u, &g_usb_module_state);
         if (static_cast<s32>(status) >= 0) {
-            g_08D68CFC->f0 = 2u;
+            g_usb_device_state->f0 = 2u;
             status = platform::usb_activate(game, 0x1CBu);
             if (static_cast<s32>(status) >= 0) {
-                g_08D68CFC->f0 = 3u;
+                g_usb_device_state->f0 = 3u;
             } else {
                 stop_usb_drivers(game);
             }
@@ -529,15 +529,15 @@ GT_FUNCTION(0x08B2D4E0u, start_usb_device, Word, (Game &game)) {
 GT_FUNCTION(0x08B2D584u, shut_down_usb_transfer, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        while (g_08D68D4C != 0u) platform::delay_thread(game, 0x64u);
-        platform::devctl(game, text_08CB542C, 0x03415002u, &g_08D68D48, 4, 0u, 0);
+        while (g_usb_transfer_busy != 0u) platform::delay_thread(game, 0x64u);
+        platform::devctl(game, text_08CB542C, 0x03415002u, &g_usb_transfer_thread, 4, 0u, 0);
         stop_usb_drivers(game);
-        if (g_08D68D44 != 0u) {
-            unload_module_2(game, g_08D68D44);
-            operator_delete(game, g_08D68D44);
+        if (g_usb_transfer_module != 0u) {
+            unload_module_2(game, g_usb_transfer_module);
+            operator_delete(game, g_usb_transfer_module);
         }
     }
-    platform::terminate_delete_thread(game, g_08D68D48);
+    platform::terminate_delete_thread(game, g_usb_transfer_thread);
 }
 
 GT_FUNCTION(0x08B2DBD8u, func_08B2DBD8, Void, (Game &game, u32 tick_type)) {
@@ -606,7 +606,7 @@ GT_FUNCTION(0x08B2DDE8u, func_08B2DDE8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B2DDF4u, func_08B2DDF4, Word, (Game &game)) {
-    return g_08D68D5C;
+    return g_power_event_mask;
 }
 
 // copy_constant_string(this, n) -> this: libc_strncpy(this, 0x08CB5474, n).
@@ -736,7 +736,7 @@ GT_FUNCTION(0x08B2E250u, start_global_thread, Void, (Game &game)) {
     put(game, local, 0x08B2E230u);
     put(game, local + 4u, 0u);
     const u32 handle = create_thread_record_with_empty_callback(game, local, 0u, 1u);
-    g_08D68D84 = handle;
+    g_global_thread_handle = handle;
 }
 
 // destroy_and_delete_thread(slot = self): free_thread_slot(slot, 0), then the tail jump to the import stub platform::delete_thread (sceKernelDeleteThread) with self = *slot (the thread id; the load sits in the delay slot of the jal). v0 / v1 are the import's.
@@ -803,7 +803,7 @@ GT_FUNCTION(0x08B2E6DCu, get_current_thread_id_2, Word, (Game &game)) {
         GT_SHARED_FRAME(0x10u);
         const u32 flags = platform::cpu_suspend_intr(game);
         const u32 index = find_range_index(game, frame.at(0u));
-        record = static_cast<s32>(index) < 0 ? 0u : word(game, &g_08D68DC0 + index * 12u);
+        record = static_cast<s32>(index) < 0 ? 0u : word(game, &g_thread_stack_range_table + index * 12u);
         platform::cpu_resume_intr(game, flags);
     }
     const u32 result = record;
@@ -819,16 +819,16 @@ GT_FUNCTION(0x08B2E750u, func_08B2E750, Word, (Game &game)) {
 GT_FUNCTION(0x08B2E758u, terminate_other_threads, Void, (Game &game)) {
     GT_FRAME(0x20u);
     const u32 current = get_current_thread_id_2(game);
-    const s32 count = static_cast<s32>(g_08D68D88->f0);
+    const s32 count = static_cast<s32>(g_thread_stack_range_count->f0);
     if (count <= 0) return;
-    Ptr<Object_08B2E758_entry> entry = pointer_cast<Object_08B2E758_entry>(&g_08D68DC0);
+    Ptr<Object_08B2E758_entry> entry = pointer_cast<Object_08B2E758_entry>(&g_thread_stack_range_table);
     s32 index = 0;
     do {
         const u32 item = entry->f0;
         ++index;
         ++entry;
         if (current != item) platform::terminate_delete_thread(game, item);
-    } while (index < static_cast<s32>(g_08D68D88->f0));
+    } while (index < static_cast<s32>(g_thread_stack_range_count->f0));
 }
 
 // create_thread_record(info, params, prio) -> a new 24-byte thread record: a thread (name from gt_libc_sprintf(.., "%s", counter 0x08D773FC + 1)) is created
@@ -841,8 +841,8 @@ GT_FUNCTION(0x08B2E7DCu, create_thread_record, Word, (Game &game, Ptr<Object_08B
     const u32 requested = params->f4;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
     const u32 flags = platform::cpu_suspend_intr(game);
-    const u32 counter = g_08D773FC + 1u;
-    g_08D773FC = counter;
+    const u32 counter = g_thread_record_counter + 1u;
+    g_thread_record_counter = counter;
     platform::cpu_resume_intr(game, flags);
     (void)gt_libc_sprintf(game, frame.at(0u), text_08CB547C, counter);
     u32 thread;
@@ -888,37 +888,37 @@ GT_FUNCTION(0x08B2E930u, create_callback_2, Word, (Game &game, Ptr<Object_08B2E9
 // --- 0x08B2E98C: creates a singleton once (`0x08D690F8` keeps the handle) -----------------------------------------------------
 GT_FUNCTION(0x08B2E98Cu, create_singleton_thread_once, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    const u32 existing = g_08D690F8;
+    const u32 existing = g_singleton_thread;
     if (existing != 0u) return;
-    g_08D690F4 = 1u;
+    g_callback_pending_flag = 1u;
     put(game, frame.at(0u), 0x08B2EAC8u);
     put(game, frame.at(4u), 0u);
     const u32 first = get_ranged_priority(game, 3u, 0u);
     const u32 second = func_08B2E134(game, first);
     const u32 created = create_thread_record_with_empty_callback(game, frame.at(0u), second, 0u);
-    g_08D690F8 = created;
+    g_singleton_thread = created;
 }
 
 // ---- 0x08B2E9F8: releases the global at 0x08D690F8 (flag 0x08D690F4 cleared first) and clears the pointer. ----
 GT_FUNCTION(0x08B2E9F8u, release_global_object_clear_flag, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 object = g_08D690F8;
+    const u32 object = g_singleton_thread;
     if (object == 0u) {
         return;
     }
-    g_08D690F4 = 0u;
+    g_callback_pending_flag = 0u;
     destroy_and_delete_global_thread(game, object);
-    g_08D690F8 = 0u;
+    g_singleton_thread = 0u;
 }
 
 // Runs the three shutdown steps of a global object.
 GT_FUNCTION(0x08B2EA94u, pulse_global_waiter, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        RecursiveLock_acquire(game, &g_08D690C4);
-        pulse_first_waiter(game, &g_08D690C4);
+        RecursiveLock_acquire(game, &g_global_waiter_lock);
+        pulse_first_waiter(game, &g_global_waiter_lock);
     }
-    return static_cast<u32>(RecursiveLock_release(game, &g_08D690C4));
+    return static_cast<u32>(RecursiveLock_release(game, &g_global_waiter_lock));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -933,17 +933,17 @@ GT_FUNCTION(0x08B2EA94u, pulse_global_waiter, Word, (Game &game)) {
 GT_FUNCTION(0x08B2EAC8u, drain_callback_list, Word, (Game &game)) {
     GT_FRAME(0x30u);
     const u32 answer = platform::get_thread_id(game);
-    g_08D690F0 = answer;  // the suspend state, in the second call's delay slot
+    g_suspend_state = answer;  // the suspend state, in the second call's delay slot
     const u32 alarm = platform::set_alarm(game, 0x1046Au, 0x08B2E964u, 0u);
-    u32 pending = g_08D690F4;
+    u32 pending = g_callback_pending_flag;
     while (pending != 0u) {
-        RecursiveLock_acquire(game, &g_08D690C4);
-        if (g_08D690C0 == 0u) wait_releasing_lock(game, &g_08D690C4);
-        RecursiveLock_release(game, &g_08D690C4);
-        RecursiveLock_acquire(game, &g_08D690C4);
-        Ptr<Object_08B2EAC8_next> node = g_08D690C0;
-        g_08D690C0 = 0u;  // detached in the last unlock's delay slot
-        RecursiveLock_release(game, &g_08D690C4);
+        RecursiveLock_acquire(game, &g_global_waiter_lock);
+        if (g_callback_list_head == 0u) wait_releasing_lock(game, &g_global_waiter_lock);
+        RecursiveLock_release(game, &g_global_waiter_lock);
+        RecursiveLock_acquire(game, &g_global_waiter_lock);
+        Ptr<Object_08B2EAC8_next> node = g_callback_list_head;
+        g_callback_list_head = 0u;  // detached in the last unlock's delay slot
+        RecursiveLock_release(game, &g_global_waiter_lock);
         while (node != 0u) {
             const u32 callback = node->f4.node.f0;
             const Ptr<Object_08B2EAC8_next> next = node->f0;
@@ -952,7 +952,7 @@ GT_FUNCTION(0x08B2EAC8u, drain_callback_list, Word, (Game &game)) {
             node = next;
         }
         platform::check_callback(game);
-        pending = g_08D690F4;
+        pending = g_callback_pending_flag;
     }
     frame.close();
     return platform::cancel_alarm(game, alarm);
@@ -966,21 +966,21 @@ GT_FUNCTION(0x08B2EBE4u, run_on_owner_thread, Void, (Game &game, u32 function, u
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 current = platform::get_thread_id(game);
-    if (current == g_08D690F0) {
+    if (current == g_suspend_state) {
         if (function != 0u) call_address(game, function, {argument_value});
         return;
     }
     RecursiveLock_reset(game, frame.at(4u));
     put(game, frame.at(0x30u), function);
     put(game, frame.at(0x34u), argument_value);
-    RecursiveLock_acquire(game, &g_08D690C4);
-    const u32 saved = g_08D690C0;
-    g_08D690C0 = address_of(local_0);
+    RecursiveLock_acquire(game, &g_global_waiter_lock);
+    const u32 saved = g_callback_list_head;
+    g_callback_list_head = address_of(local_0);
     local_0 = saved;
-    RecursiveLock_release(game, &g_08D690C4);
-    RecursiveLock_acquire(game, &g_08D690C4);
-    pulse_first_waiter(game, &g_08D690C4);
-    RecursiveLock_release(game, &g_08D690C4);
+    RecursiveLock_release(game, &g_global_waiter_lock);
+    RecursiveLock_acquire(game, &g_global_waiter_lock);
+    pulse_first_waiter(game, &g_global_waiter_lock);
+    RecursiveLock_release(game, &g_global_waiter_lock);
     wait_for_signal_locked(game, frame.at(4u));
     func_08B28BE0(game);
 }
@@ -1071,7 +1071,7 @@ GT_FUNCTION(0x08B2EE10u, init_module_entry, Word, (Game &game, Ptr<Object_08B2ED
 
 // 0x08B2EFDC (a0, a1): tail call wait_for_counter_value(0x08D69138, a1, a0, a1).
 GT_FUNCTION(0x08B2EFDCu, func_08B2EFDC, Void, (Game &game, u32 a0, u32 a1)) {
-    wait_for_counter_value(game, pointer_cast<Object_08B1C590>(&g_08D69138), a1, a0, a1);
+    wait_for_counter_value(game, pointer_cast<Object_08B1C590>(&g_pump_counter), a1, a0, a1);
 }
 
 // 0x088057A0: j 0x08A4D37C; nop
@@ -1099,9 +1099,9 @@ GT_FUNCTION(0x08B2EFF0u, func_08B2EFF0, Word, (Game &game)) {
 GT_FUNCTION(0x08B2F060u, create_global_thread_once, Void, (Game &game)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 state = g_08D6915C;
+    const u32 state = g_global_thread_busy;
     if (state != 0u) return;
-    g_08D6915C = 1u;
+    g_global_thread_busy = 1u;
     local_0[1] = 0x1000u;
     put(game, frame.at(8u), 0x08B2EFF8u);
     put(game, frame.at(0xCu), 0u);
@@ -1109,20 +1109,20 @@ GT_FUNCTION(0x08B2F060u, create_global_thread_once, Void, (Game &game)) {
     const u32 first = get_ranged_priority(game, 0u, 0u);
     const u32 second = func_08B2E134(game, first);
     const u32 result = create_tagged_thread_record(game, frame.at(8u), address_of(local_0[0]), second, 0u);
-    g_08D69158 = result;
+    g_global_thread = result;
 }
 
 // ---- 0x08B2F0D4: when the byte at 0x08D6915C is set, clear it and release the word at 0x08D69158. ----
 GT_FUNCTION(0x08B2F0D4u, release_global_thread, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 flag = g_08D6915C;
+    const u32 flag = g_global_thread_busy;
     if (flag == 0u) {
         return;
     }
-    const u32 object = g_08D69158;
-    g_08D6915C = 0u;
+    const u32 object = g_global_thread;
+    g_global_thread_busy = 0u;
     destroy_and_delete_global_thread(game, object);
-    g_08D69158 = 0u;
+    g_global_thread = 0u;
 }
 
 GT_FUNCTION(0x08B2F114u, func_08B2F114, Void, (Game &game, u32 value)) {
@@ -1166,7 +1166,7 @@ GT_FUNCTION(0x08B2F1ECu, Class_08CDA720_construct, Word, (Game &game, Ptr<Object
     gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
     gt_libc_memset(game, address_of(self->f12B8), 0u, 0x8300u);
     const u32 result = gt_libc_memset(game, address_of(self->f95B8), 0u, 0x80u);
-    g_08D69160 = self;
+    g_event_matcher = self;
     return result;
 }
 

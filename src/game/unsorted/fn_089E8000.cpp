@@ -50,8 +50,8 @@ GT_FUNCTION(0x089E81CCu, mIconBox_notify_item_and_restore_selection, Word, (Game
 }
 
 GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> flag, u32 width, u32 height)) {
-    constexpr u32 kMutexA = &g_08CF5734;
-    constexpr u32 kMutexB = &g_08CF575C;
+    constexpr u32 kMutexA = &g_m_icon_box_grid_mutex;
+    constexpr u32 kMutexB = &g_m_icon_box_items_mutex;
     const u32 count = width * height;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_0, 0u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
         element = word(game, offset + surplus->f0[0u]);
         if (element == 0u) gt_core_null_object_check(game);
         element += 0xCu;
-        func_08969188(game, &local_10, &g_08CF6ED8);
+        func_08969188(game, &local_10, &g_empty_holder);
         if (element != address_of(local_10)) gt_core_holder_reset(game, element, local_10);
         gt_core_holder_destroy(game, &local_10);
         Ptr<Object_08808D54> holder = local_20;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x089E8964u, mIconBox_construct_2, Void, (Game &game, Ptr<mIconBox> 
     {
         GT_FRAME(0x10u);
         mScrollArea_construct(game, pointer_cast<mScrollArea>(self));
-        self->method_table = methods_08CC93B0;
+        self->method_table = methods_of_mIconBox;
         const u32 flags = (self->f150 | 1u) & ~0x1Eu;
         self->secondary_method_table = methods_08CC9608;
         self->interpolate_ratio = float_of(0x3E4CCCCDu);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x089E8964u, mIconBox_construct_2, Void, (Game &game, Ptr<mIconBox> 
         self->y_alignment = 0u;
         self->column_count = 0u;
         self->row_count = 0u;
-        func_08969188(game, address_of(self->holder), &g_08CF6ED8);
+        func_08969188(game, address_of(self->holder), &g_empty_holder);
         self->f164 = 16.0f;
         self->f160 = 16.0f;
         for (u32 i = 0; i < 6u; ++i) put(game, self + 0x168u + 4u * i, 0u);
@@ -214,10 +214,10 @@ GT_FUNCTION(0x089E8964u, mIconBox_construct_2, Void, (Game &game, Ptr<mIconBox> 
         Holder_make_empty(game, self + 0x184u);
         Holder_make_empty(game, self + 0x188u);
         Holder_make_empty(game, self + 0x18Cu);
-        func_08969188(game, self + 0x190u, &g_08CF6ED8);
+        func_08969188(game, self + 0x190u, &g_empty_holder);
         const u32 e0 = self->fE0;
         self->f1D4 = 0xFFFFFFFFu;
-        self->text = &g_08D74FDC;
+        self->text = &g_empty_string_table;
         self->fE0 = e0 & ~(1u << 24);
         self->f194 = 0u;
         put(game, self + 0x198u, 0u);
@@ -315,13 +315,13 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
     };
     const u32 across = step(horizontal, 0x1ACu, 0x089E4EA0u);
     const u32 along = step(vertical, 0x1B0u, 0x089E4EC8u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_lock(game, &g_m_icon_box_items_mutex);
     u32 moved = 0u;
     if (up) moved = move_selection_up(game, self, along);
     else if (down) moved = move_selection_down(game, self, along);
     else if (left) moved = move_selection_left(game, self, across);
     else if (right) moved = move_selection_right(game, self, across);
-    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_unlock(game, &g_m_icon_box_items_mutex);
     u32 result;
     if (moved != 0u) {
         commit_selection_and_notify(game, self, input);

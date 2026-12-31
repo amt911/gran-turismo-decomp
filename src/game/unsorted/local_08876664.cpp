@@ -37,7 +37,7 @@ void release_shared(Game &game, u32 object) {
 GT_FUNCTION(0x08876664u, construct_five_shared_pairs, Word, (Game &game, Ptr<Object_08876664> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    constexpr u32 kEmptyData = table_08D752A4;
+    constexpr u32 kEmptyData = table_shared_text;
 
     self->f0 = 0u;
     for (u32 offset = 4u; offset <= 0x28u; offset += 4u) put(game, self + offset, 0u);

@@ -30,7 +30,7 @@ namespace {
 // characters - 4) and frees it after the last one. The shared empty string is left alone.
 static void release_string_098(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
     const u32 header = characters - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A74FB4u, Class_08CD3AA0_build_text_around_name, Word, (Game &gam
     const u32 stream = append_c_string_3(game, address_of(text), text_08CB0CF8);
     const u32 name = func_08A5D454(game, source);
     const u32 after_name = append_c_string_3(game, stream, name);
-    append_c_string_3(game, after_name, table_08CB0D0C);
+    append_c_string_3(game, after_name, table_after_name_text);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(object), characters);
     release_string_098(game.rt, game.ctx, text, frame.at(0u));
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A75DB8u, join_leading_names_into_last, Void, (Game &game, Ptr<Ob
         return;
     }
     GT_LOCAL(u32, stream, 8u);
-    stream = &g_08D74FDC;  // the empty string
+    stream = &g_empty_string_table;  // the empty string
     const s32 joined = count - 1;
     for (s32 index = 0;;) {
         const Ptr<Object_08A75DB8_element> element = word(game, vector->f0[0u] + index * 4u);
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08A7B770u, Class_08CD40C8_build_description_text, Word, (Game &gam
     append_c_string_3(game, address_of(text), text_08CB12E0);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = append_c_string_3(game, address_of(text), name);
-    append_c_string_3(game, stream, table_08CB12F0);
+    append_c_string_3(game, stream, table_build_description_stream_text_2);
     const u32 member = object->f14;
     if (member == 0u) {
         append_c_string_3(game, address_of(text), text_08CB12F4);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A7B770u, Class_08CD40C8_build_description_text, Word, (Game &gam
         append_text_3(game, address_of(text), address_of(member_text));
         release_string_098(game.rt, game.ctx, member_text, frame.at(1u));
     }
-    append_c_string_3(game, address_of(text), table_08CB12FC);
+    append_c_string_3(game, address_of(text), table_build_description_local_text_2);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string_098(game.rt, game.ctx, text, frame.at(0u));

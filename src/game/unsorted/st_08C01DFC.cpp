@@ -35,8 +35,8 @@ namespace {
 // empty one at 0x08D74FD0 is never freed). `scratch` is a stack slot for the deallocation.
 static void release_string_441(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 

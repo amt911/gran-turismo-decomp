@@ -255,12 +255,12 @@ GT_FUNCTION(0x0890B92Cu, render_view, Word, (Game &game, Ptr<Object_08869D04_1> 
     put(game, record, methods_08CD71A8);
     put(game, record + 4u, view);
     for (u32 offset = 8u; offset <= 0x18u; offset += 4u) put(game, record + offset, 0u);
-    Ptr<Object_0890B92C_owner> owner = g_08CFFAAC;
-    if (call_child_virtual(game, pointer_cast<Object_08BDADF8>(&g_08CE9F74)) != 0u) {
+    Ptr<Object_0890B92C_owner> owner = g_global_manager;
+    if (call_child_virtual(game, pointer_cast<Object_08BDADF8>(&g_view_object)) != 0u) {
         const float ratio = hot::psp_mul(static_cast<float>(signed_of(owner->fF0)), std::bit_cast<float>(0x358637BDu));
         if (!(std::bit_cast<float>(0x3C8CA11Cu) <= ratio)) {
-            const u32 toggled = (g_08CDD7F0 ^ 1u) != 0u ? 1u : 0u;
-            g_08CDD7F0 = toggled;
+            const u32 toggled = (g_render_view_toggle ^ 1u) != 0u ? 1u : 0u;
+            g_render_view_toggle = toggled;
             float scale_x = 0.0f;
             float scale_y = 0.0f;
             if (toggled != 0u) {
@@ -321,7 +321,7 @@ GT_FUNCTION(0x08998838u, mScrollClip_reload_and_reset_scroll_clip, Word, (Game &
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_08A69B3C, local_10, 0x10u);
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     constexpr u32 kStringFree = 0x08B8542Cu;
     mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(self), a1);
     GT_LOCAL(u32[3], slot, 0x1Cu);
@@ -421,7 +421,7 @@ GT_FUNCTION(0x089C06C0u, mMovieFace_dispatch_pending_movie_events, Word, (Game &
         return flag;
     }
     const Ptr<Object_08ACD7F4_1> lock = self + 0x2B0u;
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     constexpr u32 kStringFree = 0x08B8542Cu;
     const auto emit = [&](u32 text, u32 object, u32 temporary, u32 source, u32 construct_frame,
                           u32 release_frame) {
@@ -470,7 +470,7 @@ GT_FUNCTION(0x089FB5B4u, Class_08CCFCB0_read_record_list_property, Void, (Game &
     GT_LOCAL(Object_089F7BD4_1, local_24, 0x24u);
     GT_LOCAL(Object_089F7BD4_1, local_34, 0x34u);
     GT_LOCAL(u32, local_44, 0x44u);
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     constexpr u32 kStringFree = 0x08B8542Cu;
     put(game, frame.at(0x80u), self);
     const u32 count = self->count;
@@ -550,7 +550,7 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     if (signed_of(count) <= 0) return;
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     constexpr u32 kStringFree = 0x08B8542Cu;
     const auto target_of = [&](Ptr<u32> slot) {
         mDomNode_holder_from(game, slot, key);
@@ -563,7 +563,7 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
     if (signed_of(count) < 2) {
         const Ptr<Object_08A430A8> target = target_of(&local_C);
         fill_from_first(address_of(local_8));
-        func_08A40C14(game, &local_4, &g_08CF6ED8);
+        func_08A40C14(game, &local_4, &g_empty_holder);
         set_or_erase_entry(game, target, &local_8, &local_4);
         gt_core_holder_destroy(game, &local_4);
         release_string(game, address_of(local_8), kEmptyString, kStringFree, frame.at(0u));
@@ -698,7 +698,7 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_14, 0x14u);
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     constexpr u32 kStringFree = 0x08B8542Cu;
     GT_LOCAL(u32, path, 0x10u);
     const Ptr<u32> lookup = func_08A6158C(game, key);
@@ -739,7 +739,7 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
         GT_LOCAL(u32, list_slot, 0x18u);
         hArray_new_object(game, &list_slot);
         const u32 owner = checked(game, local_14, text_08CB02AC);
-        lookup_named_value_by_key(game, owner, address_of(list_slot), table_08CF6FF0);
+        lookup_named_value_by_key(game, owner, address_of(list_slot), table_module_value);
         const u32 message = frame.at(0x1Cu);
         put(game, message, kEmptyString + 0xCu);
         String_append_text(game, message, text_08CB0370, 0x13u);
@@ -751,7 +751,7 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
             String_append_text(game, message, text_08CB03A0, 4u);
             GT_LOCAL(u32, piece, 4u);
             for (u32 index = 0u; index != count;) {
-                String_append_text(game, message, table_08CB03A8, 1u);
+                String_append_text(game, message, table_module_import_error_text, 1u);
                 const u32 element = checked(game, word(game, word(game, list_slot + 0x14u) + index * 4u), text_08CB0284);
                 ++index;
                 call_virtual(game, element, 0xCu, {address_of(piece), element});

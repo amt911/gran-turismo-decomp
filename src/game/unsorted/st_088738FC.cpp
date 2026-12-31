@@ -31,7 +31,7 @@ static u32 current_entry_024(Runtime &rt, u32 table) {
 // Drops a reference-counted string (`text` points at its characters, the header is 0xC bytes before): unless it is the shared
 // empty one, the count at text - 4 goes down and with none left the header is freed. v0 is the empty header or the last call's.
 static void release_string_024(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = data_08D75298;
+    constexpr u32 empty_header = data_shared_empty_cell;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;

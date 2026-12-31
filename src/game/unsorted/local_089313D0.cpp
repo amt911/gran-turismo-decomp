@@ -21,7 +21,7 @@ namespace {
 
 // Builds the stream reader descriptor: its type, the static empty name, no limit, and where the value goes.
 void make_reader_r2258(Game &game, u32 reader, u32 type, u32 destination) {
-    put(game, reader + 4u, &g_08D74FDC);
+    put(game, reader + 4u, &g_empty_string_table);
     put(game, reader + 8u, 0xFFFFFFFFu);
     put(game, reader + 0xCu, destination);
     put(game, reader, type);
@@ -31,7 +31,7 @@ void destroy_reader_r2258(Game &game, u32 reader) {
     const u32 name = word(game, reader + 4u);
     const u32 header = name - 0xCu;
     put(game, reader, methods_08CCD990);
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const s32 uses = signed_of(exchange_and_add(game, name - 4u, 0xFFFFFFFFu));
     if (uses <= 0) String_free_block(game, header);
 }

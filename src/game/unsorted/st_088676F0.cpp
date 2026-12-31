@@ -98,12 +98,12 @@ GT_FUNCTION(0x0886B1ACu, invoke_callback_with_bound_argument, Void, (Game &game,
 
 // (self): under guest::heap_lock(0x08CE2E30) calls 0x08B1FBEC(0x08CE2E58 + 12 * word(0x08CE2E88), self), then unlocks.
 GT_FUNCTION(0x0886B5A4u, queue_for_deferred_release, Void, (Game &game, Ptr<Object_0886B5A4> self)) {
-    constexpr u32 kRecord = &g_08CE2E30;
+    constexpr u32 kRecord = &g_deferred_release_mutex;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kRecord);
-        const u32 index = g_08CE2E88->f0;
-        append_node_to_doubly_linked_list(game, &g_08CE2E58 + index * 12u, self);
+        const u32 index = g_deferred_release_queue_end->f0;
+        append_node_to_doubly_linked_list(game, &g_deferred_release_queues + index * 12u, self);
         frame.close();
         gt_libc_page_heap_heap_unlock(game, kRecord);
     }

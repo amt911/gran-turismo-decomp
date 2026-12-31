@@ -43,7 +43,7 @@ using namespace st_0893E0FC;
 // rates from springs and dampers, the body angles and orientation, then the heave velocity and, with per-wheel loads, the wheels' +0x54.
 GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
     GT_FRAME(0x90u);
-    constexpr Ptr<Object_0893E0FC_settings> settings = pointer_cast<Object_0893E0FC_settings>(&g_08CDE508);
+    constexpr Ptr<Object_0893E0FC_settings> settings = pointer_cast<Object_0893E0FC_settings>(&g_settings_table);
     const u32 force = frame.at(0x00u);      // three floats
     const u32 load = frame.at(0x0Cu);       // one float per wheel
     const u32 vector = frame.at(0x1Cu);     // the two axle sums, later a push axis

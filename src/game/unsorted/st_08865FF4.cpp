@@ -86,9 +86,9 @@ GT_FUNCTION(0x08865FF4u, update_race_action_state, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088664B4u, init_or_delete_static_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08CE2DCC);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_car_parameter_record_mutex);
     } else if (phase == 0u) {
-        if (priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CE2DCC);
+        if (priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_car_parameter_record_mutex);
     }
     return 0xFFFFu;
 }

@@ -40,7 +40,7 @@ GT_FUNCTION(0x08C73830u, find_first_other_character, Word, (Game &game, Ptr<Obje
 // Returns a0 + 0xC; unless a0 is the block at 0x08D77498, first runs 0x08B6085C(a0 + 8, 1).
 GT_FUNCTION(0x08C73F80u, add_data_reference, Word, (Game &game, Ptr<Object_08C73F80> block)) {
     GT_FRAME(0x10u);
-    if (block != &g_08D77498) func_08B6085C(game, address_of(block->f8), 1u);
+    if (block != &g_empty_string_rep) func_08B6085C(game, address_of(block->f8), 1u);
     return block + 0xCu;
 }
 

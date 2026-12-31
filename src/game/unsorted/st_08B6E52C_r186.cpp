@@ -39,7 +39,7 @@ void func_08B729C4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     u32 first = table;
     if (index < 0x133) {
-        first = u8_at(rt, table_08D72BB4 + static_cast<u32>(index));
+        first = u8_at(rt, table_bytecode_kinds + static_cast<u32>(index));
         const u32 slot = word(rt, table + static_cast<u32>(index) * 4u);
         if (first == 4u) {
             put(rt, slot, value);

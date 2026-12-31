@@ -275,6 +275,20 @@ def test_a_function_that_a_template_gets_is_known_by_its_address_too(repo, capsy
     assert f"08000020 {said} src/b.cpp" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(("address", "said"), [("0x08D7729C", "same"), ("0x08D772A0", "different")])
+def test_a_variable_of_the_game_is_known_by_its_address(repo, capsys, address, said):
+    a, page = repo / "src/a.cpp", repo / "include/gt/globals/08D77.hpp"
+    page.parent.mkdir()
+    page.write_text("#define GT_GLOBAL(type, name, address) namespace gt { extern type name; } using gt::name\nGT_GLOBAL(int, g_08D7729C, 0x08D7729Cu);\n")
+    a.write_text(a.read_text().replace("GT_FUNCTION", '#include "gt/globals/08D77.hpp"\nGT_FUNCTION', 1).replace("= 4;", "= 4; seen(&g_08D7729C);").replace("GT_FUNCTION(", "void seen(int *);\nGT_FUNCTION(", 1))
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "a variable"], check=True)
+    page.write_text(page.read_text().replace("GT_GLOBAL(int, g_08D7729C, 0x08D7729Cu)", f"GT_GLOBAL(int, g_leaf, {address}u)"))
+    a.write_text(a.read_text().replace("g_08D7729C", "g_leaf"))
+    main(["--base", "HEAD", "src/a.cpp"])
+    assert f"08000010 {said} src/a.cpp" in capsys.readouterr().out
+
+
 def test_a_changed_header_is_said(repo, capsys):
     path = repo / "host/f.hpp"
     path.write_text(path.read_text() + "// more\n")

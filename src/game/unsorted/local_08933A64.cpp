@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B3E45Cu, initialize_record_with_buffers, Void, (Game &game, Ptr<
     const Ptr<u8> second = allocate_aligned_block_3(game, heap, block_size, 0x10u);
     object->f58 = second;
     gt_libc_memset(game, second, 0u, object->size);
-    if (name != 0u) libc_strncpy(game, address_of(object->name), name, 0x20u);
+    if (name != 0u) libc_strncpy(game, address_of(object->f34), name, 0x20u);
     object->heap = heap;
 }
 

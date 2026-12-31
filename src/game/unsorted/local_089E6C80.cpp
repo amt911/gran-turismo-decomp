@@ -69,7 +69,7 @@ u32 answer_virtual(Game &game, u32 self, u32 fallback, u32 slot) {
 // at +0x20) is set; v0 = 1 or 0. The lock is released with 0x08B3457C(lock).
 u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_lock(game, &g_m_icon_box_items_mutex);
     bool set = false;
     if (static_cast<s32>(index) >= 0) {
         const u32 count = get_item_count(game, self);
@@ -80,7 +80,7 @@ u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
             set = bits != 0u;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_unlock(game, &g_m_icon_box_items_mutex);
     return set ? 1u : 0u;
 }
 
@@ -135,23 +135,23 @@ GT_FUNCTION(0x08A5741Cu, stRecord_to_uint32, Word, (Game &game, Ptr<Object_08A54
 }
 
 GT_FUNCTION(0x08BA2D18u, func_08BA2D18, Void, (Game &game)) {
-    construct_once(game, data_08D75410, data_08D75CF8, text_08CA024C, 0x70u, 0x08BA2CD4u, methods_08CC0B30);
+    construct_once(game, data_construct_once_record_1, data_08D75CF8, text_08CA024C, 0x70u, 0x08BA2CD4u, methods_08CC0B30);
 }
 
 GT_FUNCTION(0x08BA2E08u, func_08BA2E08, Void, (Game &game)) {
-    construct_once(game, data_08D75418, data_08D75D08, text_08CA0264, 0x6Cu, 0x08BA2DC4u, methods_08CC0AE0);
+    construct_once(game, data_construct_once_record_2, data_08D75D08, text_08CA0264, 0x6Cu, 0x08BA2DC4u, methods_08CC0AE0);
 }
 
 GT_FUNCTION(0x08BA2EF8u, func_08BA2EF8, Void, (Game &game)) {
-    construct_once(game, data_08D75420, data_08D75D18, text_08CA0278, 0x68u, 0x08BA2EB4u, methods_08CC0A90);
+    construct_once(game, data_construct_once_record_3, data_08D75D18, text_08CA0278, 0x68u, 0x08BA2EB4u, methods_08CC0A90);
 }
 
 GT_FUNCTION(0x08BA2FE8u, func_08BA2FE8, Void, (Game &game)) {
-    construct_once(game, data_08D75428, data_08D75D28, text_08CA0290, 0x64u, 0x08BA2FA4u, methods_08CC0A40);
+    construct_once(game, data_construct_once_record_4, data_08D75D28, text_08CA0290, 0x64u, 0x08BA2FA4u, methods_08CC0A40);
 }
 
 GT_FUNCTION(0x08BA30D8u, func_08BA30D8, Void, (Game &game)) {
-    construct_once(game, data_08D75430, data_08D75D38, text_08CA029C, 0x60u, 0x08BA3094u, methods_08CC09F0);
+    construct_once(game, data_construct_once_record_5, data_08D75D38, text_08CA029C, 0x60u, 0x08BA3094u, methods_08CC09F0);
 }
 
 } // namespace gt::game

@@ -29,8 +29,8 @@ using namespace st_08AE9F98;
 // No arguments. Builds a sorted copy of the (key, value) table at 0x08CE08AC (zero key ends it) into 0x08D41AC4:
 // {1, block, n}, allocated with 0x08AD84B4 and sorted by 0x08B7A3BC. Returns 1, or 0 if the allocation fails.
 GT_FUNCTION(0x08AE9F98u, build_sorted_table_copy, Word, (Game &game)) {
-    constexpr u32 kHead = &g_08D41AC4;
-    constexpr u32 kTable = &g_08CE08AC;
+    constexpr u32 kHead = &g_global_buffer_slot;
+    constexpr u32 kTable = &g_sorted_table_source;
     GT_FRAME(0x10u);
     put(game, kHead, 1u);
     put(game, kHead + 4u, 0u);
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08AEAA00u, execute_script_entry, Word, (Game &game, u32 id, Ptr<u8
     if (found != 0u && local_4 == 0x12u) {
         return execute_script_commands(game, local_0, local_8);
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C91D20, 0x2E6u, text_08C91DCC, name);
+    if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C91D20, 0x2E6u, text_08C91DCC, name);
     }
     return 0u;
 }

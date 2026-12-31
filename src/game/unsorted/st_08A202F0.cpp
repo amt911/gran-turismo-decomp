@@ -34,8 +34,8 @@ static void move_holder_359(Runtime &rt, AllegrexContext &ctx, u32 target, u32 h
 // Drops one reference of the counted string whose characters start at `data`; the shared empty string is left alone.
 static void release_text_359(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A206E8u, MSystemBGM_getContext, Void, (Game &game, u32 target)) 
         make_holder_from_source(game, address_of(local_8), pointer_cast<u8>(data), word(game, data - 0xCu), 0x10u);
         move_holder_359(game.rt, game.ctx, target, address_of(local_8));
     } else {
-        func_08A94CC4(game, &local_4, &g_08CF6ED8);
+        func_08A94CC4(game, &local_4, &g_empty_holder);
         move_holder_359(game.rt, game.ctx, target, address_of(local_4));
     }
     release_text_359(game.rt, game.ctx, cell.f0, frame.at(0u));
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A20D94u, MStreamPlayer_stop, Word, (Game &game, u32, u32 key, s3
 GT_FUNCTION(0x08A21054u, mStreamPlayer_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA7F4, frame);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A20E80u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A20E80u);
     register_native_method(game, object, text_08CAA848, 0x08A213C0u);
     register_native_method(game, object, text_08CAA850, 0x08A20D48u);
     register_native_method(game, object, text_08CAA858, 0x08A211BCu);
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A21054u, mStreamPlayer_register_members, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08A21AB4u, mSoundEffect_destroy_and_free, Void, (Game &game, Ptr<mSoundEffect> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD0808;
+        self->method_table = methods_of_mSoundEffect;
         release_held_sound_objects(game, self);
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
@@ -199,8 +199,8 @@ GT_FUNCTION(0x08A21AB4u, mSoundEffect_destroy_and_free, Void, (Game &game, Ptr<m
 GT_FUNCTION(0x08A21AF8u, mSoundEffect_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA91C, frame);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A218E8u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A21D5Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A218E8u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A21D5Cu);
     register_native_method(game, object, text_08CAA944, 0x08A21C48u);
     register_attribute(game, object, text_08CAA94C, 0x08A21928u, 0x08A21928u);
     return register_native_method(game, object, text_08CAA95C, 0x08A21A04u);

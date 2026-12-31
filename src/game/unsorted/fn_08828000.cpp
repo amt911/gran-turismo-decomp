@@ -59,19 +59,19 @@ GT_FUNCTION(0x08828494u, MRaceOperator_race_parameter, Void, (Game &game, u32 ou
 }
 
 GT_FUNCTION(0x088292D0u, mOrganizer_the_class, Word, (Game &game)) {
-    return g_08CE2B54;
+    return g_morganizer_class;
 }
 
 GT_FUNCTION(0x088292DCu, mOrganizer_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2B54 = result;
+    g_morganizer_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08829300u, mOrganizer_forget_class, Word, (Game &game)) {
-    g_08CE2B54 = 0u;
-    return ((data_08CEAB54) & 0xFFFF0000u);
+    g_morganizer_class = 0u;
+    return ((data_organizer_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0882930Cu, mOrganizer_holder_class, Word, (Game &game)) {
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08829368u, MOrganizer_setForceAllVisionList, Void, (Game &)) {
 // func_0882214C with other constants:
 GT_FUNCTION(0x08829458u, func_08829458, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), g_08CE2B90);
+    put(game, frame.at(0u), g_five_attribute_class);
     func_08A53224(game, self, frame.at(0u));
     return self;
 }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08829490u, create_personal_status, Void, (Game &game, u32 text)) {
     {
         u32 slot = frame.at(0x0u);
         const u32 self = text;
-        put(game, slot, g_08CE2B8C);
+        put(game, slot, g_personal_status_class);
         func_08A53224(game, self, slot);
     }
 }
@@ -140,14 +140,14 @@ GT_FUNCTION(0x08829598u, set_first_event_callback_2, Void, (Game &game, u32 even
         GT_FRAME(0x10u);
         {
             u32 value = event_callback;
-            gt_libc_page_heap_heap_lock(game, &g_08CE2B64);
+            gt_libc_page_heap_heap_lock(game, &g_organizer_callback_mutex);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = g_08CE2B60;
+            const u32 old = g_first_event_callback_2;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            g_08CE2B60 = value;
+            g_first_event_callback_2 = value;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CE2B64);
+    gt_libc_page_heap_heap_unlock(game, &g_organizer_callback_mutex);
 }
 
 GT_FUNCTION(0x08829604u, set_second_event_callback_2, Void, (Game &game, u32 event_callback)) {
@@ -155,14 +155,14 @@ GT_FUNCTION(0x08829604u, set_second_event_callback_2, Void, (Game &game, u32 eve
         GT_FRAME(0x10u);
         {
             u32 value = event_callback;
-            gt_libc_page_heap_heap_lock(game, &g_08CE2B64);
+            gt_libc_page_heap_heap_lock(game, &g_organizer_callback_mutex);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = g_08CE2B5C;
+            const u32 old = g_second_event_callback_2;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            g_08CE2B5C = value;
+            g_second_event_callback_2 = value;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CE2B64);
+    gt_libc_page_heap_heap_unlock(game, &g_organizer_callback_mutex);
 }
 
 GT_FUNCTION(0x08829670u, func_08829670, Word, (Game &game, u32 target, u32 source)) {
@@ -218,7 +218,7 @@ GT_FUNCTION(0x088296FCu, mOrganizer_take_or_empty, Word, (Game &game, Ptr<u32> o
 }
 
 GT_FUNCTION(0x088297A8u, mOrganizer_holder_from, Void, (Game &game, Ptr<u32> out, Ptr<Object_088296FC_1> source)) {
-    func_08A2A218(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_08A2A218(game, out, &g_empty_holder);  // a holder that holds nothing
     mOrganizer_take_or_empty(game, out, source);
 }
 
@@ -528,7 +528,7 @@ GT_FUNCTION(0x0882AF64u, MOrganizer_setOverRideMipMapLv, Void, (Game &game, u32,
         const Ptr<Object_0882AF64_object> object = arguments->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
-        g_08CE0A00->f0 = value;
+        g_mipmap_override_level->f0 = value;
     }
 }
 

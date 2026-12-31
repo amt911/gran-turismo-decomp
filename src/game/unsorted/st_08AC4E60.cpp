@@ -45,11 +45,11 @@ GT_FUNCTION(0x08AC6590u, Class_08CD66B8_destroy_pooled_object, Void, (Game &game
     GT_FRAME(0x10u);
     if (value == 0u) return;
     release_pending_thread(game, value);
-    gt_libc_page_heap_heap_lock(game, &g_08CFFCCC);
+    gt_libc_page_heap_heap_lock(game, &g_mp3_pool_lock);
     tear_down_pooled_object(game, value);
-    push_node_onto_pool_free_list(game, &g_08CFFCF4, pointer_cast<Object_08B2B800_1>(value));
+    push_node_onto_pool_free_list(game, &g_mp3_pool, pointer_cast<Object_08B2B800_1>(value));
     frame.close();
-    gt_libc_page_heap_heap_unlock(game, &g_08CFFCCC);
+    gt_libc_page_heap_heap_unlock(game, &g_mp3_pool_lock);
 }
 
 // Stores at self+0x5A4 (a0) the integer part of f12 multiplied by 11250.0.

@@ -34,7 +34,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 address, u32 pad) {
-    constexpr u32 kStringEmpty = &g_08D74FD0;
+    constexpr u32 kStringEmpty = &g_empty_string_sentinel;
     const u32 representation = word(game, address);
     const u32 block = representation - 0xCu;
     if (block == kStringEmpty) return;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> cont
         Class_08CCE1A8_construct_2(game, record, pointer_cast<Object_08985EE8_1>(&iterator));
         local_14[1] = 0xFFFFFFFFu;
         local_10 = methods_08CCED90;
-        local_14[0] = &g_08D74FDC;  // `addiu v1, s7, 0xC`
+        local_14[0] = &g_empty_string_table;  // `addiu v1, s7, 0xC`
         local_14[2] = out;
         const Ptr<Object_089C9CE4_object> object = word(game, record);
         call_pointer(game, object->f8, {record, address_of(local_10)});
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> cont
     }
     if (settled == 0u) {
         GT_LOCAL(u32, fallback, 4u);
-        func_089BAC3C(game, &fallback, &g_08CF6ED8);
+        func_089BAC3C(game, &fallback, &g_empty_holder);
         if (out != address_of(fallback)) (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), fallback);
         gt_core_holder_destroy(game, &fallback);
         result = 0u;

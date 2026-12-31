@@ -132,12 +132,12 @@ GT_FUNCTION(0x08BA3824u, Class_08CBFF28_construct, Word, (Game &game, Ptr<Object
 
 // Returns the static object at 0x08D7524C, building it (table, name) the first time, under the guard at 0x08D74FF0.
 GT_FUNCTION(0x08BA4F74u, get_named_type_info, Word, (Game &game)) {
-    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D74FF0);
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_linked_static_object_is_ready);
     constexpr Ptr<Object_08BA4F74_result> object = pointer_cast<Object_08BA4F74_result>(&g_08D7524C);
-    constexpr u32 name = data_08D75258;
+    constexpr u32 name = data_type_name;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        object->f8 = data_08CBF5C0;
+        object->f8 = data_static_type_info;
         object->f4 = name;
         object->f0 = 0u;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));

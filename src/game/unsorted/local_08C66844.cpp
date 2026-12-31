@@ -74,7 +74,7 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
     const u32 fp = frame.at(0u);
     const u32 locale_at = ios + 0x6Cu;
 
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const u32 facets = word(game, word(game, ios + 0x6Cu) + 0xCu);
     put(game, fp + 0x138u, 0u);
     const u32 slot = facets + (index << 2);

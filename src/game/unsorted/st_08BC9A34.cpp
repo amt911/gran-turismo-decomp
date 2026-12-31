@@ -200,7 +200,7 @@ GT_FUNCTION(0x08BD3650u, Class_08CC54A8_construct, Void, (Game &game, Ptr<Object
     const u32 flags = object->flags;
     object->method_table = methods_08CC54A8;
     object->holder = word_4;
-    object->entry_index = word_c;
+    object->fC = word_c;
     object->kind = word_10;
     object->flags = with_bit_field(flags | 0x10000u, 0u, 17u, 1u);
     object->weight = 0.0f;

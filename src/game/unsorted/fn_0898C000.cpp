@@ -35,11 +35,11 @@ GT_FUNCTION(0x0898D484u, mTextFace_construct, Void, (Game &game, Ptr<Object_0896
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = methods_08CBC030;
+    self->method_table = methods_of_mTextFace;
     self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     Class_08CCE158_construct_2(game, self + 0xF0u);
     create_string_holder(game, address_of(self->name_string));
-    self->text = &g_08D74FDC;
+    self->text = &g_empty_string_table;
     self->f1E4 = 0u;
     put8(game, self + 0x1E8u, 0u);
     put8(game, self + 0x1E9u, 0u);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x0898D52Cu, create_text_face, Void, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x0898D810u, mTextBoxFace_the_class, Word, (Game &game)) {
-    return g_08CF4370;
+    return g_text_box_face_class;
 }
 
 GT_FUNCTION(0x0898D81Cu, mTextBoxFace_holder_class, Word, (Game &game)) {
@@ -75,13 +75,13 @@ GT_FUNCTION(0x0898D81Cu, mTextBoxFace_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x0898D824u, mTextBoxFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF4370 = result;
+    g_text_box_face_class = result;
     return result;
 }
 
 GT_FUNCTION(0x0898D848u, mTextBoxFace_forget_class, Word, (Game &game)) {
-    g_08CF4370 = 0u;
-    return ((data_08CFC370) & 0xFFFF0000u);
+    g_text_box_face_class = 0u;
+    return ((data_textbox_face_class_id) & 0xFFFF0000u);
 }
 
 // 0x0898D854: available = word(a0+0x4A8) - word(a0+0x4BC) - word(a0+0x4AC); not positive returns 0. Otherwise the
@@ -212,7 +212,7 @@ GT_FUNCTION(0x0898E0C4u, mTextBoxFace_take_or_empty, Word, (Game &game, u32 out,
 }
 
 GT_FUNCTION(0x0898E170u, mTextBoxFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_0899537C(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_0899537C(game, out, &g_empty_holder);  // a holder that holds nothing
     mTextBoxFace_take_or_empty(game, out, source);
 }
 
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0898E170u, mTextBoxFace_holder_from, Void, (Game &game, u32 out, u
 GT_FUNCTION(0x0898E1B0u, mTextBoxFace_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        func_0899537C(game, self, &g_08CF6ED8);
+        func_0899537C(game, self, &g_empty_holder);
     }
     return mTextBoxFace_take_or_empty(game, self, handle);
 }
@@ -249,7 +249,7 @@ GT_FUNCTION(0x0898E268u, assign_string_or_default, Void, (Game &game, u32 self, 
     GT_LOCAL(u32, local_4, 4u);
     const u32 member = self + 0x12Cu;
     if (*source == 0u) {
-        func_08A399C0(game, &local_4, &g_08CF6ED8);
+        func_08A399C0(game, &local_4, &g_empty_holder);
         if (member != address_of(local_4)) gt_core_holder_reset(game, member, local_4);
         gt_core_holder_destroy(game, &local_4);
         return;
@@ -326,7 +326,7 @@ GT_FUNCTION(0x0898F454u, mTextBoxFace_scale_x, Word, (Game &game, u32 out, u32 k
 
 GT_FUNCTION(0x0898FF78u, func_0898FF78, Void, (Game &game)) {
     const Ptr<Object_08B5F174> argument_value = g_08D76B44;
-    StringTree_erase_subtree(game, &g_08D76B3C, argument_value);
+    StringTree_erase_subtree(game, &g_empty_textbox_face_property_map, argument_value);
 }
 
 GT_FUNCTION(0x0898FFC8u, func_0898FFC8, Word, (Game &game)) {

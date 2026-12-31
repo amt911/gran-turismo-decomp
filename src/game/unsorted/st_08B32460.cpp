@@ -37,7 +37,7 @@ using namespace st_08B32460;
 GT_FUNCTION(0x08B32460u, terminate_adhoc, Void, (Game &game, Ptr<Object_08B31950> self)) {
     GT_FRAME(0x20u);
     self->f4 = 0u;
-    const u32 handle = g_08CE0C84;
+    const u32 handle = g_adhoc_handle;
     if (static_cast<s32>(handle) >= 0) platform::net_adhocctl_del_handler(game, handle);
     const s32 status = platform::net_adhocctl_get_state(game, frame.at(0u));
     const u32 flag = word(game, frame.at(0u));
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B331E4u, reset_state_2, Void, (Game &game, Ptr<Object_08B331E4> 
 // If the counter at 0x08D69274 is positive, writes it into a stack slot, runs platform::devctl(0x08CB54FC,
 // 0x02415822, &slot, 4, 0, 0), releases the counter through platform::delete_callback and clears it.
 GT_FUNCTION(0x08B340D0u, unregister_memory_stick_callback, Void, (Game &game)) {
-    constexpr u32 kCounter = &g_08D69274;
+    constexpr u32 kCounter = &g_memory_stick_callback_handle;
     GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(word(game, kCounter));
     if (count <= 0) return;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B38D70u, Class_08CDA928_destroy, Word, (Game &game, Ptr<Object_0
     Class_08CDA908_destroy(game, address_of(self->f1C));
     Class_08CDA908_destroy(game, address_of(self->f14));
     const Ptr<Object_08C4F1B4> counted = self->buffer;
-    self->method = methods_08CDA8F8;
+    self->fC = methods_08CDA8F8;
     if (counted != 0u) {
         const u32 references = counted->reference_count - 1u;
         counted->reference_count = references;

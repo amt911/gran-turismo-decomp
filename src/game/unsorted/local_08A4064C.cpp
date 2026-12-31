@@ -27,7 +27,7 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty, u32 dispose) {
 // 4), String_from_text makes a string at frame +4 from its answer, StringObject_make gives it to target, and the string is
 // released. v0 = target.
 GT_FUNCTION(0x08A4064Cu, make_formatted_string_object, Void, (Game &game, u32 target, Ptr<Object_08A4064C_1> formatter, u32 argument_value, u32 a3)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);

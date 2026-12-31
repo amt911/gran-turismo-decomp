@@ -52,29 +52,29 @@ GT_FUNCTION(0x088679D4u, draw_text_at_world_point, Void, (Game &game, Ptr<Object
     render::enable(game, 0x8002u);
     render::set_blend_operation(game, 0x400u);
     render::set_colour_written(game, 1u, 1u, 1u, 1u);
-    const Ptr<Object_088679D4_first_state> first_state = g_08CF68E8;
+    const Ptr<Object_088679D4_first_state> first_state = g_game_global;
     first_state->f4 = kZero;
     y = y / w;
     first_state->f0 = kZero;
-    const Ptr<Object_088679D4_second_state> second_state = g_08CF68E8;
+    const Ptr<Object_088679D4_second_state> second_state = g_game_global;
     second_state->fC = float_of(0x43880000u) /* 272.0 */;
     second_state->f8 = float_of(0x43F00000u) /* 480.0 */;
-    const Ptr<Object_088679D4_third_state> third_state = g_08CF68E8;
+    const Ptr<Object_088679D4_third_state> third_state = g_game_global;
     third_state->f20 = arg14;
     third_state->f24 = arg14;
-    set_first_colour(game, g_08CF68E8, float_of(0x3F4CCCCDu), float_of(0x3F53D3D4u), float_of(0x3F6FEFF0u), arg13);
-    set_second_colour(game, g_08CF68E8, kZero, kZero, kZero, kZero);
-    put_float(game, g_08CF68E8 + 0x5Cu, kZero);
-    set_third_colour(game, g_08CF68E8, kZero, kZero, kZero, arg13);
+    set_first_colour(game, g_game_global, float_of(0x3F4CCCCDu), float_of(0x3F53D3D4u), float_of(0x3F6FEFF0u), arg13);
+    set_second_colour(game, g_game_global, kZero, kZero, kZero, kZero);
+    put_float(game, g_game_global + 0x5Cu, kZero);
+    set_third_colour(game, g_game_global, kZero, kZero, kZero, arg13);
     const float across = x / w;  // f28 / f25, the transformed x
     const float half = float_of(0x3F000000u) /* 0.5 */;
     y = hot::psp_mul(y, half);
     const s32 base = trunc_w_s(arg12);
-    const Ptr<Object_088679D4_state_60> state_60 = g_08CF68E8;
+    const Ptr<Object_088679D4_state_60> state_60 = g_game_global;
     state_60->f60 = float_of(0x3F800000u) /* 1.0 */;
     y = half - y;
     y = hot::psp_mul(y, float_of(0x43880000u) /* 272.0 */);
-    const Ptr<Object_088679D4_state> state = g_08CF68E8;
+    const Ptr<Object_088679D4_state> state = g_game_global;
     const s32 column = trunc_w_s(y) - base;
     const float left = static_cast<float>(column);
     state->f4C = left;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088679D4u, draw_text_at_world_point, Void, (Game &game, Ptr<Object
     const float cell = static_cast<float>(trunc_w_s(row)) - float_of(0x43480000u) /* 200.0 */;
     state->f48 = cell;
     state->f50 = cell + float_of(0x43C80000u) /* 400.0 */;
-    const Ptr<Object_088679D4_byte_state> byte_state = g_08CF68E8;
+    const Ptr<Object_088679D4_byte_state> byte_state = g_game_global;
     put8(game, byte_state + 0x58u, 9u);
     byte_state->f58 |= 0x100u;
     float width = kZero;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088679D4u, draw_text_at_world_point, Void, (Game &game, Ptr<Object
             put_signed_byte(game, output + 1u, -0x80);
             put_signed_byte(game, output + 2u, -0x5A);
             put8(game, output + 3u, 0u);
-            func_08A4DB50(game, g_08CF68E8, frame.at(0x10u));
+            func_08A4DB50(game, g_game_global, frame.at(0x10u));
             return;
         }
         put8(game, output, static_cast<u32>(static_cast<u8>(glyph)));

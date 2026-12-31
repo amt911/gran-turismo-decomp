@@ -101,7 +101,7 @@ GT_FUNCTION(0x0887C5A4u, func_0887C5A4, Word, (Game &game, Ptr<Object_0887C5A4> 
 
 // Virtual slot +0xC of the object held by the member at +4.
 GT_FUNCTION(0x0887C5ACu, Class_08CBFE88_call_held_object_virtual, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
-    const Ptr<Object_0887C2BC> holder = self->holder;
+    const Ptr<Object_0887C2BC> holder = self->f4;
     const Ptr<Object_08854CAC> object = holder->owner;
     const Ptr<Object_0887C5AC_vtable> vtable = object->method_table;
     const u32 target = vtable->fC;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0887C5ACu, Class_08CBFE88_call_held_object_virtual, Word, (Game &g
 }
 
 GT_FUNCTION(0x0887C5D4u, func_0887C5D4, Word, (Game &game, Ptr<Object_0887C4B4> self, Ptr<u32> value)) {
-    return push_value_2(game, self->holder, value);
+    return push_value_2(game, self->f4, value);
 }
 
 GT_FUNCTION(0x0887C894u, func_0887C894, Word, (Game &game, Ptr<Object_0887C894> self, u32 mode)) {
@@ -512,7 +512,7 @@ GT_FUNCTION(0x0887D6FCu, create_objects_from_entries, Void, (Game &game, Ptr<Obj
         pass_member_to_object(game, node, self->f50);
     }
     // The seven words of D_08C8984C (each +0 is a match key tested from +0x18 down to +0).
-    for (u32 i = 0u; i < 7u; ++i) put(game, frame.at(4u * i), word(game, data_08C8984C + 4u * i));
+    for (u32 i = 0u; i < 7u; ++i) put(game, frame.at(4u * i), word(game, data_object_entries + 4u * i));
     for (u32 index = 0u;;) {
         const Ptr<Object_0886A9E0_1> container = self->f50;
         if (signed_of(index) >= signed_of(call_pointer(game, container->table->fC, {container}).v0)) {
@@ -591,7 +591,7 @@ GT_FUNCTION(0x0887DD3Cu, func_0887DD3C, Void, (Game &game, Ptr<Object_0887DD3C> 
     first->method_table = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     first->f4 = 0u;
     first->f8 = 0u;
-    for (u32 index = 0u; index < 2u; ++index) first->table_entries[index] = table_08D752A4;
+    for (u32 index = 0u; index < 2u; ++index) first->table_entries[index] = table_shared_text;
     for (u32 index = 0u; index < 2u; ++index) {
         first->slots[index].f0 = 0u;
         first->slots[index].f4 = 0u;
@@ -878,7 +878,7 @@ GT_FUNCTION(0x0887F184u, Class_08CC1130_handle_resf_command, Void, (Game &game, 
             func_08AC26DC(game);
             const u32 value = local_18.text;
             const u32 object = value - 0xCu;
-            if (object != data_08D75298 &&
+            if (object != data_shared_empty_cell &&
                 static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
                 free_memory_3(game, object);
             }

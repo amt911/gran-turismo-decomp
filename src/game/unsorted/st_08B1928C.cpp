@@ -108,17 +108,17 @@ GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 argume
         const u32 argument_value = argument;
         if (mode == 1u) {
             if (argument_value != 0xFFFFu) return 0xFFFFu;
-            Class_08CD0E18_construct(game, &g_08D68A0C, text_08CB5344);
-            LightMutex_create(game, &g_08D689E4);
+            Class_08CD0E18_construct(game, &g_system_config, text_08CB5344);
+            LightMutex_create(game, &g_shutdown_lock);
             frame.close();
-            return Class_08CD0E30_construct(game, &g_08D689D0, text_08CB5354, 0u);
+            return Class_08CD0E30_construct(game, &g_exit_game_flag_object, text_08CB5354, 0u);
         }
         if (mode != 0u) return 1u;
         if (argument_value != 0xFFFFu) return 0xFFFFu;
-        Class_08CD0E30_destroy(game, &g_08D689D0);
-        LightMutex_delete_mutex(game, &g_08D689E4);
+        Class_08CD0E30_destroy(game, &g_exit_game_flag_object);
+        LightMutex_delete_mutex(game, &g_shutdown_lock);
         frame.close();
-        return Class_08CD0E18_destroy(game, &g_08D68A0C);
+        return Class_08CD0E18_destroy(game, &g_system_config);
     }
 }
 

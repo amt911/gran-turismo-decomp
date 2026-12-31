@@ -82,9 +82,9 @@ GT_FUNCTION(0x0881B40Cu, deserialize_from_buffer, Word, (Game &game, Ptr<Object_
     copy_blocks(game, self, source, 0x30u);
 
     const Ptr<Object_0881B40C_first> first = address_of(source->f30);
-    u32 result = gt_libc_memcpy(game, self->entries, address_of(first->f0), self->entry_header[0u].f0 * 34u);
+    u32 result = gt_libc_memcpy(game, self->entries, address_of(first->f0), self->f0[0u].f0 * 34u);
 
-    const u32 records = first + self->entry_header[0u].f0 * 34u;
+    const u32 records = first + self->f0[0u].f0 * 34u;
     copy_blocks(game, self + 0x34u, records, 0x190u);
     copy_blocks(game, self + 0x1C4u, records + 0x190u, 0x190u);
 
@@ -106,13 +106,13 @@ GT_FUNCTION(0x088223A4u, define_structure_with_seven_members, Word, (Game &game,
     Symbol_release(game, &local_38.symbol);
 
     static constexpr WidgetSpec kWidgets[7] = {
-        {0x74u, text_08C99760, 0x30u, text_08C99768, 0x34u, 0x70u, 0x3Cu, methods_08CB8288, 0xFFFFFFFFu, 0u},
-        {0x6Cu, text_08C99774, 0x28u, text_08C9977C, 0x2Cu, 0x68u, 0x38u, methods_08CB7840, 0xFFFFFFFFu, 0x11u},
-        {0x64u, text_08C99784, 0x20u, text_08C9977C, 0x24u, 0x60u, 0x38u, methods_08CB7840, 0xFFFFFFFFu, 0x12u},
-        {0x5Cu, text_08C99790, 0x18u, text_08C9977C, 0x1Cu, 0x58u, 0x38u, methods_08CB7840, 0xFFFFFFFFu, 0x13u},
-        {0x54u, text_08C99798, 0x10u, text_08C99748, 0x14u, 0x50u, 0x38u, methods_08CB7F98, 0xFFFFFFFFu, 0x14u},
-        {0x4Cu, text_08C997A0, 0x08u, text_08C997A8, 0x0Cu, 0x48u, 0x38u, methods_08CB7E20, 0xFFFFFFFFu, 0x20u},
-        {0x44u, text_08C997B0, 0x00u, text_08C99748, 0x04u, 0x40u, 0x38u, methods_08CB7F98, 0x10u, 0x28u},
+        {0x74u, text_08C99760, 0x30u, text_08C99768, 0x34u, 0x70u, 0x3Cu, methods_of_stString, 0xFFFFFFFFu, 0u},
+        {0x6Cu, text_08C99774, 0x28u, text_08C9977C, 0x2Cu, 0x68u, 0x38u, methods_of_stByte, 0xFFFFFFFFu, 0x11u},
+        {0x64u, text_08C99784, 0x20u, text_08C9977C, 0x24u, 0x60u, 0x38u, methods_of_stByte, 0xFFFFFFFFu, 0x12u},
+        {0x5Cu, text_08C99790, 0x18u, text_08C9977C, 0x1Cu, 0x58u, 0x38u, methods_of_stByte, 0xFFFFFFFFu, 0x13u},
+        {0x54u, text_08C99798, 0x10u, text_08C99748, 0x14u, 0x50u, 0x38u, methods_of_stShort, 0xFFFFFFFFu, 0x14u},
+        {0x4Cu, text_08C997A0, 0x08u, text_08C997A8, 0x0Cu, 0x48u, 0x38u, methods_of_stULong, 0xFFFFFFFFu, 0x20u},
+        {0x44u, text_08C997B0, 0x00u, text_08C99748, 0x04u, 0x40u, 0x38u, methods_of_stShort, 0x10u, 0x28u},
     };
     for (unsigned item = 0u; item < 7u; ++item) {
         const WidgetSpec &spec = kWidgets[item];
@@ -136,13 +136,13 @@ GT_FUNCTION(0x088223A4u, define_structure_with_seven_members, Word, (Game &game,
     if (target == 0u) (void)gt_core_null_object_check(game);
     define_holder_by_name(game, target, pointer_cast<Object_08A7CE50_1>(&local_78));
     const u32 built = local_78;
-    g_08CE2B18 = built;
+    g_seven_member_structure_class = built;
     return gt_core_holder_destroy(game, &local_78);
 }
 
 GT_FUNCTION(0x089645C4u, register_methods_and_classes, Word, (Game &game, Ptr<Object_089645C4> handle)) {
-    constexpr u32 kGuardFlag = &g_08CF3900;
-    constexpr u32 kTypeTable = &g_08CF3908;
+    constexpr u32 kGuardFlag = &g_class_registration_guard_flag;
+    constexpr u32 kTypeTable = &g_class_registration_type_table;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A7CE50_1, local_0, 0u);
     Ptr<Object_08808D54> object = checked_object(game, handle);

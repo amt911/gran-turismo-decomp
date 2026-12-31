@@ -110,21 +110,21 @@ GT_FUNCTION(0x08829370u, mOrganizer_enlist_class, Word, (Game &game, u32 build, 
     if (build == 1u && priority == 0xFFFFu) {
         {
             GT_FRAME(0x10u);
-            LightMutex_create(game, &g_08CE2B64);
+            LightMutex_create(game, &g_organizer_callback_mutex);
         }
-        g_08CE2B60 = 0u;
-        g_08CE2B5C = 0u;
-        return ClassRecord_enlist(game, &g_08CE2B40, text_08C9A29C, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u);
+        g_first_event_callback_2 = 0u;
+        g_second_event_callback_2 = 0u;
+        return ClassRecord_enlist(game, &g_organizer_class_record, text_08C9A29C, 0x20u, 0x088292DCu, 0x0882D3D8u, 0x08829300u);
     }
     if (build == 0u && priority == 0xFFFFu) {
         {
             GT_FRAME(0x10u);
-            const u32 first = g_08CE2B5C;
+            const u32 first = g_second_event_callback_2;
             if (first != 0u) gt_core_object_release_weak(game, first);
-            const u32 second = g_08CE2B60;
+            const u32 second = g_first_event_callback_2;
             if (second != 0u) gt_core_object_release_weak(game, second);
         }
-        return LightMutex_delete_mutex(game, &g_08CE2B64);
+        return LightMutex_delete_mutex(game, &g_organizer_callback_mutex);
     }
     return 0xFFFFu;
 }

@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B18DC4u, append_node_to_external_list, Void, (Game &game, Ptr<Ob
 
 // Appends node (next at +0) to the global list at 0x08D688EC and returns the new count in v0.
 GT_FUNCTION(0x08B18E40u, append_to_global_list_2, Void, (Game &game, Ptr<Object_08B18E40> node)) {
-    const Ptr<Object_08B18E40_list> list = &g_08D688EC;
+    const Ptr<Object_08B18E40_list> list = &g_table_a_list;
     const Ptr<Object_08B18E40> tail = list->f4;
     list->f4 = node;
     if (tail != 0u) tail->f0 = node;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B18E40u, append_to_global_list_2, Void, (Game &game, Ptr<Object_
 // Walks the list at 0x08D688FC (next at +4) and returns the first node whose virtual +0x14 returns key, or 0.
 GT_FUNCTION(0x08B18F18u, find_node_by_id, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B19244_1> node = g_08D688FC->f0; node != 0u; node = node->f4) {
+    for (Ptr<Object_08B19244_1> node = g_table_b_list->f0; node != 0u; node = node->f4) {
         const u32 id = call_virtual(game, node, 0x14u, {node}).v0;
         if (id == key) {
             return node;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B18F18u, find_node_by_id, Word, (Game &game, u32 key)) {
 // (guest::strcmp returns 0), or 0 when the list ends.
 GT_FUNCTION(0x08B18FA8u, find_node_by_name, Word, (Game &game, Ptr<u8> key)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B18FA8_result> node = g_08D688FC->f0; node != 0u; node = node->f4) {
+    for (Ptr<Object_08B18FA8_result> node = g_table_b_list->f0; node != 0u; node = node->f4) {
         if (gt_libc_strcmp(game, node->f8, key) == 0u) {
             return node;
         }

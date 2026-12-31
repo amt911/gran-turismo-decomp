@@ -143,7 +143,7 @@ GT_FUNCTION(0x08893884u, init_tables_and_return_tail, Word, (Game &game, Ptr<Obj
 // Entry argument 1 of the word table at 0x08CDD054, or 0 when the index is outside 0..10.
 GT_FUNCTION(0x08893B80u, get_gadget_name_by_id, Word, (Game &game, u32, s32 index)) {
     u32 value = 0u;
-    if (index >= 0 && index < 11) value = word(game, table_08CDD054 + static_cast<u32>(index) * 4u);
+    if (index >= 0 && index < 11) value = word(game, table_gadget_names + static_cast<u32>(index) * 4u);
     return value;
 }
 
@@ -167,13 +167,13 @@ GT_FUNCTION(0x08893F7Cu, Class_08CC1DA8_construct_2, Void, (Game &game, Ptr<Obje
 // Gives the handle at argument 0 a 0x24-byte block (+0x1C cleared) and the shared static 0x08D75ED0, then tail-calls
 // 0x0889406C(handle).
 GT_FUNCTION(0x08894444u, Class_08CC1DD8_construct, Void, (Game &game, Ptr<Object_08890448_1> handle)) {
-    const Ptr<Object_08894028_object> holder = &g_08D75ED0;
+    const Ptr<Object_08894028_object> holder = &g_condition_handle;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088940EC_result> block = static_cast<u32>(operator_new(game, 0x24u));
         block->f1C = 0u;
         handle->f0 = block;
-        init_static_317(game.rt, game.ctx, data_08D75EC8, holder, methods_08CC1DD8);
+        init_static_317(game.rt, game.ctx, data_singleton_guard, holder, methods_08CC1DD8);
         handle->f4 = holder;
     }
     clear_block(game, pointer_cast<Object_0889406C>(handle));
@@ -182,12 +182,12 @@ GT_FUNCTION(0x08894444u, Class_08CC1DD8_construct, Void, (Game &game, Ptr<Object
 // Copy-constructs the handle at argument 0 from the one at argument 1: a new 0x24-byte block, the shared static
 // 0x08D75ED0, then the nine words of the source block. Returns the last word copied.
 GT_FUNCTION(0x08894574u, copy_condition_handle, Void, (Game &game, Ptr<Object_08894574> handle, Ptr<Object_08846374_1> other)) {
-    const u32 holder = &g_08D75ED0;
+    const u32 holder = &g_condition_handle;
     GT_FRAME(0x20u);
     const Ptr<Object_08894574_block> block = static_cast<u32>(operator_new(game, 0x24u));
     block->f1C = 0u;
     handle->f0 = block;
-    init_static_317(game.rt, game.ctx, data_08D75EC8, holder, methods_08CC1DD8);
+    init_static_317(game.rt, game.ctx, data_singleton_guard, holder, methods_08CC1DD8);
     const Ptr<Object_08894574_source> source = other->f0;
     const Ptr<Object_08894574_block> target = handle->f0;
     handle->f4 = holder;

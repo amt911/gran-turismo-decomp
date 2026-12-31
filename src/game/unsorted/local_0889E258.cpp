@@ -59,14 +59,14 @@ GT_FUNCTION(0x0889E258u, prepare_or_defer_held_objects, Void, (Game &game, Ptr<O
                 slot->f0 = 0u;
             }
             slot->f0 = node;
-            const Ptr<s8> guard = table_08D75F08;
+            const Ptr<s8> guard = table_held_objects_is_ready;
             if (*guard == 0) {
                 if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-                    g_08D75F10 = methods_08CC2560;
+                    g_held_objects = methods_08CC2560;
                     cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
                 }
             }
-            slot->f4 = pointer_cast<Object_0889E258_held>(&g_08D75F10);
+            slot->f4 = pointer_cast<Object_0889E258_held>(&g_held_objects);
         }
         if (control != 0u && decrement(game, control + 4u) == 1u) {
             const Ptr<Object_0889E258_second> vtable = control->f0;

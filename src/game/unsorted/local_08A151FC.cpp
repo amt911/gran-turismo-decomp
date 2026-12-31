@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A151FCu, create_menu_object_manager_2, Word, (Game &game, u32 ar
     const u32 sp = frame.at(0u);
     const Ptr<mMenuGameObjectManager> obj = allocate_memory(game, 0x1B0u, 4u);
     mGameObjectManager_construct_2(game, pointer_cast<mGameObjectManager>(obj));
-    obj->method_table = methods_08CD04B0;
+    obj->method_table = methods_of_mMenuGameObjectManager;
     const Ptr<Object_08A1A8C0> embedded_object = address_of(obj->embedded_object);
     Class_08CD0698_construct_2(game, embedded_object);
     RecursiveLock_reset(game, obj + 0xACu);
@@ -49,9 +49,9 @@ GT_FUNCTION(0x08A151FCu, create_menu_object_manager_2, Word, (Game &game, u32 ar
     put(game, obj + 0x104u, 0u);
     put(game, obj + 0x108u, 0u);
     put8(game, obj + 0x10Cu, 0u);
-    copy_bytes(game, data_08C8E2B0, text_buffer, 0x80u);
+    copy_bytes(game, data_menu_object_manager_name, text_buffer, 0x80u);
 
-    const Ptr<Object_08A151FC_table> table = &g_08C8E290;
+    const Ptr<Object_08A151FC_table> table = &g_menu_object_manager_table;
     own_put_unaligned(game, obj + 0x18Du, table->f0);
     own_put_unaligned(game, obj + 0x191u, table->f4);
     own_put_unaligned(game, obj + 0x195u, table->f8);

@@ -39,15 +39,15 @@ using namespace structured;
 // Constructor of `self`: base constructor, vtable 0x08CBBBC0, a 16-byte member at +0x18, the one-time static record at +0x1C
 // and the member's handle at +0x14.
 GT_FUNCTION(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer> self)) {
-    constexpr u32 kGuard = &g_08D75160;
-    constexpr u32 kRecord = &g_08D75168;
-    constexpr u32 kEmptyName = &g_08CF6ED8;
+    constexpr u32 kGuard = &g_organizer_is_ready;
+    constexpr u32 kRecord = &g_organizer_methods;
+    constexpr u32 kEmptyName = &g_empty_holder;
     GT_FRAME(0x20u);
     VisibleRegisters visible(game);
     visible.set(2u, self);
     visible.set(1u, 0x08CF0000u);
     mGameObjectManager_construct_2(game, pointer_cast<mGameObjectManager>(self));
-    self->method_table = methods_08CBBBC0;
+    self->method_table = methods_of_mOrganizer;
     const Ptr<Object_08860050> member = operator_new(game, 0x10u);
     visible.set(0u, member);
     create_object_with_static_3(game, member);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A1CECCu, run_session_request, Word, (Game &game, Ptr<Object_08A1
     inner->f60 = third;
     libc_strncpy(game, address_of(self->request.f64), text_c, 0xDu);
     // lwl/lwr and swl/swr of the 16-byte constant: the third and fourth words are completed after the first stores.
-    constexpr u32 kConstant = table_08C8E450;
+    constexpr u32 kConstant = table_request_defaults;
     const Ptr<u8> target = self + 0x5E4u;
     const u32 word_0 = word(game, kConstant);
     const u32 word_1 = word(game, kConstant + 4u);

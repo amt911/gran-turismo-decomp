@@ -37,7 +37,7 @@ u32 sext(u32 value, unsigned bits) {
 
 u32 extract_value(Game &game, u32 stream, u32 tag) {
     GT_FRAME(0x30u);
-    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
+    constexpr u32 kEmptyRepresentation = &g_empty_string_sentinel;
     GT_LOCAL(u32, value_slot, 4u);
     const u32 descriptor = frame.at(8u);
     const u32 vtable = word(game, stream);

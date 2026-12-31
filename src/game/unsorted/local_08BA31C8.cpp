@@ -42,34 +42,34 @@ void init_static_object(Game &game, u32 guard, u32 slot, u32 text, u32 size, u32
 
 // Constructs the static object at 0x08D75D48 (vtable 0x08CC09A0) once, guarded by 0x08D75460.
 GT_FUNCTION(0x08BA31C8u, func_08BA31C8, Void, (Game &game)) {
-    init_static_object(game, data_08D75460, data_08D75D48, text_08CA02AC, 0x50u, 0x08BA3184u, methods_08CC09A0);
+    init_static_object(game, data_init_static_record_1, data_08D75D48, text_08CA02AC, 0x50u, 0x08BA3184u, methods_08CC09A0);
 }
 
 // Constructs the static object at 0x08D75D5C (vtable 0x08CC0950) once, guarded by 0x08D75468.
 GT_FUNCTION(0x08BA32CCu, func_08BA32CC, Void, (Game &game)) {
-    init_static_object(game, data_08D75468, data_08D75D5C, text_08CA02B4, 0x40u, 0x08BA3288u, methods_08CC0950);
+    init_static_object(game, data_init_static_record_2, data_08D75D5C, text_08CA02B4, 0x40u, 0x08BA3288u, methods_08CC0950);
 }
 
 // Constructs the static object at 0x08D75D70 (vtable 0x08CC0900) once, guarded by 0x08D75470.
 GT_FUNCTION(0x08BA33D0u, func_08BA33D0, Void, (Game &game)) {
-    init_static_object(game, data_08D75470, data_08D75D70, text_08CA02BC, 0x30u, 0x08BA338Cu, methods_08CC0900);
+    init_static_object(game, data_init_static_record_3, data_08D75D70, text_08CA02BC, 0x30u, 0x08BA338Cu, methods_08CC0900);
 }
 
 // Constructs the static object at 0x08D75D84 (vtable 0x08CC08B0) once, guarded by 0x08D75478.
 GT_FUNCTION(0x08BA34D4u, func_08BA34D4, Void, (Game &game)) {
-    init_static_object(game, data_08D75478, data_08D75D84, text_08CA02C8, 0x20u, 0x08BA3490u, methods_08CC08B0);
+    init_static_object(game, data_init_static_record_4, data_08D75D84, text_08CA02C8, 0x20u, 0x08BA3490u, methods_08CC08B0);
 }
 
 // Constructs the static object at 0x08D75D98 (vtable 0x08CC0860) once, guarded by 0x08D75480.
 GT_FUNCTION(0x08BA35D8u, func_08BA35D8, Void, (Game &game)) {
-    init_static_object(game, data_08D75480, data_08D75D98, text_08CA02D0, 0x10u, 0x08BA3594u, methods_08CC0860);
+    init_static_object(game, data_init_static_record_5, data_08D75D98, text_08CA02D0, 0x10u, 0x08BA3594u, methods_08CC0860);
 }
 
 // Looks up a handle for the mode a2 (0x08B613D8); when there is one and 0x08B61534 accepts (a0, a1), 0x08B78040(a1, handle) opens
 // the file stored at *a0 and a flag byte 1 is set at +4 (with a null a1 0x08B7B3C0 also rewinds it); answers a0, or 0.
 // The static object at 0x08D75DAC (vtable 0x08CC07A0, 4 at +0x10), constructed once from the text 0x08CA02D8, guarded by the byte at 0x08D75488.
 GT_FUNCTION(0x08BA3678u, func_08BA3678, Void, (Game &game)) {
-    init_static_object(game, data_08D75488, data_08D75DAC, text_08CA02D8, 0u, 0x08B9FF6Cu, methods_08CC07A0);
+    init_static_object(game, data_init_static_record_6, data_08D75DAC, text_08CA02D8, 0u, 0x08B9FF6Cu, methods_08CC07A0);
 }
 
 // find_path_node_by_key(first = a0, last = a1, key = a2): a find over the pointer array [first, last): returns the address of

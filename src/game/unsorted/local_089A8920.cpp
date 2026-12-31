@@ -26,7 +26,7 @@ u32 construct_float_pair(Game &game, u32 self, u32 arg, u32 value, float x, floa
         GT_FRAME(0x20u);
         mWidgetEvent_construct(game, self, arg, value);
     }
-    constexpr u32 table = methods_08CCA250;
+    constexpr u32 table = methods_of_mMotionEvent;
     put_float(game, self + 0x28u, y);
     put(game, self, table);
     put_float(game, self + 0x24u, x);

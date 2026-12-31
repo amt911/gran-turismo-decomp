@@ -54,13 +54,13 @@ static void release_reader_064(Runtime &rt, AllegrexContext &ctx, u32 reader, u3
     const u32 header = text - 0xCu;
     put(rt, reader, methods_08CCD990);
     give(ctx, methods_08CCD990);
-    if (header != &g_08D74FD0 && signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
+    if (header != &g_empty_string_sentinel && signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
 }
 // Fills a stream reader record: its tag, an empty string and where the value goes.
 static void prepare_reader_064(Runtime &rt, u32 reader, u32 tag, u32 destination) {
-    put(rt, reader + 4u, &g_08D74FDC);
+    put(rt, reader + 4u, &g_empty_string_table);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader, tag);
     put(rt, reader + 0xCu, destination);
@@ -81,7 +81,7 @@ static u32 construct_object_064(Game &game, u32 self) {
     const u32 name = methods_08CCE6E0;
     GT_FRAME(0x50u);
     mInterpolator_construct_2(game, self);
-    put(game, self, methods_08CCB3F0);
+    put(game, self, methods_of_mScalarInterpolator);
     put(game, self + 0x38u, methods_08CCB5DC);
     put(game, record, 0u);
     put(game, record + 4u, 0u);

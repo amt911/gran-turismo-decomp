@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AE5BA8u, call_handler_twice, Void, (Game &game, Ptr<Object_08AE3
 // answers the record, or 0 (first reporting through 0x08AD83B8 when a1 is non-null and 0x08CDFB3C bit 1 is set).
 GT_FUNCTION(0x08AE655Cu, get_active_record_2, Word, (Game &game, s32 index, u32 reporter)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE655C_table> table = pointer_cast<Object_08AE655C_table>(&g_08D40978);
+    const Ptr<Object_08AE655C_table> table = pointer_cast<Object_08AE655C_table>(&g_pool_table);
     if (index >= 0) {
         const s32 last = static_cast<s32>(table->f28 - 1u);
         if (!(last < index)) {
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08AE655Cu, get_active_record_2, Word, (Game &game, s32 index, u32 
             }
         }
     }
-    if (reporter != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
-        log_formatted_message(game, g_08CDFB44, text_08C91908, 0x17Cu, text_08C91914);
+    if (reporter != 0u && (g_log_flags->f0 & 2u) != 0u) {
+        log_formatted_message(game, g_log_target, text_08C91908, 0x17Cu, text_08C91914);
     }
     return 0u;
 }

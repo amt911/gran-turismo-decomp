@@ -65,8 +65,8 @@ GT_FUNCTION(0x08C503DCu, create_thread_record_2, Word, (Game &game, Ptr<Object_0
     const u32 requested = params->f4;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
     const u32 flags = platform::cpu_suspend_intr(game);
-    const u32 counter = g_08D773FC + 1u;
-    g_08D773FC = counter;
+    const u32 counter = g_thread_record_counter + 1u;
+    g_thread_record_counter = counter;
     platform::cpu_resume_intr(game, flags);
     (void)gt_libc_sprintf(game, frame.at(0u), text_08CB547C, counter);
     u32 thread;

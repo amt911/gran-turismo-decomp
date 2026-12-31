@@ -32,7 +32,7 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 
 void release_shared_string(Game &game, u32 text, u32 frame_base) {
     const u32 rep = text - 0xCu;
-    if (rep == data_08D75298) return;
+    if (rep == data_shared_empty_cell) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     free_memory_3(game, rep);
 }
@@ -48,10 +48,10 @@ void release_shared_string(Game &game, u32 text, u32 frame_base) {
 // 0x08D75298, exchange_and_add steps the count, free_memory_3 frees).
 GT_FUNCTION(0x0886F450u, clear_two_strings, Void, (Game &game, Ptr<Object_0886F450> self)) {
     GT_FRAME(0x30u);
-    put(game, frame.at(8u), table_08D752A4);
+    put(game, frame.at(8u), table_shared_text);
     swap_string_data(game, frame.at(8u), address_of(self->f70->f130));
     release_shared_string(game, word(game, frame.at(8u)), frame.at(1u));
-    put(game, frame.at(4u), table_08D752A4);
+    put(game, frame.at(4u), table_shared_text);
     swap_string_data(game, frame.at(4u), self->f70 + 0x134u);
     release_shared_string(game, word(game, frame.at(4u)), frame.at(0u));
 }
@@ -76,8 +76,8 @@ GT_FUNCTION(0x0889D984u, create_locked_list, Word, (Game &game, Ptr<Object_0889D
     }
     gt_libc_page_heap_heap_unlock(game, object);
     out->f0 = object;
-    (void)(result = singleton_once(game, &g_08D75EF8, &g_08D75F00, methods_08CC23F0));
-    out->f4 = &g_08D75F00;
+    (void)(result = singleton_once(game, &g_locked_callback_list_is_ready, &g_locked_callback_list, methods_08CC23F0));
+    out->f4 = &g_locked_callback_list;
     return result;
 }
 

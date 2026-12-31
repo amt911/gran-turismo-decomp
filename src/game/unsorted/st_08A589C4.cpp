@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A58BB8u, Class_08CD2168_get_attribute_object, Word, (Game &game,
 
 // Tail call 0x08A58CE8 with a0 = *(0x08CF6E40); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A58DE0u, stObject_fill_class, Word, (Game &game)) {
-    return stObject_register_members(game, g_08CF6E40);
+    return stObject_register_members(game, g_stobject_class);
 }
 
 // Tail call 0x08A591A4 with a0 = 1, a1 = 0xFFFF.
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A591F4u, stLong_enlist_at_start, Word, (Game &game)) {
 
 // Tail call 0x08A594A8 with a0 = *(0x08CF6E60); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A59588u, stLong_fill_class, Word, (Game &game)) {
-    return stLong_register_members(game, g_08CF6E60);
+    return stLong_register_members(game, g_stlong_class);
 }
 
 // Tail call 0x08A59674 with a0 = 1, a1 = 0xFFFF.
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A598FCu, stInt_set_value, Void, (Game &game, Ptr<stInt>, Ptr<Obj
 
 // Tail call 0x08A5996C with a0 = *(0x08CF6E7C); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A59A4Cu, stInt_fill_class, Word, (Game &game)) {
-    return stInt_register_members(game, g_08CF6E7C);
+    return stInt_register_members(game, g_stint_class);
 }
 
 // Tail call 0x08A59B38 with a0 = 1, a1 = 0xFFFF.
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A59B88u, stFloat_enlist_at_start, Word, (Game &game)) {
 
 // Tail call 0x08A59E34 with a0 = *(0x08CF6E98); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A59F14u, stFloat_fill_class, Word, (Game &game)) {
-    return stFloat_register_members(game, g_08CF6E98);
+    return stFloat_register_members(game, g_stfloat_class);
 }
 
 // Tail call 0x08A5A000 with a0 = 1, a1 = 0xFFFF.

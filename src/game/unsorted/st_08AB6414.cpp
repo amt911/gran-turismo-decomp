@@ -62,12 +62,12 @@ GT_FUNCTION(0x08AB6414u, hBinaryReader_endian, Word, (Game &game, u32 destinatio
 GT_FUNCTION(0x08AE4688u, send_timed_table_message, Void,
             (Game &game, Ptr<Object_08AE3678> voice, u32 value, u32 mode, u32 index, u32 time, u32 field_14, u32 to_group)) {
     GT_FRAME(0x50u);
-    const Ptr<u32> table = table_08CDFCC4;
+    const Ptr<u32> table = table_timed_messages;
     const s32 selected = signed_of(table[mode]);
     if (selected < 0) {
         return;
     }
-    const float weight = g_08CB612C;
+    const float weight = g_timed_table_message_weight;
     u32 other = index;
     if (mode == 0x10u || mode == 0x18u || mode == 0x20u || mode == 0x28u) other = table[index];
     const u32 message = frame.at(0u);

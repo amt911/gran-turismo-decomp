@@ -43,8 +43,8 @@ static float psp_sqrt_345(float value) {
 static void release_string_345(Runtime &rt, AllegrexContext &ctx, u32 string, u32 scratch) {
     const u32 data = word(rt, string);
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header != &g_08D74FD0) {
+    give(ctx, &g_empty_string_sentinel);
+    if (header != &g_empty_string_sentinel) {
         const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
         if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -120,8 +120,8 @@ GT_FUNCTION(0x0899C0C4u, mScriptWatcher_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x0899BCDCu);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x0899BD6Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x0899BCDCu);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x0899BD6Cu);
     const u32 first_high = g_08C8C450;
     const u32 second_high = g_08C8C448;
     const u32 first_low = method_08C8C44C[0u];
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0899CD50u, create_script_event_3, Void, (Game &game, u32 out)) {
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, result, 0xCu);
-    String_from_text(game, &text, table_08C8C454, frame.at(1u));
+    String_from_text(game, &text, table_script_event_3_text, frame.at(1u));
     hArray_new_object(game, &name);
     add_new_script_event(game, address_of(result), 0u, 0u, address_of(text), address_of(name));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x089A0610u, mScaleBar_load_scale_direction, Word, (Game &game, Ptr<
     GT_FRAME(0x30u);
     GT_LOCAL(u32, flag, 4u);
     const u32 record = frame.at(8u);
-    const u32 empty = &g_08D74FD0;
+    const u32 empty = &g_empty_string_sentinel;
     const Ptr<Object_089A0610_table> table = source->f0;
     put(game, record + 4u, empty + 0xCu);
     put(game, record + 8u, 0xFFFFFFFFu);

@@ -46,7 +46,7 @@ constexpr StreamSlots kWideSlots{4u, 0xCu, 0x10u};
 
 void read_stream(Game &game, u32 stream, Frame &frame, const StreamSlots &slots, u32 tag, bool vtable_in_a2 = true) {
     u32 answer = 0u;
-    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
+    constexpr u32 kEmptyRepresentation = &g_empty_string_sentinel;
     const u32 descriptor = frame.at(slots.descriptor);
     const u32 vtable = word(game, stream);
     put(game, frame.at(slots.text), kEmptyRepresentation + 0xCu);
@@ -76,19 +76,19 @@ GT_FUNCTION(0x088455D4u, mGadgetCondition_construct_2, Void, (Game &game, Ptr<mG
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBD788;
+    self->method_table = methods_of_mGadgetCondition;
     const u32 buffer = static_cast<u32>(operator_new(game, 8u));
     Class_08CC1DA8_construct_2(game, buffer);
     copy_array_contents(game, buffer, source);
     self->f14.f0 = buffer;
-    if (sext(u8_at(game, &g_08D751A0), 8) == 0u) {
-        const u32 present = static_cast<u32>(cxa_guard_acquire(game, &g_08D751A0));
+    if (sext(u8_at(game, &g_gadget_condition_is_ready), 8) == 0u) {
+        const u32 present = static_cast<u32>(cxa_guard_acquire(game, &g_gadget_condition_is_ready));
         if (present != 0u) {
-            g_08D751A8 = methods_08CBEC38;
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751A0));
+            g_gadget_condition_methods = methods_08CBEC38;
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_gadget_condition_is_ready));
         }
     }
-    self->f14.f4 = &g_08D751A8;
+    self->f14.f4 = &g_gadget_condition_methods;
 }
 
 GT_FUNCTION(0x08971A00u, mWidget_load_pack_reverse, Word, (Game &game, Ptr<Object_08965BE0> self, u32 stream)) {

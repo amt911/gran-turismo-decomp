@@ -52,8 +52,8 @@ static void append_words_097(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 
 // Drops one use of the string whose characters start at `data` (the shared empty string is left alone).
 static void release_string_097(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }

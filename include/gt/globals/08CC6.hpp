@@ -22,8 +22,8 @@ GT_TABLE(u32, methods_08CC62A0, 0x08CC62A0u);
 GT_TABLE(u32, methods_08CC62D0, 0x08CC62D0u);
 GT_TABLE(u32, methods_08CC62F8, 0x08CC62F8u);
 GT_TABLE(u32, methods_08CC6318, 0x08CC6318u);
-GT_TABLE(s16, table_08CC6338, 0x08CC6338u);
-GT_TABLE(u16, table_08CC6538, 0x08CC6538u);
+GT_TABLE(s16, table_parameter_command_negated_amounts, 0x08CC6338u);
+GT_TABLE(u16, table_parameter_command_amounts, 0x08CC6538u);
 GT_TABLE(u32, methods_08CC6740, 0x08CC6740u);
 GT_TABLE(u32, methods_08CC6768, 0x08CC6768u);
 GT_TABLE(u32, methods_08CC6780, 0x08CC6780u);
@@ -49,11 +49,11 @@ GT_TABLE(u32, methods_08CC6910, 0x08CC6910u);
 GT_TABLE(u32, methods_08CC6928, 0x08CC6928u);
 GT_TABLE(u32, methods_08CC6940, 0x08CC6940u);
 GT_TABLE(u32, methods_08CC6958, 0x08CC6958u);
-GT_TABLE(u32, methods_08CC6970, 0x08CC6970u);
-GT_TABLE(u32, methods_08CC6AA0, 0x08CC6AA0u);
-GT_TABLE(u32, methods_08CC6BD0, 0x08CC6BD0u);
-GT_TABLE(u32, methods_08CC6CE0, 0x08CC6CE0u);
-GT_TABLE(u32, methods_08CC6E10, 0x08CC6E10u);
-GT_TABLE(u32, methods_08CC6F40, 0x08CC6F40u);
+GT_TABLE(u32, methods_of_mWidgetEvent, 0x08CC6970u);
+GT_TABLE(u32, methods_of_mActivateEvent, 0x08CC6AA0u);
+GT_TABLE(u32, methods_of_mAdjustment, 0x08CC6BD0u);
+GT_TABLE(u32, methods_of_mButtonEvent, 0x08CC6CE0u);
+GT_TABLE(u32, methods_of_mButtonPressEvent, 0x08CC6E10u);
+GT_TABLE(u32, methods_of_mButtonReleaseEvent, 0x08CC6F40u);
 
 }  // namespace gt::game

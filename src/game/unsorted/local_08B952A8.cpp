@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B952A8u, append_chars, Void, (Game &game, Ptr<Object_08B952A8> s
     text = string->f0;
     put(game, text - 4u, 0u);
     put(game, text - 0xCu, total);
-    put8(game, text + total, g_08CBF760);
+    put8(game, text + total, g_counted_string_terminator);
 }
 
 // Reserves room for `count` 4-byte elements in the vector {begin, end, capacity end}; more than 0x3FFFFFFF raises an error.

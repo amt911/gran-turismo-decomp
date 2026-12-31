@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 source, u32 co
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {address_of(text), holder});
     func_08A36E44(game, scoped, &text);
-    release_string(game, text.f0, &g_08D74FD0, 0x08B8542Cu, frame.at(0));
+    release_string(game, text.f0, &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0));
     gt_core_holder_destroy(game, &scope);
 }
 
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B9355Cu, erase_tree_releasing_shared_holders, Void, (Game &game,
         const u32 shared = node->f18;
         const Ptr<Object_08B9355C_1> left = node->f8;
         if (shared != 0u && own_count_down(game, shared + 8u)) call_virtual(game, shared, 0xCu, {shared});
-        release_string(game, node->f10, data_08D75298, 0x08B93554u, frame.at(0));
+        release_string(game, node->f10, data_shared_empty_cell, 0x08B93554u, frame.at(0));
         gt_libc_free(game, node);
         node = left;
     }

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C33F44u, Class_08CD5548_write_object_string, Void, (Game &game, 
 
     const u32 characters = text;
     const u32 header = characters - 0xCu;
-    if (header == &g_08D74FD0) {  // the shared empty string is not counted
+    if (header == &g_empty_string_sentinel) {  // the shared empty string is not counted
         return;
     }
     const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));

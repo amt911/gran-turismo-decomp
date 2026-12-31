@@ -35,7 +35,7 @@ GT_FUNCTION(0x088F4088u, func_088F4088, Word, (Game &game, Ptr<Object_088F2BA8> 
 // The particle comes from the free list of self (or find_smallest_particle); its fields come from the random source at self+0x198.
 GT_FUNCTION(0x088F4160u, spawn_particle, Void, (Game &game, Ptr<Object_088F2BA8> self, Ptr<Object_088F4160_1> spec, u32 layer)) {
     GT_FRAME(0x40u);
-    const u32 type = table_08C8A3A8[spec->f4];
+    const u32 type = table_particle_types[spec->f4];
     const u32 record = self + type * 0x38u;
     if (float_at(game, record + 0x4Cu) < float_of(0x3C23D70Au)) return;
     const Ptr<Object_088F4160_counter> counter = address_of(self->type_counters[type]);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088F4160u, spawn_particle, Void, (Game &game, Ptr<Object_088F2BA8>
     u32 size_class = truncated_word(psp_mul(roll(), 8.0f));
     if (!(signed_of(size_class) < 8)) size_class = 7u;
     put8(game, particle + 2u, size_class & 0xFFu);
-    const float scale = psp_mul(strength, table_08C8A388[size_class]);
+    const float scale = psp_mul(strength, table_size_class_scales[size_class]);
     if ((spec->f2 & 1u) != 0u) put8(game, particle + 2u, (size_class & 0xFFu) | 0x20u);
     put8(game, particle + 2u, ((slot & 3u) << 6) | u8_at(game, particle + 2u));
     put8(game, particle + 3u, type);
@@ -171,14 +171,14 @@ GT_FUNCTION(0x088F469Cu, load_settings_from_config, Void, (Game &game, Ptr<Objec
     }
     release_holder();
     if (found) self->base = local_0;
-    Ptr<u32> name_slot = table_08C8A408;
+    Ptr<u32> name_slot = table_config_name_slots;
     Ptr<Object_088F469C_record> record = address_of(self->record);
     const u32 values = frame.at(8u);
     for (u32 index = 0u; index != 6u; ++index, ++name_slot, ++record) {
         u32 row = index;
         if (self->f195 != 0u && index == 4u) row = 6u;
         if (self->f196 != 0u && index == 5u) row = 7u;
-        const Ptr<Object_088F469C_colors> colors = data_08C8A320 + (row << 3);
+        const Ptr<Object_088F469C_colors> colors = data_config_colors + (row << 3);
         init_default_color_values(game);
         bool present = false;
         if (lookup(*name_slot)) {
@@ -275,7 +275,7 @@ GT_FUNCTION(0x088F5AFCu, Class_08CC3E50_construct, Void, (Game &game, Ptr<Object
     self->source = 0u;
     {
         GT_FRAME(0x10u);
-        (void)initialize_constant_parameters(game, &g_08CE9E9C);
+        (void)initialize_constant_parameters(game, &g_node_motion_state);
     }
     self->magic = 0x54321098u;
 }
@@ -330,9 +330,9 @@ GT_FUNCTION(0x088F5D00u, count_second_list_nodes, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x088F5DF0u, step_and_move_nodes, Void, (Game &game, Ptr<Object_088F5AFC> self, float dt)) {
     GT_FRAME(0x30u);
     Ptr<Object_088F5BB8_2> node = self->node_list.f0;
-    (void)set_value_and_angle(game, pointer_cast<Object_088F65E4>(&g_08CE9E9C), 0.0f, 0.0f);
+    (void)set_value_and_angle(game, pointer_cast<Object_088F65E4>(&g_node_motion_state), 0.0f, 0.0f);
     while (node != 0u) {
-        (void)run_state_update(game, node, &g_08CE9E9C, dt);
+        (void)run_state_update(game, node, &g_node_motion_state, dt);
         const Ptr<Object_088F5BB8_2> next = node->next;
         if ((node->flags & 0x100u) == 0u) {
             (void)unlink_node(game, self, address_of(self->node_list), node);
@@ -456,7 +456,7 @@ GT_FUNCTION(0x088F62A4u, Class_08CC3E50_construct_2, Void, (Game &game, Ptr<Obje
     self->source = 0u;
     {
         GT_FRAME(0x10u);
-        (void)initialize_constant_parameters(game, &g_08CE9E9C);
+        (void)initialize_constant_parameters(game, &g_node_motion_state);
     }
     self->magic = 0x54321098u;
 }

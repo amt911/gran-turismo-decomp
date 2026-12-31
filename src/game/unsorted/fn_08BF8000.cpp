@@ -238,7 +238,7 @@ GT_FUNCTION(0x08BF8C48u, Class_08CCEAC8_call_member_pointer, Word, (Game &game, 
 }
 
 GT_FUNCTION(0x08BF8C94u, func_08BF8C94, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8CA0u, func_08BF8CA0, Word, (Game &)) {
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08BF8CA0u, func_08BF8CA0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8CA8u, func_08BF8CA8, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8CB4u, func_08BF8CB4, Word, (Game &)) {
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08BF8CB4u, func_08BF8CB4, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8CBCu, func_08BF8CBC, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8CC8u, func_08BF8CC8, Word, (Game &)) {
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08BF8CC8u, func_08BF8CC8, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8CD0u, func_08BF8CD0, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8CDCu, func_08BF8CDC, Word, (Game &)) {
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08BF8CDCu, func_08BF8CDC, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8CE4u, func_08BF8CE4, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8CF0u, func_08BF8CF0, Word, (Game &)) {
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08BF8CF0u, func_08BF8CF0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8CF8u, func_08BF8CF8, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8D04u, func_08BF8D04, Word, (Game &)) {
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08BF8D04u, func_08BF8D04, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8D0Cu, func_08BF8D0C, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8D18u, func_08BF8D18, Word, (Game &)) {
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08BF8D18u, func_08BF8D18, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8D20u, func_08BF8D20, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8D2Cu, func_08BF8D2C, Word, (Game &)) {
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08BF8D2Cu, func_08BF8D2C, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BF8D34u, func_08BF8D34, Word, (Game &)) {
-    return table_08C8C74C;
+    return table_render_context_text;
 }
 
 GT_FUNCTION(0x08BF8D40u, func_08BF8D40, Word, (Game &)) {

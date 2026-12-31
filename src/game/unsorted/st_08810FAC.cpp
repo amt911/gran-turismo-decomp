@@ -110,7 +110,7 @@ GT_FUNCTION(0x08810FACu, draw_number_and_count, Void, (Game &game, Ptr<Object_08
     {
         const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->font.row_table);
         const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
-        const Ptr<Vector4> glyph_record = tens != 0 ? address_of(table_now->f300[static_cast<u32>(tens) - (count_now - 1u)]) : &g_08CE29F0;
+        const Ptr<Vector4> glyph_record = tens != 0 ? address_of(table_now->f300[static_cast<u32>(tens) - (count_now - 1u)]) : &g_blank_display_record;
         set_texcoord_rect(game, object, 0x10u, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
     }
     {

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A7677Cu, forward_string_with_length, Void, (Game &game, Ptr<Obje
 // 0x08A780B0(self) after closing its frame.
 GT_FUNCTION(0x08A85278u, hIterator_destroy, Word, (Game &game, Ptr<hIterator> self)) {
     const Ptr<Object_08A84CD0_1> object = self->held_object;
-    self->method_table = pointer_cast<Object_08A84CD0_0>(methods_08CBEA58);
+    self->method_table = pointer_cast<Object_08A84CD0_0>(methods_of_hIterator);
     {
         GT_FRAME(0x10u);
         if (object != 0u) call_virtual(game, object, 4u, {object});

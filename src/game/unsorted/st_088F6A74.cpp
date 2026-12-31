@@ -84,7 +84,7 @@ GT_FUNCTION(0x088FAF9Cu, get_second_table_entry, Word, (Game &game, Ptr<Object_0
         return second->second_table_entries + offset;
     }
     const Ptr<Object_08903350> first = self->f0;
-    return first != 0u ? first->second_table_data + offset : data_08C8A46C.address;
+    return first != 0u ? first->second_table_data + offset : data_default_second_table_data.address;
 }
 
 // Returns the float at +0x18 of the second object (this+4), else of the first (this+0), else 0.0.

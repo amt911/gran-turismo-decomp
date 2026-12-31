@@ -216,7 +216,7 @@ GT_FUNCTION(0x0892BC00u, destroy_object_with_held_child, Word, (Game &game, Ptr<
 GT_FUNCTION(0x0892C8DCu, find_name_index, Word, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    Ptr<Object_0892C8DC_entry> entry = &g_08C8AB10;
+    Ptr<Object_0892C8DC_entry> entry = &g_name_index_entry;
     for (u32 index = 0u; index != 0x72u; ++index, ++entry) {
         if (gt_libc_strcmp(game, entry->f0, self) == 0u) {
             return index;
@@ -232,15 +232,15 @@ GT_FUNCTION(0x0892EE54u, init_display_text_and_clear_registers, Void, (Game &gam
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     create_instance_2(game);
     const Ptr<Object_089364AC> answer = SpecDB_instance(game);
-    set_display_text_by_key(game, answer, g_08D69524->f0, self);
-    Ptr<u32> first = &g_08CF297C;
-    Ptr<u32> second = table_08CF296C;
+    set_display_text_by_key(game, answer, g_language_setting->f0, self);
+    Ptr<u32> first = &g_ring_slot_table;
+    Ptr<u32> second = table_ring_slots;
     do {
         *first = 0u;
         ++first;
         *second = 0u;
         ++second;
-    } while (first != data_08CF2984);
+    } while (first != data_display_text_end_marker);
 }
 
 // (a0 = owner, a1 = pairs, a2 = values, a3 = count, t0 = flag): n = 0x0893205C(); for n > 0 and count > 0, for each

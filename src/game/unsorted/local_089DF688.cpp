@@ -20,7 +20,7 @@ namespace {
 // Drops one use of a string given by its character data; the shared empty string is never freed.
 void release_path_string(Game &game, u32 data) {
     const u32 header = data - 12u;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
@@ -31,7 +31,7 @@ void path_property(Game &game, u32 visitor, Apply apply) {
     GT_LOCAL(u32, path, 4u);
     GT_LOCAL(u32, text, 8u);
     const u32 descriptor = frame.at(12u);
-    const u32 empty = &g_08D74FDC;
+    const u32 empty = &g_empty_string_table;
     put(game, descriptor + 8u, 0xFFFFFFFFu);
     put(game, descriptor + 4u, empty);
     text = empty;

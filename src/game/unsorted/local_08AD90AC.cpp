@@ -36,9 +36,9 @@ static void tear_down_modules(Game &game, u32 state) {
 
 // Initialises the module whose state is at 0x08D405D0 for the host. Does nothing when already running; tears down when a step fails.
 GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> host)) {
-    constexpr Ptr<Object_08AD90AC_state> state = &g_08D405D0;
-    constexpr Ptr<Object_08AD90AC_log_flags> log_flags = &g_08CDFB3C;
-    constexpr Ptr<Object_08AD90AC_logger> logger = &g_08CDFB40;
+    constexpr Ptr<Object_08AD90AC_state> state = &g_sound_system_state;
+    constexpr Ptr<Object_08AD90AC_log_flags> log_flags = &g_log_flags;
+    constexpr Ptr<Object_08AD90AC_logger> logger = &g_logger;
     constexpr Ptr<u8> source_name = text_08C9085C;
     GT_FRAME(0x20u);
     const auto log_error = [&](u32 line, u32 message) {

@@ -97,7 +97,7 @@ GT_FUNCTION(0x088B0418u, Class_08CC2FC0_construct, Void, (Game &game, Ptr<Object
     const Ptr<Object_088B0418_second_block> second_block = second->f4;
     self->second_block = second_block;
     if (second_block != 0u) count_up(game, second_block + 4u);
-    self->text = table_08D752A4;
+    self->text = table_shared_text;
     self->f5C = 0u;
     self->f50 = 0u;
     self->additional_block = 0u;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088B0754u, clear_tree_under_lock, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088B0AA0u, construct_normalized_path, Void, (Game &game, Ptr<Object_088B0AA0> self, u32 source)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x1Cu}, {16u, 0x10u}});
-    constexpr u32 kEmptyText = data_08D75298;
+    constexpr u32 kEmptyText = data_shared_empty_cell;
     self->f0 = kEmptyText + 0xCu;
     if (source == 0u) {
         return;

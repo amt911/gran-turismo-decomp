@@ -92,8 +92,8 @@ GT_FUNCTION(0x088C8330u, draw_textured_strips, Word, (Game &game, Ptr<Object_088
 }
 
 GT_FUNCTION(0x088C85C0u, draw_strips_if_enabled, Word, (Game &game, u32, u32 a1)) {
-    constexpr u32 kTarget30D4 = &g_08CE30D4;
-    constexpr u32 kGuardD208 = &g_08CDD208;
+    constexpr u32 kTarget30D4 = &g_track_strip_table;
+    constexpr u32 kGuardD208 = &g_strip_draw_guard;
     // the original's lui, shared by both addresses
     const u32 value = word(game, kGuardD208);
     if (value != 0u) return draw_textured_strips(game, kTarget30D4, a1);
@@ -230,14 +230,14 @@ GT_FUNCTION(0x088C85E4u, build_oriented_track_quad, Void, (Game &game, Ptr<Objec
 
 // Sets a global pointer and returns it.
 GT_FUNCTION(0x088C8940u, func_088C8940, Word, (Game &game)) {
-    g_08CE3BB8 = methods_08CBF518;
+    g_method_table_1 = methods_08CBF518;
     return methods_08CBF518;
 }
 
 // Static object setup: writes its vtable and jumps to the registration.
 GT_FUNCTION(0x088C8954u, func_088C8954, Word, (Game &game)) {
-    g_08CE3BC0 = methods_08CC1730;
-    return func_08AF20E8(game, &g_08CE3BC0);
+    g_method_table_2 = methods_08CC1730;
+    return func_08AF20E8(game, &g_method_table_2);
 }
 
 // Samples two edges of the ground from distance x to a little further: picks the surface kind of each edge, then stores 20 pairs of
@@ -315,7 +315,7 @@ GT_FUNCTION(0x088C9088u, build_ground_point_pairs, Void, (Game &game, Ptr<Object
 }
 
 GT_FUNCTION(0x088C95C4u, func_088C95C4, Void, (Game &game, u32, Ptr<Object_088C9544_1> value, Ptr<Object_08861CB0_1> source)) {
-    build_track_quads_once(game, pointer_cast<Object_088C85E4>(&g_08CE30D4), value, source);
+    build_track_quads_once(game, pointer_cast<Object_088C85E4>(&g_track_strip_table), value, source);
 }
 
 // 0x088C95D0: initialises the container at a0 (flag at +8, the two counts from value / count, -1 sentinels); v0 = -1.
@@ -345,24 +345,24 @@ GT_FUNCTION(0x088C9600u, reset_container, Void, (Game &game, Ptr<Object_088C9600
 
 // hMapArray_forget_class with other constants:
 GT_FUNCTION(0x088C9774u, func_088C9774, Word, (Game &game)) {
-    g_08CE6DE0 = 0u;
+    g_sprite_mesh_guard = 0u;
     return ((data_08CEEDE0) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x088C9780u, func_088C9780, Void, (Game &game)) {
-    reset_container(game, pointer_cast<Object_088C9600>(&g_08CE3BD0));
+    reset_container(game, pointer_cast<Object_088C9600>(&g_sprite_mesh_container));
 }
 
 // Flips a global toggle at 0x08CE6DE0 between 0 and 1; returns the new value.
 GT_FUNCTION(0x088C978Cu, func_088C978C, Word, (Game &game)) {
-    const u32 old = g_08CE6DE0;
+    const u32 old = g_sprite_mesh_guard;
     const u32 next = 1u - old;
-    g_08CE6DE0 = next;
+    g_sprite_mesh_guard = next;
     return next;
 }
 
 GT_FUNCTION(0x088C97B4u, func_088C97B4, Word, (Game &game)) {
-    return g_08CE6DE0 != 0u ? 1u : 0u;
+    return g_sprite_mesh_guard != 0u ? 1u : 0u;
 }
 
 // func_088C97C4(_, v): the global 0x08CE3BE4 = v; func_088C97A4(_, _, v): the global 0x08CE6DE0 = the byte v.
@@ -371,7 +371,7 @@ GT_FUNCTION(0x088C97C4u, func_088C97C4, Void, (Game &game, u32, Ptr<Object_088C4
 }
 
 GT_FUNCTION(0x088C97D0u, func_088C97D0, Void, (Game &game, Ptr<u32>, Ptr<Object_088C7844_1> value)) {
-    set_source_and_find_three_entries(game, pointer_cast<Object_088C9630>(&g_08CE3BD0), value);
+    set_source_and_find_three_entries(game, pointer_cast<Object_088C9630>(&g_sprite_mesh_container), value);
 }
 
 // Static constructor / destructor of one global object (a0: construct, a1: priority).
@@ -379,7 +379,7 @@ GT_FUNCTION(0x088C97DCu, init_or_destroy_global_mutex, Word, (Game &game, u32 co
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         GT_FRAME(0x10u);
-        const Ptr<Object_088C97DC_state> state = pointer_cast<Object_088C97DC_state>(&g_08CE3BD0);
+        const Ptr<Object_088C97DC_state> state = pointer_cast<Object_088C97DC_state>(&g_sprite_mesh_container);
         state->f24 = 0xFFFFFFFFu;
         state->f4 = 0xFFFFFFFFu;
         state->f1C = 0xFFFFFFFFu;
@@ -393,7 +393,7 @@ GT_FUNCTION(0x088C97DCu, init_or_destroy_global_mutex, Word, (Game &game, u32 co
         state->f18 = 0u;
         state->f28 = 0u;
         state->f0 = 0xFFFFFFFFu;
-        LightMutex_create(game, &g_08CE3C08);
+        LightMutex_create(game, &g_global_mutex);
         // The original then spins in an empty delay loop, which leaves these values.
         return 0xFFFFFFFFu;
     }
@@ -401,7 +401,7 @@ GT_FUNCTION(0x088C97DCu, init_or_destroy_global_mutex, Word, (Game &game, u32 co
         return 0xFFFFu;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return LightMutex_delete_mutex(game, &g_08CE3C08);
+    return LightMutex_delete_mutex(game, &g_global_mutex);
 }
 
 // 0x088C98F0: same as 0x088C7920 — copies the 3-float vector at source into dest and sets dest.w = 1.0f (f0 = 1.0f).
@@ -486,8 +486,8 @@ GT_FUNCTION(0x088C9F48u, draw_stage_sprites, Word, (Game &game, Ptr<Object_088C9
 
 // draw_sprites_if_enabled / draw_strips_if_enabled(): a global object's update, when its guard word is set.
 GT_FUNCTION(0x088CA28Cu, draw_sprites_if_enabled, Word, (Game &game, u32, u32 context)) {
-    constexpr u32 kTarget3BD0 = &g_08CE3BD0;
-    constexpr u32 kGuard6DE0 = &g_08CE6DE0;
+    constexpr u32 kTarget3BD0 = &g_sprite_mesh_container;
+    constexpr u32 kGuard6DE0 = &g_sprite_mesh_guard;
     // the original's lui, shared by both addresses
     const u32 value = word(game, kGuard6DE0);
     if (value != 0u) return draw_stage_sprites(game, kTarget3BD0, context);
@@ -497,47 +497,47 @@ GT_FUNCTION(0x088CA28Cu, draw_sprites_if_enabled, Word, (Game &game, u32, u32 co
 // Tail calls with a global's address in a0: func_088CA2B0 (0x08CE3BD0 -> initialize_container), func_088C9780 (0x08CE3BD0 ->
 // reset_container), func_088C95C4 (0x08CE30D4 -> build_track_quads_once), func_088C78B4 (0x08CE30D4 -> func_088C7834).
 GT_FUNCTION(0x088CA2B0u, func_088CA2B0, Void, (Game &game, u32, u32 value, u32 count)) {
-    initialize_container(game, pointer_cast<Object_088C95D0>(&g_08CE3BD0), value, count);
+    initialize_container(game, pointer_cast<Object_088C95D0>(&g_sprite_mesh_container), value, count);
 }
 
 GT_FUNCTION(0x088CA548u, get_forwarded_static_instance, Word, (Game &game)) {
-    const u32 value = static_cast<u32>(g_08CE6DF0);
+    const u32 value = static_cast<u32>(g_forwarded_static_instance_is_ready);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08CE6DF0)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_forwarded_static_instance_is_ready)) != 0u) {
             if (false) put8(game, &g_08CE6DFC, static_cast<u8>(0u));
             else g_08CE6DFC = 0u;
-            g_08CE6DF8 = methods_08CC3488;
-            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CE6DF0));
+            g_forwarded_static_instance = methods_08CC3488;
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_forwarded_static_instance_is_ready));
             (void)libc_atexit(game, 0x088CA654u);
         }
     }
-    return &g_08CE6DF8;
+    return &g_forwarded_static_instance;
 }
 
 GT_FUNCTION(0x088CA5BCu, func_088CA5BC, Void, (Game &game, Ptr<u32> self, Ptr<Object_088CA5BC_1> arg)) {
     {
         GT_FRAME(0x20u);
         if (g_08CE6DE8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08CE6DE8)) != 0u) {
-            g_08CE6E00 = methods_08CC34B8;
+            g_method_table_3 = methods_08CC34B8;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CE6DE8));
             (void)libc_atexit(game, 0x088CA668u);
         }
         func_088C97D0(game, self, arg->f1C);
     }
-    func_08AF1DC8(game, arg->f4, &g_08CE6E00, 0x10000u);
+    func_08AF1DC8(game, arg->f4, &g_method_table_3, 0x10000u);
 }
 
 // func_088C8940 with other constants:
 GT_FUNCTION(0x088CA654u, func_088CA654, Word, (Game &game)) {
-    g_08CE6DF8 = methods_08CBF518;
+    g_forwarded_static_instance = methods_08CBF518;
     return methods_08CBF518;
 }
 
 // func_088C8954 with other constants:
 GT_FUNCTION(0x088CA668u, func_088CA668, Word, (Game &game)) {
-    g_08CE6E00 = methods_08CC1730;
-    return func_08AF20E8(game, &g_08CE6E00);
+    g_method_table_3 = methods_08CC1730;
+    return func_08AF20E8(game, &g_method_table_3);
 }
 
 // Basis/sampling step for the object at self+0xC: picks a mode and variant through virtual slot 0x18 according to the
@@ -691,8 +691,8 @@ GT_FUNCTION(0x088CA740u, sample_surface_basis_and_transform, Void, (Game &game, 
 
 // draw_sprites_if_enabled with other constants:
 GT_FUNCTION(0x088CB320u, refresh_global_mesh_if_ready, Word, (Game &game)) {
-    constexpr u32 kTarget3BD0 = &g_08CE3BD0;
-    constexpr u32 kGuard6DE0 = &g_08CE6DE0;
+    constexpr u32 kTarget3BD0 = &g_sprite_mesh_container;
+    constexpr u32 kGuard6DE0 = &g_sprite_mesh_guard;
     // the original's lui, shared by both addresses
     const u32 value = word(game, kGuard6DE0);
     if (value != 0u) return refresh_mesh_if_dirty(game, kTarget3BD0);
@@ -711,11 +711,11 @@ GT_FUNCTION(0x088CB34Cu, func_088CB34C, Void, (Game &game, Ptr<Object_088CB34C> 
 
 // Clears four words of the state block.
 GT_FUNCTION(0x088CB37Cu, clear_four_state_words, Void, (Game &game)) {
-    Ptr<u32> address = table_08CDD20C;
+    Ptr<u32> address = table_entry_flags;
     do {
         *address = 0u;
         ++address;
-    } while (address != &g_08CDD21C);
+    } while (address != &g_parameter_record);
 }
 
 // set_all_entry_flags(): the flag +0x634 of the four entries func_088CB360 gives.
@@ -726,7 +726,7 @@ GT_FUNCTION(0x088CB3A4u, set_all_entry_flags, Void, (Game &game)) {
 
 // Flips the flag of entry entry_index (1 - value).
 GT_FUNCTION(0x088CB3F0u, toggle_entry_flag, DoubleWord, (Game &game, u32, u32 entry_index)) {
-    const Ptr<Object_088CB3F0_slot> slot = entry_index * 4u + table_08CDD20C;
+    const Ptr<Object_088CB3F0_slot> slot = entry_index * 4u + table_entry_flags;
     const u32 old = slot->f0;
     const u32 flipped = 1u - old;
     const u64 result = pair(flipped, old);
@@ -736,12 +736,12 @@ GT_FUNCTION(0x088CB3F0u, toggle_entry_flag, DoubleWord, (Game &game, u32, u32 en
 
 // set_entry_flag(_, i, v): the word i of the table at 0x08CDD20C = the byte v.
 GT_FUNCTION(0x088CB414u, set_entry_flag, Void, (Game &game, Ptr<Object_088CB414>, u32 index, u32 flag)) {
-    table_08CDD20C[index] = flag & 255u;
+    table_entry_flags[index] = flag & 255u;
 }
 
 // is_entry_flag_set(-, i) -> whether the word i of the table at 0x08CDD20C is set.
 GT_FUNCTION(0x088CB430u, is_entry_flag_set, Word, (Game &game, Ptr<Object_088CB414>, u32 index)) {
-    constexpr u32 kPresenceTable = table_08CDD20C;
+    constexpr u32 kPresenceTable = table_entry_flags;
     return word(game, (index << 2) + kPresenceTable) != 0u ? 1u : 0u;
 }
 
@@ -880,8 +880,8 @@ GT_FUNCTION(0x088CBC70u, init_or_destroy_static_blocks, Word, (Game &game, u32 s
             return 0xFFFFu;
         }
         for (u32 block = 0; block < 4u; ++block) {
-            const Ptr<Object_088CBC70_base> base = data_08CE6E10 + 0xB60u * block;
-            const Ptr<Object_088CBC70_words> words = data_08CE6E38 + 0xB60u * block;
+            const Ptr<Object_088CBC70_base> base = data_static_block_base_table + 0xB60u * block;
+            const Ptr<Object_088CBC70_words> words = data_static_block_words_table + 0xB60u * block;
             LightMutex_create(game, address_of(base->f0));
             words->f0 = 0u;
             words->f4 = 0xFFFFFFFFu;
@@ -933,7 +933,7 @@ GT_FUNCTION(0x088CBC70u, init_or_destroy_static_blocks, Word, (Game &game, u32 s
     }
     u32 result = 0xFFFFu;
     for (u32 block = 0; block < 4u; ++block) {
-        const Ptr<Object_088CBBC8> base = data_08CE9030 - 0xB60u * block;
+        const Ptr<Object_088CBBC8> base = data_static_block_secondary_base - 0xB60u * block;
         reset_record_tables(game, base);
         result = LightMutex_delete_mutex(game, base);
     }
@@ -978,8 +978,8 @@ GT_FUNCTION(0x088CBEB0u, wrap_angles_and_steps, Void, (Game &game, Ptr<Object_08
 // destructor. v0 = the object's address.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the guard byte already set and cxa_guard_acquire answering 0 (both land on the epilogue with v0 = the object's address): the compared cases always build.
 GT_FUNCTION(0x088CBFD4u, get_driving_line_disp_flags, Word, (Game &game)) {
-    constexpr Ptr<s8> guard = table_08CE9B98;
-    constexpr Ptr<Object_088CB414> object = &g_08CE9BA0;
+    constexpr Ptr<s8> guard = table_driving_line_flags_guard;
+    constexpr Ptr<Object_088CB414> object = &g_driving_line_display_object;
     GT_FRAME(0x10u);
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {

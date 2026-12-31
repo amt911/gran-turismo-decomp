@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A782D8u, hObject_construct_2, Void, (Game &game, Ptr<Object_0881
     self->f10 = 0u;
     const Ptr<Object_089BA6E8_2> field_c = source->fC;
     const Ptr<Object_08A782D8_header> source_header = source->header;
-    self->method_table = methods_08CD3C58;
+    self->method_table = methods_of_hObject;
     self->class_object = field_c;
     if (source_header == 0u) return;
     const Ptr<Object_089BA6E8_2> node = allocate_memory(game, 0x240u, 4u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A94564u, hByteData_construct, Void, (Game &game, Ptr<hByteData> 
     {
         GT_FRAME(0x20u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(record));
-        record->method_table = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
+        record->method_table = pointer_cast<Object_08A93794_answer>(methods_of_hByteData);
         record->buffer = 0u;
         record->capacity = size;
         record->size = size;

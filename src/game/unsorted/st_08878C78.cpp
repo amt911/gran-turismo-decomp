@@ -32,7 +32,7 @@ namespace {
 // a use through 0x08B60804 and is freed by 0x08B93554 (with a scratch byte) when that answers zero or less.
 static void release_string_025(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {header, scratch});
 }
 
@@ -246,15 +246,15 @@ GT_FUNCTION(0x0887C6ACu, func_0887C6AC, Word, (Game &game, Ptr<Object_0887C4B4> 
     for (u32 i = 0u; i < 0x30u; ++i, slot += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot_v2>(slot)->f8), 0u);
     table->value_count = 0u;
     table->object_count = 0u;
-    self->holder = table;
+    self->f4 = table;
     const Ptr<s8> guard = table_08D753F8;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        g_08D75400 = methods_08CBFED8;
+        g_static_instance_methods = methods_08CBFED8;
         result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
     } else {
         result = 0x08D70000u;
     }
-    self->instance = &g_08D75400;
+    self->instance = &g_static_instance_methods;
     return result;
 }
 

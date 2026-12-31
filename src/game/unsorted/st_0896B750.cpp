@@ -32,7 +32,7 @@ namespace {
 // Has the stream object fill a temporary string (and the byte value beside it) through its virtual +8, then drops the
 // string's body again. Returns that byte; the frame is the caller's 0x30 bytes.
 static u32 read_stream_byte_563(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 stream) {
-    const u32 emptyBody = &g_08D74FD0;
+    const u32 emptyBody = &g_empty_string_sentinel;
     put(rt, frame.at(8u), emptyBody + 0xCu);
     put(rt, frame.at(0xCu), 0xFFFFFFFFu);
     put(rt, frame.at(0x10u), frame.at(1u));
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08972AB0u, mWidget_load_active, Word, (Game &game, Ptr<Object_0880
 GT_FUNCTION(0x08973BE0u, mWatcher_construct_2, Word, (Game &game, Ptr<mWatcher> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = methods_08CBA718;
+    object->method_table = methods_of_mWatcher;
     object->f20 = 0u;
     object->f24 = 0u;
     object->f14 = 1u;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08974E9Cu, mVectorInterpolator_destroy, Word, (Game &game, Ptr<mVe
     GT_FRAME(0x20u);
     const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(object->elements.begin);
     const u32 second = object->elements.end;
-    object->method_table = methods_08CCCF88;
+    object->method_table = methods_of_mVectorInterpolator;
     object->second_method_table = methods_08CCD174;
     destroy_vector_interpolator_elements(game, pointer_cast<Object_08BE5BC0>(first), second, frame.at(0u));
     const Ptr<Object_08BE5A78_1> block = pointer_cast<Object_08BE5A78_1>(object->elements.begin);
@@ -163,9 +163,9 @@ GT_FUNCTION(0x089776D8u, mUpdateContext_enlist_class, Void, (Game &game, u32 ini
             return;
         }
         if (priority != 0xFFFFu) return;
-        ClassRecord_enlist(game, &g_08CF404C, text_08CA2F48, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
+        ClassRecord_enlist(game, &g_update_context_class_record, text_08CA2F48, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
     }
-    func_08B2095C(game, &g_08CF4068, data_08C8BDAC, 2u);
+    func_08B2095C(game, &g_narrowing_mode_registry, data_narrowing_mode_names, 2u);
 }
 
 } // namespace gt::game

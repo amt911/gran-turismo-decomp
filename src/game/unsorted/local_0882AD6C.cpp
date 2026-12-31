@@ -126,11 +126,11 @@ GT_FUNCTION(0x0882BBBCu, MOrganizer_removeCourseGadget, Void, (Game &game, u32, 
 }
 
 GT_FUNCTION(0x08B956D8u, make_counted_string_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
-    return make_counted_string(game, begin, end, data_08D75298, 0x08B93B20u, &g_08CBF760);
+    return make_counted_string(game, begin, end, data_shared_empty_cell, 0x08B93B20u, &g_counted_string_terminator);
 }
 
 GT_FUNCTION(0x08BEEC3Cu, make_string_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
-    return make_counted_string(game, begin, end, &g_08D74FD0, 0x08B8543Cu, &g_08CB7430);
+    return make_counted_string(game, begin, end, &g_empty_string_sentinel, 0x08B8543Cu, &g_narrow_string_terminator);
 }
 
 GT_FUNCTION(0x08C0E1ACu, fill_construct_blocks, Void, (Game &game, Ptr<Object_08C0DCF0> inserted, u32 count, Ptr<Object_08C0E1AC_2> range)) {

@@ -33,7 +33,7 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 // 0x08AA0134 (a0 = name, f12 = value): when the name is accepted, builds the object for it and stores the value.
 GT_FUNCTION(0x08AA0134u, set_float_global_by_name, Word, (Game &game, u32 name, float value)) {
     float preserved_value = 0.0f;
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69B3C, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

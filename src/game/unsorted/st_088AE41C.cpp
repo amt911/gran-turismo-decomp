@@ -49,7 +49,7 @@ GT_FUNCTION(0x088B0638u, get_shared_value_by_key, Void, (Game &game, Ptr<Object_
 
     const u32 data = key_slot.string_data;
     const u32 holder = data - 0xCu;
-    if (holder != data_08D75298) {
+    if (holder != data_shared_empty_cell) {
         const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(references) <= 0) free_memory_3(game, holder);
     }

@@ -135,7 +135,7 @@ void destroy_bound_result(Game &game, u32 dest, s32 count, u32 holder, u32 gette
         gt_core_holder_destroy(game, &slot);
     }
     const u32 node = word(game, out) - 0xCu;
-    if (node == &g_08D74FD0) return;
+    if (node == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, word(game, out) - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, node);
 }

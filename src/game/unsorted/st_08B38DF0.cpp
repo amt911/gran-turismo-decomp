@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B38DF0u, Class_08CDA928_destroy_and_free, Void, (Game &game, Ptr
         Class_08CDA908_destroy(game, address_of(object->f1C));
         Class_08CDA908_destroy(game, address_of(object->f14));
         const Ptr<Object_08C4F1B4> buffer = object->buffer;
-        object->method = methods_08CDA8F8;
+        object->fC = methods_08CDA8F8;
         if (buffer != 0u) {
             const u32 references = buffer->reference_count - 1u;
             buffer->reference_count = references;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B3A584u, build_object_2_1_with_hook, Word, (Game &game, u32 obje
         GT_FRAME(0x10u);
         func_08B3DF80(game);
     }
-    const u32 hook = g_08D694F0;
+    const u32 hook = g_report_message_hook;
       // the high half of the hook's address
     if (hook != 0u) return call_address(game, hook, {object, source, 1u}).v0;
     return 0x08D70000u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B3E280u, init_object_with_1000, Word, (Game &game, Ptr<Object_08
     object->f15 = 0u;
     object->f2C = 0u;
     object->f30 = 0u;
-    const u32 result = gt_libc_memset(game, address_of(object->name), 0u, 0x20u);
+    const u32 result = gt_libc_memset(game, address_of(object->f34), 0u, 0x20u);
     object->heap = 0u;
     object->f54 = 0u;
     object->f58 = 0u;

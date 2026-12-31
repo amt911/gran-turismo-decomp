@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C55284u, construct_stream_object_from_source, Word, (Game &game,
     GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->part);
     IosBase_construct(game, part);
-    const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_08CDB0E0);
+    const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_stream_object_layout);
     const u32 first_base_vtable = table->f4;
     const u32 second_base_vtable = table->fC;
     part->f74 = 0u;
@@ -219,9 +219,9 @@ GT_FUNCTION(0x08C5A1C4u, Timepunct_destroy_and_free, Void, (Game &game, Ptr<Obje
     {
         GT_FRAME(0x10u);
         object->method_table = methods_08CDB7F0;
-        const Ptr<Object_0880D054_2> previous = object->previous_object;
+        const Ptr<Object_0880D054_2> previous = object->f10;
         if (previous != func_08B5C274(game)) {
-            const Ptr<Object_0880D054_2> owned = object->previous_object;
+            const Ptr<Object_0880D054_2> owned = object->f10;
             if (owned != 0u) operator_delete_array(game, owned);
         }
         const Ptr<Object_08C5A260> member = object->string_table;

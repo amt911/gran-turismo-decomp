@@ -29,7 +29,7 @@ namespace {
 // with the caller's frame base `scratch`.
 static void release_text_803(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -45,7 +45,7 @@ using namespace st_08A45324;
 
 // Tail-calls 0x08A45188 with the word at 0x08CF68B0.
 GT_FUNCTION(0x08A45324u, mBlob_fill_class, Word, (Game &game)) {
-    return mBlob_register_members(game, g_08CF68B0);
+    return mBlob_register_members(game, g_mblob_class);
 }
 
 // (owner, count, record_slot): with count > 0, asks the record at *record_slot for a text (virtual +0xC), parses it

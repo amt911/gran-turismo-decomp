@@ -5,18 +5,18 @@
 
 namespace gt::game {
 
-GT_TABLE(u32, methods_08CD1080, 0x08CD1080u);
-GT_TABLE(u32, methods_08CD1190, 0x08CD1190u);
-GT_TABLE(u32, methods_08CD12A0, 0x08CD12A0u);
-GT_TABLE(u32, methods_08CD13B0, 0x08CD13B0u);
-GT_TABLE(u32, methods_08CD14C0, 0x08CD14C0u);
-GT_TABLE(u32, methods_08CD15D0, 0x08CD15D0u);
-GT_TABLE(u32, methods_08CD16E0, 0x08CD16E0u);
-GT_TABLE(u32, methods_08CD17F0, 0x08CD17F0u);
-GT_TABLE(u32, methods_08CD1900, 0x08CD1900u);
-GT_TABLE(u32, methods_08CD1A10, 0x08CD1A10u);
-GT_TABLE(u32, methods_08CD1B20, 0x08CD1B20u);
-GT_TABLE(u32, methods_08CD1C30, 0x08CD1C30u);
+GT_TABLE(u32, methods_of_mGameInputButton, 0x08CD1080u);
+GT_TABLE(u32, methods_of_mGameInputData, 0x08CD1190u);
+GT_TABLE(u32, methods_of_mGamePort, 0x08CD12A0u);
+GT_TABLE(u32, methods_of_mGpb, 0x08CD13B0u);
+GT_TABLE(u32, methods_of_mHttp3, 0x08CD14C0u);
+GT_TABLE(u32, methods_of_mNetworkPlatform, 0x08CD15D0u);
+GT_TABLE(u32, methods_of_mRandom, 0x08CD16E0u);
+GT_TABLE(u32, methods_of_mRecorder, 0x08CD17F0u);
+GT_TABLE(u32, methods_of_mTime, 0x08CD1900u);
+GT_TABLE(u32, methods_of_mMonitor, 0x08CD1A10u);
+GT_TABLE(u32, methods_of_mThread, 0x08CD1B20u);
+GT_TABLE(u32, methods_of_mRText, 0x08CD1C30u);
 GT_TABLE(u32, methods_08CD1D40, 0x08CD1D40u);
 GT_TABLE(u32, methods_08CD1D58, 0x08CD1D58u);
 GT_TABLE(u32, methods_08CD1D70, 0x08CD1D70u);
@@ -39,6 +39,6 @@ GT_TABLE(u32, methods_08CD1F18, 0x08CD1F18u);
 GT_TABLE(u32, methods_08CD1F30, 0x08CD1F30u);
 GT_TABLE(u32, methods_08CD1F48, 0x08CD1F48u);
 GT_TABLE(u32, methods_08CD1F68, 0x08CD1F68u);
-GT_TABLE(u32, methods_08CD1FB0, 0x08CD1FB0u);
+GT_TABLE(u32, methods_of_hShort, 0x08CD1FB0u);
 
 }  // namespace gt::game

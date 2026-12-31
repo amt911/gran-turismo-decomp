@@ -32,7 +32,7 @@ using namespace structured;
 // v0 is the flag byte (unchanged when clear; 0x08930910's result when set).
 GT_FUNCTION(0x0883A49Cu, MSpecDB_unloadMenuInfo, Word, (Game &game)) {
     u32 result = 0u;
-    constexpr u32 kFlag = &g_08CE2C20;
+    constexpr u32 kFlag = &g_menu_info_is_loaded;
     GT_FRAME(0x10u);
     const u32 flag = u8_at(game, kFlag);
     if (flag != 0u) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0883D988u, MSpecDB_getCarSellPrice, Void, (Game &game, u32 destina
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08841808(out, source).
 GT_FUNCTION(0x088418B4u, mReplayInfo_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    Holder_copy(game, out, &g_08CF6ED8);
+    Holder_copy(game, out, &g_empty_holder);
     frame.close();
     mReplayInfo_take_or_empty(game, out, source);
 }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x088418B4u, mReplayInfo_holder_from, Void, (Game &game, Ptr<u32> ou
 GT_FUNCTION(0x08845A78u, mGameCondition_destroy_2, Word, (Game &game, Ptr<mGameCondition> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBD678;
+        self->method_table = methods_of_mGameCondition;
         const Ptr<Object_08845A78_owned> owned = pointer_cast<Object_08845A78_owned>(self->member.f4);
         if (owned != 0u) {
             call_pointer(game, *owned->f0, {owned, self->member.f0});
@@ -102,7 +102,7 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
     Symbol_from_text(game, &local_8, text_08C9D04C);
     const Ptr<hSymbol> created = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created));
-    created->method_table = pointer_cast<u8>(methods_08CB6B88);
+    created->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(created->symbol_value), &local_8.symbol);
     local_C = created;
     Holder_copy(game, &local_14, address_of(local_C));
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
         Symbol_from_text(game, &local_0, text_08C9D054);
         const Ptr<hSymbol> created2 = allocate_memory(game, 0x18u, 4u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created2));
-        created2->method_table = pointer_cast<u8>(methods_08CB6B88);
+        created2->method_table = pointer_cast<u8>(methods_of_hSymbol);
         Symbol_copy(game, address_of(created2->symbol_value), &local_0.symbol);
         local_4 = created2;
         Holder_copy(game, &local_10, address_of(local_4));
@@ -141,12 +141,12 @@ GT_FUNCTION(0x0884C244u, mRaceParameter_deserialize_from_map, Word, (Game &game,
 GT_FUNCTION(0x0884C52Cu, mCarThin_construct_5, Word, (Game &game, Ptr<mCarThin> self, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBD348;
+    self->method_table = methods_of_mCarThin;
     self->f18 = second;
     self->f1C = third;
     self->f20 = fourth;
     self->f22 = 0u;
-    return methods_08CBD348;
+    return methods_of_mCarThin;
 }
 
 // Constructor: 0x08A76ACC(self); sets vtable 0x08CBD348, +0x18 = a2, +0x1C = a3, half +0x20 = t0, half +0x22 = t1.
@@ -154,11 +154,11 @@ GT_FUNCTION(0x0884C5F4u, mCarThin_construct_6, Word, (Game &game, Ptr<mCarThin> 
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = fifth;
-    self->method_table = methods_08CBD348;
+    self->method_table = methods_of_mCarThin;
     self->f18 = second;
     self->f1C = third;
     self->f20 = fourth;
-    return methods_08CBD348;
+    return methods_of_mCarThin;
 }
 
 // Allocates a 0x28-byte record, fills it with 0x0884C590(record, a1, a2, a3, t0), stores it in the stack word and hands
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0884D550u, mCarDriverParameter_load_from_script_buffer, Word, (Gam
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08858784(out, source).
 GT_FUNCTION(0x08858830u, mCarObject_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    Holder_copy(game, out, &g_08CF6ED8);
+    Holder_copy(game, out, &g_empty_holder);
     frame.close();
     mCarObject_take_or_empty(game, out, source);
 }

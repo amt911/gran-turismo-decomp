@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A24584u, serialize_record_arrays, Void, (Game &game, u32 self, u
     do {
         hArray_new_object(game, outer);
         if (s32_at(game, table + 0xCu) > 0) {
-            const u32 empty = g_08CB606C;
+            const u32 empty = g_empty_record;
             s32 index = 0;
             do {
                 const Ptr<Object_08A24584_record> record = word(game, table + 0x10u) + (static_cast<u32>(index) << 4);

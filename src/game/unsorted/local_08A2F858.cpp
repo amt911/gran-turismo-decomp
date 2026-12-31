@@ -53,7 +53,7 @@ u32 store_virtual_at_14(Game &game, u32 self, u32 source, u32 offset, u32 slot, 
 GT_FUNCTION(0x08A2F858u, MPDINetwork_isOnline, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 value = func_08B09818(game, g_08CF6648);
+    const u32 value = func_08B09818(game, g_pdi_network);
     adhoc_new_bool_object(game, address_of(local_0), value);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A2F858u, MPDINetwork_isOnline, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08A30418u, MPDINetwork_getAdHocMatchingMyIndex, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A30418_jobs> jobs = func_08B09A04(game, g_08CF6648);
+    const Ptr<Object_08A30418_jobs> jobs = func_08B09A04(game, g_pdi_network);
     adhoc_new_integer_object(game, address_of(local_0), jobs->f12A8);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A30418u, MPDINetwork_getAdHocMatchingMyIndex, Word, (Game &game,
 GT_FUNCTION(0x08A30870u, MPDINetwork_isAdHocMatchingHost, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A30870_jobs> jobs = func_08B09A04(game, g_08CF6648);
+    const Ptr<Object_08A30870_jobs> jobs = func_08B09A04(game, g_pdi_network);
     adhoc_new_bool_object(game, address_of(local_0), jobs->f5);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A30DACu, MNetworkInterface_isDeviceWireless, Word, (Game &game, 
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    if (func_08B31950(game, &g_08D69170, &local_0) != 0u) {
+    if (func_08B31950(game, &g_network_manager, &local_0) != 0u) {
         adhoc_new_integer_object(game, address_of(local_8), local_0);
         return assign_and_destroy_362(game, self, address_of(local_8));
     } else {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A30DACu, MNetworkInterface_isDeviceWireless, Word, (Game &game, 
 GT_FUNCTION(0x08A30E98u, MNetworkInterface_getNatInfo, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_empty_holder);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A30E98u, MNetworkInterface_getNatInfo, Word, (Game &game, u32 se
 GT_FUNCTION(0x08A31B0Cu, MHttp3_formUrlEncode, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    StringObject_make(game, &local_0, &g_08CFF348);
+    StringObject_make(game, &local_0, &g_global_string_object);
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
 

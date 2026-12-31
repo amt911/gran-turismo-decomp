@@ -144,9 +144,15 @@ word, a field of a part, and a value that is looked up on the way (`operation_ty
 ### The fields that a model named (2026-12-30)
 
 About 6,000 `field` lines of `config/types_by_hand.tsv` say `read by a model` or give what the model saw. DeepSeek V4.1 Flash got each field of the structs that three functions or more use, with the lines of the functions that read and write
-it. In a second pass the same model chose among several names without knowing which one was the first: the same one 96 times of 100. When all the names on offer were wrong it said so 75 times of 100,
+it. In a second pass the same model chose among several names without knowing which one was the first: the same one in 5,234 of 5,370 (97.5 %). When all the names on offer were wrong it said so 76 times of 100,
 so a doubt is worth reading. The fields of `CarState` were read by hand. `tools.field_names --from FILE --write` takes such a list (struct, field, name, why) and leaves out the names that
 say nothing, two fields with one name, and structs that no function receives.
+
+### The variables of the program (`config/global_names.tsv`)
+
+`tools.global_names --write` puts the names in `config/globals.tsv`, its headers and the sources; `--from FILE` adds more (address, name, why). A name keeps the word in front (`g_`, `data_`, `table_`,
+`methods_`), so it never hides behind a variable of the function. 199 tables of methods have the class of `config/classes.tsv`: `methods_of_mWidget`. About 3,200 variables were
+named by DeepSeek V4.1 Flash. In a second pass it chose the same name in 2,602 of 2,634 (98.8 %), and when no name was right it said so 667 times of 709. The others keep their address.
 
 ### Giving a function a name (`config/names.tsv`)
 

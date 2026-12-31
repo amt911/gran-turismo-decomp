@@ -136,7 +136,7 @@ GT_FUNCTION(0x08930F8Cu, can_load_entry_resource, Word, (Game &game, Ptr<Object_
     }
     const u32 manager = SpecDB_instance(game);
     const u32 value = func_08936578(game, manager, second, static_cast<u32>(entry), static_cast<u32>(entry >> 32));
-    const u32 found = load_resource_by_key(game, g_08CF2980, value, second);
+    const u32 found = load_resource_by_key(game, g_entry_resource_key, value, second);
     return found != 0u ? 1u : 0u;
 }
 

@@ -24,7 +24,7 @@ GT_FUNCTION(0x0898DC1Cu, draw_scrolling_lines, Void, (Game &game, Ptr<mTextBoxFa
         self->scroll_position = current + (target - current) * 0.2f;
     }
     update_fade_window(game, pointer_cast<Object_0898D9C0>(self));
-    const Ptr<Object_0898DC1C_global> global = g_08CF68E8;
+    const Ptr<Object_0898DC1C_global> global = g_game_global;
     const float base = global->f68;
     const float scale = global->f24;
     const float unit = psp_mul(base + 14.0f, scale);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x0898DC1Cu, draw_scrolling_lines, Void, (Game &game, Ptr<mTextBoxFa
             if (limit <= cursor) {  // NaN goes on, as the unordered `c.le` does
                 return;
             }
-            set_position_2(game, g_08CF68E8, 0.0f, cursor);
+            set_position_2(game, g_game_global, 0.0f, cursor);
             const u32 value = update_entry_line_count(game, self, local_0.ring_index);
             const u32 accumulate = self->advance_flag;
             const float total = self->scroll_position + static_cast<float>(static_cast<s32>(value));

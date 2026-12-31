@@ -26,7 +26,7 @@ namespace {
 
 // Drops one reference of the string whose characters start at `text` and frees it when none is left. The shared empty string is left alone.
 static void release_string_058(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_string = &g_08D74FD0;
+    constexpr u32 empty_string = &g_empty_string_sentinel;
     const u32 representation = text - 0xCu;
     if (representation == empty_string) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
@@ -80,7 +80,7 @@ static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
     GT_LOCAL(u32, value, 4u);
     const u32 descriptor = frame.at(8u);
     const u32 table = word(game, stream);
-    put(game, frame.at(0xCu), &g_08D74FDC);
+    put(game, frame.at(0xCu), &g_empty_string_table);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(value));
     put(game, descriptor, methods_08CCD978);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08984AFCu, MTextSetting_load_proportional, Word, (Game &game, Ptr<
     const u32 value = frame.at(1u);
     const u32 descriptor = frame.at(4u);
     const Ptr<Object_08984AFC_table> table = stream->f0;
-    put(game, frame.at(8u), &g_08D74FDC);
+    put(game, frame.at(8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), value);
     put(game, descriptor, methods_08CCD9C0);
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08988BB8u, Class_08CCD9F0_parse_float_if_named, Void, (Game &game,
     release_string_058(game.rt, game.ctx, name, frame.at(1u));
     if (difference != 0) return;
     const u32 token = frame.at(0x14u);
-    put(game, token, &g_08D74FDC);
+    put(game, token, &g_empty_string_table);
     read_and_store_token(game, parser, token);
     const u32 kind = read_and_store_token(game, parser, token);
     if (kind == 0x101u) {

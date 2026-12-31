@@ -31,7 +31,7 @@ namespace {
     call(rt, ctx, construct, {exception, string});
     const u32 data = word(rt, string);
     const u32 rep = data - 0xCu;
-    if (rep != &g_08D77498) {
+    if (rep != &g_empty_string_rep) {
         if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
             call(rt, ctx, 0x08C74884u, {rep, frame.at(0u)});
         }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B5B3E4u, IosFailure_destroy_and_free, Void, (Game &game, Ptr<Obj
     const u32 link = self->message;
     const u32 node = link - 0xCu;
     self->method_table = methods_08CDAE40;
-    if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (node != &g_empty_string_rep && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
     func_08B640F4(game, address_of(self->method_table));
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B5B3E4u, IosFailure_destroy_and_free, Void, (Game &game, Ptr<Obj
 
 // Static constructor forwarding to 0x08B61B90(0x08D6E118, 0x08C95D4C, 0) with a tail call.
 GT_FUNCTION(0x08B5C218u, func_08B5C218, Word, (Game &game)) {
-    return func_08B61B90(game, &g_08D6E118, data_08C95D4C);
+    return func_08B61B90(game, &g_lazy_word, data_08C95D4C);
 }
 
 } // namespace gt::game

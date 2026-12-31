@@ -21,20 +21,20 @@ u32 initialize_tables(Game &game) {
     constexpr u32 kG2 = &g_08D75158;
     constexpr u32 kG3 = &g_08D75140;
     constexpr u32 kG4 = &g_08D75150;
-    constexpr u32 kG5 = &g_08D74FF0;
+    constexpr u32 kG5 = &g_linked_static_object_is_ready;
     constexpr u32 kG6 = &g_08D75138;
     constexpr u32 kX = &g_08D7524C;
     constexpr u32 kY = &g_08D75240;
     constexpr u32 kW = &g_08D75264;
-    constexpr u32 kZ = &g_08D7527C;
+    constexpr u32 kZ = &g_at_record;
     constexpr u32 kSlot270 = &g_08D75270;
-    constexpr u32 kSlot288 = &g_08D75288;
+    constexpr u32 kSlot288 = &g_at_record_target;
 
     if (s8_at(game, kG1) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG1)) != 0) {
         if (s8_at(game, kG2) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG2)) != 0) {
             if (s8_at(game, kG5) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG5)) != 0) {
-                put(game, kX + 8u, data_08CBF5C0);
-                put(game, kX + 4u, data_08D75258);
+                put(game, kX + 8u, data_static_type_info);
+                put(game, kX + 4u, data_type_name);
                 put(game, kX, 0u);
                 cxa_guard_release(game, kG5);
             }
@@ -49,7 +49,7 @@ u32 initialize_tables(Game &game) {
             cxa_guard_release(game, kG2);
         }
         if (s8_at(game, kG4) == 0 && static_cast<u32>(cxa_guard_acquire(game, kG4)) != 0) {
-            put(game, kW + 8u, data_08CBF5C0);
+            put(game, kW + 8u, data_static_type_info);
             put(game, kW + 4u, kSlot270);
             put(game, kW, 0u);
             cxa_guard_release(game, kG4);
@@ -61,7 +61,7 @@ u32 initialize_tables(Game &game) {
     const s32 flag3 = s8_at(game, kG3);
     high_word_before(game, static_cast<u32>(flag3));
     if (flag3 == 0 && static_cast<u32>(cxa_guard_acquire(game, kG3)) != 0) {
-        put(game, kZ + 8u, data_08CBF5C8);
+        put(game, kZ + 8u, data_static_type_record);
         put(game, kZ + 4u, kSlot288);
         put(game, kZ, 0u);
         cxa_guard_release(game, kG3);

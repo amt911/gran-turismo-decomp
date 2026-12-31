@@ -37,11 +37,11 @@ GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &gam
     block->fC = word3;
     block->f0 = word0;
     block->f8 = word2;
-    make_record_object(game, &sp[0], g_08CE2CFC, pointer_cast<u8>(block), 0xFFFFFFFFu, 0x0884F734u, 0u);
+    make_record_object(game, &sp[0], g_setting_info_steer_class, pointer_cast<u8>(block), 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (out != address_of(sp[0])) gt_core_holder_reset(game, out, sp[0]);
     gt_core_holder_destroy(game, &sp[0]);
-    const u32 counter = g_08CE2CEC + 1u;
-    g_08CE2CEC = counter;
+    const u32 counter = g_setting_info_count + 1u;
+    g_setting_info_count = counter;
     return counter;
 }
 

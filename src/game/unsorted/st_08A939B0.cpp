@@ -42,8 +42,8 @@ GT_FUNCTION(0x08A95A6Cu, hByte_construct_2, Word, (Game &game, Ptr<hByte> self, 
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->method_table = pointer_cast<Object_08A95A6C_0>(methods_08CD21A8);
-    return methods_08CD21A8;
+    self->method_table = pointer_cast<Object_08A95A6C_0>(methods_of_hByte);
+    return methods_of_hByte;
 }
 
 // Reads the signed byte at self+0x14, increments it in place, builds an integer holder on the
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08A9737Cu, hBool_construct, Word, (Game &game, Ptr<hBool> self, u3
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->method_table = pointer_cast<Object_08A9737C_0>(methods_08CBCC00);
-    return methods_08CBCC00;
+    self->method_table = pointer_cast<Object_08A9737C_0>(methods_of_hBool);
+    return methods_of_hBool;
 }
 
 // Calls 0x08A5D5A0(self, a1), then sets the vtable at self to 0x08CD4730; returns the vtable address.
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A9893Cu, hArray_destroy, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->elements);
-    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<u32> base = self->elements.f0[0u];
     if (base != 0u) free_memory(game, base);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A989B4u, hArray_destroy_2, Word, (Game &game, Ptr<hArray> self))
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->elements);
-    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<u32> base = self->elements.f0[0u];
     if (base != 0u) free_memory(game, base);

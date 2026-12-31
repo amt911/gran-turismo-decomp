@@ -36,7 +36,7 @@ static void move_holder_092(Runtime &rt, AllegrexContext &ctx, u32 out, u32 temp
 
 // Drops one use of the string whose characters are at `text` (header 0xC bytes before); the shared empty one is left alone.
 static void release_text_092(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = &g_08D74FD0;
+    constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;

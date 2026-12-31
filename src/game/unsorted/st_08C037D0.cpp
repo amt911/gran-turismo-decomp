@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C037D0u, Class_08CCF3F8_get_bound_string, Void, (Game &game, Ptr
     gt_core_holder_destroy(game, &local_8);
     const u32 characters = local_4;
     const u32 header = characters - 0xCu;
-    if (header == &g_08D74FD0) {
+    if (header == &g_empty_string_sentinel) {
           // the shared empty string is not released
         return;
     }

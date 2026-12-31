@@ -34,8 +34,8 @@ namespace {
 // it through `slot` when that was the last one. v0 is the empty text's address when nothing is called.
 static void release_text_365(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, slot});
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
 GT_FUNCTION(0x08A3AEA4u, mMusic_destroy, Word, (Game &game, Ptr<mMusic> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBB9A0;
+        self->method_table = methods_of_mMusic;
         unload_source(game, self);
         gt_core_holder_destroy(game, self + 0x34u);
         gt_core_holder_destroy(game, address_of(self->core_holder));
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A3D588u, MLocale_setLanguage, Void, (Game &game, u32, s32 count,
     if (object == 0u) gt_core_null_object_check(game);
     const u32 text = frame.at(4u);
     call_virtual(game, object, 0xCu, {text, object});
-    set_language_by_name(game, pointer_cast<Object_08B49814>(&g_08D69524), word(game, text));
+    set_language_by_name(game, pointer_cast<Object_08B49814>(&g_language_setting), word(game, text));
     release_text_365(game.rt, game.ctx, word(game, text), frame.at(0u));
 }
 
@@ -203,17 +203,17 @@ GT_FUNCTION(0x08A3E7FCu, mGpb_construct_2, Void, (Game &game, Ptr<mGpb> self, u3
     {
         GT_FRAME(0x20u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->method_table = methods_08CD13B0;
+        self->method_table = methods_of_mGpb;
         const Ptr<Object_08A3D710> block = static_cast<u32>(operator_new(game, 0x1Cu));
         reset_08(game, pointer_cast<Object_08B0B06C>(block));
         self->inner.f0 = block;
-        const s32 guard = s8_at(game, &g_08D77170);
-        if (guard == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D77170))) != 0u) {
-            g_08D77178 = methods_08CD1E80;
-            cxa_guard_release(game, &g_08D77170);
+        const s32 guard = s8_at(game, &g_m_gpb_is_ready);
+        if (guard == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_m_gpb_is_ready))) != 0u) {
+            g_m_gpb_methods = methods_08CD1E80;
+            cxa_guard_release(game, &g_m_gpb_is_ready);
         }
         member = self->inner.f0;
-        self->inner.f4 = pointer_cast<Object_08C1B6D0>(&g_08D77178);
+        self->inner.f4 = pointer_cast<Object_08C1B6D0>(&g_m_gpb_methods);
     }
     func_08A3D710(game, member, source);
 }
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A3F3CCu, mGameInputButton_get_item, Word, (Game &game, Ptr<mGame
 GT_FUNCTION(0x08A40080u, mGamePort_destroy_and_free, Void, (Game &game, Ptr<mGamePort> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f108;
-    self->method_table = methods_08CD12A0;
+    self->method_table = methods_of_mGamePort;
     release_text_365(game.rt, game.ctx, text, frame.at(0u));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);

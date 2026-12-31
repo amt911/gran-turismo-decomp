@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 scratch) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -37,7 +37,7 @@ u32 element_at(Game &game, u32 begin, u32 index, u32 name) {
 
 GT_FUNCTION(0x08AB73CCu, Class_08CD5E80_print_member_tree, Void, (Game &game, Ptr<Object_08AB70A4> node, Ptr<Object_08A62908_1> log)) {
     constexpr u32 kFormatNode = text_08CB42B0;
-    constexpr u32 kFormatOpen = data_08CB42BC;
+    constexpr u32 kFormatOpen = data_format_open;
     constexpr u32 kChildName = text_08CB4274;
     constexpr u32 kFormatClose = text_08CB42C0;
     constexpr u32 kChainName = text_08CB4250;

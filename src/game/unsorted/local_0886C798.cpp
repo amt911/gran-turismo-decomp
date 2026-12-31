@@ -27,7 +27,7 @@ constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
 GT_FUNCTION(0x0886C798u, build_source_text_string, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
     GT_FRAME(0x30u);
     if (text == 0u) {
-        String_construct_characters(game, pointer_cast<Object_08B93CD8>(result), table_08C8913C, frame.at(0x4u));
+        String_construct_characters(game, pointer_cast<Object_08B93CD8>(result), table_string_map, frame.at(0x4u));
         return;
     }
     s32 character = *text;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x0886C798u, build_source_text_string, Void, (Game &game, Ptr<Object
     construct_concatenated_string(game, result, value, pointer_cast<Object_08B953B4_1>(&buffer));
     const u32 characters = buffer.string_data;
     const u32 header = characters - 0xCu;
-    if (header != data_08D75298) {
+    if (header != data_shared_empty_cell) {
         const s32 status = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (status <= 0) free_memory_3(game, header);
     }

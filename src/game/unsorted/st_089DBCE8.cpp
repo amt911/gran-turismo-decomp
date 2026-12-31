@@ -26,7 +26,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_352(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089E126Cu, set_second_corner_pair_coords, Void, (Game &game, u32, 
 GT_FUNCTION(0x089E1674u, mImageFace_get_tex_func_name, Word, (Game &game, u32 self, Ptr<Object_089E1674_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
-    set_entries_and_count_2(game, &scratch, data_08C8D41C);
+    set_entries_and_count_2(game, &scratch, data_tex_func_names);
     const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 9u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089E1674u, mImageFace_get_tex_func_name, Word, (Game &game, u32 se
 GT_FUNCTION(0x089E16E0u, mImageFace_get_tex_wrap_name_y, Word, (Game &game, u32 self, Ptr<Object_089E16E0_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
-    set_entries_and_count_2(game, &scratch, data_08C8D42C);
+    set_entries_and_count_2(game, &scratch, data_tex_wrap_names);
     const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 8u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089E16E0u, mImageFace_get_tex_wrap_name_y, Word, (Game &game, u32 
 GT_FUNCTION(0x089E174Cu, mImageFace_get_tex_wrap_name_x, Word, (Game &game, u32 self, Ptr<Object_089E174C_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, scratch, 4u);
-    set_entries_and_count_2(game, &scratch, data_08C8D42C);
+    set_entries_and_count_2(game, &scratch, data_tex_wrap_names);
     const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 7u, 1u));
     String_from_text(game, self, value, frame.at(0u));
     return self;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &ga
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    const u32 empty_header = &g_08D74FDC;
+    const u32 empty_header = &g_empty_string_table;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_header);
     second = empty_header;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    const u32 empty_header = &g_08D74FDC;
+    const u32 empty_header = &g_empty_string_table;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_header);
     second = empty_header;
@@ -177,13 +177,13 @@ GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &
 // halfword at +0x20 (else 0), then unlocks and returns it.
 GT_FUNCTION(0x089E716Cu, get_item_short_value, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_lock(game, &g_m_icon_box_items_mutex);
     s32 result = 0;
     if (signed_of(index) >= 0 && signed_of(index) < signed_of(get_item_count(game, self))) {
         const Ptr<Object_089E716C_record> record = get_current_array_element_2(game, self, index);
         result = record->f20;
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_unlock(game, &g_m_icon_box_items_mutex);
     return static_cast<u32>(result);
 }
 

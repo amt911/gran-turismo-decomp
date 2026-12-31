@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B1E14Cu, fetch_item_and_apply, Word, (Game &game, Ptr<Object_08B
         GT_FRAME(0x10u);
         item = find_object_by_name(game, object->fC);
         if (item == 0u) {
-            if (g_08D68AE0 != 0u) {
+            if (g_items_enabled != 0u) {
                 return 0x08D70000u;
             }
             item = (result = call_virtual(game, object, 0xCu, {object, 0u}).v0);
@@ -105,15 +105,15 @@ GT_FUNCTION(0x08B1E14Cu, fetch_item_and_apply, Word, (Game &game, Ptr<Object_08B
 // Static constructor / destructor of the object at 0x08D68AE8: argument 0 is 1 to build and 0 to tear down,
 // argument 1 is the priority, which must be 0xFFFF.
 GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u32 construct, u32 priority)) {
-    const Ptr<Object_08C4E874> object = pointer_cast<Object_08C4E874>(&g_08D68AE8);
+    const Ptr<Object_08C4E874> object = pointer_cast<Object_08C4E874>(&g_string_tree);
     {
         GT_FRAME(0x10u);
         if (construct == 1u) {
             if (priority != 0xFFFFu) {
                 return 0xFFFFu;
             }
-            LightMutex_create(game, &g_08D68B00);
-            const u32 table = pointer_cast<Object_08B1E14C_table>(&g_08D68AEC);
+            LightMutex_create(game, &g_string_tree_mutex);
+            const u32 table = pointer_cast<Object_08B1E14C_table>(&g_string_tree_end);
             object->f10 = table;
             object->f14 = 0u;
             object->f4 = 0u;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B1E484u, construct_or_destroy_static_list, Word, (Game &game, u3
         }
         destroy_string_tree_subtree(game, object, object->f8);
     }
-    return LightMutex_delete_mutex(game, &g_08D68B00);
+    return LightMutex_delete_mutex(game, &g_string_tree_mutex);
 }
 
 // Restarts the object (argument 0): notifies the old target, rebuilds it with 0x08B38568 (argument 1 passed on) under a
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B20A78u, build_packet_from_record, Void, (Game &game, u32 object
 // Static constructor / destructor of the two objects at 0x08D68B50 and 0x08D68B60: argument 0 is 1 to build and 0 to
 // destroy (in reverse order), argument 1 is the priority, which must be 0xFFFF.
 GT_FUNCTION(0x08B212D8u, construct_or_destroy_static_objects, Word, (Game &game, u32 construct, u32 priority)) {
-    const Ptr<Object_08B20D10> first = &g_08D68B50;
+    const Ptr<Object_08B20D10> first = &g_two_entry_table;
     {
         GT_FRAME(0x10u);
         if (construct != 1u) {
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08B21B8Cu, Class_08CD9538_construct, Void, (Game &game, Ptr<Object
     object->mutex.channel.f4 = 0u;
     func_08C4FB18(game, object + 0x34u, object);
     Class_08CD95B0_construct(game, object + 0x40u);
-    const u32 table = pointer_cast<Object_08B1EB50_old_table>(&g_08D68B7C);
+    const u32 table = pointer_cast<Object_08B1EB50_old_table>(&g_default_packet);
     object->mutex.channel.node.f8.f0 = table;
     put(game, object + 0x6Cu, 0u);
     object->mutex.channel.node.f4 = table;

@@ -1827,10 +1827,10 @@ GT_STRUCT(Object_08AB9E30, 0x25e8) {
     GT_MEMBER(u32, method_table, 0x0);
     GT_MEMBER(Object_08AB9F60_node, node, 0x4);
     GT_MEMBER(Object_0886B5A4, fC, 0xc);
-    GT_MEMBER(u8, done_flag, 0x569);
+    GT_MEMBER(u8, f569, 0x569);
     GT_MEMBER(s32, sample_count, 0x5a8);
     GT_MEMBER(u32, f5B8, 0x5b8);
-    GT_MEMBER(u8, playback_flag, 0x25b4);
+    GT_MEMBER(u8, f25B4, 0x25b4);
     GT_MEMBER(s32, tick_count, 0x25e4);
 };
 

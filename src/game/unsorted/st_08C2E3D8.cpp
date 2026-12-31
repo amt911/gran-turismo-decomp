@@ -30,7 +30,7 @@ namespace {
 // Drops one reference of a library string (its header is the 0xC bytes before the text); the shared empty one is left alone.
 static void release_text_203(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C2E7C4u, insertion_sort_holders, Void, (Game &game, Ptr<Object_0
             GT_LOCAL(Object_08C2E724_1, copy, 0u);
             Holder_copy_3(game, address_of(copy), &held);
             insert_holder_backward(game, current, &copy, owner);
-            gt_core_holder_destroy(game, &copy.holder);
+            gt_core_holder_destroy(game, &copy.f0);
         }
         gt_core_holder_destroy(game, &held);
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C2E8F4u, insertion_sort_holder_range, Void, (Game &game, Ptr<Obj
         Holder_copy_3(game, address_of(copy), current);
         insert_holder_backward(game, current, &copy, owner);
         current += 4u;
-        gt_core_holder_destroy(game, &copy.holder);
+        gt_core_holder_destroy(game, &copy.f0);
     }
 }
 

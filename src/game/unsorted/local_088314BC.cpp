@@ -22,7 +22,7 @@ namespace {
 // Sums the pages reported by the virtual member of every object in the global list.
 u32 sum_pages_of_list(Game &game, u32 member_offset) {
     GT_FRAME(0x10u);
-    u32 node = g_08D7734C;
+    u32 node = g_item_list_head;
     u32 total = 0u;
     while (node != 0u) {
         const u32 object = word(game, node + 4u);

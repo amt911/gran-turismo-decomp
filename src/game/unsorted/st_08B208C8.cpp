@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B23D68u, Class_08CD95E0_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         object->method_table = methods_08CD95E0;
-        remove_node_locked(game, &g_08D68C8C, object + 0x2Cu);
+        remove_node_locked(game, &g_static_list_node, object + 0x2Cu);
     }
     return LightMutex_delete_mutex(game, object + 4u);
 }

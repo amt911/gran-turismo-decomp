@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[3], local_18, 0x18u);
-    constexpr u32 kState = &g_08D68CF8;
+    constexpr u32 kState = &g_usb_send_state;
     const u32 argument_word = object->f0;
     // platform::create_fixed_pool(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).
     local_10[0] = 8u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr
     if (static_cast<s32>(send_value_two(game, stream_handle)) < 0) platform::delete_fixed_pool(game, file);
     // The header: 0x08D68D50's word at the stream buffer (an unaligned store), then four bytes.
     const u32 header_target = local_0[0];
-    put_unaligned_word(game, header_target, g_08D68D50);
+    put_unaligned_word(game, header_target, g_usb_send_remaining);
     if (platform::write(game, stream_handle, local_0[0], 4) < 0) {
         put(game, kState, 6u);  // the delay slot of the close
         platform::delete_fixed_pool(game, file);
@@ -101,13 +101,13 @@ GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr
     }
     // Copy the block at 0x08D68D54 (0x08D68D50 bytes) through the stream buffer, 0x10000 at a time. A failing
     // 0x08B2D7D8 skips the copy and goes straight to 0x08B2D2CC with the block's base as the cursor.
-    u32 remaining = g_08D68D50;
+    u32 remaining = g_usb_send_remaining;
     u32 piece = static_cast<u32>(smin(static_cast<s32>(remaining), 0x10000));
-    Ptr<u8> source = g_08D68D54;
+    Ptr<u8> source = g_usb_send_source;
     const bool seek_failed = static_cast<s32>(send_value_two(game, stream_handle)) < 0;
     u32 cursor;
     if (seek_failed) {
-        cursor = g_08D68D54;
+        cursor = g_usb_send_source;
     } else {
         if (remaining != 0u) {
             for (;;) {
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr
         if (static_cast<s32>(send_value_one(game, stream_handle)) >= 0) {
             platform::read(game, stream_handle, buffer, 4);
         }
-        cursor = g_08D68D54;
+        cursor = g_usb_send_source;
     }
     buffer = local_0[0];  // s3, loaded in the delay slot of the next call: before it
     const bool skip_tail = static_cast<s32>(send_value_zero(game, stream_handle)) < 0;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr
             }
             const u32 differs = gt_libc_memcmp(game, buffer, cursor, static_cast<u32>(count)) != 0u ? 1u : 0u;
             const u32 offset = static_cast<u32>(count) + local_C;
-            const bool inside = offset < g_08D68D50;
+            const bool inside = offset < g_usb_send_remaining;
             if (inside) cursor += static_cast<u32>(count);
             total += differs;
             local_C = offset;

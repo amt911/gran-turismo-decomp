@@ -67,7 +67,7 @@ GT_FUNCTION(0x08848398u, MRaceParameter_setBoostParamsWithRaceSpec, Void, (Game 
             }
             apply_id_by_name(game, holder, text);
             const u32 temporary = word(game, sp + 0x10);
-            if (temporary - 0xC != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, temporary - 4, 0xFFFFFFFFu)) <= 0)
+            if (temporary - 0xC != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, temporary - 4, 0xFFFFFFFFu)) <= 0)
                 String_free_block(game, temporary - 0xC);
         }
         const Ptr<Object_08838DC4> holder = word(game, sp + 0xC);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
         if (block_source == 0u) gt_core_null_object_check(game);
         apply_id_by_name(game, block_source, word(game, slot));
         const u32 pointer = word(game, slot);
-        if (pointer - 0xCu != &g_08D74FD0 &&
+        if (pointer - 0xCu != &g_empty_string_sentinel &&
             static_cast<s32>(exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, pointer - 0xCu);
         block_source = holder;
@@ -189,18 +189,18 @@ GT_FUNCTION(0x08848A48u, mRaceParameter_construct_3, Word, (Game &game, Ptr<mRac
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBD568;
+    self->method_table = methods_of_mRaceParameter;
     const Ptr<Object_08861CB0_1> sub = static_cast<u32>(operator_new(game, 8u));
     copy_race_parameter_block(game, sub, source);
     self->handle.f0 = sub;
-    const u32 flag = static_cast<u32>(g_08D751C0);
-    const Ptr<Object_08B8DDF4> slot = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
+    const u32 flag = static_cast<u32>(g_race_parameter_is_ready);
+    const Ptr<Object_08B8DDF4> slot = pointer_cast<Object_08B8DDF4>(&g_race_parameter_methods);
     u32 result = kHi0x08D7;
     if (flag == 0u) {
-        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_08D751C0)); result = registered;
+        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_race_parameter_is_ready)); result = registered;
         if (registered != 0u) {
             slot->method_table = methods_08CBED98;
-            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751C0)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_race_parameter_is_ready)));
         }
     }
     self->handle.f4 = slot;
@@ -215,13 +215,13 @@ GT_FUNCTION(0x08848B00u, mRaceParameter_construct, Void, (Game &game, Ptr<mRaceP
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBD568;
+    self->method_table = methods_of_mRaceParameter;
     const Ptr<Object_08861CB0_1> member = static_cast<u32>(operator_new(game, 0x8u));
     Class_08CC36F8_construct(game, member);
     self->handle.f0 = member;
     const Ptr<Object_08848B00_handle> handle = address_of(self->handle);
-    const Ptr<s8> guard = &g_08D751C0;
-    const Ptr<Object_08B8DDF4> object = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
+    const Ptr<s8> guard = &g_race_parameter_is_ready;
+    const Ptr<Object_08B8DDF4> object = pointer_cast<Object_08B8DDF4>(&g_race_parameter_methods);
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));

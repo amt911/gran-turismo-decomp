@@ -52,7 +52,7 @@ GT_FUNCTION(0x0883B848u, get_code_from_value, DoubleWord, (Game &game, Ptr<Objec
     const u64 id = find_value_with_fallback(game, word(game, frame.at(4u)));
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
+    if (header != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     return id;
 }
 
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A9DEE4u, Class_08CD48C0_destroy, Word, (Game &game, Ptr<Object_0
     for (const u32 offset : {0x48u, 0x44u}) {
         const u32 text = word(game, self + offset);
         const u32 header = text - 0xCu;
-        if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
+        if (header != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
     gt_core_holder_destroy(game, self + 0x40u);
     gt_core_holder_destroy(game, self + 0x3Cu);

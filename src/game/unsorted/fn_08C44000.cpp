@@ -91,25 +91,25 @@ GT_FUNCTION(0x08C445B0u, func_08C445B0, Void, (Game &game, u32 self, Ptr<Object_
 // Function-local static: built on first use.
 GT_FUNCTION(0x08C445B8u, func_08C445B8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D74FC0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+    if (g_guard_11_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_11_is_ready))) != 0u) {
         g_08D77294 = data_08CD7988;
         g_08D77290 = data_08D77298;
-        g_08D7728C->f0 = 0u;
-        cxa_guard_release(game, &g_08D74FC0);
+        g_shared_result_object->f0 = 0u;
+        cxa_guard_release(game, &g_guard_11_is_ready);
     }
-    return &g_08D7728C;
+    return &g_shared_result_object;
 }
 
 GT_FUNCTION(0x08C4462Cu, func_08C4462C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+        if (g_linked_type_info_is_ready_c->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
             g_08D772A4 = data_08CD7988;
             g_08D772A0 = data_08D772A8;
-            g_08D7729C = 0u;
-            cxa_guard_release(game, &g_08D74FC8);
+            g_linked_type_info_leaf = 0u;
+            cxa_guard_release(game, &g_linked_type_info_is_ready_c);
         }
-        return &g_08D7729C;
+        return &g_linked_type_info_leaf;
     }
 }
 
@@ -147,13 +147,13 @@ GT_FUNCTION(0x08C44700u, func_08C44700, Void, (Game &game, Ptr<Object_0886FA90> 
 GT_FUNCTION(0x08C44710u, func_08C44710, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+        if (g_linked_type_info_is_ready_c->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
             g_08D772A4 = data_08CD7988;
             g_08D772A0 = data_08D772A8;
-            g_08D7729C = 0u;
-            cxa_guard_release(game, &g_08D74FC8);
+            g_linked_type_info_leaf = 0u;
+            cxa_guard_release(game, &g_linked_type_info_is_ready_c);
         }
-        return &g_08D7729C;
+        return &g_linked_type_info_leaf;
     }
 }
 
@@ -164,21 +164,21 @@ GT_FUNCTION(0x08C44784u, func_08C44784, Word, (Game &game)) {
 // Builds two type-information style static objects once, the first one's base before it.
 GT_FUNCTION(0x08C4478Cu, get_linked_type_info, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D74FA8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
-        if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_linked_type_info_is_ready_b->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
+        if (g_linked_type_info_is_ready_c->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
             g_08D772A4 = data_08CD7988;
             g_08D772A0 = data_08D772A8;
-            g_08D7729C = 0u;
-            cxa_guard_release(game, &g_08D74FC8);
+            g_linked_type_info_leaf = 0u;
+            cxa_guard_release(game, &g_linked_type_info_is_ready_c);
         }
-        g_08D772B8 = &g_08D7729C;
-        cxa_guard_release(game, &g_08D74FA8);
+        g_linked_type_info_node = &g_linked_type_info_leaf;
+        cxa_guard_release(game, &g_linked_type_info_is_ready_b);
     }
-    if (g_08D74FA0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+    if (g_linked_type_info_is_ready_a->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
         g_08D772B4 = data_08CD7988;
-        g_08D772B0 = &g_08D772B8;
+        g_linked_type_info_head = &g_linked_type_info_node;
         g_08D772AC = 0u;
-        cxa_guard_release(game, &g_08D74FA0);
+        cxa_guard_release(game, &g_linked_type_info_is_ready_a);
     }
     return &g_08D772AC;
 }
@@ -190,29 +190,29 @@ GT_FUNCTION(0x08C448F8u, func_08C448F8, Word, (Game &game)) {
 // func_08C45B60 with other constants:
 GT_FUNCTION(0x08C44900u, func_08C44900, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D74FB8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FB8))) != 0u) {
-        if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_guard_10_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_10_is_ready))) != 0u) {
+        if (g_linked_type_info_is_ready_c->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
             g_08D772A4 = data_08CD7988;
             g_08D772A0 = data_08D772A8;
-            g_08D7729C = 0u;
-            cxa_guard_release(game, &g_08D74FC8);
+            g_linked_type_info_leaf = 0u;
+            cxa_guard_release(game, &g_linked_type_info_is_ready_c);
         }
-        const u32 second = g_08D74FC0->f0;
-        g_08D772CC = &g_08D7729C;
-        if (second == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+        const u32 second = g_guard_11_is_ready->f0;
+        g_linked_type_info_node_2 = &g_linked_type_info_leaf;
+        if (second == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_11_is_ready))) != 0u) {
             g_08D77294 = data_08CD7988;
             g_08D77290 = data_08D77298;
-            g_08D7728C->f0 = 0u;
-            cxa_guard_release(game, &g_08D74FC0);
+            g_shared_result_object->f0 = 0u;
+            cxa_guard_release(game, &g_guard_11_is_ready);
         }
-        g_08D772D0 = &g_08D7728C;
-        cxa_guard_release(game, &g_08D74FB8);
+        g_result_object_ref = &g_shared_result_object;
+        cxa_guard_release(game, &g_guard_10_is_ready);
     }
-    if (g_08D74FB0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FB0))) != 0u) {
+    if (g_guard_9_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_9_is_ready))) != 0u) {
         g_08D772C8 = data_08CD798C;
-        g_08D772C4 = &g_08D772CC;
+        g_08D772C4 = &g_linked_type_info_node_2;
         g_08D772C0 = 0u;
-        cxa_guard_release(game, &g_08D74FB0);
+        cxa_guard_release(game, &g_guard_9_is_ready);
     }
     return &g_08D772C0;
 }
@@ -228,41 +228,41 @@ GT_FUNCTION(0x08C44E58u, func_08C44E58, Word, (Game &game)) {
 // One-time construction of a tree of guarded static objects and their links.
 GT_FUNCTION(0x08C44E60u, func_08C44E60, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D74F88->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F88))) != 0u) {
-        if (g_08D74F98->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
-            if (g_08D74FA8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
-                if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_guard_6_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_6_is_ready))) != 0u) {
+        if (g_guard_8_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_8_is_ready))) != 0u) {
+            if (g_linked_type_info_is_ready_b->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
+                if (g_linked_type_info_is_ready_c->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
                     g_08D772A4 = data_08CD7988;
                     g_08D772A0 = data_08D772A8;
-                    g_08D7729C = 0u;
-                    cxa_guard_release(game, &g_08D74FC8);
+                    g_linked_type_info_leaf = 0u;
+                    cxa_guard_release(game, &g_linked_type_info_is_ready_c);
                 }
-                g_08D772B8 = &g_08D7729C;
-                cxa_guard_release(game, &g_08D74FA8);
+                g_linked_type_info_node = &g_linked_type_info_leaf;
+                cxa_guard_release(game, &g_linked_type_info_is_ready_b);
             }
-            if (g_08D74FA0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+            if (g_linked_type_info_is_ready_a->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                 g_08D772B4 = data_08CD7988;
-                g_08D772B0 = &g_08D772B8;
+                g_linked_type_info_head = &g_linked_type_info_node;
                 g_08D772AC = 0u;
-                cxa_guard_release(game, &g_08D74FA0);
+                cxa_guard_release(game, &g_linked_type_info_is_ready_a);
             }
-            g_08D772E4 = &g_08D772AC;
-            cxa_guard_release(game, &g_08D74F98);
+            g_linked_type_info_node_3 = &g_08D772AC;
+            cxa_guard_release(game, &g_guard_8_is_ready);
         }
-        if (g_08D74F90->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+        if (g_guard_7_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_7_is_ready))) != 0u) {
             g_08D772E0 = data_08CD7994;
-            g_08D772DC = &g_08D772E4;
-            g_08D772D8 = 0u;
-            cxa_guard_release(game, &g_08D74F90);
+            g_08D772DC = &g_linked_type_info_node_3;
+            g_linked_type_info_leaf_3 = 0u;
+            cxa_guard_release(game, &g_guard_7_is_ready);
         }
-        g_08D772F8 = &g_08D772D8;
-        cxa_guard_release(game, &g_08D74F88);
+        g_linked_type_info_node_4 = &g_linked_type_info_leaf_3;
+        cxa_guard_release(game, &g_guard_6_is_ready);
     }
-    if (g_08D74F80->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F80))) != 0u) {
+    if (g_guard_5_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_5_is_ready))) != 0u) {
         g_08D772F4 = data_08CD7998;
-        g_08D772F0 = &g_08D772F8;
+        g_linked_type_info_head_4 = &g_linked_type_info_node_4;
         g_08D772EC = 0u;
-        cxa_guard_release(game, &g_08D74F80);
+        cxa_guard_release(game, &g_guard_5_is_ready);
     }
     return &g_08D772EC;
 }
@@ -273,41 +273,41 @@ GT_FUNCTION(0x08C44E60u, func_08C44E60, Word, (Game &game)) {
 // next word (+4) and a zero. v0 = D_08D77300 on the way out.
 GT_FUNCTION(0x08C45068u, func_08C45068, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (static_cast<s32>(static_cast<s8>(g_08D74F78->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F78))) != 0u) {
-        if (static_cast<s32>(static_cast<s8>(g_08D74F98->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
-            if (static_cast<s32>(static_cast<s8>(g_08D74FA8->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
-                if (static_cast<s32>(static_cast<s8>(g_08D74FC8->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
-                    g_08D7729C = 0u;
+    if (static_cast<s32>(static_cast<s8>(g_guard_4_is_ready->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_4_is_ready))) != 0u) {
+        if (static_cast<s32>(static_cast<s8>(g_guard_8_is_ready->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_8_is_ready))) != 0u) {
+            if (static_cast<s32>(static_cast<s8>(g_linked_type_info_is_ready_b->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
+                if (static_cast<s32>(static_cast<s8>(g_linked_type_info_is_ready_c->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
+                    g_linked_type_info_leaf = 0u;
                     g_08D772A4 = data_08CD7988;
                     g_08D772A0 = data_08D772A8;
-                    cxa_guard_release(game, &g_08D74FC8);
+                    cxa_guard_release(game, &g_linked_type_info_is_ready_c);
                 }
-                g_08D772B8 = &g_08D7729C;
-                cxa_guard_release(game, &g_08D74FA8);
+                g_linked_type_info_node = &g_linked_type_info_leaf;
+                cxa_guard_release(game, &g_linked_type_info_is_ready_b);
             }
-            if (static_cast<s32>(static_cast<s8>(g_08D74FA0->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+            if (static_cast<s32>(static_cast<s8>(g_linked_type_info_is_ready_a->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                 g_08D772AC = 0u;
                 g_08D772B4 = data_08CD7988;
-                g_08D772B0 = &g_08D772B8;
-                cxa_guard_release(game, &g_08D74FA0);
+                g_linked_type_info_head = &g_linked_type_info_node;
+                cxa_guard_release(game, &g_linked_type_info_is_ready_a);
             }
-            g_08D772E4 = &g_08D772AC;
-            cxa_guard_release(game, &g_08D74F98);
+            g_linked_type_info_node_3 = &g_08D772AC;
+            cxa_guard_release(game, &g_guard_8_is_ready);
         }
-        if (static_cast<s32>(static_cast<s8>(g_08D74F90->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
-            g_08D772D8 = 0u;
+        if (static_cast<s32>(static_cast<s8>(g_guard_7_is_ready->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_7_is_ready))) != 0u) {
+            g_linked_type_info_leaf_3 = 0u;
             g_08D772E0 = data_08CD7994;
-            g_08D772DC = &g_08D772E4;
-            cxa_guard_release(game, &g_08D74F90);
+            g_08D772DC = &g_linked_type_info_node_3;
+            cxa_guard_release(game, &g_guard_7_is_ready);
         }
-        g_08D7730C = &g_08D772D8;
-        cxa_guard_release(game, &g_08D74F78);
+        g_linked_type_info_node_5 = &g_linked_type_info_leaf_3;
+        cxa_guard_release(game, &g_guard_4_is_ready);
     }
-    if (static_cast<s32>(static_cast<s8>(g_08D74F70->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F70))) != 0u) {
+    if (static_cast<s32>(static_cast<s8>(g_guard_3_is_ready->f0)) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_3_is_ready))) != 0u) {
         g_08D77300 = 0u;
         g_08D77308 = data_08CD799C;
-        g_08D77304 = &g_08D7730C;
-        cxa_guard_release(game, &g_08D74F70);
+        g_linked_type_info_head_5 = &g_linked_type_info_node_5;
+        cxa_guard_release(game, &g_guard_3_is_ready);
     }
     return &g_08D77300;
 }
@@ -317,136 +317,136 @@ GT_FUNCTION(0x08C45068u, func_08C45068, Word, (Game &game)) {
 // Every path returns 0x08D77314.
 GT_FUNCTION(0x08C45270u, func_08C45270, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D74F58 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D74F58)) != 0u) {
-        if (s8_at(game, &g_08D74F98) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
-            if (s8_at(game, &g_08D74FA8) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
-                if (s8_at(game, &g_08D74FC8) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_guard_2_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_guard_2_is_ready)) != 0u) {
+        if (s8_at(game, &g_guard_8_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_8_is_ready))) != 0u) {
+            if (s8_at(game, &g_linked_type_info_is_ready_b) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
+                if (s8_at(game, &g_linked_type_info_is_ready_c) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
                     g_08D772A4 = data_08CD7988;
                     g_08D772A0 = data_08D772A8;
-                    g_08D7729C = 0u;
-                    cxa_guard_release(game, &g_08D74FC8);
+                    g_linked_type_info_leaf = 0u;
+                    cxa_guard_release(game, &g_linked_type_info_is_ready_c);
                 }
-                g_08D772B8 = &g_08D7729C;
-                cxa_guard_release(game, &g_08D74FA8);
+                g_linked_type_info_node = &g_linked_type_info_leaf;
+                cxa_guard_release(game, &g_linked_type_info_is_ready_b);
             }
-            if (s8_at(game, &g_08D74FA0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+            if (s8_at(game, &g_linked_type_info_is_ready_a) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                 g_08D772B4 = data_08CD7988;
-                g_08D772B0 = &g_08D772B8;
+                g_linked_type_info_head = &g_linked_type_info_node;
                 g_08D772AC = 0u;
-                cxa_guard_release(game, &g_08D74FA0);
+                cxa_guard_release(game, &g_linked_type_info_is_ready_a);
             }
-            g_08D772E4 = &g_08D772AC;
-            cxa_guard_release(game, &g_08D74F98);
+            g_linked_type_info_node_3 = &g_08D772AC;
+            cxa_guard_release(game, &g_guard_8_is_ready);
         }
-        if (s8_at(game, &g_08D74F90) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+        if (s8_at(game, &g_guard_7_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_7_is_ready))) != 0u) {
             g_08D772E0 = data_08CD7994;
-            g_08D772DC = &g_08D772E4;
-            g_08D772D8 = 0u;
-            cxa_guard_release(game, &g_08D74F90);
+            g_08D772DC = &g_linked_type_info_node_3;
+            g_linked_type_info_leaf_3 = 0u;
+            cxa_guard_release(game, &g_guard_7_is_ready);
         }
-        g_08D77320 = &g_08D772D8;
-        if (s8_at(game, &g_08D74FC0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+        g_linked_type_info_node_6 = &g_linked_type_info_leaf_3;
+        if (s8_at(game, &g_guard_11_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_11_is_ready))) != 0u) {
             g_08D77294 = data_08CD7988;
             g_08D77290 = data_08D77298;
-            g_08D7728C->f0 = 0u;
-            cxa_guard_release(game, &g_08D74FC0);
+            g_shared_result_object->f0 = 0u;
+            cxa_guard_release(game, &g_guard_11_is_ready);
         }
-        g_08D77324 = &g_08D7728C;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D74F58));
+        g_result_object_ref_2 = &g_shared_result_object;
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_guard_2_is_ready));
     }
-    if (g_08D74F50 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D74F50)) != 0u) {
+    if (g_guard_1_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_guard_1_is_ready)) != 0u) {
         g_08D7731C = data_08CD79A0;
-        g_08D77318 = &g_08D77320;
+        g_linked_type_info_head_6 = &g_linked_type_info_node_6;
         g_08D77314 = 0u;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D74F50));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_guard_1_is_ready));
     }
     return &g_08D77314;
 }
 
 GT_FUNCTION(0x08C454D0u, func_08C454D0, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D74F78->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F78))) != 0u) {
-        if (g_08D74F98->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
-            if (g_08D74FA8->f0 == 0u) {
-                if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
-                    if (g_08D74FC8->f0 == 0u &&
-                        static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_guard_4_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_4_is_ready))) != 0u) {
+        if (g_guard_8_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_8_is_ready))) != 0u) {
+            if (g_linked_type_info_is_ready_b->f0 == 0u) {
+                if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
+                    if (g_linked_type_info_is_ready_c->f0 == 0u &&
+                        static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
                         g_08D772A4 = data_08CD7988;
                         g_08D772A0 = data_08D772A8;
-                        g_08D7729C = 0u;
-                        cxa_guard_release(game, &g_08D74FC8);
+                        g_linked_type_info_leaf = 0u;
+                        cxa_guard_release(game, &g_linked_type_info_is_ready_c);
                     }
-                    g_08D772B8 = &g_08D7729C;
-                    cxa_guard_release(game, &g_08D74FA8);
+                    g_linked_type_info_node = &g_linked_type_info_leaf;
+                    cxa_guard_release(game, &g_linked_type_info_is_ready_b);
                     {
-                        if (g_08D74FA0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                        if (g_linked_type_info_is_ready_a->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                             g_08D772B4 = data_08CD7988;
-                            g_08D772B0 = &g_08D772B8;
+                            g_linked_type_info_head = &g_linked_type_info_node;
                             g_08D772AC = 0u;
-                            cxa_guard_release(game, &g_08D74FA0);
+                            cxa_guard_release(game, &g_linked_type_info_is_ready_a);
                         }
-                        g_08D772E4 = &g_08D772AC;
-                        cxa_guard_release(game, &g_08D74F98);
+                        g_linked_type_info_node_3 = &g_08D772AC;
+                        cxa_guard_release(game, &g_guard_8_is_ready);
                     }
                 } else {
                     {
-                        if (g_08D74FA0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                        if (g_linked_type_info_is_ready_a->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                             g_08D772B4 = data_08CD7988;
-                            g_08D772B0 = &g_08D772B8;
+                            g_linked_type_info_head = &g_linked_type_info_node;
                             g_08D772AC = 0u;
-                            cxa_guard_release(game, &g_08D74FA0);
+                            cxa_guard_release(game, &g_linked_type_info_is_ready_a);
                         }
-                        g_08D772E4 = &g_08D772AC;
-                        cxa_guard_release(game, &g_08D74F98);
+                        g_linked_type_info_node_3 = &g_08D772AC;
+                        cxa_guard_release(game, &g_guard_8_is_ready);
                     }
                 }
             } else {
                 {
-                    if (g_08D74FA0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+                    if (g_linked_type_info_is_ready_a->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                         g_08D772B4 = data_08CD7988;
-                        g_08D772B0 = &g_08D772B8;
+                        g_linked_type_info_head = &g_linked_type_info_node;
                         g_08D772AC = 0u;
-                        cxa_guard_release(game, &g_08D74FA0);
+                        cxa_guard_release(game, &g_linked_type_info_is_ready_a);
                     }
-                    g_08D772E4 = &g_08D772AC;
-                    cxa_guard_release(game, &g_08D74F98);
+                    g_linked_type_info_node_3 = &g_08D772AC;
+                    cxa_guard_release(game, &g_guard_8_is_ready);
                 }
             }
-            if (g_08D74F90->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+            if (g_guard_7_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_7_is_ready))) != 0u) {
         g_08D772E0 = data_08CD7994;
-        g_08D772DC = &g_08D772E4;
-        g_08D772D8 = 0u;
-        cxa_guard_release(game, &g_08D74F90);
+        g_08D772DC = &g_linked_type_info_node_3;
+        g_linked_type_info_leaf_3 = 0u;
+        cxa_guard_release(game, &g_guard_7_is_ready);
     }
         } else {
             {
-                if (g_08D74F90->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+                if (g_guard_7_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_7_is_ready))) != 0u) {
                     g_08D772E0 = data_08CD7994;
-                    g_08D772DC = &g_08D772E4;
-                    g_08D772D8 = 0u;
-                    cxa_guard_release(game, &g_08D74F90);
+                    g_08D772DC = &g_linked_type_info_node_3;
+                    g_linked_type_info_leaf_3 = 0u;
+                    cxa_guard_release(game, &g_guard_7_is_ready);
                 }
             }
         }
-        g_08D7730C = &g_08D772D8;
-        cxa_guard_release(game, &g_08D74F78);
+        g_linked_type_info_node_5 = &g_linked_type_info_leaf_3;
+        cxa_guard_release(game, &g_guard_4_is_ready);
         {
-            if (g_08D74F70->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F70))) != 0u) {
+            if (g_guard_3_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_3_is_ready))) != 0u) {
                 g_08D77308 = data_08CD799C;
-                g_08D77304 = &g_08D7730C;
+                g_linked_type_info_head_5 = &g_linked_type_info_node_5;
                 g_08D77300 = 0u;
-                cxa_guard_release(game, &g_08D74F70);
+                cxa_guard_release(game, &g_guard_3_is_ready);
             }
             return &g_08D77300;
         }
     }
     // The guard was already set (or refused): straight to the last object.
     {
-        if (g_08D74F70->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F70))) != 0u) {
+        if (g_guard_3_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_3_is_ready))) != 0u) {
             g_08D77308 = data_08CD799C;
-            g_08D77304 = &g_08D7730C;
+            g_linked_type_info_head_5 = &g_linked_type_info_node_5;
             g_08D77300 = 0u;
-            cxa_guard_release(game, &g_08D74F70);
+            cxa_guard_release(game, &g_guard_3_is_ready);
         }
         return &g_08D77300;
     }
@@ -459,41 +459,41 @@ GT_FUNCTION(0x08C456D8u, func_08C456D8, Word, (Game &game)) {
 // One-time construction of a tree of guarded static objects and their links.
 GT_FUNCTION(0x08C456E0u, func_08C456E0, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D74F88->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F88))) != 0u) {
-        if (g_08D74F98->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
-            if (g_08D74FA8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
-                if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_guard_6_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_6_is_ready))) != 0u) {
+        if (g_guard_8_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_8_is_ready))) != 0u) {
+            if (g_linked_type_info_is_ready_b->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
+                if (g_linked_type_info_is_ready_c->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
                     g_08D772A4 = data_08CD7988;
                     g_08D772A0 = data_08D772A8;
-                    g_08D7729C = 0u;
-                    cxa_guard_release(game, &g_08D74FC8);
+                    g_linked_type_info_leaf = 0u;
+                    cxa_guard_release(game, &g_linked_type_info_is_ready_c);
                 }
-                g_08D772B8 = &g_08D7729C;
-                cxa_guard_release(game, &g_08D74FA8);
+                g_linked_type_info_node = &g_linked_type_info_leaf;
+                cxa_guard_release(game, &g_linked_type_info_is_ready_b);
             }
-            if (g_08D74FA0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+            if (g_linked_type_info_is_ready_a->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                 g_08D772B4 = data_08CD7988;
-                g_08D772B0 = &g_08D772B8;
+                g_linked_type_info_head = &g_linked_type_info_node;
                 g_08D772AC = 0u;
-                cxa_guard_release(game, &g_08D74FA0);
+                cxa_guard_release(game, &g_linked_type_info_is_ready_a);
             }
-            g_08D772E4 = &g_08D772AC;
-            cxa_guard_release(game, &g_08D74F98);
+            g_linked_type_info_node_3 = &g_08D772AC;
+            cxa_guard_release(game, &g_guard_8_is_ready);
         }
-        if (g_08D74F90->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+        if (g_guard_7_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_7_is_ready))) != 0u) {
             g_08D772E0 = data_08CD7994;
-            g_08D772DC = &g_08D772E4;
-            g_08D772D8 = 0u;
-            cxa_guard_release(game, &g_08D74F90);
+            g_08D772DC = &g_linked_type_info_node_3;
+            g_linked_type_info_leaf_3 = 0u;
+            cxa_guard_release(game, &g_guard_7_is_ready);
         }
-        g_08D772F8 = &g_08D772D8;
-        cxa_guard_release(game, &g_08D74F88);
+        g_linked_type_info_node_4 = &g_linked_type_info_leaf_3;
+        cxa_guard_release(game, &g_guard_6_is_ready);
     }
-    if (g_08D74F80->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F80))) != 0u) {
+    if (g_guard_5_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_5_is_ready))) != 0u) {
         g_08D772F4 = data_08CD7998;
-        g_08D772F0 = &g_08D772F8;
+        g_linked_type_info_head_4 = &g_linked_type_info_node_4;
         g_08D772EC = 0u;
-        cxa_guard_release(game, &g_08D74F80);
+        cxa_guard_release(game, &g_guard_5_is_ready);
     }
     return &g_08D772EC;
 }
@@ -505,48 +505,48 @@ GT_FUNCTION(0x08C458E8u, func_08C458E8, Word, (Game &game)) {
 // func_08C45270 with other constants:
 GT_FUNCTION(0x08C458F0u, func_08C458F0, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D74F58 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D74F58)) != 0u) {
-        if (s8_at(game, &g_08D74F98) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F98))) != 0u) {
-            if (s8_at(game, &g_08D74FA8) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
-                if (s8_at(game, &g_08D74FC8) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_guard_2_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_guard_2_is_ready)) != 0u) {
+        if (s8_at(game, &g_guard_8_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_8_is_ready))) != 0u) {
+            if (s8_at(game, &g_linked_type_info_is_ready_b) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_b))) != 0u) {
+                if (s8_at(game, &g_linked_type_info_is_ready_c) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
                     g_08D772A4 = data_08CD7988;
                     g_08D772A0 = data_08D772A8;
-                    g_08D7729C = 0u;
-                    cxa_guard_release(game, &g_08D74FC8);
+                    g_linked_type_info_leaf = 0u;
+                    cxa_guard_release(game, &g_linked_type_info_is_ready_c);
                 }
-                g_08D772B8 = &g_08D7729C;
-                cxa_guard_release(game, &g_08D74FA8);
+                g_linked_type_info_node = &g_linked_type_info_leaf;
+                cxa_guard_release(game, &g_linked_type_info_is_ready_b);
             }
-            if (s8_at(game, &g_08D74FA0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+            if (s8_at(game, &g_linked_type_info_is_ready_a) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_a))) != 0u) {
                 g_08D772B4 = data_08CD7988;
-                g_08D772B0 = &g_08D772B8;
+                g_linked_type_info_head = &g_linked_type_info_node;
                 g_08D772AC = 0u;
-                cxa_guard_release(game, &g_08D74FA0);
+                cxa_guard_release(game, &g_linked_type_info_is_ready_a);
             }
-            g_08D772E4 = &g_08D772AC;
-            cxa_guard_release(game, &g_08D74F98);
+            g_linked_type_info_node_3 = &g_08D772AC;
+            cxa_guard_release(game, &g_guard_8_is_ready);
         }
-        if (s8_at(game, &g_08D74F90) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74F90))) != 0u) {
+        if (s8_at(game, &g_guard_7_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_7_is_ready))) != 0u) {
             g_08D772E0 = data_08CD7994;
-            g_08D772DC = &g_08D772E4;
-            g_08D772D8 = 0u;
-            cxa_guard_release(game, &g_08D74F90);
+            g_08D772DC = &g_linked_type_info_node_3;
+            g_linked_type_info_leaf_3 = 0u;
+            cxa_guard_release(game, &g_guard_7_is_ready);
         }
-        g_08D77320 = &g_08D772D8;
-        if (s8_at(game, &g_08D74FC0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+        g_linked_type_info_node_6 = &g_linked_type_info_leaf_3;
+        if (s8_at(game, &g_guard_11_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_11_is_ready))) != 0u) {
             g_08D77294 = data_08CD7988;
             g_08D77290 = data_08D77298;
-            g_08D7728C->f0 = 0u;
-            cxa_guard_release(game, &g_08D74FC0);
+            g_shared_result_object->f0 = 0u;
+            cxa_guard_release(game, &g_guard_11_is_ready);
         }
-        g_08D77324 = &g_08D7728C;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D74F58));
+        g_result_object_ref_2 = &g_shared_result_object;
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_guard_2_is_ready));
     }
-    if (g_08D74F50 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D74F50)) != 0u) {
+    if (g_guard_1_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_guard_1_is_ready)) != 0u) {
         g_08D7731C = data_08CD79A0;
-        g_08D77318 = &g_08D77320;
+        g_linked_type_info_head_6 = &g_linked_type_info_node_6;
         g_08D77314 = 0u;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D74F50));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_guard_1_is_ready));
     }
     return &g_08D77314;
 }
@@ -565,29 +565,29 @@ GT_FUNCTION(0x08C45B58u, func_08C45B58, Word, (Game &game)) {
 // One-time initialisation of the guarded static objects.
 GT_FUNCTION(0x08C45B60u, func_08C45B60, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (g_08D74FB8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FB8))) != 0u) {
-        if (g_08D74FC8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+    if (g_guard_10_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_10_is_ready))) != 0u) {
+        if (g_linked_type_info_is_ready_c->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_linked_type_info_is_ready_c))) != 0u) {
             g_08D772A4 = data_08CD7988;
             g_08D772A0 = data_08D772A8;
-            g_08D7729C = 0u;
-            cxa_guard_release(game, &g_08D74FC8);
+            g_linked_type_info_leaf = 0u;
+            cxa_guard_release(game, &g_linked_type_info_is_ready_c);
         }
-        const u32 second = g_08D74FC0->f0;
-        g_08D772CC = &g_08D7729C;
-        if (second == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FC0))) != 0u) {
+        const u32 second = g_guard_11_is_ready->f0;
+        g_linked_type_info_node_2 = &g_linked_type_info_leaf;
+        if (second == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_11_is_ready))) != 0u) {
             g_08D77294 = data_08CD7988;
             g_08D77290 = data_08D77298;
-            g_08D7728C->f0 = 0u;
-            cxa_guard_release(game, &g_08D74FC0);
+            g_shared_result_object->f0 = 0u;
+            cxa_guard_release(game, &g_guard_11_is_ready);
         }
-        g_08D772D0 = &g_08D7728C;
-        cxa_guard_release(game, &g_08D74FB8);
+        g_result_object_ref = &g_shared_result_object;
+        cxa_guard_release(game, &g_guard_10_is_ready);
     }
-    if (g_08D74FB0->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D74FB0))) != 0u) {
+    if (g_guard_9_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_guard_9_is_ready))) != 0u) {
         g_08D772C8 = data_08CD798C;
-        g_08D772C4 = &g_08D772CC;
+        g_08D772C4 = &g_linked_type_info_node_2;
         g_08D772C0 = 0u;
-        cxa_guard_release(game, &g_08D74FB0);
+        cxa_guard_release(game, &g_guard_9_is_ready);
     }
     return &g_08D772C0;
 }

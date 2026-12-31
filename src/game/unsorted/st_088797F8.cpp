@@ -37,7 +37,7 @@ GT_FUNCTION(0x088797F8u, set_node_floats_from_text, Void, (Game &game, Ptr<Objec
     const u32 data = text.f0;
     const u32 header = data - 0xCu;
       // the shared empty header, which is never released
-    if (header != data_08D75298 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != data_shared_empty_cell && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         free_memory_3(game, header);
     }
 }

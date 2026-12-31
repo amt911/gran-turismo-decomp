@@ -267,25 +267,25 @@ GT_FUNCTION(0x088B5414u, construct_static_object_and_register_destructor, Word, 
         GT_FRAME(0x10u);
         if (construct != 1u) {
             if (construct == 0u && priority == 0xFFFFu) {
-                g_08CE3034 = methods_08CC3200;
+                g_static_object_method_table = methods_08CC3200;
                 return methods_08CC3200;
             }
             return 0xFFFFu;
         }
         if (priority != 0xFFFFu) return 0xFFFFu;
-        const u32 low = g_08D75F48;
-        const u32 high = g_08D75F4C;
+        const u32 low = g_static_objects_low;
+        const u32 high = g_static_objects_high;
         const u32 next_low = low + 1u;
         const u32 next_high = high + (next_low < low ? 1u : 0u);
-        g_08CE3034 = methods_08CC3288;
-        g_08D75F48 = next_low;
-        g_08D75F4C = next_high;
+        g_static_object_method_table = methods_08CC3288;
+        g_static_objects_low = next_low;
+        g_static_objects_high = next_high;
         if (next_low != construct || next_high != 0u) return methods_08CC3288;
-        const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
+        const Ptr<s8> guard = pointer_cast<s8>(&g_pool_state_is_ready);
         if (*guard != 0) return 0x08D70000u;
         if ((result = static_cast<u32>(cxa_guard_acquire(game, guard))) == 0u) return result;
-        const Ptr<Object_088B5414_object> object = pointer_cast<Object_088B5414_object>(&g_08D75F5C);
-        const u32 list = &g_08D75F68;
+        const Ptr<Object_088B5414_object> object = pointer_cast<Object_088B5414_object>(&g_pool_state);
+        const u32 list = &g_pool_list_sentinel;
         object->f18 = 0x1001u;
         object->fC = list;
         object->f10 = 0u;

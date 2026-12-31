@@ -283,7 +283,7 @@ GT_FUNCTION(0x08B2CA08u, align_block_payload, Word, (Game &game, Ptr<Object_08B2
 // Starts the module whose state is at 0x08D68D00 (the second and third arguments are kept at +0x54 / +0x50): creates its channel
 // (+0x48) and its 0x14-byte object (+0x44). Returns 0, or 1 (no channel), 3 (start failed) or 2 (registration failed).
 GT_FUNCTION(0x08B2D61Cu, start_usb_module, Word, (Game &game, Ptr<u8> name, u32 field_54, u32 field_50)) {
-    constexpr Ptr<Object_08B2D61C_state> state = &g_08D68D00;
+    constexpr Ptr<Object_08B2D61C_state> state = &g_usb_module_state;
     GT_FRAME(0x20u);
     state->f54 = field_54;
     state->f50 = field_50;
@@ -321,8 +321,8 @@ GT_FUNCTION(0x08B2D61Cu, start_usb_module, Word, (Game &game, Ptr<u8> name, u32 
 // Removes the entry that 0x08B2E13C picks from the table of 12-byte records at 0x08D68DC0 (count at 0x08D68D88), moving the later
 // ones down; runs between platform::cpu_suspend_intr and platform::cpu_resume_intr, the second taking what the first returned.
 GT_FUNCTION(0x08B2E55Cu, unregister_thread_stack_range, Void, (Game &game)) {
-    constexpr Ptr<Object_08B2E55C_count_address> count_address = &g_08D68D88;
-    constexpr u32 table = &g_08D68DC0;
+    constexpr Ptr<Object_08B2E55C_count_address> count_address = &g_thread_stack_range_count;
+    constexpr u32 table = &g_thread_stack_range_table;
     u32 saved_state;
     {
         GT_SHARED_FRAME(0x10u);

@@ -57,8 +57,8 @@ GT_FUNCTION(0x0893B6ECu, raise_stored_level, Void, (Game &game, Ptr<Car> owner, 
 // Unpacks the byte settings at 0x08CDE508 + 0x1C5..0x1D7 into the record at 0x08CF35A0: plain values as words,
 // percentages as fractions of 1, and four bytes scaled by the float 0x3E8E38E4.
 GT_FUNCTION(0x0895B454u, unpack_feedback_settings, Void, (Game &game)) {
-    constexpr Ptr<u8> source = pointer_cast<u8>(&g_08CDE508);
-    constexpr Ptr<Object_0895B454_target> target = &g_08CF35A0;
+    constexpr Ptr<u8> source = pointer_cast<u8>(&g_settings_table);
+    constexpr Ptr<Object_0895B454_target> target = &g_slip_feedback_settings;
     const auto byte = [&](u32 offset) { return u32(source[offset]); };
     const auto percent = [&](u32 offset) { return static_cast<float>(byte(offset)) / 100.0f; };
     const float scale = float_of(0x3E8E38E4u);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A4646Cu, define_constant_table, Word, (Game &game, Ptr<Object_08
     local_4 = object;
     Holder_copy(game, &local_C, address_of(local_4));
     Symbol_release(game, &local_0.symbol);
-    for (Ptr<Object_08A4646C_entry> entry = &g_08CDEF40; entry != data_08CDEFA0; ++entry) {
+    for (Ptr<Object_08A4646C_entry> entry = &g_constant_table_entries; entry != data_constant_table_end; ++entry) {
         const Ptr<Object_08808D54> list = local_C;
         if (list == 0u) gt_core_null_object_check(game);
         const u32 name = entry->f0;

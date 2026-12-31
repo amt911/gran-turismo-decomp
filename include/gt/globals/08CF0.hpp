@@ -6,6 +6,6 @@
 
 namespace gt::game {
 
-GT_GLOBAL(Object_0897F128_table, g_08CF0000, 0x08CF0000u);
+GT_GLOBAL(Object_0897F128_table, g_transform_tooltip_table, 0x08CF0000u);
 
 }  // namespace gt::game

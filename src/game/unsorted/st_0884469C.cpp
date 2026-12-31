@@ -21,7 +21,7 @@ namespace {
 
 // Drops the frame's reference to a reference-counted string (text - 0xC is its header); the shared empty string is left alone.
 static void release_string_708(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_string = &g_08D74FD0;
+    constexpr u32 empty_string = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     give(ctx, empty_string);
     if (header == empty_string) return;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x0884469Cu, mGadgetCondition_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08844EF0 on the object held in the global at 0x08CE2C70.
 GT_FUNCTION(0x08845090u, mGadgetCondition_fill_class, Word, (Game &game)) {
-    return mGadgetCondition_register_members(game, g_08CE2C70);
+    return mGadgetCondition_register_members(game, g_mgadgetcondition_class);
 }
 
 // Calls 0x088457A0 with the arguments (1, 0xFFFF).
@@ -55,7 +55,7 @@ GT_FUNCTION(0x088457F0u, mGameCondition_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08845F08 on the object held in the global at 0x08CE2C8C.
 GT_FUNCTION(0x08846070u, mGameCondition_fill_class, Word, (Game &game)) {
-    return mGameCondition_register_members(game, g_08CE2C8C);
+    return mGameCondition_register_members(game, g_mgamecondition_class);
 }
 
 // Calls 0x08846E6C with the arguments (1, 0xFFFF).
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08846EBCu, mRaceParameter_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08847C90 on the object held in the global at 0x08CE2CA8.
 GT_FUNCTION(0x0884838Cu, mRaceParameter_fill_class, Word, (Game &game)) {
-    return mRaceParameter_register_members(game, g_08CE2CA8);
+    return mRaceParameter_register_members(game, g_mraceparameter_class);
 }
 
 // Calls 0x0884C6D4 with the arguments (1, 0xFFFF).
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0884C724u, mCarThin_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x0884CDB8 on the object held in the global at 0x08CE2CC4.
 GT_FUNCTION(0x0884CF6Cu, mCarThin_fill_class, Word, (Game &game)) {
-    return mCarThin_register_members(game, g_08CE2CC4);
+    return mCarThin_register_members(game, g_mcarthin_class);
 }
 
 // Script access (destination, key, count, values) to the settings record 0x0884C868 finds by key. Without values it reads

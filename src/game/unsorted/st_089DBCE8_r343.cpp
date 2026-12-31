@@ -59,14 +59,14 @@ using namespace st_089DBCE8_r343;
 // from +0x128 down to +0xEC (two of each kind per loop) and finishes with 0x0896BC0C.
 GT_FUNCTION(0x089DBCE8u, mImageShape_destroy, Word, (Game &game, Ptr<mImageShape> self)) {
     GT_FRAME(0x30u);
-    self->method_table = methods_08CBC738;
+    self->method_table = methods_of_mImageShape;
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
     const u32 text = self->image_path;
     const u32 header = text - 0xCu;
     // The shared empty string is left alone.
-    if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != &g_empty_string_sentinel && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, header);
     }
     for (u32 cursor = self + 0x128u; cursor != self + 0x110u; cursor -= 0xCu) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08C15F9C> end = vector->end;
     const Ptr<Object_08C15F9C> begin = vector->begin;
     if (signed_of(end - begin) >> 4 == 0) {
-        const u32 capacity = vector->capacity;
+        const u32 capacity = vector->f8;
         if (end == capacity) {
             insert_element_into_vector(game, vector, end, record);
             return;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
         z = x;
         w = y;
     }
-    const u32 capacity = vector->capacity;
+    const u32 capacity = vector->f8;
     local_0.x = x;
     local_0.y = y;
     local_0.z = z;

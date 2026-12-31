@@ -29,7 +29,7 @@ using namespace st_088A9464;
 GT_FUNCTION(0x088A9464u, Class_08CC2CB8_get_model_code_or_default, Word, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Object_088A5928> object = self->car_parameters;
     if (object == 0u) {
-        return data_08C89CDC;
+        return data_default_model_code;
     }
     return get_selected_model_code_2(game, object);
 }

@@ -56,7 +56,7 @@ GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 source)) {
 GT_FUNCTION(0x088180BCu, mCalendar_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mCalendar_take_or_empty(game, self, argument_value);
 }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088187ACu, MCalendar_dayToWeekDay, Word, (Game &game, u32 out, u32
         if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
         return gt_core_holder_destroy(game, &local_4);
     }
-    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_empty_holder);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
     GT_FRAME(0x70u);
     if (count <= 0) {
         GT_LOCAL(u32, empty, 8u);
-        Holder_copy_2(game, address_of(empty), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(empty), &g_empty_holder);
         if (out != address_of(empty)) gt_core_holder_reset(game, out, empty);
         gt_core_holder_destroy(game, &empty);
         return;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
         gt_core_holder_destroy(game, text);
         const u32 data = word(game, name_string);
         const u32 rep = data - 12u;
-        if (rep != &g_08D74FD0) {
+        if (rep != &g_empty_string_sentinel) {
             if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
                 String_free_block(game, rep);
             }
@@ -165,10 +165,10 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
     const u32 text_holder = record->fC;
     if (text_holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, text_holder, 0xCu, {frame.at(0x14u), text_holder});
-    const u32 text_result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CE2A9C), word(game, frame.at(0x14u)), 0u);
+    const u32 text_result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_mcalendar_run_course_event_map), word(game, frame.at(0x14u)), 0u);
     const u32 text = word(game, frame.at(0x14u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 left = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
         if (signed_of(left) <= 0) String_free_block(game, header);
     }
@@ -203,21 +203,21 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
 GT_FUNCTION(0x0881A5B4u, mCalendar_construct, Void, (Game &game, Ptr<mCalendar> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = methods_08CBE1F0;
+    self->f0 = methods_of_mCalendar;
     const Ptr<Object_0881A5B4_member> member = static_cast<u32>(operator_new(game, 0x39E4u));
     Class_08CBE300_construct(game, address_of(member->f4));
     const Ptr<Object_0881A5B4_slot> slot = address_of(self->f14);
     slot->f0 = member;
-    const Ptr<s8> guard = &g_08D75118;
+    const Ptr<s8> guard = &g_calendar_is_ready;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (acquired != 0u) {
-            g_08D75120 = methods_08CBE310;
+            g_calendar_methods = methods_08CBE310;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
-    slot->f4 = &g_08D75120;
+    slot->f4 = &g_calendar_methods;
 }
 
 // Holders made by a builder (build_and_assign): assign_new_calendar_object (mCalendar_new_object_for(local, 0)), adhoc_init_0049D4_load_map_and_array (load_map_and_array_from_xml(local,
@@ -252,7 +252,7 @@ GT_FUNCTION(0x0881A708u, mCalendar_new_object_for_2, Word, (Game &game, Ptr<u32>
 }
 
 GT_FUNCTION(0x0881A768u, mCarCollection_the_class, Word, (Game &game)) {
-    return g_08CE2AC0;
+    return g_mcarcollection_class;
 }
 
 GT_FUNCTION(0x0881A774u, free_member_buffer, Void, (Game &game, Ptr<Object_0881A774> value)) {
@@ -334,13 +334,13 @@ GT_FUNCTION(0x0881AF28u, CarCollection_get_favorite_size, Word, (Game &)) {
 GT_FUNCTION(0x0881B030u, mCarCollection_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2AC0 = result;
+    g_mcarcollection_class = result;
     return result;
 }
 
 GT_FUNCTION(0x0881B054u, mCarCollection_forget_class, Word, (Game &game)) {
-    g_08CE2AC0 = 0u;
-    return ((data_08CEAAC0) & 0xFFFF0000u);
+    g_mcarcollection_class = 0u;
+    return ((data_car_collection_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0881B060u, mCarCollection_holder_class, Word, (Game &game)) {
@@ -352,7 +352,7 @@ GT_FUNCTION(0x0881B068u, func_0881B068, Word, (Game &game, Ptr<Object_0881B068> 
 }
 
 GT_FUNCTION(0x0881B070u, func_0881B070, Word, (Game &game)) {
-    return g_08CDF7C4;
+    return g_named_entry_kind_0b;
 }
 
 GT_FUNCTION(0x0881B07Cu, mCarCollection_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -361,7 +361,7 @@ GT_FUNCTION(0x0881B07Cu, mCarCollection_enlist_class, Word, (Game &game, u32 pha
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2AAC, text_08C98F04, 0x1Cu, 0x0881B030u, 0x0881C890u, 0x0881B054u);
+        return ClassRecord_enlist(game, &g_car_collection_class_record, text_08C98F04, 0x1Cu, 0x0881B030u, 0x0881C890u, 0x0881B054u);
     }
     return 0xFFFFu;
 }
@@ -411,7 +411,7 @@ GT_FUNCTION(0x0881BCECu, mCarCollection_take_or_empty, Word, (Game &game, Ptr<u3
 }
 
 GT_FUNCTION(0x0881BD98u, mCarCollection_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mCarCollection_take_or_empty(game, out, source);
 }
 
@@ -433,7 +433,7 @@ GT_FUNCTION(0x0881BE7Cu, initialize_car_collection_entry_table, Void, (Game &gam
 GT_FUNCTION(0x0881BF1Cu, mCarCollection_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mCarCollection_take_or_empty(game, self, argument_value);
 }

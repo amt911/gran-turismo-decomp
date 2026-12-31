@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AEAB24u, copy_token_bounded, Word, (Game &game, Ptr<s8> source, 
         const s32 room = signed_of(limit - 1u);
         do {
             if (in_set(abort_set, c)) {
-                source = pointer_cast<s8>(table_08C91D1C);
+                source = pointer_cast<s8>(table_script_default_token);
                 break;
             }
             if (in_set(end_set, *source)) {
@@ -201,13 +201,13 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
     u32 mask;
     if (local_4 != 0u) {
         mask = sound::mix(game, local_0);
-        if (static_cast<s32>(mask) < 0 && (g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x664u, text_08C920DC);
+        if (static_cast<s32>(mask) < 0 && (g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91F50, 0x664u, text_08C920DC);
         }
     } else {
         mask = sound::mix_over(game, local_0, 0x1000u, 0x1000u);
-        if (static_cast<s32>(mask) < 0 && (g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x66Bu, text_08C920F0);
+        if (static_cast<s32>(mask) < 0 && (g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91F50, 0x66Bu, text_08C920F0);
         }
     }
     const u32 bits = sound::ended_voices(game);

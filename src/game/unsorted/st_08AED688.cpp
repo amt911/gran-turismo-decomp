@@ -61,8 +61,8 @@ GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_0
             }
         }
         if (moved == length) return;
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xC28u, text_08C92524, path, moved);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91F50, 0xC28u, text_08C92524, path, moved);
         }
         bool reopened = false;
         if (signed_of(moved) < 0) {
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_0
                 const u32 old_handle = handle_slot->f0;
                 handle_slot->f0 = 0xFFFFFFFFu;
                 open_file_with_retry(game, path, address_of(handle_slot->f0), frame.at(0u), stop);
-                if ((g_08CDFB3C->f0 & 4u) != 0u) {
+                if ((g_log_flags->f0 & 4u) != 0u) {
                     print_formatted_message(game, text_08C92510, old_handle, u32(handle_slot->f0));
                 }
                 reopened = true;
@@ -89,12 +89,12 @@ GT_FUNCTION(0x08AEE934u, read_file_with_retry_2, Void, (Game &game, Ptr<Object_0
 // 0x08AD8C18, and the handles from platform::create_semaphore / platform::create_event_flag go to 0x08D42008/0x08D4200C. Returns 1, or on any failure
 // calls 0x08AEFF5C (after logging through 0x08AD83B8 when bit 0 of 0x08CDFB3C is set) and returns 0.
 GT_FUNCTION(0x08AEFE28u, initialize_channels, Word, (Game &game, Ptr<s8> cursor)) {
-    constexpr u32 kCount = &g_08D42014;
-    constexpr u32 kBlock = &g_08D42010;
-    constexpr u32 kFirstHandle = &g_08D42008;
-    constexpr u32 kSecondHandle = &g_08D4200C;
-    constexpr u32 kFirstHead = &g_08D42018;
-    constexpr u32 kSecondHead = &g_08D42028;
+    constexpr u32 kCount = &g_active_record_count;
+    constexpr u32 kBlock = &g_active_record_block;
+    constexpr u32 kFirstHandle = &g_channel_semaphore;
+    constexpr u32 kSecondHandle = &g_channel_event_flag;
+    constexpr u32 kFirstHead = &g_channel_list_head;
+    constexpr u32 kSecondHead = &g_channel_free_list;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     get_string_or_default_3(game, cursor, text_08C925D4, kCount, 2u);
@@ -117,14 +117,14 @@ GT_FUNCTION(0x08AEFE28u, initialize_channels, Word, (Game &game, Ptr<s8> cursor)
     const s32 first = platform::create_semaphore(game, text_08C925E4, 0u, 1, 1, 0u);
     put(game, kFirstHandle, first);
     if (first < 0) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
+        if ((g_log_flags->f0 & 1u) != 0u) log_formatted_message(game, g_logger->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
         shut_down_channels(game);
         return 0u;
     }
     const s32 second = platform::create_event_flag(game, text_08C925F0, 0x200u, 0u, 0u);
     put(game, kSecondHandle, second);
     if (second < 0) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
+        if ((g_log_flags->f0 & 1u) != 0u) log_formatted_message(game, g_logger->f0, text_08C91F50, 0xF3Bu, text_08C925FC);
         shut_down_channels(game);
         return 0u;
     }

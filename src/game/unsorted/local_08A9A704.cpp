@@ -16,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 scratch) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -27,14 +27,14 @@ void release(Game &game, u32 string, u32 scratch) {
 } // namespace
 
 GT_FUNCTION(0x08A9A704u, hArray_to_string, Word, (Game &game, Ptr<hArray> output, Ptr<Object_08A9A704_1> list)) {
-    constexpr u32 kLiteralHead = table_08CB23D4;
+    constexpr u32 kLiteralHead = table_array_literal_head;
     constexpr u32 kLiteralCount = text_08CB23D8;
-    constexpr u32 kLiteralOpen = table_08CB23DC;
-    constexpr u32 kLiteralSeparator = table_08CB23E0;
+    constexpr u32 kLiteralOpen = table_array_literal_open;
+    constexpr u32 kLiteralSeparator = table_array_literal_separator;
     constexpr u32 kLiteralNull = text_08CB23E4;
     constexpr u32 kLiteralLong = text_08CB23E8;
-    constexpr u32 kLiteralClose = table_08CB23F0;
-    constexpr u32 kLiteralEnd = table_08CB23F4;
+    constexpr u32 kLiteralClose = table_array_literal_close;
+    constexpr u32 kLiteralEnd = table_array_literal_end;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 8u);
     const u32 temporary = frame.at(4u);

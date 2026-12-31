@@ -32,8 +32,8 @@ namespace {
 // string 0x08D74FD0 is left alone. scratch is the stack byte the deallocation call receives.
 static void release_string_360(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 record = characters - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (record == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (record == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {record, scratch});
     }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A24D04u, construct_engine_sound_member, Void, (Game &game, Ptr<O
     const Ptr<Object_08911ED8_2> second_link = address_of(self->second_link);
     Class_08CD5F28_construct(game, first_link);
     Class_08CD5F28_construct(game, second_link);
-    const u32 vtable = &g_08D74FDC;
+    const u32 vtable = &g_empty_string_table;
     self->second_method_table = vtable;
     self->f88 = 1.0f;
     self->f58 = 0u;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A25428u, MUnit_SetUnitSystemByLanguage, Void, (Game &game, u32, 
     const Ptr<u8> name = func_08A6BFFC(game, owner);
     const u32 language = UnitSystem_get_language_index(game, name);
     gt_core_holder_destroy(game, &local_0);
-    UnitSystem_set_unit_system_by_language(game, &g_08D6950C, language);
+    UnitSystem_set_unit_system_by_language(game, &g_unit_system, language);
 }
 
 // Stores in the holder of argument 0 the value made from the string table (0x08CDEBF8) entry that the word at 0x08D6950C
@@ -156,8 +156,8 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 8u);
-    const u32 index = g_08D6950C->f0;
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08CDEBF8[index], frame.at(1u));
+    const u32 index = g_unit_system->f0;
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_velocity_unit_keywords[index], frame.at(1u));
     StringObject_make(game, &value, &text);
     if (self != address_of(value)) gt_core_holder_reset(game, self, value);
     gt_core_holder_destroy(game, &value);
@@ -168,9 +168,9 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
 // and phase 0 tail-calls 0x08A26DA8, both on 0x08CF64FC.
 GT_FUNCTION(0x08A26E3Cu, run_static_init_or_fini, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return construct_static_light_mutex(game, &g_08CF64FC);
+        if (priority == 0xFFFFu) return construct_static_light_mutex(game, &g_system_patch_worker);
     } else if (phase == 0u) {
-        if (priority == 0xFFFFu) return func_08A26DA8(game, &g_08CF64FC);
+        if (priority == 0xFFFFu) return func_08A26DA8(game, &g_system_patch_worker);
     }
     return 0xFFFFu;
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A29688u, dispatch_script_static_objects, Word, (Game &game, u32 
 GT_FUNCTION(0x08A29A4Cu, MSystemConfiguration_GetDisplayResolution, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_empty_holder);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

@@ -30,7 +30,7 @@ void convert_slot_value(Game &game, u32 target, u32 count, u32 holder, u32 error
     call_address(game, 0x08A5B9ECu, {address_of(local_4)});
     const u32 data = word(game, frame.at(8u));
     const u32 representation = data - 0xCu;
-    if (representation == &g_08D74FD0) return;
+    if (representation == &g_empty_string_sentinel) return;
     const s32 remaining = static_cast<s32>(call_address(game, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}).v0);
     if (remaining <= 0) call_address(game, 0x08B8542Cu, {representation, frame.at(0u)});
 }

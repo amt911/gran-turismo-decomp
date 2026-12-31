@@ -28,7 +28,7 @@ GT_FUNCTION(0x0883520Cu, mRaceFadeActor_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x088357A0 with a0 = the word at 0x08CE2BA8 (v0 holds the address 0x08CE0000).
 GT_FUNCTION(0x08835928u, mRaceFadeActor_fill_class, Word, (Game &game)) {
-    return mRaceFadeActor_register_members(game, g_08CE2BA8);
+    return mRaceFadeActor_register_members(game, g_mracefadeactor_class);
 }
 
 // Tail-calls 0x088359E8 with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08835A94u, mRaceSound_enlist_at_start, Void, (Game &game)) {
 
 // Tail-calls 0x08836544 with a0 = the word at 0x08CE2BC4 (v0 holds the address 0x08CE0000).
 GT_FUNCTION(0x08836838u, mRaceSound_fill_class, Word, (Game &game)) {
-    return mRaceSound_register_members(game, g_08CE2BC4);
+    return mRaceSound_register_members(game, g_mracesound_class);
 }
 
 // Dispatches on a0: 1..7 (a0 - 1 unsigned below 7) calls 0x08B18A08 with a0 - 1, 8..15 calls 0x08B18A18 with a0 - 8,
@@ -56,7 +56,7 @@ GT_FUNCTION(0x088374A8u, get_object_by_selector, Word, (Game &game, u32 selector
     } else {
         answer = (result = func_08B18A28(game, selector));
     }
-    if (answer == 0u) return g_08CDC60C;
+    if (answer == 0u) return g_object_selector_fallback;
     return result;
 }
 
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08837568u, mController_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08837BEC with a0 = the word at 0x08CE2BF8 (v0 holds the address 0x08CE0000).
 GT_FUNCTION(0x08837DA4u, mController_fill_class, Word, (Game &game)) {
-    return mController_register_members(game, g_08CE2BF8);
+    return mController_register_members(game, g_mcontroller_class);
 }
 
 // a0 = an object, a1 = pointer to a holder word, a2 = a parameter. a0's virtual slot +0x10(a0, a2) gives an object whose
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                 gt_core_holder_destroy(game, &local_24);
                 // Release the conversion text at sp + 0x20 (flag byte at sp + 2).
                 const u32 text = local_20;
-                if (text - 0xCu != &g_08D74FD0) {
+                if (text - 0xCu != &g_empty_string_sentinel) {
                     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
                         String_free_block(game, text - 0xCu);
                     }
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                     call_pointer(game, first_slot, {frame.at(0x38u), first_holder, address_of(local_1C)});
                     gt_core_holder_destroy(game, &local_1C);
                     const u32 first_text = local_18;
-                    if (first_text - 0xCu != &g_08D74FD0) {
+                    if (first_text - 0xCu != &g_empty_string_sentinel) {
                         if (signed_of(exchange_and_add(game, first_text - 4u, 0xFFFFFFFFu)) <= 0) {
                             String_free_block(game, first_text - 0xCu);
                         }
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u
                     call_pointer(game, again_slot, {address_of(local_34), again, address_of(local_10)});
                     gt_core_holder_destroy(game, &local_10);
                     const u32 again_text = local_C;
-                    if (again_text - 0xCu != &g_08D74FD0) {
+                    if (again_text - 0xCu != &g_empty_string_sentinel) {
                         if (signed_of(exchange_and_add(game, again_text - 4u, 0xFFFFFFFFu)) <= 0) {
                             String_free_block(game, again_text - 0xCu);
                         }
@@ -280,7 +280,7 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
                 const Ptr<u8> name = get_object_by_selector(game, record->f0);
                 if (gt_libc_strcmp(game, name, local_C) != 0u) continue;
                 const Ptr<Object_08838990_bytes> bytes = flag != 0u ? address_of(record->f10) : address_of(record->f4);
-                const Ptr<u16> source = flag != 0u ? data_08CDC610.address : data_08CDC614.address;
+                const Ptr<u16> source = flag != 0u ? data_mcontroller_declare_true_source.address : data_mcontroller_declare_false_source.address;
                 const u32 grow = flag != 0u ? 0x08B8D028u : 0x08B8D1C8u;
                 bool found_byte = false;
                 for (Ptr<Object_08838990_at_> at = bytes->f0; at != bytes->f4; ++at) {
@@ -315,14 +315,14 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
     gt_core_holder_destroy(game, &result);
     // Release the string at sp + 0x10 (flag byte at sp + 1).
     const u32 text2 = word(game, frame.at(0x10u));
-    if (text2 - 0xCu != &g_08D74FD0) {
+    if (text2 - 0xCu != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text2 - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, text2 - 0xCu);
         }
     }
     // Release the string at sp + 0xC (flag byte at sp + 0).
     const u32 text1 = local_C;
-    if (text1 - 0xCu != &g_08D74FD0) {
+    if (text1 - 0xCu != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text1 - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, text1 - 0xCu);
         }
@@ -336,7 +336,7 @@ GT_FUNCTION(0x08838E1Cu, mRaceSpec_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08839D78 with a0 = the word at 0x08CE2C14 (v0 holds the address 0x08CE0000).
 GT_FUNCTION(0x08839FD0u, mRaceSpec_fill_class, Word, (Game &game)) {
-    return mRaceSpec_register_members(game, g_08CE2C14);
+    return mRaceSpec_register_members(game, g_mracespec_class);
 }
 
 } // namespace gt::game

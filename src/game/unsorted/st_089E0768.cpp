@@ -166,7 +166,7 @@ GT_FUNCTION(0x089E0768u, draw_textured_quad_2, Void,
 // Resets the object (a0; a1 is passed on to its builders): empties the vectors at +0x168 and +0x174, runs two builders with
 // temporary strings, reloads the strings at +0x184/+0x188/+0x18C and releases a string made from object+0x1E0.
 GT_FUNCTION(0x089E9F90u, mIconBox_reset_contents, Void, (Game &game, Ptr<mIconBox> object, Ptr<Object_08809BB0_1> extra)) {
-    constexpr u32 source_text = &g_08CF6ED8;
+    constexpr u32 source_text = &g_empty_holder;
     GT_FRAME(0x60u);
     mScrollable_reset_tree_and_holders(game, object, extra);
     const u32 field_19C = word(game, object + 0x19Cu);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x089E9F90u, mIconBox_reset_contents, Void, (Game &game, Ptr<mIconBo
         gt_core_holder_destroy(game, temporary);
     }
 
-    constexpr u32 empty_cell = &g_08D74FD0;
+    constexpr u32 empty_cell = &g_empty_string_sentinel;
     put(game, frame.at(4u), empty_cell + 0xCu);
     swap_strings(game, frame.at(4u), address_of(object->text));
     const u32 text = word(game, frame.at(4u));
@@ -237,7 +237,7 @@ GT_FUNCTION(0x089FB3A4u, resize_vector_and_clear_tree, Word, (Game &game, u32 si
 // 0x08CCD990 and releases the record's string (unless it is the empty one, when exchange_and_add(text-4, -1) is not
 // positive, String_free_block(rep, &record) frees it).
 GT_FUNCTION(0x08A0A398u, mColorFace_load_round, Void, (Game &game, u32 self, Ptr<u32> object)) {
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     const u32 record = frame.at(4u);
     put(game, record, methods_08CCD9F0);

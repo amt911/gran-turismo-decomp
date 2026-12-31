@@ -449,16 +449,16 @@ GT_FUNCTION(0x0893D6A4u, map_input_through_curve, Float, (Game &game, Ptr<Object
             base = 1.0f;
         }
         const float plain = negative_knee_output + hot::psp_mul(a20, curve(base - a18));
-        if (static_cast<u8>(g_08CF2A48) == 0u) {
+        if (static_cast<u8>(g_mapping_enabled) == 0u) {
             result = plain;
         } else {
             const u32 offset = index * 4u;
-            const float entry = float_at(game, table_08CF2A40 + offset);
+            const float entry = float_at(game, table_curve_entry_scaled + offset);
             const float edge = -entry;
             if (!(edge < shaped)) {
                 result = plain;
             } else {
-                const float weight = float_at(game, table_08CF2A38 + offset);
+                const float weight = float_at(game, table_curve_weight_divided + offset);
                 const float scaled = hot::psp_mul(hot::psp_mul(negative_knee_output + hot::psp_mul(a20, curve(entry - a18)), hot::psp_mul(shaped, shaped)) /
                                                  hot::psp_mul(edge, edge),
                                              weight);
@@ -468,15 +468,15 @@ GT_FUNCTION(0x0893D6A4u, map_input_through_curve, Float, (Game &game, Ptr<Object
     } else {
         const float shaped = 1.0f < input ? 1.0f : input;
         const float plain = -positive_knee_output - hot::psp_mul(a30, curve(shaped - a28));
-        if (static_cast<u8>(g_08CF2A48) == 0u) {
+        if (static_cast<u8>(g_mapping_enabled) == 0u) {
             result = plain;
         } else {
             const u32 offset = index * 4u;
-            const float edge = float_at(game, table_08CF2A30 + offset);
+            const float edge = float_at(game, table_curve_edge_scaled_second + offset);
             if (!(shaped < edge)) {
                 result = plain;
             } else {
-                const float weight = float_at(game, table_08CF2A28 + offset);
+                const float weight = float_at(game, table_curve_weight_divided_second + offset);
                 const float scaled = hot::psp_mul(hot::psp_mul(-positive_knee_output - hot::psp_mul(a30, curve(edge - a28)), hot::psp_mul(shaped, shaped)) /
                                                  hot::psp_mul(edge, edge),
                                              weight);
@@ -623,7 +623,7 @@ GT_FUNCTION(0x0893D9ACu, update_suspension, Void, (Game &game, Ptr<Car> car)) {
         }
         roll[axle_index] = difference;
     }
-    const Ptr<u8> mode_address = table_08CDE68D;
+    const Ptr<u8> mode_address = table_suspension_modes;
     float pitch = 0.0f;
     if (*mode_address == 0u) pitch = hot::psp_mul(state->height_track_ratio, -constants->lateral_acceleration);
     const float yaw = hot::psp_mul(constants->f6A4, state->pitch);

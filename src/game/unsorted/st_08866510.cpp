@@ -46,7 +46,7 @@ using namespace st_08866510;
 // (a, -, record, source, outputs): under the lock 0x08CE2DCC resolves `a` in `record`; with the flag +8 the source's value is
 // refined into both outputs (48 bytes apart) when +9 is set; with only +9 a fresh local resolves it, and each output takes the chained result.
 GT_FUNCTION(0x08866510u, load_parameters_from_record_2, Void, (Game &game, Ptr<Object_08866510> a, u32, Ptr<Object_08866510_2> record, Ptr<Object_08866510_3> source, Ptr<Object_08866510_4> outputs)) {
-    constexpr u32 kLock = &g_08CE2DCC;
+    constexpr u32 kLock = &g_car_parameter_record_mutex;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, kLock);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x0887871Cu, set_named_item_parameter_command, Void, (Game &game, Pt
     }
     const u32 data = word(game, frame.at(4u));
     const u32 block = data - 0xCu;
-    const u32 sentinel = data_08D75298;
+    const u32 sentinel = data_shared_empty_cell;
     if (block != sentinel) {
         if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             free_memory_3(game, block);

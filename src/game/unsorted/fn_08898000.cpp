@@ -514,10 +514,10 @@ GT_FUNCTION(0x08899DDCu, init_static_floats, Word, (Game &game, u32 phase, u32 p
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    g_08CE2FEC = 1.0f;
-    g_08CE2FE0 = 5.0f;
-    bits(g_08CE2FE4) = 0x3E19999Au;
-    g_08CE2FE8 = 1.0f;
+    g_lit_list_scale_b = 1.0f;
+    g_small_on_screen_scale = 5.0f;
+    bits(g_depth_offset_scale) = 0x3E19999Au;
+    g_lit_list_scale_a = 1.0f;
     return 0xFFFFu;
 }
 
@@ -894,7 +894,7 @@ GT_FUNCTION(0x0889BAB0u, Class_08CC2378_draw_car_model, Word, (Game &game, Ptr<O
     const float depth = compute_projected_ratio(game, &plane, point, pointer_cast<Object_08AF52E4_2>(&projection));
     const u32 matrix = frame.at(0xD8u);
     if (0.0f < depth && !(plane.y == 0.0f)) {
-        render::set_depth_offset(game, psp_mul(-depth, g_08CE2FE4));
+        render::set_depth_offset(game, psp_mul(-depth, g_depth_offset_scale));
         if (!(tint_level == 0.0f)) {
             render::push_matrix(game);
             render::translate(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
@@ -909,7 +909,7 @@ GT_FUNCTION(0x0889BAB0u, Class_08CC2378_draw_car_model, Word, (Game &game, Ptr<O
         }
         render::push_matrix(game);
         render::translate(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
-        for (u32 offset = 0u; offset < 0x40u; offset += 4u) put(game, matrix + offset, word(game, data_08CDD0C0 + offset));
+        for (u32 offset = 0u; offset < 0x40u; offset += 4u) put(game, matrix + offset, word(game, data_car_model_matrix + offset));
         const float height = plane.y;
         put_float(game, frame.at(0x10Cu), -plane.w / height);
         put_float(game, frame.at(0xDCu), -plane.x / height);

@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AD44B4u, refresh_cached_record_state, Word, (Game &game, Ptr<Obj
 // off only 0x08AD98F0 runs, and a full ring reports through 0x08AD83B8 when the flag at 0x08CDFB3C is set.
 GT_FUNCTION(0x08AD9A04u, push_queue_entry, Void, (Game &game, u32 index, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x10u);
-    constexpr u32 kTable = &g_08D405D0;
+    constexpr u32 kTable = &g_sound_system_state;
     const Ptr<Object_08AD9A04_ring> ring = word(game, kTable + 0x18u) + index * 16u;
     const u32 enabled = word(game, kTable + 0xCu);
     if (enabled == 0u) {
@@ -81,8 +81,8 @@ GT_FUNCTION(0x08AD9A04u, push_queue_entry, Void, (Game &game, u32 index, u32 fir
         return;
     }
     if (!(signed_of(ring->f4) < s32_at(game, kTable + 0x1Cu))) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u)
-            log_formatted_message(game, g_08CDFB40->f0, text_08C9085C, 0x58Cu, text_08C90A34);
+        if ((g_log_flags->f0 & 1u) != 0u)
+            log_formatted_message(game, g_logger->f0, text_08C9085C, 0x58Cu, text_08C90A34);
         return;
     }
     const Ptr<Object_08AD9A04_slot> slot = ring->f0 + ring->f8 * 16u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AD9A04u, push_queue_entry, Void, (Game &game, u32 index, u32 fir
 // object are cleared with guest::memset.
 GT_FUNCTION(0x08AE2EB4u, release_and_clear_object, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE2EB4_object> object = pointer_cast<Object_08AE2EB4_object>(&g_08D40930);
+    const Ptr<Object_08AE2EB4_object> object = pointer_cast<Object_08AE2EB4_object>(&g_voice_system);
     if (object->f0 != 0u) {
         call_hook_if_non_null(game, object->f24);
         call_hook_if_non_null(game, object->f3C);

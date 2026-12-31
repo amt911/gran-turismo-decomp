@@ -175,7 +175,7 @@ GT_FUNCTION(0x08918CDCu, interpolate_values_by_key, Void, (Game &game, Ptr<float
         for (u32 i = 0u; i < count; ++i) {
             const u32 entry = list[i];
             if (entry != 0u) {
-                const float value = interpolate_by_key(game, entry, g_08CF212C, fill);
+                const float value = interpolate_by_key(game, entry, g_interpolation_flag, fill);
                 out[i] = value;
             }
         }

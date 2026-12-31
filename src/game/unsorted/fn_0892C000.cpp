@@ -81,34 +81,34 @@ GT_FUNCTION(0x0892C810u, is_record_flag_set, Word, (Game &game, Ptr<u8> self, Pt
 
 // SpecDB_get_tuner_id with other constants:
 GT_FUNCTION(0x0892C86Cu, func_0892C86C, Word, (Game &game, Ptr<u8> name)) {
-    return get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CF2960), name, 0xFFFFFFFFu);
+    return get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_keyed_value_entry_list), name, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x0892C880u, func_0892C880, Word, (Game &game, u32 key)) {
-    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF2960), key);
+    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_keyed_value_entry_list), key);
 }
 
 GT_FUNCTION(0x0892C890u, SpecDB_get_maker_size, Word, (Game &game, Ptr<u32> size)) {
     *size = 0x60u;
-    return data_08C8AE9C;
+    return data_maker_size;
 }
 
 // 0x0892C8A4 (name): tail call get_value_or_default(0x08CF2958, name, -1).
 GT_FUNCTION(0x0892C8A4u, SpecDB_get_tuner_id, Word, (Game &game, Ptr<u8> name)) {
-    return get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CF2958), name, 0xFFFFFFFFu);
+    return get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_tuner_id_entry_list), name, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x0892C8C8u, SpecDB_get_tuner_size, Word, (Game &game, Ptr<u32> size)) {
     *size = 0x72u;
-    return data_08C8AB0C;
+    return data_tuner_size;
 }
 
 GT_FUNCTION(0x0892C950u, func_0892C950, Word, (Game &game, Ptr<u8> name)) {
-    return get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CF2950), name, 0xFFFFFFFFu);
+    return get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_named_key_entry_list), name, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x0892C964u, func_0892C964, Word, (Game &game, u32 key)) {
-    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF2950), key);
+    return find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_named_key_entry_list), key);
 }
 
 // Static constructor: registers three static objects.
@@ -117,10 +117,10 @@ GT_FUNCTION(0x0892C974u, init_static_entry_lists, Word, (Game &game, u32 initial
         GT_FRAME(0x10u);
         if (initialize != 1u) return 1u;
         if (priority != 0xFFFFu) return 0xFFFFu;
-        set_entries_and_count_2(game, &g_08CF2960, data_08C8AE9C);
-        set_entries_and_count_2(game, &g_08CF2958, data_08C8AB0C);
+        set_entries_and_count_2(game, &g_keyed_value_entry_list, data_maker_size);
+        set_entries_and_count_2(game, &g_tuner_id_entry_list, data_tuner_size);
     }
-    return set_entries_and_count_2(game, &g_08CF2950, data_08C8AAA4);
+    return set_entries_and_count_2(game, &g_named_key_entry_list, data_named_key_entries);
 }
 
 // copy_three_section_bytes(source, out, buffer): one of build_parameters_from_spec's section parsers: copies 3 fields of the loaded section into `out` (a leaf).

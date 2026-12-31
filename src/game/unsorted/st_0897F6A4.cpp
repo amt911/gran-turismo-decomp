@@ -32,8 +32,8 @@ using namespace structured;
 // object + 0x1E4, compares it with the list head's entry (0x08B36170), releases the temporary and unlocks; a non-zero
 // comparison calls 0x0897E2E0(object).
 GT_FUNCTION(0x0897F6A4u, append_queued_text, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897F6A4_1> holder)) {
-    constexpr u32 kLock = &g_08CF4100;
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kLock = &g_tooltip_text_mutex;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     GT_FRAME(0x40u);
     const Ptr<Object_089613A8> list = self + 0x1E4u;
 
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
 GT_FUNCTION(0x089D4968u, mListBox_load_magnify_ratio, Void, (Game &game, Ptr<mListBox> self, Ptr<Object_089D4968_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
-    put(game, frame.at(0xCu), &g_08D74FDC);
+    put(game, frame.at(0xCu), &g_empty_string_table);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(local_4));
     put(game, frame.at(8u), methods_08CCD9F0);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089D4968u, mListBox_load_magnify_ratio, Void, (Game &game, Ptr<mLi
     const u32 cell = word(game, frame.at(0xCu));
     put(game, frame.at(8u), methods_08CCD990);
     const u32 text = cell - 0xCu;
-    if (text != &g_08D74FD0) {
+    if (text != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, text);
         }

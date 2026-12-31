@@ -53,8 +53,8 @@ GT_FUNCTION(0x08A1AAB8u, Class_08CD0698_update_current_with_time, Word, (Game &g
     const Ptr<Object_08A1AAB8_object> object = get_value_locked(game, self);
     if (object == 0u) return 0u;
     if (query_exit_game_flag(game) != 0u) return 0x08D00000u;
-    const Ptr<Object_08A1AAB8_block> block = g_08CFFAAC;
-    const u32 skip = g_08CFFB70;
+    const Ptr<Object_08A1AAB8_block> block = g_global_manager;
+    const u32 skip = g_notify_disabled;
     const float ticks = static_cast<float>(block->fF0);
     const float seconds = psp_mul(ticks, float_of(0x358637BDu));
     if (skip == 0u) call_virtual(game, object, 0x11Cu, {object}, {seconds});
@@ -70,19 +70,19 @@ GT_FUNCTION(0x08B12490u, init_or_destroy_globals_3, Word, (Game &game, u32 const
     GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        LightMutex_create(game, &g_08D477F0);
+        LightMutex_create(game, &g_file_request_mutex);
         Class_08CD7EB0_construct(game, pointer_cast<Object_08C4C920>(&g_08D477D4), data_08D47554, 0x280u, 0x14u);
-        Class_08CB6AC8_construct(game, &g_08D47540, text_08CB4B60, table_08D47500);
+        Class_08CB6AC8_construct(game, &g_save_key_block_object, text_08CB4B60, table_save_key_block);
         frame.close();
         return Class_08CB6AF8_construct(game, &g_08D474C0, text_08CB4B74, 0x40u);
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     Class_08CB6AF8_destroy(game, &g_08D474C0);
-    Class_08CB6AC8_destroy(game, &g_08D47540);
+    Class_08CB6AC8_destroy(game, &g_save_key_block_object);
     Class_08CD7EB0_destroy(game, pointer_cast<Object_08C4C920>(&g_08D477D4));
     frame.close();
-    return LightMutex_delete_mutex(game, &g_08D477F0);
+    return LightMutex_delete_mutex(game, &g_file_request_mutex);
 }
 
 // Closes the thread handle at self+0xC (nothing when negative) under the heap lock, allocating the 0x4C00 block at self+0x964C

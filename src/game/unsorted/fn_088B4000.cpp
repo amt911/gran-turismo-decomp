@@ -97,7 +97,7 @@ GT_FUNCTION(0x088B42C8u, allocate_byte_and_bit_tables, Void, (Game &game, Ptr<Ob
 
 // Batch 165 rows (tools.family_rows).
 GT_FUNCTION(0x088B4384u, func_088B4384, Word, (Game &)) {
-    return &g_08CE3034;
+    return &g_static_object_method_table;
 }
 
 GT_FUNCTION(0x088B4390u, func_088B4390, Word, (Game &)) {

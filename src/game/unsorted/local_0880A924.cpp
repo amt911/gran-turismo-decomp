@@ -52,7 +52,7 @@ u32 named_member_refresh(Game &game, u32 self, u32 name, u32 (*getter)(Game &), 
     call_address(game, method, {self, string});
     const u32 chars = word(game, string);
     const u32 rep = chars - 12u;
-    if (rep != &g_08D74FD0) {  // not the shared empty string
+    if (rep != &g_empty_string_sentinel) {  // not the shared empty string
         const u32 old_count = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(old_count) <= 0) String_free_block(game, rep);
     }
@@ -61,7 +61,7 @@ u32 named_member_refresh(Game &game, u32 self, u32 name, u32 (*getter)(Game &), 
     const u32 old_object = word(game, self + 0x38u);
     if (old_object != 0u) gt_core_object_release_weak(game, old_object);
     put(game, self + 0x38u, object);
-    return register_method_by_symbol(game, self, &g_08CF6F14, callback);
+    return register_method_by_symbol(game, self, &g_method_symbol, callback);
 }
 
 } // namespace

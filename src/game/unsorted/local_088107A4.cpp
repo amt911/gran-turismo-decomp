@@ -60,7 +60,7 @@ GT_FUNCTION(0x088107A4u, draw_time_and_count, Void, (Game &game, Ptr<Object_0881
         set_scaled_glyph_quad(game, text, object, 0x12u, 0x3Au, previous, 1.0f, 0.9f);
     }
     object->flags |= 0x4000u;
-    const Ptr<Vector4> blank = &g_08CE29F0;
+    const Ptr<Vector4> blank = &g_blank_display_record;
     if (magnitude > 0x481907FE) {
         // Too large to draw: every quad is blanked.
         set_color_2(game, object, self->f23C);

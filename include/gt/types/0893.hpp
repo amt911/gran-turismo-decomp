@@ -1440,7 +1440,7 @@ GT_STRUCT(Object_0893A854_1, 0x28) {
     GT_MEMBER(u8, first_count, 0x2);
     GT_MEMBER(u8, second_count, 0x3);
     GT_MEMBER(u8[4], x_curve, 0x4);
-    GT_MEMBER(u8[12], y_curve, 0x8);
+    GT_MEMBER(u8[12], f8, 0x8);
     GT_MEMBER(u8[4], two_sided_x_values, 0x14);
     GT_MEMBER(u8[8], two_sided_z_values, 0x18);
     GT_MEMBER(u8, suspension_a, 0x20);

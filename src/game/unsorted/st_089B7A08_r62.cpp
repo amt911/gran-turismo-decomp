@@ -28,7 +28,7 @@ static u32 held_object_r62(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 // Drops one reference to the string whose characters are at `text` (its header is 0xC bytes before, the count 4 before;
 // the shared empty string 0x08D74FD0 is never counted); v0 keeps the empty header when nothing is freed.
 static void release_text_r62(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyHeader = &g_08D74FD0;
+    constexpr u32 kEmptyHeader = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     give(ctx, kEmptyHeader);
     if (header == kEmptyHeader) return;

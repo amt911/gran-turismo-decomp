@@ -20,7 +20,7 @@ GT_FUNCTION(0x08AEF484u, set_channel_parameter, Void, (Game &game, Ptr<Object_08
     }
     const u32 index = object->handle;
     const u32 offset = index * 0x6Cu;
-    auto entry = [&]() { return static_cast<u32>(g_08D41F80->f0) + offset; };
+    auto entry = [&]() { return static_cast<u32>(g_records_address->f0) + offset; };
     switch (which) {
     case 0: {
         if (first->f18 == 2u) {
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08AEF484u, set_channel_parameter, Void, (Game &game, Ptr<Object_08
             at->f4 |= 2u;
         } else {
             const Ptr<Object_08AEF484_holder> holder = first->holder;
-            const u32 member_offset = first->member_offset;
+            const u32 member_offset = first->f2C;
             const u32 sum = holder->f8 + member_offset;
             Ptr<Object_08AEF484_at__v2> at = entry();
             at->f4 |= 4u;

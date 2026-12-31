@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C78744u, Fstream_destroy_and_free, Void, (Game &game, Ptr<Object
         object->stream_block.method_table = methods_08CDC47C;
         object->secondary_method_table = methods_08CDC468;
         Filebuf_destroy(game, address_of(object->file_buffer));
-        install_vtable_pointers(game, object, &g_08CDC424);
+        install_vtable_pointers(game, object, &g_fstream_vtable);
         object->stream_block.method_table = methods_08CDB088;
         destroy_callback_list_and_reference(game, object + 0xB0u);
     }
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08C793C0u, construct_default_file_stream, Word, (Game &game, Ptr<O
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
     IosBase_construct(game, part);
-    construct_stream_tables_213(game.rt, game.ctx, object, part, &g_08CDC2F8, methods_08CDC314, methods_08CDC328);
+    construct_stream_tables_213(game.rt, game.ctx, object, part, &g_ifstream_table, methods_08CDC314, methods_08CDC328);
     object->f4 = 0u;
     construct_with_lookup_3(game, buffer);
     return Ios_init(game, pointer_cast<Object_08B658FC>(part), buffer);

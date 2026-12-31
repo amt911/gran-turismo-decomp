@@ -23,7 +23,7 @@ namespace {
 // Drops one reference of a string's data (the count is at -4, the block starts at -12); the shared empty string is never counted.
 void release_string_data(Game &game, u32 data) {
     const u32 block = data - 12u;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, block);
     }
@@ -37,11 +37,11 @@ void read_string_then(Game &game, u32 self, u32 visitor, Apply apply) {
     const u32 descriptor = frame.at(8u);
     const u32 table = word(game, visitor);
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
-    put(game, descriptor + 0x4u, &g_08D74FDC);
-    text = &g_08D74FDC;
+    put(game, descriptor + 0x4u, &g_empty_string_table);
+    text = &g_empty_string_table;
     put(game, descriptor, methods_08CCD9D8);
     put(game, descriptor + 0xCu, address_of(text));
-    high_word_before(game, &g_08D74FDC);
+    high_word_before(game, &g_empty_string_table);
     call_pointer(game, word(game, table + 0x8u), {visitor, descriptor, table});
     const u32 name = word(game, descriptor + 0x4u);
     put(game, descriptor, methods_08CCD990);

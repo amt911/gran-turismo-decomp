@@ -78,7 +78,7 @@ GT_FUNCTION(0x089BDD18u, mNode_find_value_by_key, Word, (Game &game, Ptr<Object_
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 special_key = g_08CF6F10;
+    const u32 special_key = g_mnode_key;
     if (*key == special_key) {
         const Ptr<Object_089B3448> built = get_linked_or_self(game, self);
         local_0 = built;

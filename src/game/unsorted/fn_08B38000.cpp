@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B3883Cu, construct_or_destroy_static_holder, Word, (Game &game, 
         u32 result = 0xFFFFu;
         if (priority == 0xFFFFu) {
             result = methods_08CDA8E8;
-            g_08D694D4 = methods_08CDA8E8;
+            g_empty_label = methods_08CDA8E8;
             g_08D694D8 = 0;
         }
         return result;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B3883Cu, construct_or_destroy_static_holder, Word, (Game &game, 
     if (initialize != 0) return 1;
     if (priority != 0xFFFFu) return 0xFFFFu;
     const Ptr<Object_08B3883C_shared> shared = g_08D694D8;
-    g_08D694D4 = methods_08CDA8F8;
+    g_empty_label = methods_08CDA8F8;
     if (shared == 0) return methods_08CDA8F8;
     const u32 references = shared->f4 - 1;
     shared->f4 = references;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
     self->f8 = static_cast<u16>(half);
     self->reference_count = 0u;
     self->buffer = 0u;
-    self->method = methods_08CDA8E8;
+    self->fC = methods_08CDA8E8;
     self->f14.method_table = methods_08CDA8F8;
     self->f14.owner = pointer_cast<Object_08B38C00>(first);
     u32 result = methods_08CDA8E8;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> 
     self->f8 = static_cast<u16>(half);
     self->reference_count = 0u;
     self->buffer = 0u;
-    self->method = methods_08CDA8E8;
+    self->fC = methods_08CDA8E8;
     self->f14.method_table = methods_08CDA8F8;
     self->f14.owner = pointer_cast<Object_08B38C00>(first);
     if (first != 0u) {

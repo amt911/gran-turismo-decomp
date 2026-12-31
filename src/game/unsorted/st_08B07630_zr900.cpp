@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
         fields = with_bit_field(fields, slot(0xA8u), 0u, 12u);
         fields = with_bit_field(fields, slot(0xA0u), 12u, 10u);
         fields = with_bit_field(fields, slot(0xA4u), 22u, 10u);
-        record->scale = (first_height + second_height) + (third_height + fourth_height);
+        record->f64 = (first_height + second_height) + (third_height + fourth_height);
         record->index = fields;
         prepare_two_body_constraint(game, record, other, slot(0x9Cu), slot(0x98u));
     };

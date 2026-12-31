@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B17C44u, Class_08CD91C8_construct_2, Void, (Game &game, Ptr<Obje
         Class_08CD7CA8_construct(game, pointer_cast<Object_08B11830>(self));
         self->method_table = methods_08CD91C8;
     }
-    Class_08CD7C98_construct(game, address_of(self->record_link.method_table));
+    Class_08CD7C98_construct(game, address_of(self->fA0.method_table));
 }
 
 // Constructor: runs the base 0x08B26AD4, sets the vtable 0x08CD9270, builds the sub-object at +0x182C (0x08B28D34), copies

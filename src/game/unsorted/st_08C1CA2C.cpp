@@ -31,7 +31,7 @@ namespace {
 
 // The 6-bit value of a Base64 character (signed table; -1 when it is not in the alphabet).
 static s32 base64_digit_888(Runtime &rt, s32 character) {
-    return s8_at(rt, data_08CE129C + static_cast<u32>(character));
+    return s8_at(rt, data_base64_decode_table + static_cast<u32>(character));
 }
 
 } // namespace

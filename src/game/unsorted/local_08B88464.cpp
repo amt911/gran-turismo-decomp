@@ -51,19 +51,19 @@ u32 static_guard(Game &game, u32 flag, u32 slot, u32 ctor) {
 
 // func_08BAD4C8 with other constants:
 GT_FUNCTION(0x08B88464u, func_08B88464, Word, (Game &game)) {
-    return static_guard(game, &g_08D74FE0, &g_08D74FE8, methods_08CBBCD0);
+    return static_guard(game, &g_static_guard_flag_a, &g_static_guard_storage_a, methods_08CBBCD0);
 }
 
 GT_FUNCTION(0x08B8A2C0u, func_08B8A2C0, Word, (Game &game)) {
-    return static_guard(game, &g_08D75128, &g_08D75130, methods_08CBE560);
+    return static_guard(game, &g_static_guard_flag_b, &g_static_guard_storage_b, methods_08CBE560);
 }
 
 GT_FUNCTION(0x08B8C324u, func_08B8C324, Word, (Game &game)) {
-    return static_guard(game, &g_08D75160, &g_08D75168, methods_08CBE908);
+    return static_guard(game, &g_organizer_is_ready, &g_organizer_methods, methods_08CBE908);
 }
 
 GT_FUNCTION(0x08B8D9ECu, func_08B8D9EC, Word, (Game &game)) {
-    return static_guard(game, table_08D75180, table_08D75188, methods_08CBEBD8);
+    return static_guard(game, table_replay_info_is_ready, table_replay_info_instance, methods_08CBEBD8);
 }
 
 GT_FUNCTION(0x08B93900u, func_08B93900, Word, (Game &game)) {
@@ -75,19 +75,19 @@ GT_FUNCTION(0x08B95660u, func_08B95660, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B964ECu, func_08B964EC, Word, (Game &game)) {
-    return static_guard(game, &g_08D75360, &g_08D75368, methods_08CBF970);
+    return static_guard(game, &g_static_object_is_ready, &g_static_object_methods, methods_08CBF970);
 }
 
 GT_FUNCTION(0x08B9A8C0u, func_08B9A8C0, Word, (Game &game)) {
-    return static_guard(game, &g_08D753E8, &g_08D753F0, methods_08CBFE28);
+    return static_guard(game, &g_clear_header_holder_is_ready, &g_clear_header_holder_methods, methods_08CBFE28);
 }
 
 GT_FUNCTION(0x08B9ABF0u, func_08B9ABF0, Word, (Game &game)) {
-    return static_guard(game, table_08D753F8, &g_08D75400, methods_08CBFED8);
+    return static_guard(game, table_08D753F8, &g_static_instance_methods, methods_08CBFED8);
 }
 
 GT_FUNCTION(0x08BA4D50u, func_08BA4D50, Word, (Game &game)) {
-    return static_guard(game, table_08D75E18, table_08D75E20, methods_08CC1378);
+    return static_guard(game, table_member_block_is_ready, table_member_block_instance, methods_08CC1378);
 }
 
 GT_FUNCTION(0x08BABB10u, func_08BABB10, Word, (Game &game)) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BABB10u, func_08BABB10, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BABBD0u, func_08BABBD0, Word, (Game &game)) {
-    return static_guard(game, data_08D75EC8, &g_08D75ED0, methods_08CC1DD8);
+    return static_guard(game, data_singleton_guard, &g_condition_handle, methods_08CC1DD8);
 }
 
 GT_FUNCTION(0x08BABD8Cu, func_08BABD8C, Word, (Game &game)) {
@@ -103,27 +103,27 @@ GT_FUNCTION(0x08BABD8Cu, func_08BABD8C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BABE5Cu, func_08BABE5C, Word, (Game &game)) {
-    return static_guard(game, &g_08D75EE8, &g_08D75EF0, methods_08CC1FF0);
+    return static_guard(game, &g_record_is_ready, &g_record_object, methods_08CC1FF0);
 }
 
 GT_FUNCTION(0x08BAD4C8u, func_08BAD4C8, Word, (Game &game)) {
-    return static_guard(game, table_08D75F08, &g_08D75F10, methods_08CC2560);
+    return static_guard(game, table_held_objects_is_ready, &g_held_objects, methods_08CC2560);
 }
 
 GT_FUNCTION(0x08BADDD4u, func_08BADDD4, Word, (Game &game)) {
-    return static_guard(game, table_08D75F18, table_08D75F20, methods_08CC28B0);
+    return static_guard(game, table_release_resources_is_ready, table_release_resources_object, methods_08CC28B0);
 }
 
 GT_FUNCTION(0x08BAE140u, func_08BAE140, Word, (Game &game)) {
-    return static_guard(game, &g_08D75F28, &g_08D75F30, methods_08CC2C00);
+    return static_guard(game, &g_08D75F28, &g_car_parameter, methods_08CC2C00);
 }
 
 GT_FUNCTION(0x08BAE848u, func_08BAE848, Word, (Game &game)) {
-    return static_guard(game, table_08D75F38, table_08D75F40, methods_08CC2EA8);
+    return static_guard(game, table_shared_instance_is_ready, table_shared_instance_object, methods_08CC2EA8);
 }
 
 GT_FUNCTION(0x08BB8508u, func_08BB8508, Word, (Game &game)) {
-    return static_guard(game, &g_08D75FD8, &g_08D75FE0, methods_08CC36F8);
+    return static_guard(game, &g_race_parameter_block_is_ready, &g_race_parameter_block, methods_08CC36F8);
 }
 
 GT_FUNCTION(0x08BB8624u, func_08BB8624, Word, (Game &game)) {
@@ -135,11 +135,11 @@ GT_FUNCTION(0x08BB8BE4u, func_08BB8BE4, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BB9078u, func_08BB9078, Word, (Game &game)) {
-    return static_guard(game, data_08D76008, data_08D76010, methods_08CC3B78);
+    return static_guard(game, data_08D76008, data_guarded_target_handler, methods_08CC3B78);
 }
 
 GT_FUNCTION(0x08BB92DCu, func_08BB92DC, Word, (Game &game)) {
-    return static_guard(game, data_08D76018, data_08D76074, methods_08CC3C28);
+    return static_guard(game, data_guarded_object_guard, data_guarded_object_field, methods_08CC3C28);
 }
 
 GT_FUNCTION(0x08BBA388u, func_08BBA388, Word, (Game &game)) {
@@ -147,11 +147,11 @@ GT_FUNCTION(0x08BBA388u, func_08BBA388, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BBA984u, func_08BBA984, Word, (Game &game)) {
-    return static_guard(game, &g_08D76138, &g_08D76148, methods_08CC4060);
+    return static_guard(game, &g_owner_record_is_ready, &g_owner_record, methods_08CC4060);
 }
 
 GT_FUNCTION(0x08BBA9FCu, func_08BBA9FC, Word, (Game &game)) {
-    return static_guard(game, &g_08D76140, &g_08D7614C, methods_08CC4090);
+    return static_guard(game, &g_value_part_is_ready, &g_value_part, methods_08CC4090);
 }
 
 GT_FUNCTION(0x08BBB880u, func_08BBB880, Word, (Game &game)) {
@@ -159,11 +159,11 @@ GT_FUNCTION(0x08BBB880u, func_08BBB880, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BBCFBCu, func_08BBCFBC, Word, (Game &game)) {
-    return static_guard(game, &g_08D761B0, &g_08D76448, methods_08CC43A0);
+    return static_guard(game, &g_task_callback_is_ready, &g_task_callback_methods, methods_08CC43A0);
 }
 
 GT_FUNCTION(0x08BBD704u, func_08BBD704, Word, (Game &game)) {
-    return static_guard(game, &g_08D761B8, &g_08D76498, methods_08CC51E8);
+    return static_guard(game, &g_task_record_is_ready, &g_task_start_methods, methods_08CC51E8);
 }
 
 GT_FUNCTION(0x08BCF75Cu, func_08BCF75C, Word, (Game &game)) {
@@ -175,15 +175,15 @@ GT_FUNCTION(0x08BDA3ECu, func_08BDA3EC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BDB0DCu, func_08BDB0DC, Word, (Game &game)) {
-    return static_guard(game, data_08D769E8, table_08D769F0, methods_08CC56D8);
+    return static_guard(game, data_screen_component_guard_2, table_screen_component_methods, methods_08CC56D8);
 }
 
 GT_FUNCTION(0x08BDB154u, func_08BDB154, Word, (Game &game)) {
-    return static_guard(game, data_08D769E0, table_08D769F4, methods_08CC5708);
+    return static_guard(game, data_08D769E0, table_screen_component_shared_methods, methods_08CC5708);
 }
 
 GT_FUNCTION(0x08BDBD30u, func_08BDBD30, Word, (Game &game)) {
-    return static_guard(game, table_08D769F8, &g_08D76A00, methods_08CC57C8);
+    return static_guard(game, table_object_pair_is_ready, &g_08D76A00, methods_08CC57C8);
 }
 
 GT_FUNCTION(0x08BDBE2Cu, func_08BDBE2C, Word, (Game &game)) {
@@ -191,63 +191,63 @@ GT_FUNCTION(0x08BDBE2Cu, func_08BDBE2C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08BDFF18u, func_08BDFF18, Word, (Game &game)) {
-    return static_guard(game, &g_08D76A18, table_08D76A20, methods_08CC6768);
+    return static_guard(game, &g_input_object_is_ready, table_input_object_instance, methods_08CC6768);
 }
 
 GT_FUNCTION(0x08C190E4u, func_08C190E4, Word, (Game &game)) {
-    return static_guard(game, &g_08D77108, &g_08D77110, methods_08CD0D58);
+    return static_guard(game, &g_m_voucher_is_ready, &g_m_voucher_methods, methods_08CD0D58);
 }
 
 GT_FUNCTION(0x08C191B4u, func_08C191B4, Word, (Game &game)) {
-    return static_guard(game, &g_08D77118, &g_08D77120, methods_08CD0D88);
+    return static_guard(game, &g_usb_psp_is_ready, &g_usb_psp_comm_instance, methods_08CD0D88);
 }
 
 GT_FUNCTION(0x08C192B0u, func_08C192B0, Word, (Game &game)) {
-    return static_guard(game, table_08D77128, &g_08D77130, methods_08CD0DB8);
+    return static_guard(game, table_save_data_is_ready, &g_save_data_psp_instance, methods_08CD0DB8);
 }
 
 GT_FUNCTION(0x08C19440u, func_08C19440, Word, (Game &game)) {
-    return static_guard(game, table_08D77138, table_08D77140, methods_08CD0DE8);
+    return static_guard(game, table_engine_sound_is_ready, table_engine_sound_object, methods_08CD0DE8);
 }
 
 GT_FUNCTION(0x08C1A8F0u, func_08C1A8F0, Word, (Game &game)) {
-    return static_guard(game, &g_08D77148, table_08D77150, methods_08CD1E00);
+    return static_guard(game, &g_pdi_user_is_ready, table_pdi_network_user_id, methods_08CD1E00);
 }
 
 GT_FUNCTION(0x08C1B39Cu, func_08C1B39C, Word, (Game &game)) {
-    return static_guard(game, &g_08D77160, &g_08D77168, methods_08CD1E30);
+    return static_guard(game, &g_m_recorder_is_ready, &g_m_recorder_instance, methods_08CD1E30);
 }
 
 GT_FUNCTION(0x08C1B714u, func_08C1B714, Word, (Game &game)) {
-    return static_guard(game, &g_08D77170, &g_08D77178, methods_08CD1E80);
+    return static_guard(game, &g_m_gpb_is_ready, &g_m_gpb_methods, methods_08CD1E80);
 }
 
 GT_FUNCTION(0x08C3CB88u, func_08C3CB88, Word, (Game &game)) {
-    return static_guard(game, &g_08D77198, &g_08D771A0, methods_08CD6660);
+    return static_guard(game, &g_static_instance_is_ready, &g_08D771A0, methods_08CD6660);
 }
 
 GT_FUNCTION(0x08C3D510u, func_08C3D510, Word, (Game &game)) {
-    return static_guard(game, &g_08D771A8, &g_08D771B0, methods_08CD6940);
+    return static_guard(game, &g_object_static_pair_is_ready, &g_object_static_pair_object, methods_08CD6940);
 }
 
 GT_FUNCTION(0x08C3D748u, func_08C3D748, Word, (Game &game)) {
-    return static_guard(game, table_08D771C8, table_08D77238, methods_08CD69E8);
+    return static_guard(game, table_static_object_is_ready, table_object_with_static_instance, methods_08CD69E8);
 }
 
 GT_FUNCTION(0x08C3D898u, func_08C3D898, Word, (Game &game)) {
-    return static_guard(game, data_08D77240, data_08D77248, methods_08CD6A70);
+    return static_guard(game, data_static_pair_storage, data_08D77248, methods_08CD6A70);
 }
 
 GT_FUNCTION(0x08C3D9E8u, func_08C3D9E8, Word, (Game &game)) {
-    return static_guard(game, data_08D77250, data_08D77258, methods_08CD6AF8);
+    return static_guard(game, data_dialog_state_storage, data_dialog_state_guard, methods_08CD6AF8);
 }
 
 GT_FUNCTION(0x08C3DC4Cu, func_08C3DC4C, Word, (Game &game)) {
-    return static_guard(game, &g_08D77260, &g_08D77268, methods_08CD6CF0);
+    return static_guard(game, &g_voice_pool_object_is_ready, &g_voice_pool_object, methods_08CD6CF0);
 }
 
 GT_FUNCTION(0x08C3F108u, func_08C3F108, Word, (Game &game)) {
-    return static_guard(game, &g_08D77270, &g_08D77278, methods_08CD7018);
+    return static_guard(game, &g_list_state_holder_is_ready, &g_list_state_holder, methods_08CD7018);
 }
 
 GT_FUNCTION(0x08C3F844u, func_08C3F844, Word, (Game &game)) {
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08C49BB0u, func_08C49BB0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C4C62Cu, func_08C4C62C, Word, (Game &game)) {
-    return static_guard(game, table_08D77340, table_08D77348, methods_08CD7B20);
+    return static_guard(game, table_manager_registration_is_ready, table_manager_registration_instance, methods_08CD7B20);
 }
 
 } // namespace gt::game

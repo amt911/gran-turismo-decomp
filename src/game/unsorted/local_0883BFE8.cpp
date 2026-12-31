@@ -93,7 +93,7 @@ GT_FUNCTION(0x0897BB68u, reset_event_state, Word, (Game &game, Ptr<Object_089771
 // +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
 GT_FUNCTION(0x089EFA48u, mGraphFace_destroy_2, Word, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CBF080;
+    self->method_table = methods_of_mGraphFace;
     self->secondary_method_table = methods_08CBF2BC;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089EFA48u, mGraphFace_destroy_2, Word, (Game &game, Ptr<mGraphFace
     for (u32 index = 0u; index < 2u; ++index) {
         const u32 data = word(game, self + strings[index]);
         const u32 storage = data - 0xCu;
-        if (storage == &g_08D74FD0) continue;
+        if (storage == &g_empty_string_sentinel) continue;
         const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) String_free_block(game, storage);
     }

@@ -39,7 +39,7 @@ namespace {
 // Drops one reference to the string whose characters start at `text` (header 0xC bytes before); the static empty string is left alone.
 static void release_string_355(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -77,8 +77,8 @@ GT_FUNCTION(0x089FD1BCu, mExternalNode_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x089FCE88u);
-    return register_value_member_with_pair(game, self, table_08CF6F24, 0x089FD0D8u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x089FCE88u);
+    return register_value_member_with_pair(game, self, table_member_registrations, 0x089FD0D8u);
 }
 
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers three handlers.
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A00E2Cu, mComposite_adjustSize, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08A02110u, reload_object_from_name, Word, (Game &game, Ptr<Object_08A02110> self, u32 force_word)) {
     const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
-    const u32 lock = &g_08CF5D34;
+    const u32 lock = &g_m_composite_mutex;
     gt_libc_page_heap_heap_lock(game, lock);
     if (force != 0u || self->f108 == 0u) {
         const u32 held = self + 0x108u;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08A02110u, reload_object_from_name, Word, (Game &game, Ptr<Object_
             gt_core_holder_destroy(game, &made_holder);
         } else {
             GT_LOCAL(u32, empty_holder, 0u);
-            func_089E4C14(game, &empty_holder, &g_08CF6ED8);
+            func_089E4C14(game, &empty_holder, &g_empty_holder);
             if (held != address_of(empty_holder)) gt_core_holder_reset(game, held, empty_holder);
             gt_core_holder_destroy(game, &empty_holder);
         }
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A03354u, mComposite_load_mask_path, Void, (Game &game, Ptr<Objec
     GT_LOCAL(u32, text_slot, 4u);
     GT_LOCAL(u32, format_slot, 8u);
     const u32 sink = frame.at(0xCu);
-    const u32 empty_text = &g_08D74FDC;
+    const u32 empty_text = &g_empty_string_table;
     const Ptr<u32> target = address_of(self->mask_path);
     const Ptr<Object_08A03354_vtable> vtable = object->f0;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08A073E0u, pass_two_floats_to_virtual, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A08384u, get_blend_func_name, Void, (Game &game, u32 result, Ptr<Object_08A08384_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, names, 4u);
-    set_entries_and_count_2(game, &names, data_08C8DDAC);
+    set_entries_and_count_2(game, &names, data_blend_func_names);
     const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
     String_from_text(game, result, name, frame.at(0u));
 }

@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B3265Cu, initialize_adhoc_network, Word, (Game &game, Ptr<Object
     if (init_network_once(game) == 0u) {
         return 0u;
     }
-    step_module_load(game, &g_08D69110);
+    step_module_load(game, &g_network_module_entry_101);
     if (platform::net_adhoc_init(game) < 0) {
         return 0u;
     }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08B3265Cu, initialize_adhoc_network, Word, (Game &game, Ptr<Object
         platform::net_adhoc_term(game);
         return 0u;
     }
-    g_08CE0C84 = static_cast<u32>(registered);
+    g_adhoc_handle = static_cast<u32>(registered);
     return 1u;
 }
 
@@ -186,13 +186,13 @@ GT_FUNCTION(0x08B3265Cu, initialize_adhoc_network, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B329D8u, construct_or_destroy_static_object, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) {
-            return Class_08CDA730_construct_2(game, &g_08D69170);
+            return Class_08CDA730_construct_2(game, &g_network_manager);
         }
         return 0xFFFFu;
     }
     if (phase != 0u) return 0xFFFFu;
     if (priority == 0xFFFFu) {
-        return Class_08CDA730_destroy(game, &g_08D69170);
+        return Class_08CDA730_destroy(game, &g_network_manager);
     }
     return 0xFFFFu;
 }

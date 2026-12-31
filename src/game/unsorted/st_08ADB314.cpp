@@ -24,7 +24,7 @@ GT_FUNCTION(0x08ADB314u, check_sgxd_tag, Word, (Game &game, Ptr<u32> p)) {
 // Walks the list at 0x08D40634 from its +4 node: while the node's +8 word is non-negative, calls 0x08ADBA04(node + 8).
 // Returns 0, with v1 = the sign flag of the last node looked at.
 GT_FUNCTION(0x08ADBAD0u, release_listed_records, Void, (Game &game)) {
-    constexpr u32 kHead = &g_08D40634;
+    constexpr u32 kHead = &g_listed_record_list;
     GT_FRAME(0x10u);
     for (;;) {
         const Ptr<Object_08ADBAD0_node> node = word(game, kHead + 4u);
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08ADC0F8u, get_indexed_string, Word, (Game &game, u32 self, s32 in
         const Ptr<Object_08ADC0F8_table> table = record->f68;
         if (table != 0u && index >= 0 && index <= signed_of(record->f6C - 1u)) {
             const u32 offset = table->f10[index].f0;
-            answer = offset != 0u ? record->f14 + offset : table_08C90E14.address;
+            answer = offset != 0u ? record->f14 + offset : table_entry_default_text.address;
         }
     }
     return answer;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08ADC348u, find_attribute_data, Word, (Game &game, u32 self, u32 s
         const Ptr<Object_08ADC348_named> named = get_slot_descriptor(game, self, second, 0u);
         if (named != 0u) {
             const u32 offset = named->f4;
-            answer = offset != 0u ? record->f14 + offset : table_08C90E14.address;
+            answer = offset != 0u ? record->f14 + offset : table_entry_default_text.address;
         }
     } else if (selector == 1u) {
         const Ptr<Object_08ADC348_cursor> table = get_slot_data(game, self, second, &local_0);
@@ -93,10 +93,10 @@ GT_FUNCTION(0x08ADC348u, find_attribute_data, Word, (Game &game, u32 self, u32 s
         const Ptr<Object_08ADC348_named_v2> named = get_nested_table_entry(game, self, second, key);
         if (named != 0u) {
             const u32 offset = named->f4;
-            answer = offset != 0u ? record->f14 + offset : table_08C90E14.address;
+            answer = offset != 0u ? record->f14 + offset : table_entry_default_text.address;
         }
-    } else if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C90D44, 0x446u, text_08C90ED0, selector);
+    } else if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C90D44, 0x446u, text_08C90ED0, selector);
     }
     return answer;
 }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08ADCEC4u, get_row_cells, Word, (Game &game, u32 self, s32 index, 
 // a0 = self. Drops the counter at 0x08D40640 when self->+0x78 is set; when self->+0x70 is set drops 0x08D40648 and calls
 // 0x08ADD504(self); then, unless 0x08D40640 or 0x08D40644 is positive, calls 0x08ADEB40(0).
 GT_FUNCTION(0x08ADD674u, release_pending_counts, Void, (Game &game, Ptr<Object_08ADD674> self, Ptr<Object_08ADD674>, Ptr<Object_08ADD674>, Ptr<Object_08ADD674>)) {
-    constexpr u32 kCounters = &g_08D40628;
+    constexpr u32 kCounters = &g_pending_match_table;
     GT_FRAME(0x10u);
     if (self->f78 != 0u) put(game, kCounters + 0x40u, word(game, kCounters + 0x40u) - 1u);
     if (self->f70 != 0u) {

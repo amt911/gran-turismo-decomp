@@ -193,7 +193,7 @@ GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 index, u32, u32, 
     GT_FRAME(0x20u);
     const Ptr<Object_08ADDF88> object = get_available_entry(game, index, text_08C91180);
     if (object == 0u) return object;
-    const float upper = g_08CB60B0;
+    const float upper = g_upper_bound;
     float value = 0.0f;
     if (!(input < upper)) {  // bc1fl taken: f1 = the upper bound in its delay slot
         value = upper;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 index, u32, u32, 
     } else {
         value = input;  // the asm's remaining `x < upper ? x : upper`; x < upper holds here
     }
-    const float scaled = hot::psp_mul(value, g_08CB60B4);
+    const float scaled = hot::psp_mul(value, g_value_scaling_factor);
     const u32 count = static_cast<u32>(trunc_w_s(scaled));
     return set_sound_parameter(game, address_of(object->sound_parameters[0u].f0), 0xAu, count);
 }

@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B063FCu, build_one_body_axis_constraints, Word,
         block->f68 = float_of(0xFF7FFFFFu);
         block->length = sample;
         const float result = compute_dot_sum_minus_clamp(game, block, other, scale, cap, weight);
-        block->scale = result;
+        block->f64 = result;
         put_packed_word_r177(game, block, 0xFFFu, middle);
         prepare_one_body_constraint(game, block, other, extra);
     }
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08B066B8u, build_one_body_constraints, Word,
     self->f68 = 0.0f;
     self->length = top;
     const float scored = compute_two_product_total(game, self, src, other, first, second);
-    self->scale = scored;
+    self->f64 = scored;
     put_packed_word_r177(game, self, 0xFFFu, word(game, frame.at(0x48u)));
     prepare_one_body_constraint(game, self, other, word(game, frame.at(0x44u)));
     const float scale = src->f0[0u].f28;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08B066B8u, build_one_body_constraints, Word,
         const float one = func_08BBBEC4(game, address_of(base->first_vector), word(game, frame.at(0x40u)));
         const float two = func_08BBBEC4(game, address_of(base->second_vector), address_of(other->f50));
         const u32 low = word(game, frame.at(0x4Cu));
-        base->scale = one + two;
+        base->f64 = one + two;
         put_packed_word_r177(game, base, low, word(game, frame.at(0x48u)));
         prepare_one_body_constraint(game, base, other, word(game, frame.at(0x44u)));
     };

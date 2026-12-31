@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
             if (element != address_of(element_holder)) gt_core_holder_reset(game, element, element_holder);
             gt_core_holder_destroy(game, &element_holder);
             const u32 data = text;
-            if (data - 0xCu != &g_08D74FD0) {
+            if (data - 0xCu != &g_empty_string_sentinel) {
                 const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
                 if (static_cast<s32>(references) <= 0) String_free_block(game, data - 0xCu);
             }

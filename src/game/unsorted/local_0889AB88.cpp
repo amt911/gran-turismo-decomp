@@ -155,7 +155,7 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
 // address; 0x08A5B9EC releases it). v0 = the last callee's.
 void rebuild_name_members(Game &game, u32 self) {
     GT_FRAME(0x40u);
-    constexpr u32 kSource = &g_08CF6ED8;
+    constexpr u32 kSource = &g_empty_holder;
     GT_LOCAL(u32, handle_slot, 0x14u);
     GT_LOCAL(u32, name_slot, 0x18u);
     acquire_initialized_instance(game, address_of(handle_slot));
@@ -332,7 +332,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
     const auto release_buffer = [&](u32 slot, u32 scratch) {
         const u32 buffer = word(game, slot);
         const u32 header = buffer - 0xCu;
-        if (header == &g_08D74FD0) return;
+        if (header == &g_empty_string_sentinel) return;
         if (static_cast<s32>(exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu)) > 0) return;
         String_free_block(game, header);
     };

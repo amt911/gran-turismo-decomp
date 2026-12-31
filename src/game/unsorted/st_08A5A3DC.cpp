@@ -18,7 +18,7 @@ using namespace structured;
 // Calls 0x08A5A2FC on the object held in the global at 0x08CF6EB4.
 GT_FUNCTION(0x08A5A3DCu, stByte_fill_class, Word, (Game &game)) {
       // left in v0 for the callee
-    return stByte_register_members(game, g_08CF6EB4);
+    return stByte_register_members(game, g_stbyte_class);
 }
 
 // Calls 0x08A5A4E8 with the fixed arguments (1, 0xFFFF).
@@ -56,12 +56,12 @@ GT_FUNCTION(0x08A5D0B0u, hVariable_enlist_at_start, Word, (Game &game)) {
 // Calls 0x08A5D0BC on the object held in the global at 0x08CFF17C.
 GT_FUNCTION(0x08A5D184u, hVariable_fill_class, Word, (Game &game)) {
       // left in v0 for the callee
-    return hVariable_register_members(game, g_08CFF17C);
+    return hVariable_register_members(game, g_hvariable_class);
 }
 
 // Tells whether the field at +0xC of the object (argument 0) differs from the global at 0x08CF6FDC.
 GT_FUNCTION(0x08A5D4F4u, func_08A5D4F4, Word, (Game &game, Ptr<Object_08838DA8_1> object)) {
-    return object->fC != g_08CF6FDC ? 1u : 0u;
+    return object->fC != g_empty_symbol ? 1u : 0u;
 }
 
 // Destructor of the object (argument 0): sets its vtable, drops the weak reference at +0x10, clears +0xC and runs 0x08A5BB5C.
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A5DBC4u, hULong_enlist_at_start, Word, (Game &game)) {
 // Calls 0x08A5F0A4 on the object held in the global at 0x08CFF19C.
 GT_FUNCTION(0x08A5F244u, hULong_fill_class, Word, (Game &game)) {
       // left in v0 for the callee
-    return hULong_register_members(game, g_08CFF19C);
+    return hULong_register_members(game, g_hulong_class);
 }
 
 } // namespace gt::game

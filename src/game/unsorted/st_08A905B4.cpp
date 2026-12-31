@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A905B4u, find_nonzero_key_backward, Word, (Game &game, Ptr<Objec
 
 // Calls 0x08A906F8 on the global object at 0x08CFF600.
 GT_FUNCTION(0x08A907C0u, hCode_fill_class, Word, (Game &game)) {
-    return hCode_register_members(game, g_08CFF600);
+    return hCode_register_members(game, g_code_class_handle);
 }
 
 // Assigns the pointer held at self+0x14 to the holder `destination`, unless that is the same holder.
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A92230u, hClass_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A92DF8 on the global object at 0x08CFF628.
 GT_FUNCTION(0x08A92F54u, hClass_fill_class, Word, (Game &game)) {
-    return hClass_register_members(game, g_08CFF628);
+    return hClass_register_members(game, g_class_class_handle);
 }
 
 // Calls 0x08A936A8 with (1, 0xFFFF).
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A936F8u, hByteStream_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A94338 on the global object at 0x08CFF648.
 GT_FUNCTION(0x08A94448u, hByteStream_fill_class, Word, (Game &game)) {
-    return hByteStream_register_members(game, g_08CFF648);
+    return hByteStream_register_members(game, g_byte_stream_class_handle);
 }
 
 // Copy assignment: self takes a fresh aligned copy of other's buffer (data +0x14, size +0x18/+0x1C, alignment +0x20).
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A95680u, hByteData_destroy, Word, (Game &game, Ptr<hByteData> se
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0880D054_2> data = self->buffer;
-        self->method_table = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
+        self->method_table = pointer_cast<Object_08A93794_answer>(methods_of_hByteData);
         if (data != 0u) gt_libc_free(game, data);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A95680u, hByteData_destroy, Word, (Game &game, Ptr<hByteData> se
 
 // Calls 0x08A957C4 on the global object at 0x08CFF664.
 GT_FUNCTION(0x08A95A1Cu, hByteData_fill_class, Word, (Game &game)) {
-    return hByteData_register_members(game, g_08CFF664);
+    return hByteData_register_members(game, g_byte_data_class_handle);
 }
 
 } // namespace gt::game

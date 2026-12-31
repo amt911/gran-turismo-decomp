@@ -51,7 +51,7 @@ GT_FUNCTION(0x0881A968u, store_car_if_owned, Word, (Game &game, Ptr<Object_0881A
     if (signed_of(answer) <= 0) {
         return 0u;
     }
-    object->entry_header[0u].fC = fourth;
+    object->f0[0u].fC = fourth;
     object->id_low = second;
     object->id_high = third;
     return 1u;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x0881FB90u, binary_search_table, Word, (Game &game, u32 base, u32 s
 GT_FUNCTION(0x0881FC44u, find_table_index_by_value, Word, (Game &game, float search_value)) {
     GT_FRAME(0x20u);
     put(game, frame.at(8u), bits_of(search_value));
-    return binary_search_table(game, frame.at(0u), g_08CE2ACC, g_08CE2AD0, 0x10u, 0x0881FB5Cu);
+    return binary_search_table(game, frame.at(0u), g_entry_array, g_entry_array_count, 0x10u, 0x0881FB5Cu);
 }
 
 } // namespace gt::game

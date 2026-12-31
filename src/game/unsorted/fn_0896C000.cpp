@@ -34,7 +34,7 @@ GT_FUNCTION(0x0896D65Cu, reset_value_to_empty, Void, (Game &game, u32 object)) {
     GT_FRAME(0x20u);
     const u32 self = object + 0x24u;
     GT_LOCAL(u32, slot, 0u);
-    Holder_copy_2(game, address_of(slot), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(slot), &g_empty_holder);
     if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
     gt_core_holder_destroy(game, &slot);
 }
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0896D65Cu, reset_value_to_empty, Void, (Game &game, u32 object)) {
 // mWidget_reset_value_and_destroy_tree(this, x): the member +0xA0 reset (func_0897D9C0 from kLookupTable), reset_value_to_empty(+0xD0,
 // x, this) when set, then mNode_destroy_tree_if_mode_three(this, x).
 GT_FUNCTION(0x0896D6A4u, mWidget_reset_value_and_destroy_tree, Void, (Game &game, Ptr<Object_08969B48> self, u32 x)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)func_0897D9C0(game, &local_0, kLookupTable);

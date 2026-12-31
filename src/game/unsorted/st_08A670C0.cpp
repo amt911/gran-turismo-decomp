@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A71844u, hStreamReader_register_members, Word, (Game &game, Ptr<
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, header);
     }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A72364u, hStream_register_members, Word, (Game &game, Ptr<Object
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, header);
     }

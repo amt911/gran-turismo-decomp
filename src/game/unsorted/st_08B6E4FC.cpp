@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B70F70u, add_unpacked_doubles, Word, (Game &game, Ptr<Object_08B
         if (rhs_class != 4u) {
             return lhs;
         }
-        return lhs->sign == rhs->sign ? lhs.address : (&g_08C966B0).address;
+        return lhs->sign == rhs->sign ? lhs.address : (&g_double_fallback_result).address;
     }
     if (rhs_class == 4u) {
         return rhs;
@@ -233,10 +233,10 @@ GT_FUNCTION(0x08B768A4u, push_interrupt_handler_record, Void, (Game &game, u32 a
         record->f10 = 0x7FAu;
         const u32 answer = platform::cpu_suspend_intr(game);
         const u32 value = answer;
-        const u32 old_head = g_08D72CF8;
+        const u32 old_head = g_record_list_head;
         record->f14 = old_head;
-        g_08D72CF8 = record;
-        g_08D72CEC->f0 = value;
+        g_record_list_head = record;
+        g_lock_word->f0 = value;
         answer_2 = value;
     }
     platform::cpu_resume_intr(game, answer_2);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08B77C08u, func_08B77C08, Word, (Game &game, Ptr<u32> errno_cell, 
 
 // Returns 0x08CE0000 in v0 and tail-calls 0x08B785A4 with a0 = word at 0x08CE0E60.
 GT_FUNCTION(0x08B785B0u, func_08B785B0, Word, (Game &game)) {
-    return func_08B785A4(game, g_08CE0E60);
+    return func_08B785A4(game, g_default_thread_data);
 }
 
 } // namespace gt::game

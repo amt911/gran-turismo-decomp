@@ -136,9 +136,9 @@ GT_FUNCTION(0x0889B810u, draw_lit_list_elements, Void, (Game &game, Ptr<Object_0
         if (word(game, frame.at(0x50u)) == 0u) {
             render::rotate_x(game, angle);
             render::rotate_z(game, entry->z);
-            scale = g_08CE2FE8;
+            scale = g_lit_list_scale_a;
         } else {
-            scale = g_08CE2FEC;
+            scale = g_lit_list_scale_b;
         }
         const float size = psp_mul(scale, entry->y);
         render::scale(game, size, size, size);

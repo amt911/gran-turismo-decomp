@@ -29,7 +29,7 @@ u32 holder_object(Game &game, u32 holder, u32 text) {
 } // namespace
 
 GT_FUNCTION(0x0881C89Cu, count_cars_per_maker, Void, (Game &game, Ptr<Object_0881C89C> self, Ptr<Object_0881C89C_1> table, u32 count_once)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kHolderText = text_08C99200;
     constexpr u32 kValueText = text_08C98EFC;
     GT_FRAME(0x60u);

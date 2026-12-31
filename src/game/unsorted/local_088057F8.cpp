@@ -42,7 +42,7 @@ namespace {
 void release_name(Game &game, u32 slot, u32 base) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const u32 left = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(left) <= 0) String_free_block(game, header);
 }
@@ -134,9 +134,9 @@ GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game,
     object->fourth_id = fourth_id;
     if (static_cast<s32>(fourth_id) < 0) return fourth_id;
     reset_command_request(game, &local_0);
-    fill(g_08CE9C54, 0x3E8u, 1u);
+    fill(g_text_request_buffer, 0x3E8u, 1u);
     const u32 fifth_id = send(0u, 0u);
-    g_08CDD3AC = fifth_id;
+    g_text_request_kind = fifth_id;
     if (static_cast<s32>(fifth_id) < 0) return fifth_id;
     reset_command_request(game, &local_0);
     const u32 sixth_first = object->sixth_first;

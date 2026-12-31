@@ -22,10 +22,10 @@ using namespace structured;
 GT_FUNCTION(0x089A6F84u, set_second_state, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, data_08CF4994);
+        gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
         self->second_state = value;
     }
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
 }
 
 // Forwards to 0x08978080: the second argument is dropped and the last two move down one.
@@ -48,7 +48,7 @@ GT_FUNCTION(0x089A9300u, mRenderContext_enlist_at_end, Word, (Game &game)) {
 // writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
 GT_FUNCTION(0x089AA9BCu, mRenderContext_setMousePosition, Word, (Game &game, Ptr<Object_089773D0_2> object, float x, float y)) {
     GT_FRAME(0x20u);
-    const u32 lock = data_08CF4A2C;
+    const u32 lock = data_position_pair_lock;
     gt_libc_page_heap_heap_lock(game, lock);
     if (object->x_lock == 0u) object->mouse_x = x;
     if (object->y_lock == 0u) object->mouse_y = y;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089AA9BCu, mRenderContext_setMousePosition, Word, (Game &game, Ptr
 // flags, and writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
 GT_FUNCTION(0x089AAA94u, move_position, Word, (Game &game, Ptr<Object_089773D0_2> self, float dx, float dy)) {
     GT_FRAME(0x20u);
-    const u32 lock = data_08CF4A2C;
+    const u32 lock = data_position_pair_lock;
     gt_libc_page_heap_heap_lock(game, lock);
     if (self->x_lock == 0u) self->mouse_x += dx;
     if (self->y_lock == 0u) self->mouse_y += dy;

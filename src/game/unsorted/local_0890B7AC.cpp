@@ -52,7 +52,7 @@ GT_FUNCTION(0x08C64BB4u, MoneyGet_do_get_long_double, DoubleWord, (Game &game, P
     put(game, frame.at(0x20u), first_position);
     local_14.f4 = second_position;
     local_14.f0 = second_stream;
-    local_8[0] = table_08D774A4;
+    local_8[0] = table_shared_empty_string;
     const u64 converted = (wide & 0xFFu) != 0u
         ? extract_money_amount_2(game, self, frame.at(0x1Cu), pointer_cast<Object_08C637BC_2>(&local_14), format, flags, address_of(local_8[0]))
         : extract_money_amount(game, self, frame.at(0x1Cu), &local_14, format, flags, address_of(local_8[0]));
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C64BB4u, MoneyGet_do_get_long_double, DoubleWord, (Game &game, P
     local_8[2] = position;
     const u32 data = local_8[0];
     const u32 header = data - 0xCu;
-    if (header != &g_08D77498) {
+    if (header != &g_empty_string_rep) {
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
     }
     return pair(local_8[1], local_8[2]);

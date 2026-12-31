@@ -34,7 +34,7 @@ bool own_count_down(Game &game, u32 address) {
 
 // 0x08885B90 (a0 = object): destructor; releases the two owned objects, two strings and a shared object.
 GT_FUNCTION(0x08885B90u, destroy_owned_strings_and_shared, Word, (Game &game, Ptr<Object_088737EC> self)) {
-    constexpr u32 kEmptyRepOther = data_08D75298;
+    constexpr u32 kEmptyRepOther = data_shared_empty_cell;
     GT_FRAME(0x20u);
     for (const u32 offset : {0x190u, 0x194u}) {
         const Ptr<Object_08885B90_owned> owned = word(game, self + offset);

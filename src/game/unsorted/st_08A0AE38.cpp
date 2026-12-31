@@ -32,8 +32,8 @@ static void apply_text_356(Runtime &rt, AllegrexContext &ctx, u32 object, u32 li
     call(rt, ctx, handler, {object, text});
     const u32 data = word(rt, text);
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;  // the shared empty string
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;  // the shared empty string
     const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
     if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -128,8 +128,8 @@ GT_FUNCTION(0x08A0BF5Cu, mCancelEvent_register_members, Word, (Game &game, Ptr<O
     GT_FRAME(0x20u);
     apply_text_356(game.rt, game.ctx, object, text_08CA92DC, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A0BEB8u);
-    return register_value_member_with_pair(game, object, table_08CF6F24, 0x08A0BC44u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A0BEB8u);
+    return register_value_member_with_pair(game, object, table_member_registrations, 0x08A0BC44u);
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38, registers a handler and then
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A0CDA4u, mButtonEvent_register_members, Word, (Game &game, Ptr<O
     GT_FRAME(0x40u);
     apply_text_356(game.rt, game.ctx, object, text_08CA9454, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
-    u32 result = register_value_member_with_pair(game, object, table_08CF6F24, 0x08A0CBA4u);
+    u32 result = register_value_member_with_pair(game, object, table_member_registrations, 0x08A0CBA4u);
 
     struct Entry {
         u32 source;
@@ -147,8 +147,8 @@ GT_FUNCTION(0x08A0CDA4u, mButtonEvent_register_members, Word, (Game &game, Ptr<O
         u32 add;
     };
     const Entry entries[] = {
-        {method_08C8DF94, data_08CA9464, 0x28u, 0x08C145E4u},
-        {method_08C8DF8C, data_08CA9468, 0x20u, 0x08C145E4u},
+        {method_08C8DF94, data_button_event_member_28, 0x28u, 0x08C145E4u},
+        {method_08C8DF8C, data_button_event_member_20, 0x20u, 0x08C145E4u},
         {method_08C8DF84, text_08CA946C, 0x18u, 0x08C1433Cu},
         {method_08C8DF7C, text_08CA9474, 0x10u, 0x08C14490u},
         {method_08C8DF74, text_08CA947C, 0x8u, 0x08C1433Cu},
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A0DDC0u, mBox_register_members, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     apply_text_356(game.rt, game.ctx, object, text_08CA9574, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08A003B4u);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A0DA0Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A0DA0Cu);
     register_attribute(game, object, text_08CA9494, 0x08A0DA4Cu, 0x08A0DA4Cu);
     register_attribute(game, object, text_08CA94A4, 0x08A0DB48u, 0x08A0DB48u);
     register_attribute(game, object, text_08CA94B4, 0x08A0DC44u, 0x08A0DC44u);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A0EF38u, mAdjustment_register_members, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     apply_text_356(game.rt, game.ctx, object, text_08CA95E0, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08A76A94u);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A0EE9Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A0EE9Cu);
     return register_native_method(game, object, text_08CA95EC, 0x08A0EBF4u);
 }
 
@@ -190,13 +190,13 @@ GT_FUNCTION(0x08A0EF38u, mAdjustment_register_members, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08A0F990u, mActor_get_focus_leave_action_name, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0F990_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_4, 4u);
-    set_entries_and_count_2(game, &local_4, data_08C8E004);
+    set_entries_and_count_2(game, &local_4, data_focus_action_names);
     const u32 index = source->f63 & 0xFu;
     const u32 text = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
-        *result = pointer_cast<u32>(&g_08D74FDC);
+        *result = pointer_cast<u32>(&g_empty_string_table);
     }
     return result;
 }
@@ -206,13 +206,13 @@ GT_FUNCTION(0x08A0F990u, mActor_get_focus_leave_action_name, Word, (Game &game, 
 GT_FUNCTION(0x08A0FA1Cu, mActor_get_focus_enter_action_name, Word, (Game &game, Ptr<u32> result, Ptr<Object_08A0FA1C_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_4, 4u);
-    set_entries_and_count_2(game, &local_4, data_08C8E004);
+    set_entries_and_count_2(game, &local_4, data_focus_action_names);
     const u32 index = bit_field(source->f60, 20u, 4u);
     const u32 text = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&local_4), index);
     if (text != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(result), text, frame.at(0u));
     } else {
-        *result = pointer_cast<u32>(&g_08D74FDC);
+        *result = pointer_cast<u32>(&g_empty_string_table);
     }
     return result;
 }

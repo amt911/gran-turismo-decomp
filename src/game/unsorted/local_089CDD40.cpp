@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AE1280u, set_levels_by_name, Void, (Game &game, Ptr<s8> object, 
     visible.set(0u, object);
     call_enter_hook(game);
     VariableFrame room(game, 0u);
-    const Ptr<u32> entries = room.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = room.alloca_bytes(g_entry_capacity * 4u, 0xFu, 4u);
     const u32 count = collect_nodes_matching_name(game, entries, object, 0u);
     visible.set(2u, count);
     call_leave_hook(game);

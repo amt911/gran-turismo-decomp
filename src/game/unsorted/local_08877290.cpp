@@ -48,7 +48,7 @@ GT_FUNCTION(0x08877290u, apply_float_from_parent_text, Void, (Game &game, Ptr<Ob
     }
     const u32 data = text.f0;
     const u32 representation = data - 0xCu;
-    if (representation == data_08D75298) return;
+    if (representation == data_shared_empty_cell) return;
     const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) free_memory_3(game, representation);
 }

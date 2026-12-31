@@ -59,7 +59,7 @@ void move_to_front(Game &game, u32 node, u32 anchor) {
 // Empties the global list at 0x08D75F5C from the back, resets its fields and frees its storage.
 GT_FUNCTION(0x088C4868u, destroy_global_list, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BB1324> head = pointer_cast<Object_08BB1324>(&g_08D75F5C);
+    const Ptr<Object_08BB1324> head = pointer_cast<Object_08BB1324>(&g_pool_state);
     u32 cursor = head->f4;
     while (cursor != head->f0) {
         func_08BB1534(game);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088C4868u, destroy_global_list, Void, (Game &game)) {
     erase_range_2(game, head, head->f0, head->f4);
     const Ptr<u8> first = head->f0;
     const Ptr<u8> last = head->f4;
-    head->fC = &g_08D75F68;
+    head->fC = &g_pool_list_sentinel;
     head->f10 = 0u;
     head->f1C = 0u;
     head->f20 = 0u;
@@ -140,9 +140,9 @@ GT_FUNCTION(0x08ADBA04u, release_record_by_id, Void, (Game &game, u32 id)) {
     update_while_record_busy(game, id, 1u);
     call_enter_hook(game);
     const Ptr<Object_08ADD674> next = node->f0;
-    move_to_front(game, node, &g_08D40644);
+    move_to_front(game, node, &g_release_record_list);
     const u32 child = node->f70;
-    release_pending_counts(game, node, next, &g_08D40000, &g_08D40644);
+    release_pending_counts(game, node, next, &g_pending_counts, &g_release_record_list);
     call_leave_hook(game);
     if (child != 0u) update_all_chain_entries(game, 1u);
 }

@@ -696,7 +696,7 @@ GT_FUNCTION(0x08C5A7B0u, CodecvtByname_construct, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     Codecvt_construct_3(game, pointer_cast<Object_08B646D8>(self), name);
     self->method_table = methods_08CDBA68;
-    if ((result = gt_libc_strcmp(game, flag, table_08CB57E4)) != 0u) {
+    if ((result = gt_libc_strcmp(game, flag, table_byname_text)) != 0u) {
         if ((result = gt_libc_strcmp(game, flag, text_08CB57E8)) != 0u) {
             func_08B61BC8(game, address_of(self->f8));
             return func_08B61B90(game, self + 8u, flag);
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08C5A86Cu, CodecvtByname_construct_2, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     Codecvt_construct_3(game, pointer_cast<Object_08B646D8>(self), name);
     self->method_table = methods_08CDBA68;
-    if ((result = gt_libc_strcmp(game, flag, table_08CB57E4)) != 0u) {
+    if ((result = gt_libc_strcmp(game, flag, table_byname_text)) != 0u) {
         if ((result = gt_libc_strcmp(game, flag, text_08CB57E8)) != 0u) {
             func_08B61BC8(game, address_of(self->f8));
             return func_08B61B90(game, self + 8u, flag);
@@ -820,7 +820,7 @@ GT_FUNCTION(0x08C5AB38u, Collate_do_hash, Word, (Game &game, u32, u32 at, u32 en
 
 GT_FUNCTION(0x08C5AB68u, get_locale_entry_or_default, Word, (Game &game, Ptr<Object_08C5AB68> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77478);
+    const u32 index = LocaleId_index_of(game, &g_time_format_facet);
     const Ptr<Object_08C5AB68_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -832,7 +832,7 @@ GT_FUNCTION(0x08C5AB68u, get_locale_entry_or_default, Word, (Game &game, Ptr<Obj
 
 GT_FUNCTION(0x08C5ABC4u, func_08C5ABC4, Word, (Game &game, Ptr<Object_08C5ABC4> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77494);
+    const u32 index = LocaleId_index_of(game, &g_money_parse_facet);
     const Ptr<Object_08C5ABC4_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -844,7 +844,7 @@ GT_FUNCTION(0x08C5ABC4u, func_08C5ABC4, Word, (Game &game, Ptr<Object_08C5ABC4> 
 
 GT_FUNCTION(0x08C5AC20u, func_08C5AC20, Word, (Game &game, Ptr<Object_08C5AC20> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77490);
+    const u32 index = LocaleId_index_of(game, &g_money_format_facet);
     const Ptr<Object_08C5AC20_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -856,7 +856,7 @@ GT_FUNCTION(0x08C5AC20u, func_08C5AC20, Word, (Game &game, Ptr<Object_08C5AC20> 
 
 GT_FUNCTION(0x08C5AC7Cu, func_08C5AC7C, Word, (Game &game, Ptr<Object_08C5AC7C> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C5AC7C_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -868,7 +868,7 @@ GT_FUNCTION(0x08C5AC7Cu, func_08C5AC7C, Word, (Game &game, Ptr<Object_08C5AC7C> 
 
 GT_FUNCTION(0x08C5ACD8u, func_08C5ACD8, Word, (Game &game, Ptr<Object_08C5ACD8> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D721C8);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_1);
     const Ptr<Object_08C5ACD8_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -880,7 +880,7 @@ GT_FUNCTION(0x08C5ACD8u, func_08C5ACD8, Word, (Game &game, Ptr<Object_08C5ACD8> 
 
 GT_FUNCTION(0x08C5AD34u, func_08C5AD34, Word, (Game &game, Ptr<Object_08C5AD34> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77468);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_entry_c);
     const Ptr<Object_08C5AD34_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -892,7 +892,7 @@ GT_FUNCTION(0x08C5AD34u, func_08C5AD34, Word, (Game &game, Ptr<Object_08C5AD34> 
 
 GT_FUNCTION(0x08C5AD90u, func_08C5AD90, Word, (Game &game, Ptr<Object_08C5AD90> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D7747C);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_b);
     const Ptr<Object_08C5AD90_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -904,7 +904,7 @@ GT_FUNCTION(0x08C5AD90u, func_08C5AD90, Word, (Game &game, Ptr<Object_08C5AD90> 
 
 GT_FUNCTION(0x08C5ADECu, func_08C5ADEC, Word, (Game &game, Ptr<Object_08C5ADEC> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77480);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_a);
     const Ptr<Object_08C5ADEC_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -916,7 +916,7 @@ GT_FUNCTION(0x08C5ADECu, func_08C5ADEC, Word, (Game &game, Ptr<Object_08C5ADEC> 
 
 GT_FUNCTION(0x08C5AE48u, func_08C5AE48, Word, (Game &game, Ptr<Object_08C5AE48> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77488);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_d);
     const Ptr<Object_08C5AE48_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -928,7 +928,7 @@ GT_FUNCTION(0x08C5AE48u, func_08C5AE48, Word, (Game &game, Ptr<Object_08C5AE48> 
 
 GT_FUNCTION(0x08C5AEA4u, func_08C5AEA4, Word, (Game &game, Ptr<Object_08C5AEA4> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D7748C);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_c);
     const Ptr<Object_08C5AEA4_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -940,7 +940,7 @@ GT_FUNCTION(0x08C5AEA4u, func_08C5AEA4, Word, (Game &game, Ptr<Object_08C5AEA4> 
 
 GT_FUNCTION(0x08C5AF00u, func_08C5AF00, Word, (Game &game, Ptr<Object_08C5AF00> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77474);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_f);
     const Ptr<Object_08C5AF00_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -952,7 +952,7 @@ GT_FUNCTION(0x08C5AF00u, func_08C5AF00, Word, (Game &game, Ptr<Object_08C5AF00> 
 
 GT_FUNCTION(0x08C5AF5Cu, func_08C5AF5C, Word, (Game &game, Ptr<Object_08C5AF5C> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77470);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_e);
     const Ptr<Object_08C5AF5C_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -964,7 +964,7 @@ GT_FUNCTION(0x08C5AF5Cu, func_08C5AF5C, Word, (Game &game, Ptr<Object_08C5AF5C> 
 
 GT_FUNCTION(0x08C5AFB8u, func_08C5AFB8, Word, (Game &game, Ptr<Object_08C5AFB8> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D7746C);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_last_object);
     const Ptr<Object_08C5AFB8_table> table = self->f0;
     const Ptr<u32> entries = table->f4;
     if (index < table->f8) {
@@ -976,7 +976,7 @@ GT_FUNCTION(0x08C5AFB8u, func_08C5AFB8, Word, (Game &game, Ptr<Object_08C5AFB8> 
 
 GT_FUNCTION(0x08C5B014u, func_08C5B014, Word, (Game &game, Ptr<Object_08C5B014> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D721D4);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_2);
     const Ptr<Object_08C5B014_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -988,7 +988,7 @@ GT_FUNCTION(0x08C5B014u, func_08C5B014, Word, (Game &game, Ptr<Object_08C5B014> 
 
 GT_FUNCTION(0x08C5B09Cu, func_08C5B09C, Word, (Game &game, Ptr<Object_08C5B09C> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D721C8);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_1);
     const Ptr<Object_08C5B09C_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1000,7 +1000,7 @@ GT_FUNCTION(0x08C5B09Cu, func_08C5B09C, Word, (Game &game, Ptr<Object_08C5B09C> 
 
 GT_FUNCTION(0x08C5B124u, func_08C5B124, Word, (Game &game, Ptr<Object_08C5B124> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77468);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_entry_c);
     const Ptr<Object_08C5B124_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1012,7 +1012,7 @@ GT_FUNCTION(0x08C5B124u, func_08C5B124, Word, (Game &game, Ptr<Object_08C5B124> 
 
 GT_FUNCTION(0x08C5B1ACu, func_08C5B1AC, Word, (Game &game, Ptr<Object_08C5B1AC> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C5B1AC_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1024,7 +1024,7 @@ GT_FUNCTION(0x08C5B1ACu, func_08C5B1AC, Word, (Game &game, Ptr<Object_08C5B1AC> 
 
 GT_FUNCTION(0x08C5B234u, func_08C5B234, Word, (Game &game, Ptr<Object_08C5B234> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D7747C);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_b);
     const Ptr<Object_08C5B234_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1036,7 +1036,7 @@ GT_FUNCTION(0x08C5B234u, func_08C5B234, Word, (Game &game, Ptr<Object_08C5B234> 
 
 GT_FUNCTION(0x08C5B2BCu, func_08C5B2BC, Word, (Game &game, Ptr<Object_08C5B2BC> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77480);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_a);
     const Ptr<Object_08C5B2BC_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1048,7 +1048,7 @@ GT_FUNCTION(0x08C5B2BCu, func_08C5B2BC, Word, (Game &game, Ptr<Object_08C5B2BC> 
 
 GT_FUNCTION(0x08C5B344u, func_08C5B344, Word, (Game &game, Ptr<Object_08C5B344> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77494);
+    const u32 index = LocaleId_index_of(game, &g_money_parse_facet);
     const Ptr<Object_08C5B344_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1060,7 +1060,7 @@ GT_FUNCTION(0x08C5B344u, func_08C5B344, Word, (Game &game, Ptr<Object_08C5B344> 
 
 GT_FUNCTION(0x08C5B3CCu, func_08C5B3CC, Word, (Game &game, Ptr<Object_08C5B3CC> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77488);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_d);
     const Ptr<Object_08C5B3CC_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1072,7 +1072,7 @@ GT_FUNCTION(0x08C5B3CCu, func_08C5B3CC, Word, (Game &game, Ptr<Object_08C5B3CC> 
 
 GT_FUNCTION(0x08C5B454u, func_08C5B454, Word, (Game &game, Ptr<Object_08C5B454> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D7748C);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_c);
     const Ptr<Object_08C5B454_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1084,7 +1084,7 @@ GT_FUNCTION(0x08C5B454u, func_08C5B454, Word, (Game &game, Ptr<Object_08C5B454> 
 
 GT_FUNCTION(0x08C5B4DCu, func_08C5B4DC, Word, (Game &game, Ptr<Object_08C5B4DC> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77478);
+    const u32 index = LocaleId_index_of(game, &g_time_format_facet);
     const Ptr<Object_08C5B4DC_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1096,7 +1096,7 @@ GT_FUNCTION(0x08C5B4DCu, func_08C5B4DC, Word, (Game &game, Ptr<Object_08C5B4DC> 
 
 GT_FUNCTION(0x08C5B564u, func_08C5B564, Word, (Game &game, Ptr<Object_08C5B564> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77474);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_f);
     const Ptr<Object_08C5B564_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1108,7 +1108,7 @@ GT_FUNCTION(0x08C5B564u, func_08C5B564, Word, (Game &game, Ptr<Object_08C5B564> 
 
 GT_FUNCTION(0x08C5B5ECu, func_08C5B5EC, Word, (Game &game, Ptr<Object_08C5B5EC> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D77470);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_plain_e);
     const Ptr<Object_08C5B5EC_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {
@@ -1120,7 +1120,7 @@ GT_FUNCTION(0x08C5B5ECu, func_08C5B5EC, Word, (Game &game, Ptr<Object_08C5B5EC> 
 
 GT_FUNCTION(0x08C5B674u, func_08C5B674, Word, (Game &game, Ptr<Object_08C5B674> self)) {
     GT_FRAME(0x10u);
-    const u32 index = LocaleId_index_of(game, &g_08D7746C);
+    const u32 index = LocaleId_index_of(game, &g_locale_facet_last_object);
     const Ptr<Object_08C5B674_table> table = self->f0;
     u32 value = table->f4;
     if (index >= table->f8) {

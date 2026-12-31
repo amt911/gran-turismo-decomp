@@ -87,7 +87,7 @@ GT_FUNCTION(0x08C3BE94u, Class_08CD5E58_destroy_and_free, Void, (Game &game, Ptr
     const Ptr<Object_08838DA8_1> text = self->text;
     const u32 header = text - 0xCu;
     self->method_table = methods_08CD5E58;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08C3BFB8u, Class_08CD5E58_destroy, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08838DA8_1> text = self->text;
     const u32 header = text - 0xCu;
     self->method_table = methods_08CD5E58;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }

@@ -51,7 +51,7 @@ static void copy_fields_447(Runtime &rt, u32 dest, u32 source) {
 static void release_text_447(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     give(ctx, text);
     const u32 header = text - 0xCu;
-    if (header == &g_08D77498) return;
+    if (header == &g_empty_string_rep) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08C74884u, {header, scratch});
 }
 
@@ -81,8 +81,8 @@ GT_FUNCTION(0x08C41BE4u, advance_and_process_pointed_words, Void, (Game &game, P
 // Returns the static object at 0x08D7728C, building it (and registering it with 0x08B64494) the first time its guard allows.
 GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> guard = pointer_cast<s8>(&g_08D74FC0);
-    const Ptr<Object_08C44884_result> object = &g_08D7728C;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_guard_11_is_ready);
+    const Ptr<Object_08C44884_result> object = &g_shared_result_object;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         object->f8 = data_08CD7988;
         object->f4 = data_08D77298;

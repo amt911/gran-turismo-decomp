@@ -198,12 +198,12 @@ GT_FUNCTION(0x089058D8u, Class_08CC5470_build_scaled_translated_matrix, Void, (G
 
 // Copies the global word at 08CE9F2C to *destination.
 GT_FUNCTION(0x08905964u, func_08905964, Void, (Game &game, Ptr<u32> destination)) {
-    *destination = g_08CE9F2C;
+    *destination = g_playback_total;
 }
 
 // Copies the global float at 08CE9F28 to *destination.
 GT_FUNCTION(0x08905974u, func_08905974, Float, (Game &game, Ptr<float> destination)) {
-    const float value = g_08CE9F28;
+    const float value = g_playback_time;
     *destination = value;
     return value;
 }
@@ -252,7 +252,7 @@ GT_FUNCTION(0x0890610Cu, set_up_resources_and_playback, Void, (Game &game, Ptr<O
         set_up_loaded_resources(game, self);
     }
     const Ptr<Object_08AF7FF8_1> list = self->track;
-    initialize_playback_state(game, list->header, list, &g_08C8A554, 2u);
+    initialize_playback_state(game, list->header, list, &g_resource_playback_state, 2u);
 }
 
 GT_FUNCTION(0x08906160u, set_up_resources_and_textures, Void, (Game &game, Ptr<Object_08906160> self)) {

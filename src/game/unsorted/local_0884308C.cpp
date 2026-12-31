@@ -35,7 +35,7 @@ GT_FUNCTION(0x0884308Cu, mReplayInfo_spec_datadir, Void, (Game &game, u32 out, u
     gt_core_holder_destroy(game, &text);
     const u32 characters = record;
     const u32 block = characters - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, block);
 }

@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B498ACu, compute_sine_cosine, Word, (Game &game, u32 sin_out, Pt
     gt::vfpu::constant(game.ctx, 0x61u, 1u, 15u);
     gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Sub, 0x00u, 0x20u, 0x01u, 1u);
     gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x41u, 0x41u, 0x40u, 1u);
-    gt::vfpu::load_quad(game.rt, game.ctx, 0x02u, lui_of(data_08CB69B0) + 0x69B0u);
+    gt::vfpu::load_quad(game.rt, game.ctx, 0x02u, lui_of(data_sine_cosine_constants) + 0x69B0u);
     gt::vfpu::unary(game.ctx, 1u, 0x00u, 0x00u, 2u);
     gt::vfpu::scale(game.ctx, 0x40u, 0x00u, 0x41u, 2u);
     gt::vfpu::float_to_int(game.ctx, 17u, 0x40u, 0x40u, 0u, 2u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B498ACu, compute_sine_cosine, Word, (Game &game, u32 sin_out, Pt
     gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Add, 0x00u, 0x40u, 0x00u, 2u);
     gt::vfpu::store_scalar(game.rt, game.ctx, 0x00u, sin_out);
     gt::vfpu::store_scalar(game.rt, game.ctx, 0x20u, cos_out);
-    return lui_of(data_08CB69B0);
+    return lui_of(data_sine_cosine_constants);
 }
 
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B663B4u, floor_float_2, Float, (Game &game, float x)) {
     const u32 bits = bits_of(x);
     const u32 magnitude = bits << 1u >> 1u;
     const s32 exponent = static_cast<s32>(magnitude >> 23) - 0x7F;
-    const float guard_constant = g_08CB62B0;
+    const float guard_constant = g_floor_guard_constant;
     if (exponent >= 0x17) {
         if (0x7F7FFFFFu < magnitude) return x + x;
         return x;

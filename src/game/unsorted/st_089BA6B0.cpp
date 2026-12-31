@@ -43,7 +43,7 @@ GT_FUNCTION(0x089BA91Cu, mNode_enlist_at_start, Word, (Game &game)) {
 
 // Whether object (a0) +0x58 differs from the word at 0x08CF6FDC.
 GT_FUNCTION(0x089BAF28u, mNode_has_alias_name, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    const u32 stored = g_08CF6FDC;
+    const u32 stored = g_empty_symbol;
     const Ptr<Object_089BAF28_field> field = object->alias_name;
     return (field ^ stored) != 0u ? 1u : 0u;
 }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
         if (model == 0u) return;
         if (model->f4 == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
-        Symbol_copy(game, &key, &g_08CF6F10);
+        Symbol_copy(game, &key, &g_mnode_key);
         const Ptr<Object_089BC7E4_entry> found = find_symbol_table_lower_bound(game, map, &key);
         Ptr<Object_089BC7E4_entry> entry = found;
         bool insert = found == map + 4u;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
     const u32 compared = gt_libc_memcmp(game, theirs, ours, shortest->f0);
     if (compared != 0u) order = static_cast<s32>(compared);
     const u32 string_block = ours - 0xCu;
-    if (string_block != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, ours - 4u, 0xFFFFFFFFu)) <= 0)
+    if (string_block != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, ours - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, string_block);
     if (order != 0) return;
 
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
     func_08B5C094(game, pointer_cast<Object_08B5C094>(head));
     const Ptr<Object_08838DA8_1> head_string = head->f0.f8;
     const u32 head_block = head_string - 0xCu;
-    if (head_block != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, head_string - 4u, 0xFFFFFFFFu)) <= 0)
+    if (head_block != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, head_string - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, head_block);
     free_memory(game, head);
 
@@ -138,14 +138,14 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
     ListNode_hook(game, node, address_of(position->f0));
     const u32 added_string = added;
     const u32 added_block = added_string - 0xCu;
-    if (added_block == &g_08D74FD0) return;
+    if (added_block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, added_string - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, added_block);
 }
 
 // Tail call 0x089BE4BC(word at 0x08CF4CE4), with v0 = 0x08CF0000.
 GT_FUNCTION(0x089BE7E4u, mNode_fill_class, Word, (Game &game)) {
-    return mNode_register_members(game, g_08CF4CE4);
+    return mNode_register_members(game, g_node_class);
 }
 
 // Stores value (a1) at object+0x2A8 and tail-calls 0x08B7BB6C(object+0x268, a2).
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089BEA08u, mMovieFace_enlist_at_start, Word, (Game &game)) {
 
 // Tail call 0x089C09AC(word at 0x08CF4D74), with v0 = 0x08CF0000.
 GT_FUNCTION(0x089C0D9Cu, mMovieFace_fill_class, Word, (Game &game)) {
-    return mMovieFace_register_members(game, g_08CF4D74);
+    return mMovieFace_register_members(game, g_movie_face_class);
 }
 
 } // namespace gt::game

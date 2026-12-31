@@ -48,7 +48,7 @@ GT_FUNCTION(0x0895C0C8u, has_any_wheel_value, Word, (Game &game, Ptr<Car> owner)
 GT_FUNCTION(0x08A63A6Cu, hThread_destroy, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
-    self->method_table = methods_08CCB980;
+    self->method_table = methods_of_hThread;
     for (;;) {
         const u32 end = vector->end;
         const u32 remaining = static_cast<u32>(signed_of(end - self->f24.begin) >> 2);
@@ -92,16 +92,16 @@ GT_FUNCTION(0x08AD56ACu, apply_sound_settings, Void, (Game &game, Ptr<Object_08A
 // (a0) and answers what its virtual +0x28 gives, or 0 when none does.
 GT_FUNCTION(0x08B11258u, get_value_from_accepting_entry, DoubleWord, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
-    RecursiveLock_acquire(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_list_lock);
     u32 found = 0u;
-    for (Ptr<Object_08B11258_node> node = g_08D47460; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B11258_node> node = g_second_global_list; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x1Cu, {object, value}).v0 != 0u) {
             found = call_virtual(game, object, 0x28u, {object}).v0;
             break;
         }
     }
-    const u64 unlocked = RecursiveLock_release(game, &g_08D47468);
+    const u64 unlocked = RecursiveLock_release(game, &g_list_lock);
     return pair(found, static_cast<u32>(unlocked >> 32));
 }
 

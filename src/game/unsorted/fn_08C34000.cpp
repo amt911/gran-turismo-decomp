@@ -263,7 +263,7 @@ GT_FUNCTION(0x08C345A8u, destroy_string_nodes, Void, (Game &game, Ptr<Object_08C
             const Ptr<Object_08838DA8_1> data = node->entry.f0;
             const Ptr<Object_08B5F174> next = node->leftmost.f0;
             const u32 representation = data - 0xCu;
-            if (representation != &g_08D74FD0) {
+            if (representation != &g_empty_string_sentinel) {
                 const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
                 if (remaining <= 0) String_free_block(game, representation);
             }

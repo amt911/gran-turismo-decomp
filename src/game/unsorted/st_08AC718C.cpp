@@ -30,24 +30,24 @@ using namespace structured;
 GT_FUNCTION(0x08AC87E4u, Class_08CD67A0_shut_down_and_unload_modules, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        const u32 state = g_08CFFF9C;
-        g_08CFFF99 = 0u;
+        const u32 state = g_worker_thread;
+        g_busy_flag = 0u;
         destroy_and_delete_global_thread(game, state);
-        const u32 flag = g_08CFFF98;
-        g_08CFFF9C = 0u;
+        const u32 flag = g_update_flag;
+        g_worker_thread = 0u;
         if (flag == 0u) {
             for (;;) {
                 func_08B2EFDC(game, 0xFFFFFFFFu, 0xFFFFFFFFu);
-                if (g_08CFFF98 != 0u) break;
+                if (g_update_flag != 0u) break;
             }
         }
         const u32 result = get_current_thread_id(game);
         func_08AD9784(game, result);
         shut_down_module(game);
-        unload_module_2(game, &g_08CFFF30);
-        unload_module_2(game, &g_08CFFF44);
+        unload_module_2(game, &g_module_entry_302);
+        unload_module_2(game, &g_module_entry_301);
     }
-    return unload_module_2(game, &g_08CFFF58);
+    return unload_module_2(game, &g_module_entry_300);
 }
 
 // Runs 0x08AD5B80(self+8) and then links self: word at +4 = self, word at +0 = 0.
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08ACA9B4u, initialize_statics, Word, (Game &game, u32 first, u32 s
     }
     {
         GT_FRAME(0x10u);
-        init_module_entry(game, &g_08D003E8, 2u, 0x500u);
+        init_module_entry(game, &g_module_entry, 2u, 0x500u);
     }
     return func_08ACA4A4(game, &g_08D001B4);
 }
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08ACADA8u, open_drm_file, Word, (Game &game, u32, u32 object, Ptr<
 GT_FUNCTION(0x08ACB73Cu, Class_08CD6A18_construct, Void, (Game &game, Ptr<Object_08ACB73C> self)) {
     {
         GT_FRAME(0x10u);
-        Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+        Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
         self->method_table = methods_08CD6A18;
         self->answer_received = 0u;
         self->fA5 = 0u;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08ACB73Cu, Class_08CD6A18_construct, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08ACBA80u, Class_08CD6A18_construct_2, Word, (Game &game, Ptr<Object_08ACB73C> self)) {
     {
         GT_FRAME(0x10u);
-        Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+        Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
         self->method_table = methods_08CD6A18;
         self->answer_received = 0u;
         self->fA5 = 0u;

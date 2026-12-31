@@ -247,7 +247,7 @@ GT_FUNCTION(0x08C550E4u, construct_default_stream_object, Word, (Game &game, Ptr
     GT_FRAME(0x10u);
     const Ptr<Object_08B6534C> part = address_of(object->part);
     IosBase_construct(game, part);
-    const Ptr<Object_08C550E4_layout> layout = &g_08CDB0E0;
+    const Ptr<Object_08C550E4_layout> layout = &g_stream_object_layout;
     const u32 first_table = layout->f4;
     const u32 second_table = layout->fC;
     part->f74 = 0u;

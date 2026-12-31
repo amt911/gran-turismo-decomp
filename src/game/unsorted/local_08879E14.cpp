@@ -20,7 +20,7 @@ namespace {
 void release_string(Game &game, u32 slot) {
     const u32 data = word(game, slot);
     const u32 header = data - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     if (static_cast<s32>(exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu)) > 0) return;
     free_memory_3(game, header);
 }

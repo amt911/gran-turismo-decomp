@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A10C54u, mActor_set_flag_clear_lower_flag, Word, (Game &game, Pt
 
 // Forwards to 0x08A11180 with the word of the global at 0x08CF6140.
 GT_FUNCTION(0x08A11700u, mActor_fill_class, Word, (Game &game)) {
-    return mActor_register_members(game, g_08CF6140);
+    return mActor_register_members(game, g_m_actor_class);
 }
 
 // Forwards to 0x08A117B0 with the constants (1, 0xFFFF).
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A11800u, mActivateEvent_enlist_at_start, Word, (Game &game)) {
 
 // Forwards to 0x08A11D04 with the word of the global at 0x08CF61EC.
 GT_FUNCTION(0x08A11DFCu, mActivateEvent_fill_class, Word, (Game &game)) {
-    return mActivateEvent_register_members(game, g_08CF61EC);
+    return mActivateEvent_register_members(game, g_m_activate_event_class);
 }
 
 // Forwards to 0x08A11FA4 with the constants (1, 0xFFFF).
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A11FF4u, mStream_enlist_at_start, Word, (Game &game)) {
 
 // Forwards to 0x08A123E8 with the word of the global at 0x08CF620C.
 GT_FUNCTION(0x08A124F0u, mStream_fill_class, Word, (Game &game)) {
-    return mStream_register_members(game, g_08CF620C);
+    return mStream_register_members(game, g_m_stream_class);
 }
 
 // Calls 0x08B6F518 with the 64-bit unsigned product record.field_0C * 1000000 (low, high), record.field_10 and 0.

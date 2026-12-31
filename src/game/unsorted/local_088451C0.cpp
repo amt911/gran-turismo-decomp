@@ -72,7 +72,7 @@ void forward_as_string(Game &game, u32 self, u32 objects, u32 value) {
     const u32 text = frame.at(4u);
     get_string_value(game, text, value);
     call_address(game, setter, {second, text});
-    release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, text, &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
 }
 
 // The shared body of a script property of the object func_08846E50(w) finds, w being the word of the value object
@@ -134,7 +134,7 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
     answer = word(game, vtable + 0xCu);
     call_pointer(game, answer, {text, object});
     call_address(game, setter, {record, text});
-    release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, text, &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
     return gt_core_holder_destroy(game, &source);
 }
 
@@ -166,7 +166,7 @@ GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &ga
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
-    release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, text, &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
 }
 
 // MRaceParameter_course_layout_no(target, source_holder, count, holder): script_property with RaceParameter_set_course_layout_no / RaceParameter_course_layout_no.
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
         gt_core_holder_destroy(game, &temporary);
     }
       // lui/addiu before the empty-string test
-    release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(text), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
 }
 
 // MProductInformation_GetPDIVersion(target): a name chosen by get_product_version() (asked again for each test, compared by gt_libc_strcmp):
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
         gt_core_holder_destroy(game, &temporary);
     }
       // lui/addiu before the empty-string test
-    release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(text), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
 }
 
 // hObject_to_string(result, object) -> result: a string built at frame +4 (func_08AAB5DC) from the text 0x08CB0EC8, the name
@@ -254,16 +254,16 @@ GT_FUNCTION(0x08A78490u, hObject_to_string, Word, (Game &game, Ptr<Object_08A541
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);
-    const u32 built = append_c_string_3(game, address_of(text), table_08CB0EC8);
+    const u32 built = append_c_string_3(game, address_of(text), table_hobject_local_text);
     const u32 kind = call_virtual(game, object, 0x24u, {object}).v0;
     const u32 name = func_08A7BDB0(game, kind);
     u32 chain = append_c_string_3(game, built, name);
     chain = append_c_string_3(game, chain, text_08CB0ECC);
     chain = append_formatted_value_2(game, chain, object);
-    append_c_string_3(game, chain, table_08CB0ED0);
+    append_c_string_3(game, chain, table_hobject_chain_text);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
-    release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(text), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
     return result;
 }
 

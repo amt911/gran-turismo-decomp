@@ -58,7 +58,7 @@ GT_FUNCTION(0x0883B950u, get_int64_value, DoubleWord, (Game &game, Ptr<Object_08
     const u64 result = get_specdb_slot_34_value(game, word(game, text));
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
     return result;

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08BC1DFCu, Class_08CC5270_clear_named_handlers, Void, (Game &game,
     clear_handlers_by_name(game, value, pointer_cast<Object_08BC1CB4_1>(&slot));
     const u32 handle = slot.string_data;
     const u32 body = handle - 0xCu;
-    if (body != data_08D75298) {
+    if (body != data_shared_empty_cell) {
         const u32 remaining = exchange_and_add(game, handle - 4u, 0xFFFFFFFFu);
         if (signed_of(remaining) <= 0) free_memory_3(game, body);
     }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BC1F40u, Class_08CC5270_destroy, Word, (Game &game, Ptr<Object_0
         clear_handlers_by_name(game, held, pointer_cast<Object_08BC1CB4_1>(&moved));
         const u32 object = moved.string_data;
         const u32 inner = object - 0xCu;
-        if (inner != data_08D75298) {
+        if (inner != data_shared_empty_cell) {
             const u32 remaining = exchange_and_add(game, object - 4u, 0xFFFFFFFFu);
             if (signed_of(remaining) <= 0) free_memory_3(game, inner);
         }

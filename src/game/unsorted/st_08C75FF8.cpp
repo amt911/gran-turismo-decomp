@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C75FF8u, replace_characters, Word, (Game &game, Ptr<Object_08C75
                 construct_string_from_buffer_2(game, &local_4, source, source_length, frame.at(1u));
                 result = replace_string_range_3(game, pointer_cast<Object_08C74D38>(self), position, n, local_4, source_length);
                 const u32 text = local_4;
-                if (text - 0xCu != &g_08D77498) {
+                if (text - 0xCu != &g_empty_string_rep) {
                     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
                         func_08C74884(game, text - 0xCu);
                     }
@@ -197,10 +197,10 @@ GT_FUNCTION(0x08C76AFCu, free_buffers_2, Void, (Game &game, Ptr<Object_08C76AFC>
         object->f78 = 0u;
         object->has_buffers = 0u;
     }
-    const Ptr<u8> second = object->buffer_base;
+    const Ptr<u8> second = object->f94;
     if (second != 0u) operator_delete_array(game, second);
-    object->buffer_end = 0u;
-    object->buffer_base = 0u;
+    object->fA0 = 0u;
+    object->f94 = 0u;
     object->f98 = 0u;
     object->f9C = 0u;
 }

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08920A38u, Class_08CC5F60_apply_camera_roll, Void, (Game &game, Pt
         self->camera_roll = target;
     } else {
         const float current = self->camera_roll;
-        roll = current + psp_mul(target - current, psp_mul(g_08CDDD68, 12.0f));
+        roll = current + psp_mul(target - current, psp_mul(g_frame_step, 12.0f));
         self->camera_roll = roll;
     }
     if (self->f8->f24C[0u] != 0u) roll = -roll;

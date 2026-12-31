@@ -95,92 +95,92 @@ u32 singleton_join(Game &game, u32 self, const SingletonSpec &spec) {
 
 // 0x0881A504: guarded init, 0x39E4-byte block (its inner call takes block + 4), slot 0x08D75120.
 GT_FUNCTION(0x0881A504u, func_0881A504, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBE1F0, 0x39E4u, 0x08B89CD4u, 4u, 0x14u, &g_08D75118, &g_08D75120, methods_08CBE310, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mCalendar, 0x39E4u, 0x08B89CD4u, 4u, 0x14u, &g_calendar_is_ready, &g_calendar_methods, methods_08CBE310, false});
 }
 
 // 0x0883A194: guarded init, 0x20-byte block, slot 0x08D75178.
 GT_FUNCTION(0x0883A194u, func_0883A194, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBDAB8, 0x20u, 0x08931B74u, 0u, 0x14u, &g_08D75170, &g_08D75178, methods_08CBEBA8, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mRaceSpec, 0x20u, 0x08931B74u, 0u, 0x14u, &g_race_spec_is_ready, &g_race_spec_methods, methods_08CBEBA8, false});
 }
 
 // 0x08843180: guarded init, 8-byte block, slot 0x08D75188.
 GT_FUNCTION(0x08843180u, func_08843180, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBD9A8, 8u, 0x0888EC10u, 0u, 0x14u, table_08D75180, table_08D75188, methods_08CBEBD8, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mReplayInfo, 8u, 0x0888EC10u, 0u, 0x14u, table_replay_info_is_ready, table_replay_info_instance, methods_08CBEBD8, false});
 }
 
 // 0x088443C8: guarded init, 0x88-byte block, slot 0x08D75198.
 GT_FUNCTION(0x088443C8u, func_088443C8, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBD898, 0x88u, 0x088D441Cu, 0u, 0x14u, &g_08D75190, &g_08D75198, methods_08CBEC08, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mRaceBuildParameter, 0x88u, 0x088D441Cu, 0u, 0x14u, &g_race_build_parameter_is_ready, &g_race_build_parameter_methods, methods_08CBEC08, false});
 }
 
 // 0x08845524: guarded init, 8-byte block, slot 0x08D751A8.
 GT_FUNCTION(0x08845524u, func_08845524, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBD788, 8u, 0x08893F7Cu, 0u, 0x14u, &g_08D751A0, &g_08D751A8, methods_08CBEC38, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mGadgetCondition, 8u, 0x08893F7Cu, 0u, 0x14u, &g_gadget_condition_is_ready, &g_gadget_condition_methods, methods_08CBEC38, false});
 }
 
 // 0x088462C4: guarded init, 8-byte block, slot 0x08D751B8.
 GT_FUNCTION(0x088462C4u, func_088462C4, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBD678, 8u, 0x08894444u, 0u, 0x14u, &g_08D751B0, &g_08D751B8, methods_08CBED68, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mGameCondition, 8u, 0x08894444u, 0u, 0x14u, &g_game_condition_is_ready, &g_game_condition_methods, methods_08CBED68, false});
 }
 
 // 0x08848C50: guarded init, 8-byte block, slot 0x08D751C8.
 GT_FUNCTION(0x08848C50u, func_08848C50, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBD568, 8u, 0x088D65DCu, 0u, 0x14u, &g_08D751C0, &g_08D751C8, methods_08CBED98, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mRaceParameter, 8u, 0x088D65DCu, 0u, 0x14u, &g_race_parameter_is_ready, &g_race_parameter_methods, methods_08CBED98, false});
 }
 
 // 0x0884F50C: guarded init, 0x30-byte block, slot 0x08D751D8.
 GT_FUNCTION(0x0884F50Cu, func_0884F50C, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBD018, 0x30u, 0x08897B8Cu, 0u, 0x14u, &g_08D751D0, &g_08D751D8, methods_08CBEDC8, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mCarDriverParameter, 0x30u, 0x08897B8Cu, 0u, 0x14u, &g_car_driver_parameter_is_ready, &g_car_driver_parameter_methods, methods_08CBEDC8, false});
 }
 
 // 0x088745AC: guarded init on the 0x0887E1E0 base, 0x1C-byte block stored at +0xC, slot 0x08D753D0.
 GT_FUNCTION(0x088745ACu, func_088745AC, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x0887E1E0u, methods_08CBFA98, 0x1Cu, 0x08874338u, 0u, 0xCu, &g_08D753C8, &g_08D753D0, methods_08CBFAC0, false});
+    return guarded_init(game, self, GuardedInit{0x0887E1E0u, methods_08CBFA98, 0x1Cu, 0x08874338u, 0u, 0xCu, &g_guarded_object_is_ready, &g_guarded_object_methods, methods_08CBFAC0, false});
 }
 
 // 0x088812F8: guarded init on the 0x0887E1E0 base, 0x40-byte block stored at +0xC, slot 0x08D75E20.
 GT_FUNCTION(0x088812F8u, guarded_init_member_block, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x0887E1E0u, methods_08CC12A0, 0x40u, 0x088811F8u, 0u, 0xCu, table_08D75E18, table_08D75E20, methods_08CC1378, false});
+    return guarded_init(game, self, GuardedInit{0x0887E1E0u, methods_08CC12A0, 0x40u, 0x088811F8u, 0u, 0xCu, table_member_block_is_ready, table_member_block_instance, methods_08CC1378, false});
 }
 
 // 0x088F2678: no base constructor; self + 4 cleared before the 0x9D0-byte block (stored at +8), slot 0x08D76010 at +0xC.
 GT_FUNCTION(0x088F2678u, func_088F2678, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0u, methods_08CC3B48, 0x9D0u, 0x088F1BB8u, 0u, 8u, data_08D76008, data_08D76010, methods_08CC3B78, true});
+    return guarded_init(game, self, GuardedInit{0u, methods_08CC3B48, 0x9D0u, 0x088F1BB8u, 0u, 8u, data_08D76008, data_guarded_target_handler, methods_08CC3B78, true});
 }
 
 // func_088F2678 with other constants:
 GT_FUNCTION(0x088F2A48u, func_088F2A48, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0u, methods_08CC3BF8, 0x1C0u, 0x088F2C60u, 0u, 8u, data_08D76018, data_08D76074, methods_08CC3C28, true});
+    return guarded_init(game, self, GuardedInit{0u, methods_08CC3BF8, 0x1C0u, 0x088F2C60u, 0u, 8u, data_guarded_object_guard, data_guarded_object_field, methods_08CC3C28, true});
 }
 
 // 0x089C9B84: get-or-create singleton at 0x08D76DA4 (0x80 bytes).
 GT_FUNCTION(0x089C9B84u, join_manager_singleton, Word, (Game &game, u32 self)) {
-    return singleton_join(game, self, SingletonSpec{table_08D76DA4, 0x80u, 0x089C99DCu, text_08CA6398, 0x08C01CE4u});
+    return singleton_join(game, self, SingletonSpec{table_manager_singleton, 0x80u, 0x089C99DCu, text_08CA6398, 0x08C01CE4u});
 }
 
 // 0x08A250A8: the guarded singleton at 0x08D77138 owning an 0x8C-byte block (0x08CD06F8 vtable at the object).
 GT_FUNCTION(0x08A250A8u, init_guarded_singleton, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CD06F8, 0x8Cu, 0x08A24D04u, 0u, 0x14u, table_08D77138, table_08D77140, methods_08CD0DE8, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mEngineSound, 0x8Cu, 0x08A24D04u, 0u, 0x14u, table_engine_sound_is_ready, table_engine_sound_object, methods_08CD0DE8, false});
 }
 
 // 0x08A2DB78: guarded init, 0x28-byte block, slot 0x08D77150.
 GT_FUNCTION(0x08A2DB78u, func_08A2DB78, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CBE6A0, 0x28u, 0x08B09F98u, 0u, 0x14u, &g_08D77148, table_08D77150, methods_08CD1E00, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mPDINetworkUserId, 0x28u, 0x08B09F98u, 0u, 0x14u, &g_pdi_user_is_ready, table_pdi_network_user_id, methods_08CD1E00, false});
 }
 
 // 0x08A30968: get-or-create singleton at 0x08D77154 (0x14 bytes).
 GT_FUNCTION(0x08A30968u, get_or_create_singleton, Word, (Game &game, u32 self)) {
-    return singleton_join(game, self, SingletonSpec{&g_08D77154, 0x14u, 0x08A2DED0u, text_08CAC388, 0x08C1A988u});
+    return singleton_join(game, self, SingletonSpec{&g_pdi_network_instance, 0x14u, 0x08A2DED0u, text_08CAC388, 0x08C1A988u});
 }
 
 // 0x08A36B8C: get-or-create singleton at 0x08D7715C (0x28 bytes).
 GT_FUNCTION(0x08A36B8Cu, get_or_create_singleton_2, Word, (Game &game, u32 self)) {
-    return singleton_join(game, self, SingletonSpec{table_08D7715C, 0x28u, 0x08A35594u, text_08CACEFC, 0x08C1B2BCu});
+    return singleton_join(game, self, SingletonSpec{table_shared_instance_singleton, 0x28u, 0x08A35594u, text_08CACEFC, 0x08C1B2BCu});
 }
 
 // 0x08A3E74C: guarded init, 0x1C-byte block, slot 0x08D77178.
 GT_FUNCTION(0x08A3E74Cu, func_08A3E74C, Word, (Game &game, u32 self)) {
-    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CD13B0, 0x1Cu, 0x08B0B06Cu, 0u, 0x14u, &g_08D77170, &g_08D77178, methods_08CD1E80, false});
+    return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_of_mGpb, 0x1Cu, 0x08B0B06Cu, 0u, 0x14u, &g_m_gpb_is_ready, &g_m_gpb_methods, methods_08CD1E80, false});
 }
 
 } // namespace gt::game

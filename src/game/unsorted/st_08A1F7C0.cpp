@@ -30,7 +30,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty string is left
 // alone. `scratch` is the stack byte passed to the free call.
 static void release_string_r07(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     if (header == kEmptyString) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
@@ -53,7 +53,7 @@ static void assign_string_r07(Runtime &rt, AllegrexContext &ctx, u32 out, u32 st
     call(rt, ctx, 0x08A6D2D4u, {holder, string});
     if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
     call(rt, ctx, guest::holder_destroy, {holder});
-    give(ctx, &g_08D74FD0);  // the empty string, compared against
+    give(ctx, &g_empty_string_sentinel);  // the empty string, compared against
     release_string_r07(rt, ctx, word(rt, string), stack);
 }
 
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
         const u32 method = table->fC;
         low_word_before(game, table);
         call_address(game, method, {address_of(text_holder), object});
-        const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CF64CC), text_holder, 0xFFFFFFFFu);
+        const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_m_sound_context_spu_effect_type_map), text_holder, 0xFFFFFFFFu);
         if (signed_of(found) >= 0) {
             put(game, block, found);
             forward_block_to_held_object(game, handle, block);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
         release_string_r07(game.rt, game.ctx, text_holder, frame.at(1u));
         return;
     }
-    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_08CF64CC), index);
+    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_m_sound_context_spu_effect_type_map), index);
     assign_string_r07(game.rt, game.ctx, out, frame.at(0u), name, 2u);
 }
 
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
 GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out, s32 count, Ptr<u32> args)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 0xCu);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08CAEFD4, frame.at(2u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_filesystem_version_text, frame.at(2u));
     if (count > 0) {
         const u32 source = checked_object_r07(game.rt, game.ctx, *args, text_08CAED38);
         GT_LOCAL(u32, written, 8u);

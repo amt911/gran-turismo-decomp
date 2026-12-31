@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AB6654u, hBinaryReader_register_members, Word, (Game &game, Ptr<
     call_address(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -49,8 +49,8 @@ GT_FUNCTION(0x08AB6654u, hBinaryReader_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08AB63ACu);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08AB621Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08AB63ACu);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08AB621Cu);
     register_native_method(game, object, text_08CB40C4, 0x08AB6564u);
     func_08C3BA48(game, object, text_08CB40D0, copy_constant(game, frame.at(0x58u), method_08C904A0));
     func_08C3B8AC(game, object, text_08CB40DC, copy_constant(game, frame.at(0x50u), method_08C90498));

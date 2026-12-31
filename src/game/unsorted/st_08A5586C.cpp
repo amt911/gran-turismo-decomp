@@ -18,7 +18,7 @@ using namespace structured;
 
 // Runs 0x08A55774 on the object held in the global at 0x08CF6DE8.
 GT_FUNCTION(0x08A5586Cu, stString_fill_class, Word, (Game &game)) {
-    return stString_register_members(game, g_08CF6DE8);
+    return stString_register_members(game, g_ststring_class);
 }
 
 // Runs 0x08A558BC with the constants (1, 0xFFFF).
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A5590Cu, stShort_enlist_at_start, Word, (Game &game)) {
 
 // Runs 0x08A55BB8 on the object held in the global at 0x08CF6E04.
 GT_FUNCTION(0x08A55C98u, stShort_fill_class, Word, (Game &game)) {
-    return stShort_register_members(game, g_08CF6E04);
+    return stShort_register_members(game, g_stshort_class);
 }
 
 // Runs 0x08A561E0 with the constants (1, 0xFFFF).
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A57E50u, stRecord_size, Word, (Game &game, u32 holder, u32 objec
 
 // Runs 0x08A58118 on the object held in the global at 0x08CF6E24.
 GT_FUNCTION(0x08A582C4u, stRecord_fill_class, Word, (Game &game)) {
-    return stRecord_register_members(game, g_08CF6E24);
+    return stRecord_register_members(game, g_strecord_class);
 }
 
 // (stream, offset, destination, length): copies from the stream's data (+0x1C, else +0xC of the object at +0x18) at

@@ -1,7 +1,7 @@
 #pragma once
 // The variables, texts and tables of the game, by name:
-//     GT_GLOBAL(u32, g_08D69174, 0x08D69174u);          // g_08D69174 += 1u;   if (g_08D69174 == 0u) ...   &g_08D69174 is a Ptr<u32>
-//     GT_GLOBAL(Object_08B85EB8, g_08CFFAAC, 0x08CFFAACu);  // g_08CFFAAC->f0 = 1u;
+//     GT_GLOBAL(u32, g_adhoc_scan_state, 0x08D69174u);          // g_adhoc_scan_state += 1u;   if (g_adhoc_scan_state == 0u) ...   &g_adhoc_scan_state is a Ptr<u32>
+//     GT_GLOBAL(Object_08B85EB8, g_global_manager, 0x08CFFAACu);  // g_global_manager->f0 = 1u;
 //     GT_TABLE(u8, text_08C87C78, 0x08C87C78u);         // a text, or any row whose length nobody says: its address, as in C
 // They have no storage here: a name is where the variable is in the game's memory, and what is there at the start comes from the player's
 // own copy of the game. The declarations are generated (tools/globals.py) in include/gt/globals/.

@@ -129,7 +129,7 @@ GT_FUNCTION(0x08871A7Cu, update_camera_rig, Void, (Game &game, Ptr<Object_08871A
         call_virtual(game, scene, 0xB8u, {scene, 2u, scratch});
         func_0887C90C(game);
         for (u32 i = 0u; i < 6u; ++i) {
-            call_virtual(game, scene, 0xB8u, {scene, table_08C8918C[i], scratch});
+            call_virtual(game, scene, 0xB8u, {scene, table_camera_rig_values[i], scratch});
             func_0887C914(game);
         }
         const float answer_5 = call_slot(game, scene, 0xBCu, {scene}).f0;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
     const auto copy = [&](u32 to, u32 from) {
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
     };
-    constexpr u32 kScale = &g_08CDDD68;
+    constexpr u32 kScale = &g_frame_step;
     const Ptr<Object_08920064_result> owner = self->owner->target_vehicle;
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
     subtract_vector4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));
@@ -195,7 +195,7 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
     rotate_about_y(game, turn, -matrix->rotation_y);
     const Ptr<float> lanes = at(0x7Cu);
     transform_vector4_by_matrix(game, lanes, turn, at(0x6Cu));
-    const float low = -g_08C8A638;
+    const float low = -g_driver_view_sway_low;
     bool flagged = false;
     for (u32 i = 0u; i < 3u; ++i) {
         put(game, at(i * 4u), 0u);
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08B20DB0u, Class_08CD94F8_load_packet_with_flags, Word, (Game &gam
     const auto has = [&](u32 set, u32 flag) { return is_bit_set_2(game, set, flag) != 0u; };
     if (listed) {
         const u32 other = flag_set(0x08B20A78u, at(0x4B0u));
-        for (Ptr<Object_08B20DB0_entry> entry = &g_08CE0A34; u32(entry->f0) != 0xFFFFu; ++entry) {
+        for (Ptr<Object_08B20DB0_entry> entry = &g_packet_entry_table; u32(entry->f0) != 0xFFFFu; ++entry) {
             const u32 key = entry->f0;
             set_bit_value_2(game, flags, key, is_bit_set_2(game, other, entry->f2));
         }

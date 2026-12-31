@@ -13,7 +13,7 @@ using namespace structured;
 namespace {
 
 void release_element(Game &game, u32 chars, Frame &frame) {
-    constexpr u32 kEmptyRep = data_08D75298;
+    constexpr u32 kEmptyRep = data_shared_empty_cell;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
     const u32 previous = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);

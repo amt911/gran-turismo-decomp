@@ -45,7 +45,7 @@ GT_FUNCTION(0x08885CECu, destroy_owned_blocks_and_reference, Void, (Game &game, 
         put(game, self + 0x194u, 0u);
     }
     release_held_object_via_virtual(game, self);
-    const u32 empty = data_08D75298;
+    const u32 empty = data_shared_empty_cell;
     u32 block = self->string.string_data;
     if (block - 0xCu != empty) {
         if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {

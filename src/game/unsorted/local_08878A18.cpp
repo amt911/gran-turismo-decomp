@@ -28,7 +28,7 @@ void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
     shut_down_named_object(game, self, number);
     create_child_from_arguments(game, self, value, selector, 0u);
     const u32 word_at = temporary.f0;
-    if (word_at - 0xCu != data_08D75298) {
+    if (word_at - 0xCu != data_shared_empty_cell) {
         const u32 status = exchange_and_add(game, word_at - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) {
             free_memory_3(game, word_at - 0xCu);

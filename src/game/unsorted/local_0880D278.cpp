@@ -91,7 +91,7 @@ u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text
 GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880D278_3> pointer)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     GT_LOCAL(u32, scope, 0x10u);
     GT_LOCAL(u32, text, 0x14u);
     u32 answer = 0u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
         if (character == 0x2Fu) {
             // keeps the shared empty representation in place of a copy
         } else {
-            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), table_08C985CC, frame.at(0x3));
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), table_preview_path_text, frame.at(0x3));
             concatenate_strings(game, copy_slot, &text, &local_8);
             String_assign(game, &text, copy_slot);
             release_string(game, word(game, frame.at(0xC)), kEmpty, frame.at(0x2));

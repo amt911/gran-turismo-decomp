@@ -46,8 +46,8 @@ GT_FUNCTION(0x088944DCu, Class_08CC1DD8_construct_2, Word, (Game &game, Ptr<Obje
         const Ptr<Object_088944DC_obj> obj = allocate(game, 0x24u);
         obj->f1C = 0u;
         self->f0 = obj;
-        guarded_static(game, data_08D75EC8, &g_08D75ED0, methods_08CC1DD8);
-        self->f4 = &g_08D75ED0;
+        guarded_static(game, data_singleton_guard, &g_condition_handle, methods_08CC1DD8);
+        self->f4 = &g_condition_handle;
     }
     return clear_block(game, pointer_cast<Object_0889406C>(self));
 }
@@ -59,8 +59,8 @@ GT_FUNCTION(0x088D667Cu, construct_with_default, Word, (Game &game, Ptr<Object_0
         const Ptr<Object_088D5AA8_result> obj = allocate(game, 0x118u);
         func_088EF524(game, address_of(obj->f82));
         self->inner = obj;
-        guarded_static(game, &g_08D75FD8, &g_08D75FE0, methods_08CC36F8);
-        self->owner = pointer_cast<Object_08BB8500>(&g_08D75FE0);
+        guarded_static(game, &g_race_parameter_block_is_ready, &g_race_parameter_block, methods_08CC36F8);
+        self->owner = pointer_cast<Object_08BB8500>(&g_race_parameter_block);
     }
     return set_default_2(game, self);
 }

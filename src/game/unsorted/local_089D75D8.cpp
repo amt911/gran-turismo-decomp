@@ -49,17 +49,17 @@ u32 build_and_bind(Game &game, u32 self, u32 source, u32 table, u32 offset) {
 
 // Builds `self` from the entry that the table at 0x08C8CFD8 has for the word at source+8.
 GT_FUNCTION(0x089D75D8u, build_from_table_entry, Void, (Game &game, u32 self, u32 source)) {
-    build_and_bind(game, self, source, data_08C8CFD8, 0x8u);
+    build_and_bind(game, self, source, data_value_name_table, 0x8u);
 }
 
 // Builds `self` from the entry that the table at 0x08C8CFE8 has for the word at source+4.
 GT_FUNCTION(0x089D7640u, build_from_table_entry_2, Void, (Game &game, u32 self, u32 source)) {
-    build_and_bind(game, self, source, data_08C8CFE8, 0x4u);
+    build_and_bind(game, self, source, data_easing_type_names, 0x4u);
 }
 
 // Builds `self` from the entry that the table at 0x08C8D174 has for the word at source+0x7C, and returns `self`.
 GT_FUNCTION(0x089D8BB8u, mInterpolator_get_operation_type_name, Word, (Game &game, u32 self, u32 source)) {
-    return build_and_bind(game, self, source, data_08C8D174, 0x7Cu);
+    return build_and_bind(game, self, source, data_operation_type_names, 0x7Cu);
 }
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.

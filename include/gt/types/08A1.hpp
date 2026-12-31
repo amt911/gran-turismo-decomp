@@ -736,7 +736,7 @@ GT_STRUCT(Object_08A192D4_1, 0x84) {
     GT_STRUCT_BEGIN(Object_08A192D4_1, 0x84)
     GT_MEMBER(Object_08AAE4E4_1, f14, 0x14);
     GT_MEMBER(Object_08A8D308_2, path, 0x20);
-    GT_MEMBER(Object_08A8D574_source, source, 0x24);
+    GT_MEMBER(Object_08A8D574_source, f24, 0x24);
     GT_MEMBER(Ptr<Object_08A8C384_first>, first_node, 0x30);
     GT_MEMBER(u32, begin, 0x44);
     GT_MEMBER(u32, end, 0x48);
@@ -834,7 +834,7 @@ GT_STRUCT(Object_08A1A28C, 0x24) {
 GT_STRUCT(Object_08A1A720, 0x1c) {
     GT_STRUCT_BEGIN(Object_08A1A720, 0x1c)
     GT_MEMBER(u32, method_table, 0x0);
-    GT_MEMBER(u32, lookup_table, 0xc);
+    GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(u32, f10, 0x10);
     GT_MEMBER(u32, f14, 0x14);
     GT_MEMBER(u32, f18, 0x18);

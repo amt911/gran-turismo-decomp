@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A2A20Cu, mGameObjectManager_enlist_at_start, Word, (Game &game))
 
 // Tail call 0x08A2A50C with the global object at 0x08CF6580; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2A5ECu, mGameObjectManager_fill_class, Word, (Game &game)) {
-    const u32 object = g_08CF6580;
+    const u32 object = g_m_game_object_manager_class;
     return mGameObjectManager_register_members(game, object);
 }
 
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u3
 
 // Tail call 0x08A2D610 with the global object at 0x08CF6624; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2D758u, mPDINetworkUserId_fill_class, Word, (Game &game)) {
-    const Ptr<Object_08808D54> object = g_08CF6624;
+    const Ptr<Object_08808D54> object = g_m_pdi_network_user_id_class;
     return mPDINetworkUserId_register_members(game, object);
 }
 
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A2DFCCu, MPDINetwork_finalize, Void, (Game &game)) {
 
 // Tail call 0x08B09448 with the global object at 0x08CF6648; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2DFD8u, MPDINetwork_startUpdate, Word, (Game &game)) {
-    const u32 object = g_08CF6648;
+    const u32 object = g_pdi_network;
     return create_and_start_thread_2(game, object);
 }
 

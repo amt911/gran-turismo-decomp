@@ -48,7 +48,7 @@ static u32 string_less_157(Runtime &rt, AllegrexContext &ctx, const GuestFrame &
 // Drops one use of the reference-counted string whose characters start at `text`; the shared empty string is left alone.
 static void release_text_157(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 

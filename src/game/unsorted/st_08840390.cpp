@@ -37,7 +37,7 @@ namespace {
 // shared empty string is left alone, and then v0 is its header.
 static void release_string_014(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) {
+    if (header == &g_empty_string_sentinel) {
         give(ctx, header);
         return;
     }

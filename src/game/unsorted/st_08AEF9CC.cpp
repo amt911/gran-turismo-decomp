@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AEF9CCu, get_record_table_value, Float, (Game &game, u32 index, 
     const u32 column = local_4.f0;
     const u32 offset = (((row << 5) + column) * 4u + table) * 2u;
     const float converted = static_cast<float>(s16_at(game, &g_08D41AD0 + offset + 0xA4u));
-    return converted * g_08CB615C;
+    return converted * g_record_table_scale;
 }
 
 // (this): stores the vtable 0x08CD7000 at +0, allocates and zeroes a 0x330-byte state block at 0x08B62344 (stored at +4),
@@ -81,8 +81,8 @@ GT_FUNCTION(0x08AF1FC0u, construct_list_state_holder, Void, (Game &game, Ptr<Obj
     block->colour[1u] = 0.0f;
     block->colour[0u] = 0.0f;
     self->draw_data = block;
-    constexpr u32 kGuard = &g_08D77270;
-    constexpr u32 kObject = &g_08D77278;
+    constexpr u32 kGuard = &g_list_state_holder_is_ready;
+    constexpr u32 kObject = &g_list_state_holder;
     if (s8_at(game, kGuard) == 0 && static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
         put(game, kObject, methods_08CD7018);
         cxa_guard_release(game, kGuard);

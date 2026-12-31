@@ -44,7 +44,7 @@ GT_FUNCTION(0x089C66F4u, create_blob_holder_for_key, Void, (Game &game, u32 self
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_0880D054_2> answer = query_items_for_key(game, first, second, &local_0, &local_4);
     if (answer == 0u) {
-        func_08A44960(game, self, &g_08CF6ED8);
+        func_08A44960(game, self, &g_empty_holder);
     } else {
         create_blob_holder_2(game, self, answer, local_4, local_0);
     }
@@ -85,13 +85,13 @@ GT_FUNCTION(0x089C7CD4u, define_and_register_class, Void, (Game &game, Ptr<mMana
         register_tree_by_path(game, object, 0x21u, keep, &tail);
         const u32 tail_data = tail;
         const u32 tail_header = tail_data - 0xCu;
-        if (tail_header != &g_08D74FD0) {
+        if (tail_header != &g_empty_string_sentinel) {
             const u32 left = exchange_and_add(game, tail_data - 0x4u, 0xFFFFFFFFu);
             if (signed_of(left) <= 0) String_free_block(game, tail_header);
         }
         const u32 line_data = word(game, line);
         const u32 line_header = line_data - 0xCu;
-        if (line_header != &g_08D74FD0) {
+        if (line_header != &g_empty_string_sentinel) {
             const u32 left = exchange_and_add(game, line_data - 0x4u, 0xFFFFFFFFu);
             if (signed_of(left) <= 0) String_free_block(game, line_header);
         }
@@ -105,14 +105,14 @@ GT_FUNCTION(0x089C7CD4u, define_and_register_class, Void, (Game &game, Ptr<mMana
 GT_FUNCTION(0x089C970Cu, find_entry_for_language, Word, (Game &game, Ptr<Object_089C970C> self, u32 holder, Ptr<u32> first, Ptr<u32> second)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, buffer, 8u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF4E98);
-    const u32 index = get_language_code(game, g_08D69524->f0);
+    gt_libc_page_heap_heap_lock(game, &g_entries_mutex);
+    const u32 index = get_language_code(game, g_language_setting->f0);
     gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08CA6664, u32(*first), index, u32(*second));
     String_from_text(game, frame.at(4u), &buffer, frame.at(1u));
     const Ptr<Object_08C00EB8_result> node = find_by_string_key(game, address_of(self->f48), frame.at(4u));
     const u32 text = word(game, frame.at(4u));
     const u32 owned = text - 0xCu;
-    if (owned != &g_08D74FD0) {
+    if (owned != &g_empty_string_sentinel) {
         const s32 verdict = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (verdict <= 0) String_free_block(game, owned);
     }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089C970Cu, find_entry_for_language, Word, (Game &game, Ptr<Object_
         flag = 1u;
         if (node + 0x14u != holder) gt_core_holder_reset(game, holder, node->f14);
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF4E98);
+    gt_libc_page_heap_heap_unlock(game, &g_entries_mutex);
     return flag;
 }
 
@@ -130,7 +130,7 @@ GT_FUNCTION(0x089C970Cu, find_entry_for_language, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x089CBA20u, mMBox_construct_2, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     GT_FRAME(0x10u);
     mBox_construct_2(game, pointer_cast<mBox>(self));
-    self->method_table = methods_08CC9FD8;
+    self->method_table = methods_of_mMBox;
     self->second_method_table = methods_08CCA230;
     self->items_per_row = 2u;
     self->column_gap = 0.0f;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089CC068u, count_locked_string_characters, Word, (Game &game, Ptr<
     const u32 result = count_utf8_characters(game, word(game, frame.at(0x4u)));
     const u32 pointer = word(game, frame.at(0x4u));
     const u32 block = pointer - 0xCu;
-    if (block != &g_08D74FD0) {
+    if (block != &g_empty_string_sentinel) {
         const s32 left = signed_of(exchange_and_add(game, pointer - 0x4u, 0xFFFFFFFFu));
         if (left <= 0) String_free_block(game, block);
     }
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089CC4C0u, Class_08CCF240_destroy, Word, (Game &game, Ptr<Object_0
     const auto drop_string = [&](Ptr<u32> address, u32 pad) {
         const Ptr<Object_0897783C_object> data = *address;
         const u32 header = data - 0xCu;
-        if (header == &g_08D74FD0) return;
+        if (header == &g_empty_string_sentinel) return;
         const u32 count = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, header);
     };
@@ -190,7 +190,7 @@ GT_FUNCTION(0x089CC4C0u, Class_08CCF240_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089CC760u, Class_08CCF240_construct_2, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x10u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
-    const u32 empty = &g_08D74FDC;
+    const u32 empty = &g_empty_string_table;
     self->text = empty;
     self->method_table = pointer_cast<Object_08989264_table>(methods_08CCF240);
     self->string = empty;

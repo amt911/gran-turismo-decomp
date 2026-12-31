@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B7B0CCu, refill_read_buffer, Word, (Game &game, Ptr<Object_08B61
     }
     if (fp->buffer_start == 0u) allocate_stream_buffer(game, fp);
     if ((fp->flags & 0x3u) != 0u) {
-        for_each_live_record(game, g_08CE0E60, 0x08B7B0A8u);
+        for_each_live_record(game, g_default_thread_data, 0x08B7B0A8u);
     }
     const Ptr<Object_08B7B3C0_1> base = fp->buffer_start;
     fp->cursor = base;

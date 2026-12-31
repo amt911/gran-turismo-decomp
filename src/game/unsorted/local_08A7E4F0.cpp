@@ -20,8 +20,8 @@ u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     hObject_construct_2(game, self, src);
-    put(game, self, methods_08CB6DA8);
-    const u32 counter = &g_08CFF05C;
+    put(game, self, methods_of_hModule);
+    const u32 counter = &g_module_id_counter;
     const u32 old = word(game, counter);
     put(game, counter, old + 1u);
     put(game, self + 0x14u, old);

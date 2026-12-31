@@ -2665,7 +2665,7 @@ GT_STRUCT(Object_0886ECD4_table, 0x10) {
 GT_STRUCT(Object_0886F0E0, 0x144) {
     GT_STRUCT_BEGIN(Object_0886F0E0, 0x144)
     GT_MEMBER(Object_08872834_1, view_matrix, 0xc);
-    GT_MEMBER(Ptr<Object_08872834>, source_matrix, 0x5c);
+    GT_MEMBER(Ptr<Object_08872834>, f5C, 0x5c);
     GT_MEMBER(Ptr<u8>, f130, 0x130);
     GT_MEMBER(u8, f140, 0x140);
 };

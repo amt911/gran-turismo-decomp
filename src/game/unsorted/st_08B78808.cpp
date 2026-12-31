@@ -253,7 +253,7 @@ GT_FUNCTION(0x08B7A0A8u, remove_thread_record, Word, (Game &game, Ptr<Object_08B
     u32 key = object->key;
     const u32 owner = platform::cpu_suspend_intr(game);
     const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
-    Ptr<Object_08B7A0A8_table> table = pointer_cast<Object_08B7A0A8_table>(&g_08D72D1C);
+    Ptr<Object_08B7A0A8_table> table = pointer_cast<Object_08B7A0A8_table>(&g_thread_record_chain);
     Ptr<Object_08B7A0A8_entry> entry = table + offset;
     while (true) {
         if (entry->f84 == key) {
@@ -334,7 +334,7 @@ GT_FUNCTION(0x08B807B8u, get_environment_value, Word, (Game &game, u32 first, Pt
 
 // isspace-like: bit 3 of the character class table at 0x08C96BD9 for a character below 0x100, else 0.
 GT_FUNCTION(0x08B807D4u, is_space_2, Word, (Game &game, u32 character)) {
-    return character < 0x100u ? table_08C96BD9[character] & 8u : 0u;
+    return character < 0x100u ? table_character_classes[character] & 8u : 0u;
 }
 
 // Pushes the block in argument 1 onto the free list of its size class (block+4) in the arena's table at +0x4C.

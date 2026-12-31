@@ -32,7 +32,7 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
 GT_FUNCTION(0x0897B6E4u, process_queued_event_entries, Word, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 0u);
-    Holder_copy(game, &ref, &g_08CF6ED8);
+    Holder_copy(game, &ref, &g_empty_holder);
     while (pop_and_merge_entries(game, self, pointer_cast<Object_0897B5C0_1>(&ref)) != 0u) {
         const Ptr<Object_0897B6E4_node> node = ref;
         if (node == 0u) gt_core_null_object_check(game);

@@ -64,7 +64,7 @@ GT_FUNCTION(0x088A6324u, CarParameter_set_quicktune_weight, Void, (Game &game, u
 GT_FUNCTION(0x08930888u, destroy_ring_slot_objects, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
-    for (const u32 base : {(&g_08CF297C).address, table_08CF296C.address}) {
+    for (const u32 base : {(&g_ring_slot_table).address, table_ring_slots.address}) {
         const Ptr<Object_08930888_slot> slot = base + index * 4u;
         const u32 object = slot->f0;
         result = object;

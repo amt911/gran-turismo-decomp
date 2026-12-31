@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
     put(game, second_copy, second_low);
 
     const Ptr<Object_08C64D48_cache> cache = get_entry_for_locale_id(game, address_of(context->f6C));
-    constexpr u32 empty_header = &g_08D77498;
+    constexpr u32 empty_header = &g_empty_string_rep;
     put(game, text_slot, empty_header + 0xCu);
     const u64 answer = (flag & 0xFFu) != 0u ? extract_money_amount_2(game, self, first_copy, second_copy, context, scratch, text_slot)
                                             : extract_money_amount(game, self, first_copy, second_copy, context, scratch, text_slot);
@@ -146,8 +146,8 @@ GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, P
         // Drop the counted string: the shared empty representation 0x08D77498 is left alone, otherwise 0x08B60804 drops a
         // reference on data-4 and, when it was the last, 0x08C74884 frees the representation.
         const u32 header = data - 0xCu;
-        low_word_before(game, &g_08D77498);
-        if (header != &g_08D77498) {
+        low_word_before(game, &g_empty_string_rep);
+        if (header != &g_empty_string_rep) {
             if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08C74884(game, header);
             }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
     put(game, base + 0x14u, stream);
     put(game, base + 0x10u, failed);
 
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C67404_slot> slot = format->locale.descriptor->fC + index * 4u;
     Ptr<Object_08C67404_cache> cache = slot->f0;
     if (cache == 0u) {

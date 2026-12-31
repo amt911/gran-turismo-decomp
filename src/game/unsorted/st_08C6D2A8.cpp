@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     u32 character = begin->f4;
 
     // The punctuation cache of this stream's locale, built on first use.
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C6D2A8_locale> locale = address_of(stream->f6C);
     const Ptr<Object_08C6D2A8_cell> cell = locale->f0->fC + index * 4u;
     Ptr<Object_08C6D2A8_punctuation> punctuation = cell->f0;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
 
     const u32 digit_count = base == 16u ? 22u : base;
     spill(0x40u, digit_count);
-    put(game, text, table_08D774A4);  // the shared empty string
+    put(game, text, table_shared_empty_string);  // the shared empty string
     if (punctuation->f10 != 0u) reserve_string_capacity_2(game, text, 0x20u);
 
     // The largest magnitude that fits, and the largest value that can still be multiplied by the base.
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
         spill(0x30u, 0u);
         spill(0x34u, 0u);
     } else {
-        const u32 terminator = g_08CDBE28;
+        const u32 terminator = g_text_terminator;
         put8(game, frame.at(0x60u), terminator);
         spill(0x10u, last_character);
         spill(0x38u, 0u);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     bool bad_grouping = false;
     if (word(game, word(game, text) - 0xCu) != 0u) {
         const Ptr<u8> tail = append_byte_r316(game.rt, game.ctx, text, group_length);
-        *tail = g_08CDBE28;
+        *tail = g_text_terminator;
         bad_grouping = verify_digit_grouping(game, punctuation->f8, punctuation->fC, text) == 0u;
     }
     if (bad_grouping || (*state & 4u) != 0u || overflow ||
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     const u32 data = word(game, text);
     spill(0xCu, character);
     spill(8u, buffer);
-    if (data - 0xCu != &g_08D77498) {
+    if (data - 0xCu != &g_empty_string_rep) {
         if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, data - 0xCu);
         }

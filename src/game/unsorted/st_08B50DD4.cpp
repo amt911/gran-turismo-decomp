@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B61BD8u, parse_float_in_c_locale, Void, (Game &game, Ptr<u8> obj
     if (done != 0u) return;
     const u32 handle = set_name_if_known(game, 0u, 0u);
     const Ptr<u8> list = duplicate_string_2(game, handle);
-    set_name_if_known(game, 0u, table_08CB5B14);
+    set_name_if_known(game, 0u, table_c_locale_name);
     const Ptr<u32> probe = get_thread_record(game);
     *probe = 0u;
     const float previous = parse_float(game, object, frame.at(0u));

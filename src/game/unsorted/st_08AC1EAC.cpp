@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AC4794u, Class_08CD66B8_get_playback_status, Void, (Game &game, 
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, mutex);
         if (out_flag != 0u) {
-            const u32 flag = object->playback_flag ^ 1u;
+            const u32 flag = object->f25B4 ^ 1u;
             *out_flag = flag;
         }
         if (out_time != 0u) {
@@ -162,8 +162,8 @@ GT_FUNCTION(0x08AC4ED4u, start_fade_out, Void, (Game &game, Ptr<Object_08AC4ED4>
 // f13. Returns the object, or 0 when there is no name or no object.
 GT_FUNCTION(0x08AC683Cu, Class_08CD66B8_start_player_from_pool, Word, (Game &game, Ptr<u32> owner, Ptr<u8> name, u32 flag_word, float duration, float value)) {
     const u32 flag = flag_word & 0xFFu;
-    constexpr u32 mutex = pointer_cast<Object_08ACD404_1>(&g_08CFFCCC);
-    constexpr Ptr<Object_08AD6334> pool = &g_08CFFCF4;
+    constexpr u32 mutex = pointer_cast<Object_08ACD404_1>(&g_mp3_pool_lock);
+    constexpr Ptr<Object_08AD6334> pool = &g_mp3_pool;
     GT_FRAME(0x30u);
     if (name == 0u) {
         return 0u;

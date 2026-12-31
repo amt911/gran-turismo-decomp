@@ -31,11 +31,11 @@ void write_record_state(Game &game, u32 self) {
     const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u))))) & 0xFFFFu;
     const bool colored = (flags & 0x14u) != 0u;
     if (colored) {
-        const u32 color = word(game, (flags & 0x10u) != 0u ? (&g_08CE0DCC).address : (&g_08CE0DC8).address);
+        const u32 color = word(game, (flags & 0x10u) != 0u ? (&g_mesh_ambient).address : (&g_mesh_ambient_low_color).address);
         emit_color_words(color, color >> 24);
     }
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u)))))) >= 0) {
-        const u32 found = get_cached_list_address(game, &g_08D695C8, self);
+        const u32 found = get_cached_list_address(game, &g_mesh_copy_pool, self);
         append_call_command(game, found);
     } else {
         append_call_command(game, word(game, self));
@@ -80,18 +80,18 @@ static void put_reference_130(Runtime &rt, u32 target, u32 address, bool state, 
 // PspLists_start_mesh_copies(a0, a1, a2): a tail call of func_08B54F24(0x08D695C8, a0, a1, a2); v0 / v1 stay a0 / a1.
 // Branches the routes do not take: none (a straight line).
 GT_FUNCTION(0x08B52D70u, PspLists_start_mesh_copies, Void, (Game &game, u32 start, u32 bytes, u32 unused)) {
-    func_08B54F24(game, &g_08D695C8, start, bytes);
+    func_08B54F24(game, &g_mesh_copy_pool, start, bytes);
 }
 
 // PspLists_age_mesh_copies(x): release_stale_and_advance_age(0x08D695C8, x).
 GT_FUNCTION(0x08B52D90u, PspLists_age_mesh_copies, Word, (Game &game, u32 unused)) {
-    return release_stale_and_advance_age(game, &g_08D695C8);
+    return release_stale_and_advance_age(game, &g_mesh_copy_pool);
 }
 
 // PspLists_unlock with other constants:
 GT_FUNCTION(0x08B52DA0u, func_08B52DA0, Word, (Game &game)) {
     static_cast<void>(game.rt);
-    return initialize_block_pool(game, &g_08D695C8, 0x200u);
+    return initialize_block_pool(game, &g_mesh_copy_pool, 0x200u);
 }
 
 GT_FUNCTION(0x08B52DB0u, func_08B52DB0, Word, (Game &game)) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B52DDCu, PspLists_set_mesh_ambient, Word, (Game &game, float red
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = pack_colour_from_floats(game, red, green, blue, alpha); result = answer;
-    g_08CE0DCC = answer;
+    g_mesh_ambient = answer;
     return result;
 }
 
@@ -122,29 +122,29 @@ GT_FUNCTION(0x08B52DDCu, PspLists_set_mesh_ambient, Word, (Game &game, float red
 GT_FUNCTION(0x08B52E00u, PspLists_set_mesh_ambient_low, Void, (Game &game, float red, float green, float blue, float alpha)) {
     float alpha_scale = 0.0f;
     GT_FRAME(0x10u);
-    alpha_scale = g_08CB6184;
+    alpha_scale = g_mesh_ambient_low_alpha_scale;
     const float scaled_alpha = hot::psp_mul(alpha, alpha_scale);
     const u32 result = pack_colour_from_floats(game, red, green, blue, scaled_alpha);
-    g_08CE0DC8 = result;
+    g_mesh_ambient_low_color = result;
 }
 
 // The four bytes of a packed word, each as a fraction of a constant, into the non-null outputs.
 GT_FUNCTION(0x08B52E2Cu, get_color_components, Void, (Game &game, Ptr<float> first, Ptr<float> second, Ptr<float> third, Ptr<float> fourth)) {
     if (first != 0u) {
-        const u32 byte = g_08CE0DC8 & 0xFFu;
-        *first = static_cast<float>(byte) / g_08CB6188;
+        const u32 byte = g_mesh_ambient_low_color & 0xFFu;
+        *first = static_cast<float>(byte) / g_color_component_divisor;
     }
     if (second != 0u) {
-        const u32 byte = (g_08CE0DC8 >> 8) & 0xFFu;
-        *second = static_cast<float>(byte) / g_08CB6188;
+        const u32 byte = (g_mesh_ambient_low_color >> 8) & 0xFFu;
+        *second = static_cast<float>(byte) / g_color_component_divisor;
     }
     if (third != 0u) {
-        const u32 byte = g_08CE0DCA & 0xFFu;
-        *third = static_cast<float>(byte) / g_08CB6188;
+        const u32 byte = g_color_components & 0xFFu;
+        *third = static_cast<float>(byte) / g_color_component_divisor;
     }
     if (fourth != 0u) {
-        const u32 byte = g_08CE0DCB & 0xFFu;
-        *fourth = static_cast<float>(byte) / g_08CB6188;
+        const u32 byte = g_color_component_byte & 0xFFu;
+        *fourth = static_cast<float>(byte) / g_color_component_divisor;
     }
 }
 
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08B52E2Cu, get_color_components, Void, (Game &game, Ptr<float> fir
 // shifted into the bits 16-23; other opcodes are left alone. v0 is the last word computed (stored, or for opcodes the pass ignores the 0xB1 candidate).
 GT_FUNCTION(0x08B52F58u, relocate_command_addresses, Void, (Game &game, Ptr<Object_08B52F58> object, u32 delta)) {
     Frame frame(game, 0x20u);
-    for (u32 i = 0; i < 8u; ++i) put(game, frame.at(4u * i), word(game, data_08C955E4 + 4u * i));
+    for (u32 i = 0; i < 8u; ++i) put(game, frame.at(4u * i), word(game, data_command_addresses + 4u * i));
     const Ptr<u32> stream = object->f10 + delta;
     const u32 first_opcode = *stream >> 24;
     u32 accumulator = 0u;
@@ -286,13 +286,13 @@ GT_FUNCTION(0x08B53258u, patch_command_list, Void, (Game &game, Ptr<Object_08B53
             if (scale != 0u) {
                 const Ptr<Object_08B53258_record> record = scale + entry->f4 * factor;
                 if ((record->f18 & 2u) != 0u) {
-                    put_reference_130(game, target, &g_08CE0DB8, true, referenced);
+                    put_reference_130(game, target, &g_mesh_light_high, true, referenced);
                 } else {
-                    put_reference_130(game, target, &g_08CE0DA8, false, referenced);
+                    put_reference_130(game, target, &g_mesh_light_low, false, referenced);
                 }
             }
         } else if (kind == 0x81u) {
-            if (scale != 0u) put_reference_130(game, target, &g_08CE0DA8, false, referenced);
+            if (scale != 0u) put_reference_130(game, target, &g_mesh_light_low, false, referenced);
         }
     }
       // the failed `index < count` test
@@ -319,8 +319,8 @@ GT_FUNCTION(0x08B5358Cu, write_state_and_clear_texture, Word, (Game &game, Ptr<O
 // stay). v0 = b' + 1, or 0x08CE0000 when `enable` is 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): enable == 0 (the 0x0B000000 stores, v0 = 0x08CE0000).
 GT_FUNCTION(0x08B5371Cu, PspLists_set_mesh_lights, Void, (Game &game, u32 on, u32 first, u32 second, u32 third)) {
-    constexpr Ptr<Object_08B5371C_kLow> kLow = &g_08CE0DA8;
-    constexpr u32 kHigh = &g_08CE0DB8;
+    constexpr Ptr<Object_08B5371C_kLow> kLow = &g_mesh_light_low;
+    constexpr u32 kHigh = &g_mesh_light_high;
     const u32 r = render::command(Command::Light0 + first);
     const u32 g = render::command(Command::Light0 + second);
     const u32 b = render::command(Command::Light0 + third);
@@ -390,7 +390,7 @@ GT_FUNCTION(0x08B5380Cu, func_08B5380C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08B53814u, construct_global_object, Word, (Game &game, u32 initialise, u32 priority)) {
-    if (initialise == 1u && priority == 0xFFFFu) return func_08B54F34(game, &g_08D695C8);
+    if (initialise == 1u && priority == 0xFFFFu) return func_08B54F34(game, &g_mesh_copy_pool);
     return 0xFFFFu;
 }
 
@@ -401,10 +401,10 @@ GT_FUNCTION(0x08B53838u, func_08B53838, Word, (Game &game)) {
 
 // PspLists_set_morph(x): records x at 0x08D695C4 and appends 0x2C000000 | bits(K - x) >> 8 and 0x2D000000 | bits(x) >> 8, K the float at 0x08CB618C.
 GT_FUNCTION(0x08B53844u, PspLists_set_morph, Void, (Game &game, float amount)) {
-    const float complement = g_08CB618C - amount;
+    const float complement = g_morph_total_amount - amount;
     const u32 second = render::command(Command::Morph0, complement);
     const u32 first = render::command(Command::Morph1, amount);
-    g_08D695C4 = amount;
+    g_morph_amount = amount;
     render::write(second, first);
 }
 

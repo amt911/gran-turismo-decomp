@@ -37,7 +37,7 @@ void operator_new(Runtime &rt, AllegrexContext &ctx) {
         u32 block = call(rt, ctx, guest::malloc, {size});
         registers.set(1, 0x08D70000u);
         while (block == 0u) {
-            const u32 handler = word(rt, &g_08D721B4);
+            const u32 handler = word(rt, &g_new_handler);
             if (handler == 0u) break;
             call_pointer(rt, ctx, handler);
             block = call(rt, ctx, guest::malloc, {size});

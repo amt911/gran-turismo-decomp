@@ -67,7 +67,7 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
             Symbol_from_text(game, &local_8, text_08C9D7EC);
             stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_8));
             Symbol_release(game, &local_8.symbol);
-            object->method_table = methods_08CB7CA8;
+            object->method_table = methods_of_stLong;
             local_C = object;
             Holder_copy_6(game, address_of(local_18), address_of(local_C));
             define_member(game, owner, &local_1C.symbol, &local_18, 0xFFFFFFFFu, field8);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08854000u, define_static_members, Void, (Game &game, Ptr<Object_08
             Symbol_from_text(game, &local_0, text_08C9D7F4);
             stType_construct_5(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
             Symbol_release(game, &local_0.symbol);
-            object->method_table = methods_08CB79B8;
+            object->method_table = methods_of_stInt;
             local_4 = object;
             Holder_copy_6(game, address_of(local_10), address_of(local_4));
             define_member(game, owner, &local_14.symbol, &local_10, 0xFFFFFFFFu, field8);
@@ -107,13 +107,13 @@ GT_FUNCTION(0x088541F0u, define_seven_structures, Void, (Game &game, Ptr<Object_
         u32 global;
     };
     static constexpr Class kClasses[] = {
-        {0x30u, text_08C9E0B0, 0x38u, 0x34u, data_08C88ED4, table_08CE2D08},
-        {0x28u, text_08C9E0D0, 0x1B0u, 0x2Cu, data_08C889B8, &g_08CE2D04},
-        {0x20u, text_08C9E0E8, 0x60u, 0x24u, data_08C8888C, &g_08CE2D00},
-        {0x18u, text_08C9E100, 0x10u, 0x1Cu, data_08C88850, &g_08CE2CFC},
-        {0x10u, text_08C9E114, 0x38u, 0x14u, data_08C8879C, table_08CE2CF8},
-        {0x8u, text_08C9E12C, 0x70u, 0xCu, data_08C88640, table_08CE2CF4},
-        {0x0u, text_08C9E13C, 0x18u, 0x4u, data_08C885F8, table_08CE2CF0},
+        {0x30u, text_08C9E0B0, 0x38u, 0x34u, data_generic_car_setting_entries, table_generic_car_setting_descriptor},
+        {0x28u, text_08C9E0D0, 0x1B0u, 0x2Cu, data_suspension_setting_entries, &g_setting_info_suspension_class},
+        {0x20u, text_08C9E0E8, 0x60u, 0x24u, data_racing_modify_setting_entries, &g_setting_info_racing_modify_class},
+        {0x18u, text_08C9E100, 0x10u, 0x1Cu, data_steer_setting_entries, &g_setting_info_steer_class},
+        {0x10u, text_08C9E114, 0x38u, 0x14u, data_drivetrain_setting_entries, table_drivetrain_setting_descriptor},
+        {0x8u, text_08C9E12C, 0x70u, 0xCu, data_gear_setting_entries, table_gear_setting_descriptor},
+        {0x0u, text_08C9E13C, 0x18u, 0x4u, data_wing_setting_entries, table_wing_setting_descriptor},
     };
     GT_FRAME(0x60u);
     GT_LOCAL(u32, handle, 0x38u);
@@ -134,19 +134,19 @@ GT_FUNCTION(0x088541F0u, define_seven_structures, Void, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x08854634u, mCarParameter_the_class, Word, (Game &game)) {
-    return g_08CE2D20;
+    return g_mcarparameter_class;
 }
 
 GT_FUNCTION(0x08854640u, mCarParameter_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2D20 = result;
+    g_mcarparameter_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08854664u, mCarParameter_forget_class, Word, (Game &game)) {
-    g_08CE2D20 = 0u;
-    return ((data_08CEAD20) & 0xFFFF0000u);
+    g_mcarparameter_class = 0u;
+    return ((data_car_parameter_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08854670u, mCarParameter_holder_class, Word, (Game &game)) {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08854678u, func_08854678, Word, (Game &game, Ptr<Object_0881B068> 
 }
 
 GT_FUNCTION(0x08854680u, func_08854680, Word, (Game &game)) {
-    return g_08CDF7C4;
+    return g_named_entry_kind_0b;
 }
 
 GT_FUNCTION(0x0885468Cu, MCarParameter_dump, Void, (Game &)) {
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08854694u, mCarParameter_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2D0C, text_08C9E154, 0x1Cu, 0x08854640u, 0x088554CCu, 0x08854664u);
+        return ClassRecord_enlist(game, &g_car_parameter_class_record, text_08C9E154, 0x1Cu, 0x08854640u, 0x088554CCu, 0x08854664u);
     }
     return 0xFFFFu;
 }
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08854718u, mCarParameter_take_or_empty, Word, (Game &game, Ptr<u32
 }
 
 GT_FUNCTION(0x088547C4u, mCarParameter_holder_from, Void, (Game &game, Ptr<u32> out, Ptr<Object_0881BF5C_2> source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mCarParameter_take_or_empty(game, out, pointer_cast<Object_08854718_1>(source));
 }
 
@@ -228,7 +228,7 @@ GT_FUNCTION(0x088547C4u, mCarParameter_holder_from, Void, (Game &game, Ptr<u32> 
 GT_FUNCTION(0x08854804u, mCarParameter_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mCarParameter_take_or_empty(game, self, handle);
 }
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08854C74u, mCarParameter_construct, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->interface_objects[0u].begin = methods_08CBD238;
+        self->interface_objects[0u].begin = methods_of_mCarParameter;
     }
     self->interface_objects[1u].end = 0u;
     self->interface_objects[1u].begin = 0u;
@@ -316,7 +316,7 @@ GT_FUNCTION(0x08854D34u, mCarParameter_new_object_2, Void, (Game &game, Ptr<u32>
 // mCarParameter_destroy_and_free(this): deleting destructor — vtable 0x08CBD238, the owned pair at +0x14 deleted (as
 // release_owned_object), base SlotObject_destroy, 28 bytes.
 GT_FUNCTION(0x08854E44u, mCarParameter_destroy_and_free, Void, (Game &game, Ptr<Object_0881B068> self)) {
-    self->interface_objects[0u].begin = methods_08CBD238;
+    self->interface_objects[0u].begin = methods_of_mCarParameter;
     {
         GT_FRAME(0x10u);
         if (const Ptr<Object_08B859C4_1> owner = self->interface_objects[1u].end; owner != 0u) {
@@ -355,7 +355,7 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
         high = static_cast<u32>(both_2 >> 32);
         const u32 data = word(game, frame.at(0x8u));
         const u32 header = data - 0xCu;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const u32 references = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
             if (static_cast<s32>(references) <= 0) String_free_block(game, header);
         }
@@ -451,8 +451,8 @@ GT_FUNCTION(0x088565D8u, MCarParameter_quality_flag, Word, (Game &game, u32 outp
 }
 
 GT_FUNCTION(0x08856AD8u, MCarParameter_getTorqueString, Void, (Game &game, u32 result_slot, Ptr<Object_0881BF5C_2> holder, s32 argc, Ptr<Object_08856AD8_3> argv)) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
-    constexpr u32 kUnits = &g_08D6950C;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
+    constexpr u32 kUnits = &g_unit_system;
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -601,11 +601,11 @@ GT_FUNCTION(0x088579E8u, MCarParameter_getGTPerformanceIndex, Word, (Game &game,
 // built by 0x088A79AC(block, flag), and the static 0x08D751E8 (vtable 0x08CBF2D8) behind the guard 0x08D751E0.
 GT_FUNCTION(0x08857D64u, construct_car_parameter_from_flag, Word, (Game &game, Ptr<Object_0881B068> self, u32 flag_word)) {
     constexpr u32 kGuard = &g_08D751E0;
-    constexpr u32 kStatic = &g_08D751E8;
+    constexpr u32 kStatic = &g_car_parameter_methods;
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->interface_objects[0u].begin = methods_08CBD238;
+    self->interface_objects[0u].begin = methods_of_mCarParameter;
     const Ptr<Object_0881AFA0_1> block = static_cast<u32>(operator_new(game, 8u));
     create_car_parameter(game, block, flag);
     self->interface_objects[1u].begin = pointer_cast<u32>(block);

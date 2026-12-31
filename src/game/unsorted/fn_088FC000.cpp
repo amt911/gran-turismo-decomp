@@ -301,12 +301,12 @@ GT_FUNCTION(0x088FCCCCu, Class_08CC4280_create_task_and_run_callback, Void, (Gam
                 callback_slot->f0 = 0u;
                 callback_slot->f0 = callback;
             }
-            if (g_08D761B0 == 0 &&
-                static_cast<u32>(cxa_guard_acquire(game, &g_08D761B0)) != 0u) {
-                g_08D76448 = methods_08CC43A0;
-                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D761B0));
+            if (g_task_callback_is_ready == 0 &&
+                static_cast<u32>(cxa_guard_acquire(game, &g_task_callback_is_ready)) != 0u) {
+                g_task_callback_methods = methods_08CC43A0;
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_task_callback_is_ready));
             }
-            callback_slot->f4 = pointer_cast<Object_088FCCCC_deleter>(&g_08D76448);
+            callback_slot->f4 = pointer_cast<Object_088FCCCC_deleter>(&g_task_callback_methods);
         }
         if (shared_control != 0u) release(shared_control);
     }
@@ -395,12 +395,12 @@ GT_FUNCTION(0x088FD508u, try_start_task, Word, (Game &game, Ptr<Object_088FD508>
                 slot->f0 = 0u;
                 slot->f0 = node;
             }
-            if (static_cast<s32>(g_08D761B8) == 0 &&
-                static_cast<u32>(cxa_guard_acquire(game, &g_08D761B8)) != 0u) {
-                g_08D76498 = methods_08CC51E8;
-                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D761B8));
+            if (static_cast<s32>(g_task_record_is_ready) == 0 &&
+                static_cast<u32>(cxa_guard_acquire(game, &g_task_record_is_ready)) != 0u) {
+                g_task_start_methods = methods_08CC51E8;
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_task_record_is_ready));
             }
-            slot->f4 = pointer_cast<Object_088FD508_old_node>(&g_08D76498);
+            slot->f4 = pointer_cast<Object_088FD508_old_node>(&g_task_start_methods);
         }
         release_block(game, keep);
     }
@@ -412,12 +412,12 @@ GT_FUNCTION(0x088FD508u, try_start_task, Word, (Game &game, Ptr<Object_088FD508>
 }
 
 GT_FUNCTION(0x088FD968u, func_088FD968, Word, (Game &game)) {
-    return g_08CE9EF8;
+    return g_current_table_index;
 }
 
 // func_088FD974(v): the global 0x08CE9EF8 = v.
 GT_FUNCTION(0x088FD974u, func_088FD974, Void, (Game &game, u32 value)) {
-    g_08CE9EF8 = value;
+    g_current_table_index = value;
 }
 
 // A byte of the block, less 0x80, when its magic matches.

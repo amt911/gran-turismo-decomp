@@ -33,10 +33,10 @@ namespace {
 // through these factories (MUnit getters, Math.sqrt, MSpecDB.isDirt, MSpecDB.getCarCode...), and the
 // stored width (word, float register, byte, doubleword).
 
-constexpr std::uint32_t kIntegerVtable = methods_08CB8578;
-constexpr std::uint32_t kFloatVtable = methods_08CBBF20;
-constexpr std::uint32_t kBoolVtable = methods_08CBCC00;
-constexpr std::uint32_t kLongVtable = methods_08CB8688;
+constexpr std::uint32_t kIntegerVtable = methods_of_hInt;
+constexpr std::uint32_t kFloatVtable = methods_of_hFloat;
+constexpr std::uint32_t kBoolVtable = methods_of_hBool;
+constexpr std::uint32_t kLongVtable = methods_of_hULong;
 
 constexpr std::uint32_t kValue = 0x14u;      // integer, float, boolean (byte)
 constexpr std::uint32_t kLongValue = 0x18u;  // 64-bit integer (low word; high word at +0x1C)

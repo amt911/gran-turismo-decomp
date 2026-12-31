@@ -20,7 +20,7 @@ using namespace structured;
 // either string, and the upper-case adjustment (+0x20): every compared case ended at the first pair whose lowered bytes differ and with no upper-case
 // letter in the (sign-extended) first pass.
 GT_FUNCTION(0x08B7C598u, compare_prefix_ignoring_case, Word, (Game &game, u32 first, u32 second, u32 count)) {
-    const u32 case_table = table_08C96BD9;
+    const u32 case_table = table_character_classes;
     if (count == 0u) {
         return 0u;
     }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B7E564u, parse_unsigned_int64, DoubleWord, (Game &game, u32 errn
     GT_LOCAL(u32, local_4, 4u);
     // The errno pointer and the sign stay in the frame and are read back after the calls.
     local_4 = errno_out;
-    constexpr Ptr<u8> character_classes = table_08C96BD9;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
+    constexpr Ptr<u8> character_classes = table_character_classes;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
 
     u32 cursor = text;
     s32 character = *Ptr<s8>{cursor};
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08B7E89Cu, func_08B7E89C, Word, (Game &game, u32 handle, u32 buffe
 
 // to_lower_case(i) -> i + 32 when bit 0 of the byte at 0x08C96BD9 + i is set, else i.
 GT_FUNCTION(0x08B7E8A4u, to_lower_case, Word, (Game &game, u32 index)) {
-    return (table_08C96BD9[index] & 1u) != 0u ? index + 32u : index;
+    return (table_character_classes[index] & 1u) != 0u ? index + 32u : index;
 }
 
 GT_FUNCTION(0x08B7E8C8u, func_08B7E8C8, Void, (Game &)) {

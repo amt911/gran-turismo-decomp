@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_
 
     const u32 text = word(game, name_slot);
     const u32 rep = text - 0xCu;
-    if (rep != &g_08D74FD0) {
+    if (rep != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, rep);
     }
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A123E8u, mStream_register_members, Word, (Game &game, Ptr<Object
 
     const u32 text = word(game, name_slot);
     const u32 rep = text - 0xCu;
-    if (rep != &g_08D74FD0) {
+    if (rep != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, rep);
     }

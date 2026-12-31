@@ -59,7 +59,7 @@ GT_FUNCTION(0x088173ACu, rebuild_marker_sprites, Word, (Game &game, Ptr<Object_0
         const float first = data->f2288[entry].f0;
         put_float(game, frame.at(8u), point_y);
         put_float(game, frame.at(4u), first);
-        transform_point2_copy(game, frame.at(4u), &g_08CE2A04, frame.at(4u));
+        transform_point2_copy(game, frame.at(4u), &g_minimap_transform, frame.at(4u));
         if (entry == static_cast<s32>(word(game, frame.at(0x10u)))) {
             marker = 0.0f;
             const Ptr<Object_088173AC_flag_owner> flag_owner = self->f4;  // `lw v1, 0(fp)` again

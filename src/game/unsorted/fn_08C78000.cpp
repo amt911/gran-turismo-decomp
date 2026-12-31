@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
     GT_FRAME(0x60u);
     Ptr<Object_08C76B7C_current> element = 0u;
     const auto lookup = [&](bool &found) -> u32 {
-        const u32 index = LocaleId_index_of(game, &g_08D721C8);
+        const u32 index = LocaleId_index_of(game, &g_locale_facet_1);
         const Ptr<Object_08C78E68_table> table = source->f0;
         found = false;
         if (index >= table->f8) return 0u;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         const u32 stream = self->f78;
         self->f14 = 0u;
         self->fC = stream;
-        self->begin = stream;
+        self->f4 = stream;
         self->f8 = stream;
         self->f10 = 0u;
         self->f18 = 0u;
@@ -183,19 +183,19 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         return reset_area();
     };
     const auto fill_area = [&]() -> u32 {
-        const Ptr<u8> base = self->buffer_base;
+        const Ptr<u8> base = self->f94;
         const Ptr<Object_08C76B7C_current> object = self->host;
         const u32 read = call_virtual(game, object, 0x1Cu, {object, self + 0x60u, base, self->f9C,
-                                       self->f8 - self->begin}).v0;
+                                       self->f8 - self->f4}).v0;
         const Ptr<u8> position = base + read;
         self->f9C = position;
-        u32 count = self->buffer_end - position;
+        u32 count = self->fA0 - position;
         if (count != 0u) {
-            gt_libc_memmove(game, self->buffer_base, position, count);
+            gt_libc_memmove(game, self->f94, position, count);
         } else {
             count = 0u;
         }
-        const Ptr<u8> start = self->buffer_base;
+        const Ptr<u8> start = self->f94;
         const u32 stream = self->f78;
         const u32 w0 = self->f30[0u];
         const u32 w1 = self->f30[1u];
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         const u32 w3 = self->f30[3u];
         const u32 w4 = self->f30[4u];
         const u32 w5 = self->f30[5u];
-        self->buffer_end = address_of(start[count]);
+        self->fA0 = address_of(start[count]);
         self->fC = stream;
         self->f60[0u] = w0;
         self->f60[1u] = w1;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         self->f60[4u] = w4;
         self->f60[5u] = w5;
         self->f9C = start;
-        self->begin = stream;
+        self->f4 = stream;
         self->f8 = stream;
         self->f14 = 0u;
         self->f10 = 0u;
@@ -363,7 +363,7 @@ GT_FUNCTION(0x08C798FCu, Ifstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     self->f0 = methods_08CDC314;
     self->fAC.method_table = methods_08CDC328;
     Filebuf_destroy(game, address_of(self->f8));
-    const Ptr<Object_08C798FC_base> base = pointer_cast<Object_08C798FC_base>(&g_08CDC2F8);
+    const Ptr<Object_08C798FC_base> base = pointer_cast<Object_08C798FC_base>(&g_ifstream_table);
     const u32 first = base->f4;
     const u32 second = base->f8;
     const u32 offset = word(game, first - 0xCu);
@@ -415,7 +415,7 @@ GT_FUNCTION(0x08C79FA4u, Ofstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     self->method_table = methods_08CDC374;
     self->fA8.method_table = methods_08CDC388;
     Filebuf_destroy(game, address_of(self->filebuf));
-    const Ptr<Object_08C79FA4_base> base = pointer_cast<Object_08C79FA4_base>(&g_08CDC358);
+    const Ptr<Object_08C79FA4_base> base = pointer_cast<Object_08C79FA4_base>(&g_ofstream_table);
     const u32 first = base->f4;
     const u32 second = base->f8;
     const u32 offset = word(game, first - 0xCu);
@@ -465,7 +465,7 @@ GT_FUNCTION(0x08C7A14Cu, construct_stream_with_cleared_block, Word, (Game &game,
     const Ptr<Object_08C7863C> record = address_of(object->file_buffer);
     GT_FRAME(0x20u);
     IosBase_construct(game, pointer_cast<Object_08B6534C>(block));
-    const Ptr<Object_08C7A14C_table> table = pointer_cast<Object_08C7A14C_table>(&g_08CDC420);
+    const Ptr<Object_08C7A14C_table> table = pointer_cast<Object_08C7A14C_table>(&g_file_stream_vtables);
     const u32 entry_a = table->f8;
     const u32 entry_b = table->f10;
     const u32 entry_c = table->f4;

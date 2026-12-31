@@ -26,7 +26,7 @@ using namespace st_08ADB508;
 // digits up to a byte with the high bit set, or for kind 4 the run of non-negative bytes starting there (the cursor).
 // Destination >= 0 sets bit 1<<count of the word before entry `destination` and stores the value at entry + count.
 GT_FUNCTION(0x08ADDBE8u, decode_string_into_table, Void, (Game &game, Ptr<u32> table, u32 cursor)) {
-    constexpr u32 kRecords = data_08CDFB84;
+    constexpr u32 kRecords = data_string_record_table;
     u32 key = *Ptr<u8>{cursor};
     if (key < 0x81u) {  return; }  // the sltiu test's 1
     for (;;) {

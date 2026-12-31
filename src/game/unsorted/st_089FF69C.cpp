@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A0268Cu, mComposite_set_mask_path, Word, (Game &game, Ptr<Object
     if (length != 0u) {
         String_assign(game, string, source);
     } else {
-        const u32 empty_block = &g_08D74FD0;
+        const u32 empty_block = &g_empty_string_sentinel;
         const u32 previous = frame.at(4u);
         put(game, previous, empty_block + 0xCu);
         swap_strings(game, previous, string);

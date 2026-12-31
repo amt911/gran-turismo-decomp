@@ -155,13 +155,13 @@ GT_FUNCTION(0x089306DCu, load_databases_for_index, Word, (Game &game, u32 index,
     const u32 slot_offset = index << 2;
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
-    const Ptr<Object_089306DC_primary> primary = slot_offset + &g_08CF297C;
+    const Ptr<Object_089306DC_primary> primary = slot_offset + &g_ring_slot_table;
     if (primary->f0 != 0u) return 0x1u;
     u32 object = static_cast<u32>(operator_new(game, 0x64u));
     Class_08CC67E8_construct_2(game, object);
     primary->f0 = object;
     const u32 source = SpecDB_instance(game);
-    const u32 name = word(game, slot_offset + data_08CDDE38);
+    const u32 name = word(game, slot_offset + data_database_name_table);
     const u32 other = source + 0xCu;
     const u32 answer = gt_libc_strlen(game, other);
     object = answer;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089306DCu, load_databases_for_index, Word, (Game &game, u32 index,
     const u32 buffer = buffer_frame.at(0u);
     gt_libc_snprintf(game, buffer, length + 5u, text_08CA1F20, other, name);
     load_gtdb_record(game, primary->f0, buffer);
-    const Ptr<Object_089306DC_secondary> secondary = slot_offset + table_08CF296C;
+    const Ptr<Object_089306DC_secondary> secondary = slot_offset + table_ring_slots;
     if (flag != 1u || secondary->f0 != 0u) {
         return 1u;
     }
@@ -923,7 +923,7 @@ GT_FUNCTION(0x08932988u, get_catalog_power, Word, (Game &game, Ptr<Object_089329
     const Ptr<Object_089364AC> handle = SpecDB_instance(game);
     (void)load_record_by_key(game, handle, 0u, self->f30, self->f34, frame.at(0u));
     const float value = static_cast<float>(static_cast<s32>(u16_at(game, frame.at(0x0000001Eu))));
-    const float answer = UnitSystem_get_power_for_display(game, pointer_cast<Object_08B48C30>(&g_08D6950C), value);
+    const float answer = UnitSystem_get_power_for_display(game, pointer_cast<Object_08B48C30>(&g_unit_system), value);
     const u32 truncated = truncated_word(answer);
     return truncated;
 }
@@ -933,7 +933,7 @@ GT_FUNCTION(0x089329E0u, get_catalog_torque, Word, (Game &game, Ptr<Object_08932
     const Ptr<Object_089364AC> handle = SpecDB_instance(game);
     (void)load_record_by_key(game, handle, 0u, self->f30, self->f34, frame.at(0u));
     const float value = static_cast<float>(static_cast<s32>(u16_at(game, frame.at(0x00000020u))));
-    const float answer = UnitSystem_get_torque_for_display(game, &g_08D6950C, value);
+    const float answer = UnitSystem_get_torque_for_display(game, &g_unit_system, value);
     const u32 truncated = truncated_word(answer);
     return truncated;
 }
@@ -1055,14 +1055,14 @@ GT_FUNCTION(0x089335F0u, are_all_id_pairs_valid, Word, (Game &game, u32 object))
 
 // 0x0893389C: v0 = the word at +0xC0 and v1 = the word at +0xC4 of the object the global pointer 0x08CF2968 holds.
 GT_FUNCTION(0x0893389Cu, func_0893389C, DoubleWord, (Game &game)) {
-    constexpr u32 kSession = &g_08CF2968;
+    constexpr u32 kSession = &g_session_object;
     const Ptr<Object_0893389C_session> session = word(game, kSession);
     return pair(session->fC0, session->fC4);
 }
 
 // 0x089338B0: the same pair, at +0xC8 and +0xCC.
 GT_FUNCTION(0x089338B0u, func_089338B0, DoubleWord, (Game &game)) {
-    constexpr u32 kSession = &g_08CF2968;
+    constexpr u32 kSession = &g_session_object;
     const Ptr<Object_089338B0_session> session = word(game, kSession);
     return pair(session->fC8, session->fCC);
 }

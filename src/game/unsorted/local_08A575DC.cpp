@@ -46,12 +46,12 @@ GT_FUNCTION(0x08B187E4u, init_or_destroy_static_array, Word, (Game &game, u32 mo
     u32 result = 0xFFFFu;
     if (mode == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        for (Ptr<Object_08B0DC34> object = &g_08D63C88; object != &g_08D68888; ++object) result = Class_08CD7C08_construct_2(game, object);
+        for (Ptr<Object_08B0DC34> object = &g_record_array; object != &g_name_table_12; ++object) result = Class_08CD7C08_construct_2(game, object);
         return result;
     }
     if (mode != 0u) return 0xFFFFu;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    for (u32 object = &g_08D68888; object != &g_08D63C88;) {
+    for (u32 object = &g_name_table_12; object != &g_record_array;) {
         object -= 0x130u;
         result = call_virtual(game, object, 0u, {object}).v0;
     }

@@ -77,17 +77,17 @@ GT_FUNCTION(0x08B6518Cu, Ctype_construct_3, Word, (Game &game, Ptr<Object_08B64C
 // quadrant: z, -z, pi - (z - pi_lo) or (z - pi_lo) - pi.
 GT_FUNCTION(0x08B6A844u, compute_arctangent2_2, Float, (Game &game, float y, float x)) {
     float result = 0.0f;
-    constexpr u32 kPi = &g_08CB6358;
-    constexpr u32 kNegativePi = &g_08CB635C;
-    constexpr u32 kNegativeHalfPi = &g_08CB6360;
-    constexpr u32 kHalfPi = &g_08CB6364;
-    constexpr u32 kThreeQuarterPi = data_08CB6368;
-    constexpr u32 kNegativeThreeQuarterPi = data_08CB636C;
-    constexpr u32 kQuarterPi = data_08CB6370;
-    constexpr u32 kNegativeQuarterPi = data_08CB6374;
-    constexpr u32 kNegativeZero = data_08CB6378;
-    constexpr u32 kHalfPiAlt = &g_08CB637C;
-    constexpr u32 kPiLow = &g_08CB6380;
+    constexpr u32 kPi = &g_arctangent2_pi;
+    constexpr u32 kNegativePi = &g_arctangent2_negative_pi;
+    constexpr u32 kNegativeHalfPi = &g_arctangent2_negative_half_pi;
+    constexpr u32 kHalfPi = &g_arctangent2_half_pi;
+    constexpr u32 kThreeQuarterPi = data_three_quarter_pi;
+    constexpr u32 kNegativeThreeQuarterPi = data_negative_three_quarter_pi;
+    constexpr u32 kQuarterPi = data_quarter_pi;
+    constexpr u32 kNegativeQuarterPi = data_negative_quarter_pi;
+    constexpr u32 kNegativeZero = data_negative_zero;
+    constexpr u32 kHalfPiAlt = &g_arctangent2_half_pi_alt;
+    constexpr u32 kPiLow = &g_arctangent2_pi_low;
     GT_FRAME(0x10u);
     const u32 y_bits = bits_of(y);
     const u32 x_bits = bits_of(x);

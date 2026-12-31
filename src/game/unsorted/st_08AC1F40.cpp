@@ -94,21 +94,21 @@ GT_FUNCTION(0x08AC46B8u, manage_three_script_objects, Word, (Game &game, u32 mod
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            Class_08CD6090_construct(game, &g_08CFFD10, text_08CB470C, 1u);
-            Class_08CD60A8_construct(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
-            LightMutex_create(game, &g_08CFFCCC);
+            Class_08CD6090_construct(game, &g_mp3_config, text_08CB470C, 1u);
+            Class_08CD60A8_construct(game, pointer_cast<Object_08C3C1B4>(&g_mp3_pool));
+            LightMutex_create(game, &g_mp3_pool_lock);
         } else if (mode == 0u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            LightMutex_delete_mutex(game, &g_08CFFCCC);
-            Class_08CD60A8_destroy(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
+            LightMutex_delete_mutex(game, &g_mp3_pool_lock);
+            Class_08CD60A8_destroy(game, pointer_cast<Object_08C3C1B4>(&g_mp3_pool));
         } else {
             return 1u;
         }
     }
     if (mode == 1u) {
-        return init_module_entry(game, &g_08CFFCB8, 2u, 0x304u);
+        return init_module_entry(game, &g_mp3_module_entry, 2u, 0x304u);
     } else {
-        return Class_08CD6090_destroy(game, &g_08CFFD10);
+        return Class_08CD6090_destroy(game, &g_mp3_config);
     }
 }
 
@@ -131,12 +131,12 @@ GT_FUNCTION(0x08AC800Cu, Class_08CD6740_start_stream_playback, Word,
         return 0u;
     }
     Ptr<Object_08AC69F4> object = 0u;
-    gt_libc_page_heap_heap_lock(game, &g_08CFFD30);
+    gt_libc_page_heap_heap_lock(game, &g_stream_pool_lock);
     if (g_08CFFD70 != 0u) {
-        object = pop_free_node(game, &g_08CFFD58);
+        object = pop_free_node(game, &g_stream_pool);
         if (object != 0u) reset_stream_playback_object(game, object);
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CFFD30);
+    gt_libc_page_heap_heap_unlock(game, &g_stream_pool_lock);
     if (object == 0u) {
         return 0u;
     }

@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> 
 // when begin is not null, and 0x08974124(self) ends the function.
 GT_FUNCTION(0x08BE75C4u, mScriptWatcher_destroy, Word, (Game &game, Ptr<mScriptWatcher> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CCBA90;
+    self->method_table = methods_of_mScriptWatcher;
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, address_of(self->holder));
     const Ptr<Object_089E8408_current> range = address_of(self->watched_state);

@@ -26,7 +26,7 @@ u32 construct_with_shared_registry(Game &game, u32 self) {
         GT_FRAME(0x10u);
         const u32 sub = self + 0x10u;
         put(game, self, methods_08CD0418);
-        func_08ACF184(game, g_08CFFAAC, 0u);
+        func_08ACF184(game, g_global_manager, 0u);
         put8(game, self + 0x41u, 1u);
         update_by_state_locked(game, self);
         signal_waiter_locked(game, sub);

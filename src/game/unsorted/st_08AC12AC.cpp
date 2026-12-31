@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AC2BD8u, run_static_teardown, Void, (Game &game)) {
         }
     }
       // the upper half of the globals' address
-    const u32 second = g_08CFFCA4;
+    const u32 second = g_global_object_companion;
     if (second != 0u) {
         call_global_virtual_with_value(game, second);
         return;
@@ -179,11 +179,11 @@ GT_FUNCTION(0x08AC4398u, ensure_singleton_thread_started, Void, (Game &game)) {
     u32 singleton;
     {
         GT_FRAME(0x10u);
-        const u32 existing = g_08CFFCB0->f0;
+        const u32 existing = g_singleton_holder->f0;
         if (existing != 0u) return;
         singleton = static_cast<u32>(operator_new(game, 8u));
         create_static_instance(game, singleton);
-        g_08CFFCB0->f0 = singleton;
+        g_singleton_holder->f0 = singleton;
     }
     ensure_member_thread_started(game, singleton);
 }
@@ -192,11 +192,11 @@ GT_FUNCTION(0x08AC4398u, ensure_singleton_thread_started, Void, (Game &game)) {
 GT_FUNCTION(0x08AC45F4u, Class_08CD66B8_initialize_mp3_resources, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        const u32 count = get_dynres_blob_second_value(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD10));
+        const u32 count = get_dynres_blob_second_value(game, pointer_cast<Object_08C1A1B8>(&g_mp3_config));
         const u32 size = count * 0x9A00u;
         const u32 buffer = allocate_aligned_with_retry(game, 0x80u, size);
-        initialize_pool_2(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4), buffer, size, 0x9A00u);
-        step_module_load(game, &g_08CFFCB8);
+        initialize_pool_2(game, pointer_cast<Object_08AD68C8>(&g_mp3_pool), buffer, size, 0x9A00u);
+        step_module_load(game, &g_mp3_module_entry);
     }
     return platform::mp3_init_resource(game);
 }

@@ -148,7 +148,7 @@ GT_FUNCTION(0x089104C8u, copy_mapped_string_or_source, Word, (Game &game, Ptr<u8
             StringObject_make(game, argument, source_string);
             // release the temporary string's shared buffer
             const u32 characters = word(game, sp + 0x8u);
-            if (characters - 0xCu != &g_08D74FD0) {
+            if (characters - 0xCu != &g_empty_string_sentinel) {
                 if (static_cast<s32>(exchange_and_add(game, characters - 0x4u, 0xFFFFFFFFu)) <= 0) {
                     String_free_block(game, characters - 0xCu);
                 }
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08910EE0u, init_created_object_fields, Void, (Game &game, Ptr<Obje
 // release call at 08910F7C, and the shared helper leaves v0 as the guard call's answer there.
 GT_FUNCTION(0x08910F04u, Class_08CC57C8_construct, Word, (Game &game, Ptr<Object_08910F04> self)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> guard = table_08D769F8;
+    const Ptr<s8> guard = table_object_pair_is_ready;
     const Ptr<Object_08910F04_slot> slot = &g_08D76A00;
     const u32 vtable = pointer_cast<Object_08910C84_second_vtable>(methods_08CC57C8);
     const Ptr<Object_08910EE0> obj = static_cast<u32>(operator_new(game, 0x0018u));
@@ -524,16 +524,16 @@ GT_FUNCTION(0x089112C8u, init_or_destroy_static_tables, Word, (Game &game, u32 p
         if (phase != 0u) return 0xFFFFu;
         if (tag != 0xFFFFu) return 0xFFFFu;
         GT_FRAME(0x10u);
-        Class_08CB6AF8_destroy(game, &g_08CF1C08);
+        Class_08CB6AF8_destroy(game, &g_static_class_80);
         frame.close();
-        return Class_08CB6AF8_destroy(game, &g_08CF1C1C);
+        return Class_08CB6AF8_destroy(game, &g_static_class_300);
     }
     if (tag != 0xFFFFu) {
         return 0xFFFFu;
     }
     GT_FRAME(0x10u);
-    Class_08CB6AF8_construct(game, &g_08CF1C1C, text_08CA18EC, 0x300u);
-    Class_08CB6AF8_construct(game, &g_08CF1C08, text_08CA190C, 0x80u);
+    Class_08CB6AF8_construct(game, &g_static_class_300, text_08CA18EC, 0x300u);
+    Class_08CB6AF8_construct(game, &g_static_class_80, text_08CA190C, 0x80u);
     const float one = 1.0f;
     const float minus_one = std::bit_cast<float>(0xBF800000u);
     const float root = std::bit_cast<float>(0x3F3504F3u);        // 0.70710677f
@@ -545,12 +545,12 @@ GT_FUNCTION(0x089112C8u, init_or_destroy_static_tables, Word, (Game &game, u32 p
     g_08CF1BC0 = minus_one;
     g_08CF1BCC = one;
     g_08CF1BD4 = 0u;
-    bits(g_08CF1BFC->x) = 0u;
+    bits(g_direction_vector_table->x) = 0u;
     g_08CF1C00 = one;
     g_08CF1BF4 = root;
     g_08CF1BE8 = root;
     g_08CF1BDC = 0u;
-    bits(g_08CF1BF0->x) = 0u;
+    bits(g_source_vector_table->x) = 0u;
     g_08CF1BE4 = 0u;
     g_08CF1BD8 = 0u;
     g_08CF1BA8 = minus_one;
@@ -562,13 +562,13 @@ GT_FUNCTION(0x089112C8u, init_or_destroy_static_tables, Word, (Game &game, u32 p
     g_08CF1BC4 = 0u;
     g_08CF1BC8 = 0u;
     g_08CF1BD0 = 0u;
-    init_node_2(game, pointer_cast<Object_08911214>(&g_08CF1B84));
-    init_node_2(game, pointer_cast<Object_08911214>(&g_08CF1B68));
-    init_node_2(game, pointer_cast<Object_08911214>(&g_08CF1B4C));
-    init_node_2(game, pointer_cast<Object_08911214>(&g_08CF1B30));
-    for (u32 i = 0u; i != 4u; ++i) (void)func_08911244(game, data_08CF1B10 + i * 8u);
+    init_node_2(game, pointer_cast<Object_08911214>(&g_engine_lpf_settings));
+    init_node_2(game, pointer_cast<Object_08911214>(&g_engine_hpf_settings));
+    init_node_2(game, pointer_cast<Object_08911214>(&g_muffler_lpf_settings));
+    init_node_2(game, pointer_cast<Object_08911214>(&g_muffler_hpf_settings));
+    for (u32 i = 0u; i != 4u; ++i) (void)func_08911244(game, data_scale_entries + i * 8u);
     // 16 passes of three 0x288-byte records, then eight 0x4C-byte sub-records of 0x40 zero bytes each.
-    u32 base = &g_08CEA190;
+    u32 base = &g_road_attribute_sound_table;
     do {
         for (u32 record = 0u; record != 3u; ++record) {
             const Ptr<Object_089112C8_base> here = base + record * 0x288u;
@@ -593,8 +593,8 @@ GT_FUNCTION(0x089112C8u, init_or_destroy_static_tables, Word, (Game &game, u32 p
             here->f281 = 0u;
         }
         base += 0x798u;
-    } while (base != data_08CF1B10);
-    return data_08CF1B10;
+    } while (base != data_scale_entries);
+    return data_scale_entries;
 }
 
 // init_node_2 with other constants:
@@ -635,7 +635,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
     build_decibel_gain_tables(game);
     rebuild_suspension_curve_tables(game);
     get_global_value_by_name(game, &first, text_08CA1940);
-    Holder_copy(game, &second.core, &g_08CF6ED8);
+    Holder_copy(game, &second.core, &g_empty_holder);
     if (first != 0u) {
         GT_LOCAL(u32, temporary, 4u);
         hModule_holder_from(game, &temporary, address_of(first));
@@ -654,7 +654,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
                 GT_LOCAL(u32, outer, 0x14u);
                 GT_LOCAL(u32, inner, 0x18u);
                 hArray_holder_from(game, &outer, &list);
-                Ptr<Object_0891179C_output> output = &g_08CF1B14;
+                Ptr<Object_0891179C_output> output = &g_sound_output;
                 for (u32 offset = 0u; offset != 0x10u; offset += 4u, ++output) {
                     hArray_holder_from(game, &inner, word(game, outer + 0x14u) + offset);
                     const Ptr<Object_0891179C_pair> pair = word(game, inner + 0x14u);
@@ -673,7 +673,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
             gt_core_holder_destroy(game, &list.f0);
         }
     }
-    Ptr<Object_0891179C_entry> group = &g_08CEA190;
+    Ptr<Object_0891179C_entry> group = &g_road_attribute_sound_table;
     for (u32 index = 0u; index != 0x10u; ++index, ++group) {
         u32 entry = group;
         for (u32 slot = 0u; slot != 3u; ++slot, entry += 0x288u) {
@@ -689,7 +689,7 @@ GT_FUNCTION(0x0891179Cu, initialize_sound_global_tables, Word, (Game &game)) {
             put8(game, entry + 0x281u, mask);
         }
     }
-    g_08CF1BA1 = 1u;
+    g_sound_global_tables_is_ready = 1u;
     gt_core_holder_destroy(game, &second.core);
     return gt_core_holder_destroy(game, &first);
 }
@@ -709,7 +709,7 @@ GT_FUNCTION(0x08911B80u, start_rtext_loads, Void, (Game &game, Ptr<Object_089115
     local_8.block = 0u;
     start_load_task(game, self + 0x34u, pointer_cast<Object_088D8B20_1>(second_option), address_of(text), first_option, 0x10u, &local_8);
     release_block(game, local_8.block);
-    const u32 kind_name = table_08CDD8E4[kind];
+    const u32 kind_name = table_rtext_kind_names[kind];
     gt_libc_snprintf(game, address_of(text), 0x20u, text_08CA19D4, kind_name, name, data_08C8A5F8.address);
     local_0.f0 = 0u;
     local_0.block = 0u;

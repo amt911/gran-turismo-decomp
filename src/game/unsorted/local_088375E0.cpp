@@ -23,7 +23,7 @@ namespace {
 // The shared empty string is left alone.
 void release_string(Game &game, u32 data) {
     const u32 cell = data - 0xCu;
-    if (cell == &g_08D74FD0) return;
+    if (cell == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, cell);
 }

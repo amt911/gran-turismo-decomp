@@ -44,22 +44,22 @@ GT_FUNCTION(0x08B60910u, initialize_money_punctuation, Word, (Game &game, Ptr<Ob
         self->money_punctuation = object;
     }
     object->f11 = 0x2Eu;
-    const u32 text = unaligned_word(game, &g_08C95FF4);
+    const u32 text = unaligned_word(game, &g_money_punctuation_text);
     object->f12 = 0x2Cu;
     object->f30 = text;
-    object->f24 = data_08C95DF8;
+    object->f24 = data_money_punctuation;
     object->f34 = text;
-    object->f8 = data_08C95DF8;
+    object->f8 = data_money_punctuation;
     object->fC = 0u;
-    object->f14 = data_08C95DF8;
+    object->f14 = data_money_punctuation;
     object->f18 = 0u;
-    object->f1C = data_08C95DF8;
+    object->f1C = data_money_punctuation;
     object->f20 = 0u;
     object->f28 = 0u;
     object->f2C = 0u;
     Ptr<u8> last_entry = 0u;
     for (u32 index = 0u; index != 0xBu; ++index) {
-        last_entry = g_08CE0E18 + index;
+        last_entry = g_money_punctuation + index;
         self->money_punctuation->f38.buffer[index] = *last_entry;
     }
     return last_entry;
@@ -92,22 +92,22 @@ GT_FUNCTION(0x08B60C98u, initialize_international_money_punctuation, Word, (Game
         self->f8 = object;
     }
     object->f11 = 0x2Eu;
-    const u32 text = unaligned_word(game, &g_08C95FF4);
+    const u32 text = unaligned_word(game, &g_money_punctuation_text);
     object->f12 = 0x2Cu;
     object->f30 = text;
-    object->f24 = data_08C95DF8;
+    object->f24 = data_money_punctuation;
     object->f34 = text;
-    object->f8 = data_08C95DF8;
+    object->f8 = data_money_punctuation;
     object->fC = 0u;
-    object->f14 = data_08C95DF8;
+    object->f14 = data_money_punctuation;
     object->f18 = 0u;
-    object->f1C = data_08C95DF8;
+    object->f1C = data_money_punctuation;
     object->f20 = 0u;
     object->f28 = 0u;
     object->f2C = 0u;
     Ptr<u8> last_entry = 0u;
     for (u32 index = 0u; index != 0xBu; ++index) {
-        last_entry = g_08CE0E18 + index;
+        last_entry = g_money_punctuation + index;
         self->f8->f38[index] = *last_entry;
     }
     return last_entry;

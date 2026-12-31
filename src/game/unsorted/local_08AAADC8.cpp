@@ -19,7 +19,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyRep = &g_08D74FD0;
+constexpr u32 kEmptyRep = &g_empty_string_sentinel;
 
 u32 stream_of(Game &game, u32 self) {
     const u32 stream = word(game, self + 4u);

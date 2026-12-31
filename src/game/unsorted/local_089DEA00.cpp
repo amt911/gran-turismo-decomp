@@ -54,11 +54,11 @@ GT_FUNCTION(0x089DEA00u, mImageShape_reset_value_and_destroy_tree, Word, (Game &
         empty_buffer(game, self + 0x11Cu + slot * 0xCu, frame.at(0xCu), func_08C06684);
     }
     GT_LOCAL(u32, first, 8u);
-    func_089E4C14(game, &first, &g_08CF6ED8);
+    func_089E4C14(game, &first, &g_empty_holder);
     if (self + 0x138u != address_of(first)) gt_core_holder_reset(game, self + 0x138u, first);
     gt_core_holder_destroy(game, &first);
     GT_LOCAL(u32, second, 4u);
-    func_089E4C14(game, &second, &g_08CF6ED8);
+    func_089E4C14(game, &second, &g_empty_holder);
     if (self + 0x13Cu != address_of(second)) gt_core_holder_reset(game, self + 0x13Cu, second);
     return gt_core_holder_destroy(game, &second);
 }

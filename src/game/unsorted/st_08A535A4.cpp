@@ -33,7 +33,7 @@ static u32 construct_owner_holder_r236(Game &game, u32 self, u32 owner) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     SlotObject_construct(game, self);
-    put(game, self, methods_08CB7730);
+    put(game, self, methods_of_stRecord);
     func_08A52A98(game, self + 0x14u, owner);
     const u32 object = word(game, owner);
     if (object == 0u) gt_core_null_object_check(game);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
             GT_LOCAL(Object_08A5BAB8, empty, 0u);
             GT_LOCAL(u32, inserted, 0x1Cu);
             GT_LOCAL(u32, text, 0x20u);
-            gt_core_holder_copy_2(game, &empty, &g_08CF6ED8);
+            gt_core_holder_copy_2(game, &empty, &g_empty_holder);
             Symbol_copy(game, &inserted, key);
             func_08A590CC(game, address_of(text), address_of(empty));
             result = insert_structure_member_with_hint(game, map, lower, address_of(inserted));
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A58394u, stRecord_construct_2, Void, (Game &game, Ptr<Object_08A
 // releases the weak reference at +0x1C, runs the base destructor 0x08A780B0 and frees self (0x5C bytes).
 GT_FUNCTION(0x08A63B5Cu, hThread_destroy_and_free, Void, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CCB980;
+    self->method_table = methods_of_hThread;
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
     while (signed_of(vector->end - self->f24.begin) >> 2 != 0) {
         const u32 object = word(game, vector->end - 4u);
@@ -173,8 +173,8 @@ GT_FUNCTION(0x08A7531Cu, Class_08CD3AE8_build_object_description, Word, (Game &g
     append_c_string_3(game, address_of(local), text_08CB0D5C);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 named = append_c_string_3(game, address_of(local), name);
-    append_c_string_3(game, named, table_08CB0D70);
-    u32 stream = append_c_string_3(game, address_of(local), table_08CB0D74);
+    append_c_string_3(game, named, table_object_description_named_text);
+    u32 stream = append_c_string_3(game, address_of(local), table_object_description_local_text);
     const u32 field = object->f14->f4;
     stream = append_c_string_3(game, stream, field);
     append_c_string_3(game, stream, text_08CB0D78);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A7531Cu, Class_08CD3AE8_build_object_description, Word, (Game &g
     String_copy(game, pointer_cast<Object_08B88F44>(out), finished);
     const u32 header = local;
     const u32 inner = header - 0xCu;
-    if (inner != &g_08D74FD0) {
+    if (inner != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, header - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, inner);
     }

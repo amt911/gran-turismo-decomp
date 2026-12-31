@@ -1094,7 +1094,7 @@ GT_STRUCT(Object_088CB668, 0x640) {
     GT_MEMBER(u32, f5F4, 0x5f4);
     GT_MEMBER(u32, f5F8, 0x5f8);
     GT_MEMBER(u32, f5FC, 0x5fc);
-    GT_MEMBER(float, scale, 0x608);
+    GT_MEMBER(float, f608, 0x608);
     GT_MEMBER(float, f60C, 0x60c);
     GT_MEMBER(float, f610, 0x610);
     GT_MEMBER(float, f614, 0x614);

@@ -65,7 +65,7 @@ GT_FUNCTION(0x08C66DACu, put_formatted_signed_integer, DoubleWord, (Game &game, 
     put(game, frame.at(0x14u), value_slot);
     put(game, frame.at(0x18u), fill);
     put(game, frame.at(0x10u), pair_flag);
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C66DAC_record> record = locale_cache_677(game, formatter + 0x6Cu, index, 0u, frame.base());
 
     const u32 flags = formatter->flags;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08C67154u, NumPut_do_put_bool, DoubleWord, (Game &game, Ptr<Object
         return pair(word(game, frame.at(0x1Cu)), word(game, frame.at(8u)));
     }
 
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     put(game, frame.at(0x44u), ios + 0x6Cu);
     const Ptr<Object_08C67154_cache> cache = locale_cache_677(game, ios + 0x6Cu, index, frame.base(), 0u);
     const u32 length = flag != 0u ? u32(cache->f18) : u32(cache->f20);

@@ -28,7 +28,7 @@ void release_counted(Game &game, u32 control) {
 }
 
 void release_string(Game &game, u32 chars, u32 allocator) {
-    constexpr u32 kEmptyRep = data_08D75298;
+    constexpr u32 kEmptyRep = data_shared_empty_cell;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
     if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;

@@ -40,7 +40,7 @@ namespace {
 // before). The shared empty string at 0x08D74FD0 is never released.
 static void release_string_067(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
     const u32 tree = frame.at(0x10u);
     const u32 end_node = frame.at(0x14u);
 
-    gt_libc_page_heap_heap_lock(game, data_08CF4A04);
+    gt_libc_page_heap_heap_lock(game, data_outer_page_lock);
     gt_core_object_retain(game, object);
     object->f138 |= 0x200u;
     process_crossing_events(game, self, self + 0x30u, address_of(self->navigation_state));
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
     func_08A5BC6C(game);
     put(game, record, methods_08CCEA78);
     destroy_tree_object_registry(game, record);
-    gt_libc_page_heap_heap_unlock(game, data_08CF4A04);
+    gt_libc_page_heap_heap_unlock(game, data_outer_page_lock);
 }
 
 // With argument 2 (count) of 2 or more: collects values of the source (argument 3) into a temporary vector (its own items
@@ -266,14 +266,14 @@ GT_FUNCTION(0x089B35BCu, mProject_enlist_class, Word, (Game &game, u32 initialis
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    ClassRecord_enlist(game, &g_08CF4B78, text_08CA5630, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
-    func_0897D534(game, &g_08CF4B68, text_08CA5630, 0x089B437Cu, 0x089B3A58u);
+    ClassRecord_enlist(game, &g_project_class_record, text_08CA5630, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
+    func_0897D534(game, &g_project_class_info, text_08CA5630, 0x089B437Cu, 0x089B3A58u);
     const u32 high = g_08C8C918;
     const u32 low = method_08C8C914[0u];
     GT_LOCAL(Object_08BFD208_2, pair, 0u);
     pair.f0 = low;
     pair.f4 = high;
-    return init_mproject_global_node(game, &g_08CF4B94, text_08CA563C, &pair);
+    return init_mproject_global_node(game, &g_project_global_node, text_08CA563C, &pair);
 }
 
 // When argument 2 is positive: gets an object from 0x089B3840 and passes it to 0x089B34B0 with whether virtual +0x3C of

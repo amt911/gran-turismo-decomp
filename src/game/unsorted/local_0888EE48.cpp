@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A2E8CCu, mPDINetwork_register_members, Word, (Game &game, Ptr<Ob
     String_from_text(game, frame.at(4u), text_08CAC3BC, frame.at(1u));
     call_pointer(game, make, {self, frame.at(4u)});
     const u32 made = word(game, frame.at(4u));
-    if (made - 0xCu != &g_08D74FD0) {
+    if (made - 0xCu != &g_empty_string_sentinel) {
         // Not the static block: 0x08B60804 says whether the payload may be freed (a count); 0 when it may.
         if (static_cast<s32>(exchange_and_add(game, made - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, made - 0xCu);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A2E8CCu, mPDINetwork_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, holder);
-    u32 result = register_method_by_symbol(game, self, &g_08CF6F14, 0x08C1AA40u);
+    u32 result = register_method_by_symbol(game, self, &g_method_symbol, 0x08C1AA40u);
     for (const auto &registration : kRegistrations)
         result = register_native_method(game, self, registration[0], registration[1]);
     return result;

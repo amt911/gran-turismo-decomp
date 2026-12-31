@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A55774u, stString_register_members, Word, (Game &game, Ptr<Objec
     call_pointer(game, method, {self, record});
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != &g_empty_string_sentinel && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, header);
     }
     const Ptr<Object_08808D54> fresh = stType_the_class(game);
@@ -184,8 +184,8 @@ GT_FUNCTION(0x08A55774u, stString_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, fresh);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A555F0u);
-    return register_value_member_with_pair(game, self, table_08CF6F24, 0x08A55398u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A555F0u);
+    return register_value_member_with_pair(game, self, table_member_registrations, 0x08A55398u);
 }
 
 } // namespace gt::game

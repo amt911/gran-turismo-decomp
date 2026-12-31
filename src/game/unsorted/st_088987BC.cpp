@@ -130,7 +130,7 @@ GT_FUNCTION(0x0889A19Cu, update_small_on_screen_flag, Word, (Game &game, Ptr<Obj
         return 0u;
     }
     const float first = render::size_on_screen(game, block + 4u);
-    const float scaled = psp_mul(psp_mul(psp_mul(first, block->f0), g_08CE2FE0), scale);
+    const float scaled = psp_mul(psp_mul(psp_mul(first, block->f0), g_small_on_screen_scale), scale);
     const u32 result = scaled < 1.0f ? 1u : 0u;
     self->fB09 = result;
     if (flag != 0u) self->fB08 = 1u;

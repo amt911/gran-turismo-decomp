@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
     Symbol_release(game, &scratch);
     const Ptr<u32> begin_built = local_1C[0];
     local_1C[1] = begin_built + bytes;
-    assign_reference_2(game, begin_built, pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
+    assign_reference_2(game, begin_built, pointer_cast<Object_08A6A23C_1>(&g_empty_symbol));
 
     for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(size - 1u); ++index) {
         const Ptr<u32> element = local_1C[0] + (index + 1u) * 4u;
@@ -109,10 +109,10 @@ GT_FUNCTION(0x08A7DF34u, remove_entry_by_path_2, Void, (Game &game, Ptr<Object_0
     func_08A76744(game, &range, address_of(local_1C[0]));
     Holder_make_empty(game, address_of(temporary));
     evaluate_scoped_path_into_output(game, result, address_of(temporary), &range.f0[0]);
-    Holder_copy(game, &other, &g_08CF6ED8);
+    Holder_copy(game, &other, &g_empty_holder);
     if (hModule_take_if_class(game, address_of(other), &temporary) != 0u) {
         copy_symbol_at_index(game, &local_C, pointer_cast<Object_08A759E0_1>(source), size - 1u);
-        const u32 shared = g_08CF6FA0;
+        const u32 shared = g_all_marker_symbol;
         const u32 built = local_C;
         Symbol_release(game, &local_C);
         if (built != shared) {

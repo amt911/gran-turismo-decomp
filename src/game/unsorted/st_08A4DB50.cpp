@@ -45,12 +45,12 @@ GT_FUNCTION(0x08A4F5C0u, convert_character_code, DoubleWord, (Game &game, u32 ch
     const u32 code = character & 0xFFFFu;
     GT_FRAME(0x30u);
     const u32 key = frame.at(6u);
-    const u32 key_tail = g_08CDF648;
-    const u32 count = g_08CDF56C;
+    const u32 key_tail = g_character_code_key_tail;
+    const u32 count = g_character_range_count;
     put16(game, key + 4u, key_tail);
     put16(game, key + 2u, signed_character + 1u);
     put16(game, key, code);
-    const Ptr<Object_08A4F5C0_found> found = gt_libc_bsearch(game, key, &g_08CDF570, count, 6u, 0x08A4F4A8u);
+    const Ptr<Object_08A4F5C0_found> found = gt_libc_bsearch(game, key, &g_character_range_table, count, 6u, 0x08A4F4A8u);
     u32 converted = 0u;
     u32 category = 1u;
     if (found != 0u) {
@@ -111,8 +111,8 @@ GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F7
     }
     const u32 builder = open_font_2(game, record, first_option, second_option);
     if (builder == 0u) return builder;
-    if (s32_at(game, &g_08CDF56C) > 0) {
-        Ptr<Object_08A4FA18_row> row = &g_08CDF570;
+    if (s32_at(game, &g_character_range_count) > 0) {
+        Ptr<Object_08A4FA18_row> row = &g_character_range_table;
         s32 row_number = 0;
         do {
             s32 index = signed_of(row->f0);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A4FA18u, build_glyph_cache, Word, (Game &game, Ptr<Object_08A4F7
             }
             ++row_number;
             ++row;
-        } while (row_number < s32_at(game, &g_08CDF56C));
+        } while (row_number < s32_at(game, &g_character_range_count));
     }
     func_08A4F76C(game, record, builder);
     return 1u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A4FC60u, destroy_string_reference_holder, Void, (Game &game, Ptr
     free_owned_arrays(game, pointer_cast<Object_08A4F6EC>(holder));
     const Ptr<u8> data = holder->name;
     const u32 header = data - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
     if (previous <= 0) free_memory_3(game, header);
 }
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4C
     GT_FRAME(0x80u);
     const u32 positions = frame.at(0u);
     const u32 coordinates = frame.at(0x20u);
-    const Ptr<Object_08A50CF4_renderer> renderer = g_08CF68E8;
+    const Ptr<Object_08A50CF4_renderer> renderer = g_game_global;
     const Ptr<Object_08B53D2C_1> texture = renderer->f6C;
     if (texture != 0u) {
         const float epsilon = float_of(0x34000000u);
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08A50CF4u, draw_sprite_quad_3, Void, (Game &game, Ptr<Object_08A4C
     put_float(game, sprite_coordinates + 4u, v_top);
     put_float(game, sprite_coordinates + 8u, u_right);
     put_float(game, sprite_coordinates + 0xCu, v_bottom);
-    for (u32 offset = 0u; offset <= 0x20u; offset += 4u) put(game, image + offset, word(game, data_08CDF758 + offset));
+    for (u32 offset = 0u; offset <= 0x20u; offset += 4u) put(game, image + offset, word(game, data_sprite_quad_template + offset));
     put_float(game, image, width);
     put_float(game, image + 0x10u, height);
     put_float(game, image + 0x18u, scaled_width);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08A50EC0u, reset_font_object_state, Void, (Game &game, Ptr<Object_
     object->f1A = 0u;
     object->inner_height = 0u;
     object->width_byte = 0u;
-    object->height_byte = 0u;
+    object->f17 = 0u;
     object->f18 = 0u;
     object->line_count = 0x400u;
     object->row_bytes = 0u;

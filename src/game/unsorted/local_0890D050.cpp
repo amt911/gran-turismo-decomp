@@ -68,13 +68,13 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     const Ptr<Object_08AF1068_1> root = static_cast<u32>(operator_new(game, 8u));
     Class_08CD7138_construct_2(game, root, 0u, 0u);
     self->root = root;
-    init_static(game, data_08D769E8, table_08D769F0, methods_08CC56D8);
-    self->table = table_08D769F0;
+    init_static(game, data_screen_component_guard_2, table_screen_component_methods, methods_08CC56D8);
+    self->table = table_screen_component_methods;
     self->f8 = 0u;
     self->fC = 0u;
 
     constexpr u32 kGuard = data_08D769E0;
-    constexpr u32 kShared = table_08D769F4;
+    constexpr u32 kShared = table_screen_component_shared_methods;
     constexpr u32 kSharedVtable = methods_08CC5708;
 
     Ptr<Object_08AF11A0> list = static_cast<u32>(operator_new(game, 0xCu));

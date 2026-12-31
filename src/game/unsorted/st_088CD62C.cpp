@@ -119,7 +119,7 @@ GT_FUNCTION(0x088D2E78u, apply_table_entry_to_slot, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     const Ptr<Object_088D2E78_object> object = get_slot_selected_object(game, self->header, id);
     const Ptr<Object_08861CB0_1> race = address_of(self->header->course_codes[0u]);
-    const Ptr<Object_088D2E78_entry> entry = data_08CDD244 + kind * 24u;
+    const Ptr<Object_088D2E78_entry> entry = data_event_table + kind * 24u;
     if (object == 0u) return;
     const u32 mode = entry->f8;
     if (mode == 0u || mode == 2u) {

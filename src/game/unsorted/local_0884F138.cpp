@@ -21,7 +21,7 @@ namespace {
 // drops the count at block - 4 and frees the header at block - 0xC when that was the last use.
 void release_message_text(Game &game, u32 block) {
     const u32 header = block - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, header);
 }

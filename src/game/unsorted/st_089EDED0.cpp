@@ -36,7 +36,7 @@ GT_FUNCTION(0x089EF1F4u, mGraphFace_property_map, Word, (Game &game, Ptr<mGraphF
 
 // Tail-calls 0x089EF278 with the word at 0x08CF57E4 (the base 0x08CF0000 stays in v0 as the asm leaves it).
 GT_FUNCTION(0x089EF564u, mGraphFace_fill_class, Word, (Game &game)) {
-    return mGraphFace_register_members(game, g_08CF57E4);
+    return mGraphFace_register_members(game, g_m_graph_face_class);
 }
 
 // Tail-calls 0x089F0C34 with (1, 0xFFFF).
@@ -46,7 +46,7 @@ GT_FUNCTION(0x089F0C84u, mFunctionEvent_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x089F0F5C with the word at 0x08CF58C0.
 GT_FUNCTION(0x089F1054u, mFunctionEvent_fill_class, Word, (Game &game)) {
-    return mFunctionEvent_register_members(game, g_08CF58C0);
+    return mFunctionEvent_register_members(game, g_m_function_event_class);
 }
 
 // Tail-calls 0x089F1850 with (1, 0xFFFF).
@@ -62,7 +62,7 @@ GT_FUNCTION(0x089F37ACu, mFrameImageFace_copy_from, Void, (Game &game, Ptr<Objec
     for (u32 i = 0u; i != 8u; ++i) {
         const u32 temporary = frame.at(0x1Cu - 4u * i);
         const Ptr<Object_089F3108_slot> slot = address_of(self->slots[i]);
-        func_089E4C14(game, temporary, &g_08CF6ED8);
+        func_089E4C14(game, temporary, &g_empty_holder);
         if (slot != temporary) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, temporary));
         gt_core_holder_destroy(game, temporary);
     }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089F37ACu, mFrameImageFace_copy_from, Void, (Game &game, Ptr<Objec
 
 // Tail-calls 0x089F4360 with the word at 0x08CF58EC.
 GT_FUNCTION(0x089F4500u, mFrameImageFace_fill_class, Word, (Game &game)) {
-    return mFrameImageFace_register_members(game, g_08CF58EC);
+    return mFrameImageFace_register_members(game, g_m_frame_image_face_class);
 }
 
 // Calls 0x08C0B478 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089F54FCu, mFocusLeaveEvent_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x089F57A8 with the word at 0x08CF59AC.
 GT_FUNCTION(0x089F58A0u, mFocusLeaveEvent_fill_class, Word, (Game &game)) {
-    return mFocusLeaveEvent_register_members(game, g_08CF59AC);
+    return mFocusLeaveEvent_register_members(game, g_m_focus_leave_event_class);
 }
 
 } // namespace gt::game

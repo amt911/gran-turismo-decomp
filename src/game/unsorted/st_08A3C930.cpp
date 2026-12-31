@@ -37,7 +37,7 @@ namespace {
 // Drops one use of the string whose characters start at `data` (the header sits 0xC bytes before them); the last use frees it.
 static void release_string_r395(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
     GT_LOCAL(u32, cast_out, 0xCu);
     GT_LOCAL(u32, text_out, 4u);
     GT_LOCAL(u32, text_copy, 8u);
-    text_copy = &g_08D74FDC;
+    text_copy = &g_empty_string_table;
     mMusic_holder_from(game, &cast_out, self_ref);
     Ptr<Object_08A3A310> object = cast_out;
     const Ptr<Object_08A3A310> first_object = object;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 count, 
             if (object == 0u) gt_core_null_object_check(game);
             result = call_virtual(game, object, 0x3Cu, {object}).v0;
         }
-        set_language_index(game, &g_08D69524, result);
+        set_language_index(game, &g_language_setting, result);
     }
 }
 
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             gt_core_holder_destroy(game, &name);
             release_string_r395(game.rt, game.ctx, name_text, frame.at(0x05u));
 
-            StringObject_make(game, &label.core, &g_08CFF348);
+            StringObject_make(game, &label.core, &g_global_string_object);
             u32 kind_string;
             u32 literal_allocator;
             u32 text;

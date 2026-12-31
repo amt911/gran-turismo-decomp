@@ -25,7 +25,7 @@ using namespace st_089341A0;
 // Looks up the record of the 64-bit id (a0, a1); when its first pair names another existing record, creates a 0xD0-byte
 // object at 0x08CF2968 and fills it from that record. Answers 1 then, else 0.
 GT_FUNCTION(0x08934F78u, create_linked_record_copy, Void, (Game &game, u32 id_low, u32 id_high)) {
-    constexpr u32 kObject = &g_08CF2968;
+    constexpr u32 kObject = &g_session_object;
     GT_FRAME(0x30u);
     const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     if (has_key_for_ids(game, holder, 0u, id_low, id_high) == 0u) {

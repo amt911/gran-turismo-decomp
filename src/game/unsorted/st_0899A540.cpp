@@ -32,7 +32,7 @@ namespace {
 // Drops one use of the string whose characters start at `data` (count at data-4); the shared empty string is left alone.
 static void release_string_063(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -51,7 +51,7 @@ static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, 
     {
         GT_FRAME(0x20u);
         mNodeEvent_construct(game, self, a1);
-        put(game, self, methods_08CBCAB0);
+        put(game, self, methods_of_mScriptEvent);
         put(game, self + 0x20u, object);
         if (object != 0u) gt_core_object_retain_weak(game, object);
         Holder_make_empty(game, self + 0x24u);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x0899A3B0u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x0899A3B0u);
     register_native_method(game, self, text_08CA45D0, 0x08999FC0u);
     return register_attribute(game, self, text_08CA45E0, 0x08999B74u, 0x08999B74u);
 }
@@ -135,7 +135,7 @@ GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x0899B7F8u, mScrollArea_load_inner_pad_bottom, Word, (Game &game, Ptr<mScrollArea> self, Ptr<Object_0899B7F8_1> item)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0899B7F8_table> table = item->f0;
-    put(game, frame.at(0xCu), &g_08D74FDC);
+    put(game, frame.at(0xCu), &g_empty_string_table);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), frame.at(4u));
     put(game, frame.at(8u), methods_08CCD978);
@@ -174,8 +174,8 @@ GT_FUNCTION(0x0899C558u, mScriptEvent_register_members, Word, (Game &game, Ptr<O
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x0899CD50u);
-    return register_value_member_with_pair(game, self, table_08CF6F24, 0x0899CE20u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x0899CD50u);
+    return register_value_member_with_pair(game, self, table_member_registrations, 0x0899CE20u);
 }
 
 // Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).

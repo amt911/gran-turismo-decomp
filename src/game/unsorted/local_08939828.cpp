@@ -43,7 +43,7 @@ GT_FUNCTION(0x08ADFFF4u, set_flag_on_unflagged, Void, (Game &game, u32 self)) {
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {30u, 0x18u}, {31u, 0x1Cu}});
     VariableFrame locals(game, 0u);
     call_enter_hook(game);
-    const Ptr<u32> buffer = locals.alloca_bytes(g_08D4069C * 4u, 0xFu, 4);
+    const Ptr<u32> buffer = locals.alloca_bytes(g_entry_capacity * 4u, 0xFu, 4);
     const u32 count = collect_unflagged_nodes(game, buffer, 0u);
     call_leave_hook(game);
     set_flag_on_all_nodes(game, buffer, static_cast<s32>(count), self);

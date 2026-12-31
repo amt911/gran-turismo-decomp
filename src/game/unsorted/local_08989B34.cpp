@@ -23,7 +23,7 @@ namespace {
 static void release_string_059(Game &game, u32 slot, u32 scratch) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08989B34u, mTextFace_register_members, Word, (Game &game, Ptr<Obje
         call_address(game, function, {self, name, first, second});
     };
 
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x0898D52Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x0898D52Cu);
     bind_pair(text_08CA397C, 0x0898AB30u);
     bind_pair(text_08CA3990, 0x0898ACF0u);
     register_attribute_with_one_handler(game, self, text_08CA3A6C, 0x0898AEA8u, 0u);

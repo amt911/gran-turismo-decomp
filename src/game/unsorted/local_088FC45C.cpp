@@ -41,7 +41,7 @@ GT_FUNCTION(0x088FC45Cu, submit_record_parts_to_receiver, Word, (Game &game, Ptr
         if (info->f2C == 0u) {
             left = submit_record_parts(game, address_of(target->f34), a, b, c, target + 0x6Cu, target->f30);
             if (left != 0u) {
-                const Ptr<Object_088FC45C_receiver> receiver = g_08CFFAAC;
+                const Ptr<Object_088FC45C_receiver> receiver = g_global_manager;
                 const u32 block = word(game, result + 4u);
                 const u32 value = word(game, result);
                 const Ptr<Object_088FC45C_receiver_table> receiver_table = receiver->f0;

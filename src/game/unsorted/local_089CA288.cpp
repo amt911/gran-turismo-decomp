@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 void release_counted(Game &game, u32 text, u32 slot) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     if (header == kEmptyString) return;
     const s32 count = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));

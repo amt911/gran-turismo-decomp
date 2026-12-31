@@ -85,7 +85,7 @@ GT_FUNCTION(0x0891EE68u, advance_three_phase_ramp, Void, (Game &game, Ptr<float>
         }
     }
     if (1.0f < progress) progress = 1.0f;
-    const u32 table = state->scaled_value == 1u ? (&g_08CF22A4).address : (&g_08CF237C).address;
+    const u32 table = state->scaled_value == 1u ? (&g_three_phase_table_one).address : (&g_three_phase_table_other).address;
     const u32 entry = table + state->mode_index * 0x48u;
     const u32 buffer = frame.at(0u);
     for (u32 offset = 0u; offset != 0x48u; offset += 4u) put(game, buffer + offset, word(game, entry + offset));

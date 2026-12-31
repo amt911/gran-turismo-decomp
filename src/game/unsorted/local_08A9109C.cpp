@@ -46,7 +46,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 GT_FUNCTION(0x08A9109Cu, load_from_stream, Void, (Game &game, Ptr<hCode> function, Ptr<Object_08A616DC_1> stream)) {
     GT_FRAME(0x100u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     const auto code = [&] {
         const Ptr<Object_08A907CC_object> object = function->holder;
         if (object == 0u) (void)gt_core_null_object_check(game);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A9109Cu, load_from_stream, Void, (Game &game, Ptr<hCode> functio
     // built at sp+name / +4 / +8 from a nil value at sp+value
     const auto resize = [&](Ptr<Object_08C2C1FC> list, u32 count, u32 name, u32 value) {
         Holder_make_empty(game, sp(value));
-        Symbol_copy(game, sp(name), &g_08CF6FDC);
+        Symbol_copy(game, sp(name), &g_empty_symbol);
         put(game, sp(name + 4u), 0xFFFFFFFFu);
         Holder_copy_3(game, sp(name + 8u), sp(value));
         const Ptr<u32> begin = pointer_cast<u32>(list->begin);

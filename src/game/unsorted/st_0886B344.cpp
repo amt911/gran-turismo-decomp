@@ -27,7 +27,7 @@ namespace {
 // The empty string is shared and never counted; `allocator` is the stack byte handed to the deallocation.
 static void release_string_716(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B93554u, {header, allocator});
 }

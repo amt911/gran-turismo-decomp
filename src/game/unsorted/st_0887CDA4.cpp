@@ -40,7 +40,7 @@ static u32 read_child_string_026(Runtime &rt, AllegrexContext &ctx, u32 handle, 
 // Drops one use of the counted string held at `holder`: its header is 0xC before the text, the count 4 before it; the
 // shared empty string is left alone. `scratch` is the stack byte the deallocator is given.
 static void release_name_026(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 scratch) {
-    constexpr u32 empty_header = data_08D75298;
+    constexpr u32 empty_header = data_shared_empty_cell;
     const u32 text = word(rt, holder);
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
@@ -229,8 +229,8 @@ GT_FUNCTION(0x0887E360u, Class_08CC1058_destroy_and_free, Void, (Game &game, Ptr
 // Constructor: vtable 0x08CC10C8, a new 0x14-byte member at +0x70 and at +0x74 the address of a static table that is set
 // up on first use.
 GT_FUNCTION(0x0887EB44u, construct_replacement_object, Void, (Game &game, Ptr<Object_0887E8F0> object, Ptr<u8> name, u32 index)) {
-    constexpr Ptr<s8> guard = &g_08D75DE8;
-    constexpr Ptr<Object_08BA458C> table = pointer_cast<Object_08BA458C>(&g_08D75DF0);
+    constexpr Ptr<s8> guard = &g_replacement_object_is_ready;
+    constexpr Ptr<Object_08BA458C> table = pointer_cast<Object_08BA458C>(&g_replacement_object_methods);
     {
         GT_FRAME(0x20u);
         Class_08CBF710_construct_2(game, pointer_cast<Object_08854CAC>(object), name, index);
@@ -253,8 +253,8 @@ GT_FUNCTION(0x0887EB44u, construct_replacement_object, Void, (Game &game, Ptr<Ob
 // Constructor: two vtables (+0, +0x70), a new 0x54-byte block of four members at +0x74, the address of a lazily set up
 // static at +0x78, then registers the members at +0x3C, +0 and +0x28 of the block with 0x0886AAA4.
 GT_FUNCTION(0x0887F4FCu, construct_argument_child, Void, (Game &game, Ptr<Object_08875418_1> object, Ptr<u8> name, u32 index)) {
-    constexpr Ptr<s8> guard = &g_08D75DF8;
-    constexpr Ptr<Object_08BA46C4> holder = pointer_cast<Object_08BA46C4>(&g_08D75E00);
+    constexpr Ptr<s8> guard = &g_argument_child_is_ready;
+    constexpr Ptr<Object_08BA46C4> holder = pointer_cast<Object_08BA46C4>(&g_argument_child);
     {
         GT_FRAME(0x20u);
         Class_08CBF710_construct_2(game, pointer_cast<Object_08854CAC>(object), name, index);

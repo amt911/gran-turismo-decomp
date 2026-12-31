@@ -33,7 +33,7 @@ namespace {
 // the shared empty one at 0x08D75298 is never counted. 0x08B60804 adds to the count and returns what it was.
 static void release_string_022(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B93554u, {header, allocator});
     }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0886AD04u, Class_08CBF710_construct_2, Void, (Game &game, Ptr<Obje
     func_0887C7A0(game, address_of(self->f64), self);
     for (u32 i = 0u; i < 3u; ++i) self->f4.key[i] = 0u;
     for (u32 i = 0u; i < 8u; ++i) self->f24[i] = 0u;
-    const Ptr<Object_0886AD04_counter> counter = &g_08CE2E28;
+    const Ptr<Object_0886AD04_counter> counter = &g_cbf710_construct_counter;
     if (name != 0u) {
         const s32 first = s8(*name);
         if (first != 0) {
@@ -138,19 +138,19 @@ GT_FUNCTION(0x0886AD04u, Class_08CBF710_construct_2, Void, (Game &game, Ptr<Obje
 // 0xFFFF, the priority).
 GT_FUNCTION(0x0886B6F0u, init_or_destroy_static_queues, Word, (Game &game, u32 construct, u32 priority)) {
     u32 result = 0u;
-    const Ptr<Object_08B93A2C> begin = &g_08CE2E58;
-    const Ptr<Object_0886B6F0_end> end = &g_08CE2E88;
+    const Ptr<Object_08B93A2C> begin = &g_deferred_release_queues;
+    const Ptr<Object_0886B6F0_end> end = &g_deferred_release_queue_end;
     if (construct == 1u && priority == 0xFFFFu) {
         {
             GT_FRAME(0x10u);
             for (u32 slot = begin; slot != end; slot += 0xCu) Class_08CBF758_construct(game, slot);
         }
         end->f0 = 0u;
-        return LightMutex_create(game, &g_08CE2E30);
+        return LightMutex_create(game, &g_deferred_release_mutex);
     }
     if (construct != 0u || priority != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x10u);
-    LightMutex_delete_mutex(game, &g_08CE2E30);
+    LightMutex_delete_mutex(game, &g_deferred_release_mutex);
     Ptr<Object_0886B6F0_end> slot = end;
     do {
         --slot;
@@ -176,10 +176,10 @@ GT_FUNCTION(0x0886B7E8u, create_children_on_demand, Void, (Game &game, Ptr<Objec
         if (found != 0u) {
             const Ptr<Object_08872548_1> target = address_of(found->fC);
             for (u32 i = 0u; i < 3u; ++i) {
-                put(game, frame.at(i * 4u), table_08C89130[i]);
-                put(game, frame.at(0xCu + i * 4u), table_08C89124[i]);
+                put(game, frame.at(i * 4u), table_child_frame_values_2[i]);
+                put(game, frame.at(0xCu + i * 4u), table_child_frame_values[i]);
             }
-            set_look_at_vectors(game, target, data_08C89118, frame.at(0u), frame.at(0xCu));
+            set_look_at_vectors(game, target, data_look_at_vectors, frame.at(0u), frame.at(0xCu));
             func_08AF4458(game, pointer_cast<Object_08AF4458>(target), 60.0f);
         }
         const Ptr<Object_0886AF24_inner> current = self->inner;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0886C638u, get_or_insert_string_by_key, Word, (Game &game, Ptr<Obj
         return position->entry.f4;
     }
     const u32 key = local_10.key;
-    put(game, frame.at(4u), table_08D752A4);
+    put(game, frame.at(4u), table_shared_text);
     put(game, frame.at(8u), key);
     copy_construct_string(game, frame.at(0xCu), frame.at(4u));
     const Ptr<Object_0886C638_inserted> inserted = insert_by_key_with_hint(game, map, position, frame.at(8u));

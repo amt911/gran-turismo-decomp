@@ -31,7 +31,7 @@ using namespace gt::game::structured;
 namespace {
 
 // The empty string's block: a string holds a pointer to its characters, 0xC bytes into its block (reference count at +8).
-static constexpr u32 kEmptyStringBlock_353 = &g_08D74FD0;
+static constexpr u32 kEmptyStringBlock_353 = &g_empty_string_sentinel;
 
 // Drops one reference of the string whose characters are at `text` and frees its block when that was the last one.
 static void release_string_353(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
@@ -94,8 +94,8 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
     const u32 previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, child);
-    register_method_by_symbol(game, self, &g_08CF6F14, first_handler);
-    return register_value_member_with_pair(game, self, table_08CF6F24, second_handler);
+    register_method_by_symbol(game, self, &g_method_symbol, first_handler);
+    return register_value_member_with_pair(game, self, table_member_registrations, second_handler);
 }
 
 // Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
@@ -144,7 +144,7 @@ GT_FUNCTION(0x089EDA30u, set_point_data, Void, (Game &game, Ptr<mGraphFace> self
     const u32 end = source + 0x800u;
     {
         GT_FRAME(0x10u);
-        func_08B34880(game, &g_08CF587C);
+        func_08B34880(game, &g_m_graph_face_point_lock);
         put_float(game, self + 0x258u, 1.0f);
         u32 from = source;
         Ptr<Object_089EDA30_to> to = address_of(self->to_point);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089EDA30u, set_point_data, Void, (Game &game, Ptr<mGraphFace> self
         const u32 last_word = word(game, from);
         to->f0 = last_word;
     }
-    func_08B34B1C(game, &g_08CF587C);
+    func_08B34B1C(game, &g_m_graph_face_point_lock);
 }
 
 // Refreshes the holder at object+0x240 from a string built by 0x089E4C14 and clears bit 7 of the flags at +0x60.
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089EFEB4u, refresh_path_holder_from_string, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     String_assign(game, address_of(object->f238), a1);
-    func_089E4C14(game, &built, &g_08CF6ED8);
+    func_089E4C14(game, &built, &g_empty_holder);
     const u32 holder = object + 0x240u;
     if (holder != address_of(built)) gt_core_holder_reset(game, holder, built);
     gt_core_holder_destroy(game, &built);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089F0F5Cu, mFunctionEvent_register_members, Word, (Game &game, Ptr
 // Destructor of `self`: destroys the range at +0x20, frees its storage, releases the holder at +0x1C and runs 0x089FDE00.
 GT_FUNCTION(0x089F10A0u, mFunctionEvent_destroy, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CBA5F8;
+    self->method_table = methods_of_mFunctionEvent;
     destroy_holder_range(game, self->begin, self->end, frame.at(0x0u));
     const u32 begin = self->begin;
     if (begin != 0u) {

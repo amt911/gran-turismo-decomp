@@ -180,7 +180,7 @@ GT_FUNCTION(0x08BE9708u, make_vector4_object, Void, (Game &game, u32 out, Ptr<Ob
 
     const Ptr<hAny> node = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
-    node->method_table = methods_08CB6ED0;
+    node->method_table = methods_of_hAny;
     func_08A9B764(game, address_of(node->held_object), address_of(value_holder));
     node->class_id = 0u;
     local_8 = node;

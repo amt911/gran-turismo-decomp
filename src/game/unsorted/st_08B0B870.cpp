@@ -43,13 +43,13 @@ GT_FUNCTION(0x08B0C290u, process_pending_pointer, Void, (Game &game, Ptr<Object_
     u32 pending = 0u;
     {
         GT_FRAME(0x10u);
-        enter_critical_section(game, &g_08D47454);
+        enter_critical_section(game, &g_critical_section);
         if (self->f30 != 0u) {
             pending = self->f28;
             self->f30 = 0u;
             self->f28 = 0u;
         }
-        leave_critical_section(game, &g_08D47454);
+        leave_critical_section(game, &g_critical_section);
         tail = pending != 0u;
     }
     if (tail) func_08B154C0(game, pending);

@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32, name_slot, 0u);
     GT_LOCAL(u32, held_slot, 4u);
     GT_LOCAL(u32, item_slot, 8u);
-    const u32 marker = g_08CF6FDC;
+    const u32 marker = g_empty_symbol;
     const Ptr<u32> chosen = *reference != marker ? reference : value;
     Symbol_copy(game, &name_slot, chosen);
     resolve_symbol_path(game, pointer_cast<Object_08A8CE2C>(&held_slot), self, key);
@@ -167,13 +167,13 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
         if (settings->f8 != 0u) {
         } else {
             const Ptr<Object_0881B068> text = *value;
-            if (text != g_08CF6FA0 && quiet == 0u) record_key_change(game, self, &name_slot, 8u);
+            if (text != g_all_marker_symbol && quiet == 0u) record_key_change(game, self, &name_slot, 8u);
         }
     } else {
         call_virtual(game, held, 0x18u, {address_of(item_slot), held});
         const Ptr<Object_08A90034_item> item = item_slot;
         if (item != 0u) {
-            const u32 all_marker = g_08CF6FA0;
+            const u32 all_marker = g_all_marker_symbol;
             if (*value != all_marker) {
                 const Ptr<Object_08A90034_found> found = func_08C2B010(game, address_of(item->f24), pointer_cast<Object_08C2B010_1>(value));
                 const u32 current = item_slot;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A9032Cu, func_08A9032C, Void, (Game &game, Ptr<Object_08A192D4_1
 // runs the base destructor 0x08A780B0.
 GT_FUNCTION(0x08A90A3Cu, hCode_destroy, Word, (Game &game, Ptr<hCode> object)) {
     GT_FRAME(0x20u);
-    object->method_table = methods_08CB6C98;
+    object->method_table = methods_of_hCode;
     reset_code_and_release_owner(game, object);
     gt_core_holder_destroy(game, address_of(object->holder));
     drop_word_buffer_598(game.rt, game.ctx, object + 0x24u, frame.at(1u));

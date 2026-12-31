@@ -54,7 +54,7 @@ GT_FUNCTION(0x089280F4u, get_divided_record_value, Float, (Game &game, Ptr<Objec
         answer = func_089277B4(game, self);
     }
     const float raw_value = answer->f90;
-    const float divisor = g_08C8A884;
+    const float divisor = g_global_scale;
     const float answer_2 = static_cast<float>(static_cast<s32>(bits_of(raw_value)));
     return answer_2 / divisor;
 }
@@ -825,7 +825,7 @@ GT_FUNCTION(0x08929A58u, Class_08CC62D0_destroy_and_free, Void, (Game &game, Ptr
 
 // func_08B79788 with other constants:
 GT_FUNCTION(0x08929A8Cu, func_08929A8C, Word, (Game &)) {
-    return &g_08CF28F0;
+    return &g_shared_vector_object;
 }
 
 GT_FUNCTION(0x08929A98u, func_08929A98, Word, (Game &)) {
@@ -854,15 +854,15 @@ GT_FUNCTION(0x08929ADCu, init_or_release_shared_objects, Void, (Game &game, u32 
         if (selector != 0xFFFFu) {
             return;
         }
-        func_0892A794(game, pointer_cast<Object_0892A698>(&g_08CF28F0), data_08C8A8A8);
+        func_0892A794(game, pointer_cast<Object_0892A698>(&g_shared_vector_object), data_08C8A8A8);
         func_0892A794(game, pointer_cast<Object_0892A698>(&g_08CF28E4), data_08C8A8A8);
         func_08929C8C(game, pointer_cast<Object_08929C50>(&g_08CF28DC), pointer_cast<Object_08929C78_1>(&g_08CF28E4));
         Class_08CC62D0_construct_2(game, table_08CF28D8);
         func_08929EF8(game, &g_08CF28D0, text_08CA1AAC, table_08CF28D8);
-        const u32 previous = g_08D76A14;
-        g_08D76A14 = &g_08CF28C8;
-        g_08CF28C8 = previous;
-        g_08CF28CC = &g_08CF28D0;
+        const u32 previous = g_shared_object_list;
+        g_shared_object_list = &g_shared_object_list_previous;
+        g_shared_object_list_previous = previous;
+        g_shared_object_link = &g_08CF28D0;
           // the `lui v0, 1` the asm leaves v0 with on this exit
         return;
     }
@@ -875,10 +875,10 @@ GT_FUNCTION(0x08929ADCu, init_or_release_shared_objects, Void, (Game &game, u32 
     func_08929F0C(game);
     Class_08CC62D0_destroy(game, table_08CF28D8);
     call_pointer(game, word(game, g_08CF28DC), {&g_08CF28DC});
-    destroy_vector_range(game, g_08CF28E4, word(game, &g_08CF28F0 - 8u));
+    destroy_vector_range(game, g_08CF28E4, word(game, &g_shared_vector_object - 8u));
     if (g_08CF28E4 != 0u) gt_libc_free(game, g_08CF28E4);
-    destroy_vector_range(game, g_08CF28F0, g_08CF28F4);
-    const u32 block = g_08CF28F0;
+    destroy_vector_range(game, g_shared_vector_object, g_shared_vector_end);
+    const u32 block = g_shared_vector_object;
     if (block != 0u) gt_libc_free(game, block);
 }
 
@@ -934,8 +934,8 @@ GT_FUNCTION(0x08929CD0u, Class_08CC62F8_init_record_and_notify, Word, (Game &gam
     return record;
 }
 
-GT_FUNCTION(0x08929D88u, func_08929D88, Void, (Game &game, Ptr<u32> table_08CF290C)) {
-    *table_08CF290C = methods_08CC6318;
+GT_FUNCTION(0x08929D88u, func_08929D88, Void, (Game &game, Ptr<u32> table_class_methods)) {
+    *table_class_methods = methods_08CC6318;
 }
 
 GT_FUNCTION(0x08929DD0u, func_08929DD0, Void, (Game &game, Ptr<u32> self)) {
@@ -947,8 +947,8 @@ GT_FUNCTION(0x08929DE0u, func_08929DE0, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CC6318;
 }
 
-GT_FUNCTION(0x08929DF0u, Class_08CC6318_destroy, Word, (Game &game, Ptr<u32> table_08CF290C)) {
-    *table_08CF290C = methods_08CC6318;
+GT_FUNCTION(0x08929DF0u, Class_08CC6318_destroy, Word, (Game &game, Ptr<u32> table_class_methods)) {
+    *table_class_methods = methods_08CC6318;
     return methods_08CC6318;
 }
 
@@ -958,7 +958,7 @@ GT_FUNCTION(0x08929E00u, Class_08CC6318_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08929E10u, func_08929E10, Word, (Game &)) {
-    return &g_08CF2900;
+    return &g_static_global_object;
 }
 
 GT_FUNCTION(0x08929E1Cu, func_08929E1C, Word, (Game &)) {
@@ -974,11 +974,11 @@ GT_FUNCTION(0x08929E2Cu, func_08929E2C, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08929E34u, func_08929E34, Word, (Game &)) {
-    return &g_08CF2910;
+    return &g_static_class_instance;
 }
 
 GT_FUNCTION(0x08929E40u, func_08929E40, Word, (Game &)) {
-    return &g_08CF2910;
+    return &g_static_class_instance;
 }
 
 // The vtable slot 0x10 / 0x18 pair: when slot 0x10 answers non-zero that answer is the result; else the object is
@@ -1026,7 +1026,7 @@ GT_FUNCTION(0x08929F0Cu, func_08929F0C, Void, (Game &)) {
 
 // find_value_or_default(...) -> find_value_by_name_or_single(...), or the default at 0x08CF290C when it returns null.
 GT_FUNCTION(0x0892A07Cu, find_value_or_default, Word, (Game &game, Ptr<u8> name)) {
-    constexpr u32 kFallback290C = table_08CF290C;
+    constexpr u32 kFallback290C = table_class_methods;
     GT_FRAME(0x10u);
     const u32 found = find_value_by_name_or_single(game, name);
     return found != 0u ? found : kFallback290C;
@@ -1505,11 +1505,11 @@ GT_FUNCTION(0x0892B268u, apply_table_parameter_commands, Void, (Game &game, Ptr<
         u32 amount = 0u;
         bool run = true;
         if (type != 1u) {
-            amount = table_08CC6538[index];
+            amount = table_parameter_command_amounts[index];
         } else if (s16(parameters->handle) != 0) {
             run = false;
         } else {
-            amount = 0u - static_cast<u32>(table_08CC6338[index]);
+            amount = 0u - static_cast<u32>(table_parameter_command_negated_amounts[index]);
         }
         if (run) apply_parameter_command(game, 0u, frame.at(0u), parameters, type, amount, 0u);
         ++cursor;
@@ -1653,12 +1653,12 @@ GT_FUNCTION(0x0892B7E0u, func_0892B7E0, Word, (Game &game, Ptr<Object_0892B758> 
 }
 
 GT_FUNCTION(0x0892B8F0u, func_0892B8F0, Word, (Game &game, u32 self)) {
-    const u32 value = u8_at(game, self + data_08CF2948);
+    const u32 value = u8_at(game, self + data_pending_item_flag_offset);
     return false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(value))) : value;
 }
 
 GT_FUNCTION(0x0892B904u, func_0892B904, Void, (Game &game, u32 self, u32 byte_value)) {
-    put8(game, self + data_08CF2948, byte_value);
+    put8(game, self + data_pending_item_flag_offset, byte_value);
 }
 
 GT_FUNCTION(0x0892B918u, func_0892B918, Word, (Game &game, u32 self)) {

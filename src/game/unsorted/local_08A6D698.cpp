@@ -17,7 +17,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 chars, u32 allocator) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
     const s32 old = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));

@@ -1145,7 +1145,7 @@ GT_STRUCT(mScrollBox, 0x140) {
     GT_MEMBER(u32, kind, 0x120);
     GT_MEMBER(Ptr<Object_08808D54>, holder, 0x124);
     GT_MEMBER(Ptr<Object_08808D54>, second_child, 0x128);
-    GT_MEMBER(Ptr<Object_08808D54>, third_child, 0x12c);
+    GT_MEMBER(Ptr<Object_08808D54>, f12C, 0x12c);
     GT_MEMBER(Ptr<Object_08808D54>, first_widget, 0x130);
     GT_MEMBER(Ptr<Object_08808D54>, second_widget, 0x134);
     GT_MEMBER(Object_08999898_slot, weak_slot, 0x138);

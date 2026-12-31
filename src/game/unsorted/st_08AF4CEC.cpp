@@ -25,10 +25,10 @@ using namespace structured;
 // (phase, priority): answers 0xFFFF, or tail-calls 0x08B28DC4 for phase 0 / 0x08B28DCC for phase 1 with 0x08D470C4 when priority is 0xFFFF.
 GT_FUNCTION(0x08AF4F34u, manage_static_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08D470C4);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_static_mutex);
         return 0xFFFFu;
     }
-    if (phase == 0u && priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08D470C4);
+    if (phase == 0u && priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_static_mutex);
     return 0xFFFFu;
 }
 
@@ -56,10 +56,10 @@ GT_FUNCTION(0x08AF5164u, set_flag_and_run_subobjects, Word, (Game &game, Ptr<Obj
             call_virtual(game, third_sub, 0x3Cu, {third_sub, 0u, 0u});
             subdivide_textured_rectangle(game, 0.0f, 0.0f, 480.0f, 272.0f, 0.0f, 0.0f, 1.0f, 1.0f);
         }
-        gt_libc_page_heap_heap_lock(game, &g_08D470C4);
+        gt_libc_page_heap_heap_lock(game, &g_static_mutex);
         self->f427 = flag;
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08D470C4));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_static_mutex));
 }
 
 // (self, key): looks up key (a1) in the table at word(self + 0xA0) with count u16_at(self + 0x9A) through 0x08C3FE50;

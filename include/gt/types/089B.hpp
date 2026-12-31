@@ -481,7 +481,7 @@ GT_STRUCT(Object_089B8EE4, 0x10) {
 GT_STRUCT(Object_089B90B4, 0x10) {
     GT_STRUCT_BEGIN(Object_089B90B4, 0x10)
     GT_MEMBER(u32, method_table, 0x0);
-    GT_MEMBER(u32, text, 0x4);
+    GT_MEMBER(u32, f4, 0x4);
     GT_MEMBER(u32, f8, 0x8);
     GT_MEMBER(Ptr<Object_089B90B4_C>, fC, 0xc);
 };

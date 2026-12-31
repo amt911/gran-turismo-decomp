@@ -31,7 +31,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     GT_LOCAL(Object_0881799C_3, local_3C, 0x3Cu);
     if (flag != 0u) {
         GT_LOCAL(u32, text, 8u);
-        Holder_copy_2(game, address_of(text), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(text), &g_empty_holder);
         if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
         return gt_core_holder_destroy(game, &text);
     }
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         {0x1Cu, 0x20u, 0x4u, text_08C98E9C, 0x38u, 0x18u, 0x1u},
         {0x10u, 0x14u, 0x3u, text_08C98EA4, 0x3Cu, 0x0Cu, 0x0u},
     };
-    const u32 empty_string_header = &g_08D74FD0;
+    const u32 empty_string_header = &g_empty_string_sentinel;
     for (const Entry &entry : entries) {
         const Ptr<Object_0881A208_object> object = target;
         if (object == 0u) gt_core_null_object_check(game);

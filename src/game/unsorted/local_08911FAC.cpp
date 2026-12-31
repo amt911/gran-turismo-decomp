@@ -51,10 +51,10 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
 
     // 0x08912074: kind 2 or 3 takes the second table and +1.25, anything else the first and -1.25.
     const u32 kind = call_virtual(game, source, 0x88u, {source}).v0;
-    Ptr<Vector3> table = &g_08CF1BF0;
+    Ptr<Vector3> table = &g_source_vector_table;
     float first = -1.25f;
     if (kind - 2u < 2u) {
-        table = &g_08CF1BFC;
+        table = &g_direction_vector_table;
         first = 1.25f;
     }
     self->f7B4 = 0u;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08911FACu, initialize_from_source_object, Void, (Game &game, Ptr<O
 
     // 0x08912428: the state's scale from the source's second byte and its 0x08CF1B10 table entry.
     const s32 scale_index = s8_at(game, self + 0x31u);
-    const Ptr<Object_08911FAC_scale_entry> scale_entry = data_08CF1B10 + 8u * static_cast<u32>(scale_index);
+    const Ptr<Object_08911FAC_scale_entry> scale_entry = data_scale_entries + 8u * static_cast<u32>(scale_index);
     put_float(game, self + 0x114u, scale_entry->f0);
     put_float(game, self + 0x118u, scale_entry->f4);
     fill_pointer_and_call_slot_three(game, context, self + 0xE4u, self + 0x8Cu);

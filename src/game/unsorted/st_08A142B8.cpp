@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, 
 
 // Tail call to 0x08A14980 with a0 = *0x08CF6230; v0 = 0x08CF0000 on entry (the tail callee's return).
 GT_FUNCTION(0x08A14B08u, mMenuGameObjectManager_fill_class, Word, (Game &game)) {
-    return mMenuGameObjectManager_register_members(game, g_08CF6230);
+    return mMenuGameObjectManager_register_members(game, g_m_menu_game_object_manager_class);
 }
 
 // Dispatches on the mode at +0 of self: 0 calls 0x08A15800(self, a1, a2, 0), 1 or 2 calls 0x08A15BA8(self, a1, a2, 1); any
@@ -81,12 +81,12 @@ GT_FUNCTION(0x08A175A8u, func_08A175A8, Void, (Game &game)) {
 // slot 0xC with 1; otherwise the list from 0x08A17698 is walked for the first node whose +0xC equals key and 0x08C18DDC(list,
 // node) is called for it. The lock is released by a tail call to 0x08B3457C.
 GT_FUNCTION(0x08A17A28u, cancel_entry_by_key, Void, (Game &game, u32 key)) {
-    constexpr u32 lock = &g_08CF6250;
+    constexpr u32 lock = &g_pending_request_mutex;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        if (g_08CF6248 == key) {
-            const u32 object = g_08CF6240;
+        if (g_pending_listener == key) {
+            const u32 object = g_pending_singleton;
             if (object != 0u) call_virtual(game, object, 0xCu, {object, 1u});
         } else {
             const Ptr<u32> list = get_static_ring(game);

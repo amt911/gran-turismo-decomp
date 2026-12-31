@@ -54,15 +54,15 @@ using namespace st_08ADC764;
 // in, links it into 0x08D40678 and returns the node's block size; -1 when the pool has none, -2 for an invalid kind
 // (try_add_record_reference says so) and -3 over the duplicate limit.
 GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id, u32 key, u32 owner, u32 flags, Ptr<u8> node_arg)) {
-    constexpr u32 kPool = &g_08D40674;
+    constexpr u32 kPool = &g_settings_pool;
     GT_FRAME(0x60u);
     // The owner lives in its stack slot and is read from there each time: a callee may overwrite it.
     const u32 owner_slot = frame.at(0x20u);
     put(game, owner_slot, owner);
     if ((kind - 3u) >= 2u) {
         if (try_add_record_reference(game, id) == 0u) {
-            if ((g_08CDFB3C->f0 & 1u) != 0u) {
-                log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0x316u, text_08C9106C, id);
+            if ((g_log_flags->f0 & 1u) != 0u) {
+                log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x316u, text_08C9106C, id);
             }
             return 0xFFFFFFFEu;
         }
@@ -88,16 +88,16 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
         call_enter_hook(game);
         u32 count = 0u;
         if (signed_of(selector) >= 0x80) {
-            for (Ptr<Object_08ADEBA0_walk> walk = live_node_r2115(game, g_08D4067C); walk != 0u;
+            for (Ptr<Object_08ADEBA0_walk> walk = live_node_r2115(game, g_record_chain_head); walk != 0u;
                  walk = live_node_r2115(game, walk->f4))
                 if (walk->f1C == selector) ++count;
         } else if (signed_of(selector) > 0) {
-            for (Ptr<Object_08ADEBA0_walk_v2> walk = live_node_r2115(game, g_08D4067C); walk != 0u;
+            for (Ptr<Object_08ADEBA0_walk_v2> walk = live_node_r2115(game, g_record_chain_head); walk != 0u;
                  walk = live_node_r2115(game, walk->f4)) {
                 if (static_cast<u32>(walk->f12) == id && u32(walk->f1C) == selector) ++count;
             }
         } else {
-            for (Ptr<Object_08ADEBA0_walk_v3> walk = live_node_r2115(game, g_08D4067C); walk != 0u;
+            for (Ptr<Object_08ADEBA0_walk_v3> walk = live_node_r2115(game, g_record_chain_head); walk != 0u;
                  walk = live_node_r2115(game, walk->f4)) {
                 if (static_cast<u32>(walk->f12) == id && walk->f14 == key &&
                     walk->f18 == word(game, owner_slot))
@@ -131,8 +131,8 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     }
     call_leave_hook(game);
     if (found == 0u) {
-        if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            log_formatted_message(game, g_08CDFB44, text_08C90FE4, 0x39Du, text_08C9104C, id, key, word(game, owner_slot));
+        if ((g_log_flags->f0 & 2u) != 0u) {
+            log_formatted_message(game, g_log_target, text_08C90FE4, 0x39Du, text_08C9104C, id, key, word(game, owner_slot));
         }
         put(game, frame.at(0x24u), 0xFFFFFFFFu);
         if (signed_of(id) >= 0) release_record_reference(game, id);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     found->duration = 0.0f;
     found->stage = 0u;
     found->name = node_arg;
-    found->callback_table = table_08CDFBB4[kind];
+    found->callback_table = table_pool_object_callbacks[kind];
     for (u32 i = 0u; i != 3u; ++i) {
         found->sound_parameters[i].f0 = 0u;
         found->sound_parameters[i].f2 = 0u;
@@ -204,8 +204,8 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     unlink_node_r2115(game, found);
     // link at the front of the list at 0x08D40678
     {
-        const Ptr<Object_08ADDF88> head = g_08D40678;
-        found->f4 = pointer_cast<Object_08ADDF88>(&g_08D40678);
+        const Ptr<Object_08ADDF88> head = g_pool_object_list_head;
+        found->f4 = pointer_cast<Object_08ADDF88>(&g_pool_object_list_head);
         head->f4 = found;
         found->next = head;
         found->f4->next = found;

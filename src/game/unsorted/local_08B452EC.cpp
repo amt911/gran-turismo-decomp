@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B644BCu, allocate_with_new_handler, Word, (Game &game, u32 size)
     const u32 count = size != 0u ? size : 1u;
     u32 block = gt_libc_malloc(game, count);
     while (block == 0u) {
-        const u32 handler = g_08D721B4;
+        const u32 handler = g_new_handler;
         if (handler == 0u) return 0u;
         call_pointer(game, handler, {});
         block = gt_libc_malloc(game, count);

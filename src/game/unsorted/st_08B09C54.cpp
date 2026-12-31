@@ -17,7 +17,7 @@ using namespace structured;
 // Tail-calls 0x08B1F7B4(0x08D47414, self + 0x2C) when self is non-null; returns self (v0) otherwise.
 GT_FUNCTION(0x08B09C54u, remove_from_global_list_2, Word, (Game &game, u32 self)) {
     if (self == 0u) return self;
-    return remove_node_if_present_locked(game, &g_08D47414, self + 0x2Cu);
+    return remove_node_if_present_locked(game, &g_global_list, self + 0x2Cu);
 }
 
 // Calls 0x08B09264(self, value), then tail-calls 0x08B09298(self, value).
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08B0A0CCu, reset_and_copy_ten_words_2, Void, (Game &game, Ptr<Obje
 // Tail-calls 0x08B1F9B4(0x08D47414, self + 0x2C) when self is non-null; returns self (v0) otherwise.
 GT_FUNCTION(0x08B0A1CCu, append_node_if_present, Word, (Game &game, Ptr<Object_088E49C8_1> self)) {
     if (self == 0u) return self;
-    return append_node_locked_2(game, &g_08D47414, address_of(self->f2C));
+    return append_node_locked_2(game, &g_global_list, address_of(self->f2C));
 }
 
 // Under the mutex at self+0x48 (guest::heap_lock / guest::heap_unlock), walks the 16-slot ring at self from index +4 toward

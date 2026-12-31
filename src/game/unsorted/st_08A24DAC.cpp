@@ -48,15 +48,15 @@ using namespace st_08A24DAC;
 static u32 destroy_with_singleton_582(Game &game, u32 object) {
     {
         GT_FRAME(0x20u);
-        put(game, object, methods_08CBE590);
-        const u32 singleton = g_08CF6648;
+        put(game, object, methods_of_mPDINetwork);
+        const u32 singleton = g_pdi_network;
         if (singleton != 0u) {
-            const u32 flag = g_08CF664C;
+            const u32 flag = g_pdi_network_is_constructed;
             if (flag != 0u) {
                 release_member_and_clear_current(game, singleton);
                 operator_delete(game, singleton);
-                g_08CF6648 = 0u;
-                g_08CF664C = 0u;
+                g_pdi_network = 0u;
+                g_pdi_network_is_constructed = 0u;
             }
         }
     }
@@ -70,12 +70,12 @@ GT_FUNCTION(0x08A24DACu, construct_engine_sound_member_returning_listener, Word,
     func_08AB9270(game, object);
     Class_08CD5F28_construct(game, address_of(object->first_link));
     Class_08CD5F28_construct(game, address_of(object->second_link));
-    object->second_method_table = &g_08D74FDC;
+    object->second_method_table = &g_empty_string_table;
     object->f88 = 1.0f;
     object->f58 = 0u;
     object->f5C = 0u;
     object->f60 = 0u;
-    object->method_table = &g_08D74FDC;
+    object->method_table = &g_empty_string_table;
     object->f6C = 0u;
     object->f70 = 0u;
     object->f74 = 1.0f;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A2703Cu, run_callback_and_record_result, Word, (Game &game, Ptr<
 
 // One-time setup of the static entry at 0x08CF65B0, guarded by the byte at 0x08CF65A8; returns the entry.
 GT_FUNCTION(0x08A2C248u, get_static_entry_2, Word, (Game &game)) {
-    const Ptr<s8> guard = table_08CF65A8;
+    const Ptr<s8> guard = table_static_entry_2_is_ready;
     const u32 entry = &g_08CF65B0;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A2C248u, get_static_entry_2, Word, (Game &game)) {
 GT_FUNCTION(0x08A2D338u, mPDINetworkUserId_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_empty_holder);
     }
     mPDINetworkUserId_take_or_empty(game, out, source);
 }
@@ -144,13 +144,13 @@ GT_FUNCTION(0x08A2D338u, mPDINetworkUserId_holder_from_2, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A2DE64u, mPDINetwork_construct_2, Word, (Game &game, Ptr<mPDINetwork> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = methods_08CBE590;
-    const u32 existing = g_08CF6648;
+    object->method_table = methods_of_mPDINetwork;
+    const u32 existing = g_pdi_network;
     if (existing == 0u) {
         const Ptr<Object_08B0ACDC> singleton = static_cast<u32>(operator_new(game, 8u));
         create_and_register_manager(game, singleton);
-        g_08CF6648 = singleton;
-        g_08CF664C = 1u;
+        g_pdi_network = singleton;
+        g_pdi_network_is_constructed = 1u;
         return 0x08CF0000u;
     }
     return existing;

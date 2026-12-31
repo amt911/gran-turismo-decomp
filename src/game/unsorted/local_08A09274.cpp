@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A09274u, mColorFace_blend_func_name, Word, (Game &game, u32 out,
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     const auto release = [&](u32 data) {
-        if (data - 0xCu != &g_08D74FD0) {
+        if (data - 0xCu != &g_empty_string_sentinel) {
             if (s32(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, data - 0xCu);
         }
     };
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A2B5DCu, MSystemUtility_disconnectAdHoc, Word, (Game &game, u32 
     const Ptr<Object_08B0980C> owner = func_08B0979C(game);
     const Ptr<Object_08B2F44C> record = func_08B09A04(game, owner);
     if (record->is_initialized != 0u) func_08B3027C(game, record);
-    const u32 value = Class_08CDA730_switch_network_mode(game, &g_08D69170, 0u);
+    const u32 value = Class_08CDA730_switch_network_mode(game, &g_network_manager, 0u);
     return assign_bool_582(game, object, frame.at(0u), value);
 }
 
@@ -95,21 +95,21 @@ GT_FUNCTION(0x08A2F1C8u, MPDINetwork_isInitializedCommunicator, Word, (Game &gam
         key = call_virtual(game, source, 0x3Cu, {source, 0u}).v0;
         slot = frame.at(4u);
     }
-    const u32 value = is_communicator_initialized(game, g_08CF6648, key);
+    const u32 value = is_communicator_initialized(game, g_pdi_network, key);
     return assign_bool_582(game, target, slot, value);
 }
 
 // Stores byte +6 of the singleton's settings record as a boolean object in the holder a0.
 GT_FUNCTION(0x08A30918u, MPDINetwork_isAdHocMatchingEntryOpen, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A30918_record> record = func_08B09A04(game, g_08CF6648);
+    const Ptr<Object_08A30918_record> record = func_08B09A04(game, g_pdi_network);
     return assign_bool_582(game, target, frame.at(0u), record->f6);
 }
 
 // Stores the value of 0x08B31AB4(0x08D69170) as a boolean object in the holder a0.
 GT_FUNCTION(0x08A30D5Cu, MNetworkInterface_isUp, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
-    const u32 value = Class_08CDA730_is_network_up(game, &g_08D69170);
+    const u32 value = Class_08CDA730_is_network_up(game, &g_network_manager);
     return assign_bool_582(game, target, frame.at(0u), value);
 }
 

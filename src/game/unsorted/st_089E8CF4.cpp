@@ -61,7 +61,7 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
     call_address(game, describe, {self, name_string});
     const u32 characters = word(game, name_string);
     const u32 header = characters - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, header);
         }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, listener);
 
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x089E9504u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x089E9504u);
 
     bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA7A70, frame.at(0xF8u), method_08C8D7B8, frame.at(0xF0u), method_08C8D7B0);
     bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA7A7C, frame.at(0xE8u), method_08C8D7A8, frame.at(0xE0u), method_08C8D7A0);

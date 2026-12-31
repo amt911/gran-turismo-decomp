@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B6085Cu, func_08B6085C, Word, (Game &game, Ptr<Object_08B60804> 
 GT_FUNCTION(0x08B608CCu, get_constant_word, Word, (Game &game)) {
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 value = g_08C95FF4;
+    const u32 value = g_money_punctuation_text;
     local_0 = value;
     return value;
 }
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08B608CCu, get_constant_word, Word, (Game &game)) {
 GT_FUNCTION(0x08B610C0u, initialize_string_table, Word, (Game &game, Ptr<Object_08B610C0> obj)) {
     GT_FRAME(0x10u);
     static constexpr u32 kEntries[][2] = {
-        {0x8, text_08CB5990},  {0xC, text_08CB5990},  {0x10, text_08CB599C}, {0x14, text_08CB599C}, {0x18, data_08C95E00}, {0x1C, data_08C95E00}, {0x20, text_08CB59A8},
-        {0x24, text_08CB59AC}, {0x28, data_08C95E00}, {0x2C, text_08CB59B0}, {0x30, text_08CB59B8}, {0x34, text_08CB59C0}, {0x38, text_08CB59C8}, {0x3C, text_08CB59D4},
+        {0x8, text_08CB5990},  {0xC, text_08CB5990},  {0x10, text_08CB599C}, {0x14, text_08CB599C}, {0x18, data_string_table_shared_text}, {0x1C, data_string_table_shared_text}, {0x20, text_08CB59A8},
+        {0x24, text_08CB59AC}, {0x28, data_string_table_shared_text}, {0x2C, text_08CB59B0}, {0x30, text_08CB59B8}, {0x34, text_08CB59C0}, {0x38, text_08CB59C8}, {0x3C, text_08CB59D4},
         {0x40, text_08CB59E0}, {0x44, text_08CB59E8}, {0x48, text_08CB59F4}, {0x4C, text_08CB59F8}, {0x50, text_08CB59FC}, {0x54, text_08CB5A00}, {0x58, text_08CB5A04},
         {0x5C, text_08CB5A08}, {0x60, text_08CB5A0C}, {0x64, text_08CB5A10}, {0x68, text_08CB5A18}, {0x6C, text_08CB5A24}, {0x70, text_08CB5A2C}, {0x74, text_08CB5A34},
         {0x78, text_08CB5A38}, {0x7C, text_08CB5A40}, {0x80, text_08CB5A48}, {0x84, text_08CB5A50}, {0x88, text_08CB5A5C}, {0x8C, text_08CB5A64}, {0x90, text_08CB5A70},
@@ -204,9 +204,9 @@ GT_FUNCTION(0x08B61E98u, allocate_exception, Word, (Game &game, u32 size)) {
     Ptr<Object_08B61E98_block> block = static_cast<u32>(gt_libc_malloc(game, total));
     if (block == 0u) {
         const u32 state = platform::cpu_suspend_intr(game);
-        g_08D6E198 = state;
+        g_pool_interrupt_state = state;
         if (total < 0x201u) {
-            const u32 mask = g_08D6E194->f0;
+            const u32 mask = g_pool_used_mask->f0;
             u32 remaining = mask;
             u32 bit = 0u;
             while ((remaining & 1u) != 0u) {
@@ -215,8 +215,8 @@ GT_FUNCTION(0x08B61E98u, allocate_exception, Word, (Game &game, u32 size)) {
                 remaining >>= 1;
             }
             if (bit != 0x20u) {
-                g_08D6E194->f0 = mask | (1u << bit);
-                block = data_08D6E1A0 + (bit << 9);
+                g_pool_used_mask->f0 = mask | (1u << bit);
+                block = data_exception_pool + (bit << 9);
             }
         }
         platform::cpu_resume_intr(game, state);
@@ -235,12 +235,12 @@ GT_FUNCTION(0x08B61FC0u, operator_delete_array, Void, (Game &game, u32 ptr)) {
 }
 
 GT_FUNCTION(0x08B6202Cu, func_08B6202C, Void, (Game &game)) {
-    g_08CE0E04 = 0u;
+    g_library_state = 0u;
 }
 
 GT_FUNCTION(0x08B62178u, get_buffer_if_flag_clear, Word, (Game &game)) {
-    const u32 value = g_08CE0E04;
-    return value == 0u ? data_08D721A8.address : 0u;
+    const u32 value = g_library_state;
+    return value == 0u ? data_exception_globals.address : 0u;
 }
 
 // 0x08B62198 (a0 = a block pointer): get_exception_globals(a0) answers the list, and the block is a0 - 0x30. Its magic word
@@ -327,8 +327,8 @@ GT_FUNCTION(0x08B6233Cu, func_08B6233C, Word, (Game &game, u32 self)) {
 
 // func_08AD9738 with other constants:
 GT_FUNCTION(0x08B623ECu, func_08B623EC, Word, (Game &game, u32 value)) {
-    const u32 result = g_08D721B4;
-    g_08D721B4 = value;
+    const u32 result = g_new_handler;
+    g_new_handler = value;
     return result;
 }
 

@@ -61,11 +61,11 @@ GT_FUNCTION(0x08982D24u, mToolTipFace_construct_2, Word, (Game &game, Ptr<mToolT
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
+    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_of_mToolTipFace);
     self->members.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     const Ptr<Object_0897D5D0> block = self + 0xF0u;
     Class_08CCE158_construct_2(game, block);
-    const u32 sentinel = &g_08D74FD0;
+    const u32 sentinel = &g_empty_string_sentinel;
     const Ptr<Object_089613A8> node = self + 0x1E4u;
     self->text = sentinel + 0xCu;
     self->text_node = node;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089833FCu, func_089833FC, Void, (Game &game, Ptr<Object_089833FC> 
 GT_FUNCTION(0x08983404u, is_flag_active_in_mode, Word, (Game &game, Ptr<Object_08983404> self)) {
     u32 result = 0u;
     if (self->f37 != 0u) {
-        const u32 mode = g_08D69524->f0;
+        const u32 mode = g_language_setting->f0;
         const bool excluded = mode < 0xEu && ((1u << (mode & 31u)) & 0x3801u) != 0u;
         if (!excluded) result = 1u;
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08983404u, is_flag_active_in_mode, Word, (Game &game, Ptr<Object_0
 // fetch_renderer_floats(this): copies the renderer's floats at +0x34/+0x38 to +0xAC/+0xB0 and clears
 // the renderer's flag 0x2000 (+0x58).
 GT_FUNCTION(0x08983440u, fetch_renderer_floats, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
-    constexpr u32 kRenderer = &g_08CF68E8;
+    constexpr u32 kRenderer = &g_game_global;
     const Ptr<Object_08983440_renderer> renderer = word(game, kRenderer);
     self->fAC = renderer->f34;
     self->fB0 = renderer->f38;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x089834A4u, register_static_members, Word, (Game &game, u32 mode, u
     if (mode != 1u) return 1u;
     if (marker != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0xE0u);
-    func_0897D534(game, &g_08CF4128, text_08CA36D0, 0x0898447Cu, 0x08984314u);
+    func_0897D534(game, &g_static_member_registry_entry, text_08CA36D0, 0x0898447Cu, 0x08984314u);
     // Copies the 8-byte descriptor onto the stack and registers the member.
     u32 result = 0u;
     const auto add = [&](Ptr<Object_08BE8DE8> member, u32 name, u32 offset, Ptr<Object_089834A4_descriptor_add> descriptor) {
@@ -201,31 +201,31 @@ GT_FUNCTION(0x089834A4u, register_static_members, Word, (Game &game, u32 mode, u
         put(game, frame.at(offset + 0x4u), second);
         result = init_static_member_node(game, member, name, frame.at(offset));
     };
-    add(&g_08CF42BC, text_08CA36E0, 0xC0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C050));
-    add(&g_08CF42AC, text_08CA36EC, 0xB8u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C048));
-    add(&g_08CF429C, text_08CA36F4, 0xB0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C040));
-    add(&g_08CF428C, text_08CA3700, 0xA8u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C038));
-    add(&g_08CF427C, text_08CA370C, 0xA0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C030));
-    add(&g_08CF426C, text_08CA3718, 0x98u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C028));
-    add(&g_08CF425C, text_08CA3720, 0x90u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C020));
-    add(&g_08CF424C, text_08CA3730, 0x88u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C018));
-    add(&g_08CF423C, text_08CA3738, 0x80u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C010));
-    add(&g_08CF422C, text_08CA3740, 0x78u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C008));
-    add(&g_08CF421C, text_08CA3748, 0x70u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C000));
-    add(&g_08CF420C, text_08CA3750, 0x68u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFF8));
-    add(&g_08CF41FC, text_08CA3758, 0x60u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFF0));
-    add(&g_08CF41EC, text_08CA3768, 0x58u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFE8));
-    add(&g_08CF41DC, text_08CA3778, 0x50u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFE0));
-    add(&g_08CF41CC, text_08CA3788, 0x48u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFD8));
-    add(&g_08CF41BC, text_08CA3798, 0x40u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFD0));
-    add(&g_08CF41AC, text_08CA37A8, 0x38u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFC8));
-    add(&g_08CF419C, text_08CA37B8, 0x30u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFC0));
-    add(&g_08CF418C, text_08CA37C8, 0x28u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFB8));
-    add(&g_08CF417C, text_08CA37DC, 0x20u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFB0));
-    add(&g_08CF416C, text_08CA37F0, 0x18u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFA8));
-    add(&g_08CF415C, text_08CA37F8, 0x10u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFA0));
-    add(&g_08CF414C, text_08CA3804, 0x8u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BF98));
-    add(&g_08CF413C, text_08CA380C, 0x0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BF90));
+    add(&g_static_member_descriptor_25, text_08CA36E0, 0xC0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C050));
+    add(&g_static_member_descriptor_24, text_08CA36EC, 0xB8u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C048));
+    add(&g_static_member_descriptor_23, text_08CA36F4, 0xB0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C040));
+    add(&g_static_member_descriptor_22, text_08CA3700, 0xA8u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C038));
+    add(&g_static_member_descriptor_21, text_08CA370C, 0xA0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C030));
+    add(&g_static_member_descriptor_20, text_08CA3718, 0x98u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C028));
+    add(&g_static_member_descriptor_19, text_08CA3720, 0x90u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C020));
+    add(&g_static_member_descriptor_18, text_08CA3730, 0x88u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C018));
+    add(&g_static_member_descriptor_17, text_08CA3738, 0x80u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C010));
+    add(&g_static_member_descriptor_16, text_08CA3740, 0x78u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C008));
+    add(&g_static_member_descriptor_15, text_08CA3748, 0x70u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8C000));
+    add(&g_static_member_descriptor_14, text_08CA3750, 0x68u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFF8));
+    add(&g_static_member_descriptor_13, text_08CA3758, 0x60u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFF0));
+    add(&g_static_member_descriptor_12, text_08CA3768, 0x58u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFE8));
+    add(&g_static_member_descriptor_11, text_08CA3778, 0x50u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFE0));
+    add(&g_static_member_descriptor_10, text_08CA3788, 0x48u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFD8));
+    add(&g_static_member_descriptor_9, text_08CA3798, 0x40u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFD0));
+    add(&g_static_member_descriptor_8, text_08CA37A8, 0x38u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFC8));
+    add(&g_static_member_descriptor_7, text_08CA37B8, 0x30u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFC0));
+    add(&g_static_member_descriptor_6, text_08CA37C8, 0x28u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFB8));
+    add(&g_static_member_descriptor_5, text_08CA37DC, 0x20u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFB0));
+    add(&g_static_member_descriptor_4, text_08CA37F0, 0x18u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFA8));
+    add(&g_static_member_descriptor_3, text_08CA37F8, 0x10u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BFA0));
+    add(&g_static_member_descriptor_2, text_08CA3804, 0x8u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BF98));
+    add(&g_static_member_descriptor_1, text_08CA380C, 0x0u, pointer_cast<Object_089834A4_descriptor_add>(method_08C8BF90));
     return result;
 }
 
@@ -272,8 +272,8 @@ GT_FUNCTION(0x08983B2Cu, fill_text_draw_record, Void, (Game &game, Ptr<Object_08
     } else {
         out->f48 = 0.0f;
         out->f4C = 0.0f;
-        out->f50 = g_08CDE764 + 0.0f;
-        out->f54 = g_08CDE760 + 0.0f;
+        out->f50 = g_default_width + 0.0f;
+        out->f54 = g_default_height + 0.0f;
     }
     if (self->f38 != 0u) {
         put8(game, out + 88u, static_cast<u8>(static_cast<u8>((get_table_entry_or_default(game, out, self->f3C)))));

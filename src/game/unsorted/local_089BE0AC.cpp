@@ -19,7 +19,7 @@ namespace {
 
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
-    if (rep == &g_08D74FD0) return;  // the shared empty string
+    if (rep == &g_empty_string_sentinel) return;  // the shared empty string
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
 }
 
@@ -50,12 +50,12 @@ GT_FUNCTION(0x089BE0ACu, mNode_load_name, Void, (Game &game, Ptr<Object_089BE0AC
     const u32 apply = self->f0->f108;
     const Ptr<Object_089BE0AC_table> table = visitor->f0;
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
-    put(game, descriptor + 0x4u, &g_08D74FDC);
+    put(game, descriptor + 0x4u, &g_empty_string_table);
     put(game, descriptor, methods_08CCD9D8);
-    text = &g_08D74FDC;
+    text = &g_empty_string_table;
     put(game, descriptor + 0xCu, address_of(text));
     high_word_before(game, 0xFFFFFFFFu);
-    call_pointer(game, table->f8, {visitor, descriptor, &g_08D74FDC, table});
+    call_pointer(game, table->f8, {visitor, descriptor, &g_empty_string_table, table});
     const u32 data = word(game, descriptor + 0x4u);
     put(game, descriptor, methods_08CCD990);
     release_string(game, data);
@@ -66,13 +66,13 @@ GT_FUNCTION(0x089BE0ACu, mNode_load_name, Void, (Game &game, Ptr<Object_089BE0AC
 // Makes the 0xD4-byte object and its static companion, storing both pointers in `self`.
 GT_FUNCTION(0x08ACC184u, create_singleton_pair, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    return make_singleton(game, self, 0xD4u, with_words<Class_08CD6A18_construct>, data_08D77240, data_08D77248, methods_08CD6A70);
+    return make_singleton(game, self, 0xD4u, with_words<Class_08CD6A18_construct>, data_static_pair_storage, data_08D77248, methods_08CD6A70);
 }
 
 // Makes the 0x35C-byte object and its static companion, storing both pointers in `self`.
 GT_FUNCTION(0x08ACCA18u, create_singleton_pair_2, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    return make_singleton(game, self, 0x35Cu, with_words<Class_08CD6AA0_construct>, data_08D77250, data_08D77258, methods_08CD6AF8);
+    return make_singleton(game, self, 0x35Cu, with_words<Class_08CD6AA0_construct>, data_dialog_state_storage, data_dialog_state_guard, methods_08CD6AF8);
 }
 
 } // namespace gt::game

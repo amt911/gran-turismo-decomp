@@ -33,7 +33,7 @@ u32 member_of(Game &game, u32 node) {
 }
 
 void release_string(Game &game, u32 data, u32 scratch) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 rep = data - 0xCu;
       // the compare's address is the result when nothing is dropped
     if (rep == kEmptyRep) return;
@@ -44,7 +44,7 @@ void release_string(Game &game, u32 data, u32 scratch) {
 } // namespace
 
 GT_FUNCTION(0x08A192D4u, Class_08CD0618_collect_class_member_entries, Void, (Game &game, Ptr<Object_08A18E28> self, Ptr<Object_08A192D4_1> out)) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, name, 0xCu);
     GT_LOCAL(Object_089E8408_current, name_vector, 0x34u);

@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 scratch) {
-    constexpr u32 kEmptyRep = &g_08D77498;
+    constexpr u32 kEmptyRep = &g_empty_string_rep;
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -29,10 +29,10 @@ void release(Game &game, u32 string, u32 scratch) {
 } // namespace
 
 GT_FUNCTION(0x08B1E618u, set_or_erase_string_value, Word, (Game &game, u32 key, Ptr<u8> value)) {
-    constexpr u32 kMutex = &g_08D68B00;
-    constexpr u32 kTable = &g_08D68AE8;
-    constexpr u32 kEnd = &g_08D68AEC;
-    constexpr u32 kEmptyRep = &g_08D77498;
+    constexpr u32 kMutex = &g_string_tree_mutex;
+    constexpr u32 kTable = &g_string_tree;
+    constexpr u32 kEnd = &g_string_tree_end;
+    constexpr u32 kEmptyRep = &g_empty_string_rep;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_28, 0x28u);
     GT_LOCAL(Object_08C4E950_1, key_string, 0x14u);

@@ -33,7 +33,7 @@ namespace {
 // Builds the descriptor a stream's virtual +8 reads through: its type, a name (the static empty string), no limit and
 // where the value goes.
 static void make_reader_055(Runtime &rt, u32 reader, u32 type, u32 destination) {
-    put(rt, reader + 4u, &g_08D74FDC);
+    put(rt, reader + 4u, &g_empty_string_table);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader + 0xCu, destination);
     put(rt, reader, type);
@@ -45,7 +45,7 @@ static void destroy_reader_055(Runtime &rt, AllegrexContext &ctx, u32 reader, u3
     const u32 header = name - 0xCu;
     put(rt, reader, methods_08CCD990);
     give(ctx, methods_08CCD990);
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {name - 4u, 0xFFFFFFFFu}));
     if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -219,7 +219,7 @@ GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32
     GT_LOCAL(Object_08B20920, lookup, 8u);
     mUpdateContext_holder_from(game, &target_holder, source);
     convert_to_string(game, &name_holder, address_of(objects->f0));
-    set_entries_and_count_2(game, &lookup, data_08C8BDAC);
+    set_entries_and_count_2(game, &lookup, data_narrowing_mode_names);
     const Ptr<Object_08A6BFFC> name = name_holder;
     if (name == 0u) gt_core_null_object_check(game);
     const Ptr<u8> key = func_08A6BFFC(game, name);

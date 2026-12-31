@@ -355,7 +355,7 @@ GT_FUNCTION(0x08B57968u, PspLists_set_light_number, Void, (Game &game, u32 light
         }
         if (command == 1u) {
             const Ptr<u8> enabled = state + index * 0x28u + 0x1C1u;
-            if (value == g_08CB61C4) {
+            if (value == g_light_number_sentinel) {
                 *enabled = 0u;
             } else {
                 *enabled = 1u;
@@ -424,14 +424,14 @@ GT_FUNCTION(0x08B57D40u, set_fog_colour_2, Void, (Game &game, u32 value)) {
 // PspLists_set_fog_colour(a0..): f15 = the float at 0x08CB61C8 for pack_colour_from_floats, whose result is passed to set_fog_colour_2 as its only argument (a tail call).
 GT_FUNCTION(0x08B57D6Cu, PspLists_set_fog_colour, Void, (Game &game, float red, float green, float blue)) {
     GT_FRAME(0x10u);
-    const float next_f3 = g_08CB61C8;
+    const float next_f3 = g_fog_colour_next_f3;
     const u32 result = pack_colour_from_floats(game, red, green, blue, next_f3);
     set_fog_colour_2(game, result);
 }
 
 // PspLists_set_fog_range(near, far): records both (+0x194, +0x198) and appends 0xCD000000 | bits(far) >> 8 and 0xCE000000 | bits(K / (far - near)) >> 8, K the float at 0x08CB61CC.
 GT_FUNCTION(0x08B57D90u, PspLists_set_fog_range, Word, (Game &game, float nearest, float farthest)) {
-    const float quotient = g_08CB61CC / (farthest - nearest);
+    const float quotient = g_fog_range_numerator / (farthest - nearest);
     render::write(render::command(Command::FogEnd, farthest), render::command(Command::FogScale, quotient));
     render_state->fog_far = farthest;
     render_state->fog_near = nearest;

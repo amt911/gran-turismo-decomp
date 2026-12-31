@@ -60,11 +60,11 @@ GT_FUNCTION(0x088A8420u, release_loaded_model, Word, (Game &game, Ptr<Object_088
 // Releases the string at +0x78, sets the vtables +0 and +0x38, then calls mActor_destroy_2(self).
 GT_FUNCTION(0x089D8D30u, mInterpolator_destroy_2, Word, (Game &game, Ptr<mInterpolator> self)) {
     const u32 text = self->attribute_name;
-    self->method_table = methods_08CBCDE0;
+    self->method_table = methods_of_mInterpolator;
     self->method_table_2 = methods_08CBCFCC;
     GT_FRAME(0x20u);
     const u32 rep = text - 12u;
-    if (rep != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+    if (rep != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, rep);
     return mActor_destroy_2(game, pointer_cast<mActor>(self));
 }
@@ -96,10 +96,10 @@ GT_FUNCTION(0x08B15C30u, Class_08CD9070_construct_3, Word, (Game &game, Ptr<Obje
     Class_08CD7B68_construct_3(game, pointer_cast<Object_08B0C23C>(self));
     self->f18 = 0x08B15FC0u;
     self->method_table = methods_08CD9070;
-    self->f34 = &g_08D4F8A8;
+    self->f34 = &g_pair_table;
     self->f38 = 0x200u;
     self->f1C = 0u;
-    return &g_08D4F8A8;
+    return &g_pair_table;
 }
 
 // Moves a reference from *source_slot into *out, releasing the previous reference through its vtable.

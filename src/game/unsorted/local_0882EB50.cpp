@@ -233,7 +233,7 @@ GT_FUNCTION(0x0884E180u, MCarDriverParameter_assist_tcs, Void, (Game &game, u32 
 }
 
 GT_FUNCTION(0x08BC3FE4u, func_08BC3FE4, Word, (Game &game)) {
-    return static_object_record_u32(game, data_08D76160, data_08D7649C, data_08C8A47C, methods_08CC5160);
+    return static_object_record_u32(game, data_08D76160, data_08D7649C, data_static_type_descriptor, methods_08CC5160);
 }
 
 // func_XXXXXXXX (getter, then setter with the value): see getter_then_setter_value.

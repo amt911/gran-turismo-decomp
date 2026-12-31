@@ -37,10 +37,10 @@ void release_vector(Game &game, u32 vec) {
 // 0x0898D5A0 (a0 = this): the vtable pair, two list nodes and two vectors released, then the tail work on this + 0xF0 and this.
 GT_FUNCTION(0x0898D5A0u, mTextFace_destroy_2, Word, (Game &game, Ptr<Object_08969B48> self)) {
     GT_FRAME(0x30u);
-    const u32 sentinel = &g_08D74FD0;
+    const u32 sentinel = &g_empty_string_sentinel;
     const u32 scratch = frame.at(0u) + 0x3u;
     const u32 link = self->text;
-    self->method_table = methods_08CBC030;
+    self->method_table = methods_of_mTextFace;
     self->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     release_list_node(game, link, sentinel, scratch);
     gt_core_holder_destroy(game, address_of(self->name_string));

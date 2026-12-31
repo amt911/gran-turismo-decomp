@@ -118,7 +118,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
         first_fixed = base_row;
         fixed_count = 1u;
     } else {
-        constexpr Ptr<Object_089D1908_coefficient_table> coefficient_table = &g_08C8CDEC;
+        constexpr Ptr<Object_089D1908_coefficient_table> coefficient_table = &g_list_scroll_coefficient_table;
         flags = self->style.f5C;
         const u32 third = coefficient_table->f8;
         const u32 first = coefficient_table->f0;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
         put(game, frame.at(0x2Cu), first);
         put(game, frame.at(0x30u), second);
         put(game, frame.at(0x34u), third);
-        Ptr<float> coefficient = bit_field(flags, 6u, 1u) == 1u ? data_08C8CDE0.address : frame.at(0x2Cu);
+        Ptr<float> coefficient = bit_field(flags, 6u, 1u) == 1u ? data_default_scroll_coefficient.address : frame.at(0x2Cu);
         cursor = self->style.fA8;
         u32 index = cursor - 1u;
         fixed_count = 0u;
@@ -360,8 +360,8 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
     // The rows that entered the window and the rows that left it, as two lists of row numbers.
     GT_LOCAL(u32, changed_list, 0x20u);
     GT_LOCAL(u32, count_list, 0x24u);
-    func_08A983D8(game, &changed_list, &g_08CF6ED8);
-    func_08A983D8(game, &count_list, &g_08CF6ED8);
+    func_08A983D8(game, &changed_list, &g_empty_holder);
+    func_08A983D8(game, &count_list, &g_empty_holder);
     row = self->style.fC0;
     last_row = self->style.fC4;
     u32 previous = self->style.fC8;

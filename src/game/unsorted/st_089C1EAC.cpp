@@ -79,7 +79,7 @@ GT_FUNCTION(0x089C3D4Cu, shear_first_axis_by_angle, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089C69FCu, mUpdateContextPSP_destroy_2, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08977320_table>(methods_08CCD338);
+        self->method_table = pointer_cast<Object_08977320_table>(methods_of_mUpdateContextPSP);
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != self + 0x4D0u) {
             const Ptr<Object_089C69FC_table> table = member->method_table;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089C6BD8u, mUpdateContextPSP_format_id_string, Word, (Game &game, 
     GT_FRAME(0x210u);
     u32 from = frame.at(0x110u);
     const u32 source_end = frame.at(0x1F8u);
-    Class_08CDA840_build_id_request_packet(game, from, &g_08D691B4);
+    Class_08CDA840_build_id_request_packet(game, from, &g_id_request_packet);
     u32 to = frame.at(0x22u);
     u32 last = 0u;
     do {
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089C6BD8u, mUpdateContextPSP_format_id_string, Word, (Game &game, 
     put16(game, to + 0x2u, tail_second);
     put8(game, to + 0x4u, u8_at(game, from + 0x4u));
     const u32 half = u16_at(game, frame.at(0x24u));
-    const u32 answer = call_virtual(game, &g_08D691B4, 0x10u, {&g_08D691B4, last, to, source_end}).v0;
+    const u32 answer = call_virtual(game, &g_id_request_packet, 0x10u, {&g_id_request_packet, last, to, source_end}).v0;
     const u32 text = call_pointer(game, answer, {half, frame.at(0x1u), 0x20u}).v0;
     String_from_text(game, pointer_cast<Object_08B85EB8>(object), text != 0u ? text : table_08C8CC2C.address, frame.at(0u));
     return object;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x089FAFD4u, register_named_entry, Void, (Game &game, u32 slot, Ptr<
     local_4 = node;
     put(game, frame.at(0x60u), node);
     local_8 = flag;
-    if (text - 0xCu != &g_08D74FD0) {
+    if (text - 0xCu != &g_empty_string_sentinel) {
         const s32 references = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, text - 0xCu);
     }

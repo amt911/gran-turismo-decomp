@@ -25,19 +25,19 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x0882462Cu, mRaceOperator_the_class, Word, (Game &game)) {
-    return g_08CE2B34;
+    return g_mraceoperator_class;
 }
 
 GT_FUNCTION(0x08824638u, mRaceOperator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2B34 = result;
+    g_mraceoperator_class = result;
     return result;
 }
 
 GT_FUNCTION(0x0882465Cu, mRaceOperator_forget_class, Word, (Game &game)) {
-    g_08CE2B34 = 0u;
-    return ((data_08CEAB34) & 0xFFFF0000u);
+    g_mraceoperator_class = 0u;
+    return ((data_race_operator_class) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08824668u, mRaceOperator_holder_class, Word, (Game &game)) {
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08824668u, mRaceOperator_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08824670u, mRaceOperator_construct_2, Word, (Game &game, Ptr<mRaceOperator> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBD458;
+    self->method_table = methods_of_mRaceOperator;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(operator_new(game, 0x30u));
     const u32 result = construct_race_operator_with_parts(game, block);
     self->f14 = block;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08824670u, mRaceOperator_construct_2, Word, (Game &game, Ptr<mRace
 GT_FUNCTION(0x088246C0u, mRaceOperator_construct, Void, (Game &game, Ptr<mRaceOperator> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBD458;
+    self->method_table = methods_of_mRaceOperator;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(operator_new(game, 0x30u));
     construct_race_operator_with_parts(game, block);
     self->f14 = block;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08824718u, mRaceOperator_enlist_class, Word, (Game &game, u32 phas
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return ClassRecord_enlist(game, &g_08CE2B20, text_08C99B08, 0x18u, 0x08824638u, 0x088257FCu, 0x0882465Cu);
+        return ClassRecord_enlist(game, &g_race_operator_class_record, text_08C99B08, 0x18u, 0x08824638u, 0x088257FCu, 0x0882465Cu);
     }
     return 0xFFFFu;
 }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08824774u, func_08824774, Void, (Game &game, u32 value)) {
     {
         u32 slot = frame.at(0x0u);
         const u32 self = value;
-        put(game, slot, g_08CE2B3C);
+        put(game, slot, g_seven_attribute_class);
         func_08A53224(game, self, slot);
     }
 }
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08824838u, mRaceOperator_take_or_empty, Word, (Game &game, Ptr<u32
 }
 
 GT_FUNCTION(0x088248E4u, mRaceOperator_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mRaceOperator_take_or_empty(game, out, source);
 }
 
@@ -249,18 +249,18 @@ GT_FUNCTION(0x08824FC0u, mRaceOperator_new_object_2, Void, (Game &game, Ptr<u32>
 }
 
 GT_FUNCTION(0x08825010u, func_08825010, Word, (Game &game, Ptr<mRaceOperator> self)) {
-    self->method_table = methods_08CBD458;
+    self->method_table = methods_of_mRaceOperator;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08825020u, mRaceOperator_destroy, Word, (Game &game, Ptr<mRaceOperator> self)) {
-    self->method_table = methods_08CBD458;
+    self->method_table = methods_of_mRaceOperator;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // mRaceSound_destroy_and_free with other constants:
 GT_FUNCTION(0x08825030u, mRaceOperator_destroy_and_free, Void, (Game &game, Ptr<mRaceOperator> self)) {
-    self->method_table = methods_08CBD458;
+    self->method_table = methods_of_mRaceOperator;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -301,7 +301,7 @@ GT_FUNCTION(0x0882506Cu, mRaceOperator_register_members, Word, (Game &game, Ptr<
     call_pointer(game, set_name, {self, name});
     const u32 text = word(game, name);
     const u32 representation = text - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, representation);
     }
     const Ptr<Object_08808D54> handle = hObject_the_class(game);
@@ -309,8 +309,8 @@ GT_FUNCTION(0x0882506Cu, mRaceOperator_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08825808u);
-    register_value_member_with_pair(game, self, table_08CF6F24, 0x08824710u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08825808u);
+    register_value_member_with_pair(game, self, table_member_registrations, 0x08824710u);
     for (const auto &method : methods) register_native_method(game, self, method[0], method[1]);
     u32 last = 0u;
     for (const auto &property : properties) last = register_attribute(game, self, property[0], property[1], property[1]);
