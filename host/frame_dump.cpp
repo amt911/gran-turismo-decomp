@@ -66,7 +66,14 @@ std::filesystem::path numbered(const char *directory, const char *prefix, std::u
 
 FrameComposer g_composer = nullptr;
 
+const char *dump_folder() {
+    static const char *folder = std::getenv("GT_FRAME_DUMP");
+    return folder;
+}
+
 } // namespace
+
+bool frame_dump_wanted() { return dump_folder() != nullptr; }
 
 void set_frame_composer(FrameComposer composer) { g_composer = composer; }
 
@@ -76,7 +83,7 @@ void set_frame_composer(FrameComposer composer) { g_composer = composer; }
 // directory out of git (recomp/ is ignored).
 void frame_dump(psprecomp::Runtime &runtime, std::uint32_t frame_buffer, std::uint32_t buffer_width,
                 std::uint32_t pixel_format, std::uint32_t width, std::uint32_t height, std::uint64_t present_vblank) {
-    static const char *dump_dir = std::getenv("GT_FRAME_DUMP");
+    const char *dump_dir = dump_folder();
     static std::uint64_t presented = 0u;  // the dumps taken so far: the number in the file name
     static DumpBucket bucket;  // which presents are dumped: host/dump_bucket.hpp
     if (dump_dir == nullptr || !bucket.due(present_vblank, dump_every())) return;

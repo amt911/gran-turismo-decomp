@@ -5118,3 +5118,10 @@ on the stack: a saved register, `08CF0000` in the original and `08D69100` in our
   With valid pointers in the object that the function receives, and a third of the other values 0, the runs reach the end and the fault is seen. Put a fault in before believing "equal" for a long function.
 - **A second reading written by another model, without seeing the first, found a real mistake** (a condition the wrong way round) that the random inputs had let pass.
 - **A syntax check that cuts its output at 8 lines hides the errors behind the warnings.** Errors first, or errors only.
+
+## A picture of the dump that was the next one (2027-01-01)
+
+Two runs of one program gave one different picture out of a hundred (`dealer`, frame 157; `manual`, frame 112), and it looked like a drawing caught in the middle.
+- It was not. The drawing thread shows the pictures too, in order. When it was late, the kernel left one out, and the dump took the next one: vblank 13442 and not 13440. The line `[frame-dump]` of the log has the number: compare it first.
+- With `GT_FRAME_DUMP` no picture is left out now.
+- Waiting for the drawing thread there, as the copy of the memory does, would have stopped the game for ever: that code runs in the drawing thread.
