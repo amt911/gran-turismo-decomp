@@ -17,6 +17,7 @@
 #include "gt/render/drawing.hpp"
 #include "gt/render/pixels.hpp"
 #include "gt/render/transforms.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -297,18 +298,19 @@ u32 check_stream_block(Game &game, u32 self, u32 block, u32 width) {
         put(game, frame.at(i * 4u), words[i]);
         put(game, frame.at(0x80u + i * 4u), words[i]);
     }
-    call_pointer(game, word(game, word(game, buffer) + 0x14u), {frame.at(0xA0u), buffer, frame.at(0u), width});
-    u32 result[8];
-    for (u32 i = 0; i < 8u; ++i) result[i] = word(game, frame.at(0xA0u + i * 4u));
-    for (u32 i = 0; i < 8u; ++i) {
-        put(game, frame.at(0x40u + i * 4u), result[i]);
-        put(game, frame.at(0x60u + i * 4u), result[i]);
-    }
-    if (result[0] == 0xFFFFFFFFu && result[1] == 0xFFFFFFFFu) {
-        const u32 stream = self + word(game, word(game, self) - 0xCu);
-        Ios_clear(game, stream, word(game, stream + 0x14u) | 4u);
-        return self;
-    }
+    catching(game, [&] {
+        call_pointer(game, word(game, word(game, buffer) + 0x14u), {frame.at(0xA0u), buffer, frame.at(0u), width});
+        u32 result[8];
+        for (u32 i = 0; i < 8u; ++i) result[i] = word(game, frame.at(0xA0u + i * 4u));
+        for (u32 i = 0; i < 8u; ++i) {
+            put(game, frame.at(0x40u + i * 4u), result[i]);
+            put(game, frame.at(0x60u + i * 4u), result[i]);
+        }
+        if (result[0] == 0xFFFFFFFFu && result[1] == 0xFFFFFFFFu) {
+            const u32 stream = self + word(game, word(game, self) - 0xCu);
+            Ios_clear(game, stream, word(game, stream + 0x14u) | 4u);
+        }
+    }, [&](u32 exception) { mark_stream(game, self, exception); });
     return self;
 }
 

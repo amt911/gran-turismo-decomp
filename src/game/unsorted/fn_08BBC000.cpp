@@ -1018,22 +1018,38 @@ GT_FUNCTION(0x08BBD564u, Class_08CC51B8_call_child_virtual, Word, (Game &game, P
     return call_address(game, method_address, {object}).v0;
 }
 
-// Thunk (this - 0xC): sets the three vtable pointers.
-GT_FUNCTION(0x08BBD588u, Class_08CC4160_destroy, Word, (Game &game, u32 subobject)) {
-    const Ptr<Object_088F200C> self = subobject - 0xCu;
+// Sets the method tables of its bases.
+GT_FUNCTION(0x08BBD598u, Class_08CC4180_destroy, Word, (Game &game, Ptr<Object_088F200C> self)) {
     self->method_table = methods_08CBF518;
     self->third_method_table = methods_08CBF560;
     self->second_method_table = methods_08CBF548;
     return methods_08CBF548;
 }
 
-// Thunk (this - 0xC): sets the three vtable pointers, then the base destructor.
-GT_FUNCTION(0x08BBD5C0u, Class_08CC4160_destroy_and_delete, Void, (Game &game, u32 subobject)) {
-    const Ptr<Object_088F200C> self = subobject - 0xCu;
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BBD588u, Class_08CC4160_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC4180_destroy(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BBD590u, Class_08CC41D0_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC4180_destroy(game, part - 0x8u);
+}
+
+// Sets the method tables of its bases and frees the object.
+GT_FUNCTION(0x08BBD5D0u, Class_08CC4180_destroy_and_delete, Void, (Game &game, Ptr<Object_088F200C> self)) {
     self->method_table = methods_08CBF518;
     self->third_method_table = methods_08CBF560;
     self->second_method_table = methods_08CBF548;
     operator_delete(game, self);
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BBD5C0u, Class_08CC4160_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC4180_destroy_and_delete(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BBD5C8u, Class_08CC41D0_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC4180_destroy_and_delete(game, part - 0x8u);
 }
 
 GT_FUNCTION(0x08BBD6E4u, func_08BBD6E4, Word, (Game &game, Ptr<u32> self)) {

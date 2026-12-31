@@ -250,6 +250,7 @@ GT_DECLARE(0x089343A8u, is_kind_20_record_unset, Word, (Game &game, Ptr<Object_0
 GT_DECLARE(0x08934480u, is_record_flag_zero_or_two, Word, (Game &game, Ptr<Object_08934480> self), (game, self))
 GT_DECLARE(0x089344D8u, is_changed_from_linked_record, Word, (Game &game, Ptr<Object_089344D8> record), (game, record))
 GT_DECLARE(0x089348D0u, set_setup_value_by_kind, Void, (Game &game, Ptr<Object_0892C9F0> self, u32 selector, u32 low, u32 high), (game, self, selector, low, high))
+GT_DECLARE(0x08934BB0u, clear_setup_value_by_kind, Void, (Game &game, Ptr<Object_0892C9F0> self, u32 kind), (game, self, kind))
 GT_DECLARE(0x08934E38u, copy_string_for_id, Word, (Game &game, u32 id_low, u32 id_high, u32 target), (game, id_low, id_high, target))
 GT_DECLARE(0x08934EC8u, func_08934EC8, Word, (Game &game, Ptr<Object_08934EC8> object, u32 target), (game, object, target))
 GT_DECLARE(0x08934ED8u, func_08934ED8, Word, (Game &game, u32 id_low, u32 id_high, u32 target), (game, id_low, id_high, target))

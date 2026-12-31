@@ -6,6 +6,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -20,58 +21,57 @@ GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08
     Frame frame(game, 0x20u);
     u32 capacity = 8u;
     Ptr<Object_08B65728_inline_table> table = inline_table;
-    if (signed_of(index) >= 8) {
-        if (index == 0x7FFFFFFFu) {
-            const u32 state = self->f14 | 1u;
-            const u32 thrown = state & self->f10;
-            self->f14 = state;
-            if (thrown != 0u) {
-                func_08B5AA30(game, text_08CB5BA8);
-                begin_catch(game, text_08CB5BA8);
-                const u32 state2 = self->f14 | 1u;
-                const u32 thrown2 = state2 & self->f10;
-                self->f14 = state2;
-                if (thrown2 != 0u) {
-                    func_08B5AA30(game, text_08CB5B7C);
-                    end_catch(game);
-                    const u64 result = func_08B75710(game, text_08CB5B7C);
-                    initialize_format_state(game, pointer_cast<Object_08B658FC>(text_08CB5B7C));
-                    return static_cast<u32>(result);
+    return catching(game, [&]() -> u32 {
+        if (signed_of(index) >= 8) {
+            if (index == 0x7FFFFFFFu) {
+                const u32 state = self->f14 | 1u;
+                const u32 thrown = state & self->f10;
+                self->f14 = state;
+                if (thrown != 0u) {
+                    func_08B5AA30(game, text_08CB5BA8);  // throws
+                    return 0u;
                 }
                 if (flag_byte != 0u) self->f20 = 0u;
                 else self->f1C = 0u;
-                end_catch(game);
                 return self + 0x1Cu;
             }
-            if (flag_byte != 0u) self->f20 = 0u;
-            else self->f1C = 0u;
-            return self + 0x1Cu;
-        }
-        capacity = index + 1u;
-        table = static_cast<u32>(operator_new_array(game, capacity << 3u));
-        if (index != 0xFFFFFFFFu) {
-            for (u32 i = 0u; i != capacity; ++i) {
-                table[i].f0 = 0u;
-                table[i].f4 = 0u;
+            capacity = index + 1u;
+            table = static_cast<u32>(operator_new_array(game, capacity << 3u));
+            if (index != 0xFFFFFFFFu) {
+                for (u32 i = 0u; i != capacity; ++i) {
+                    table[i].f0 = 0u;
+                    table[i].f4 = 0u;
+                }
+            }
+            const s32 previous_capacity = signed_of(self->f64);
+            const Ptr<Object_08B65728_inline_table> previous = self->f68;
+            if (previous_capacity > 0) {
+                for (s32 i = 0; i < previous_capacity; ++i) {
+                    const u32 offset = 8u * static_cast<u32>(i);
+                    put(game, table + offset, word(game, previous + offset));
+                    put(game, table + offset + 4u, word(game, previous + offset + 4u));
+                }
+            }
+            if (previous != 0u && previous != inline_table) {
+                operator_delete_array(game, previous);
+                self->f68 = 0u;
             }
         }
-        const s32 previous_capacity = signed_of(self->f64);
-        const Ptr<Object_08B65728_inline_table> previous = self->f68;
-        if (previous_capacity > 0) {
-            for (s32 i = 0; i < previous_capacity; ++i) {
-                const u32 offset = 8u * static_cast<u32>(i);
-                put(game, table + offset, word(game, previous + offset));
-                put(game, table + offset + 4u, word(game, previous + offset + 4u));
-            }
-        }
-        if (previous != 0u && previous != inline_table) {
-            operator_delete_array(game, previous);
-            self->f68 = 0u;
-        }
-    }
-    self->f64 = capacity;
-    self->f68 = table;
-    return table + (index << 3);
+        self->f64 = capacity;
+        self->f68 = table;
+        return table + (index << 3);
+    }, [&](u32 exception) -> u32 {
+        begin_catch(game, exception);
+        const OnException end([&] { end_catch(game); });
+        const u32 state2 = self->f14 | 1u;
+        const u32 thrown2 = state2 & self->f10;
+        self->f14 = state2;
+        if (thrown2 != 0u) func_08B5AA30(game, text_08CB5B7C);  // throws
+        if (flag_byte != 0u) self->f20 = 0u;
+        else self->f1C = 0u;
+        end_catch(game);
+        return self + 0x1Cu;
+    });
 }
 
 // ldexp / scalbn on the soft-float library: (low:high = a double x, n = exponent). Returns the 64-bit result in v0:v1.

@@ -146,7 +146,7 @@ GT_FUNCTION(0x0886BF44u, remove_objects_by_name, Void, (Game &game, Ptr<Object_0
         bool remove = true;
         if (name != 0u) {
             const Ptr<u8> own_name = call_virtual(game, object, 0xCu, {object}).v0;
-            remove = static_cast<u32>(libc_strcasecmp(game, own_name, name)) == 0u;
+            remove = libc_strcasecmp(game, own_name, name) == 0u;
         }
         if (remove) shut_down_2(game, object);
         node = next;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/game/stream_failure.hpp"
 #include "gt/globals/08D77.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/shared.hpp"
@@ -53,6 +54,7 @@ GT_FUNCTION(0x08C64BB4u, MoneyGet_do_get_long_double, DoubleWord, (Game &game, P
     local_14.f4 = second_position;
     local_14.f0 = second_stream;
     local_8[0] = table_shared_empty_string;
+    const OnException leave([&] { leave_characters(game, address_of(local_8[0])); });
     const u64 converted = (wide & 0xFFu) != 0u
         ? extract_money_amount_2(game, self, frame.at(0x1Cu), pointer_cast<Object_08C637BC_2>(&local_14), format, flags, address_of(local_8[0]))
         : extract_money_amount(game, self, frame.at(0x1Cu), &local_14, format, flags, address_of(local_8[0]));

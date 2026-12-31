@@ -89,19 +89,28 @@ def _branch(word: int, address: int) -> tuple[int, bool] | None:
 
 def _table(text: Text, jump: int, start: int, limit: int) -> list[int]:
     """The targets of the jump table read before the `jr` at `jump`: the words from an address built just before it, as long as they
-    point into the function."""
+    point into the function, and no more than the `sltiu` before the `jr` lets through (the next function's table may follow)."""
     sites = range(max(start, jump - 4 * 24), jump, 4)
     highs = {((text.word(s) & 0xFFFF) << 16) + text.high[s] for s in sites if s in text.high}
+    bound = next((text.word(s) & 0xFFFF for s in reversed(sites) if text.word(s) >> 26 == 0x0B), limit)
     targets: list[int] = []
     for s in sites:
         if s not in text.low:
             continue
         for high in highs:
             at = high + _signed(text.word(s) & 0xFFFF)
-            while start < text.pointers.get(at, 0) < limit:
+            end = at + 4 * bound
+            while at < end and start < text.pointers.get(at, 0) < limit:
                 targets.append(text.pointers[at])
                 at += 4
     return targets
+
+
+def _adjusts_this(text: Text, at: int, target: int) -> bool:
+    """True at `j target; addiu a0, a0, N`, a secondary base's entry to a function that starts right behind it and its sisters."""
+    thunks = range(at, target, 8)
+    return 0 < target - at < 0x80 and (target - at) % 8 == 0 and target < text.end and all(
+        text.word(k) == text.word(at) and text.word(k + 4) >> 16 == 0x2484 for k in thunks)
 
 
 def walk(text: Text, start: int, limit: int, never_return: Collection[int]) -> Walk:
@@ -136,7 +145,7 @@ def walk(text: Text, start: int, limit: int, never_return: Collection[int]) -> W
                 break
             if op == 2:
                 target = (word & 0x3FFFFFF) << 2
-                adjusts_this = at == start and target == start + 8 and text.word(at + 4) >> 16 == 0x2484  # addiu a0, a0, N
+                adjusts_this = at == start and _adjusts_this(text, at, target)
                 if start <= target < limit and not adjusts_this:
                     work.append(target)
                 else:
@@ -179,7 +188,9 @@ def _reads(word: int) -> set[int]:
         return {rs, rt}
     if op == 0x11:  # COP1: mtc1 / ctc1 read rt
         return {rt} if rs in (4, 6) else set()
-    if op in (0x12, 0x1C, 0x1F, 0x10) or op in _VFPU_ARITHMETIC:
+    if op == 0x1F:  # ext reads rs, ins also the register it puts the bits in, and seb, seh, wsbw... read rt
+        return {0: {rs}, 4: {rs, rt}, 0x20: {rt}}.get(word & 0x3F, set())
+    if op in (0x12, 0x1C, 0x10) or op in _VFPU_ARITHMETIC:
         return set()
     return {rs}
 
@@ -190,8 +201,10 @@ def _writes(word: int) -> int:
         return (word >> 11) & 31
     if op in (8, 9, 10, 11, 12, 13, 14, 15, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x30):
         return (word >> 16) & 31
-    if op == 0x11 and (word >> 21) & 31 in (0, 2):
-        return (word >> 16) & 31
+    if op == 0x11 and (word >> 21) & 31 in (0, 2) or op == 0x12 and (word >> 21) & 31 == 3 or op == 0x1F and word & 0x3F in (0, 4):
+        return (word >> 16) & 31  # mfc1, cfc1; mfv; ext, ins
+    if op == 0x1F and word & 0x3F == 0x20:  # seb, seh, wsbw, bitrev...
+        return (word >> 11) & 31
     return 0
 
 
@@ -328,6 +341,11 @@ _R_32, _R_HI16, _R_LO16 = 2, 5, 6
 _PRX_RELOC = 0x700000A0
 
 
+def outside_text(sections: Iterable[tuple[bytes, Sequence[int]]]) -> dict[int, Entry]:
+    """The compiler's own `.init` and `.fini`: one function each."""
+    return {s[3]: Entry(s[5], name.decode()) for name, s in sections if name in (b".init", b".fini")}
+
+
 def read_text(elf: bytes) -> Text:
     from tools.family_members import _sections
 
@@ -396,6 +414,7 @@ def read_list(path: Path) -> tuple[int, dict[int, int]]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     from tools.eh_frames import fdes_of_elf
+    from tools.family_members import _sections
     from tools.progress import load_functions
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -407,7 +426,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     elf = args.elf.read_bytes()
     listed = load_functions(args.functions, None)
     text = read_text(elf)
-    found = complete(text, listed, {fde.start: fde.size for fde in fdes_of_elf(elf)}, parts=PARTS)
+    found = complete(text, listed, {fde.start: fde.size for fde in fdes_of_elf(elf)}, parts=PARTS) | outside_text(_sections(elf))
     out = args.out
     if args.check:
         out = args.out.with_suffix(".check")
@@ -421,7 +440,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.check:
             out.unlink(missing_ok=True)
     new = [entry for entry in found.values() if entry.evidence]
-    print(f"{len(new)} functions added ({sum(entry.size for entry in new)} bytes), {len(found)} in .text")
+    print(f"{len(new)} functions added ({sum(entry.size for entry in new)} bytes), {len(found)} in all")
     return 0
 
 

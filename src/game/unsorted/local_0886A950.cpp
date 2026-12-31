@@ -29,7 +29,7 @@ u32 compare_with_virtual(Game &game, u32 self, u32 other, u32 absent) {
     u32 result = absent;
     if (other != 0u) {
         const u32 value = call_pointer(game, word(game, word(game, self) + 0xCu), {self}).v0;
-        result = static_cast<u32>(libc_strcasecmp(game, value, other)) == 0u ? 1u : 0u;
+        result = libc_strcasecmp(game, value, other) == 0u ? 1u : 0u;
     }
     return result;
 }

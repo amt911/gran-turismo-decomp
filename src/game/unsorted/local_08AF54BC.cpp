@@ -8,6 +8,7 @@
 #include "gt/functions/08C3.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -57,71 +58,6 @@ GT_FUNCTION(0x08AF54BCu, fill_entries_with_overrides, Word, (Game &game, Ptr<Obj
         for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, out + offset, word(game, block + 0x50u + offset));
     }
     return absent;
-}
-
-// Reads a signed 16-bit value from `stream` into the halfword at `destination`, through the virtual at +0xC of the base's
-// member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
-GT_FUNCTION(0x08C58450u, read_short_from_stream, Word, (Game &game, Ptr<Object_08C58450> stream, Ptr<u16> destination)) {
-    Frame frame(game, 0x50u);
-    const Saved callers(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {31u, 0x48u}});
-    forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 0u);
-    if (u8_at(game, frame.at(0u)) == 0u) return stream;
-    const u32 stream_table = stream->f0;
-    put(game, frame.at(4u), 0u);
-    const u32 base_offset = word(game, stream_table - 0xCu);
-    const Ptr<Object_08C58450_base> base = stream + base_offset;
-    const Ptr<Object_08C58450_parser> parser = base->f84;
-    u32 errors = 0u;
-    if (parser == 0u) {
-        // No parser: func_08B5A9FC raises; what follows is the catch handler, which sets the badbit.
-        low_word_before(game, base_offset);
-        func_08B5A9FC(game);
-        begin_catch(game, later_argument(game, 0u));
-        const Ptr<Object_08C58450_ios> ios = stream + word(game, stream->f0 - 0xCu);
-        const u32 bad = ios->f14 | 1u;
-        const bool rethrow = (ios->f10 & 1u) != 0u;
-        ios->f14 = bad;
-        if (rethrow) {
-            func_08B6250C(game);
-            // Only the unwinder comes back here, with the exception already in a0: it is passed on as it stands.
-            end_catch(game);
-            func_08B75710(game, later_argument(game, 0u));
-            // Should the rethrow come back, the code runs on into the next function.
-            return func_08C585C4(game, stream, destination);
-        }
-        end_catch(game);
-        errors = word(game, frame.at(4u));
-    } else {
-        const u32 buffer = base->f78;
-        const Ptr<Object_08C58450_parser_table> parser_table = parser->f0;
-        put(game, frame.at(0x1Cu), buffer);
-        put(game, frame.at(0x18u), 0xFFFFFFFFu);
-        put(game, frame.at(0x20u), 0xFFFFFFFFu);
-        put(game, frame.at(0x14u), 0u);
-        const u32 method = parser_table->fC;
-        const GuestResult parsed =
-            call_pointer(game, method, {parser, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u), frame.at(8u)});
-        errors = word(game, frame.at(4u));
-        put(game, frame.at(0xCu), parsed.v0);
-        put(game, frame.at(0x10u), parsed.v1);
-        put(game, frame.at(0x30u), parsed.v0);
-        put(game, frame.at(0x34u), parsed.v1);
-        bool failed = (errors & 4u) != 0u;
-        if (!failed) {
-            const s32 value = s32_at(game, frame.at(8u));
-            failed = value < -0x8000 || value > 0x7FFF;
-            if (!failed) *destination = static_cast<u32>(value);
-        }
-        if (failed) {
-            errors |= 4u;
-            put(game, frame.at(4u), errors);
-        }
-    }
-    if (errors != 0u) {
-        const Ptr<Object_08C58450_state_base> state_base = stream + word(game, stream->f0 - 0xCu);
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state_base->f14 | errors);
-    }
-    return stream;
 }
 
 } // namespace gt::game

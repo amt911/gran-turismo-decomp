@@ -14,6 +14,7 @@
 #include "gt/functions/08C6.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -44,6 +45,7 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
     const Ptr<Object_08C64D48_cache> cache = get_entry_for_locale_id(game, address_of(context->locale));
     constexpr u32 empty_header = &g_empty_string_rep;
     put(game, text_slot, empty_header + 0xCu);
+    const OnException leave([&] { leave_characters(game, text_slot); });
     const u64 answer = (flag & 0xFFu) != 0u ? extract_money_amount_2(game, self, first_copy, second_copy, context, scratch, text_slot)
                                             : extract_money_amount(game, self, first_copy, second_copy, context, scratch, text_slot);
     put(game, stack.at(0x20u), static_cast<u32>(answer));
@@ -104,6 +106,7 @@ GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, P
     put(game, base + 0x140u, fill_byte);
     const Ptr<Object_08B5C450> locale = base + 8u;
     copy_shared_reference(game, locale, address_of(ios->f6C));
+    const OnException leave_locale([&] { release_reference_3(game, locale); });
     const Ptr<Object_08C65F04_ctype> ctype = get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(locale));
     {
         Frame printed_frame(game, 0x150u);
@@ -134,6 +137,7 @@ GT_FUNCTION(0x08C65F04u, MoneyPut_do_put_long_double, DoubleWord, (Game &game, P
         }
         const Ptr<Object_08C65F04_digits_string> digits_string = base + 0xCu;
         construct_string_from_buffer_2(game, address_of(digits_string->f0), wide, word(game, base + 0x134u), base + 1u);
+        const OnException leave_digits([&] { leave_characters(game, digits_string); });
         const u32 put_money = word(game, base + 0x13Cu) != 0u ? 0x08C6500Cu : 0x08C65724u;
         const GuestResult written = call_address(game, put_money, {word(game, base + 0x138u), base + 0x18u, ios,
                                                   word(game, base + 0x140u), digits_string});
@@ -195,7 +199,10 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
         created->f24 = 0u;
         created->f25 = 0u;
         created->owns_buffers = 0u;
-        func_08C661C4(game, created, locale);
+        {
+            const OnException unfinished([&] { delete_unfinished(game, created); });
+            func_08C661C4(game, created, locale);
+        }
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = slot->f0;
     }

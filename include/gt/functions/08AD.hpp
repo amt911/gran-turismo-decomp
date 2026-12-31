@@ -438,6 +438,7 @@ GT_DECLARE(0x08AD9A04u, push_queue_entry, Void, (Game &game, u32 index, u32 firs
 GT_DECLARE(0x08AD9B14u, get_image_byte_size, Word, (Game &game, u32 format, u32 unit, u32 a2, u32 frame_bytes, u32 has_header, u32 pixels), (game, format, unit, a2, frame_bytes, has_header, pixels))
 GT_DECLARE(0x08AD9C18u, get_pixel_count, Word, (Game &game, u32 format, u32 unit, u32 a2, s32 frame_bytes, u32 a4, s32 size), (game, format, unit, a2, frame_bytes, a4, size))
 GT_DECLARE(0x08AD9CD4u, compute_record_scaled_value, Word, (Game &game, u32 code, u32 value, u32 a2, u32 alternate_result), (game, code, value, a2, alternate_result))
+GT_DECLARE(0x08AD9D18u, func_08AD9D18, Word, (Game &game, u32 kind), (game, kind))
 GT_DECLARE(0x08AD9D5Cu, get_clamped_pixel_count, Word, (Game &game, Ptr<Object_08AD9D5C> self, u32 mode), (game, self, mode))
 GT_DECLARE(0x08AD9DE8u, func_08AD9DE8, Word, (Game &game, u32 value), (game, value))
 GT_DECLARE(0x08AD9DFCu, func_08AD9DFC, Word, (Game &game), (game))

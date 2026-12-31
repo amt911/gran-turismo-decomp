@@ -12,6 +12,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -154,7 +155,13 @@ GT_FUNCTION(0x08C70238u, flush_stream, Word, (Game &game, u32 stream)) {
     GT_FRAME(0x10u);
     const u32 buffer = word(game, ios_of_450(game, stream) + 0x78u);
     if (buffer != 0u) {
-        if (call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) set_bad_450(game.rt, game.ctx, stream);
+        return catching(game, [&]() -> u32 {
+            if (call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) set_bad_450(game.rt, game.ctx, stream);
+            return stream;
+        }, [&](u32 exception) -> u32 {
+            mark_stream(game, stream, exception);
+            return stream;
+        });
     }
     return stream;
 }
@@ -183,7 +190,7 @@ GT_FUNCTION(0x08C71A4Cu, forward_float_as_double, Word, (Game &game, u32 object,
         GT_FRAME(0x10u);
         value = float_to_double(game, f0);
     }
-    return func_08C717C8(game, object, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    return write_double_to_stream(game, object, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
 }
 
 } // namespace gt::game

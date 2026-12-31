@@ -11,6 +11,9 @@ a registered function is here when no log says `compared` or `nested in` above 0
 **2026-12-25:** 12 left the list: ten minutes of fuzzing each covered every feasible branch without a difference (`config/fuzzed.txt`).
 Five more the same day, with their rewrite: four proofs (`config/proven.txt`) and one fuzzing run.
 
+**2026-12-31:** four of the last 22 are written and cannot be compared: `08B35530` and `08B35EC4` stop the console, `08BB1534` jumps to itself, `08BEFE30` reads address 0x10,
+which ends the original's run too. They are not in the list below.
+
 ```
 08804220 08804628 0882D3E4 088612C0 08861528 088627E4 08862C90 0886309C 08869DE4 088EC3C4 08911D80 08913568
 08961EF0 089B7574 08A0C95C 08A14B14 08A1E3D0 08A1E3F0 08A1E410 08A1E430 08A26E98 08A26EA0 08A2AEDC 08A2BD58

@@ -10,6 +10,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -131,7 +132,10 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
         created->f24 = 0u;
         created->f25 = 0u;
         created->owns_buffers = 0u;
-        func_08C661C4(game, created, word(game, frame.at(0x3Cu)));
+        {
+            const OnException unfinished([&] { delete_unfinished(game, created); });
+            func_08C661C4(game, created, word(game, frame.at(0x3Cu)));
+        }
         install_slot_entry(game, word(game, word(game, frame.at(0x3Cu))), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = cache_entry->f0;
     }
@@ -209,6 +213,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     put(game, search_count_slot, base == 16u ? 0x16u : base);
     const bool reserve = cache->f10 != 0u;
     put(game, text, table_shared_empty_string);  // the shared empty string
+    const OnException leave([&] { leave_characters(game, text); });
     if (reserve) reserve_string_capacity_2(game, text, 0x20u);
     const u64 limit = divide_unsigned_int64(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, 0u);
     put(game, digits_slot, word(game, atoms_slot) + 4u);

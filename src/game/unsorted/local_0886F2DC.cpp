@@ -52,7 +52,7 @@ GT_FUNCTION(0x0886F2DCu, Class_08CBF7D8_load_fser_text_for_object, Void, (Game &
         lookup_variable_stride_entry(game, address_of(slot12), key, 0u);
         const Ptr<u8> path = func_08AC2900(game, &slot12);
         func_08AC26DC(game);
-        const u32 other = static_cast<u32>(libc_strcasecmp(game, path, text_08C9F7B0));
+        const u32 other = libc_strcasecmp(game, path, text_08C9F7B0);
         if (other == 0u) {
             lookup_variable_stride_entry(game, address_of(slot8), key, 2u);
             slot16.f0 = slot8;

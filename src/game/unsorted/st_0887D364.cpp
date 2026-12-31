@@ -191,9 +191,9 @@ GT_FUNCTION(0x0887EC04u, parse_flag_tokens, Void, (Game &game, Ptr<Object_0887E1
             const u32 length = scan < 0x1Fu ? scan : 0x1Fu;
             libc_strncpy(game, frame.at(0x0u), cursor, length);
             put8(game, frame.at(0x0u) + length, 0u);
-            const u32 answer = static_cast<u32>(libc_strcasecmp(game, frame.at(0x0u), text_08CA0398));
+            const u32 answer = libc_strcasecmp(game, frame.at(0x0u), text_08CA0398);
             if (answer == 0u) self->low_flag_byte = 0u;
-            const u32 answer_2 = static_cast<u32>(libc_strcasecmp(game, frame.at(0x0u), text_08CA039C));
+            const u32 answer_2 = libc_strcasecmp(game, frame.at(0x0u), text_08CA039C);
             if (answer_2 == 0u) self->high_flag_byte = 1u;
         }
         const s32 end = terminator->end;

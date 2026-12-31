@@ -6,6 +6,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -90,12 +91,17 @@ GT_FUNCTION(0x08C557CCu, get_stream_position, Word, (Game &game, Ptr<u32> object
         return object;
     }
     const Ptr<Object_08C557CC_stream> stream = sub->f78;
-    call_pointer(game, stream->f0->f10, {frame.at(0x20u), stream, 0u, 0u, 1u, 8u});
-    u32 block[8];
-    for (u32 index = 0u; index < 8u; ++index) block[index] = word(game, frame.at(0x20u + 4u * index));
-    for (u32 index = 0u; index < 8u; ++index) object[index] = block[index];
-    for (u32 index = 0u; index < 8u; ++index) put(game, frame.at(4u * index), block[index]);
-    return object;
+    return catching(game, [&]() -> u32 {
+        call_pointer(game, stream->f0->f10, {frame.at(0x20u), stream, 0u, 0u, 1u, 8u});
+        u32 block[8];
+        for (u32 index = 0u; index < 8u; ++index) block[index] = word(game, frame.at(0x20u + 4u * index));
+        for (u32 index = 0u; index < 8u; ++index) object[index] = block[index];
+        for (u32 index = 0u; index < 8u; ++index) put(game, frame.at(4u * index), block[index]);
+        return object;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, source, exception);
+        return object;
+    });
 }
 
 // (a0 = object, a1 = destination, a2 = limit): inside a sentry (0x08C55FDC), the object's source gives a count (end - begin, or
@@ -107,30 +113,35 @@ GT_FUNCTION(0x08C5693Cu, read_available_characters, Word, (Game &game, Ptr<Objec
     put(game, frame.at(0x10u), limit);
     object->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (local_0 != 0u) {
-        const Ptr<Object_08C5693C_base> base = object + word(game, object->f0 - 0xCu);
-        const Ptr<Object_08C5693C_source> source = base->f78;
-        const u32 end = source->fC;
-        u32 available = end - source->f8;
-        if (available == 0u) {
-            available = call_pointer(game, source->f0->f1C, {source, 0u, 0u}).v0;
+    return catching(game, [&]() -> u32 {
+        if (local_0 != 0u) {
+            const Ptr<Object_08C5693C_base> base = object + word(game, object->f0 - 0xCu);
+            const Ptr<Object_08C5693C_source> source = base->f78;
+            const u32 end = source->fC;
+            u32 available = end - source->f8;
+            if (available == 0u) {
+                available = call_pointer(game, source->f0->f1C, {source, 0u, 0u}).v0;
+            }
+            put(game, frame.at(4u), available);
+            if (signed_of(available) > 0) {
+                const u32 table = object->f0;
+                const s32 wanted = s32_at(game, frame.at(0x10u));
+                const Ptr<Object_08C5693C_now> now = object + word(game, table - 0xCu);
+                const Ptr<Object_08C5693C_stream> stream = now->f78;
+                const Ptr<Object_08C5693C_smaller> smaller = wanted < signed_of(available) ? frame.at(0x10u) : frame.at(4u);
+                const u32 amount = smaller->f0;
+                const u32 copied = call_pointer(game, stream->f0->f20, {stream, destination, amount, smaller}).v0;
+                object->f4 = copied;
+            } else if (available == 0xFFFFFFFFu) {
+                const Ptr<Object_08C5693C_block> block = object + word(game, object->f0 - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(block), block->f14 | 2u);
+            }
         }
-        put(game, frame.at(4u), available);
-        if (signed_of(available) > 0) {
-            const u32 table = object->f0;
-            const s32 wanted = s32_at(game, frame.at(0x10u));
-            const Ptr<Object_08C5693C_now> now = object + word(game, table - 0xCu);
-            const Ptr<Object_08C5693C_stream> stream = now->f78;
-            const Ptr<Object_08C5693C_smaller> smaller = wanted < signed_of(available) ? frame.at(0x10u) : frame.at(4u);
-            const u32 amount = smaller->f0;
-            const u32 copied = call_pointer(game, stream->f0->f20, {stream, destination, amount, smaller}).v0;
-            object->f4 = copied;
-        } else if (available == 0xFFFFFFFFu) {
-            const Ptr<Object_08C5693C_block> block = object + word(game, object->f0 - 0xCu);
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(block), block->f14 | 2u);
-        }
-    }
-    return object->f4;
+        return object->f4;
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, object, exception);
+        return object->f4;
+    });
 }
 
 } // namespace gt::game

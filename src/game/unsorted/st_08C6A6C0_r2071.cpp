@@ -12,6 +12,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -151,7 +152,10 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
         fresh->f24 = 0u;
         fresh->f25 = 0u;
         fresh->owns_buffers = 0u;
-        func_08C661C4(game, fresh, format + 0x6Cu);
+        {
+            const OnException unfinished([&] { delete_unfinished(game, fresh); });
+            func_08C661C4(game, fresh, format + 0x6Cu);
+        }
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(format->cache_table), pointer_cast<Object_08B5C2F8_1>(fresh), key);
         item = entry->cache;
     }

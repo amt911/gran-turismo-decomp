@@ -218,9 +218,10 @@ never per function. Settings measured and decided by the user on 2026-10-12:
   **Routines that never return** (last-functions spec, 2026-12-22): `config/terminal_routines.txt` lists them (`_exit`, `longjmp`,
   `sceKernelExitGame`, …) with how many argument registers each takes. In synthetic mode both runs stop at the entry of one and the gate
   compares the routine reached, its arguments, `sp` and memory; not `s0`-`s7` and `fp`, which a C++ body does not keep. A function verified
-  only that way is in the **terminal-stop tier** (weaker), listed apart. `GT_SYNTH_TERMINAL=off` turns the stop off. A caller of `longjmp`
-  ends with `gt::throw_call(...)` like a throwing function, so no host frame stays behind; a caller of `setjmp` cannot be decompiled (the
-  jump comes back into its body) and stays recompiled.
+  only that way is in the **terminal-stop tier** (weaker), listed apart. `GT_SYNTH_TERMINAL=off` turns the stop off. `setjmp` and
+  `longjmp` are `gt::until_jump` and `gt::jump_out` (`host/jump_out.hpp`), a C++ exception that also meets the recompiled ones.
+  **Known differences** (last-22 spec, 2026-12-31): `config/known_differences.txt` names three functions and the one difference that the gate excuses
+  in each. Nobody adds a line without the user's yes.
   5b. **Call audit**: `.venv/bin/python -m tools.call_audit FILE.cpp` must report no new finding for the batch's
      functions. It flags a call that passes fewer argument registers than the original sets for a callee that reads
      them, and a read of v1 after a v0-only `call()`. Both are invisible to the gates: the callee runs on a copy of

@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B1D348u, insert_entry_sorted, Void, (Game &game, Ptr<Object_08B1
 // (kind 5), or the word at +8; a missing entry returns a1.
 GT_FUNCTION(0x08B1D900u, get_uint_by_path, Word, (Game &game, u32 key, u32 fallback)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D900_holder> holder = static_cast<u32>(find_node_by_path(game, &g_global_tree, key));
+    const Ptr<Object_08B1D900_holder> holder = find_node_by_path(game, &g_global_tree, key);
     u32 result = fallback;
     if (holder != 0u) {
         const Ptr<Object_08B1D900_entry> entry = holder->f0;

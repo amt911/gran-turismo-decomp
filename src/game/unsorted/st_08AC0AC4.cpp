@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AC187Cu, Class_08CD6530_find_entry_index_by_name, Word, (Game &g
             const u32 slot = slots[index];
             const Ptr<u8> answer = find_name_record_string(game, self, table + slot);
             if (answer != 0u) {
-                const u32 answer_2 = static_cast<u32>(libc_strcasecmp(game, answer, wanted));
+                const u32 answer_2 = libc_strcasecmp(game, answer, wanted);
                 if (answer_2 == 0u) break;
             }
             const Ptr<Object_08AC1E18_1> next_table = self->record_table;

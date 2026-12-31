@@ -10,6 +10,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -147,10 +148,16 @@ GT_FUNCTION(0x08C70444u, get_stream_position_2, Word, (Game &game, Ptr<Object_08
     if ((info->f14 & 5u) == 0u) {
         const u32 sink = info->f78;
         const u32 answer = frame.at(0x20u);
-        call_virtual(game, sink, 0x10u, {answer, sink, 0u, 0u, 1u, 0x10u});
-        for (u32 offset = 0u; offset < 0x20u; offset += 4u) {
-            put(game, object + offset, word(game, answer + offset));
-        }
+        return catching(game, [&]() -> u32 {
+            call_virtual(game, sink, 0x10u, {answer, sink, 0u, 0u, 1u, 0x10u});
+            for (u32 offset = 0u; offset < 0x20u; offset += 4u) {
+                put(game, object + offset, word(game, answer + offset));
+            }
+            return object;
+        }, [&](u32 exception) -> u32 {
+            mark_stream(game, source, exception);
+            return object;
+        });
     }
     return object;
 }

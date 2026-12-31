@@ -54,9 +54,8 @@ GT_FUNCTION(0x088FBF58u, Class_08CC4280_store_slot_and_update_item, Void, (Game 
     update_current_item_for_object(game, pointer_cast<Object_088FBC1C>(self), argument_value, extra);
 }
 
-// Destructor (through the this-adjusting entry at -0xC): releases three shared pointers and frees the object.
-GT_FUNCTION(0x08BC1048u, Class_08CC42E4_destroy, Void, (Game &game, u32 subobject)) {
-    const Ptr<Object_088F200C> self = subobject - 0xCu;
+// Releases what it holds, sets the method tables of its bases and frees the object.
+GT_FUNCTION(0x08BC1058u, Class_08CC4280_destroy_and_delete, Void, (Game &game, Ptr<Object_088F200C> self)) {
     {
         GT_FRAME(0x20u);
         const u32 begin = self + 0x10u;
@@ -82,9 +81,17 @@ GT_FUNCTION(0x08BC1048u, Class_08CC42E4_destroy, Void, (Game &game, u32 subobjec
     operator_delete(game, self);
 }
 
-// Destructor (through the this-adjusting entry at -0xC): releases three shared pointers, restores the base vtables.
-GT_FUNCTION(0x08BC23E8u, Class_08CC42E4_destroy_2, Word, (Game &game, u32 subobject)) {
-    const Ptr<Object_088F200C> self = subobject - 0xCu;
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BC1048u, Class_08CC42E4_destroy, Void, (Game &game, u32 part)) {
+    Class_08CC4280_destroy_and_delete(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BC1050u, Class_08CC42D0_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC4280_destroy_and_delete(game, part - 0x8u);
+}
+
+// Releases what it holds, sets the method tables of its bases.
+GT_FUNCTION(0x08BC23F8u, Class_08CC4280_destroy, Word, (Game &game, Ptr<Object_088F200C> self)) {
     GT_FRAME(0x20u);
     const u32 begin = self + 0x10u;
     u32 cursor = self + 0x28u;
@@ -106,6 +113,15 @@ GT_FUNCTION(0x08BC23E8u, Class_08CC42E4_destroy_2, Word, (Game &game, u32 subobj
     self->third_method_table = methods_08CBF560;
     self->second_method_table = methods_08CBF548;
     return methods_08CBF548;
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BC23E8u, Class_08CC42E4_destroy_2, Word, (Game &game, u32 part)) {
+    return Class_08CC4280_destroy(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BC23F0u, Class_08CC42D0_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC4280_destroy(game, part - 0x8u);
 }
 
 // Destroys an object: releases its twelve-slot pointer array, deletes both child lists and frees it.

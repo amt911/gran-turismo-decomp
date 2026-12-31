@@ -68,7 +68,7 @@ GT_FUNCTION(0x08AC3A98u, get_suffixed_entry_path, Word, (Game &game, Ptr<Object_
     const u32 length = gt_libc_strlen(game, frame.at(0u));
     u32 result = 0u;
     if (signed_of(length) >= 5) {
-        if (static_cast<u32>(libc_strcasecmp(game, frame.at(0u) + length - 4u, text_08CB46FC)) == 0u) {
+        if (libc_strcasecmp(game, frame.at(0u) + length - 4u, text_08CB46FC) == 0u) {
             const u32 text = self + 0xC12u;
             const u32 total = length + gt_libc_strlen(game, text);
             if (signed_of(total) < limit) {

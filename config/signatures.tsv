@@ -1,6 +1,7 @@
 # tools/signatures.py writes this file from the asm; do not edit it (corrections: signatures_by_hand.tsv).
 # address, result, integer arguments (`+`: and `...` after them), float arguments, the same two when unknown callees read all they can,
 # results a caller reads or may read (v0 v1 f0), whether every caller is known, where the line comes from
+08804000	void	0	0	0	0	-	known	asm
 08804028	u32	0	0	8	8	v0	open	asm
 088040AC	u32	0	0	8	8	v0	open	asm
 0880410C	u32	2	0	2	0	v0	open	asm
@@ -333,7 +334,7 @@
 0880F55C	u32	1	0	8	8	v0	open	asm
 0880F5C8	u32	1	0	8	8	v0	open	asm
 0880F634	void	1	0	8	8	-	open	asm
-0880F6B0	void	2	0	8	8	-	known	asm
+0880F6B0	void	3	0	8	8	-	known	asm
 0880F7E0	void	2	0	8	8	-	known	asm
 0880FA20	u32	1	0	1	0	v0	known	asm
 0880FBF4	u32	0	0	0	0	v0	open	asm
@@ -359,7 +360,9 @@
 08813284	void	3	0	3	0	-	known	asm
 088152F8	u32	4	0	4	0	v0	open	asm
 08815364	void	3	0	8	8	-	known	asm
-08815DBC	void	2	0	8	8	-	known	asm
+08815DBC	void	3	0	8	8	-	known	asm
+088162F4	void	2	0	2	0	-	known	asm
+088171DC	void	2	0	2	0	-	open	asm
 088171E4	void	1	0	1	0	-	known	asm
 0881739C	void	0	0	0	0	-	open	asm
 088173A4	void	0	0	0	0	-	open	asm
@@ -3389,6 +3392,7 @@
 08892474	u32	1	0	1	0	v0	known	asm
 08892544	void	1	0	1	0	-	known	asm
 08892678	void	1	0	1	0	-	known	asm
+08892684	void	1	0	1	0	-	known	asm
 088928F4	void	1	0	1	0	-	known	asm
 088928FC	u32	1	0	1	0	v0	known	asm
 08892988	u32	1	0	1	0	v0	known	asm
@@ -5373,7 +5377,7 @@
 088D9FFC	u32	2	0	2	0	v0	known	asm
 088DA030	u32	2	0	2	0	v0	known	asm
 088DA064	void	2	0	8	8	-	known	asm
-088DA088	void	1	0	8	8	-	known	asm
+088DA088	void	2	0	8	8	-	known	asm
 088DA0AC	void	2	0	2	0	-	known	asm
 088DA0B4	u32	0	0	0	0	v0	known	asm
 088DA0BC	u32	1	0	1	0	v0	known	asm
@@ -7703,6 +7707,7 @@
 08934480	u32	1	0	1	0	v0	open	asm
 089344D8	u32	1	0	1	0	v0	open	asm
 089348D0	void	4	0	4	0	-	known	asm
+08934BB0	void	2	0	2	0	-	open	asm
 08934E38	u32	3	0	3	0	v0	known	asm
 08934EC8	u32	2	0	2	0	v0	open	asm
 08934ED8	u32	3	0	3	0	v0	known	asm
@@ -20812,6 +20817,7 @@
 08AD9B14	u32	6	0	6	0	v0	open	asm
 08AD9C18	u32	6	0	6	0	v0	known	asm
 08AD9CD4	u32	4	0	4	0	v0	known	asm
+08AD9D18	u32	1	0	1	0	v0	open	asm
 08AD9D5C	u32	2	0	2	0	v0	open	asm
 08AD9DE8	u32	1	0	1	0	v0	open	asm
 08AD9DFC	u32	0	0	0	0	v0	open	asm
@@ -22791,7 +22797,7 @@
 08B17738	u32	0	0	0	0	v0	open	asm
 08B17744	u32	3	0	3	0	v0	open	asm
 08B177E4	void	2	0	2	0	-	open	asm
-08B17848	void	6	0	6	0	-	open	asm
+08B17848	u32	6	0	6	0	v0	open	asm
 08B17924	void	0	0	0	0	-	known	asm
 08B179F0	void	0	0	0	0	-	open	asm
 08B179F8	void	0	0	0	0	-	open	asm
@@ -23131,6 +23137,7 @@
 08B1D900	u32	2	0	2	0	v0	known	asm
 08B1D9C8	pair	4	0	4	0	v0 v1	known	asm
 08B1DA9C	pair	4	0	4	0	v0 v1	known	asm
+08B1DB70	float	1	1	1	1	f0	open	asm
 08B1DCB8	void	2	0	2	0	-	known	asm
 08B1DD14	void	0	0	0	0	-	open	asm
 08B1DD20	void	0	0	0	0	-	open	asm
@@ -23143,7 +23150,7 @@
 08B1DE14	void	0	0	0	0	-	open	asm
 08B1DE1C	void	0	0	0	0	-	known	asm
 08B1DE24	void	1	0	1	0	-	known	asm
-08B1DEB4	pair	2	0	2	0	v0 v1	known	asm
+08B1DEB4	u32	2	0	2	0	v0	known	asm
 08B1DF7C	void	0	0	0	0	-	known	asm
 08B1DFC0	u32	1	0	1	0	v0	known	asm
 08B1DFE0	u32	1	0	1	0	v0	open	asm
@@ -23850,7 +23857,7 @@
 08B2FAD0	void	3	0	3	0	-	known	asm
 08B2FBEC	u32	4	0	4	0	v0	known	asm
 08B2FC48	u32	5	0	5	0	v0	known	asm
-08B2FE44	u32	4	0	4	0	v0	known	asm
+08B2FE44	void	4	0	4	0	-	known	asm
 08B2FE7C	u32	1	0	1	0	v0	known	asm
 08B2FEB4	u32	1	0	1	0	v0	open	asm
 08B2FF20	u32	1	0	1	0	v0	open	asm
@@ -23864,6 +23871,10 @@
 08B30660	u32	8	0	8	0	v0	known	asm
 08B308FC	u32	6	0	6	0	v0	known	asm
 08B30A6C	u32	5	0	5	0	v0	known	asm
+08B30D64	void	5	0	5	0	-	known	hand
+08B30DA0	void	5	0	5	0	-	open	hand
+08B30DAC	void	5	0	5	0	-	known	hand
+08B30F78	void	5	0	5	0	-	open	hand
 08B30F84	u32	1	0	1	0	v0	known	asm
 08B31000	u32	4	0	4	0	v0	known	asm
 08B31150	void	2	0	2	0	-	known	asm
@@ -24071,7 +24082,7 @@
 08B35E3C	u32	2	0	2	0	v0	known	asm
 08B35EB8	u32	3	0	3	0	v0	known	asm
 08B35EC4	void	0	0	0	0	-	open	asm
-08B35ED0	pair	2	0	2	0	v0 v1	known	asm
+08B35ED0	u32	2	0	2	0	v0	known	asm
 08B35F60	u32	1	0	1	0	v0	known	asm
 08B35FD8	u32	2	0	2	0	v0	known	asm
 08B36018	u32	3	0	3	0	v0	known	asm
@@ -24191,6 +24202,7 @@
 08B3E280	u32	1	0	1	0	v0	known	asm
 08B3E304	u32	1	0	1	0	v0	open	asm
 08B3E30C	void	1	0	1	0	-	open	asm
+08B3E314	void	8	0	8	0	-	open	asm
 08B3E45C	void	8	0	8	0	-	known	asm
 08B3E5A4	void	1	0	1	0	-	open	asm
 08B3E5F8	void	1	0	1	0	-	known	asm
@@ -24391,6 +24403,7 @@
 08B452EC	void	5	0	5	0	-	known	asm
 08B456D0	u32	2	0	2	0	v0	known	asm
 08B45EB8	u32	2	0	2	0	v0	open	asm
+08B45EC8	u32	6	0	8	8	v0	open	asm
 08B46270	pair	1	0	1	0	v0 v1	open	asm
 08B462B8	pair	1	0	1	0	v0 v1	open	asm
 08B462F8	u32	1	0	1	0	v0	open	asm
@@ -25097,6 +25110,8 @@
 08B57938	void	3	1	3	1	-	known	asm
 08B57968	void	2	1	2	1	-	known	asm
 08B57AB8	void	3	0	3	0	-	known	asm
+08B57BF4	void	3	0	3	0	-	open	asm
+08B57C00	void	3	0	3	0	-	open	asm
 08B57D40	void	1	0	1	0	-	known	asm
 08B57D6C	void	0	3	0	3	-	known	asm
 08B57D90	u32	0	2	0	2	v0	known	asm
@@ -25425,7 +25440,7 @@
 08B63924	u32	2	0	2	0	v0	open	asm
 08B639D8	u32	3	0	8	8	v0	open	asm
 08B63A70	u32	4	0	4	0	v0	open	asm
-08B63AF8	pair	1	0	1	0	v1	open	asm
+08B63AF8	pair	1	0	1	0	v0 v1	open	asm
 08B63BEC	u32	6	0	8	8	v0	open	asm
 08B640F4	u32	1	0	1	0	v0	known	asm
 08B64104	u32	1	0	1	0	v0	open	asm
@@ -25562,7 +25577,7 @@
 08B6EE30	float	0	2	0	2	f0	known	asm
 08B6EE4C	u32	4	0	4	0	v0	known	asm
 08B6EE80	pair	2	0	2	0	v0 v1	known	asm
-08B6EF68	float	2	0	2	0	v0 v1 f0	known	asm
+08B6EF68	float	2	0	2	0	v0 f0	known	asm
 08B6F110	u32	2	0	2	0	v0	known	asm
 08B6F1B8	pair	2	0	2	0	v0 v1	known	asm
 08B6F300	pair	2	0	2	0	v0 v1	known	asm
@@ -25587,13 +25602,13 @@
 08B71CE0	pair	1	0	1	0	v0 v1	known	asm
 08B71DC8	u32	2	0	2	0	v0	known	asm
 08B71E98	pair	6	0	6	0	v0 v1	known	asm
-08B71EC8	float	2	0	2	0	v0 v1 f0	known	asm
+08B71EC8	float	2	0	2	0	v0 f0	known	asm
 08B71F2C	void	2	0	2	0	-	known	asm
-08B72004	float	4	0	4	0	v0 v1 f0	known	asm
+08B72004	float	4	0	4	0	v0 f0	known	asm
 08B72030	pair	1	0	1	0	v0 v1	known	asm
 08B72314	void	2	0	2	0	-	known	asm
 08B72440	u32	2	0	2	0	v0	known	asm
-08B72564	float	1	0	1	0	v0 v1 f0	known	asm
+08B72564	float	1	0	1	0	v0 f0	known	asm
 08B726EC	u32	1	0	1	0	v0	known	asm
 08B726F4	u32	1	0	1	0	v0	known	asm
 08B726FC	u32	1	0	1	0	v0	known	asm
@@ -25747,7 +25762,7 @@
 08B7B780	u32	3	0	3	0	v0	open	asm
 08B7B804	u32	3	0	3	0	v0	open	asm
 08B7B898	u32	1	0	1	0	v0	open	asm
-08B7B8C4	pair	2	0	2	0	v0 v1	known	asm
+08B7B8C4	u32	2	0	2	0	v0	known	asm
 08B7B9AC	void	2	0	2	0	-	known	asm
 08B7BA50	u32	2	0	2	0	v0	known	asm
 08B7BB64	u32	2	0	2	0	v0	known	asm
@@ -25756,7 +25771,7 @@
 08B7BC8C	u32	4	0	4	0	v0	known	asm
 08B7C598	u32	3	0	3	0	v0	known	asm
 08B7C6BC	u32	3	0	3	0	v0	known	asm
-08B7C830	pair	3	0	3	0	v0 v1	known	asm
+08B7C830	u32	3	0	3	0	v0	known	asm
 08B7C9E4	u32	2	0	2	0	v0	known	asm
 08B7CA4C	u32	2	0	2	0	v0	known	asm
 08B7CABC	pair	3	0	3	0	v0 v1	known	asm
@@ -28698,6 +28713,9 @@
 08BB8078	u32	0	0	0	0	v0	open	asm
 08BB8080	u32	1	0	1	0	v0	open	asm
 08BB8090	void	1	0	1	0	-	open	asm
+08BB8098	void	1	0	1	0	-	open	asm
+08BB80A0	void	1	0	1	0	-	open	asm
+08BB80A8	void	1	0	1	0	-	open	asm
 08BB80DC	u32	1	0	1	0	v0	open	asm
 08BB80E4	u32	3	0	3	0	v0	open	asm
 08BB80EC	u32	2	0	2	0	v0	open	asm
@@ -28705,6 +28723,9 @@
 08BB80FC	float	2	0	2	0	f0	open	asm
 08BB8104	u32	3	0	3	0	v0	open	asm
 08BB810C	void	1	0	1	0	-	open	asm
+08BB8114	void	1	0	1	0	-	open	asm
+08BB811C	void	1	0	1	0	-	open	asm
+08BB8124	void	1	0	1	0	-	open	asm
 08BB8158	u32	1	0	1	0	v0	open	asm
 08BB8168	void	1	0	1	0	-	open	asm
 08BB8178	u32	0	0	0	0	v0	open	asm
@@ -28986,7 +29007,11 @@
 08BBB14C	u32	1	0	1	0	v0	open	asm
 08BBB178	void	4	0	4	0	-	known	asm
 08BBB450	void	1	0	1	0	-	open	asm
+08BBB458	void	1	0	1	0	-	open	asm
+08BBB460	void	1	0	1	0	-	open	asm
 08BBB540	u32	1	0	1	0	v0	open	asm
+08BBB548	u32	1	0	1	0	v0	open	asm
+08BBB550	u32	1	0	1	0	v0	open	asm
 08BBB628	u32	1	0	1	0	v0	open	asm
 08BBB630	u32	1	0	1	0	v0	open	asm
 08BBB64C	void	1	0	1	0	-	open	asm
@@ -29210,7 +29235,11 @@
 08BBD540	u32	1	0	8	8	v0	open	asm
 08BBD564	u32	1	0	8	8	v0	open	asm
 08BBD588	u32	1	0	1	0	v0	open	asm
+08BBD590	u32	1	0	1	0	v0	open	asm
+08BBD598	u32	1	0	1	0	v0	open	asm
 08BBD5C0	void	1	0	1	0	-	open	asm
+08BBD5C8	void	1	0	1	0	-	open	asm
+08BBD5D0	void	1	0	1	0	-	open	asm
 08BBD5F8	u32	1	0	8	8	v0	open	asm
 08BBD66C	void	1	0	8	8	-	open	asm
 08BBD6E4	u32	1	0	1	0	v0	open	asm
@@ -29300,6 +29329,8 @@
 08BC0DFC	void	2	0	8	8	-	open	asm
 08BC0F50	u32	1	0	8	8	v0	open	asm
 08BC1048	void	1	0	8	8	-	open	asm
+08BC1050	void	1	0	8	8	-	open	asm
+08BC1058	void	1	0	8	8	-	open	asm
 08BC1170	u32	3	0	8	8	v0	open	asm
 08BC11DC	void	2	0	8	8	-	open	asm
 08BC1240	u32	3	0	8	8	v0	open	asm
@@ -29315,8 +29346,14 @@
 08BC207C	void	1	0	8	8	-	open	asm
 08BC21B4	u32	3	0	8	8	v0	open	asm
 08BC2214	u32	1	0	8	8	v0	open	asm
+08BC221C	u32	1	0	8	8	v0	open	asm
+08BC2224	u32	1	0	8	8	v0	open	asm
 08BC22FC	void	1	0	8	8	-	open	asm
+08BC2304	void	1	0	8	8	-	open	asm
+08BC230C	void	1	0	8	8	-	open	asm
 08BC23E8	u32	1	0	8	8	v0	open	asm
+08BC23F0	u32	1	0	8	8	v0	open	asm
+08BC23F8	u32	1	0	8	8	v0	open	asm
 08BC250C	void	1	0	1	0	-	open	asm
 08BC251C	u32	1	0	1	0	v0	open	asm
 08BC252C	void	1	0	1	0	-	open	asm
@@ -29790,11 +29827,15 @@
 08BD2ABC	void	1	0	1	0	-	open	asm
 08BD2AC4	u32	2	0	2	0	v0	open	asm
 08BD2ACC	void	1	0	1	0	-	open	asm
+08BD2AD4	void	1	0	1	0	-	open	asm
+08BD2ADC	void	1	0	1	0	-	open	asm
 08BD2B04	void	3	0	3	0	-	open	asm
 08BD2B0C	u32	2	0	2	0	v0	open	asm
 08BD2B14	void	8	0	8	0	-	known	asm
 08BD2B48	void	8	0	8	0	-	known	asm
 08BD2B80	u32	1	0	1	0	v0	open	asm
+08BD2B88	u32	1	0	1	0	v0	open	asm
+08BD2B90	u32	1	0	1	0	v0	open	asm
 08BD2BB8	void	1	0	1	0	-	open	asm
 08BD2BC8	u32	1	0	1	0	v0	open	asm
 08BD2BD8	void	2	0	2	0	-	known	asm
@@ -35711,10 +35752,10 @@
 08C70FE0	u32	2	0	8	8	v0	open	asm
 08C70FE8	u32	2	0	8	8	v0	open	asm
 08C7125C	u32	4	0	8	8	v0	open	asm
-08C71544	void	4	0	8	8	-	open	asm
+08C71544	u32	4	0	8	8	v0	open	asm
 08C717C8	u32	4	0	8	8	v0	open	asm
 08C71A4C	u32	1	1	1	1	v0	open	asm
-08C71A7C	void	4	0	8	8	-	open	asm
+08C71A7C	u32	4	0	8	8	v0	open	asm
 08C71D00	u32	2	0	8	8	v0	open	asm
 08C71F74	u32	2	0	8	8	v0	open	asm
 08C72194	u32	2	0	8	8	v0	open	asm
@@ -36010,3 +36051,4 @@
 08C7A710	void	1	0	1	0	-	open	asm
 08C7A724	void	1	0	1	0	-	open	asm
 08C7A730	void	1	0	1	0	-	open	asm
+08C7A7DC	void	0	0	0	0	-	known	asm

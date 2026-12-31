@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B30A6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D69.hpp"
 #include "gt/globals/08CDA.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
@@ -188,6 +189,66 @@ GT_FUNCTION(0x08B3846Cu, clear_entries_2, Void, (Game &game, Ptr<Object_08B37B34
     if (entries != 0u) operator_delete_array(game, entries);
     self->count = 0u;
     self->entries = 0u;
+}
+
+// What the matching library tells a console that plays with an equal: 1 and 2 are the other one asking, the rest goes on.
+GT_FUNCTION(0x08B30D64u, handle_equal_matching_event, Void, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
+    if (selector != 1u && selector != 2u) {
+        handle_matching_message(game, self, selector, first, second, third);
+    } else if (self->f7 != 0u) {
+        select_matching_target(game, self, first, 0u, 0u);
+    }
+}
+
+// The two handlers that the matching library gets: they put the matcher of the game in the place of the library's number.
+GT_FUNCTION(0x08B30DA0u, on_equal_matching_event, Void, (Game &game, u32, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
+    handle_equal_matching_event(game, g_event_matcher, selector, first, second, third);
+}
+
+// What the matching library tells the console that joins a game.
+GT_FUNCTION(0x08B30DACu, handle_client_matching_event, Void, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
+    GT_FRAME(0x20u);
+    const auto pending = [&](u32 event) {
+        notify_event(game, self, event);
+        self->pending = 1u;
+    };
+    switch (selector) {
+    case 1u:
+        if (self->f7 == 0u) return;
+        if (signed_of(self->time_high) < 0) {
+            frame.close();
+            select_matching_target(game, self, first, 0u, 0u);
+            return;
+        }
+        select_matching_target(game, self, first, 8u, address_of(self->time_low));
+        self->is_timed = 0u;
+        return;
+    case 4u: return pending(4u);
+    case 7u:
+        put(game, self + 0xA8u, 0u);
+        put(game, self + 0xACu, 0u);
+        put(game, self + 0xA8u, unaligned_word(game, first));
+        put8(game, self + 0xACu, u8_at(game, first + 4u));
+        put8(game, self + 0xADu, u8_at(game, first + 5u));
+        break;
+    case 8u: {
+        if (signed_of(self->time_high) < 0) return pending(8u);
+        const u64 now = func_08B2E05C(game);
+        self->is_timed = 1u;
+        self->start_low = static_cast<u32>(now);
+        self->start_high = static_cast<u32>(now >> 32);
+        break;
+    }
+    case 9u: return pending(8u);
+    case 10u: return pending(10u);
+    default: break;
+    }
+    frame.close();
+    handle_matching_message(game, self, selector, first, second, third);
+}
+
+GT_FUNCTION(0x08B30F78u, on_client_matching_event, Void, (Game &game, u32, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
+    handle_client_matching_event(game, g_event_matcher, selector, first, second, third);
 }
 
 } // namespace gt::game

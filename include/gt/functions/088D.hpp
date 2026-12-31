@@ -348,7 +348,7 @@ GT_DECLARE(0x088D9FD8u, get_size_aligned_to_sixteen_2, Word, (Game &game), (game
 GT_DECLARE(0x088D9FFCu, pack_record_and_advance, Word, (Game &game, Ptr<Object_088D9FFC> self, Ptr<Object_088D2320_1> n), (game, self, n))
 GT_DECLARE(0x088DA030u, unpack_record_and_advance, Word, (Game &game, Ptr<Object_088DA030> self, Ptr<Object_088D2098_1> base), (game, self, base))
 GT_DECLARE(0x088DA064u, call_member_virtual_with_argument, Void, (Game &game, Ptr<Object_088DA064> self, u32 sized), (game, self, sized))
-GT_DECLARE(0x088DA088u, call_member_virtual, Void, (Game &game, Ptr<Object_088DA088> self), (game, self))
+GT_DECLARE(0x088DA088u, call_member_virtual, Void, (Game &game, Ptr<Object_088DA088> self, u32 argument), (game, self, argument))
 GT_DECLARE(0x088DA0ACu, func_088DA0AC, Void, (Game &game, Ptr<Object_08865F04_2> a0, u32 mode), (game, a0, mode))
 GT_DECLARE(0x088DA0B4u, func_088DA0B4, Word, (Game &game), (game))
 GT_DECLARE(0x088DA0BCu, func_088DA0BC, Word, (Game &game, Ptr<Object_08865F04_2> self), (game, self))

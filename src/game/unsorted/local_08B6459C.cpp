@@ -10,7 +10,7 @@ namespace gt::game {
 
 using namespace structured;
 
-// Runs func_08B64564 on the global at 0x08CE0E54; it does not return.
+// Runs end_program_after on the global at 0x08CE0E54; it does not return.
 GT_FUNCTION(0x08B6459Cu, func_08B6459C, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
     const GuestResult result = call_address(game, 0x08B64564u, {methods_08CE0E54[0u]});
@@ -20,7 +20,7 @@ GT_FUNCTION(0x08B6459Cu, func_08B6459C, DoubleWord, (Game &game)) {
 // Calls 0x08B35530, then 0x08B77654(1), which does not return.
 GT_FUNCTION(0x08B77B04u, func_08B77B04, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B35530(game);
+    break_to_debugger(game);
     const GuestResult result = call_address(game, 0x08B77654u, {1u});
     return pair(result.v0, result.v1);
 }

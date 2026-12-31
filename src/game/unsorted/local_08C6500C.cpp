@@ -11,6 +11,7 @@
 #include "gt/functions/08C6.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -78,7 +79,10 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
         made->f12 = 0u;
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, made + offset, 0u);
         made->f43 = 0u;
-        func_08C6304C(game, made, locale);
+        {
+            const OnException unfinished([&] { delete_unfinished(game, made); });
+            func_08C6304C(game, made, locale);
+        }
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->descriptor), pointer_cast<Object_08B5C2F8_1>(made), index);
         punct = cache_slot->f0;
     }
@@ -121,6 +125,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
 
     if (count != 0u) {
         put(game, number, table_shared_empty_string);
+        const OnException release_number([&] { release_string_675(game, word(game, number)); });
         reserve_string_capacity_2(game, number, count * 2u);
         const s32 fraction = signed_of(punct->f2C);
         s32 whole = signed_of(count - static_cast<u32>(fraction));
@@ -157,6 +162,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
         if ((flags & 0x200u) != 0u) total += punct->f18;
         put(game, frame.at(0x30u), adjust);
         put(game, output, table_shared_empty_string);
+        const OnException release_output([&] { release_string_675(game, word(game, output)); });
         reserve_string_capacity_2(game, output, total * 2u);
 
         const u32 width = word(game, word(game, frame.at(0x4Cu)) + 8u);

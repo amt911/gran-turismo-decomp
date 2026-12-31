@@ -62,7 +62,7 @@ GT_FUNCTION(0x088C4868u, destroy_global_list, Void, (Game &game)) {
     const Ptr<Object_08BB1324> head = pointer_cast<Object_08BB1324>(&g_pool_state);
     u32 cursor = head->f4;
     while (cursor != head->f0) {
-        func_08BB1534(game);
+        hang(game);
         cursor -= 4u;
     }
     erase_range_2(game, head, head->f0, head->f4);

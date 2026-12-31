@@ -215,7 +215,7 @@ GT_FUNCTION(0x08930A9Cu, copy_car_short_name, Word, (Game &game, u32 self, u32 k
     if (result == 0u) return result;
     const Ptr<Object_08930A9C_table> table = SpecDB_instance(game);
     const Ptr<u8> name = get_string_by_index(game, table->f1F0, local_0.short_name_index);
-    return static_cast<u32>(libc_strncpy(game, out, name, n));
+    return libc_strncpy(game, out, name, n);
 }
 
 // 0x08930C0C (a0 = a first key part, a1 = a second key part): 0x089364AC(0x089363FC(), a0, 0) looks the pair up; when both
@@ -328,7 +328,7 @@ GT_FUNCTION(0x089311ECu, copy_car_name, Word, (Game &game, u32 self, u32 code_hi
     if (found == 0u) return found;
     const Ptr<Object_089311EC_owner> owner = SpecDB_instance(game);
     const Ptr<u8> answer = get_string_by_index(game, owner->f1F0, local_0.name_index);
-    return static_cast<u32>(libc_strncpy(game, sink, answer, tail));
+    return libc_strncpy(game, sink, answer, tail);
 }
 
 // get_database_string_for_key(a, b) -> get_database_string(*out) when the object SpecDB_instance() holds has an entry for the key

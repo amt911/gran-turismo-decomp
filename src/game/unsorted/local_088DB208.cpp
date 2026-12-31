@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
 
 // strcasecmp: folds bytes through the ctype table at 0x08C96BD9 while equal and nonzero, then returns
 // fold(first) - fold(second) in v0 and the last second byte + 0x20 in v1.
-GT_FUNCTION(0x08B7B8C4u, libc_strcasecmp, DoubleWord, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B7B8C4u, libc_strcasecmp, Word, (Game &game, u32 first, u32 second)) {
     constexpr Ptr<u8> table = table_character_classes;
     u32 c1 = *Ptr<u8>{first};
     u32 c2;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B7B8C4u, libc_strcasecmp, DoubleWord, (Game &game, u32 first, u3
     const auto fold = [&](u32 byte) {
         return (table[byte] & 1u) != 0u ? byte + 0x20u : byte;
     };
-    return pair(fold(c1) - fold(c2), c2 + 0x20u);
+    return fold(c1) - fold(c2);
 }
 
 } // namespace gt::game

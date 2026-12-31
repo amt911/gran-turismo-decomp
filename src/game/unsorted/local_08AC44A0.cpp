@@ -148,4 +148,14 @@ GT_FUNCTION(0x08B80948u, store_wide_char_2, Word, (Game &game, Ptr<u32>, Ptr<u16
     return store_wide_char(game, destination, source, convert);
 }
 
+// A number for each of the 18 kinds: 0x1C for 3, 6 for 5, 0x600 for 6, and 1 for the others.
+GT_FUNCTION(0x08AD9D18u, func_08AD9D18, Word, (Game &, u32 kind)) {
+    switch (kind) {
+    case 3u: return 0x1Cu;
+    case 5u: return 6u;
+    case 6u: return 0x600u;
+    default: return 1u;
+    }
+}
+
 } // namespace gt::game

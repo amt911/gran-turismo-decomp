@@ -364,7 +364,7 @@ GT_FUNCTION(0x0886EC54u, Class_08CBF7D8_get_matrix_unless_rejected, Word, (Game 
     GT_FRAME(0x50u);
     const Ptr<Object_08872548_1> header = address_of(owner->child->vectors);
     bool build = true;
-    if (source != 0u && static_cast<u32>(libc_strcasecmp(game, source, text_08C9F790)) == 0u) build = false;
+    if (source != 0u && libc_strcasecmp(game, source, text_08C9F790) == 0u) build = false;
     u32 result = 0u;
     if (build) {
         call_pointer(game, header->method_table->fC, {frame.at(0), header});

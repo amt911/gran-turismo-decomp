@@ -19,6 +19,7 @@
 #include "gt/platform/screen.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/vfpu.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -77,9 +78,15 @@ GT_FUNCTION(0x08B5B69Cu, flush_streams_on_last_release, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 count = exchange_and_add(game, &g_flush_reference_count, 0xFFFFFFFFu);
     if (count != 2u) return count;
-    flush_stream(game, &g_flush_stream_3);
-    flush_stream(game, &g_flush_stream_2);
-    return flush_stream(game, &g_flush_stream_1);
+    return catching(game, [&]() -> u32 {
+        flush_stream(game, &g_flush_stream_3);
+        flush_stream(game, &g_flush_stream_2);
+        return flush_stream(game, &g_flush_stream_1);
+    }, [&](u32 exception) -> u32 {
+        begin_catch(game, exception);
+        end_catch(game);
+        return 0;
+    });
 }
 
 // 0x08B5B714: the same release as 0x08B5B69C without a tail call — 0x08B60804(0x08D72B90, -1) drops the count and,
@@ -88,9 +95,15 @@ GT_FUNCTION(0x08B5B714u, flush_streams_on_last_release_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 count = exchange_and_add(game, &g_flush_reference_count, 0xFFFFFFFFu);
     if (count != 2u) return count;
-    flush_stream(game, &g_flush_stream_3);
-    flush_stream(game, &g_flush_stream_2);
-    return flush_stream(game, &g_flush_stream_1);
+    return catching(game, [&]() -> u32 {
+        flush_stream(game, &g_flush_stream_3);
+        flush_stream(game, &g_flush_stream_2);
+        return flush_stream(game, &g_flush_stream_1);
+    }, [&](u32 exception) -> u32 {
+        begin_catch(game, exception);
+        end_catch(game);
+        return 0;
+    });
 }
 
 // --- 0x08B5B78C: the module initializer ----------------------------------------------------------------------------

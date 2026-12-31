@@ -6,6 +6,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -49,33 +50,34 @@ GT_FUNCTION(0x08C728CCu, insert_c_string, Word, (Game &game, Ptr<u32> stream, Pt
     PaddingFrame padding;
 
     (void)construct_stream_sentry(game, sentry, stream);
-    bool wrote = false;
-    if (u8_at(game, sentry) != 0u && text != 0u) {
-        const Ptr<Object_08B659B4> ios = ios_of(game, stream);
-        const u32 width = ios->width;
-        u32 count = gt_libc_strlen(game, text);
-        if (static_cast<s32>(count) < static_cast<s32>(width)) {
-            // A narrower text is padded to the width in a frame buffer.
-            padding.emplace(game, (width + 0x1Eu) & ~0xFu);
-            const u32 buffer = padding.at(0u);
-            if (ios->has_fill == 0u) {
-                const u32 fill = func_08C5477C(game, ios, 0x20u);
-                ios->fill_char = fill;
-                ios->has_fill = 1u;
+    catching(game, [&] {
+        bool wrote = false;
+        if (u8_at(game, sentry) != 0u && text != 0u) {
+            const Ptr<Object_08B659B4> ios = ios_of(game, stream);
+            const u32 width = ios->width;
+            u32 count = gt_libc_strlen(game, text);
+            if (static_cast<s32>(count) < static_cast<s32>(width)) {
+                // A narrower text is padded to the width in a frame buffer.
+                padding.emplace(game, (width + 0x1Eu) & ~0xFu);
+                const u32 buffer = padding.at(0u);
+                if (ios->has_fill == 0u) {
+                    const u32 fill = func_08C5477C(game, ios, 0x20u);
+                    ios->fill_char = fill;
+                    ios->has_fill = 1u;
+                }
+                const u32 fill_byte = static_cast<u32>(ios->fill_char);
+                (void)write_padded_number(game, ios, fill_byte, buffer, text, width, count, 0u);
+                text = buffer;
+                count = width;
             }
-            const u32 fill_byte = static_cast<u32>(ios->fill_char);
-            (void)write_padded_number(game, ios, fill_byte, buffer, text, width, count, 0u);
-            text = buffer;
-            count = width;
+            const u32 buf = Ptr<Object_08C728CC_given>(ios_of(game, stream))->f78;
+            const u32 written = call_virtual(game, buf, 0x30u, {buf, text, count}).v0;
+            if (written != count) set_bad(game, stream);
+            Ptr<Object_08C728CC_given_v2>(ios_of(game, stream))->f8 = 0u;
+            wrote = true;
         }
-        const u32 buf = Ptr<Object_08C728CC_given>(ios_of(game, stream))->f78;
-        const u32 written = call_virtual(game, buf, 0x30u, {buf, text, count}).v0;
-        if (written != count) set_bad(game, stream);
-        Ptr<Object_08C728CC_given_v2>(ios_of(game, stream))->f8 = 0u;
-        wrote = true;
-    }
-    if (!wrote && text == 0u) set_bad(game, stream);
-
+        if (!wrote && text == 0u) set_bad(game, stream);
+    }, [&](u32 exception) { mark_stream(game, stream, exception); });
     // The sentry's destructor: unit-buffered streams flush unless an exception is in flight.
     const Ptr<u32> owner = word(game, sentry + 4u);
     if ((Ptr<Object_08C728CC_given_v3>(ios_of(game, owner))->fC & 0x2000u) != 0u && has_uncaught_exception(game) == 0u) {

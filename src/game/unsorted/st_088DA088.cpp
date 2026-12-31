@@ -18,11 +18,11 @@ namespace gt::game {
 
 using namespace structured;
 
-// call_member_virtual(self): if self->+0x5CC is null, answer it (0); otherwise tail-call its virtual slot +0x48 with the object.
-GT_FUNCTION(0x088DA088u, call_member_virtual, Void, (Game &game, Ptr<Object_088DA088> self)) {
+// call_member_virtual(self, argument): calls the virtual slot +0x48 of the object at self->+0x5CC, when there is one, with the argument.
+GT_FUNCTION(0x088DA088u, call_member_virtual, Void, (Game &game, Ptr<Object_088DA088> self, u32 argument)) {
     const u32 inner = self->f5CC;
     if (inner == 0u) return;
-    call_slot(game, inner, 0x48u, {inner});
+    call_slot(game, inner, 0x48u, {inner, argument});
 }
 
 // is_deadline_passed(self): compares the 64-bit pair at self+0xA8/+0xAC with 0x088D9C70(self); a non-zero pair that is smaller

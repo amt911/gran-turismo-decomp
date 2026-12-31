@@ -37,22 +37,17 @@ GT_FUNCTION(0x08908F70u, find_nearest_entry, DoubleWord, (Game &game, Ptr<Object
 
 // Looks up the first path segment (up to the first '/') in the list at scope+0xC via 0x08B7B8C4; returns the entry,
 // recurses on the rest after a '/', or returns 0. High result word is the last callee's.
-GT_FUNCTION(0x08B1DEB4u, find_node_by_path, DoubleWord, (Game &game, Ptr<Object_08B1DEB4> scope, Ptr<u8> path)) {
+GT_FUNCTION(0x08B1DEB4u, find_node_by_path, Word, (Game &game, Ptr<Object_08B1DEB4> scope, Ptr<u8> path)) {
     GT_FRAME(0x60u);
     Ptr<Object_08B1DEB4> result = 0u;
-    const u64 slash_result = gt_libc_strchrnul(game, path, 0x2Fu);
-    const Ptr<s8> slash = static_cast<u32>(slash_result);
-    u32 high = static_cast<u32>(slash_result >> 32);
+    const Ptr<s8> slash = gt_libc_strchrnul(game, path, 0x2Fu);
     const u32 length = slash - path;
     if (length < 0x40u) {
-        const u64 copy_result = libc_strncpy(game, frame.at(0u), path, length);
-        high = static_cast<u32>(copy_result >> 32);
+        libc_strncpy(game, frame.at(0u), path, length);
         Ptr<Object_08B1DEB4> entry = scope->fC;
         put8(game, frame.at(0u) + length, 0u);
         while (entry != 0u) {
-            const u64 compare_result = libc_strcasecmp(game, frame.at(0u), entry->f4);
-            high = static_cast<u32>(compare_result >> 32);
-            const s32 order = signed_of(static_cast<u32>(compare_result));
+            const s32 order = signed_of(libc_strcasecmp(game, frame.at(0u), entry->f4));
             if (order > 0) {
                 entry = entry->f14;
                 continue;
@@ -61,19 +56,12 @@ GT_FUNCTION(0x08B1DEB4u, find_node_by_path, DoubleWord, (Game &game, Ptr<Object_
                 entry = 0u;
                 break;
             }
-            const s32 slash_character = *slash;
-            if (slash_character == 0x2Fu) {
-                const u64 nested = find_node_by_path(game, entry, slash + 1u);
-                entry = static_cast<u32>(nested);
-                high = static_cast<u32>(nested >> 32);
-            } else {
-                high = static_cast<u32>(slash_character);
-            }
+            if (*slash == 0x2F) entry = find_node_by_path(game, entry, slash + 1u);
             break;
         }
         result = entry;
     }
-    return pair(result, high);
+    return result;
 }
 
 // money_put::put for a digit string: copies the iterator at a1 and calls the international (flag byte a2 set, 0x08C6500C) or

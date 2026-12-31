@@ -10,6 +10,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -113,7 +114,10 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
         created->f24 = 0u;
         created->f25 = 0u;
         created->owns_buffers = 0u;
-        func_08C661C4(game, created, locale);
+        {
+            const OnException unfinished([&] { delete_unfinished(game, created); });
+            func_08C661C4(game, created, locale);
+        }
         install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
         punctuation = cell->f0;
     }
@@ -196,6 +200,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     const u32 digit_count = base == 16u ? 22u : base;
     spill(0x40u, digit_count);
     put(game, text, table_shared_empty_string);  // the shared empty string
+    const OnException leave([&] { leave_characters(game, text); });
     if (punctuation->f10 != 0u) reserve_string_capacity_2(game, text, 0x20u);
 
     // The largest magnitude that fits, and the largest value that can still be multiplied by the base.

@@ -2,6 +2,7 @@
 
 #include "direct_call.hpp"
 #include "kernel_isolation.hpp"
+#include "known_difference.hpp"
 
 #include "psprecomp/common.hpp"
 
@@ -16,7 +17,7 @@ constexpr unsigned kArgumentRegisters[] = {4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u};
 
 struct Inside {
     CallPlace before = call_place;
-    explicit Inside(psprecomp::AllegrexContext &registers) { call_place = {&registers, before.depth + 1u}; }
+    explicit Inside(psprecomp::AllegrexContext &registers) { call_place = {&registers, before.depth + 1u, before.landing, before.caught}; }
     ~Inside() { call_place = before; }
     Inside(const Inside &) = delete;
     Inside &operator=(const Inside &) = delete;
@@ -25,8 +26,10 @@ struct Inside {
 } // namespace
 
 CallPlace call_place;
+std::uint32_t depth_with_filled_stack = 0u;
 bool call_counted = false;
 bool turn_lost_in_count = false;
+bool exceptions_in_cpp = false;
 bool counted_from_outside = false;
 bool called_from_outside = false;
 
@@ -50,6 +53,9 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     }
     const Inside inside(ctx);
     const std::uint32_t depth = call_place.depth;
+    if (depth == depth_with_filled_stack) [[unlikely]] {
+        for (std::uint32_t at = ctx.gpr[29] - kFilledStack; at != ctx.gpr[29]; ++at) rt.memory().store8(at, kUnwritten[at % 4u]);
+    }
     const std::uint64_t changes = psprecomp::runtime_thread_switch_generation();
     bool outside = std::exchange(called_from_outside, false);
     const std::uint32_t sentinel = kernel_isolated() ? kCallReturnSentinel : kCallReturns + 4u * depth;
@@ -59,6 +65,9 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
         if (rt.stopped()) throw GuestStopped{};
         if (const std::uint32_t from = ctx.pc - kCallReturns; from < 4u * depth) throw JumpedOut{from / 4u, ctx};
         if (ctx.pc == 0u && step != 0u && sentinel != kCallReturnSentinel) throw JumpedOut{0u, ctx};  // a thread's own function returns to 0
+        for (const Landing *open = call_place.landing; open != nullptr; open = open->outer) {
+            if (ctx.pc == open->return_address && ctx.gpr[29] == open->stack) throw JumpedTo{open->place, ctx.gpr[2]};
+        }
         // As the dispatcher: a function may go on in the middle of a generated unit.
         const auto function = depth < kMostCalls ? rt.dispatch_function_at(ctx.pc) : nullptr;
         if (function == nullptr || step >= kMaxSteps) {

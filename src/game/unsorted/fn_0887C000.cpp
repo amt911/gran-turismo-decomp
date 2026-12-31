@@ -534,7 +534,7 @@ GT_FUNCTION(0x0887D6FCu, create_objects_from_entries, Void, (Game &game, Ptr<Obj
         for (;;) {
             const Ptr<u8> key = word(game, frame.at(offset));
             offset -= 4u;
-            if (static_cast<u32>(libc_strcasecmp(game, key, first)) == 0u) {
+            if (libc_strcasecmp(game, key, first) == 0u) {
                 found = true;
                 break;
             }
@@ -856,7 +856,7 @@ GT_FUNCTION(0x0887F184u, Class_08CC1130_handle_resf_command, Void, (Game &game, 
         lookup_variable_stride_entry(game, address_of(local_C), text, 2u);
         local_14.f0 = local_C;
         func_08AC26DC(game);
-        if (static_cast<u32>(libc_strcasecmp(game, signature, text_08CA03A8)) == 0u) {
+        if (libc_strcasecmp(game, signature, text_08CA03A8) == 0u) {
             const Ptr<Object_0887E1B0> holder = self->member_holder.f0;
             lookup_variable_stride_entry(game, address_of(local_8), text, 3u);
             const Ptr<u8> value = func_08AC2900(game, &local_8);
@@ -867,7 +867,7 @@ GT_FUNCTION(0x0887F184u, Class_08CC1130_handle_resf_command, Void, (Game &game, 
             const u32 high_byte = next_holder->high_flag_byte;
             const u32 low_byte = next_holder->low_flag_byte;
             start_item_if_targeted(game, self, value2, low_byte, high_byte);
-        } else if (static_cast<u32>(libc_strcasecmp(game, signature, text_08CA03AC)) == 0u) {
+        } else if (libc_strcasecmp(game, signature, text_08CA03AC) == 0u) {
             const Ptr<Object_0886AF24> field = self->f1C;
             const u32 tag = func_08AC2900(game, &local_14);
             build_source_text_string(game, &local_18, field, tag);

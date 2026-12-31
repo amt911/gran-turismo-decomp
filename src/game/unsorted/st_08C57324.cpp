@@ -8,6 +8,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -53,23 +54,28 @@ GT_FUNCTION(0x08C57324u, read_character_2, Word, (Game &game, Ptr<Object_08C5732
     stream->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
     u32 state = 0u;
-    if (local_0 != 0u) {
-        const Ptr<Object_08C57324_buffer> buffer = word(game, stream + word(game, stream->f0 - 0xCu) + 0x78u);
-        const Ptr<Object_08C57324_position> position = buffer->f8;
-        u32 character;
-        if (position < buffer->fC) {
-            character = position->f0;
-            buffer->f8 = position + 1u;
-        } else {
-            character = call_virtual(game, buffer, 0x28u, {buffer}).v0;
+    catching(game, [&] {
+        if (local_0 != 0u) {
+            const Ptr<Object_08C57324_buffer> buffer = word(game, stream + word(game, stream->f0 - 0xCu) + 0x78u);
+            const Ptr<Object_08C57324_position> position = buffer->f8;
+            u32 character;
+            if (position < buffer->fC) {
+                character = position->f0;
+                buffer->f8 = position + 1u;
+            } else {
+                character = call_virtual(game, buffer, 0x28u, {buffer}).v0;
+            }
+            if (character == 0xFFFFFFFFu) {
+                state = 2u;
+            } else {
+                stream->f4 = 1u;
+                *destination = character;
+            }
         }
-        if (character == 0xFFFFFFFFu) {
-            state = 2u;
-        } else {
-            stream->f4 = 1u;
-            *destination = character;
-        }
-    }
+    }, [&](u32 exception) {
+        mark_stream(game, stream, exception);
+        state = 0u;
+    });
     if (stream->f4 == 0u) state |= 4u;
     if (state != 0u) {
         const Ptr<Object_08C57324_base> base = stream + word(game, stream->f0 - 0xCu);

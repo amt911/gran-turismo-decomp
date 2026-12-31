@@ -582,10 +582,13 @@ def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[i
     """Runtime address -> signature of every function of `sizes` (ELF vaddr -> bytes). `by_hand`: the results that a line by hand
     gives, which count for the functions that hand them on as well. `silent`: the imports that return nothing."""
     gives = {a: _RESULT_REGISTERS[kind] for a, kind in (by_hand or {}).items()} | dict.fromkeys(silent, 0)
+    outside: dict[int, Signature] = {}
     flows, built, saves = {}, set(stored), {}
     for vaddr, size in sizes.items():
         if not image.base <= vaddr < image.base + len(image.text):
-            continue  # an import stub (.sceStub.text)
+            if vaddr + LOAD_BASE in registered:
+                outside[vaddr + LOAD_BASE] = Signature(vaddr + LOAD_BASE, "void", 0, 0, 0, 0, "-", True)  # the compiler's .init and .fini
+            continue  # else an import stub (.sceStub.text)
         words, relocs = image.function(vaddr, size)
         flows[vaddr + LOAD_BASE] = flow(words, vaddr + LOAD_BASE)
         saves[vaddr + LOAD_BASE] = saved_from(words)
@@ -614,7 +617,7 @@ def signatures(image: TextImage, sizes: Mapping[int, int], registered: Mapping[i
         table[address] = Signature(address, result_kind(read),
                                    saves[address] if variadic else count(reads, INT_ARGUMENTS), count(reads, FLOAT_ARGUMENTS),
                                    count(at_most, INT_ARGUMENTS), count(at_most, FLOAT_ARGUMENTS), names or "-", known, variadic=variadic)
-    return table
+    return table | outside
 
 
 def read_table(path: Path) -> dict[int, Signature]:

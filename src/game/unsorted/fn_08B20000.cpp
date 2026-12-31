@@ -536,7 +536,7 @@ GT_FUNCTION(0x08B21938u, find_value_in_chain, Word, (Game &game, Ptr<u8> key)) {
 // Forwards dst with a constant name.
 GT_FUNCTION(0x08B219A0u, func_08B219A0, Word, (Game &game, u32, Ptr<u8> dst, u32 count)) {
     static_cast<void>(game.rt);
-    return static_cast<u32>(libc_strncpy(game, dst, text_08CB53C4, count));
+    return libc_strncpy(game, dst, text_08CB53C4, count);
 }
 
 // func_08B219B0(this): vtable 0x08CD9518.

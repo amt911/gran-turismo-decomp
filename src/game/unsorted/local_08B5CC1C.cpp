@@ -3,6 +3,7 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 
 namespace gt::game {
@@ -15,8 +16,9 @@ namespace {
 // Returns the object's function table when it survives, or 0 when it was already null.
 u32 release_buffers(Game &game, u32 object) {
     GT_FRAME(0x10u);
+    const OnException nothing_leaves([&] { func_08B6459C(game); });
     const auto release_holder_at = [&](u32 holder) {
-        if (exchange_and_add(game, holder + 4u, 0xFFFFFFFFu) == 1u) call_virtual(game, holder, 4u, {holder});
+        if (exchange_and_add(game, holder + 4u, 0xFFFFFFFFu) == 1u) lose_exceptions(game, [&] { call_virtual(game, holder, 4u, {holder}); });
     };
     u32 array = word(game, object + 4u);
     if (array != 0u) {

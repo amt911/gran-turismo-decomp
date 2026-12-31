@@ -661,7 +661,8 @@ int main() {
     // terminal-stop tier (spec 2026-12-22-last-functions-design.md): the same, in its own line and two more progress fields
     {
         const std::string v1 = "8 8 0 0 3\nfirst\nskip\n";
-        const gt::ChildReport r = gt::parse_child_report(v1 + "[unwound] 0 0\n[terminal] 7 6\n", false, false);
+        const gt::ChildReport r = gt::parse_child_report(v1 + "[unwound] 0 0\n[terminal] 7 6\n[excused] 3\n", false, false);
+        check(r.excused_cases == 3u, "[excused] is parsed");
         check(r.terminal_cases == 7u && r.terminal_equal == 6u && r.other_lines.empty(), "[terminal] is parsed, not kept as a mismatch line");
         gt::Progress progress;
         gt::strip_progress("[p] start 0\n[p] done 0 2 2 0 0 1 0 0 0 0 2 1\n[p] start 1\n", progress);

@@ -112,13 +112,21 @@ GT_FUNCTION(0x08A9E1B0u, Class_08CD48E0_forward_next_double_word, Word, (Game &g
 GT_FUNCTION(0x08B34DB0u, func_08B34DB0, Void, (Game &game)) {
 }
 
-// This-adjusting thunk (-8).
-GT_FUNCTION(0x08BD2ACCu, Class_08CC5454_destroy_and_delete, Void, (Game &game, u32 self)) {
-    const Ptr<Object_08BBC024> object = self - 8u;
+// Sets the method tables of its bases and frees the object.
+GT_FUNCTION(0x08BD2ADCu, Class_08CC5408_destroy_and_delete, Void, (Game &game, Ptr<Object_08BBC024> object)) {
     object->method_table = methods_08CC4338;
     object->third_method_table = methods_08CC4320;
     object->second_method_table = methods_08CD7118;
     operator_delete(game, object);
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BD2ACCu, Class_08CC5454_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC5408_destroy_and_delete(game, part - 0x8u);
+}
+
+GT_FUNCTION(0x08BD2AD4u, Class_08CC5438_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC5408_destroy_and_delete(game, part - 0x4u);
 }
 
 // Forwards to 0x08BBD0E4 with the eight argument registers a0-t3, after storing a2-t3 in the frame's outgoing slots (a2 is then 0).
@@ -140,13 +148,21 @@ GT_FUNCTION(0x08BD2B14u, forward_with_third_zeroed, Void, (Game &game, Ptr<Objec
     wrap_static_object_record_handle(game, first, second, 0u, fourth, fifth, sixth, seventh, eighth);
 }
 
-// This-adjusting thunk (-8).
-GT_FUNCTION(0x08BD2B80u, Class_08CC5454_destroy, Word, (Game &game, u32 self)) {
-    const Ptr<Object_08BBC024> object = self - 8u;
+// Sets the method tables of its bases.
+GT_FUNCTION(0x08BD2B90u, Class_08CC5408_destroy, Word, (Game &game, Ptr<Object_08BBC024> object)) {
     object->method_table = methods_08CC4338;
     object->third_method_table = methods_08CC4320;
     object->second_method_table = methods_08CD7118;
     return methods_08CD7118;
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BD2B80u, Class_08CC5454_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC5408_destroy(game, part - 0x8u);
+}
+
+GT_FUNCTION(0x08BD2B88u, Class_08CC5438_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC5408_destroy(game, part - 0x4u);
 }
 
 } // namespace gt::game

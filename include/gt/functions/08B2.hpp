@@ -602,7 +602,7 @@ GT_DECLARE(0x08B2FA04u, add_member, Void, (Game &game, Ptr<Object_08B2F44C> self
 GT_DECLARE(0x08B2FAD0u, store_received_entry_table, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FAD0_1> table, u32 table_size), (game, self, table, table_size))
 GT_DECLARE(0x08B2FBECu, cancel_matching_target, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2F5D0_1> target, u32 option_length, u32 option), (game, self, target, option_length, option))
 GT_DECLARE(0x08B2FC48u, get_member_list, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FC48_1> records, u32 limit, u32 wants_names_word, u32 only_known_word), (game, self, records, limit, wants_names_word, only_known_word))
-GT_DECLARE(0x08B2FE44u, select_matching_target, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 target, u32 option_bytes, u32 option), (game, self, target, option_bytes, option))
+GT_DECLARE(0x08B2FE44u, select_matching_target, Void, (Game &game, Ptr<Object_08B2F44C> self, u32 target, u32 option_bytes, u32 option), (game, self, target, option_bytes, option))
 GT_DECLARE(0x08B2FE7Cu, reset_key_if_active, Word, (Game &game, Ptr<Object_08B2F44C> self), (game, self))
 GT_DECLARE(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> self), (game, self))
 GT_DECLARE(0x08B2FF20u, Class_08CDA720_destroy, Word, (Game &game, Ptr<Object_08B2F1EC> self), (game, self))

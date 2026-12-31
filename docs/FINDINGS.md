@@ -4465,6 +4465,7 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   before "fixing" a payload.
 
 ## A caller of setjmp cannot be decompiled either, and only `--decomp on` says so (2026-12-22)
+- **Superseded on 2026-12-31:** they are written now, with a C++ exception (last entry of this file). What it says about diff mode still holds.
 - With every function decompiled the game stopped before the main menu: "fiber return address reached with no suspended fiber" (exit 3) or a pad
   wait that timed out (exit 97). Eleven synthetic scenes, 18 live routes in diff mode and the 90 s diff run were clean: in diff mode the
   original's result is the one that goes on, so a body that breaks what happens *after* it is never seen.
@@ -5086,3 +5087,34 @@ first time 64 µs, at the 15th turn): the recompiled code leaves its calls one b
 one. It ends in the first two bytes of a three-byte letter; `read_utf8_code_point` (`08B1AC1C`) has no check, takes the final zero as the third byte and goes on into the bytes that earlier calls left
 on the stack: a saved register, `08CF0000` in the original and `08D69100` in ours. Traced read by read; the same letters are read until there. Nothing to fix in the C; a text of the game is never cut.
 **How to repeat one case in a minute:** in `run_synthetic_cases` let only the function in question spawn (all of them stay installed, or the state changes) and print every word that differs.
+
+## setjmp and longjmp belong to the decompressor, and a jump out of C++ can still be compared (2026-12-31)
+- `08B181E0` and `08B17848` call `setjmp`, `08B17104`, `08B17374` and `08B177E4` `longjmp`: they start and end `inflate_compressed_stream` (`08B25968`), which cannot say
+  that its input is over. (The first version of the design called them the scripts' interpreter: nobody had read what ran between the two calls.)
+- `gt::until_jump` fills the original's block of registers as `setjmp` does, with the return address that the original's `jal` leaves, not the one of `call_guest`. So the
+  memory is equal in a case, and a recompiled `longjmp` lands too: `call_guest` sees the program go on at that address with that stack, and throws the same exception.
+- An exception goes up through `GuestFrame`, `CallPlace` and the depth of the chained calls, which all give back what they hold. It does not carry the vector unit's registers.
+
+## What the C++ library does with an exception, and what of it can be seen (2026-12-31)
+
+- **Only the library catches and cleans up** (GCC 3.3's libstdc++). The game's own code has no landing pad at all: 90 functions catch and 235 clean up, every one at `08B54000`-`08B7FFFF` or `08C50000`-`08C7BFFF`.
+  So a throw is heard only when a stream is above it; any other ends the program, without a clean-up, as in the original (its unwinder looks for who catches before it touches anything).
+- **The unwinder leaves something for `begin_catch`:** the address of the object, 0x28 into the header. Without the unwinder nobody wrote it, and the program's last words (`08B65A7C`, which prints what a
+  `std::exception` says) would have read address 0. `raise` writes it.
+- **The gate cannot see a handler.** It stops at the throw.
+  `host/tests/stream_failures_test.cpp` runs them, with the whole game linked; what is expected there was read from the asm, and twice it was the expectation that was wrong, not the function.
+- **Random inputs found what the synthetic cases had not** (`08C71D00` had 17 equal ones, `08C56804` none that compared): both kept the stream's state across a call that may change it; the original reads it again. And the readers of numbers read the
+  facet's table after they had written in their frame: it only shows when the facet is inside that frame.
+- **A pad that only goes on is not a clean-up.** 67 of the 235 have a landing pad with nothing in it (`throw()` specifications that hold, or a guard with nothing to give back).
+- **One clang per file, for 110 files at once, is 19.6 GB,** and `systemd-oomd` closes the whole terminal: `xargs -P4`, inside `gt-heavy.slice`.
+
+## The list of functions lacked 42, and the build without recompiled code found them (2026-12-31)
+
+- **36,051 functions, not 36,009.** The first program without recompiled code stopped at `08BB88F4`, a loop that a table of the program enters and no list had. Asking the
+  ELF for every address that something points at, and that belongs to no function, gave 42: 26 are doors of three instructions before a destructor (a class with two bases), two are the program's own `.init` and `.fini`, and among the
+  rest was the function that updates the whole display of a race (`088162F4`, 954 instructions), which only a method reaches.
+- **As long as the recompiled code is inside, a missing function costs nothing and says nothing:** the original runs in its place. Only the build without it is a proof that the list is complete.
+- **Random inputs said "equal" for a function that nobody had tested.** The display of the race takes sixty pointers of its object, and a random one is valid half of the times: no input went past the first few. Two of three faults put in on purpose were not seen.
+  With valid pointers in the object that the function receives, and a third of the other values 0, the runs reach the end and the fault is seen. Put a fault in before believing "equal" for a long function.
+- **A second reading written by another model, without seeing the first, found a real mistake** (a condition the wrong way round) that the random inputs had let pass.
+- **A syntax check that cuts its output at 8 lines hides the errors behind the warnings.** Errors first, or errors only.

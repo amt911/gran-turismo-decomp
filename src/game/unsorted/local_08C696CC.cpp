@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/game/stream_failure.hpp"
 #include "gt/globals/08D77.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/shared.hpp"
@@ -33,6 +34,7 @@ static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u3
     put(game, frame.at(0x1Cu), begin_low);
     local_14.f0 = end_low;
     put(game, frame.at(8u), kEmptyString + 0xCu);
+    const OnException leave([&] { structured::leave_characters(game, frame.at(8u)); });
     reserve_string_capacity_2(game, frame.at(8u), 0x20u);
     const u64 reached = extract_float(game, object, frame.at(0x1Cu), &local_14, stream, state, frame.at(8u));
     put(game, frame.at(0x1Cu), static_cast<u32>(reached));

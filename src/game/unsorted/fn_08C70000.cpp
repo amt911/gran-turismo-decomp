@@ -13,6 +13,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -110,52 +111,52 @@ GT_FUNCTION(0x08C70A34u, install_vtable_and_word, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08C70A50u, write_integer_to_stream, Word, (Game &game, Ptr<Object_08C70A50> self, u32 value)) {
     GT_FRAME(0x50u);
     construct_stream_sentry(game, frame.at(0x20u), self);
-    Ptr<u32> handle = word(game, frame.at(0x24u));
-    if (u8_at(game, frame.at(0x20u)) != 0u) {
-        const u32 vtable = self->f0;
-        const u32 offset = word(game, vtable - 0xCu);
-        const Ptr<Object_08C70A50_base_object> base_object = self + offset;
-        Ptr<Object_08C70A50_base_object> object = base_object;
-        if (base_object->f75 == 0u) {
-            base_object->f74 = func_08C5477C(game, base_object, 0x20u);
-            base_object->f75 = 1u;
-            object = self + word(game, self->f0 - 0xCu);
-        }
-        const u32 selector = static_cast<u32>(base_object->f74);
-        const u32 flags = object->fC & 0x4Au;
-        const Ptr<Object_08C70A50_holder> holder = object->f80;
-        if (holder == 0u) {
-            func_08B5A9FC(game);
-            begin_catch(game, 0u);
-            const Ptr<Object_08C70A50_sub> sub = self + word(game, self->f0 - 0xCu);
-            const u32 field = sub->f14 | 1u;
-            if ((sub->f10 & 1u) == 0u) end_catch(game);
-            sub->f14 = field;
-            handle = word(game, frame.at(0x24u));
-        } else {
-            const u32 position = object->f78;
-            const bool high_slot = flags == 0x40u || flags == 0x08u;
-            const Ptr<Object_08C70A50_scratch> scratch = high_slot ? frame.at(0x18u) : frame.at(0x08u);
-            scratch->f4 = position < 1u ? 1u : 0u;
-            scratch->f0 = position;
-            const u32 table = holder->f0;
-            const u32 method = word(game, table + (high_slot ? 0x10u : 0x0Cu));
-            high_word_before(game, position);  // a method that leaves v1 alone answers with the position
-            const GuestResult result = call_pointer(game, method, {holder, scratch, object, selector, value, table});
-            const u32 answer = result.v0;
-            const u32 flag = result.v1;
-            const Ptr<Object_08C70A50_copy> copy = high_slot ? frame.at(0x10u) : frame.at(0x00u);
-            put(game, frame.at(0x34u), flag);
-            copy->f0 = answer;
-            put(game, frame.at(0x30u), answer);
-            copy->f4 = flag;
-            if ((flag & 0xFFu) != 0u) {
-                const Ptr<Object_08C70A50_sub_v2> sub = self + word(game, self->f0 - 0xCu);
-                Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | 1u);
+    catching(game, [&] {
+        if (u8_at(game, frame.at(0x20u)) != 0u) {
+            const u32 vtable = self->f0;
+            const u32 offset = word(game, vtable - 0xCu);
+            const Ptr<Object_08C70A50_base_object> base_object = self + offset;
+            Ptr<Object_08C70A50_base_object> object = base_object;
+            if (base_object->f75 == 0u) {
+                base_object->f74 = func_08C5477C(game, base_object, 0x20u);
+                base_object->f75 = 1u;
+                object = self + word(game, self->f0 - 0xCu);
             }
-            handle = word(game, frame.at(0x24u));
+            const u32 selector = static_cast<u32>(base_object->f74);
+            const u32 flags = object->fC & 0x4Au;
+            const Ptr<Object_08C70A50_holder> holder = object->f80;
+            if (holder == 0u) {
+                func_08B5A9FC(game);
+                begin_catch(game, 0u);
+                const Ptr<Object_08C70A50_sub> sub = self + word(game, self->f0 - 0xCu);
+                const u32 field = sub->f14 | 1u;
+                if ((sub->f10 & 1u) == 0u) end_catch(game);
+                sub->f14 = field;
+            } else {
+                const u32 position = object->f78;
+                const bool high_slot = flags == 0x40u || flags == 0x08u;
+                const Ptr<Object_08C70A50_scratch> scratch = high_slot ? frame.at(0x18u) : frame.at(0x08u);
+                scratch->f4 = position < 1u ? 1u : 0u;
+                scratch->f0 = position;
+                const u32 table = holder->f0;
+                const u32 method = word(game, table + (high_slot ? 0x10u : 0x0Cu));
+                high_word_before(game, position);  // a method that leaves v1 alone answers with the position
+                const GuestResult result = call_pointer(game, method, {holder, scratch, object, selector, value, table});
+                const u32 answer = result.v0;
+                const u32 flag = result.v1;
+                const Ptr<Object_08C70A50_copy> copy = high_slot ? frame.at(0x10u) : frame.at(0x00u);
+                put(game, frame.at(0x34u), flag);
+                copy->f0 = answer;
+                put(game, frame.at(0x30u), answer);
+                copy->f4 = flag;
+                if ((flag & 0xFFu) != 0u) {
+                    const Ptr<Object_08C70A50_sub_v2> sub = self + word(game, self->f0 - 0xCu);
+                    Ios_clear(game, pointer_cast<Object_08C54CFC>(sub), sub->f14 | 1u);
+                }
+            }
         }
-    }
+    }, [&](u32 exception) { mark_stream(game, self, exception); });
+    const Ptr<u32> handle = word(game, frame.at(0x24u));
     const Ptr<Object_08C70A50_head> head = handle + word(game, *handle - 0xCu);
     if ((head->fC & 0x2000u) != 0u && has_uncaught_exception(game) == 0u) {
         const Ptr<u32> base = word(game, frame.at(0x24u));
@@ -186,11 +187,11 @@ GT_FUNCTION(0x08C70D2Cu, write_short_to_stream, Word, (Game &game, Ptr<Object_08
 }
 
 GT_FUNCTION(0x08C70FD8u, func_08C70FD8, Word, (Game &game, u32 base, u32 offset)) {
-    return func_08C70D64(game, base, offset);
+    return write_unsigned_long_to_stream(game, base, offset);
 }
 
 GT_FUNCTION(0x08C70FE0u, func_08C70FE0, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08C70D64(game, a0, a1 & 0xFFFFu);
+    return write_unsigned_long_to_stream(game, a0, a1 & 0xFFFFu);
 }
 
 // Guarded call of the virtual at slot 0x8 of the object's host (derived + 0x80) with a byte value; sets state bit 0 when the call
@@ -202,30 +203,32 @@ GT_FUNCTION(0x08C70FE8u, write_bool_to_stream, Word, (Game &game, Ptr<u32> objec
     GT_LOCAL(u32, local_20, 0x20u);
     GT_LOCAL(u32, local_24, 0x24u);
     construct_stream_sentry(game, frame.at(0x10u), object);
-    if (u8_at(game, frame.at(0x10u)) != 0u) {
-        const Ptr<Object_08C70FE8_derived> derived = object + word(game, *object - 0xCu);
-        const u32 host = derived->f80;
-        if (host == 0u) return static_cast<u32>(func_08B5A9FC(game));
-        const u32 count = derived->f78;
-        const u32 empty = count < 1u ? 1u : 0u;
-        if (derived->f75 == 0u) {
-            derived->f74 = func_08C5477C(game, derived, 0x20u);
-            derived->f75 = 1u;
+    catching(game, [&] {
+        if (u8_at(game, frame.at(0x10u)) != 0u) {
+            const Ptr<Object_08C70FE8_derived> derived = object + word(game, *object - 0xCu);
+            const u32 host = derived->f80;
+            if (host == 0u) func_08B5A9FC(game);  // throws std::bad_cast
+            const u32 count = derived->f78;
+            const u32 empty = count < 1u ? 1u : 0u;
+            if (derived->f75 == 0u) {
+                derived->f74 = func_08C5477C(game, derived, 0x20u);
+                derived->f75 = 1u;
+            }
+            const u32 local = frame.at(8u);
+            put(game, local, count);
+            put8(game, local + 4u, empty);
+            const u32 fill = static_cast<u32>(derived->f74);
+            const GuestResult result = call_virtual(game, host, 0x8u, {host, local, derived, fill, value & 0xFFu});
+            local_0 = result.v0;
+            local_20 = result.v0;
+            local_24 = result.v1;
+            local_4 = result.v1;
+            if ((result.v1 & 0xFFu) != 0u) {
+                const Ptr<Object_08C70FE8_owner> owner = object + word(game, *object - 0xCu);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(owner), owner->f14 | 1u);
+            }
         }
-        const u32 local = frame.at(8u);
-        put(game, local, count);
-        put8(game, local + 4u, empty);
-        const u32 fill = static_cast<u32>(derived->f74);
-        const GuestResult result = call_virtual(game, host, 0x8u, {host, local, derived, fill, value & 0xFFu});
-        local_0 = result.v0;
-        local_20 = result.v0;
-        local_24 = result.v1;
-        local_4 = result.v1;
-        if ((result.v1 & 0xFFu) != 0u) {
-            const Ptr<Object_08C70FE8_owner> owner = object + word(game, *object - 0xCu);
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(owner), owner->f14 | 1u);
-        }
-    }
+    }, [&](u32 exception) { mark_stream(game, object, exception); });
     const Ptr<u32> guard = word(game, frame.at(0x14u));
     const Ptr<Object_08C70FE8_stream> stream = guard + word(game, *guard - 0xCu);
     if ((stream->fC & 0x2000u) == 0u) return object;
@@ -249,29 +252,29 @@ GT_FUNCTION(0x08C71F74u, insert_stream_buffer, Word, (Game &game, Ptr<u32> strea
     GT_FRAME(0x20u);
     const auto virtual_base = [&](Ptr<u32> object) { return object + word(game, *object - 0xCu); };
     construct_stream_sentry(game, frame.at(0u), stream);
-    const bool ready = u8_at(game, frame.at(0u)) != 0u;
-    u32 error_bits = 0u;
-    bool failed = false;
-    if (ready) {
-        if (value == 0u) {
+    catching(game, [&] {
+        const bool ready = u8_at(game, frame.at(0u)) != 0u;
+        u32 error_bits = 0u;
+        bool failed = false;
+        if (ready) {
+            if (value == 0u) {
+                error_bits = 1u;
+                failed = true;
+            } else if (copy_stream_buffer(game, value, word(game, virtual_base(stream) + 0x78u)) == 0u) {
+                error_bits = 4u;
+                failed = true;
+            }
+        } else if (value == 0u) {
             error_bits = 1u;
             failed = true;
-        } else if (copy_stream_buffer(game, value, word(game, virtual_base(stream) + 0x78u)) == 0u) {
-            error_bits = 4u;
-            failed = true;
         }
-    } else if (value == 0u) {
-        error_bits = 1u;
-        failed = true;
-    }
-    Ptr<u32> result = stream;
-    if (failed) {
-        const Ptr<Object_08C71F74_base> base = virtual_base(stream);
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), error_bits | base->f14);
-        result = stream;
-    }
+        if (failed) {
+            const Ptr<Object_08C71F74_base> base = virtual_base(stream);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(base), error_bits | base->f14);
+        }
+    }, [&](u32 exception) { mark_stream(game, stream, exception); });
     const Ptr<u32> sentry_stream = word(game, frame.at(4u));
-    if ((word(game, virtual_base(sentry_stream) + 0xCu) & 0x2000u) == 0u) return result;
+    if ((word(game, virtual_base(sentry_stream) + 0xCu) & 0x2000u) == 0u) return stream;
     if (has_uncaught_exception(game) != 0u) {
         return stream;
     }
@@ -293,19 +296,23 @@ GT_FUNCTION(0x08C72194u, put_character_2, Word, (Game &game, Ptr<u32> stream, u3
     const auto stream_part = [&](Ptr<u32> object) { return object + word(game, *object - 0xCu); };
     const auto set_error = [&](Ptr<Object_08C72194_part_set_error> part) { Ios_clear(game, pointer_cast<Object_08C54CFC>(part), part->f14 | 1u); };
     construct_stream_sentry(game, frame.at(0u), stream);
-    if (u8_at(game, frame.at(0u)) != 0u) {
-        const Ptr<Object_08C72194_buffer> buffer = word(game, stream_part(stream) + 0x78u);
-        const Ptr<Object_08C72194_put_pointer> put_pointer = buffer->f14;
-        const u32 end_pointer = buffer->f18;
-        if (put_pointer < end_pointer) {
-            // The original compares the zero-extended byte with -1 here, which never matches.
-            put_pointer->f0 = character & 0xFFu;
-            buffer->f14 = buffer->f14 + 1u;
-        } else {
-            const u32 answer = call_virtual(game, buffer, 0x34u, {buffer, character & 0xFFu}).v0;
-            if (answer == 0xFFFFFFFFu) set_error(stream_part(stream));
+    catching(game, [&]() {
+        if (u8_at(game, frame.at(0u)) != 0u) {
+            const Ptr<Object_08C72194_buffer> buffer = word(game, stream_part(stream) + 0x78u);
+            const Ptr<Object_08C72194_put_pointer> put_pointer = buffer->f14;
+            const u32 end_pointer = buffer->f18;
+            if (put_pointer < end_pointer) {
+                // The original compares the zero-extended byte with -1 here, which never matches.
+                put_pointer->f0 = character & 0xFFu;
+                buffer->f14 = buffer->f14 + 1u;
+            } else {
+                const u32 answer = call_virtual(game, buffer, 0x34u, {buffer, character & 0xFFu}).v0;
+                if (answer == 0xFFFFFFFFu) set_error(stream_part(stream));
+            }
         }
-    }
+    }, [&](u32 exception) {
+        mark_stream(game, stream, exception);
+    });
     const Ptr<Object_08C72194_part> part = stream_part(word(game, frame.at(4u)));
     if ((part->fC & 0x2000u) != 0u && has_uncaught_exception(game) == 0u) {
         const u32 buffer = word(game, stream_part(word(game, frame.at(4u))) + 0x78u);
@@ -351,9 +358,13 @@ GT_FUNCTION(0x08C7240Cu, write_characters_2, Word, (Game &game, Ptr<u32> self, u
     };
     construct_stream_sentry(game, frame.at(0u), self);
     if (u8_at(game, frame.at(0u)) != 0u) {
-        const u32 target = word(game, part(self) + 0x78u);
-        const u32 answer = call_virtual(game, target, 0x30u, {target, value, key}).v0;
-        if (answer != key) set_error(part(self));
+        catching(game, [&] {
+            const u32 target = word(game, part(self) + 0x78u);
+            const u32 answer = call_virtual(game, target, 0x30u, {target, value, key}).v0;
+            if (answer != key) set_error(part(self));
+        }, [&](u32 exception) {
+            mark_stream(game, self, exception);
+        });
     }
     return finish();
 }
@@ -380,29 +391,34 @@ GT_FUNCTION(0x08C72614u, insert_character_2, Word, (Game &game, Ptr<u32> self, u
     };
     char_slot = character;
     (void)construct_stream_sentry(game, flag_slot, self);
-    if (u8_at(game, flag_slot) != 0u) {
-        const Ptr<Object_08B659B4> record = part(self);
-        const u32 count = record->width;
-        const auto send = [&](u32 piece, u32 kept) {
-            const Ptr<Object_08C72614_p_set_error> target = part(self);
-            const u32 object = target->f78;
-            if (call_virtual(game, object, 0x30u, {object, piece, kept}).v0 != kept) set_error(target);
-            put(game, part(self) + 8u, 0u);
-        };
-        if (static_cast<s32>(count) >= 2) {
-            if (record->has_fill == 0u) {
-                record->fill_char = func_08C5477C(game, record, 0x20u);
-                record->has_fill = 1u;
+    return catching(game, [&]() -> u32 {
+        if (u8_at(game, flag_slot) != 0u) {
+            const Ptr<Object_08B659B4> record = part(self);
+            const u32 count = record->width;
+            const auto send = [&](u32 piece, u32 kept) {
+                const Ptr<Object_08C72614_p_set_error> target = part(self);
+                const u32 object = target->f78;
+                if (call_virtual(game, object, 0x30u, {object, piece, kept}).v0 != kept) set_error(target);
+                put(game, part(self) + 8u, 0u);
+            };
+            if (static_cast<s32>(count) >= 2) {
+                if (record->has_fill == 0u) {
+                    record->fill_char = func_08C5477C(game, record, 0x20u);
+                    record->has_fill = 1u;
+                }
+                Frame piece_frame(game, (count + 0x1Eu) & ~0xFu);
+                const u32 piece = piece_frame.at(0u);
+                (void)write_padded_number(game, record, static_cast<u32>(record->fill_char), piece, &char_slot, count, 1u, 0u);
+                send(piece, count);
+                return finish();
             }
-            Frame piece_frame(game, (count + 0x1Eu) & ~0xFu);
-            const u32 piece = piece_frame.at(0u);
-            (void)write_padded_number(game, record, static_cast<u32>(record->fill_char), piece, &char_slot, count, 1u, 0u);
-            send(piece, count);
-            return finish();
+            send(address_of(char_slot), 1u);
         }
-        send(address_of(char_slot), 1u);
-    }
-    return finish();
+        return finish();
+    }, [&](u32 exception) -> u32 {
+        mark_stream(game, self, exception);
+        return finish();
+    });
 }
 
 GT_FUNCTION(0x08C72BD4u, func_08C72BD4, Word, (Game &game, u32 stream, u32 text)) {

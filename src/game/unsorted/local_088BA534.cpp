@@ -28,42 +28,6 @@ u32 own_unaligned_word(Runtime &rt, u32 address) {
     return u8_at(rt, address) | (u8_at(rt, address + 1u) << 8) | (u8_at(rt, address + 2u) << 16) | (u8_at(rt, address + 3u) << 24);
 }
 
-// buffer's virtual `slot` reads into a 0x18-byte block and the state bits it set are or-ed in.
-u32 stream_extract(Game &game, u32 stream, u32 value, u32 slot) {
-    GT_FRAME(0x40u);
-    GT_LOCAL(u8, local_0, 0u);
-    GT_LOCAL(u32[3], local_4, 4u);
-    GT_LOCAL(u32[2], local_10, 0x10u);
-    forward_locale_digit_step(game, &local_0, stream, 0u);
-    if (local_0 == 0u) {
-        return stream;
-    }
-    local_4[0] = 0u;
-    const u32 base = stream + word(game, word(game, stream) - 0xCu);
-    const u32 buffer = word(game, base + 0x84u);
-    if (buffer == 0u) {
-        high_word_before(game, 0xFFFFFFFFu);
-        return static_cast<u32>(func_08B5A9FC(game));
-    }
-    put(game, frame.at(0x18), word(game, base + 0x78u));
-    local_10[1] = 0xFFFFFFFFu;
-    put(game, frame.at(0x1C), 0xFFFFFFFFu);
-    local_10[0] = 0u;
-    high_word_before(game, 0xFFFFFFFFu);
-    const u32 target = word(game, word(game, buffer) + slot);
-    const GuestResult result = call_pointer(game, target, {buffer, frame.at(0x18), address_of(local_10[0]), base, address_of(local_4[0]), value});
-    local_4[1] = result.v0;
-    local_4[2] = result.v1;
-    put(game, frame.at(0x20), result.v0);
-    put(game, frame.at(0x24), result.v1);
-    const u32 state = local_4[0];
-    if (state != 0u) {
-        const u32 target_stream = stream + word(game, word(game, stream) - 0xCu);
-        Ios_clear(game, target_stream, word(game, target_stream + 0x14u) | state);
-    }
-    return stream;
-}
-
 // `left` when the key is the smaller one or the parent is the header or `force` is set; `copy` is the second member's copy.
 u32 tree_insert(Game &game, u32 tree, u32 force, u32 parent, u32 key, u32 copy) {
     const u32 header = tree + 4u;
@@ -172,19 +136,6 @@ GT_FUNCTION(0x08BFE808u, insert_node_for_find_or_insert, Word, (Game &game, Ptr<
 
 GT_FUNCTION(0x08C25B2Cu, insert_tree_node, Word, (Game &game, Ptr<Object_08BFE808> tree, u32 force, Ptr<Object_08BFE808_2> parent, u32 key)) {
     return tree_insert(game, tree, force, parent, key, 0x08A76ABCu);
-}
-
-// 0x08C576B4 .. 0x08C57F58: the stream extraction with the buffer's virtual slot 0x30 / 0x2C / 0x28 / 0x24 / 0x20 / 0x1C / 0x18 / 0x0C.
-GT_FUNCTION(0x08C577F0u, extract_from_stream, Word, (Game &game, u32 stream, u32 value)) {
-    return stream_extract(game, stream, value, 0x2Cu);
-}
-
-GT_FUNCTION(0x08C57E1Cu, extract_from_stream_2, Word, (Game &game, u32 stream, u32 value)) {
-    return stream_extract(game, stream, value, 0x18u);
-}
-
-GT_FUNCTION(0x08C57F58u, extract_from_stream_3, Word, (Game &game, u32 stream, u32 value)) {
-    return stream_extract(game, stream, value, 0x0Cu);
 }
 
 } // namespace gt::game

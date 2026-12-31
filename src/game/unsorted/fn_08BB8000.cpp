@@ -60,14 +60,26 @@ GT_FUNCTION(0x08BB8080u, func_08BB8080, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CC3200;
 }
 
-// Thunk destructor (this - 0xC): sets the four vtables and frees the object.
-GT_FUNCTION(0x08BB8090u, Class_08CC332C_destroy_from_interior_pointer, Void, (Game &game, u32 interior_pointer)) {
-    const Ptr<Object_08BAC018> self = interior_pointer - 0xCu;
+// Sets the method tables of its bases and frees the object.
+GT_FUNCTION(0x08BB80A8u, Class_08CC32D0_destroy_and_delete, Void, (Game &game, Ptr<Object_08BAC018> self)) {
     self->method_table = methods_08CC2128;
     self->fourth_method_table = methods_08CC2170;
     self->third_method_table = methods_08CC2158;
     self->second_method_table = methods_08CC2140;
     operator_delete(game, self);
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BB8090u, Class_08CC332C_destroy_from_interior_pointer, Void, (Game &game, u32 part)) {
+    Class_08CC32D0_destroy_and_delete(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BB8098u, Class_08CC3318_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC32D0_destroy_and_delete(game, part - 0x8u);
+}
+
+GT_FUNCTION(0x08BB80A0u, Class_08CC3300_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC32D0_destroy_and_delete(game, part - 0x4u);
 }
 
 GT_FUNCTION(0x08BB80DCu, func_08BB80DC, Word, (Game &game, Ptr<Object_088C5BF0_3> self)) {
@@ -96,13 +108,25 @@ GT_FUNCTION(0x08BB8104u, func_08BB8104, Word, (Game &game, u32 self_part, u32 in
     return Class_08CC32D0_copy_point_position(game, self_part + 0xFFFFFFF4u, index, out);
 }
 
-// Thunk destructor (this - 0xC): sets the four vtables.
-GT_FUNCTION(0x08BB810Cu, Class_08CC332C_destroy, Void, (Game &game, u32 interior_pointer)) {
-    const Ptr<Object_08BAC018> self = interior_pointer - 0xCu;
+// Sets the method tables of its bases.
+GT_FUNCTION(0x08BB8124u, Class_08CC32D0_destroy, Void, (Game &game, Ptr<Object_08BAC018> self)) {
     self->method_table = methods_08CC2128;
     self->fourth_method_table = methods_08CC2170;
     self->third_method_table = methods_08CC2158;
     self->second_method_table = methods_08CC2140;
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BB810Cu, Class_08CC332C_destroy, Void, (Game &game, u32 part)) {
+    Class_08CC32D0_destroy(game, part - 0xCu);
+}
+
+GT_FUNCTION(0x08BB8114u, Class_08CC3318_destroy, Void, (Game &game, u32 part)) {
+    Class_08CC32D0_destroy(game, part - 0x8u);
+}
+
+GT_FUNCTION(0x08BB811Cu, Class_08CC3300_destroy, Void, (Game &game, u32 part)) {
+    Class_08CC32D0_destroy(game, part - 0x4u);
 }
 
 GT_FUNCTION(0x08BB8158u, Class_08CC33C0_destroy, Word, (Game &game, Ptr<Object_088C63A8> self)) {
@@ -1527,9 +1551,8 @@ GT_FUNCTION(0x08BBB178u, insert_32_byte_element_copies, Void, (Game &game, Ptr<O
     fill_vector_record_range(game, position, finish, frame.at(0x0Cu));
 }
 
-// Destructor thunk entry (this - 0x18), deleting form: releases the members and frees the object.
-GT_FUNCTION(0x08BBB450u, Class_08CC3FBC_destroy_and_delete, Void, (Game &game, u32 interior_pointer)) {
-    const Ptr<Object_08BA6068> self = interior_pointer - 0x18u;
+// Releases what it holds, sets the method tables of its bases and frees the object.
+GT_FUNCTION(0x08BBB460u, Class_08CC3F68_destroy_and_delete, Void, (Game &game, Ptr<Object_08BA6068> self)) {
     GT_FRAME(0x20u);
     self->method_table = methods_08CC3F68;
     self->secondary_method_table = methods_08CC3FA0;
@@ -1551,9 +1574,17 @@ GT_FUNCTION(0x08BBB450u, Class_08CC3FBC_destroy_and_delete, Void, (Game &game, u
     operator_delete(game, self);
 }
 
-// Destructor thunk entry (this - 0x18): releases the three members and the base.
-GT_FUNCTION(0x08BBB540u, Class_08CC3FBC_destroy, Word, (Game &game, u32 interior_pointer)) {
-    const Ptr<Object_08BA6068> self = interior_pointer - 0x18u;
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BBB450u, Class_08CC3FBC_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC3F68_destroy_and_delete(game, part - 0x18u);
+}
+
+GT_FUNCTION(0x08BBB458u, Class_08CC3FA0_destroy_and_delete, Void, (Game &game, u32 part)) {
+    Class_08CC3F68_destroy_and_delete(game, part - 0x4u);
+}
+
+// Releases what it holds, sets the method tables of its bases.
+GT_FUNCTION(0x08BBB550u, Class_08CC3F68_destroy, Word, (Game &game, Ptr<Object_08BA6068> self)) {
     GT_FRAME(0x20u);
     self->method_table = methods_08CC3F68;
     self->secondary_method_table = methods_08CC3FA0;
@@ -1572,6 +1603,15 @@ GT_FUNCTION(0x08BBB540u, Class_08CC3FBC_destroy, Word, (Game &game, u32 interior
     self->secondary_method_table = methods_08CC4020;
     self->method_table = methods_08CC1730;
     return func_08AF20E8(game, address_of(self->method_table));
+}
+
+// The entries of its other bases: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BBB540u, Class_08CC3FBC_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC3F68_destroy(game, part - 0x18u);
+}
+
+GT_FUNCTION(0x08BBB548u, Class_08CC3FA0_destroy, Word, (Game &game, u32 part)) {
+    return Class_08CC3F68_destroy(game, part - 0x4u);
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.

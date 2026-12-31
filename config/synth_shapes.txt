@@ -6705,3 +6705,9 @@
 0x08C2B298 reg:a0=obj:o reg:a1=obj:b+0x4 reg:a2=obj:o+0x20 obj:o=struct:64 field:+0x0=obj:b field:+0x4=obj:b+0xC field:+0x8=obj:b+0x20 field:+0x20=obj:f rest=word:0 obj:b=struct:64 field:+0x0=obj:e field:+0x4=obj:f field:+0x8=obj:e rest=word:0 obj:e=struct:64 field:+0x0=obj:v rest=int:1..3 obj:f=struct:64 field:+0x0=obj:v rest=int:1..3 obj:v=struct:256 rest=word:0x08894B60
 # a vector of three counted pointers with room for more, inserting in the middle: the elements after it move up one.
 0x08C3548C reg:a0=obj:o reg:a1=obj:b+0x4 reg:a2=obj:o+0x20 obj:o=struct:64 field:+0x0=obj:b field:+0x4=obj:b+0xC field:+0x8=obj:b+0x20 field:+0x20=obj:f rest=word:0 obj:b=struct:64 field:+0x0=obj:e field:+0x4=obj:f field:+0x8=obj:e rest=word:0 obj:e=struct:64 field:+0x0=obj:v rest=int:1..3 obj:f=struct:64 field:+0x0=obj:v rest=int:1..3 obj:v=struct:256 rest=word:0x08894B60
+# 0x08BB88FC: a0 to a1 are bytes, filled with the low byte of the word at a2 (its loop starts before its entry, at 08BB88F4).
+0x08BB88FC reg:a0=obj:b reg:a1=obj:b+0x1C reg:a2=obj:s obj:b=struct:64 rest=int:0..65535 obj:s=struct:16 field:+0x0=int:0..65535
+# 0x08BF9F3C: two runs of (object, order) pairs, merged by the word +0x134 of the object and then by the order.
+0x08BF9F3C reg:a0=obj:a reg:a1=obj:a+0x18 reg:a2=obj:b reg:a3=obj:b+0x10 obj:a=struct:64 field:+0x0=obj:x field:+0x4=int:0..3 field:+0x8=obj:y field:+0xC=int:0..3 field:+0x10=obj:x field:+0x14=int:0..3 obj:b=struct:64 field:+0x0=obj:y field:+0x4=int:0..3 field:+0x8=obj:x field:+0xC=int:0..3 obj:x=struct:512 field:+0x134=int:0..2 obj:y=struct:512 field:+0x134=int:0..2
+# 0x08B35ED0: a string that starts in the middle of a word (a jump into the middle of its masks); the character is not in the first word.
+0x08B35ED0 reg:a0=obj:s+0x1 obj:s=struct:32 field:+0x0=bytes:abcdefghijklmnop rest=int:0..65535

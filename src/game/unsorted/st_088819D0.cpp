@@ -142,7 +142,7 @@ GT_FUNCTION(0x08883E74u, start_named_item_once, Word, (Game &game, Ptr<Object_08
     libc_strncpy(game, text, name, 8u);
     put8(game, frame.at(0x18u), 0u);
     u32 width = 0u;
-    if (static_cast<u32>(libc_strcasecmp(game, text, text_08CA0634)) == 0u) {
+    if (libc_strcasecmp(game, text, text_08CA0634) == 0u) {
         libc_strcpy(game, text, name + 8u);
         width = func_08B77BFC(game, text);
         name = get_or_insert_string_by_key(game, owner, width);
@@ -299,7 +299,7 @@ GT_FUNCTION(0x0888531Cu, find_archive_entry_by_name, Void, (Game &game, Ptr<Obje
         do {
             const Ptr<Object_0888531C_node> node = find_entry_by_id_3(game, self->container.f8[0u], header->entry_ids[index]);
             ++index;
-            if (node != 0u && static_cast<u32>(libc_strcasecmp(game, node->name, wanted->string_data)) == 0u) {
+            if (node != 0u && libc_strcasecmp(game, node->name, wanted->string_data) == 0u) {
                 put(game, self + 0x18Cu, node);
                 break;
             }

@@ -26,7 +26,11 @@ from pathlib import Path
 _FUNCTION = re.compile(r"^(?:(?:\[\[maybe_unused\]\] )?void func_([0-9A-F]{8})\(|GT_FUNCTION\(0x([0-9A-F]{8})u,)", re.MULTILINE)
 _LITERAL = re.compile(r"\b0x([0-9A-Fa-f]+)u?\b")
 # gt::throw_call(frame, ctx, TARGET, RETURN_ADDRESS, ...): TARGET a literal or a `constexpr u32` name.
-_THROW = re.compile(r"\bthrow_call\(\s*\w+\s*,\s*ctx\s*,\s*(\w+)\s*,\s*0x([0-9A-Fa-f]+)u?\s*,")
+_THROW = re.compile(r"\bthrow_call\(\s*\w+\s*,\s*(?:game\.)?ctx\s*,\s*(\w+)\s*,\s*0x([0-9A-Fa-f]+)u?\s*,")
+_UNWINDER = {"kUnwinderRaise": 0x08B758A4, "kUnwinderRaiseAgain": 0x08B75B04}  # host/game_exception.hpp
+# gt::until_jump(game, PLACE, RETURN_ADDRESS, ...) stands for the original's call of setjmp, gt::jump_out(game, frame, PLACE, CODE, RETURN_ADDRESS) for longjmp.
+_JUMPS = ((re.compile(r"\buntil_jump\([^;{]*?,\s*0x([0-9A-Fa-f]+)u?\s*,\s*\["), 0x08B7B2E4),
+          (re.compile(r"\bjump_out\([^;{]*?,\s*0x([0-9A-Fa-f]+)u?\s*\)"), 0x08B7B34C))
 _CONSTANT = re.compile(r"\bconstexpr\s+(?:u32|std::uint32_t)\s+(\w+)\s*=\s*0x([0-9A-Fa-f]+)u?\s*;")
 _JAL = re.compile(r"^\s*([0-9A-F]{8}):\s+[0-9A-F]{8}\s+jal\s.*->\s*func_([0-9A-F]{8})")
 
@@ -88,13 +92,16 @@ def pair_values(lines: Sequence[str]) -> set[int]:
 
 
 def throw_calls(source: str) -> dict[int, list[tuple[int | None, int]]]:
-    """Runtime address of each body -> (target, return address) of its `throw_call`s."""
-    constants = {name: int(value, 16) for name, value in _CONSTANT.findall(source)}
+    """Runtime address of each body -> (target, return address) of its `throw_call`s and of its jumps."""
+    constants = _UNWINDER | {name: int(value, 16) for name, value in _CONSTANT.findall(source)}
     found: dict[int, list[tuple[int | None, int]]] = {}
     starts = [(m.end(), int(m[1] or m[2], 16)) for m in _FUNCTION.finditer(source)]
     for start, address in starts:
         end = source.find("\n}\n", start)
-        for target, returns in _THROW.findall(strip_comments(source[start:end if end >= 0 else len(source)])):
+        body = strip_comments(source[start:end if end >= 0 else len(source)])
+        for pattern, goes_to in _JUMPS:
+            found.setdefault(address, []).extend((goes_to, int(returns, 16)) for returns in pattern.findall(body))
+        for target, returns in _THROW.findall(body):
             goes_to = int(target.rstrip("u"), 16) if target.startswith("0x") else constants.get(target)
             found.setdefault(address, []).append((goes_to, int(returns, 16)))
     return found

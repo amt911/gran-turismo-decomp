@@ -1118,7 +1118,7 @@ GT_FUNCTION(0x08ABE2ACu, format_number_with_commas, Word, (Game &game, u32 low, 
         } while (more);
         start = next + 1u;
     }
-    return static_cast<u32>(libc_strncpy(game, buffer, frame.at(0u) + start, size));
+    return libc_strncpy(game, buffer, frame.at(0u) + start, size);
 }
 
 // format_money_string(value (64-bit in a0/a1), text, size): writes value in decimal with thousands separators into text
@@ -1128,7 +1128,7 @@ GT_FUNCTION(0x08ABE2ACu, format_number_with_commas, Word, (Game &game, u32 low, 
 GT_FUNCTION(0x08ABE53Cu, format_money_string, Word, (Game &game, u32 low, u32 high, Ptr<u8> text, u32 size)) {
     GT_FRAME(0xB0u);
     if (signed_of(high) < 0 || (high == 0u && low == 0u)) {
-        return static_cast<u32>(libc_strncpy(game, text, text_08CB4684, size));
+        return libc_strncpy(game, text, text_08CB4684, size);
     }
     const Ptr<u8> unit = get_game_region_code(game);
     const u32 differs = gt_libc_strcmp(game, unit, text_08CB4688);
@@ -1182,7 +1182,7 @@ GT_FUNCTION(0x08ABE53Cu, format_money_string, Word, (Game &game, u32 low, u32 hi
         }
         start = out + 1u;
     }
-    return static_cast<u32>(libc_strncpy(game, text, frame.at(0x40u + start), size));
+    return libc_strncpy(game, text, frame.at(0x40u + start), size);
 }
 
 // Formats the unpacked form of a 64-bit value (first, second) into buffer: a signed half and five bytes (looks like a date and time),

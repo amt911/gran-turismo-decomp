@@ -5,6 +5,7 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B3.hpp"
+#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
@@ -14,6 +15,7 @@
 #include "gt/functions/08C1.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -103,6 +105,8 @@ u32 build_chain(Game &game, u32 object, u32 first_arg, u32 second_arg, u32 flag_
     put(game, object + 4u, flag);
     put(game, object, methods_08CDB7F0);
     put(game, object + 8u, 0u);
+    const OnException base([&] { func_08B5C280(game, object); });
+    const OnException name([&] { if (word(game, object + 0x10u) != 0u) operator_delete_array(game, word(game, object + 0x10u)); });
     {
         const u32 result = gt_libc_strlen(game, second_arg);
         answer = result;

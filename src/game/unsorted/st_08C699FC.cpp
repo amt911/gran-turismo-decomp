@@ -10,6 +10,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -136,7 +137,10 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
         created->f24 = 0u;
         created->f25 = 0u;
         created->owns_buffers = 0u;
-        func_08C661C4(game, created, locale);
+        {
+            const OnException unfinished([&] { delete_unfinished(game, created); });
+            func_08C661C4(game, created, locale);
+        }
         install_slot_entry(game, word(game, end_slot[10]), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = cache_slot->cache;
     }
@@ -196,6 +200,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     // The digits, with the separator positions collected and an overflow guard.
     const u32 length = end_slot[8] == 16u ? 0x16u : end_slot[8];
     put(game, grouping, table_shared_empty_string);  // the shared empty string
+    const OnException leave([&] { leave_characters(game, grouping); });
     if (cache->sign_flag != 0u) reserve_string_capacity_2(game, grouping, 0x20u);
     end_slot[3] = end_slot[7] != 0u ? 0x80000000u : 0x7FFFFFFFu;
     const u32 base = end_slot[8];

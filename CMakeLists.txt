@@ -20,7 +20,9 @@ set(GT_LCS_HOST_DIR "${GT_FRAMEWORK_DIR}/lcs/host")
 if(NOT EXISTS "${GT_FRAMEWORK_DIR}/src/runtime.cpp")
     message(FATAL_ERROR "Recompiler framework missing: run tools/setup.sh")
 endif()
-if(NOT EXISTS "${GT_GENERATED_DIR}/generated_registry.cpp")
+# OFF: the game with our functions only, for playing. The comparison with the original (--decomp off|diff, the gate) needs it ON.
+option(GT_RECOMPILED "The game's original code, recompiled, inside the program" ON)
+if(GT_RECOMPILED AND NOT EXISTS "${GT_GENERATED_DIR}/generated_registry.cpp")
     message(FATAL_ERROR "Generated code missing: run `.venv/bin/python -m tools.recomp` (after tools.extract)")
 endif()
 
@@ -64,11 +66,19 @@ add_library(psprecomp_core STATIC
 )
 target_include_directories(psprecomp_core PUBLIC "${GT_FRAMEWORK_DIR}/include")
 
-file(GLOB GT_GENERATED_SOURCES CONFIGURE_DEPENDS "${GT_GENERATED_DIR}/*.cpp")
-add_library(gt_generated STATIC ${GT_GENERATED_SOURCES})
-target_include_directories(gt_generated PRIVATE "${GT_GENERATED_DIR}")
-target_link_libraries(gt_generated PUBLIC psprecomp_core)
-target_compile_options(gt_generated PRIVATE ${GT_GENERATED_OPT} -w)
+if(GT_RECOMPILED)
+    file(GLOB GT_GENERATED_SOURCES CONFIGURE_DEPENDS "${GT_GENERATED_DIR}/*.cpp")
+    add_library(gt_generated STATIC ${GT_GENERATED_SOURCES})
+    target_include_directories(gt_generated PRIVATE "${GT_GENERATED_DIR}")
+    target_link_libraries(gt_generated PUBLIC psprecomp_core)
+    target_compile_options(gt_generated PRIVATE ${GT_GENERATED_OPT} -w)
+    set(GT_FUNCTIONS gt_generated)
+else()
+    add_library(gt_own_functions STATIC host/own_functions.cpp)  # in its place: what the dispatcher finds at each address
+    target_include_directories(gt_own_functions PRIVATE host include)
+    target_link_libraries(gt_own_functions PUBLIC psprecomp_core)
+    set(GT_FUNCTIONS gt_own_functions)
+endif()
 
 # The original's additions, subtractions and products wrap (MIPS `addu`, `mult`), and the decompiled code writes some of
 # them with signed numbers. Without this an overflow is undefined and clang drops the loop test or the range check after it
@@ -182,8 +192,14 @@ add_dependencies(gt_platform gt_kirk_slot_keys)
 # PSP fonts fetched by tools/setup.sh (never committed): where host/platform/fonts.cpp looks for them.
 target_compile_definitions(gt_platform PRIVATE
     GT_DEFAULT_FONT_DIR="${CMAKE_SOURCE_DIR}/tools/src/ppsspp-fonts/assets/flash0/font")
+add_library(gt_main_obj OBJECT host/main.cpp)  # apart: a test has a main of its own
+target_include_directories(gt_main_obj PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
+target_link_libraries(gt_main_obj PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
+add_dependencies(gt_main_obj gt_kirk_slot_keys)
+if(NOT GT_RECOMPILED)
+    target_compile_definitions(gt_main_obj PRIVATE GT_WITHOUT_RECOMPILED)
+endif()
 add_library(gt_host_objs OBJECT
-    host/main.cpp
     host/diff_harness.cpp
     host/type_notes.cpp
     host/synth_case.cpp
@@ -192,6 +208,7 @@ add_library(gt_host_objs OBJECT
     host/unwind_input.cpp
     host/terminal_stop.cpp
     host/diff_compare.cpp
+    host/known_difference.cpp
     host/probes.cpp
     host/direct_call.cpp
     host/guest_call.cpp
@@ -234,9 +251,9 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
-add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
+add_executable(gt_native $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
-target_link_libraries(gt_native PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
+target_link_libraries(gt_native PRIVATE ${GT_FUNCTIONS} psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
 # gt_play: the same game with lcs-recomp's real host backends (SDL2 window and input, audio output,
 # Vulkan GE backend), compiled from the pinned checkout (MIT, not vendored), plus our hooks for what
@@ -278,7 +295,7 @@ if(GT_PLAY)
         COMMENT "Packing host menu font"
         VERBATIM)
     add_executable(gt_play
-        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs>
+        $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs>
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
@@ -342,7 +359,7 @@ if(GT_PLAY)
     endif()
     target_include_directories(gt_play BEFORE PRIVATE "${GT_PLAY_GENERATED}")
     target_include_directories(gt_play PRIVATE host "${GT_LCS_HOST_DIR}")
-    target_link_libraries(gt_play PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
+    target_link_libraries(gt_play PRIVATE ${GT_FUNCTIONS} psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
                           PkgConfig::VULKAN Threads::Threads ${CMAKE_DL_LIBS})
     # The user's settings live in build/gt_play.ini: copy the template only when there is none, so a reconfigure or a
     # pull that changes config/gt_play.ini doesn't wipe them (keys an older copy lacks take the program's defaults).
@@ -422,6 +439,9 @@ add_executable(unwind_input_tests host/tests/unwind_input_test.cpp host/unwind_i
 target_include_directories(unwind_input_tests PRIVATE host)
 add_test(NAME unwind_input COMMAND unwind_input_tests)
 
+add_executable(known_difference_tests host/tests/known_difference_test.cpp host/known_difference.cpp)
+target_include_directories(known_difference_tests PRIVATE host)
+add_test(NAME known_difference COMMAND known_difference_tests)
 add_executable(terminal_stop_tests host/tests/terminal_stop_test.cpp host/terminal_stop.cpp)
 target_include_directories(terminal_stop_tests PRIVATE host)
 add_test(NAME terminal_stop COMMAND terminal_stop_tests)
@@ -570,6 +590,27 @@ add_executable(guest_call_tests host/tests/guest_call_test.cpp host/guest_call.c
 target_include_directories(guest_call_tests PRIVATE host include)
 target_link_libraries(guest_call_tests PRIVATE psprecomp_core)
 add_test(NAME guest_call COMMAND guest_call_tests)
+# A jump out of the calls that a function is inside of (setjmp and longjmp in the original).
+add_executable(jump_out_tests host/tests/jump_out_test.cpp host/guest_call.cpp host/direct_call.cpp host/kernel_isolation.cpp)
+target_include_directories(jump_out_tests PRIVATE host include)
+target_link_libraries(jump_out_tests PRIVATE psprecomp_core)
+add_test(NAME jump_out COMMAND jump_out_tests)
+add_executable(game_exception_tests host/tests/game_exception_test.cpp host/guest_call.cpp host/direct_call.cpp host/kernel_isolation.cpp)
+target_include_directories(game_exception_tests PRIVATE host include)
+target_link_libraries(game_exception_tests PRIVATE psprecomp_core)
+add_test(NAME game_exception COMMAND game_exception_tests)
+# The handlers of the C++ library's streams, with the whole game linked: they call each other. Not with plain memory: there the functions' variables need the
+# stacks of the game's threads.
+if(GT_RECOMPILED AND NOT GT_PLAIN_MEMORY)
+    add_executable(stream_failures_tests host/tests/stream_failures_test.cpp $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
+    target_include_directories(stream_failures_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+    target_link_libraries(stream_failures_tests PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
+    add_test(NAME stream_failures COMMAND stream_failures_tests)
+endif()
+add_executable(inflate_streams_tests host/tests/inflate_streams_test.cpp src/game/unsorted/inflate_streams.cpp host/guest_call.cpp host/direct_call.cpp host/kernel_isolation.cpp)
+target_include_directories(inflate_streams_tests PRIVATE host include)
+target_link_libraries(inflate_streams_tests PRIVATE psprecomp_core)
+add_test(NAME inflate_streams COMMAND inflate_streams_tests)
 # The PSP's addresses in this process, at 0 and with a base.
 foreach(place at_zero based)
     add_executable(game_window_${place}_tests host/tests/game_window_test.cpp host/game_window.cpp)
@@ -641,6 +682,16 @@ foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "
         set_tests_properties(typed_memory_wrong_${number} PROPERTIES PASS_REGULAR_EXPRESSION "${message}")
     endif()
 endforeach()
+add_executable(own_functions_tests host/tests/own_functions_test.cpp host/own_functions.cpp)
+target_include_directories(own_functions_tests PRIVATE host include)
+target_link_libraries(own_functions_tests PRIVATE psprecomp_core)
+add_test(NAME own_functions COMMAND own_functions_tests)
+if(NOT GT_RECOMPILED)  # there is nothing to run or to compare with
+    foreach(mode off diff)
+        add_test(NAME without_recompiled_refuses_${mode} COMMAND gt_native --decomp ${mode})
+        set_tests_properties(without_recompiled_refuses_${mode} PROPERTIES PASS_REGULAR_EXPRESSION "this build has no recompiled code")
+    endforeach()
+endif()
 add_executable(direct_call_tests host/tests/direct_call_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
 target_include_directories(direct_call_tests PRIVATE host include)
 target_link_libraries(direct_call_tests PRIVATE psprecomp_core)

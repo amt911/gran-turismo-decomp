@@ -17,9 +17,12 @@ constexpr std::uint32_t kCallReturnSentinel = 0x0BADC0D8u;
 constexpr std::uint32_t kCallReturns = 0x0BAE0000u, kMostCalls = 0x4000u;
 
 // Where the thread that runs is in its calls. Who gives the turn to another thread keeps it (platform/scheduler.cpp).
+struct Landing;
 struct CallPlace {
     psprecomp::AllegrexContext *registers{};  // of the innermost call by address
     std::uint32_t depth{};                    // how many of those are inside each other
+    const Landing *landing{};                 // the innermost function that waits for a jump out of what it called (jump_out.hpp)
+    bool caught{};                            // some function on the way catches what the game throws (game_exception.hpp)
 };
 extern CallPlace call_place;
 
@@ -29,6 +32,11 @@ extern bool counted_from_outside;  // the call that is counted now goes on from 
 extern bool called_from_outside;   // and so does the next call by address, when it returns
 extern bool call_counted;  // the next one is counted already
 extern bool turn_lost_in_count;  // the last one cost this thread the turn
+
+// For a case of the gate whose function copies words of the stack that nobody wrote (known_difference.hpp): the calls at this depth find the room below them
+// filled with a pattern. 0: none.
+extern std::uint32_t depth_with_filled_stack;
+inline constexpr std::uint32_t kFilledStack = 0x2000u;
 
 // Runs the guest function at `address` as a nested call and returns its v0. Arguments go in
 // a0-a3, t0-t3 (EABI); the callee's stack frame goes below the caller's sp. Everything else starts
@@ -60,6 +68,16 @@ inline void run_decompiled(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 struct JumpedOut {
     std::uint32_t depth;
     psprecomp::AllegrexContext registers;
+};
+
+// A decompiled function that waits for a jump: the block that the original's setjmp fills, and where its longjmp goes on.
+struct Landing {
+    std::uint32_t place, return_address, stack;
+    const Landing *outer;
+};
+// Thrown by the jump, ours (gt::jump_out) or the game's longjmp, which call_guest sees arrive.
+struct JumpedTo {
+    std::uint32_t place, code;
 };
 
 // The same for callees with float arguments ($f12, $f13, ...) and a float result ($f0).

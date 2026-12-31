@@ -459,6 +459,20 @@ def test_function_words_and_relocations_are_cut_out_of_the_text_section():
     assert relocs == {0: fm.R_MIPS_HI16, 1: fm.R_MIPS_LO16, 5: fm.R_MIPS_26}
 
 
+def test_the_words_of_init_and_fini_come_from_their_own_sections():
+    image = fm.TextImage(0x28, pack(JR_RA, NOP), {}, [0], [(0, pack(NOP, JR_RA, NOP))])
+    assert image.function(0, 12) == ([NOP, JR_RA, NOP], {})
+    assert image.function(0x28, 8) == ([JR_RA, NOP], {})
+
+
+def test_an_elf_with_an_init_section_keeps_it(monkeypatch):
+    elf = build_elf(pack(JR_RA, NOP), struct.pack("<II", 0x28, 5))
+    text = next(s for name, s in fm._sections(elf) if name == b".text")
+    init = (0, 1, 6, 0, text[4] + 4, 4)
+    monkeypatch.setattr(fm, "_sections", lambda raw, real=fm._sections: [*real(raw), (b".init", init)])
+    assert fm.TextImage.from_elf(elf).others == [(0, pack(NOP))]
+
+
 def test_main_lists_members_with_their_values(tmp_path: Path, capsys):
     words = {0x28: pair_member(0x4D8500, 0x300), 0x4C: pair_member(0x4D8600, 0x400)}
     text = pack(*words[0x28], *words[0x4C])

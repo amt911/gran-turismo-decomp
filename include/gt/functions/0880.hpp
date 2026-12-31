@@ -10,6 +10,7 @@ namespace gt::game {
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
+GT_DECLARE(0x08804000u, program_init, Void, (Game &game), (game))
 GT_DECLARE(0x08804028u, run_static_constructors_once, Word, (Game &game), (game))
 GT_DECLARE(0x088040ACu, register_exception_frames, Word, (Game &game), (game))
 GT_DECLARE(0x0880410Cu, create_and_start_thread, Word, (Game &game, u32 first, u32 second), (game, first, second))
@@ -342,7 +343,7 @@ GT_DECLARE(0x0880F470u, mRaceDisplayFace_se_volume, Word, (Game &game, u32 out, 
 GT_DECLARE(0x0880F55Cu, mRaceDisplayFace_destroy_2, Word, (Game &game, Ptr<mRaceDisplayFace> self), (game, self))
 GT_DECLARE(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceDisplayFace> self), (game, self))
 GT_DECLARE(0x0880F634u, mRaceDisplayFace_destroy_and_free, Void, (Game &game, Ptr<mRaceDisplayFace> self), (game, self))
-GT_DECLARE(0x0880F6B0u, enter_race_display_mode_one, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other), (game, self, other))
+GT_DECLARE(0x0880F6B0u, enter_race_display_mode_one, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> other, u32 a2), (game, self, other, a2))
 GT_DECLARE(0x0880F7E0u, enter_race_display_high_mode, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880F6B0_1> source), (game, self, source))
 GT_DECLARE(0x0880FA20u, mRaceDisplayFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self), (game, self))
 GT_DECLARE(0x0880FBF4u, mRaceDisplayFace_fill_class, Word, (Game &game), (game))

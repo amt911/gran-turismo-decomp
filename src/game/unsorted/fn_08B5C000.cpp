@@ -16,6 +16,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -167,13 +168,19 @@ GT_FUNCTION(0x08B5C2B0u, LocaleId_index_of, Word, (Game &game, Ptr<Object_08B5C2
 // Releases the two owner tables and their entries, then the six member slots, and hands the remaining member block on.
 GT_FUNCTION(0x08B5CA20u, release_tables_and_strings, Void, (Game &game, Ptr<Object_08B5CA20> self)) {
     GT_FRAME(0x10u);
+    const OnException nothing_leaves([&] { func_08B6459C(game); });
     const auto release_entries = [&](u32 table_offset) {
         u32 index = 0u;
         while (index < self->f8) {
             const Ptr<Object_08B5CA20_entry> entry = word(game, word(game, self + table_offset) + (index << 2));
             if (entry != 0u) {
                 if (exchange_and_add(game, address_of(entry->f4), 0xFFFFFFFFu) == 1u) {
-                    call_virtual(game, entry, 4u, {entry});
+                    catching(game, [&] {
+                        call_virtual(game, entry, 4u, {entry});
+                    }, [&](u32 exception) {
+                        begin_catch(game, exception);
+                        end_catch(game);
+                    });
                 }
             }
             ++index;
@@ -1067,64 +1074,8 @@ GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> 
             buffer->f8 = buffer->f8 + 1u;
         }
     };
-    for (;;) {
-        if (current == 0xFFFFFFFFu) {
-            finish = 2u;
-            break;
-        }
-        if (delimiter_byte == current) {
-            take_delimiter();
-            finish = 0u;
-            break;
-        }
-        const Ptr<Object_08B5F7EC_at_> start = buffer->f8;
-        const u32 available = buffer->fC - start;
-        const u32 budget = 0x3FFFFFFCu - consumed;
-        const u32 chunk = static_cast<s32>(budget) < static_cast<s32>(available) ? budget : available;
-        if (static_cast<s32>(chunk) < 2) {
-            // Fewer than two bytes left in the window: append the current character, then pull the next one.
-            const Ptr<u8> data = out->f0;
-            const u32 size = word(game, data - 0xCu);
-            const u32 capacity = word(game, data - 8u);
-            const u32 grown = size + 1u;
-            if (capacity < grown || static_cast<s32>(word(game, data - 4u)) > 0)
-                reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(out), grown);
-            const Ptr<u8> held = out->f0;
-            put8(game, held + word(game, held - 0xCu), static_cast<u8>(current));
-            const Ptr<u8> base = out->f0;
-            put(game, base - 4u, 0u);
-            put(game, base - 0xCu, grown);
-            base[grown] = u8(terminator);
-            ++consumed;
-            const Ptr<Object_08B5F7EC_at_> next = buffer->f8;  // read again: the append may have changed it
-            if (next < buffer->fC) {
-                const u32 byte = next->f0;
-                buffer->f8 = next + 1u;
-                if (byte + 1u == 0u) {
-                    current = 0xFFFFFFFFu;
-                } else {
-                    current = window_empty() ? read_advance() : u32(buffer->f8->f0);
-                }
-            } else {
-                const u32 peeked = fill_peek();
-                if (peeked == 0xFFFFFFFFu) {
-                    current = 0xFFFFFFFFu;
-                } else {
-                    current = window_empty() ? read_advance() : u32(buffer->f8->f0);
-                }
-            }
-        } else {
-            // 0x08B79998 takes the sign-extended character and 0x08C75AF8 appends the run before the delimiter.
-            const u32 found = find_byte_in_memory(game, address_of(start->f0), delimiter, chunk);
-            const Ptr<Object_08B5F7EC_at_> from = buffer->f8;
-            const u32 taken = found != 0u ? found - from : chunk;
-            func_08C75AF8(game, out, from, taken);
-            consumed += taken;
-            const Ptr<Object_08B5F7EC_at_> at = buffer->f8 + taken;
-            buffer->f8 = at;
-            current = at < buffer->fC ? u32(at->f0) : read_advance();
-        }
-        if (0x3FFFFFFBu < consumed) {  // out of budget: the end marker, the delimiter or a line too long
+    catching(game, [&] {
+        for (;;) {
             if (current == 0xFFFFFFFFu) {
                 finish = 2u;
                 break;
@@ -1134,10 +1085,70 @@ GT_FUNCTION(0x08B5F7ECu, read_line_until_delimiter, Word, (Game &game, Ptr<u32> 
                 finish = 0u;
                 break;
             }
-            finish = 4u;
-            break;
+            const Ptr<Object_08B5F7EC_at_> start = buffer->f8;
+            const u32 available = buffer->fC - start;
+            const u32 budget = 0x3FFFFFFCu - consumed;
+            const u32 chunk = static_cast<s32>(budget) < static_cast<s32>(available) ? budget : available;
+            if (static_cast<s32>(chunk) < 2) {
+                // Fewer than two bytes left in the window: append the current character, then pull the next one.
+                const Ptr<u8> data = out->f0;
+                const u32 size = word(game, data - 0xCu);
+                const u32 capacity = word(game, data - 8u);
+                const u32 grown = size + 1u;
+                if (capacity < grown || static_cast<s32>(word(game, data - 4u)) > 0)
+                    reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(out), grown);
+                const Ptr<u8> held = out->f0;
+                put8(game, held + word(game, held - 0xCu), static_cast<u8>(current));
+                const Ptr<u8> base = out->f0;
+                put(game, base - 4u, 0u);
+                put(game, base - 0xCu, grown);
+                base[grown] = u8(terminator);
+                ++consumed;
+                const Ptr<Object_08B5F7EC_at_> next = buffer->f8;  // read again: the append may have changed it
+                if (next < buffer->fC) {
+                    const u32 byte = next->f0;
+                    buffer->f8 = next + 1u;
+                    if (byte + 1u == 0u) {
+                        current = 0xFFFFFFFFu;
+                    } else {
+                        current = window_empty() ? read_advance() : u32(buffer->f8->f0);
+                    }
+                } else {
+                    const u32 peeked = fill_peek();
+                    if (peeked == 0xFFFFFFFFu) {
+                        current = 0xFFFFFFFFu;
+                    } else {
+                        current = window_empty() ? read_advance() : u32(buffer->f8->f0);
+                    }
+                }
+            } else {
+                // 0x08B79998 takes the sign-extended character and 0x08C75AF8 appends the run before the delimiter.
+                const u32 found = find_byte_in_memory(game, address_of(start->f0), delimiter, chunk);
+                const Ptr<Object_08B5F7EC_at_> from = buffer->f8;
+                const u32 taken = found != 0u ? found - from : chunk;
+                func_08C75AF8(game, out, from, taken);
+                consumed += taken;
+                const Ptr<Object_08B5F7EC_at_> at = buffer->f8 + taken;
+                buffer->f8 = at;
+                current = at < buffer->fC ? u32(at->f0) : read_advance();
+            }
+            if (0x3FFFFFFBu < consumed) {  // out of budget: the end marker, the delimiter or a line too long
+                if (current == 0xFFFFFFFFu) {
+                    finish = 2u;
+                    break;
+                }
+                if (delimiter_byte == current) {
+                    take_delimiter();
+                    finish = 0u;
+                    break;
+                }
+                finish = 4u;
+                break;
+            }
         }
-    }
+    }, [&](u32 exception) {
+        mark_stream(game, stream, exception);
+    });
     if (consumed == 0u) finish |= 4u;
     if (finish != 0u) {
         const Ptr<Object_08B5F7EC_base_v3> base = stream + word(game, *stream - 0xCu);

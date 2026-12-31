@@ -248,6 +248,20 @@ cualquier otro sitio. Solo está probado en Linux: ni en Windows ni en Android.
 La primera compilación prepara las cabeceras del juego una sola vez (`GT_PRECOMPILED_HEADERS`, activado con clang; ocupa unos 450 MB en cada carpeta de
 compilación).
 
+## 5e. Sin código recompilado (opcional)
+
+El juego solo con las funciones de `src/`: no lleva dentro el código original traducido por el recompilador (el paso 3 no hace falta), y se compila en
+mucho menos tiempo.
+
+```bash
+cmake -B build-own -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DGT_RECOMPILED=OFF
+nice ninja -C build-own -j8
+build-own/gt_native --max-seconds 60
+```
+
+- Si el juego llega a una función que nadie ha escrito, se para y dice su dirección y quién la llamó.
+- `--decomp off` y `--decomp diff` no existen ahí: no hay original con el que comparar. Las pruebas diferenciales siguen siendo las del `build` normal.
+
 ## 6. Comparar con el juego original en PPSSPP
 
 La referencia se graba una vez (30 s, ~190 MB de log; va a disco, no a `/tmp`, que aquí está en RAM):

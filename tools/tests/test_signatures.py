@@ -216,6 +216,13 @@ def test_an_open_function_returns_nothing_when_a_path_does_not_set_the_result():
     assert table[LOAD_BASE] == Signature(LOAD_BASE, "void", 1, 0, 1, 0, "-", False)
 
 
+def test_the_registered_functions_outside_the_code_section_take_and_give_nothing():
+    image = TextImage(0x28, struct.pack("<2I", JR_RA, NOP), {}, [0])
+    table = signatures(image, {0: 0x28, 0x28: 8, 0x9000: 8}, {LOAD_BASE: "Void"}, set())
+    assert table[LOAD_BASE] == Signature(LOAD_BASE, "void", 0, 0, 0, 0, "-", True)  # .init
+    assert LOAD_BASE + 0x9000 not in table  # an import stub
+
+
 def test_an_address_in_data_or_built_in_code_leaves_the_callers_open():
     def table(stored, extra=()):
         words = [jal(LOAD_BASE + 16), NOP, JR_RA, NOP, JR_RA, addu(V, ZERO, ZERO), *extra]

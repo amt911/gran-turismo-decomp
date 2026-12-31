@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B17240u, set_field_and_run_locked, Void, (Game &game, Ptr<Object
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, &g_recursive_lock);
         self->f10 = data_08D51100;
-        func_08B181E0(game, self);
+        inflate_file(game, self);
     }
     RecursiveLock_release(game, &g_recursive_lock);
 }

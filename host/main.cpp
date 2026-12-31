@@ -11,6 +11,7 @@
 #include "game_window.hpp"
 #include "import_lists.hpp"
 #include "lcs_profile.hpp"
+#include "own_functions.hpp"
 #include "platform/modules.hpp"
 #include "platform/scheduler.hpp"
 #include "platform/turns.hpp"
@@ -53,7 +54,11 @@ struct Options {
     double max_seconds = 0.0;
     std::filesystem::path trace;  // import-call trace for tools/trace_compare.py; empty = off
     std::uint64_t trace_limit = 200'000u;  // lines written; later calls are only counted
+#ifdef GT_WITHOUT_RECOMPILED
+    gt::DecompMode decomp = gt::DecompMode::On;   // there is nothing else to run
+#else
     gt::DecompMode decomp = gt::DecompMode::Off;  // --decomp off|on|diff (docs/agents/decomp-workflow.md)
+#endif
     unsigned decomp_cases = 32u;                   // diff cases per decompiled function
     std::uint32_t memory_mb = 32u;  // --memory 32|64: the PSP's main memory, or what the later models had; the game's heap takes what is free
 };
@@ -151,6 +156,9 @@ int main(int argc, char **argv) {
     std::optional<gt::GameWindow> window;  // until the end: the reports below look at the stacks in it
 #endif
     try {
+#ifdef GT_WITHOUT_RECOMPILED
+        if (options.decomp != gt::DecompMode::On) throw std::runtime_error("this build has no recompiled code: only --decomp on");
+#endif
         auto elf = psprecomp::Elf32Image::from_file(options.elf);
 #ifdef GT_PLAIN_MEMORY
         // The comparison runs copies of the process (fork), and the copies would share this memory.
@@ -170,8 +178,16 @@ int main(int argc, char **argv) {
         const auto stats = elf.load_and_relocate(runtime.memory(), kLoadBase);
         std::cout << "Loaded " << options.elf.string() << " (" << stats.total << " relocations)\n";
 
+        const auto module = elf.find_module_info(runtime.memory(), kLoadBase);
+        if (!module) throw psprecomp::Error("PSP module info not found after relocation");
+        const auto imports = elf.scan_imports(runtime.memory(), *module);
+#ifdef GT_WITHOUT_RECOMPILED
+        gt::register_own_functions(runtime, imports);
+        std::cout << "Without recompiled code: " << runtime.function_count() << " functions of ours and imports\n";
+#else
         psprecomp::register_generated_functions(runtime);
         std::cout << "Registered " << runtime.function_count() << " generated functions\n";
+#endif
 
         std::error_code exe_error;
         gt::frontend_init(argc > 0 ? std::filesystem::absolute(argv[0], exe_error).parent_path()
@@ -180,8 +196,6 @@ int main(int argc, char **argv) {
         gt::frontend_attach();
         lcs::set_wall_clock_limit(options.max_seconds);
 
-        const auto module = elf.find_module_info(runtime.memory(), kLoadBase);
-        if (!module) throw psprecomp::Error("PSP module info not found after relocation");
         runtime.cpu().set_gpr(28, module->gp);
         gt::host::set_program(gt::own_module::describe(elf, *module, kLoadBase));
 
@@ -191,7 +205,7 @@ int main(int argc, char **argv) {
         std::vector<gt::ImportStub> import_stubs;
         std::ofstream trace_names;
         if (!options.trace.empty()) trace_names.open(options.trace.string() + ".names", std::ios::trunc);
-        for (const auto &import : elf.scan_imports(runtime.memory(), *module)) {
+        for (const auto &import : imports) {
             g_stub_by_import[{import.library, import.nid}] = import.stub_address;
             gt::ImportStub stub;
             stub.address = import.stub_address;

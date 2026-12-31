@@ -12,6 +12,7 @@
 #include "gt/functions/08C6.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/game/stream_failure.hpp"
 
 namespace gt::game {
 
@@ -210,57 +211,69 @@ GT_FUNCTION(0x08C6FA80u, read_word_into_string, Word, (Game &game, Ptr<u32> self
         Ios_clear(game, pointer_cast<Object_08C54CFC>(early), early->f14 | 4u);
         return self;
     }
-    replace_with_gap(game, pointer_cast<Object_08C74B68>(sink), 0u, word(game, *sink - 0xCu), 0u);
-    const Ptr<Object_08C6FA80_header> header = self + word(game, *self - 0xCu);
-    const s32 declared = signed_of(header->f8);
-    const u32 limit = declared < 1 ? 0x3FFFFFFCu : static_cast<u32>(declared);
-    copy_shared_reference(game, &local_4, address_of(header->f6C));
-    const Ptr<Object_08C6FA80_table> table = get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(&local_4));
-    release_reference_3(game, &local_4);
-    const Ptr<Object_08C6FA80_stream> stream = word(game, self + word(game, *self - 0xCu) + 0x78u);
-    const auto marked = [&](u32 code) { return (u8_at(game, table->f18 + (code & 0xFFu)) & 8u) != 0u; };
-    const auto next_code = [&](u32 slot) {
-        const Ptr<Object_08C6FA80_cursor> cursor = stream->f8;
-        return cursor < stream->fC ? u32(cursor->f0) : call_virtual(game, stream, slot, {stream}).v0;
-    };
-    u32 code = next_code(0x24u);
     u32 consumed = 0u;
-    u32 stored = 0u;
-    if (limit != 0u && code != 0xFFFFFFFFu && !marked(code)) {
-        put8(game, buffer, code);
-        stored = 1u;
-        for (;;) {
-            // One code: the cursor advances (the byte just read decides which path answered) and the next code is
-            // peeked; a run-out asks the stream's virtual 0x28 first.
+    return catching(game, [&]() -> Ptr<u32> {
+        replace_with_gap(game, pointer_cast<Object_08C74B68>(sink), 0u, word(game, *sink - 0xCu), 0u);
+        const Ptr<Object_08C6FA80_header> header = self + word(game, *self - 0xCu);
+        const s32 declared = signed_of(header->f8);
+        const u32 limit = declared < 1 ? 0x3FFFFFFCu : static_cast<u32>(declared);
+        copy_shared_reference(game, &local_4, address_of(header->f6C));
+        const Ptr<Object_08C6FA80_table> table = [&] {
+            const OnException leave([&] { release_reference_3(game, &local_4); });
+            return Ptr<Object_08C6FA80_table>(get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(&local_4)));
+        }();
+        release_reference_3(game, &local_4);
+        const Ptr<Object_08C6FA80_stream> stream = word(game, self + word(game, *self - 0xCu) + 0x78u);
+        const auto marked = [&](u32 code) { return (u8_at(game, table->f18 + (code & 0xFFu)) & 8u) != 0u; };
+        const auto next_code = [&](u32 slot) {
             const Ptr<Object_08C6FA80_cursor> cursor = stream->f8;
-            if (cursor < stream->fC) {
-                ++consumed;
-                const u32 byte = cursor->f0;
-                stream->f8 = cursor + 1u;
-                code = byte + 1u != 0u ? next_code(0x24u) : 0xFFFFFFFFu;
-            } else {
-                code = call_virtual(game, stream, 0x28u, {stream}).v0 + 1u != 0u
-                           ? next_code(0x24u)
-                           : 0xFFFFFFFFu;
+            return cursor < stream->fC ? u32(cursor->f0) : call_virtual(game, stream, slot, {stream}).v0;
+        };
+        u32 code = next_code(0x24u);
+        u32 stored = 0u;
+        if (limit != 0u && code != 0xFFFFFFFFu && !marked(code)) {
+            put8(game, buffer, code);
+            stored = 1u;
+            for (;;) {
+                // One code: the cursor advances (the byte just read decides which path answered) and the next code is
+                // peeked; a run-out asks the stream's virtual 0x28 first.
+                const Ptr<Object_08C6FA80_cursor> cursor = stream->f8;
+                if (cursor < stream->fC) {
+                    ++consumed;
+                    const u32 byte = cursor->f0;
+                    stream->f8 = cursor + 1u;
+                    code = byte + 1u != 0u ? next_code(0x24u) : 0xFFFFFFFFu;
+                } else {
+                    code = call_virtual(game, stream, 0x28u, {stream}).v0 + 1u != 0u
+                               ? next_code(0x24u)
+                               : 0xFFFFFFFFu;
+                }
+                if (consumed >= limit) break;
+                if (code == 0xFFFFFFFFu) break;
+                if (marked(code)) break;
+                if (stored == 0x80u) {
+                    func_08C75AF8(game, sink, buffer, 0x80u);
+                    stored = 0u;
+                }
+                put8(game, buffer + stored, code);
+                ++stored;
             }
-            if (consumed >= limit) break;
-            if (code == 0xFFFFFFFFu) break;
-            if (marked(code)) break;
-            if (stored == 0x80u) {
-                func_08C75AF8(game, sink, buffer, 0x80u);
-                stored = 0u;
-            }
-            put8(game, buffer + stored, code);
-            ++stored;
         }
-    }
-    func_08C75AF8(game, sink, buffer, stored);
-    const u32 flag = ~code != 0u ? 0u : 2u;
-    const Ptr<Object_08C6FA80_tail> tail = self + word(game, *self - 0xCu);
-    tail->f8 = 0u;
-    if (consumed == 0u) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | (flag | 4u));
-    else if (flag != 0u) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | flag);
-    return self;
+        func_08C75AF8(game, sink, buffer, stored);
+        const u32 flag = ~code != 0u ? 0u : 2u;
+        const Ptr<Object_08C6FA80_tail> tail = self + word(game, *self - 0xCu);
+        tail->f8 = 0u;
+        if (consumed == 0u) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | (flag | 4u));
+        else if (flag != 0u) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | flag);
+        return self;
+    }, [&](u32 exception) -> Ptr<u32> {
+        mark_stream(game, self, exception);
+        if (consumed == 0u) {
+            const Ptr<Object_08C6FA80_early> early = self + word(game, *self - 0xCu);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(early), early->f14 | 4u);
+        }
+        return self;
+    });
 }
 
 // Constructor: stores vtable 0x08CDBDF0, zeroes +4..+0x18, calls 0x08B5E0EC on a0 + 0x1C, then sets vtable 0x08CDBD28,

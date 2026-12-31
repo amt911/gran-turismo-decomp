@@ -526,4 +526,42 @@ GT_FUNCTION(0x08B57F14u, func_08B57F14, Word, (Game &game, Ptr<Object_08B57598_2
     return pack_fixed_colour_channels(game, self->red, self->green, self->blue, self->alpha);
 }
 
+// A whole number for a light: as the one that takes a float.
+GT_FUNCTION(0x08B57BF4u, PspLists_set_light_integer, Void, (Game &game, u32 light, u32 which, s32 value)) {
+    PspLists_set_light_number(game, light, which, static_cast<float>(value));
+}
+
+// PspLists_set_light with whole numbers.
+GT_FUNCTION(0x08B57C00u, PspLists_set_light_integers, Void, (Game &game, u32 light, u32 what, Ptr<s32> values)) {
+    const u32 s = light - 0x65u;
+    GT_FRAME(0x10u);
+    const auto load = [&](u32 count) {
+        for (u32 row = 0u; row < count; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, values + 4u * row);
+        vfpu::int_to_float(game.ctx, 0u, 0u, 0u, count);
+    };
+    switch (what) {
+    case 0u: case 1u: case 4u: {
+        const u32 command = what == 0u ? 0x8Fu : (what == 1u ? 0x90u : 0x91u);
+        const u32 result = func_08B57F14(game, pointer_cast<Object_08B57598_2>(values));
+        frame.close();
+        return write_indexed_command(game, &render_state, command, s, result);
+    }
+    case 5u:
+        load(3u);
+        frame.close();
+        return set_light_direction(game, &render_state, s);
+    case 13u:
+        load(4u);
+        frame.close();
+        return set_light_position(game, &render_state, s);
+    case 6u: case 7u: case 8u: case 9u: case 10u: {
+        const float number = static_cast<float>(signed_of(*values));
+        frame.close();
+        return PspLists_set_light_number(game, s, what, number);
+    }
+    default:
+        return;
+    }
+}
+
 } // namespace gt::game

@@ -86,10 +86,10 @@ GT_FUNCTION(0x08B30284u, start_adhoc_matching, Word, (Game &game, Ptr<Object_08B
             object->is_enabled = 1u;
         } else if (kind == 2u) {
             object->is_enabled = 1u;
-            handler = 0x08B30DA0u;
+            handler = on_equal_matching_event_address;
             mode = 3u;
         } else if (kind == 0u) {
-            handler = 0x08B30F78u;
+            handler = on_client_matching_event_address;
             mode = 2u;
             object->is_enabled = 0u;
         } else {
@@ -548,7 +548,7 @@ GT_FUNCTION(0x08B32A6Cu, func_08B32A6C, Void, (Game &)) {
 // Type 0x48 has its own handler; the rest take the general one.
 GT_FUNCTION(0x08B32A74u, copy_string_for_type_48, Word, (Game &game, u32 type, Ptr<u8> dst, u32 count)) {
     if (type == 0x48u) {
-        return static_cast<u32>(libc_strncpy(game, dst, text_08CB54B8, count));
+        return libc_strncpy(game, dst, text_08CB54B8, count);
     } else {
         return func_08B219A0(game, type, dst, count);
     }

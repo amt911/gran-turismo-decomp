@@ -7,6 +7,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/game/stream_failure.hpp"
 
 #include <algorithm>
 
@@ -55,7 +56,14 @@ GT_FUNCTION(0x08C78130u, close_file_stream, Word, (Game &game, Ptr<Object_08C76A
     if (func_08B61534(game, stream + 0x24u) == 0u) {
         return 0u;
     }
-    const bool failed = terminate_output(game, stream) == 0u;
+    const bool failed = catching(game, [&]() -> bool {
+        const bool failed = terminate_output(game, stream) == 0u;
+        return failed;
+    }, [&](u32 exception) -> bool {
+        begin_catch(game, exception);
+        end_catch(game);
+        return true;
+    });
     stream->f2C = 0u;
     stream->needs_cursor_rotation = 0u;
     free_buffers_2(game, stream);
