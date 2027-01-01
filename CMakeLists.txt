@@ -794,6 +794,11 @@ target_link_libraries(lcs_host_menu_tests PRIVATE psprecomp_core PkgConfig::SDL2
 foreach(mode menu present f10 f9 extra fps delegated panel styled styled_nofont async_picture)
     add_test(NAME lcs_host_menu_${mode} COMMAND lcs_host_menu_tests ${mode})
 endforeach()
+# The settings that the home screen changes (host/app/settings.hpp), read back by the game's own reader.
+add_executable(app_settings_tests host/tests/app_settings_test.cpp host/app/settings.cpp "${GT_LCS_HOST_DIR}/lcs_render_config.cpp" "${GT_LCS_HOST_DIR}/lcs_controls.cpp")
+target_include_directories(app_settings_tests PRIVATE host "${GT_LCS_HOST_DIR}")
+target_link_libraries(app_settings_tests PRIVATE psprecomp_core PkgConfig::SDL2)
+add_test(NAME app_settings COMMAND app_settings_tests)
 # The mod draw layer (lcs patch 0071, API v8): rasterizer pixel checks, the picture store, the CPU composite of the frame dumps.
 add_executable(mod_draw_raster_tests host/tests/mod_draw_raster_test.cpp host/draw_composite.cpp
     "${GT_LCS_HOST_DIR}/lcs_display_menu.cpp" "${GT_LCS_HOST_DIR}/lcs_host_style.cpp" "${GT_LCS_HOST_DIR}/lcs_render_config.cpp" "${GT_LCS_HOST_DIR}/lcs_controls.cpp")

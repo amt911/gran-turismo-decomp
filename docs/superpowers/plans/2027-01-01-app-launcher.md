@@ -45,8 +45,8 @@
 
 Settings: Graphics card (`Rendering/NativeGE`), Internal resolution (`InternalResolutionMode` PSP, Window, Desktop), Full screen, Vertical sync, FPS counter (`Display`), Frame rate (`Timing/FrameRate`), Volume (`Audio/Volume` 0 to 100 by 10).
 
-- [ ] Test first: a comment, CRLF ends, a key twice (the one that counts is the one lcs reads), a value with spaces, no section, an empty file; what is not set stays byte for byte; every choice is accepted by `load_lcs_render_configuration` without warnings.
-- [ ] Code; the tests pass.
+- [x] Test first: a comment, CRLF ends, a key twice (the one that counts is the one lcs reads), a value with spaces, no section, an empty file; what is not set stays byte for byte; every choice is accepted by `load_lcs_render_configuration` without warnings.
+- [x] Code; the tests pass.
 
 ### Task 2: The model
 
