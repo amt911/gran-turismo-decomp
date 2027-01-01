@@ -7,7 +7,7 @@ namespace gt::ui {
 Theme Theme::for_window(ImVec2 size) {
     Theme theme;
     // Never so small that it cannot be read: a small window gets a larger part of it covered.
-    theme.scale = std::max(size.y / 1080.0f, 0.55f);
+    theme.scale = std::max(size.y / 1080.0f, 0.72f);
     for (float *length : {&theme.text, &theme.small, &theme.heading, &theme.corner, &theme.margin, &theme.row}) *length *= theme.scale;
     const ImVector<ImFont *> &fonts = ImGui::GetIO().Fonts->Fonts;
     theme.regular = fonts.empty() ? nullptr : fonts[0];
