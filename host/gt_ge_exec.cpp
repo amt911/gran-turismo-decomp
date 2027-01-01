@@ -155,8 +155,8 @@ Next execute_command(gt::Memory &memory, std::uint32_t word, std::uint32_t op_pc
     const std::uint32_t data = word & 0x00FFFFFFu;
     ge_revision.on_command(command, ge_commands[command], data);
     // Most commands say again what was already so. The size of the texture is always done: a group of strips (ge_renderer_following_strips) changes it too.
-    if (ge_commands[command] != data || command == static_cast<std::uint32_t>(gt::render::Command::TextureLevel))
-        apply(ge_drawing, static_cast<gt::render::Command>(command), data);
+    if (const auto which = static_cast<gt::render::Command>(command); of_state(which) && (ge_commands[command] != data || which == gt::render::Command::TextureLevel))
+        apply(ge_drawing, which, data);
     ge_commands[command] = data;
 
     if (command >= 0x2Au && command <= 0x3Fu)

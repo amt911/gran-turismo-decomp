@@ -31,6 +31,11 @@ struct Both {
     std::array<std::uint32_t, 256> numbers{};
     DrawState state{};
     void write(std::uint32_t number, std::uint32_t value) {
+        if (!of_state(static_cast<Command>(number))) {  // the executor does not ask for these
+            const DrawState was = state;
+            apply(state, static_cast<Command>(number), value);
+            check(same_bytes(was, state), "of_state says that it changes nothing", number);
+        }
         numbers[number] = value;
         apply(state, static_cast<Command>(number), value);
     }
