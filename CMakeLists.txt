@@ -223,6 +223,7 @@ add_library(gt_host_objs OBJECT
     host/terminal_stop.cpp
     host/diff_compare.cpp
     host/known_difference.cpp
+    host/vector_leftovers.cpp
     host/probes.cpp
     host/direct_call.cpp
     host/guest_call.cpp
@@ -493,6 +494,9 @@ add_test(NAME unwind_input COMMAND unwind_input_tests)
 add_executable(known_difference_tests host/tests/known_difference_test.cpp host/known_difference.cpp)
 target_include_directories(known_difference_tests PRIVATE host include)
 add_test(NAME known_difference COMMAND known_difference_tests)
+add_executable(vector_leftovers_tests host/tests/vector_leftovers_test.cpp host/vector_leftovers.cpp)
+target_include_directories(vector_leftovers_tests PRIVATE host)
+add_test(NAME vector_leftovers COMMAND vector_leftovers_tests)
 add_executable(terminal_stop_tests host/tests/terminal_stop_test.cpp host/terminal_stop.cpp)
 target_include_directories(terminal_stop_tests PRIVATE host include)
 add_test(NAME terminal_stop COMMAND terminal_stop_tests)

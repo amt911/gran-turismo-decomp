@@ -10,6 +10,7 @@
 #include "type_notes.hpp"
 #include "unwind_input.hpp"
 #include "known_difference.hpp"
+#include "vector_leftovers.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 
@@ -429,6 +430,17 @@ std::optional<KnownDifference> known_difference_of(std::uint32_t address) {
     return found == known.end() ? std::nullopt : std::optional(found->second);
 }
 
+// What a function that was written again leaves no more in the vector registers, or none (config/vector_leftovers.txt).
+const std::unordered_map<std::uint32_t, VectorLeftover> &vector_leftovers() {
+    static const auto list = [] {
+        std::ifstream file("config/vector_leftovers.txt");
+        std::stringstream text;
+        text << file.rdbuf();
+        return parse_vector_leftovers(text.str());
+    }();
+    return list;
+}
+
 // Whole-RAM snapshots, now only around a recorded import (record_import). They reuse a few 32 MiB buffers:
 // allocating (and faulting in) a fresh one per snapshot
 // cost more than the copy.
@@ -742,7 +754,11 @@ bool run_original_isolated(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 
 // Runs the decompiled function. Returns to ra unless it ended with gt::tail_call, in which case
 // ctx.pc is the tail target and the guest code there returns to ra by itself.
-void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { gt::run_decompiled(rt, ctx, entry.info.fn, entry.info.address); }
+void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    gt::run_decompiled(rt, ctx, entry.info.fn, entry.info.address);
+    if (g_mode == DecompMode::On) return;  // the marks are for the comparison
+    if (const auto leftover = vector_leftovers().find(entry.info.address); leftover != vector_leftovers().end()) mark(leftover->second, ctx.vfpu, ctx.vfpu_ctrl);
+}
 
 // One case: the original and the decompiled function from the same state. A function of its own, never inlined: its contexts and lists take 7 KB of stack, and
 // the trampoline is on it once for each call that goes through a pointer. A hundred of them in a row, which the game does, was all a megabyte holds.
@@ -963,6 +979,8 @@ void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexCon
     }
     decompiled_ctx.gpr[31] = entry_ctx.gpr[31];
     EndState decompiled = end_state(decompiled_ctx, {}, entry_ctx.gpr[29]);
+    excuse_marked(original.vfpu_bits, decompiled.vfpu_bits);
+    excuse_marked_condition(original.vfpu_ctrl, decompiled.vfpu_ctrl);
 
     std::optional<std::string> unwind_difference;
     if (original_unwound && decompiled_unwound) {
