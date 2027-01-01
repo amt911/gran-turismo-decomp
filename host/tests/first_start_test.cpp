@@ -58,14 +58,14 @@ int main() {
     check(sha1(std::string(1'000'000, 'a')) == "34aa973cd4c4daa4f61eeb2bdbad27316534016f", "sha1 of a million letters");
 
     // The disk goes away in the middle: that is not "a different file".
-    struct Broken : std::stringbuf {
-        using std::stringbuf::stringbuf;
+    struct Broken : std::streambuf {
         std::streamsize xsgetn(char *to, std::streamsize wanted) override {
-            if (const std::streamsize got = std::stringbuf::xsgetn(to, std::min<std::streamsize>(wanted, 10)); got > 0 && !std::exchange(read_, true)) return got;
-            throw std::runtime_error("the disk");
+            if (std::exchange(read_, true)) throw std::runtime_error("the disk");
+            std::fill_n(to, wanted, 'a');
+            return wanted;
         }
         bool read_ = false;
-    } broken(std::string(50, 'a'));
+    } broken;
     std::istream half(&broken);
     try {
         check(false, "half of a file has a sum: " + first::sha1_of(half));
