@@ -15,6 +15,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 using render::Pending;
 
 // Sets entry buffer of the 8-byte entries at a0+0x48 (word value, halfword t0) and the object's byte +0x24 (format).
@@ -114,34 +115,34 @@ GT_FUNCTION(0x08B52578u, PspLists_use_texture, Word, (Game &game, Ptr<Object_08A
     if (reference != 0u) {
         render::Output out(&render_state);
         out.add(render::base_of(reference));
-        out.add(render::command(Command::Call, texture->reference));
+        out.add(gpu::call(texture->reference));
         out.end();
         render_state->texture_changed = 0x800u;
     } else {
         const u32 base = texture->f8;
         render::Output out(&render_state);
-        out.add(render::command(Command::TextureScaleU, base >> 8));
-        out.add(render::command(Command::TextureScaleV, texture->scale_v >> 8));
-        out.add(render::command(Command::TextureOffsetU, texture->offset_u >> 8));
-        out.add(render::command(Command::TextureOffsetV, texture->offset_v >> 8));
+        out.add(gpu::texture_scale_u(std::bit_cast<float>(base)));
+        out.add(gpu::texture_scale_v(std::bit_cast<float>(u32(texture->scale_v))));
+        out.add(gpu::texture_offset_u(std::bit_cast<float>(u32(texture->offset_u))));
+        out.add(gpu::texture_offset_v(std::bit_cast<float>(u32(texture->offset_v))));
         u32 row = texture + 0x40u;
         u32 size = 0u;
         s32 rows_done = 0;
         do {
-            out.add(render::command(Command::Texture0 + size, word(game, row + 8u)));
+            out.add(gpu::texture(size, word(game, row + 8u)));
             ++rows_done;
             const u32 format = u8_at(game, row + 0xBu);
             const u32 width = u16_at(game, row + 0xCu);
-            out.add(render::command(Command::TextureWidth0 + size, format << 16 | (width & 0x7FFu)));
+            out.add(gpu::texture_row(size, format << 24, width));
             const u32 high = u8_at(game, row + 0xFu);
             const u32 low = u8_at(game, row + 0xEu);
-            out.add(render::command(Command::TextureSize0 + size, high << 8 | low));
+            out.add(gpu::texture_size(size, low, high));
             ++size;
             row += 8u;
         } while (signed_of(params->row_count) >= rows_done);
         if (((params->fC - 4u) & 0xFFu) < 4u) {
-            out.add(render::command(Command::Palette, texture->palette_row.f4));
-            out.add(render::command(Command::PaletteTop, u8_at(game, texture + 0x47u) << 16));
+            out.add(gpu::palette(texture->palette_row.f4));
+            out.add(gpu::palette_top(u8_at(game, texture + 0x47u) << 24));
         }
         render_state->texture_changed = 0xFFFu;
         out.end();
@@ -163,11 +164,11 @@ GT_FUNCTION(0x08B52730u, PspLists_make_material_list, Void, (Game &game, Ptr<Obj
     const u32 field_14 = material->f14;
     const u32 last_command = render::command(Command::Return, field_18);
     material->f18 = last_command;
-    material->f0 = render::command(Command::MaterialEmitted, field_00);
-    material->f4 = render::command(Command::MaterialAmbient, field_04);
-    material->f8 = render::command(Command::MaterialAlpha, field_08);
-    material->fC = render::command(Command::MaterialDiffuse, field_0c);
-    material->f10 = render::command(Command::MaterialSpecular, field_10);
+    material->f0 = gpu::material_emitted(field_00);
+    material->f4 = gpu::material_ambient(field_04);
+    material->f8 = gpu::material_alpha(field_08);
+    material->fC = gpu::material_diffuse(field_0c);
+    material->f10 = gpu::material_specular(field_10);
     material->f14 = render::command(Command::MaterialShine, field_14);
 }
 

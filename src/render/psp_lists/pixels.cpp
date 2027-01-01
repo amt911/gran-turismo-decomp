@@ -17,6 +17,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 using render::Pending;
 
 namespace {
@@ -151,20 +152,20 @@ GT_FUNCTION(0x08B58218u, PspLists_clear, Word, (Game &game, u32 what)) {
     bottom_right_vertex->second_half = half_b2;
     bottom_right_vertex->f8 = depth_value;
     put(game, third - 0x18u, clear_colour);
-    return render::write(render::command(Command::Clear, clear_flags), render::base_of(top_left_vertex), render::command(Command::Vertices, top_left_vertex),
-                         render::command(Command::VertexFormat, 0x80011Cu), render::draw(6u, 2u), render::command(Command::Clear));
+    return render::write(gpu::clear(clear_flags), render::base_of(top_left_vertex), gpu::vertices(top_left_vertex),
+                         gpu::vertex_format(0x80011Cu), render::draw(6u, 2u), gpu::clear_ends());
 }
 
 // PspLists_set_stencil_action(a, b, c): appends 0xDD000000 | f(c) << 16 | f(b) << 8 | f(a), f(x) = x ? (x >> 4) & 7 : 1.
 GT_FUNCTION(0x08B58388u, PspLists_set_stencil_action, Void, (Game &game, u32 fails, u32 depth_fails, u32 passes)) {
     const auto field = [](u32 x) { return x == 0u ? 1u : (x >> 4) & 7u; };
-    render::write(render::command(Command::StencilAction, (field(passes) << 16) | (field(depth_fails) << 8) | field(fails)));
+    render::write(gpu::stencil_action(field(fails), field(depth_fails), field(passes)));
 }
 
 // PspLists_set_stencil_test(a, b, c): appends 0xDC000000 | c << 16 | b << 8 | a & 7.
 GT_FUNCTION(0x08B583D0u, PspLists_set_stencil_test, Void, (Game &game, u32 comparison, u32 value, u32 mask)) {
       // the command stays in v0
-    render::write(render::command(Command::StencilTest, ((mask & 0xFFu) << 16) | ((value & 0xFFu) << 8) | (comparison & 7u)));
+    render::write(gpu::stencil_test(comparison, value, mask));
 }
 
 // set_target_blend_colour(r, g, b): state +0x108 = b << 16 | g << 8 | r; bit 11 of the flags only when +0xFC is 778.
@@ -347,7 +348,7 @@ GT_FUNCTION(0x08B58718u, PspLists_set_blend_preset, Void, (Game &game, u32 which
 
 // PspLists_set_alpha_test(a, b, c): records them (+0xF0 word, +0xF4 and +0xF5 bytes) and appends the command 0xDB000000 | c << 16 | b << 8 | a & 7.
 GT_FUNCTION(0x08B58744u, PspLists_set_alpha_test, Void, (Game &game, u32 comparison, u32 value, u32 mask)) {
-    const u32 command = render::command(Command::AlphaTest, ((mask & 0xFFu) << 16) | ((value & 0xFFu) << 8) | (comparison & 7u));
+    const u32 command = gpu::alpha_test(comparison, value, mask);
     render_state->alpha_test = comparison;
     render_state->alpha_value = static_cast<u8>(value);
     render_state->alpha_mask = static_cast<u8>(mask);
@@ -365,7 +366,7 @@ GT_FUNCTION(0x08B5877Cu, PspLists_set_alpha_test_scaled, Void, (Game &game, u32 
 // PspLists_set_depth_test(n): state +0xC0 = n; appends 0xDE000000 | n & 7.
 GT_FUNCTION(0x08B587A8u, PspLists_set_depth_test, Void, (Game &game, u32 comparison)) {
     render_state->depth_test = comparison;
-    render::write(render::command(Command::DepthTest, comparison & 7u));
+    render::write(gpu::depth_test(comparison));
 }
 
 // PspLists_set_culled_side(x): state +0x78 = x; bit 8 of the flags.
@@ -503,7 +504,7 @@ GT_FUNCTION(0x08B58A54u, PspLists_set_viewport, Void, (Game &game, u32 x, u32 y,
 
 // PspLists_set_depth_written(flag): appends 0xE7000000 | (flag & 0xFF == 0).
 GT_FUNCTION(0x08B58A74u, PspLists_set_depth_written, Void, (Game &game, u32 written)) {
-    const u32 command = render::command(Command::DepthKept, (written & 0xFFu) == 0u ? 1u : 0u);
+    const u32 command = gpu::depth_written((written & 0xFFu) != 0u);
     render::write(command);
       // left in v0, and hot_leaves' wrapper passes it on
 }
@@ -511,7 +512,7 @@ GT_FUNCTION(0x08B58A74u, PspLists_set_depth_written, Void, (Game &game, u32 writ
 // 0x08B58AA0: appends the one-word command 0xE8 (~colour_written) to the display list at 0x08D6CE00 + 0x5C and stores colour_written
 // at +0xA8; v0 = the value that was at +0xA8.
 GT_FUNCTION(0x08B58AA0u, set_colour_written_2, Void, (Game &game, u32 colour_written)) {
-    const u32 command = render::command(Command::ColourKept, ~colour_written);
+    const u32 command = gpu::colour_written(colour_written);
     render_state->colour_written = colour_written;
     render::write(command);
 }
@@ -583,8 +584,8 @@ GT_FUNCTION(0x08B58B5Cu, update_depth_range, Void, (Game &game, Ptr<render::Stat
 GT_FUNCTION(0x08B58C9Cu, set_depth_buffer, Void, (Game &game, u32 depth, u32 depth_format, u32 depth_width, u32 depth_height)) {
     const float value = g_depth_buffer_value;
     const u32 rounded = (depth_width + 0x3Fu) & ~0x3Fu;
-    const u32 second = render::command(Command::DepthWidth, ((depth >> 24) << 16) | (rounded & 0x7FFu));
-    const u32 first = render::command(Command::Depth, depth);
+    const u32 second = gpu::depth_row(depth, rounded);
+    const u32 first = gpu::depth_picture(depth);
     render_state->depth_format = depth_format;
     render_state->depth_units = value;
     render_state->depth_width = static_cast<u16>(depth_width);

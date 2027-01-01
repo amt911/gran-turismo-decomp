@@ -49,6 +49,21 @@ So the drawing of another system (Vita, 3DS) does not wait for this: it is anoth
 **The order changed while doing it:** the renderer takes names first (Task 4), and then the library stops writing numbers (Tasks 2 and 3). Each step can be compared alone: until then the
 executor of lists turns each command into its field. The software renderer reads the names too, so there is one reader and not two. The matrices stay in `GeTransformState`, where they always had a name.
 
+### Decision of 2027-01-01 on tasks 2 and 3: names at the two ends, words between them
+
+Done instead of a `Picture` made of structures: `include/gt/render/gpu.hpp` has one function for each thing that can be asked of the card (`fog_end(distance)`,
+`scissor_start(x, y)`, `stencil_test(comparison, value, mask)`), the library calls those, and no source of the library packs bits any more. `Picture` keeps
+what they give, one word for each request, and the renderer reads it into `DrawState`, which has names again.
+
+- **Why:** the spec asks that every call maps one to one onto the PSP's GE, and this does by construction. The lists that come in the disc's models are made of
+  the same words, so a second form of the same thing would need a second reader. Keeping a request in four bytes is also the fastest form measured: the first
+  version with structures for the state alone cost 4 % of the drawing thread.
+- **What it costs if it is wrong:** the played game still has the chip's numbers as the form in which a picture is kept. To change it later, only `gpu.hpp`,
+  `output.hpp` and `execute_picture_rendered` change; the library does not.
+- **Test:** `gpu_words` compares every function with the number written by hand, with arguments that do not fit. Watched fail with two faults on purpose.
+
+The text of both tasks as they were planned:
+
 ### Task 2: A picture is made of draws
 
 **Files:** modify `include/gt/render/picture.hpp`, `output.hpp`, the 9 sources of `src/render/psp_lists/`, `host/draw/direct.cpp`, `host/gt_ge_exec.cpp`.

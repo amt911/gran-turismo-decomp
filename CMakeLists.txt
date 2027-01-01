@@ -439,6 +439,11 @@ add_executable(ge_blend_tests host/tests/ge_blend_test.cpp "${GT_LCS_HOST_DIR}/g
 target_include_directories(ge_blend_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(ge_blend_tests PRIVATE psprecomp_core)
 add_test(NAME ge_blend COMMAND ge_blend_tests)
+# What the graphics library asks of the card by name, against the chip's own numbers.
+add_executable(gpu_words_tests host/tests/gpu_words_test.cpp)
+target_include_directories(gpu_words_tests PRIVATE include)
+target_link_libraries(gpu_words_tests PRIVATE psprecomp_core)
+add_test(NAME gpu_words COMMAND gpu_words_tests)
 # The state of a draw with names, against the reader of numbers that the renderer had before.
 add_executable(draw_state_tests host/tests/draw_state_test.cpp ${GT_DRAW_STATE_SOURCES} "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
 target_include_directories(draw_state_tests PRIVATE host include "${GT_LCS_HOST_DIR}")

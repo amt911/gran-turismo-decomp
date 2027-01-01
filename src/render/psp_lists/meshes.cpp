@@ -18,11 +18,12 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 
 namespace {
 
 void emit_color_words(u32 low24_source, u32 high8_source) {
-    render::write(render::command(render::Command::AmbientColour, low24_source), render::command(render::Command::AmbientAlpha, high8_source & 0xFFu));
+    render::write(gpu::ambient_colour(low24_source), gpu::ambient_alpha(high8_source & 0xFFu));
 }
 
 void write_record_state(Game &game, u32 self) {
@@ -42,7 +43,7 @@ void write_record_state(Game &game, u32 self) {
     }
     if (colored) {
         const u32 colour = render_state->ambient_colour;
-        render::write(render::command(render::Command::AmbientColour, colour), render::command(render::Command::AmbientAlpha, u32(render_state->ambient_alpha)));
+        render::write(gpu::ambient_colour(colour), gpu::ambient_alpha(u32(render_state->ambient_alpha)));
     }
     u32 bits = word(game, self + 0x1Cu);
     if ((bits & 0xFu) != 0u) {
@@ -321,12 +322,12 @@ GT_FUNCTION(0x08B5358Cu, write_state_and_clear_texture, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08B5371Cu, PspLists_set_mesh_lights, Void, (Game &game, u32 on, u32 first, u32 second, u32 third)) {
     constexpr Ptr<Object_08B5371C_kLow> kLow = &g_mesh_light_low;
     constexpr u32 kHigh = &g_mesh_light_high;
-    const u32 r = render::command(Command::Light0 + first);
-    const u32 g = render::command(Command::Light0 + second);
-    const u32 b = render::command(Command::Light0 + third);
+    const u32 r = gpu::light_on(first);
+    const u32 g = gpu::light_on(second);
+    const u32 b = gpu::light_on(third);
     if ((on & 255u) == 0u) {
-        kLow->f0 = render::command(Command::Return);
-        put(game, kHigh, render::command(Command::Return));
+        kLow->f0 = gpu::return_to_caller();
+        put(game, kHigh, gpu::return_to_caller());
         return;
     }
     put(game, kHigh + 8u, b + 1u);
@@ -402,8 +403,8 @@ GT_FUNCTION(0x08B53838u, func_08B53838, Word, (Game &game)) {
 // PspLists_set_morph(x): records x at 0x08D695C4 and appends 0x2C000000 | bits(K - x) >> 8 and 0x2D000000 | bits(x) >> 8, K the float at 0x08CB618C.
 GT_FUNCTION(0x08B53844u, PspLists_set_morph, Void, (Game &game, float amount)) {
     const float complement = g_morph_total_amount - amount;
-    const u32 second = render::command(Command::Morph0, complement);
-    const u32 first = render::command(Command::Morph1, amount);
+    const u32 second = gpu::morph(0u, complement);
+    const u32 first = gpu::morph(1u, amount);
     g_morph_amount = amount;
     render::write(second, first);
 }

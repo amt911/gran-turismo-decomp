@@ -16,6 +16,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 
 // PspLists_make_palette_copies(a0, a1, bytes, count): writes a command run into the graphics library's display list (pointer D_08D6CE5C): n = (bytes + 3) & ~3 rounded to words / 4; D_08D6CDE4 = the list pointer + 8; each of the `count` entries stores the words {0xEB000000 | (offset & 0x3FF), 0xEC000000 | ((i & 0x3FF) << 10), 0xEE000000 | ((n - 1) & 0x3FF), 0xEA000000} at the list pointer + 8 + 16 * i
 // (the offset grows by n); a jump word {0x10000000 | (end >> 24) << 16, 0x08000000 | (end & 0xFFFFFF)} opens the run and 0x0B000000 closes it; D_08D6CE5C = end. Then PspLists_set_texture(0, a0, 4, 0x40), set_palette(a1, 3, 0x10), PspLists_set_texture_size(0, 0x20, 0x20), PspLists_set_texture_offset(0.0f, 0.0f), PspLists_set_texture_scale(n0 * D_08CB6198, count * D_08CB6198) with the float of `bytes` rounded and of `count`, ten PspLists_set_texture_option(state, value) calls and a tail call to PspLists_send_pending.
@@ -32,18 +33,18 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
         u32 at = list;       // a1
         u32 position = 0u;   // t0
         for (u32 i = 0u; i != count; ++i, at += 0x10u) {
-            put(game, at + 8u, render::command(Command::CopyFromPlace, position & 0x3FFu));
-            put(game, at + 0xCu, render::command(Command::CopyToPlace, (i & 0x3FFu) << 10u));
+            put(game, at + 8u, gpu::copy_from_place(position, 0u));
+            put(game, at + 0xCu, gpu::copy_to_place(0u, i));
             position += words;
-            put(game, at + 0x10u, render::command(Command::CopySize, (words - 1u) & 0x3FFu));
-            put(game, at + 0x14u, render::command(Command::CopyStart));
+            put(game, at + 0x10u, gpu::copy_size(words, 1u));
+            put(game, at + 0x14u, gpu::copy_start());
         }
         offset = (count << 2) + 3u;
         closing = (count << 2) + 2u;
     }
     const u32 end = list + (offset << 2);  // t0
-    list->word[closing] = render::command(Command::Return);
-    list->word[1u] = render::command(Command::Jump, end);
+    list->word[closing] = gpu::return_to_caller();
+    list->word[1u] = gpu::jump(end);
     list->word[0u] = render::base_of(end);
     render_state->list = end;  // the delay slot of the jal
     PspLists_set_texture(game, 0u, target, 4u, 0x40u);
@@ -64,13 +65,13 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
 // Branches the routes do not take (checked against the asm by hand): none, the function is straight-line.
 GT_FUNCTION(0x08B54694u, PspLists_copy_palettes, Void, (Game &game, u32 from, u32 to)) {
     const u32 copy_list = g_palette_copy_list;
-    const u32 second = render::command(Command::CopyFromWidth, ((from >> 24) << 16) | 0x100u);
-    const u32 fourth = render::command(Command::CopyToWidth, ((to >> 24) << 16) | 0x10u);
+    const u32 second = gpu::copy_from_row(from, 0x100u);
+    const u32 fourth = gpu::copy_to_row(to, 0x10u);
     const u32 fifth = render::base_of(copy_list);
-    const u32 sixth = render::command(Command::Call, copy_list);
-    const u32 first = render::command(Command::CopyFrom, from);
-    const u32 third = render::command(Command::CopyTo, to);
-    render::write(first, second, third, fourth, fifth, sixth, render::command(Command::TextureSync));
+    const u32 sixth = gpu::call(copy_list);
+    const u32 first = gpu::copy_from(from);
+    const u32 third = gpu::copy_to(to);
+    render::write(first, second, third, fourth, fifth, sixth, gpu::wait_for_textures());
 }
 
 GT_FUNCTION(0x08B54720u, func_08B54720, Void, (Game &game, Ptr<Object_08B54720> self, u32 value)) {

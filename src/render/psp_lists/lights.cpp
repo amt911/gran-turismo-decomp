@@ -17,6 +17,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 using render::Pending;
 
 namespace {
@@ -84,9 +85,8 @@ GT_FUNCTION(0x08B571F4u, PspLists_set_dither, Void, (Game &game, Ptr<Object_08B5
         return static_cast<u32>(v) & 0xFu;
     };
     for (u32 row = 0u; row != 4u; ++row) {
-        const u32 packed = render::command(Command::Dither0 + row, (nibble(address_of(rows->fourth_nibble)) << 12) | (nibble(address_of(rows->third_nibble)) << 8) |
-                                                                       (nibble(address_of(rows->second_nibble)) << 4) | nibble(address_of(rows->f0)));
-        out.add(packed);
+        out.add(gpu::dither(row, nibble(address_of(rows->f0)), nibble(address_of(rows->second_nibble)), nibble(address_of(rows->third_nibble)),
+                            nibble(address_of(rows->fourth_nibble))));
         ++rows;
     }
     out.end();
@@ -109,9 +109,8 @@ GT_FUNCTION(0x08B57278u, PspLists_set_material_from_vertex, Void, (Game &game, u
 // mode (a0), f12: unless mode is 2, appends the GE command 0x5B with the float's bits >> 8 to the display list.
 GT_FUNCTION(0x08B572C8u, PspLists_set_material_shine, Word, (Game &game, u32 side, float shine)) {
     if (side == 2u) return 2u;
-    const u32 bits = bits_of(shine);
-    render::write(render::command(Command::MaterialShine, bits >> 8));
-    return bits >> 8;
+    render::write(gpu::material_shine(shine));
+    return bits_of(shine) >> 8;
 }
 
 // Forwards with the third argument, an integer, as a float.
@@ -129,13 +128,13 @@ GT_FUNCTION(0x08B5730Cu, PspLists_set_material_colour, Void, (Game &game, u32 si
     if (which >= 5u) {
         return;
     }
-    const u32 alpha = render::command(Command::MaterialAlpha, colour >> 24);
+    const u32 alpha = gpu::material_alpha(colour >> 24);
     switch (which) {
-    case 0u: render::write(render::command(Command::MaterialAmbient, colour)); break;
-    case 1u: render::write(render::command(Command::MaterialDiffuse, colour), alpha); break;
-    case 3u: render::write(render::command(Command::MaterialEmitted, colour)); break;
-    case 4u: render::write(render::command(Command::MaterialSpecular, colour)); break;
-    default: render::write(render::command(Command::MaterialAmbient, colour), render::command(Command::MaterialDiffuse, colour), alpha); break;
+    case 0u: render::write(gpu::material_ambient(colour)); break;
+    case 1u: render::write(gpu::material_diffuse(colour), alpha); break;
+    case 3u: render::write(gpu::material_emitted(colour)); break;
+    case 4u: render::write(gpu::material_specular(colour)); break;
+    default: render::write(gpu::material_ambient(colour), gpu::material_diffuse(colour), alpha); break;
     }
 }
 
@@ -151,27 +150,27 @@ GT_FUNCTION(0x08B57420u, set_material_from_floats, Word, (Game &game, u32 mode, 
     switch (selector) {
     case 0u: {
         const u32 packed = pack_floats(game, floats);
-        return append(render::command(Command::MaterialAmbient, packed));
+        return append(gpu::material_ambient(packed));
     }
     case 1u: {
         const u32 packed = pack_floats(game, floats);
-        return append(render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24));
+        return append(gpu::material_diffuse(packed), gpu::material_alpha(packed >> 24));
     }
     case 2u: {
         const u32 packed = pack_floats(game, floats);
-        return append(render::command(Command::MaterialAmbient, packed), render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24));
+        return append(gpu::material_ambient(packed), gpu::material_diffuse(packed), gpu::material_alpha(packed >> 24));
     }
     case 3u: {
         const u32 packed = pack_floats(game, floats);
-        return append(render::command(Command::MaterialEmitted, packed));
+        return append(gpu::material_emitted(packed));
     }
     case 4u: {
         const u32 packed = pack_floats(game, floats);
-        return append(render::command(Command::MaterialSpecular, packed));
+        return append(gpu::material_specular(packed));
     }
     case 11u: {
         const u32 raw = floats->raw_value;
-        const u32 command = render::command(Command::MaterialShine, raw >> 8);
+        const u32 command = gpu::material_shine(std::bit_cast<float>(raw));
         (void)append(command);
         return command;
     }
@@ -195,28 +194,28 @@ GT_FUNCTION(0x08B57598u, set_material_from_integers, Word, (Game &game, u32 mode
     switch (*entry) {
     case 0x08B575D0u: {
         const u32 value = func_08B57F14(game, source);
-        return append(render::command(Command::MaterialEmitted, value));
+        return append(gpu::material_emitted(value));
     }
     case 0x08B575FCu: {
         const u32 value = func_08B57F14(game, source);
-        return append(render::command(Command::MaterialAmbient, value));
+        return append(gpu::material_ambient(value));
     }
     case 0x08B57628u: {
         const u32 value = func_08B57F14(game, source);
-        return append(render::command(Command::MaterialDiffuse, value), render::command(Command::MaterialAlpha, value >> 24));
+        return append(gpu::material_diffuse(value), gpu::material_alpha(value >> 24));
     }
     case 0x08B57664u: {
         const u32 value = func_08B57F14(game, source);
-        return append(render::command(Command::MaterialSpecular, value));
+        return append(gpu::material_specular(value));
     }
     case 0x08B57690u: {
         const u32 value = func_08B57F14(game, source);
-        return append(render::command(Command::MaterialAmbient, value), render::command(Command::MaterialDiffuse, value),
-                          render::command(Command::MaterialAlpha, value >> 24));
+        return append(gpu::material_ambient(value), gpu::material_diffuse(value),
+                          gpu::material_alpha(value >> 24));
     }
     case 0x08B576D8u: {
         const float converted = static_cast<float>(signed_of(source->red));
-        const u32 command = render::command(Command::MaterialShine, converted);
+        const u32 command = gpu::material_shine(converted);
         append(command);
         return command;
     }
@@ -228,8 +227,8 @@ GT_FUNCTION(0x08B57598u, set_material_from_integers, Word, (Game &game, u32 mode
 // 0x08B57714: appends the two-word command built from a1 to the display list at a0 + 0x5C and stores a1 at
 // a0 + 0x244; v0 = the first command word (0x5C prefix).
 GT_FUNCTION(0x08B57714u, set_ambient_2, Word, (Game &game, Ptr<render::State> self, u32 value)) {
-    const u32 first = render::command(Command::AmbientColour, value);
-    const u32 second = render::command(Command::AmbientAlpha, value >> 24);
+    const u32 first = gpu::ambient_colour(value);
+    const u32 second = gpu::ambient_alpha(value >> 24);
     self->ambient_colour = value;
     render::write(self, first, second);
     return first;
@@ -243,7 +242,7 @@ GT_FUNCTION(0x08B57744u, PspLists_set_ambient, Void, (Game &game, u32 which, u32
 // PspLists_set_separate_specular(kind, bit): appends 0x5E000000 | bit & 1 only when kind is 3 (v0 = 3 otherwise, else the old list pointer).
 GT_FUNCTION(0x08B57750u, PspLists_set_separate_specular, Void, (Game &game, u32 which, u32 on)) {
     if (which != 3u) return;
-    render::write(render::command(Command::SeparateSpecular, on & 1u));
+    render::write(gpu::separate_specular(on));
 }
 
 // PspLists_set_ambient_from(a0, a1): set_ambient_2(state, func_08B57E68(a1)) (a tail call).
@@ -418,7 +417,7 @@ GT_FUNCTION(0x08B57AB8u, PspLists_set_light, Void, (Game &game, u32 light, u32 w
 // saves a0 as the previous value (base->[0x190]); returns that previous value (v0, and v1 = the command).
 GT_FUNCTION(0x08B57D40u, set_fog_colour_2, Void, (Game &game, u32 value)) {
     render_state->fog_colour = value;
-    render::write(render::command(Command::FogColour, value));
+    render::write(gpu::fog_colour(value));
 }
 
 // PspLists_set_fog_colour(a0..): f15 = the float at 0x08CB61C8 for pack_colour_from_floats, whose result is passed to set_fog_colour_2 as its only argument (a tail call).
@@ -432,7 +431,7 @@ GT_FUNCTION(0x08B57D6Cu, PspLists_set_fog_colour, Void, (Game &game, float red, 
 // PspLists_set_fog_range(near, far): records both (+0x194, +0x198) and appends 0xCD000000 | bits(far) >> 8 and 0xCE000000 | bits(K / (far - near)) >> 8, K the float at 0x08CB61CC.
 GT_FUNCTION(0x08B57D90u, PspLists_set_fog_range, Word, (Game &game, float nearest, float farthest)) {
     const float quotient = g_fog_range_numerator / (farthest - nearest);
-    render::write(render::command(Command::FogEnd, farthest), render::command(Command::FogScale, quotient));
+    render::write(gpu::fog_end(farthest), gpu::fog_scale(quotient));
     render_state->fog_far = farthest;
     render_state->fog_near = nearest;
     return std::bit_cast<u32>(quotient);  // the last value the original moves through v0
