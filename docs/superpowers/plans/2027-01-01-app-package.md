@@ -67,7 +67,8 @@
 - [x] Containers of Debian 12, Ubuntu 24.04 and Fedora 43, with only a virtual screen and Mesa's software Vulkan: open, give the ISO, Play, reach the opening film, picture of it, close, and the home screen is back. From a folder with a space and an accent in its name.
 - [ ] The same route in the package and in the build of every day (`both_forms`, frame pattern): the same pictures and sound.
 - [ ] Each point of Review Focus, written down here.
-- [ ] A fault on purpose in each check: a library left out, a file of the game put in.
+- [x] A fault on purpose in each check: a library left out, a file of the game put in. (2027-01-01, on the trial package: without `libswresample.so.7` and with the
+      game's program named `readme.dat`; the check refuses both, and passes the package as it was.)
 - [ ] `docs/COMPILAR.md`, ROADMAP, and a text for the download page for the user to read.
 
 ## Decided by the user, 2027-01-01 ("lo que tú recomiendes")
