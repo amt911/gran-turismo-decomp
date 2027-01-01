@@ -1,0 +1,15 @@
+# What a package has (tools/package_check.py). `*` stands for anything; `?` in front: it may be missing.
+turismo-pc
+gt_play
+pspdecrypt
+gt_play.ini
+README.txt
+fonts/*.ttf
+fonts/OFL.txt
+psp-fonts/*.pgf
+lib/*.so.*
+licenses/*.txt
+?AppRun
+?turismo-pc.desktop
+?turismo-pc.png
+?.DirIcon
