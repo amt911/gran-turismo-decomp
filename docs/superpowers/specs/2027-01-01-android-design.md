@@ -26,7 +26,7 @@ Not in this first version: the store, mods, high-resolution textures, multiplaye
 | Changing from one game thread to another | `ucontext`, which Android does not have | about 20 lines of ARM assembly in `host/platform/turns.cpp`; the same piece for iOS, Vita and 3DS with theirs |
 | The game's memory | at the same addresses as on the console | the same, if the phone gives them; if not, `GT_POINTER_BASE`, which exists and is tested, somewhat slower |
 | Arithmetic | PC processors | ARM joins a product and a sum in one step, has unsigned `char` and turns "not a number" into another integer: three compiler options or helpers, or the cars would not drive the same |
-| A blend with two colours (`dualSrcBlend`) | every PC card has it | not every phone does: a second way where it is missing |
+| A blend with two colours (`dualSrcBlend`) | every PC card has it | not every phone does; the renderer already has an approximate way, which has to be looked at on such a phone |
 | Preparing the executable | `pspdecrypt`, a program apart | the same, inside the app's package as a program of its own, as its licence asks |
 | Choosing the ISO | a file window | the system's file chooser |
 | Buttons | keyboard or pad | pad, or buttons drawn on the screen that can be moved |
