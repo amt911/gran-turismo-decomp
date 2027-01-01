@@ -787,7 +787,7 @@ void wait_for_vblank() {
         const auto begin = std::chrono::steady_clock::now();
         present_frame(rt, request);
         if (perf) note_present(begin);
-    } else if (ge_worker.pending_presents.load() == 0u) {
+    } else if (ge_worker.pending_presents.load() == 0u || gt::frame_dump_wanted()) {  // a late drawing thread leaves pictures out, but not one that is to be written
         ge_worker.pending_presents.fetch_add(1u);
         ge_worker_submit([&rt, request, perf] {
             const auto begin = std::chrono::steady_clock::now();

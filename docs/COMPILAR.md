@@ -213,6 +213,20 @@ build/gt_play
 - Partidas: se guardan en `build/savedata/` y se cargan al arrancar (`GT_SAVEDATA_DIR` para otra carpeta).
 - Pendiente: el audio de los vídeos.
 
+### Jugar directamente desde la ISO
+
+No hace falta extraer nada: `--game` acepta la imagen del disco (`gt_play` y `gt_native`).
+
+```bash
+build/gt_play --game "game_files/Gran Turismo (v2.0) [UCES-01245].iso"
+```
+
+- La primera vez comprueba el SHA1 de la ISO entera y descifra el ejecutable con `pspdecrypt` (junto al programa o en `tools/bin/`). Menos de un segundo con un SSD.
+- El ejecutable descifrado y lo que se sabe de la ISO quedan en `$XDG_DATA_HOME/turismo-pc` (`~/.local/share/turismo-pc`). Las veces siguientes no se repite nada, salvo que la ISO cambie.
+- Otra versión del juego se rechaza, y el mensaje dice cuál hace falta.
+- Sin `--game` se usa `extracted/iso`, y si no está, la ISO de la última vez.
+- El disco es de solo lectura. Todo lo demás (partidas, ajustes) está donde siempre.
+
 ## 5c. Más rápido con PGO (opcional, ≈ 14 min, clang)
 
 `tools/pgo.sh` compila una versión instrumentada, juega sola 220 s de la ruta de carrera (sin ventana, partida

@@ -15,6 +15,9 @@ namespace gt {
 using FrameComposer = void (*)(std::vector<std::uint8_t> &rgb, std::uint32_t width, std::uint32_t height);
 void set_frame_composer(FrameComposer composer);
 
+// Pictures are being written: then none is left out, however late the drawing thread is, or the next one would be written in its place.
+[[nodiscard]] bool frame_dump_wanted();
+
 // present_vblank: the vblank the present was requested at (the log line carries it: the label `vblank` is read when the GE worker dumps, which
 // lags the game under load, so only present_vblank pairs the same game frame in two runs).
 void frame_dump(psprecomp::Runtime &runtime, std::uint32_t frame_buffer, std::uint32_t buffer_width,

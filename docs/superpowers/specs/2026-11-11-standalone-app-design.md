@@ -26,6 +26,9 @@ Play, Mods, Cheats, Settings. Everything the player can configure is reachable f
 
 ## The hard constraint: the recompiled code
 
+> **No longer there (2026-12-31).** The game runs without recompiled code (`-DGT_RECOMPILED=OFF`): the program that is given to the player has only our code, and its first start
+> checks the ISO and decrypts the executable, in about a second. Option A below (the recompiler and a compiler on the player's machine) is not needed, and neither is the bundled toolchain of phase 4.
+
 The game runs today because PSPRecomp translates the EBOOT to C++ at build time. That translation is game-derived
 (AGENTS.md: never committed). **A binary that contains it is game-derived too**, so a downloadable "app" that works on the
 ISO alone is only clean once no recompiled code is left (end state 1 of the roadmap). Until then there are three ways, and

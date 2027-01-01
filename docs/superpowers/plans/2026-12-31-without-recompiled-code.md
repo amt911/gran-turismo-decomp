@@ -45,7 +45,7 @@ does not change: it needs the original.
 ### Task 3: every route
 
 - [x] All the routes with both builds: the same pictures, saves and order of files (22 routes; one copy of the memory differed once, by a fault of the copy: FINDINGS). What stops, is a function that is missing: written and compared.
-- [ ] The start of a released build does not recompile. `docs/COMPILAR.md`, README, ROADMAP.
+- [x] The start of a released build does not recompile (it checks the ISO and decrypts the executable: `2027-01-01-game-from-the-iso.md`). `docs/COMPILAR.md`, README, ROADMAP.
 
 ### Task 4: no `GuestMemory` in the played game
 
