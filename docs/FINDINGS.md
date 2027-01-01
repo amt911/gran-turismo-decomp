@@ -5150,3 +5150,10 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 - Found in Seoul, where the next part of the track brings dozens of textures at once. Every texture took its own `vkAllocateMemory`, 0.15-0.4 ms each on the desktop (RTX 3080 Ti, driver 620.85), and the worst picture made 359 of them: 50 of its 68 ms. The laptop (RTX 2080, driver 620.73) hardly shows it, and the laptop was where speed had been measured.
 - Textures of up to 2 MB share blocks of 32 MB now (`host/draw/memory_blocks.hpp`, patch 0084). On the desktop, the slowest picture of the race that repeats in two runs: 66 → 16 ms; the next ones 45 → 11, 34 → 10 and 31 → under 8.
 - An average hides this, and so does the counter of pictures a second: look at the slowest pictures of a route and ask which ones repeat between runs (`GT_FRAME_LOG`, `config/pad_routes/perf_seoul.pad`, about a minute). Measure on more than one computer.
+
+## After two minutes at the start of a race the game slowed down for good (2027-01-01)
+
+- The textures' descriptor sets come out of a pool of 4,096, and old textures are let go when the count of sets reaches it. The sets of the stencil (patch 0064) came out of the same pool and were not counted: it was full at 4,093, nothing was let go, each new texture failed and stayed to be sent, and every picture sent all of them again. 350 ms a picture, then 600, 900, 3,200.
+- Standing still in Seoul brings about one new texture a picture, so it took two minutes; driving takes longer. Every route of a check ends before that, and a picture was never wrong, so no check could see it. `config/pad_routes/perf_seoul_stand.pad` gets there in under a minute without a limit of speed.
+- The failure was said in a log that nobody had turned on (`runtime_log_error`). The line of `GT_PERF_LOG=1` that gives `uploads` is the one that showed where the time went.
+- Patch 0085 counts them. Anything else that takes a set from `descriptor_pool` must add itself to `descriptor_sets_live`.

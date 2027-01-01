@@ -1,0 +1,44 @@
+GT patch 0085: the descriptor sets of the stencil are counted with the ones of the textures.
+
+Both come out of one pool of 4,096. Patch 0064 took the stencil's (one for each target, and the default one) without counting them, so the pool was full when
+the count said 4,093: no texture was let go, each new one failed, and every picture sent all the failed ones again. After about two minutes of a race the
+game slowed down for good, more with each picture.
+
+--- a/lcs/host/ge_gpu_backend_vulkan.cpp
++++ b/lcs/host/ge_gpu_backend_vulkan.cpp
+@@ -664,6 +664,7 @@
+ // GT patch 0064: a set-1 descriptor (ge.frag's stencilSnapshot) over `view`, nearest sampling (texelFetch).
+ VkDescriptorSet allocate_stencil_set(VulkanState &s, VkImageView view, VkSampler sampler, std::string &error) {
+     if (view == VK_NULL_HANDLE || sampler == VK_NULL_HANDLE || s.stencil_set_layout == VK_NULL_HANDLE) return VK_NULL_HANDLE;
++    evict_stale_textures(s, 1u);  // GT patch 0085: it comes out of the same pool as the textures' sets
+     VkDescriptorSet set = VK_NULL_HANDLE;
+     VkDescriptorSetAllocateInfo alloc{};
+     alloc.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+@@ -674,6 +675,7 @@
+         error = "vkAllocateDescriptorSets(stencil) failed";
+         return VK_NULL_HANDLE;
+     }
++    ++s.descriptor_sets_live;  // GT patch 0085: not counted, the pool was full before the count said so, and no texture was ever let go
+     VkDescriptorImageInfo sampled{};
+     sampled.sampler = sampler;
+     sampled.imageView = view;
+@@ -1688,7 +1690,10 @@
+ void destroy_target(VulkanState &s, Target &target) noexcept {
+     if (target.framebuffer) vkDestroyFramebuffer(s.device, target.framebuffer, nullptr);  // depth is shared
+     destroy_image(s, target.color);
+-    if (target.stencil_set != VK_NULL_HANDLE) vkFreeDescriptorSets(s.device, s.descriptor_pool, 1u, &target.stencil_set);
++    if (target.stencil_set != VK_NULL_HANDLE) {
++        vkFreeDescriptorSets(s.device, s.descriptor_pool, 1u, &target.stencil_set);
++        if (s.descriptor_sets_live > 0u) --s.descriptor_sets_live;  // GT patch 0085
++    }
+     target.stencil_set = VK_NULL_HANDLE;
+     destroy_image(s, target.snapshot);
+     target.framebuffer = VK_NULL_HANDLE;
+@@ -3044,6 +3049,7 @@
+     if (s.stencil_set_layout) vkDestroyDescriptorSetLayout(s.device, s.stencil_set_layout, nullptr);
+     s.stencil_set_layout = VK_NULL_HANDLE;
+     s.stencil_default_set = VK_NULL_HANDLE;
++    s.descriptor_sets_live = 0u;  // GT patch 0085: they went with their pool
+     if (s.vertex_shader) vkDestroyShaderModule(s.device, s.vertex_shader, nullptr);
+     if (s.fragment_shader) vkDestroyShaderModule(s.device, s.fragment_shader, nullptr);
+     if (s.render_pass) vkDestroyRenderPass(s.device, s.render_pass, nullptr);
