@@ -168,7 +168,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/render/drawing.hpp"
 #include "gt/render/textures.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -2235,7 +2235,6 @@ GT_FUNCTION(0x0896418Cu, copy_vec4_over_default_2, Void, (Game &game, u32 destin
 // Vector4_assign(vec4 *to, const vec4 *from) -> to, after copying the four words unless to == from.
 GT_FUNCTION(0x089641C4u, Vector4_assign, Word, (Game &game, u32 destination, u32 source)) {
     if (destination != source) {
-        vfpu::load_column(game.rt, game.ctx, 0u, 0u, source);  // lv.q C000: the vector stays in the VFPU
         copy_words(game, destination, source);
     }
     return destination;

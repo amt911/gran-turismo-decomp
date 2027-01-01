@@ -40,18 +40,18 @@ callers. It finds 102 functions:
 
 | | leaves nothing that is read | leaves something |
 |---|---|---|
-| reads nothing left by another | 49 | 34 |
-| reads something | 10 | 9 |
+| reads nothing left by another | 82 | 8 |
+| reads something | 8 | 4 |
 
-(Two earlier counts were wrong. 28/25/24/20 did not see the loads of a single number, so it took registers that had just been loaded
-for registers left by another function; 55/26/10/9 did not follow the tables of jumps, so it missed callers.)
+(Three earlier counts were wrong. 28/25/24/20 did not see the loads of a single number, so it took registers that had just been loaded
+for registers left by another function; 55/26/10/9 did not follow the tables of jumps, so it missed callers; 49/34/10/9 took for reads
+the comparisons that always or never hold and the registers that a function keeps on its stack and gives back.)
 
-It counts too many rather than too few, with one exception: who calls through a pointer is not known. Three of the readers have no
-direct caller. `088F7D54` and `08AD4B78` only copy on what they find in lanes that nobody uses, which the comparison itself will show;
-nothing in the executable names `08B53EFC`. `08B57860` and `08B578E8` receive a position and a direction in C000 from `08B57AB8`
-and `08B57C00`.
-
-Order: the 49 first; then the others, each group with the values it receives as parameters.
+Of the 12 that read something, only six use it. `08B57DF4`, `08B57860`, `08B578E8`, `08B54104` and `08B55BC0` receive a colour, a position,
+a direction, an offset and the two corners of a box in C000 (and C010), and `08B5661C` a matrix in M000: now they are parameters
+(`math::Vector`, `math::Matrix`), which `host/direct_call.hpp` takes from those registers and puts in them when the call goes through
+the dispatcher. The others, among them the four that draw points of the plane, copy what they find in a lane that no result depends on. So what the
+12 of the second column leave is not used by anybody either.
 
 ## How it is done
 
@@ -60,11 +60,10 @@ The list of what the gate does not ask for is `config/vector_leftovers.txt`: one
 does read one gives a mismatch of its own (`host/vector_leftovers.hpp`). The operations that take the place of the unit's are in
 `include/gt/vector_math.hpp`; `vector_math_test` compares them with the unit's, bit by bit, on random numbers.
 
-About 20 functions per batch: CoralBricks drafts, the gate and its sabotage decide. Largest files first: `matrices.cpp`,
-`shapes.cpp`, `fn_08B4C000.cpp`, `fn_08AD4000.cpp`. Each batch also runs the pictures' gate and `speed_check.sh`. If a batch is
-slower, it is not merged.
+All 102 go in one batch: the gate and its sabotage decide, then the pictures' gate and `speed_check.sh`. If it is slower, it is not
+merged.
 
 ## Done when
 
-`include/gt/vfpu.hpp` is used only by the original's side of the gate, and `game.ctx` only where a function of the original
+`include/gt/vfpu.hpp` is used only by the test that compares with it, and `game.ctx` only where a function of the original
 starts or ends in one.

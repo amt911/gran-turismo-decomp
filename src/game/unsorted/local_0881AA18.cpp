@@ -17,7 +17,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 
 namespace gt::game {
@@ -57,22 +57,10 @@ GT_FUNCTION(0x08927B84u, forward_two_floats_to_object, Word, (Game &game, Ptr<Ob
 
 // Transforms (x, y, 1) by the 3x3 matrix at m (rows m, m+0xC, m+0x18) and stores the first two lanes at m+0x18 / m+0x1C.
 GT_FUNCTION(0x089C3DA8u, translate_matrix, Void, (Game &game, u32 matrix, float x, float y)) {
-    GT_FRAME(0x10u);
-    GT_LOCAL(float, local_0, 0u);
-    local_0 = x;
-    put_float(game, frame.at(4u), y);
-    vfpu::load_scalar(game.rt, game.ctx, 0x04u, matrix);
-    vfpu::load_scalar(game.rt, game.ctx, 0x24u, matrix + 4u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x05u, matrix + 0xCu);
-    vfpu::load_scalar(game.rt, game.ctx, 0x25u, matrix + 0x10u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x06u, matrix + 0x18u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x26u, matrix + 0x1Cu);
-    vfpu::load_scalar(game.rt, game.ctx, 0x08u, address_of(local_0));
-    vfpu::load_scalar(game.rt, game.ctx, 0x28u, frame.at(4u));
-    vfpu::move_to(game.ctx, 0x3F800000u, 0x48u);
-    vfpu::transform(game.ctx, 0x00u, 0x24u, 0x08u, 3u, 3u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, matrix + 0x18u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, matrix + 0x1Cu);
+    const auto pair = [&](u32 at) { return math::Vector{math::load_float(game, matrix + at), math::load_float(game, matrix + at + 4u), 0.0f, 0.0f}; };
+    const math::Vector moved = math::transform({{{pair(0u), pair(0xCu), pair(0x18u), {}}}}, {x, y, 1.0f, 0.0f});
+    math::store_float(game, matrix + 0x18u, moved.x);
+    math::store_float(game, matrix + 0x1Cu, moved.y);
 }
 
 // Variadic forwarder: spills the six trailing argument registers, records that va_list at self + 0x24 and calls the virtual

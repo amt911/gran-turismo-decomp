@@ -15,7 +15,6 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vector_math.hpp"
-#include "gt/vfpu.hpp"
 
 #include <bit>
 #include <cmath>
@@ -776,14 +775,9 @@ GT_FUNCTION(0x08B4A744u, get_squared_length_vector4, Float, (Game &game, Ptr<Vec
     return sum + hot::psp_mul(w, w);
 }
 
-// transform_vector4_by_matrix(out, m, v): out = m x v for a 4x4 matrix and a 4-vector (vtfm4.q C010, E100, C000: m in M100, v in
-// C000, the result in C010), stored with svl.q / svr.q (unaligned out).
+// out = m x v, for a matrix of 4 x 4 and a vector of four numbers.
 GT_FUNCTION(0x08B4A774u, transform_vector4_by_matrix, Void, (Game &game, u32 out, u32 m, u32 v)) {
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, m + 0x10u * column);
-    for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, v + 4u * row);
-    vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 4u);
-    vfpu::store_quad_left(game.rt, game.ctx, 1u, out + 0xCu);
-    vfpu::store_quad_right(game.rt, game.ctx, 1u, out);
+    math::store(game, out, math::transform(math::load_matrix(game, m), math::load_vector(game, v)));
 }
 
 // func_088CEF88 with other constants:

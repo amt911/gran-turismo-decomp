@@ -441,7 +441,7 @@ GT_DECLARE(0x08B4E6BCu, compute_outer_product2, Void, (Game &game, Ptr<Vector4> 
 GT_DECLARE(0x08B4E700u, copy_matrix4_transposed, Void, (Game &game, u32 target, u32 source), (game, target, source))
 GT_DECLARE(0x08B4E724u, func_08B4E724, Void, (Game &game, u32 target, u32 source), (game, target, source))
 GT_DECLARE(0x08B4E72Cu, func_08B4E72C, Void, (Game &game, u32 object), (game, object))
-GT_DECLARE(0x08B4E734u, copy_matrix4_vfpu, Void, (Game &game, u32 to, u32 from), (game, to, from))
+GT_DECLARE(0x08B4E734u, copy_matrix4, Void, (Game &game, u32 to, u32 from), (game, to, from))
 GT_DECLARE(0x08B4E758u, set_inverted_rigid_transform, Void, (Game &game, Ptr<Object_08B4DFF4> object, u32 from), (game, object, from))
 GT_DECLARE(0x08B4E780u, copy_and_translate_matrix, Void, (Game &game, Ptr<Object_08B4E780> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E780_2> vector), (game, out, matrix, vector))
 GT_DECLARE(0x08B4E878u, copy_and_translate_by_vector, Void, (Game &game, Ptr<Object_08B4E878> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E878_2> vector), (game, out, matrix, vector))

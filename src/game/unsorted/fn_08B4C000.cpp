@@ -7,7 +7,6 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vector_math.hpp"
-#include "gt/vfpu.hpp"
 
 #include <bit>
 #include <cmath>
@@ -818,20 +817,16 @@ GT_FUNCTION(0x08B4E724u, func_08B4E724, Void, (Game &game, u32 target, u32 sourc
     copy_matrix4_transposed(game, target, source);
 }
 
-// copy_matrix4_vfpu(to, from): copies a 4x4 matrix through VFPU M000 (left loaded), stored C030, C000, C010, C020.
-GT_FUNCTION(0x08B4E734u, copy_matrix4_vfpu, Void, (Game &game, u32 to, u32 from)) {
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, from + 0x10u * column);
-    vfpu::store_quad(game.rt, game.ctx, 3u, to + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, to);
-    vfpu::store_quad(game.rt, game.ctx, 1u, to + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 2u, to + 0x20u);
+// Copies a matrix of 4 x 4.
+GT_FUNCTION(0x08B4E734u, copy_matrix4, Void, (Game &game, u32 to, u32 from)) {
+    math::store(game, to, math::load_matrix(game, from));
 }
 
 // 0x08B4E878 (a0 = out, a1 = matrix, a2 = vector): 0x08B4E734(out, matrix, vector), then each of out's +0x30..+0x3C is
 // increased by the matching matrix row (+0 / +0x10 / +0x20, +4 / +0x14 / +0x24, ...) dotted with the vector's +0x30..+0x38.
 GT_FUNCTION(0x08B4E878u, copy_and_translate_by_vector, Void, (Game &game, Ptr<Object_08B4E878> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E878_2> vector)) {
     GT_FRAME(0x10u);
-    copy_matrix4_vfpu(game, out, matrix);
+    copy_matrix4(game, out, matrix);
     const float o0 = out->translation_x, o1 = out->translation_y;
     const float o2 = out->translation_z, o3 = out->f3C;
     const float first0 = vector->f30, first1 = vector->translation_y;

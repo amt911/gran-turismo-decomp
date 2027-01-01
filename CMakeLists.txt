@@ -147,7 +147,7 @@ option(GT_PRECOMPILED_HEADERS "The headers of the game are read once for all its
 if(GT_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp"
         "${CMAKE_SOURCE_DIR}/include/gt/globals/*.hpp")
-    target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vfpu.hpp" ${GT_GAME_HEADERS})
+    target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vector_math.hpp" ${GT_GAME_HEADERS})
     target_compile_options(gt_game_objs PRIVATE "SHELL:-Xclang -fno-pch-timestamp")  # so that ccache can give one back
 endif()
 

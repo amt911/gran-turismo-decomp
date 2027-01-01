@@ -10,7 +10,6 @@
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/vector_math.hpp"
-#include "gt/vfpu.hpp"
 
 #include <bit>
 

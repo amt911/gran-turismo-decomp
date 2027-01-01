@@ -4,8 +4,8 @@
 #pragma once
 
 #include "gt/game_memory.hpp"
+#include "gt/vector.hpp"
 
-#include <array>
 #include <bit>
 #include <cmath>
 #include <cstdint>
@@ -15,19 +15,11 @@ namespace gt::math {
 
 using std::uint32_t;
 
-struct Vector {
-    float x = 0.0f, y = 0.0f, z = 0.0f, w = 0.0f;
-};
-
 constexpr Vector operator+(const Vector &a, const Vector &b) { return {a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w}; }
 constexpr Vector operator-(const Vector &a, const Vector &b) { return {a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w}; }
 constexpr Vector operator*(const Vector &a, float b) { return {a.x * b, a.y * b, a.z * b, a.w * b}; }
 
 constexpr Vector operator*(const Vector &a, const Vector &b) { return {a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w}; }  // each part by its own
-
-struct Matrix {  // four columns, as the game keeps it in memory
-    std::array<Vector, 4> column{};
-};
 
 inline constexpr Matrix kIdentity{{{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 1.0f}}}};
 
@@ -114,18 +106,35 @@ inline Matrix rotation_about(const Vector &axis, const SineCosine &of) {
               {a.w, b.w, c.w, 1.0f}}}};
 }
 
-// A colour in one word, red in the low byte, from its four parts between 0 and 1.
+constexpr float between_0_and_1(float value) { return value <= 0.0f ? 0.0f : (value > 1.0f ? 1.0f : value); }
+constexpr Vector between_0_and_1(const Vector &v) { return {between_0_and_1(v.x), between_0_and_1(v.y), between_0_and_1(v.z), between_0_and_1(v.w)}; }
+
+// Four numbers in one word, a byte each, the first in the low one; what does not fit becomes the nearest that does.
 enum class ToByte { Nearest, Lower };  // what is done with what a byte cannot hold
 template <ToByte How>
-uint32_t colour_byte(float part) {
-    const float in_range = part <= 0.0f ? 0.0f : (part > 1.0f ? 1.0f : part);
-    const float scaled = in_range * 255.0f * 0x1p23f;
-    if (std::isnan(scaled)) return 255u;
+uint32_t byte_of(float value) {
+    const float scaled = value * 0x1p23f;
+    if (!(scaled < 0x1p31f)) return 255u;  // also "not a number"
+    if (scaled <= 0.0f) return 0u;
     return static_cast<uint32_t>(How == ToByte::Nearest ? std::nearbyint(scaled) : scaled) >> 23u;
 }
 template <ToByte How>
-uint32_t colour_word(const Vector &colour) {
-    return colour_byte<How>(colour.x) | colour_byte<How>(colour.y) << 8u | colour_byte<How>(colour.z) << 16u | colour_byte<How>(colour.w) << 24u;
+uint32_t bytes_word(const Vector &v) {
+    return byte_of<How>(v.x) | byte_of<How>(v.y) << 8u | byte_of<How>(v.z) << 16u | byte_of<How>(v.w) << 24u;
+}
+// A colour in one word, red in the low byte, from its four parts between 0 and 1.
+template <ToByte How>
+uint32_t colour_word(const Vector &colour) { return bytes_word<How>(between_0_and_1(colour) * 255.0f); }
+
+// Two numbers in one word, 16 bits with sign each, the first in the low half; what does not fit becomes the nearest that does.
+inline uint32_t shorts_word(float low, float high) {
+    const auto half = [](float value) -> uint32_t {
+        const float scaled = value * 0x1p16f;
+        if (!(scaled < 0x1p31f)) return 0x7FFFu;  // also "not a number"
+        if (scaled <= -0x1p31f) return 0x8000u;
+        return static_cast<uint32_t>(static_cast<std::int32_t>(std::nearbyint(scaled))) >> 16u;
+    };
+    return half(low) | half(high) << 16u;
 }
 
 // A sound's sample of 16 bits, from a number between -1 and 1; what does not fit becomes the nearest that does.

@@ -8,7 +8,7 @@
 #include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 #include <bit>
 #include <initializer_list>
@@ -23,8 +23,6 @@ namespace {
 
 // Gives where the next command goes, which is what the callers of these functions find in v0.
 template <class... Words> u32 append(Words... words) { return render::write(words...) + 4u * sizeof...(words); }
-
-inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scalar_bits(index); }
 
 u32 pack_floats(Game &game, u32 floats) {
     const u32 result = func_08B57E68(game, floats);
@@ -296,40 +294,25 @@ GT_FUNCTION(0x08B57820u, PspLists_set_light_colour, Void, (Game &game, u32 light
 
 // Stores the vector C000 in record `index` (40 bytes, from +0x190) at +0xC, its transform by the matrix at object->0xFE0 at +0x18,
 // and flags whether its fourth lane is not zero.
-GT_FUNCTION(0x08B57860u, set_light_position, Void, (Game &game, Ptr<render::State> object, u32 index)) {
+GT_FUNCTION(0x08B57860u, set_light_position, Void, (Game &game, Ptr<render::State> object, u32 index, math::Vector place)) {
     const Ptr<render::Light> light = address_of(object->lights[index]);
-    // The fourth number is read through the first word, which the first number overwrites at once.
-    vfpu::store_scalar(game.rt, game.ctx, 0x60u, address_of(light->given.x));
-    const bool is_zero = light->given.x == 0.0f;
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, address_of(light->given.x));
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, address_of(light->given.y));
-    vfpu::store_scalar(game.rt, game.ctx, 0x40u, address_of(light->given.z));
-    const u32 matrix = object->matrices.world;
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
-    vfpu::transform(game.ctx, 0x01u, 0x24u, 0x00u, 4u, 4u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x01u, address_of(light->place.x));
-    vfpu::store_scalar(game.rt, game.ctx, 0x21u, address_of(light->place.y));
-    vfpu::store_scalar(game.rt, game.ctx, 0x41u, address_of(light->place.z));
+    math::store3(game, address_of(light->given.x), place);
+    math::store3(game, address_of(light->place.x), math::transform(math::load_matrix(game, object->matrices.world), place));
     light->on = 1u;
-    light->near = is_zero ? 0u : 1u;
+    light->near = place.w == 0.0f ? 0u : 1u;
     light->changed = 1u;
     object->pending |= render::Pending::Lights;
 }
 
 // a0 = the object, index = a slot index (40-byte records at +0x19C): the slot's position is the point in C000 through
 // the 3x3 part of the matrix at [a0 + 0xFE0]; marks the slot set (+0x26, +0x27) and the object dirty (0x400).
-GT_FUNCTION(0x08B578E8u, set_light_direction, Void, (Game &game, Ptr<render::State> self, u32 index)) {
+GT_FUNCTION(0x08B578E8u, set_light_direction, Void, (Game &game, Ptr<render::State> self, u32 index, math::Vector direction)) {
     const Ptr<render::Light> light = address_of(self->lights[index]);
-    const u32 matrix = self->matrices.world;
-    vfpu::load_quad(game.rt, game.ctx, 0x04u, matrix);
-    vfpu::load_quad(game.rt, game.ctx, 0x05u, matrix + 0x10u);
-    vfpu::load_quad(game.rt, game.ctx, 0x06u, matrix + 0x20u);
-    vfpu::transform(game.ctx, 0x01u, 0x24u, 0x00u, 3u, 3u);
+    math::Matrix world = math::load_matrix(game, self->matrices.world);
+    world.column[3] = {};  // a direction is turned, not moved
+    math::store3(game, address_of(light->direction.x), math::transform(world, {direction.x, direction.y, direction.z, 0.0f}));
     light->on = 1u;
-    vfpu::store_scalar(game.rt, game.ctx, 0x01u, address_of(light->direction.x));
-    vfpu::store_scalar(game.rt, game.ctx, 0x21u, address_of(light->direction.y));
     light->changed = 1u;
-    vfpu::store_scalar(game.rt, game.ctx, 0x41u, address_of(light->direction.z));
     self->pending |= Pending::Lights;
 }
 
@@ -382,7 +365,7 @@ GT_FUNCTION(0x08B57968u, PspLists_set_light_number, Void, (Game &game, u32 light
 
 // PspLists_set_light(id, kind, value): dispatches on kind (jump table at 0x08C9573C, read from the ELF) with s = id - 0x65:
 // kinds 0 / 1 / 4 tail-call write_indexed_command(state, 0x8F / 0x90 / 0x91, s, func_08B57E68(value)); 5 loads value's three
-// floats into VFPU C000 and tail-calls set_light_direction(state, s); 6-10 tail-call PspLists_set_light_number(s, kind, f12 = *value); 13 loads
+// floats and tail-calls set_light_direction(state, s); 6-10 tail-call PspLists_set_light_number(s, kind, f12 = *value); 13 loads
 // four floats and tail-calls set_light_position(state, s); 2, 3, 11, 12 and kinds past 13 return.
 GT_FUNCTION(0x08B57AB8u, PspLists_set_light, Void, (Game &game, u32 light, u32 what, Ptr<float> values)) {
     const u32 s = light - 0x65u;
@@ -396,13 +379,11 @@ GT_FUNCTION(0x08B57AB8u, PspLists_set_light, Void, (Game &game, u32 light, u32 w
         return write_indexed_command(game, &render_state, command, s, result);
     }
     case 5u:
-        for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, values + 4u * row);
         frame.close();
-        return set_light_direction(game, &render_state, s);
+        return set_light_direction(game, &render_state, s, math::load_vector3(game, values, 0.0f));
     case 13u:
-        for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, values + 4u * row);
         frame.close();
-        return set_light_position(game, &render_state, s);
+        return set_light_position(game, &render_state, s, math::load_vector(game, values));
     case 6u: case 7u: case 8u: case 9u: case 10u: {
         const float number = *values;
         frame.close();
@@ -444,48 +425,23 @@ GT_FUNCTION(0x08B57DE8u, PspLists_set_colour, Word, (Game &game, u32 colour)) {
     return 0x08D70000u;
 }
 
-// The vector is already in the VFPU (C000); rounds to the nearest and returns the packed scalar bits.
-GT_FUNCTION(0x08B57DF4u, pack_colour_vector, Word, (Game &game)) {
-    ::gt::vfpu::load_half(game.ctx, 1u, 0x5BF8u);
-    ::gt::vfpu::unary(game.ctx, 4u, 0u, 0u, 4u);
-    ::gt::vfpu::scale(game.ctx, 0u, 0u, 1u, 4u);
-    ::gt::vfpu::float_to_int(game.ctx, 16u, 0u, 0u, 23u, 4u);
-    ::gt::vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
-    return read_scalar_bits(game.ctx, 0u);
+// A colour in one word, from its four parts between 0 and 1, each rounded to the nearest.
+GT_FUNCTION(0x08B57DF4u, pack_colour_vector, Word, (Game &, math::Vector colour)) {
+    return math::colour_word<math::ToByte::Nearest>(colour);
 }
 
-// Five floats (f12..f16): f16 scales the colour (f12, f13, f14, f15) in the VFPU, then 0x08B57DF4 packs it.
+// pack_colour_vector of a colour times `f4`.
 GT_FUNCTION(0x08B57E10u, pack_scaled_colour, Word, (Game &game, float value, float green, float blue, float alpha, float f4)) {
-    const u32 first = std::bit_cast<u32>(value);
-    const u32 second = std::bit_cast<u32>(green);
-    const u32 third = std::bit_cast<u32>(blue);
-    const u32 fourth = std::bit_cast<u32>(alpha);
-    const u32 factor = std::bit_cast<u32>(f4);
-    vfpu::move_to(game.ctx, factor, 0x00u);
-    vfpu::move_to(game.ctx, first, 0x01u);
-    vfpu::move_to(game.ctx, second, 0x21u);
-    vfpu::move_to(game.ctx, third, 0x41u);
-    vfpu::move_to(game.ctx, fourth, 0x61u);
-    vfpu::scale(game.ctx, 0x00u, 0x01u, 0x00u, 4u);
-    return pack_colour_vector(game);
+    return pack_colour_vector(game, math::Vector{value, green, blue, alpha} * f4);
 }
 
-// Moves the four floats into VFPU S000..S003 and goes on in 0x08B57DF4.
 GT_FUNCTION(0x08B57E40u, pack_colour_from_floats, Word, (Game &game, float x, float y, float z, float w)) {
-    vfpu::move_to(game.ctx, bits_of(x), 0x00u);
-    vfpu::move_to(game.ctx, bits_of(y), 0x20u);
-    vfpu::move_to(game.ctx, bits_of(z), 0x40u);
-    vfpu::move_to(game.ctx, bits_of(w), 0x60u);
-    return pack_colour_vector(game);
+    return pack_colour_vector(game, {x, y, z, w});
 }
 
-// 0x08B57E68 (a0 = four floats): loads them into VFPU S000..S003 (C000) and tail calls pack_colour_vector.
+// pack_colour_vector of the four floats at `floats`.
 GT_FUNCTION(0x08B57E68u, func_08B57E68, Word, (Game &game, u32 floats)) {
-    vfpu::load_scalar(game.rt, game.ctx, (0u * 0x20u), floats);
-    vfpu::load_scalar(game.rt, game.ctx, (1u * 0x20u), floats + 4u);
-    vfpu::load_scalar(game.rt, game.ctx, (2u * 0x20u), floats + 8u);
-    vfpu::load_scalar(game.rt, game.ctx, (3u * 0x20u), floats + 0xCu);
-    return pack_colour_vector(game);
+    return pack_colour_vector(game, math::load_vector(game, floats));
 }
 
 // Packs an 8888 colour into 5551.
@@ -535,10 +491,7 @@ GT_FUNCTION(0x08B57BF4u, PspLists_set_light_integer, Void, (Game &game, u32 ligh
 GT_FUNCTION(0x08B57C00u, PspLists_set_light_integers, Void, (Game &game, u32 light, u32 what, Ptr<s32> values)) {
     const u32 s = light - 0x65u;
     GT_FRAME(0x10u);
-    const auto load = [&](u32 count) {
-        for (u32 row = 0u; row < count; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, values + 4u * row);
-        vfpu::int_to_float(game.ctx, 0u, 0u, 0u, count);
-    };
+    const auto number = [&](u32 n) { return static_cast<float>(signed_of(values[n])); };
     switch (what) {
     case 0u: case 1u: case 4u: {
         const u32 command = what == 0u ? 0x8Fu : (what == 1u ? 0x90u : 0x91u);
@@ -547,17 +500,15 @@ GT_FUNCTION(0x08B57C00u, PspLists_set_light_integers, Void, (Game &game, u32 lig
         return write_indexed_command(game, &render_state, command, s, result);
     }
     case 5u:
-        load(3u);
         frame.close();
-        return set_light_direction(game, &render_state, s);
+        return set_light_direction(game, &render_state, s, {number(0u), number(1u), number(2u), 0.0f});
     case 13u:
-        load(4u);
         frame.close();
-        return set_light_position(game, &render_state, s);
+        return set_light_position(game, &render_state, s, {number(0u), number(1u), number(2u), number(3u)});
     case 6u: case 7u: case 8u: case 9u: case 10u: {
-        const float number = static_cast<float>(signed_of(*values));
+        const float first = number(0u);
         frame.close();
-        return PspLists_set_light_number(game, s, what, number);
+        return PspLists_set_light_number(game, s, what, first);
     }
     default:
         return;

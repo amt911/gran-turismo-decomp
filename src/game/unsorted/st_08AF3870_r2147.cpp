@@ -216,7 +216,7 @@ GT_FUNCTION(0x08AF3870u, fit_view_and_projection_to_points, Void, (Game &game, P
 
       // the delay slot of the pass loop's branch
     look_at_r2147(game.rt, game.ctx, self + 0x60u, eye, address_of(centre), address_of(up[0]), stack);
-    copy_matrix4_vfpu(game, self + 0x20u, address_of(projection));
+    copy_matrix4(game, self + 0x20u, address_of(projection));
 }
 
 } // namespace gt::game

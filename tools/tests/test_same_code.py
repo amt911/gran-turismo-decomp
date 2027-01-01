@@ -309,7 +309,7 @@ def game(repo):
     (repo / "include/gt/game").mkdir()
     (repo / "include/gt/types").mkdir()
     (repo / "include/gt/game/typed.hpp").write_text('#pragma once\n#include "psprecomp/runtime.hpp"\n#include "f.hpp"\n')
-    (repo / "include/gt/vfpu.hpp").write_text("#pragma once\n")
+    (repo / "include/gt/vector_math.hpp").write_text("#pragma once\n")
     (repo / "include/gt/types/0800.hpp").write_text('#pragma once\n#include "gt/game/typed.hpp"\ntemplate <int At> int &cell(Runtime &r) { return r.memory().cells[At]; }\n')
     (repo / "src/a.cpp").write_text('#include "gt/types/0800.hpp"\nGT_FUNCTION(0x08000010u, func_08000010, Void, (Runtime &r)) { cell<3>(r) = 4; }\n')
     git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)

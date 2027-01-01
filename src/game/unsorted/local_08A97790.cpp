@@ -7,7 +7,6 @@
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
 
 namespace gt::game {
 
@@ -15,7 +14,6 @@ using namespace structured;
 
 namespace {
 
-namespace vfpu {} // namespace vfpu
 
 enum class Store { Word, Half, Byte, Float };
 

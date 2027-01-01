@@ -101,7 +101,12 @@ int main() {
             put(ctx, 0u, colour), v::unary(ctx, 4u, 0u, 0u, 4u), v::move_to(ctx, 0x437F0000u, 1u), v::scale(ctx, 0u, 0u, 1u, 4u);
             v::float_to_int(ctx, how, 0u, 0u, 23u, 4u), v::pack_ints(ctx, 0u, 0u, 0u, 4u);
             check(ctx.vfpu_scalar_bits(0u) == (how == 16u ? colour_word<ToByte::Nearest>(colour) : colour_word<ToByte::Lower>(colour)), "colour word");
+            put(ctx, 0u, p), v::float_to_int(ctx, how, 0u, 0u, 23u, 4u), v::pack_ints(ctx, 0u, 0u, 0u, 4u);
+            check(ctx.vfpu_scalar_bits(0u) == (how == 16u ? bytes_word<ToByte::Nearest>(p) : bytes_word<ToByte::Lower>(p)), "four bytes");
         }
+        const Vector place = kind == 0 ? p * 400.0f : p;
+        put(ctx, 0u, place), v::float_to_int(ctx, 16u, 0u, 0u, 16u, 4u), v::pack_ints(ctx, 3u, 0u, 0u, 4u);
+        check(ctx.vfpu_scalar_bits(0x00u) == shorts_word(place.x, place.y) && ctx.vfpu_scalar_bits(0x20u) == shorts_word(place.z, place.w), "two halves");
     }
     if (failures == 0) std::puts("vector_math: all checks passed");
     return failures == 0 ? 0 : 1;

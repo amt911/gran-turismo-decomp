@@ -84,6 +84,10 @@ GT_FUNCTION(0x08900500u, tail, Word, (Game &game, u32 value)) {
 }
 
 // Local variables that other functions reach by their address.
+GT_DECLARE(0x08901600u, with_vectors, Float, (Game &game, u32 a0, gt::math::Vector one, float f0, gt::math::Matrix many), (game, a0, one, f0, many))
+GT_FUNCTION(0x08901600u, with_vectors, Float, (Game &, u32 a0, gt::math::Vector one, float f0, gt::math::Matrix many)) {
+    return static_cast<float>(a0) + one.x + one.w * 10.0f + f0 + many.column[0].x * 100.0f + many.column[3].w * 1000.0f;
+}
 GT_DECLARE(0x08901200u, fill, Void, (Game &game, Ptr<Thing> thing, u32 place, u32 value), (game, thing, place, value))
 GT_FUNCTION(0x08901200u, fill, Void, (Game &game, Ptr<Thing> thing, u32 place, u32 value)) {
     thing->count = value;
@@ -213,7 +217,7 @@ int main() {
     other_thread([] {});
 
     const auto &registered = gt::decompiled_functions();
-    check(registered.size() == 15u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
+    check(registered.size() == 16u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
               std::string(registered[1].name) == "wide", "a converted function registers itself like any decompiled one");
 
     // From guest code: the adapter reads integers from a0.. and floats from f12.., numbered apart, and stores the result.
@@ -242,6 +246,19 @@ int main() {
     gt::allow_direct_calls(0x08901100u);
     on_a_thread(rt, [&](Game &game) { count_direct = count_of(game, 0x08001000u, 4.0f); });
     check(count_through == 43u && count_direct == 44u, "a pointer to an object is passed on through the dispatcher and directly");
+
+    // Vectors and matrices come from the vector unit's columns, in order, apart from integers and floats.
+    ctx.gpr[4] = 1u, ctx.fpr[12] = 0.5f, ctx.vfpu[0] = 2.0f, ctx.vfpu[3] = 3.0f, ctx.vfpu[4] = 4.0f, ctx.vfpu[19] = 5.0f;
+    with_vectors_entry(rt, ctx);
+    check(ctx.fpr[0] == 5433.5f, "a vector comes from column C000 and the matrix after it from the four next ones");
+    rt.register_function(0x08901600u, &installed<&with_vectors_entry, 0x08901600u>, "with_vectors");
+    float vectors_through = 0.0f, vectors_direct = 0.0f;
+    gt::math::Matrix many;
+    many.column[0].x = 4.0f, many.column[3].w = 5.0f;
+    on_a_thread(rt, [&](Game &game) { vectors_through = with_vectors(game, 1u, {2.0f, 0.0f, 0.0f, 3.0f}, 0.5f, many); });
+    gt::allow_direct_calls(0x08901600u);
+    on_a_thread(rt, [&](Game &game) { vectors_direct = with_vectors(game, 1u, {2.0f, 0.0f, 0.0f, 3.0f}, 0.5f, many); });
+    check(vectors_through == 5433.5f && vectors_direct == 5433.5f, "vectors are passed on through the dispatcher and directly");
 
     u32 through = 0u, direct = 0u, hooked = 0u;
     check(!factorial_direct, "direct calls are off until the installer allows them");

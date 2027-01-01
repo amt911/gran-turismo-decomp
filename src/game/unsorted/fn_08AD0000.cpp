@@ -511,7 +511,7 @@ GT_FUNCTION(0x08AD1518u, func_08AD1518, Void, (Game &game, Ptr<Object_08AD1518> 
     transform_point_by_matrix4(game, out, self, argument);
 }
 
-// reset_base_matrix(this): func_08B4E648(this + 0x40), then copy_matrix4_vfpu(this, entry i (80 bytes) at
+// reset_base_matrix(this): func_08B4E648(this + 0x40), then copy_matrix4(this, entry i (80 bytes) at
 // +0x80), i the word at +0x1C0.
 GT_FUNCTION(0x08AD1528u, reset_base_matrix, Void, (Game &game, Ptr<Object_08AD1528> self)) {
     {
@@ -519,7 +519,7 @@ GT_FUNCTION(0x08AD1528u, reset_base_matrix, Void, (Game &game, Ptr<Object_08AD15
         (void)func_08B4E648(game, self + 0x40u);
     }
     const u32 i = self->entry_index;
-    copy_matrix4_vfpu(game, self, self + i * 80u + 0x80u);
+    copy_matrix4(game, self, self + i * 80u + 0x80u);
 }
 
 // 0x08AD156C (a0 = the object): the object holds at most four records of 80 bytes from +0x80. When the count at
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08AD156Cu, push_matrix_3, Word, (Game &game, Ptr<Object_08AD156C> 
     const Ptr<Object_08AD156C_previous> previous = address_of(self->previous_matrices[count]);
     if (count >= 4) return next_offset;
     self->count = static_cast<u32>(count + 1);
-    copy_matrix4_vfpu(game, next, previous);
+    copy_matrix4(game, next, previous);
     const Ptr<Vector3> source_fields = address_of(previous->source_fields);
     const Ptr<Vector3> target_fields = address_of(next->f40);
     target_fields->x = source_fields->x;
@@ -544,7 +544,7 @@ GT_FUNCTION(0x08AD156Cu, push_matrix_3, Word, (Game &game, Ptr<Object_08AD156C> 
 }
 
 // load_identity_matrix(this): entry i (80 bytes) at +0x80: func_08B4E648, clears its +0x40 triple, then
-// copy_matrix4_vfpu(this, this + 0x40).
+// copy_matrix4(this, this + 0x40).
 GT_FUNCTION(0x08AD1660u, load_identity_matrix, Void, (Game &game, Ptr<Object_08AD1528> self)) {
     const Ptr<Object_08AD1660_entry> entry = address_of(self->entries[self->entry_index]);
     {
@@ -554,7 +554,7 @@ GT_FUNCTION(0x08AD1660u, load_identity_matrix, Void, (Game &game, Ptr<Object_08A
     entry->f40 = 0u;
     entry->f48 = 0u;
     entry->f44 = 0u;
-    copy_matrix4_vfpu(game, self, self + 0x40u);
+    copy_matrix4(game, self, self + 0x40u);
 }
 
 GT_FUNCTION(0x08AD16C0u, reset_matrices, Void, (Game &game, Ptr<Object_08AD1528> object)) {
@@ -1194,7 +1194,7 @@ GT_FUNCTION(0x08AD28A8u, update_entry_spatial_parameters, Void, (Game &game, Ptr
     const float inverse = 1.0f / std::sqrt(length);
     float magnitude = hot::psp_mul(length, inverse);  // the jal's delay slot: f21 = length x (1 / sqrt(length))
     scale_vector3(game, &local_0.x, inverse);
-    copy_matrix4_vfpu(game, frame.at(0x20u), state_block);
+    copy_matrix4(game, frame.at(0x20u), state_block);
     transform_point_by_matrix4(game, address_of(local_C), frame.at(0x20u), base);
     // The angle: sqrt(y^2 + z^2) / object[0x254] below 1 takes sqrt(1 - (y / scale)^2) with the sign of -z, else -z.
     const float y = local_C.x;

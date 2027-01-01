@@ -634,8 +634,8 @@ GT_FUNCTION(0x08867268u, Class_08CBF5E8_render_owner_view, Void, (Game &game, Pt
     set_up_screen_2(game, self, frame.at(4));
     render_view(game, self->current_view, record, active_object);
     self->current_view->count = 0u;
-    copy_matrix4_vfpu(game, self + 0x4290u, self->current_view + 0x60u);
-    copy_matrix4_vfpu(game, self + 0x4390u, self->current_view + 0xA0u);
+    copy_matrix4(game, self + 0x4290u, self->current_view + 0x60u);
+    copy_matrix4(game, self + 0x4390u, self->current_view + 0xA0u);
     draw_item_labels(game, self, source);
     if (is_busy(game, self->f5AC) == 0u) func_08B2DBE0(game);
     apply_size_and_rectangle_2(game, &local_D0);

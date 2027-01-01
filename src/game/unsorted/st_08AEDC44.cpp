@@ -99,7 +99,7 @@ GT_FUNCTION(0x08AF1378u, update_matrix_once, Void, (Game &game, Ptr<Object_08AF1
     const u32 object = self->f2B0;
     if (object != 0u) {
         call_virtual(game, object, 0xCu, {frame.at(0u), object, 0u, 1u});
-        copy_matrix4_vfpu(game, block, frame.at(0u));
+        copy_matrix4(game, block, frame.at(0u));
         func_08B507B8(game, block);
     } else {
         render::get_matrix(game, 6u, block, 0u, 1u);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08AF3000u, Class_08CD7168_build_view_matrix, Word, (Game &game, Pt
         call_virtual(game, handler, 0xCu, {frame.at(0u), handler});
         const float lowered = float_at(game, frame.at(0x30u)) - object->fC;
         put_float(game, frame.at(0x30u), lowered);
-        copy_matrix4_vfpu(game, self, frame.at(0u));
+        copy_matrix4(game, self, frame.at(0u));
     }
     return self;
 }

@@ -24,7 +24,7 @@ GT_FUNCTION(0x08AF4294u, Class_08CD7240_get_source_projection_matrix, Word, (Gam
         call_virtual(game, object, 8u, {self, object});
     } else {
         func_08B4E648(game, frame.at(0u));
-        copy_matrix4_vfpu(game, self, frame.at(0u));
+        copy_matrix4(game, self, frame.at(0u));
     }
     return self;
 }

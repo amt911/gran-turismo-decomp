@@ -27,7 +27,6 @@
 #include "gt/render/drawing.hpp"
 #include "gt/render/transforms.hpp"
 #include "gt/vector_math.hpp"
-#include "gt/vfpu.hpp"
 
 #include <bit>
 

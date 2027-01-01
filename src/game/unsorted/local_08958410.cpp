@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B2A230u, convert_hsv_to_packed_color, Word, (Game &game, float h
 // 0x08B4E734(out, matrix) first; then adds the transposed 3x4 matrix times the vector at vector+0x30 to the four floats at out+0x30.
 GT_FUNCTION(0x08B4E780u, copy_and_translate_matrix, Void, (Game &game, Ptr<Object_08B4E780> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E780_2> vector)) {
     GT_FRAME(0x10u);
-    copy_matrix4_vfpu(game, out, matrix);
+    copy_matrix4(game, out, matrix);
     const float m0 = matrix->m0, m1 = matrix->m1, m2 = matrix->m2;
     const float m3 = matrix->m3, m4 = matrix->m4, m5 = matrix->m5;
     const float m6 = matrix->m6, m7 = matrix->m7, m8 = matrix->m8;

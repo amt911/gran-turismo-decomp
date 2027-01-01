@@ -7,7 +7,6 @@
 #include "gt/globals/08CFF.hpp"
 #include "gt/globals/08D69.hpp"
 #include "gt/fpu.hpp"
-#include "gt/vfpu.hpp"
 #include "decomp_registry.hpp"
 #include "guest_call.hpp"
 #include "gt/game/hot_common.hpp"

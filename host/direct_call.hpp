@@ -13,6 +13,7 @@
 #pragma once
 
 #include "decomp_registry.hpp"
+#include "gt/vector.hpp"
 #include "guest_call.hpp"
 
 #include <cstddef>
@@ -57,6 +58,24 @@ inline constexpr bool kInteger = std::is_same_v<T, std::uint32_t> || std::is_sam
 template <typename T>
 inline constexpr bool kInteger<Ptr<T>> = true;  // an address of an object (gt/memory.hpp)
 
+// A parameter may also be a vector or a matrix. The original's came in the vector unit's registers from C000 on, in order: one column for a vector, four for a
+// matrix. They are written there only for a function that is called through the dispatcher.
+template <typename T>
+inline constexpr bool kVector = std::is_same_v<T, math::Vector>;
+template <typename T>
+inline constexpr bool kMatrix = std::is_same_v<T, math::Matrix>;
+template <typename T>
+inline constexpr bool kAsItIs = std::is_integral_v<T> || std::is_same_v<T, float> || kVector<T> || kMatrix<T>;  // no address of an object
+
+inline void set_vector_register(psprecomp::AllegrexContext &ctx, unsigned column, const math::Vector &v) {
+    float *const at = &ctx.vfpu[4u * column];
+    at[0] = v.x, at[1] = v.y, at[2] = v.z, at[3] = v.w;
+}
+inline math::Vector vector_register(const psprecomp::AllegrexContext &ctx, unsigned column) {
+    const float *const at = &ctx.vfpu[4u * column];
+    return {at[0], at[1], at[2], at[3]};
+}
+
 // What goes in the register: calls that pass pointers use the same code as those that pass plain addresses.
 template <typename T>
 constexpr auto in_register(T value) {
@@ -86,7 +105,7 @@ void after_direct_call(Game &game);
 // The arguments also go in their registers, as at the original's call: a function may pass on some that its body does not name (to a
 // method behind a pointer, of which nobody knows how many it takes).
 template <typename... Arguments>
-    requires(!(std::is_integral_v<Arguments> || std::is_same_v<Arguments, float>) || ...)
+    requires(!kAsItIs<Arguments> || ...)
 [[gnu::always_inline]] inline void before_direct_call(Game &game, Arguments... arguments);
 template <typename... Arguments>
 inline void before_direct_call(Game &game, Arguments... arguments) {
@@ -95,7 +114,7 @@ inline void before_direct_call(Game &game, Arguments... arguments) {
     [[maybe_unused]] const auto set = [&](auto value) {
         if constexpr (std::is_same_v<decltype(value), float>) {
             if (floating <= 19u) game.ctx.fpr[floating++] = value;
-        } else {
+        } else if constexpr (std::is_integral_v<decltype(value)>) {
             if (integer <= 11u) game.ctx.gpr[integer++] = static_cast<std::uint32_t>(value);
         }
     };
@@ -103,7 +122,7 @@ inline void before_direct_call(Game &game, Arguments... arguments) {
 }
 
 template <typename... Arguments>
-    requires(!(std::is_integral_v<Arguments> || std::is_same_v<Arguments, float>) || ...)
+    requires(!kAsItIs<Arguments> || ...)
 inline void before_direct_call(Game &game, Arguments... arguments) {
     before_direct_call(game, in_register(arguments)...);
 }
@@ -128,7 +147,7 @@ struct Through {
     std::uint32_t address;
 
     template <typename... Arguments>
-        requires(!(std::is_integral_v<Arguments> || std::is_same_v<Arguments, float>) || ...)
+        requires(!kAsItIs<Arguments> || ...)
     [[gnu::always_inline]] Result<Kind> operator()(Game &game, Arguments... arguments) const {
         return (*this)(game, in_register(arguments)...);
     }
@@ -137,11 +156,16 @@ struct Through {
         std::uint32_t integers[sizeof...(Arguments) + 1u];
         float floats[sizeof...(Arguments) + 1u];
         std::size_t integer_count = 0u, float_count = 0u;
+        [[maybe_unused]] unsigned column = 0u;
         const auto pass = [&](auto value) {
             if constexpr (std::is_same_v<decltype(value), float>) {
                 floats[float_count++] = value;
+            } else if constexpr (kVector<decltype(value)>) {
+                set_vector_register(game.ctx, column++, value);
+            } else if constexpr (kMatrix<decltype(value)>) {
+                for (const math::Vector &one : value.column) set_vector_register(game.ctx, column++, one);
             } else {
-                static_assert(kInteger<decltype(value)>, "a parameter is a u32, an s32, a Ptr or a float");
+                static_assert(kInteger<decltype(value)>, "a parameter is a u32, an s32, a Ptr, a float, a Vector or a Matrix");
                 integers[integer_count++] = static_cast<std::uint32_t>(value);
             }
         };
@@ -196,10 +220,16 @@ inline Returned system_call(Game &game, std::uint32_t import, Returned (*answer)
 // registers, calls the function and stores its result.
 template <typename Returned, typename... Parameters>
 void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    [[maybe_unused]] unsigned integer = 4u, floating = 12u;
+    [[maybe_unused]] unsigned integer = 4u, floating = 12u, column = 0u;
     [[maybe_unused]] const auto read = [&]<typename T>(std::type_identity<T>) -> T {
-        static_assert(kInteger<T> || std::is_same_v<T, float>, "a parameter is a u32, an s32, a Ptr or a float");
+        static_assert(kInteger<T> || (kAsItIs<T> && !std::is_integral_v<T>), "a parameter is a u32, an s32, a Ptr, a float, a Vector or a Matrix");
         if constexpr (std::is_same_v<T, float>) return ctx.fpr[floating++];
+        else if constexpr (kVector<T>) return vector_register(ctx, column++);
+        else if constexpr (kMatrix<T>) {
+            T matrix;
+            for (math::Vector &one : matrix.column) one = vector_register(ctx, column++);
+            return matrix;
+        }
         else return static_cast<T>(ctx.gpr[integer++]);
     };
     Game game{rt, ctx};
