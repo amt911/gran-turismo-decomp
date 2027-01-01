@@ -19,7 +19,7 @@ mkdir "$P" "$P/lib" "$P/fonts" "$P/psp-fonts" "$P/licenses"
 strip -o "$P/turismo-pc" /build/turismo-pc; strip -o "$P/gt_play" /build/gt_play; strip -o "$P/pspdecrypt" /tmp/pspdecrypt/pspdecrypt
 cp config/gt_play.ini tools/package/README.txt "$P/"
 cp tools/src/fonts/*.ttf tools/src/fonts/OFL.txt "$P/fonts/"; cp tools/src/ppsspp-fonts/assets/flash0/font/*.pgf "$P/psp-fonts/"
-for name in avcodec avformat avutil swresample swscale; do f=$(readelf -d /usr/local/lib/lib$name.so | sed -n 's/.*SONAME.*\[\(.*\)\]/\1/p'); cp -L "/usr/local/lib/$f" "$P/lib/$f"; done
+for name in avcodec avformat avutil swresample swscale; do f=$(readelf -d /usr/local/lib/lib$name.so | sed -n 's/.*SONAME.*\[\(.*\)\]/\1/p'); cp -L "/usr/local/lib/$f" "$P/lib/$f"; patchelf --set-rpath '$ORIGIN' "$P/lib/$f"; done
 cp -L /usr/lib/x86_64-linux-gnu/libvulkan.so.1 "$P/lib/"
 cp /opt/licenses/*.txt tools/package/licenses/*.txt "$P/licenses/"
 cp tools/src/imgui/LICENSE.txt "$P/licenses/Dear-ImGui.txt"; cp tools/src/nfd/LICENSE "$P/licenses/nativefiledialog-extended.txt"; cp tools/src/pspdecrypt/LICENSE.TXT "$P/licenses/pspdecrypt.txt"

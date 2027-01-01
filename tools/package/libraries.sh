@@ -20,7 +20,7 @@ build libarchive-3.8.12 -DENABLE_TEST=OFF -DENABLE_TAR=OFF -DENABLE_CPIO=OFF -DE
   -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF -DENABLE_LZ4=OFF -DENABLE_BZip2=OFF -DENABLE_LIBB2=OFF -DENABLE_OPENSSL=OFF -DENABLE_NETTLE=OFF -DENABLE_PCREPOSIX=OFF -DENABLE_PCRE2POSIX=OFF
 # LGPL 2.1: shared, so that a player can put their own in lib/. No GPL part, and only what the game plays.
 (cd ffmpeg-9.0.3 && ./configure --prefix=/usr/local --cc="$CC" --cxx="$CXX" --enable-shared --disable-static --disable-programs --disable-doc --disable-network --disable-autodetect --disable-everything --disable-debug \
-  --enable-decoder=atrac3,atrac3p,atrac3pal,h264,mp3,aac --enable-parser=h264,mpegaudio,aac --enable-demuxer=wav,oma,mpegps,mp3,h264 --enable-protocol=file --extra-ldsoflags='-Wl,-rpath,\$$ORIGIN' > ../ffmpeg.log 2>&1 \
+  --enable-decoder=atrac3,atrac3p,atrac3pal,h264,mp3,aac --enable-parser=h264,mpegaudio,aac --enable-demuxer=wav,oma,mpegps,mp3,h264 --enable-protocol=file > ../ffmpeg.log 2>&1 \
   && make -j "$jobs" install >> ../ffmpeg.log 2>&1) || { tail -30 ffmpeg.log; exit 1; }
 cp SDL2-2.32.10/LICENSE.txt /opt/licenses/SDL2.txt; cp curl-8.24.0/COPYING /opt/licenses/curl.txt; cp libarchive-3.8.12/COPYING /opt/licenses/libarchive.txt; cp ffmpeg-9.0.3/COPYING.LGPLv2.1 /opt/licenses/FFmpeg.txt
 cp /usr/share/doc/libssl-dev/copyright /opt/licenses/OpenSSL.txt; cp /usr/share/doc/zlib1g-dev/copyright /opt/licenses/zlib.txt; cp /usr/share/doc/libvulkan1/copyright /opt/licenses/Vulkan-Loader.txt

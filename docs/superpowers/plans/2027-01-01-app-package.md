@@ -16,7 +16,7 @@
 - Everything pinned: the container's image by digest, FFmpeg and appimagetool by version and sha256.
 - FFmpeg is built without its GPL parts (LGPL 2.1), as shared libraries beside the program. `pspdecrypt` is GPL-3.0: a program apart, with its licence and the address and commit of its source.
 - **Publishing is the user's decision, every time.** This plan ends with a file on our disk.
-- Heavy builds on a helper machine, inside `gt-heavy.slice`. A container has its own cgroup: `podman run --cgroups=disabled` keeps it in the one that calls it, and the build says which one it is in before it starts.
+- Heavy builds on a helper machine, inside `gt-heavy.slice`. A container has its own cgroup: `--cgroup-parent=gt-heavy.slice` puts it under the same limit.
 
 ## Decisions
 

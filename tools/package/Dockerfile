@@ -1,6 +1,6 @@
 # The computer where the package for players is built: an old C library, so that the program starts on any system since 2022 (tools/package.sh).
 FROM docker.io/library/debian@sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils file make ninja-build cmake pkg-config python3 binutils nasm clang-19 lld-19 \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils file make ninja-build cmake pkg-config python3 binutils patchelf nasm clang-19 lld-19 \
     libssl-dev zlib1g-dev libdbus-1-dev libvulkan-dev glslang-tools \
     libx11-dev libxext-dev libxcursor-dev libxi-dev libxfixes-dev libxrandr-dev libxss-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl-dev libgl-dev libgles-dev \
     libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libibus-1.0-dev \
