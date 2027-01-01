@@ -1598,6 +1598,10 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
         con la tarjeta gráfica (2026-12-30; el hilo de dibujo tarda un 18 % menos), el sonido por su nombre y los hilos: cada uno tiene su propia pila de C++ y espera como una función cualquiera, por turnos y en el
         orden de la PSP. Las últimas 22 funciones están escritas o sustituidas, y las 42 que la lista no tenía (2026-12-31: son 36.051 en total). El juego
         se puede compilar sin nada de código recompilado (`-DGT_RECOMPILED=OFF`). Queda la quinta parte de la memoria: que el juego que se juega no use `GuestMemory`.
+- [ ] **Aplicación «Turismo PC»** (`docs/superpowers/specs/2026-11-11-standalone-app-design.md`):
+  - [x] El juego se lee de la ISO del jugador, sin extraerla: se comprueba y se descifra una sola vez (2027-01-01).
+  - [ ] Interfaz: ajustes, mods y trucos con una interfaz propia, y la ventana de inicio que pide la ISO.
+  - [ ] El paquete para descargar. No compila nada en casa del jugador: el juego ya no lleva código recompilado.
 - [ ] **Mods**: cambios sobre la fuente decompilada (lógica, coches, circuitos, UI) sin tocar el
       binario original; carga de datos modificados de `GT.VOL` con las herramientas de Nenkai.
 - [ ] Otras plataformas.

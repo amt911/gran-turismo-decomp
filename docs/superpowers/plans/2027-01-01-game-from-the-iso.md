@@ -44,6 +44,6 @@ file. A first start checks the SHA1 of the ISO, runs `pspdecrypt` as a program a
 - [x] The size and the date of the ISO are kept with its hash: it is read whole once.
 
 ### Task 4: checks
-- [ ] `tools/both_forms.sh`-like run of the title, the garage and a race from the ISO and from the folder: the same pictures, sound and memory.
+- [x] Garage, race, dealer and saved game from the ISO and from the folder, with one program: 783 files (pictures, sound, saves, memory) and every read the same.
 - [ ] A fault on purpose (each read one sector late) is seen.
-- [ ] `docs/COMPILAR.md`, ROADMAP; the design says that option A is not needed any more. One pull request.
+- [x] `docs/COMPILAR.md`, ROADMAP; the design says that option A is not needed any more. One pull request.
