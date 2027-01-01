@@ -72,9 +72,9 @@
 
 **Produces:** `void ui::paint(const Screen &, Exchange &, ImVec2 size)`: plain ImGui calls, with nothing of Vulkan or SDL.
 
-- [ ] Test with a null renderer: each page with no row, one and 200; a name of 500 characters; 640×360 and 3840×2160; ImGui's assertions off none; a click on row 4 leaves `Act{Activate, 4}`.
-- [ ] See it fail, write it, see it pass.
-- [ ] Theme: panel at the right, 40 % of the width, dark at 92 %, corners of 12 px at 1080p, one accent colour, text of 26 px at 1080p; everything scales with the window's height.
+- [x] Test with a null renderer: each page with no row, one and 200; a name of 500 characters; 640×360 and 3840×2160; ImGui's assertions on; a click on row 4 leaves `Act{Activate, 4}`.
+- [x] See it fail, write it, see it pass.
+- [x] Theme: panel at the right, 40 % of the width, as high as its rows, dark at 92 %, corners of 12 px at 1080p, one accent colour, text of 26 px at 1080p; everything scales with the window's height.
 - [ ] `host/play_backends.cpp`: F7, F9, F10 and the pad's combination open the same pages as today; the acts go to `Device::handle_key`, the mods' list and the settings on the game thread.
 
 ### Task 5: The old drawing goes away

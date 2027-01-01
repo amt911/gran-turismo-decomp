@@ -296,6 +296,15 @@ if(GT_PLAY)
     target_compile_definitions(gt_imgui PUBLIC IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
     target_compile_options(gt_imgui PRIVATE -w)
     target_link_libraries(gt_imgui PUBLIC PkgConfig::SDL2 PkgConfig::VULKAN)
+    # Its own copy of the library, with the library's assertions on: they are off in a build for playing.
+    add_executable(ui_paint_tests host/tests/ui_paint_test.cpp host/ui/paint.cpp host/ui/theme.cpp host/ui/screen.cpp "${GT_IMGUI_DIR}/imgui.cpp"
+        "${GT_IMGUI_DIR}/imgui_draw.cpp" "${GT_IMGUI_DIR}/imgui_tables.cpp" "${GT_IMGUI_DIR}/imgui_widgets.cpp" "${GT_IMGUI_DIR}/backends/imgui_impl_null.cpp")
+    target_include_directories(ui_paint_tests PRIVATE host include)
+    target_include_directories(ui_paint_tests SYSTEM PRIVATE "${GT_IMGUI_DIR}" "${GT_IMGUI_DIR}/backends")
+    target_compile_definitions(ui_paint_tests PRIVATE IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
+    target_compile_options(ui_paint_tests PRIVATE -UNDEBUG)
+    add_test(NAME ui_paint COMMAND ui_paint_tests "${CMAKE_SOURCE_DIR}/tools/src/fonts")
+    add_test(NAME ui_paint_no_fonts COMMAND ui_paint_tests)
     set(GT_PLAY_GENERATED "${CMAKE_BINARY_DIR}/play_generated")
     set(GT_GE_SPV_HEADER "${GT_PLAY_GENERATED}/vulkan/ge_spv.hpp")
     add_custom_command(
