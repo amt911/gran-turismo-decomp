@@ -98,6 +98,7 @@ endif()
 # (08BAAD9C copied one element too many, 089275B0 took the wrong branch; both found by random inputs). The generated code above only adds unsigned numbers.
 if(NOT MSVC)
     add_compile_options(-fwrapv)
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Werror=return-type>)  # a function that gives a value and ends without one goes on into whatever comes after it
 endif()
 
 # The game's memory at the PSP's addresses, and the structs of include/gt/memory.hpp as plain C++ structs there: for playing. The gate needs
