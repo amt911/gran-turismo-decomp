@@ -30,7 +30,7 @@
 
 ## Review Focus
 
-- A system without Vulkan, or without a driver: a window that says so, not a program that does nothing.
+- A system without Vulkan, or without a driver: a window that says so, not a program that does nothing. *(2027-01-01: it plays, drawn by the processor.)*
 - The package is on a disk that cannot be written, or in a folder with spaces and accents: it plays the same (the player's data is in another place).
 - A second start while the game is open: two games must not write the same saved game.
 - A newer version over the older data folder: settings, mods and saved games stay.
