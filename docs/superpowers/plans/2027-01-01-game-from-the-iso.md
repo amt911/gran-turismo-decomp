@@ -45,5 +45,5 @@ file. A first start checks the SHA1 of the ISO, runs `pspdecrypt` as a program a
 
 ### Task 4: checks
 - [x] Garage, race, dealer and saved game from the ISO and from the folder, with one program: 783 files (pictures, sound, saves, memory) and every read the same.
-- [ ] A fault on purpose (each read one sector late) is seen.
+- [x] A fault on purpose is seen: one bit wrong in each large read, and the garage ends with 12 of 192 files different (sound, memory). Each read one sector late was no proof: the game stopped at the first one.
 - [x] `docs/COMPILAR.md`, ROADMAP; the design says that option A is not needed any more. One pull request.

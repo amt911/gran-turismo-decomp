@@ -5123,5 +5123,5 @@ on the stack: a saved register, `08CF0000` in the original and `08D69100` in our
 
 Two runs of one program gave one different picture out of a hundred (`dealer`, frame 157; `manual`, frame 112), and it looked like a drawing caught in the middle.
 - It was not. The drawing thread shows the pictures too, in order. When it was late, the kernel left one out, and the dump took the next one: vblank 13442 and not 13440. The line `[frame-dump]` of the log has the number: compare it first.
-- With `GT_FRAME_DUMP` no picture is left out now.
+- With `GT_FRAME_DUMP` no picture is left out now. Proof, on the same route with the drawing thread 15 ms late for each picture: before, 6 left out and that very one (13440) replaced by 13442; now none, 436 of 436 equal. The same delay on `garage` showed nothing: there no picture was late at the moment of a dump.
 - Waiting for the drawing thread there, as the copy of the memory does, would have stopped the game for ever: that code runs in the drawing thread.
