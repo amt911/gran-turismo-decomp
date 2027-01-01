@@ -12,7 +12,7 @@
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 #include <cmath>
 
@@ -88,34 +88,22 @@ GT_FUNCTION(0x08AC6704u, reset_player_state, Word, (Game &game, Ptr<Object_08AC6
 // and the count at +0x30 two RMS values (+0x90, +0x94); clears all three.
 GT_FUNCTION(0x08AD47E4u, compute_rms_and_peak_flags, DoubleWord, (Game &game, Ptr<Object_08AD47E4> accumulator)) {
     const float limit = float_of(0x3F7FFC00u);
-    vfpu::load_quad(game.rt, game.ctx, 0x00u, accumulator + 0x10u);
-    vfpu::vector_init(game.ctx, 0x01u, 4u, false);
-    vfpu::min_max(game.ctx, 0x00u, 0x00u, 0x40u, 2u, true);
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, accumulator + 0x88u);
-    const bool first_over = limit < accumulator->first_peak;
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, accumulator + 0x8Cu);
-    const u32 first_flag = first_over ? 1u : 0u;
-    const bool second_over = limit < accumulator->second_peak;
+    const math::Vector peaks = math::load_vector(game, accumulator + 0x10u);
+    accumulator->first_peak = math::larger(peaks.x, peaks.z);
+    accumulator->second_peak = math::larger(peaks.y, peaks.w);
+    const u32 first_flag = limit < accumulator->first_peak ? 1u : 0u;
+    const u32 second_flag = limit < accumulator->second_peak ? 1u : 0u;
     accumulator->f98 = first_flag;
-    const u32 second_flag = second_over ? 1u : 0u;
-    const s32 count = signed_of(accumulator->sample_count);
-    vfpu::load_quad(game.rt, game.ctx, 0x00u, accumulator + 0x20u);
     accumulator->f99 = second_flag;
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 0x00u, 0x00u, 0x40u, 2u);
-    vfpu::store_quad(game.rt, game.ctx, 0x01u, accumulator + 0x10u);
-    const float inverse = 1.0f / static_cast<float>(count);
-    vfpu::store_quad(game.rt, game.ctx, 0x01u, accumulator + 0x20u);
-    // The two sums pass through the result slots, which the values below overwrite.
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, accumulator + 0x94u);
-    const float second_sum = accumulator->second_sum;
+    const math::Vector sums = math::load_vector(game, accumulator + 0x20u);
+    const float first_sum = sums.x + sums.z, second_sum = sums.y + sums.w;
+    math::store(game, accumulator + 0x10u, math::Vector{});
+    math::store(game, accumulator + 0x20u, math::Vector{});
+    const float inverse = 1.0f / static_cast<float>(signed_of(accumulator->sample_count));
     accumulator->sample_count = 0u;
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, accumulator + 0x90u);
-    const u32 first_sum = bits(accumulator->first_sum);
-    const float second = std::sqrt(psp_mul(inverse, second_sum));
-    const float first = std::sqrt(psp_mul(inverse, float_of(first_sum)));
-    accumulator->second_sum = second;
-    accumulator->first_sum = first;
-    return pair(first_sum, second_flag);
+    accumulator->second_sum = std::sqrt(psp_mul(inverse, second_sum));
+    accumulator->first_sum = std::sqrt(psp_mul(inverse, first_sum));
+    return pair(bits_of(first_sum), second_flag);
 }
 
 // Sorts the 8-byte elements in [first, last): a short range goes to insertion_sort_int64; otherwise that sorts the first sixteen and

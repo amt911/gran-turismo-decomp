@@ -20,7 +20,10 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/vector_math.hpp"
 #include "gt/vfpu.hpp"
+
+#include <algorithm>
 
 #include <bit>
 #include <cmath>
@@ -517,53 +520,26 @@ GT_FUNCTION(0x08AD4B78u, Class_08C907F8_filter_samples_one_pole, Word, (Game &ga
     return result;
 }
 
-// Grows the bounds and the sum at a0 with the packed pairs at a1 (a2 halfwords); flushes past 0x2274.
+// Measures `added` samples of 16 bits at `data` without changing them: the peaks at +0x10 of the meter, the sums of squares at +0x20; at 0x2274 samples the
+// meter is read out by 0x08AD47E4.
 GT_FUNCTION(0x08AD4DF4u, Class_08C907F8_accumulate_sample_levels, Word, (Game &game, Ptr<Object_08AD47E4> self, u32 data, u32 added)) {
-    const u32 previous = self->sample_count;
-    vfpu::vector_init(game.ctx, 6u, 4u, false);
-    const u32 total = previous + added;
+    const u32 total = self->sample_count + added;
     self->sample_count = total;
-    vfpu::unary(game.ctx, 0u, 0u, 6u, 4u);
-    const s32 count = (static_cast<s32>(added) >> 1) - 1;
-    vfpu::load_scalar(game.rt, game.ctx, 0u, data);
-    vfpu::load_scalar(game.rt, game.ctx, 32u, data + 4u);
-    vfpu::unpack_ints(game.ctx, 3u, 0u, 0u, 2u);
-    vfpu::unary(game.ctx, 0u, 5u, 6u, 4u);
-    vfpu::unary(game.ctx, 0u, 4u, 6u, 4u);
-    vfpu::int_to_float(game.ctx, 2u, 0u, 31u, 4u);
-    if (count > 0) {
-        u32 cursor = data;
-        for (s32 i = 0; i != count;) {
-            vfpu::load_scalar(game.rt, game.ctx, 0u, cursor + 8u);
-            vfpu::load_scalar(game.rt, game.ctx, 32u, cursor + 0xCu);
-            cursor += 8u;
-            vfpu::binary(game.ctx, vfpu::Binary::Mul, 1u, 2u, 2u, 4u);
-            vfpu::unpack_ints(game.ctx, 3u, 0u, 0u, 2u);
-            vfpu::prefix(game.ctx, 0u, 0xFE4u);
-            vfpu::min_max(game.ctx, 4u, 2u, 4u, 4u, true);
-            vfpu::int_to_float(game.ctx, 2u, 0u, 31u, 4u);
-            ++i;
-            vfpu::binary(game.ctx, vfpu::Binary::Add, 5u, 5u, 1u, 4u);
-        }
+    const s32 groups = std::max(static_cast<s32>(added) >> 1, 1);
+    math::Vector sums{}, peaks{};
+    for (s32 group = 0; group < groups; ++group) {
+        const math::Vector samples = math::load_samples(game, data + 8u * group);
+        sums = sums + samples * samples;
+        peaks = math::larger(math::magnitude(samples), peaks);
     }
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0u, 2u, 2u, 4u);
-    vfpu::load_quad(game.rt, game.ctx, 3u, self + 0x20u);
-    vfpu::prefix(game.ctx, 0u, 0xFE4u);
-    vfpu::min_max(game.ctx, 1u, 2u, 4u, 4u, true);
-    vfpu::load_quad(game.rt, game.ctx, 2u, self + 0x10u);
-    const u32 below = static_cast<s32>(total) < 0x2274 ? 1u : 0u;
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 5u, 0u, 4u);
-    const u32 full = below ^ 1u;
-    vfpu::min_max(game.ctx, 1u, 1u, 2u, 4u, true);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 0u, 3u, 4u);
-    vfpu::store_quad(game.rt, game.ctx, 1u, self + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, self + 0x20u);
-    if (count > 0) ;
-    if (full != 0u) {
-        vfpu::store_quad(game.rt, game.ctx, 6u, self);
-        return static_cast<u32>(compute_rms_and_peak_flags(game, self));
-    }
-    return full;
+    const bool full = static_cast<s32>(total) >= 0x2274;
+    sums = sums + math::load_vector(game, self + 0x20u);
+    peaks = math::larger(peaks, math::load_vector(game, self + 0x10u));
+    math::store(game, self + 0x10u, peaks);
+    math::store(game, self + 0x20u, sums);
+    if (!full) return 0u;
+    math::store(game, self, math::Vector{});
+    return static_cast<u32>(compute_rms_and_peak_flags(game, self));
 }
 
 GT_FUNCTION(0x08AD4EA4u, reset_event_handler_returning_handler, Word, (Game &game, Ptr<Object_08AD4EA4> self)) {

@@ -26,6 +26,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/render/drawing.hpp"
 #include "gt/render/transforms.hpp"
+#include "gt/vector_math.hpp"
 #include "gt/vfpu.hpp"
 
 #include <bit>
@@ -35,80 +36,23 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x088F82D0u, draw_particle_trail, Void, (Game &game, Ptr<Object_088F82D0> self, Ptr<Object_088F82D0_1> view)) {
-    constexpr u32 kS000 = 0x00u;
-    constexpr u32 kS001 = 0x20u;
-    constexpr u32 kS002 = 0x40u;
-    constexpr u32 kS003 = 0x60u;
-    constexpr u32 kS010 = 0x01u;
-    constexpr u32 kS011 = 0x21u;
-    constexpr u32 kS012 = 0x41u;
-    constexpr u32 kS013 = 0x61u;
-    constexpr u32 kC000 = 0x00u;
-    constexpr u32 kC010 = 0x01u;
-    constexpr u32 kC020 = 0x02u;
-    constexpr u32 kC030 = 0x03u;
-    constexpr u32 kS100 = 0x04u;
     constexpr float kOne = 1.0f;
-    constexpr u32 kS020 = 0x02u;
-    constexpr u32 kS021 = 0x22u;
-    constexpr u32 kS022 = 0x42u;
-    constexpr u32 kS023 = 0x62u;
-    constexpr u32 kS030 = 0x03u;
-    constexpr u32 kS031 = 0x23u;
-    constexpr u32 kS032 = 0x43u;
-    constexpr u32 kS033 = 0x63u;
     GT_FRAME(0x70u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
 
-    vfpu::move_to(game.ctx, 0u, kS013);                      // mtv zero, S013
-    vfpu::unary(game.ctx, 0u, kS003, kS013, 1u);             // vmov.s S003, S013
-    vfpu::load_scalar(game.rt, game.ctx, kS000, view + 0xE0u);
-    vfpu::load_scalar(game.rt, game.ctx, kS010, self);
-    vfpu::load_scalar(game.rt, game.ctx, kS001, view + 0xE4u);
-    vfpu::load_scalar(game.rt, game.ctx, kS002, view + 0xE8u);
-    vfpu::load_scalar(game.rt, game.ctx, kS011, self + 4u);
-    vfpu::load_scalar(game.rt, game.ctx, kS012, self + 8u);
-    float half = self->f2C;
-    float near_scale = self->near_scale;
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, kC010, kC010, kC000, 4u);  // vsub.q C010, C010, C000
-    half = hot::psp_mul(half, 0.5f);
-    vfpu::unary(game.ctx, 0u, kC000, kC010, 4u);                      // vmov.q C000, C010
+    // The colour: three parts, each `bright / (2 ^ (rise / warmth) - 1)`, over the square of the distance to the view's point at +0xE0.
+    const math::Vector away = math::load_vector3(game, self, 0.0f) - math::load_vector3(game, view + 0xE0u, 0.0f);
+    const float half = hot::psp_mul(self->f2C, 0.5f);
     const float half_squared = hot::psp_mul(half, half);
-    vfpu::dot(game.ctx, kS000, kC010, kC010, 3u);                     // vdot.t S000, C010, C010
-    vfpu::unary(game.ctx, 0u, kS100, kS000, 1u);                      // vmov.s S100, S000
-    if (near_scale < kOne) near_scale = kOne;
-    vfpu::move_to(game.ctx, 0x4702C753u, kS020);
-    vfpu::move_to(game.ctx, bits_of(near_scale), kS010);
-    vfpu::move_to(game.ctx, bits_of(kOne), kS023);
-    vfpu::move_to(game.ctx, 0x471BEDA4u, kS021);
-    vfpu::move_to(game.ctx, 0x4730442Eu, kS022);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS000, kS020, kS010, 1u);  // vdiv.s S000..S003 = S02x / S010
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS001, kS021, kS010, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS002, kS022, kS010, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS003, kS023, kS010, 1u);
+    const float distance_squared = math::dot3(away, away);
+    float warmth = self->near_scale;
+    if (warmth < kOne) warmth = kOne;
     const float size = hot::psp_mul(half_squared, 500.0f);
-    vfpu::unary(game.ctx, 0u, kC020, kC000, 4u);                      // vmov.q C020, C000
-    vfpu::move_to(game.ctx, bits_of(kOne), kS033);
-    vfpu::move_to(game.ctx, 0x59682A88u, kS030);
-    vfpu::unary(game.ctx, 20u, kC020, kC000, 3u);                     // vexp2.t C020, C000
-    vfpu::move_to(game.ctx, 0x5A0B8105u, kS031);
-    vfpu::move_to(game.ctx, bits_of(size), kS010);
-    vfpu::move_to(game.ctx, 0x5A8115F2u, kS032);
-    vfpu::scale(game.ctx, kC030, kC030, kS010, 4u);                   // vscl.q C030, C030, S010
-    vfpu::vector_init(game.ctx, kC010, 4u, true);                     // vone.q C010
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, kC020, kC020, kC010, 4u);  // vsub.q C020, C020, C010
-    vfpu::unary(game.ctx, 0u, kC000, kC020, 4u);                      // vmov.q C000, C020
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS000, kS030, kS020, 1u);  // vdiv.s
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS001, kS031, kS021, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS002, kS032, kS022, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS000, kS000, kS100, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS001, kS001, kS100, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS002, kS002, kS100, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Div, kS003, kS003, kS100, 1u);
-    vfpu::store_scalar(game.rt, game.ctx, kS002, frame.at(8u));
-    vfpu::store_scalar(game.rt, game.ctx, kS000, address_of(local_0));
-    vfpu::store_scalar(game.rt, game.ctx, kS001, address_of(local_4));
+    const auto part = [&](u32 rise, u32 bright) { return float_of(bright) * size / (std::exp2(float_of(rise) / warmth) - kOne) / distance_squared; };
+    local_0 = part(0x4702C753u, 0x59682A88u);
+    local_4 = part(0x471BEDA4u, 0x5A0B8105u);
+    put_float(game, frame.at(8u), part(0x4730442Eu, 0x5A8115F2u));
     // The clamp helper leaves v0 as the caller had it: the bits of the size.
     {
         clamp_components_to_maximum(game, address_of(local_0), kOne);

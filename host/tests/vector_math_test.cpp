@@ -82,6 +82,12 @@ int main() {
         v::binary(ctx, v::Binary::Sub, 2u, 0u, 1u, 4u), check(same(ctx, 2u, p - q), "difference");
         v::scale(ctx, 2u, 0u, 1u, 4u), check(same(ctx, 2u, p * q.x), "times a number");
         v::dot(ctx, 2u, 0u, 1u, 3u), check(same(ctx, 2u, {dot3(p, q)}, 1u), "dot3");
+        v::binary(ctx, v::Binary::Mul, 2u, 0u, 1u, 4u), check(same(ctx, 2u, p * q), "product of each part");
+        v::min_max(ctx, 2u, 0u, 1u, 4u, true), check(same(ctx, 2u, larger(p, q)), "the larger");
+        v::prefix(ctx, 0u, 0xFE4u), v::min_max(ctx, 2u, 0u, 1u, 4u, true), check(same(ctx, 2u, larger(magnitude(p), q)), "the larger of a magnitude");
+        v::float_to_int(ctx, 17u, 2u, 0u, 31u, 4u), v::pack_ints(ctx, 3u, 2u, 2u, 4u);
+        const auto two = [](float a, float b) { return std::uint32_t{static_cast<std::uint16_t>(sample_of(a))} | std::uint32_t{static_cast<std::uint16_t>(sample_of(b))} << 16u; };
+        check(ctx.vfpu_scalar_bits(0x02u) == two(p.x, p.y) && ctx.vfpu_scalar_bits(0x22u) == two(p.z, p.w), "samples");
         static constexpr Vector kSeries{-0x1.555546p-3f, 0x1.11073cp-7f, -0x1.9943f2p-13f, 0x1.5d1bf8p-19f};  // about those of a sine; any will do
         const Vector series = kind == 0 ? kSeries : q;
         put(ctx, 1u, series);

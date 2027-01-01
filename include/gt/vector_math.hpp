@@ -23,6 +23,8 @@ constexpr Vector operator+(const Vector &a, const Vector &b) { return {a.x + b.x
 constexpr Vector operator-(const Vector &a, const Vector &b) { return {a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w}; }
 constexpr Vector operator*(const Vector &a, float b) { return {a.x * b, a.y * b, a.z * b, a.w * b}; }
 
+constexpr Vector operator*(const Vector &a, const Vector &b) { return {a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w}; }  // each part by its own
+
 struct Matrix {  // four columns, as the game keeps it in memory
     std::array<Vector, 4> column{};
 };
@@ -46,6 +48,16 @@ constexpr Matrix transposed(const Matrix &m) {
     const auto &c = m.column;
     return {{{{c[0].x, c[1].x, c[2].x, c[3].x}, {c[0].y, c[1].y, c[2].y, c[3].y}, {c[0].z, c[1].z, c[2].z, c[3].z}, {c[0].w, c[1].w, c[2].w, c[3].w}}}};
 }
+
+// The larger of the two; the second when they are equal. A "not a number" or an infinite one is compared by its bits, as the unit does: a positive "not a
+// number" is above every number.
+inline float larger(float a, float b) {
+    if (std::isfinite(a) && std::isfinite(b)) return b < a ? a : b;
+    const auto x = std::bit_cast<std::int32_t>(a), y = std::bit_cast<std::int32_t>(b);
+    return std::bit_cast<float>((x < 0 && y < 0) == (x < y) ? x : y);
+}
+inline Vector larger(const Vector &a, const Vector &b) { return {larger(a.x, b.x), larger(a.y, b.y), larger(a.z, b.z), larger(a.w, b.w)}; }
+inline Vector magnitude(const Vector &a) { return {std::fabs(a.x), std::fabs(a.y), std::fabs(a.z), std::fabs(a.w)}; }
 
 // Without its decimals, as far as a whole number of 32 bits goes.
 inline float whole_part(float value) {
@@ -116,6 +128,14 @@ uint32_t colour_word(const Vector &colour) {
     return colour_byte<How>(colour.x) | colour_byte<How>(colour.y) << 8u | colour_byte<How>(colour.z) << 16u | colour_byte<How>(colour.w) << 24u;
 }
 
+// A sound's sample of 16 bits, from a number between -1 and 1; what does not fit becomes the nearest that does.
+inline std::int16_t sample_of(float value) {
+    const float scaled = value * 0x1p31f;
+    if (!(scaled < 0x1p31f)) return 0x7FFF;  // also "not a number"
+    if (scaled <= -0x1p31f) return -0x8000;
+    return static_cast<std::int16_t>(static_cast<std::int32_t>(scaled) >> 16);
+}
+
 // ---- In the game's memory: four floats, the first at `address`. `game`: gt::Game, or whatever has its `rt`.
 template <typename Game> float load_float(Game &game, uint32_t address) { return std::bit_cast<float>(gt::detail::by_address(game.rt).load32(address)); }
 template <typename Game> void store_float(Game &game, uint32_t address, float value) { gt::detail::by_address(game.rt).store32(address, std::bit_cast<uint32_t>(value)); }
@@ -132,6 +152,16 @@ template <typename Game> void store(Game &game, uint32_t address, const Vector &
 template <typename Game> void store3(Game &game, uint32_t address, const Vector &v) {
     store_float(game, address, v.x), store_float(game, address + 4u, v.y), store_float(game, address + 8u, v.z);
 }
+// Four samples of a sound in a row, two of each ear, from -1 to 1.
+template <typename Game> Vector load_samples(Game &game, uint32_t address) {
+    const auto sample = [&](uint32_t n) { return static_cast<float>(static_cast<std::int16_t>(gt::detail::by_address(game.rt).load16(address + 2u * n))) * 0x1p-15f; };
+    return {sample(0u), sample(1u), sample(2u), sample(3u)};
+}
+template <typename Game> void store_samples(Game &game, uint32_t address, const Vector &v) {
+    const auto put = [&](uint32_t n, float value) { gt::detail::by_address(game.rt).store16(address + 2u * n, static_cast<std::uint16_t>(sample_of(value))); };
+    put(0u, v.x), put(1u, v.y), put(2u, v.z), put(3u, v.w);
+}
+
 template <typename Game> Matrix load_matrix(Game &game, uint32_t address) {
     return {{{load_vector(game, address), load_vector(game, address + 0x10u), load_vector(game, address + 0x20u), load_vector(game, address + 0x30u)}}};
 }

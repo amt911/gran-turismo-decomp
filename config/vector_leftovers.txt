@@ -1,10 +1,16 @@
 # What these functions of the original leave in the vector registers and nobody reads; ours, written without those registers, leave it no more. The gate does
 # not ask for it in them, and marks it so that who reads it fails (host/vector_leftovers.hpp; approved by the user on 2027-01-01,
 # docs/superpowers/specs/2027-01-01-vector-unit-design.md). ADDRESS<TAB>REGISTERS[+condition]<TAB>evidence. Only functions of that design, each one measured.
+088F82D0	0000000000000000000000000001FFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
 08964154	0000000000000000000000000000000F	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
 0896422C	0000000000000000000000000000001F	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
 089A900C	00000000000000000000000000001FFF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
 089C3DF0	00000000000000000000003300330033	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD47E4	000000000000000000000000000000FF	no caller (4 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD4890	00000000000000000EF70EF700FFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD49E8	000000000000000000000FFFFFFFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD4DF4	0000000000000000000000000FFFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B498AC	00000000000000000000000000000FFF	no caller (50 places) nor what it calls reads them: every path followed, 2027-01-01
 08B4ACE0	000000000000000000000000FFFF00F7	no caller (5 places) nor what it calls reads them: every path followed, 2027-01-01
 08B4ADBC	000000000000000000000000FFFF00F7	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
 08B4ADEC	000000000000000000000000FFFF00FF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
@@ -20,6 +26,7 @@
 08B4F2E4	00000000000000000000FFFFFFFFFFFF	no caller (26 places) nor what it calls reads them: every path followed, 2027-01-01
 08B4F3B0	00000000000000000000FFFFFFFFFFFF	no caller (24 places) nor what it calls reads them: every path followed, 2027-01-01
 08B4F47C	00000000000000000000FFFFFFFFFFFF	no caller (21 places) nor what it calls reads them: every path followed, 2027-01-01
+08B54D28	000000000000000000000000000000FF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
 08B56270	0000000000000000000000000000FFF7	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
 08B563E0	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
 08B567B0	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
