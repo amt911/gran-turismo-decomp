@@ -228,6 +228,18 @@ build/gt_play --game "game_files/Gran Turismo (v2.0) [UCES-01245].iso"
 - Sin `--game` se usa `extracted/iso`, y si no está, la ISO de la última vez.
 - El disco es de solo lectura. Todo lo demás (partidas, ajustes) está donde siempre.
 
+### La ventana de inicio (`turismo-pc`)
+
+```bash
+ninja -C build-play turismo-pc      # también compila gt_play; necesita dbus (pacman -S dbus) y tools/setup.sh al día
+build-play/turismo-pc               # o con la ISO: build-play/turismo-pc FICHERO.iso
+```
+
+- Pide la ISO (se elige o se suelta encima), la comprueba una vez y desde ahí se juega, se encienden los mods y se cambian los ajustes. Se maneja con el ratón, las flechas o el mando.
+- El juego es otro programa (`gt_play`, en la misma carpeta). Al cerrarlo vuelve la ventana de inicio, y si falla lo dice ahí.
+- Todo lo del jugador está en `~/.local/share/turismo-pc`: `settings.ini`, `savedata/`, `mods/` y `bindings.toml`. Las partidas de `recomp/savedata`, que son las de `gt_play` a secas, ni se tocan ni se copian.
+- Los ajustes nuevos salen de `gt_play.ini` con `NativeGE=true`: dibuja la tarjeta gráfica.
+
 ## 5c. Más rápido con PGO (opcional, ≈ 14 min, clang)
 
 `tools/pgo.sh` compila una versión instrumentada, juega sola 220 s de la ruta de carrera (sin ventana, partida

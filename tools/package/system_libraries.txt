@@ -1,0 +1,10 @@
+# The libraries that every desktop brings, and that must be its own (tools/package_check.py).
+libc.so.6
+libm.so.6
+libdl.so.2
+libpthread.so.0
+librt.so.1
+libresolv.so.2
+ld-linux-x86-64.so.2
+libgcc_s.so.1
+libdbus-1.so.3  # the desktop's message bus: the dialog to choose a file

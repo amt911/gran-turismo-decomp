@@ -1,0 +1,16 @@
+# Perf route: perf_seoul.pad, but the car stays at the start for 9,000 vblanks. About one new texture a picture comes in, so the 4,096 places for
+# textures fill up; if they are not let go, from then on every picture is slower than the one before (2027-01-01, patch 0085). Not a gate route.
+3300:START,
+WAIT:seek=0x1fa48900,2300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cdb9140,300:CROSS,
+WAIT:seek=0x1d04fc40,300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cd6db80,300:CROSS,
+WAIT:seek=0x1d0332c0,300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cd7d200,300:RIGHT,540:RIGHT,780:RIGHT,1020:RIGHT,1260:RIGHT,1500:RIGHT,1740:RIGHT,1980:RIGHT,2220:RIGHT,2460:RIGHT,2700:RIGHT,2940:RIGHT,3180:RIGHT,3420:RIGHT,3660:RIGHT,4000:DOWN,4400:CROSS,
+WAIT:seek=0x1d043c80,300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cc98cc0,400:CROSS,
+WAIT:seek=0x1d19db00,60:CROSS:4,3000:RIGHT:4,6000:RIGHT:4,9200:SELECT

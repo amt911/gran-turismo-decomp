@@ -291,6 +291,7 @@ int main(int argc, char **argv) {
             const std::string &reason = runtime.stop_reason();
             g_abnormal_stop = !reason.starts_with("Wall-clock limit reached") && reason != "All PSP threads completed" &&
                               reason != gt::own_module::kEnded &&
+                              reason != "Display window closed" &&  // the player: gt_native has no window
                               reason != "Pad script done" &&  // GT_PAD_EXIT_AFTER
                               reason != "Synthetic cases done";  // GT_SYNTH
         }

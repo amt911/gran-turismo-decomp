@@ -29,6 +29,18 @@ int main() {
     check(!gt::mods::fetch_https("http://example.com/index.json", body, 1024, error) && !error.empty(), "http:// refused");
     check(!gt::mods::fetch_https("file:///etc/passwd", body, 1024, error) && body.empty(), "file:// refused");
     check(gt::mods::index_url().rfind("https://", 0) == 0, "index url is https");
+    {  // the system's certificates, wherever this system keeps them
+        std::string name = (fs::temp_directory_path() / "gt-certificates-XXXXXX").string();
+        if (mkdtemp(name.data()) == nullptr) return 2;
+        const fs::path root = name;
+        check(gt::mods::certificates(root).empty(), "no certificates: the library's own choice");
+        for (const char *place : {"etc/pki/tls/certs/ca-bundle.crt", "etc/ssl/certs/ca-certificates.crt"}) {
+            fs::create_directories((root / place).parent_path());
+            std::ofstream(root / place) << "x";
+            check(gt::mods::certificates(root) == root / place, place);
+        }
+        fs::remove_all(root);
+    }
     if (const char *net = std::getenv("GT_NET_TEST"); net != nullptr && *net == '1') {
         const bool got = gt::mods::fetch_https(gt::mods::index_url(), body, 1u << 20u, error);
         check(got, "live: index fetched");
