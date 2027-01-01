@@ -63,8 +63,8 @@ Settings: Graphics card (`Rendering/NativeGE`), Internal resolution (`InternalRe
 
 **Produces:** `void paint_home(const app::View &, Clicks &, ImVec2 size, ImTextureID art, ImVec2 art_size)`.
 
-- [ ] Test first with the null backend, assertions on: each page at 640x360, 1280x720 and 3840x2160, with and without art, with a path of 400 letters; a click on each row gives its act; the bar at 0, 0.5 and 1.
-- [ ] Code. A picture of each page is looked at by hand.
+- [x] Test first with the null backend, assertions on: each page at 640x360, 1280x720 and 3840x2160, with and without art, with a path of 400 letters; a click on each row gives its act; the bar at 0, 0.5 and 1.
+- [x] Code. A picture of each page is looked at by hand.
 
 ### Task 4: The program
 
